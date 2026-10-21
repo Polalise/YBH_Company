@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-20T14:44:33.019Z",
+  "generatedAt": "2026-10-21T13:06:43.397Z",
   "title": "Design System: DevSpace Office",
   "extensions": {
     "shadows": [
@@ -13,6 +13,11 @@
         "name": "empty-office",
         "value": "0 12px 30px #536d8320",
         "purpose": "Scene-contained empty-state overlay."
+      },
+      {
+        "name": "selected-office-view",
+        "value": "inset 0 -2px var(--accent)",
+        "purpose": "Selected space-view button underline; no panel elevation."
       }
     ],
     "motion": [
@@ -43,6 +48,14 @@
       {
         "name": "canvas-number-labels",
         "value": "500px canvas width"
+      },
+      {
+        "name": "room-guide-two-columns",
+        "value": "900px"
+      },
+      {
+        "name": "room-guide-one-column",
+        "value": "420px"
       }
     ],
     "colorMeta": {
@@ -253,6 +266,66 @@
           "oklch(72% 0.015 211.88)",
           "oklch(84% 0.015 211.88)",
           "oklch(95% 0.015 211.88)"
+        ],
+        "note": "Synthesized display-only ramp; frontmatter remains normative."
+      },
+      "review-floor": {
+        "role": "secondary",
+        "displayName": "Review Amber",
+        "tonalRamp": [
+          "oklch(15% 0.0380 86.89)",
+          "oklch(26% 0.0380 86.89)",
+          "oklch(38% 0.0380 86.89)",
+          "oklch(49% 0.0380 86.89)",
+          "oklch(61% 0.0380 86.89)",
+          "oklch(72% 0.0380 86.89)",
+          "oklch(84% 0.0380 86.89)",
+          "oklch(95% 0.0380 86.89)"
+        ],
+        "note": "Synthesized display-only ramp; frontmatter remains normative."
+      },
+      "testing-floor": {
+        "role": "secondary",
+        "displayName": "Laboratory Mint",
+        "tonalRamp": [
+          "oklch(15% 0.0236 186.90)",
+          "oklch(26% 0.0236 186.90)",
+          "oklch(38% 0.0236 186.90)",
+          "oklch(49% 0.0236 186.90)",
+          "oklch(61% 0.0236 186.90)",
+          "oklch(72% 0.0236 186.90)",
+          "oklch(84% 0.0236 186.90)",
+          "oklch(95% 0.0236 186.90)"
+        ],
+        "note": "Synthesized display-only ramp; frontmatter remains normative."
+      },
+      "studio-floor": {
+        "role": "secondary",
+        "displayName": "Studio Peach",
+        "tonalRamp": [
+          "oklch(15% 0.0267 50.85)",
+          "oklch(26% 0.0267 50.85)",
+          "oklch(38% 0.0267 50.85)",
+          "oklch(49% 0.0267 50.85)",
+          "oklch(61% 0.0267 50.85)",
+          "oklch(72% 0.0267 50.85)",
+          "oklch(84% 0.0267 50.85)",
+          "oklch(95% 0.0267 50.85)"
+        ],
+        "note": "Synthesized display-only ramp; frontmatter remains normative."
+      },
+      "meeting-floor": {
+        "role": "secondary",
+        "displayName": "Meeting Lavender",
+        "tonalRamp": [
+          "oklch(15% 0.0217 283.10)",
+          "oklch(26% 0.0217 283.10)",
+          "oklch(38% 0.0217 283.10)",
+          "oklch(49% 0.0217 283.10)",
+          "oklch(61% 0.0217 283.10)",
+          "oklch(72% 0.0217 283.10)",
+          "oklch(84% 0.0217 283.10)",
+          "oklch(95% 0.0217 283.10)"
         ],
         "note": "Synthesized display-only ramp; frontmatter remains normative."
       }
@@ -527,7 +600,7 @@
       "name": "Room Role Guide",
       "kind": "custom",
       "description": "Visible room numbers, names and role descriptions paired with canvas markers on every screen.",
-      "html": "<section class=\"ds-room-guide\"><h3>공간별 역할</h3><ol role=\"list\"><li><span aria-hidden=\"true\">1</span><div><h4>자료실</h4><p>파일과 문서를 읽고 필요한 내용을 찾는 곳이에요.</p></div></li><li><span aria-hidden=\"true\">2</span><div><h4>회의실</h4><p>작업 순서를 정리하고 해결 방법을 계획하는 곳이에요.</p></div></li><li><span aria-hidden=\"true\">3</span><div><h4>서버실</h4><p>명령을 실행하고 테스트·빌드 결과를 확인하는 곳이에요.</p></div></li><li><span aria-hidden=\"true\">4</span><div><h4>개발실</h4><p>코드와 파일을 만들거나 수정하는 곳이에요.</p></div></li><li><span aria-hidden=\"true\">5</span><div><h4>정보검색실</h4><p>웹 등 외부 자료에서 필요한 정보를 찾아보는 곳이에요.</p></div></li><li><span aria-hidden=\"true\">6</span><div><h4>사용자 자리</h4><p>작업에 필요한 답변이나 선택을 사용자에게 요청하는 곳이에요.</p></div></li></ol></section>",
+      "html": "<section class=\"ds-room-guide\"><h3>공간별 역할</h3><ol role=\"list\"><li><span aria-hidden=\"true\">1</span><div><h4>자료실</h4><p>문서와 코드에서 필요한 근거를 확인합니다.</p></div></li><li><span aria-hidden=\"true\">2</span><div><h4>기획실</h4><p>작업 카드로 담당·선행 조건·완료 기준을 정리합니다.</p></div></li><li><span aria-hidden=\"true\">3</span><div><h4>서버실</h4><p>일반 명령과 통합·빌드를 확인합니다.</p></div></li><li><span aria-hidden=\"true\">4</span><div><h4>개발실</h4><p>코드와 파일을 만들고 수정합니다.</p></div></li><li><span aria-hidden=\"true\">5</span><div><h4>정보검색실</h4><p>외부 자료를 찾습니다. 목적 불명인 브라우저 작업도 여기에 표시합니다.</p></div></li><li><span aria-hidden=\"true\">6</span><div><h4>검사실</h4><p>명확한 정적 검사와 지정한 리뷰를 확인합니다. 검사 통과와 리뷰 승인은 별개입니다.</p></div></li><li><span aria-hidden=\"true\">7</span><div><h4>실험실</h4><p>테스트·재현·지정한 화면 검증을 확인합니다. 요청과 결과를 구분합니다.</p></div></li><li><span aria-hidden=\"true\">8</span><div><h4>제작 스튜디오</h4><p>지정한 문서·발표·디자인·분석 작업을 표시합니다. Work 제목으로 추측하지 않습니다.</p></div></li><li><span aria-hidden=\"true\">9</span><div><h4>공동 미팅룸</h4><p>같은 산출물 버전의 검토 의뢰와 참가자 명패를 연결합니다. 실제 메시지 전송은 하지 않습니다.</p><p>수동 검토 연결 0개 · 실시간 참석 미확인</p></div></li><li><span aria-hidden=\"true\">10</span><div><h4>사용자 자리</h4><p>명시적인 질문·선택 요청을 확인합니다. 작업 반환과 검증 완료는 구분합니다.</p></div></li></ol></section>",
       "css": ".ds-room-guide{color:#243243;font-family:Pretendard,\"Malgun Gothic\",\"Apple SD Gothic Neo\",system-ui,sans-serif}.ds-room-guide h3{font-size:13px;margin:0 0 12px}.ds-room-guide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px;list-style:none;margin:0;padding:0}.ds-room-guide li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}.ds-room-guide li>span{display:grid;place-items:center;width:20px;height:20px;border:1px solid #e1e7ed;border-radius:4px;background:#ffffff;font-size:11px}.ds-room-guide h4{font-size:12px;margin:0 0 4px;line-height:1.6}.ds-room-guide p{font-size:12px;margin:0;line-height:1.7;color:#596879;overflow-wrap:anywhere}@media(max-width:900px){.ds-room-guide ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.ds-room-guide ol{grid-template-columns:1fr;gap:12px}}"
     },
     {
@@ -536,6 +609,22 @@
       "description": "Recorded file or web targets with an action label and event time; no generated task summary.",
       "html": "<section class=\"ds-work\"><h3>최근 확인 작업</h3><p>파일 변경</p><ul><li>src/Office.tsx</li></ul><small>최근 기록 기준</small></section>",
       "css": ".ds-work{padding:16px 0;border-bottom:1px solid #e1e7ed;color:#243243;font:12px/1.7 Pretendard,\"Malgun Gothic\",system-ui,sans-serif;overflow-wrap:anywhere}.ds-work h3{font-size:12px;margin:0 0 10px}.ds-work p,.ds-work small{font-size:11px;color:#596879}.ds-work p{margin:0}.ds-work ul{list-style:none;margin:4px 0 0;padding:0}.ds-work small{display:block;margin-top:10px}"
+    },
+    {
+      "name": "Office Space Views",
+      "kind": "nav",
+      "refersTo": "office-view-selected",
+      "description": "Pressed space-view buttons preserve stable room identities.",
+      "html": "<div class=\"ds-views\" role=\"group\" aria-label=\"공간 보기\"><button aria-pressed=\"true\">전체</button><button aria-pressed=\"false\">작업</button><button aria-pressed=\"false\">검증</button><button aria-pressed=\"false\">협업</button></div>",
+      "css": ".ds-views{display:flex;gap:4px;margin:0 0 12px}.ds-views button{font:12px/1.55 Pretendard,\"Malgun Gothic\",system-ui,sans-serif;background:transparent;color:var(--ink,#243243);padding:8px 16px;border:0;border-radius:5px;cursor:pointer}.ds-views button:hover{background:#e4edf8}.ds-views button[aria-pressed=true]{background:#fff;color:var(--accent,#336ab1);box-shadow:inset 0 -2px var(--accent,#336ab1)}.ds-views button:focus-visible{outline:3px solid #6598d9;outline-offset:3px}@media(max-width:680px){.ds-views button{flex:1;padding:8px}}"
+    },
+    {
+      "name": "Manual Board Form",
+      "kind": "custom",
+      "refersTo": "board-field",
+      "description": "Inline local-record fields and filled save action; no agent execution.",
+      "html": "<form class=\"ds-board-form\"><h3>새 작업 카드</h3><p>수동 기록입니다. 에이전트를 실행하지 않습니다.</p><label>작업 제목<input value=\"관측 화면 검토\"/></label><label>작업 단계<select><option>기획</option><option>검증</option></select></label><label>완료 기준<textarea rows=\"2\">모바일 공간 이름 확인</textarea></label><button type=\"button\">작업 저장</button></form>",
+      "css": ".ds-board-form{background:#fff;color:var(--ink,#243243);font:12px/1.6 Pretendard,\"Malgun Gothic\",system-ui,sans-serif;padding:20px}.ds-board-form h3{font-size:14px;margin:0 0 16px}.ds-board-form p{color:var(--muted,#596879);line-height:1.8;margin:0 0 15px}.ds-board-form label{display:flex;flex-direction:column;gap:6px;margin-bottom:15px}.ds-board-form input,.ds-board-form select,.ds-board-form textarea{width:100%;min-width:0;border:1px solid var(--line,#e1e7ed);border-radius:5px;background:#f8fafc;color:var(--ink,#243243);padding:9px 10px;font:inherit;line-height:1.6}.ds-board-form textarea{resize:vertical}.ds-board-form button{font:inherit;background:#336ab1;color:#fff;padding:9px 14px;border:0;border-radius:5px;min-height:38px;cursor:pointer}.ds-board-form button:hover{background:#2c4f75}.ds-board-form input:focus-visible,.ds-board-form select:focus-visible,.ds-board-form textarea:focus-visible,.ds-board-form button:focus-visible{outline:3px solid #6598d9;outline-offset:3px}@media(max-width:680px){.ds-board-form{padding:16px}}"
     }
   ],
   "narrative": {
@@ -545,9 +634,10 @@
       "**Do** synchronize actor, roster, and evidence selection by real session identity.",
       "**Do** preserve explicit state wording, visible keyboard focus, and reduced-motion behavior.",
       "**Do** retain historical records in the roster while keeping canvas population selective.",
-      "**Do** reflow the inspector below main content on narrower screens and keep all six room names readable on mobile."
+      "**Do** reflow the inspector below main content on narrower screens and keep all ten room names readable through the numbered guide on mobile.",
+      "**Do** label manual placement, task state, and review connections separately from observed activity and runtime phase."
     ],
-    "overview": "The established world is a bright miniature office inside a quiet desktop workbench. Warm shelving, muted mint flooring, cool desks, small figures, and low cutaway walls make tool activity spatially recognizable. The surrounding Korean interface is restrained, with white surfaces and inspectable evidence.\n\nThis refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, and `src/Office.tsx`. Visual authority remains `docs/CODEX_OFFICE_REFERENCE_UPDATE.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a fixed Canvas 2D isometric scene. No approved composition image, fidelity target, 3D engine, or additional design framework is established.",
+    "overview": "The established world is a bright miniature office inside a quiet desktop workbench. Warm shelving, muted mint flooring, cool desks, small figures, and low cutaway walls make tool activity spatially recognizable. The surrounding Korean interface is restrained, with white surfaces and inspectable evidence.\n\nThis refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, `src/Office.tsx`, `src/rooms.ts`, and `src/TaskBoard.tsx`. Visual authority remains `docs/아이소메트릭_화면_공간_행동_기준.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a Canvas 2D isometric scene fitted to the selected room layout. No approved composition image, fidelity target, 3D engine, or additional design framework is established.",
     "rules": [
       {
         "section": "colors",
@@ -557,7 +647,7 @@
       {
         "section": "layout",
         "name": "The Readable Room Rule",
-        "body": "Keep numbered canvas markers paired with the visible room guide and role descriptions at every viewport. Explanations remain available without hover or an extra tap, including when no sessions are present."
+        "body": "Keep numbered canvas markers paired with the visible room guide and role descriptions at every viewport. Explanations must remain available without hover or an extra tap, including when no sessions are present."
       },
       {
         "section": "elevation",
@@ -567,9 +657,9 @@
     ],
     "donts": [
       "**Don't** imply that historical presence, recent activity, or a returned response proves a live process or verified task completion.",
-      "**Don't** add invented employees, role identities, or control actions to the read-only observer.",
+      "**Don't** add invented employees, role identities, attendance, or agent-execution claims to observation and manual records.",
       "**Don't** turn the bright miniature into a dark, neon, heavily outlined pixel scene.",
-      "**Don't** render supporting metadata below 11px; keep essential content larger.",
+      "**Don't** promote the current smallest metadata sizes into defaults for new essential content.",
       "**Don't** claim approved-comp fidelity or unimplemented phone/report/entrance animations."
     ],
     "keyCharacteristics": [
@@ -577,7 +667,8 @@
       "Cool neutral chrome, restrained blue selection, warm wood and mint scene materials.",
       "Textual observation states paired with small color signals.",
       "Session identity shared by actor, roster selection, and evidence inspector.",
-      "Responsive reading order and an explicit reduced-motion control."
+      "Responsive reading order and an explicit reduced-motion control.",
+      "Ten room identities and flat manual work records within the established workbench."
     ]
   }
 }

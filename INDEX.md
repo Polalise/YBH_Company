@@ -1,0 +1,107 @@
+# Agent 자료 Index
+
+확인일: 2026-10-21. 목적은 작업에 필요한 문서의 **절과 코드 경로를 선택**하는 것이다. 이 파일은 기존 문서의 본문·결정·구현 계약을 대체하지 않는다.
+
+`docs` 파일명은 내용 중심으로 정리했으며, 페르소나 보고서 2개와 공간 확장 보고서 3개는 각각 하나로 통합했다. 전체 자료와 통합 기준은 [문서 안내](docs/README.md)를 참조한다.
+
+## 1. 처음 들어온 Agent의 읽기 순서
+
+1. 적용되는 Agent 지침을 먼저 따른 뒤 이 Index에서 작업 행을 고른다.
+2. 제품을 바꾸는 작업은 [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md)의 `확정한 범위`, `첫 구현`, `후속 범위`를 읽는다. 단순 문구·링크 수정에는 전체 기획서를 읽지 않는다.
+3. 아래 표의 **먼저 읽을 범위**와 해당 코드만 읽는다. 문서는 제목 목록을 먼저 검색하고, 선택한 제목부터 다음 같은 수준 또는 상위 제목 전까지 읽는다. 코드 블록 안의 제목은 제외한다.
+4. 영향받는 동작·제약·계약·검증 방법을 확인했으면 읽기를 멈추고 작업한다. 값의 정의나 예외가 빠졌을 때만 참조 문서와 호출 경로를 따라 확장한다.
+5. 인계에는 `작업 / 읽은 파일·절 / 확인한 사실 / 미확인 사항 / 다음에 읽을 조건`을 남긴다. 이미 확인한 자료는 변경되었거나 새 의문이 생겼을 때 다시 읽는다.
+
+문서 전체 읽기를 요구하는 상위 지침은 이 절약 절차보다 우선한다. 아래의 여러 행이 실제로 겹치는 작업에서만 경로를 합친다.
+
+## 2. 작업별 최소 읽기 경로
+
+| 작업·질문 | 먼저 읽을 범위 | 이어서 확인할 코드·테스트 | 추가로 읽을 조건 |
+| --- | --- | --- | --- |
+| 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |
+| 현재 되는 것·안 되는 것 | [README](README.md) `현재 범위`, `Claude Code 함께 관찰하기`, `Codex 로컬 작업과 Work 구분` | [구현 현황](docs/구현_검증이력_관찰한계.md)의 해당 기능 절 | 검증 근거가 필요하면 그 절에서 가리키는 `output/` 결과만 확인 |
+| 제품 범위·새 기능 판단 | [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) `확정한 범위`~`후속 범위`, [PRODUCT](PRODUCT.md) `Capabilities and Constraints`, `Product Principles` | 해당 기능의 실제 코드 | Claude·휴대폰·실행형 제안은 계획의 해당 로드맵만 추가. 제안 자체를 구현 승인으로 쓰지 않음 |
+| 프로젝트·층·외부 worktree 매핑 | [README](README.md) `프로젝트 등록` | [설정](config/projects.json), [registry](server/registry.ts), [수집기](server/collector.ts), [observer 테스트](tests/observer.test.ts) | 세션 누락이면 현황의 `세션이 한 명만 보이고 움직이지 않는 문제` |
+| Codex 기록 수집·초기 복구·누락 | [README](README.md) `관찰 방식과 데이터`, `Codex 로컬 작업과 Work 구분` | [collector](server/collector.ts), [tailer](server/tailer.ts), [normalize](server/normalize.ts), [collector 테스트](tests/collector.test.ts), [복구 테스트](tests/codex-recovery.test.ts) | 시작 누락은 현황의 `Codex 시작 기록 누락 복구`; 재연결·중복 설계는 구현 명세 §12 |
+| 도구 분류·턴 상태·실패 판정 | [README](README.md) `상태를 읽는 방법`, [레퍼런스](docs/아이소메트릭_화면_공간_행동_기준.md) §5 | [계약](shared/contracts.ts), [normalize](server/normalize.ts), [래퍼 분석](server/codex-wrapper.ts), [래퍼 테스트](tests/codex-wrapper.test.ts), `tests/collector.test.ts` | 다른 제공자까지 바꾸면 `server/claude.ts`; 화면 표시까지 바꾸면 `src/office-state.ts` |
+| Claude Code 관찰 | [README](README.md) `Claude Code 함께 관찰하기` | [Claude 어댑터](server/claude.ts), `server/collector.ts`, `shared/contracts.ts`, [Claude 테스트](tests/claude.test.ts) | 훅·실행 제어를 새로 설계할 때만 관제 계획의 Claude 로드맵. 그 절의 미구현 설명은 작성 당시 상태 |
+| ChatGPT Work 목록·지원 경계 | [README](README.md) `Codex 로컬 작업과 Work 구분`, `ChatGPT Work 대화 목록` | [Work 목록](server/work.ts), `shared/contracts.ts`, `src/App.tsx`, `src/office-state.ts`, [Work 테스트](tests/work.test.ts) | 목록 갱신이 활동으로 오인되면 [화면 상태 테스트](tests/office-state.test.ts). 목록 메타데이터와 실제 실행 이벤트를 구분 |
+| 자료 제목·링크·파일 대상 표시 | [README](README.md) `어떤 자료와 파일을 다루는지 확인` | [대상 추출](server/work-detail.ts), `server/codex-wrapper.ts`, `shared/contracts.ts`, `src/App.tsx`, [대상 테스트](tests/work-detail.test.ts) | 제공자별 누락이면 해당 normalize/Claude 어댑터; 검증 이력은 현황의 `추가 모델 호출 없는 자료와 개발 대상 표시` |
+| SQLite·snapshot·SSE·재연결 | [README](README.md) `관찰 방식과 데이터`, [구현 명세](docs/이벤트_복구_실행관리_설계제안.md) §12 | [store](server/store.ts), [HTTP 서버](server/index.ts), `server/collector.ts`, `src/App.tsx`, `tests/observer.test.ts` | 스키마 변경 시 `shared/contracts.ts`와 저장·복원 호출부를 함께 확인 |
+| 사무실·캐릭터·방 이동·모션 | [레퍼런스](docs/아이소메트릭_화면_공간_행동_기준.md) §5~7, [DESIGN](DESIGN.md) `Overview`, `Isometric Office` | [Canvas](src/Office.tsx), [화면 상태](src/office-state.ts), `src/style.css`, `tests/office-state.test.ts` | 실제 이동 검증 이력은 현황의 `실제 세션 기반 이동 검증`과 `실제 화면 후속 검증`; 미술 방향 탐색일 때만 귀여운 사무실 조사 |
+| UI·반응형·접근성·색상 | [DESIGN](DESIGN.md)의 변경할 항목: `Typography`, `Layout`, `Components`, `Do's and Don'ts` | [App](src/App.tsx), [CSS](src/style.css), 장면 변경 시 `src/Office.tsx` | 색·크기 변경 시 DESIGN 상단 토큰과 `Functional palette review`도 확인 |
+| HTTP 경계·개인 휴대폰 관제 | [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) `개인 휴대폰 관제 검토 및 제안 로드맵`의 현재 상태·단계·한계 | `server/index.ts`, `src/App.tsx`, `tests/observer.test.ts` | 원격 접속·PWA는 제안 단계. 실제 기능·권한·기기 검증을 별도 확인 |
+| 로컬 LLM과 Codex 실행 분담 | [분담 조사](docs/AI직원_로컬LLM_Codex_분담설계_조사.md) §01, §03~04, §23~24 | 기존 관찰기와 접점이 생기면 `shared/contracts.ts`, `server/collector.ts` | 실행 연동 §12~16, 저장·복구 §21~22, 장비·비용 §18~20 중 필요한 묶음만 추가 |
+| 직원 성격·관계·기억·성장 설계 | [페르소나 연구·설계](docs/AI직원_성격_관계_기억_연구설계.md) `읽는 방법`, §01, §22.3 | §04~06 성격 / §07~08 감정·관계 / §09 기억 / §10~11 자발성·성장 중 해당 절 | 저장·출력 §15~16, 업무 연결 §17, 자원 §18, 평가·단계 §20~21. 연구·예시를 구현 완료로 해석하지 않음 |
+| 공간 확장·작업 분해·공동 검토 | [공간 확장 제안](docs/공간확장_작업분해_공동검토_GitHub_설계제안.md) §1~2, §12 | 공간 §4~7 / 공동 검토 §8 / Work 연결 §9 / 데이터 §10 중 해당 절 | 레이아웃은 §11, GitHub PR·CI·머지 표현은 §14. 현재 구현과 확장 제안을 구분하고 구현 전 승인 범위 확인 |
+| 회사·직원·생활 설정 예시 | [회사 설정집](docs/AI직원_회사_조직_인물_설정집_v1.0.pdf) 목차 p.2와 목표 p.3 | 회사·조직 p.3~9 / 관계·기억 p.10~18 / 직원 프로필 p.19~28 중 필요한 쪽 | 생활·갈등 예시 p.29~33, 로컬 활동·데이터·지침 p.34~38. 가상 설정을 실제 경험·권한으로 쓰지 않음 |
+
+## 3. 문서별 역할과 충돌 판단
+
+문서마다 답하는 질문이 다르다. 파일명·수정 시각·문서 길이만으로 우선순위를 정하지 않는다.
+
+| 자료 | 역할·우선하는 영역 | 기본 읽기 범위·생략 조건 |
+| --- | --- | --- |
+| [README.md](README.md) | 실행 방법, 현재 사용법과 지원 경계 | 작업 관련 절만. 명령은 `package.json`, 실제 동작은 코드와 대조 |
+| [PRODUCT.md](PRODUCT.md) | 짧은 제품 배경·원칙 | 제품 목적을 모를 때 읽음. 상세 범위는 관제 계획으로 확인 |
+| [DESIGN.md](DESIGN.md) | 현재 디자인 토큰·컴포넌트 규칙 | UI 작업에만 관련 절과 토큰. 시각 방향의 근거는 레퍼런스 §5~7 |
+| [docs/README.md](docs/README.md) | 기존 문서 우선순위 안내 | 전체 보고서 일괄 읽기 지시로 해석하지 않고 아래 우선순위 확인에 사용 |
+| [관찰기_확정범위_Claude_휴대폰_로드맵.md](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) | 현재 사용자 결정과 범위. 제품 범위 충돌 시 우선 | 기본 범위와 후속 범위만 먼저. Claude·휴대폰 로드맵은 관련 작업에만 |
+| [아이소메트릭_화면_공간_행동_기준.md](docs/아이소메트릭_화면_공간_행동_기준.md) | 밝은 아이소메트릭 화면·방·행동 기준 | §5~7. 외부 레포 비교가 필요할 때만 §9~11 |
+| [이벤트_복구_실행관리_설계제안.md](docs/이벤트_복구_실행관리_설계제안.md) | 증거·이벤트·중복·복구 설계 원칙, 향후 실행형 제안 | 이벤트 §6, 복구 §12, 운영 경계 §14. Task/Run/Approval/Scheduler 전체를 현재 범위로 가져오지 않음 |
+| [구현_검증이력_관찰한계.md](docs/구현_검증이력_관찰한계.md) | 기능별 구현·검증 이력과 한계 | 증상·기능명으로 해당 절 선택. 날짜·검증 범위를 함께 확인. 문서 위치만으로 최신 여부를 판단하지 않음 |
+| [렌더링_실행관리_협업_구조조사.md](docs/렌더링_실행관리_협업_구조조사.md) | 초기 심층 조사·렌더러·맵·실행형 확장 참고 | 렌더링 §4, 협업 §9, worktree §10, 에셋 §12. 현재 구현 수정에는 보통 생략 |
+| [공개구현_비교_초기설계_조사.md](docs/공개구현_비교_초기설계_조사.md) | 초기 대안·레포·픽셀 렌더러·자산 조사 | 비교 §3, 렌더러 §10, 자산 §11만 필요할 때. 현재 시각 기준을 덮어쓰지 않음 |
+| [동물직원_미니어처사무실_디자인제안.md](docs/동물직원_미니어처사무실_디자인제안.md) | 후속 캐릭터·따뜻한 사무실 개선 제안 | `권장 캐릭터 방향`, `권장 사무실 방향`, `제작 방식과 적용 순서`. 확정 디자인 규칙 아님 |
+| [공간확장_작업분해_공동검토_GitHub_설계제안.md](docs/공간확장_작업분해_공동검토_GitHub_설계제안.md) | 공간 추가·작업 분해·공동 검토·Work 연결·GitHub PR/CI/머지의 확장 제안 | §1~2와 §12로 범위 파악 후 해당 절만. GitHub는 §14. 확정 범위 변경이나 구현 완료 문서 아님 |
+| [AI직원_로컬LLM_Codex_분담설계_조사.md](docs/AI직원_로컬LLM_Codex_분담설계_조사.md) | 향후 로컬 모델·Codex 분담 조사와 설계 제안 | §01~04로 개념 파악 후 작업별 묶음. 모델 설치·속도·실행 연동 완료의 근거 아님 |
+| [AI직원_성격_관계_기억_연구설계.md](docs/AI직원_성격_관계_기억_연구설계.md) | 향후 직원 인격·관계·기억·평가 연구와 설계 제안 | 위 작업 표의 필요한 절만. `연구 확인`·`설계 제안`·`예시` 구분 유지 |
+| [사무실_화면콘셉트_3종_모의데이터.html](docs/사무실_화면콘셉트_3종_모의데이터.html) | 초기 화면 콘셉트 HTML | 시각 대안 검토에만. 실제 앱·실제 활동 검증 근거로 사용하지 않음 |
+| [AI직원_회사_조직_인물_설정집_v1.0.pdf](docs/AI직원_회사_조직_인물_설정집_v1.0.pdf) | AI 직원 회사 설정집: YBH Works의 회사 문화·가상 직원 10명·관계·기억·생활·데이터 예시 | 42쪽. 목차 p.2에서 필요한 쪽 선택. 기술 연구 보고서와 구분하며 가상 경력·수치를 실측으로 해석하지 않음 |
+
+**충돌 시:** 현재 사용자 지시와 적용 지침을 우선한다. 제품 범위는 관제 계획, 시각 방향은 레퍼런스, 현재 타입·API·실행 방법은 실제 코드·설정과 루트 README를 기준으로 한다. 검증 이력은 그 당시 확인한 범위이며 현재 서버 가동·현재 테스트 통과의 증거가 아니다. 제안과 구현이 다르면 차이를 보고하고 승인된 범위를 임의로 넓히지 않는다.
+
+확인된 시점 차이: 관제 계획의 Claude 로드맵에는 어댑터 미구현 설명이 있지만 현재 README와 `server/claude.ts`에는 JSONL 관찰 구현이 있다. Work 역시 실행 이벤트 미지원과 `server/work.ts`의 대화 목록 조회를 구분해야 한다.
+
+## 4. 코드·설정·검증 자료 지도
+
+| 경로 | 찾을 내용 | 읽을 단위 |
+| --- | --- | --- |
+| `server/` | 제공자별 입력 → 정규화·상태 → 저장 → HTTP/SSE | 작업 표의 모듈과 직접 호출·참조하는 계약부터 |
+| [shared/contracts.ts](shared/contracts.ts) | Activity, Phase, Observation, Session, Snapshot 등 현재 공통 타입 | 변경 대상 타입과 생산·소비 경로 |
+| `src/` | `App.tsx` 탐색·상세·SSE, `Office.tsx` Canvas, `office-state.ts` 표시·모션, `style.css` 스타일 | 수정 대상 화면·상태 함수부터 |
+| [config/projects.json](config/projects.json) | 프로젝트 경로·층·관찰 설정·Work 프로젝트 연결 | 필요한 프로젝트와 observer 설정 |
+| `tests/` | 모듈별 회귀 사례 | 관련 테스트부터. 전체 검증 명령은 `package.json`과 README |
+| [scripts/inspect-runtime.mjs](scripts/inspect-runtime.mjs) | 로컬 rollout 표본의 형식·키 점검 | 이벤트 형식 진단이 필요할 때만 스크립트 내용을 먼저 확인 |
+| [scripts/observe-live.mjs](scripts/observe-live.mjs) | 기존 검증 세션의 snapshot 관측 | `output/live-probe/session.json`에 의존하는 과거 검증 보조 스크립트 |
+| [scripts/live-probe.mjs](scripts/live-probe.mjs) | 실제 Codex 실행·재개를 만드는 검증 | 실행 전 권한·작업 경로·비용 확인 필요. 일반 문서 확인이나 기본 테스트로 실행하지 않음 |
+| `output/` | 기능별 JSON·스크린샷 등 로컬 검증 증거, Git 제외 | 구현 현황이 지목한 결과만. 다른 checkout에는 없을 수 있음 |
+| `.office/` | 관찰 SQLite 등 런타임 데이터, Git 제외 | 저장·복구 진단 때만. 일반 자료 탐색 대상에서 제외 |
+| `.impeccable/` | 디자인 도구 설정·sidecar | 디자인 도구·토큰 정합성 작업에만 |
+| `.claude/settings.local.json` | 로컬 도구 설정 | 해당 설정 자체를 다룰 때만. 프로젝트 공통 기준으로 일반화하지 않음 |
+
+`node_modules/`, `dist/`, `yarn.lock`, `.git/`, `.playwright-cli/`는 일반 자료 읽기에서 제외한다. 의존성·빌드 산출물·Git 이력·브라우저 진단 자체가 작업 대상일 때만 필요한 파일을 확인한다.
+
+## 5. 검색·인계·유지 규칙
+
+PowerShell의 경로 glob 대신 rg의 파일 필터를 사용한다.
+
+```powershell
+# 전체 본문 대신 제목과 관련 위치부터 찾기
+rg -n '^#{1,4} ' docs -g '*.md'
+rg -n 'SSE|재연결|중복' docs/구현_검증이력_관찰한계.md server/store.ts server/index.ts
+rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
+```
+
+- 위 검색은 후보 위치를 고르는 용도다. 실제 판단 전에는 해당 절·함수의 조건과 예외까지 읽는다.
+- 외부 링크는 조사 당시 출처다. 현재 버전·가격·정책·호환성 판단이 필요할 때만 공식 원문을 새로 확인한다.
+- 새 문서·모듈 추가, 문서 제목·절 변경, 제안의 승인·구현 전환 시 해당 작업 행과 자료 역할을 함께 갱신한다.
+- 파일명이나 섹션이 없으면 추측하지 말고 `rg --files`와 제목 검색으로 위치를 확인한다.
+- 인계 예: `작업: Work 표시 수정 / 읽음: README의 Work 구분, server/work.ts, tests/work.test.ts / 확인: 목록 메타데이터만 제공 / 미확인: 실제 실행 이벤트 / 확장 조건: 실행 이벤트 연결 요청 시 별도 계약 검토`.
+
+
+## 공간 확장 구현 — 2026-10-21
+
+사용자가 v2 공간 확장 보고서를 읽고 진행하도록 요청하여, 실험실·검사실 → 수동 작업 카드 → 버전별 검토 의뢰함/공동 미팅룸 → 제작 스튜디오를 구현했다. 통합된 [공간 확장 제안](docs/공간확장_작업분해_공동검토_GitHub_설계제안.md)의 향후 실행형·자동 이벤트 연결·인격 기능까지 구현한 것은 아니다.
+
+최소 읽기: README의 `공간 확장과 수동 작업 보드` → `shared/contracts.ts`의 WorkStage/OfficeTask/Collaboration → `server/board.ts`, `server/store.ts`, `server/index.ts` → `src/rooms.ts`, `src/Office.tsx`, `src/TaskBoard.tsx`, `src/App.tsx` → `tests/expansion.test.ts`. 명령 목적 추출 변경 때는 `server/work-detail.ts`, `server/normalize.ts`도 확인한다. 실제 검증은 `docs/구현_검증이력_관찰한계.md`의 `공간 확장·수동 작업·검토 인계`를 참조한다.
