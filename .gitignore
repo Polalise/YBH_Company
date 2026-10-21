@@ -6,3 +6,4 @@ output/
 .impeccable/mocks/
 .playwright-cli/
 .impeccable/hook.cache.json
+.impeccable/review/

@@ -1,6 +1,7 @@
 import type { Session } from '../shared/contracts.ts';
 
 export function recentActivity(session:Session,now=Date.now()){
+  if(session.provider==='work')return false;
   const age=now-Date.parse(session.lastEventAt);return age>=0&&age<120000;
 }
 export function visibleSessions(sessions:Session[],selected:string|null,now=Date.now()){
