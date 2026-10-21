@@ -11,7 +11,7 @@ import { ClaudeSource,normalizeClaude } from './claude.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 export class Collector {
   registry:Registry; sessions=new Map<string,Session>();tailers=new Map<string,JsonlTailer>();
-  observer:Snapshot['observer'];private discovery=0;private running=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
+  observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
@@ -69,7 +69,9 @@ export class Collector {
     this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file))this.tailers.delete(file);this.observer.files=this.tailers.size;
   }
   private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
-  async poll(){if(this.running)return;this.running=true;try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
+  // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
+  async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
+  private async cycle(){try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
       let retry:string|undefined;
       for(const [file,tailer]of this.tailers){try{await tailer.poll();}catch(error){
         // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
@@ -78,8 +80,9 @@ export class Collector {
       }}
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
-    }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.running=false;this.changed();}}
-  async start(){await this.poll();this.timer=setInterval(()=>void this.poll(),this.config.observer.pollMs);}
-  stop(){if(this.timer)clearInterval(this.timer);}
+    }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{try{this.changed();}catch(error){console.error('[office] change listener failed',error);}}}
+  async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
+  // Resolves once any in-flight poll is done, so the caller can close the store safely.
+  async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
   snapshot():Snapshot{const sessions=[...this.sessions.values()].filter(s=>this.selected.has(s.id)).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer}};}
 }

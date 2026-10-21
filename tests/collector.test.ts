@@ -61,6 +61,27 @@ test('a record with several events retries only the unsaved ones and does not re
     assert.deepEqual(Object.keys(snapshot.sessions[0].activeTools),['a','b']);assert.equal(snapshot.sessions[0].activity,'editing');
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
+test('a throwing change listener never rejects a poll, and stop waits for the in-flight poll before the store may close',async t=>{
+  const logged=t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(path.join(tmpdir(),'office-lifecycle-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
+  try{
+    const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+    await writeFile(path.join(dir,'rollout-nest.jsonl'),[{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}}].map(r=>JSON.stringify(r)).join('\n')+'\n');
+    store=new Store(path.join(root,'state.sqlite'));let changes=0;
+    const collector=new Collector(config,store,()=>{changes++;throw new Error('broadcast failed');},home,path.join(root,'claude'));
+    await assert.doesNotReject(collector.poll());assert.equal(changes,1);assert.equal(collector.snapshot().observer.status,'watching');assert.equal(collector.snapshot().lastSeq,1);
+    await assert.doesNotReject(collector.poll());assert.equal(changes,2);
+    assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] change listener failed').length,2);
+    // stop() must not resolve while a poll is still reading files and writing the store.
+    await appendFile(path.join(dir,'rollout-nest.jsonl'),JSON.stringify({type:'event_msg',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'task_complete'}})+'\n');
+    const polling=collector.poll();await collector.stop();
+    assert.equal(changes,3);assert.equal(collector.snapshot().lastSeq,2);await polling;
+    // After stop nothing polls again, so closing the store is safe.
+    await collector.poll();assert.equal(changes,3);
+    store.close();store=undefined;
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
 test('latest explicit folder maps resumed segments once and settings changes do not create activity',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-moved-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
   try{
