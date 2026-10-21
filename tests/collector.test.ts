@@ -15,6 +15,52 @@ test('same observer connects Nest then Loop, receives new activity and restarts 
     store.close();store=new Store(path.join(root,'state.sqlite'));const second=new Collector(config,store,()=>{},home,path.join(root,'claude'));await second.poll();assert.equal(second.snapshot().lastSeq,initialSeq+1);assert.equal(second.snapshot().sessions.find(s=>s.id==='nest')?.phase,'returned');assert.ok(second.snapshot().events.some(e=>e.projectId==='loop'));assert.ok(second.snapshot().events.some(e=>e.projectId==='nest'));
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
+test('a failed event write is retried on the next poll without loss, duplicates, parse errors or a lingering error',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-retry-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
+  try{
+    const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+    const file=path.join(dir,'rollout-nest.jsonl');
+    await writeFile(file,[{type:'session_meta',payload:{id:'nest',cwd:checkout,cli_version:'fixture',timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started',turn_id:'t'}},{type:'event_msg',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'c',command:'rg harmless',exit_code:0}}}].map(r=>JSON.stringify(r)).join('\n')+'\n');
+    store=new Store(path.join(root,'state.sqlite'));
+    const append=store.append.bind(store);let failures=1;
+    store.append=(event,session)=>{if(failures-->0)throw new Error('database is locked');return append(event,session);};
+    const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+    await collector.poll();let snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.status,'error');assert.equal(snapshot.observer.error,'일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.');
+    assert.equal(snapshot.observer.parseErrors,0);assert.equal(snapshot.lastSeq,0);assert.equal(store.after(0).length,0);assert.equal(collector.tailers.size,1);
+    await collector.poll();snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);assert.equal(snapshot.observer.parseErrors,0);
+    assert.deepEqual(store.after(0).map(e=>[e.kind,e.evidence.historical]),[['turn.started',true],['tool.completed',true]]);
+    assert.equal(snapshot.sessions[0].phase,'active');const seq=snapshot.lastSeq;
+    await collector.poll();assert.equal(collector.snapshot().lastSeq,seq);
+    // A failure part-way through new records keeps the stored prefix and retries only what is missing.
+    await appendFile(file,[{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'turn_aborted'}},{type:'event_msg',timestamp:'2026-10-20T00:00:04.000Z',payload:{type:'task_started',turn_id:'u'}}].map(r=>JSON.stringify(r)).join('\n')+'\n');
+    let calls=0;store.append=(event,session)=>{if(++calls===2)throw new Error('disk I/O error');return append(event,session);};
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(collector.snapshot().lastSeq,seq+1);assert.equal(collector.snapshot().sessions[0].phase,'interrupted');
+    await collector.poll();snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.lastSeq,seq+2);assert.equal(snapshot.sessions[0].phase,'active');
+    assert.deepEqual(store.after(seq).map(e=>[e.kind,e.evidence.historical]),[['turn.interrupted',false],['turn.started',false]]);
+    assert.equal(snapshot.observer.parseErrors,0);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('a record with several events retries only the unsaved ones and does not reduce stored ones twice',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-retry-claude-')),claude=path.join(root,'claude'),checkout=path.join(root,'office');let store:Store|undefined;
+  try{
+    const project=path.join(claude,'projects','encoded');await mkdir(project,{recursive:true});await mkdir(checkout,{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:2,maxInitialBytes:200000}};
+    const row=(type:string,content:unknown,time:string,stop_reason?:string)=>({cwd:checkout,sessionId:'s',version:'fixture',type,timestamp:`2026-10-20T00:00:${time}Z`,message:{content,stop_reason}});
+    await writeFile(path.join(project,'s.jsonl'),[row('user','PRIVATE','00'),row('assistant',[{type:'tool_use',name:'Read',id:'a',input:{file_path:path.join(checkout,'a.ts')}},{type:'tool_use',name:'Edit',id:'b',input:{file_path:path.join(checkout,'b.ts')}}],'01','tool_use')].map(r=>JSON.stringify(r)).join('\n')+'\n');
+    store=new Store(path.join(root,'state.sqlite'));const append=store.append.bind(store);let calls=0;
+    store.append=(event,session)=>{if(++calls===3)throw new Error('database is locked');return append(event,session);};
+    const collector=new Collector(config,store,()=>{},path.join(root,'absent'),claude);
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(store.after(0).length,2);assert.deepEqual(Object.keys(collector.snapshot().sessions[0].activeTools),['a']);
+    await collector.poll();const snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.parseErrors,0);
+    const rows=store.after(0);assert.deepEqual(rows.map(e=>e.kind),['turn.started','tool.started','tool.started']);assert.equal(new Set(rows.map(e=>e.key)).size,3);
+    assert.deepEqual(Object.keys(snapshot.sessions[0].activeTools),['a','b']);assert.equal(snapshot.sessions[0].activity,'editing');
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
 test('latest explicit folder maps resumed segments once and settings changes do not create activity',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-moved-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
   try{

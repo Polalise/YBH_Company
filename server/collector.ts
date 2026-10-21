@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import type { OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
-import { JsonlTailer } from './tailer.ts';
+import { JsonlTailer,RecordHandlerError } from './tailer.ts';
 import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
@@ -14,6 +14,8 @@ export class Collector {
   observer:Snapshot['observer'];private discovery=0;private running=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
+  // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
+  private discoveryError?:string;private retryError?:string;
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);for(const s of store.sessions())if(config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
@@ -44,7 +46,7 @@ export class Collector {
     const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')errors.push('Codex 기록 접근 실패');return [] as string[];});
     for(const file of files){const c=await this.metadata(file).catch(()=>undefined);if(c)candidates.push(c);}
     candidates.push(...await this.claude.discover().catch(()=>{errors.push('Claude Code 기록 접근 실패');return [];}));
-    this.observer.error=errors.length?errors.join(' · '):undefined;
+    this.discoveryError=errors.length?errors.join(' · '):undefined;this.syncError();
     for(const file of this.metadataCache.keys())if(!files.includes(file))this.metadataCache.delete(file);
     const groups=new Map<string,Candidate[]>();for(const c of candidates){const group=groups.get(c.meta.id)||[];group.push(c);groups.set(c.meta.id,group);}
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>();
@@ -66,9 +68,17 @@ export class Collector {
     }
     this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file))this.tailers.delete(file);this.observer.files=this.tailers.size;
   }
-  async poll(){if(this.running)return;this.running=true;try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}for(const [file,tailer]of this.tailers){try{await tailer.poll();}catch{this.tailers.delete(file);this.observer.error='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';}}
+  private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
+  async poll(){if(this.running)return;this.running=true;try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
+      let retry:string|undefined;
+      for(const [file,tailer]of this.tailers){try{await tailer.poll();}catch(error){
+        // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
+        if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';continue;}
+        this.tailers.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
+      }}
+      this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
-    }catch{this.observer.status='error';this.observer.error='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';}finally{this.running=false;this.changed();}}
+    }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.running=false;this.changed();}}
   async start(){await this.poll();this.timer=setInterval(()=>void this.poll(),this.config.observer.pollMs);}
   stop(){if(this.timer)clearInterval(this.timer);}
   snapshot():Snapshot{const sessions=[...this.sessions.values()].filter(s=>this.selected.has(s.id)).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer}};}
