@@ -9,7 +9,8 @@ export class JsonlTailer {
   async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
     const changed=this.generation&&(identity!==this.generation||s.size<this.offset||(this.anchor.length>0&&!head.subarray(0,this.anchor.length).equals(this.anchor)));
-    if(changed){this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;this.onReset();}
+    // Reset only after the handler succeeds; otherwise the unchanged state re-detects the replacement and retries it next poll.
+    if(changed){try{this.onReset();}catch(error){throw new RecordHandlerError(this.offset,error);}this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;}
     // Lines already in the file when a generation starts are history, however many polls the catch-up takes.
     if(!this.generation||changed){this.generation=identity;this.anchor=head;this.offset=Math.max(0,s.size-this.maxInitialBytes);this.skipping=this.offset>0;this.historicalUntil=s.size;}
     // Catch-up is bounded per poll; reads preserve byte offsets and unfinished UTF-8 lines.

@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Collector } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
-import type { OfficeConfig } from '../shared/contracts.ts';
+import { normalize } from '../server/normalize.ts';
+import type { OfficeConfig,Session } from '../shared/contracts.ts';
 test('same observer connects Nest then Loop, receives new activity and restarts without duplicates or phantom projects',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-integration-'));const home=path.join(root,'codex');const dir=path.join(home,'sessions','2026','10','20');let store:Store|undefined;
   try{await mkdir(dir,{recursive:true});const config:OfficeConfig={workspaceRoot:root,projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
@@ -15,20 +16,25 @@ test('same observer connects Nest then Loop, receives new activity and restarts 
     store.close();store=new Store(path.join(root,'state.sqlite'));const second=new Collector(config,store,()=>{},home,path.join(root,'claude'));await second.poll();assert.equal(second.snapshot().lastSeq,initialSeq+1);assert.equal(second.snapshot().sessions.find(s=>s.id==='nest')?.phase,'returned');assert.ok(second.snapshot().events.some(e=>e.projectId==='loop'));assert.ok(second.snapshot().events.some(e=>e.projectId==='nest'));
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
-test('a failed event write is retried on the next poll without loss, duplicates, parse errors or a lingering error',async()=>{
+test('a failed event write is retried on the next poll without loss, duplicates, parse errors or a lingering error',async t=>{
+  const logged=t.mock.method(console,'error',()=>{}),retries=()=>logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry');
   const root=await mkdtemp(path.join(tmpdir(),'office-retry-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
   try{
     const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
     const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
     const file=path.join(dir,'rollout-nest.jsonl');
-    await writeFile(file,[{type:'session_meta',payload:{id:'nest',cwd:checkout,cli_version:'fixture',timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started',turn_id:'t'}},{type:'event_msg',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'c',command:'rg harmless',exit_code:0}}}].map(r=>JSON.stringify(r)).join('\n')+'\n');
+    const meta=JSON.stringify({type:'session_meta',payload:{id:'nest',cwd:checkout,cli_version:'fixture',timestamp:'2026-10-20T00:00:00.000Z'}})+'\n';
+    await writeFile(file,meta+[{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started',turn_id:'t'}},{type:'event_msg',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'c',command:'rg harmless',exit_code:0}}}].map(r=>JSON.stringify(r)).join('\n')+'\n');
     store=new Store(path.join(root,'state.sqlite'));
-    const append=store.append.bind(store);let failures=1;
+    const append=store.append.bind(store);let failures=2;
     store.append=(event,session)=>{if(failures-->0)throw new Error('database is locked');return append(event,session);};
     const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
     await collector.poll();let snapshot=collector.snapshot();
     assert.equal(snapshot.observer.status,'error');assert.equal(snapshot.observer.error,'일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.');
     assert.equal(snapshot.observer.parseErrors,0);assert.equal(snapshot.lastSeq,0);assert.equal(store.after(0).length,0);assert.equal(collector.tailers.size,1);
+    // A line stuck across polls logs its cause once, not on every poll.
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(retries().length,1);
+    assert.deepEqual(retries()[0].arguments.slice(1,3),[file,Buffer.byteLength(meta)]);assert.match(String((retries()[0].arguments[3] as Error).message),/database is locked/);
     await collector.poll();snapshot=collector.snapshot();
     assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);assert.equal(snapshot.observer.parseErrors,0);
     assert.deepEqual(store.after(0).map(e=>[e.kind,e.evidence.historical]),[['turn.started',true],['tool.completed',true]]);
@@ -41,10 +47,11 @@ test('a failed event write is retried on the next poll without loss, duplicates,
     await collector.poll();snapshot=collector.snapshot();
     assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.lastSeq,seq+2);assert.equal(snapshot.sessions[0].phase,'active');
     assert.deepEqual(store.after(seq).map(e=>[e.kind,e.evidence.historical]),[['turn.interrupted',false],['turn.started',false]]);
-    assert.equal(snapshot.observer.parseErrors,0);
+    assert.equal(snapshot.observer.parseErrors,0);assert.equal(retries().length,2);
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
-test('a record with several events retries only the unsaved ones and does not reduce stored ones twice',async()=>{
+test('a record with several events retries only the unsaved ones and does not reduce stored ones twice',async t=>{
+  t.mock.method(console,'error',()=>{});
   const root=await mkdtemp(path.join(tmpdir(),'office-retry-claude-')),claude=path.join(root,'claude'),checkout=path.join(root,'office');let store:Store|undefined;
   try{
     const project=path.join(claude,'projects','encoded');await mkdir(project,{recursive:true});await mkdir(checkout,{recursive:true});
@@ -59,6 +66,62 @@ test('a record with several events retries only the unsaved ones and does not re
     assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.parseErrors,0);
     const rows=store.after(0);assert.deepEqual(rows.map(e=>e.kind),['turn.started','tool.started','tool.started']);assert.equal(new Set(rows.map(e=>e.key)).size,3);
     assert.deepEqual(Object.keys(snapshot.sessions[0].activeTools),['a','b']);assert.equal(snapshot.sessions[0].activity,'editing');
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('a Codex record the normalizer rejects is a parse error and never blocks the records after it, even after restart',async t=>{
+  const logged=t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(path.join(tmpdir(),'office-poison-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
+  try{
+    const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+    const nullArguments={type:'response_item',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'function_call',name:'shell',arguments:'null',call_id:'x'}};
+    const nullParsedCommand={type:'event_msg',timestamp:'2026-10-20T00:00:04.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',parsed_cmd:[null],exit_code:0}}};
+    // Precondition: today's normalizer throws on both. If normalize.ts gains null guards, choose another record it rejects.
+    const probe:Session={id:'nest',projectId:'nest',checkout,version:'fixture',phase:'active',activity:'neutral',summary:'',lastEventAt:'2026-10-20T00:00:00.000Z',lastObservedAt:'2026-10-20T00:00:00.000Z',activeTools:{}};
+    for(const record of [nullArguments,nullParsedCommand])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
+    const file=path.join(dir,'rollout-nest.jsonl'),lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
+    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},nullArguments,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
+    store=new Store(path.join(root,'state.sqlite'));
+    let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+    await collector.poll();let snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);
+    assert.equal(snapshot.sessions[0].phase,'returned');assert.deepEqual(store.after(0).map(e=>e.kind),['turn.started','turn.returned']);
+    await appendFile(file,lines([nullParsedCommand,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
+    await collector.poll();snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.sessions[0].phase,'active');const seq=snapshot.lastSeq;
+    // Replaying the same window after a restart skips them again instead of parking on them.
+    collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.lastSeq,seq);assert.equal(snapshot.sessions[0].phase,'active');
+    assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry').length,0);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('Claude records whose normalizing or reducing throws are skipped as parse errors rather than retried',async t=>{
+  const logged=t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(path.join(tmpdir(),'office-poison-claude-')),claude=path.join(root,'claude'),checkout=path.join(root,'office');let store:Store|undefined;
+  try{
+    const project=path.join(claude,'projects','encoded');await mkdir(project,{recursive:true});await mkdir(checkout,{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:2,maxInitialBytes:200000}};
+    const row=(type:string,content:unknown,time:string,stop_reason?:string)=>({cwd:checkout,sessionId:'s',version:'fixture',type,timestamp:`2026-10-20T00:00:${time}Z`,message:{content,stop_reason}});
+    const file=path.join(project,'s.jsonl'),lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
+    await writeFile(file,lines([row('user','PRIVATE','00')]));
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},path.join(root,'absent'),claude);
+    await collector.poll();assert.equal(collector.snapshot().sessions[0].phase,'active');const id='claude:s',healthy=collector.sessions.get(id)!;
+    // normalizeClaude: no natural record makes it throw, so a corrupt in-memory checkout makes its file-target path.relative call throw a TypeError.
+    collector.sessions.set(id,{...healthy,checkout:undefined as unknown as string});
+    await appendFile(file,lines([row('assistant',[{type:'tool_use',name:'Read',id:'a',input:{file_path:path.join(checkout,'a.ts')}}],'01','tool_use'),row('assistant',[{type:'text',text:'PRIVATE'}],'02','end_turn')]));
+    await collector.poll();let snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.sessions[0].phase,'returned');
+    assert.deepEqual(store.after(0).map(e=>e.kind),['turn.started','turn.returned']);
+    collector.sessions.set(id,{...collector.sessions.get(id)!,checkout:healthy.checkout});
+    // reduce: the first state read throws once, so only that event is skipped and the next event of the same record still applies.
+    let thrown=false;const session=collector.sessions.get(id)!;
+    collector.sessions.set(id,new Proxy(session,{get(target,key,receiver){if(key==='lastEventAt'&&!thrown){thrown=true;throw new Error('unreadable state');}return Reflect.get(target,key,receiver);}}));
+    await appendFile(file,lines([row('assistant',[{type:'tool_use',name:'TodoWrite',id:'c',input:{todos:[]}},{type:'tool_use',name:'TodoWrite',id:'d',input:{todos:[]}}],'03','tool_use')]));
+    await collector.poll();snapshot=collector.snapshot();
+    assert.ok(thrown);assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');
+    assert.deepEqual(store.after(0).map(e=>[e.kind,e.toolId]),[['turn.started',undefined],['turn.returned',undefined],['tool.started','d']]);
+    assert.deepEqual(Object.keys(snapshot.sessions[0].activeTools),['d']);
+    assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry').length,0);
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
 test('a throwing change listener never rejects a poll, and stop waits for the in-flight poll before the store may close',async t=>{

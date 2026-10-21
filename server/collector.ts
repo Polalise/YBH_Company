@@ -2,7 +2,7 @@ import { readdir,open,stat } from 'node:fs/promises';
 import { basename,join } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
-import type { OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
+import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
 import { JsonlTailer,RecordHandlerError } from './tailer.ts';
@@ -16,6 +16,8 @@ export class Collector {
   private claude:ClaudeSource;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
   private discoveryError?:string;private retryError?:string;
+  // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
+  private retryLogged=new Map<string,number>();
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);for(const s of store.sessions())if(config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
@@ -57,26 +59,34 @@ export class Collector {
       const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);
       if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,(record,offset,generation,historical)=>{
-        const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
-        const events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
+        // Normalizing and reducing are deterministic: a record they reject would fail on every retry, so it is a parse error and is skipped.
+        let events:Observation[];
+        try{
+          const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
+          events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
+        }catch{this.observer.parseErrors++;return;}
         for(const event of events){const current=this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        const next=reduce(current,event);if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
+        let next:Session;try{next=reduce(current,event);}catch{this.observer.parseErrors++;continue;}
+        // Only the database write may throw out of here, so the tailer rewinds and retries it.
+        if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
       },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.sessions.set(id,next);this.store.save(next);}));
       }
     }
-    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file))this.tailers.delete(file);this.observer.files=this.tailers.size;
+    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);}this.observer.files=this.tailers.size;
   }
   private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
   // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
   async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
   private async cycle(){try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
       let retry:string|undefined;
-      for(const [file,tailer]of this.tailers){try{await tailer.poll();}catch(error){
+      for(const [file,tailer]of this.tailers){try{await tailer.poll();this.retryLogged.delete(file);}catch(error){
         // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
-        if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';continue;}
-        this.tailers.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
+        if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';
+          if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,error.cause);}
+          continue;}
+        this.tailers.delete(file);this.retryLogged.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
       }}
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();

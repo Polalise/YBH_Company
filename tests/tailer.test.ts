@@ -51,6 +51,16 @@ test('retry after a bounded start does not skip the rewound line, and malformed 
   assert.deepEqual(r.delivered.map(d=>d.n),[2,3,4]);assert.equal(r.errors(),1);assert.ok(r.delivered.every(d=>d.historical));
 }));
 
+test('a failing reset handler leaves the tailer unchanged so the replacement is detected and reset again next poll',async()=>withDir(async dir=>{
+  const file=path.join(dir,'events.jsonl');await writeFile(file,line(1)+line(2));
+  let failures=1,resets=0;const r=recorder([]);
+  const t=new JsonlTailer(file,10000,r.onRecord,r.onError,()=>{if(failures-->0)throw new Error('save failed');resets++;});
+  await t.poll();const offset=t.offset;assert.deepEqual(r.delivered.map(d=>d.n),[1,2]);
+  await writeFile(file,line(3));
+  await assert.rejects(t.poll(),RecordHandlerError);assert.equal(resets,0);assert.equal(t.offset,offset);assert.equal(r.delivered.length,2);
+  await t.poll();assert.equal(resets,1);assert.deepEqual(r.delivered.at(-1),{n:3,offset:0,historical:true});assert.equal(r.errors(),0);
+}));
+
 test('initial catch-up split across bounded polls stays historical; later appends are new',async()=>withDir(async dir=>{
   // Over 4 MiB so the initial window needs more than one poll.
   const file=path.join(dir,'events.jsonl'),rows=Array.from({length:5200},(_,i)=>line(i,1000));await writeFile(file,rows.join(''));
