@@ -1,0 +1,68 @@
+import type { Activity, Observation, Session } from '../shared/contracts.ts';
+import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from './work-detail.ts';
+type Json=Record<string,any>;
+export function classify(name:string,command=''):Activity {
+  const n=name.toLowerCase();
+  if(/request_user_input|ask_user|elicitation/.test(n))return 'input';
+  if(/apply_patch|filechange|write_file|edit_file|replace_file/.test(n))return 'editing';
+  if(/update_plan|todo_write/.test(n))return 'planning';
+  if(/read_file|list_dir|search_files|read_resource/.test(n))return 'reading';
+  if(/web.*search|web.*fetch|web.*run|query_docs|fetch.*docs|search.*web/.test(n))return 'searching';
+  if(/exec_command|commandexecution|shell|bash/.test(n)){
+    // Deliberately conservative: compound/unknown commands stay in the server room.
+    if(!/[;&|\n\r`$<>]/.test(command)&&/^\s*(rg\b|cat\b|type\b|ls\b|pwd\b|Get-Content\b|Get-ChildItem\b)/i.test(command))return 'reading';return 'executing';
+  }
+  return 'neutral';
+}
+const safeTool=(v:unknown)=>typeof v==='string'?v.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100):'unknown';
+function args(value:unknown):Json{if(value&&typeof value==='object')return value as Json;try{return JSON.parse(typeof value==='string'?value:'{}');}catch{return {};}}
+export function commandText(item:Json):string {
+  if(Array.isArray(item.parsed_cmd)&&item.parsed_cmd.length&&item.parsed_cmd.every((c:Json)=>typeof c.cmd==='string'))return item.parsed_cmd.map((c:Json)=>c.cmd).join('; ');
+  if(typeof item.command==='string')return item.command;
+  if(Array.isArray(item.command)&&item.command.every((v:unknown)=>typeof v==='string')){
+    const argv=item.command as string[];const executable=argv[0]?.split(/[\\/]/).at(-1)?.toLowerCase();
+    if(['pwsh.exe','powershell.exe','pwsh','powershell','sh','bash','zsh'].includes(executable||'')){
+      const flag=argv.findIndex(v=>['-command','-c','-lc'].includes(v.toLowerCase()));if(flag>=0&&flag===argv.length-2)return argv[flag+1];
+    }
+    return argv.join(' ');
+  }return '';
+}
+export function normalize(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation|undefined {
+  if(!record||typeof record!=='object')return;const r=record as Json,p=r.payload as Json;if(!p)return;
+  const observedAt=new Date().toISOString();const rawTime=Date.parse(r.timestamp);const occurredAt=Number.isFinite(rawTime)?new Date(rawTime).toISOString():observedAt;
+  const base={key:context.key,sessionId:context.session.id,projectId:context.session.projectId,occurredAt,observedAt,turnId:typeof p.turn_id==='string'?p.turn_id:undefined,evidence:{source:'rollout' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
+  if(r.type==='event_msg'){
+    if(p.type==='task_started')return {...base,kind:'turn.started',activity:'neutral',summary:'요청 처리 시작'};
+    if(p.type==='task_complete')return {...base,kind:'turn.returned',activity:'neutral',summary:'응답 반환 · 업무 검증 여부는 별도'};
+    if(p.type==='turn_aborted')return {...base,kind:'turn.interrupted',activity:'neutral',summary:'턴 중단 기록'};
+    const i=p.item as Json;if(!i||!['item_started','item_completed'].includes(p.type))return;
+    let tool:string,activity:Activity,detail:Observation['detail'];
+    if(i.type==='CommandExecution'){tool='command';activity=classify('CommandExecution',commandText(i));detail=commandDetail(commandText(i),context.session.checkout);}
+    else if(i.type==='FileChange'){tool='apply_patch';activity='editing';detail=patchDetail(i.changes,context.session.checkout);}
+    else if(i.type==='McpToolCall'){tool=safeTool(i.tool);const name=`${safeTool(i.server)}__${tool}`;activity=classify(name);detail=toolDetail(name,args(i.arguments),context.session.checkout);}
+    else if(i.type==='Extension'&&/web|search/i.test(i.kind||'')){tool='web_search';activity='searching';detail=webDetail(i);}
+    else return;
+    const completed=p.type==='item_completed';const failed=i.exit_code!==undefined&&i.exit_code!==null?i.exit_code!==0:/failed|error/i.test(String(i.status))||i.result?.isError===true;
+    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:String(i.id||context.key),activity,detail,outcome:completed?(failed?'failed':(i.exit_code===0||/completed|success/i.test(String(i.status)))?'succeeded':'unknown'):undefined,summary:`${tool} ${completed?(failed?'실패 기록':'결과 수신'):'시작'}`};
+  }
+  if(r.type==='response_item'){
+    if(p.type==='function_call'||p.type==='custom_tool_call'){
+      const tool=safeTool(p.name);if(['exec','wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:String(p.call_id||p.id||context.key),activity:classify(tool,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
+    }
+    if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:String(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
+  }
+}
+export function reduce(session:Session,event:Observation):Session {
+  if(Date.parse(event.occurredAt)<Date.parse(session.lastEventAt))return session;
+  const next={...session,activeTools:{...session.activeTools},lastEventAt:event.occurredAt,lastObservedAt:event.observedAt,summary:event.summary};
+  if(event.kind==='turn.started'){next.phase='active';next.activeTools={};next.activity='neutral';next.lastOutcome=undefined;next.turnId=event.turnId;}
+  if(event.kind==='turn.returned'||event.kind==='turn.interrupted'){next.phase=event.kind==='turn.returned'?'returned':'interrupted';next.activeTools={};next.activity='neutral';}
+  // Claude tool-use records are explicit work, including when a tail starts after the user message.
+  if(event.kind==='tool.started'&&session.provider==='claude')next.phase='active';
+  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId)next.activeTools[event.toolId]=event.activity;next.activity=event.activity;}
+  if(event.kind==='tool.completed'){
+    const previous=event.toolId?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
+    next.lastOutcome=event.outcome;next.activity=Object.values(next.activeTools).at(-1)||previous||event.activity;
+  }
+  return next;
+}

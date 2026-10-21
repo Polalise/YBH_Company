@@ -1,0 +1,75 @@
+import { readdir,open,stat } from 'node:fs/promises';
+import { basename,join } from 'node:path';
+import { homedir } from 'node:os';
+import { createHash } from 'node:crypto';
+import type { OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
+import { Registry } from './registry.ts';
+import { Store } from './store.ts';
+import { JsonlTailer } from './tailer.ts';
+import { normalize,reduce } from './normalize.ts';
+import { ClaudeSource,normalizeClaude } from './claude.ts';
+type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
+export class Collector {
+  registry:Registry; sessions=new Map<string,Session>();tailers=new Map<string,JsonlTailer>();
+  observer:Snapshot['observer'];private discovery=0;private running=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
+  private metadataCache=new Map<string,{identity:string;signature:string;size:number;candidate:Candidate}>();
+  private claude:ClaudeSource;
+  constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
+    this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
+    this.registry=new Registry(config);for(const s of store.sessions())if(config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
+    this.observer={mode:'rollout',status:'starting',files:0,parseErrors:0,unsupported:0,codexHome:'Codex 로컬 세션',scope:'프로젝트별 최근 세션 · 기록 기반 관찰'};
+  }
+  async files(dir:string):Promise<string[]>{const entries=await readdir(dir,{withFileTypes:true});const out:string[]=[];for(const e of entries){if(e.isSymbolicLink())continue;const file=join(dir,e.name);if(e.isDirectory())out.push(...await this.files(file));else if(e.name.startsWith('rollout-')&&e.name.endsWith('.jsonl'))out.push(file);}return out;}
+  async metadata(file:string):Promise<Candidate|undefined>{const f=await open(file,'r');try{
+    const s=await f.stat(),identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`,signature=`${identity}:${s.mtimeMs}:${s.size}`;
+    const cached=this.metadataCache.get(file);if(cached?.signature===signature)return cached.candidate;
+    const read=async(offset:number,length:number)=>{const b=Buffer.alloc(length);const r=await f.read(b,0,length,offset);return b.subarray(0,r.bytesRead).toString('utf8');};
+    const head=await read(0,Math.min(s.size,2*1024*1024)),nl=head.indexOf('\n');if(nl<0)return;
+    const record=JSON.parse(head.slice(0,nl));if(record.type!=='session_meta'||typeof record.payload?.cwd!=='string'||typeof record.payload?.id!=='string')return;
+    const candidate:Candidate=cached?.identity===identity&&s.size>cached.size
+      ?{...cached.candidate,meta:{...cached.candidate.meta},mtime:s.mtimeMs}
+      :{file,meta:{...record.payload},mtime:s.mtimeMs,cwdAt:Date.parse(record.payload.timestamp||record.timestamp)||0};
+    // Only explicit folder metadata changes the mapping; file mtime is not activity.
+    const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
+      const at=Date.parse(r.timestamp);if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
+    }catch{/* Incomplete lines are handled by the tailer, not metadata discovery. */}};
+    head.slice(nl+1,head.lastIndexOf('\n')+1).split('\n').forEach(consider);
+    if(s.size>Buffer.byteLength(head)){
+      const offset=Math.max(0,s.size-this.config.observer.maxInitialBytes),tail=await read(offset,s.size-offset);
+      tail.slice(offset?tail.indexOf('\n')+1:0,tail.lastIndexOf('\n')+1).split('\n').forEach(consider);
+    }
+    this.metadataCache.set(file,{identity,signature,size:s.size,candidate});return candidate;
+  }catch{this.observer.parseErrors++;}finally{await f.close();}}
+  async discover(){await this.registry.refresh();const candidates:Candidate[]=[];const errors:string[]=[];
+    const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')errors.push('Codex 기록 접근 실패');return [] as string[];});
+    for(const file of files){const c=await this.metadata(file).catch(()=>undefined);if(c)candidates.push(c);}
+    candidates.push(...await this.claude.discover().catch(()=>{errors.push('Claude Code 기록 접근 실패');return [];}));
+    this.observer.error=errors.length?errors.join(' · '):undefined;
+    for(const file of this.metadataCache.keys())if(!files.includes(file))this.metadataCache.delete(file);
+    const groups=new Map<string,Candidate[]>();for(const c of candidates){const group=groups.get(c.meta.id)||[];group.push(c);groups.set(c.meta.id,group);}
+    const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>();
+    for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
+      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const quota=`${project?.id}:${c.meta.provider||'codex'}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
+      if(!this.sessions.has(id)){const sub=c.meta.source?.subagent?.thread_spawn||c.meta.source?.subagent||c.meta.thread_source?.subagent?.thread_spawn;const parent=sub?.parent_thread_id||c.meta.parent_thread_id;
+        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:String(c.meta.cli_version||'미제공'),phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:c.meta.timestamp||new Date(c.mtime).toISOString(),lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.sessions.set(id,initial);this.store.save(initial);}
+      const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
+      for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);
+      if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,(record,offset,generation,historical)=>{
+        const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
+        const events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
+        for(const event of events){const current=this.sessions.get(id)!;
+        // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
+        if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
+        const next=reduce(current,event);if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
+      },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.sessions.set(id,next);this.store.save(next);}));
+      }
+    }
+    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file))this.tailers.delete(file);this.observer.files=this.tailers.size;
+  }
+  async poll(){if(this.running)return;this.running=true;try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}for(const [file,tailer]of this.tailers){try{await tailer.poll();}catch{this.tailers.delete(file);this.observer.error='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';}}
+      this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
+    }catch{this.observer.status='error';this.observer.error='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';}finally{this.running=false;this.changed();}}
+  async start(){await this.poll();this.timer=setInterval(()=>void this.poll(),this.config.observer.pollMs);}
+  stop(){if(this.timer)clearInterval(this.timer);}
+  snapshot():Snapshot{const sessions=[...this.sessions.values()].filter(s=>this.selected.has(s.id)).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer}};}
+}

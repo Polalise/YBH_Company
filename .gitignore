@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.office/
+output/
+*.log
+.impeccable/mocks/
+.playwright-cli/
+.impeccable/hook.cache.json

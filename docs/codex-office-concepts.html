@@ -1,0 +1,281 @@
+<div id="codex-office-concepts">
+  <style>
+    #codex-office-concepts { color-scheme: light dark; width:100%; font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif; }
+    #codex-office-concepts * { box-sizing:border-box; }
+    #codex-office-concepts .co-stage { min-height:760px; }
+    #codex-office-concepts .co-app { --co-bg:light-dark(#f5f7fa,#141b26); --co-paper:light-dark(#ffffff,#1d2736); --co-ink:light-dark(#192839,#f2f5fa); --co-muted:light-dark(#59687a,#aab8ca); --co-line:light-dark(#dce3ec,#38465a); --co-blue:light-dark(#347fe0,#83b7ff); --co-soft:light-dark(#eaf3ff,#243c5c); --co-green:light-dark(#216847,#7acba4); --co-orange:light-dark(#8a530a,#f4bf72); --co-red:light-dark(#aa3836,#ffa39d); background:var(--co-bg); color:var(--co-ink); border:1px solid var(--co-line); border-radius:18px; overflow:hidden; min-height:724px; font-size:14px; line-height:1.55; }
+    #codex-office-concepts .co-app button { font:inherit; color:inherit; }
+    #codex-office-concepts .co-app button:disabled { opacity:.5; }
+    #codex-office-concepts .co-top { min-height:66px; display:flex; align-items:center; gap:13px; padding:16px 22px; background:var(--co-paper); border-bottom:1px solid var(--co-line); flex-wrap:wrap; }
+    #codex-office-concepts .co-brand { display:flex; align-items:center; gap:9px; font-size:17px; font-weight:650; letter-spacing:-.6px; }
+    #codex-office-concepts .co-mark { width:28px; height:28px; display:grid; place-items:center; border-radius:8px; color:var(--co-paper); background:var(--co-ink); font-size:16px; }
+    #codex-office-concepts .co-project { margin-left:auto; font-size:13px; color:var(--co-muted); }
+    #codex-office-concepts .co-sim { padding:8px 20px; font-size:12px; font-weight:550; background:light-dark(#fff4da,#3b301c); color:light-dark(#795115,#f1cd8c); border-bottom:1px solid var(--co-line); }
+    #codex-office-concepts .co-eyebrow { font-size:11px; letter-spacing:1.5px; font-weight:650; color:var(--co-muted); }
+    #codex-office-concepts .co-heading { margin:3px 0 0; font-size:22px; letter-spacing:-.8px; font-weight:650; }
+    #codex-office-concepts .co-caption { font-size:12px; color:var(--co-muted); }
+    #codex-office-concepts .co-section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
+    #codex-office-concepts .co-tag { font-size:12px; color:var(--co-blue); background:var(--co-soft); border-radius:6px; padding:4px 8px; white-space:nowrap; }
+    #codex-office-concepts .co-status { display:inline-flex; align-items:center; gap:6px; font-size:12px; white-space:nowrap; color:var(--co-muted); }
+    #codex-office-concepts .co-status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--co-muted); flex:none; }
+    #codex-office-concepts [data-state="editing"] .co-status::before { background:var(--co-blue); }
+    #codex-office-concepts [data-state="testing"] .co-status::before { background:var(--co-green); border-radius:2px; }
+    #codex-office-concepts [data-state="awaiting_approval"] .co-status::before { background:var(--co-orange); border-radius:1px; transform:rotate(45deg); }
+    #codex-office-concepts .co-pick { background:transparent; border:0; padding:0; text-align:left; }
+    #codex-office-concepts .co-inspector { background:var(--co-paper); padding:22px; min-width:0; }
+    #codex-office-concepts .co-person-head { display:flex; align-items:center; gap:10px; margin:13px 0 18px; }
+    #codex-office-concepts .co-face { width:42px; height:42px; display:grid; place-items:center; flex:none; color:var(--co-blue); background:var(--co-soft); border-radius:12px; font-size:16px; font-weight:650; }
+    #codex-office-concepts .co-person-name { font-size:17px; font-weight:650; }
+    #codex-office-concepts .co-role { color:var(--co-muted); font-size:12px; }
+    #codex-office-concepts .co-task { font-size:15px; font-weight:600; line-height:1.6; margin:13px 0 16px; overflow-wrap:anywhere; }
+    #codex-office-concepts .co-field { padding:11px 0; border-top:1px solid var(--co-line); }
+    #codex-office-concepts .co-field-label { font-size:11px; color:var(--co-muted); margin-bottom:4px; }
+    #codex-office-concepts .co-field-value { font-size:12px; overflow-wrap:anywhere; }
+    #codex-office-concepts .co-note { border-radius:9px; background:var(--co-bg); padding:12px; font-size:12px; margin:13px 0; }
+    #codex-office-concepts .co-action { display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:9px; width:100%; padding:12px 14px; color:light-dark(#ffffff,#112641); background:light-dark(#2876d8,#94c0ff); font-weight:600; min-height:44px; }
+    #codex-office-concepts .co-action small { font-size:11px; font-weight:400; }
+    #codex-office-concepts .co-legend { display:flex; gap:16px; flex-wrap:wrap; padding:12px 0 0; }
+    #codex-office-concepts .co-feed { padding:16px 22px; border-top:1px solid var(--co-line); background:var(--co-paper); }
+    #codex-office-concepts .co-feed-label { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; color:var(--co-muted); margin-bottom:9px; }
+    #codex-office-concepts .co-feed-row { display:flex; align-items:baseline; gap:12px; padding:5px 0; font-size:12px; }
+    #codex-office-concepts .co-time { color:var(--co-muted); font-variant-numeric:tabular-nums; flex:none; }
+    #codex-office-concepts .co-feed-message { min-width:0; overflow-wrap:anywhere; }
+    #codex-office-concepts .co-selected-label { font-size:11px; color:var(--co-blue); margin-left:auto; }
+
+    #codex-office-concepts .co-pixel { --co-bg:light-dark(#f4efe4,#29271f); --co-paper:light-dark(#fffcf5,#323027); --co-ink:light-dark(#383b35,#f3ede0); --co-muted:light-dark(#6e6f61,#beb9a7); --co-line:light-dark(#ded7c8,#514e40); --co-blue:light-dark(#3974a8,#91bde6); --co-soft:light-dark(#e4edf3,#334350); border-radius:12px; }
+    #codex-office-concepts .co-pixel .co-mark { background:light-dark(#62816c,#99bca3); border-radius:3px; }
+    #codex-office-concepts .co-pixel-body { display:grid; grid-template-columns:minmax(0,1fr) 265px; }
+    #codex-office-concepts .co-pixel-main { padding:22px; min-width:0; }
+    #codex-office-concepts .co-pixel-room { position:relative; padding:36px 20px 24px; border:8px solid light-dark(#c2b69c,#605943); border-bottom-width:14px; min-height:342px; background:repeating-linear-gradient(0deg,transparent 0 31px,light-dark(#d2c3a6,#504937) 31px 32px),repeating-linear-gradient(90deg,light-dark(#e2d4b8,#494231) 0 63px,light-dark(#cbbc9f,#60533e) 63px 64px); box-shadow:inset 0 12px 0 light-dark(#aa9c7e,#383121); }
+    #codex-office-concepts .co-pixel-window { position:absolute; top:1px; left:36%; width:28%; height:21px; background:light-dark(#a9cddd,#52798a); border:4px solid light-dark(#fcf9ed,#a79c81); }
+    #codex-office-concepts .co-pixel-desks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 24px; position:relative; }
+    #codex-office-concepts .co-pixel-seat { display:flex; align-items:center; flex-direction:column; justify-content:flex-start; min-width:0; border:0; border-radius:4px; padding:6px 4px 7px; background:light-dark(#ede3d1b3,#342e25a6); position:relative; }
+    #codex-office-concepts .co-pixel-seat[aria-pressed="true"] { outline:2px solid var(--co-blue); outline-offset:3px; }
+    #codex-office-concepts .co-pixel-art { position:relative; width:105px; height:66px; margin-bottom:7px; }
+    #codex-office-concepts .co-pixel-art .co-px-table { position:absolute; left:3px; top:24px; width:99px; height:24px; background:light-dark(#b6814d,#8b683e); border-top:5px solid light-dark(#d6a870,#bf9764); box-shadow:0 5px 0 light-dark(#775535,#4d3728); }
+    #codex-office-concepts .co-pixel-art .co-px-screen { position:absolute; left:48px; top:4px; width:33px; height:24px; border:4px solid light-dark(#464d46,#1c2726); background:light-dark(#9fc9cb,#73b2ba); box-shadow:0 3px 0 light-dark(#4b534e,#1b2522); }
+    #codex-office-concepts .co-pixel-art .co-px-screen::after { content:""; width:15px; height:2px; background:light-dark(#ecf9ee,#e4f6ed); position:absolute; left:4px; top:5px; box-shadow:0 5px 0 light-dark(#d6eae1,#c9e4d6); }
+    #codex-office-concepts .co-pixel-art .co-px-head { position:absolute; width:20px; height:19px; left:21px; top:15px; background:#d6a77b; border-top:6px solid #584a3c; border-left:4px solid #584a3c; box-shadow:4px 0 0 #584a3c; }
+    #codex-office-concepts .co-pixel-art .co-px-body { position:absolute; width:29px; height:21px; left:17px; top:34px; background:var(--co-blue); box-shadow:0 7px 0 light-dark(#414d54,#a6b3b8); }
+    #codex-office-concepts .co-pixel-art .co-px-plant { position:absolute; right:-2px; top:8px; width:10px; height:20px; background:light-dark(#779365,#a5b87e); box-shadow:-6px 4px 0 light-dark(#68865a,#718651); }
+    #codex-office-concepts .co-pixel-seat-name { font-size:13px; font-weight:650; color:var(--co-ink); }
+    #codex-office-concepts .co-pixel-seat .co-status { margin-top:3px; color:var(--co-ink); }
+    #codex-office-concepts .co-pixel .co-inspector { border-left:1px solid var(--co-line); }
+    #codex-office-concepts .co-pixel .co-action { background:light-dark(#476c54,#a5c7ac); color:light-dark(#fffdf6,#243227); }
+
+    #codex-office-concepts .co-hybrid .co-mark { background:#509bf8; color:#ffffff; }
+    #codex-office-concepts .co-hybrid-body { display:grid; grid-template-columns:58px minmax(0,1fr) 265px; min-height:446px; }
+    #codex-office-concepts .co-rail { display:flex; flex-direction:column; align-items:center; gap:16px; padding:20px 7px; background:var(--co-paper); border-right:1px solid var(--co-line); }
+    #codex-office-concepts .co-rail-item { width:36px; height:36px; display:grid; place-items:center; color:var(--co-muted); border-radius:10px; font-size:11px; }
+    #codex-office-concepts .co-rail-item.is-current { color:var(--co-blue); background:var(--co-soft); }
+    #codex-office-concepts .co-hybrid-main { padding:22px; min-width:0; }
+    #codex-office-concepts .co-hybrid .co-inspector { border-left:1px solid var(--co-line); }
+    #codex-office-concepts .co-floorplan { border:1px solid var(--co-line); border-radius:14px; min-height:316px; padding:22px 16px; background:var(--co-paper); position:relative; }
+    #codex-office-concepts .co-floor-label { color:var(--co-muted); font-size:11px; letter-spacing:1px; display:flex; justify-content:space-between; gap:8px; margin-bottom:16px; }
+    #codex-office-concepts .co-floor-desks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    #codex-office-concepts .co-clean-seat { border:1px solid var(--co-line); background:var(--co-bg); padding:11px 8px; min-width:0; border-radius:11px; display:flex; align-items:center; flex-direction:column; }
+    #codex-office-concepts .co-clean-seat[aria-pressed="true"] { border-color:var(--co-blue); background:var(--co-soft); box-shadow:0 0 0 2px color-mix(in srgb,var(--co-blue) 14%,transparent); }
+    #codex-office-concepts .co-clean-art { height:48px; width:88px; position:relative; margin-bottom:7px; }
+    #codex-office-concepts .co-clean-table { position:absolute; left:4px; top:4px; width:80px; height:29px; border-radius:6px; background:light-dark(#dce3ec,#3d4c61); border-bottom:4px solid light-dark(#b7c3d2,#243045); }
+    #codex-office-concepts .co-clean-screen { position:absolute; left:48px; top:0; width:26px; height:19px; border-radius:3px; border:3px solid light-dark(#6e849e,#8095b3); background:light-dark(#b8d9ff,#243d5f); }
+    #codex-office-concepts .co-clean-avatar { position:absolute; left:15px; top:10px; width:28px; height:31px; border-radius:14px 14px 9px 9px; background:var(--co-blue); border-top:13px solid light-dark(#cda88b,#e1bb9d); box-shadow:0 5px 0 light-dark(#aebdce,#50627b); }
+    #codex-office-concepts .co-clean-seat-name { font-size:12px; font-weight:600; margin-bottom:2px; }
+    #codex-office-concepts .co-hybrid .co-legend { gap:12px; }
+
+    #codex-office-concepts .co-space { --co-bg:#101923; --co-paper:#182330; --co-ink:#f2f6fc; --co-muted:#a7b7c9; --co-line:#344355; --co-blue:#89b9fa; --co-soft:#263b55; --co-green:#78cda7; --co-orange:#f1c273; border-color:#344355; }
+    #codex-office-concepts .co-space .co-top { background:#15202c; }
+    #codex-office-concepts .co-space .co-mark { color:#15202c; background:#a9c8ed; }
+    #codex-office-concepts .co-space .co-sim { background:#39301e; color:#edd098; border-color:#51452e; }
+    #codex-office-concepts .co-space-content { padding:20px 22px; }
+    #codex-office-concepts .co-space-alert { display:flex; gap:10px; align-items:center; padding:10px 13px; margin-bottom:17px; border-radius:8px; background:#3a3020; color:#f0ce93; font-size:12px; }
+    #codex-office-concepts .co-space-layout { display:grid; grid-template-columns:minmax(0,1fr) 225px; gap:18px; }
+    #codex-office-concepts .co-diorama { min-height:300px; position:relative; background:radial-gradient(ellipse at 50% 60%,#28384b,transparent 66%); }
+    #codex-office-concepts .co-platform { width:65%; height:48%; position:absolute; top:18%; left:18%; border-radius:12px; background:linear-gradient(135deg,#526579,#34475c); transform:rotateX(52deg) rotateZ(-32deg); box-shadow:-10px 13px 0 #25354a,-16px 22px 0 #1b2838; border:2px solid #6d8197; }
+    #codex-office-concepts .co-platform::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent 0 36px,#75889b30 36px 37px),repeating-linear-gradient(90deg,transparent 0 36px,#75889b30 36px 37px); border-radius:inherit; }
+    #codex-office-concepts .co-isometric-desk { position:absolute; width:64px; height:42px; transform:skewY(-18deg); background:#92a5b9; border:3px solid #c0cedc; box-shadow:0 14px 0 #425974; }
+    #codex-office-concepts .co-isometric-desk::before { content:""; position:absolute; left:9px; top:-19px; width:28px; height:22px; border:4px solid #273b51; background:#77b9ce; transform:skewY(18deg); }
+    #codex-office-concepts .co-isometric-desk::after { content:""; position:absolute; left:41px; top:13px; width:18px; height:28px; border-radius:8px 8px 4px 4px; background:#73a4ce; border-top:11px solid #d6b195; transform:skewY(18deg); box-shadow:0 5px 0 #21364e; }
+    #codex-office-concepts .co-isometric-desk.desk-a { left:28%; top:33%; }
+    #codex-office-concepts .co-isometric-desk.desk-b { left:55%; top:19%; }
+    #codex-office-concepts .co-isometric-desk.desk-c { left:28%; top:62%; }
+    #codex-office-concepts .co-isometric-desk.desk-d { left:55%; top:49%; }
+    #codex-office-concepts .co-iso-label { position:absolute; border:1px solid #40556b; background:#172b3d; border-radius:7px; padding:5px 9px; text-align:left; font-size:12px!important; min-height:40px; }
+    #codex-office-concepts .co-iso-label[aria-pressed="true"] { border-color:#a7ceff; background:#254a70; }
+    #codex-office-concepts .co-iso-label.label-a { left:6%; top:24%; }
+    #codex-office-concepts .co-iso-label.label-b { right:0; top:7%; }
+    #codex-office-concepts .co-iso-label.label-c { left:4%; top:69%; }
+    #codex-office-concepts .co-iso-label.label-d { right:0; top:60%; }
+    #codex-office-concepts .co-iso-caption { position:absolute; bottom:0; left:0; right:0; text-align:center; color:#a7b7c9; font-size:11px; }
+    #codex-office-concepts .co-roster { display:flex; flex-direction:column; gap:8px; }
+    #codex-office-concepts .co-roster-row { border:1px solid #344355; background:#182330; border-radius:10px; padding:12px; display:flex; align-items:center; gap:10px; text-align:left; }
+    #codex-office-concepts .co-roster-row[aria-pressed="true"] { border-color:#89b9fa; background:#25384f; }
+    #codex-office-concepts .co-roster-icon { width:30px; height:34px; border-radius:8px; background:#2e455d; display:grid; place-items:center; color:#b9d4ef; font-weight:600; flex:none; }
+    #codex-office-concepts .co-roster-name { font-size:13px; font-weight:600; }
+    #codex-office-concepts .co-roster .co-status { font-size:11px; }
+    #codex-office-concepts .co-space-detail { display:grid; grid-template-columns:1fr 1.35fr 180px; align-items:center; gap:18px; padding:16px 22px; border-top:1px solid #344355; background:#182330; }
+    #codex-office-concepts .co-space-detail .co-person-head { margin:0; }
+    #codex-office-concepts .co-space-detail .co-task { margin:2px 0 4px; font-size:13px; }
+    #codex-office-concepts .co-space .co-action { color:#15202c; background:#a9c8ed; }
+    #codex-office-concepts .co-space .co-feed { background:#141f2a; }
+
+    @media(max-width:800px) {
+      #codex-office-concepts .co-stage { min-height:825px; }
+      #codex-office-concepts .co-pixel-body { grid-template-columns:minmax(0,1fr) 225px; }
+      #codex-office-concepts .co-hybrid-body { grid-template-columns:minmax(0,1fr) 225px; }
+      #codex-office-concepts .co-rail { display:none; }
+      #codex-office-concepts .co-pixel-main,#codex-office-concepts .co-hybrid-main,#codex-office-concepts .co-inspector { padding:18px; }
+      #codex-office-concepts .co-pixel-room { padding:35px 12px 22px; }
+      #codex-office-concepts .co-pixel-desks { gap:25px 15px; }
+      #codex-office-concepts .co-space-layout { grid-template-columns:minmax(0,1fr) 195px; gap:12px; }
+      #codex-office-concepts .co-space-detail { grid-template-columns:1fr 1.3fr; }
+      #codex-office-concepts .co-space-detail .co-action { grid-column:1 / -1; }
+    }
+    @media(max-width:560px) {
+      #codex-office-concepts .co-stage { min-height:1130px; }
+      #codex-office-concepts .co-app { border-radius:13px; }
+      #codex-office-concepts .co-top { padding:14px 16px; gap:7px 12px; }
+      #codex-office-concepts .co-project { width:100%; margin-left:0; padding-left:37px; }
+      #codex-office-concepts .co-sim { padding:8px 15px; font-size:11px; }
+      #codex-office-concepts .co-pixel-body,#codex-office-concepts .co-hybrid-body { display:block; }
+      #codex-office-concepts .co-pixel-main,#codex-office-concepts .co-hybrid-main { padding:17px 15px; }
+      #codex-office-concepts .co-heading { font-size:20px; }
+      #codex-office-concepts .co-pixel-room { min-height:326px; }
+      #codex-office-concepts .co-pixel-desks { gap:23px 14px; }
+      #codex-office-concepts .co-pixel-art { width:100px; }
+      #codex-office-concepts .co-inspector { border-left:0!important; border-top:1px solid var(--co-line); padding:17px 18px; }
+      #codex-office-concepts .co-inspector .co-person-head { margin:8px 0 10px; }
+      #codex-office-concepts .co-inspector .co-task { margin:8px 0 10px; }
+      #codex-office-concepts .co-inspector .co-field { padding:8px 0; }
+      #codex-office-concepts .co-inspector .co-note { margin:10px 0; }
+      #codex-office-concepts .co-feed { padding:14px 16px; }
+      #codex-office-concepts .co-feed-row { gap:8px; font-size:11px; }
+      #codex-office-concepts .co-floorplan { padding:18px 13px; }
+      #codex-office-concepts .co-floor-desks { gap:12px; }
+      #codex-office-concepts .co-space-content { padding:17px 15px; }
+      #codex-office-concepts .co-space-layout { display:block; }
+      #codex-office-concepts .co-diorama { min-height:280px; }
+      #codex-office-concepts .co-roster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:18px; gap:8px; }
+      #codex-office-concepts .co-roster-row { padding:9px 7px; gap:7px; }
+      #codex-office-concepts .co-roster-icon { width:25px; height:30px; font-size:12px; }
+      #codex-office-concepts .co-roster-name { font-size:12px; }
+      #codex-office-concepts .co-space-detail { display:block; padding:16px; }
+      #codex-office-concepts .co-space-detail .co-task { margin:13px 0 5px; }
+      #codex-office-concepts .co-space-detail .co-action { margin-top:13px; }
+      #codex-office-concepts .co-iso-label { font-size:11px!important; padding:5px 7px; min-height:44px; }
+    }
+    @media(prefers-reduced-motion:reduce) { #codex-office-concepts * { scroll-behavior:auto!important; } }
+  </style>
+  <div class="viz-carousel" aria-label="Codex 사무실 디자인 세 가지" data-previous-label="이전 디자인" data-next-label="다음 디자인">
+    <section class="co-stage" data-variant="픽셀 스튜디오" aria-label="픽셀 스튜디오 디자인">
+      <div class="co-app co-pixel" data-concept="pixel">
+        <header class="co-top"><div class="co-brand"><span class="co-mark" aria-hidden="true">R</span> Rael Studio</div><div class="co-project">포트폴리오 개선 · 팀 4명</div></header>
+        <div class="co-sim">설계 시뮬레이션 · 실제 Codex 미연결</div>
+        <div class="co-pixel-body">
+          <main class="co-pixel-main"><div class="co-section-head"><div><div class="co-eyebrow">A SMALL TEAM, A CLEAR GOAL</div><h2 class="co-heading">우리 팀의 작업실</h2></div><span class="co-tag">2D 픽셀</span></div>
+            <div class="co-pixel-room" aria-label="책상 네 개가 있는 픽셀 사무실"><div class="co-pixel-window" aria-hidden="true"></div><div class="co-pixel-desks" data-seat-grid="pixel"></div></div>
+            <div class="co-legend"><span data-state="editing"><span class="co-status">수정 중</span></span><span data-state="testing"><span class="co-status">테스트</span></span><span data-state="awaiting_approval"><span class="co-status">승인 대기</span></span><span data-state="idle"><span class="co-status">대기</span></span></div>
+          </main>
+          <aside class="co-inspector" aria-label="선택한 에이전트" data-inspector></aside>
+        </div>
+        <footer class="co-feed"><div class="co-feed-label"><span>작업 노트</span><span>예시 이벤트</span></div><div data-feed aria-live="polite"></div></footer>
+      </div>
+    </section>
+    <section class="co-stage" data-variant="업무 중심 오피스" aria-label="업무 중심 오피스 디자인" hidden>
+      <div class="co-app co-hybrid" data-concept="hybrid">
+        <header class="co-top"><div class="co-brand"><span class="co-mark" aria-hidden="true">R</span> Rael Office</div><div class="co-project">포트폴리오 개선</div><span class="co-tag">추천 구성</span></header>
+        <div class="co-sim">설계 시뮬레이션 · 실제 Codex 미연결</div>
+        <div class="co-hybrid-body">
+          <nav class="co-rail" aria-label="화면 구성 예시"><span class="co-rail-item is-current">팀</span><span class="co-rail-item">작업</span><span class="co-rail-item">기록</span></nav>
+          <main class="co-hybrid-main"><div class="co-section-head"><div><div class="co-eyebrow">PROJECT WORKSPACE</div><h2 class="co-heading">한눈에 보는 진행 상황</h2></div></div>
+            <div class="co-floorplan"><div class="co-floor-label"><span>개발 스튜디오</span><span>4 SEATS</span></div><div class="co-floor-desks" data-seat-grid="hybrid"></div></div>
+            <div class="co-legend"><span data-state="editing"><span class="co-status">수정 중</span></span><span data-state="testing"><span class="co-status">테스트</span></span><span data-state="awaiting_approval"><span class="co-status">승인 대기</span></span><span data-state="idle"><span class="co-status">대기</span></span></div>
+          </main>
+          <aside class="co-inspector" aria-label="선택한 에이전트" data-inspector></aside>
+        </div>
+        <footer class="co-feed"><div class="co-feed-label"><span>활동 기록</span><span>예시 이벤트</span></div><div data-feed aria-live="polite"></div></footer>
+      </div>
+    </section>
+    <section class="co-stage" data-variant="공간형 관제실" aria-label="공간형 관제실 디자인" hidden>
+      <div class="co-app co-space" data-concept="space">
+        <header class="co-top"><div class="co-brand"><span class="co-mark" aria-hidden="true">R</span> Rael Control</div><div class="co-project">포트폴리오 개선 · OFFICE FLOOR</div></header>
+        <div class="co-sim">설계 시뮬레이션 · 실제 Codex 미연결</div>
+        <main class="co-space-content"><div class="co-section-head"><div><div class="co-eyebrow">SPATIAL OPERATIONS</div><h2 class="co-heading">작업이 보이는 사무실</h2></div><span class="co-tag">2.5D 콘셉트</span></div>
+          <div class="co-space-alert" data-attention aria-live="polite">승인 대기 1건 · 리뷰어의 변경 검토가 기다리고 있어요</div>
+          <div class="co-space-layout"><div class="co-diorama" aria-label="입체적인 책상 배치의 2.5D 개념도"><div class="co-platform" aria-hidden="true"></div><div class="co-isometric-desk desk-a" aria-hidden="true"></div><div class="co-isometric-desk desk-b" aria-hidden="true"></div><div class="co-isometric-desk desk-c" aria-hidden="true"></div><div class="co-isometric-desk desk-d" aria-hidden="true"></div><div data-iso-labels></div><div class="co-iso-caption">2.5D 화면 표현 · 실제 3D 엔진 미사용</div></div><div class="co-roster" data-roster aria-label="에이전트 목록"></div></div>
+        </main>
+        <aside class="co-space-detail" aria-label="선택한 에이전트" data-inspector></aside>
+        <footer class="co-feed"><div class="co-feed-label"><span>최근 이벤트</span><span>예시 이벤트</span></div><div data-feed aria-live="polite"></div></footer>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function () {
+      const root = document.getElementById('codex-office-concepts');
+      if (!root) return;
+      const stateLabels = { editing:'수정 중', testing:'테스트', awaiting_approval:'승인 대기', idle:'대기' };
+      const originalAgents = [
+        { id:'lead', name:'리드', role:'작업 계획 · 통합', initials:'L', state:'idle', task:'작업 범위와 우선순위 정리', file:'docs/portfolio-plan.md', summary:'프론트엔드와 백엔드 작업이 끝나면 결과를 통합합니다.' },
+        { id:'frontend', name:'프론트엔드', role:'화면 구현', initials:'F', state:'editing', task:'선택 프로젝트 카드 간격 조정', file:'src/SelectedWorks.tsx', summary:'카드의 제목과 설명을 읽기 쉽게 정리하는 중입니다.' },
+        { id:'backend', name:'백엔드', role:'데이터 · 검증', initials:'B', state:'testing', task:'프로젝트 메타데이터 검사', file:'tests/projects.test.ts', summary:'프로젝트 링크와 필수 필드에 대한 검증을 실행합니다.' },
+        { id:'reviewer', name:'리뷰어', role:'변경사항 검토', initials:'R', state:'awaiting_approval', task:'변경사항 최종 검토', file:'review/portfolio-review.md', summary:'검토 결과를 반영하기 전에 사용자의 판단을 기다립니다.' }
+      ];
+      const pixelArt = '<span class="co-pixel-art" aria-hidden="true"><span class="co-px-table"></span><span class="co-px-screen"></span><span class="co-px-head"></span><span class="co-px-body"></span><span class="co-px-plant"></span></span>';
+      const cleanArt = '<span class="co-clean-art" aria-hidden="true"><span class="co-clean-table"></span><span class="co-clean-screen"></span><span class="co-clean-avatar"></span></span>';
+      root.querySelectorAll('[data-concept]').forEach(function (app) {
+        const concept = app.dataset.concept;
+        const agents = originalAgents.map(function (a) { return Object.assign({}, a); });
+        let selected = 'frontend';
+        let eventIndex = 0;
+        let events = [
+          { time:'14:32', text:'프론트엔드가 카드 레이아웃 수정을 시작했습니다.' },
+          { time:'14:31', text:'백엔드가 프로젝트 데이터 검증을 시작했습니다.' },
+          { time:'14:30', text:'리뷰어가 변경사항에 대한 승인을 요청했습니다.' }
+        ];
+        const steps = [
+          { id:'backend', state:'idle', task:'프로젝트 메타데이터 검사 완료', summary:'예시 검증이 완료되었습니다. 다음 작업을 기다립니다.', text:'백엔드의 검증이 끝났습니다. 결과를 검토할 수 있습니다.' },
+          { id:'frontend', state:'awaiting_approval', task:'카드 레이아웃 변경 검토 요청', summary:'수정안이 준비되었습니다. 변경 내용을 검토해 주세요.', text:'프론트엔드가 수정안을 제출하고 검토를 기다립니다.' },
+          { id:'reviewer', state:'testing', task:'승인된 변경사항 재검증', summary:'승인 이벤트 예시에 따라 변경사항 재검증을 시작했습니다.', text:'승인 이벤트가 반영되어 리뷰어가 재검증을 시작합니다.' },
+          { id:'lead', state:'editing', task:'팀 결과를 최종 보고서로 통합', summary:'완료된 작업과 남은 검토 항목을 정리합니다.', text:'리드가 팀 결과를 최종 보고서로 정리하기 시작합니다.' }
+        ];
+        function status(a) { return '<span class="co-status">'+stateLabels[a.state]+'</span>'; }
+        function renderSeats() {
+          const grid = app.querySelector('[data-seat-grid]');
+          if (grid) grid.innerHTML = agents.map(function (a) {
+            const pixel = concept === 'pixel';
+            return '<button type="button" class="'+(pixel?'co-pixel-seat':'co-clean-seat')+' cursor-interaction" data-agent="'+a.id+'" data-state="'+a.state+'" aria-pressed="'+(a.id===selected)+'" aria-label="'+a.name+', '+stateLabels[a.state]+', 상세 보기">'+(pixel?pixelArt:cleanArt)+'<span class="'+(pixel?'co-pixel-seat-name':'co-clean-seat-name')+'">'+a.name+'</span>'+status(a)+'</button>';
+          }).join('');
+          const roster = app.querySelector('[data-roster]');
+          if (roster) roster.innerHTML = agents.map(function(a){ return '<button type="button" class="co-roster-row cursor-interaction" data-agent="'+a.id+'" data-state="'+a.state+'" aria-pressed="'+(a.id===selected)+'"><span class="co-roster-icon" aria-hidden="true">'+a.initials+'</span><span><span class="co-roster-name">'+a.name+'</span><br>'+status(a)+'</span></button>'; }).join('');
+          const labels = app.querySelector('[data-iso-labels]');
+          if (labels) labels.innerHTML = agents.map(function(a,i){ return '<button type="button" class="co-iso-label label-'+['a','b','c','d'][i]+' cursor-interaction" data-agent="'+a.id+'" aria-pressed="'+(a.id===selected)+'" data-state="'+a.state+'">'+a.name+'<br>'+status(a)+'</button>'; }).join('');
+        }
+        function renderInspector() {
+          const a = agents.find(function(x){return x.id===selected;});
+          const inspector = app.querySelector('[data-inspector]');
+          inspector.dataset.state = a.state;
+          const head = '<div class="co-person-head"><span class="co-face" aria-hidden="true">'+a.initials+'</span><div><div class="co-person-name">'+a.name+'</div><div class="co-role">'+a.role+'</div></div></div>';
+          const action = '<button type="button" class="co-action cursor-interaction" data-next>'+(eventIndex===4?'처음 상태로 되돌리기':'다음 이벤트 재생')+' <small>'+eventIndex+' / 4</small></button>';
+          if(concept==='space') inspector.innerHTML = head+'<div><div class="co-task">'+a.task+'</div>'+status(a)+'<div class="co-caption">'+a.file+'</div></div>'+action;
+          else inspector.innerHTML = '<div class="co-eyebrow">AGENT DETAIL</div>'+head+status(a)+'<div class="co-task">'+a.task+'</div><div class="co-field"><div class="co-field-label">현재 작업 파일 · 예시</div><div class="co-field-value">'+a.file+'</div></div><div class="co-note">'+a.summary+'</div>'+action;
+          const attention = app.querySelector('[data-attention]');
+          if (attention) { const waiting = agents.filter(function(x){return x.state==='awaiting_approval';}); attention.textContent = waiting.length ? '승인 대기 '+waiting.length+'건 · '+waiting.map(function(x){return x.name;}).join(', ')+'의 검토 요청이 있습니다' : '승인 대기 없음 · 팀의 다음 작업을 확인할 수 있어요'; }
+        }
+        function renderFeed() {
+          app.querySelector('[data-feed]').innerHTML = events.slice(0,3).map(function(e){return '<div class="co-feed-row"><span class="co-time">'+e.time+'</span><span class="co-feed-message">'+e.text+'</span></div>';}).join('');
+        }
+        function render(){renderSeats();renderInspector();renderFeed();}
+        app.addEventListener('click', function(event){
+          const agentButton = event.target.closest('[data-agent]');
+          if(agentButton && app.contains(agentButton)) { selected=agentButton.dataset.agent; renderSeats(); renderInspector(); const fresh = app.querySelector('[data-agent="'+selected+'"]'); if(fresh)fresh.focus({preventScroll:true}); return; }
+          const nextButton = event.target.closest('[data-next]');
+          if(nextButton && app.contains(nextButton)) {
+            if(eventIndex===4) { agents.splice(0,agents.length,...originalAgents.map(function(a){return Object.assign({},a);})); eventIndex=0; events=[{time:'14:30',text:'시뮬레이션을 처음 상태로 되돌렸습니다.'}]; selected='frontend'; }
+            else { const step=steps[eventIndex]; const a=agents.find(function(x){return x.id===step.id;}); Object.assign(a,{state:step.state,task:step.task,summary:step.summary}); selected=a.id; eventIndex++; events.unshift({time:'14:'+String(32+eventIndex),text:step.text}); }
+            render(); const fresh=app.querySelector('[data-next]'); if(fresh)fresh.focus({preventScroll:true});
+          }
+        });
+        render();
+      });
+    })();
+  </script>
+</div>

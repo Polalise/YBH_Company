@@ -1,0 +1,18 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-color",
+        "value": "#000",
+        "files": [
+          "tests/collector.test.ts",
+          "tests/observer.test.ts"
+        ],
+        "createdAt": "2026-10-20T14:44:33.136Z",
+        "reason": "Agent: black is an arbitrary ProjectConfig fixture field in two collector/registry tests; neither test renders UI or asserts a visual palette."
+      }
+    ]
+  }
+}

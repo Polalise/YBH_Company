@@ -1,0 +1,338 @@
+---
+name: DevSpace Office
+description: Bright isometric workbench for evidence-based local Codex observation.
+colors:
+  workspace: "#eef2f6"
+  panel: "#ffffff"
+  navigation: "#f8fafc"
+  ink: "#243243"
+  muted: "#596879"
+  line: "#e1e7ed"
+  accent: "#336ab1"
+  selected-navigation: "#e4edf8"
+  selected-row: "#edf3fa"
+  scene: "#e8edf2"
+  recent: "#4b896c"
+  history: "#8996a3"
+  reading-floor: "#e7d6bd"
+  search-floor: "#d9eee6"
+  selection-fill: "#c7dbf4"
+  selection-ink: "#173f70"
+  focus-ring: "#6598d9"
+  scrollbar-thumb: "#c5ced7"
+  brand-mark: "#2c4f75"
+  connection-warning: "#b27b32"
+  selected-nav-ink: "#285d9d"
+  floor-outline: "#d2dce6"
+  floor-caption: "#647486"
+  nav-note-caption: "#697786"
+  sidebar-caption: "#677789"
+  observer-caption: "#536b82"
+  recent-fill: "#e5f0e9"
+  recent-ink: "#3c7457"
+  scope-caption: "#657486"
+  scene-caption: "#5c6e80"
+  empty-scene-icon: "#7a93aa"
+  count-caption: "#6a7f92"
+  search-icon: "#748495"
+  search-placeholder: "#68798b"
+  session-avatar-ink: "#6585aa"
+  failure-fill: "#f6e9e7"
+  failure-ink: "#a44d42"
+  session-caption: "#60758a"
+  session-time: "#617487"
+  session-chevron: "#73859a"
+  inspector-title: "#344a60"
+  identity-avatar-ink: "#587ca7"
+  fact-label: "#66798b"
+  evidence-disclosure: "#566e86"
+  history-note-ink: "#726248"
+  history-note-fill: "#f6f1e8"
+  activity-heading: "#62798e"
+  timeline-dot: "#8da6bd"
+  timeline-failure: "#b46056"
+  timeline-caption: "#6a7d90"
+  timeline-code: "#61768b"
+  evidence-note: "#62778b"
+  empty-inspector-icon: "#7890a5"
+  empty-inspector-title: "#3b5369"
+  warning-fill: "#fff3dc"
+  warning-ink: "#74501e"
+  room-legend-ink: "#435566"
+typography:
+  headline:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "27px"
+    fontWeight: 650
+    lineHeight: 1.25
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 650
+    lineHeight: 1.55
+  body:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "14px"
+    lineHeight: 1.55
+  navigation:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "13px"
+    lineHeight: 1.55
+  session-title:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 550
+    lineHeight: 1.55
+  code:
+    fontFamily: "Consolas, monospace"
+    fontSize: "11px"
+    lineHeight: 1.55
+  brand:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 650
+  mobile-headline:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 650
+  metadata:
+    fontFamily: "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif"
+    fontSize: "11px"
+    lineHeight: 1.55
+rounded:
+  small: "5px"
+  control: "7px"
+  avatar: "8px"
+  container: "9px"
+  scene: "10px"
+  room-marker: "4px"
+  icon-control: "6px"
+  identity-avatar: "13px"
+spacing:
+  tight: "5px"
+  compact: "7px"
+  related: "10px"
+  row: "12px"
+  section: "15px"
+  mobile-gutter: "16px"
+  main-gutter: "30px"
+components:
+  navigation-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.navigation}"
+    rounded: "{rounded.control}"
+    padding: "10px 12px"
+  navigation-item-selected:
+    backgroundColor: "{colors.selected-navigation}"
+    textColor: "#285d9d"
+    rounded: "{rounded.control}"
+    padding: "10px 12px"
+  session-row:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.ink}"
+    padding: "14px 16px"
+  session-row-selected:
+    backgroundColor: "{colors.selected-row}"
+    textColor: "{colors.ink}"
+    padding: "14px 16px"
+  session-list:
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.container}"
+  office-stage:
+    backgroundColor: "{colors.scene}"
+    rounded: "{rounded.scene}"
+  search-input:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    padding: "5px 0"
+    width: "150px"
+---
+
+# Design System: DevSpace Office
+
+## Overview
+
+**Creative North Star: "밝은 아이소메트릭 사무실 관찰기"**
+
+The established world is a bright miniature office inside a quiet desktop workbench. Warm shelving, muted mint flooring, cool desks, small figures, and low cutaway walls make tool activity spatially recognizable. The surrounding Korean interface is restrained, with white surfaces and inspectable evidence.
+
+This refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, and `src/Office.tsx`. Visual authority remains `docs/CODEX_OFFICE_REFERENCE_UPDATE.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a fixed Canvas 2D isometric scene. No approved composition image, fidelity target, 3D engine, or additional design framework is established.
+
+**Key Characteristics:**
+- A large miniature office framed by project navigation and session evidence.
+- Cool neutral chrome, restrained blue selection, warm wood and mint scene materials.
+- Textual observation states paired with small color signals.
+- Session identity shared by actor, roster selection, and evidence inspector.
+- Responsive reading order and an explicit reduced-motion control.
+
+## Colors
+
+The palette combines a cool workbench with quiet office materials; frontmatter values describe the current build.
+
+### Primary
+- **Workbench Blue** (`accent`): keyboard caret, selected actor ring, and movement checkbox. Pale selected navigation and roster surfaces support the same selection hierarchy.
+
+### Secondary
+- **Warm Reading Floor** (`reading-floor`): the library's wood-toned zone; furniture uses related warm shades. This replaces the prior brief's proposed wood value with the actual floor material.
+- **Search Mint** (`search-floor`): external-information space, distinct from editing and command areas.
+
+### Tertiary
+- **Recent Green** (`recent`): recent-event legends and connected/recent indicators.
+- **History Slate** (`history`): historical actor indicators and history legend, accompanied by written state labels.
+
+### Neutral
+- **Cool Workspace** (`workspace`): main application background.
+- **White Panel** (`panel`): header, inspector, project rows, and roster.
+- **Navigation Mist** (`navigation`): project rail and quiet hover surfaces.
+- **Office Ground** (`scene`): enclosing scene stage.
+- **Slate Ink / Secondary Slate** (`ink`, `muted`): primary content and supporting explanation.
+- **Fine Divider** (`line`): panel boundaries and grouped facts.
+
+**The Evidence Color Rule.** Color accompanies a written state; green recent activity does not claim a verified running process or completed task.
+
+## Typography
+
+**Body and UI Font:** the frontmatter Korean sans-serif stack, using available local fonts. Pretendard is named but not bundled. There is no separate editorial display face.
+
+**Label/Mono Font:** Consolas with monospace fallback for paths, session identifiers, and evidence positions.
+
+### Hierarchy
+- **Headline:** page title, reduced to (24px) on mobile.
+- **Title:** section headings; session identity uses the same size with weight (600).
+- **Body:** the root inheritance size. Compact controls and supporting labels override it; not every paragraph is body-sized.
+- **Navigation:** desktop project controls, reduced to (12px) on mobile.
+- **Session title:** compact, medium-weight roster identity. Supporting state text is (11px) on desktop and mobile.
+- **Code:** wrap paths with `overflow-wrap: anywhere` and normal whitespace; evidence details contain a smaller local override.
+
+Supporting metadata has a minimum (11px) size, including timeline entries, compact navigation labels, and footer details. Mobile headline is (24px); the brand mark label is (16px). The root inheritance size remains (14px).
+
+## Layout
+
+Desktop uses a centered application grid capped at (2000px): a (65px) header, (208px) left rail, flexible center, and (294px) inspector. Main top/side gutters are (30px). Overview, office, roster, and collection footer appear in sequence. The roster scrolls within a (365px) maximum height; the evidence timeline has its own scroll area.
+
+At widths of at least (1550px), rails become (224px / 310px), main side gutters become (42px), and the canvas grows from (470px) to (550px) tall. At widths up to (1150px), navigation becomes (174px), and the inspector moves beneath the center in the second grid column. It remains reachable in its default open state; the header control can hide it.
+
+At widths up to (680px), reading order is header, horizontally scrollable project navigation, main content, inspector. Side metadata disappears from navigation, main gutters become (16px), canvas height becomes (330px), and inspector facts become one column. The room guide sits below the scene at every viewport: three columns above (900px), two columns up to (900px), and one column up to (420px). Each entry pairs a room number and name with a plain-language role description in (12px) type. When actual canvas width is below (500px), floor labels become matching numbers; larger labels show both number and name.
+
+**The Readable Room Rule.** Keep numbered canvas markers paired with the visible room guide and role descriptions at every viewport. Explanations must remain available without hover or an extra tap, including when no sessions are present.
+
+## Elevation & Depth
+
+Panels rely on tonal layering and thin separators. Depth belongs principally to the miniature: projected top/side faces, low walls, furniture, actor grounding ellipses, and a soft floor shadow. The centered empty-office message is the limited UI exception, with a diffuse shadow above the scene.
+
+### Shadow Vocabulary
+- **Miniature floor:** Canvas shadow color `#899aaa45`, blur (25 × scene scale), vertical offset (18 × scene scale).
+- **Empty-office overlay:** `0 12px 30px #536d8320`.
+
+**The Miniature Depth Rule.** Keep strong spatial depth in the office; use restrained separators for workbench panels.
+
+## Shapes
+
+Controls and grouped surfaces use modest rounded corners: small detail fields and pills, medium navigation controls and avatars, larger lists and stage. Panel boundaries remain straight. Dots are circular; session icons sit in rounded squares. Scene geometry is isometric and gently colored, with small rounded figures rather than oversized pixel characters or heavy dark outlines.
+
+## Components
+
+### Buttons and Navigation
+
+Project and session selection are full-row buttons. Navigation uses transparent rest, pale neutral hover, and pale blue selection; a chosen session uses the selected-row fill. Floor numbers and names keep project identity recognizable. The inspector toggle is a transparent icon button with a pale hover surface. The connection-error banner exposes a white retry button.
+
+Focusable controls inherit `3px solid #6598d9` outlines with (3px) offset. Disabled buttons use reduced opacity and a default cursor. There is no filled primary action hierarchy: observation and selection are the implemented actions.
+
+### Chips and State Indicators
+
+Compact neutral pills pair state text with quiet backgrounds. Recent project pills use green tint. Connection status combines a dot and explicit text. Failures have red-tinted avatar or timeline accents backed by observed outcomes; a dot alone is insufficient evidence.
+
+### Cards / Containers
+
+Project overview rows share a white group with rounded outer corners. The roster uses the container radius and thin row dividers. Inspector facts use flat separators. The stage uses its own blue-gray ground and scene radius; its empty-state overlay stays inside it.
+
+### Inputs / Fields
+
+Search pairs a small icon with a transparent borderless input and global visible focus. Its desktop width is the frontmatter value; mobile reduces it to (124px). It filters by session identifier, summary, or checkout path. Motion reduction is a native checkbox with blue accent.
+
+### Isometric Office
+
+The fixed rooms are 자료실 (reading), 회의실 (planning), 서버실 (executing), 개발실 (editing), 정보검색실 (searching), and 사용자 자리 (input). Unknown activity uses the neutral central corridor. Furniture and materials identify rooms; selected actors add a blue grounding ring and short session/activity label. Shirt colors distinguish figures and do not assert roles.
+
+### Work Targets
+
+Session rows include a two-line preview of the most recent available work detail. The inspector's 최근 확인 작업 section shows the recorded action, up to three file names or web links, and the observation's event time. The same detail remains attached to its timeline event. Link text uses the source title with a separate (11px) hostname; action and target text use (11–12px) type, wrap long paths, and inherit the existing ink, muted, accent and divider colors. Search results, open requests, and missing target metadata retain distinct wording. This section describes recorded targets without claiming current execution or inferring a feature's intent.
+
+The scene draws the selected session plus active sessions with an event less than two minutes old. The roster retains historical sessions; selecting a historical row can bring that single historical actor into the scene. The scene caption explicitly separates visible figures (화면 N명) from roster records (관측 N개). Neither count asserts a running process. Actor and row selection synchronize identity and evidence.
+
+Actors first appear directly at observed destinations. Activity changes move them through the central aisle; reduced motion places them immediately. A stationary actor with a recent active record has a small vertical work motion; returned, interrupted, unknown and stale stationary actors remain still. Reduced motion and a hidden browser document disable the bob. This indicates recent recorded work rather than confirmed process health. The browser preference initializes the control and the user may change it. The elevator is scene furniture; the build does not establish phone/report/entrance/exit lifecycle animations.
+
+### Evidence Inspector
+
+Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep the bright miniature office central and supporting chrome restrained.
+- **Do** synchronize actor, roster, and evidence selection by real session identity.
+- **Do** preserve explicit state wording, visible keyboard focus, and reduced-motion behavior.
+- **Do** retain historical records in the roster while keeping canvas population selective.
+- **Do** reflow the inspector below main content on narrower screens and keep all six room names readable on mobile.
+
+### Don't:
+- **Don't** imply that historical presence, recent activity, or a returned response proves a live process or verified task completion.
+- **Don't** add invented employees, role identities, or control actions to the read-only observer.
+- **Don't** turn the bright miniature into a dark, neon, heavily outlined pixel scene.
+- **Don't** promote the current smallest metadata sizes into defaults for new essential content.
+- **Don't** claim approved-comp fidelity or unimplemented phone/report/entrance animations.
+
+
+## Functional palette review — 2026-10-20
+
+Agent review retained these existing functional colors after checking their actual selectors. They describe the built surface, rather than widening a detector ignore. No user approval of individual values is asserted. These are not interchangeable brand accents.
+
+| Token | Value | Existing use |
+|---|---|---|
+| selection-fill | `#c7dbf4` | `::selection` |
+| selection-ink | `#173f70` | `::selection` |
+| focus-ring | `#6598d9` | `:focus-visible` |
+| scrollbar-thumb | `#c5ced7` | `::-webkit-scrollbar-thumb` |
+| brand-mark | `#2c4f75` | `.brand-mark` |
+| connection-warning | `#b27b32` | `.connection.error .signal` |
+| selected-nav-ink | `#285d9d` | `.nav-item.selected` |
+| floor-outline | `#d2dce6` | `.floor-number` |
+| floor-caption | `#647486` | `.floor-item small` |
+| nav-note-caption | `#697786` | `.nav-note span` |
+| sidebar-caption | `#677789` | `.sidebar-bottom` |
+| observer-caption | `#536b82` | `.observer-tag` |
+| recent-fill | `#e5f0e9` | `.state-pill.recent` |
+| recent-ink | `#3c7457` | `.state-pill.recent` |
+| scope-caption | `#657486` | `.scope-note`, `.main-footer` |
+| scene-caption | `#5c6e80` | `.scene-footer` |
+| empty-scene-icon | `#7a93aa` | `.empty-office svg` |
+| count-caption | `#6a7f92` | `.count` |
+| search-icon | `#748495` | `.search` |
+| search-placeholder | `#68798b` | `.search input::placeholder` |
+| session-avatar-ink | `#6585aa` | `.avatar` |
+| failure-fill | `#f6e9e7` | `.avatar.failed` |
+| failure-ink | `#a44d42` | `.avatar.failed` |
+| session-caption | `#60758a` | `.session-main>span`, `.inspector-heading` |
+| session-time | `#617487` | `.session-time` |
+| session-chevron | `#73859a` | `.session-row>svg` |
+| inspector-title | `#344a60` | `.inspector-heading h2`, `.activity-heading h3` |
+| identity-avatar-ink | `#587ca7` | `.identity-avatar` |
+| fact-label | `#66798b` | `.session-facts dt` |
+| evidence-disclosure | `#566e86` | `.technical summary,.timeline summary` |
+| history-note-ink | `#726248` | `.history-note` |
+| history-note-fill | `#f6f1e8` | `.history-note` |
+| activity-heading | `#62798e` | `.activity-heading` |
+| timeline-dot | `#8da6bd` | `.timeline-mark` |
+| timeline-failure | `#b46056` | `.timeline-mark.failure` |
+| timeline-caption | `#6a7d90` | `.timeline li span:not(.timeline-mark)` |
+| timeline-code | `#61768b` | `.timeline code` |
+| evidence-note | `#62778b` | `.evidence-note` |
+| empty-inspector-icon | `#7890a5` | `.inspector-empty` |
+| empty-inspector-title | `#3b5369` | `.inspector-empty h3` |
+| warning-fill | `#fff3dc` | `.error-banner` |
+| warning-ink | `#74501e` | `.error-banner` |
+| room-legend-ink | `#435566` | Canvas room labels |
+
+The 4px room marker, 6px icon/detail corners and 13px identity avatar are intentional component radii. Minimum metadata size was corrected to 11px rather than exempting the old 8–10px values.
