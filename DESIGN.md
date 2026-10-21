@@ -16,6 +16,10 @@ colors:
   history: "#8996a3"
   reading-floor: "#e7d6bd"
   search-floor: "#d9eee6"
+  review-floor: "#f1e5ca"
+  testing-floor: "#d5ebe8"
+  studio-floor: "#f1ddd2"
+  meeting-floor: "#dfe0f0"
   selection-fill: "#c7dbf4"
   selection-ink: "#173f70"
   focus-ring: "#6598d9"
@@ -148,6 +152,21 @@ components:
     textColor: "{colors.ink}"
     padding: "5px 0"
     width: "150px"
+  board-button:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.panel}"
+    rounded: "{rounded.small}"
+    padding: "9px 14px"
+  board-field:
+    backgroundColor: "{colors.navigation}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.small}"
+    padding: "9px 10px"
+  office-view-selected:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.accent}"
+    rounded: "{rounded.small}"
+    padding: "8px 16px"
 ---
 
 # Design System: DevSpace Office
@@ -158,7 +177,7 @@ components:
 
 The established world is a bright miniature office inside a quiet desktop workbench. Warm shelving, muted mint flooring, cool desks, small figures, and low cutaway walls make tool activity spatially recognizable. The surrounding Korean interface is restrained, with white surfaces and inspectable evidence.
 
-This refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, and `src/Office.tsx`. Visual authority remains `docs/CODEX_OFFICE_REFERENCE_UPDATE.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a fixed Canvas 2D isometric scene. No approved composition image, fidelity target, 3D engine, or additional design framework is established.
+This refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, `src/Office.tsx`, `src/rooms.ts`, and `src/TaskBoard.tsx`. Visual authority remains `docs/아이소메트릭_화면_공간_행동_기준.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a Canvas 2D isometric scene fitted to the selected room layout. No approved composition image, fidelity target, 3D engine, or additional design framework is established.
 
 **Key Characteristics:**
 - A large miniature office framed by project navigation and session evidence.
@@ -166,6 +185,7 @@ This refresh merges the incumbent visual contract with `src/style.css`, `src/App
 - Textual observation states paired with small color signals.
 - Session identity shared by actor, roster selection, and evidence inspector.
 - Responsive reading order and an explicit reduced-motion control.
+- Ten room identities and flat manual work records within the established workbench.
 
 ## Colors
 
@@ -177,6 +197,10 @@ The palette combines a cool workbench with quiet office materials; frontmatter v
 ### Secondary
 - **Warm Reading Floor** (`reading-floor`): the library's wood-toned zone; furniture uses related warm shades. This replaces the prior brief's proposed wood value with the actual floor material.
 - **Search Mint** (`search-floor`): external-information space, distinct from editing and command areas.
+- **Review Amber** (`review-floor`): the inspection room, separated from test execution by name and description.
+- **Laboratory Mint** (`testing-floor`): tests and reproduction work, with paired monitors.
+- **Studio Peach** (`studio-floor`): artifact production, with four small colored work samples.
+- **Meeting Lavender** (`meeting-floor`): the shared table and manually recorded review connections.
 
 ### Tertiary
 - **Recent Green** (`recent`): recent-event legends and connected/recent indicators.
@@ -210,13 +234,15 @@ Supporting metadata has a minimum (11px) size, including timeline entries, compa
 
 ## Layout
 
-Desktop uses a centered application grid capped at (2000px): a (65px) header, (208px) left rail, flexible center, and (294px) inspector. Main top/side gutters are (30px). Overview, office, roster, and collection footer appear in sequence. The roster scrolls within a (365px) maximum height; the evidence timeline has its own scroll area.
+Desktop uses a centered application grid capped at (2000px): a (65px) header, (208px) left rail, flexible center, and (294px) inspector. Main top/side gutters are (30px). Overview, office, roster, manual work board, and collection footer appear in sequence. The roster scrolls within a (365px) maximum height; the evidence timeline has its own scroll area.
 
 At widths of at least (1550px), rails become (224px / 310px), main side gutters become (42px), and the canvas grows from (470px) to (550px) tall. At widths up to (1150px), navigation becomes (174px), and the inspector moves beneath the center in the second grid column. It remains reachable in its default open state; the header control can hide it.
 
 At widths up to (680px), reading order is header, horizontally scrollable project navigation, main content, inspector. Side metadata disappears from navigation, main gutters become (16px), canvas height becomes (330px), and inspector facts become one column. The room guide sits below the scene at every viewport: three columns above (900px), two columns up to (900px), and one column up to (420px). Each entry pairs a room number and name with a plain-language role description in (12px) type. When actual canvas width is below (500px), floor labels become matching numbers; larger labels show both number and name.
 
 **The Readable Room Rule.** Keep numbered canvas markers paired with the visible room guide and role descriptions at every viewport. Explanations must remain available without hover or an extra tap, including when no sessions are present.
+
+The 전체 / 작업 / 검증 / 협업 controls sit above the scene. Each view fits its rooms within the existing stage height rather than growing the canvas. Room numbers remain stable across views. The manual task board follows the session list with a (36px) top gap; production summaries and review connections use (32px) section gaps. Inline forms use two columns with (15px) gaps and collapse to one column at (680px). Task actions wrap, timestamps get their own row, and production definition rows stack on mobile.
 
 ## Elevation & Depth
 
@@ -238,7 +264,7 @@ Controls and grouped surfaces use modest rounded corners: small detail fields an
 
 Project and session selection are full-row buttons. Navigation uses transparent rest, pale neutral hover, and pale blue selection; a chosen session uses the selected-row fill. Floor numbers and names keep project identity recognizable. The inspector toggle is a transparent icon button with a pale hover surface. The connection-error banner exposes a white retry button.
 
-Focusable controls inherit `3px solid #6598d9` outlines with (3px) offset. Disabled buttons use reduced opacity and a default cursor. There is no filled primary action hierarchy: observation and selection are the implemented actions.
+Focusable controls inherit `3px solid #6598d9` outlines with (3px) offset. Disabled buttons use reduced opacity and a default cursor. Manual board save and add actions use a blue fill, white text, (5px) corners, and (9px 14px) padding; their hover uses the existing brand-mark tone. Underlined blue text buttons carry edit, delete, cancel, and session selection actions. Space-view buttons use transparent rest, pale blue hover, and a white selected surface with a blue inset bottom edge and `aria-pressed` state.
 
 ### Chips and State Indicators
 
@@ -252,9 +278,19 @@ Project overview rows share a white group with rounded outer corners. The roster
 
 Search pairs a small icon with a transparent borderless input and global visible focus. Its desktop width is the frontmatter value; mobile reduces it to (124px). It filters by session identifier, summary, or checkout path. Motion reduction is a native checkbox with blue accent.
 
+Manual forms remain inline on white surfaces. Inputs, selects, and resizable textareas use the navigation tint, a thin divider-colored border, small corners, and (9px 10px) padding. Labels and essential task text use (12px), task titles (14px), and timestamps (11px). Native fieldsets disable related controls during saves. Errors appear in the existing amber banner with an alert role.
+
 ### Isometric Office
 
-The fixed rooms are 자료실 (reading), 회의실 (planning), 서버실 (executing), 개발실 (editing), 정보검색실 (searching), and 사용자 자리 (input). Unknown activity uses the neutral central corridor. Furniture and materials identify rooms; selected actors add a blue grounding ring and short session/activity label. Shirt colors distinguish figures and do not assert roles.
+The ten rooms are 자료실, 기획실, 서버실, 개발실, 정보검색실, 검사실, 실험실, 제작 스튜디오, 공동 미팅룸, and 사용자 자리. Shelving, planning notes, server racks, generic work desks, review magnifier, paired test monitors, studio samples, and a shared meeting table identify their purpose. Unknown activity uses the neutral corridor in the full view. Selected actors add a blue grounding ring and short session/activity or 수동 지정 label. Shirt colors distinguish figures and do not assert roles.
+
+Room placement expresses work purpose separately from observed tool activity and runtime phase. Explicit test and static-check commands can supply the last observed purpose; manual cards can supply a clearly labeled placement. Neither creates attendance or changes runtime evidence. The HTML room guide keeps full names, descriptions, and the manual review-connection count visible outside Canvas; the meeting count explicitly says 실시간 참석 미확인.
+
+### Manual Work Board and Review Connections
+
+Task records are flat white rows with thin separators and (18px 20px) padding, reduced to (16px) on mobile. They show project, stage, manual state, owner, parent, prerequisites, acceptance criteria, evidence notes, and artifact version with wrapped text. A manual state pill and timestamp preserve provenance. Prerequisite and stale-version notes reuse the amber warning treatment. A four-row production summary groups the manually assigned document, presentation, design, and analysis seats.
+
+Review connections use the same row language, two participant name columns, explicit attendance uncertainty, artifact ID/version, a collapsible manual history, and inline status fields. The add form is a native disclosure. These controls record local user intent; they do not run agents, send messages, or turn review status into observed completion.
 
 ### Work Targets
 
@@ -262,7 +298,7 @@ Session rows include a two-line preview of the most recent available work detail
 
 The scene draws the selected session plus active sessions with an event less than two minutes old. The roster retains historical sessions; selecting a historical row can bring that single historical actor into the scene. The scene caption explicitly separates visible figures (화면 N명) from roster records (관측 N개). Neither count asserts a running process. Actor and row selection synchronize identity and evidence.
 
-Actors first appear directly at observed destinations. Activity changes move them through the central aisle; reduced motion places them immediately. A stationary actor with a recent active record has a small vertical work motion; returned, interrupted, unknown and stale stationary actors remain still. Reduced motion and a hidden browser document disable the bob. This indicates recent recorded work rather than confirmed process health. The browser preference initializes the control and the user may change it. The elevator is scene furniture; the build does not establish phone/report/entrance/exit lifecycle animations.
+Actors first appear directly at observed destinations. Activity changes move them through the central aisle; reduced motion places them immediately. A stationary actor with a recent active record has a small vertical work motion; returned, interrupted, unknown and stale stationary actors remain still. Reduced motion and a hidden browser document disable the bob. This indicates recent recorded work rather than confirmed process health. The browser preference initializes the control and the user may change it. The build does not establish phone/report/entrance/exit lifecycle animations.
 
 ### Evidence Inspector
 
@@ -275,11 +311,12 @@ Show identity, last activity, time, observed version, source, and expandable ide
 - **Do** synchronize actor, roster, and evidence selection by real session identity.
 - **Do** preserve explicit state wording, visible keyboard focus, and reduced-motion behavior.
 - **Do** retain historical records in the roster while keeping canvas population selective.
-- **Do** reflow the inspector below main content on narrower screens and keep all six room names readable on mobile.
+- **Do** reflow the inspector below main content on narrower screens and keep all ten room names readable through the numbered guide on mobile.
+- **Do** label manual placement, task state, and review connections separately from observed activity and runtime phase.
 
 ### Don't:
 - **Don't** imply that historical presence, recent activity, or a returned response proves a live process or verified task completion.
-- **Don't** add invented employees, role identities, or control actions to the read-only observer.
+- **Don't** add invented employees, role identities, attendance, or agent-execution claims to observation and manual records.
 - **Don't** turn the bright miniature into a dark, neon, heavily outlined pixel scene.
 - **Don't** promote the current smallest metadata sizes into defaults for new essential content.
 - **Don't** claim approved-comp fidelity or unimplemented phone/report/entrance animations.

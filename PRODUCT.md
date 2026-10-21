@@ -18,10 +18,10 @@ Use F:/DevSpace as the top-level control workspace. Connect Project_Nest first a
 Independent application at F:/DevSpace/YBH_Company. Observe existing local Codex sessions without dispatching tasks into other chats or changing monitored repositories. Resolve Git worktrees to a registered repository, including checkouts outside DevSpace.
 
 ## Capabilities and Constraints
-The first release observes activity, session relationships, evidence, and connection quality. No task dispatch, approval response, automatic worktree creation, or application-runtime instrumentation. Missing evidence remains unknown. App UI movement does not invoke a model.
+The first release observes activity, session relationships, evidence, and connection quality. No task dispatch, approval response, automatic worktree creation, or application-runtime instrumentation. Missing evidence remains unknown. App UI movement does not invoke a model. The approved space expansion adds local manual task cards, version-scoped handoff records, and studio seat assignments; these records never dispatch work or assert observed execution/attendance.
 
 ## Brand Commitments
-Approved source: docs/CODEX_OFFICE_REFERENCE_UPDATE.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
+Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
 ## Evidence on Hand
 Four source reports in docs/. Actual local rollout schema must be inspected and supported as a version-specific adapter, not claimed as a stable protocol. A historical record is not proof of a currently running process.

@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
+import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
+
+const empty:OfficeBoard={tasks:[],collaborations:[],revision:0};
+const sessionName=(s:Session)=>`${s.provider==='work'?'Work':s.provider==='claude'?'Claude':'Codex'} · ${s.title||s.id.slice(-4)}`;
+export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSelect}:{board?:OfficeBoard;projects:Project[];sessions:Session[];projectId:string;onChange:()=>Promise<void>;onSelect:(id:string)=>void}){
+  const [editor,setEditor]=useState<string|null>(null),[creating,setCreating]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[project,setProject]=useState(projects[0]?.id||'');
+  const tasks=board.tasks.filter(t=>projectId==='all'||t.projectId===projectId),editing=board.tasks.find(t=>t.id===editor);
+  const formProject=editing?.projectId||(projectId==='all'?project||projects[0]?.id:projectId),owners=sessions.filter(s=>s.projectId===formProject),peers=board.tasks.filter(t=>t.projectId===formProject&&t.id!==editing?.id);
+  const links=board.collaborations.filter(c=>projectId==='all'||c.projectId===projectId);
+  async function mutate(type:string,data:unknown){setBusy(true);setError('');try{
+    const response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify({type,data,revision:board.revision})});
+    if(!response.ok){const result=await response.json();if(response.status===409)await onChange();throw new Error(result.error||'저장하지 못했습니다. 다시 시도해 주세요.');}
+    await onChange();return true;
+  }catch(e){setError(e instanceof Error?e.message:'관찰기 연결을 확인해 주세요.');return false;}finally{setBusy(false);}}
+  async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=new FormData(event.currentTarget),value=(key:string)=>String(form.get(key)||'').trim();
+    const artifactId=value('artifactId'),artifactName=value('artifactName'),artifactVersion=value('artifactVersion');
+    if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined})){setEditor(null);setCreating(false);}}
+  async function saveLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const element=event.currentTarget,form=new FormData(element),value=(key:string)=>String(form.get(key)||'');
+    if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
+  async function updateLink(event:FormEvent<HTMLFormElement>,link:Collaboration){event.preventDefault();const form=new FormData(event.currentTarget);await mutate('collaboration.save',{...link,state:form.get('state'),note:form.get('note')});}
+  const owner=(id?:string)=>sessions.find(s=>s.id===id);
+  const [linkTask,setLinkTask]=useState('');const linkTaskObject=board.tasks.find(t=>t.id===linkTask),linkOwners=sessions.filter(s=>s.projectId===linkTaskObject?.projectId);
+  return <section className="task-board" aria-labelledby="task-board-title">
+    <div className="section-heading"><div><h2 id="task-board-title">기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
+    {error&&<p className="error-banner" role="alert">{error}</p>}
+    {(creating||editing)&&<form key={`${editing?.id||'new'}:${editing?.revision||0}:${projectId}`} className="board-form" onSubmit={saveTask}>
+      <h3>{editing?'작업 수정':'새 작업 카드'}</h3><fieldset disabled={busy}>
+        <div className="form-grid"><label>프로젝트<select value={formProject} disabled={!!editing||projectId!=='all'} onChange={e=>setProject(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <label className="wide-field">작업 제목<input name="title" required maxLength={300} defaultValue={editing?.title}/></label>
+        <label>작업 단계<select name="stage" defaultValue={editing?.stage||'planning'}>{Object.entries(stageLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+        <label>작업 상태<select name="state" defaultValue={editing?.state||'pending'}>{Object.entries(taskStateLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+        <label>담당 세션<select name="ownerSessionId" defaultValue={editing?.ownerSessionId||''}><option value="">미배정</option>{owners.map(s=><option key={s.id} value={s.id}>{sessionName(s)}</option>)}{editing?.ownerSessionId&&!owner(editing.ownerSessionId)&&<option value={editing.ownerSessionId}>목록에 없는 기존 담당 · {editing.ownerSessionId.slice(-4)}</option>}</select></label>
+        <label>상위 작업<select name="parentTaskId" defaultValue={editing?.parentTaskId||''}><option value="">없음</option>{peers.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
+        <label>스튜디오 좌석<select name="studioSeat" defaultValue={editing?.studioSeat||'document'}>{Object.entries(studioSeatLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+        <label className="wide-field">완료 기준 <small>한 줄에 하나씩</small><textarea name="acceptanceCriteria" maxLength={10000} rows={3} defaultValue={editing?.acceptanceCriteria.join('\n')}/></label>
+        <label className="wide-field">완료 근거 · 차단 사유<textarea name="completionNote" maxLength={3000} rows={2} defaultValue={editing?.completionNote}/></label>
+        <label>산출물 ID<input name="artifactId" maxLength={300} defaultValue={editing?.artifact?.id}/></label><label>산출물 이름<input name="artifactName" maxLength={300} defaultValue={editing?.artifact?.name}/></label><label>산출물 버전<input name="artifactVersion" maxLength={300} placeholder="commit 또는 문서 버전" defaultValue={editing?.artifact?.version}/></label></div>
+        <fieldset className="dependencies"><legend>선행 작업</legend>{peers.length?peers.map(t=><label key={t.id}><input type="checkbox" name="dependsOn" value={t.id} defaultChecked={editing?.dependsOn.includes(t.id)}/>{t.title} · {taskStateLabels[t.state]}</label>):<p>같은 프로젝트의 다른 작업이 없습니다.</p>}</fieldset>
+        <p className="board-caption">현재 위치 지정은 ‘진행 지정’ 또는 ‘차단’ 작업에만 적용됩니다. 예정·완료로 바꾸거나 담당을 해제하면 수동 지정도 해제됩니다.</p>
+        <div className="form-actions"><button className="board-button" type="submit">{busy?'저장 중…':'작업 저장'}</button><button className="board-link" type="button" onClick={()=>{setCreating(false);setEditor(null);}}>취소</button></div>
+      </fieldset></form>}
+    <div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId),waiting=task.dependsOn.map(id=>board.tasks.find(t=>t.id===id)).filter(t=>t?.state!=='completed');return <article key={task.id} className="task-row">
+      <div className="task-title"><h3>{task.title}</h3><span className="state-pill">{taskStateLabels[task.state]} · 수동</span></div>
+      <p className="task-meta">{projects.find(p=>p.id===task.projectId)?.name} · {stageLabels[task.stage]}{task.stage==='production'?` · ${studioSeatLabels[task.studioSeat]}`:''}</p>
+      {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
+      <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?'현재 목록에 없음 · 참석 미확인':'미배정 · 캐릭터 생성 없음'}</p>
+      {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
+      {!!waiting.length&&<p className="waiting-note">선행 대기: {waiting.map(t=>t?.title||'연결 미확인').join(', ')}</p>}
+      {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
+      {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
+      <div className="task-actions"><time dateTime={task.updatedAt}>수동 지정 {new Date(task.updatedAt).toLocaleString('ko-KR')}</time><button className="board-link" onClick={()=>{setEditor(task.id);setCreating(false);setError('');}}>수정</button><button className="board-link" disabled={busy} onClick={()=>void mutate('task.delete',{id:task.id})}>삭제</button></div>
+    </article>;})}{!tasks.length&&<p className="board-empty">작업 카드를 추가하면 담당·단계·완료 기준을 함께 볼 수 있습니다. 도구 호출에서 임의의 하위 작업을 만들지 않습니다.</p>}</div>
+    <section className="studio-summary" aria-labelledby="studio-title"><h2 id="studio-title">제작 스튜디오</h2><p className="board-caption">카드에서 지정한 산출물 제작 좌석입니다. Work 대화 제목이나 목록 갱신으로 작업을 추측하지 않습니다.</p><dl>{Object.entries(studioSeatLabels).map(([seat,label])=>{const assigned=tasks.filter(t=>t.stage==='production'&&t.studioSeat===seat&&['active','blocked'].includes(t.state));return <div key={seat}><dt>{label}</dt><dd>{assigned.length?assigned.map(t=>`${t.title} · 수동 지정${t.ownerSessionId?'':' · 미배정'}`).join(', '):'지정된 작업 없음'}</dd></div>;})}</dl></section>
+    <section className="handoff-board" aria-labelledby="handoff-title"><div className="section-heading"><div><h2 id="handoff-title">공동 미팅룸 · 검토 의뢰함 <span className="count">{links.length}</span></h2><p className="board-caption">참가자 명패와 같은 산출물 버전을 연결합니다. 전달·검토 상태는 사용자 확인 기록이며 실시간 참석 증거가 아닙니다.</p></div></div>
+      <details className="handoff-create"><summary>검토 연결 추가</summary><form className="board-form" onSubmit={saveLink}><fieldset disabled={busy}><div className="form-grid">
+        <label>작업·산출물<select name="taskId" value={linkTask} onChange={e=>setLinkTask(e.target.value)} required><option value="">산출물이 있는 작업 선택</option>{tasks.filter(t=>t.artifact).map(t=><option key={t.id} value={t.id}>{t.title} · {t.artifact?.version}</option>)}</select></label>
+        <label>연결 유형<select name="kind"><option value="review-handoff">검토 의뢰</option><option value="meeting">회의 연결 · 수동</option></select></label>
+        <label>요청 세션<select name="requesterSessionId" required><option value="">선택</option>{linkOwners.map(s=><option key={s.id} value={s.id}>{sessionName(s)}</option>)}</select></label>
+        <label>검토 세션<select name="reviewerSessionId" required><option value="">선택</option>{linkOwners.map(s=><option key={s.id} value={s.id}>{sessionName(s)}</option>)}</select></label>
+        <label className="wide-field">인계 메모<textarea name="note" maxLength={3000} rows={2}/></label></div><button className="board-button" type="submit">의뢰 준비 기록</button></fieldset></form></details>
+      {links.map(link=>{const task=board.tasks.find(t=>t.id===link.taskId),stale=task?.artifact?.id!==link.artifactId||task?.artifact?.version!==link.artifactVersion;return <article className="handoff-row" key={link.id}><div className="task-title"><h3>{task?.title||'작업 미확인'}</h3><span className="state-pill">{handoffLabels[link.state]} · 수동</span></div>
+        <p className="task-meta">{link.kind==='meeting'?'회의 연결':'검토 의뢰'} · <code>{link.artifactId} @ {link.artifactVersion}</code></p>
+        <div className="participant-names">{[link.requesterSessionId,link.reviewerSessionId].map((id,i)=><span key={id}><strong>{i?'검토':'요청'} 명패</strong>{owner(id)?sessionName(owner(id)!):`세션 ${id.slice(-4)} · 목록에 없음`}<small>실시간 참석 미확인</small></span>)}</div>
+        {stale&&<p className="waiting-note">산출물 버전 변경 · 이전 리뷰입니다. 종료 후 새 버전으로 연결해 주세요.</p>}
+        <details className="handoff-history"><summary>수동 인계 이력 · {link.history?.length||0}개</summary><ol>{link.history?.map((entry,index)=><li key={index}><strong>{handoffLabels[entry.state]}</strong><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString('ko-KR')}</time><p>{entry.note||'의뢰 준비'}</p></li>)}</ol></details>
+        <form onSubmit={event=>void updateLink(event,link)} key={`${link.id}:${link.revision}`}><fieldset disabled={busy}><label>인계 상태<select name="state" defaultValue={link.state}>{Object.entries(handoffLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>직접 확인한 근거 메모<textarea name="note" rows={2} maxLength={3000} defaultValue={link.note}/></label><div className="form-actions"><button type="submit" className="board-button">상태 기록</button><button type="button" className="board-link" onClick={()=>void mutate('collaboration.delete',{id:link.id})}>연결 삭제</button></div></fieldset></form>
+      </article>;})}
+      {!links.length&&<p className="board-empty">아직 연결된 검토가 없습니다. 같은 프로젝트에서 활동한다는 이유로 회의를 만들지 않습니다.</p>}
+    </section>
+  </section>;
+}

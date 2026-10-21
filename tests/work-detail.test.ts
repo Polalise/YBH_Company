@@ -31,10 +31,12 @@ test('web search results are labelled as results, URLs lose credentials/query/ha
   const e=normalize({type:'event_msg',timestamp:'2026-10-20T01:00:00Z',payload:{type:'item_completed',item:{type:'Extension',kind:'web.search',id:'search',action:{type:'search'},results:[{title:'원본 자료',url:'https://example.com/source'}]}}},context)!;
   assert.equal(e.activity,'searching');assert.equal(e.detail?.targets[0].name,'원본 자료');
 });
-test('tool requests remain requests and wrapper code is not reinterpreted as a task summary',()=>{
+test('tool requests remain requests and wrapper code contributes only literal tool metadata',()=>{
   const e=normalize({type:'event_msg',timestamp:'2026-10-20T01:00:00Z',payload:{type:'item_started',item:{type:'McpToolCall',id:'web',server:'web',tool:'run',arguments:{open:[{ref_id:'https://example.com/docs?secret=1'}]}}}},context)!;
   assert.equal(e.activity,'searching');assert.match(e.detail!.label,/요청/);assert.equal(e.detail!.targets[0].url,'https://example.com/docs');
-  assert.equal(normalize({type:'response_item',payload:{type:'custom_tool_call',name:'exec',input:'await tools.web__run({open: []})'}},context),undefined);
+  const wrapped=normalize({type:'response_item',timestamp:'2026-10-20T01:00:00Z',payload:{type:'custom_tool_call',name:'exec',call_id:'outer',input:'await tools.web__run({open: []})'}},context)!;
+  assert.equal(wrapped.activity,'searching');assert.equal(wrapped.kind,'tool.started');assert.equal(wrapped.detail,undefined);
+  assert.ok(!JSON.stringify(wrapped).includes('await tools'));
   assert.equal(commandDetail('yarn test',session.checkout)?.label,'테스트 실행');assert.equal(commandDetail('yarn build',session.checkout)?.label,'빌드·타입 검사');
 });
 test('metadata can enrich the existing event on replay without duplicates or altered provenance',()=>{

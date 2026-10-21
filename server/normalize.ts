@@ -1,12 +1,15 @@
 import type { Activity, Observation, Session } from '../shared/contracts.ts';
 import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from './work-detail.ts';
+import { wrapperActivity } from './codex-wrapper.ts';
 type Json=Record<string,any>;
 export function classify(name:string,command=''):Activity {
-  const n=name.toLowerCase();
+  // Tool names come from logs; bound them so the backtracking patterns below stay linear.
+  const n=name.slice(0,200).toLowerCase();
   if(/request_user_input|ask_user|elicitation/.test(n))return 'input';
   if(/apply_patch|filechange|write_file|edit_file|replace_file/.test(n))return 'editing';
   if(/update_plan|todo_write/.test(n))return 'planning';
   if(/read_file|list_dir|search_files|read_resource/.test(n))return 'reading';
+  if(/chrome_devtools|cua_repl|playwright|puppeteer|browser/.test(n))return 'searching';
   if(/web.*search|web.*fetch|web.*run|query_docs|fetch.*docs|search.*web/.test(n))return 'searching';
   if(/exec_command|commandexecution|shell|bash/.test(n)){
     // Deliberately conservative: compound/unknown commands stay in the server room.
@@ -47,7 +50,11 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
   }
   if(r.type==='response_item'){
     if(p.type==='function_call'||p.type==='custom_tool_call'){
-      const tool=safeTool(p.name);if(['exec','wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:String(p.call_id||p.id||context.key),activity:classify(tool,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
+      if(p.name==='exec'&&(p.namespace===undefined||p.namespace==='functions')){
+        const requested=wrapperActivity(p.input||args(p.arguments).code,context.session.checkout);
+        return {...base,kind:'tool.started',tool:'exec',toolId:String(p.call_id||p.id||context.key),...requested,summary:'도구 실행 요청'};
+      }
+      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:String(p.call_id||p.id||context.key),activity:classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
     }
     if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:String(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
   }
@@ -55,14 +62,24 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
 export function reduce(session:Session,event:Observation):Session {
   if(Date.parse(event.occurredAt)<Date.parse(session.lastEventAt))return session;
   const next={...session,activeTools:{...session.activeTools},lastEventAt:event.occurredAt,lastObservedAt:event.observedAt,summary:event.summary};
+  if(event.kind==='tool.started'){if(event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};else delete next.stage;}
+  if(event.kind==='tool.completed'&&event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};
+  if(event.kind==='turn.started'||event.kind==='turn.returned'||event.kind==='turn.interrupted')delete next.stage;
   if(event.kind==='turn.started'){next.phase='active';next.activeTools={};next.activity='neutral';next.lastOutcome=undefined;next.turnId=event.turnId;}
-  if(event.kind==='turn.returned'||event.kind==='turn.interrupted'){next.phase=event.kind==='turn.returned'?'returned':'interrupted';next.activeTools={};next.activity='neutral';}
+  if(event.kind==='turn.returned'||event.kind==='turn.interrupted'){next.phase=event.kind==='turn.returned'?'returned':'interrupted';next.activeTools={};next.activity='neutral';if(event.turnId)next.turnId=event.turnId;}
   // Claude tool-use records are explicit work, including when a tail starts after the user message.
   if(event.kind==='tool.started'&&session.provider==='claude')next.phase='active';
-  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId)next.activeTools[event.toolId]=event.activity;next.activity=event.activity;}
+  if((event.kind==='tool.started'||event.kind==='tool.completed')&&session.provider!=='claude'&&next.phase!=='active'){
+    // A new request is work evidence even when the initial tail lost task_started.
+    // Unidentified results can arrive after return; only requests may revive without a turn ID.
+    const newTurn=event.turnId?event.turnId!==session.turnId:event.kind==='tool.started'&&Date.parse(event.occurredAt)>Date.parse(session.lastEventAt);
+    if(next.phase==='unknown'||newTurn){next.phase='active';next.turnId=event.turnId;next.activeTools={};next.lastOutcome=undefined;}
+  }
+  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')next.activeTools[event.toolId]=event.activity;next.activity=event.activity;}
   if(event.kind==='tool.completed'){
     const previous=event.toolId?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
     next.lastOutcome=event.outcome;next.activity=Object.values(next.activeTools).at(-1)||previous||event.activity;
   }
+  if(next.phase!=='active')delete next.stage;
   return next;
 }
