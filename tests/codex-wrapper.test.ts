@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,appendFile,rm } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { normalize,reduce } from '../server/normalize.ts';
+import { classify,normalize,reduce } from '../server/normalize.ts';
 import { wrapperActivity } from '../server/codex-wrapper.ts';
 import { Collector } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import { visibleSessions } from '../src/office-state.ts';
-import type { Session,OfficeConfig } from '../shared/contracts.ts';
+import type { Observation,Session,OfficeConfig } from '../shared/contracts.ts';
 
 const session:Session={id:'codex',provider:'codex',projectId:'office',checkout:'F:/DevSpace/YBH_Company',version:'fixture',phase:'active',turnId:'t',activity:'neutral',summary:'',lastEventAt:'2026-10-21T00:00:00Z',lastObservedAt:'2026-10-21T00:00:00Z',activeTools:{}};
 const context={session,key:'wrapper',file:'rollout-fixture.jsonl',offset:0,historical:false};
@@ -20,6 +20,22 @@ test('Codex wrapper requests identify literal tools before completion without ex
   assert.equal(wrapperActivity('function dormant(){tools.apply_patch("PRIVATE")}; await tools.exec_command({cmd:"yarn test"})',session.checkout).activity,'executing');
   assert.equal(wrapperActivity('await tools.exec_command({cmd:`Get-Content ${secret}`})',session.checkout).detail,undefined);
   assert.equal(wrapperActivity('throw new Error("DO NOT EXECUTE")',session.checkout).activity,'executing');
+});
+
+test('a hostile, very long tool identifier cannot stall wrapper parsing or classification',()=>{
+  const identifier='web'.repeat(60000);
+  const start=performance.now();const result=wrapperActivity(`await tools.${identifier}({})`,session.checkout);const wrapperMs=performance.now()-start;
+  assert.equal(result.activity,'executing');assert.ok(wrapperMs<500,`wrapper parsing took ${wrapperMs.toFixed(0)}ms`);
+  const classified=performance.now();classify(identifier);const classifyMs=performance.now()-classified;assert.ok(classifyMs<200,`classify took ${classifyMs.toFixed(0)}ms`);
+});
+
+test('a turn closed after a revival without a turn id stays closed when its late tool completion arrives',()=>{
+  const ev=(kind:Observation['kind'],at:string,extra:Partial<Observation>={}):Observation=>({key:`${kind}-${at}`,sessionId:'codex',projectId:'office',occurredAt:at,observedAt:at,kind,activity:'neutral',summary:'',evidence:{source:'rollout',file:'fixture',lineOffset:0,historical:false},...extra});
+  let s:Session={...session,phase:'returned',turnId:'A',lastEventAt:'2026-10-21T00:00:00Z'};
+  s=reduce(s,ev('tool.started','2026-10-21T00:00:01Z',{tool:'exec',toolId:'outer',activity:'executing'}));assert.equal(s.phase,'active');
+  s=reduce(s,ev('turn.interrupted','2026-10-21T00:00:02Z',{turnId:'B'}));assert.equal(s.phase,'interrupted');assert.equal(s.turnId,'B');
+  s=reduce(s,ev('tool.completed','2026-10-21T00:00:03Z',{turnId:'B',tool:'command',toolId:'late',outcome:'failed'}));
+  assert.equal(s.phase,'interrupted');
 });
 
 test('new Codex turn with missing start is visible, old turn cannot revive and inner completion is authoritative',()=>{

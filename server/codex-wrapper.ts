@@ -24,7 +24,8 @@ export function wrapperActivity(code:unknown,checkout:string):{activity:Activity
   const visit=(node:ts.Node)=>{
     if(found||ts.isFunctionLike(node))return;
     if(ts.isCallExpression(node)&&ts.isPropertyAccessExpression(node.expression)&&ts.isIdentifier(node.expression.expression)&&node.expression.expression.text==='tools'){
-      const name=node.expression.name.text,input=node.arguments[0]?literal(node.arguments[0]):undefined;
+      // Log-derived identifiers are bounded like safeTool(); an unbounded name made classify's regexes quadratic.
+      const name=node.expression.name.text.slice(0,100),input=node.arguments[0]?literal(node.arguments[0]):undefined;
       const a=input&&typeof input==='object'&&!Array.isArray(input)?input as Record<string,any>:{};
       const activity=classify(name,typeof a.cmd==='string'?a.cmd:typeof a.command==='string'?a.command:'');
       if(activity!=='neutral')found={activity,detail:/apply_patch$/.test(name)?patchTextDetail(input,checkout):toolDetail(name,a,checkout)};

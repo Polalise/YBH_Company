@@ -3,7 +3,8 @@ import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from '
 import { wrapperActivity } from './codex-wrapper.ts';
 type Json=Record<string,any>;
 export function classify(name:string,command=''):Activity {
-  const n=name.toLowerCase();
+  // Tool names come from logs; bound them so the backtracking patterns below stay linear.
+  const n=name.slice(0,200).toLowerCase();
   if(/request_user_input|ask_user|elicitation/.test(n))return 'input';
   if(/apply_patch|filechange|write_file|edit_file|replace_file/.test(n))return 'editing';
   if(/update_plan|todo_write/.test(n))return 'planning';
@@ -65,7 +66,7 @@ export function reduce(session:Session,event:Observation):Session {
   if(event.kind==='tool.completed'&&event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};
   if(event.kind==='turn.started'||event.kind==='turn.returned'||event.kind==='turn.interrupted')delete next.stage;
   if(event.kind==='turn.started'){next.phase='active';next.activeTools={};next.activity='neutral';next.lastOutcome=undefined;next.turnId=event.turnId;}
-  if(event.kind==='turn.returned'||event.kind==='turn.interrupted'){next.phase=event.kind==='turn.returned'?'returned':'interrupted';next.activeTools={};next.activity='neutral';}
+  if(event.kind==='turn.returned'||event.kind==='turn.interrupted'){next.phase=event.kind==='turn.returned'?'returned':'interrupted';next.activeTools={};next.activity='neutral';if(event.turnId)next.turnId=event.turnId;}
   // Claude tool-use records are explicit work, including when a tail starts after the user message.
   if(event.kind==='tool.started'&&session.provider==='claude')next.phase='active';
   if((event.kind==='tool.started'||event.kind==='tool.completed')&&session.provider!=='claude'&&next.phase!=='active'){
