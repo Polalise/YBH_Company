@@ -1,0 +1,72 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp,writeFile,appendFile,rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { JsonlTailer,RecordHandlerError } from '../server/tailer.ts';
+
+type Delivery={n:number;offset:number;historical:boolean};
+const line=(n:number,pad=0)=>JSON.stringify({n,pad:'x'.repeat(pad)})+'\n';
+async function withDir(run:(dir:string)=>Promise<void>){
+  const dir=await mkdtemp(path.join(tmpdir(),'office-tailer-'));
+  try{await run(dir);}finally{await rm(dir,{recursive:true,force:true});}
+}
+// Delivers records, throwing once for each record number listed in failOnce.
+function recorder(failOnce:number[]){
+  const delivered:Delivery[]=[],pending=new Set(failOnce);let errors=0;
+  const onRecord=(record:unknown,offset:number,_generation:string,historical:boolean)=>{
+    const n=(record as {n:number}).n;
+    if(pending.delete(n))throw new Error(`write failed for ${n}`);
+    delivered.push({n,offset,historical});
+  };
+  return {delivered,onRecord,onError:()=>{errors++;},errors:()=>errors};
+}
+
+test('a failing record handler rewinds to that line, keeps earlier deliveries, and retries exactly once without a parse error',async()=>withDir(async dir=>{
+  const file=path.join(dir,'events.jsonl'),rows=[line(1),line(2),line(3)];await writeFile(file,rows.join(''));
+  const starts=[0,Buffer.byteLength(rows[0]),Buffer.byteLength(rows[0]+rows[1])];
+  const r=recorder([2]),t=new JsonlTailer(file,10000,r.onRecord,r.onError);
+  await assert.rejects(t.poll(),(error:unknown)=>{
+    assert.ok(error instanceof RecordHandlerError);assert.equal(error.offset,starts[1]);
+    assert.match(String((error.cause as Error).message),/write failed for 2/);return true;
+  });
+  assert.equal(r.errors(),0);assert.deepEqual(r.delivered,[{n:1,offset:0,historical:true}]);assert.equal(t.offset,starts[1]);
+  await t.poll();
+  assert.equal(r.errors(),0);
+  // Lines present when the generation began stay historical even though they arrive on a later poll.
+  assert.deepEqual(r.delivered,[1,2,3].map((n,i)=>({n,offset:starts[i],historical:true})));
+  assert.equal(t.offset,Buffer.byteLength(rows.join('')));
+  await t.poll();assert.equal(r.delivered.length,3);
+  await appendFile(file,line(4));await t.poll();
+  assert.deepEqual(r.delivered.at(-1),{n:4,offset:Buffer.byteLength(rows.join('')),historical:false});
+}));
+
+test('retry after a bounded start does not skip the rewound line, and malformed lines are still skipped as parse errors',async()=>withDir(async dir=>{
+  const file=path.join(dir,'events.jsonl'),rows=[line(1,40),line(2),'not json\n',line(3),line(4)];await writeFile(file,rows.join(''));
+  // The window starts inside line 1, so that partial line is skipped once.
+  const max=Buffer.byteLength(rows.slice(1).join(''))+5,r=recorder([3]),t=new JsonlTailer(file,max,r.onRecord,r.onError);
+  await assert.rejects(t.poll(),RecordHandlerError);
+  assert.deepEqual(r.delivered.map(d=>d.n),[2]);assert.equal(r.errors(),1);
+  await t.poll();
+  assert.deepEqual(r.delivered.map(d=>d.n),[2,3,4]);assert.equal(r.errors(),1);assert.ok(r.delivered.every(d=>d.historical));
+}));
+
+test('a failing reset handler leaves the tailer unchanged so the replacement is detected and reset again next poll',async()=>withDir(async dir=>{
+  const file=path.join(dir,'events.jsonl');await writeFile(file,line(1)+line(2));
+  let failures=1,resets=0;const r=recorder([]);
+  const t=new JsonlTailer(file,10000,r.onRecord,r.onError,()=>{if(failures-->0)throw new Error('save failed');resets++;});
+  await t.poll();const offset=t.offset;assert.deepEqual(r.delivered.map(d=>d.n),[1,2]);
+  await writeFile(file,line(3));
+  await assert.rejects(t.poll(),RecordHandlerError);assert.equal(resets,0);assert.equal(t.offset,offset);assert.equal(r.delivered.length,2);
+  await t.poll();assert.equal(resets,1);assert.deepEqual(r.delivered.at(-1),{n:3,offset:0,historical:true});assert.equal(r.errors(),0);
+}));
+
+test('initial catch-up split across bounded polls stays historical; later appends are new',async()=>withDir(async dir=>{
+  // Over 4 MiB so the initial window needs more than one poll.
+  const file=path.join(dir,'events.jsonl'),rows=Array.from({length:5200},(_,i)=>line(i,1000));await writeFile(file,rows.join(''));
+  const r=recorder([]),t=new JsonlTailer(file,16*1024*1024,r.onRecord,r.onError);
+  await t.poll();const first=r.delivered.length;assert.ok(first>0&&first<rows.length);
+  await t.poll();assert.equal(r.delivered.length,rows.length);assert.ok(r.delivered.every(d=>d.historical));
+  await appendFile(file,line(9999));await t.poll();
+  assert.deepEqual(r.delivered.at(-1),{n:9999,offset:Buffer.byteLength(rows.join('')),historical:false});
+}));

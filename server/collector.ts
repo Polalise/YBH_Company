@@ -2,18 +2,22 @@ import { readdir,open,stat } from 'node:fs/promises';
 import { basename,join } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
-import type { OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
+import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
-import { JsonlTailer } from './tailer.ts';
+import { JsonlTailer,RecordHandlerError } from './tailer.ts';
 import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 export class Collector {
   registry:Registry; sessions=new Map<string,Session>();tailers=new Map<string,JsonlTailer>();
-  observer:Snapshot['observer'];private discovery=0;private running=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
+  observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
+  // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
+  private discoveryError?:string;private retryError?:string;
+  // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
+  private retryLogged=new Map<string,number>();
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);for(const s of store.sessions())if(config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
@@ -44,7 +48,7 @@ export class Collector {
     const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')errors.push('Codex 기록 접근 실패');return [] as string[];});
     for(const file of files){const c=await this.metadata(file).catch(()=>undefined);if(c)candidates.push(c);}
     candidates.push(...await this.claude.discover().catch(()=>{errors.push('Claude Code 기록 접근 실패');return [];}));
-    this.observer.error=errors.length?errors.join(' · '):undefined;
+    this.discoveryError=errors.length?errors.join(' · '):undefined;this.syncError();
     for(const file of this.metadataCache.keys())if(!files.includes(file))this.metadataCache.delete(file);
     const groups=new Map<string,Candidate[]>();for(const c of candidates){const group=groups.get(c.meta.id)||[];group.push(c);groups.set(c.meta.id,group);}
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>();
@@ -55,21 +59,40 @@ export class Collector {
       const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);
       if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,(record,offset,generation,historical)=>{
-        const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
-        const events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
+        // Normalizing and reducing are deterministic: a record they reject would fail on every retry, so it is a parse error and is skipped.
+        let events:Observation[];
+        try{
+          const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
+          events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
+        }catch{this.observer.parseErrors++;return;}
         for(const event of events){const current=this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        const next=reduce(current,event);if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
+        let next:Session;try{next=reduce(current,event);}catch{this.observer.parseErrors++;continue;}
+        // Only the database write may throw out of here, so the tailer rewinds and retries it.
+        if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
       },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.sessions.set(id,next);this.store.save(next);}));
       }
     }
-    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file))this.tailers.delete(file);this.observer.files=this.tailers.size;
+    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);}this.observer.files=this.tailers.size;
   }
-  async poll(){if(this.running)return;this.running=true;try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}for(const [file,tailer]of this.tailers){try{await tailer.poll();}catch{this.tailers.delete(file);this.observer.error='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';}}
+  private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
+  // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
+  async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
+  private async cycle(){try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
+      let retry:string|undefined;
+      for(const [file,tailer]of this.tailers){try{await tailer.poll();this.retryLogged.delete(file);}catch(error){
+        // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
+        if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';
+          if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,error.cause);}
+          continue;}
+        this.tailers.delete(file);this.retryLogged.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
+      }}
+      this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
-    }catch{this.observer.status='error';this.observer.error='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';}finally{this.running=false;this.changed();}}
-  async start(){await this.poll();this.timer=setInterval(()=>void this.poll(),this.config.observer.pollMs);}
-  stop(){if(this.timer)clearInterval(this.timer);}
+    }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{try{this.changed();}catch(error){console.error('[office] change listener failed',error);}}}
+  async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
+  // Resolves once any in-flight poll is done, so the caller can close the store safely.
+  async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
   snapshot():Snapshot{const sessions=[...this.sessions.values()].filter(s=>this.selected.has(s.id)).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer}};}
 }

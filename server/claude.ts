@@ -69,6 +69,14 @@ function claudeDetail(name:string,input:Json,checkout:string):Observation['detai
   if(/playwright|chrome|browser|puppeteer/i.test(name))return {label:'브라우저 작업',targets:[]};
 }
 
+// Claude Code writes local slash-command and shell echoes as user records; they are not requests.
+const LOCAL_COMMAND=/^\s*<(command-name|command-message|command-args|local-command-stdout|local-command-stderr|local-command-caveat|bash-input|bash-stdout|bash-stderr)>/;
+// Text is read only to classify the record; it is never stored, summarized or returned.
+function userText(r:Json):string{
+  const c=r.message?.content;if(typeof c==='string')return c;
+  return Array.isArray(c)?c.filter((b:Json)=>b?.type==='text'&&typeof b.text==='string').map((b:Json)=>b.text).join('\n'):'';
+}
+
 export function normalizeClaude(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation[]{
   if(!record||typeof record!=='object')return [];const r=record as Json;
   const at=Date.parse(r.timestamp);if(!Number.isFinite(at))return [];
@@ -78,10 +86,13 @@ export function normalizeClaude(record:unknown,context:{session:Session;key:stri
   const content=Array.isArray(r.message?.content)?r.message.content:[];
   if(r.type==='user'){
     const results=content.filter((b:Json)=>b?.type==='tool_result');
-    if(results.length){results.forEach((b:Json,i:number)=>{
+    results.forEach((b:Json,i:number)=>{
       if(typeof b.tool_use_id!=='string')return;
       add(`result-${i}`,{kind:'tool.completed',toolId:b.tool_use_id,activity:'neutral',outcome:b.is_error===true?'failed':b.is_error===false?'succeeded':'unknown',summary:b.is_error===true?'도구 실패 기록':'도구 결과 기록'});
-    });return events;}
+    });
+    const text=userText(r);
+    if(text.trimStart().startsWith('[Request interrupted by user')){add('interrupted',{kind:'turn.interrupted',activity:'neutral',summary:'턴 중단 기록'});return events;}
+    if(results.length||LOCAL_COMMAND.test(text))return events;
     if(!r.isMeta&&!r.isCompactSummary&&!r.isVisibleInTranscriptOnly&&(typeof r.message?.content==='string'||content.some((b:Json)=>b?.type==='text')))
       add('start',{kind:'turn.started',activity:'neutral',summary:'요청 처리 시작'});
   }

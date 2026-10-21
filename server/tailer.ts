@@ -1,17 +1,31 @@
 import { open, stat } from 'node:fs/promises';
+// A well-formed record whose handler failed. The tailer has rewound to that line, so the next poll retries it.
+export class RecordHandlerError extends Error {
+  constructor(public offset:number,cause:unknown){super(`Record handler failed at byte ${offset}`,{cause});this.name='RecordHandlerError';}
+}
 export class JsonlTailer {
-  offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private skipping=false;
+  offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private skipping=false;private historicalUntil=0;
   constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean)=>void,private onError:()=>void,private onReset:()=>void=()=>{}){}
-  async poll(initial=false){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
+  async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
     const changed=this.generation&&(identity!==this.generation||s.size<this.offset||(this.anchor.length>0&&!head.subarray(0,this.anchor.length).equals(this.anchor)));
-    if(changed){this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;this.onReset();}
-    if(!this.generation||changed){this.generation=identity;this.anchor=head;this.offset=Math.max(0,s.size-this.maxInitialBytes);this.skipping=this.offset>0;initial=true;}
+    // Reset only after the handler succeeds; otherwise the unchanged state re-detects the replacement and retries it next poll.
+    if(changed){try{this.onReset();}catch(error){throw new RecordHandlerError(this.offset,error);}this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;}
+    // Lines already in the file when a generation starts are history, however many polls the catch-up takes.
+    if(!this.generation||changed){this.generation=identity;this.anchor=head;this.offset=Math.max(0,s.size-this.maxInitialBytes);this.skipping=this.offset>0;this.historicalUntil=s.size;}
     // Catch-up is bounded per poll; reads preserve byte offsets and unfinished UTF-8 lines.
     const end=Math.min(s.size,this.offset+4*1024*1024);if(end<=this.offset)return;
     const b=Buffer.alloc(end-this.offset);const {bytesRead}=await f.read(b,0,b.length,this.offset);const start=this.offset-this.pending.length;this.offset+=bytesRead;
     const all=Buffer.concat([this.pending,b.subarray(0,bytesRead)]);let cursor=0,index:number;
-    while((index=all.indexOf(10,cursor))!==-1){const part=all.subarray(cursor,index);const at=start+cursor;cursor=index+1;if(this.skipping){this.skipping=false;continue;}if(part.length>4*1024*1024){this.onError();continue;}if(part.length){try{this.onRecord(JSON.parse(part.toString('utf8')),at,this.generation,initial);}catch{this.onError();}}}
+    while((index=all.indexOf(10,cursor))!==-1){const part=all.subarray(cursor,index);const at=start+cursor;cursor=index+1;if(this.skipping){this.skipping=false;continue;}if(part.length>4*1024*1024){this.onError();continue;}if(!part.length)continue;
+      let record:unknown;try{record=JSON.parse(part.toString('utf8'));}catch{this.onError();continue;}
+      try{this.onRecord(record,at,this.generation,at<this.historicalUntil);}
+      catch(error){
+        // Earlier lines were delivered; resume from this line's first byte so nothing after it is lost.
+        this.offset=at;this.pending=Buffer.alloc(0);this.skipping=false;
+        throw new RecordHandlerError(at,error);
+      }
+    }
     this.pending=Buffer.from(all.subarray(cursor));if(this.pending.length>4*1024*1024){this.pending=Buffer.alloc(0);this.skipping=true;this.onError();}
   }finally{await f.close();}}
 }
