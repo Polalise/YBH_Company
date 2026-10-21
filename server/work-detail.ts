@@ -45,8 +45,10 @@ export function commandDetail(command:string,checkout:string):WorkDetail|undefin
     }
   }
   if(targets.length)return detail('파일 확인',targets);
-  if(/(?:^|[;\r\n])\s*(?:yarn|npm|pnpm|bun)\s+(?:run\s+)?(?:test|vitest|jest)\b/i.test(command))return detail('테스트 실행');
-  if(/(?:^|[;\r\n])\s*(?:(?:yarn|npm|pnpm|bun)\s+(?:run\s+)?build\b|(?:npx\s+)?tsc\b)/i.test(command))return detail('빌드·타입 검사');
+  const commands=shellParts(command);
+  if(commands.some(c=>/^\s*(?:(?:yarn|npm|pnpm|bun)\s+(?:run\s+)?(?:test|vitest|jest)\b|(?:npx\s+)?(?:vitest|jest|playwright)\s+(?:test|run)\b|node\s+--test\b|(?:python(?:3)?\s+-m\s+)?pytest\b|(?:cargo|go|dotnet)\s+test\b|(?:[.\\/]*)gradlew?(?:[.]bat)?\s+(?:test|connected.*Test)\b)/i.test(c)))return {...detail('테스트 실행'),stage:'testing'};
+  if(commands.some(c=>/^\s*(?:(?:npx\s+)?(?:tsc|eslint|ruff|mypy)\b|(?:yarn|npm|pnpm|bun)\s+(?:run\s+)?(?:lint|typecheck|type-check)\b)/i.test(c)))return {...detail('정적 검사'),stage:'review'};
+  if(commands.some(c=>/^\s*(?:yarn|npm|pnpm|bun)\s+(?:run\s+)?build\b/i.test(c)))return {...detail('빌드·타입 검사'),stage:'integration'};
   if(/^\s*(?:rg|grep)\b/i.test(command))return detail('파일·코드 검색');
   if(/^\s*(?:Get-ChildItem|ls)\b/i.test(command))return detail('파일 목록 확인');
 }
