@@ -25,6 +25,38 @@ test('Claude parallel tools, explicit failure and end_turn; private message cont
   assert.equal(claudeActivity('mcp__claude_in_chrome__computer',{}),'searching');
 });
 
+test('Claude interruption ends the turn, local command echoes are not requests, and their text is never kept',()=>{
+  const fixture:Session={id:'claude:i',provider:'claude',projectId:'office',checkout:'/project',version:'fixture',phase:'returned',activity:'neutral',summary:'',lastEventAt:'2026-10-20T00:00:00Z',lastObservedAt:'2026-10-20T00:00:00Z',activeTools:{stale:'editing'}};
+  const row=(content:unknown)=>({type:'user',timestamp:'2026-10-20T01:00:00Z',message:{role:'user',content}});
+  let n=0;const run=(session:Session,record:unknown)=>{
+    const events=normalizeClaude(record,{session,key:`k${n++}`,file:'i.jsonl',offset:0,historical:false});
+    for(const e of events)assert.ok(!JSON.stringify(e).includes('PRIVATE'));
+    return {events,session:events.reduce(reduce,session)};
+  };
+  // (a) Interruption, in string or text-block form, is an interruption rather than a new request.
+  for(const content of ['[Request interrupted by user]',[{type:'text',text:'  [Request interrupted by user for tool use] PRIVATE'}]]){
+    const {events,session}=run(fixture,row(content));
+    assert.deepEqual(events.map(e=>[e.kind,e.activity,e.summary]),[['turn.interrupted','neutral','턴 중단 기록']]);
+    assert.equal(session.phase,'interrupted');assert.deepEqual(session.activeTools,{});
+  }
+  // (b) Local slash-command and shell echoes create no events and leave a returned session alone.
+  for(const content of ['<local-command-stdout>PRIVATE output</local-command-stdout>','<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>PRIVATE</command-args>','\n <local-command-caveat>PRIVATE</local-command-caveat>',[{type:'text',text:'<bash-input>PRIVATE</bash-input>'}],[{type:'text',text:'<bash-stdout>PRIVATE</bash-stdout><bash-stderr></bash-stderr>'}]]){
+    const {events,session}=run(fixture,row(content));
+    assert.equal(events.length,0);assert.equal(session.phase,'returned');
+  }
+  // (c) A real prompt that merely mentions a tag mid-text still starts a turn.
+  for(const content of ['PRIVATE explain <command-name>/model</command-name> please',[{type:'text',text:'PRIVATE look at <local-command-stdout>'}]]){
+    const {events,session}=run(fixture,row(content));
+    assert.deepEqual(events.map(e=>e.kind),['turn.started']);assert.equal(session.phase,'active');
+  }
+  // (d) Tool results and an interruption in one record report both, with unique keys.
+  const active:Session={...fixture,phase:'active',activeTools:{a:'editing',b:'reading'}};
+  const {events,session}=run(active,row([{type:'tool_result',tool_use_id:'a',is_error:true,content:'PRIVATE rejected'},{type:'text',text:'[Request interrupted by user for tool use]'}]));
+  assert.deepEqual(events.map(e=>e.kind),['tool.completed','turn.interrupted']);
+  assert.equal(new Set(events.map(e=>e.key)).size,2);assert.equal(events[0].outcome,'failed');
+  assert.equal(session.phase,'interrupted');assert.deepEqual(session.activeTools,{});
+});
+
 test('Codex and Claude coexist with independent quotas, subagents, incremental failure and restart deduplication',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-claude-')),codex=path.join(root,'codex'),claude=path.join(root,'claude'),checkout=path.join(root,'project');let store:Store|undefined;
   try{
