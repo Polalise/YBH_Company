@@ -57,11 +57,11 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     const boardRequest=isBoardPath(req.url);
     const refuse=(status:number,text:string,message:string)=>{if(boardRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
     try{
-    // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons).
-    res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");
+    // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons), MIME sniffing and referrers.
+    res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
-    const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+    const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
     if(boardRequest&&req.method==='POST'&&editBoard){
       if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,BOARD_BODY_LIMIT);

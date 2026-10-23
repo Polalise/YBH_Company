@@ -124,17 +124,18 @@ test('broadcast survives a failing snapshot and still writes to clients afterwar
   fail=false;broadcast();assert.equal(chunks.length,1);assert.match(chunks[0],/^id: 7\nevent: snapshot\n/);
 });
 
-test('every response, refusals and errors included, forbids framing',async t=>{
+test('every response, Host and Origin refusals and errors included, carries the four protective headers',async t=>{
   t.mock.method(console,'error',()=>{});let fail=false;
   const {port}=await serve(t,{snapshot:()=>{if(fail)throw new Error('snapshot failed');return fixture;}});
-  const framing=(headers:http.IncomingHttpHeaders)=>[headers['x-frame-options'],headers['content-security-policy']];
+  const protective=(headers:http.IncomingHttpHeaders)=>[headers['x-frame-options'],headers['content-security-policy'],headers['x-content-type-options'],headers['referrer-policy']];
+  const expected=['DENY',"frame-ancestors 'none'",'nosniff','no-referrer'];
   const replies=[await request(port,'/'),await request(port,'/app.js'),await request(port,'/api/snapshot'),
     await request(port,'/api/snapshot',{headers:{host:'evil.example'}}),await request(port,'/api/snapshot',{headers:{origin:'http://evil.example'}}),await request(port,'/..%2fsecret.txt'),
     await request(port,'/api/unknown'),await request(port,'/api/snapshot',{method:'POST'})];
   fail=true;replies.push(await request(port,'/api/snapshot'));fail=false;
   assert.deepEqual(replies.map(r=>r.status),[200,200,200,403,403,403,404,405,500]);
-  for(const reply of replies)assert.deepEqual(framing(reply.headers),['DENY',"frame-ancestors 'none'"]);
-  const stream=await openStream(port,'/api/events');stream.close();assert.deepEqual(framing(stream.headers),['DENY',"frame-ancestors 'none'"]);
+  for(const [i,reply] of replies.entries())assert.deepEqual(protective(reply.headers),expected,`reply ${i} (${reply.status})`);
+  const stream=await openStream(port,'/api/events');stream.close();assert.deepEqual(protective(stream.headers),expected);
 });
 
 const boardConfig:OfficeConfig={workspaceRoot:'F:/DevSpace',projects:[{id:'office',name:'Office',root:'F:/DevSpace/YBH_Company',floor:1,enabled:true,color:'#336ab1'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
