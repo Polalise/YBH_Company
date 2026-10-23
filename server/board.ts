@@ -59,11 +59,13 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     const note=optional(data.note,3000);if(state!=='prepared'&&!note)throw new BoardError('직접 확인한 전달·검토 결과를 메모해 주세요.');
     // Saving the same state and note again records nothing: no history entry, timestamp or revision.
     if(previous&&previous.state===state&&previous.note===note)return board;
-    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,history:[...(previous?.history||[]),{state,note,occurredAt:at}].slice(-COLLABORATION_HISTORY_LIMIT)};
+    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
     board.collaborations=[...board.collaborations.filter(c=>c.id!==link.id),link];if(board.collaborations.length>500)throw new BoardError('검토 연결은 최대 500개까지 보관합니다.');
   }else if(request.type==='collaboration.delete'){
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
   }else throw new BoardError('지원하지 않는 변경입니다.');
+  // Every save trims every link, including ones written before the limit existed or closed and never updated again, so no history outgrows it.
+  board.collaborations=board.collaborations.map(c=>Array.isArray(c.history)&&c.history.length>COLLABORATION_HISTORY_LIMIT?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT)}:c);
   board.revision++;store.saveBoard(board);return board;
 }
 

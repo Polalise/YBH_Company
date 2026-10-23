@@ -81,3 +81,16 @@ test('board error messages prefer the server JSON error and otherwise explain th
   assert.equal(boardErrorMessage(418,'text/plain',''),'저장하지 못했습니다. 다시 시도해 주세요.');
   assert.equal(BOARD_NETWORK_ERROR,'관찰기 연결을 확인해 주세요.');
 });
+
+test('any board save trims link histories saved before the limit existed, leaving the rest of each link as it was',()=>{
+  const {store,send,latest}=harness();try{
+    // A closed link from before the limit: it is never updated again, so only the save-time trim can shorten it.
+    const legacy:Collaboration={...latest(),id:'legacy',state:'closed',revision:61,history:Array.from({length:60},(_,i)=>({state:'delivered' as const,note:`옛 메모 ${i+1}`,occurredAt:at}))};
+    const board=store.board();store.saveBoard({...board,collaborations:[...board.collaborations,legacy]});
+    send('task.save',{title:'다른 작업',projectId:'office',dependsOn:[],acceptanceCriteria:[],completionNote:'',stage:'planning',state:'pending',studioSeat:'document'});
+    const trimmed=store.board().collaborations.find(c=>c.id==='legacy')!;
+    assert.equal(trimmed.history.length,COLLABORATION_HISTORY_LIMIT);assert.equal(trimmed.history[0].note,'옛 메모 11');assert.equal(trimmed.history.at(-1)?.note,'옛 메모 60');
+    assert.deepEqual({...trimmed,history:[]},{...legacy,history:[]});
+    assert.equal(latest().history.length,1);
+  }finally{store.close();}
+});
