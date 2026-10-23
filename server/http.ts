@@ -14,6 +14,8 @@ export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse
 
 export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{try{
+    // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons).
+    res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){res.writeHead(403).end('Forbidden host');return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){res.writeHead(403).end('Forbidden origin');return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
