@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
+import { linkUpdatePayload } from './board-api.ts';
 
 const empty:OfficeBoard={tasks:[],collaborations:[],revision:0};
 const sessionName=(s:Session)=>`${s.provider==='work'?'Work':s.provider==='claude'?'Claude':'Codex'} · ${s.title||s.id.slice(-4)}`;
@@ -23,7 +24,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined})){setEditor(null);setCreating(false);}}
   async function saveLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const element=event.currentTarget,form=new FormData(element),value=(key:string)=>String(form.get(key)||'');
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
-  async function updateLink(event:FormEvent<HTMLFormElement>,link:Collaboration){event.preventDefault();const form=new FormData(event.currentTarget);await mutate('collaboration.save',{...link,state:form.get('state'),note:form.get('note')});}
+  async function updateLink(event:FormEvent<HTMLFormElement>,link:Collaboration){event.preventDefault();const form=new FormData(event.currentTarget);await mutate('collaboration.save',linkUpdatePayload(link,String(form.get('state')||''),String(form.get('note')||'')));}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
   const [linkTask,setLinkTask]=useState('');const linkTaskObject=board.tasks.find(t=>t.id===linkTask),linkOwners=sessions.filter(s=>s.projectId===linkTaskObject?.projectId);
   return <section className="task-board" aria-labelledby="task-board-title">
