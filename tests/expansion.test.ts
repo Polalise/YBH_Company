@@ -71,3 +71,23 @@ test('handoffs require task, two explicit participants and exact artifact versio
     assert.equal(store.recent().length,0);assert.equal(store.board().collaborations.length,1);
   }finally{store.close();}
 });
+
+test('existing handoffs can close after artifact removal while retaining identity and history',()=>{
+  const {store,change}=harness();try{
+    const t=change('task.save',task({artifact:{id:'report',name:'보고서',version:'v1'}})).tasks[0];
+    let c=change('collaboration.save',{taskId:t.id,kind:'review-handoff',requesterSessionId:'codex',reviewerSessionId:'claude',state:'prepared',note:''}).collaborations[0];
+    c=change('collaboration.save',{...c,state:'delivered',note:'전달 확인'}).collaborations[0];
+    change('task.save',{...t,artifact:undefined});
+    const before=store.board();
+    assert.throws(()=>change('collaboration.save',{...c,id:undefined,state:'prepared'}),/산출물/);
+    assert.throws(()=>change('collaboration.save',{...c,state:'reviewing',note:'검토'}),/산출물/);
+    assert.throws(()=>change('collaboration.save',{...c,state:'closed',note:''}),/메모/);
+    assert.throws(()=>change('collaboration.save',{...c,state:'closed',note:'종료',reviewerSessionId:'work'}),/참가자/);
+    assert.deepEqual(store.board(),before,'rejected changes must not alter the link or board');
+    const closed=change('collaboration.save',{...c,state:'closed',note:'산출물 제거로 종료'}).collaborations[0];
+    assert.equal(closed.state,'closed');assert.equal(closed.artifactId,'report');assert.equal(closed.artifactVersion,'v1');
+    assert.equal(closed.id,c.id);assert.equal(closed.revision,c.revision+1);
+    assert.deepEqual(closed.history.slice(0,-1),c.history);assert.equal(closed.history.at(-1)?.note,'산출물 제거로 종료');
+    assert.equal(store.board().tasks[0].artifact,undefined);assert.equal(store.recent().length,0);
+  }finally{store.close();}
+});

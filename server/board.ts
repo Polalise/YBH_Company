@@ -40,20 +40,22 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     if(board.tasks.some(t=>t.dependsOn.includes(id)||t.parentTaskId===id)||board.collaborations.some(c=>c.taskId===id))throw new BoardError('연결된 하위·선행 작업과 검토 연결을 먼저 해제해 주세요.');board.tasks=board.tasks.filter(t=>t.id!==id);
   }else if(request.type==='collaboration.save'){
     const previous=data.id?board.collaborations.find(c=>c.id===data.id):undefined;if(data.id&&!previous)throw new BoardError('검토 연결을 찾을 수 없습니다.',404);
-    const task=board.tasks.find(t=>t.id===data.taskId);if(!task?.artifact)throw new BoardError('작업에 산출물 ID와 버전을 먼저 등록해 주세요.');
+    const task=board.tasks.find(t=>t.id===data.taskId);if(!task)throw new BoardError('작업을 찾을 수 없습니다.',404);
+    const state=member(data.state,handoffLabels),kind=member(data.kind,{'review-handoff':'검토 의뢰',meeting:'회의 연결'});
+    // Existing links retain their artifact identity and can still be closed after removal.
+    if(!task.artifact&&(!previous||state!=='closed'))throw new BoardError('작업에 산출물 ID와 버전을 먼저 등록해 주세요.');
     const requesterSessionId=required(data.requesterSessionId),reviewerSessionId=required(data.reviewerSessionId);
     if(requesterSessionId===reviewerSessionId)throw new BoardError('서로 다른 두 세션을 선택해 주세요.');
     for(const id of [requesterSessionId,reviewerSessionId])if(!sessions.some(s=>s.id===id&&s.projectId===task.projectId)&&![previous?.requesterSessionId,previous?.reviewerSessionId].includes(id))throw new BoardError('같은 프로젝트의 관측된 세션만 연결할 수 있습니다.');
-    const state=member(data.state,handoffLabels),kind=member(data.kind,{'review-handoff':'검토 의뢰',meeting:'회의 연결'});
     if(!previous&&state!=='prepared')throw new BoardError('새 연결은 검토 의뢰 준비에서 시작합니다.');
     if(previous){
       if(previous.taskId!==task.id||previous.requesterSessionId!==requesterSessionId||previous.reviewerSessionId!==reviewerSessionId||previous.kind!==kind)throw new BoardError('참가자·작업을 바꾸려면 새 연결을 만들어 주세요.');
       const states=Object.keys(handoffLabels);const current=states.indexOf(previous.state),next=states.indexOf(state);
       if(state!==previous.state&&state!=='closed'&&!(next===current+1||previous.state==='recheck'&&state==='delivered'))throw new BoardError('인계 상태를 순서대로 기록해 주세요.');
-      if((task.artifact.id!==previous.artifactId||task.artifact.version!==previous.artifactVersion)&&state!=='closed')throw new BoardError('산출물 버전이 바뀌었습니다. 기존 연결을 종료하고 새 버전으로 등록해 주세요.');
+      if((task.artifact?.id!==previous.artifactId||task.artifact?.version!==previous.artifactVersion)&&state!=='closed')throw new BoardError('산출물 버전이 바뀌었습니다. 기존 연결을 종료하고 새 버전으로 등록해 주세요.');
     }
     const note=optional(data.note,3000);if(state!=='prepared'&&!note)throw new BoardError('직접 확인한 전달·검토 결과를 메모해 주세요.');
-    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact.id,artifactVersion:previous?.artifactVersion||task.artifact.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
+    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
     board.collaborations=[...board.collaborations.filter(c=>c.id!==link.id),link];if(board.collaborations.length>500)throw new BoardError('검토 연결은 최대 500개까지 보관합니다.');
   }else if(request.type==='collaboration.delete'){
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
