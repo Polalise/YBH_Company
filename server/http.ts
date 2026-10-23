@@ -12,19 +12,63 @@ export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse
   }catch(error){console.error('[office] broadcast failed',error);}};
 }
 
+export const BOARD_BODY_LIMIT=64*1024;
+const JSON_HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
+const boardMessages={
+  host:'허용된 로컬 주소에서만 수정할 수 있습니다. 127.0.0.1 또는 localhost로 접속해 주세요.',
+  origin:'다른 사이트에서 보낸 변경은 받을 수 없습니다. 로컬 화면에서 다시 시도해 주세요.',
+  manual:'로컬 화면에서 직접 보낸 수정만 받을 수 있습니다.',
+  tooLarge:'입력이 너무 큽니다. 메모나 목록을 줄여 다시 저장해 주세요.',
+  failed:'저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+};
+// Cannot throw, so even the host and origin refusals that run before URL parsing know to answer /api/board in JSON.
+const isBoardPath=(raw:string|undefined)=>{try{return new URL(raw||'/','http://127.0.0.1').pathname==='/api/board';}catch{return false;}};
+const sendJson=(res:ServerResponse,status:number,body:unknown,headers:Record<string,string>={})=>{res.writeHead(status,{...JSON_HEADERS,...headers}).end(JSON.stringify(body));};
+// Resolves with the body, or with undefined as soon as it exceeds the limit; the request is then paused with the rest unread.
+function readBody(req:IncomingMessage,limit:number):Promise<Buffer|undefined>{
+  return new Promise((resolve,reject)=>{
+    const chunks:Buffer[]=[];let size=0;
+    const done=()=>{req.off('data',onData);req.off('end',onEnd);req.off('error',onError);req.off('close',onClose);};
+    const onData=(chunk:Buffer)=>{size+=chunk.length;if(size>limit){done();req.pause();resolve(undefined);return;}chunks.push(chunk);};
+    const onEnd=()=>{done();resolve(Buffer.concat(chunks));};
+    const onError=(error:Error)=>{done();reject(error);};
+    const onClose=()=>{done();reject(new Error('Request closed before its body ended'));};
+    req.on('data',onData);req.on('end',onEnd);req.on('error',onError);req.on('close',onClose);
+  });
+}
+// How much unread body a 413 still drains, and for how long, before the socket is closed regardless.
+const DRAIN_LIMIT=8*1024*1024,DRAIN_MS=5000;
+// Destroying the request (what breaking out of the read loop did) resets the socket before the 413 is flushed, so the client never saw it.
+// Instead the whole reply goes out first, marked complete by Content-Length with Connection: close, and only then is the rest of the body drained.
+// The response ends (and the socket closes) after the drain: closing while the client is still uploading resets the connection and can discard the reply.
+function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
+  const payload=JSON.stringify({error:boardMessages.tooLarge});
+  res.writeHead(413,{...JSON_HEADERS,'Content-Length':String(Buffer.byteLength(payload)),Connection:'close'});res.write(payload);
+  let drained=0,finished=false;
+  const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);req.off('data',count);req.off('end',finish);req.off('error',finish);req.off('close',finish);res.end();};
+  const count=(chunk:Buffer)=>{drained+=chunk.length;if(drained>DRAIN_LIMIT)finish();};
+  const timer=setTimeout(finish,DRAIN_MS);timer.unref();
+  req.on('data',count);req.on('end',finish);req.on('error',finish);req.on('close',finish);req.resume();
+}
+
 export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard}:RequestHandlerOptions){
-  return async(req:IncomingMessage,res:ServerResponse)=>{try{
+  return async(req:IncomingMessage,res:ServerResponse)=>{
+    // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
+    const boardRequest=isBoardPath(req.url);
+    const refuse=(status:number,text:string,message:string)=>{if(boardRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
+    try{
     // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons).
     res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");
-    const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){res.writeHead(403).end('Forbidden host');return;}
-    const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){res.writeHead(403).end('Forbidden origin');return;}
+    const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
+    const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
-    if(url.pathname==='/api/board'&&req.method==='POST'&&editBoard){
-      if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){res.writeHead(403).end('Local manual edits only');return;}
-      let size=0;const chunks:Buffer[]=[];for await(const chunk of req){size+=chunk.length;if(size>65536){res.writeHead(413).end('Request too large');return;}chunks.push(chunk);}
-      try{let input:unknown;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
-        const board=editBoard(input);res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(board));
-      }catch(e){if(e instanceof BoardError){res.writeHead(e.status,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify({error:e.message}));}else throw e;}return;
+    if(boardRequest&&req.method==='POST'&&editBoard){
+      if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+      const body=await readBody(req,BOARD_BODY_LIMIT);
+      if(!body){rejectTooLarge(req,res);return;}
+      try{let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+        sendJson(res,200,editBoard(input));
+      }catch(e){if(e instanceof BoardError){sendJson(res,e.status,{error:e.message});}else throw e;}return;
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshot());res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
@@ -37,7 +81,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       // Register only after the initial writes succeeded, so a failed stream leaves no client or heartbeat behind.
       clients.add(res);const heartbeat=setInterval(()=>res.write(': observer alive\n\n'),15000);req.on('close',()=>{clearInterval(heartbeat);clients.delete(res);});return;
     }
-    if(url.pathname.startsWith('/api/')){res.writeHead(404).end();return;}
+    if(url.pathname.startsWith('/api/')){refuse(404,'','이 주소는 보드 변경 요청만 받습니다.');return;}
     if(vite){vite.middlewares(req,res,()=>res.writeHead(404).end());return;}
     const publicRoot=distRoot;const target=path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));if(!target.startsWith(publicRoot+path.sep)&&target!==publicRoot){res.writeHead(403).end();return;}
     const ext=path.extname(target);const file=ext?target:path.join(publicRoot,'index.html');const types:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
@@ -46,6 +90,6 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     console.error('[office] request failed',error);
     // Once headers are out a status can no longer be sent; drop the connection instead of throwing again.
     if(res.headersSent){clients.delete(res);res.destroy();return;}
-    res.writeHead(500).end('Local observer error');
+    refuse(500,'Local observer error',boardMessages.failed);
   }};
 }

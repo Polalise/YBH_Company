@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
-import { linkUpdatePayload } from './board-api.ts';
+import { BOARD_NETWORK_ERROR,boardErrorMessage,linkUpdatePayload } from './board-api.ts';
 
 const empty:OfficeBoard={tasks:[],collaborations:[],revision:0};
 // Deletes cannot be undone, so each one asks first; cancelling sends nothing.
@@ -17,10 +17,13 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
   const formProject=editing?.projectId||(projectId==='all'?project||projects[0]?.id:projectId),owners=sessions.filter(s=>s.projectId===formProject),peers=board.tasks.filter(t=>t.projectId===formProject&&t.id!==editing?.id);
   const links=board.collaborations.filter(c=>projectId==='all'||c.projectId===projectId);
   async function mutate(type:string,data:unknown){setBusy(true);setError('');try{
-    const response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify({type,data,revision:board.revision})});
-    if(!response.ok){const result=await response.json();if(response.status===409)await onChange();throw new Error(result.error||'저장하지 못했습니다. 다시 시도해 주세요.');}
+    let response:Response;
+    try{response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify({type,data,revision:board.revision})});}
+    catch{throw new Error(BOARD_NETWORK_ERROR);}
+    // Error replies may not be JSON (a proxy, an old server), so read text and let boardErrorMessage decide.
+    if(!response.ok){const body=await response.text().catch(()=>'');if(response.status===409)await onChange();throw new Error(boardErrorMessage(response.status,response.headers.get('content-type'),body));}
     await onChange();return true;
-  }catch(e){setError(e instanceof Error?e.message:'관찰기 연결을 확인해 주세요.');return false;}finally{setBusy(false);}}
+  }catch(e){setError(e instanceof Error?e.message:BOARD_NETWORK_ERROR);return false;}finally{setBusy(false);}}
   async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=new FormData(event.currentTarget),value=(key:string)=>String(form.get(key)||'').trim();
     if(editConflict){setError('다른 창에서 이 작업을 변경하거나 삭제했습니다. 입력은 유지됩니다. 최신 내용을 확인해 주세요.');return;}
     const artifactId=value('artifactId'),artifactName=value('artifactName'),artifactVersion=value('artifactVersion');

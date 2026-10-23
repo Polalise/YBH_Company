@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLLABORATION_HISTORY_LIMIT,mutateBoard } from '../server/board.ts';
 import { Store } from '../server/store.ts';
-import { linkUpdatePayload } from '../src/board-api.ts';
+import { BOARD_NETWORK_ERROR,boardErrorMessage,linkUpdatePayload } from '../src/board-api.ts';
 import type { Collaboration,HandoffState,OfficeConfig,Session } from '../shared/contracts.ts';
 
 const config:OfficeConfig={workspaceRoot:'F:/DevSpace',projects:[{id:'office',name:'Office',root:'F:/DevSpace/YBH_Company',floor:1,enabled:true,color:'#336ab1'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
@@ -65,4 +65,19 @@ test('a link with long notes stays updatable and closable: the request body does
     assert.ok(Math.max(...sizes)<REQUEST_LIMIT,`largest body ${Math.max(...sizes)}`);assert.ok(Math.max(...sizes)-Math.min(...sizes)<64);
     assert.ok(!('history' in JSON.parse(close).data));assert.equal(latest().history.length,27);
   }finally{store.close();}
+});
+
+test('board error messages prefer the server JSON error and otherwise explain the status in Korean',()=>{
+  const json='application/json; charset=utf-8';
+  assert.equal(boardErrorMessage(409,json,JSON.stringify({error:'다른 변경이 먼저 저장되었습니다.'})),'다른 변경이 먼저 저장되었습니다.');
+  assert.equal(boardErrorMessage(400,'Application/JSON',JSON.stringify({error:'입력 형식을 확인해 주세요.'})),'입력 형식을 확인해 주세요.');
+  // Plain-text replies from older servers or proxies never surface as "Unexpected token … is not valid JSON".
+  assert.match(boardErrorMessage(403,'text/plain','Local manual edits only'),/로컬 화면에서만 수정/);
+  assert.match(boardErrorMessage(413,null,'Request too large'),/입력이 너무 큽니다/);
+  assert.match(boardErrorMessage(500,undefined,'Local observer error'),/저장 중 오류.*잠시 후 다시 시도/);
+  // JSON without a usable error, malformed JSON, or JSON under another content type falls back to the status text.
+  for(const body of ['{"error":""}','{"error":42}','null','[]','not json','{"error":"'])assert.match(boardErrorMessage(500,json,body),/잠시 후 다시 시도/,body);
+  assert.match(boardErrorMessage(403,'text/html','{"error":"서버 문구"}'),/로컬 화면에서만 수정/);
+  assert.equal(boardErrorMessage(418,'text/plain',''),'저장하지 못했습니다. 다시 시도해 주세요.');
+  assert.equal(BOARD_NETWORK_ERROR,'관찰기 연결을 확인해 주세요.');
 });

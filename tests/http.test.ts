@@ -5,23 +5,26 @@ import type { AddressInfo } from 'node:net';
 import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
-import type { Observation,Snapshot } from '../shared/contracts.ts';
+import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
+import { mutateBoard } from '../server/board.ts';
+import { Store } from '../server/store.ts';
+import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 
 type Reply={status?:number;headers:http.IncomingHttpHeaders;body:string;complete:boolean;error?:string};
 const fixture:Snapshot={workspaceRoot:'/workspace',projects:[],sessions:[],events:[],lastSeq:7,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'fixture'}};
 const observation={key:'k',sessionId:'s',projectId:'p',occurredAt:'2026-10-20T00:00:00.000Z',observedAt:'2026-10-20T00:00:00.000Z',kind:'turn.started',activity:'neutral',summary:'요청 처리 시작',evidence:{source:'rollout',file:'f',lineOffset:0,historical:true},seq:1} satisfies Observation&{seq:number};
 const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 
-function request(port:number,pathname:string,options:{method?:string;headers?:Record<string,string>}={}):Promise<Reply>{
-  return new Promise(resolve=>{
-    const req=http.request({host:'127.0.0.1',port,path:pathname,method:options.method||'GET',agent:false,headers:{host:`127.0.0.1:${port}`,...options.headers}},res=>{
+function request(port:number,pathname:string,options:{method?:string;headers?:Record<string,string>;body?:string|Buffer;agent?:http.Agent}={}):Promise<Reply>{
+  return new Promise(resolve=>{let replied=false;
+    const req=http.request({host:'127.0.0.1',port,path:pathname,method:options.method||'GET',agent:options.agent||false,headers:{host:`127.0.0.1:${port}`,...options.headers}},res=>{replied=true;
       let body='';res.setEncoding('utf8');res.on('data',chunk=>{body+=chunk;});
       // An aborted response surfaces as incomplete rather than as a test crash.
       res.on('error',()=>{});res.on('close',()=>resolve({status:res.statusCode,headers:res.headers,body,complete:res.complete}));
     });
-    req.on('error',error=>resolve({headers:{},body:'',complete:false,error:(error as NodeJS.ErrnoException).code||error.message}));
-    req.end();
+    // Once a reply has arrived it settles the request, even if the server then closes while the body is still uploading.
+    req.on('error',error=>{if(!replied)resolve({headers:{},body:'',complete:false,error:(error as NodeJS.ErrnoException).code||error.message});});
+    req.end(options.body);
   });
 }
 // Opens an event stream and resolves with its first chunk; the caller closes it.
@@ -131,4 +134,74 @@ test('every response, refusals and errors included, forbids framing',async t=>{
   assert.deepEqual(replies.map(r=>r.status),[200,200,200,403,403,403,404,405,500]);
   for(const reply of replies)assert.deepEqual(framing(reply.headers),['DENY',"frame-ancestors 'none'"]);
   const stream=await openStream(port,'/api/events');stream.close();assert.deepEqual(framing(stream.headers),['DENY',"frame-ancestors 'none'"]);
+});
+
+const boardConfig:OfficeConfig={workspaceRoot:'F:/DevSpace',projects:[{id:'office',name:'Office',root:'F:/DevSpace/YBH_Company',floor:1,enabled:true,color:'#336ab1'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+const boardSessions:Session[]=['codex','claude'].map(id=>({id,provider:id as Session['provider'],projectId:'office',checkout:'F:/DevSpace/YBH_Company',version:'fixture',phase:'active',activity:'reading',summary:'',lastEventAt:'2026-10-21T12:00:00Z',lastObservedAt:'2026-10-21T12:00:00Z',activeTools:{}}));
+const newTask={title:'검증',projectId:'office',dependsOn:[],acceptanceCriteria:['결과 확인'],completionNote:'',stage:'review',state:'pending',studioSeat:'document'};
+const edit=(type:string,data:unknown,revision:number)=>JSON.stringify({type,data,revision});
+// A handler backed by a real store and mutateBoard; `failing` makes the next edits throw a non-board error.
+async function serveBoard(t:{after:(fn:()=>Promise<void>|void)=>void}){
+  const store=new Store(':memory:'),state={failing:false};
+  const {port}=await serve(t,{editBoard:input=>{if(state.failing)throw new Error('disk I/O error');return mutateBoard(store,boardConfig,boardSessions,input);}});
+  t.after(()=>store.close());
+  const origin=`http://127.0.0.1:${port}`;
+  // Header overrides set to undefined are left out of the request.
+  const post=(body:string|Buffer,overrides:Record<string,string|undefined>={},agent?:http.Agent)=>{
+    const headers=Object.fromEntries(Object.entries({origin,'x-office-intent':'manual','content-type':'application/json',...overrides}).filter(([,v])=>v!==undefined)) as Record<string,string>;
+    return request(port,'/api/board',{method:'POST',headers,body,agent});
+  };
+  return {port,store,state,post};
+}
+function assertJsonError(reply:Reply,status:number,message?:RegExp){
+  assert.equal(reply.status,status,reply.body);assert.equal(reply.complete,true);
+  assert.equal(reply.headers['content-type'],'application/json; charset=utf-8');assert.equal(reply.headers['x-frame-options'],'DENY');
+  const body=JSON.parse(reply.body);assert.deepEqual(Object.keys(body),['error']);assert.equal(typeof body.error,'string');assert.ok(body.error.trim());
+  if(message)assert.match(body.error,message);
+}
+
+test('board write refusals and failures all answer JSON; a failing edit does not stop the server',async t=>{
+  const logged=t.mock.method(console,'error',()=>{});
+  const {port,store,state,post}=await serveBoard(t),valid=edit('task.save',newTask,0);
+  await watchProcess(async()=>{
+    assertJsonError(await post(valid,{origin:undefined}),403,/로컬 화면/);
+    assertJsonError(await post(valid,{origin:'http://evil.example'}),403,/다른 사이트/);
+    assertJsonError(await post(valid,{origin:`https://127.0.0.1:${port}`}),403,/다른 사이트/);
+    assertJsonError(await post(valid,{host:'evil.example'}),403,/로컬 주소/);
+    assertJsonError(await post(valid,{'x-office-intent':undefined}),403,/로컬 화면/);
+    assertJsonError(await post(valid,{'x-office-intent':'automatic'}),403,/로컬 화면/);
+    assertJsonError(await post(valid,{'content-type':'text/plain'}),403,/로컬 화면/);
+    assertJsonError(await post(valid,{'content-type':undefined}),403,/로컬 화면/);
+    assertJsonError(await post('{"type":"task.save",'),400,/JSON 입력/);
+    assertJsonError(await post(edit('task.delete',{id:'missing'},0)),404,/작업을 찾을 수 없습니다/);
+    assertJsonError(await post(edit('task.save',newTask,5)),409,/다른 변경이 먼저/);
+    assertJsonError(await post(edit('task.save',{...newTask,title:''},0)),400,/필수 입력/);
+    assertJsonError(await request(port,'/api/board'),404,/보드 변경 요청/);assert.equal((await request(port,'/api/other')).body,'');
+    assert.equal(store.board().revision,0);
+    state.failing=true;assertJsonError(await post(valid),500,/저장 중 오류/);state.failing=false;
+    // The same handler keeps serving: the next valid edit succeeds.
+    const ok=await post(valid);assert.equal(ok.status,200);assert.equal(JSON.parse(ok.body).revision,1);
+  });
+  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,1);
+});
+
+// The larger bodies are still uploading when the 413 is written; the server drains them before closing, so the reply is not lost to a reset.
+test('an oversized board write reaches the client as a 413, also on a keep-alive connection',async t=>{
+  const {store,post}=await serveBoard(t);
+  // A body of exactly the limit is still read and parsed (here it fails validation instead).
+  const exact=(size:number)=>{const head='{"type":"task.save","data":{"title":"',tail='"},"revision":0}';return head+'가'.repeat(Math.floor((size-head.length-tail.length)/3))+'a'.repeat((size-head.length-tail.length)%3)+tail;};
+  assert.equal(Buffer.byteLength(exact(BOARD_BODY_LIMIT)),BOARD_BODY_LIMIT);assertJsonError(await post(exact(BOARD_BODY_LIMIT)),400);
+  await watchProcess(async()=>{
+    for(const size of [BOARD_BODY_LIMIT+1,1024*1024,4*1024*1024]){
+      const body=exact(size);assert.equal(Buffer.byteLength(body),size);
+      const plain=await post(body);assertJsonError(plain,413,/입력이 너무 큽니다/);assert.equal(plain.headers.connection,'close');
+      const agent=new http.Agent({keepAlive:true});
+      try{
+        assertJsonError(await post(body,{},agent),413,/입력이 너무 큽니다/);
+        // The agent opens a fresh connection for the next request instead of reusing the closed one.
+        const next=await post(edit('task.save',newTask,store.board().revision),{},agent);assert.equal(next.status,200,next.error||next.body);
+      }finally{agent.destroy();}
+    }
+  });
+  assert.equal(store.board().revision,3);
 });
