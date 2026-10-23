@@ -11,8 +11,11 @@ import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
+const isWorkSession=(id:string)=>id.startsWith('work:');
 export class Collector {
   registry:Registry; sessions=new Map<string,Session>();tailers=new Map<string,JsonlTailer>();
+  // Replaceable in tests to simulate a failing Work step.
+  workCatalog=readWorkCatalog;
   observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
@@ -22,7 +25,9 @@ export class Collector {
   private retryLogged=new Map<string,number>();
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
-    this.registry=new Registry(config);for(const s of store.sessions())if(config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
+    this.registry=new Registry(config);
+    const purged=store.purgeWorkSessions();if(purged)console.log(`[office] removed ${purged} stored Work session row(s); Work sessions are kept in memory only`);
+    for(const s of store.sessions())if(!isWorkSession(s.id)&&config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
     this.observer={mode:'rollout',status:'starting',files:0,parseErrors:0,unsupported:0,codexHome:'Codex 로컬 세션',scope:'프로젝트별 최근 세션 · 기록 기반 관찰'};
   }
   async files(dir:string):Promise<string[]>{const entries=await readdir(dir,{withFileTypes:true});const out:string[]=[];for(const e of entries){if(e.isSymbolicLink())continue;const file=join(dir,e.name);if(e.isDirectory())out.push(...await this.files(file));else if(e.name.startsWith('rollout-')&&e.name.endsWith('.jsonl'))out.push(file);}return out;}
@@ -76,10 +81,20 @@ export class Collector {
       },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.sessions.set(id,next);this.store.save(next);}));
       }
     }
-    const work=await readWorkCatalog(this.config,this.codexHome);this.observer.work=work.state;
-    for(const session of work.sessions){selected.add(session.id);this.sessions.set(session.id,session);this.store.save(session);}
+    await this.mergeWork(selected);
     this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);}this.observer.files=this.tailers.size;
   }
+  // Work sessions live only in memory: they are rebuilt from the catalog on each discovery, so titles never reach the database.
+  // A failure here only marks observer.work; Codex/Claude discovery and the tailers carry on.
+  private async mergeWork(selected:Set<string>){try{
+    const work=await this.workCatalog(this.config,this.codexHome);this.observer.work=work.state;
+    const current=new Set(work.sessions.map(s=>s.id));
+    for(const id of this.sessions.keys())if(isWorkSession(id)&&!current.has(id))this.sessions.delete(id);
+    for(const session of work.sessions){selected.add(session.id);this.sessions.set(session.id,session);}
+  }catch(error){
+    this.observer.work={status:'error',sessions:0,error:'Work 대화 목록을 반영하지 못했습니다. 다음 탐색에서 다시 확인합니다.'};
+    console.error('[office] work merge failed',error);
+  }}
   private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
   // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
   async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
