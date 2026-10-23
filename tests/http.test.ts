@@ -6,7 +6,8 @@ import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
-import { mutateBoard } from '../server/board.ts';
+import { createBoardEditor } from '../server/board.ts';
+import { linkUpdatePayload } from '../src/board-api.ts';
 import { Store } from '../server/store.ts';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 
@@ -140,10 +141,12 @@ const boardConfig:OfficeConfig={workspaceRoot:'F:/DevSpace',projects:[{id:'offic
 const boardSessions:Session[]=['codex','claude'].map(id=>({id,provider:id as Session['provider'],projectId:'office',checkout:'F:/DevSpace/YBH_Company',version:'fixture',phase:'active',activity:'reading',summary:'',lastEventAt:'2026-10-21T12:00:00Z',lastObservedAt:'2026-10-21T12:00:00Z',activeTools:{}}));
 const newTask={title:'검증',projectId:'office',dependsOn:[],acceptanceCriteria:['결과 확인'],completionNote:'',stage:'review',state:'pending',studioSeat:'document'};
 const edit=(type:string,data:unknown,revision:number)=>JSON.stringify({type,data,revision});
-// A handler backed by a real store and mutateBoard; `failing` makes the next edits throw a non-board error.
+// The production wiring: a real store behind createBoardEditor. `failing` makes the board write throw a non-board error;
+// `notified` counts change notifications (the broadcast in the server).
 async function serveBoard(t:{after:(fn:()=>Promise<void>|void)=>void}){
-  const store=new Store(':memory:'),state={failing:false};
-  const {port}=await serve(t,{editBoard:input=>{if(state.failing)throw new Error('disk I/O error');return mutateBoard(store,boardConfig,boardSessions,input);}});
+  const store=new Store(':memory:'),state={failing:false,notified:0},saveBoard=store.saveBoard.bind(store);
+  store.saveBoard=board=>{if(state.failing)throw new Error('disk I/O error');saveBoard(board);};
+  const {port}=await serve(t,{editBoard:createBoardEditor(store,boardConfig,()=>boardSessions,()=>{state.notified++;})});
   t.after(()=>store.close());
   const origin=`http://127.0.0.1:${port}`;
   // Header overrides set to undefined are left out of the request.
@@ -179,8 +182,10 @@ test('board write refusals and failures all answer JSON; a failing edit does not
     assertJsonError(await request(port,'/api/board'),404,/보드 변경 요청/);assert.equal((await request(port,'/api/other')).body,'');
     assert.equal(store.board().revision,0);
     state.failing=true;assertJsonError(await post(valid),500,/저장 중 오류/);state.failing=false;
+    // Nothing was saved or announced by any refused or failed write.
+    assert.equal(store.board().revision,0);assert.equal(state.notified,0);
     // The same handler keeps serving: the next valid edit succeeds.
-    const ok=await post(valid);assert.equal(ok.status,200);assert.equal(JSON.parse(ok.body).revision,1);
+    const ok=await post(valid);assert.equal(ok.status,200);assert.equal(JSON.parse(ok.body).revision,1);assert.equal(state.notified,1);
   });
   assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,1);
 });
@@ -204,4 +209,28 @@ test('an oversized board write reaches the client as a 413, also on a keep-alive
     }
   });
   assert.equal(store.board().revision,3);
+});
+
+test('a successful board write answers 200 JSON, bumps the revision and announces the change once',async t=>{
+  const {store,state,post}=await serveBoard(t);
+  const created=await post(edit('task.save',newTask,0));
+  assert.equal(created.status,200);assert.equal(created.headers['content-type'],'application/json; charset=utf-8');assert.equal(created.headers['cache-control'],'no-store');
+  assert.equal(created.headers['x-frame-options'],'DENY');
+  const board=JSON.parse(created.body);assert.equal(board.revision,1);assert.equal(board.tasks.length,1);assert.deepEqual(store.board(),board);assert.equal(state.notified,1);
+  const removed=await post(edit('task.delete',{id:board.tasks[0].id},1));
+  assert.equal(removed.status,200);assert.equal(JSON.parse(removed.body).revision,2);assert.equal(JSON.parse(removed.body).tasks.length,0);assert.equal(state.notified,2);
+  // A stale revision is refused and not announced.
+  assert.equal((await post(edit('task.save',newTask,1))).status,409);assert.equal(state.notified,2);assert.equal(store.board().revision,2);
+});
+
+test('over HTTP, a link with 3000-character notes is updated more than 20 times and then closed',async t=>{
+  const {store,post}=await serveBoard(t);
+  const send=async(type:string,data:unknown)=>{const body=edit(type,data,store.board().revision);const reply=await post(body);assert.equal(reply.status,200,reply.body.slice(0,200));return {board:JSON.parse(reply.body),size:Buffer.byteLength(body)};};
+  const task=(await send('task.save',{...newTask,artifact:{id:'changes',name:'변경분',version:'v1'}})).board.tasks[0];
+  let link=(await send('collaboration.save',{taskId:task.id,kind:'review-handoff',requesterSessionId:'codex',reviewerSessionId:'claude',state:'prepared',note:''})).board.collaborations[0];
+  const cycle=['delivered','reviewing','returned','incorporated','recheck'],note=(i:number)=>`${i} `+'확'.repeat(2995),sizes:number[]=[];
+  for(let i=1;i<=25;i++){const sent=await send('collaboration.save',linkUpdatePayload(link,cycle[(i-1)%cycle.length],note(i)));link=sent.board.collaborations[0];sizes.push(sent.size);}
+  const closed=await send('collaboration.save',linkUpdatePayload(link,'closed',note(26)));sizes.push(closed.size);
+  assert.equal(closed.board.collaborations[0].state,'closed');assert.equal(closed.board.collaborations[0].history.length,27);
+  assert.ok(Math.max(...sizes)<BOARD_BODY_LIMIT,`largest body ${Math.max(...sizes)}`);
 });

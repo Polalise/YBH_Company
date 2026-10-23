@@ -67,6 +67,11 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
   board.revision++;store.saveBoard(board);return board;
 }
 
+// The edit entry point the HTTP server uses: a saved change is announced to open views, a refused one is not.
+export function createBoardEditor(store:Store,config:OfficeConfig,sessions:()=>Session[],changed:()=>void){
+  return (input:unknown)=>{const board=mutateBoard(store,config,sessions(),input);changed();return board;};
+}
+
 export function projectStages(sessions:Session[],board:OfficeBoard):Session[]{
   return sessions.map(s=>{const task=board.tasks.find(t=>t.ownerSessionId===s.id&&t.projectId===s.projectId&&['active','blocked'].includes(t.state));return task?{...s,stage:{stage:task.stage,source:'manual',occurredAt:task.updatedAt,taskId:task.id}}:s;});
 }
