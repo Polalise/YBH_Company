@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtemp,mkdir,rm,writeFile,appendFile } from 'node:fs/promises';
+import { mkdtemp,mkdir,rm,writeFile,appendFile,readFile,copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { readWorkCatalog } from '../server/work.ts';
 import { Collector } from '../server/collector.ts';
-import { Store } from '../server/store.ts';
+import { Store,WORK_PURGE_VERSION } from '../server/store.ts';
 import { recentActivity,visibleSessions,actorBob } from '../src/office-state.ts';
-import type { OfficeConfig } from '../shared/contracts.ts';
+import type { Observation,OfficeConfig,Session } from '../shared/contracts.ts';
 
 test('Work catalog merges mapped Work conversations without activity, content or unrelated chats',async()=>{
   const root=await mkdtemp(join(tmpdir(),'office-work-'));let db:DatabaseSync|undefined;let store:Store|undefined;
@@ -63,23 +63,71 @@ async function codexAndWork(root:string){
   return {home,file,config,catalog:join(home,'sqlite','codex-dev.db')};
 }
 
+// A row as older builds stored it.
+const stored=(id:string,extra:Partial<Session>={}):Session=>({id,projectId:'office',checkout:'',version:'fixture',phase:'unknown',activity:'neutral',summary:'',lastEventAt:at,lastObservedAt:at,activeTools:{},...extra});
+// What an older build left behind: no maintenance version (it never set one), Work rows saved on every discovery.
+function olderBuild(file:string){const store=new Store(file);store.db.exec('PRAGMA user_version=0');return store;}
+const maintenance=(store:Store)=>Number((store.db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
+const cleanupLines=(logged:{mock:{calls:{arguments:unknown[]}[]}})=>logged.mock.calls.map(c=>String(c.arguments[0])).filter(line=>line.startsWith('[office] Work session cleanup'));
+
 test('stored Work rows from older builds are purged once at start and every other session row is kept',async t=>{
   const logged=t.mock.method(console,'log',()=>{});
   const root=await mkdtemp(join(tmpdir(),'office-work-purge-'));let store:Store|undefined;
   try{
     const {home,config}=await codexAndWork(root),file=join(root,'state.sqlite');
-    store=new Store(file);
-    const base={projectId:'office',checkout:'',version:'fixture',phase:'unknown' as const,activity:'neutral' as const,summary:'',lastEventAt:at,lastObservedAt:at,activeTools:{}};
+    store=olderBuild(file);
     // Only the exact, case-sensitive "work:" prefix is removed.
-    for(const id of ['work:old-thread','work:other','nest','WORK:upper','xwork:inner','work','workspace:1','work_1'])store.save({...base,id});
+    for(const id of ['work:old-thread','work:other','nest','WORK:upper','xwork:inner','work','workspace:1','work_1'])store.save(stored(id));
     store.close();store=new Store(file);
     const collector=new Collector(config,store,()=>{},home,join(root,'claude'));
     assert.deepEqual(store.sessions().map(s=>s.id).sort(),['WORK:upper','nest','work','work_1','workspace:1','xwork:inner']);
     assert.ok(collector.sessions.has('nest'));assert.ok(![...collector.sessions.keys()].some(id=>id.startsWith('work:')));
-    assert.deepEqual(logged.mock.calls.map(c=>c.arguments[0]),['[office] removed 2 stored Work session row(s); Work sessions are kept in memory only']);
-    // Later starts find nothing to remove and stay quiet.
-    new Collector(config,store,()=>{},home,join(root,'claude'));assert.equal(logged.mock.calls.length,1);assert.equal(store.sessions().length,6);
+    const lines=cleanupLines(logged);assert.equal(lines.length,2);
+    assert.equal(lines[0],`[office] Work session cleanup started (database maintenance ${WORK_PURGE_VERSION})`);assert.match(lines[1],/^\[office\] Work session cleanup done: removed 2 row\(s\) in \d+ ms$/);
+    assert.equal(maintenance(store),WORK_PURGE_VERSION);
+    // Later starts skip the step entirely and stay quiet.
+    new Collector(config,store,()=>{},home,join(root,'claude'));assert.equal(cleanupLines(logged).length,2);assert.equal(store.sessions().length,6);
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('the one-time cleanup leaves no Work title bytes in the database or its WAL, keeps other data and never reruns',async t=>{
+  const logged=t.mock.method(console,'log',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-work-bytes-'));let store:Store|undefined;
+  try{
+    const {home,config}=await codexAndWork(root),file=join(root,'state.sqlite'),marker='WORK-TITLE-MARKER-1c9e';
+    const count=async(target:string)=>{const bytes=await readFile(target).catch(()=>Buffer.alloc(0));let n=0;for(let i=bytes.indexOf(marker);i>=0;i=bytes.indexOf(marker,i+1))n++;return n;};
+    const occurrences=async()=>await count(file)+await count(file+'-wal');
+    // An older build re-saved the Work row on every discovery and was stopped without closing: the row sits in the database file
+    // and every re-save is another copy in the WAL. The crash is reproduced by copying its files while it is still open.
+    const source=join(root,'older.sqlite'),older=olderBuild(source);const nest=stored('nest',{provider:'codex'});
+    const event:Observation={key:'k',sessionId:'nest',projectId:'office',occurredAt:at,observedAt:at,kind:'turn.started',activity:'neutral',summary:'요청 처리 시작',evidence:{source:'rollout',file:'f',lineOffset:0,historical:true}};
+    try{
+      older.append(event,nest);older.saveBoard({tasks:[],collaborations:[],revision:7});
+      const save=(times:number)=>{for(let i=0;i<times;i++)older.save(stored('work:thread',{provider:'work',title:`${marker} 보고서`,lastObservedAt:new Date(Date.parse(at)+i*15000).toISOString()}));};
+      save(5);older.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');save(20);
+      await copyFile(source,file);await copyFile(source+'-wal',file+'-wal');
+    }finally{older.close();}
+    assert.ok(await count(file)>=1,'the database file holds the title');assert.ok(await count(file+'-wal')>1,'the WAL keeps stale copies');
+    store=new Store(file);new Collector(config,store,()=>{},home,join(root,'claude'));
+    // Checked while the database is open (WAL in use) and again after it is closed.
+    assert.equal(await occurrences(),0);assert.equal(maintenance(store),WORK_PURGE_VERSION);
+    assert.deepEqual(store.sessions(),[nest]);assert.deepEqual(store.after(0).map(({seq,...e})=>[seq,e]),[[1,event]]);assert.equal(store.board().revision,7);
+    store.close();store=undefined;assert.equal(await occurrences(),0);
+    store=new Store(file);new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(cleanupLines(logged).length,2,'the cleanup ran exactly once');assert.equal(store.seq,1);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('the one-time cleanup works on an in-memory database, is not needed by a new one and never lowers user_version',t=>{
+  const logged=t.mock.method(console,'log',()=>{});const store=new Store(':memory:');
+  try{
+    assert.equal(maintenance(store),WORK_PURGE_VERSION);assert.equal(store.purgeWorkSessions(),undefined);assert.equal(cleanupLines(logged).length,0);
+    store.db.exec('PRAGMA user_version=0');store.save(stored('work:thread'));store.save(stored('nest'));
+    assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),WORK_PURGE_VERSION);assert.deepEqual(store.sessions().map(s=>s.id),['nest']);
+    assert.equal(store.purgeWorkSessions(),undefined);assert.equal(cleanupLines(logged).length,2);
+    // A later maintenance level set by a newer step is left as it is.
+    store.db.exec('PRAGMA user_version=5');store.save(stored('work:again'));assert.equal(store.purgeWorkSessions(),undefined);assert.equal(maintenance(store),5);
+  }finally{store.close();}
 });
 
 test('Work sessions appear in the snapshot from memory only and leave memory with the catalog',async()=>{
