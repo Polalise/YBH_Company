@@ -22,6 +22,21 @@ yarn build
 yarn start
 ```
 
+### 운영 서버 시작·종료
+
+`scripts/server-start.cmd` 또는 `scripts/server-stop.cmd`를 더블클릭하면 이 checkout의 서버를 시작·종료하고 결과를 보여 줍니다. 명령줄에서는 다음을 사용합니다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 start|stop|restart|status
+```
+
+- `start`: node_modules가 없으면 `yarn install --frozen-lockfile`, 이어서 `yarn build`를 실행한 뒤 서버를 시작하고 `http://127.0.0.1:<포트>/api/snapshot`이 200을 응답할 때까지 최대 60초 기다립니다. 이미 실행 중이면 PID와 URL만 알려 주고 끝납니다. 빌드를 건너뛰려면 `-NoBuild`를 붙입니다. 빌드가 실패하면 서버를 시작하지 않습니다.
+- `restart`: 빌드를 먼저 끝낸 뒤(실패하면 기존 서버를 그대로 둡니다) 서버를 종료하고 다시 시작합니다. `status`는 실행 여부·PID·URL·로그 경로를 보여 줍니다.
+- `stop`: 이 checkout의 서버 프로세스 트리를 `taskkill /T /F`로 강제 종료합니다. SQLite WAL 덕분에 이미 커밋된 데이터는 보존됩니다.
+- 로그는 `output/office-server.log`이고 직전 실행의 로그는 `output/office-server.prev.log`로 남습니다. 더블클릭 등 일반 실행에서는 서버가 `DevSpace Office (<포트>)` 제목의 최소화된 창에서 돌며, 그 창을 닫아도 서버가 끝납니다.
+- 에이전트 세션처럼 Windows job 안에서 실행하면 세션이 끝날 때 서버가 함께 종료되지 않도록 창 없이 job 밖(WMI `Win32_Process.Create`)에서 시작합니다. 이 경우 현재 셸의 환경 변수 중 `OFFICE_PORT`·`OFFICE_STATE_FILE`만 서버에 전달됩니다.
+- 스크립트는 자기 checkout(저장소 또는 워크트리)의 서버만 다룹니다. 다른 워크트리에서 실행해도 운영 서버(4310)는 건드리지 않습니다. 검증용 서버는 그 워크트리에서 `OFFICE_PORT`(예: 4398)와 `OFFICE_STATE_FILE`(임시 SQLite 경로)을 지정해 `start`하고 끝나면 `stop`합니다. 포트를 다른 프로그램이나 다른 checkout의 서버가 쓰고 있으면 `start`는 거부하고 `stop`은 종료하지 않습니다. 한 checkout에서 서로 다른 포트의 서버를 동시에 `start`하는 것은 로그 파일을 공유하므로 지원하지 않습니다.
+
 ## 프로젝트 등록
 
 config/projects.json의 workspaceRoot는 관제 범위 표시이며 실제 실행 작업 경로가 아닙니다. Nest(1층), Loop(2층), DevSpace Office(3층, 관제 앱 개발)를 등록했습니다. 경로·이름·층·enabled를 수정한 후 서버를 재시작합니다. 등록한 저장소의 linked worktree는 Git common directory를 기준으로 같은 프로젝트로 묶습니다. 증거·백업 폴더는 이름이 유사하다는 이유로 포함하지 않습니다. 삭제된 checkout은 억지로 프로젝트를 추정하지 않습니다.
