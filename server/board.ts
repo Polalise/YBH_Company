@@ -4,6 +4,8 @@ import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../s
 import type { Store } from './store.ts';
 
 export class BoardError extends Error { constructor(message:string,public status=400){super(message);} }
+// Each link keeps only its latest manual history entries, so a long-lived link cannot outgrow the board or a request.
+export const COLLABORATION_HISTORY_LIMIT=50;
 const required=(value:unknown,max=300)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new BoardError('필수 입력과 길이를 확인해 주세요.');return value.trim();};
 const optional=(value:unknown,max=1000)=>value===undefined||value===''?'':required(value,max);
 const list=(value:unknown,max=20)=>{if(!Array.isArray(value)||value.length>max)throw new BoardError('목록 항목 수를 확인해 주세요.');return [...new Set(value.map(v=>required(v,500)))];};
@@ -55,12 +57,21 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
       if((task.artifact?.id!==previous.artifactId||task.artifact?.version!==previous.artifactVersion)&&state!=='closed')throw new BoardError('산출물 버전이 바뀌었습니다. 기존 연결을 종료하고 새 버전으로 등록해 주세요.');
     }
     const note=optional(data.note,3000);if(state!=='prepared'&&!note)throw new BoardError('직접 확인한 전달·검토 결과를 메모해 주세요.');
+    // Saving the same state and note again records nothing: no history entry, timestamp or revision.
+    if(previous&&previous.state===state&&previous.note===note)return board;
     const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
     board.collaborations=[...board.collaborations.filter(c=>c.id!==link.id),link];if(board.collaborations.length>500)throw new BoardError('검토 연결은 최대 500개까지 보관합니다.');
   }else if(request.type==='collaboration.delete'){
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
   }else throw new BoardError('지원하지 않는 변경입니다.');
+  // Every save trims every link, including ones written before the limit existed or closed and never updated again, so no history outgrows it.
+  board.collaborations=board.collaborations.map(c=>Array.isArray(c.history)&&c.history.length>COLLABORATION_HISTORY_LIMIT?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT)}:c);
   board.revision++;store.saveBoard(board);return board;
+}
+
+// The edit entry point the HTTP server uses: a saved change is announced to open views, a refused one is not.
+export function createBoardEditor(store:Store,config:OfficeConfig,sessions:()=>Session[],changed:()=>void){
+  return (input:unknown)=>{const board=mutateBoard(store,config,sessions(),input);changed();return board;};
 }
 
 export function projectStages(sessions:Session[],board:OfficeBoard):Session[]{

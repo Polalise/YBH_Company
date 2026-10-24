@@ -2,10 +2,35 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Observation,Session,OfficeBoard } from '../shared/contracts.ts';
+// PRAGMA user_version counts the one-time maintenance steps a database file has been through. It only ever moves up:
+// a later step must use a higher number and run only below it.
+export const WORK_PURGE_VERSION=1;
+const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
   db:DatabaseSync;
-  constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file);this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');}
+  constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file);
+    // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
+    const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
+    this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
+    if(fresh&&userVersion(this.db)<WORK_PURGE_VERSION)this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
+  // One-time cleanup of files written by older builds, which saved every Work session (title included) on each discovery.
+  // DELETE alone leaves the old bytes in free pages and in the WAL, so the file is rebuilt (VACUUM, outside any transaction) and the WAL truncated.
+  // Keyed on user_version rather than on finding rows, so it still runs once on a file whose rows are already gone.
+  // The DELETE matches the exact case-sensitive "work:" prefix only (no LIKE wildcards or case folding); no other row is touched.
+  // Returns the deleted row count, or undefined when the step was already done.
+  purgeWorkSessions(log:(line:string)=>void=console.log):number|undefined{
+    if(userVersion(this.db)>=WORK_PURGE_VERSION)return;
+    const started=Date.now();log(`[office] Work session cleanup started (database maintenance ${WORK_PURGE_VERSION})`);
+    const deleted=Number(this.db.prepare("DELETE FROM sessions WHERE substr(id,1,5)='work:'").run().changes);
+    this.db.exec('VACUUM');
+    const checkpoint=this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get() as {busy:number};
+    // Another open connection can keep old WAL frames alive; leave the step unmarked so the next start retries it.
+    if(checkpoint.busy){log(`[office] Work session cleanup incomplete: removed ${deleted} row(s) in ${Date.now()-started} ms, WAL still in use; retrying at next start`);return deleted;}
+    this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);
+    log(`[office] Work session cleanup done: removed ${deleted} row(s) in ${Date.now()-started} ms`);
+    return deleted;
+  }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
   append(event:Observation,session:Session):number|undefined{this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
       const old=this.db.prepare('SELECT seq,data FROM events WHERE event_key=?').get(event.key) as {seq:number;data:string};const previous=JSON.parse(old.data) as Observation;
