@@ -106,3 +106,5 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 사용자가 v2 공간 확장 보고서를 읽고 진행하도록 요청하여, 실험실·검사실 → 수동 작업 카드 → 버전별 검토 의뢰함/공동 미팅룸 → 제작 스튜디오를 구현했다. 통합된 [공간 확장 제안](docs/공간확장_작업분해_공동검토_GitHub_설계제안.md)의 향후 실행형·자동 이벤트 연결·인격 기능까지 구현한 것은 아니다.
 
 최소 읽기: README의 `공간 확장과 수동 작업 보드` → `shared/contracts.ts`의 WorkStage/OfficeTask/Collaboration → `server/board.ts`, `server/store.ts`, `server/index.ts` → `src/rooms.ts`, `src/Office.tsx`, `src/TaskBoard.tsx`, `src/App.tsx` → `tests/expansion.test.ts`. 명령 목적 추출 변경 때는 `server/work-detail.ts`, `server/normalize.ts`도 확인한다. 실제 검증은 `docs/구현_검증이력_관찰한계.md`의 `공간 확장·수동 작업·검토 인계`를 참조한다.
+
+동시 편집 초안 보존·충돌 검증은 `scripts/verify-board-editing.js`를 참조한다. README의 실행 방법에 따라 4312 포트와 별도의 빈 DB를 사용하며, 두 탭의 SSE 변경·삭제 및 저장 직전 409를 확인한다. 산출물 삭제 후 기존 연결 종료의 회귀 사례는 `tests/expansion.test.ts`에 있다.
