@@ -42,6 +42,8 @@
 
 ## 3. 문서별 역할과 충돌 판단
 
+처리 말풍선의 고정 위치·클릭 상세·모바일 키보드 이동 검증은 `src/Office.tsx`, `src/App.tsx`, `scripts/verify-status-bubbles.js`를 확인한다. 말풍선은 주변 캐릭터와 무관하게 소유 캐릭터의 월드 좌표에 고정한다. 생각 원문은 수집하지 않으며 클릭 시 관측된 활동 근거를 연다.
+
 도구 사이 요청 처리 표시를 바꿀 때는 `src/office-state.ts`의 `processingState`·`processingMotion`, `tests/office-state.test.ts`, 격리 서버용 `scripts/verify-processing-motion.js`를 함께 확인한다.
 
 시각 검토 자료는 [디자인 시안 통합 목록](docs/design/README.md)에서 찾는다. 기존 캐릭터 비교표 4장과 공간·배치 콘셉트 14장은 `docs/design/` 바로 아래에서 관리한다. [장소별 상세 시안 52종](docs/design/details/README.md)은 `docs/design/details/`에서 이미지·프롬프트·검토 기록·출처 해시를 함께 관리한다. 실제 구현이나 확정 디자인 기준이 아니다. 기존 `output/design`과 생성 도구 폴더는 통합 이전 복사본·백업이다.
