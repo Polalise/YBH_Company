@@ -1,5 +1,6 @@
 import type {Point,Rect} from './geometry.ts';
-// Stable floor coordinates shared by overview, filtered views, navigation and focus.
+// Legacy fixed grid for the asset proof and compatibility navigation defaults.
+// The live office uses view-specific geometry from layout.ts.
 export const floorRoomIds=['reading','editing','input','planning','searching','executing','review','testing','meeting','production','lounge','quota'] as const;
 export type FloorRoomId=typeof floorRoomIds[number];
 export const ROOM_SIZE=4,CORRIDOR_WIDTH=2,ROOM_PITCH=ROOM_SIZE+CORRIDOR_WIDTH;

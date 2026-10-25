@@ -1,0 +1,47 @@
+// Run through playwright-cli run-code --filename against the isolated fixture.
+async page=>{
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  const root='http://127.0.0.1:4397',out='output/playwright/verification-layout';
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewportSize({width:1440,height:1000});await page.goto(root);
+  const scenario=name=>page.evaluate(name=>fetch('/__probe/scenario?name='+name).then(r=>r.json()),name);
+  const canvas=page.locator('canvas.office-canvas');
+  const ready=async()=>{await canvas.scrollIntoViewIfNeeded();await page.locator('.office-renderer[data-asset-status=ready]').waitFor();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
+  const actors=()=>canvas.getAttribute('data-actors').then(JSON.parse);
+  await scenario('verification');await page.getByRole('button',{name:'검증',exact:true}).click();await ready();
+  assert((await actors()).length===10,'Verification view should include all ten fixture actors');
+  const rooms=JSON.parse(await canvas.getAttribute('data-rooms'));
+  assert(rooms.length===3&&rooms.find(r=>r.id==='executing').width===8,'Missing purpose-specific geometry');
+  await canvas.screenshot({path:out+'/verification-desktop.png'});
+  await page.getByRole('combobox',{name:'확대할 방'}).selectOption('executing');await ready();
+  const initial=await actors();assert(initial.length===6,'Missing server occupants');
+  assert(initial.filter(a=>a.seated).length===2,'Expected two computer seats');
+  assert(new Set(initial.map(a=>a.station)).size===6,'Duplicated server station');
+  assert(initial.filter(a=>a.station.startsWith('rack')).every(a=>a.pose==='idle-back'),'Rack workers should face the rack');
+  await canvas.screenshot({path:out+'/server-desktop.png'});
+  await scenario('reverse');await ready();
+  const assigned=new Map(initial.map(a=>[a.id,a.station]));
+  for(const a of await actors())assert(a.station===assigned.get(a.id),'Reorder changed a reservation');
+  await page.getByRole('button',{name:'사무실 확대',exact:true}).click();
+  await page.getByRole('button',{name:'검증',exact:true}).click();await ready();
+  await page.getByRole('combobox',{name:'확대할 방'}).selectOption('executing');await ready();
+  assert(await page.locator('output[aria-label="사무실 배율"]').textContent()==='125%','Room camera was not restored');
+  await page.getByRole('button',{name:'화면 맞춤',exact:true}).click();
+  const bounds=await canvas.boundingBox(),target=(await actors())[0];
+  await page.mouse.click(bounds.x+target.rect.x+target.rect.width/2,bounds.y+target.rect.y+target.rect.height/2);await ready();
+  assert(await page.locator('.office-selection-note').count()===1,'Actor selection is not connected');
+  await scenario('server-overflow');await ready();
+  assert((await actors()).length===6,'Overflow exceeded capacity');
+  assert((await page.locator('.office-capacity-note').textContent()).includes('추가 3명'),'Missing overflow explanation');
+  await page.locator('.session-row').filter({hasText:'server-8'.slice(-4)}).click();await ready();
+  assert((await actors()).some(a=>a.id==='server-8'),'Selected overflow actor is hidden');
+  await page.getByRole('checkbox',{name:'움직임 줄이기'}).check();await ready();
+  await page.setViewportSize({width:390,height:844});await ready();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile page overflows');
+  const mobile=await canvas.boundingBox();
+  for(const a of await actors())assert(a.rect.x>=0&&a.rect.y>=0&&a.rect.x+a.rect.width<=mobile.width&&a.rect.y+a.rect.height<=mobile.height,'Mobile fit clips an actor');
+  await canvas.screenshot({path:out+'/server-mobile.png'});
+  await page.getByRole('button',{name:'검증',exact:true}).click();await ready();await canvas.screenshot({path:out+'/verification-mobile.png'});
+  assert(errors.length===0,'Browser errors: '+errors.join(', '));
+  return {serverActors:6,seated:2,rackWorkers:2,stations:6,verificationActors:10,overflow:3,reorderStable:true,cameraRestored:true,selection:true,mobileOverflow:false,browserErrors:errors};
+}
