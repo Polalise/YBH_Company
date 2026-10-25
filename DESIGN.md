@@ -300,6 +300,8 @@ The scene draws the selected session plus active sessions with an event less tha
 
 Actors first appear directly at observed destinations. Activity changes move them through the central aisle; reduced motion places them immediately. A stationary actor with a recent active record has a small vertical work motion; returned, interrupted, unknown and stale stationary actors remain still. Reduced motion and a hidden browser document disable the bob. This indicates recent recorded work rather than confirmed process health. The browser preference initializes the control and the user may change it. The build does not establish phone/report/entrance/exit lifecycle animations.
 
+Between tools, a recent active turn uses a small head tilt, hand at the chin and three thought dots. The list and inspector label this observable interval `요청 처리 중`; it does not assert access to private reasoning. Input waits, active tools and Work catalog entries do not use this signal. Stale records or disconnected observation use static muted dots and `활동 확인 대기`. Reduced motion, a hidden document or an offscreen canvas stops the new motion while keeping its static signal. Returned and interrupted turns remove it.
+
 ### Evidence Inspector
 
 Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.
