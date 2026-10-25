@@ -6,9 +6,14 @@ import type { Store } from './store.ts';
 export class BoardError extends Error { constructor(message:string,public status=400){super(message);} }
 // Each link keeps only its latest manual history entries, so a long-lived link cannot outgrow the board or a request.
 export const COLLABORATION_HISTORY_LIMIT=50;
-const required=(value:unknown,max=300)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new BoardError('필수 입력과 길이를 확인해 주세요.');return value.trim();};
+export const BOARD_BYTE_LIMIT=4*1024*1024;
+const required=(value:unknown,max=300)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new BoardError('필수 입력과 길이를 확인해 주세요.');if(/\p{Cf}/u.test(value))throw new BoardError('식별자에 보이지 않는 형식 제어 문자를 사용할 수 없습니다.');return value.trim();};
 const optional=(value:unknown,max=1000)=>value===undefined||value===''?'':required(value,max);
-const list=(value:unknown,max=20)=>{if(!Array.isArray(value)||value.length>max)throw new BoardError('목록 항목 수를 확인해 주세요.');return [...new Set(value.map(v=>required(v,500)))];};
+// Normalize display text only; identity fields retain their exact matching semantics.
+const cleanText=(value:unknown)=>typeof value==='string'?value.normalize('NFC').replace(/\p{Cf}/gu,''):value;
+const text=(value:unknown,max=300)=>required(cleanText(value),max);
+const optionalText=(value:unknown,max=1000)=>{const cleaned=cleanText(value);return cleaned===undefined||cleaned===''?'':text(cleaned,max);};
+const list=(value:unknown,max=20,display=false)=>{if(!Array.isArray(value)||value.length>max)throw new BoardError('목록 항목 수를 확인해 주세요.');return [...new Set(value.map(v=>display?text(v,500):required(v,500)))];};
 const member=<T extends string>(v:unknown,labels:Record<T,string>):T=>{if(typeof v!=='string'||!Object.hasOwn(labels,v))throw new BoardError('지원하지 않는 상태입니다.');return v as T;};
 function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
   const visiting=new Set<string>(),done=new Set<string>();
@@ -18,6 +23,7 @@ function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
 export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):OfficeBoard{
   if(!input||typeof input!=='object')throw new BoardError('변경 내용을 확인해 주세요.');
   const request=input as Record<string,any>,board=store.board();if(request.revision!==board.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);
+  const previousBytes=Buffer.byteLength(JSON.stringify(board));
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
   const at=new Date().toISOString();
   if(request.type==='task.save'){
@@ -28,9 +34,9 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     if(ownerSessionId&&!sessions.some(s=>s.id===ownerSessionId&&s.projectId===projectId)&&ownerSessionId!==previous?.ownerSessionId)throw new BoardError('같은 프로젝트에서 관측된 세션을 선택해 주세요.');
     const id=previous?.id||randomUUID();
     for(const target of [...dependsOn,...(parentTaskId?[parentTaskId]:[])])if(target===id||!board.tasks.some(t=>t.id===target&&t.projectId===projectId))throw new BoardError('같은 프로젝트의 다른 작업만 연결할 수 있습니다.');
-    const artifact=data.artifact?{id:required(data.artifact.id),name:required(data.artifact.name),version:required(data.artifact.version)}:undefined;
-    const task:OfficeTask={id,projectId,title:required(data.title),parentTaskId:parentTaskId||undefined,dependsOn,ownerSessionId:ownerSessionId||undefined,
-      stage:member(data.stage,stageLabels),state:member(data.state,taskStateLabels),acceptanceCriteria:list(data.acceptanceCriteria),completionNote:optional(data.completionNote,3000),
+    const artifact=data.artifact?{id:required(data.artifact.id),name:text(data.artifact.name),version:required(data.artifact.version)}:undefined;
+    const task:OfficeTask={id,projectId,title:text(data.title),parentTaskId:parentTaskId||undefined,dependsOn,ownerSessionId:ownerSessionId||undefined,
+      stage:member(data.stage,stageLabels),state:member(data.state,taskStateLabels),acceptanceCriteria:list(data.acceptanceCriteria,20,true),completionNote:optionalText(data.completionNote,3000),
       artifact,studioSeat:member(data.studioSeat,studioSeatLabels),updatedAt:at,source:'manual',revision:(previous?.revision||0)+1};
     if(task.state==='completed'&&(!task.acceptanceCriteria.length||!task.completionNote))throw new BoardError('완료 기준과 완료 근거를 기록해 주세요.');
     if(['active','completed'].includes(task.state)&&dependsOn.some(id=>board.tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('선행 작업이 완료되지 않았습니다. 예정 또는 차단으로 기록해 주세요.');
@@ -56,22 +62,26 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
       if(state!==previous.state&&state!=='closed'&&!(next===current+1||previous.state==='recheck'&&state==='delivered'))throw new BoardError('인계 상태를 순서대로 기록해 주세요.');
       if((task.artifact?.id!==previous.artifactId||task.artifact?.version!==previous.artifactVersion)&&state!=='closed')throw new BoardError('산출물 버전이 바뀌었습니다. 기존 연결을 종료하고 새 버전으로 등록해 주세요.');
     }
-    const note=optional(data.note,3000);if(state!=='prepared'&&!note)throw new BoardError('직접 확인한 전달·검토 결과를 메모해 주세요.');
+    const note=optionalText(data.note,3000);if(state!=='prepared'&&!note)throw new BoardError('직접 확인한 전달·검토 결과를 메모해 주세요.');
     // Saving the same state and note again records nothing: no history entry, timestamp or revision.
     if(previous&&previous.state===state&&previous.note===note)return board;
-    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
+    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,historyOmitted:previous?.historyOmitted,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
     board.collaborations=[...board.collaborations.filter(c=>c.id!==link.id),link];if(board.collaborations.length>500)throw new BoardError('검토 연결은 최대 500개까지 보관합니다.');
   }else if(request.type==='collaboration.delete'){
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
   }else throw new BoardError('지원하지 않는 변경입니다.');
   // Every save trims every link, including ones written before the limit existed or closed and never updated again, so no history outgrows it.
-  board.collaborations=board.collaborations.map(c=>Array.isArray(c.history)&&c.history.length>COLLABORATION_HISTORY_LIMIT?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT)}:c);
-  board.revision++;store.saveBoard(board);return board;
+  board.collaborations=board.collaborations.map(c=>{const dropped=Math.max(0,c.history.length-COLLABORATION_HISTORY_LIMIT),omitted=c.historyOmitted??Math.max(0,c.revision-c.history.length);return dropped||omitted?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT),historyOmitted:omitted+dropped}:c;});
+  board.revision++;
+  const bytes=Buffer.byteLength(JSON.stringify(board));
+  // Existing oversized boards can shrink without an all-or-nothing deletion requirement.
+  if(bytes>BOARD_BYTE_LIMIT&&bytes>=previousBytes)throw new BoardError('작업 보드는 최대 4 MiB까지 저장할 수 있습니다. 오래된 작업·검토 연결을 삭제하거나 메모를 줄여 주세요.',413);
+  store.saveBoard(board);return board;
 }
 
 // The edit entry point the HTTP server uses: a saved change is announced to open views, a refused one is not.
 export function createBoardEditor(store:Store,config:OfficeConfig,sessions:()=>Session[],changed:()=>void){
-  return (input:unknown)=>{const board=mutateBoard(store,config,sessions(),input);changed();return board;};
+  return (input:unknown)=>{const before=store.board().revision,board=mutateBoard(store,config,sessions(),input);if(board.revision!==before)changed();return board;};
 }
 
 export function projectStages(sessions:Session[],board:OfficeBoard):Session[]{

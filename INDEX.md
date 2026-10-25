@@ -75,7 +75,7 @@
 | `server/` | 제공자별 입력 → 정규화·상태 → 저장 → HTTP/SSE | 작업 표의 모듈과 직접 호출·참조하는 계약부터 |
 | [shared/contracts.ts](shared/contracts.ts) | Activity, Phase, Observation, Session, Snapshot 등 현재 공통 타입 | 변경 대상 타입과 생산·소비 경로 |
 | `src/` | `App.tsx` 탐색·상세·SSE, `Office.tsx` Canvas, `office-state.ts` 표시·모션, `style.css` 스타일 | 수정 대상 화면·상태 함수부터 |
-| [config/projects.json](config/projects.json) | 프로젝트 경로·층·관찰 설정·Work 프로젝트 연결 | 필요한 프로젝트와 observer 설정 |
+| [config/projects.json](config/projects.json) | 프로젝트 경로·층·관찰 설정 | Work 연결은 README의 `ChatGPT Work 대화 목록`과 `server/config.ts`; 사용자 로컬 설정으로 분리 |
 | `tests/` | 모듈별 회귀 사례 | 관련 테스트부터. 전체 검증 명령은 `package.json`과 README |
 | [scripts/inspect-runtime.mjs](scripts/inspect-runtime.mjs) | 로컬 rollout 표본의 형식·키 점검 | 이벤트 형식 진단이 필요할 때만 스크립트 내용을 먼저 확인 |
 | [scripts/observe-live.mjs](scripts/observe-live.mjs) | 기존 검증 세션의 snapshot 관측 | `output/live-probe/session.json`에 의존하는 과거 검증 보조 스크립트 |
@@ -91,6 +91,8 @@
 `node_modules/`, `dist/`, `yarn.lock`, `.git/`, `.playwright-cli/`는 일반 자료 읽기에서 제외한다. 의존성·빌드 산출물·Git 이력·브라우저 진단 자체가 작업 대상일 때만 필요한 파일을 확인한다.
 
 ## 5. 검색·인계·유지 규칙
+
+2026-10-25 P3 보완 확인 경로: 보드 UTF-8 상한·형식 문자 정리·no-op 알림·이력 제외 표시는 `server/board.ts`, `shared/contracts.ts`, `src/TaskBoard.tsx`, `src/board-api.ts`, `tests/board.test.ts`, `tests/http.test.ts`; 실제 폼의 POST 본문·동시 편집·이력 표시는 `scripts/verify-p3-editing.js`; 순차 유지보수는 `server/maintenance.ts`, `server/store.ts`, `tests/maintenance.test.ts`; Work 로컬 설정은 `server/config.ts`, `scripts/migrate-work-config.mjs`, `tests/config.test.ts`; 카탈로그 읽기 격리·예산은 `server/work.ts`, `server/work-reader.mjs`, `tests/work.test.ts`; 래퍼 예산은 `server/codex-wrapper.ts`, `tests/codex-wrapper.test.ts`; 실제 HMR 바인딩 검증은 `tests/vite.test.ts`를 확인한다.
 
 2026-10-25 안정성 보완 확인 경로: Work 이전 데이터 정리·기동 실패는 `server/store.ts`, `server/collector.ts`, `tests/work.test.ts`; 레코드 저장 재시도·건너뛰기는 `tests/collector.test.ts`; SSE 클라이언트별 실패 격리는 `tests/http.test.ts`; Work 마지막 정상 목록·갱신 실패 표시는 README의 `ChatGPT Work 대화 목록`, `server/work.ts`, `server/collector.ts`, `shared/contracts.ts`, `src/App.tsx`, `tests/work.test.ts`를 확인한다. `office_maintenance_pending`은 미완료 바이트 정리만 표시하며 관측 이벤트·Work 제목을 저장하지 않는다.
 

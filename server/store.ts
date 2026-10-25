@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Observation,Session,OfficeBoard } from '../shared/contracts.ts';
+import { runMaintenance } from './maintenance.ts';
 // PRAGMA user_version counts the one-time maintenance steps a database file has been through. It only ever moves up:
 // a later step must use a higher number and run only below it.
 export const WORK_PURGE_VERSION=1;
@@ -9,11 +10,13 @@ export const SQLITE_BUSY_TIMEOUT_MS=1000;
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
   db:DatabaseSync;
+  private boardCache?:OfficeBoard;private boardDataVersion?:number;
   constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file,{timeout:SQLITE_BUSY_TIMEOUT_MS});
     // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
     const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
-    if(fresh&&userVersion(this.db)<WORK_PURGE_VERSION)this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);}
+    const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
+    if(fresh&&userVersion(this.db)<latest)this.db.exec(`PRAGMA user_version=${latest}`);}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
   // Remove rows on every start, including those a rolled-back build wrote after maintenance was marked complete.
   // DELETE alone leaves the old bytes in free pages and in the WAL, so the file is rebuilt (VACUUM, outside any transaction) and the WAL truncated.
@@ -21,24 +24,34 @@ export class Store {
   // The DELETE matches the exact case-sensitive "work:" prefix only (no LIKE wildcards or case folding); no other row is touched.
   // Rebuild only for pending maintenance or newly found rows; clean starts perform no writes.
   purgeWorkSessions(log:(line:string)=>void=console.log):number|undefined{
+    let deleted:number|undefined;
+    const report=(count:number)=>{deleted=count;};
+    // Rollback cleanup remains a prerequisite even when a newer build already advanced user_version.
+    if(userVersion(this.db)>=WORK_PURGE_VERSION&&!this.cleanupWorkSessions(log,report))return deleted;
+    runMaintenance(this.db,this.maintenanceSteps(log,report));
+    return deleted;
+  }
+  private maintenanceSteps(log:(line:string)=>void,report:(count:number)=>void){
+    return [{version:WORK_PURGE_VERSION,run:()=>this.cleanupWorkSessions(log,report)}];
+  }
+  private cleanupWorkSessions(log:(line:string)=>void,report:(count:number)=>void):boolean{
     const version=userVersion(this.db);
     const pendingTable=this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='office_maintenance_pending'").get();
     const pending=pendingTable&&this.db.prepare('SELECT 1 FROM office_maintenance_pending WHERE step=?').get(WORK_PURGE_VERSION);
-    if(version>=WORK_PURGE_VERSION&&!pending&&!this.db.prepare("SELECT 1 FROM sessions WHERE substr(id,1,5)='work:' LIMIT 1").get())return;
+    if(version>=WORK_PURGE_VERSION&&!pending&&!this.db.prepare("SELECT 1 FROM sessions WHERE substr(id,1,5)='work:' LIMIT 1").get())return true;
     const started=Date.now();log(`[office] Work session cleanup started (database maintenance ${WORK_PURGE_VERSION})`);
     // Persist pending work before deleting any rows. A rollback can introduce Work rows even at a newer user_version;
     // if VACUUM/checkpoint then fails, row presence and user_version alone cannot tell us to retry byte cleanup.
     this.db.exec('CREATE TABLE IF NOT EXISTS office_maintenance_pending(step INTEGER PRIMARY KEY)');
     this.db.prepare('INSERT OR IGNORE INTO office_maintenance_pending(step) VALUES(?)').run(WORK_PURGE_VERSION);
-    const deleted=Number(this.db.prepare("DELETE FROM sessions WHERE substr(id,1,5)='work:'").run().changes);
+    const deleted=Number(this.db.prepare("DELETE FROM sessions WHERE substr(id,1,5)='work:'").run().changes);report(deleted);
     this.db.exec('VACUUM');
     const checkpoint=this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get() as {busy:number};
     // Another open connection can keep old WAL frames alive; leave the step unmarked so the next start retries it.
-    if(checkpoint.busy){log(`[office] Work session cleanup incomplete: removed ${deleted} row(s) in ${Date.now()-started} ms, WAL still in use; retrying at next start`);return deleted;}
-    if(version<WORK_PURGE_VERSION)this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);
+    if(checkpoint.busy){log(`[office] Work session cleanup incomplete: removed ${deleted} row(s) in ${Date.now()-started} ms, WAL still in use; retrying at next start`);return false;}
     this.db.prepare('DELETE FROM office_maintenance_pending WHERE step=?').run(WORK_PURGE_VERSION);
     log(`[office] Work session cleanup done: removed ${deleted} row(s) in ${Date.now()-started} ms`);
-    return deleted;
+    return true;
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
   append(event:Observation,session:Session):number|undefined{this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
@@ -51,7 +64,12 @@ export class Store {
   forSessions(ids:string[],limit=35):(Observation&{seq:number})[]{const query=this.db.prepare('SELECT seq,data FROM events WHERE session_id=? ORDER BY seq DESC LIMIT ?');return ids.flatMap(id=>(query.all(id,limit) as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}))).sort((a,b)=>a.seq-b.seq);}
   after(seq:number,limit=1000):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(seq,limit) as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}));}
   get seq(){return Number(this.db.prepare('SELECT coalesce(max(seq),0) AS seq FROM events').get()?.seq||0);}
-  board():OfficeBoard{const row=this.db.prepare('SELECT data FROM office_board WHERE id=1').get() as {data:string}|undefined;return row?JSON.parse(row.data):{tasks:[],collaborations:[],revision:0};}
-  saveBoard(board:OfficeBoard){this.db.prepare('INSERT INTO office_board(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(JSON.stringify(board));}
+  board():OfficeBoard{
+    const version=Number(this.db.prepare('PRAGMA data_version').get()?.data_version);
+    if(!this.boardCache||this.boardDataVersion!==version){const row=this.db.prepare('SELECT data FROM office_board WHERE id=1').get() as {data:string}|undefined;this.boardCache=row?JSON.parse(row.data):{tasks:[],collaborations:[],revision:0};this.boardDataVersion=version;}
+    // Editors mutate their copy; refused writes cannot corrupt the shared snapshot cache.
+    return structuredClone(this.boardCache!);
+  }
+  saveBoard(board:OfficeBoard){this.db.prepare('INSERT INTO office_board(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(JSON.stringify(board));this.boardCache=undefined;this.boardDataVersion=undefined;}
   close(){this.db.close();}
 }

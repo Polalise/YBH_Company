@@ -6,7 +6,7 @@ import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
-import { createBoardEditor } from '../server/board.ts';
+import { createBoardEditor,BOARD_BYTE_LIMIT } from '../server/board.ts';
 import { linkUpdatePayload } from '../src/board-api.ts';
 import { Store } from '../server/store.ts';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
@@ -231,6 +231,14 @@ test('a successful board write answers 200 JSON, bumps the revision and announce
   assert.equal(removed.status,200);assert.equal(JSON.parse(removed.body).revision,2);assert.equal(JSON.parse(removed.body).tasks.length,0);assert.equal(state.notified,2);
   // A stale revision is refused and not announced.
   assert.equal((await post(edit('task.save',newTask,1))).status,409);assert.equal(state.notified,2);assert.equal(store.board().revision,2);
+});
+
+test('a board growth beyond the total byte cap answers JSON 413 without a save or change notification',async t=>{
+  const {store,state,post}=await serveBoard(t);const first=await post(edit('task.save',newTask,0));assert.equal(first.status,200);
+  const board=store.board(),legacy={...board,legacyPadding:'a'.repeat(BOARD_BYTE_LIMIT)};store.saveBoard(legacy);
+  const before=store.board(),notified=state.notified;
+  const reply=await post(edit('task.save',{...before.tasks[0],title:before.tasks[0].title+' 더 큰 제목'},before.revision));
+  assertJsonError(reply,413,/4 MiB/);assert.deepEqual(store.board(),before);assert.equal(state.notified,notified);
 });
 
 test('over HTTP, a link with 3000-character notes is updated more than 20 times and then closed',async t=>{

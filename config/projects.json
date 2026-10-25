@@ -2,8 +2,8 @@
   "workspaceRoot": "F:/DevSpace",
   "projects": [
     {"id":"nest","name":"Nest","root":"F:/DevSpace/Project_Nest","floor":1,"enabled":true,"color":"#648bc3"},
-    {"id":"loop","workProjectIds":["g-p-51a3de539f9081918fd1ccc03802f9c7"],"name":"Loop","root":"F:/DevSpace/Loop_for_ybh","floor":2,"enabled":true,"color":"#59947f"},
-    {"id":"office","workProjectIds":["g-p-4dbce66ea4f8819194a9df7ecc50822c"],"name":"DevSpace Office","root":"F:/DevSpace/YBH_Company","floor":3,"enabled":true,"color":"#648bc3"}
+    {"id":"loop","name":"Loop","root":"F:/DevSpace/Loop_for_ybh","floor":2,"enabled":true,"color":"#59947f"},
+    {"id":"office","name":"DevSpace Office","root":"F:/DevSpace/YBH_Company","floor":3,"enabled":true,"color":"#648bc3"}
   ],
   "observer": {"mode":"rollout", "pollMs":1000,"discoveryMs":15000,"maxSessionsPerProject":12,"maxInitialBytes":2097152}
 }

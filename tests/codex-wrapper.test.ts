@@ -4,7 +4,7 @@ import { mkdtemp,mkdir,writeFile,appendFile,rm } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { classify,normalize,reduce } from '../server/normalize.ts';
-import { wrapperActivity } from '../server/codex-wrapper.ts';
+import { wrapperActivity,WRAPPER_CALL_LIMIT,WRAPPER_CODE_LIMIT } from '../server/codex-wrapper.ts';
 import { Collector } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import { visibleSessions } from '../src/office-state.ts';
@@ -27,6 +27,19 @@ test('a hostile, very long tool identifier cannot stall wrapper parsing or class
   const start=performance.now();const result=wrapperActivity(`await tools.${identifier}({})`,session.checkout);const wrapperMs=performance.now()-start;
   assert.equal(result.activity,'executing');assert.ok(wrapperMs<500,`wrapper parsing took ${wrapperMs.toFixed(0)}ms`);
   const classified=performance.now();classify(identifier);const classifyMs=performance.now()-classified;assert.ok(classifyMs<200,`classify took ${classifyMs.toFixed(0)}ms`);
+});
+
+test('wrapper work stays bounded by bytes, call count and nesting, without inventing activity beyond its budget',()=>{
+  const checkout=session.checkout;
+  assert.equal(wrapperActivity(' '.repeat(WRAPPER_CODE_LIMIT)+'tools.apply_patch("x")',checkout).activity,'executing');
+  assert.equal(wrapperActivity('/*'+'가'.repeat(WRAPPER_CODE_LIMIT/3)+'*/tools.apply_patch("x")',checkout).activity,'executing');
+  const neutral='tools.unknown({});';
+  assert.equal(wrapperActivity(neutral.repeat(WRAPPER_CALL_LIMIT)+'tools.apply_patch("x")',checkout).activity,'executing');
+  assert.equal(wrapperActivity(neutral.repeat(10)+'tools.apply_patch("x")',checkout).activity,'editing');
+  const deeplyNested='['.repeat(300)+'0'+']'.repeat(300);assert.doesNotThrow(()=>wrapperActivity(`tools.unknown({a:${deeplyNested}})`,checkout));
+  assert.equal(wrapperActivity('('.repeat(10000)+'0'+')'.repeat(10000),checkout).activity,'executing');
+  const longNamespace='n'.repeat(100),longTool='x'.repeat(91)+'read_file';
+  assert.equal(classify(`${longNamespace}__${longTool}`),'reading','the final tool suffix is not lost at 200 characters');
 });
 
 test('a turn closed after a revival without a turn id stays closed when its late tool completion arrives',()=>{

@@ -1,8 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLLABORATION_HISTORY_LIMIT,mutateBoard } from '../server/board.ts';
+import { mkdtemp,rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { BOARD_BYTE_LIMIT,COLLABORATION_HISTORY_LIMIT,mutateBoard,createBoardEditor } from '../server/board.ts';
 import { Store } from '../server/store.ts';
-import { BOARD_NETWORK_ERROR,boardErrorMessage,linkUpdatePayload } from '../src/board-api.ts';
+import { BOARD_NETWORK_ERROR,boardErrorMessage,boardMutationBody,linkUpdatePayload } from '../src/board-api.ts';
 import type { Collaboration,HandoffState,OfficeConfig,Session } from '../shared/contracts.ts';
 
 const config:OfficeConfig={workspaceRoot:'F:/DevSpace',projects:[{id:'office',name:'Office',root:'F:/DevSpace/YBH_Company',floor:1,enabled:true,color:'#336ab1'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
@@ -30,7 +34,7 @@ test('link history keeps only the latest entries however often the link is updat
     assert.equal(link.history.length,COLLABORATION_HISTORY_LIMIT);assert.equal(COLLABORATION_HISTORY_LIMIT,50);
     // 61 entries were written (prepared + 60 updates); the oldest 11 are dropped and the newest is last.
     assert.equal(link.history.at(-1)?.note,'메모 60');assert.equal(link.history[0].note,'메모 11');
-    assert.equal(link.note,'메모 60');assert.equal(link.revision,61);
+    assert.equal(link.note,'메모 60');assert.equal(link.revision,61);assert.equal(link.historyOmitted,11);
   }finally{store.close();}
 });
 
@@ -90,7 +94,56 @@ test('any board save trims link histories saved before the limit existed, leavin
     send('task.save',{title:'다른 작업',projectId:'office',dependsOn:[],acceptanceCriteria:[],completionNote:'',stage:'planning',state:'pending',studioSeat:'document'});
     const trimmed=store.board().collaborations.find(c=>c.id==='legacy')!;
     assert.equal(trimmed.history.length,COLLABORATION_HISTORY_LIMIT);assert.equal(trimmed.history[0].note,'옛 메모 11');assert.equal(trimmed.history.at(-1)?.note,'옛 메모 60');
-    assert.deepEqual({...trimmed,history:[]},{...legacy,history:[]});
+    assert.equal(trimmed.historyOmitted,11);
+    const {historyOmitted,...rest}=trimmed;assert.deepEqual({...rest,history:[]},{...legacy,history:[]});
     assert.equal(latest().history.length,1);
   }finally{store.close();}
+});
+
+test('no-op link edits neither write nor notify; the actual POST helper excludes history and pins the expected revision',()=>{
+  const {store,latest}=harness();try{
+    let notifications=0;const edit=createBoardEditor(store,config,()=>sessions,()=>notifications++),link=latest();
+    const body=boardMutationBody('collaboration.save',linkUpdatePayload(link,'prepared',''),store.board().revision);
+    assert.deepEqual(JSON.parse(body),{type:'collaboration.save',data:{id:link.id,taskId:link.taskId,kind:link.kind,requesterSessionId:'codex',reviewerSessionId:'claude',state:'prepared',note:''},revision:2});
+    assert.equal(edit(JSON.parse(body)).revision,2);assert.equal(notifications,0);
+    edit(JSON.parse(boardMutationBody('collaboration.save',linkUpdatePayload(link,'delivered','근거'),2)));assert.equal(notifications,1);
+    assert.throws(()=>edit(JSON.parse(body)),/다른 변경/);assert.equal(notifications,1);
+  }finally{store.close();}
+});
+
+test('board bytes are bounded in UTF-8; rejection is atomic and legacy oversized boards remain reducible',()=>{
+  const {store,send,latest}=harness();try{
+    // Simulate a legacy large board while preserving its real tasks, participants and link history.
+    const board=store.board(),legacy={...board,legacyPadding:'가'.repeat(Math.ceil(BOARD_BYTE_LIMIT/3))};store.saveBoard(legacy);
+    const before=store.board();assert.ok(Buffer.byteLength(JSON.stringify(before))>BOARD_BYTE_LIMIT);
+    assert.throws(()=>send('task.save',{...before.tasks[0],title:'더 큰 새 작업 제목'}),(error:unknown)=>error instanceof Error&&(error as {status?:number}).status===413);
+    assert.deepEqual(store.board(),before,'refused writes leave revision and stored contents unchanged');
+    send('collaboration.delete',{id:latest().id});assert.ok(Buffer.byteLength(JSON.stringify(store.board()))<Buffer.byteLength(JSON.stringify(before)));
+    assert.equal(store.board().collaborations.length,0);
+    // At the boundary, multi-byte text must count by bytes rather than JS string length.
+    const normal=store.board();const baseBytes=Buffer.byteLength(JSON.stringify({...normal,legacyPadding:''}));
+    const nearLimit={...normal,legacyPadding:'a'.repeat(BOARD_BYTE_LIMIT-baseBytes-4)};store.saveBoard(nearLimit);
+    assert.throws(()=>send('task.save',{...normal.tasks[0],title:normal.tasks[0].title+'가가'}),/4 MiB/);
+  }finally{store.close();}
+});
+
+test('display text loses bidi and zero-width controls, while identifiers retain exact identity',()=>{
+  const {store,send,latest}=harness();try{
+    const task=store.board().tasks[0];const saved=send('task.save',{...task,title:'정\u202e상\u200b 제목',completionNote:'메\ufeff모',acceptanceCriteria:['기\u2066준'],artifact:{...task.artifact,name:'산\u200d출물'}}).tasks[0];
+    assert.equal(saved.title,'정상 제목');assert.equal(saved.completionNote,'메모');assert.deepEqual(saved.acceptanceCriteria,['기준']);assert.equal(saved.artifact?.name,'산출물');assert.equal(saved.id,task.id);
+    send('collaboration.save',linkUpdatePayload(latest(),'delivered','직\u202e접 확인'));assert.equal(latest().note,'직접 확인');
+    assert.throws(()=>send('task.save',{...saved,title:'\u200b\u202e'}),/필수 입력/);
+    assert.throws(()=>send('task.save',{...saved,projectId:'off\u200bice'}),/제어 문자/);
+    assert.throws(()=>send('task.save',{...saved,artifact:{...saved.artifact,id:'산\u202e출물'}}),/제어 문자/);
+  }finally{store.close();}
+});
+
+test('cached board reads are isolated from edits and notice writes made through another connection',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'office-board-cache-')),file=join(dir,'state.sqlite');const store=new Store(file);let other:DatabaseSync|undefined;
+  try{
+    store.saveBoard({tasks:[],collaborations:[],revision:1});const copy=store.board();copy.revision=999;assert.equal(store.board().revision,1);
+    other=new DatabaseSync(file);other.prepare('UPDATE office_board SET data=?').run(JSON.stringify({tasks:[],collaborations:[],revision:2}));
+    assert.equal(store.board().revision,2,'external writes invalidate the cache');
+    store.saveBoard({tasks:[],collaborations:[],revision:3});assert.equal(store.board().revision,3);
+  }finally{other?.close();store.close();await rm(dir,{recursive:true,force:true});}
 });

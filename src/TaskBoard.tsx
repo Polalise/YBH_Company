@@ -2,27 +2,39 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
-import { BOARD_NETWORK_ERROR,boardErrorMessage,linkUpdatePayload } from './board-api.ts';
+import { BOARD_NETWORK_ERROR,boardErrorMessage,boardMutationBody,linkUpdatePayload } from './board-api.ts';
 
 const empty:OfficeBoard={tasks:[],collaborations:[],revision:0};
 // Deletes cannot be undone, so each one asks first; cancelling sends nothing.
 const TASK_DELETE_CONFIRM='이 작업 카드를 삭제할까요? 삭제한 작업은 되돌릴 수 없습니다.';
 const LINK_DELETE_CONFIRM='이 검토 연결을 삭제할까요? 연결의 수동 인계 이력도 함께 지워지며 되돌릴 수 없습니다.';
 const sessionName=(s:Session)=>`${s.provider==='work'?'Work':s.provider==='claude'?'Claude':'Codex'} · ${s.title||s.id.slice(-4)}`;
+function LinkEditor({link,latest,busy,onSave,onPin,onDiscard,onDelete}:{link:Collaboration;latest?:Collaboration;busy:boolean;onSave:(data:unknown)=>Promise<OfficeBoard|false>;onPin:(link:Collaboration)=>void;onDiscard:()=>void;onDelete:()=>void}){
+  const [opened,setOpened]=useState(link),[state,setState]=useState(link.state),[note,setNote]=useState(link.note);
+  const conflict=!latest||latest.revision!==opened.revision;
+  const reset=(current:Collaboration)=>{setOpened(current);setState(current.state);setNote(current.note);onDiscard();};
+  async function submit(event:FormEvent){event.preventDefault();if(conflict)return;const board=await onSave(linkUpdatePayload(opened,state,note));const saved=board&&board.collaborations.find(c=>c.id===opened.id);if(saved)reset(saved);}
+  return <form onSubmit={event=>void submit(event)} aria-label="검토 연결 편집">
+    {conflict&&<div className="error-banner" role="alert"><span>{latest?'다른 창에서 검토 연결을 변경했습니다. 작성 중인 입력은 유지됩니다.':'다른 창에서 검토 연결을 삭제했습니다. 작성 중인 입력은 유지됩니다.'}</span>{latest?<button type="button" disabled={busy} onClick={()=>reset(latest)}>내 입력을 버리고 최신 검토 내용 열기</button>:<button type="button" disabled={busy} onClick={onDiscard}>입력 버리고 닫기</button>}</div>}
+    <fieldset disabled={busy}><label>인계 상태<select name="state" value={state} onChange={event=>{onPin(opened);setState(event.target.value as Collaboration['state']);}}>{Object.entries(handoffLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>직접 확인한 근거 메모<textarea name="note" rows={2} maxLength={3000} value={note} onChange={event=>{onPin(opened);setNote(event.target.value);}}/></label><div className="form-actions"><button type="submit" className="board-button" disabled={conflict}>상태 기록</button><button type="button" className="board-link" disabled={!latest} onClick={onDelete}>연결 삭제</button></div></fieldset>
+  </form>;
+}
 export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSelect}:{board?:OfficeBoard;projects:Project[];sessions:Session[];projectId:string;onChange:()=>Promise<void>;onSelect:(id:string)=>void}){
   // Keep the version opened by this user separate from live SSE updates.
   const [editing,setEditor]=useState<OfficeTask|null>(null),[creating,setCreating]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[project,setProject]=useState(projects[0]?.id||'');
   const tasks=board.tasks.filter(t=>projectId==='all'||t.projectId===projectId),latestEditing=board.tasks.find(t=>t.id===editing?.id);
   const editConflict=!!editing&&latestEditing?.revision!==editing.revision;
   const formProject=editing?.projectId||(projectId==='all'?project||projects[0]?.id:projectId),owners=sessions.filter(s=>s.projectId===formProject),peers=board.tasks.filter(t=>t.projectId===formProject&&t.id!==editing?.id);
-  const links=board.collaborations.filter(c=>projectId==='all'||c.projectId===projectId);
-  async function mutate(type:string,data:unknown){setBusy(true);setError('');try{
+  const [linkDrafts,setLinkDrafts]=useState<Record<string,Collaboration>>({});
+  const links=[...board.collaborations,...Object.values(linkDrafts).filter(c=>!board.collaborations.some(latest=>latest.id===c.id))].filter(c=>projectId==='all'||c.projectId===projectId);
+  const discardLink=(id:string)=>setLinkDrafts(current=>{const next={...current};delete next[id];return next;});
+  async function mutate(type:string,data:unknown):Promise<OfficeBoard|false>{setBusy(true);setError('');try{
     let response:Response;
-    try{response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify({type,data,revision:board.revision})});}
+    try{response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:boardMutationBody(type,data,board.revision)});}
     catch{throw new Error(BOARD_NETWORK_ERROR);}
     // Error replies may not be JSON (a proxy, an old server), so read text and let boardErrorMessage decide.
     if(!response.ok){const body=await response.text().catch(()=>'');if(response.status===409)await onChange();throw new Error(boardErrorMessage(response.status,response.headers.get('content-type'),body));}
-    await onChange();return true;
+    const saved=await response.json() as OfficeBoard;await onChange();return saved;
   }catch(e){setError(e instanceof Error?e.message:BOARD_NETWORK_ERROR);return false;}finally{setBusy(false);}}
   async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=new FormData(event.currentTarget),value=(key:string)=>String(form.get(key)||'').trim();
     if(editConflict){setError('다른 창에서 이 작업을 변경하거나 삭제했습니다. 입력은 유지됩니다. 최신 내용을 확인해 주세요.');return;}
@@ -30,7 +42,6 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined})){setEditor(null);setCreating(false);}}
   async function saveLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const element=event.currentTarget,form=new FormData(element),value=(key:string)=>String(form.get(key)||'');
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
-  async function updateLink(event:FormEvent<HTMLFormElement>,link:Collaboration){event.preventDefault();const form=new FormData(event.currentTarget);await mutate('collaboration.save',linkUpdatePayload(link,String(form.get('state')||''),String(form.get('note')||'')));}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
   const [linkTask,setLinkTask]=useState('');const linkTaskObject=board.tasks.find(t=>t.id===linkTask),linkOwners=sessions.filter(s=>s.projectId===linkTaskObject?.projectId);
   return <section className="task-board" aria-labelledby="task-board-title">
@@ -76,8 +87,8 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <p className="task-meta">{link.kind==='meeting'?'회의 연결':'검토 의뢰'} · <code>{link.artifactId} @ {link.artifactVersion}</code></p>
         <div className="participant-names">{[link.requesterSessionId,link.reviewerSessionId].map((id,i)=><span key={id}><strong>{i?'검토':'요청'} 명패</strong>{owner(id)?sessionName(owner(id)!):`세션 ${id.slice(-4)} · 목록에 없음`}<small>실시간 참석 미확인</small></span>)}</div>
         {stale&&<p className="waiting-note">산출물 버전 변경 · 이전 리뷰입니다. 종료 후 새 버전으로 연결해 주세요.</p>}
-        <details className="handoff-history"><summary>수동 인계 이력 · {link.history?.length||0}개</summary><ol>{link.history?.map((entry,index)=><li key={index}><strong>{handoffLabels[entry.state]}</strong><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString('ko-KR')}</time><p>{entry.note||'의뢰 준비'}</p></li>)}</ol></details>
-        <form onSubmit={event=>void updateLink(event,link)} key={`${link.id}:${link.revision}`}><fieldset disabled={busy}><label>인계 상태<select name="state" defaultValue={link.state}>{Object.entries(handoffLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>직접 확인한 근거 메모<textarea name="note" rows={2} maxLength={3000} defaultValue={link.note}/></label><div className="form-actions"><button type="submit" className="board-button">상태 기록</button><button type="button" className="board-link" onClick={()=>{if(window.confirm(LINK_DELETE_CONFIRM))void mutate('collaboration.delete',{id:link.id});}}>연결 삭제</button></div></fieldset></form>
+        <details className="handoff-history"><summary>수동 인계 이력 · {link.history?.length||0}개</summary>{!!(link.historyOmitted??Math.max(0,link.revision-(link.history?.length||0)))&&<p className="board-caption">보관 한도로 이전 이력 {link.historyOmitted??Math.max(0,link.revision-link.history.length)}개가 제외되었습니다. 최근 이력만 표시합니다.</p>}<ol>{link.history?.map((entry,index)=><li key={index}><strong>{handoffLabels[entry.state]}</strong><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString('ko-KR')}</time><p>{entry.note||'의뢰 준비'}</p></li>)}</ol></details>
+        <LinkEditor link={link} latest={board.collaborations.find(c=>c.id===link.id)} busy={busy} onSave={data=>mutate('collaboration.save',data)} onPin={opened=>setLinkDrafts(current=>current[opened.id]?current:{...current,[opened.id]:opened})} onDiscard={()=>discardLink(link.id)} onDelete={()=>{if(window.confirm(LINK_DELETE_CONFIRM))void mutate('collaboration.delete',{id:link.id}).then(saved=>{if(saved)discardLink(link.id);});}}/>
       </article>;})}
       {!links.length&&<p className="board-empty">아직 연결된 검토가 없습니다. 같은 프로젝트에서 활동한다는 이유로 회의를 만들지 않습니다.</p>}
     </section>
