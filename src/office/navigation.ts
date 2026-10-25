@@ -1,0 +1,72 @@
+import type {Point} from './geometry.ts';
+import {floorBounds,roomPosition,standingSlots,walkable} from './world.ts';
+const STEP=.25;
+export const MAX_ANIMATED_MOVES=2;
+const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
+const key=(p:Point)=>`${p.x},${p.y}`;
+const point=(p:Point)=>({x:p.x*STEP,y:p.y*STEP});
+// Bounded grid A*: four directions prevent diagonal corner cutting through furniture.
+export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
+  const start=cell(from),goal=cell(to),target=key(goal),open=[start],scores=new Map([[key(start),0]]),parents=new Map<string,string>(),nodes=new Map([[key(start),start]]),closed=new Set<string>();
+  const heuristic=(p:Point)=>Math.abs(p.x-goal.x)+Math.abs(p.y-goal.y);
+  const maxNodes=Math.ceil((floorBounds.width/STEP+1)*(floorBounds.height/STEP+3));
+  while(open.length&&closed.size<maxNodes){
+    open.sort((a,b)=>(scores.get(key(a))!+heuristic(a))-(scores.get(key(b))!+heuristic(b))||a.y-b.y||a.x-b.x);
+    const current=open.shift()!,id=key(current);if(closed.has(id))continue;
+    if(id===target){const route:Point[]=[];let cursor=id;while(cursor!==key(start)){route.push(point(nodes.get(cursor)!));cursor=parents.get(cursor)!;}return route.length?route.reverse():Math.hypot(from.x-to.x,from.y-to.y)>.001?[point(goal)]:[];}
+    closed.add(id);
+    for(const d of [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]){
+      const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1;
+      if(closed.has(nextKey)||!walkable(point(next),occupied)||cost>=(scores.get(nextKey)??Infinity))continue;
+      scores.set(nextKey,cost);parents.set(nextKey,id);nodes.set(nextKey,next);open.push(next);
+    }
+  }
+  return null;
+}
+export type Destination={id:string;room:string};
+export type Agent=Point&{id:string;room:string;slot:number;route:Point[];blocked:boolean;goal:Point;retryAfter:number;via:Point[]};
+export class OfficeNavigation{
+  agents=new Map<string,Agent>();
+  private clock=0;
+  sync(destinations:Destination[]){
+    const present=new Set(destinations.map(d=>d.id));for(const id of this.agents.keys())if(!present.has(id))this.agents.delete(id);
+    // Keep reservations when data order changes. Release a changed room before reallocating.
+    const retained=new Map<string,Set<number>>();
+    for(const d of destinations){const a=this.agents.get(d.id);if(a?.room===d.room){const used=retained.get(d.room)||new Set();used.add(a.slot);retained.set(d.room,used);}}
+    for(const d of [...destinations].sort((a,b)=>a.id.localeCompare(b.id))){
+      let a=this.agents.get(d.id);if(a?.room===d.room)continue;
+      const used=retained.get(d.room)||new Set<number>(),slot=standingSlots.findIndex((_,i)=>!used.has(i));if(slot<0){this.agents.delete(d.id);continue;}used.add(slot);retained.set(d.room,used);
+      const r=d.room==='neutral'?{x:4.5,y:4.5}:roomPosition(d.room),local=standingSlots[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
+      if(!a){a={...goal,id:d.id,room:d.room,slot,goal,route:[],blocked:false,retryAfter:0,via:[]};this.agents.set(d.id,a);}
+      else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=findPath(a,a.via[0]||goal)||[];a.blocked=!a.route.length;a.retryAfter=0;}
+    }
+    // Crowded cooperative walking is not approved. Large observation updates use
+    // direct final placement instead of enabling the unpassed crowd simulation.
+    if([...this.agents.values()].filter(a=>Math.hypot(a.x-a.goal.x,a.y-a.goal.y)>.001).length>MAX_ANIMATED_MOVES){
+      for(const a of this.agents.values()){a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;}
+    }
+  }
+  step(seconds:number,reduced=false){
+    this.clock+=Math.max(0,Math.min(seconds,.04));let replanned=false;
+    let moving=false;
+    for(const a of [...this.agents.values()].sort((a,b)=>a.id.localeCompare(b.id))){
+      if(reduced){a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;continue;}
+      if(Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001){a.blocked=false;continue;}
+      if(a.via.length&&Math.hypot(a.x-a.via[0].x,a.y-a.via[0].y)<.001){a.via.shift();a.route=[];a.blocked=false;}
+      // Deterministic yielding breaks symmetric head-on replanning oscillation.
+      const target=a.via[0]||a.goal;
+      const shouldYield=[...this.agents.values()].some(b=>{
+        const other=b.via[0]||b.goal;
+        return b.id.localeCompare(a.id)<0&&Math.hypot(b.x-b.goal.x,b.y-b.goal.y)>.001&&Math.hypot(b.x-a.x,b.y-a.y)<.9&&Math.hypot(a.x-other.x,a.y-other.y)>.5&&((target.x-a.x)*(other.x-b.x)+(target.y-a.y)*(other.y-b.y)<0);
+      });
+      if(shouldYield){a.blocked=true;moving=true;continue;}
+      const occupied=[...this.agents.values()].filter(b=>b!==a).map(b=>({x:b.x,y:b.y}));
+      if(!a.route.length||a.blocked){if(replanned||a.retryAfter>this.clock){moving=true;continue;}a.route=findPath(a,a.via[0]||a.goal,occupied)||[];a.blocked=!a.route.length;a.retryAfter=this.clock+.3;replanned=true;}
+      const next=a.route[0];if(!next){moving=true;continue;}
+      const dx=next.x-a.x,dy=next.y-a.y,d=Math.hypot(dx,dy),distance=Math.min(d,Math.max(0,Math.min(seconds,.04))*2.5),p=d?{x:a.x+dx/d*distance,y:a.y+dy/d*distance}:next;
+      if(!walkable(p,occupied)){a.blocked=true;moving=true;continue;}
+      a.x=p.x;a.y=p.y;a.blocked=false;if(distance>=d)a.route.shift();moving=true;
+    }
+    return moving;
+  }
+}

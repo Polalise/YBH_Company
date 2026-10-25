@@ -1,67 +1,234 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-25T20:33:27.1211226+09:00",
+  "generatedAt": "2026-10-25T21:04:18.6364835+09:00",
   "title": "Design System: DevSpace Office Runtime",
   "extensions": {
     "colorMeta": {
-      "accent": {"role":"primary","displayName":"Workbench Blue","tonalRamp":["oklch(15% .07 255)","oklch(27% .07 255)","oklch(39% .07 255)","oklch(51% .07 255)","oklch(63% .07 255)","oklch(75% .07 255)","oklch(87% .07 255)","oklch(95% .07 255)"]},
-      "ink": {"role":"neutral","displayName":"Slate Ink","tonalRamp":["oklch(15% .02 250)","oklch(27% .02 250)","oklch(39% .02 250)","oklch(51% .02 250)","oklch(63% .02 250)","oklch(75% .02 250)","oklch(87% .02 250)","oklch(95% .02 250)"]},
-      "muted": {"role":"neutral","displayName":"Supporting Slate","tonalRamp":["oklch(15% .025 250)","oklch(27% .025 250)","oklch(39% .025 250)","oklch(51% .025 250)","oklch(63% .025 250)","oklch(75% .025 250)","oklch(87% .025 250)","oklch(95% .025 250)"]},
-      "line": {"role":"neutral","displayName":"Fine Divider","tonalRamp":["oklch(15% .01 250)","oklch(27% .01 250)","oklch(39% .01 250)","oklch(51% .01 250)","oklch(63% .01 250)","oklch(75% .01 250)","oklch(87% .01 250)","oklch(95% .01 250)"]},
-      "panel": {"role":"neutral","displayName":"White Panel","tonalRamp":["oklch(15% 0 0)","oklch(27% 0 0)","oklch(39% 0 0)","oklch(51% 0 0)","oklch(63% 0 0)","oklch(75% 0 0)","oklch(87% 0 0)","oklch(95% 0 0)"]},
-      "navigation": {"role":"neutral","displayName":"Navigation Mist","tonalRamp":["oklch(15% .005 250)","oklch(27% .005 250)","oklch(39% .005 250)","oklch(51% .005 250)","oklch(63% .005 250)","oklch(75% .005 250)","oklch(87% .005 250)","oklch(95% .005 250)"]},
-      "warning-fill": {"role":"neutral","displayName":"Quiet Amber Fill","tonalRamp":["oklch(15% .035 85)","oklch(27% .035 85)","oklch(39% .035 85)","oklch(51% .035 85)","oklch(63% .035 85)","oklch(75% .035 85)","oklch(87% .035 85)","oklch(95% .035 85)"]},
-      "warning-ink": {"role":"neutral","displayName":"Quiet Amber Ink","tonalRamp":["oklch(15% .055 75)","oklch(27% .055 75)","oklch(39% .055 75)","oklch(51% .055 75)","oklch(63% .055 75)","oklch(75% .055 75)","oklch(87% .055 75)","oklch(95% .055 75)"]}
+      "accent": {
+        "role": "primary",
+        "displayName": "Workbench Blue",
+        "tonalRamp": [
+          "oklch(15% .07 255)",
+          "oklch(27% .07 255)",
+          "oklch(39% .07 255)",
+          "oklch(51% .07 255)",
+          "oklch(63% .07 255)",
+          "oklch(75% .07 255)",
+          "oklch(87% .07 255)",
+          "oklch(95% .07 255)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "tonalRamp": [
+          "oklch(15% .02 250)",
+          "oklch(27% .02 250)",
+          "oklch(39% .02 250)",
+          "oklch(51% .02 250)",
+          "oklch(63% .02 250)",
+          "oklch(75% .02 250)",
+          "oklch(87% .02 250)",
+          "oklch(95% .02 250)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Supporting Slate",
+        "tonalRamp": [
+          "oklch(15% .025 250)",
+          "oklch(27% .025 250)",
+          "oklch(39% .025 250)",
+          "oklch(51% .025 250)",
+          "oklch(63% .025 250)",
+          "oklch(75% .025 250)",
+          "oklch(87% .025 250)",
+          "oklch(95% .025 250)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Fine Divider",
+        "tonalRamp": [
+          "oklch(15% .01 250)",
+          "oklch(27% .01 250)",
+          "oklch(39% .01 250)",
+          "oklch(51% .01 250)",
+          "oklch(63% .01 250)",
+          "oklch(75% .01 250)",
+          "oklch(87% .01 250)",
+          "oklch(95% .01 250)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "White Panel",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(87% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "navigation": {
+        "role": "neutral",
+        "displayName": "Navigation Mist",
+        "tonalRamp": [
+          "oklch(15% .005 250)",
+          "oklch(27% .005 250)",
+          "oklch(39% .005 250)",
+          "oklch(51% .005 250)",
+          "oklch(63% .005 250)",
+          "oklch(75% .005 250)",
+          "oklch(87% .005 250)",
+          "oklch(95% .005 250)"
+        ]
+      },
+      "warning-fill": {
+        "role": "neutral",
+        "displayName": "Quiet Amber Fill",
+        "tonalRamp": [
+          "oklch(15% .035 85)",
+          "oklch(27% .035 85)",
+          "oklch(39% .035 85)",
+          "oklch(51% .035 85)",
+          "oklch(63% .035 85)",
+          "oklch(75% .035 85)",
+          "oklch(87% .035 85)",
+          "oklch(95% .035 85)"
+        ]
+      },
+      "warning-ink": {
+        "role": "neutral",
+        "displayName": "Quiet Amber Ink",
+        "tonalRamp": [
+          "oklch(15% .055 75)",
+          "oklch(27% .055 75)",
+          "oklch(39% .055 75)",
+          "oklch(51% .055 75)",
+          "oklch(63% .055 75)",
+          "oklch(75% .055 75)",
+          "oklch(87% .055 75)",
+          "oklch(95% .055 75)"
+        ]
+      }
     },
     "typographyMeta": {
-      "body": {"displayName":"Compact Korean UI","purpose":"Selection captions, asset notices, and room guidance."},
-      "guide-title": {"displayName":"Room Name","purpose":"Stronger room names within the DOM guide."}
+      "body": {
+        "displayName": "Compact Korean UI",
+        "purpose": "Selection captions, asset notices, and room guidance."
+      },
+      "guide-title": {
+        "displayName": "Room Name",
+        "purpose": "Stronger room names within the DOM guide."
+      }
     },
     "shadows": [],
     "motion": [],
-    "breakpoints": [{"name":"guide-two-columns","value":"900px"},{"name":"mobile-library","value":"680px"},{"name":"guide-one-column","value":"420px"}]
+    "breakpoints": [
+      {
+        "name": "guide-two-columns",
+        "value": "900px"
+      },
+      {
+        "name": "mobile-library",
+        "value": "680px"
+      },
+      {
+        "name": "guide-one-column",
+        "value": "420px"
+      }
+    ]
   },
   "components": [
     {
-      "name":"Selected Session Caption","kind":"custom","refersTo":"selection-caption",
-      "description":"DOM status text below Canvas; the session detail supplies state evidence.",
-      "html":"<p class=\"ds-selection\" role=\"status\">선택: 세션 abcd · 자료 읽기 · 상태와 근거는 세션 상세에서 확인하세요.</p>",
-      "css":".ds-selection{margin:0;padding:0 16px 12px;color:var(--muted,#596879);font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6;overflow-wrap:anywhere}"
+      "name": "Selected Session Caption",
+      "kind": "custom",
+      "refersTo": "selection-caption",
+      "description": "DOM status text below Canvas; the session detail supplies state evidence.",
+      "html": "<p class=\"ds-selection\" role=\"status\">선택: 세션 abcd · 자료 읽기 · 상태와 근거는 세션 상세에서 확인하세요.</p>",
+      "css": ".ds-selection{margin:0;padding:0 16px 12px;color:var(--muted,#596879);font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6;overflow-wrap:anywhere}"
     },
     {
-      "name":"Asset Loading Notice","kind":"custom","refersTo":"asset-note",
-      "description":"Quiet transient loading status inside the renderer.",
-      "html":"<p class=\"ds-asset-loading\" role=\"status\">사무실 이미지를 불러오는 중입니다.</p>",
-      "css":".ds-asset-loading{margin:0;padding:9px 12px;border-radius:5px;background:#f8fafc;color:#596879;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}"
+      "name": "Asset Loading Notice",
+      "kind": "custom",
+      "refersTo": "asset-note",
+      "description": "Quiet transient loading status inside the renderer.",
+      "html": "<p class=\"ds-asset-loading\" role=\"status\">사무실 이미지를 불러오는 중입니다.</p>",
+      "css": ".ds-asset-loading{margin:0;padding:9px 12px;border-radius:5px;background:#f8fafc;color:#596879;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}"
     },
     {
-      "name":"Asset Failure Notice","kind":"custom","refersTo":"asset-warning",
-      "description":"Explicit fallback message; pair with the retry control.",
-      "html":"<div class=\"ds-asset-warning\" role=\"alert\">일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</div>",
-      "css":".ds-asset-warning{padding:9px 12px;border-radius:5px;background:#fff3dc;color:#74501e;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}"
+      "name": "Asset Failure Notice",
+      "kind": "custom",
+      "refersTo": "asset-warning",
+      "description": "Explicit fallback message; pair with the retry control.",
+      "html": "<div class=\"ds-asset-warning\" role=\"alert\">일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</div>",
+      "css": ".ds-asset-warning{padding:9px 12px;border-radius:5px;background:#fff3dc;color:#74501e;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}"
     },
     {
-      "name":"Asset Retry Button","kind":"button","refersTo":"retry-button",
-      "description":"Reload the asset batch without changing the observed records.",
-      "html":"<button class=\"ds-retry\" type=\"button\">이미지 다시 불러오기</button>",
-      "css":".ds-retry{color:#74501e;border:1px solid #b27b32;background:#fff;padding:7px 10px;border-radius:5px;cursor:pointer;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}.ds-retry:focus-visible{outline:3px solid #6598d9;outline-offset:3px}.ds-retry:disabled{cursor:default;opacity:.5}"
+      "name": "Asset Retry Button",
+      "kind": "button",
+      "refersTo": "retry-button",
+      "description": "Reload the asset batch without changing the observed records.",
+      "html": "<button class=\"ds-retry\" type=\"button\">이미지 다시 불러오기</button>",
+      "css": ".ds-retry{color:#74501e;border:1px solid #b27b32;background:#fff;padding:7px 10px;border-radius:5px;cursor:pointer;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}.ds-retry:focus-visible{outline:3px solid #6598d9;outline-offset:3px}.ds-retry:disabled{cursor:default;opacity:.5}"
     },
     {
-      "name":"Room Guide Entry","kind":"custom",
-      "description":"Numbered room identity and a readable role description outside Canvas.",
-      "html":"<div class=\"ds-room\"><span class=\"ds-room-number\" aria-hidden=\"true\">1</span><div><h4>자료실</h4><p>공간의 역할은 안내를 참고하세요.</p></div></div>",
-      "css":".ds-room{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:var(--ink,#243243)}.ds-room-number{display:grid;place-items:center;width:20px;height:20px;font-size:11px;border:1px solid var(--line,#e1e7ed);border-radius:4px;background:#fff}.ds-room h4{font-size:12px;font-weight:600;margin:0 0 4px;line-height:1.6}.ds-room p{margin:0;font-size:12px;color:var(--muted,#596879);line-height:1.7;overflow-wrap:anywhere}"
+      "name": "Room Guide Entry",
+      "kind": "custom",
+      "description": "Numbered room identity and a readable role description outside Canvas.",
+      "html": "<div class=\"ds-room\"><span class=\"ds-room-number\" aria-hidden=\"true\">1</span><div><h4>자료실</h4><p>공간의 역할은 안내를 참고하세요.</p></div></div>",
+      "css": ".ds-room{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:var(--ink,#243243)}.ds-room-number{display:grid;place-items:center;width:20px;height:20px;font-size:11px;border:1px solid var(--line,#e1e7ed);border-radius:4px;background:#fff}.ds-room h4{font-size:12px;font-weight:600;margin:0 0 4px;line-height:1.6}.ds-room p{margin:0;font-size:12px;color:var(--muted,#596879);line-height:1.7;overflow-wrap:anywhere}"
+    },
+    {
+      "name": "Room Picker",
+      "kind": "input",
+      "refersTo": "room-picker",
+      "description": "Native room focus control uses stable world coordinates and does not assign actors.",
+      "html": "<label class=\"ds-room-picker\">방 확대 <select aria-label=\"방 확대\"><option>전체 층</option><option>자료실</option><option>개발실</option></select></label>",
+      "css": ".ds-room-picker{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;color:var(--muted,#596879)}.ds-room-picker select{font:inherit;color:var(--ink,#243243);background:#fff;border:1px solid var(--line,#e1e7ed);border-radius:5px;padding:7px 30px 7px 10px;min-height:36px;max-width:220px}.ds-room-picker select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}"
     }
   ],
   "narrative": {
-    "northStar":"밝은 아이소메트릭 사무실 관찰기",
-    "overview":"This scoped extension preserves the root workbench's calm blue-gray shell. The library adds warm cream walls, an oak floor, softly shaded furniture, and small animal figures through raster assets. The other room identities and the Korean evidence interface retain their existing authority in the root DESIGN.md.\n\nThe visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.",
-    "keyCharacteristics":["Warm raster materials within restrained operational chrome.","Shared 30-degree isometric projection and grounded sprite pivots.","Stable cat, dog, bear, and rabbit identities keyed by session ID.","DOM captions and room guidance remain readable outside Canvas.","Explicit loading, degraded assets, and manual retry states."],
-    "rules":[
-      {"name":"The Evidence Color Rule","body":"Color accompanies a written state; an animal species or recent-activity signal does not establish role, attendance, or successful work.","section":"colors"},
-      {"name":"The Selected Record Rule","body":"The focused library shows at most four eligible actual session records, ordered by stable ID, with a selected eligible record retained when it falls outside the first four. Empty input stays empty.","section":"layout"}
+    "northStar": "밝은 아이소메트릭 사무실 관찰기",
+    "overview": "This scoped extension preserves the root workbench's calm blue-gray shell. The library and development room add warm cream walls, oak floors, softly shaded furniture, and small animal figures through raster assets. Twelve stable room positions support the whole floor, purpose filters, and individual room focus. The other ten rooms retain legacy geometry or empty foundations; their finished raster art is not established. The Korean evidence interface retains its existing authority in the root DESIGN.md.\r\n\r\nThe visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.",
+    "keyCharacteristics": [
+      "Warm raster materials within restrained operational chrome.",
+      "Shared 30-degree isometric projection and grounded sprite pivots.",
+      "Stable room coordinates across the whole floor, filters, and room focus.",
+      "Stable cat, dog, bear, and rabbit identities keyed by session ID.",
+      "DOM captions and room guidance remain readable outside Canvas.",
+      "Explicit loading, degraded assets, and manual retry states."
     ],
-    "dos":["Do preserve the warm library material world and the root blue-gray workbench.","Do keep species deterministic by session ID and render only eligible actual records.","Do preserve source images, registered pivots, species-compatible scale, and readable silhouettes.","Do fit the focused room on mobile and keep captions and room guidance in DOM text.","Do preserve visible asset failure, fallback, retry, and reduced-motion behavior."],
-    "donts":["Don't infer runtime state or role from species, standing pose, or decorative motion.","Don't present standing assets as seated characters or a directional walking animation.","Don't attach identity captions above character heads or bake readable interface text into raster assets.","Don't turn asset normalization measurements or one-off furniture offsets into reusable design tokens."]
+    "rules": [
+      {
+        "name": "The Evidence Color Rule",
+        "body": "Color accompanies a written state; an animal species or recent-activity signal does not establish role, attendance, or successful work.",
+        "section": "colors"
+      },
+      {
+        "name": "The Selected Record Rule",
+        "body": "Each room shows at most four eligible actual session records; combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster. Empty input stays empty.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do preserve the warm library material world and the root blue-gray workbench.",
+      "Do keep species deterministic by session ID and render only eligible actual records.",
+      "Do preserve source images, registered pivots, species-compatible scale, and readable silhouettes.",
+      "Do preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.",
+      "Do preserve visible asset failure, fallback, retry, and reduced-motion behavior."
+    ],
+    "donts": [
+      "Don't infer runtime state or role from species, standing pose, or decorative motion.",
+      "Don't present standing assets as seated characters or a directional walking animation.",
+      "Don't attach identity captions above character heads or bake readable interface text into raster assets.",
+      "Don't turn asset normalization measurements or one-off furniture offsets into reusable design tokens.",
+      "Don't infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking."
+    ]
   }
 }

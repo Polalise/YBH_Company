@@ -24,7 +24,7 @@ async page=>{
   const sorted=[...snapshot.sessions].sort((a,b)=>a.id.localeCompare(b.id));
   const rows=page.locator('.session-row');
   for(const [i,s]of sorted.entries()){
-    const x=.55+i*.95,y=3.2;
+    const x=.5+i,y=3.25;
     await page.mouse.click(rect.x+rect.width/2+(x-y)*Math.cos(Math.PI/6)*unit,rect.y+originY+(x+y)/2*unit-30);
     await page.waitForFunction(id=>document.querySelector('.session-row.chosen')?.textContent?.includes(id),s.id.slice(-4));
     const species=await rows.filter({hasText:s.title}).getAttribute('data-species');

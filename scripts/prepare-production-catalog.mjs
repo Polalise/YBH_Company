@@ -1,0 +1,16 @@
+import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const read=async p=>JSON.parse(await fs.readFile(p,'utf8'));
+const prior=await read('public/office-assets/runtime-v1/catalog.json'),pilot=await read('public/office-assets/v1/catalog.json');
+const oldIndex=await read('public/office-assets/runtime-v1/atlas-index.json'),pilotIndex=await read('public/office-assets/v1/atlas-index.json');
+const keys=['developer-desk','task-chair-se','low-cabinet','monitor','keyboard-mouse'].map(n=>`furniture/${n}-v1`);
+const added=pilot.assets.filter(a=>keys.includes(a.key));if(added.length!==5)throw Error('Missing development assets');
+const assets=[...prior.assets,...added],indexAssets={...oldIndex.assets,...Object.fromEntries(keys.map(k=>[k,pilotIndex.assets[k]]))};
+for(const a of assets)if(hash(await fs.readFile(a.source))!==a.sourceSha256)throw Error('Source hash mismatch');
+const needed=new Set(Object.values(indexAssets).flatMap(v=>Object.values(v).map(e=>e.page)));
+const pages=[...new Map([...oldIndex.pages,...pilotIndex.pages].filter(p=>needed.has(p.file)).map(p=>[p.file,p])).values()];
+const root='public/office-assets/production-v2';await fs.mkdir(root,{recursive:true});
+await fs.writeFile(root+'/catalog.json',JSON.stringify({...prior,version:'office-production-v2',assets},null,2)+'\n');
+await fs.writeFile(root+'/atlas-index.json',JSON.stringify({...oldIndex,version:'office-production-v2',pages,assets:indexAssets},null,2)+'\n');
+console.log(JSON.stringify({assets:assets.length,pages:pages.length}));

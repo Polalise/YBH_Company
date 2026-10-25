@@ -17,3 +17,4 @@
 .reading-focus .office-canvas{height:500px;min-width:0}.office-selection-note{padding:0 16px 12px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:680px){.reading-focus .office-canvas{height:360px}}
 .office-stage .scene-footer{position:static;padding:10px 18px 15px}
+.room-focus-control{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;color:var(--muted);margin:-4px 0 12px}.room-focus-control select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 30px 7px 10px;min-height:36px;max-width:220px}.room-focus-control select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}

@@ -1,6 +1,6 @@
 ---
 name: DevSpace Office Runtime
-description: Warm raster library and stable animal identities inside the existing observation workbench.
+description: A stable twelve-room floor with two raster workspaces and evidence-based animal identities.
 colors:
   accent: "#336ab1"
   ink: "#243243"
@@ -48,6 +48,12 @@ components:
     textColor: "{colors.warning-ink}"
     rounded: "{rounded.control}"
     padding: "7px 10px"
+  room-picker:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "7px 30px 7px 10px"
 ---
 
 # Design System: DevSpace Office Runtime
@@ -56,13 +62,14 @@ components:
 
 **Creative North Star: "밝은 아이소메트릭 사무실 관찰기"**
 
-This scoped extension preserves the root workbench's calm blue-gray shell. The library adds warm cream walls, an oak floor, softly shaded furniture, and small animal figures through raster assets. The other room identities and the Korean evidence interface retain their existing authority in the root DESIGN.md.
+This scoped extension preserves the root workbench's calm blue-gray shell. The library and development room add warm cream walls, oak floors, softly shaded furniture, and small animal figures through raster assets. Twelve stable room positions support the whole floor, purpose filters, and individual room focus. The other ten rooms retain legacy geometry or empty foundations; their finished raster art is not established. The Korean evidence interface retains its existing authority in the root DESIGN.md.
 
 The visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.
 
 **Key Characteristics:**
 - Warm raster materials within restrained operational chrome.
 - Shared 30-degree isometric projection and grounded sprite pivots.
+- Stable room coordinates across the whole floor, filters, and room focus.
 - Stable cat, dog, bear, and rabbit identities keyed by session ID.
 - DOM captions and room guidance remain readable outside Canvas.
 - Explicit loading, degraded assets, and manual retry states.
@@ -90,13 +97,17 @@ The Korean UI inherits the root sans-serif stack. Supporting guidance and select
 
 The library uses the shared 30-degree projection, a warm floor diamond, two cream cutaway walls, a low bookcase, plant, reading desk, chair, lamp, and open book. Asset pivots and bounds register the furniture and standing figures to the same floor. Keep silhouettes and contact points visible; preserve species-compatible head scale when exporting assets rather than forcing identical total-height boxes.
 
-The focused library fits the whole room to available width with no forced canvas minimum width. Its canvas is (500px) tall on larger viewports and (360px) at widths up to (680px). The room guide remains below the scene, using three, two, then one column at the inherited (900px / 420px) breakpoints.
+Twelve room positions have one shared world definition. The whole-floor composition is the thirteenth target, combining those rooms rather than introducing a thirteenth room. Purpose filters hide rooms without repacking their coordinates; focusing a room changes framing without changing its world position. The room picker exposes all twelve room targets.
 
-**The Selected Record Rule.** The focused library shows at most four eligible actual session records, ordered by stable ID, with a selected eligible record retained when it falls outside the first four. Empty input stays empty.
+Every focused room fits its available width with no forced canvas minimum width. Its canvas is (500px) tall on larger viewports and (360px) at widths up to (680px). The room guide remains below the scene, using three, two, then one column at the inherited (900px / 420px) breakpoints. Keep the legend in document flow, separate from the selected-session caption.
+
+**The Selected Record Rule.** Each room shows at most four eligible actual session records; combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster. Empty input stays empty.
+
+Standing positions are reserved by session ID and retained across record reordering. Remove reservations when records disappear or change destination. Unknown activity belongs in the neutral corridor. Lounge and quota-room foundations do not acquire occupants from silence, disconnection, or an assumed usage limit; placement requires observed grounds.
 
 ## Elevation & Depth
 
-The raster library carries its own warm material shading. Depth comes from the isometric floor, cutaway walls, furniture overlap, and actor grounding ellipses. Actors paint in floor-depth order. The blue selection ellipse remains a floor marker; readable identity text belongs below the canvas. Surrounding panels keep the root system's restrained separators.
+The two raster rooms carry their own warm material shading. Depth comes from the isometric floor, cutaway walls, furniture overlap, and actor grounding ellipses. Their furniture assemblies and actors share floor-depth ordering; each desk and its props remain one assembly so a monitor cannot sort behind its own desk. This is limited to the two connected raster rooms and does not establish general seating masks, organic occlusion, or precise collision silhouettes. The blue selection ellipse remains a floor marker; readable identity text belongs below the canvas. Surrounding panels keep the root system's restrained separators.
 
 ## Shapes
 
@@ -108,9 +119,17 @@ Preserve the source assets' soft silhouettes and material texture. Character ear
 
 Cat, dog, bear, and rabbit share the standing southeast asset contract. Species derives deterministically from session ID, independent of list position, tool, provider, or room. Reordering and selecting records must not change species. These are static standing images: position interpolation and subtle motion do not imply a walking cycle, seated pose, or observed runtime behavior. Keep reduced-motion behavior and offscreen/hidden rendering suspension.
 
-### Library Room
+Preserve the existing four-species hash contract. Adding species requires an explicit assignment-version and persistence policy that preserves existing identities; expanding the current modulo list changes incumbent assignments.
 
-Use the versioned runtime asset catalog and atlas loader. Load resolution appropriate to display density. The library room is a coherent raster assembly; when required architecture cannot load, retain the existing vector fallback. A missing character keeps the existing basic actor fallback. Do not fill the scene with demonstration actors.
+Position transitions use bounded A* paths around logical furniture and wall regions, through room-front exits and destination approaches. At most two simultaneous transitions animate; larger updates place actors directly at their final reserved positions. Reduced motion also uses final placement. Logical navigation regions are not calibrated furniture silhouettes, and this policy does not establish completed crowd walking or directional animation.
+
+### Raster Workspaces
+
+Use the versioned production catalog and atlas loader, preserving original source assets. Load resolution appropriate to display density. The library combines bookcase, reading furniture, lamp, and book; the development room combines cabinet, task chair, desk, monitor, and keyboard/mouse. When required architecture cannot load, retain the existing vector fallback. A missing character keeps the existing basic actor fallback. Do not fill the scene with demonstration actors or treat the remaining ten foundations as finished art.
+
+### Room Picker
+
+The labeled native select uses a white surface, fine divider border, modest corners, inherited compact type, and the existing visible focus outline. It chooses a room framing from the shared world; it does not relocate rooms, assign actors, or assert a session's activity.
 
 ### Selection Caption and Room Guide
 
@@ -126,7 +145,7 @@ Loading is a quiet status notice. Asset failure is an amber alert with a plain r
 - **Do** preserve the warm library material world and the root blue-gray workbench.
 - **Do** keep species deterministic by session ID and render only eligible actual records.
 - **Do** preserve source images, registered pivots, species-compatible scale, and readable silhouettes.
-- **Do** fit the focused room on mobile and keep captions and room guidance in DOM text.
+- **Do** preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.
 - **Do** preserve visible asset failure, fallback, retry, and reduced-motion behavior.
 
 ### Don't:
@@ -134,3 +153,4 @@ Loading is a quiet status notice. Asset failure is an amber alert with a plain r
 - **Don't** present standing assets as seated characters or a directional walking animation.
 - **Don't** attach identity captions above character heads or bake readable interface text into raster assets.
 - **Don't** turn asset normalization measurements or one-off furniture offsets into reusable design tokens.
+- **Don't** infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking.
