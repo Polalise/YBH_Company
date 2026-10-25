@@ -86,7 +86,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const renderedActors:{id:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;rect:Rect}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
-      const indicators:{id:string;rect:Rect;anchor:{x:number;y:number};color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
+      const indicators:{id:string;rect:Rect;anchor:{x:number;y:number};dotAnchor:{x:number;y:number};color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
       hits.current=[];
       [...sessions].sort((a,b)=>{const aa=actors.current.get(a.id)!,bb=actors.current.get(b.id)!;return aa.x+aa.y-bb.x-bb.y;}).forEach(s=>{
         const a=actors.current.get(s.id)!;paintFurniture(a.x+a.y);const q=p(a.x,a.y),idx=sessions.findIndex(x=>x.id===s.id),chosen=s.id===selected,fresh=recentActivity(s);
@@ -111,7 +111,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         ellipse(0,0,8,8,'#e7c4a5');ctx.fillStyle='#594b43';ctx.beginPath();ctx.arc(0,-2*scale,8*scale,Math.PI,Math.PI*2);ctx.fill();
         if(thinking&&!moving){ctx.strokeStyle=shirt;ctx.lineWidth=3*scale;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6*scale,14*scale);ctx.lineTo(9*scale,9*scale);ctx.lineTo(5*scale,(4+feedback.hand)*scale);ctx.stroke();ellipse(5*scale,(4+feedback.hand)*scale,2.5,2.5,'#e7c4a5');}
         ctx.restore();}
-        indicators.push({id:s.id,anchor:{x:q.x+seatOffset.x*36*scale,y:q.y+seatOffset.y*36*scale-48*scale},rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
+        const foot={x:q.x+seatOffset.x*36*scale,y:q.y+seatOffset.y*36*scale};
+        indicators.push({id:s.id,anchor:{x:foot.x,y:foot.y-48*scale},dotAnchor:{x:foot.x+20*scale,y:foot.y-28*scale},rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
         hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
       });
       paintFurniture(Infinity);
@@ -122,18 +123,23 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const screen={x:8,y:8,width:width-16,height:height-16};
       // Select bubble owners deterministically, then paint the selected one last.
       const bubbleOwners=new Set([...indicators].filter(i=>i.feedback.state).sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id)).slice(0,3).map(i=>i.id));
-      for(const i of [...indicators].sort((a,b)=>Number(a.id===selected)-Number(b.id===selected)||a.id.localeCompare(b.id))){
-        const size=Math.max(scale,.65),bubble=bubbleOwners.has(i.id),w=bubble?40*size:6.4*size,h=bubble?21*size:6.4*size;
+      const orderedIndicators=[...indicators].sort((a,b)=>Number(a.id===selected)-Number(b.id===selected)||a.id.localeCompare(b.id));
+      for(const i of orderedIndicators.filter(i=>bubbleOwners.has(i.id))){
+        const size=Math.max(scale,.65),w=40*size,h=21*size;
         // Follow the actor's world position, never neighbours or animation bounds.
         const r=anchoredOverlay(i.anchor,w,h,[],screen);if(!r)continue;
         blocked.push(r);overlays.push({id:i.id,kind:'status',rect:r});
         const x=r.x+r.width/2,y=r.y+4*size,thinking=i.feedback.state==='processing';
-        ctx.fillStyle=bubble?(thinking?'#ffffff':'#edf1f5'):i.color;ctx.beginPath();ctx.roundRect(r.x,r.y,r.width,r.height,bubble?9*size:4*size);ctx.fill();
-        if(bubble){
-          hits.current.push({id:i.id,x:r.x+r.width/2,y:r.y+r.height/2,rect:r});
-          i.feedback.dots.forEach((pulse,index)=>{ctx.globalAlpha=thinking?.45+pulse*.55:.65;ctx.beginPath();ctx.arc(x+(index-1)*7*size,y+(6-(thinking&&!i.muted?pulse*2:0))*size,1.8*size,0,Math.PI*2);ctx.fillStyle=thinking?'#336ab1':'#657486';ctx.fill();});ctx.globalAlpha=1;
-          ctx.beginPath();ctx.arc(r.x+r.width-4*size,r.y+4*size,2.5*size,0,Math.PI*2);ctx.fillStyle=i.color;ctx.fill();
-        }
+        ctx.fillStyle=thinking?'#ffffff':'#edf1f5';ctx.beginPath();ctx.roundRect(r.x,r.y,r.width,r.height,9*size);ctx.fill();
+        hits.current.push({id:i.id,x:r.x+r.width/2,y:r.y+r.height/2,rect:r});
+        i.feedback.dots.forEach((pulse,index)=>{ctx.globalAlpha=thinking?.45+pulse*.55:.65;ctx.beginPath();ctx.arc(x+(index-1)*7*size,y+(6-(thinking&&!i.muted?pulse*2:0))*size,1.8*size,0,Math.PI*2);ctx.fillStyle=thinking?'#336ab1':'#657486';ctx.fill();});ctx.globalAlpha=1;
+      }
+      // One independent status dot per actor: bubble ownership, selection,
+      // neighbours and sprite-frame bounds never change its attachment point.
+      for(const i of orderedIndicators){
+        const diameter=6.4*Math.max(scale,.65),r=anchoredOverlay(i.dotAnchor,diameter,diameter,[],screen);if(!r)continue;
+        blocked.push(r);overlays.push({id:i.id,kind:'status-dot',rect:r});
+        ctx.fillStyle=i.color;ctx.beginPath();ctx.arc(i.dotAnchor.x,i.dotAnchor.y,diameter/2,0,Math.PI*2);ctx.fill();
       }
       for(const r of rooms.filter(()=>!focused)){
         const anchor=p(r.x+r.width/2,r.y+r.height+.3),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;

@@ -46,7 +46,7 @@
 
 ## 3. 문서별 역할과 충돌 판단
 
-처리 말풍선의 고정 위치·클릭 상세·모바일 키보드 이동 검증은 `src/Office.tsx`, `src/App.tsx`, `scripts/verify-status-bubbles.js`를 확인한다. 말풍선은 주변 캐릭터와 무관하게 소유 캐릭터의 월드 좌표에 고정한다. 비공개 분석은 수집하지 않으며 클릭 시 생각·진행 요약으로 이동한다.
+처리 말풍선의 고정 위치·클릭 상세·모바일 키보드 이동 검증은 `src/Office.tsx`, `src/App.tsx`, `scripts/verify-status-bubbles.js`를 확인한다. 말풍선은 주변 캐릭터와 무관하게 소유 캐릭터의 월드 좌표에 고정한다. 초록/회색/실패 상태점도 말풍선과 분리한 캐릭터 옆 고정 좌표를 쓰며 `scripts/verify-status-dots.js`로 도구/처리 전환·선택·포즈·주변 이동·모바일을 확인한다. 비공개 분석은 수집하지 않으며 클릭 시 생각·진행 요약으로 이동한다.
 
 도구 사이 요청 처리 표시를 바꿀 때는 `src/office-state.ts`의 `processingState`·`processingMotion`, `tests/office-state.test.ts`, 격리 서버용 `scripts/verify-processing-motion.js`를 함께 확인한다.
 
