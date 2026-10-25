@@ -1,0 +1,75 @@
+# 디자인 제작 도구 설치·검증
+
+확인일: 2026-10-25. [구현·이미지 에셋 실행 계획](IMPLEMENTATION_PLAN.md) · [검증 기록](toolchain-verification.json)
+
+## 설치 위치와 실행
+
+데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. 현재 PC의 실제 위치는 `C:/Users/user/AppData/Local/YBH-DesignTools`다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.
+
+프로젝트 패키지는 이번 작업 워크트리의 node_modules에 설치하고 package.json/yarn.lock에 고정했다. main에는 PR 머지 후 해당 checkout에서 `yarn install --frozen-lockfile`을 해야 한다. node_modules를 다른 워크트리와 링크하지 않는다. 브라우저는 Playwright의 사용자 캐시 `%LOCALAPPDATA%/ms-playwright`에 설치했다.
+
+~~~powershell
+yarn design:open krita
+yarn design:open tiled
+yarn design:check
+~~~
+
+`design:open`은 명시적으로 선택한 편집기 창을 연다. Blender도 `yarn design:open blender` 형식이지만 현재 실행 차단 상태이므로 준비 완료로 취급하지 않는다.
+
+다른 PC/새 환경의 설치 명령:
+
+~~~powershell
+yarn install --frozen-lockfile
+yarn design:tools:install
+yarn design:browsers:install
+yarn design:check
+~~~
+
+설치 스크립트는 기본 사용자 폴더와 다운로드 캐시를 사용한다. 사용자 지정 경로는 `scripts/install-design-tools.ps1 -InstallRoot <경로>`로 정하고, 검사/열기에서는 같은 경로를 `YBH_DESIGN_TOOLS` 환경 변수로 전달한다. 기존 설치 영수증이 같은 버전·해시이고 실행 파일이 있으면 건너뛴다. 비어 있지 않은 불완전 설치 폴더를 덮어쓰거나 자동 삭제하지 않는다.
+
+## 설치와 실제 사용 가능 여부
+
+| 대상 | 고정 버전 | 설치 확인 | 실제 검증 결과 |
+| --- | --- | --- | --- |
+| Krita | 5.3.4.1 | 공식 ZIP 해시·실행 파일 확인 | CLI 시작/버전 출력 통과 |
+| Tiled | 1.12.2 | 공식 MSI 해시·실행 파일 확인 | point/custom property 포함 맵을 JSON으로 내보내기 통과 |
+| Blender LTS | 4.5.10 | 공식 ZIP 해시·실행 파일 확인 | 실행 차단: Windows Side-by-Side에서 blender.crt 어셈블리 탐색 실패 |
+| lessmsi | 2.12.9 | GitHub 배포 해시·실행 파일 확인 | Windows Installer 서비스 없이 Tiled 파일 추출 성공 |
+| sharp | 0.35.5 | devDependency/lockfile 고정 | PNG 생성·RGBA 유지·32px lossless WebP 변환 통과 |
+| AssetPack | 1.7.0 | devDependency/lockfile 고정 | 두 프레임 아틀라스·JSON 출력·회전 비활성·이미지 디코딩 통과 |
+| Playwright Test | 1.64.1 | devDependency/lockfile 고정 | Chromium 156.0.8078.4와 WebKit 27.2에서 Canvas 투명 이미지 그리기/픽셀 검사/촬영 통과 |
+| Playwright Firefox | 157.0 / revision 1555 | 브라우저 파일 설치 확인 | 실행 차단: Windows Side-by-Side에서 mozglue 어셈블리 탐색 실패 |
+
+Playwright 브라우저는 테스트 전용 번들이다. 실제 사용자의 Chrome·Firefox 설치나 실제 Safari 장치 검증을 대신했다고 주장하지 않는다.
+
+이번 검사에서 독립 항목 11개 중 9개가 통과하고 Blender 렌더와 Firefox 실행 2개가 실패했다. 여기에는 실행 파일 존재 확인 3개가 포함되므로 이를 기능 검사 9개 통과로 해석하지 않는다. `design:check`는 이 실패를 숨기지 않고 종료 코드 1을 반환한다.
+
+## 확인된 문제와 대응
+
+1. Tiled의 Windows Installer administrative extraction이 1622, 명시 로그를 제외한 1회 확인이 1619로 실패했다. 서비스를 통한 설치 반복을 중단하고 lessmsi로 검증된 MSI 내용을 추출했다. lessmsi는 출력 경로 마지막의 역슬래시를 요구하므로 설치 스크립트에 이를 고정했다. 작업 폴더에 잘못 풀린 파일은 검증한 도구 폴더로 옮겨 정리했다.
+2. 프로젝트 sharp와 AssetPack 내부 sharp/libvips를 같은 Node 프로세스에서 불러오면 colourspace 오류가 발생했다. 패킹을 별도 프로세스 `scripts/pack-design-probe.mjs`로 분리한 뒤 실제 두 프레임 출력을 확인했다. 이후 생산 파이프라인도 변환/패킹을 별도 명령으로 유지한다.
+3. Blender·Firefox는 파일 존재나 설치 완료 표시만으로 성공 처리하지 않았다. 직접 실행과 작업 디렉터리 변경 확인도 같은 Side-by-Side 오류로 실패했다. Windows Application 로그의 SideBySide 이벤트 33에서 각각 blender.crt와 mozglue가 확인됐다. 시스템에 VC runtime DLL이 존재하는 사실도 확인했으나 원인 해결 근거는 아니다. 추가 재설치·OS 구성 변경을 반복하지 않았다.
+4. 설치 중 AssetPack의 부가 기능용 optional cpu-features 네이티브 컴파일 경고와 일부 전이 의존성 경고가 있었다. 필요한 이미지 패킹 경로는 실제 출력 검사를 통과했다. 이 경고만을 이유로 Visual Studio 컴파일러 전체를 설치하지 않았다.
+
+현재 첫 두 공간은 검증된 Krita/PNG 제작 경로와 Chromium·WebKit으로 준비할 수 있다. Blender 기반 반복 렌더링과 Firefox 교차 검증은 실행 문제가 해소되고 검사에 통과하기 전까지 미완료 항목으로 둔다. [실행 차단 추적 #28](https://github.com/Polalise/YBH_Company/issues/28)에 근거와 완료 조건을 기록했다. 누락된 두 항목을 지원 문의·진단 기록 확보만으로 해결됐다고 표시하지 않는다.
+
+## 검사 스크립트 범위
+
+- `scripts/install-design-tools.ps1`: 다운로드·SHA-256·버전별 사용자 폴더·설치 영수증. Tiled는 MSI를 실행하지 않고 내용만 추출.
+- `scripts/design-tools.lock.json`: 다운로드 버전·URL·해시와 해시 원문 위치.
+- `scripts/check-design-toolchain.mjs`: sharp 변환, 별도 프로세스 패킹, Krita CLI, Tiled object map export, Blender CPU 정사영 투명 렌더, 세 브라우저의 실제 Canvas 픽셀과 스크린샷.
+- `scripts/design-render-probe.py`: 환경 확인용 구체의 RGBA 렌더. 제작용 가구/직원이나 시안 일치 증거가 아님.
+- `scripts/open-design-tool.mjs`: 사용자 설치 영수증에서 실행 파일을 찾아 편집기 열기.
+- 원본 상세 로그/진단 출력: `output/design-toolchain/latest.json`과 그 파일이 가리키는 검사 폴더. Git 제외.
+- 이 기록은 도구 준비 범위다. 실제 앱의 새 디자인, 충돌·이동·CSS 축소·성능 검증을 통과한 것은 아니다.
+- 저장소 회귀: `yarn test` 90개 통과, `yarn build` 타입검사와 Vite production build 통과. 앱 runtime 의존성과 실행 동작은 이번 작업에서 바꾸지 않았다.
+
+## 공식 자료
+
+- [Krita 다운로드](https://krita.org/en/download/) / [PNG 시퀀스 내보내기](https://docs.krita.org/en/reference_manual/render_animation.html)
+- [Blender LTS](https://www.blender.org/releases/4-5/) / [4.5.10 배포 해시](https://download.blender.org/release/Blender4.5/blender-4.5.10.sha256)
+- [Tiled 다운로드](https://www.mapeditor.org/download.html) / [객체·다각형·사용자 속성](https://doc.mapeditor.org/en/stable/manual/objects/)
+- [lessmsi 명령줄의 출력 경로 규칙](https://github.com/activescott/lessmsi/wiki/Command-Line)
+- [sharp 출력](https://sharp.pixelplumbing.com/api-output/) / [AssetPack 패킹](https://pixijs.io/assetpack/docs/guide/pipes/texture-packer/)
+- [Playwright 설치](https://playwright.dev/docs/intro) / [스크린샷 비교와 환경 고정](https://playwright.dev/docs/test-snapshots)
+
