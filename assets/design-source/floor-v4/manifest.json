@@ -1,0 +1,807 @@
+{
+  "version": "floor-v4-candidates",
+  "createdOn": "2026-10-26",
+  "generator": "built-in image_gen",
+  "runtimeReady": false,
+  "reference": {
+    "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+    "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+  },
+  "processing": "Original RGBA retained byte-for-byte. Review exports use proportional resize only; no matte cleanup or image editing.",
+  "alphaMetricNote": "Alpha presence/content counts are file checks, not proof of clean edges, seamless tiling or projection fidelity.",
+  "quotaResume": "ordinaryUsageAllowed=true; normalModelSlug=null and secondary=null. All applicable reset conditions unknown; no heartbeat registered. No actual quota interruption observed.",
+  "assets": [
+    {
+      "id": "wall-axis-ne-v1",
+      "label": "크림 직선 벽 · 우상향",
+      "group": "architecture",
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1.png",
+      "sourceSha256": "a2a9ff313ff247b06b152d98c9fde1d859e2de8a1cfb1ed3fd08abca6cff711a",
+      "prompt": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1-prompt.txt",
+      "promptSha256": "5b2847bdd58f30b7bb4b1cd39f2a838b1a2a58ae15dcd19052255e0f98db2200",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1128822,
+        "partialBelow200": 13545,
+        "solidAtLeast200": 430497,
+        "solidBounds": {
+          "left": 238,
+          "top": 164,
+          "width": 1132,
+          "height": 768
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "오크 걸레받이를 가진 크림 직선 벽. 우상향 축과 열린 양 끝을 확인했다. 넓은 반투명 번짐이 남아 있다.",
+        "remaining": [
+          "외곽 번짐 제거",
+          "끝단 연결·높이·피벗 보정",
+          "합성 장면의 빛 일치 검토"
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/wall-axis-ne-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "0c06dbecac86b9208dfa69d5a8eabcc322d9274dae116a2a0225175a0bd3faea"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/wall-axis-ne-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "58f5abdaa03bff1acbbf38cbebce4a77b1c9929700ece997e0957a63b36e2886"
+        }
+      ]
+    },
+    {
+      "id": "wall-axis-nw-v1",
+      "label": "크림 직선 벽 · 우하향",
+      "group": "architecture",
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1.png",
+      "sourceSha256": "346aab80e61611e387ee0df8ffc62ef266148a8c22b2e404706b2cb142590b6a",
+      "prompt": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1-prompt.txt",
+      "promptSha256": "e143539571c1fa2193da1d0e23d6a41d9907807b7ae5540413856af73f3b903a",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1258443,
+        "partialBelow200": 12339,
+        "solidAtLeast200": 302082,
+        "solidBounds": {
+          "left": 221,
+          "top": 155,
+          "width": 1024,
+          "height": 738
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Cream wall and oak skirting on requested descending-right diagonal; solid object silhouette intact.",
+        "remaining": [
+          "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+          "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/wall-axis-nw-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "ea64acef541127688af5a1b134937213866287f884539dad81cbe364a8e34de4"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/wall-axis-nw-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "c4f88d6709b352a20f50d4065162dc5bfc835ccf2e663707fcb804cb14dfb1e5"
+        }
+      ]
+    },
+    {
+      "id": "doorway-axis-ne-v1",
+      "label": "열린 출입구 · 우상향",
+      "group": "architecture",
+      "source": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1.png",
+      "sourceSha256": "69fcafb926cbb2222c55196a0ec8f24c3d2a6273e06985fbfb3fee7df4400231",
+      "prompt": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1-prompt.txt",
+      "promptSha256": "d376f48b514b3022b9ab0e5e29b8540dbc4a6a6df9067483f3252cfde612a1d4",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1307392,
+        "partialBelow200": 13296,
+        "solidAtLeast200": 252176,
+        "solidBounds": {
+          "left": 175,
+          "top": 143,
+          "width": 1261,
+          "height": 791
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Two low wall wings and oak jambs define open central gap on requested diagonal; no door leaf, lintel or floor.",
+        "remaining": [
+          "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+          "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration.",
+          "Opening width and both disconnected wings need placement/clearance calibration."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/doorway-axis-ne-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "82116a6f7f469ee62db6123c84d43a9de0ac3ea0ba7ce86d7d11f622a60e1035"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/doorway-axis-ne-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "fccc79a9d336795c8586fc03144aecacb5f5c849ce408d0398315d01caa351bd"
+        }
+      ]
+    },
+    {
+      "id": "doorway-axis-nw-v1",
+      "label": "열린 출입구 · 우하향",
+      "group": "architecture",
+      "source": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1.png",
+      "sourceSha256": "221884ec5fdc0d030dec6206328ed87f543f320c19dae16a6b12d99458c99002",
+      "prompt": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1-prompt.txt",
+      "promptSha256": "35794b99bb0bd57af3ff1ceb9d5d9fbf2bd4e1a7f6986df54c2f639e40726293",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1313566,
+        "partialBelow200": 12673,
+        "solidAtLeast200": 246625,
+        "solidBounds": {
+          "left": 160,
+          "top": 160,
+          "width": 1224,
+          "height": 730
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Two low wall wings and oak jambs define open central gap on requested diagonal; no door leaf, lintel or floor.",
+        "remaining": [
+          "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+          "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration.",
+          "Opening width and both disconnected wings need placement/clearance calibration."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/doorway-axis-nw-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "493d25c5721c7edd1026de255d39e59dfe260d261bf8efa9c75f91e5262209df"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/doorway-axis-nw-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "51fefebc8b68f9c3876a95157d538e9133db133f6457f0060d87f55fce4254b9"
+        }
+      ]
+    },
+    {
+      "id": "corner-wall-v1",
+      "label": "안쪽 코너 벽",
+      "group": "architecture",
+      "source": "assets/design-source/floor-v4/architecture/corner-wall-v1.png",
+      "sourceSha256": "cbacae7ed13cf748cc174ccbf047fc1759e40aa04cf2e8153e452ec8957ae308",
+      "prompt": "assets/design-source/floor-v4/architecture/corner-wall-v1-prompt.txt",
+      "promptSha256": "65e1fbd37ef95067c86485a550e5201776b44ebec6cf10a932b9469bccf84f4e",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1186768,
+        "partialBelow200": 14030,
+        "solidAtLeast200": 372066,
+        "solidBounds": {
+          "left": 97,
+          "top": 173,
+          "width": 1345,
+          "height": 647
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Joined inner/rear L corner with open front and no floor or furniture; both interior wall faces visible.",
+        "remaining": [
+          "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+          "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration.",
+          "End caps protrude slightly; flush modular endpoint fitting needs review."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/corner-wall-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "92c970ef3ba6bd838ec0010c074c7cda3972809582e3ff095cfb8a87c5732f08"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/corner-wall-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "8a8d9bf23ae1b40916e8fb68fe4f63b6bf74ae1778feae59be36d0c2d47c0d01"
+        }
+      ]
+    },
+    {
+      "id": "cream-corridor-tile-v1",
+      "label": "크림 복도 바닥",
+      "group": "entrance",
+      "source": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1.png",
+      "sourceSha256": "6d224b092683e65fdb50a5fd6ad3027b2a0f2b2768e83947dc6b1c87baf86919",
+      "prompt": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1-prompt.txt",
+      "promptSha256": "13b1d81d19e379bcb47c3443aef9baf3512986c7eb8a3435317b9b5d8876ae1c",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 960853,
+        "partialBelow200": 9149,
+        "solidAtLeast200": 602862,
+        "solidBounds": {
+          "left": 123,
+          "top": 84,
+          "width": 1290,
+          "height": 883
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "크림색 얇은 마름모 바닥판과 규칙적인 줄눈을 확인했다. 문자·직원·벽 없이 단독 바닥으로 생성됐다.",
+        "remaining": [
+          "바닥판 주변에 넓은 반투명 번짐이 있다.",
+          "이음매 없는 반복·정확한 30도 투영·오크 바닥과의 두께 일치는 미검증이다.",
+          "월드 치수와 접점 보정이 필요하다."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/cream-corridor-tile-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "f9d37b6fa7f3e532409387349f92f7ef5c04515aca012e053518e0f2148027c3"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/cream-corridor-tile-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "d13a33259291136e834ed5b5005e7550bfba5c686585e7754b2a7c2fe79095cc"
+        }
+      ]
+    },
+    {
+      "id": "oak-room-floor-v1",
+      "label": "오크 방 바닥",
+      "group": "entrance",
+      "source": "assets/design-source/floor-v4/entrance/oak-room-floor-v1.png",
+      "sourceSha256": "b179227a34d1b58d2a9085f1406b0731ae9e26c2556115797c08b6717ce24964",
+      "prompt": "assets/design-source/floor-v4/entrance/oak-room-floor-v1-prompt.txt",
+      "promptSha256": "72f9248e927dcb8c258c423cdf5c3be08170d895bce2bbed8056666dd866f11f",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 910516,
+        "partialBelow200": 9488,
+        "solidAtLeast200": 652860,
+        "solidBounds": {
+          "left": 92,
+          "top": 56,
+          "width": 1352,
+          "height": 920
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Honey-oak planks, a thin diamond floor plate and no walls/furniture/text are visible.",
+        "remaining": [
+          "Broad soft alpha halo around plate.",
+          "Seamless repetition, exact +/-30 degree projection and thickness match with cream plate are unverified.",
+          "Requires placement anchor and dimensions calibration."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/oak-room-floor-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "fe715779962cea02b411972d2a639922dc9fb05aa9967d1551ea1ee2e935b8d8"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/oak-room-floor-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "e7822af95b3156c92dc2e7be0ce777162605fcf8cddafd46aba23f348949b03f"
+        }
+      ]
+    },
+    {
+      "id": "outer-plinth-corner-v1",
+      "label": "외곽 기단 코너",
+      "group": "entrance",
+      "source": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1.png",
+      "sourceSha256": "a3b191a4e7ed35c4d76268d4d7be1bf479e6f0ac5050428dcaa0ab21d6cb81e3",
+      "prompt": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1-prompt.txt",
+      "promptSha256": "cb6abc562a04285961eab4c68c8e7395d99ac63087acb247eafb009a5dcd5ac1",
+      "width": 1774,
+      "height": 887,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1298488,
+        "partialBelow200": 14990,
+        "solidAtLeast200": 260060,
+        "solidBounds": {
+          "left": 60,
+          "top": 203,
+          "width": 1656,
+          "height": 645
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Two joined honey-oak border arms form an open L in world space, with an empty inner area and no added floor or furnishings. Silhouette is visibly tighter than floor/elevator candidates.",
+        "remaining": [
+          "Fine colored/alpha fringe visible along some outer pixels; inspect on light/dark backgrounds.",
+          "Arm lengths appear unequal in projection; requires geometry/anchor calibration.",
+          "Straight continuation seams and exact floor thickness match unverified."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/outer-plinth-corner-v1-review-384.png",
+          "width": 384,
+          "height": 192,
+          "sha256": "8eef51d7ae040f65b5a7bbe1aef04ee9672d4d3c2e0bd1d2ee0465a4c04e38e0"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/outer-plinth-corner-v1-review-768.png",
+          "width": 768,
+          "height": 384,
+          "sha256": "4b052cccc0b273b679a7f1d991d81cf634b683c56639c384419cc9a98c0adf50"
+        }
+      ]
+    },
+    {
+      "id": "elevator-entry-v1",
+      "label": "엘리베이터 입구",
+      "group": "entrance",
+      "source": "assets/design-source/floor-v4/entrance/elevator-entry-v1.png",
+      "sourceSha256": "cc50cc5bb0f5c3505946ba95f0378e7c8fa1aa5d8a20975f28fefc294bf51a92",
+      "prompt": "assets/design-source/floor-v4/entrance/elevator-entry-v1-prompt.txt",
+      "promptSha256": "efa051188595cb4a91863a296d5ba8cf0a9bcc24c63d2160d8d1ae532193ed7b",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1044085,
+        "partialBelow200": 12177,
+        "solidAtLeast200": 516602,
+        "solidBounds": {
+          "left": 338,
+          "top": 49,
+          "width": 846,
+          "height": 913
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "Closed silver two-leaf elevator, cream enclosure, oak skirting/threshold, two simple call-button shapes. No lettering, floor platform or nearby objects.",
+        "remaining": [
+          "Broad soft alpha halo outside enclosure.",
+          "Single front direction only; lacks open-door/side/back variants.",
+          "World dimensions, floor anchor and wall-join alignment uncalibrated; not runtime ready."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/elevator-entry-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "92da3b120a559c93c28a8d756dfc08ed4980760b3c0a31d62d2807efa6ee7e63"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/elevator-entry-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "2535d4df22c9951572c96deb81267f1d2aa23fc2e8d2b5511fd971c341ac3178"
+        }
+      ]
+    },
+    {
+      "id": "central-round-table-v1",
+      "label": "중앙 원탁 · 의자 분리",
+      "group": "furniture",
+      "source": "assets/design-source/floor-v4/furniture/central-round-table-v1.png",
+      "sourceSha256": "f6808540a8fe3729580d380c842de1636081b5c1359f397369f3f9d871e91bf1",
+      "prompt": "assets/design-source/floor-v4/furniture/central-round-table-v1-prompt.txt",
+      "promptSha256": "656195222bf58350f368b125b46fb9abee8f25df305bb405e34f32632f15439c",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1121404,
+        "partialBelow200": 10234,
+        "solidAtLeast200": 441226,
+        "solidBounds": {
+          "left": 342,
+          "top": 125,
+          "width": 850,
+          "height": 764
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "단독 오크 원형 상판·짧은 중앙 받침·원형 하부를 확인했다. 의자·소품·바닥은 포함하지 않는다. 외곽에 넓은 황갈색 확산 후광이 남았다.",
+        "remaining": [
+          "candidate, not runtime-ready: 외곽 확산 후광 제거 필요. v2 단일 편집에서도 해소되지 않아 추가 재시도 중단.",
+          "제안 치수의 실측·바닥 앵커·좌석/손 접점은 미검증.",
+          "책상 앞판·상판 가림층은 분리 제작하지 않았다."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/central-round-table-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "4d46f1f16ace6cc0c93da1660e587ad9e915b8e125ec18508ee5d7e8001a94b0"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/central-round-table-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "941cd510968ad4583a6e284adb111e256dd16f5804e95e469e62a88a48eaf57a"
+        }
+      ]
+    },
+    {
+      "id": "meeting-chair-front-v1",
+      "label": "미팅 의자 · 앞",
+      "group": "furniture",
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+      "sourceSha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8",
+      "prompt": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1-prompt.txt",
+      "promptSha256": "25d84998bb2a09d88df15115045e15714465557ce8febc3bdd47ccb8dc177cf9",
+      "width": 1312,
+      "height": 1199,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1102570,
+        "partialBelow200": 11948,
+        "solidAtLeast200": 458570,
+        "solidBounds": {
+          "left": 290,
+          "top": 135,
+          "width": 767,
+          "height": 918
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "크림 방석/등 쿠션, 세이지 외장, 오크 다리, 앞쪽 좌면과 양 팔걸이를 확인했다. 단독 의자이며 넓은 후광은 눈에 띄지 않는다.",
+        "remaining": [
+          "candidate, not runtime-ready: 가장자리 미세 밝은 테두리와 배경 합성 검토 필요.",
+          "제안 치수·앵커·착석/손 접점·48~64 CSS px 축소는 미검증.",
+          "등받이·팔걸이 전경층은 분리하지 않았다."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/meeting-chair-front-v1-review-384.png",
+          "width": 384,
+          "height": 351,
+          "sha256": "155d18478b3523f96bcde832dc16a26652c8aa3fd5d01efb2191fb2b43300b93"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/meeting-chair-front-v1-review-768.png",
+          "width": 768,
+          "height": 702,
+          "sha256": "ab6a0648be20fee6bc5c43402f26d017037ff78d110dbcda76742007f093f4b9"
+        }
+      ]
+    },
+    {
+      "id": "meeting-chair-back-v1",
+      "label": "미팅 의자 · 뒤",
+      "group": "furniture",
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1.png",
+      "sourceSha256": "7a132e635a48e6d5474114e5c335d678abf7dc3f54f58c0e45b08974d9935919",
+      "prompt": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1-prompt.txt",
+      "promptSha256": "151617a2b6b3253e3fe0ab332c630fdf82a12b4ef3aa10806b6876f033c8360f",
+      "width": 1312,
+      "height": 1199,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1187070,
+        "partialBelow200": 15718,
+        "solidAtLeast200": 370300,
+        "solidBounds": {
+          "left": 261,
+          "top": 200,
+          "width": 797,
+          "height": 798
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "앞모습 의자와 대응하는 세이지 등판·크림 팔걸이·오크 다리의 뒷모습을 확인했다. 다른 가구나 바닥은 없다.",
+        "remaining": [
+          "candidate, not runtime-ready: 가장자리 미세 밝은 테두리와 배경 합성 검토 필요.",
+          "전후 독립 생성물이므로 정확한 리그·치수·픽셀 일치는 보장하지 않는다.",
+          "앵커·착석 접점·등받이 전경층 분리는 미완료."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/meeting-chair-back-v1-review-384.png",
+          "width": 384,
+          "height": 351,
+          "sha256": "bea9c3726e6944f0ab36308bab10e3a458ce1f46b959e8423516cb60b59ec421"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/meeting-chair-back-v1-review-768.png",
+          "width": 768,
+          "height": 702,
+          "sha256": "3c291384491473e29eb43a6ce061e21a0e4c74e06dc4b10f5e409cf0ec4bc0b9"
+        }
+      ]
+    },
+    {
+      "id": "long-workbench-v1",
+      "label": "다인용 긴 작업대",
+      "group": "furniture",
+      "source": "assets/design-source/floor-v4/furniture/long-workbench-v1.png",
+      "sourceSha256": "63b1e040f48e140b1ade50b8b6bed010c621d3f20dba41b871498f0adcd9a17e",
+      "prompt": "assets/design-source/floor-v4/furniture/long-workbench-v1-prompt.txt",
+      "promptSha256": "27c43406739e51bacd635ab5a25ca4d453cf75b56f77c33a984839db63a1ef26",
+      "width": 1536,
+      "height": 1024,
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "status": "candidate-needs-calibration",
+      "runtimeReady": false,
+      "alphaMetrics": {
+        "clear": 1216696,
+        "partialBelow200": 12571,
+        "solidAtLeast200": 343597,
+        "solidBounds": {
+          "left": 158,
+          "top": 127,
+          "width": 1254,
+          "height": 795
+        }
+      },
+      "calibration": {
+        "worldSize": null,
+        "pivot": null,
+        "footprint": null,
+        "interactionPoints": [],
+        "occlusionLayers": [],
+        "verified": false
+      },
+      "visualReview": {
+        "inspected": true,
+        "observed": "긴 빈 오크 상판과 양끝·중앙 지지 구조를 확인했다. 모니터·의자·소품이 없어 별도 배치가 가능하다. 넓은 황갈색 후광이 남았다.",
+        "remaining": [
+          "candidate, not runtime-ready: 외곽 확산 후광 제거 필요. 동일 문제 반복 방지를 위해 추가 편집 중단.",
+          "제안 길이/깊이/높이 실측·다인용 좌석 접근·바닥 앵커는 미검증.",
+          "상판·다리·전경 가림층은 분리하지 않았다."
+        ]
+      },
+      "files": [
+        {
+          "file": "assets/design-exports/floor-v4/long-workbench-v1-review-384.png",
+          "width": 384,
+          "height": 256,
+          "sha256": "97527d7e2291af37468076ee1144c862f55a174998d505f9583e831e5e059c79"
+        },
+        {
+          "file": "assets/design-exports/floor-v4/long-workbench-v1-review-768.png",
+          "width": 768,
+          "height": 512,
+          "sha256": "8ab9d41b37513b6910868e1ea72ef4030489168994aedf8f5e64ed67b9e7954f"
+        }
+      ]
+    }
+  ]
+}
