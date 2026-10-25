@@ -29,6 +29,7 @@ export class Collector {
   // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
   private retryLogged=new Map<string,number>();
   private rejectedWrites=new Map<string,{offset:number;attempts:number}>();
+  private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
@@ -103,17 +104,27 @@ export class Collector {
     await this.mergeWork(selected);
     this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);}this.observer.files=this.tailers.size;
   }
-  // Work sessions live only in memory: they are rebuilt from the catalog on each discovery, so titles never reach the database.
-  // A failure here only marks observer.work; Codex/Claude discovery and the tailers carry on.
-  private async mergeWork(selected:Set<string>){try{
-    const work=await this.workCatalog(this.config,this.codexHome);this.observer.work=work.state;
-    const current=new Set(work.sessions.map(s=>s.id));
+  // Last successful Work rows stay in memory through a read failure; a successful empty result really removes them.
+  // Scope changes invalidate retained rows immediately, so a disabled/remapped project never shows old titles.
+  private async mergeWork(selected:Set<string>){
+    let work:Awaited<ReturnType<typeof readWorkCatalog>>;
+    try{work=await this.workCatalog(this.config,this.codexHome);}
+    catch{work={sessions:[],state:{status:'error',sessions:0,error:'Work 대화 목록을 반영하지 못했습니다. 다음 탐색에서 다시 확인합니다.'}};}
+    const scopes=new Map(this.config.projects.filter(p=>p.enabled&&p.workProjectIds?.length).map(p=>[p.id,JSON.stringify([...new Set(p.workProjectIds)].sort())]));
+    let sessions:Session[];
+    if(work.state.status==='watching'){
+      sessions=work.sessions;this.workScopes=scopes;this.lastWorkSuccessAt=new Date().toISOString();this.workFailure=undefined;
+    }else{
+      sessions=[...this.sessions.values()].filter(s=>isWorkSession(s.id)&&scopes.has(s.projectId)&&scopes.get(s.projectId)===this.workScopes.get(s.projectId));
+      const failure=work.state.status+':'+(work.state.error||'');
+      if((work.state.status==='error'||this.lastWorkSuccessAt)&&failure!==this.workFailure)console.error('[office] work merge failed',work.state.status);
+      this.workFailure=failure;
+    }
+    this.observer.work={...work.state,sessions:sessions.length,stale:work.state.status!=='watching'&&sessions.length>0,lastSuccessAt:this.lastWorkSuccessAt};
+    const current=new Set(sessions.map(s=>s.id));
     for(const id of this.sessions.keys())if(isWorkSession(id)&&!current.has(id))this.sessions.delete(id);
-    for(const session of work.sessions){selected.add(session.id);this.sessions.set(session.id,session);}
-  }catch(error){
-    this.observer.work={status:'error',sessions:0,error:'Work 대화 목록을 반영하지 못했습니다. 다음 탐색에서 다시 확인합니다.'};
-    console.error('[office] work merge failed',error);
-  }}
+    for(const session of sessions){selected.add(session.id);this.sessions.set(session.id,session);}
+  }
   private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
   // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
   async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}

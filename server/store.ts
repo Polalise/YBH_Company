@@ -22,14 +22,21 @@ export class Store {
   // Rebuild only for pending maintenance or newly found rows; clean starts perform no writes.
   purgeWorkSessions(log:(line:string)=>void=console.log):number|undefined{
     const version=userVersion(this.db);
-    if(version>=WORK_PURGE_VERSION&&!this.db.prepare("SELECT 1 FROM sessions WHERE substr(id,1,5)='work:' LIMIT 1").get())return;
+    const pendingTable=this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='office_maintenance_pending'").get();
+    const pending=pendingTable&&this.db.prepare('SELECT 1 FROM office_maintenance_pending WHERE step=?').get(WORK_PURGE_VERSION);
+    if(version>=WORK_PURGE_VERSION&&!pending&&!this.db.prepare("SELECT 1 FROM sessions WHERE substr(id,1,5)='work:' LIMIT 1").get())return;
     const started=Date.now();log(`[office] Work session cleanup started (database maintenance ${WORK_PURGE_VERSION})`);
+    // Persist pending work before deleting any rows. A rollback can introduce Work rows even at a newer user_version;
+    // if VACUUM/checkpoint then fails, row presence and user_version alone cannot tell us to retry byte cleanup.
+    this.db.exec('CREATE TABLE IF NOT EXISTS office_maintenance_pending(step INTEGER PRIMARY KEY)');
+    this.db.prepare('INSERT OR IGNORE INTO office_maintenance_pending(step) VALUES(?)').run(WORK_PURGE_VERSION);
     const deleted=Number(this.db.prepare("DELETE FROM sessions WHERE substr(id,1,5)='work:'").run().changes);
     this.db.exec('VACUUM');
     const checkpoint=this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get() as {busy:number};
     // Another open connection can keep old WAL frames alive; leave the step unmarked so the next start retries it.
     if(checkpoint.busy){log(`[office] Work session cleanup incomplete: removed ${deleted} row(s) in ${Date.now()-started} ms, WAL still in use; retrying at next start`);return deleted;}
     if(version<WORK_PURGE_VERSION)this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);
+    this.db.prepare('DELETE FROM office_maintenance_pending WHERE step=?').run(WORK_PURGE_VERSION);
     log(`[office] Work session cleanup done: removed ${deleted} row(s) in ${Date.now()-started} ms`);
     return deleted;
   }

@@ -90,6 +90,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+2026-10-25 안정성 보완 확인 경로: Work 이전 데이터 정리·기동 실패는 `server/store.ts`, `server/collector.ts`, `tests/work.test.ts`; 레코드 저장 재시도·건너뛰기는 `tests/collector.test.ts`; SSE 클라이언트별 실패 격리는 `tests/http.test.ts`; Work 마지막 정상 목록·갱신 실패 표시는 README의 `ChatGPT Work 대화 목록`, `server/work.ts`, `server/collector.ts`, `shared/contracts.ts`, `src/App.tsx`, `tests/work.test.ts`를 확인한다. `office_maintenance_pending`은 미완료 바이트 정리만 표시하며 관측 이벤트·Work 제목을 저장하지 않는다.
+
 PowerShell의 경로 glob 대신 rg의 파일 필터를 사용한다.
 
 ```powershell
