@@ -1,0 +1,21 @@
+{
+  "verifiedSources": 58,
+  "verifiedAssets": 56,
+  "exports": 112,
+  "atlasFrames": 112,
+  "atlasPages": 10,
+  "budgets": [
+    {
+      "resolution": "1x",
+      "compressedBytes": 814632,
+      "decodedBytes": 11785776
+    },
+    {
+      "resolution": "2x",
+      "compressedBytes": 2856449,
+      "decodedBytes": 48805712
+    }
+  ],
+  "animationReady": false,
+  "scope": "file integrity; atlas alpha exact and visible RGB within 1/255 composite rounding; visual records in reviews.json; no scene runtime verification"
+}

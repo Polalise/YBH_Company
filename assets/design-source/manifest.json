@@ -1,0 +1,1837 @@
+{
+  "batch": "first-two-rooms-v1",
+  "artifacts": [
+    {
+      "key": "characters/rabbit/idle-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "docs/design/animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/idle-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sourceFile": "exec-441f55f8-b54d-4e86-a743-2e46aa804acc.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7382,
+      "bounds": {
+        "left": 377,
+        "top": 101,
+        "right": 923,
+        "bottom": 1149
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/idle-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/idle-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/idle-sw-v1.png",
+      "sourceFile": "exec-235066a9-63e0-468a-ac6b-6ceade7bae39.png",
+      "sha256": "9fd0afab2601044fdc592fb041d211cc916227a5196e6712c6127138b36e1528",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7373,
+      "bounds": {
+        "left": 360,
+        "top": 86,
+        "right": 905,
+        "bottom": 1160
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/idle-ne-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/idle-ne-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/idle-ne-v1.png",
+      "sourceFile": "exec-8f065602-bfd1-4da4-b11c-a4efe858c9c9.png",
+      "sha256": "561fc8ef5f50ee8ce6b9c1d4af53aefe0f3c2f5ffdbe97d60b5789c23df025f6",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7616,
+      "bounds": {
+        "left": 395,
+        "top": 102,
+        "right": 910,
+        "bottom": 1137
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/idle-nw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/idle-nw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/idle-nw-v1.png",
+      "sourceFile": "exec-4b6db44d-d738-474e-b7e4-12656e362ae7.png",
+      "sha256": "550de41cfe4156091a23f22c8f03253558c1e97075b501c9a50ad6b6808014b3",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7625,
+      "bounds": {
+        "left": 389,
+        "top": 126,
+        "right": 909,
+        "bottom": 1159
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/idle-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "docs/design/animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/idle-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/idle-se-v1.png",
+      "sourceFile": "exec-2fa224d5-efed-4271-ada8-41658dd92310.png",
+      "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7531,
+      "bounds": {
+        "left": 360,
+        "top": 217,
+        "right": 922,
+        "bottom": 1143
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/idle-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/idle-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/idle-sw-v1.png",
+      "sourceFile": "exec-80781d15-5e48-4683-b0b4-96d359bd058d.png",
+      "sha256": "9c9ddd4dfa43c5ef74d13513ca59f30620636b9dd4e19a00fee94fba6844d5ca",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7045,
+      "bounds": {
+        "left": 319,
+        "top": 121,
+        "right": 931,
+        "bottom": 1165
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/idle-ne-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/idle-ne-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/idle-ne-v1.png",
+      "sourceFile": "exec-bc4a1ee4-16b5-468d-83a0-c2c070d09b92.png",
+      "sha256": "3d48ea7ee695c72c2e0728c566158bb73c5fbb95c2b25bd171534573ca92e666",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.773,
+      "bounds": {
+        "left": 368,
+        "top": 196,
+        "right": 905,
+        "bottom": 1126
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/idle-nw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/idle-nw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/idle-nw-v1.png",
+      "sourceFile": "exec-a8567c7f-9b39-4883-b54a-a70e47c12a86.png",
+      "sha256": "b1b2e99aa18e943ae29e1e9ca6478e067386f24119a768f80577738d006a1bd9",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.73,
+      "bounds": {
+        "left": 363,
+        "top": 155,
+        "right": 944,
+        "bottom": 1153
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/wait-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/wait-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/wait-se-v1.png",
+      "sourceFile": "exec-0d7a9a0d-6217-4ba2-a467-4555ba33ca19.png",
+      "sha256": "bf8334bede6ce8916868e5e05444d427621f40e01168d3da2aebf429bd8dcadd",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.746,
+      "bounds": {
+        "left": 384,
+        "top": 103,
+        "right": 922,
+        "bottom": 1161
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/wait-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/wait-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/wait-sw-v1.png",
+      "sourceFile": "exec-cb98692e-1c77-4bd6-a4f7-9cbc0e147d99.png",
+      "sha256": "65310020d90b5bbce0f614a459be96a84fcfe494dd91b3725c96d1be3324f406",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7523,
+      "bounds": {
+        "left": 366,
+        "top": 99,
+        "right": 892,
+        "bottom": 1167
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/wait-ne-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/wait-ne-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/wait-ne-v1.png",
+      "sourceFile": "exec-20652205-10ae-423d-a169-b24c51a23276.png",
+      "sha256": "6b65bf48986c710203edf997503fed10bff993eb3d873286536ca5fce2527ba6",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7661,
+      "bounds": {
+        "left": 384,
+        "top": 88,
+        "right": 892,
+        "bottom": 1148
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/wait-nw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/wait-nw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/wait-nw-v1.png",
+      "sourceFile": "exec-eb810866-9b98-4d2d-8220-42f63f9096cc.png",
+      "sha256": "1fdfb186168a8de8b7c5a20ab787733ac7f12ebd0d18ea1759058b4fd70fab37",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.757,
+      "bounds": {
+        "left": 402,
+        "top": 88,
+        "right": 918,
+        "bottom": 1163
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/wait-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/wait-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/wait-se-v1.png",
+      "sourceFile": "exec-8d0eb55a-3fc9-458c-ab03-3bab4ccf14af.png",
+      "sha256": "81a54e0ea8e67ddeb8bd83ae13577dfbe03ac16df7b4d60f60fd6c8488e236f2",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7369,
+      "bounds": {
+        "left": 352,
+        "top": 163,
+        "right": 934,
+        "bottom": 1155
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/wait-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/wait-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/wait-sw-v1.png",
+      "sourceFile": "exec-39e4d6a5-0bf1-4ff9-b013-942044e2ceb1.png",
+      "sha256": "f3befa63108b34495ae098a6b4e0cb5c4e250de1085b0adfeda5085439a6dfe9",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7109,
+      "bounds": {
+        "left": 322,
+        "top": 116,
+        "right": 943,
+        "bottom": 1177
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/wait-ne-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/wait-ne-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/wait-ne-v1.png",
+      "sourceFile": "exec-2c2714c3-a6e2-4f50-90eb-fa74e41dfdcd.png",
+      "sha256": "fb4d0cede7d43d189bd9b6e61b19313e227794a8ab355916c87c6fc2e432dad5",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7746,
+      "bounds": {
+        "left": 377,
+        "top": 203,
+        "right": 914,
+        "bottom": 1140
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/wait-nw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/wait-nw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/wait-nw-v1.png",
+      "sourceFile": "exec-69f2c25a-b50d-4318-b97b-5046f25ca0e3.png",
+      "sha256": "471e9a3415f81fa4e1d545c0432b94eb063bb30ceb3242681662b33e3b8615c0",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7306,
+      "bounds": {
+        "left": 362,
+        "top": 147,
+        "right": 953,
+        "bottom": 1155
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/read-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "read",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/read-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/read-se-v1.png",
+      "sourceFile": "exec-a6127008-bd28-4cb7-b12a-c2ae0fa645d1.png",
+      "sha256": "3d685e0091aff7cc8a433f16d336ebd04c8ca6d9121bd3294d5e035eaeddee6d",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7066,
+      "bounds": {
+        "left": 352,
+        "top": 72,
+        "right": 934,
+        "bottom": 1177
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/read-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "read",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/read-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/read-sw-v1.png",
+      "sourceFile": "exec-6f314dd2-0239-4e54-9e80-d2b4d4a68e87.png",
+      "sha256": "df89120a5ae60d48c0d058e5a77c8d16df7f7205958477bbb2a52c1baa9cc971",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7376,
+      "bounds": {
+        "left": 373,
+        "top": 92,
+        "right": 912,
+        "bottom": 1177
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/type-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "type",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/type-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/type-se-v1.png",
+      "sourceFile": "exec-a6d3cee6-e7cd-4302-8815-528ea4b336ad.png",
+      "sha256": "857223adcf1c15a8485971d37324c451e4efec6dd055f214c591d69f0d4a50e1",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.709,
+      "bounds": {
+        "left": 348,
+        "top": 51,
+        "right": 909,
+        "bottom": 1197
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/type-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "type",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/type-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/type-sw-v1.png",
+      "sourceFile": "exec-01adf732-6f45-492a-9d75-71f1a26a1dd3.png",
+      "sha256": "52a56834e750f6f94083340bb5beb3774d0c9b3b56254a90f940bf7f96a6e5a3",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7426,
+      "bounds": {
+        "left": 377,
+        "top": 83,
+        "right": 908,
+        "bottom": 1162
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/read-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "read",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/read-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/read-se-v1.png",
+      "sourceFile": "exec-5b4bb5be-7730-4e97-bfde-e0bb6d3642ee.png",
+      "sha256": "68b7aa34838c4a46be623cde62e53c71c2aeb5ef33ad854d28dd689e628ce33a",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7404,
+      "bounds": {
+        "left": 358,
+        "top": 199,
+        "right": 946,
+        "bottom": 1154
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/read-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "read",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/read-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/read-sw-v1.png",
+      "sourceFile": "exec-4f7fdaba-8156-431d-a4a5-a56d1d4e77fa.png",
+      "sha256": "363841be45513a8be9a4a4ceb3e99689f049cb506e4e2c85ee4b30c35ac2e647",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7565,
+      "bounds": {
+        "left": 377,
+        "top": 179,
+        "right": 917,
+        "bottom": 1144
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/type-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "type",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/type-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/type-se-v1.png",
+      "sourceFile": "exec-ce6a68a5-df38-4557-b32d-14dae4f5c6d7.png",
+      "sha256": "172f01a5edee451fd09b38d9e3674ac7eab73ac8c928a3d4241c0841a5122af1",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7211,
+      "bounds": {
+        "left": 337,
+        "top": 121,
+        "right": 980,
+        "bottom": 1147
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/type-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "type",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/type-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/type-sw-v1.png",
+      "sourceFile": "exec-b0d4ab25-7f90-4b42-ae6b-4b577ba76029.png",
+      "sha256": "36189c026135e4dc32775a66a14876a6f6f43482ca605e2b28ec15de6f5583ac",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7159,
+      "bounds": {
+        "left": 326,
+        "top": 113,
+        "right": 945,
+        "bottom": 1148
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/reach-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "reach",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/reach-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/reach-se-v1.png",
+      "sourceFile": "exec-7d3f6c0e-13ee-4065-8f4e-055415136588.png",
+      "sha256": "a2a0cc6da213e7d106be6b84c03edcef1448538286085b371aae9d893a86bd7f",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7158,
+      "bounds": {
+        "left": 373,
+        "top": 77,
+        "right": 1011,
+        "bottom": 1177
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/reach-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "reach",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/reach-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/reach-sw-v1.png",
+      "sourceFile": "exec-19c7b2af-2ad7-41b7-a4c2-34672a65fed0.png",
+      "sha256": "3c78329be3946d36b587aa8f2f99b767f1150b1f7fc3eb68cf04df19339425e1",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7289,
+      "bounds": {
+        "left": 321,
+        "top": 86,
+        "right": 906,
+        "bottom": 1164
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/note-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "note",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/note-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/note-se-v1.png",
+      "sourceFile": "exec-9f62b4aa-1fd5-4cd9-aad9-682344d63bb6.png",
+      "sha256": "f59ae033ed1a430e019bc0a73f7723275f723b92051392703b5fc8d4720249cb",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7182,
+      "bounds": {
+        "left": 373,
+        "top": 90,
+        "right": 976,
+        "bottom": 1178
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/note-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "note",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/note-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/note-sw-v1.png",
+      "sourceFile": "exec-e3cc0bf2-1c1a-42a6-ae86-4498f93b7d01.png",
+      "sha256": "abdc1d2cf4de00de35628b976b39bee7381ad43802facc76dd9a48b6cd29b248",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7279,
+      "bounds": {
+        "left": 376,
+        "top": 53,
+        "right": 905,
+        "bottom": 1191
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/input-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "input",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/input-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/input-se-v1.png",
+      "sourceFile": "exec-85d95717-215a-4b83-9a61-d033ae201c83.png",
+      "sha256": "0d5925ff709667be92acdb4e6e2c758f746fc4e5b6a66304d8e21b396aca8f6a",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7199,
+      "bounds": {
+        "left": 378,
+        "top": 92,
+        "right": 983,
+        "bottom": 1165
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/rabbit/input-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "input",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "prompt": "assets/design-source/characters/rabbit/input-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/rabbit/input-sw-v1.png",
+      "sourceFile": "exec-0202839b-3ae7-4661-9c0a-d0938180ced9.png",
+      "sha256": "80c8fd8375b7ef1d6068ba9d529586968dca3a7b824db3b242171258089b1d69",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.736,
+      "bounds": {
+        "left": 322,
+        "top": 90,
+        "right": 898,
+        "bottom": 1165
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/reach-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "reach",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/reach-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/reach-se-v1.png",
+      "sourceFile": "exec-bed7e58a-6e8f-46cb-8991-a138cc714111.png",
+      "sha256": "8ec1f4fec4b48baacd4a0b4529212e49f1310fa025e3895b1bea9feef16fe0d7",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7098,
+      "bounds": {
+        "left": 335,
+        "top": 144,
+        "right": 1005,
+        "bottom": 1151
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/reach-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "reach",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/reach-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/reach-sw-v1.png",
+      "sourceFile": "exec-b71719e9-3cdc-4870-9ecd-1ac804a6dbb5.png",
+      "sha256": "d254f68143e1fee150a0832ec98ef584908ef4e056fdd51ad2c582cce2913109",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7011,
+      "bounds": {
+        "left": 274,
+        "top": 119,
+        "right": 978,
+        "bottom": 1149
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/note-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "note",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/note-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/note-se-v1.png",
+      "sourceFile": "exec-d6e8ab1d-f60c-460c-aba1-973f736bacf8.png",
+      "sha256": "39dcd11108f5f838b2701c7ba8bc02a7c90862ab2faf142883aae3429d5e7e61",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6614,
+      "bounds": {
+        "left": 304,
+        "top": 90,
+        "right": 963,
+        "bottom": 1178
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/note-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "note",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/note-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/note-sw-v1.png",
+      "sourceFile": "exec-3d0e69ca-7aa0-42d3-bd91-1002a8c71f9f.png",
+      "sha256": "c7243975f6a3384a82d685e39198e6eb1e2e1170d9a1ed92b6bdef32c6e9f3cd",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6957,
+      "bounds": {
+        "left": 336,
+        "top": 97,
+        "right": 949,
+        "bottom": 1175
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/input-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "input",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/input-se-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/input-se-v1.png",
+      "sourceFile": "exec-f4d9aaaf-6ede-4cfa-9965-d62a2bb30ea5.png",
+      "sha256": "1237259a828aedc439be8fc71b59dc6b2e9700570f739ca7b1edcc4ac8876268",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7058,
+      "bounds": {
+        "left": 334,
+        "top": 152,
+        "right": 984,
+        "bottom": 1152
+      },
+      "visualReview": null
+    },
+    {
+      "key": "characters/bear/input-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "input",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        }
+      ],
+      "prompt": "assets/design-source/characters/bear/input-sw-v1-prompt.txt",
+      "source": "assets/design-source/characters/bear/input-sw-v1.png",
+      "sourceFile": "exec-106e1c98-68f2-47c0-a94b-3dda572e073e.png",
+      "sha256": "7ec639fab4b10f9240d35fe43c13b5c743c1bd0b3b855550a54a4b8d18691202",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7094,
+      "bounds": {
+        "left": 281,
+        "top": 127,
+        "right": 937,
+        "bottom": 1141
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/reading-desk-v1",
+      "kind": "furniture",
+      "object": "reading-desk",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/reading-desk-v1-prompt.txt",
+      "source": "assets/design-source/furniture/reading-desk-v1.png",
+      "sourceFile": "exec-4a362a42-4f86-449f-ba0a-fd34bc08f548.png",
+      "sha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7497,
+      "bounds": {
+        "left": 104,
+        "top": 287,
+        "right": 1151,
+        "bottom": 1096
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/developer-desk-v1",
+      "kind": "furniture",
+      "object": "developer-desk",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "assets/design-source/furniture/reading-desk-v1.png",
+          "sha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22"
+        },
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/developer-desk-v1-prompt.txt",
+      "source": "assets/design-source/furniture/developer-desk-v1.png",
+      "sourceFile": "exec-7d04715b-96dc-4728-b9ce-cadae2b613ab.png",
+      "sha256": "ca44447e079936c4051afceb55b17e34b77e3c700fe61e43fef5fa3b4a19bf3f",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6563,
+      "bounds": {
+        "left": 99,
+        "top": 252,
+        "right": 1176,
+        "bottom": 1128
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/reading-chair-se-v1",
+      "kind": "furniture",
+      "object": "reading-chair-se",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/reading-chair-se-v1-prompt.txt",
+      "source": "assets/design-source/furniture/reading-chair-se-v1.png",
+      "sourceFile": "exec-9bd4f362-6ca3-41c9-b2ee-7e60496a9f21.png",
+      "sha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7253,
+      "bounds": {
+        "left": 253,
+        "top": 202,
+        "right": 1026,
+        "bottom": 1108
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/reading-chair-nw-v1",
+      "kind": "furniture",
+      "object": "reading-chair-nw",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "assets/design-source/furniture/reading-chair-se-v1.png",
+          "sha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946"
+        },
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/reading-chair-nw-v1-prompt.txt",
+      "source": "assets/design-source/furniture/reading-chair-nw-v1.png",
+      "sourceFile": "exec-5a6dc654-8c32-464f-a1c5-e034c3e92bff.png",
+      "sha256": "9c84b6c041e8804c459d4eab4dc7b9908399359c13f4fac431e84417dece85a1",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7081,
+      "bounds": {
+        "left": 198,
+        "top": 229,
+        "right": 1074,
+        "bottom": 1110
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/task-chair-se-v1",
+      "kind": "furniture",
+      "object": "task-chair-se",
+      "sizeWorld": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/task-chair-se-v1-prompt.txt",
+      "source": "assets/design-source/furniture/task-chair-se-v1.png",
+      "sourceFile": "exec-c43b27e8-7fba-49de-a70a-9dab56392755.png",
+      "sha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7656,
+      "bounds": {
+        "left": 320,
+        "top": 214,
+        "right": 969,
+        "bottom": 1134
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/task-chair-nw-v1",
+      "kind": "furniture",
+      "object": "task-chair-nw",
+      "sizeWorld": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "assets/design-source/furniture/task-chair-se-v1.png",
+          "sha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf"
+        },
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/task-chair-nw-v1-prompt.txt",
+      "source": "assets/design-source/furniture/task-chair-nw-v1.png",
+      "sourceFile": "exec-3f7207b1-ef00-4d5a-9ed7-ecda45a314fb.png",
+      "sha256": "5db64df7c7b20358d58ba1ac38efd6695d61075c425207b540f26590b9be4805",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7413,
+      "bounds": {
+        "left": 259,
+        "top": 220,
+        "right": 1033,
+        "bottom": 1155
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/low-bookcase-v1",
+      "kind": "furniture",
+      "object": "low-bookcase",
+      "sizeWorld": [
+        2.4,
+        0.45,
+        0.8
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/low-bookcase-v1-prompt.txt",
+      "source": "assets/design-source/furniture/low-bookcase-v1.png",
+      "sourceFile": "exec-0ae2f93f-ba2d-465f-ba76-395f9a4bf7bd.png",
+      "sha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6849,
+      "bounds": {
+        "left": 110,
+        "top": 317,
+        "right": 1165,
+        "bottom": 1109
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/low-cabinet-v1",
+      "kind": "furniture",
+      "object": "low-cabinet",
+      "sizeWorld": [
+        1.5,
+        0.55,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/low-cabinet-v1-prompt.txt",
+      "source": "assets/design-source/furniture/low-cabinet-v1.png",
+      "sourceFile": "exec-e46599aa-b8f4-4888-81ce-ac8c1e4bc992.png",
+      "sha256": "6d34e9995ee026b81f73fdbdd53f6896a6fcc9337a89f73953ef8eb7f97310b2",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6988,
+      "bounds": {
+        "left": 152,
+        "top": 320,
+        "right": 1120,
+        "bottom": 1086
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/monitor-v1",
+      "kind": "furniture",
+      "object": "monitor",
+      "sizeWorld": [
+        0.7,
+        0.28,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/monitor-v1-prompt.txt",
+      "source": "assets/design-source/furniture/monitor-v1.png",
+      "sourceFile": "exec-108e0b37-de36-4826-8ada-023a320ccf43.png",
+      "sha256": "2bae09eb76a80bc987dfa523ebc8b4f6b966019bbe7bcd76f4b4e0a18ff3af0b",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6791,
+      "bounds": {
+        "left": 249,
+        "top": 220,
+        "right": 1021,
+        "bottom": 1117
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/keyboard-mouse-v1",
+      "kind": "furniture",
+      "object": "keyboard-mouse",
+      "sizeWorld": [
+        0.7,
+        0.35,
+        0.03
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/keyboard-mouse-v1-prompt.txt",
+      "source": "assets/design-source/furniture/keyboard-mouse-v1.png",
+      "sourceFile": "exec-1c8c03e3-1e3e-42ad-8f1d-898d61d92d8f.png",
+      "sha256": "805aba022b9c5aa0d7fe73e15f80f4f2c10553762da015a6045dcad35d44e652",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7358,
+      "bounds": {
+        "left": 67,
+        "top": 378,
+        "right": 1200,
+        "bottom": 1128
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/desk-lamp-v1",
+      "kind": "furniture",
+      "object": "desk-lamp",
+      "sizeWorld": [
+        0.35,
+        0.35,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/desk-lamp-v1-prompt.txt",
+      "source": "assets/design-source/furniture/desk-lamp-v1.png",
+      "sourceFile": "exec-02d89bfc-7a92-4fb3-a9af-0ec4d9024281.png",
+      "sha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.85,
+      "bounds": {
+        "left": 316,
+        "top": 279,
+        "right": 1014,
+        "bottom": 1073
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/plant-v1",
+      "kind": "furniture",
+      "object": "plant",
+      "sizeWorld": [
+        0.4,
+        0.4,
+        0.6
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/plant-v1-prompt.txt",
+      "source": "assets/design-source/furniture/plant-v1.png",
+      "sourceFile": "exec-28cef0cb-6a95-4ef7-8064-9615e58abc4d.png",
+      "sha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7361,
+      "bounds": {
+        "left": 286,
+        "top": 130,
+        "right": 1007,
+        "bottom": 1104
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/open-book-v1",
+      "kind": "furniture",
+      "object": "open-book",
+      "sizeWorld": [
+        0.55,
+        0.38,
+        0.035
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/open-book-v1-prompt.txt",
+      "source": "assets/design-source/furniture/open-book-v1.png",
+      "sourceFile": "exec-cba20cc0-8340-4e80-9aa1-95f39a84de67.png",
+      "sha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7283,
+      "bounds": {
+        "left": 100,
+        "top": 351,
+        "right": 1175,
+        "bottom": 1049
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/book-stack-v1",
+      "kind": "furniture",
+      "object": "book-stack",
+      "sizeWorld": [
+        0.42,
+        0.32,
+        0.14
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/book-stack-v1-prompt.txt",
+      "source": "assets/design-source/furniture/book-stack-v1.png",
+      "sourceFile": "exec-c9ac26cb-2be3-4f88-ba0d-58f2c8242218.png",
+      "sha256": "736be4570188569f957676ae21d53d5b0e79ba66685415f2c31fca401d728ad3",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7752,
+      "bounds": {
+        "left": 238,
+        "top": 382,
+        "right": 1044,
+        "bottom": 1043
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/file-folder-v1",
+      "kind": "furniture",
+      "object": "file-folder",
+      "sizeWorld": [
+        0.42,
+        0.32,
+        0.025
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/file-folder-v1-prompt.txt",
+      "source": "assets/design-source/furniture/file-folder-v1.png",
+      "sourceFile": "exec-8b3feb7d-be56-47d7-a901-5bcc909c397f.png",
+      "sha256": "323eb28e3604c2378aab443a13543e0d0f51d34e9bd485bfb19e4c0775cf1ded",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7487,
+      "bounds": {
+        "left": 144,
+        "top": 330,
+        "right": 1137,
+        "bottom": 1023
+      },
+      "visualReview": null
+    },
+    {
+      "key": "furniture/ivory-rug-v1",
+      "kind": "furniture",
+      "object": "ivory-rug",
+      "sizeWorld": [
+        2.7,
+        2,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "docs/design/details/02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        }
+      ],
+      "prompt": "assets/design-source/furniture/ivory-rug-v1-prompt.txt",
+      "source": "assets/design-source/furniture/ivory-rug-v1.png",
+      "sourceFile": "exec-c753f91f-c17b-4dfc-82ee-8b365be56006.png",
+      "sha256": "ca760ab5e95edefe2109554487d59f2d707edcb2cba39829a9a9af1965e2d058",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.712,
+      "bounds": {
+        "left": 40,
+        "top": 334,
+        "right": 1229,
+        "bottom": 1051
+      },
+      "visualReview": null
+    },
+    {
+      "key": "architecture/oak-floor-v1",
+      "kind": "architecture",
+      "module": "floor",
+      "sizeWorld": [
+        4,
+        4,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        }
+      ],
+      "prompt": "assets/design-source/architecture/oak-floor-v1-prompt.txt",
+      "source": "assets/design-source/architecture/oak-floor-v1.png",
+      "sourceFile": "exec-0c22032b-a258-4c94-88b6-9d467e144a4f.png",
+      "sha256": "b34b23cb5ae69b9643e8c817af03e19b00d4c174c48e593301771e8cf1a48eac",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.6778,
+      "bounds": {
+        "left": 28,
+        "top": 244,
+        "right": 1225,
+        "bottom": 1051
+      },
+      "visualReview": null
+    },
+    {
+      "key": "architecture/cream-wall-left-v1",
+      "kind": "architecture",
+      "module": "wall",
+      "sizeWorld": [
+        4,
+        0.12,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        }
+      ],
+      "prompt": "assets/design-source/architecture/cream-wall-left-v1-prompt.txt",
+      "source": "assets/design-source/architecture/cream-wall-left-v1.png",
+      "sourceFile": "exec-54d86f7d-3563-404b-9c58-ad95decfa31a.png",
+      "sha256": "092c8985abb965ced3687e1b50c14953d4a5abbbf0e86617cf104e01cfd6b3c4",
+      "width": 1536,
+      "height": 1024,
+      "transparent": true,
+      "clearPixelFraction": 0.7347,
+      "bounds": {
+        "left": 193,
+        "top": 108,
+        "right": 1412,
+        "bottom": 957
+      },
+      "visualReview": null
+    },
+    {
+      "key": "architecture/cream-wall-right-v1",
+      "kind": "architecture",
+      "module": "wall",
+      "sizeWorld": [
+        0.12,
+        4,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "assets/design-source/architecture/cream-wall-left-v1.png",
+          "sha256": "092c8985abb965ced3687e1b50c14953d4a5abbbf0e86617cf104e01cfd6b3c4"
+        },
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        }
+      ],
+      "prompt": "assets/design-source/architecture/cream-wall-right-v1-prompt.txt",
+      "source": "assets/design-source/architecture/cream-wall-right-v1.png",
+      "sourceFile": "exec-a9f3a0e6-b767-4187-9e27-2ff7f71e04a9.png",
+      "sha256": "4abdbf11739958fe4f1f6cfb3552735a49467a2076e6aeba08bd4fb327433177",
+      "width": 1536,
+      "height": 1024,
+      "transparent": true,
+      "clearPixelFraction": 0.7475,
+      "bounds": {
+        "left": 212,
+        "top": 111,
+        "right": 1412,
+        "bottom": 965
+      },
+      "visualReview": null
+    },
+    {
+      "key": "architecture/oak-doorframe-v1",
+      "kind": "architecture",
+      "module": "door",
+      "sizeWorld": [
+        1.2,
+        0.15,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "docs/design/details/01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        }
+      ],
+      "prompt": "assets/design-source/architecture/oak-doorframe-v1-prompt.txt",
+      "source": "assets/design-source/architecture/oak-doorframe-v1.png",
+      "sourceFile": "exec-cfccc172-b5f8-4537-a673-89b8a2d63770.png",
+      "sha256": "73fdc47f4f6448c6603b96979cdb60c22ec1701566c63a87f6833aca851f6d53",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7519,
+      "bounds": {
+        "left": 205,
+        "top": 151,
+        "right": 1048,
+        "bottom": 1130
+      },
+      "visualReview": null
+    },
+    {
+      "key": "architecture/cream-wall-left-v2",
+      "kind": "architecture",
+      "module": "wall",
+      "sizeWorld": [
+        4,
+        0.12,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "assets/design-source/architecture/cream-wall-left-v1.png",
+          "sha256": "092c8985abb965ced3687e1b50c14953d4a5abbbf0e86617cf104e01cfd6b3c4"
+        }
+      ],
+      "prompt": "assets/design-source/architecture/cream-wall-left-v2-prompt.txt",
+      "source": "assets/design-source/architecture/cream-wall-left-v2.png",
+      "sourceFile": "exec-3a2f3cf1-27e7-4ce1-9cda-5a555ea43e2f.png",
+      "sha256": "4cc262132fe7b45ed1939ef8d828abeb0af359825be8b4abcee805004d3ef4da",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7473,
+      "bounds": {
+        "left": 61,
+        "top": 236,
+        "right": 1226,
+        "bottom": 1139
+      },
+      "visualReview": null
+    },
+    {
+      "key": "architecture/cream-wall-right-v2",
+      "kind": "architecture",
+      "module": "wall",
+      "sizeWorld": [
+        0.12,
+        4,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        {
+          "file": "assets/design-source/architecture/cream-wall-left-v2.png",
+          "sha256": "4cc262132fe7b45ed1939ef8d828abeb0af359825be8b4abcee805004d3ef4da"
+        }
+      ],
+      "prompt": "assets/design-source/architecture/cream-wall-right-v2-prompt.txt",
+      "source": "assets/design-source/architecture/cream-wall-right-v2.png",
+      "sourceFile": "exec-3bb6b7f9-80fa-48a7-a2f3-32c1585c0b32.png",
+      "sha256": "8a34b5766fac3eed1c1b09a6a535864e5f8e3e835da3828c80944c61ed9e1f25",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "clearPixelFraction": 0.7442,
+      "bounds": {
+        "left": 72,
+        "top": 244,
+        "right": 1186,
+        "bottom": 1181
+      },
+      "visualReview": null
+    }
+  ]
+}

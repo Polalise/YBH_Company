@@ -12,7 +12,10 @@
     "design:tools:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-design-tools.ps1",
     "design:browsers:install": "playwright install chromium firefox webkit",
     "design:check": "node scripts/check-design-toolchain.mjs",
-    "design:open": "node scripts/open-design-tool.mjs"
+    "design:open": "node scripts/open-design-tool.mjs",
+    "design:assets:prepare": "node scripts/prepare-office-assets.mjs && node scripts/build-asset-gallery.mjs",
+    "design:assets:pack": "node scripts/pack-office-assets.mjs",
+    "design:assets:verify": "node scripts/verify-office-assets.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

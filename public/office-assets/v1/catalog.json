@@ -1,0 +1,3390 @@
+{
+  "version": "first-two-rooms-v1",
+  "status": "key-pose-and-furniture-candidates",
+  "animationReady": false,
+  "bodyUnitMasterPx": 256,
+  "unitDisplayCssPx": 64,
+  "assets": [
+    {
+      "key": "characters/rabbit/idle-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sourceSha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "normalized": "assets/design-exports/characters/rabbit/idle-se-v1.png",
+      "normalizedSha256": "deb70b6ac6b742f29d366d12970b1f158a445717b528628dea70842272bd8934",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        632.5,
+        1146.5
+      ],
+      "headWidthSource": 545,
+      "scale": 0.322936,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "c0e71aaad85032affed43f7e468e128d0097230ae89f4b26530ac0de7ed61e75"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "163bb9a60422621ac555adace8fc247d85d8a71200657d08df3b8043932f98dc"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/idle-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/idle-sw-v1.png",
+      "sourceSha256": "9fd0afab2601044fdc592fb041d211cc916227a5196e6712c6127138b36e1528",
+      "normalized": "assets/design-exports/characters/rabbit/idle-sw-v1.png",
+      "normalizedSha256": "6a510b3a838bb66056b21dea92f14daa9313ea726d066d555baa685c9b6def5b",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        627.5,
+        1157.5
+      ],
+      "headWidthSource": 544,
+      "scale": 0.323529,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "176d1c9fbdc40ad01400a21d628656baf185f9d66c1a6b916165e7b46583c94d"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "7fa012b4e5244192f774e7363b525f355d535ea806130d024e0232ea22ba1362"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/idle-ne-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "ne",
+      "source": "assets/design-source/characters/rabbit/idle-ne-v1.png",
+      "sourceSha256": "561fc8ef5f50ee8ce6b9c1d4af53aefe0f3c2f5ffdbe97d60b5789c23df025f6",
+      "normalized": "assets/design-exports/characters/rabbit/idle-ne-v1.png",
+      "normalizedSha256": "8e16211b90bb2ea888f84a2b8729328b48ce06c371c423498a9f547cf4902238",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        671,
+        1135
+      ],
+      "headWidthSource": 511,
+      "scale": 0.344423,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-ne-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "af188f66e6f1b847cddb53f879d8deeb22df35b73fd56ebe5c91e32e6dd67769"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-ne-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "b57b7e738c30c5863404d6a48f5e70336ec37ac1fd016f55606f10bdab628e6e"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/idle-nw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "nw",
+      "source": "assets/design-source/characters/rabbit/idle-nw-v1.png",
+      "sourceSha256": "550de41cfe4156091a23f22c8f03253558c1e97075b501c9a50ad6b6808014b3",
+      "normalized": "assets/design-exports/characters/rabbit/idle-nw-v1.png",
+      "normalizedSha256": "9f7591c405933ad16ef0463190cbd187a69afd489a43462675de13bda64ff67a",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        635.5,
+        1157.5
+      ],
+      "headWidthSource": 518,
+      "scale": 0.339768,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-nw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "4a572fd73da6e9c0654ed6b7dd771b0cf1bdf7aa47f6d46c4ef2f5a41609acd3"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-nw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "3cfdbaeddddca43a13477c36a0724dbb9dbba865c6f8fa8e192ab3f7ca52a65b"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/idle-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/idle-se-v1.png",
+      "sourceSha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af",
+      "normalized": "assets/design-exports/characters/bear/idle-se-v1.png",
+      "normalizedSha256": "390c3aa92e3c50861f7a9b99614bfead3f559da5fe8c24b0ae011e5faf8b4e75",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        634.5,
+        1138
+      ],
+      "headWidthSource": 561,
+      "scale": 0.313725,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "40072bb3aeefdf0fab52c774deacc5a1de2577831407510aa246761e71b25c30"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "88c48fb7f249ae8cc8c12ea21150951ecc5baa58487be7ec8ae2b21bdf744543"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/idle-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/idle-sw-v1.png",
+      "sourceSha256": "9c9ddd4dfa43c5ef74d13513ca59f30620636b9dd4e19a00fee94fba6844d5ca",
+      "normalized": "assets/design-exports/characters/bear/idle-sw-v1.png",
+      "normalizedSha256": "7a42ce10dbd2feee28af87361dbaf252e4d1911a2a8e2931cb40c504742061e7",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        623,
+        1161
+      ],
+      "headWidthSource": 612,
+      "scale": 0.287582,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "dbed2379388f54e04ac43bc591c51fde90d76f269056bb6673d71e063b98098f"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "c8aa45a6f883848ea2ce801cf5d368f13c67f60c8bddeacad5d921337e66e46c"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/idle-ne-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "ne",
+      "source": "assets/design-source/characters/bear/idle-ne-v1.png",
+      "sourceSha256": "3d48ea7ee695c72c2e0728c566158bb73c5fbb95c2b25bd171534573ca92e666",
+      "normalized": "assets/design-exports/characters/bear/idle-ne-v1.png",
+      "normalizedSha256": "763fc46da9a65e7254c239fa1782d02c1d23697fc8898e5db30c2a8010d2fc68",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        654,
+        1123
+      ],
+      "headWidthSource": 536,
+      "scale": 0.328358,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-ne-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "6a1252cd743ba13dda502d4ebbfc1820b19dd33ccf40d327439d2e6a163c80f9"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-ne-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "fa01e659ee7695988f3a324cc7099e6bcfc742b2571501a9e493232096e2825d"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/idle-nw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "nw",
+      "source": "assets/design-source/characters/bear/idle-nw-v1.png",
+      "sourceSha256": "b1b2e99aa18e943ae29e1e9ca6478e067386f24119a768f80577738d006a1bd9",
+      "normalized": "assets/design-exports/characters/bear/idle-nw-v1.png",
+      "normalizedSha256": "c319ed1ee9b02b3a1912d2ebff64b0f5d8266f58d59cb2edee70c28c395ea61f",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        641.5,
+        1150.5
+      ],
+      "headWidthSource": 579,
+      "scale": 0.303972,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-nw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "055acb5d09b314d7c7570c1e4371f0610a317e7851b461f46bce81968bb1abaf"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-nw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "d974371a371815b34d638ea9df0dab527794a65483812db992188e2a6e77c5f6"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/wait-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/wait-se-v1.png",
+      "sourceSha256": "bf8334bede6ce8916868e5e05444d427621f40e01168d3da2aebf429bd8dcadd",
+      "normalized": "assets/design-exports/characters/rabbit/wait-se-v1.png",
+      "normalizedSha256": "e7fff4f8f896fe083e89fd60c910e0b14a6213ac01a8d554d871ea968c8fbc13",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        651.5,
+        1156.5
+      ],
+      "headWidthSource": 539,
+      "scale": 0.326531,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞에서 손을 모은 정지 자세, 두 발과 얼굴을 확인했다.",
+        "remaining": [
+          "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "130c336ac68d53a1ff805f05d2d97be6f0a618d6bd4b7ecd604e3bdfdae4c95c"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4697bf10b5bdcc6e3f87c71da797a48f7b6e54d7ff2919bddc9e691acd011dd9"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/wait-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/wait-sw-v1.png",
+      "sourceSha256": "65310020d90b5bbce0f614a459be96a84fcfe494dd91b3725c96d1be3324f406",
+      "normalized": "assets/design-exports/characters/rabbit/wait-sw-v1.png",
+      "normalizedSha256": "28773ab8057c7de5ac57fe5be932d8b95bf201e12413f8779652ef1b99d07520",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        611,
+        1160.5
+      ],
+      "headWidthSource": 523,
+      "scale": 0.33652,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞에서 손을 모은 정지 자세, 두 발과 얼굴을 확인했다.",
+        "remaining": [
+          "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "f7713f44ed2857ebb75bf26c76a98d8c645c3b2bbb8dd60ea744674e82e67f0b"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "9636be8b7f7de506a9dd34ef8cc7cedeeaeeaaa69890771d2f3a2575bd7d2819"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/wait-ne-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "ne",
+      "source": "assets/design-source/characters/rabbit/wait-ne-v1.png",
+      "sourceSha256": "6b65bf48986c710203edf997503fed10bff993eb3d873286536ca5fce2527ba6",
+      "normalized": "assets/design-exports/characters/rabbit/wait-ne-v1.png",
+      "normalizedSha256": "7a702badd28327a9bb0932a1d4ccd96b4e26b47c41bc6c7b5221b2fe098218ff",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        654,
+        1146.5
+      ],
+      "headWidthSource": 507,
+      "scale": 0.34714,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "뒤에서 팔을 앞으로 모으고 손이 자연스럽게 가려진 자세와 뒤통수를 확인했다.",
+        "remaining": [
+          "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-ne-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "34100ff1d2ce999962815938a5757ba0a4ad7eb22d1a343dc4c43de84c1e1eb9"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-ne-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "26d0f94cbf175f23b3f06dd32db96e19e36099704af22eaa2f9670ed362d6fec"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/wait-nw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "nw",
+      "source": "assets/design-source/characters/rabbit/wait-nw-v1.png",
+      "sourceSha256": "1fdfb186168a8de8b7c5a20ab787733ac7f12ebd0d18ea1759058b4fd70fab37",
+      "normalized": "assets/design-exports/characters/rabbit/wait-nw-v1.png",
+      "normalizedSha256": "3587ce59c7ab247973947eead9b8af5834e473b2703c6538fa7e78e5378dd397",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        655,
+        1160.5
+      ],
+      "headWidthSource": 515,
+      "scale": 0.341748,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "뒤에서 팔을 앞으로 모으고 손이 자연스럽게 가려진 자세와 뒤통수를 확인했다.",
+        "remaining": [
+          "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-nw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "be5ac657b420a23afc85ba2f258e9504f468e0f86c0474a462b960f2d51d98e3"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/wait-nw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "19bc34b7e6a58d9d3e6b290471cb878a3dd47f76b0d309b0490d31626dac39b6"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/wait-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/wait-se-v1.png",
+      "sourceSha256": "81a54e0ea8e67ddeb8bd83ae13577dfbe03ac16df7b4d60f60fd6c8488e236f2",
+      "normalized": "assets/design-exports/characters/bear/wait-se-v1.png",
+      "normalizedSha256": "37aafefb9d82f6f55d7f4ffbaf65ca56ea6120df8940ae1bb8742f5402755751",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        659,
+        1147.5
+      ],
+      "headWidthSource": 581,
+      "scale": 0.302926,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "곰의 공통 복장과 얼굴, 손을 모은 대기 자세, 두 신발을 확인했다.",
+        "remaining": [
+          "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "6bd0b1cda2baa40cc88c7e51f1dffd3a5700bd01cae0ed10fbcf82cbe214c513"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "b7825db581e558dec00e768472eea26b90ed572c8a74df7b0a2900be86932e19"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/wait-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/wait-sw-v1.png",
+      "sourceSha256": "f3befa63108b34495ae098a6b4e0cb5c4e250de1085b0adfeda5085439a6dfe9",
+      "normalized": "assets/design-exports/characters/bear/wait-sw-v1.png",
+      "normalizedSha256": "dddcf563902df9810154e24a0681851c23571df23ad6347b47b3cfc1c59f598c",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        618.5,
+        1169
+      ],
+      "headWidthSource": 614,
+      "scale": 0.286645,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "곰의 공통 복장과 얼굴, 손을 모은 대기 자세, 두 신발을 확인했다.",
+        "remaining": [
+          "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "588ff6cdd5d65a6b1c7e50c0c3254e489a6b5c94f68fd4afad33fedbe924fe00"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "33263779f8409f0d4ae856ffb7188b76c513f2d65be096e15a48f9cd30a5ae64"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/wait-ne-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "ne",
+      "source": "assets/design-source/characters/bear/wait-ne-v1.png",
+      "sourceSha256": "fb4d0cede7d43d189bd9b6e61b19313e227794a8ab355916c87c6fc2e432dad5",
+      "normalized": "assets/design-exports/characters/bear/wait-ne-v1.png",
+      "normalizedSha256": "2a04cfde1aab4e50d1e92a1923f203afd1287a44347c8f8ce49281d06aa6b9bb",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        644,
+        1136
+      ],
+      "headWidthSource": 535,
+      "scale": 0.328972,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "곰의 뒤통수·옷과 앞으로 모은 팔, 두 신발을 확인했다.",
+        "remaining": [
+          "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-ne-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "58af43373caef29860514e3978eab05a6a1735669c0793601795942d6f67a500"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-ne-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4bfc23f8a59b2088532364f01098a5eed589de178a68cdb05559b63a326fea38"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/wait-nw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "nw",
+      "source": "assets/design-source/characters/bear/wait-nw-v1.png",
+      "sourceSha256": "471e9a3415f81fa4e1d545c0432b94eb063bb30ceb3242681662b33e3b8615c0",
+      "normalized": "assets/design-exports/characters/bear/wait-nw-v1.png",
+      "normalizedSha256": "385a01b119ac7d699f7943a635edb498cd760414f31cbd7adac42a07118c2772",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        667,
+        1151.5
+      ],
+      "headWidthSource": 589,
+      "scale": 0.298812,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "곰의 뒤통수·옷과 앞으로 모은 팔, 두 신발을 확인했다.",
+        "remaining": [
+          "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+          "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-nw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "c250628ff5362b74bd3e8e58bf76680751197d869679df76722be30ca103bdbb"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/wait-nw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "3819d155ef8cd37b1cc9830d0d766bd8298458e20ebc7a2c0666c2c4574472dc"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/read-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "read",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/read-se-v1.png",
+      "sourceSha256": "3d685e0091aff7cc8a433f16d336ebd04c8ca6d9121bd3294d5e035eaeddee6d",
+      "normalized": "assets/design-exports/characters/rabbit/read-se-v1.png",
+      "normalizedSha256": "76677cf85184b634cc6c3f780defaaf61346b2ce479fe7ac01ac7854afe8c706",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        681,
+        1172
+      ],
+      "headWidthSource": 554,
+      "scale": 0.31769,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/read-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "0a1a3b4f7199dd2403c3da180d345770150e84abf7015f269305c8fa19b3dcad"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/read-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "71cea5d37a052459555a30925ed16f06914964611b6501380bbab8fe2c0bd932"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/read-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "read",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/read-sw-v1.png",
+      "sourceSha256": "df89120a5ae60d48c0d058e5a77c8d16df7f7205958477bbb2a52c1baa9cc971",
+      "normalized": "assets/design-exports/characters/rabbit/read-sw-v1.png",
+      "normalizedSha256": "42f0b419bd6748e4e97ccf9f42c22813f6dad4ca9c061ca96bf6d312cbe682cb",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        536.5,
+        1169.5
+      ],
+      "headWidthSource": 525,
+      "scale": 0.335238,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/read-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "cd29313267d30eed07a4f5f9a3e5eaeef1044cf6605cbbb1b2b85f363a04f866"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/read-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4742e0990fa9f804cd78093bb27ae0f56009c0a2478f7cf0595f2b3b9e4e8cbc"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/type-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "type",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/type-se-v1.png",
+      "sourceSha256": "857223adcf1c15a8485971d37324c451e4efec6dd055f214c591d69f0d4a50e1",
+      "normalized": "assets/design-exports/characters/rabbit/type-se-v1.png",
+      "normalizedSha256": "deee17fb2248200d04b77187f440dde73eef898668a047e086e5a4444a49e3a2",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        738,
+        1187.5
+      ],
+      "headWidthSource": 549,
+      "scale": 0.320583,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/type-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "3a5e9080c129e2283a2b6d9d957bd02811773ac51081f063ac6997c72c85e3dd"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/type-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "dfedf70d23d3e7cfed807953bc63c0d70442583458f72e8e634f09ed64ddbdf1"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/type-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "type",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/type-sw-v1.png",
+      "sourceSha256": "52a56834e750f6f94083340bb5beb3774d0c9b3b56254a90f940bf7f96a6e5a3",
+      "normalized": "assets/design-exports/characters/rabbit/type-sw-v1.png",
+      "normalizedSha256": "e15741c9791b04de01c992eb0d482f9ba6c76402e87d51b78d654d0167eaa379",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        567.5,
+        1158.5
+      ],
+      "headWidthSource": 528,
+      "scale": 0.333333,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/type-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "2a204330c0c5171f0138b46eb1d1a3fd18df518ccb1ebc51da6f137ba4e75ddc"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/type-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4e99e20d08bdf57b83ecfde9671112e3b638f45188bff9ae26a0df4a7c3636cf"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/read-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "read",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/read-se-v1.png",
+      "sourceSha256": "68b7aa34838c4a46be623cde62e53c71c2aeb5ef33ad854d28dd689e628ce33a",
+      "normalized": "assets/design-exports/characters/bear/read-se-v1.png",
+      "normalizedSha256": "3b078b111d705e0e92fa351ddac9f033c53381e516d38d3ec4ffac27f47d8ae8",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        771.5,
+        1144.5
+      ],
+      "headWidthSource": 560,
+      "scale": 0.314286,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/read-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "daf6fea9321f0315139e4c651c37ed15ea03fb0eda69dab2fff9780a7db11639"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/read-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "85f601693c3036d800369379a1c8d211dabb367c13c0c6d2742eaed215a2bcd5"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/read-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "read",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/read-sw-v1.png",
+      "sourceSha256": "363841be45513a8be9a4a4ceb3e99689f049cb506e4e2c85ee4b30c35ac2e647",
+      "normalized": "assets/design-exports/characters/bear/read-sw-v1.png",
+      "normalizedSha256": "aab6cc8b2ee4648402e8c559225862a6de5c3d44440567e24edce288cc92d6a1",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        556.5,
+        1137.5
+      ],
+      "headWidthSource": 540,
+      "scale": 0.325926,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/read-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "f21ff3bbb4fb7fa9ae830c688ed7d1a803870e51bb36056366c128bae8b950cd"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/read-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "f92f2b648b6dbbca8e6d77ab12bd745254d94cdc73c239f10d4d9197248642f0"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/type-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "type",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/type-se-v1.png",
+      "sourceSha256": "172f01a5edee451fd09b38d9e3674ac7eab73ac8c928a3d4241c0841a5122af1",
+      "normalized": "assets/design-exports/characters/bear/type-se-v1.png",
+      "normalizedSha256": "acbbb350dd32ffbfc0d4963d4f408d7a2cac4c48606a215c164717b9a0734298",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        762.5,
+        1141
+      ],
+      "headWidthSource": 571,
+      "scale": 0.308231,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/type-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "481858b3180710ca3d22b5f85b6e484ba996434417fb0f87c1a59e56e6fad236"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/type-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "1255af68f3c809d830607d243293a31565a6e0ce99db08f4c4dcb94884f1e35d"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/type-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "type",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/type-sw-v1.png",
+      "sourceSha256": "36189c026135e4dc32775a66a14876a6f6f43482ca605e2b28ec15de6f5583ac",
+      "normalized": "assets/design-exports/characters/bear/type-sw-v1.png",
+      "normalizedSha256": "2ebcac311a0c31e0a5ea193468cf70d3d57ab93e05e615e6a613d7524c4afcaa",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        556.5,
+        1140
+      ],
+      "headWidthSource": 583,
+      "scale": 0.301887,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+        "remaining": [
+          "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+          "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/type-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "b19cf30fea7ebd2a314571b003bfa0b94bf62302527f18a92550612fe8c5a4fe"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/type-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "aca949d03d83dc029a0230d6b9f7b88ba2aac5525e52c1673c8cf28b5865209d"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/reach-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "reach",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/reach-se-v1.png",
+      "sourceSha256": "a2a0cc6da213e7d106be6b84c03edcef1448538286085b371aae9d893a86bd7f",
+      "normalized": "assets/design-exports/characters/rabbit/reach-se-v1.png",
+      "normalizedSha256": "2e52b1562c4cf16a60797f06a6aad52f82ec57198a150b432f908a2616ef9e5d",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        638,
+        1174
+      ],
+      "headWidthSource": 565,
+      "scale": 0.311504,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "한 손을 앞으로 뻗은 전신과 빈 손을 확인했다.",
+        "remaining": [
+          "책장 높이와 손 접점 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/reach-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "ff2927802bd5419dce8e5fcbf9b85cdc7dc0dd82797110927e71a2d140e84730"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/reach-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4e0a44be3bcd4468b0a6f3a0000c36b56ce4c46bb3fd24b2c520b7a760217d22"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/reach-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "reach",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/reach-sw-v1.png",
+      "sourceSha256": "3c78329be3946d36b587aa8f2f99b767f1150b1f7fc3eb68cf04df19339425e1",
+      "normalized": "assets/design-exports/characters/rabbit/reach-sw-v1.png",
+      "normalizedSha256": "fa637ccedfce721341efc8f8b02bcde4fbf00483b700b0716b88f839b26c2ed9",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        646,
+        1158.5
+      ],
+      "headWidthSource": 540,
+      "scale": 0.325926,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/reach-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "f3eb74d0a2deb6b3277cb3335908355b4b3cb610c1cb20a62775094fd6f56cf6"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/reach-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "e28c251db1ba2c9f5002f13f7990b5fc3adfc00322c0447bbe486f1fe9c478b7"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/note-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "note",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/note-se-v1.png",
+      "sourceSha256": "f59ae033ed1a430e019bc0a73f7723275f723b92051392703b5fc8d4720249cb",
+      "normalized": "assets/design-exports/characters/rabbit/note-se-v1.png",
+      "normalizedSha256": "d3893acb9d9e2e24390484f9727b70fd63d914719fd52a54ab4efca3d640a165",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        673,
+        1163.5
+      ],
+      "headWidthSource": 545,
+      "scale": 0.322936,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "클립보드·연필을 든 양손, 전신·공통 복장을 확인했다. 종이에 문자 대신 선만 있다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/note-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "28122d4c566862d1e618a98d16cd82699d0748b6304e9f655e36506dec407417"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/note-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4ff4590b548f534523e46285ff37c5f4ced0058a5154105b10fbd46801f2463a"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/note-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "note",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/note-sw-v1.png",
+      "sourceSha256": "abdc1d2cf4de00de35628b976b39bee7381ad43802facc76dd9a48b6cd29b248",
+      "normalized": "assets/design-exports/characters/rabbit/note-sw-v1.png",
+      "normalizedSha256": "d55b401ef55a03b99086ddd8c0311c00e33a6668fa2bc18be306dd0c168bbf9c",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        637,
+        1176
+      ],
+      "headWidthSource": 519,
+      "scale": 0.339114,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "클립보드·연필을 든 양손, 전신·공통 복장을 확인했다. 종이에 문자 대신 선만 있다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/note-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "7b7751e6062e5201502a70e3291ab06d88a0999c77959146e358912b98c65dc2"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/note-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "764d06a12b44fdf077484f89ddfec7cfd66ccac2ab0c1e02f0b388bde79b9155"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/input-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "input",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/input-se-v1.png",
+      "sourceSha256": "0d5925ff709667be92acdb4e6e2c758f746fc4e5b6a66304d8e21b396aca8f6a",
+      "normalized": "assets/design-exports/characters/rabbit/input-se-v1.png",
+      "normalizedSha256": "9a3304b3962dac74b030906750be34a49c7499dbb5b5744887a450fc29a17640",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        658.5,
+        1161.5
+      ],
+      "headWidthSource": 549,
+      "scale": 0.320583,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/input-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "5283c3b4dd9f18e06f98ed218f964be19b079d933777118d5fc7c2bfe47362b1"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/input-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "724bb71bb6c4f7b0e94d63c00b2e8538957908b58531307c9f16bd57c20d25f7"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/input-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "input",
+      "direction": "sw",
+      "source": "assets/design-source/characters/rabbit/input-sw-v1.png",
+      "sourceSha256": "80c8fd8375b7ef1d6068ba9d529586968dca3a7b824db3b242171258089b1d69",
+      "normalized": "assets/design-exports/characters/rabbit/input-sw-v1.png",
+      "normalizedSha256": "8bb0b79d1cd75253ea98ee4901e8bc8d50af1960e5bc773352816f71b115c0e4",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        635,
+        1160.5
+      ],
+      "headWidthSource": 543,
+      "scale": 0.324125,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/input-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "0f9f394b71ae858146126102be62597afc9a66e29abaf5553300402223ee7fcb"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/input-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "9f81703f4147c19d0b9eda8b72e43680a77e316dc81a3272e52e77c6b664613b"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/reach-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "reach",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/reach-se-v1.png",
+      "sourceSha256": "8ec1f4fec4b48baacd4a0b4529212e49f1310fa025e3895b1bea9feef16fe0d7",
+      "normalized": "assets/design-exports/characters/bear/reach-se-v1.png",
+      "normalizedSha256": "683f8a9c0da6342ba85528d8c6234ab1e455e7c475611f526111e51f5a574094",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        647,
+        1145
+      ],
+      "headWidthSource": 602,
+      "scale": 0.292359,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/reach-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "b05f0a9eb894279ca6ade8421ef4c73278be2aab37c1e018dc6fa8ec3d22827f"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/reach-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "eda1fd20408040343dca69dce3566bdfcbe26c7fe137c418557032184dd89bd8"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/reach-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "reach",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/reach-sw-v1.png",
+      "sourceSha256": "d254f68143e1fee150a0832ec98ef584908ef4e056fdd51ad2c582cce2913109",
+      "normalized": "assets/design-exports/characters/bear/reach-sw-v1.png",
+      "normalizedSha256": "7912656c05b5f9db3e0290951f427e689857f7122ff45757d332966ebf271a31",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        659.5,
+        1144
+      ],
+      "headWidthSource": 630,
+      "scale": 0.279365,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+          "접점·가림과 연속 애니메이션은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/reach-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "e88fe3aa0279a2011dda616324c5d992ba4833f5cef602078474ba1cc1670ad1"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/reach-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "680dadeca2b3304c5dd3866b16166ccbc6d203592185413d0197aaf49928848a"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/note-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "note",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/note-se-v1.png",
+      "sourceSha256": "39dcd11108f5f838b2701c7ba8bc02a7c90862ab2faf142883aae3429d5e7e61",
+      "normalized": "assets/design-exports/characters/bear/note-se-v1.png",
+      "normalizedSha256": "b9d1f79b5a0ddc597a67463cfbd746a528f8e36aeff35436579e89ed37c6eca2",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        668,
+        1168
+      ],
+      "headWidthSource": 658,
+      "scale": 0.267477,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "클립보드·연필을 든 양손과 전신·공통 복장을 확인했다. 종이에 글자 대신 선이 있다.",
+        "remaining": [
+          "작은 화면의 상태는 텍스트로 함께 설명한다.",
+          "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/note-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "b69f58b4642d4b7d519c2dbb79ab9bdc4b372ee81060bead2daf43395fce8343"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/note-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "70757da7cef3af8a117978ae538cc68a1c44ac522d04bec1624dce6b88a802d5"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/note-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "note",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/note-sw-v1.png",
+      "sourceSha256": "c7243975f6a3384a82d685e39198e6eb1e2e1170d9a1ed92b6bdef32c6e9f3cd",
+      "normalized": "assets/design-exports/characters/bear/note-sw-v1.png",
+      "normalizedSha256": "60cf329f4a38164fe8426a3777f2e36728b30755ba99afa2de889b6fc5a706f4",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        644.5,
+        1154
+      ],
+      "headWidthSource": 603,
+      "scale": 0.291874,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "클립보드·연필을 든 양손과 전신·공통 복장을 확인했다. 종이에 글자 대신 선이 있다.",
+        "remaining": [
+          "작은 화면의 상태는 텍스트로 함께 설명한다.",
+          "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/note-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "c5ea0d0e96939f6053789cafd5a302729e0ac3ec646637ac64ec9c6e0145ac95"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/note-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "a51d2977e5f70b9b31c748b46b8bb61fd89a6395a16169bbf27af918728319bf"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/input-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "input",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/input-se-v1.png",
+      "sourceSha256": "1237259a828aedc439be8fc71b59dc6b2e9700570f739ca7b1edcc4ac8876268",
+      "normalized": "assets/design-exports/characters/bear/input-se-v1.png",
+      "normalizedSha256": "ab577eac99d846e2611501b44a2ed7dc30400684ae32a19329e44410b421d622",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        656.5,
+        1145.5
+      ],
+      "headWidthSource": 613,
+      "scale": 0.287113,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신·얼굴과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면의 상태는 텍스트로 함께 설명한다.",
+          "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/input-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "1a45fcab1da2d7443645981bd999387c8aa90072b12ea32841a76af22086ddca"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/input-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "091a515ceca2369119ac3607bad4461a276bb4d0cab90df2d851889c6c8c066e"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/input-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "input",
+      "direction": "sw",
+      "source": "assets/design-source/characters/bear/input-sw-v1.png",
+      "sourceSha256": "7ec639fab4b10f9240d35fe43c13b5c743c1bd0b3b855550a54a4b8d18691202",
+      "normalized": "assets/design-exports/characters/bear/input-sw-v1.png",
+      "normalizedSha256": "f0f79969fa0972f6cdca96c4dd00b696645f1aa6910f4e6205f1de0ec8d240f1",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        644,
+        1136.5
+      ],
+      "headWidthSource": 596,
+      "scale": 0.295302,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "빈 손 하나를 든 전신·얼굴과 공통 복장을 확인했다.",
+        "remaining": [
+          "작은 화면의 상태는 텍스트로 함께 설명한다.",
+          "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+        ],
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/input-sw-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "e16191a437d111b963d17b0c0526382b481a05c2ea5a7f365432ddb846d5e989"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/input-sw-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "eb45fb8f67b97018601e540303151c18eb6426cc8108aae044c3e71b01ac0c69"
+        }
+      ]
+    },
+    {
+      "key": "furniture/reading-desk-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/reading-desk-v1.png",
+      "sourceSha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22",
+      "normalized": "assets/design-exports/furniture/reading-desk-v1.png",
+      "normalizedSha256": "fbb9bd44acd8a774e4f77cab55c3f987f821813b3146bb70877f5e25bf8ab9b4",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        627.5,
+        1096
+      ],
+      "headWidthSource": null,
+      "scale": 0.57118,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "둥근 오크 상판·다리·빈 작업 면을 확인했다. 뒤쪽 다리 하나는 상판에 가려진다. 바닥·소품은 없다.",
+        "remaining": [
+          "상판·앞 다리 가림층 분리와 좌석 접점 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/reading-desk-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "e2f1f36c9d233b154f159567c55c7e8f20dcea36a1948835e76cf5550da22154"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/reading-desk-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "4ea60c7a18d0a7f055ae6cde1185d96d1b18c93158f97f1a0d63ceea867ec232"
+        }
+      ]
+    },
+    {
+      "key": "furniture/developer-desk-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/developer-desk-v1.png",
+      "sourceSha256": "ca44447e079936c4051afceb55b17e34b77e3c700fe61e43fef5fa3b4a19bf3f",
+      "normalized": "assets/design-exports/furniture/developer-desk-v1.png",
+      "normalizedSha256": "9e44d0a63aeb0b7748fafd6464459969628134483898846bd1fd527cfa5adbc2",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        637.5,
+        1128
+      ],
+      "headWidthSource": null,
+      "scale": 0.555285,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "오크 상판·양쪽 크림 서랍·중앙 무릎 공간·빈 작업 면을 확인했다.",
+        "remaining": [
+          "상판·앞 서랍 가림층 분리와 좌석 접점 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/developer-desk-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "3df39a3c5e7af53b62642cca3e23a3818f8c0612c1e4fd388dbff380e743562e"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/developer-desk-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "766cbdc46205d99d8f2a23c6dca4e8c1a920252080aad9e6eb246629f86e2cb0"
+        }
+      ]
+    },
+    {
+      "key": "furniture/reading-chair-se-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/reading-chair-se-v1.png",
+      "sourceSha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946",
+      "normalized": "assets/design-exports/furniture/reading-chair-se-v1.png",
+      "normalizedSha256": "40b43aa4d9f396cacf45753675d7fc13e7aea07cd81e77dee4d906c5a5c2de65",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        639.5,
+        1108
+      ],
+      "headWidthSource": null,
+      "scale": 0.315081,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "크림 좌판·등받이와 오크 프레임의 앞쪽 3/4 방향을 확인했다.",
+        "remaining": [
+          "앉은 직원과의 좌석 높이·가림 분리 필요.",
+          "동일 3D 모델의 회전 렌더가 아니므로 정확한 형태 연속성은 미검증."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/reading-chair-se-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "5b2804e60b47280118ad6b6813e5b51c4da05565ccc570888b539d68c1730c94"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/reading-chair-se-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "5be418cb4f6dd1bba8de733db4e622636b0fd4f2bdd7562f2533340410a06043"
+        }
+      ]
+    },
+    {
+      "key": "furniture/reading-chair-nw-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/reading-chair-nw-v1.png",
+      "sourceSha256": "9c84b6c041e8804c459d4eab4dc7b9908399359c13f4fac431e84417dece85a1",
+      "normalized": "assets/design-exports/furniture/reading-chair-nw-v1.png",
+      "normalizedSha256": "cc317cdddb005c39d9315f16240289b6f470b50e9a58eea6a2c175021d0bf50f",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        636,
+        1110
+      ],
+      "headWidthSource": null,
+      "scale": 0.278076,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "같은 크림·오크 의자의 뒤쪽 등받이와 좌판이 보이는 방향을 확인했다.",
+        "remaining": [
+          "앉은 직원과의 좌석 높이·가림 분리 필요.",
+          "동일 3D 모델의 회전 렌더가 아니므로 정확한 형태 연속성은 미검증."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/reading-chair-nw-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "48f5123c61d5071f16b94fd4c45d502a656270e53dacc2dd2fe1faaaef736dfd"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/reading-chair-nw-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "dba4c94bffe642e579f90f10e0fdc77cea7a80a485ca2de710e9534a65e1daa1"
+        }
+      ]
+    },
+    {
+      "key": "furniture/task-chair-se-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/task-chair-se-v1.png",
+      "sourceSha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf",
+      "normalized": "assets/design-exports/furniture/task-chair-se-v1.png",
+      "normalizedSha256": "6d4bfbd2b5b0b50d1e7c0c45d755db712d60e2e16e5b55880470b816b4cc008d",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        644.5,
+        1134
+      ],
+      "headWidthSource": null,
+      "scale": 0.443405,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "크림 등받이·팔걸이·청회색 좌판·다섯 갈래 바퀴 받침을 앞쪽 방향에서 확인했다.",
+        "remaining": [
+          "좌석·팔걸이와 캐릭터의 가림 분리·접점 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/task-chair-se-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "604fbd1475855b3b74bb3171928330a9cfc42d64ddb91c7cf3b5797953af5bff"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/task-chair-se-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "08758b6ccef068a63089136a106e7fc7d83131186cb5ac8188df4a676eca63a7"
+        }
+      ]
+    },
+    {
+      "key": "furniture/task-chair-nw-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/task-chair-nw-v1.png",
+      "sourceSha256": "5db64df7c7b20358d58ba1ac38efd6695d61075c425207b540f26590b9be4805",
+      "normalized": "assets/design-exports/furniture/task-chair-nw-v1.png",
+      "normalizedSha256": "e14c8dcac5835d474a730be69d17258df5ff995faa3cd11734679294344e5cfa",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        646,
+        1155
+      ],
+      "headWidthSource": null,
+      "scale": 0.371888,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "크림 등받이·팔걸이·청회색 좌판·다섯 갈래 바퀴 받침을 뒤쪽 방향에서 확인했다.",
+        "remaining": [
+          "좌석·팔걸이와 캐릭터의 가림 분리·접점 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/task-chair-nw-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "6d51e0d766be37e75a9c2beb548714b33851570c1b7eaec295a865e4b6a78930"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/task-chair-nw-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "debcdaa2032e74dde95c6696087763fc196702c39ba9effc4f0304071f899cc1"
+        }
+      ]
+    },
+    {
+      "key": "furniture/low-bookcase-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/low-bookcase-v1.png",
+      "sourceSha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843",
+      "normalized": "assets/design-exports/furniture/low-bookcase-v1.png",
+      "normalizedSha256": "ee15b4e581a1d5e0e98cb2278b328ec2575e46730ec5cc7a8a8a8259508aef06",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        637.5,
+        1109
+      ],
+      "headWidthSource": null,
+      "scale": 0.598345,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        2.4,
+        0.45,
+        0.8
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "오크 낮은 책장·2단 책/바인더·빈 상판과 글자 없는 책등을 확인했다.",
+        "remaining": [
+          "직원 앞을 가리는 영역 분리와 손 접점 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/low-bookcase-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "b50ce4ee5e2c797414081f917d1acfaa03e6cd098aa9917949d7799431bba73c"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/low-bookcase-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "18ac8a6a3bd85470d8c50b9c362033e139b8e2384081ae0c725d9f160957d7e0"
+        }
+      ]
+    },
+    {
+      "key": "furniture/low-cabinet-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/low-cabinet-v1.png",
+      "sourceSha256": "6d34e9995ee026b81f73fdbdd53f6896a6fcc9337a89f73953ef8eb7f97310b2",
+      "normalized": "assets/design-exports/furniture/low-cabinet-v1.png",
+      "normalizedSha256": "e768797c173b893d061dbb230c68934676cfd47789945315dde270ca5b6d0b55",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        636,
+        1086
+      ],
+      "headWidthSource": null,
+      "scale": 0.46903,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        1.5,
+        0.55,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "크림 문 2개·바인더 칸·빈 오크 상판을 확인했다.",
+        "remaining": [
+          "풋프린트·가림 경계 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/low-cabinet-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "7270602366888c5e00f9d3f6a9ebe5536fed9f925d608477104a6b788357e42b"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/low-cabinet-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "84c7b80ae04929c62138320c3f885c5a9e7bece7dad475abf909a7405e993328"
+        }
+      ]
+    },
+    {
+      "key": "furniture/monitor-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/monitor-v1.png",
+      "sourceSha256": "2bae09eb76a80bc987dfa523ebc8b4f6b966019bbe7bcd76f4b4e0a18ff3af0b",
+      "normalized": "assets/design-exports/furniture/monitor-v1.png",
+      "normalizedSha256": "bb58c8708b9458f2dda1b530318ab2a27115651dbdeadd2426babc6efb562eaa",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        635,
+        1117
+      ],
+      "headWidthSource": null,
+      "scale": 0.281072,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.7,
+        0.28,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "청회색 프레임·전체 받침·글자 대신 추상 선/점 화면을 확인했다.",
+        "remaining": [
+          "책상 높이와 사용자/화면 방향을 실제 배치에서 맞춘다."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/monitor-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "b970887c30a888c825db66646dc47f05de0b8875a3bc49a1c95717c90e59cd38"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/monitor-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "319c0c00bc44f1048629eeeb9af6ce3472c2df5f76954a26f55a8861da93674c"
+        }
+      ]
+    },
+    {
+      "key": "furniture/keyboard-mouse-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/keyboard-mouse-v1.png",
+      "sourceSha256": "805aba022b9c5aa0d7fe73e15f80f4f2c10553762da015a6045dcad35d44e652",
+      "normalized": "assets/design-exports/furniture/keyboard-mouse-v1.png",
+      "normalizedSha256": "3dfc3fc170863999a413e699f52afc3ec7ddac760be01a4ac64d84ed7caa415e",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        633.5,
+        1128
+      ],
+      "headWidthSource": null,
+      "scale": 0.20528,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.7,
+        0.35,
+        0.03
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "글자 없는 크림 키보드·마우스와 청회색 매트 한 묶음을 확인했다.",
+        "remaining": [
+          "타이핑 손·상판 높이와 배치 방향 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/keyboard-mouse-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "7e16fbcc1a8cebb7d40cefec51f5d09f6329824cec5072b636d3b84caa7faa86"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/keyboard-mouse-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "c645a313a5f73a81c26970e0233db9f9eb0e8d4b2af7b08fc2a9751d5f67f11c"
+        }
+      ]
+    },
+    {
+      "key": "furniture/desk-lamp-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/desk-lamp-v1.png",
+      "sourceSha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55",
+      "normalized": "assets/design-exports/furniture/desk-lamp-v1.png",
+      "normalizedSha256": "acc8b434b25ed37047b68ecec0476da893255a86b81e644625275a69de425115",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        665,
+        1073
+      ],
+      "headWidthSource": null,
+      "scale": 0.22202,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.35,
+        0.35,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "세이지 색 둥근 갓·곡선 목·원형 받침과 외부 빛 패치 없는 단독 램프를 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/desk-lamp-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "550282023d4d3aeb2e939b0eee452aee089a6d9737d8edda6b455ea6b0e11d62"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/desk-lamp-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "b1a42d74652c5bc4c4c4c894dedc86b47ab0afc279492ca1149de6d42135b6c6"
+        }
+      ]
+    },
+    {
+      "key": "furniture/plant-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/plant-v1.png",
+      "sourceSha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a",
+      "normalized": "assets/design-exports/furniture/plant-v1.png",
+      "normalizedSha256": "9fe206673d8be32e7477ad55d24603baecca75e91c9099e43cdd59b8f9936854",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        646.5,
+        1104
+      ],
+      "headWidthSource": null,
+      "scale": 0.245654,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.4,
+        0.4,
+        0.6
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "넓은 초록 잎·크림 화분과 바닥 없는 전체 실루엣을 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/plant-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "68a654126f9bda7f95296c8800abc4d00b4e2ae75d8bddeb75b2a883c71a96f4"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/plant-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "5561468a0418cee0cf9c6e0807ad1d441d1a1d2acf36bd6c875ea037685caa14"
+        }
+      ]
+    },
+    {
+      "key": "furniture/open-book-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/open-book-v1.png",
+      "sourceSha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+      "normalized": "assets/design-exports/furniture/open-book-v1.png",
+      "normalizedSha256": "3a8da4decf338360f22defac2dc52b9045f551f21dd15a898f48eac3862da2ed",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        637.5,
+        1049
+      ],
+      "headWidthSource": null,
+      "scale": 0.19162,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.55,
+        0.38,
+        0.035
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "펼친 크림 페이지·청회색 표지와 글자 대신 회색 선을 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/open-book-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "6e213e547f188357af6700f4a36064c75cd7271ca143afc854be5227704819b8"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/open-book-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "9eed44788e3c6cc58f18aeb0df1e269a5762a5b7956768c7d1ee0720c9aa9f64"
+        }
+      ]
+    },
+    {
+      "key": "furniture/book-stack-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/book-stack-v1.png",
+      "sourceSha256": "736be4570188569f957676ae21d53d5b0e79ba66685415f2c31fca401d728ad3",
+      "normalized": "assets/design-exports/furniture/book-stack-v1.png",
+      "normalizedSha256": "f5255abe504bb3cf23dfadfed35c9a7ca6edd6ba9eab63b0e30f5c9d6b6590b6",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        641,
+        1043
+      ],
+      "headWidthSource": null,
+      "scale": 0.203296,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.42,
+        0.32,
+        0.14
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "세이지·청회색 닫힌 책 두 권과 크림 페이지 단면을 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/book-stack-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "81d68fc72e34bf235bfc061ff9864f660fa0737f896286174f2f9e536e2a8597"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/book-stack-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "2d13ead89bc9d9ea993d76b526ddacafcc4daf0002d2a4a052a65decbd5126b9"
+        }
+      ]
+    },
+    {
+      "key": "furniture/file-folder-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/file-folder-v1.png",
+      "sourceSha256": "323eb28e3604c2378aab443a13543e0d0f51d34e9bd485bfb19e4c0775cf1ded",
+      "normalized": "assets/design-exports/furniture/file-folder-v1.png",
+      "normalizedSha256": "51b01df09d53d4f91fccb44dddee46f20caeff42c9530eaadc520b282148df63",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        640.5,
+        1023
+      ],
+      "headWidthSource": null,
+      "scale": 0.16505,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.42,
+        0.32,
+        0.025
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "탭이 있는 크림 폴더와 내부 페이지, 글자 없는 표면을 확인했다.",
+        "remaining": [
+          "상판 위치와 앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/file-folder-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "f0d8abf8d65ca47f823ef29dea6c10521e28c257cdafb67c59f08746a86efc0f"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/file-folder-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "22e4d3b40f224760a7c1aefb92562a04a8944612c32110e89975a6743dfb49da"
+        }
+      ]
+    },
+    {
+      "key": "furniture/ivory-rug-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/ivory-rug-v1.png",
+      "sourceSha256": "ca760ab5e95edefe2109554487d59f2d707edcb2cba39829a9a9af1965e2d058",
+      "normalized": "assets/design-exports/furniture/ivory-rug-v1.png",
+      "normalizedSha256": "aa0f82991d362be5f89b8b49ff929c0753ee5646a2e23612cf2632cd386e28df",
+      "frame": [
+        2048,
+        2048
+      ],
+      "pivot": [
+        1024,
+        1792
+      ],
+      "sourceAnchor": [
+        634.5,
+        1051
+      ],
+      "headWidthSource": null,
+      "scale": 0.875632,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        2.7,
+        2,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "얇고 둥근 직사각형 아이보리 러그·작은 직조 무늬·바닥 없는 투명 외곽을 확인했다.",
+        "remaining": [
+          "바닥의 투영 축과 위치를 실제 장면에서 맞춘다."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/ivory-rug-v1@1x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "f5c2dc4d310a1146251eef0313e2a64f2c277bd6f4e883cec4ad4ff83ecddc94"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/ivory-rug-v1@2x.png",
+          "width": 1024,
+          "height": 1024,
+          "pivot": [
+            512,
+            896
+          ],
+          "sha256": "401aa44153e8f63d8ea5fe4880de8eaaf0a4f93c4a65b9452d2945f690f4efef"
+        }
+      ]
+    },
+    {
+      "key": "architecture/oak-floor-v1",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/oak-floor-v1.png",
+      "sourceSha256": "b34b23cb5ae69b9643e8c817af03e19b00d4c174c48e593301771e8cf1a48eac",
+      "normalized": "assets/design-exports/architecture/oak-floor-v1.png",
+      "normalizedSha256": "c4af8d0443fe321858d62f7c65177041957bc738e28a4475ee5e9c0b9864a81f",
+      "frame": [
+        2048,
+        2048
+      ],
+      "pivot": [
+        1024,
+        1792
+      ],
+      "sourceAnchor": [
+        626.5,
+        1051
+      ],
+      "headWidthSource": null,
+      "scale": 1.480484,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        4,
+        4,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "오크 널판 모듈·다이아몬드 외곽과 투명 배경을 확인했다. 얇은 앞면 단면이 남아 있다.",
+        "remaining": [
+          "이음매 없는 반복 타일은 아니다. 모듈 연결 시 단면/경계와 투영 축을 보정한다."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/oak-floor-v1@1x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "f4e18c14fcb01da446cad63a3f3b9e83bf9a9c3d7f587d8870ec576693856de2"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/oak-floor-v1@2x.png",
+          "width": 1024,
+          "height": 1024,
+          "pivot": [
+            512,
+            896
+          ],
+          "sha256": "7b12641a06a8cc33f089f47abf738f9454f0fb8ec3f247b758ce646ef91358c1"
+        }
+      ]
+    },
+    {
+      "key": "architecture/oak-doorframe-v1",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/oak-doorframe-v1.png",
+      "sourceSha256": "73fdc47f4f6448c6603b96979cdb60c22ec1701566c63a87f6833aca851f6d53",
+      "normalized": "assets/design-exports/architecture/oak-doorframe-v1.png",
+      "normalizedSha256": "12c8af5ea6ccce63d309958af4e0f32b36851ae219eb7b17a74b0733305f3942",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        626.5,
+        1130
+      ],
+      "headWidthSource": null,
+      "scale": 0.354619,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        1.2,
+        0.15,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "두 오크 기둥·상부 보·투명한 출입구를 확인했다. 기둥에 크림 장식 면이 있다.",
+        "remaining": [
+          "통과 폭·충돌 영역·직원과의 가림 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/oak-doorframe-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "5140fd449899b6b792079c87ab4bfb80b4b25f8fb4a05d986eab69fa583d33c3"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/oak-doorframe-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "305520eda3568889b13dcc5b06ff5917446bb793a58a89ddb171341d6ed1da15"
+        }
+      ]
+    },
+    {
+      "key": "architecture/cream-wall-left-v2",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/cream-wall-left-v2.png",
+      "sourceSha256": "4cc262132fe7b45ed1939ef8d828abeb0af359825be8b4abcee805004d3ef4da",
+      "normalized": "assets/design-exports/architecture/cream-wall-left-v2.png",
+      "normalizedSha256": "3c7c8b7c3d60e492159bdf5a54335f2ba206231bf11599d7af02bb6a3076ecac",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        643.5,
+        1139
+      ],
+      "headWidthSource": null,
+      "scale": 0.783374,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        4,
+        0.12,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "위쪽 오른쪽으로 올라가는 벽과 오크 걸레받이를 확인했다. v1의 넓은 빛 번짐이 사라졌다.",
+        "remaining": [
+          "벽 이음매·높이와 가림 영역 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-left-v2@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "acc823981aed57244feeeda144e8c18ef61799f5dee236f19b43ce5575e97f98"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-left-v2@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "6e48547f4a968d280d6f8d367a091414345dfe72687c81c21840f22c78873893"
+        }
+      ]
+    },
+    {
+      "key": "architecture/cream-wall-right-v2",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/cream-wall-right-v2.png",
+      "sourceSha256": "8a34b5766fac3eed1c1b09a6a535864e5f8e3e835da3828c80944c61ed9e1f25",
+      "normalized": "assets/design-exports/architecture/cream-wall-right-v2.png",
+      "normalizedSha256": "9ad21c48e5b78a06a206f91b97a4e4bf1f780d9fdf0e1fc60623d5518f2fc668",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        629,
+        1181
+      ],
+      "headWidthSource": null,
+      "scale": 0.819206,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.12,
+        4,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "위쪽 왼쪽에서 아래쪽 오른쪽으로 내려가는 벽과 오크 걸레받이를 확인했다. 왼쪽 벽과 반대 축이고 넓은 빛 번짐이 없다.",
+        "remaining": [
+          "벽 이음매·높이와 가림 영역 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-right-v2@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "f043d2f839189d603e68a323763066cbede603033007911546383229d42a147f"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-right-v2@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "246b711f040e3a79f78fb0cca55c90ad4d9613d6fdd963545d013cb83346ccf5"
+        }
+      ]
+    }
+  ]
+}
