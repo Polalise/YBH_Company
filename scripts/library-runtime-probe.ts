@@ -1,0 +1,38 @@
+// Isolated browser fixture server: real production HTTP/SSE handler and built UI.
+// Never starts a collector, opens an Office DB, or adds fixtures to production code.
+import http from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import type {Session,Snapshot} from '../shared/contracts.ts';
+import {createRequestHandler,createBroadcast} from '../server/http.ts';
+import {speciesForSession,runtimeSpecies} from '../src/office/runtime.ts';
+const port=Number(process.env.OFFICE_PORT||4316);
+if(port===4310)throw Error('Do not use the operation port');
+const now=()=>new Date().toISOString();
+const ids=runtimeSpecies.map(species=>{for(let i=0;i<100;i++){const id=`fixture-${species}-${i}`;if(speciesForSession(id)===species)return id;}throw Error('No fixture ID');});
+function make(id:string,activity:Session['activity']='reading',projectId='probe'):Session{return{id,provider:'codex',projectId,checkout:'F:/example-only',version:'fixture',phase:'active',activity,summary:'검증 예시',lastEventAt:now(),lastObservedAt:now(),activeTools:{reading:'reading'},title:`검증 예시 ${speciesForSession(id)}`};}
+const initial=()=>({workspaceRoot:'F:/example-only',projects:[{id:'probe',name:'검증 예시 · 실제 세션 아님',root:'F:/example-only',floor:1,enabled:true,color:'#336ab1',exists:true,sessionCount:4},{id:'other',name:'다른 예시 프로젝트',root:'F:/other-example',floor:2,enabled:true,color:'#4b896c',exists:true,sessionCount:0}],sessions:ids.map(id=>make(id)),events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',lastPollAt:now(),files:4,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'isolated fixture'},board:{tasks:[],collaborations:[],revision:0}} as Snapshot);
+let state=initial();const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
+const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:()=>[],clients});
+const server=http.createServer(async(req,res)=>{
+  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+  if(url.pathname==='/__probe/scenario'){
+    const action=url.searchParams.get('name');
+    if(action==='reset')state=initial();
+    else if(action==='reverse')state.sessions.reverse();
+    else if(action==='empty')state.sessions=[];
+    else if(action==='overflow')state.sessions.push(make('fixture-overflow'));
+    else if(action==='move')state.sessions[0]={...state.sessions[0],activity:'editing',activeTools:{editing:'editing'}};
+    else if(action==='processing')state.sessions[0]={...state.sessions[0],activeTools:{}};
+    else if(action==='returned')state.sessions[0]={...state.sessions[0],phase:'returned',activeTools:{}};
+    else if(action==='other-project')state.sessions[1]={...state.sessions[1],projectId:'other'};
+    state.lastSeq++;state.observer.lastPollAt=now();broadcast();
+    res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({ids,state:state.sessions.map(s=>({id:s.id,activity:s.activity,phase:s.phase}))}));return;
+  }
+  await handler(req,res);
+});
+await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
+await fs.mkdir('output/library-runtime',{recursive:true});await fs.writeFile('output/library-runtime/fixture.json',JSON.stringify({port,ids,species:runtimeSpecies},null,2));
+console.log(`Isolated built-app fixture at http://127.0.0.1:${port}`);
+const stop=()=>{for(const res of clients)res.end();server.close();server.closeAllConnections();};
+process.on('SIGINT',stop);process.on('SIGTERM',stop);

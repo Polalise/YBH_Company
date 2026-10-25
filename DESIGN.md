@@ -282,6 +282,8 @@ Manual forms remain inline on white surfaces. Inputs, selects, and resizable tex
 
 ### Isometric Office
 
+The runtime library extension is recorded in `src/office/DESIGN.md` and `src/office/.impeccable/design.json`. It adds a warm cream-and-oak raster library and static southeast-standing cat, dog, bear, and rabbit sprites. Species is deterministic by actual session ID; the focused library retains at most four eligible records with selection priority. It fits the whole room on mobile and places the selected-session DOM caption below Canvas. Sprite pose and decorative motion never establish execution, attendance, or task completion; preserve original sources and species-compatible scale. These scoped runtime rules extend the existing room system; the root palette and unrelated components retain their established authority.
+
 The ten rooms are 자료실, 기획실, 서버실, 개발실, 정보검색실, 검사실, 실험실, 제작 스튜디오, 공동 미팅룸, and 사용자 자리. Shelving, planning notes, server racks, generic work desks, review magnifier, paired test monitors, studio samples, and a shared meeting table identify their purpose. Unknown activity uses the neutral corridor in the full view. Selected actors add a blue grounding ring and short session/activity or 수동 지정 label. Shirt colors distinguish figures and do not assert roles.
 
 Room placement expresses work purpose separately from observed tool activity and runtime phase. Explicit test and static-check commands can supply the last observed purpose; manual cards can supply a clearly labeled placement. Neither creates attendance or changes runtime evidence. The HTML room guide keeps full names, descriptions, and the manual review-connection count visible outside Canvas; the meeting count explicitly says 실시간 참석 미확인.

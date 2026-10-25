@@ -1,0 +1,26 @@
+import type {Sprite,AssetBatch} from './assets.ts';
+import type {Point,Rect} from './geometry.ts';
+import {COS30,project} from './geometry.ts';
+export function drawSprite(ctx:CanvasRenderingContext2D,s:Sprite,at:Point,unit:number):Rect{
+  const factor=unit/(s.resolution==='1x'?64:128),r=s.crop,b=s.asset.bounds,p=s.asset.pivot;
+  ctx.drawImage(s.image,r.x,r.y,r.w,r.h,at.x-s.pivot[0]*factor,at.y-s.pivot[1]*factor,r.w*factor,r.h*factor);
+  return {x:at.x+(b.left-p[0])*unit/256,y:at.y+(b.top-p[1])*unit/256,width:b.width*unit/256,height:b.height*unit/256};
+}
+function tight(ctx:CanvasRenderingContext2D,s:Sprite,rect:Rect){
+  const d=s.resolution==='1x'?4:2,b=s.asset.bounds;
+  ctx.drawImage(s.image,s.crop.x+b.left/d,s.crop.y+b.top/d,b.width/d,b.height/d,rect.x,rect.y,rect.width,rect.height);
+}
+// Production-safe standing layout. No unapproved seating mask is used here.
+export function drawLibraryRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:Point,unit:number):boolean{
+  const keys=['architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'];
+  if(keys.some(k=>!batch.sprites.has(k)))return false;
+  tight(ctx,batch.sprites.get(keys[0])!,{x:origin.x-4*COS30*unit,y:origin.y,width:8*COS30*unit,height:4*unit});
+  for(const [i,x]of [[1,origin.x-4*COS30*unit],[2,origin.x]])tight(ctx,batch.sprites.get(keys[i])!,{x,y:origin.y-.9*unit,width:4*COS30*unit,height:2.9*unit});
+  const p=(x:number,y:number)=>{const q=project({x,y},unit);return{x:origin.x+q.x,y:origin.y+q.y};};
+  const draw=(name:string,at:Point)=>{const sprite=batch.sprites.get('furniture/'+name+'-v1');if(sprite)drawSprite(ctx,sprite,at,unit);};
+  draw('low-bookcase',p(.7,3.1));draw('plant',p(3.6,.8));
+  const desk=p(3,2.2),k=unit/64;
+  draw('reading-chair-se',{x:desk.x-48*k,y:desk.y-53*k});draw('reading-desk',desk);
+  draw('desk-lamp',{x:desk.x+20*k,y:desk.y-88*k});draw('open-book',{x:desk.x-25*k,y:desk.y-70*k});
+  return true;
+}

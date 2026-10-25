@@ -1,0 +1,77 @@
+{
+  "date": "2026-10-25",
+  "branch": "codex/34-library-runtime",
+  "automated": {
+    "tests": 99,
+    "failed": 0,
+    "typecheck": true,
+    "productionBuild": true,
+    "baseAssetCount": 56,
+    "runtimeAssetCount": 13
+  },
+  "browser": {
+    "scope": "built production entry and HTTP/SSE handler with isolated fixtures",
+    "checks": [
+      {
+        "reducedStatic": {
+          "count": 178,
+          "left": 218,
+          "top": 93,
+          "right": 659,
+          "bottom": 403,
+          "maxDelta": 1,
+          "reduced": true
+        },
+        "channelTolerance": 1
+      },
+      "4 species; Canvas/list/inspector selection; ID stability across SSE ordering, search and project filtering; 4-place focus",
+      "observable processing, disconnected-unconfirmed and returned states; reconnect preserves real records",
+      "partial image404 fallback/retry without losing session records",
+      {
+        "mobile": {
+          "page": 390,
+          "viewport": 390,
+          "canvas": 716,
+          "css": 358,
+          "scroll": 0
+        },
+        "mobileHashes": [
+          1925468234,
+          1363637229
+        ],
+        "emptyNoDemo": true
+      }
+    ],
+    "screens": [
+      "overview",
+      "library/4species",
+      "mobile/DPR2"
+    ],
+    "errors": []
+  },
+  "actualCollectorSmoke": {
+    "port": 4319,
+    "temporaryDatabase": true,
+    "readOnlyUI": true,
+    "recordCount": 63,
+    "selectedSpecies": "rabbit",
+    "assetStatus": "ready",
+    "libraryFocus": true,
+    "inspector": true,
+    "syntheticRoutes": false,
+    "rawRecordsStoredInReport": false
+  },
+  "limitations": [
+    "standing-SE only",
+    "no general seating or furniture occlusion pass",
+    "no directional walking animation",
+    "Chromium only",
+    "mobile hashes are observations, not a static-identity assertion"
+  ],
+  "screenshots": {
+    "desktop": "runtime/desktop.png",
+    "library": "runtime/library.png",
+    "mobile": "runtime/mobile.png",
+    "mobileCapture": "office-section crop at 390 CSS px, DPR2"
+  }
+}
