@@ -1,0 +1,84 @@
+# YBH WORKS 디자인 시안 통합 목록
+
+관리 위치: **`docs/design/`**. 갱신일: 2026-10-25.
+
+디자인 시안 **18장**과 각 이미지의 **원본 생성 프롬프트 18개**를 이 폴더 바로 아래에서 관리한다. 캐릭터 비교표 4장(동물 16종), 공간·배치 시안 14장이다. 아래 이미지 이름을 누르면 원본 PNG가 열린다.
+
+## 전체 목록
+
+| 구분 | 시안 PNG | 원본 생성 프롬프트 |
+| --- | --- | --- |
+| 캐릭터 | [고양이·강아지·곰·토끼](animal-employees-comparison-v1.png) | [프롬프트](animal-employees-comparison-v1-prompt.txt) |
+| 캐릭터 | [펭귄·여우·늑대·호랑이](animal-employees-penguin-fox-wolf-tiger-v1.png) | [프롬프트](animal-employees-penguin-fox-wolf-tiger-v1-prompt.txt) |
+| 캐릭터 | [레서판다·햄스터·사슴·양](animal-employees-red-panda-hamster-deer-sheep-v1.png) | [프롬프트](animal-employees-red-panda-hamster-deer-sheep-v1-prompt.txt) |
+| 캐릭터 | [돼지·고슴도치·수달·너구리](animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png) | [프롬프트](animal-employees-pig-hedgehog-otter-raccoon-dog-v1-prompt.txt) |
+| 기본 공간 | [자료실](library-room-concept-v1.png) | [프롬프트](library-room-concept-v1-prompt.txt) |
+| 기본 공간 | [회의실 1안](meeting-room-concept-v1.png) | [프롬프트](meeting-room-concept-v1-prompt.txt) |
+| 기본 공간 | [서버실](server-room-concept-v1.png) | [프롬프트](server-room-concept-v1-prompt.txt) |
+| 기본 공간 | [개발실](development-room-concept-v1.png) | [프롬프트](development-room-concept-v1-prompt.txt) |
+| 기본 공간 | [정보검색실](information-search-room-concept-v1.png) | [프롬프트](information-search-room-concept-v1-prompt.txt) |
+| 기본 공간 | [회의실 2안](meeting-room-concept-v2.png) | [프롬프트](meeting-room-concept-v2-prompt.txt) |
+| 확장 공간 | [사용자 자리·브리핑석](01-user-briefing.png) | [프롬프트](01-user-briefing-prompt.txt) |
+| 배치 | [전체 층 배치](02-floor-layout.png) | [프롬프트](02-floor-layout-prompt.txt) |
+| 확장 공간 | [검사실](03-inspection-room.png) | [프롬프트](03-inspection-room-prompt.txt) |
+| 확장 공간 | [실험실](04-testing-room.png) | [프롬프트](04-testing-room-prompt.txt) |
+| 확장 공간 | [공동 미팅룸](05-shared-review-room.png) | [프롬프트](05-shared-review-room-prompt.txt) |
+| 확장 공간 | [제작 스튜디오](06-production-studio.png) | [프롬프트](06-production-studio-prompt.txt) |
+| 확장 공간 | [휴게실](07-break-lounge.png) | [프롬프트](07-break-lounge-prompt.txt) |
+| 확장 공간 | [충전실](08-quota-waiting-lounge.png) | [프롬프트](08-quota-waiting-lounge-prompt.txt) |
+
+## 한눈에 보기
+
+### 캐릭터
+
+| 시안 | 미리보기 |
+| --- | --- |
+| [고양이·강아지·곰·토끼](animal-employees-comparison-v1.png) | ![고양이·강아지·곰·토끼](animal-employees-comparison-v1.png) |
+| [펭귄·여우·늑대·호랑이](animal-employees-penguin-fox-wolf-tiger-v1.png) | ![펭귄·여우·늑대·호랑이](animal-employees-penguin-fox-wolf-tiger-v1.png) |
+| [레서판다·햄스터·사슴·양](animal-employees-red-panda-hamster-deer-sheep-v1.png) | ![레서판다·햄스터·사슴·양](animal-employees-red-panda-hamster-deer-sheep-v1.png) |
+| [돼지·고슴도치·수달·너구리](animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png) | ![돼지·고슴도치·수달·너구리](animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png) |
+
+### 기본 공간
+
+| 시안 | 미리보기 |
+| --- | --- |
+| [자료실](library-room-concept-v1.png) | ![자료실](library-room-concept-v1.png) |
+| [회의실 1안](meeting-room-concept-v1.png) | ![회의실 1안](meeting-room-concept-v1.png) |
+| [서버실](server-room-concept-v1.png) | ![서버실](server-room-concept-v1.png) |
+| [개발실](development-room-concept-v1.png) | ![개발실](development-room-concept-v1.png) |
+| [정보검색실](information-search-room-concept-v1.png) | ![정보검색실](information-search-room-concept-v1.png) |
+| [회의실 2안](meeting-room-concept-v2.png) | ![회의실 2안](meeting-room-concept-v2.png) |
+
+### 확장 공간
+
+| 시안 | 미리보기 |
+| --- | --- |
+| [사용자 자리·브리핑석](01-user-briefing.png) | ![사용자 자리·브리핑석](01-user-briefing.png) |
+| [검사실](03-inspection-room.png) | ![검사실](03-inspection-room.png) |
+| [실험실](04-testing-room.png) | ![실험실](04-testing-room.png) |
+| [공동 미팅룸](05-shared-review-room.png) | ![공동 미팅룸](05-shared-review-room.png) |
+| [제작 스튜디오](06-production-studio.png) | ![제작 스튜디오](06-production-studio.png) |
+| [휴게실](07-break-lounge.png) | ![휴게실](07-break-lounge.png) |
+| [충전실](08-quota-waiting-lounge.png) | ![충전실](08-quota-waiting-lounge.png) |
+
+### 배치
+
+| 시안 | 미리보기 |
+| --- | --- |
+| [전체 층 배치](02-floor-layout.png) | ![전체 층 배치](02-floor-layout.png) |
+
+## 관리 규칙
+
+- 새 시안과 프롬프트도 이 폴더에 함께 저장하고 위 목록을 갱신한다. `output/design`과 도구의 생성 원본 폴더는 통합 이전 복사본·백업의 위치다. 이후 관리 기준은 이 폴더다.
+- 같은 시안의 변경안은 `-v2`, `-v3`처럼 별도 파일로 남긴다. 시안 검토만으로 확정 디자인·구현 완료를 선언하지 않는다.
+- PNG와 같은 이름의 `-prompt.txt`를 함께 보존한다. 이미지 편집이 포함된 경우 후속 편집 프롬프트도 그 파일에 기록한다.
+- [manifest.json](manifest.json)은 18개 이미지의 SHA-256과 통합 전 출처를 기록한다. 이미지가 추가·변경되면 함께 갱신한다.
+- 시안·목록·프롬프트는 Git으로 관리한다. 다른 PC에서도 이 저장소의 `docs/design`만 확인하면 된다.
+
+## 통합·검토 기록
+
+- 기존 `output/design`의 초기 8장을 복사했고, 생성 원본 폴더에만 남아 있던 정보검색실·회의실 2안을 추가했다. 마지막 두 장의 원본 생성 프롬프트는 같은 채팅의 로컬 실행 기록에서 복구했다. 이미지와 프롬프트를 새로 생성하지 않았다.
+- 기존 `2026-10-23-room-concepts`에 있던 PNG·프롬프트 8쌍은 이 폴더로 옮겼다. [당시 제작 묶음의 설명](2026-10-23-room-concepts/README.md)은 유지하고 새 이미지 위치로 링크를 갱신했다.
+- 기존 `output/design`과 생성 원본 폴더의 백업은 보존했다. 통합본 이미지의 바이트가 각 원본과 일치하는지 SHA-256으로 확인했다.
+- 내장 이미지 생성 도구로 제작한 시각 검토용 이미지다. 직원·화면·상태는 예시이며 실제 활동·자동 재개·검증 성공의 근거가 아니다. 작은 화면 가독성·정확한 치수·충돌·동선은 앱 적용 단계에서 별도 확인한다.
+- 전체 층 배치는 개념도이고 축소된 소품은 개별 공간 시안과 다를 수 있다. 실제 적용은 개별 시안과 상태 계약을 함께 검토한다.
