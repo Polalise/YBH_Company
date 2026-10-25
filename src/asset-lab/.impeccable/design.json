@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-25T10:52:29.938Z",
+  "title": "Design System: DevSpace Office Asset Lab",
+  "extensions": {
+"colorMeta": {
+  "workspace": {
+    "role": "neutral",
+    "displayName": "Workspace",
+    "tonalRamp": [
+      "oklch(15% 0.0069 247.90)",
+      "oklch(26% 0.0069 247.90)",
+      "oklch(38% 0.0069 247.90)",
+      "oklch(49% 0.0069 247.90)",
+      "oklch(61% 0.0069 247.90)",
+      "oklch(72% 0.0069 247.90)",
+      "oklch(84% 0.0069 247.90)",
+      "oklch(95% 0.0069 247.90)"
+    ]
+  },
+  "panel": {
+    "role": "neutral",
+    "displayName": "Panel",
+    "tonalRamp": [
+      "oklch(15% 0.0000 89.88)",
+      "oklch(26% 0.0000 89.88)",
+      "oklch(38% 0.0000 89.88)",
+      "oklch(49% 0.0000 89.88)",
+      "oklch(61% 0.0000 89.88)",
+      "oklch(72% 0.0000 89.88)",
+      "oklch(84% 0.0000 89.88)",
+      "oklch(95% 0.0000 89.88)"
+    ]
+  },
+  "ink": {
+    "role": "neutral",
+    "displayName": "Ink",
+    "tonalRamp": [
+      "oklch(15% 0.0360 253.68)",
+      "oklch(26% 0.0360 253.68)",
+      "oklch(38% 0.0360 253.68)",
+      "oklch(49% 0.0360 253.68)",
+      "oklch(61% 0.0360 253.68)",
+      "oklch(72% 0.0360 253.68)",
+      "oklch(84% 0.0360 253.68)",
+      "oklch(95% 0.0360 253.68)"
+    ]
+  },
+  "muted": {
+    "role": "neutral",
+    "displayName": "Muted",
+    "tonalRamp": [
+      "oklch(15% 0.0327 251.70)",
+      "oklch(26% 0.0327 251.70)",
+      "oklch(38% 0.0327 251.70)",
+      "oklch(49% 0.0327 251.70)",
+      "oklch(61% 0.0327 251.70)",
+      "oklch(72% 0.0327 251.70)",
+      "oklch(84% 0.0327 251.70)",
+      "oklch(95% 0.0327 251.70)"
+    ]
+  },
+  "line": {
+    "role": "neutral",
+    "displayName": "Line",
+    "tonalRamp": [
+      "oklch(15% 0.0151 251.17)",
+      "oklch(26% 0.0151 251.17)",
+      "oklch(38% 0.0151 251.17)",
+      "oklch(49% 0.0151 251.17)",
+      "oklch(61% 0.0151 251.17)",
+      "oklch(72% 0.0151 251.17)",
+      "oklch(84% 0.0151 251.17)",
+      "oklch(95% 0.0151 251.17)"
+    ]
+  },
+  "accent": {
+    "role": "primary",
+    "displayName": "Accent",
+    "tonalRamp": [
+      "oklch(15% 0.1266 255.91)",
+      "oklch(26% 0.1266 255.91)",
+      "oklch(38% 0.1266 255.91)",
+      "oklch(49% 0.1266 255.91)",
+      "oklch(61% 0.1266 255.91)",
+      "oklch(72% 0.1266 255.91)",
+      "oklch(84% 0.1266 255.91)",
+      "oklch(95% 0.1266 255.91)"
+    ]
+  },
+  "hover": {
+    "role": "neutral",
+    "displayName": "Hover",
+    "tonalRamp": [
+      "oklch(15% 0.0114 252.09)",
+      "oklch(26% 0.0114 252.09)",
+      "oklch(38% 0.0114 252.09)",
+      "oklch(49% 0.0114 252.09)",
+      "oklch(61% 0.0114 252.09)",
+      "oklch(72% 0.0114 252.09)",
+      "oklch(84% 0.0114 252.09)",
+      "oklch(95% 0.0114 252.09)"
+    ]
+  },
+  "selected": {
+    "role": "primary",
+    "displayName": "Selected",
+    "tonalRamp": [
+      "oklch(15% 0.0177 253.34)",
+      "oklch(26% 0.0177 253.34)",
+      "oklch(38% 0.0177 253.34)",
+      "oklch(49% 0.0177 253.34)",
+      "oklch(61% 0.0177 253.34)",
+      "oklch(72% 0.0177 253.34)",
+      "oklch(84% 0.0177 253.34)",
+      "oklch(95% 0.0177 253.34)"
+    ]
+  },
+  "selected-ink": {
+    "role": "primary",
+    "displayName": "Selected Ink",
+    "tonalRamp": [
+      "oklch(15% 0.0956 255.33)",
+      "oklch(26% 0.0956 255.33)",
+      "oklch(38% 0.0956 255.33)",
+      "oklch(49% 0.0956 255.33)",
+      "oklch(61% 0.0956 255.33)",
+      "oklch(72% 0.0956 255.33)",
+      "oklch(84% 0.0956 255.33)",
+      "oklch(95% 0.0956 255.33)"
+    ]
+  },
+  "selected-line": {
+    "role": "primary",
+    "displayName": "Selected Line",
+    "tonalRamp": [
+      "oklch(15% 0.0703 255.58)",
+      "oklch(26% 0.0703 255.58)",
+      "oklch(38% 0.0703 255.58)",
+      "oklch(49% 0.0703 255.58)",
+      "oklch(61% 0.0703 255.58)",
+      "oklch(72% 0.0703 255.58)",
+      "oklch(84% 0.0703 255.58)",
+      "oklch(95% 0.0703 255.58)"
+    ]
+  },
+  "action-hover": {
+    "role": "primary",
+    "displayName": "Action Hover",
+    "tonalRamp": [
+      "oklch(15% 0.1179 254.88)",
+      "oklch(26% 0.1179 254.88)",
+      "oklch(38% 0.1179 254.88)",
+      "oklch(49% 0.1179 254.88)",
+      "oklch(61% 0.1179 254.88)",
+      "oklch(72% 0.1179 254.88)",
+      "oklch(84% 0.1179 254.88)",
+      "oklch(95% 0.1179 254.88)"
+    ]
+  },
+  "focus": {
+    "role": "neutral",
+    "displayName": "Focus",
+    "tonalRamp": [
+      "oklch(15% 0.1116 255.03)",
+      "oklch(26% 0.1116 255.03)",
+      "oklch(38% 0.1116 255.03)",
+      "oklch(49% 0.1116 255.03)",
+      "oklch(61% 0.1116 255.03)",
+      "oklch(72% 0.1116 255.03)",
+      "oklch(84% 0.1116 255.03)",
+      "oklch(95% 0.1116 255.03)"
+    ]
+  },
+  "warning": {
+    "role": "neutral",
+    "displayName": "Warning",
+    "tonalRamp": [
+      "oklch(15% 0.0328 83.71)",
+      "oklch(26% 0.0328 83.71)",
+      "oklch(38% 0.0328 83.71)",
+      "oklch(49% 0.0328 83.71)",
+      "oklch(61% 0.0328 83.71)",
+      "oklch(72% 0.0328 83.71)",
+      "oklch(84% 0.0328 83.71)",
+      "oklch(95% 0.0328 83.71)"
+    ]
+  },
+  "warning-ink": {
+    "role": "neutral",
+    "displayName": "Warning Ink",
+    "tonalRamp": [
+      "oklch(15% 0.0811 71.94)",
+      "oklch(26% 0.0811 71.94)",
+      "oklch(38% 0.0811 71.94)",
+      "oklch(49% 0.0811 71.94)",
+      "oklch(61% 0.0811 71.94)",
+      "oklch(72% 0.0811 71.94)",
+      "oklch(84% 0.0811 71.94)",
+      "oklch(95% 0.0811 71.94)"
+    ]
+  }
+},
+    "breakpoints": [
+      {
+        "name": "stack-inspector",
+        "value": "1000px"
+      },
+      {
+        "name": "compact",
+        "value": "600px"
+      }
+    ],
+    "motion": [],
+    "shadows": []
+  },
+  "components": [
+    {
+      "name": "Neutral Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Recovery or placement action.",
+      "html": "<button class=\"ds-neutral\">정상 에셋 다시 불러오기</button>",
+      "css": ".ds-neutral{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.6;min-height:44px;border:1px solid #d5dde6;border-radius:6px;background:#fff;color:#243243;padding:8px 13px;cursor:pointer}.ds-neutral:hover{background:#edf3fa}.ds-neutral:focus-visible{outline:3px solid #6598d9;outline-offset:3px}"
+    },
+    {
+      "name": "Audit Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Audit the current-resolution asset catalog.",
+      "html": "<button class=\"ds-audit\">전체 56개 로딩 검사</button>",
+      "css": ".ds-audit{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.6;min-height:44px;border:1px solid #d5dde6;border-radius:6px;background:#fff;color:#243243;padding:8px 13px;background:#336ab1;color:#fff;border-color:#336ab1;cursor:pointer}.ds-audit:hover{background:#285d9d}.ds-audit:focus-visible{outline:3px solid #6598d9;outline-offset:3px}.ds-audit:disabled{opacity:.6;cursor:wait}"
+    },
+    {
+      "name": "Case Navigation",
+      "kind": "nav",
+      "refersTo": "button-selected",
+      "description": "Three independent tests, with explicit pressed state.",
+      "html": "<nav class=\"ds-cases\" aria-label=\"검증 경우\"><button aria-pressed=\"true\">캐릭터</button><button aria-pressed=\"false\">공간</button><button aria-pressed=\"false\">가구 사용</button></nav>",
+      "css": ".ds-cases{display:flex;gap:10px;flex-wrap:wrap}.ds-cases button{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.6;min-height:44px;border:1px solid #d5dde6;border-radius:6px;background:#fff;color:#243243;padding:8px 13px;cursor:pointer}.ds-cases button:hover{background:#edf3fa}.ds-cases button[aria-pressed=true]{background:#e4edf8;color:#173f70;border-color:#7b9ac3}.ds-cases button:focus-visible{outline:3px solid #6598d9;outline-offset:3px}"
+    },
+    {
+      "name": "Labeled Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Native scale selector with visible Korean label.",
+      "html": "<label class=\"ds-field\">기준 크기<select><option>1u = 64 px</option><option>1u = 48 px</option></select></label>",
+      "css": ".ds-field{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.6;font-size:13px;display:flex;flex-direction:column;gap:5px;color:#243243}.ds-field select{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.6;min-height:44px;border:1px solid #d5dde6;border-radius:6px;background:#fff;color:#243243;padding:8px 13px;min-width:95px}.ds-field select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}"
+    },
+    {
+      "name": "Fixture Caution",
+      "kind": "card",
+      "refersTo": "caution",
+      "description": "Visible limits for static fixture composition.",
+      "html": "<p class=\"ds-caution\">착석은 SE 독서·타이핑 자세 전용 보정값입니다.</p>",
+      "css": ".ds-caution{font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.6;font-size:14px;background:#fff3dc;color:#74501e;padding:12px;border-radius:6px;margin:14px 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "작은 구현 단위를 살피는 밝은 검증 작업대",
+    "overview": "This record applies only to `src/asset-lab`, whose scoped app root inherits the product and visual identity in the repository's `PRODUCT.md` and `DESIGN.md`. Quiet cool blue-gray Korean controls frame warm matte image assets. The implemented source is `AssetLab.tsx` and `asset-lab.css`; `src/office` supplies the shared asset loader, geometry, and renderer.\n\nThree independent tests cover character, space, and furniture use. Choose a case, inspect scale, direction, depth and load failures, then compare the static fixture. Native controls, a real Canvas, matching character selection, and an inspector expose the current state. This is fixed example data and static SE-specific read/type composition, not real session evidence. The finish review disposition is **ship at implementation-lab scope only**; it does not complete production seating or all P0–P2 conditions. General furniture matte, collision, movement, and monitor-back work remain pending. No concept roll or approved page composition was required for this precise extension.",
+    "keyCharacteristics": [
+      "Restrained Korean workbench with real miniature image assets.",
+      "Three independent test cases with visible scale and load status.",
+      "One selected example character shared by Canvas, buttons, and inspector.",
+      "Static rendering with narrow-screen inner horizontal panning.",
+      "Explicit fixture and evidence limits alongside the controls."
+    ],
+    "rules": [
+      {
+        "name": "The Written Status Rule",
+        "body": "Preserve readable loading, missing-asset, and scope wording; color alone never establishes a successful asset or a real session outcome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Preserve Unit Rule",
+        "body": "Narrow layouts pan within the stage rather than silently changing the selected CSS unit or zoom.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do retain the quiet inherited workbench and warm matte image assets.",
+      "Do keep case, scale, selected example, loading count, and missing count inspectable.",
+      "Do pair Canvas selection with keyboard-operable character buttons and matching inspector identity.",
+      "Do preserve chosen units through inner horizontal panning on narrow screens.",
+      "Do label fixed example data and static SE-specific read/type composition beside the fixture."
+    ],
+    "donts": [
+      "Don't present example characters or static poses as real session evidence.",
+      "Don't treat the implementation-lab ship disposition as completion of production seating or all P0–P2 conditions.",
+      "Don't promote image-specific offsets or split boundaries into general furniture rules.",
+      "Don't mark development monitor orientation or hand/keyboard contacts as passed; monitor-back assets and further contact review remain pending.",
+      "Don't imply general furniture matte, collision, movement, or continuous animation are complete."
+    ]
+  }
+}

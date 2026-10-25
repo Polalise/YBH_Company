@@ -15,7 +15,9 @@
     "design:open": "node scripts/open-design-tool.mjs",
     "design:assets:prepare": "node scripts/prepare-office-assets.mjs && node scripts/build-asset-gallery.mjs",
     "design:assets:pack": "node scripts/pack-office-assets.mjs",
-    "design:assets:verify": "node scripts/verify-office-assets.mjs"
+    "design:assets:verify": "node scripts/verify-office-assets.mjs",
+    "design:lab": "vite --host 127.0.0.1 --port 4318 --strictPort",
+    "design:lab:verify": "npx --yes --package @playwright/cli playwright-cli -s=ybh-asset-lab run-code --filename scripts/verify-asset-lab.js"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

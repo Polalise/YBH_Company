@@ -93,6 +93,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+캐릭터·공간·가구 사용 소규모 구현은 [검증실 결과](docs/design/ASSET_LAB.md) → `src/office/` → `src/asset-lab/` → `tests/office-assets.test.ts`·`scripts/verify-asset-lab.js` 순으로 확인한다. 실제 관측 화면 적용과 범용 착석 완료로 해석하지 않는다.
+
 첫 두 공간 제작 이미지: [에셋 안내](docs/design/ASSETS.md) → [갤러리](docs/design/ASSET_GALLERY.html) → `assets/design-source/manifest.json`·`reviews.json` → `public/office-assets/v1/catalog.json` 순으로 확인한다. 정적 키 포즈 후보이며 연속 애니메이션·장면 가림 검증과 구분한다.
 
 2026-10-25 P3 보완 확인 경로: 보드 UTF-8 상한·형식 문자 정리·no-op 알림·이력 제외 표시는 `server/board.ts`, `shared/contracts.ts`, `src/TaskBoard.tsx`, `src/board-api.ts`, `tests/board.test.ts`, `tests/http.test.ts`; 실제 폼의 POST 본문·동시 편집·이력 표시는 `scripts/verify-p3-editing.js`; 순차 유지보수는 `server/maintenance.ts`, `server/store.ts`, `tests/maintenance.test.ts`; Work 로컬 설정은 `server/config.ts`, `scripts/migrate-work-config.mjs`, `tests/config.test.ts`; 카탈로그 읽기 격리·예산은 `server/work.ts`, `server/work-reader.mjs`, `tests/work.test.ts`; 래퍼 예산은 `server/codex-wrapper.ts`, `tests/codex-wrapper.test.ts`; 실제 HMR 바인딩 검증은 `tests/vite.test.ts`를 확인한다.

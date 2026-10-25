@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+const log = await fs.readFile('output/playwright/lab-verification.log', 'utf8');
+const row = log.split(/\r?\n/).find(line => line.startsWith('{') && line.includes('"assets":'));
+if (!row) throw Error('No successful CLI result in lab-verification.log');
+const report = JSON.parse(row);
+if (report.errors?.length || report.cases?.length !== 8) throw Error('Incomplete browser verification');
+report.checkedAt = new Date().toISOString();
+report.scope = 'implementation lab only; production seating, general occlusion and live-session integration incomplete';
+await fs.writeFile('docs/design/asset-lab-verification.json', JSON.stringify(report, null, 2) + '\n');
+console.log(JSON.stringify({ resolutions: report.assets, cases: report.cases.length, errors: report.errors }));
