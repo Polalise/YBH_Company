@@ -1,0 +1,96 @@
+{
+  "updated": "2026-10-25",
+  "count": 18,
+  "images": [
+    {
+      "file": "01-user-briefing.png",
+      "sha256": "2742755863bd8b05ed094e9d41adc35246f6cb9964e942682d751e68af87a7cc",
+      "source": "docs/design/2026-10-23-room-concepts/01-user-briefing.png"
+    },
+    {
+      "file": "02-floor-layout.png",
+      "sha256": "2d2c1ec3b8a7b5091663ac425358047c60dec57c3a441e20ffc0e9c682f0ea51",
+      "source": "docs/design/2026-10-23-room-concepts/02-floor-layout.png"
+    },
+    {
+      "file": "03-inspection-room.png",
+      "sha256": "e94cf796e9371d007befd70d88151c5a4b0f2f41739b808cba4f1c2bb16d93f6",
+      "source": "docs/design/2026-10-23-room-concepts/03-inspection-room.png"
+    },
+    {
+      "file": "04-testing-room.png",
+      "sha256": "52dc564e5c6ca665904e7eb8b818eda48920b82bcb8f3da4745d18f4289471de",
+      "source": "docs/design/2026-10-23-room-concepts/04-testing-room.png"
+    },
+    {
+      "file": "05-shared-review-room.png",
+      "sha256": "03c64e7d2a31b2945a67bd597eee8bb9b4c888a1e6093433c5da26da4f4c249e",
+      "source": "docs/design/2026-10-23-room-concepts/05-shared-review-room.png"
+    },
+    {
+      "file": "06-production-studio.png",
+      "sha256": "72b491c39c4ece3b17510faa0e5372cd3df6bbf91bb8757423c2cbaf7f7c1db0",
+      "source": "docs/design/2026-10-23-room-concepts/06-production-studio.png"
+    },
+    {
+      "file": "07-break-lounge.png",
+      "sha256": "6ba7b144ed378e13c91535b96a1539264ea6c75b12728aaefa206907fca08ddf",
+      "source": "docs/design/2026-10-23-room-concepts/07-break-lounge.png"
+    },
+    {
+      "file": "08-quota-waiting-lounge.png",
+      "sha256": "179f46aa24de41bf75f71f99742f847293d32335213d19bb3dddf13e3bd4347e",
+      "source": "docs/design/2026-10-23-room-concepts/08-quota-waiting-lounge.png"
+    },
+    {
+      "file": "animal-employees-comparison-v1.png",
+      "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380",
+      "source": "output/design/animal-employees-comparison-v1.png"
+    },
+    {
+      "file": "animal-employees-penguin-fox-wolf-tiger-v1.png",
+      "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798",
+      "source": "output/design/animal-employees-penguin-fox-wolf-tiger-v1.png"
+    },
+    {
+      "file": "animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169",
+      "source": "output/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png"
+    },
+    {
+      "file": "animal-employees-red-panda-hamster-deer-sheep-v1.png",
+      "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f",
+      "source": "output/design/animal-employees-red-panda-hamster-deer-sheep-v1.png"
+    },
+    {
+      "file": "development-room-concept-v1.png",
+      "sha256": "380ed79f42f486b07920041abfa196fc4a03c2137b65d0b21e07c332843ab53e",
+      "source": "output/design/development-room-concept-v1.png"
+    },
+    {
+      "file": "information-search-room-concept-v1.png",
+      "sha256": "d2211814cc51bd657fafaf39c5d8770dae21191f1e087827d20f103d0727cca2",
+      "source": "generated_images/exec-27bc940f-1271-4582-9760-38f6d0a9b2ba.png"
+    },
+    {
+      "file": "library-room-concept-v1.png",
+      "sha256": "47f417417c9e58608c6daadb51d5c47e0b36467f017c9a10c98caa2186b97ffa",
+      "source": "output/design/library-room-concept-v1.png"
+    },
+    {
+      "file": "meeting-room-concept-v1.png",
+      "sha256": "74d997e346aaa62a0d6a897bae28b31be1f901fcde9c9970bc9178d73d01f76a",
+      "source": "output/design/meeting-room-concept-v1.png"
+    },
+    {
+      "file": "meeting-room-concept-v2.png",
+      "sha256": "63606b583a7292ee418895d9ec9a21dc56460e4835d4c98adc385cba0c335235",
+      "source": "generated_images/exec-8f40914f-e8f7-4957-940d-d3695aa3933c.png"
+    },
+    {
+      "file": "server-room-concept-v1.png",
+      "sha256": "b7a6e30f5e5a94a1775ba6078cc42fd69e0773685df129b29fccb860d8920a12",
+      "source": "output/design/server-room-concept-v1.png"
+    }
+  ]
+}
