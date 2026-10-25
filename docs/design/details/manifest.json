@@ -801,7 +801,1591 @@
         "superseded": false
       },
       "selected": true
+    },
+    {
+      "room": "05-information-search",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../information-search-room-concept-v1.png",
+          "sha256": "d2211814cc51bd657fafaf39c5d8770dae21191f1e087827d20f103d0727cca2"
+        }
+      ],
+      "file": "05-information-search/a-empty-v1.png",
+      "prompt": "05-information-search/a-empty-v1-prompt.txt",
+      "source": "exec-1b8f6c9b-f925-4f52-9a54-2010ca1c81e4.png",
+      "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 검색 단말·지도·지구본·키오스크와 개방된 입구 확인. 직원 없음.",
+          "B: 검색 데스크·키오스크·자료 수납장을 확대하고 점선 영역과 작업 위치를 분리.",
+          "C v2: 여우의 검은 귀끝·크림색 볼·흰 꼬리끝을 보존하고 곰은 키오스크 옆에서 얼굴을 드러내며 메모. 화면은 사용자 쪽을 향함.",
+          "D v2: 같은 여우·곰과 선택 링 유지. 돋보기 외부 검색과 문서 결과 확인을 두 자세와 아이콘으로 구별."
+        ],
+        "remaining": [
+          "여우의 큰 꼬리는 의자 뒤 여유를 사용한다. 실제 충돌 영역에는 꼬리 폭과 의자 이동 폭을 함께 반영해야 함.",
+          "지도는 장식용 단순화 자료이며 정확한 지리 정보나 실제 검색 결과가 아님.",
+          "48~64 CSS px 실제 축소·키보드 탐색·움직임 줄이기·경로 충돌은 후속 확인."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "05-information-search",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "05-information-search/a-empty-v1.png",
+          "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+        }
+      ],
+      "file": "05-information-search/b-furniture-v1.png",
+      "prompt": "05-information-search/b-furniture-v1-prompt.txt",
+      "source": "exec-4ea3eaa4-6b24-48bc-b2bd-adb8606bde80.png",
+      "sha256": "47812bad3f477b017fa31d864946090506547972f0e73d1c04f4621a2848efd6",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 검색 단말·지도·지구본·키오스크와 개방된 입구 확인. 직원 없음.",
+          "B: 검색 데스크·키오스크·자료 수납장을 확대하고 점선 영역과 작업 위치를 분리.",
+          "C v2: 여우의 검은 귀끝·크림색 볼·흰 꼬리끝을 보존하고 곰은 키오스크 옆에서 얼굴을 드러내며 메모. 화면은 사용자 쪽을 향함.",
+          "D v2: 같은 여우·곰과 선택 링 유지. 돋보기 외부 검색과 문서 결과 확인을 두 자세와 아이콘으로 구별."
+        ],
+        "remaining": [
+          "여우의 큰 꼬리는 의자 뒤 여유를 사용한다. 실제 충돌 영역에는 꼬리 폭과 의자 이동 폭을 함께 반영해야 함.",
+          "지도는 장식용 단순화 자료이며 정확한 지리 정보나 실제 검색 결과가 아님.",
+          "48~64 CSS px 실제 축소·키보드 탐색·움직임 줄이기·경로 충돌은 후속 확인."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "05-information-search",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "05-information-search/a-empty-v1.png",
+          "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "05-information-search/c-interaction-v1.png",
+      "prompt": "05-information-search/c-interaction-v1-prompt.txt",
+      "source": "exec-89a254fc-9fc6-44de-8c6c-e1bf9d9c520b.png",
+      "sha256": "3f452be8a494663f8bee7cb772ff09fab17babdb55c8778a4be6b90a149e61d3",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 검색 단말·지도·지구본·키오스크와 개방된 입구 확인. 직원 없음.",
+          "B: 검색 데스크·키오스크·자료 수납장을 확대하고 점선 영역과 작업 위치를 분리.",
+          "C v2: 여우의 검은 귀끝·크림색 볼·흰 꼬리끝을 보존하고 곰은 키오스크 옆에서 얼굴을 드러내며 메모. 화면은 사용자 쪽을 향함.",
+          "D v2: 같은 여우·곰과 선택 링 유지. 돋보기 외부 검색과 문서 결과 확인을 두 자세와 아이콘으로 구별."
+        ],
+        "remaining": [
+          "여우의 큰 꼬리는 의자 뒤 여유를 사용한다. 실제 충돌 영역에는 꼬리 폭과 의자 이동 폭을 함께 반영해야 함.",
+          "지도는 장식용 단순화 자료이며 정확한 지리 정보나 실제 검색 결과가 아님.",
+          "48~64 CSS px 실제 축소·키보드 탐색·움직임 줄이기·경로 충돌은 후속 확인."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "05-information-search",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "05-information-search/c-interaction-v1.png",
+          "sha256": "3f452be8a494663f8bee7cb772ff09fab17babdb55c8778a4be6b90a149e61d3"
+        },
+        {
+          "file": "05-information-search/a-empty-v1.png",
+          "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+        }
+      ],
+      "file": "05-information-search/d-state-occlusion-v1.png",
+      "prompt": "05-information-search/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-e7c2e673-f06b-4f80-b2bd-c88517235f8f.png",
+      "sha256": "c402139a9f201228cf585170e78b4b68337bcb1642d8b6ce89dd3ca34c6d8c92",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 검색 단말·지도·지구본·키오스크와 개방된 입구 확인. 직원 없음.",
+          "B: 검색 데스크·키오스크·자료 수납장을 확대하고 점선 영역과 작업 위치를 분리.",
+          "C v2: 여우의 검은 귀끝·크림색 볼·흰 꼬리끝을 보존하고 곰은 키오스크 옆에서 얼굴을 드러내며 메모. 화면은 사용자 쪽을 향함.",
+          "D v2: 같은 여우·곰과 선택 링 유지. 돋보기 외부 검색과 문서 결과 확인을 두 자세와 아이콘으로 구별."
+        ],
+        "remaining": [
+          "여우의 큰 꼬리는 의자 뒤 여유를 사용한다. 실제 충돌 영역에는 꼬리 폭과 의자 이동 폭을 함께 반영해야 함.",
+          "지도는 장식용 단순화 자료이며 정확한 지리 정보나 실제 검색 결과가 아님.",
+          "48~64 CSS px 실제 축소·키보드 탐색·움직임 줄이기·경로 충돌은 후속 확인."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "05-information-search",
+      "stem": "c-interaction-v2",
+      "kind": "C",
+      "references": [
+        {
+          "file": "05-information-search/a-empty-v1.png",
+          "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+        },
+        {
+          "file": "../animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        }
+      ],
+      "file": "05-information-search/c-interaction-v2.png",
+      "prompt": "05-information-search/c-interaction-v2-prompt.txt",
+      "source": "exec-6b185896-196d-47e3-987f-aa6faa2e7b34.png",
+      "sha256": "0ac34a4fb5595ed3549f8fa46818008f031a9a17373e6d4f41634f15a73b4f64",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 검색 단말·지도·지구본·키오스크와 개방된 입구 확인. 직원 없음.",
+          "B: 검색 데스크·키오스크·자료 수납장을 확대하고 점선 영역과 작업 위치를 분리.",
+          "C v2: 여우의 검은 귀끝·크림색 볼·흰 꼬리끝을 보존하고 곰은 키오스크 옆에서 얼굴을 드러내며 메모. 화면은 사용자 쪽을 향함.",
+          "D v2: 같은 여우·곰과 선택 링 유지. 돋보기 외부 검색과 문서 결과 확인을 두 자세와 아이콘으로 구별."
+        ],
+        "remaining": [
+          "여우의 큰 꼬리는 의자 뒤 여유를 사용한다. 실제 충돌 영역에는 꼬리 폭과 의자 이동 폭을 함께 반영해야 함.",
+          "지도는 장식용 단순화 자료이며 정확한 지리 정보나 실제 검색 결과가 아님.",
+          "48~64 CSS px 실제 축소·키보드 탐색·움직임 줄이기·경로 충돌은 후속 확인."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "05-information-search",
+      "stem": "d-state-occlusion-v2",
+      "kind": "D",
+      "references": [
+        {
+          "file": "05-information-search/c-interaction-v2.png",
+          "sha256": "0ac34a4fb5595ed3549f8fa46818008f031a9a17373e6d4f41634f15a73b4f64"
+        },
+        {
+          "file": "05-information-search/a-empty-v1.png",
+          "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+        }
+      ],
+      "file": "05-information-search/d-state-occlusion-v2.png",
+      "prompt": "05-information-search/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-1374e07a-20fb-480b-acea-e628c1d4882c.png",
+      "sha256": "8cc5d6cd038abc76c2cf8ed370135e8db8f320da24c1643b0e47434af3dadc61",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 검색 단말·지도·지구본·키오스크와 개방된 입구 확인. 직원 없음.",
+          "B: 검색 데스크·키오스크·자료 수납장을 확대하고 점선 영역과 작업 위치를 분리.",
+          "C v2: 여우의 검은 귀끝·크림색 볼·흰 꼬리끝을 보존하고 곰은 키오스크 옆에서 얼굴을 드러내며 메모. 화면은 사용자 쪽을 향함.",
+          "D v2: 같은 여우·곰과 선택 링 유지. 돋보기 외부 검색과 문서 결과 확인을 두 자세와 아이콘으로 구별."
+        ],
+        "remaining": [
+          "여우의 큰 꼬리는 의자 뒤 여유를 사용한다. 실제 충돌 영역에는 꼬리 폭과 의자 이동 폭을 함께 반영해야 함.",
+          "지도는 장식용 단순화 자료이며 정확한 지리 정보나 실제 검색 결과가 아님.",
+          "48~64 CSS px 실제 축소·키보드 탐색·움직임 줄이기·경로 충돌은 후속 확인."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "06-server-room",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../server-room-concept-v1.png",
+          "sha256": "b7a6e30f5e5a94a1775ba6078cc42fd69e0773685df129b29fccb860d8920a12"
+        }
+      ],
+      "file": "06-server-room/a-empty-v1.png",
+      "prompt": "06-server-room/a-empty-v1-prompt.txt",
+      "source": "exec-21105c7f-fd21-46ff-a58c-f8205ecb9f07.png",
+      "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 낮은 랙 두 개·정돈된 배선·실행 단말·환기구와 넓은 중앙 접근 공간 확인.",
+          "B: 랙·단말·의자 조합을 확대하고 가구 영역과 작업 위치를 표시.",
+          "C: 토끼는 랙 점검, 곰은 화면을 향해 작업. 두 얼굴·손과 단말 방향이 보임.",
+          "D: 선택 링, 실행 중 원형 아이콘과 결과 미확인 모래시계, 점검 도구를 쓰는 자세와 내려놓은 자세 비교."
+        ],
+        "remaining": [
+          "랙 표시등은 장식이며 실제 성공·실패나 작업 완료 근거가 아니다.",
+          "랙·패널은 개념 크기로 정확한 직원 대비 높이와 뒤쪽 유지보수 공간은 구현 시 확인해야 함.",
+          "실제 실행 상태 수신·CSS 크기·경로 충돌·애니메이션은 이번 이미지 검토 범위 밖."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "06-server-room",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "06-server-room/a-empty-v1.png",
+          "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b"
+        }
+      ],
+      "file": "06-server-room/b-furniture-v1.png",
+      "prompt": "06-server-room/b-furniture-v1-prompt.txt",
+      "source": "exec-1b342667-5636-498f-a353-cfdf6c170807.png",
+      "sha256": "dd58525538e3d60efa65614551a2f41b7360665c22414022f9f17d91fb2b6157",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 낮은 랙 두 개·정돈된 배선·실행 단말·환기구와 넓은 중앙 접근 공간 확인.",
+          "B: 랙·단말·의자 조합을 확대하고 가구 영역과 작업 위치를 표시.",
+          "C: 토끼는 랙 점검, 곰은 화면을 향해 작업. 두 얼굴·손과 단말 방향이 보임.",
+          "D: 선택 링, 실행 중 원형 아이콘과 결과 미확인 모래시계, 점검 도구를 쓰는 자세와 내려놓은 자세 비교."
+        ],
+        "remaining": [
+          "랙 표시등은 장식이며 실제 성공·실패나 작업 완료 근거가 아니다.",
+          "랙·패널은 개념 크기로 정확한 직원 대비 높이와 뒤쪽 유지보수 공간은 구현 시 확인해야 함.",
+          "실제 실행 상태 수신·CSS 크기·경로 충돌·애니메이션은 이번 이미지 검토 범위 밖."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "06-server-room",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "06-server-room/a-empty-v1.png",
+          "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "06-server-room/c-interaction-v1.png",
+      "prompt": "06-server-room/c-interaction-v1-prompt.txt",
+      "source": "exec-c28a27ed-d11e-4652-aed7-17b31606ea94.png",
+      "sha256": "a569a24f1c140e5eafc5cd844c845f6aab7e23c14c38e69272cfd67b6318edbb",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 낮은 랙 두 개·정돈된 배선·실행 단말·환기구와 넓은 중앙 접근 공간 확인.",
+          "B: 랙·단말·의자 조합을 확대하고 가구 영역과 작업 위치를 표시.",
+          "C: 토끼는 랙 점검, 곰은 화면을 향해 작업. 두 얼굴·손과 단말 방향이 보임.",
+          "D: 선택 링, 실행 중 원형 아이콘과 결과 미확인 모래시계, 점검 도구를 쓰는 자세와 내려놓은 자세 비교."
+        ],
+        "remaining": [
+          "랙 표시등은 장식이며 실제 성공·실패나 작업 완료 근거가 아니다.",
+          "랙·패널은 개념 크기로 정확한 직원 대비 높이와 뒤쪽 유지보수 공간은 구현 시 확인해야 함.",
+          "실제 실행 상태 수신·CSS 크기·경로 충돌·애니메이션은 이번 이미지 검토 범위 밖."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "06-server-room",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "06-server-room/c-interaction-v1.png",
+          "sha256": "a569a24f1c140e5eafc5cd844c845f6aab7e23c14c38e69272cfd67b6318edbb"
+        },
+        {
+          "file": "06-server-room/a-empty-v1.png",
+          "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b"
+        }
+      ],
+      "file": "06-server-room/d-state-occlusion-v1.png",
+      "prompt": "06-server-room/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-3b0f74c4-56d5-4fbd-8e15-bed6204f6cd0.png",
+      "sha256": "ce217fba4b936a370c922dc1b24d3aa9b81c87ca1103238086f5e60802814d75",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 낮은 랙 두 개·정돈된 배선·실행 단말·환기구와 넓은 중앙 접근 공간 확인.",
+          "B: 랙·단말·의자 조합을 확대하고 가구 영역과 작업 위치를 표시.",
+          "C: 토끼는 랙 점검, 곰은 화면을 향해 작업. 두 얼굴·손과 단말 방향이 보임.",
+          "D: 선택 링, 실행 중 원형 아이콘과 결과 미확인 모래시계, 점검 도구를 쓰는 자세와 내려놓은 자세 비교."
+        ],
+        "remaining": [
+          "랙 표시등은 장식이며 실제 성공·실패나 작업 완료 근거가 아니다.",
+          "랙·패널은 개념 크기로 정확한 직원 대비 높이와 뒤쪽 유지보수 공간은 구현 시 확인해야 함.",
+          "실제 실행 상태 수신·CSS 크기·경로 충돌·애니메이션은 이번 이미지 검토 범위 밖."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "07-inspection-room",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../03-inspection-room.png",
+          "sha256": "e94cf796e9371d007befd70d88151c5a4b0f2f41739b808cba4f1c2bb16d93f6"
+        }
+      ],
+      "file": "07-inspection-room/a-empty-v1.png",
+      "prompt": "07-inspection-room/a-empty-v1-prompt.txt",
+      "source": "exec-8003a8df-adc3-4c62-aa6b-bf16a395eb23.png",
+      "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 문서 비교대·검토 트레이·화면·체크리스트와 앞쪽 접근 공간을 확인했다.",
+          "B: 비교대·확대경·트레이의 결합과 가구 영역/작업 위치를 구분했다.",
+          "C: 여우의 확대경과 곰의 수정 메모, 두 직원의 얼굴과 손이 보인다.",
+          "D v3: 빈 의자를 가리키던 링을 제거하고 실제 여우 위의 선택 배지만 유지했다. 검토 중/의견 도착은 돋보기와 문서로 구분된다."
+        ],
+        "remaining": [
+          "C/D는 비교대 뒤 검토 좌석을 사용한다. A의 방문자 좌석을 포함한 정확한 좌석 수와 최종 충돌 영역은 제작용 배치에서 통일한다.",
+          "선택 직원의 발이 가구에 가려지는 경우 머리 위 배지로 대체한다. 체크리스트는 예시이며 리뷰 완료나 정적 검사 성공의 근거가 아니다.",
+          "실제 48~64 CSS px에서 확대경·붉은 수정 메모와 꼬리 여유, 두 명 교차 통행을 검증해야 한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "07-inspection-room",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "07-inspection-room/a-empty-v1.png",
+          "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db"
+        }
+      ],
+      "file": "07-inspection-room/b-furniture-v1.png",
+      "prompt": "07-inspection-room/b-furniture-v1-prompt.txt",
+      "source": "exec-5e712ff2-b8f0-44c8-89f5-b956e122b3ea.png",
+      "sha256": "72f7b247bc201a45acb478e307d2a88c5ea1701798ba692e39121231a42def71",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 문서 비교대·검토 트레이·화면·체크리스트와 앞쪽 접근 공간을 확인했다.",
+          "B: 비교대·확대경·트레이의 결합과 가구 영역/작업 위치를 구분했다.",
+          "C: 여우의 확대경과 곰의 수정 메모, 두 직원의 얼굴과 손이 보인다.",
+          "D v3: 빈 의자를 가리키던 링을 제거하고 실제 여우 위의 선택 배지만 유지했다. 검토 중/의견 도착은 돋보기와 문서로 구분된다."
+        ],
+        "remaining": [
+          "C/D는 비교대 뒤 검토 좌석을 사용한다. A의 방문자 좌석을 포함한 정확한 좌석 수와 최종 충돌 영역은 제작용 배치에서 통일한다.",
+          "선택 직원의 발이 가구에 가려지는 경우 머리 위 배지로 대체한다. 체크리스트는 예시이며 리뷰 완료나 정적 검사 성공의 근거가 아니다.",
+          "실제 48~64 CSS px에서 확대경·붉은 수정 메모와 꼬리 여유, 두 명 교차 통행을 검증해야 한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "07-inspection-room",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "07-inspection-room/a-empty-v1.png",
+          "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db"
+        },
+        {
+          "file": "../animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        }
+      ],
+      "file": "07-inspection-room/c-interaction-v1.png",
+      "prompt": "07-inspection-room/c-interaction-v1-prompt.txt",
+      "source": "exec-17773fd2-bb79-4ca0-919b-d6fe4608e97b.png",
+      "sha256": "fa313fcd0f2893384608fc0595b6d47f29212133e0784ad8191cb266166f520a",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 문서 비교대·검토 트레이·화면·체크리스트와 앞쪽 접근 공간을 확인했다.",
+          "B: 비교대·확대경·트레이의 결합과 가구 영역/작업 위치를 구분했다.",
+          "C: 여우의 확대경과 곰의 수정 메모, 두 직원의 얼굴과 손이 보인다.",
+          "D v3: 빈 의자를 가리키던 링을 제거하고 실제 여우 위의 선택 배지만 유지했다. 검토 중/의견 도착은 돋보기와 문서로 구분된다."
+        ],
+        "remaining": [
+          "C/D는 비교대 뒤 검토 좌석을 사용한다. A의 방문자 좌석을 포함한 정확한 좌석 수와 최종 충돌 영역은 제작용 배치에서 통일한다.",
+          "선택 직원의 발이 가구에 가려지는 경우 머리 위 배지로 대체한다. 체크리스트는 예시이며 리뷰 완료나 정적 검사 성공의 근거가 아니다.",
+          "실제 48~64 CSS px에서 확대경·붉은 수정 메모와 꼬리 여유, 두 명 교차 통행을 검증해야 한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "07-inspection-room",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "07-inspection-room/c-interaction-v1.png",
+          "sha256": "fa313fcd0f2893384608fc0595b6d47f29212133e0784ad8191cb266166f520a"
+        },
+        {
+          "file": "07-inspection-room/a-empty-v1.png",
+          "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db"
+        }
+      ],
+      "file": "07-inspection-room/d-state-occlusion-v1.png",
+      "prompt": "07-inspection-room/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-30fd5da8-46a8-4807-8024-45163ccb5dbc.png",
+      "sha256": "f9a8356bbcf7e94408c7e7f7805f64ebdc0b608ebf0255ee052e420e005a6782",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 문서 비교대·검토 트레이·화면·체크리스트와 앞쪽 접근 공간을 확인했다.",
+          "B: 비교대·확대경·트레이의 결합과 가구 영역/작업 위치를 구분했다.",
+          "C: 여우의 확대경과 곰의 수정 메모, 두 직원의 얼굴과 손이 보인다.",
+          "D v3: 빈 의자를 가리키던 링을 제거하고 실제 여우 위의 선택 배지만 유지했다. 검토 중/의견 도착은 돋보기와 문서로 구분된다."
+        ],
+        "remaining": [
+          "C/D는 비교대 뒤 검토 좌석을 사용한다. A의 방문자 좌석을 포함한 정확한 좌석 수와 최종 충돌 영역은 제작용 배치에서 통일한다.",
+          "선택 직원의 발이 가구에 가려지는 경우 머리 위 배지로 대체한다. 체크리스트는 예시이며 리뷰 완료나 정적 검사 성공의 근거가 아니다.",
+          "실제 48~64 CSS px에서 확대경·붉은 수정 메모와 꼬리 여유, 두 명 교차 통행을 검증해야 한다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "07-inspection-room",
+      "kind": "D",
+      "stem": "d-state-occlusion-v2",
+      "references": [
+        {
+          "file": "07-inspection-room/d-state-occlusion-v1.png",
+          "sha256": "f9a8356bbcf7e94408c7e7f7805f64ebdc0b608ebf0255ee052e420e005a6782"
+        }
+      ],
+      "file": "07-inspection-room/d-state-occlusion-v2.png",
+      "prompt": "07-inspection-room/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-683a1515-0923-41e6-9642-a09313ada534.png",
+      "sha256": "dc878f010b32bda241e8ccc9a780aea1cdb7c42f336beeed5d48e46c4905676f",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 문서 비교대·검토 트레이·화면·체크리스트와 앞쪽 접근 공간을 확인했다.",
+          "B: 비교대·확대경·트레이의 결합과 가구 영역/작업 위치를 구분했다.",
+          "C: 여우의 확대경과 곰의 수정 메모, 두 직원의 얼굴과 손이 보인다.",
+          "D v3: 빈 의자를 가리키던 링을 제거하고 실제 여우 위의 선택 배지만 유지했다. 검토 중/의견 도착은 돋보기와 문서로 구분된다."
+        ],
+        "remaining": [
+          "C/D는 비교대 뒤 검토 좌석을 사용한다. A의 방문자 좌석을 포함한 정확한 좌석 수와 최종 충돌 영역은 제작용 배치에서 통일한다.",
+          "선택 직원의 발이 가구에 가려지는 경우 머리 위 배지로 대체한다. 체크리스트는 예시이며 리뷰 완료나 정적 검사 성공의 근거가 아니다.",
+          "실제 48~64 CSS px에서 확대경·붉은 수정 메모와 꼬리 여유, 두 명 교차 통행을 검증해야 한다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "08-testing-room",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../04-testing-room.png",
+          "sha256": "52dc564e5c6ca665904e7eb8b818eda48920b82bcb8f3da4745d18f4289471de"
+        }
+      ],
+      "file": "08-testing-room/a-empty-v1.png",
+      "prompt": "08-testing-room/a-empty-v1-prompt.txt",
+      "source": "exec-a5d8ad3f-f21d-4284-a5e2-5cc3c75694dc.png",
+      "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 기기 검증석 두 곳, 중앙 실행 콘솔, 시나리오 보드와 빈 중앙 통로를 확인했다.",
+          "B: 데스크톱·태블릿·휴대폰의 공통 웹 화면과 실행 콘솔을 확대했다. 화학 장비는 없다.",
+          "C: 토끼는 휴대폰, 곰은 메모를 사용하고 화면은 사용자 쪽을 향한다. 곰의 얼굴은 측면으로 보인다.",
+          "D v2: 실행 중/결과 미확인/결과 도착을 재생·모래시계·문서 아이콘과 서로 다른 자세로 구분했다."
+        ],
+        "remaining": [
+          "화면 속 체크 등은 장식용 예시다. 실제 성공·실패는 관측된 결과로 별도 표시해야 한다.",
+          "C/D에서 오른쪽 기기 수와 화면 내용이 A와 조금 다르다. 제작 자산에서는 동일 구성으로 통일한다.",
+          "양쪽 좌석 뒤 통로, 실제 축소 시 작은 기기와 손, 곰의 측면 얼굴 가독성 및 결과 배지 우선순위를 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "08-testing-room",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "08-testing-room/a-empty-v1.png",
+          "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95"
+        }
+      ],
+      "file": "08-testing-room/b-furniture-v1.png",
+      "prompt": "08-testing-room/b-furniture-v1-prompt.txt",
+      "source": "exec-985fa0df-c587-4f0c-b6a0-196ad7b7f12c.png",
+      "sha256": "3afb77e075d14fe5b9f4d595f125e31567b3cf21eab24a620edbfd2463c70b24",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 기기 검증석 두 곳, 중앙 실행 콘솔, 시나리오 보드와 빈 중앙 통로를 확인했다.",
+          "B: 데스크톱·태블릿·휴대폰의 공통 웹 화면과 실행 콘솔을 확대했다. 화학 장비는 없다.",
+          "C: 토끼는 휴대폰, 곰은 메모를 사용하고 화면은 사용자 쪽을 향한다. 곰의 얼굴은 측면으로 보인다.",
+          "D v2: 실행 중/결과 미확인/결과 도착을 재생·모래시계·문서 아이콘과 서로 다른 자세로 구분했다."
+        ],
+        "remaining": [
+          "화면 속 체크 등은 장식용 예시다. 실제 성공·실패는 관측된 결과로 별도 표시해야 한다.",
+          "C/D에서 오른쪽 기기 수와 화면 내용이 A와 조금 다르다. 제작 자산에서는 동일 구성으로 통일한다.",
+          "양쪽 좌석 뒤 통로, 실제 축소 시 작은 기기와 손, 곰의 측면 얼굴 가독성 및 결과 배지 우선순위를 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "08-testing-room",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "08-testing-room/a-empty-v1.png",
+          "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "08-testing-room/c-interaction-v1.png",
+      "prompt": "08-testing-room/c-interaction-v1-prompt.txt",
+      "source": "exec-c869ae23-f242-4273-a241-83ce314fb947.png",
+      "sha256": "66530202fab3bd1dd69c5fe0f6e89171778d99d6eebe52388a935d29776786a5",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 기기 검증석 두 곳, 중앙 실행 콘솔, 시나리오 보드와 빈 중앙 통로를 확인했다.",
+          "B: 데스크톱·태블릿·휴대폰의 공통 웹 화면과 실행 콘솔을 확대했다. 화학 장비는 없다.",
+          "C: 토끼는 휴대폰, 곰은 메모를 사용하고 화면은 사용자 쪽을 향한다. 곰의 얼굴은 측면으로 보인다.",
+          "D v2: 실행 중/결과 미확인/결과 도착을 재생·모래시계·문서 아이콘과 서로 다른 자세로 구분했다."
+        ],
+        "remaining": [
+          "화면 속 체크 등은 장식용 예시다. 실제 성공·실패는 관측된 결과로 별도 표시해야 한다.",
+          "C/D에서 오른쪽 기기 수와 화면 내용이 A와 조금 다르다. 제작 자산에서는 동일 구성으로 통일한다.",
+          "양쪽 좌석 뒤 통로, 실제 축소 시 작은 기기와 손, 곰의 측면 얼굴 가독성 및 결과 배지 우선순위를 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "08-testing-room",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "08-testing-room/c-interaction-v1.png",
+          "sha256": "66530202fab3bd1dd69c5fe0f6e89171778d99d6eebe52388a935d29776786a5"
+        },
+        {
+          "file": "08-testing-room/a-empty-v1.png",
+          "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95"
+        }
+      ],
+      "file": "08-testing-room/d-state-occlusion-v1.png",
+      "prompt": "08-testing-room/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-1b448ba1-0f58-4f89-b110-3c9a07b2c85c.png",
+      "sha256": "1efe5dedd432396d03d6eba20590a7d51817e42113c1036beadd9a2247cb4fa9",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 기기 검증석 두 곳, 중앙 실행 콘솔, 시나리오 보드와 빈 중앙 통로를 확인했다.",
+          "B: 데스크톱·태블릿·휴대폰의 공통 웹 화면과 실행 콘솔을 확대했다. 화학 장비는 없다.",
+          "C: 토끼는 휴대폰, 곰은 메모를 사용하고 화면은 사용자 쪽을 향한다. 곰의 얼굴은 측면으로 보인다.",
+          "D v2: 실행 중/결과 미확인/결과 도착을 재생·모래시계·문서 아이콘과 서로 다른 자세로 구분했다."
+        ],
+        "remaining": [
+          "화면 속 체크 등은 장식용 예시다. 실제 성공·실패는 관측된 결과로 별도 표시해야 한다.",
+          "C/D에서 오른쪽 기기 수와 화면 내용이 A와 조금 다르다. 제작 자산에서는 동일 구성으로 통일한다.",
+          "양쪽 좌석 뒤 통로, 실제 축소 시 작은 기기와 손, 곰의 측면 얼굴 가독성 및 결과 배지 우선순위를 앱에서 검증한다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "07-inspection-room",
+      "stem": "d-state-occlusion-v3",
+      "kind": "D",
+      "references": [
+        {
+          "file": "07-inspection-room/d-state-occlusion-v2.png",
+          "sha256": "dc878f010b32bda241e8ccc9a780aea1cdb7c42f336beeed5d48e46c4905676f"
+        }
+      ],
+      "file": "07-inspection-room/d-state-occlusion-v3.png",
+      "prompt": "07-inspection-room/d-state-occlusion-v3-prompt.txt",
+      "source": "exec-017480b1-73f4-4f9b-9c91-6e72cf5585f0.png",
+      "sha256": "37c8629db2c3aabbca30ea5f831b0ff6a3b480565cd36b0ab6cf64df7d54396f",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 문서 비교대·검토 트레이·화면·체크리스트와 앞쪽 접근 공간을 확인했다.",
+          "B: 비교대·확대경·트레이의 결합과 가구 영역/작업 위치를 구분했다.",
+          "C: 여우의 확대경과 곰의 수정 메모, 두 직원의 얼굴과 손이 보인다.",
+          "D v3: 빈 의자를 가리키던 링을 제거하고 실제 여우 위의 선택 배지만 유지했다. 검토 중/의견 도착은 돋보기와 문서로 구분된다."
+        ],
+        "remaining": [
+          "C/D는 비교대 뒤 검토 좌석을 사용한다. A의 방문자 좌석을 포함한 정확한 좌석 수와 최종 충돌 영역은 제작용 배치에서 통일한다.",
+          "선택 직원의 발이 가구에 가려지는 경우 머리 위 배지로 대체한다. 체크리스트는 예시이며 리뷰 완료나 정적 검사 성공의 근거가 아니다.",
+          "실제 48~64 CSS px에서 확대경·붉은 수정 메모와 꼬리 여유, 두 명 교차 통행을 검증해야 한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "08-testing-room",
+      "stem": "d-state-occlusion-v2",
+      "kind": "D",
+      "references": [
+        {
+          "file": "08-testing-room/d-state-occlusion-v1.png",
+          "sha256": "1efe5dedd432396d03d6eba20590a7d51817e42113c1036beadd9a2247cb4fa9"
+        }
+      ],
+      "file": "08-testing-room/d-state-occlusion-v2.png",
+      "prompt": "08-testing-room/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-302a824b-ba60-46cc-8a21-ba626c813724.png",
+      "sha256": "a748ace7cd2c55545c08ecd8059c2b791f09d614789acbd754d2f855421d9f18",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 기기 검증석 두 곳, 중앙 실행 콘솔, 시나리오 보드와 빈 중앙 통로를 확인했다.",
+          "B: 데스크톱·태블릿·휴대폰의 공통 웹 화면과 실행 콘솔을 확대했다. 화학 장비는 없다.",
+          "C: 토끼는 휴대폰, 곰은 메모를 사용하고 화면은 사용자 쪽을 향한다. 곰의 얼굴은 측면으로 보인다.",
+          "D v2: 실행 중/결과 미확인/결과 도착을 재생·모래시계·문서 아이콘과 서로 다른 자세로 구분했다."
+        ],
+        "remaining": [
+          "화면 속 체크 등은 장식용 예시다. 실제 성공·실패는 관측된 결과로 별도 표시해야 한다.",
+          "C/D에서 오른쪽 기기 수와 화면 내용이 A와 조금 다르다. 제작 자산에서는 동일 구성으로 통일한다.",
+          "양쪽 좌석 뒤 통로, 실제 축소 시 작은 기기와 손, 곰의 측면 얼굴 가독성 및 결과 배지 우선순위를 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "09-shared-review",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../05-shared-review-room.png",
+          "sha256": "03c64e7d2a31b2945a67bd597eee8bb9b4c888a1e6093433c5da26da4f4c249e"
+        }
+      ],
+      "file": "09-shared-review/a-empty-v1.png",
+      "prompt": "09-shared-review/a-empty-v1-prompt.txt",
+      "source": "exec-a2ec9b21-70cc-4839-9739-efbf966548e5.png",
+      "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·양방향 모니터·질문/검토 보드·의견 트레이와 공통 버전 문서를 확인했다.",
+          "B: 원탁 세트·수납장과 가구 영역/작업 위치를 확대해 구분했다.",
+          "C v2: 레서판다와 곰이 같은 시안 A · v1을 보고 검토/작성 역할 명패를 사용한다. 얼굴·손과 줄무늬 꼬리가 보인다.",
+          "D v2: 같은 직원과 역할 명패, 선택 배지·발밑 링을 유지하고 검토 중/의견 확인을 원형·문서 아이콘으로 구분했다."
+        ],
+        "remaining": [
+          "작성/검토는 이 예시의 역할이다. 실제 배치에는 공통 작업·대상 버전·검토 관계가 확인되어야 하며 제공자나 동물 종에 고정하지 않는다.",
+          "앞쪽 빈 좌석과 레서판다 꼬리·의자 이동 폭, 모니터 사이의 시선 및 손 가독성은 실제 축소와 충돌 구현에서 확인한다.",
+          "합의 완료 도장은 없으며 의견 도착이 승인 완료를 뜻하지 않는다. 비교 띠는 상태 예시로 실제 직원 복제 표시가 아니다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "09-shared-review",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "09-shared-review/a-empty-v1.png",
+          "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4"
+        }
+      ],
+      "file": "09-shared-review/b-furniture-v1.png",
+      "prompt": "09-shared-review/b-furniture-v1-prompt.txt",
+      "source": "exec-dfa1c2a4-75c3-416b-9a79-3c9082533078.png",
+      "sha256": "c1d79a167680ee266d132d51faa6b8634dbf346eb07bc4f117a13984a8ce2b0c",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·양방향 모니터·질문/검토 보드·의견 트레이와 공통 버전 문서를 확인했다.",
+          "B: 원탁 세트·수납장과 가구 영역/작업 위치를 확대해 구분했다.",
+          "C v2: 레서판다와 곰이 같은 시안 A · v1을 보고 검토/작성 역할 명패를 사용한다. 얼굴·손과 줄무늬 꼬리가 보인다.",
+          "D v2: 같은 직원과 역할 명패, 선택 배지·발밑 링을 유지하고 검토 중/의견 확인을 원형·문서 아이콘으로 구분했다."
+        ],
+        "remaining": [
+          "작성/검토는 이 예시의 역할이다. 실제 배치에는 공통 작업·대상 버전·검토 관계가 확인되어야 하며 제공자나 동물 종에 고정하지 않는다.",
+          "앞쪽 빈 좌석과 레서판다 꼬리·의자 이동 폭, 모니터 사이의 시선 및 손 가독성은 실제 축소와 충돌 구현에서 확인한다.",
+          "합의 완료 도장은 없으며 의견 도착이 승인 완료를 뜻하지 않는다. 비교 띠는 상태 예시로 실제 직원 복제 표시가 아니다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "09-shared-review",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "09-shared-review/a-empty-v1.png",
+          "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4"
+        },
+        {
+          "file": "../animal-employees-red-panda-hamster-deer-sheep-v1.png",
+          "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+        }
+      ],
+      "file": "09-shared-review/c-interaction-v1.png",
+      "prompt": "09-shared-review/c-interaction-v1-prompt.txt",
+      "source": "exec-07dae1f0-c4b7-4ae6-976b-502dd47b849a.png",
+      "sha256": "9ac42dcb710f4ef84bb36d94c98225e11476bf478cf3ae4c2060a9ce4c1a1875",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·양방향 모니터·질문/검토 보드·의견 트레이와 공통 버전 문서를 확인했다.",
+          "B: 원탁 세트·수납장과 가구 영역/작업 위치를 확대해 구분했다.",
+          "C v2: 레서판다와 곰이 같은 시안 A · v1을 보고 검토/작성 역할 명패를 사용한다. 얼굴·손과 줄무늬 꼬리가 보인다.",
+          "D v2: 같은 직원과 역할 명패, 선택 배지·발밑 링을 유지하고 검토 중/의견 확인을 원형·문서 아이콘으로 구분했다."
+        ],
+        "remaining": [
+          "작성/검토는 이 예시의 역할이다. 실제 배치에는 공통 작업·대상 버전·검토 관계가 확인되어야 하며 제공자나 동물 종에 고정하지 않는다.",
+          "앞쪽 빈 좌석과 레서판다 꼬리·의자 이동 폭, 모니터 사이의 시선 및 손 가독성은 실제 축소와 충돌 구현에서 확인한다.",
+          "합의 완료 도장은 없으며 의견 도착이 승인 완료를 뜻하지 않는다. 비교 띠는 상태 예시로 실제 직원 복제 표시가 아니다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "09-shared-review",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "09-shared-review/c-interaction-v1.png",
+          "sha256": "9ac42dcb710f4ef84bb36d94c98225e11476bf478cf3ae4c2060a9ce4c1a1875"
+        },
+        {
+          "file": "09-shared-review/a-empty-v1.png",
+          "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4"
+        }
+      ],
+      "file": "09-shared-review/d-state-occlusion-v1.png",
+      "prompt": "09-shared-review/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-f8dc4c06-c93a-408e-a08a-e3604c5761bb.png",
+      "sha256": "8f52c198ab0f3aa3608dac5031edb1eceb50143483d5e50c7f7abae67733395a",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·양방향 모니터·질문/검토 보드·의견 트레이와 공통 버전 문서를 확인했다.",
+          "B: 원탁 세트·수납장과 가구 영역/작업 위치를 확대해 구분했다.",
+          "C v2: 레서판다와 곰이 같은 시안 A · v1을 보고 검토/작성 역할 명패를 사용한다. 얼굴·손과 줄무늬 꼬리가 보인다.",
+          "D v2: 같은 직원과 역할 명패, 선택 배지·발밑 링을 유지하고 검토 중/의견 확인을 원형·문서 아이콘으로 구분했다."
+        ],
+        "remaining": [
+          "작성/검토는 이 예시의 역할이다. 실제 배치에는 공통 작업·대상 버전·검토 관계가 확인되어야 하며 제공자나 동물 종에 고정하지 않는다.",
+          "앞쪽 빈 좌석과 레서판다 꼬리·의자 이동 폭, 모니터 사이의 시선 및 손 가독성은 실제 축소와 충돌 구현에서 확인한다.",
+          "합의 완료 도장은 없으며 의견 도착이 승인 완료를 뜻하지 않는다. 비교 띠는 상태 예시로 실제 직원 복제 표시가 아니다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "09-shared-review",
+      "stem": "c-interaction-v2",
+      "kind": "C",
+      "references": [
+        {
+          "file": "09-shared-review/c-interaction-v1.png",
+          "sha256": "9ac42dcb710f4ef84bb36d94c98225e11476bf478cf3ae4c2060a9ce4c1a1875"
+        }
+      ],
+      "file": "09-shared-review/c-interaction-v2.png",
+      "prompt": "09-shared-review/c-interaction-v2-prompt.txt",
+      "source": "exec-7462dc25-a8e6-4ad5-b105-830d7c812382.png",
+      "sha256": "ddb105ba63ef55c5e15ab40d3f98a01fee566d67ec1ad0d0d55766aa6b30f8ef",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·양방향 모니터·질문/검토 보드·의견 트레이와 공통 버전 문서를 확인했다.",
+          "B: 원탁 세트·수납장과 가구 영역/작업 위치를 확대해 구분했다.",
+          "C v2: 레서판다와 곰이 같은 시안 A · v1을 보고 검토/작성 역할 명패를 사용한다. 얼굴·손과 줄무늬 꼬리가 보인다.",
+          "D v2: 같은 직원과 역할 명패, 선택 배지·발밑 링을 유지하고 검토 중/의견 확인을 원형·문서 아이콘으로 구분했다."
+        ],
+        "remaining": [
+          "작성/검토는 이 예시의 역할이다. 실제 배치에는 공통 작업·대상 버전·검토 관계가 확인되어야 하며 제공자나 동물 종에 고정하지 않는다.",
+          "앞쪽 빈 좌석과 레서판다 꼬리·의자 이동 폭, 모니터 사이의 시선 및 손 가독성은 실제 축소와 충돌 구현에서 확인한다.",
+          "합의 완료 도장은 없으며 의견 도착이 승인 완료를 뜻하지 않는다. 비교 띠는 상태 예시로 실제 직원 복제 표시가 아니다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "09-shared-review",
+      "stem": "d-state-occlusion-v2",
+      "kind": "D",
+      "references": [
+        {
+          "file": "09-shared-review/d-state-occlusion-v1.png",
+          "sha256": "8f52c198ab0f3aa3608dac5031edb1eceb50143483d5e50c7f7abae67733395a"
+        }
+      ],
+      "file": "09-shared-review/d-state-occlusion-v2.png",
+      "prompt": "09-shared-review/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-090fc641-1252-463f-8ab0-1c01abbbcb20.png",
+      "sha256": "f7199e300dd72b9d0250be21c7a59342408f251f9d52917f4a82b8a44a3176ef",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·양방향 모니터·질문/검토 보드·의견 트레이와 공통 버전 문서를 확인했다.",
+          "B: 원탁 세트·수납장과 가구 영역/작업 위치를 확대해 구분했다.",
+          "C v2: 레서판다와 곰이 같은 시안 A · v1을 보고 검토/작성 역할 명패를 사용한다. 얼굴·손과 줄무늬 꼬리가 보인다.",
+          "D v2: 같은 직원과 역할 명패, 선택 배지·발밑 링을 유지하고 검토 중/의견 확인을 원형·문서 아이콘으로 구분했다."
+        ],
+        "remaining": [
+          "작성/검토는 이 예시의 역할이다. 실제 배치에는 공통 작업·대상 버전·검토 관계가 확인되어야 하며 제공자나 동물 종에 고정하지 않는다.",
+          "앞쪽 빈 좌석과 레서판다 꼬리·의자 이동 폭, 모니터 사이의 시선 및 손 가독성은 실제 축소와 충돌 구현에서 확인한다.",
+          "합의 완료 도장은 없으며 의견 도착이 승인 완료를 뜻하지 않는다. 비교 띠는 상태 예시로 실제 직원 복제 표시가 아니다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "10-production-studio",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../06-production-studio.png",
+          "sha256": "72b491c39c4ece3b17510faa0e5372cd3df6bbf91bb8757423c2cbaf7f7c1db0"
+        }
+      ],
+      "file": "10-production-studio/a-empty-v1.png",
+      "prompt": "10-production-studio/a-empty-v1-prompt.txt",
+      "source": "exec-9f1bc348-841d-470d-a4bb-a4fd524b2800.png",
+      "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 두 작업석·기울어진 펜 디스플레이·일반 편집 화면·도면함과 중앙 빈 공간을 확인했다.",
+          "B: 펜 작업석과 도면함을 확대하고 네 종류의 교체용 카드, 가구 영역/작업 위치를 구분했다.",
+          "C: 검은 귀끝과 흰 꼬리끝의 여우는 펜을 사용하고 곰은 키보드를 사용한다. 두 화면이 사용자 쪽을 향하고 얼굴·손이 보인다.",
+          "D: 같은 여우·곰, 선택 배지·발밑 링과 붓/문서 아이콘을 확인했다."
+        ],
+        "remaining": [
+          "문서·슬라이드·디자인·분석은 보드 카드와 화면을 교체하는 공용 작업석이다. 종별 직무나 제공자 전용 방을 뜻하지 않는다.",
+          "여우의 꼬리 뒤 공간과 회전 의자 이동, 곰의 측면 얼굴·키보드 손 가독성은 실제 CSS 크기에서 검증해야 한다.",
+          "작은 화면 내용은 예시이며 실제 편집 중임을 추론하는 근거가 아니다. 정확한 비율·충돌·모션은 후속 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "10-production-studio",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "10-production-studio/a-empty-v1.png",
+          "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b"
+        }
+      ],
+      "file": "10-production-studio/b-furniture-v1.png",
+      "prompt": "10-production-studio/b-furniture-v1-prompt.txt",
+      "source": "exec-63d6c9ea-4daa-45f5-aca4-bacfd934e416.png",
+      "sha256": "3f94654eaa7d3a25e237439b2734d11a82fb372b37f882812ab476a4ff4918de",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 두 작업석·기울어진 펜 디스플레이·일반 편집 화면·도면함과 중앙 빈 공간을 확인했다.",
+          "B: 펜 작업석과 도면함을 확대하고 네 종류의 교체용 카드, 가구 영역/작업 위치를 구분했다.",
+          "C: 검은 귀끝과 흰 꼬리끝의 여우는 펜을 사용하고 곰은 키보드를 사용한다. 두 화면이 사용자 쪽을 향하고 얼굴·손이 보인다.",
+          "D: 같은 여우·곰, 선택 배지·발밑 링과 붓/문서 아이콘을 확인했다."
+        ],
+        "remaining": [
+          "문서·슬라이드·디자인·분석은 보드 카드와 화면을 교체하는 공용 작업석이다. 종별 직무나 제공자 전용 방을 뜻하지 않는다.",
+          "여우의 꼬리 뒤 공간과 회전 의자 이동, 곰의 측면 얼굴·키보드 손 가독성은 실제 CSS 크기에서 검증해야 한다.",
+          "작은 화면 내용은 예시이며 실제 편집 중임을 추론하는 근거가 아니다. 정확한 비율·충돌·모션은 후속 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "10-production-studio",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "10-production-studio/a-empty-v1.png",
+          "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b"
+        },
+        {
+          "file": "../animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        }
+      ],
+      "file": "10-production-studio/c-interaction-v1.png",
+      "prompt": "10-production-studio/c-interaction-v1-prompt.txt",
+      "source": "exec-8f63fa98-5479-48fe-b5b5-1be92c53d7b6.png",
+      "sha256": "e2a0a68a12fe1aa267ca05814bc454f1a0460118fbc5272688ab173e579043b7",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 두 작업석·기울어진 펜 디스플레이·일반 편집 화면·도면함과 중앙 빈 공간을 확인했다.",
+          "B: 펜 작업석과 도면함을 확대하고 네 종류의 교체용 카드, 가구 영역/작업 위치를 구분했다.",
+          "C: 검은 귀끝과 흰 꼬리끝의 여우는 펜을 사용하고 곰은 키보드를 사용한다. 두 화면이 사용자 쪽을 향하고 얼굴·손이 보인다.",
+          "D: 같은 여우·곰, 선택 배지·발밑 링과 붓/문서 아이콘을 확인했다."
+        ],
+        "remaining": [
+          "문서·슬라이드·디자인·분석은 보드 카드와 화면을 교체하는 공용 작업석이다. 종별 직무나 제공자 전용 방을 뜻하지 않는다.",
+          "여우의 꼬리 뒤 공간과 회전 의자 이동, 곰의 측면 얼굴·키보드 손 가독성은 실제 CSS 크기에서 검증해야 한다.",
+          "작은 화면 내용은 예시이며 실제 편집 중임을 추론하는 근거가 아니다. 정확한 비율·충돌·모션은 후속 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "10-production-studio",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "10-production-studio/c-interaction-v1.png",
+          "sha256": "e2a0a68a12fe1aa267ca05814bc454f1a0460118fbc5272688ab173e579043b7"
+        },
+        {
+          "file": "10-production-studio/a-empty-v1.png",
+          "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b"
+        }
+      ],
+      "file": "10-production-studio/d-state-occlusion-v1.png",
+      "prompt": "10-production-studio/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-f1600774-6237-4e7f-ac91-3ab52367a830.png",
+      "sha256": "f0c81c1d7a9c95b083771517c5ce3bb18d7485375c1e63dd0a87b39df47eac99",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 두 작업석·기울어진 펜 디스플레이·일반 편집 화면·도면함과 중앙 빈 공간을 확인했다.",
+          "B: 펜 작업석과 도면함을 확대하고 네 종류의 교체용 카드, 가구 영역/작업 위치를 구분했다.",
+          "C: 검은 귀끝과 흰 꼬리끝의 여우는 펜을 사용하고 곰은 키보드를 사용한다. 두 화면이 사용자 쪽을 향하고 얼굴·손이 보인다.",
+          "D: 같은 여우·곰, 선택 배지·발밑 링과 붓/문서 아이콘을 확인했다."
+        ],
+        "remaining": [
+          "문서·슬라이드·디자인·분석은 보드 카드와 화면을 교체하는 공용 작업석이다. 종별 직무나 제공자 전용 방을 뜻하지 않는다.",
+          "여우의 꼬리 뒤 공간과 회전 의자 이동, 곰의 측면 얼굴·키보드 손 가독성은 실제 CSS 크기에서 검증해야 한다.",
+          "작은 화면 내용은 예시이며 실제 편집 중임을 추론하는 근거가 아니다. 정확한 비율·충돌·모션은 후속 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "11-break-lounge",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../07-break-lounge.png",
+          "sha256": "6ba7b144ed378e13c91535b96a1539264ea6c75b12728aaefa206907fca08ddf"
+        }
+      ],
+      "file": "11-break-lounge/a-empty-v1.png",
+      "prompt": "11-break-lounge/a-empty-v1-prompt.txt",
+      "source": "exec-f8fed0c1-fc26-4a06-8356-cccd44d3c041.png",
+      "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 소파·안락의자·커피 테이블·사이드보드와 중앙 입구를 확인했다. 상태 화면이나 충전 장치는 없다.",
+          "B: 좌석·테이블·커피 수납장의 크기 관계, 가구 영역과 접근 위치를 확대했다.",
+          "C: 토끼는 컵을 들고 곰은 손을 쉬며 둘 다 눈을 뜨고 있다. 얼굴과 손이 가려지지 않는다.",
+          "D: 휴식은 좌석 아이콘·컵 사용, 명시적 대기는 모래시계·멈춘 손으로 구별된다."
+        ],
+        "remaining": [
+          "휴식은 실제 반환 또는 사용자의 명시적 상태가 확인된 경우에만 적용한다. 기록 침묵·오래된 관측·연결 단절로 추정하지 않는다.",
+          "업무 반환은 모든 프로젝트 작업의 완료를 뜻하지 않는다. 짧은 대기와 사용량 한도 대기를 별도 상태로 유지한다.",
+          "소파 착석 시 발이 바닥에서 뜰 수 있다. 선택 표시는 실제 바닥 앵커로 낮추거나 머리 위 배지로 대체하는 구현 검증이 필요하다.",
+          "실제 축소 시 컵·손·귀와 의자 앞 교차 통로, 정확한 충돌 영역을 확인한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "11-break-lounge",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "11-break-lounge/a-empty-v1.png",
+          "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501"
+        }
+      ],
+      "file": "11-break-lounge/b-furniture-v1.png",
+      "prompt": "11-break-lounge/b-furniture-v1-prompt.txt",
+      "source": "exec-aa608758-8f33-47f1-9e84-0d0de11a9824.png",
+      "sha256": "be5109d7f0b912ec21336a44f61dad00159b8a47ea48149a1bfafba9e5794914",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 소파·안락의자·커피 테이블·사이드보드와 중앙 입구를 확인했다. 상태 화면이나 충전 장치는 없다.",
+          "B: 좌석·테이블·커피 수납장의 크기 관계, 가구 영역과 접근 위치를 확대했다.",
+          "C: 토끼는 컵을 들고 곰은 손을 쉬며 둘 다 눈을 뜨고 있다. 얼굴과 손이 가려지지 않는다.",
+          "D: 휴식은 좌석 아이콘·컵 사용, 명시적 대기는 모래시계·멈춘 손으로 구별된다."
+        ],
+        "remaining": [
+          "휴식은 실제 반환 또는 사용자의 명시적 상태가 확인된 경우에만 적용한다. 기록 침묵·오래된 관측·연결 단절로 추정하지 않는다.",
+          "업무 반환은 모든 프로젝트 작업의 완료를 뜻하지 않는다. 짧은 대기와 사용량 한도 대기를 별도 상태로 유지한다.",
+          "소파 착석 시 발이 바닥에서 뜰 수 있다. 선택 표시는 실제 바닥 앵커로 낮추거나 머리 위 배지로 대체하는 구현 검증이 필요하다.",
+          "실제 축소 시 컵·손·귀와 의자 앞 교차 통로, 정확한 충돌 영역을 확인한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "11-break-lounge",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "11-break-lounge/a-empty-v1.png",
+          "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "11-break-lounge/c-interaction-v1.png",
+      "prompt": "11-break-lounge/c-interaction-v1-prompt.txt",
+      "source": "exec-d78184e7-b55e-4213-8098-9fbcaa6c3b6b.png",
+      "sha256": "44c34a99eb95defd3ade3ed2326dcbe66003bb9e3365c3dfeb25e38ec7ee8a97",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 소파·안락의자·커피 테이블·사이드보드와 중앙 입구를 확인했다. 상태 화면이나 충전 장치는 없다.",
+          "B: 좌석·테이블·커피 수납장의 크기 관계, 가구 영역과 접근 위치를 확대했다.",
+          "C: 토끼는 컵을 들고 곰은 손을 쉬며 둘 다 눈을 뜨고 있다. 얼굴과 손이 가려지지 않는다.",
+          "D: 휴식은 좌석 아이콘·컵 사용, 명시적 대기는 모래시계·멈춘 손으로 구별된다."
+        ],
+        "remaining": [
+          "휴식은 실제 반환 또는 사용자의 명시적 상태가 확인된 경우에만 적용한다. 기록 침묵·오래된 관측·연결 단절로 추정하지 않는다.",
+          "업무 반환은 모든 프로젝트 작업의 완료를 뜻하지 않는다. 짧은 대기와 사용량 한도 대기를 별도 상태로 유지한다.",
+          "소파 착석 시 발이 바닥에서 뜰 수 있다. 선택 표시는 실제 바닥 앵커로 낮추거나 머리 위 배지로 대체하는 구현 검증이 필요하다.",
+          "실제 축소 시 컵·손·귀와 의자 앞 교차 통로, 정확한 충돌 영역을 확인한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "11-break-lounge",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "11-break-lounge/c-interaction-v1.png",
+          "sha256": "44c34a99eb95defd3ade3ed2326dcbe66003bb9e3365c3dfeb25e38ec7ee8a97"
+        },
+        {
+          "file": "11-break-lounge/a-empty-v1.png",
+          "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501"
+        }
+      ],
+      "file": "11-break-lounge/d-state-occlusion-v1.png",
+      "prompt": "11-break-lounge/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-2c5390ab-45ec-48ad-b171-706ea8f661a9.png",
+      "sha256": "e901d2567cfe18e14f6d918dff32964e1d4af467ead17c0c974a06fae339cddd",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 소파·안락의자·커피 테이블·사이드보드와 중앙 입구를 확인했다. 상태 화면이나 충전 장치는 없다.",
+          "B: 좌석·테이블·커피 수납장의 크기 관계, 가구 영역과 접근 위치를 확대했다.",
+          "C: 토끼는 컵을 들고 곰은 손을 쉬며 둘 다 눈을 뜨고 있다. 얼굴과 손이 가려지지 않는다.",
+          "D: 휴식은 좌석 아이콘·컵 사용, 명시적 대기는 모래시계·멈춘 손으로 구별된다."
+        ],
+        "remaining": [
+          "휴식은 실제 반환 또는 사용자의 명시적 상태가 확인된 경우에만 적용한다. 기록 침묵·오래된 관측·연결 단절로 추정하지 않는다.",
+          "업무 반환은 모든 프로젝트 작업의 완료를 뜻하지 않는다. 짧은 대기와 사용량 한도 대기를 별도 상태로 유지한다.",
+          "소파 착석 시 발이 바닥에서 뜰 수 있다. 선택 표시는 실제 바닥 앵커로 낮추거나 머리 위 배지로 대체하는 구현 검증이 필요하다.",
+          "실제 축소 시 컵·손·귀와 의자 앞 교차 통로, 정확한 충돌 영역을 확인한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "12-quota-waiting",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../08-quota-waiting-lounge.png",
+          "sha256": "179f46aa24de41bf75f71f99742f847293d32335213d19bb3dddf13e3bd4347e"
+        }
+      ],
+      "file": "12-quota-waiting/a-empty-v1.png",
+      "prompt": "12-quota-waiting/a-empty-v1-prompt.txt",
+      "source": "exec-d593ac31-500d-46dd-b85f-6e5ab79b9293.png",
+      "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 사용량 한도 대기·회복 시각 미확인 안내, 모래시계와 이어갈 작업 트레이, 빈 소파를 확인했다.",
+          "B: 대기 소파·안내판·작업 보관함을 확대했다. 신체 충전 장치·전선·배터리는 없다.",
+          "C: 곰 한 명만 눈을 뜨고 닫힌 노트를 무릎에 둔 채 기다린다. 원래 업무는 트레이로 나타낸다.",
+          "D v2: 머리 위 선택 배지와 한도 대기/연결 끊김·상태 미확인/실제 재개 확인 시의 세 대안 장면을 확인했다. 재개 예시는 실제 실행 확인 후 이동이라는 조건을 명시한다."
+        ],
+        "remaining": [
+          "한도 도달·연결 상태·실제 재개는 별도 관측 근거가 필요하다. 시안만으로 자동 예약·회복·실행을 주장하지 않는다.",
+          "회복 시각은 미확인으로 유지하며 임의 시간·카운트다운·자동 재개 약속을 넣지 않았다. 하단 상태 비교는 동시 직원 복제가 아니다.",
+          "이어갈 작업 트레이는 원래 작업·버전과 연결할 표식이다. 실제 구현에서는 원래 작업석에도 카드·명패를 남기고 직원은 한 곳에만 표시한다.",
+          "D의 앞쪽 안락의자 일부는 비교 띠에 가려진다. 전체 구조는 A에서 확인하며 실제 선택 배지와 가림은 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "12-quota-waiting",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "12-quota-waiting/a-empty-v1.png",
+          "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211"
+        }
+      ],
+      "file": "12-quota-waiting/b-furniture-v1.png",
+      "prompt": "12-quota-waiting/b-furniture-v1-prompt.txt",
+      "source": "exec-2125edeb-13eb-4d8e-a8c9-4c8d7febfa59.png",
+      "sha256": "c74eba08ae45fe8a56383597244bb16f9685531312c28f588e3c1a3a4596051f",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 사용량 한도 대기·회복 시각 미확인 안내, 모래시계와 이어갈 작업 트레이, 빈 소파를 확인했다.",
+          "B: 대기 소파·안내판·작업 보관함을 확대했다. 신체 충전 장치·전선·배터리는 없다.",
+          "C: 곰 한 명만 눈을 뜨고 닫힌 노트를 무릎에 둔 채 기다린다. 원래 업무는 트레이로 나타낸다.",
+          "D v2: 머리 위 선택 배지와 한도 대기/연결 끊김·상태 미확인/실제 재개 확인 시의 세 대안 장면을 확인했다. 재개 예시는 실제 실행 확인 후 이동이라는 조건을 명시한다."
+        ],
+        "remaining": [
+          "한도 도달·연결 상태·실제 재개는 별도 관측 근거가 필요하다. 시안만으로 자동 예약·회복·실행을 주장하지 않는다.",
+          "회복 시각은 미확인으로 유지하며 임의 시간·카운트다운·자동 재개 약속을 넣지 않았다. 하단 상태 비교는 동시 직원 복제가 아니다.",
+          "이어갈 작업 트레이는 원래 작업·버전과 연결할 표식이다. 실제 구현에서는 원래 작업석에도 카드·명패를 남기고 직원은 한 곳에만 표시한다.",
+          "D의 앞쪽 안락의자 일부는 비교 띠에 가려진다. 전체 구조는 A에서 확인하며 실제 선택 배지와 가림은 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "12-quota-waiting",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "12-quota-waiting/a-empty-v1.png",
+          "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "12-quota-waiting/c-interaction-v1.png",
+      "prompt": "12-quota-waiting/c-interaction-v1-prompt.txt",
+      "source": "exec-efbfeaf4-4e6e-4a53-9276-31c2a6287049.png",
+      "sha256": "97e0aa724afdc7e0e9e82c6df253a8aeb85ad503017396254b951cc9c08d006c",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 사용량 한도 대기·회복 시각 미확인 안내, 모래시계와 이어갈 작업 트레이, 빈 소파를 확인했다.",
+          "B: 대기 소파·안내판·작업 보관함을 확대했다. 신체 충전 장치·전선·배터리는 없다.",
+          "C: 곰 한 명만 눈을 뜨고 닫힌 노트를 무릎에 둔 채 기다린다. 원래 업무는 트레이로 나타낸다.",
+          "D v2: 머리 위 선택 배지와 한도 대기/연결 끊김·상태 미확인/실제 재개 확인 시의 세 대안 장면을 확인했다. 재개 예시는 실제 실행 확인 후 이동이라는 조건을 명시한다."
+        ],
+        "remaining": [
+          "한도 도달·연결 상태·실제 재개는 별도 관측 근거가 필요하다. 시안만으로 자동 예약·회복·실행을 주장하지 않는다.",
+          "회복 시각은 미확인으로 유지하며 임의 시간·카운트다운·자동 재개 약속을 넣지 않았다. 하단 상태 비교는 동시 직원 복제가 아니다.",
+          "이어갈 작업 트레이는 원래 작업·버전과 연결할 표식이다. 실제 구현에서는 원래 작업석에도 카드·명패를 남기고 직원은 한 곳에만 표시한다.",
+          "D의 앞쪽 안락의자 일부는 비교 띠에 가려진다. 전체 구조는 A에서 확인하며 실제 선택 배지와 가림은 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "12-quota-waiting",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "12-quota-waiting/c-interaction-v1.png",
+          "sha256": "97e0aa724afdc7e0e9e82c6df253a8aeb85ad503017396254b951cc9c08d006c"
+        },
+        {
+          "file": "12-quota-waiting/a-empty-v1.png",
+          "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211"
+        }
+      ],
+      "file": "12-quota-waiting/d-state-occlusion-v1.png",
+      "prompt": "12-quota-waiting/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-400ab8c7-79bc-44d2-86e2-782688854bd1.png",
+      "sha256": "802b0250958f522653b1fa71a1addd26d78eeee2ff1e25d4fefec8099046542d",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 사용량 한도 대기·회복 시각 미확인 안내, 모래시계와 이어갈 작업 트레이, 빈 소파를 확인했다.",
+          "B: 대기 소파·안내판·작업 보관함을 확대했다. 신체 충전 장치·전선·배터리는 없다.",
+          "C: 곰 한 명만 눈을 뜨고 닫힌 노트를 무릎에 둔 채 기다린다. 원래 업무는 트레이로 나타낸다.",
+          "D v2: 머리 위 선택 배지와 한도 대기/연결 끊김·상태 미확인/실제 재개 확인 시의 세 대안 장면을 확인했다. 재개 예시는 실제 실행 확인 후 이동이라는 조건을 명시한다."
+        ],
+        "remaining": [
+          "한도 도달·연결 상태·실제 재개는 별도 관측 근거가 필요하다. 시안만으로 자동 예약·회복·실행을 주장하지 않는다.",
+          "회복 시각은 미확인으로 유지하며 임의 시간·카운트다운·자동 재개 약속을 넣지 않았다. 하단 상태 비교는 동시 직원 복제가 아니다.",
+          "이어갈 작업 트레이는 원래 작업·버전과 연결할 표식이다. 실제 구현에서는 원래 작업석에도 카드·명패를 남기고 직원은 한 곳에만 표시한다.",
+          "D의 앞쪽 안락의자 일부는 비교 띠에 가려진다. 전체 구조는 A에서 확인하며 실제 선택 배지와 가림은 앱에서 검증한다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "12-quota-waiting",
+      "stem": "d-state-occlusion-v2",
+      "kind": "D",
+      "references": [
+        {
+          "file": "12-quota-waiting/d-state-occlusion-v1.png",
+          "sha256": "802b0250958f522653b1fa71a1addd26d78eeee2ff1e25d4fefec8099046542d"
+        }
+      ],
+      "file": "12-quota-waiting/d-state-occlusion-v2.png",
+      "prompt": "12-quota-waiting/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-055b2980-28e7-4fd8-ab23-babf2f180e27.png",
+      "sha256": "b15e3a24e22dff826ac49c71a3d9f73a36a30d76711b34e1a535de2c32283e8f",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 사용량 한도 대기·회복 시각 미확인 안내, 모래시계와 이어갈 작업 트레이, 빈 소파를 확인했다.",
+          "B: 대기 소파·안내판·작업 보관함을 확대했다. 신체 충전 장치·전선·배터리는 없다.",
+          "C: 곰 한 명만 눈을 뜨고 닫힌 노트를 무릎에 둔 채 기다린다. 원래 업무는 트레이로 나타낸다.",
+          "D v2: 머리 위 선택 배지와 한도 대기/연결 끊김·상태 미확인/실제 재개 확인 시의 세 대안 장면을 확인했다. 재개 예시는 실제 실행 확인 후 이동이라는 조건을 명시한다."
+        ],
+        "remaining": [
+          "한도 도달·연결 상태·실제 재개는 별도 관측 근거가 필요하다. 시안만으로 자동 예약·회복·실행을 주장하지 않는다.",
+          "회복 시각은 미확인으로 유지하며 임의 시간·카운트다운·자동 재개 약속을 넣지 않았다. 하단 상태 비교는 동시 직원 복제가 아니다.",
+          "이어갈 작업 트레이는 원래 작업·버전과 연결할 표식이다. 실제 구현에서는 원래 작업석에도 카드·명패를 남기고 직원은 한 곳에만 표시한다.",
+          "D의 앞쪽 안락의자 일부는 비교 띠에 가려진다. 전체 구조는 A에서 확인하며 실제 선택 배지와 가림은 앱에서 검증한다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "13-floor-layout",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../02-floor-layout.png",
+          "sha256": "2d2c1ec3b8a7b5091663ac425358047c60dec57c3a441e20ffc0e9c682f0ea51"
+        }
+      ],
+      "file": "13-floor-layout/a-empty-v1.png",
+      "prompt": "13-floor-layout/a-empty-v1-prompt.txt",
+      "source": "exec-ee54aeba-f649-4db7-a52c-260b4d93708d.png",
+      "sha256": "3da77f950c3e4bd0605fec6942bc054032f85c93fec32942061ab5ab949d30d9",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 직원 없이 12개 공간과 엘리베이터·입구·연결 통로를 확인했고 명패 번호 01~12가 제작 순서와 일치한다.",
+          "B: 개방형 출입구·공통 안내판, 통로 교차점과 양방향 가이드, 작은/큰 방의 벽·바닥 연결을 확대했다.",
+          "C v2: 토끼·곰·여우 각 한 명과 세 색상의 예시 경로를 확인했다. 토끼·곰의 반대 방향 통행, 여우의 빈 좌석 접근을 표현했다.",
+          "D: 대표 장면에서 토끼·곰·여우·레서판다·햄스터·양 여섯 명을 확인했다. 선택 토끼의 링·배지·입력 요청을 우선하고 같은 장면 확대임을 명시했다."
+        ],
+        "remaining": [
+          "D는 6명 대표 장면이다. 1명 선택, 12명 말풍선 우선순위, 두 프로젝트 합산 24명 구분은 적용 검토 항목으로 기록했으며 실제 장면·앱 시험을 완료한 것이 아니다. 목표 §6의 대표 장면+나머지 검토 항목 방식을 적용했다.",
+          "전체 층은 공간 관계를 위한 축소 개념도다. 검사실·실험실·서버실 등의 축소 소품과 가구 수는 개별 상세 시안과 다르며, 구현 시 개별 A/B와 공간 기능 문서를 우선한다.",
+          "B의 교차점은 네 방향으로 연결되며 T자 분기는 이 모듈에서 한 방향을 닫는 구성이다. 안내선은 실제 충돌 영역이나 보행 폭의 실측 검증이 아니다.",
+          "이동선은 경로 예시다. 실제 입구에서 모든 자리까지의 경로 탐색, 두 명 교차, 빈 좌석 예약, 벽·가구 가림, 선택 배지 우선순위와 CSS 축소는 별도 구현 검증한다.",
+          "전체 보기에서는 개별 손·도구를 읽기 어려우므로 방 확대와 연결한다. 배지의 문구·형태와 정지 자세를 유지하는 방향이며 애니메이션 검증은 하지 않았다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "13-floor-layout",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "13-floor-layout/a-empty-v1.png",
+          "sha256": "3da77f950c3e4bd0605fec6942bc054032f85c93fec32942061ab5ab949d30d9"
+        }
+      ],
+      "file": "13-floor-layout/b-furniture-v1.png",
+      "prompt": "13-floor-layout/b-furniture-v1-prompt.txt",
+      "source": "exec-9e6df1e0-bbc6-447f-b056-a01ba9b05387.png",
+      "sha256": "52f1c66f1b5997e3122fb71b7a0d13bd6c44111e4f13e1f3f20b1645a8ec0bfc",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 직원 없이 12개 공간과 엘리베이터·입구·연결 통로를 확인했고 명패 번호 01~12가 제작 순서와 일치한다.",
+          "B: 개방형 출입구·공통 안내판, 통로 교차점과 양방향 가이드, 작은/큰 방의 벽·바닥 연결을 확대했다.",
+          "C v2: 토끼·곰·여우 각 한 명과 세 색상의 예시 경로를 확인했다. 토끼·곰의 반대 방향 통행, 여우의 빈 좌석 접근을 표현했다.",
+          "D: 대표 장면에서 토끼·곰·여우·레서판다·햄스터·양 여섯 명을 확인했다. 선택 토끼의 링·배지·입력 요청을 우선하고 같은 장면 확대임을 명시했다."
+        ],
+        "remaining": [
+          "D는 6명 대표 장면이다. 1명 선택, 12명 말풍선 우선순위, 두 프로젝트 합산 24명 구분은 적용 검토 항목으로 기록했으며 실제 장면·앱 시험을 완료한 것이 아니다. 목표 §6의 대표 장면+나머지 검토 항목 방식을 적용했다.",
+          "전체 층은 공간 관계를 위한 축소 개념도다. 검사실·실험실·서버실 등의 축소 소품과 가구 수는 개별 상세 시안과 다르며, 구현 시 개별 A/B와 공간 기능 문서를 우선한다.",
+          "B의 교차점은 네 방향으로 연결되며 T자 분기는 이 모듈에서 한 방향을 닫는 구성이다. 안내선은 실제 충돌 영역이나 보행 폭의 실측 검증이 아니다.",
+          "이동선은 경로 예시다. 실제 입구에서 모든 자리까지의 경로 탐색, 두 명 교차, 빈 좌석 예약, 벽·가구 가림, 선택 배지 우선순위와 CSS 축소는 별도 구현 검증한다.",
+          "전체 보기에서는 개별 손·도구를 읽기 어려우므로 방 확대와 연결한다. 배지의 문구·형태와 정지 자세를 유지하는 방향이며 애니메이션 검증은 하지 않았다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "13-floor-layout",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "13-floor-layout/a-empty-v1.png",
+          "sha256": "3da77f950c3e4bd0605fec6942bc054032f85c93fec32942061ab5ab949d30d9"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "13-floor-layout/c-interaction-v1.png",
+      "prompt": "13-floor-layout/c-interaction-v1-prompt.txt",
+      "source": "exec-c37ce113-a9c9-44ea-9fe5-b334cb1710aa.png",
+      "sha256": "10be13dab350c2e0902e852985e622390645efc0260fdd294516863c283f51f8",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 직원 없이 12개 공간과 엘리베이터·입구·연결 통로를 확인했고 명패 번호 01~12가 제작 순서와 일치한다.",
+          "B: 개방형 출입구·공통 안내판, 통로 교차점과 양방향 가이드, 작은/큰 방의 벽·바닥 연결을 확대했다.",
+          "C v2: 토끼·곰·여우 각 한 명과 세 색상의 예시 경로를 확인했다. 토끼·곰의 반대 방향 통행, 여우의 빈 좌석 접근을 표현했다.",
+          "D: 대표 장면에서 토끼·곰·여우·레서판다·햄스터·양 여섯 명을 확인했다. 선택 토끼의 링·배지·입력 요청을 우선하고 같은 장면 확대임을 명시했다."
+        ],
+        "remaining": [
+          "D는 6명 대표 장면이다. 1명 선택, 12명 말풍선 우선순위, 두 프로젝트 합산 24명 구분은 적용 검토 항목으로 기록했으며 실제 장면·앱 시험을 완료한 것이 아니다. 목표 §6의 대표 장면+나머지 검토 항목 방식을 적용했다.",
+          "전체 층은 공간 관계를 위한 축소 개념도다. 검사실·실험실·서버실 등의 축소 소품과 가구 수는 개별 상세 시안과 다르며, 구현 시 개별 A/B와 공간 기능 문서를 우선한다.",
+          "B의 교차점은 네 방향으로 연결되며 T자 분기는 이 모듈에서 한 방향을 닫는 구성이다. 안내선은 실제 충돌 영역이나 보행 폭의 실측 검증이 아니다.",
+          "이동선은 경로 예시다. 실제 입구에서 모든 자리까지의 경로 탐색, 두 명 교차, 빈 좌석 예약, 벽·가구 가림, 선택 배지 우선순위와 CSS 축소는 별도 구현 검증한다.",
+          "전체 보기에서는 개별 손·도구를 읽기 어려우므로 방 확대와 연결한다. 배지의 문구·형태와 정지 자세를 유지하는 방향이며 애니메이션 검증은 하지 않았다."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "13-floor-layout",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "13-floor-layout/c-interaction-v1.png",
+          "sha256": "10be13dab350c2e0902e852985e622390645efc0260fdd294516863c283f51f8"
+        },
+        {
+          "file": "13-floor-layout/a-empty-v1.png",
+          "sha256": "3da77f950c3e4bd0605fec6942bc054032f85c93fec32942061ab5ab949d30d9"
+        }
+      ],
+      "file": "13-floor-layout/d-state-occlusion-v1.png",
+      "prompt": "13-floor-layout/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-8b1f705a-38c1-4c89-8373-115e236b86db.png",
+      "sha256": "7ab31100d236013ca5c8ee02c28a6c42e509d0410bcbc21211b3fa77cb3a40cc",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 직원 없이 12개 공간과 엘리베이터·입구·연결 통로를 확인했고 명패 번호 01~12가 제작 순서와 일치한다.",
+          "B: 개방형 출입구·공통 안내판, 통로 교차점과 양방향 가이드, 작은/큰 방의 벽·바닥 연결을 확대했다.",
+          "C v2: 토끼·곰·여우 각 한 명과 세 색상의 예시 경로를 확인했다. 토끼·곰의 반대 방향 통행, 여우의 빈 좌석 접근을 표현했다.",
+          "D: 대표 장면에서 토끼·곰·여우·레서판다·햄스터·양 여섯 명을 확인했다. 선택 토끼의 링·배지·입력 요청을 우선하고 같은 장면 확대임을 명시했다."
+        ],
+        "remaining": [
+          "D는 6명 대표 장면이다. 1명 선택, 12명 말풍선 우선순위, 두 프로젝트 합산 24명 구분은 적용 검토 항목으로 기록했으며 실제 장면·앱 시험을 완료한 것이 아니다. 목표 §6의 대표 장면+나머지 검토 항목 방식을 적용했다.",
+          "전체 층은 공간 관계를 위한 축소 개념도다. 검사실·실험실·서버실 등의 축소 소품과 가구 수는 개별 상세 시안과 다르며, 구현 시 개별 A/B와 공간 기능 문서를 우선한다.",
+          "B의 교차점은 네 방향으로 연결되며 T자 분기는 이 모듈에서 한 방향을 닫는 구성이다. 안내선은 실제 충돌 영역이나 보행 폭의 실측 검증이 아니다.",
+          "이동선은 경로 예시다. 실제 입구에서 모든 자리까지의 경로 탐색, 두 명 교차, 빈 좌석 예약, 벽·가구 가림, 선택 배지 우선순위와 CSS 축소는 별도 구현 검증한다.",
+          "전체 보기에서는 개별 손·도구를 읽기 어려우므로 방 확대와 연결한다. 배지의 문구·형태와 정지 자세를 유지하는 방향이며 애니메이션 검증은 하지 않았다."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "13-floor-layout",
+      "stem": "c-interaction-v2",
+      "kind": "C",
+      "references": [
+        {
+          "file": "13-floor-layout/c-interaction-v1.png",
+          "sha256": "10be13dab350c2e0902e852985e622390645efc0260fdd294516863c283f51f8"
+        }
+      ],
+      "file": "13-floor-layout/c-interaction-v2.png",
+      "prompt": "13-floor-layout/c-interaction-v2-prompt.txt",
+      "source": "exec-77c0c793-b2f9-4fa6-aaf2-a0f8918e7139.png",
+      "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 직원 없이 12개 공간과 엘리베이터·입구·연결 통로를 확인했고 명패 번호 01~12가 제작 순서와 일치한다.",
+          "B: 개방형 출입구·공통 안내판, 통로 교차점과 양방향 가이드, 작은/큰 방의 벽·바닥 연결을 확대했다.",
+          "C v2: 토끼·곰·여우 각 한 명과 세 색상의 예시 경로를 확인했다. 토끼·곰의 반대 방향 통행, 여우의 빈 좌석 접근을 표현했다.",
+          "D: 대표 장면에서 토끼·곰·여우·레서판다·햄스터·양 여섯 명을 확인했다. 선택 토끼의 링·배지·입력 요청을 우선하고 같은 장면 확대임을 명시했다."
+        ],
+        "remaining": [
+          "D는 6명 대표 장면이다. 1명 선택, 12명 말풍선 우선순위, 두 프로젝트 합산 24명 구분은 적용 검토 항목으로 기록했으며 실제 장면·앱 시험을 완료한 것이 아니다. 목표 §6의 대표 장면+나머지 검토 항목 방식을 적용했다.",
+          "전체 층은 공간 관계를 위한 축소 개념도다. 검사실·실험실·서버실 등의 축소 소품과 가구 수는 개별 상세 시안과 다르며, 구현 시 개별 A/B와 공간 기능 문서를 우선한다.",
+          "B의 교차점은 네 방향으로 연결되며 T자 분기는 이 모듈에서 한 방향을 닫는 구성이다. 안내선은 실제 충돌 영역이나 보행 폭의 실측 검증이 아니다.",
+          "이동선은 경로 예시다. 실제 입구에서 모든 자리까지의 경로 탐색, 두 명 교차, 빈 좌석 예약, 벽·가구 가림, 선택 배지 우선순위와 CSS 축소는 별도 구현 검증한다.",
+          "전체 보기에서는 개별 손·도구를 읽기 어려우므로 방 확대와 연결한다. 배지의 문구·형태와 정지 자세를 유지하는 방향이며 애니메이션 검증은 하지 않았다."
+        ],
+        "superseded": false
+      },
+      "selected": true
     }
   ],
-  "finalCount": 16
+  "finalCount": 52
 }
