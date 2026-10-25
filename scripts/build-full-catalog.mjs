@@ -3,7 +3,8 @@ const read=async p=>JSON.parse(await fs.readFile(p,'utf8')),root='public/office-
 const characters=await read(root+'/characters.json'),rooms=await read(root+'/rooms.json'),previous=await read('public/office-assets/production-v2/catalog.json');
 const shared=previous.assets.filter(a=>a.kind!=='character');
 const serverFurniture=await read(root+'/server-furniture.json');
-const assets=[...shared,...characters,...rooms,...serverFurniture],index={version:'full-v3',assets:{}};
+let floorAssets=[];try{floorAssets=await read(root+'/floor-assets.json');}catch(error){if(error.code!=='ENOENT')throw error;}
+const assets=[...shared,...characters,...rooms,...serverFurniture,...floorAssets],index={version:'full-v3',assets:{}};
 for(const a of assets)index.assets[a.key]=Object.fromEntries(a.files.map((f,i)=>[i?'2x':'1x',{image:f.file,pivot:f.pivot}]));
 await fs.writeFile(root+'/catalog.json',JSON.stringify({version:'full-v3',animationReady:true,bodyUnitMasterPx:256,assets},null,2)+'\n');
 await fs.writeFile(root+'/atlas-index.json',JSON.stringify(index,null,2)+'\n');

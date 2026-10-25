@@ -33,6 +33,8 @@ Work 연결 ID의 현재 저장 위치·이관 규칙, 보드 크기·이력·�
 
 ## 후속 디자인·공간·협업 제안
 
+[연결형 전체 층 구현](design/CONNECTED_FLOOR.md): #53과 사전 조율 후 중앙 미팅 공간·주변 방·복도·입구를 실제 전체 탭에 적용한 결과. 서버실/검증 탭 계약, 후보 원본과 런타임 자산, 시각·기능 검사 및 배포 경계를 구분한다.
+
 [연결형 플로어 추가 에셋](design/FLOOR_ASSETS.md): 시안 기준 벽·문·바닥·엘리베이터·분리 가구 원본 13종과 프롬프트·검토·출처 해시. 외곽 알파/이음매/배치 보정 전 후보이며 실제 앱 구현 완료가 아니다. [갤러리](design/FLOOR_ASSET_GALLERY.html)에서 비교한다.
 
 [실제 디자인 반영 실행 계획](design/IMPLEMENTATION_PLAN.md): 투영·에셋 규격, 12개 공간/16종 제작 묶음, 첫 두 공간의 코드 구현·검증 단계. [도구 설치·검증](design/TOOLCHAIN.md)과 [검사 결과](design/toolchain-verification.json)를 함께 확인한다. Blender·Firefox의 현재 실행 실패는 미해결이며 앱 본 구현은 후속 작업이다.

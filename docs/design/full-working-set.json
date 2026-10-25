@@ -1,23 +1,23 @@
 {
-  "scope": "conservative 24-record / 16-species / two walking-species demand plan",
+  "scope": "connected floor, conservative 24-record / 16-species / two walking-species demand plan",
   "budgets": [
     {
       "resolution": "1x",
-      "files": 120,
-      "bytes": 2115209,
-      "decodedBytes": 14680064
+      "files": 128,
+      "bytes": 2016257,
+      "decodedBytes": 15106048
     },
     {
       "resolution": "2x",
-      "files": 120,
-      "bytes": 7390676,
-      "decodedBytes": 58720256
+      "files": 128,
+      "bytes": 6919017,
+      "decodedBytes": 60424192
     }
   ],
   "limits": {
     "encodedBytes": 8388608,
     "decodedBytes": 67108864
   },
-  "includes": "all room/shared images plus requested poses",
+  "includes": "visible connected architecture, room/shared images, and requested poses; replaced meeting assembly omitted",
   "notMeasured": "actual browser/GPU transient peak memory"
 }

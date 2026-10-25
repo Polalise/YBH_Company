@@ -37,3 +37,15 @@ test('foreground walls and intact furniture occlude rear-corridor actors, while 
  assert.ok(calls.indexOf(rear)<assembly);assert.ok(assembly<calls.indexOf(occupant));
  assert.ok(calls.indexOf(rear)<calls.indexOf(batch.sprites.get(keys[1])!.image));
 });
+
+test('connected library tabletop and props remain behind the seated actor so the head cannot be erased',()=>{
+ const calls:string[]=[],ctx={save(){},translate(){},scale(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage:(image:{id:string})=>calls.push(image.id)} as unknown as CanvasRenderingContext2D;
+ const keys=['reading-desk','reading-chair-se','low-bookcase','desk-lamp','open-book','plant'].map(id=>'furniture/'+id+'-v1');
+ const sprite=(key:string):Sprite=>({asset:{key,frame:[1024,1024],pivot:[512,896],bounds:{left:0,top:0,width:1024,height:1024}},image:{id:key},crop:{x:0,y:0,w:256,h:256},resolution:'1x',pivot:[128,224]} as unknown as Sprite);
+ const batch={sprites:new Map(keys.map(key=>[key,sprite(key)])),errors:new Map()} as AssetBatch;
+ const jobs=rasterRoom(ctx,batch,{x:0,y:0},64,'reading',0,false)!;
+ const seat=roomSlots('reading')[0];
+ jobs.push({depth:seat.x+seat.y,draw:()=>calls.push('seated-head-and-torso')});
+ for(const job of jobs.sort((a,b)=>a.depth-b.depth))job.draw();
+ for(const id of ['reading-desk','desk-lamp','open-book'])assert(calls.indexOf('furniture/'+id+'-v1')<calls.indexOf('seated-head-and-torso'));
+});

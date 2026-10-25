@@ -38,6 +38,10 @@ test('full asset plans cover 16 species/12 rooms and keep a worst 24-record DPR2
  for(const key of keys){const a=assets.get(key);assert.ok(a,key);const f=a.files[1];decoded+=f.width*f.height*4;}
  assert.ok(decoded<64*1024*1024,`decoded ${decoded}`);
  assert.ok(!keys.some(k=>k.includes('hamster/walk')),'Nonmoving species eagerly loaded walking frames');
+ const connected=fullAssetKeys(sessions,'all',{version:3,records},['wolf','deer'],true);
+ const connectedDecoded=connected.reduce((n,key)=>{const a=assets.get(key);assert(a,key);const f=a.files[1];return n+f.width*f.height*4;},0);
+ assert(connectedDecoded<64*1024*1024,`connected decoded ${connectedDecoded}`);
+ assert(!connected.includes('rooms/meeting/assembly-v3'),'Replaced meeting assembly is still loaded');
 });
 test('loose-frame loading validates dimensions and evicts images outside the active working set',async()=>{
  const frame=(key:string)=>({key,frame:[512,512],pivot:[256,448],bounds:{left:128,top:128,width:256,height:320},kind:'character'});

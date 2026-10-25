@@ -12,6 +12,7 @@ import {placeOverlay,anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
 import {layoutFor,stationsFor,roomCapacity} from './office/layout.ts';
 import {serverRoom} from './office/server-room.ts';
+import {connectedFloorBase,roomArchitecture,extraFloorFurniture} from './office/architecture.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
 export function Office({sessions,selected,onSelect,reduced,view='all',observing=true,appearanceRegistry=null}:{sessions:Session[];selected:string|null;onSelect:(id:string)=>void;reduced:boolean;view?:OfficeView;observing?:boolean;appearanceRegistry?:AppearanceRegistry|null}){
@@ -24,7 +25,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
   const resetCamera=()=>setCamera({zoom:1,x:0,y:0});
   useEffect(()=>{if(cameraView.current!==view){cameras.current.set(cameraView.current,camera);cameraView.current=view;setCamera(cameras.current.get(view)||{zoom:1,x:0,y:0});}},[view]);
   const visible=sceneSessions(sessions,selected,view);
-  const runtime=useFullAssets(fullAssetKeys(visible,view,appearanceRegistry,movingSpecies));
+  const runtime=useFullAssets(fullAssetKeys(visible,view,appearanceRegistry,movingSpecies,true));
   const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect}[]>([]);
   latest.current={sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera};
   const invalidate=useRef<(()=>void)|null>(null);
@@ -38,15 +39,17 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
     const draw=(time:number)=>{frame=0;if(document.hidden||!inViewport)return;const dt=Math.min((time-last)/1000,.04)||.016;last=time;const {selected,reduced}=latest.current;const layout=layoutFor(latest.current.view),rooms=roomsForView(latest.current.view);const sessions=sceneSessions(latest.current.sessions,selected,latest.current.view);const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const focused=isRoomView(latest.current.view),worldW=layout.bounds.width,worldH=layout.bounds.height;const scale=latest.current.camera.zoom*Math.min(focused?64/36:Infinity,(width-40)/((worldW+worldH)*COS30*36),(height-100)/((worldW+worldH)*18+70));const origin={x:width/2-(worldW-worldH)*COS30*18*scale,y:75*scale+(height-((worldW+worldH)*18+70)*scale)/2};
       origin.x=width/2+(origin.x-width/2)+latest.current.camera.x;origin.y=height/2+(origin.y-height/2)+latest.current.camera.y;
       const p=(x:number,y:number,z=0)=>({x:origin.x+((x-(focused?rooms[0].x:0))-(y-(focused?rooms[0].y:0)))*COS30*36*scale,y:origin.y+(((x-(focused?rooms[0].x:0))+(y-(focused?rooms[0].y:0)))*18-z)*scale});
+      const worldProjection=(x:number,y:number,z=0)=>p(x,y,z*36);
       const poly=(points:{x:number;y:number}[],fill:string,stroke?:string)=>{ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.7*scale;ctx.stroke();}};
       const tile=(x:number,y:number,w:number,h:number,color:string,z=0)=>poly([p(x,y,z),p(x+w,y,z),p(x+w,y+h,z),p(x,y+h,z)],color);
       const box=(x:number,y:number,w:number,h:number,z:number,color:string,top:string)=>{poly([p(x,y+h),p(x+w,y+h),p(x+w,y+h,z),p(x,y+h,z)],color);poly([p(x+w,y),p(x+w,y+h),p(x+w,y+h,z),p(x+w,y,z)],color);tile(x,y,w,h,top,z);};
       const ellipse=(x:number,y:number,rx:number,ry:number,color:string)=>{ctx.beginPath();ctx.ellipse(x,y,rx*scale,ry*scale,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();};
       const plant=(x:number,y:number)=>{box(x-.17,y-.17,.34,.34,10,'#9d8168','#b9a18b');const q=p(x,y,25);ellipse(q.x,q.y,9,10,'#6f947c');ellipse(q.x-7*scale,q.y+3*scale,5,8,'#89ac91');ellipse(q.x+6*scale,q.y-3*scale,5,8,'#799e82');};
       const monitor=(x:number,y:number)=>{box(x,y,.65,.12,29,'#3d4e5d','#526779');const q=p(x+.1,y,24);ctx.fillStyle='#a9c8d8';ctx.fillRect(q.x,q.y-13*scale,14*scale,10*scale);ctx.fillStyle='#edf5f8';ctx.fillRect(q.x+3*scale,q.y-10*scale,7*scale,1.5*scale);};
-      if(!focused){ctx.save();ctx.shadowColor='#899aaa45';ctx.shadowBlur=25*scale;ctx.shadowOffsetY=18*scale;poly(layout.outline.map(q=>p(q.x,q.y,-9)),'#c1cbd5');ctx.restore();
+      if(!focused&&latest.current.view==='all')connectedFloorBase(ctx,latest.current.batch,worldProjection,layout.bounds,true);
+      if(!focused&&latest.current.view!=='all'){ctx.save();ctx.shadowColor='#899aaa45';ctx.shadowBlur=25*scale;ctx.shadowOffsetY=18*scale;poly(layout.outline.map(q=>p(q.x,q.y,-9)),'#c1cbd5');ctx.restore();
       for(let i=0;i<layout.outline.length;i++){const a=layout.outline[i],b=layout.outline[(i+1)%layout.outline.length];poly([p(a.x,a.y),p(b.x,b.y),p(b.x,b.y,-9),p(a.x,a.y,-9)],'#bcc7d1');}}
-      if(!focused){
+      if(!focused&&latest.current.view!=='all'){
         // A continuous warm floor makes the widened circulation space visible.
         poly(layout.outline.map(q=>p(q.x,q.y)),'#e8dbc5');
         for(const r of rooms){tile(r.x,r.y+r.height,r.width,1,'#f0e5d3');}
@@ -57,15 +60,14 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       rooms.forEach(r=>{
         const x=r.x,y=r.y;
         if(r.id==='executing'){furnitureJobs.push(...serverRoom(ctx,latest.current.batch,p(x,y),36*scale,x+y));return;}
-        if(latest.current.batch){const jobs=rasterRoom(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y);if(jobs){furnitureJobs.push(...jobs);return;}}
+        furnitureJobs.push(...roomArchitecture(ctx,latest.current.batch,worldProjection,r));
+        if(r.id==='meeting'){furnitureJobs.push(...extraFloorFurniture(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y));return;}
+        if(latest.current.batch){const jobs=rasterRoom(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y,false);if(jobs){furnitureJobs.push(...jobs,...extraFloorFurniture(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y));return;}}
         tile(x+.15,y+.15,3.7,3.85,r.color);
         poly([p(x+.15,y+.15),p(x+3.85,y+.15),p(x+3.85,y+.15,25),p(x+.15,y+.15,25)],'#f6f7f7');
         if(r.id==='lounge'||r.id==='quota'){plant(x+3.5,y+.6);return;}
         if(r.id==='reading'){
           for(let k=0;k<3;k++){box(x+.35+k*.98,y+.35,.8,.35,36,'#a68b6e','#d2b58e');const q=p(x+.4+k*.98,y+.78,20);ctx.fillStyle=['#7b98aa','#a0ae8a','#c98f71'][k];ctx.fillRect(q.x,q.y-8*scale,15*scale,9*scale);}
-        }else if(r.id==='meeting'){
-          box(x+.9,y+1.1,1.9,1.1,18,'#a8a6be','#f8f8fc');
-          for(const dx of [.6,3])box(x+dx,y+1.4,.45,.5,10,'#8e93b4','#b3b5cc');
         }else{
           box(x+.6,y+1,2.5,.85,18,r.id==='production'?'#bb9c89':'#a7b4c5','#f8f8f5');
           if(r.id==='review'){
@@ -93,11 +95,11 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         const moving=a.route.length>0&&!a.blocked,muted=reduced||document.hidden||!inViewport||!latest.current.observing;
         const feedback=processingMotion(s,time,muted,Date.now(),latest.current.observing),thinking=feedback.state==='processing';
         const station=stationsFor(a.room)[a.slot],arrived=a.room!=='neutral'&&Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001;
-        const seated=arrived&&(a.room==='executing'?station.pose==='type':a.slot===0);
+        const seated=arrived&&(['executing','meeting'].includes(a.room)?station.pose==='type':a.slot===0);
         const bob=seated?0:actorBob(s,moving,time,muted)*scale,shirt=['#688ab9','#719b85','#a08aac','#b9966c'][idx%4];
         ellipse(q.x,q.y+2*scale,10,4,'#5c6c7b30');
         if(chosen){ctx.beginPath();ctx.ellipse(q.x,q.y+1*scale,14*scale,6*scale,0,0,Math.PI*2);ctx.strokeStyle='#336ab1';ctx.lineWidth=2*scale;ctx.stroke();}
-        const facing=arrived&&a.room==='executing'?station.facing:seated?'se':a.facing;
+        const facing=arrived&&['executing','meeting'].includes(a.room)?station.facing:seated?'se':a.facing;
         const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=seatedPose(s),rear=facing==='ne'||facing==='nw';
         const pose=seated?(workPose==='sit'?(species==='fox'?'type-0':'sit'):workPose+'-'+(!muted&&fresh&&s.phase==='active'?Math.floor(time/400)%2:0)):moving&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
         const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));

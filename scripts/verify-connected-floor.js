@@ -1,0 +1,45 @@
+// Run via playwright-cli run-code --filename against isolated fixture 4398.
+async page=>{
+ const assert=(v,m)=>{if(!v)throw Error(m);},root='http://127.0.0.1:4398',out='output/playwright/connected-floor',errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:1920,height:1080});await page.goto(root);
+ const canvas=page.locator('canvas.office-canvas');
+ const ready=async()=>{await canvas.scrollIntoViewIfNeeded();await page.locator('.office-renderer[data-asset-status=ready]').waitFor();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
+ const scenario=name=>page.evaluate(name=>fetch('/__probe/scenario?name='+name).then(r=>r.json()),name);
+ const actors=async()=>JSON.parse(await canvas.getAttribute('data-actors')||'[]');
+ await scenario('connected-floor');await page.getByRole('checkbox',{name:'움직임 줄이기'}).check();await ready();
+ const rooms=JSON.parse(await canvas.getAttribute('data-rooms'));
+ assert(rooms.length===12,'Not all rooms displayed');
+ assert(rooms.find(r=>r.id==='meeting').width===7.5,'Missing open central space');
+ assert(rooms.find(r=>r.id==='executing').width===8,'Server contract changed');
+ assert((await actors()).length===19,'Wrong observed cast count');
+ assert(!(await actors()).some(a=>a.stationLabel.includes('공동')),'Invented central meeting attendance');
+ await canvas.screenshot({path:out+'/overview-desktop.png'});
+ const before=new Map((await actors()).map(a=>[a.id,[a.species,a.station]]));
+ await scenario('reverse');await ready();
+ for(const a of await actors())assert(JSON.stringify(before.get(a.id))===JSON.stringify([a.species,a.station]),'Identity or station changed after SSE reorder');
+ const bbox=await canvas.boundingBox(),target=(await actors()).find(a=>a.id==='editing-0');
+ await page.mouse.click(bbox.x+target.rect.x+target.rect.width/2,bbox.y+target.rect.y+target.rect.height/2);await ready();
+ assert(await page.locator('.office-selection-note').count()===1,'Canvas selection not connected');
+ await page.getByRole('combobox',{name:'확대할 방'}).selectOption('reading');await ready();await canvas.screenshot({path:out+'/library-desktop.png'});
+ await page.getByRole('combobox',{name:'확대할 방'}).selectOption('meeting');await ready();
+ assert((await actors()).length===0,'Invented meeting cast');await canvas.screenshot({path:out+'/central-desktop.png'});
+ await page.getByRole('button',{name:'검증',exact:true}).click();await scenario('verification');await ready();
+ const verification=JSON.parse(await canvas.getAttribute('data-rooms'));assert(verification.length===3&&verification.find(r=>r.id==='executing').x===0,'Verification layout changed');
+ await page.getByRole('combobox',{name:'확대할 방'}).selectOption('executing');await ready();
+ const server=await actors();assert(server.length===6&&server.filter(a=>a.seated).length===2,'Server stations regressed');
+ assert(new Set(server.map(a=>a.station)).size===6,'Server reservation duplicate');await canvas.screenshot({path:out+'/server-desktop.png'});
+ await page.getByRole('combobox',{name:'확대할 방'}).selectOption('');await scenario('connected-floor');await ready();
+ await page.setViewportSize({width:390,height:844});await ready();
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile page overflow');
+ const bounds=await canvas.boundingBox();for(const a of await actors())assert(a.rect.x>=0&&a.rect.y>=0&&a.rect.x+a.rect.width<=bounds.width&&a.rect.y+a.rect.height<=bounds.height,'Mobile fit clips an actor');
+ await canvas.screenshot({path:out+'/overview-mobile.png'});
+ await scenario('empty');await ready();assert((await actors()).length===0,'Empty state retains cast');
+ await canvas.screenshot({path:out+'/empty-mobile.png'});
+ await page.setViewportSize({width:1920,height:1080});await scenario('connected-floor');await ready();
+ let fail=true;await page.route('**/office-assets/full-v3/floor/oak-room-floor-v1@*.png',route=>fail?route.fulfill({status:404,body:''}):route.continue());
+ await page.reload();await page.locator('.office-renderer[data-asset-status=degraded]').waitFor();fail=false;
+ await page.getByRole('button',{name:'이미지 다시 불러오기'}).click();await ready();await page.unroute('**/office-assets/full-v3/floor/oak-room-floor-v1@*.png');
+ assert(errors.length===0,'Browser errors: '+errors.join(';'));
+ return{rooms:12,cast:19,serverStations:6,seatedServer:2,reorderStable:true,selection:true,noInventedMeetingAttendance:true,imageFailureRetry:true,mobileOverflow:false,browserErrors:errors};
+}

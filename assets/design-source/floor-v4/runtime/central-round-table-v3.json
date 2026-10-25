@@ -1,0 +1,20 @@
+{
+  "id": "central-round-table-v3",
+  "source": "assets/design-source/floor-v4/runtime/central-round-table-v3.png",
+  "sha256": "9597410c40febbbeb1249aa3836daeafc2bfb8139b28e69fa2fb8c46c7085d05",
+  "prompt": "assets/design-source/floor-v4/runtime/central-round-table-v3-prompt.txt",
+  "promptSha256": "61028a37c8d57ecd49ea846f01f48a86038e1d3d15a9fcdc65b278a22acee243",
+  "references": [
+    {
+      "file": "assets/design-source/floor-v4/furniture/central-round-table-v1.png",
+      "sha256": "f6808540a8fe3729580d380c842de1636081b5c1359f397369f3f9d871e91bf1"
+    },
+    {
+      "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+      "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+    }
+  ],
+  "generator": "built-in image_gen",
+  "generatedPath": "C:/Users/user/.codex/generated_images/01a1739b-6a57-7b43-8418-0414b3d9a415/exec-5bf1f821-15d8-4539-b7c1-e9e4623d013c.png",
+  "observed": "Low broad oak table with short separated legs; replaces the tall pedestal at runtime. Source alpha retained. Placement and chair contact judged in the actual scene."
+}

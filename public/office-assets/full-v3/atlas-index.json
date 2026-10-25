@@ -4464,6 +4464,230 @@
           448
         ]
       }
+    },
+    "floor/wall-axis-ne-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/wall-axis-ne-v1@1x.png",
+        "pivot": [
+          96,
+          136.25
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/wall-axis-ne-v1@2x.png",
+        "pivot": [
+          192,
+          272.5
+        ]
+      }
+    },
+    "floor/wall-axis-nw-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/wall-axis-nw-v1@1x.png",
+        "pivot": [
+          96,
+          138.75
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/wall-axis-nw-v1@2x.png",
+        "pivot": [
+          192,
+          277.5
+        ]
+      }
+    },
+    "floor/doorway-axis-ne-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/doorway-axis-ne-v1@1x.png",
+        "pivot": [
+          128,
+          188.25
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/doorway-axis-ne-v1@2x.png",
+        "pivot": [
+          256,
+          376.5
+        ]
+      }
+    },
+    "floor/doorway-axis-nw-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/doorway-axis-nw-v1@1x.png",
+        "pivot": [
+          128,
+          185.25
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/doorway-axis-nw-v1@2x.png",
+        "pivot": [
+          256,
+          370.5
+        ]
+      }
+    },
+    "floor/corner-wall-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/corner-wall-v1@1x.png",
+        "pivot": [
+          128,
+          180.5
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/corner-wall-v1@2x.png",
+        "pivot": [
+          256,
+          361
+        ]
+      }
+    },
+    "floor/cream-corridor-tile-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/cream-corridor-tile-v1@1x.png",
+        "pivot": [
+          128,
+          193.75
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/cream-corridor-tile-v1@2x.png",
+        "pivot": [
+          256,
+          387.5
+        ]
+      }
+    },
+    "floor/oak-room-floor-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/oak-room-floor-v1@1x.png",
+        "pivot": [
+          128,
+          193.25
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/oak-room-floor-v1@2x.png",
+        "pivot": [
+          256,
+          386.5
+        ]
+      }
+    },
+    "floor/outer-plinth-corner-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/outer-plinth-corner-v1@1x.png",
+        "pivot": [
+          128,
+          170.5
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/outer-plinth-corner-v1@2x.png",
+        "pivot": [
+          256,
+          341
+        ]
+      }
+    },
+    "floor/elevator-entry-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/elevator-entry-v1@1x.png",
+        "pivot": [
+          128,
+          217.75
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/elevator-entry-v1@2x.png",
+        "pivot": [
+          256,
+          435.5
+        ]
+      }
+    },
+    "floor/central-round-table-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/central-round-table-v1@1x.png",
+        "pivot": [
+          127.875,
+          208.5
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/central-round-table-v1@2x.png",
+        "pivot": [
+          255.75,
+          417
+        ]
+      }
+    },
+    "floor/meeting-chair-front-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/meeting-chair-front-v1@1x.png",
+        "pivot": [
+          63.875,
+          94.5
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/meeting-chair-front-v1@2x.png",
+        "pivot": [
+          127.75,
+          189
+        ]
+      }
+    },
+    "floor/meeting-chair-back-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/meeting-chair-back-v1@1x.png",
+        "pivot": [
+          63.875,
+          89.5
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/meeting-chair-back-v1@2x.png",
+        "pivot": [
+          127.75,
+          179
+        ]
+      }
+    },
+    "floor/long-workbench-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/long-workbench-v1@1x.png",
+        "pivot": [
+          128,
+          197
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/long-workbench-v1@2x.png",
+        "pivot": [
+          256,
+          394
+        ]
+      }
+    },
+    "floor/central-round-table-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/floor/central-round-table-v3@1x.png",
+        "pivot": [
+          127.875,
+          193.25
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/floor/central-round-table-v3@2x.png",
+        "pivot": [
+          255.75,
+          386.5
+        ]
+      }
     }
   }
 }

@@ -17448,6 +17448,816 @@
           "sha256": "28337bb7a00cb0efb30eeeffff314bcd4e339915be0b0a96adf551d6ec612409"
         }
       ]
+    },
+    {
+      "key": "floor/wall-axis-ne-v1",
+      "kind": "floor-module",
+      "frame": [
+        768,
+        768
+      ],
+      "bounds": {
+        "left": 147,
+        "top": 223,
+        "width": 474,
+        "height": 322
+      },
+      "pivot": [
+        384,
+        545
+      ],
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1.png",
+      "sourceSha256": "a2a9ff313ff247b06b152d98c9fde1d859e2de8a1cfb1ed3fd08abca6cff711a",
+      "prompt": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1-prompt.txt",
+      "promptSha256": "5b2847bdd58f30b7bb4b1cd39f2a838b1a2a58ae15dcd19052255e0f98db2200",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 236,
+          "top": 162,
+          "width": 1136,
+          "height": 772
+        },
+        "widthWorld": 1.85,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/wall-axis-ne-v1@1x.png",
+          "width": 192,
+          "height": 192,
+          "pivot": [
+            96,
+            136.25
+          ],
+          "sha256": "aecccd598e0dcb988236a27f1cdcc1fffbc22f0f2bd83c7aa49a547d864a9cc9"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/wall-axis-ne-v1@2x.png",
+          "width": 384,
+          "height": 384,
+          "pivot": [
+            192,
+            272.5
+          ],
+          "sha256": "bb1db51a14bb6709942af918096815be8fd37c844bea831286628149c6ec4da1"
+        }
+      ]
+    },
+    {
+      "key": "floor/wall-axis-nw-v1",
+      "kind": "floor-module",
+      "frame": [
+        768,
+        768
+      ],
+      "bounds": {
+        "left": 147,
+        "top": 213,
+        "width": 474,
+        "height": 342
+      },
+      "pivot": [
+        384,
+        555
+      ],
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1.png",
+      "sourceSha256": "346aab80e61611e387ee0df8ffc62ef266148a8c22b2e404706b2cb142590b6a",
+      "prompt": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1-prompt.txt",
+      "promptSha256": "e143539571c1fa2193da1d0e23d6a41d9907807b7ae5540413856af73f3b903a",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 219,
+          "top": 153,
+          "width": 1028,
+          "height": 742
+        },
+        "widthWorld": 1.85,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/wall-axis-nw-v1@1x.png",
+          "width": 192,
+          "height": 192,
+          "pivot": [
+            96,
+            138.75
+          ],
+          "sha256": "ab6a8433366302f36adbe029ba71d75b65bc86aedc20b7aec40f6f11e5472e8a"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/wall-axis-nw-v1@2x.png",
+          "width": 384,
+          "height": 384,
+          "pivot": [
+            192,
+            277.5
+          ],
+          "sha256": "a7256212f52fe19f2e7d8d367ef84e4db76d6c1dcbdf2754683f4186f31aa8a4"
+        }
+      ]
+    },
+    {
+      "key": "floor/doorway-axis-ne-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 128,
+        "top": 270,
+        "width": 768,
+        "height": 483
+      },
+      "pivot": [
+        512,
+        753
+      ],
+      "source": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1.png",
+      "sourceSha256": "69fcafb926cbb2222c55196a0ec8f24c3d2a6273e06985fbfb3fee7df4400231",
+      "prompt": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1-prompt.txt",
+      "promptSha256": "d376f48b514b3022b9ab0e5e29b8540dbc4a6a6df9067483f3252cfde612a1d4",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 173,
+          "top": 141,
+          "width": 1265,
+          "height": 795
+        },
+        "widthWorld": 3,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/doorway-axis-ne-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            188.25
+          ],
+          "sha256": "5df2c8afec45bbd58f70a1b997e30e470684fb0a9ef90138f7d0f1606b42b5fe"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/doorway-axis-ne-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            376.5
+          ],
+          "sha256": "bc1ba32396db8dd111dd3fac0bec9e278016541254792061187d01c6745f7493"
+        }
+      ]
+    },
+    {
+      "key": "floor/doorway-axis-nw-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 128,
+        "top": 282,
+        "width": 768,
+        "height": 459
+      },
+      "pivot": [
+        512,
+        741
+      ],
+      "source": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1.png",
+      "sourceSha256": "221884ec5fdc0d030dec6206328ed87f543f320c19dae16a6b12d99458c99002",
+      "prompt": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1-prompt.txt",
+      "promptSha256": "35794b99bb0bd57af3ff1ceb9d5d9fbf2bd4e1a7f6986df54c2f639e40726293",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 158,
+          "top": 158,
+          "width": 1228,
+          "height": 734
+        },
+        "widthWorld": 3,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/doorway-axis-nw-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            185.25
+          ],
+          "sha256": "4018d1bfbed6b51a0f3a9c310ef8a29414891afc28d349093986e99be031bdbc"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/doorway-axis-nw-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            370.5
+          ],
+          "sha256": "54be9371e6a407d58744c6d752159704ef8812635dff8042584cc9ce610811c4"
+        }
+      ]
+    },
+    {
+      "key": "floor/corner-wall-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 77,
+        "top": 302,
+        "width": 870,
+        "height": 420
+      },
+      "pivot": [
+        512,
+        722
+      ],
+      "source": "assets/design-source/floor-v4/architecture/corner-wall-v1.png",
+      "sourceSha256": "cbacae7ed13cf748cc174ccbf047fc1759e40aa04cf2e8153e452ec8957ae308",
+      "prompt": "assets/design-source/floor-v4/architecture/corner-wall-v1-prompt.txt",
+      "promptSha256": "65e1fbd37ef95067c86485a550e5201776b44ebec6cf10a932b9469bccf84f4e",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 95,
+          "top": 171,
+          "width": 1349,
+          "height": 651
+        },
+        "widthWorld": 3.4,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/corner-wall-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180.5
+          ],
+          "sha256": "8245eb0dfebf17d29e3f3948c5eea37cabe1ffd19228f533bd0e1ecf32cd61f5"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/corner-wall-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            361
+          ],
+          "sha256": "0f74fc649ddd3b6687244b5128058d8d72b1fb7a29c3e6c9bdffbabbed9dcb5f"
+        }
+      ]
+    },
+    {
+      "key": "floor/cream-corridor-tile-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 128,
+        "top": 249,
+        "width": 768,
+        "height": 526
+      },
+      "pivot": [
+        512,
+        775
+      ],
+      "source": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1.png",
+      "sourceSha256": "6d224b092683e65fdb50a5fd6ad3027b2a0f2b2768e83947dc6b1c87baf86919",
+      "prompt": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1-prompt.txt",
+      "promptSha256": "13b1d81d19e379bcb47c3443aef9baf3512986c7eb8a3435317b9b5d8876ae1c",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 121,
+          "top": 82,
+          "width": 1294,
+          "height": 887
+        },
+        "widthWorld": 3,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/cream-corridor-tile-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            193.75
+          ],
+          "sha256": "099ad2106d495feaf8c82d497a2271a5c93939c1107ea4926327e1ece1c20eab"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/cream-corridor-tile-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            387.5
+          ],
+          "sha256": "1a28229c5279197229846f4549a494ccbf5d2e0bbc056e91433822361066d5aa"
+        }
+      ]
+    },
+    {
+      "key": "floor/oak-room-floor-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 128,
+        "top": 250,
+        "width": 768,
+        "height": 523
+      },
+      "pivot": [
+        512,
+        773
+      ],
+      "source": "assets/design-source/floor-v4/entrance/oak-room-floor-v1.png",
+      "sourceSha256": "b179227a34d1b58d2a9085f1406b0731ae9e26c2556115797c08b6717ce24964",
+      "prompt": "assets/design-source/floor-v4/entrance/oak-room-floor-v1-prompt.txt",
+      "promptSha256": "72f9248e927dcb8c258c423cdf5c3be08170d895bce2bbed8056666dd866f11f",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 90,
+          "top": 54,
+          "width": 1356,
+          "height": 924
+        },
+        "widthWorld": 3,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/oak-room-floor-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            193.25
+          ],
+          "sha256": "41bafce5ba08102406f8ef6703f88fa7ee7a8ee7b2b6440bff831ad3fd307358"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/oak-room-floor-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            386.5
+          ],
+          "sha256": "b53bd0e2822c5e132efecd4dbaf26cec8f3cc0e2c71861f1bc04bcf0c4f3c03e"
+        }
+      ]
+    },
+    {
+      "key": "floor/outer-plinth-corner-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 77,
+        "top": 342,
+        "width": 870,
+        "height": 340
+      },
+      "pivot": [
+        512,
+        682
+      ],
+      "source": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1.png",
+      "sourceSha256": "a3b191a4e7ed35c4d76268d4d7be1bf479e6f0ac5050428dcaa0ab21d6cb81e3",
+      "prompt": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1-prompt.txt",
+      "promptSha256": "cb6abc562a04285961eab4c68c8e7395d99ac63087acb247eafb009a5dcd5ac1",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 58,
+          "top": 201,
+          "width": 1660,
+          "height": 649
+        },
+        "widthWorld": 3.4,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/outer-plinth-corner-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            170.5
+          ],
+          "sha256": "9345d8e1671a398a9dd89f28820d6a5b0a372e5b55e02f08483dbe6315953f19"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/outer-plinth-corner-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            341
+          ],
+          "sha256": "9e98a9a868e034a34efcd4236379ea67129e829dd5668bd7ca9f54e4bca2dc0b"
+        }
+      ]
+    },
+    {
+      "key": "floor/elevator-entry-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 179,
+        "top": 153,
+        "width": 666,
+        "height": 718
+      },
+      "pivot": [
+        512,
+        871
+      ],
+      "source": "assets/design-source/floor-v4/entrance/elevator-entry-v1.png",
+      "sourceSha256": "cc50cc5bb0f5c3505946ba95f0378e7c8fa1aa5d8a20975f28fefc294bf51a92",
+      "prompt": "assets/design-source/floor-v4/entrance/elevator-entry-v1-prompt.txt",
+      "promptSha256": "efa051188595cb4a91863a296d5ba8cf0a9bcc24c63d2160d8d1ae532193ed7b",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 336,
+          "top": 47,
+          "width": 850,
+          "height": 917
+        },
+        "widthWorld": 2.6,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/elevator-entry-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            217.75
+          ],
+          "sha256": "99b7d3fbeb88e076b565906fd36e9f2dedc16cc6dfc5a9bc923bdb8987d28bd0"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/elevator-entry-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            435.5
+          ],
+          "sha256": "a43bc3ac7bfba8b9f557ae243950cd98b95b021a1e9c838d411500adfad2a8d5"
+        }
+      ]
+    },
+    {
+      "key": "floor/central-round-table-v3",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 153,
+        "top": 251,
+        "width": 717,
+        "height": 522
+      },
+      "pivot": [
+        511.5,
+        773
+      ],
+      "source": "assets/design-source/floor-v4/runtime/central-round-table-v3.png",
+      "sourceSha256": "9597410c40febbbeb1249aa3836daeafc2bfb8139b28e69fa2fb8c46c7085d05",
+      "prompt": "assets/design-source/floor-v4/runtime/central-round-table-v3-prompt.txt",
+      "promptSha256": "61028a37c8d57ecd49ea846f01f48a86038e1d3d15a9fcdc65b278a22acee243",
+      "references": [
+        {
+          "file": "assets/design-source/floor-v4/furniture/central-round-table-v1.png",
+          "sha256": "f6808540a8fe3729580d380c842de1636081b5c1359f397369f3f9d871e91bf1"
+        },
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 272,
+          "top": 150,
+          "width": 993,
+          "height": 723
+        },
+        "widthWorld": 2.8,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/central-round-table-v3@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            127.875,
+            193.25
+          ],
+          "sha256": "563dc5c8421e80028e18e5a56a45fa1cb9c49effd7c9c0c1ff53acbfd762092b"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/central-round-table-v3@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            255.75,
+            386.5
+          ],
+          "sha256": "3a2ad09a24bbff0cebafae56a24b71b69cbe75acfd2858870953265ea189eda7"
+        }
+      ]
+    },
+    {
+      "key": "floor/meeting-chair-front-v1",
+      "kind": "floor-module",
+      "frame": [
+        512,
+        512
+      ],
+      "bounds": {
+        "left": 153,
+        "top": 133,
+        "width": 205,
+        "height": 245
+      },
+      "pivot": [
+        255.5,
+        378
+      ],
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+      "sourceSha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8",
+      "prompt": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1-prompt.txt",
+      "promptSha256": "25d84998bb2a09d88df15115045e15714465557ce8febc3bdd47ccb8dc177cf9",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 288,
+          "top": 133,
+          "width": 771,
+          "height": 922
+        },
+        "widthWorld": 0.8,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/meeting-chair-front-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            63.875,
+            94.5
+          ],
+          "sha256": "274833f0bdfc69680bd474a52569561bc47bfac1b715f0a87757856d1deb9b7c"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/meeting-chair-front-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            127.75,
+            189
+          ],
+          "sha256": "547d9a842974fa4c7f0041107bdc5e3228e40f21273f6b11db6d0c5cb1089b0c"
+        }
+      ]
+    },
+    {
+      "key": "floor/meeting-chair-back-v1",
+      "kind": "floor-module",
+      "frame": [
+        512,
+        512
+      ],
+      "bounds": {
+        "left": 153,
+        "top": 153,
+        "width": 205,
+        "height": 205
+      },
+      "pivot": [
+        255.5,
+        358
+      ],
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1.png",
+      "sourceSha256": "7a132e635a48e6d5474114e5c335d678abf7dc3f54f58c0e45b08974d9935919",
+      "prompt": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1-prompt.txt",
+      "promptSha256": "151617a2b6b3253e3fe0ab332c630fdf82a12b4ef3aa10806b6876f033c8360f",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 259,
+          "top": 198,
+          "width": 801,
+          "height": 802
+        },
+        "widthWorld": 0.8,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/meeting-chair-back-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            63.875,
+            89.5
+          ],
+          "sha256": "6f2ac959ba049e2dc434097cb334d13833a49d07fe6b83041ded5e18744a420d"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/meeting-chair-back-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            127.75,
+            179
+          ],
+          "sha256": "c7beeee2f52f5216f94b2755781251e907ed3251456055995a21cf6381852f5c"
+        }
+      ]
+    },
+    {
+      "key": "floor/long-workbench-v1",
+      "kind": "floor-module",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 77,
+        "top": 235,
+        "width": 870,
+        "height": 553
+      },
+      "pivot": [
+        512,
+        788
+      ],
+      "source": "assets/design-source/floor-v4/furniture/long-workbench-v1.png",
+      "sourceSha256": "63b1e040f48e140b1ade50b8b6bed010c621d3f20dba41b871498f0adcd9a17e",
+      "prompt": "assets/design-source/floor-v4/furniture/long-workbench-v1-prompt.txt",
+      "promptSha256": "27c43406739e51bacd635ab5a25ca4d453cf75b56f77c33a984839db63a1ef26",
+      "references": [
+        {
+          "file": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+          "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+        }
+      ],
+      "registration": {
+        "version": 1,
+        "method": "alpha>=200 content bounds plus 2px padding; proportional crop/resize; alpha retained",
+        "sourceCrop": {
+          "left": 156,
+          "top": 125,
+          "width": 1258,
+          "height": 799
+        },
+        "widthWorld": 3.4,
+        "pivotKind": "bottom-centre; architecture surfaces use explicit planar mapping"
+      },
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/floor/long-workbench-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            197
+          ],
+          "sha256": "822615e4c1763c6daf66fc647b0fa8e0f76b8195192d38b3ee661f082e025aaa"
+        },
+        {
+          "file": "public/office-assets/full-v3/floor/long-workbench-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            394
+          ],
+          "sha256": "cd834d88f4a2b7f56260ba78230d9994b8605a181d16c2ea53e73879185eb88d"
+        }
+      ]
     }
   ]
 }

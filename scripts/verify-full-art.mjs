@@ -5,7 +5,9 @@ const read=async p=>JSON.parse(await fs.readFile(p,'utf8')),root='public/office-
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),assert=(v,m)=>{if(!v)throw Error(m);},sources=new Map(),species=new Map();
 const manifest=await read('assets/design-source/full-v3/manifest.json');assert(manifest.records.filter(a=>a.selected).length===27,'Source inventory');
 for(const a of manifest.records){assert(hash(await fs.readFile(a.source))===a.sha256,'Native source hash');assert((await fs.readFile(a.prompt,'utf8')).length>100,'Prompt missing');for(const ref of a.references)assert(hash(await fs.readFile(ref.file))===ref.sha256,'Reference changed');}
-assert(catalog.assets.length===279,'Unexpected full catalog');
+const floorAssets=await read(root+'/floor-assets.json');
+assert(catalog.assets.length===279+floorAssets.length,'Unexpected full catalog');
+assert(floorAssets.length===13&&floorAssets.every(a=>catalog.assets.some(b=>b.key===a.key&&b.sourceSha256===a.sourceSha256)),'Missing floor registration');
 let files=0;for(const a of catalog.assets){
  if(!sources.has(a.source))sources.set(a.source,hash(await fs.readFile(a.source)));assert(sources.get(a.source)===a.sourceSha256,'Source changed '+a.key);
  if(a.kind==='character'){species.set(a.species,(species.get(a.species)||0)+1);const m=await sharp(a.normalized).metadata();assert(m.width===512&&m.height===512&&m.hasAlpha,'Normalized character frame');assert(hash(await fs.readFile(a.normalized))===a.normalizedSha256,'Master hash');}
