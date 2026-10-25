@@ -17403,6 +17403,51 @@
           "sha256": "744eafaeac1769b0479916e2a1a1fa8c2705e4724f334188035139b1a261cf62"
         }
       ]
+    },
+    {
+      "key": "furniture/server-rack-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/server-rack-v1.png",
+      "sourceSha256": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b",
+      "normalized": "assets/design-exports/full-v3/furniture/server-rack-v1.png",
+      "normalizedSha256": "8d3b8fb1faea96f4b84e2e0e18bf3a19b0975d444c46f965a6b1f17f7276524c",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 299,
+        "top": 296,
+        "width": 426,
+        "height": 600
+      },
+      "nativeFacing": "se",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/furniture/server-rack-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "863f77fd7c67673eb232f3f34a83035a7bce5e103013ad4f37929ce5a00b8a13"
+        },
+        {
+          "file": "public/office-assets/full-v3/furniture/server-rack-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "28337bb7a00cb0efb30eeeffff314bcd4e339915be0b0a96adf551d6ec612409"
+        }
+      ]
     }
   ]
 }

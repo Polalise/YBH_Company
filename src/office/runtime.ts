@@ -2,6 +2,7 @@ import type {Session} from '../../shared/contracts.ts';
 import {visibleSessions} from '../office-state.ts';
 import {roomId,roomsForView,type OfficeView} from '../rooms.ts';
 import {isRoomView,standingSlots} from './world.ts';
+import {roomCapacity} from './layout.ts';
 export const runtimeSpecies=['cat','dog','bear','rabbit'] as const;
 export type RuntimeSpecies=typeof runtimeSpecies[number];
 export const speciesNames:Record<RuntimeSpecies,string>={cat:'고양이',dog:'강아지',bear:'곰',rabbit:'토끼'};
@@ -16,7 +17,7 @@ export const runtimeAssetKeys=[...runtimeSpecies.map(s=>`characters/${s}/idle-se
 export function sceneSessions(sessions:Session[],selected:string|null,view:OfficeView,now=Date.now()):Session[]{
   const list=visibleSessions(sessions,selected,now).filter(s=>view==='all'||roomsForView(view).some(r=>r.id===roomId(s)));
   const sorted=[...list].sort((a,b)=>a.id.localeCompare(b.id)),counts=new Map<string,number>(),shown:Session[]=[];
-  for(const s of sorted){const room=roomId(s),count=counts.get(room)||0;if(count<4){shown.push(s);counts.set(room,count+1);}}
+  for(const s of sorted){const room=roomId(s),count=counts.get(room)||0;if(count<roomCapacity(room)){shown.push(s);counts.set(room,count+1);}}
   const chosen=sorted.find(s=>s.id===selected);
   if(chosen&&!shown.some(s=>s.id===chosen.id)){const replace=shown.findLastIndex(s=>roomId(s)===roomId(chosen));if(replace>=0)shown[replace]=chosen;}
   if(isRoomView(view))return shown;
