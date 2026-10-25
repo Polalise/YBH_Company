@@ -7,7 +7,7 @@ export class BoardError extends Error { constructor(message:string,public status
 // Each link keeps only its latest manual history entries, so a long-lived link cannot outgrow the board or a request.
 export const COLLABORATION_HISTORY_LIMIT=50;
 export const BOARD_BYTE_LIMIT=4*1024*1024;
-const required=(value:unknown,max=300)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new BoardError('필수 입력과 길이를 확인해 주세요.');return value.trim();};
+const required=(value:unknown,max=300)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new BoardError('필수 입력과 길이를 확인해 주세요.');if(/\p{Cf}/u.test(value))throw new BoardError('식별자에 보이지 않는 형식 제어 문자를 사용할 수 없습니다.');return value.trim();};
 const optional=(value:unknown,max=1000)=>value===undefined||value===''?'':required(value,max);
 // Normalize display text only; identity fields retain their exact matching semantics.
 const cleanText=(value:unknown)=>typeof value==='string'?value.normalize('NFC').replace(/\p{Cf}/gu,''):value;

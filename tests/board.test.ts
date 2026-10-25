@@ -133,7 +133,8 @@ test('display text loses bidi and zero-width controls, while identifiers retain 
     assert.equal(saved.title,'정상 제목');assert.equal(saved.completionNote,'메모');assert.deepEqual(saved.acceptanceCriteria,['기준']);assert.equal(saved.artifact?.name,'산출물');assert.equal(saved.id,task.id);
     send('collaboration.save',linkUpdatePayload(latest(),'delivered','직\u202e접 확인'));assert.equal(latest().note,'직접 확인');
     assert.throws(()=>send('task.save',{...saved,title:'\u200b\u202e'}),/필수 입력/);
-    assert.throws(()=>send('task.save',{...saved,projectId:'off\u200bice'}),/등록된 프로젝트/);
+    assert.throws(()=>send('task.save',{...saved,projectId:'off\u200bice'}),/제어 문자/);
+    assert.throws(()=>send('task.save',{...saved,artifact:{...saved.artifact,id:'산\u202e출물'}}),/제어 문자/);
   }finally{store.close();}
 });
 
