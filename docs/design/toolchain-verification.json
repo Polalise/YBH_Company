@@ -1,0 +1,124 @@
+{
+  "checkedAt": "2026-10-25T09:03:20.812Z",
+  "node": "v24.16.0",
+  "output": "WORKTREE\\output\\design-toolchain\\check-Fpwjmo",
+  "checks": [
+    {
+      "name": "blender executable",
+      "version": "4.5.10",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\blender-4.5.10\\blender-4.5.10-windows-x64\\blender.exe"
+    },
+    {
+      "name": "krita executable",
+      "version": "5.3.4.1",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\krita-5.3.4.1\\krita-x64-5.3.4.1\\bin\\krita.exe"
+    },
+    {
+      "name": "tiled executable",
+      "version": "1.12.2",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\tiled-1.12.2\\SourceDir\\PFiles\\Tiled\\tiled.exe"
+    },
+    {
+      "name": "sharp PNG and WebP",
+      "version": "0.35.5",
+      "alpha": true,
+      "width": 32
+    },
+    {
+      "name": "AssetPack two-frame atlas",
+      "frames": 2,
+      "rotated": false,
+      "atlas": "output\\design-toolchain\\check-Fpwjmo\\atlas\\probe.json"
+    },
+    {
+      "name": "Krita CLI startup",
+      "versionOutput": "krita 5.3.4.1 (git bd6e8d0)",
+      "exitCode": 0
+    },
+    {
+      "name": "Tiled object map export",
+      "exported": "output\\design-toolchain\\check-Fpwjmo\\probe-map.json",
+      "interactionPoint": true
+    },
+    {
+      "name": "Playwright chromium Canvas image",
+      "browserVersion": "156.0.8078.4",
+      "alphaDrawing": true,
+      "screenshot": "output\\design-toolchain\\check-Fpwjmo\\chromium.png"
+    },
+    {
+      "name": "Playwright webkit Canvas image",
+      "browserVersion": "27.2",
+      "alphaDrawing": true,
+      "screenshot": "output\\design-toolchain\\check-Fpwjmo\\webkit.png"
+    }
+  ],
+  "errors": [
+    "Blender CPU orthographic RGBA render: spawn UNKNOWN",
+    "Playwright firefox Canvas image: browserType.launch: spawn UNKNOWN\nCall log:\n\u001b[2m  - <launching> %LOCALAPPDATA%\\ms-playwright\\firefox-1555\\firefox\\firefox.exe -no-remote -headless -profile %LOCALAPPDATA%\\Temp\\playwright_firefoxdev_profile-1B2Esv -juggler-pipe -silent\u001b[22m\n"
+  ],
+  "scope": "Tool installation and functional probes only; not application design implementation or visual acceptance.",
+  "repositoryChecks": {
+    "testPassed": 90,
+    "testFailed": 0,
+    "typecheck": "passed",
+    "productionBuild": "passed"
+  },
+  "hostDiagnostics": {
+    "windows": "Windows 11 Home Insider Preview 10.0.26220 x64",
+    "provider": "SideBySide",
+    "eventId": 33,
+    "blender": "blender.crt assembly not found",
+    "firefox": "mozglue assembly not found",
+    "status": "unresolved"
+  },
+  "packages": {
+    "sharp": "0.35.5",
+    "@assetpack/core": "1.7.0",
+    "@playwright/test": "1.64.1"
+  },
+  "desktopReceipts": [
+    {
+      "id": "blender",
+      "version": "4.5.10",
+      "sha256": "ef6d846b8015f47ade6df3f9322ce17419080a5d922fa562b6c966064fe30dce",
+      "source": "https://download.blender.org/release/Blender4.5/blender-4.5.10-windows-x64.zip",
+      "hashSource": "https://download.blender.org/release/Blender4.5/blender-4.5.10.sha256",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\blender-4.5.10\\blender-4.5.10-windows-x64\\blender.exe",
+      "installation": "user-local portable",
+      "installedAt": "2026-10-25T08:59:10.7350996Z"
+    },
+    {
+      "id": "krita",
+      "version": "5.3.4.1",
+      "sha256": "eda810059a120171d30d4661c7684c73a8feb72b01ad5709531cbebe6b84d032",
+      "source": "https://download.kde.org/stable/krita/5.3.4.1/krita-x64-5.3.4.1.zip",
+      "hashSource": "https://download.kde.org/stable/krita/5.3.4.1/krita-x64-5.3.4.1.zip.sha256",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\krita-5.3.4.1\\krita-x64-5.3.4.1\\bin\\krita.exe",
+      "installation": "user-local portable",
+      "installedAt": "2026-10-25T08:56:18.6975981Z"
+    },
+    {
+      "id": "tiled",
+      "version": "1.12.2",
+      "sha256": "11a0e6c97cc105e07a57ea9995f2704617986722de4ab699d286dab0d2becc3f",
+      "source": "https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_Windows-10%2B_x86_64.msi",
+      "hashSource": "https://api.github.com/repos/mapeditor/tiled/releases/tags/v1.12.2",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\tiled-1.12.2\\SourceDir\\PFiles\\Tiled\\tiled.exe",
+      "installation": "user-local portable",
+      "installedAt": "2026-10-25T09:00:47.4855116Z"
+    },
+    {
+      "id": "lessmsi",
+      "version": "2.12.9",
+      "sha256": "5b4e187e74b184ad3a63ccf06c3d17dae2b8c4b6c298a996dbd51a9f6db29d21",
+      "source": "https://github.com/activescott/lessmsi/releases/download/v2.12.9/lessmsi-v2.12.9.zip",
+      "hashSource": "https://api.github.com/repos/activescott/lessmsi/releases/tags/v2.12.9",
+      "executable": "%LOCALAPPDATA%\\YBH-DesignTools\\lessmsi-2.12.9\\lessmsi.exe",
+      "installation": "user-local portable",
+      "installedAt": "2026-10-25T08:59:17.0959399Z"
+    }
+  ],
+  "completed": false,
+  "note": "All selected packages downloaded/installed; Blender rendering and Firefox startup remain blocked."
+}
