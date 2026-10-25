@@ -1,0 +1,136 @@
+{
+  "expectedImages": 52,
+  "rooms": [
+    {
+      "id": "01-library",
+      "name": "자료실",
+      "reference": "library-room-concept-v1.png",
+      "layout": "Two low oak bookcases along rear walls; two separate rounded reading desks with one cream chair and sage lamp each. Broad unobstructed central aisle.",
+      "interaction": "Rabbit reads an open book seated at left desk, bear stands SIDE-ON beside right shelf taking one folder with one hand. Bear turns head in a front 3/4 glance toward aisle so BOTH eyes and muzzle visible; absolutely no back-of-head bear. Two distinct actors; retain all shelf and desk geometry.",
+      "active": "자료 보기",
+      "waiting": "입력 대기",
+      "index": 1
+    },
+    {
+      "id": "02-development",
+      "name": "개발실",
+      "reference": "development-room-concept-v1.png",
+      "layout": "Two separate compact oak developer desks, cream task chairs, keyboard/mouse and ONE modest monitor each. One low cabinet; quiet note rail. Screens with abstract code lines.",
+      "interaction": "Rabbit types at one workstation, bear stands beside empty second workstation reviewing a notebook. Monitors must face operator; side 3/4 arrangement permits face and hands visibility.",
+      "active": "편집 중",
+      "waiting": "작업 중단",
+      "index": 2
+    },
+    {
+      "id": "03-user-briefing",
+      "name": "사용자 자리",
+      "reference": "01-user-briefing.png",
+      "layout": "Low curved oak/cream briefing counter, neutral message board, two visitor chairs, small report side table and a low result shelf.",
+      "interaction": "Exactly TWO employees ONLY: rabbit behind counter raises hand requesting input; bear STANDS BESIDE the two EMPTY visitor chairs holding a sample report. No seated visitor, no cat receptionist, no third animal. Both faces/eyes visible.",
+      "active": "입력 요청",
+      "waiting": "결과 설명",
+      "index": 3
+    },
+    {
+      "id": "04-planning-room",
+      "name": "회의실",
+      "reference": "meeting-room-concept-v2.png",
+      "layout": "Round four-seat oak table with cream/sage chairs, mobile whiteboard on rear-left, low storage. Board has three large planning cards; wide left aisle.",
+      "interaction": "Rabbit stands beside board marking explicit plan cards, bear sits with notebook; table and chair do not hide faces or hands.",
+      "active": "계획 작성",
+      "waiting": "입력 대기",
+      "index": 4
+    },
+    {
+      "id": "05-information-search",
+      "name": "정보검색실",
+      "reference": "information-search-room-concept-v1.png",
+      "layout": "One search desk and chair, small standing search kiosk, wall map and low cabinet with globe. Search bar/result cards, no coding UI.",
+      "interaction": "Exactly TWO employees: a TRUE RUST ORANGE FOX with tall black-tipped triangular ears, pointed cream cheek ruff and narrow muzzle, white-tipped bushy tail, NO forehead or cheek stripes, NO tabby-cat face. Fox seated at search desk, torso toward screen but head in side 3/4 so muzzle/eyes visible. Brown bear stands SIDE-ON next to kiosk taking notes, turns head toward aisle with both eyes and muzzle visible. No rear-of-head actor. Furniture unchanged.",
+      "active": "외부 검색",
+      "waiting": "결과 확인",
+      "index": 5
+    },
+    {
+      "id": "06-server-room",
+      "name": "서버실",
+      "reference": "server-room-concept-v1.png",
+      "layout": "Two low steel blue-gray server racks at rear, tidy patch panel/cables, compact execution console and chair, ventilation grille. Tiny equipment lights decorative only.",
+      "interaction": "Rabbit checks rack panel while bear at console reviews execution screen; low racks and clear sightlines. Both employees side-on with faces in front 3/4 toward aisle, no rear-of-head. Do not place console operator with back to camera; rotate console/chair as needed together and preserve that adjusted orientation for C/D.",
+      "active": "실행 중",
+      "waiting": "결과 미확인",
+      "index": 6
+    },
+    {
+      "id": "07-inspection-room",
+      "name": "검사실",
+      "reference": "03-inspection-room.png",
+      "layout": "Rounded oak review bench with two compared document pages, magnifier, red correction pencil, trays; separate comparison screen; checklist board.",
+      "interaction": "Fox compares pages with magnifier; bear writes review note; no chemistry equipment. Tail clearance around seat.",
+      "active": "검토 중",
+      "waiting": "검토 의견 도착",
+      "index": 7
+    },
+    {
+      "id": "08-testing-room",
+      "name": "실험실",
+      "reference": "04-testing-room.png",
+      "layout": "Software testing bench with desktop/tablet/phone showing SAME neutral webpage at different sizes. Separate test-run console and scenario board; no chemistry props.",
+      "interaction": "Rabbit checks phone at device bench; bear records test observations at second console; hands and screen reach plausible. Use side-on working positions, both faces visible in 3/4, no rear-of-head and no screen blocking eyes. A tablet/phone in hand must be below chin.",
+      "active": "테스트 실행 중",
+      "waiting": "결과 미확인",
+      "index": 8
+    },
+    {
+      "id": "09-shared-review",
+      "name": "공동 미팅룸",
+      "reference": "05-shared-review-room.png",
+      "layout": "Round shared artifact table, two modest opposing monitors facing participants, central document '시안 A · v1', questions/review board, handoff trays.",
+      "interaction": "Exactly one red panda (rust orange, cream eyebrow spots and cheek mask, dark paws, broad alternating orange-brown ringed tail) on left and one round brown bear on right. Both cream shirt/bluegray trousers/ID, same two-heads-tall build. They inspect the same labelled sample '시안 A · v1' at table, screens side-on towards each user; rotate seating within seat positions for visible 3/4 faces. No raccoon, cat or fox. No third actor. Shared sample only, no inferred real sessions or approval stamp.",
+      "active": "검토 중",
+      "waiting": "의견 확인",
+      "index": 9
+    },
+    {
+      "id": "10-production-studio",
+      "name": "제작 스튜디오",
+      "reference": "06-production-studio.png",
+      "layout": "Two adaptable oak workstations; tilted pen display with stylus, slide editor on second screen, four large storyboard cards for document/slide/image/chart, flat-file cabinet. Sparse swatches.",
+      "interaction": "Exactly one true FOX and one round brown BEAR. Fox has pointed black-tipped ears, orange face with CREAM cheeks, no forehead stripes, broad white-tipped orange tail kept behind seat; no cat morphology. Fox uses stylus on tilted pen display. Bear types at document/slide editing desk. Both same round two-heads-tall build, cream shirt/bluegray trousers/ID/shoes. Rotate torsos into 3/4 profile at correct seat positions so BOTH eyes/nose/mouth and hands visible, screens physically face operators. Four modes document/slide/design/analysis appear only as interchangeable flat storyboard cards, no stacked equipment.",
+      "active": "제작 중",
+      "waiting": "자료 확인",
+      "index": 10
+    },
+    {
+      "id": "11-break-lounge",
+      "name": "휴게실",
+      "reference": "07-break-lounge.png",
+      "layout": "Cream two-seat sofa, sage armchair, small rounded oak coffee table, modest coffee sideboard, warm floor lamp and plant. No status monitors or battery symbols.",
+      "interaction": "Exactly one rabbit awake seated on sofa with cup and one round brown bear relaxed awake in armchair with hands resting. Both cream shirts/bluegray trousers/IDs/shoes. Explicit example of confirmed rest after work return, never infer from silence or disconnection. Clear 3/4 faces, relaxed open eyes; no duplicate figures, no working laptop.",
+      "active": "업무 반환 후 휴식",
+      "waiting": "명시적 대기",
+      "index": 11
+    },
+    {
+      "id": "12-quota-waiting",
+      "name": "충전실",
+      "reference": "08-quota-waiting-lounge.png",
+      "layout": "Cream waiting sofa, hourglass side table, amber lamp, clear '사용량 한도 대기' notice and preserved unfinished work tray '이어갈 작업'. No charging machinery or battery.",
+      "interaction": "EXACTLY ONE round brown bear employee, awake seated on sofa with CLOSED notebook resting on lap, hands stopped. Cream shirt, bluegray trousers, ID/shoes. No rabbit, dog or extra actors. Original unfinished task represented by labelled '이어갈 작업' tray, never a cloned employee. No wires attached to body.",
+      "active": "사용량 한도 대기",
+      "waiting": "회복 시각 미확인",
+      "index": 12
+    },
+    {
+      "id": "13-floor-layout",
+      "name": "전체 층 배치",
+      "reference": "02-floor-layout.png",
+      "layout": "A single contiguous miniature office floor based on original floor plan, EXACTLY 12 functional rooms, no actors in A. Remap old concept numbering to current 01-12: rear-left planning board ROUND table=04 회의실; middle-left search terminals/map=05 정보검색실; front-left low bookshelves/desks=01 자료실; rear-middle document review bench=07 검사실; rear-middle-right SOFTWARE device testing desktop/tablet/phone=08 실험실; rear-right LOW server racks=06 서버실; mid-right developer desks=02 개발실; right-front studio pen display/storyboards=10 제작 스튜디오; central round shared artifact table=09 공동 미팅룸; front-middle briefing counter/visitor seats=03 사용자 자리; front-right normal sofa=11 휴게실; separately rightmost waiting sofa/hourglass=12 충전실. Elevator and entrance front-left. Continuous light cream corridors join all rooms via clear door openings. No chemistry, no batteries. Each room has one unique cream numbered nameplate, no old wrong numbering.",
+      "interaction": "Representative rabbit/bear/fox travel through clear corridors, pass each other, approach same room and choose separate free seats; sample paths, not verified navigation.",
+      "active": "선택 직원",
+      "waiting": "입력 요청",
+      "index": 13
+    }
+  ],
+  "commonPrompt": "Use case: stylized-concept. YBH WORKS detailed design review, warm miniature office, LANDSCAPE 3:2, high quality, fixed orthographic isometric camera with floor axes about +/-30 degrees. Honey oak, cream, quiet sage/blue-gray, matte softly shaded broad forms, soft light from upper left, no thick dark outlines, neon, shiny plastic, realistic fur or busy tiny detail. Consistent scale: employee height excluding ears=1u, desk top approx 0.5u, seat approx 0.28u as PROPOSED proportions, not measured guarantees. Low rear walls, open front, furniture at back, continuous clear entrance and circulation, furniture solid bounds and interaction positions distinct. Real desk monitor faces its operator. One requested detail purpose per separate image, not a four-sheet collage. Korean editorial header and small footer \"디자인 검토용 · 실제 활동 아님\". Prior room image is STYLE AND FURNITURE REFERENCE; correct impractical geometry rather than preserve errors."
+}
