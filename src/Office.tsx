@@ -8,7 +8,7 @@ import {recordSpecies,type Species,type AppearanceRegistry} from './office/appea
 import {sceneSessions} from './office/runtime.ts';
 import {rasterRoom,drawSprite,seatedOffset,type FurnitureJob} from './office/sprites.ts';
 import {OfficeNavigation} from './office/navigation.ts';
-import {placeOverlay,anchoredOverlay} from './office/overlays.ts';
+import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
 import {layoutFor,stationsFor,roomCapacity} from './office/layout.ts';
 import {serverRoom} from './office/server-room.ts';
@@ -86,7 +86,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const renderedActors:{id:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;rect:Rect}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
-      const indicators:{id:string;rect:Rect;color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
+      const indicators:{id:string;rect:Rect;anchor:{x:number;y:number};dotAnchor:{x:number;y:number};color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
       hits.current=[];
       [...sessions].sort((a,b)=>{const aa=actors.current.get(a.id)!,bb=actors.current.get(b.id)!;return aa.x+aa.y-bb.x-bb.y;}).forEach(s=>{
         const a=actors.current.get(s.id)!;paintFurniture(a.x+a.y);const q=p(a.x,a.y),idx=sessions.findIndex(x=>x.id===s.id),chosen=s.id===selected,fresh=recentActivity(s);
@@ -111,7 +111,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         ellipse(0,0,8,8,'#e7c4a5');ctx.fillStyle='#594b43';ctx.beginPath();ctx.arc(0,-2*scale,8*scale,Math.PI,Math.PI*2);ctx.fill();
         if(thinking&&!moving){ctx.strokeStyle=shirt;ctx.lineWidth=3*scale;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6*scale,14*scale);ctx.lineTo(9*scale,9*scale);ctx.lineTo(5*scale,(4+feedback.hand)*scale);ctx.stroke();ellipse(5*scale,(4+feedback.hand)*scale,2.5,2.5,'#e7c4a5');}
         ctx.restore();}
-        indicators.push({id:s.id,rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
+        const foot={x:q.x+seatOffset.x*36*scale,y:q.y+seatOffset.y*36*scale};
+        indicators.push({id:s.id,anchor:{x:foot.x,y:foot.y-48*scale},dotAnchor:{x:foot.x+20*scale,y:foot.y-28*scale},rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
         hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
       });
       paintFurniture(Infinity);
@@ -120,18 +121,25 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const controls=canvas.parentElement?.querySelector('.office-camera')?.getBoundingClientRect(),canvasBox=canvas.getBoundingClientRect();
       if(controls)blocked.push({x:controls.left-canvasBox.left,y:controls.top-canvasBox.top,width:controls.width,height:controls.height});
       const screen={x:8,y:8,width:width-16,height:height-16};
-      let bubbleCount=0;
-      for(const i of [...indicators].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id))){
-        const size=Math.max(scale,.65),bubble=!!i.feedback.state&&bubbleCount<3,w=bubble?40*size:6.4*size,h=bubble?21*size:6.4*size;
-        const r=placeOverlay({x:i.rect.x+i.rect.width+7*size,y:bubble?i.rect.y-h/2-5*size:i.rect.y+i.rect.height-5*size},w,h,blocked,screen);if(!r)continue;
+      // Select bubble owners deterministically, then paint the selected one last.
+      const bubbleOwners=new Set([...indicators].filter(i=>i.feedback.state).sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id)).slice(0,3).map(i=>i.id));
+      const orderedIndicators=[...indicators].sort((a,b)=>Number(a.id===selected)-Number(b.id===selected)||a.id.localeCompare(b.id));
+      for(const i of orderedIndicators.filter(i=>bubbleOwners.has(i.id))){
+        const size=Math.max(scale,.65),w=40*size,h=21*size;
+        // Follow the actor's world position, never neighbours or animation bounds.
+        const r=anchoredOverlay(i.anchor,w,h,[],screen);if(!r)continue;
         blocked.push(r);overlays.push({id:i.id,kind:'status',rect:r});
         const x=r.x+r.width/2,y=r.y+4*size,thinking=i.feedback.state==='processing';
-        ctx.fillStyle=bubble?(thinking?'#ffffff':'#edf1f5'):i.color;ctx.beginPath();ctx.roundRect(r.x,r.y,r.width,r.height,bubble?9*size:4*size);ctx.fill();
-        if(bubble){
-          bubbleCount++;
-          i.feedback.dots.forEach((pulse,index)=>{ctx.globalAlpha=thinking?.45+pulse*.55:.65;ctx.beginPath();ctx.arc(x+(index-1)*7*size,y+(6-(thinking&&!i.muted?pulse*2:0))*size,1.8*size,0,Math.PI*2);ctx.fillStyle=thinking?'#336ab1':'#657486';ctx.fill();});ctx.globalAlpha=1;
-          ctx.beginPath();ctx.arc(r.x+r.width-4*size,r.y+4*size,2.5*size,0,Math.PI*2);ctx.fillStyle=i.color;ctx.fill();
-        }
+        ctx.fillStyle=thinking?'#ffffff':'#edf1f5';ctx.beginPath();ctx.roundRect(r.x,r.y,r.width,r.height,9*size);ctx.fill();
+        hits.current.push({id:i.id,x:r.x+r.width/2,y:r.y+r.height/2,rect:r});
+        i.feedback.dots.forEach((pulse,index)=>{ctx.globalAlpha=thinking?.45+pulse*.55:.65;ctx.beginPath();ctx.arc(x+(index-1)*7*size,y+(6-(thinking&&!i.muted?pulse*2:0))*size,1.8*size,0,Math.PI*2);ctx.fillStyle=thinking?'#336ab1':'#657486';ctx.fill();});ctx.globalAlpha=1;
+      }
+      // One independent status dot per actor: bubble ownership, selection,
+      // neighbours and sprite-frame bounds never change its attachment point.
+      for(const i of orderedIndicators){
+        const diameter=6.4*Math.max(scale,.65),r=anchoredOverlay(i.dotAnchor,diameter,diameter,[],screen);if(!r)continue;
+        blocked.push(r);overlays.push({id:i.id,kind:'status-dot',rect:r});
+        ctx.fillStyle=i.color;ctx.beginPath();ctx.arc(i.dotAnchor.x,i.dotAnchor.y,diameter/2,0,Math.PI*2);ctx.fill();
       }
       for(const r of rooms.filter(()=>!focused)){
         const anchor=p(r.x+r.width/2,r.y+r.height+.3),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;
@@ -155,7 +163,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
   return <div className={`office-renderer ${isRoomView(view)?'reading-focus':''}`} data-asset-status={runtime.status} data-asset-resolution={runtime.resolution}>{runtime.status==='loading'&&!runtime.batch&&<p className="office-asset-note" role="status">사무실 이미지를 불러오는 중입니다.</p>}{serverOverflow>0&&<p className="office-capacity-note" role="status">서버실 작업 지점 6곳 사용 · 추가 {serverOverflow}명은 세션 목록에서 선택할 수 있습니다.</p>}<div className="office-camera" role="group" aria-label="사무실 확대와 이동"><button type="button" aria-label="사무실 축소" disabled={camera.zoom<=.5} onClick={()=>zoomBy(-.25)}>−</button><output aria-label="사무실 배율">{Math.round(camera.zoom*100)}%</output><button type="button" aria-label="사무실 확대" disabled={camera.zoom>=3} onClick={()=>zoomBy(.25)}>+</button><button type="button" onClick={resetCamera}>화면 맞춤</button><span id="office-camera-help">드래그로 이동 · Ctrl+휠로 확대</span></div><canvas ref={ref} tabIndex={0} aria-describedby="office-camera-help" onKeyDown={e=>{if(['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();if(e.key==='Home')resetCamera();else if(['+','=','-'].includes(e.key))zoomBy(e.key==='-'?-.25:.25);else setCamera(c=>({...c,x:c.x+(e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0),y:c.y+(e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0)}));}}}
       onPointerDown={e=>{if(e.button!==0)return;gesture.current={x:e.clientX,y:e.clientY,dragged:false};suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{const g=gesture.current;if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>3||g.dragged){g.dragged=true;suppressClick.current=true;setCamera(c=>({...c,x:Math.max(-2000,Math.min(2000,c.x+dx)),y:Math.max(-2000,Math.min(2000,c.y+dy))}));g.x=e.clientX;g.y=e.clientY;}}}
-      onPointerUp={()=>{gesture.current=null;}} onPointerCancel={()=>{gesture.current=null;}} className="office-canvas" aria-label="실제 관측된 세션의 사무실. 공간별 역할은 아래 안내에서 확인하고, 세션 목록에서도 선택할 수 있습니다." onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);if(hit)onSelect(hit.id);}}/>{chosenSession&&<p className="office-selection-note" role="status">선택: 세션 {chosenSession.id.slice(-4)} · {activityLabels[chosenSession.activity]} · 상태와 근거는 세션 상세에서 확인하세요.</p>}{runtime.status==='degraded'&&<div className="office-asset-note" role="alert"><span>일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</span><button onClick={runtime.retry}>이미지 다시 불러오기</button></div>}</div>;
+      onPointerUp={()=>{gesture.current=null;}} onPointerCancel={()=>{gesture.current=null;}} className="office-canvas" aria-label="실제 관측된 세션의 사무실. 공간별 역할은 아래 안내에서 확인하고, 세션 목록에서도 선택할 수 있습니다." onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);if(hit)onSelect(hit.id);}}/>{chosenSession&&<p className="office-selection-note" role="status">선택: 세션 {chosenSession.id.slice(-4)} · {activityLabels[chosenSession.activity]} · <button type="button" onClick={()=>onSelect(chosenSession.id)}>생각·활동 상세 보기</button></p>}{runtime.status==='degraded'&&<div className="office-asset-note" role="alert"><span>일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</span><button onClick={runtime.retry}>이미지 다시 불러오기</button></div>}</div>;
 }
 
 export function RoomGuide({view='all',meetingCount=0}:{view?:OfficeView;meetingCount?:number}){

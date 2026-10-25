@@ -1,6 +1,7 @@
 import type { Activity, Observation, Session } from '../shared/contracts.ts';
 import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from './work-detail.ts';
 import { wrapperActivity } from './codex-wrapper.ts';
+import { progressText } from './progress.ts';
 type Json=Record<string,any>;
 export function classify(name:string,command=''):Activity {
   // Tool names come from logs; bound them so the backtracking patterns below stay linear.
@@ -49,6 +50,11 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:String(i.id||context.key),activity,detail,outcome:completed?(failed?'failed':(i.exit_code===0||/completed|success/i.test(String(i.status)))?'succeeded':'unknown'):undefined,summary:`${tool} ${completed?(failed?'실패 기록':'결과 수신'):'시작'}`};
   }
   if(r.type==='response_item'){
+    const progress=p.type==='reasoning'&&Array.isArray(p.summary)
+      ?progressText('reasoning-summary',p.summary.filter((b:Json)=>b?.type==='summary_text').map((b:Json)=>b.text))
+      :p.type==='message'&&p.role==='assistant'&&p.phase==='commentary'&&Array.isArray(p.content)
+        ?progressText('commentary',p.content.filter((b:Json)=>b?.type==='output_text').map((b:Json)=>b.text)):undefined;
+    if(progress)return {...base,kind:'agent.progress',activity:'neutral',summary:progress.kind==='reasoning-summary'?'제공된 추론 요약':'공개 진행 설명',progress};
     if(p.type==='function_call'||p.type==='custom_tool_call'){
       if(p.name==='exec'&&(p.namespace===undefined||p.namespace==='functions')){
         const requested=wrapperActivity(p.input||args(p.arguments).code,context.session.checkout);
@@ -60,20 +66,22 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
   }
 }
 export function reduce(session:Session,event:Observation):Session {
+  // Display content never starts work or refreshes the activity/animation clock.
+  if(event.kind==='agent.progress')return session;
   if(Date.parse(event.occurredAt)<Date.parse(session.lastEventAt))return session;
   const next={...session,activeTools:{...session.activeTools},lastEventAt:event.occurredAt,lastObservedAt:event.observedAt,summary:event.summary};
   if(event.kind==='tool.started'){if(event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};else delete next.stage;}
   if(event.kind==='tool.completed'&&event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};
   if(event.kind==='turn.started'||event.kind==='turn.returned'||event.kind==='turn.interrupted')delete next.stage;
-  if(event.kind==='turn.started'){next.phase='active';next.activeTools={};next.activity='neutral';next.lastOutcome=undefined;next.turnId=event.turnId;}
+  if(event.kind==='turn.started'){next.phase='active';next.activeTools={};next.activity='neutral';next.lastOutcome=undefined;next.turnId=event.turnId;next.turnStartedAt=event.occurredAt;}
   if(event.kind==='turn.returned'||event.kind==='turn.interrupted'){next.phase=event.kind==='turn.returned'?'returned':'interrupted';next.activeTools={};next.activity='neutral';if(event.turnId)next.turnId=event.turnId;}
   // Claude tool-use records are explicit work, including when a tail starts after the user message.
-  if(event.kind==='tool.started'&&session.provider==='claude')next.phase='active';
+  if(event.kind==='tool.started'&&session.provider==='claude'){if(session.phase!=='active')delete next.turnStartedAt;next.phase='active';}
   if((event.kind==='tool.started'||event.kind==='tool.completed')&&session.provider!=='claude'&&next.phase!=='active'){
     // A new request is work evidence even when the initial tail lost task_started.
     // Unidentified results can arrive after return; only requests may revive without a turn ID.
     const newTurn=event.turnId?event.turnId!==session.turnId:event.kind==='tool.started'&&Date.parse(event.occurredAt)>Date.parse(session.lastEventAt);
-    if(next.phase==='unknown'||newTurn){next.phase='active';next.turnId=event.turnId;next.activeTools={};next.lastOutcome=undefined;}
+    if(next.phase==='unknown'||newTurn){next.phase='active';next.turnId=event.turnId;delete next.turnStartedAt;next.activeTools={};next.lastOutcome=undefined;}
   }
   if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')next.activeTools[event.toolId]=event.activity;next.activity=event.activity;}
   if(event.kind==='tool.completed'){
