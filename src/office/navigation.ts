@@ -1,5 +1,5 @@
 import type {Point} from './geometry.ts';
-import {floorBounds,roomPosition,standingSlots,occupiedSlots,walkable} from './world.ts';
+import {floorBounds,roomPosition,standingSlots,occupiedSlots,walkable,clearSegment} from './world.ts';
 const STEP=.25;
 export const MAX_ANIMATED_MOVES=2;
 const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
@@ -7,6 +7,7 @@ const key=(p:Point)=>`${p.x},${p.y}`;
 const point=(p:Point)=>({x:p.x*STEP,y:p.y*STEP});
 // Bounded grid A*: four directions prevent diagonal corner cutting through furniture.
 export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
+  if(!walkable(from,occupied)||!walkable(to,occupied))return null;
   const start=cell(from),goal=cell(to),target=key(goal),open=[start],scores=new Map([[key(start),0]]),parents=new Map<string,string>(),nodes=new Map([[key(start),start]]),closed=new Set<string>();
   const heuristic=(p:Point)=>Math.abs(p.x-goal.x)+Math.abs(p.y-goal.y);
   const maxNodes=Math.ceil((floorBounds.width/STEP+1)*(floorBounds.height/STEP+3));
@@ -17,7 +18,7 @@ export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
     closed.add(id);
     for(const d of [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]){
       const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1;
-      if(closed.has(nextKey)||!walkable(point(next),occupied)||cost>=(scores.get(nextKey)??Infinity))continue;
+      if(closed.has(nextKey)||!clearSegment(id===key(start)?from:point(current),point(next),occupied)||cost>=(scores.get(nextKey)??Infinity))continue;
       scores.set(nextKey,cost);parents.set(nextKey,id);nodes.set(nextKey,next);open.push(next);
     }
   }
@@ -65,7 +66,7 @@ export class OfficeNavigation{
       if(!a.route.length||a.blocked){if(replanned||a.retryAfter>this.clock){moving=true;continue;}a.route=findPath(a,a.via[0]||a.goal,occupied)||[];a.blocked=!a.route.length;a.retryAfter=this.clock+.3;replanned=true;}
       const next=a.route[0];if(!next){moving=true;continue;}
       const dx=next.x-a.x,dy=next.y-a.y,d=Math.hypot(dx,dy),distance=Math.min(d,Math.max(0,Math.min(seconds,.04))*2.5),p=d?{x:a.x+dx/d*distance,y:a.y+dy/d*distance}:next;
-      if(!walkable(p,occupied)){a.blocked=true;moving=true;continue;}
+      if(!clearSegment(a,p,occupied)){a.blocked=true;moving=true;continue;}
       if(distance>0)a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?'se':'nw':dy>0?'sw':'ne';
       a.x=p.x;a.y=p.y;a.blocked=false;if(distance>=d)a.route.shift();moving=true;
     }

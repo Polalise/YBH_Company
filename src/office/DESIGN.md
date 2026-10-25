@@ -130,7 +130,7 @@ The browser-local versioned appearance registry migrates initially observed reco
 
 Two native front/back pose families plus horizontal reflection cover the four isometric travel directions. Use four-frame walking cycles for eligible position transitions and two-frame reading/typing cycles for eligible seated tool activity. Idle and waiting poses remain available; a missing dedicated fox waiting/sitting pose uses its static typing frame. Do not describe reflected directions as four separately authored camera views. Stop activity pose cycling when observation disconnects, the document is hidden, the scene is offscreen, or reduced motion is enabled.
 
-Position transitions use bounded A* paths around logical furniture and wall regions, through room-front exits and destination approaches. At most two simultaneous transitions animate; larger updates place actors directly at their final reserved positions. Reduced motion and disconnected observation also use final placement. Logical navigation regions are not calibrated furniture silhouettes, and this policy does not establish completed crowd walking. Pose playback expresses eligible recorded activity; it does not prove actual hand movement, attendance, or successful execution.
+Position transitions use bounded A* paths around logical furniture and wall regions, through room-front exits and destination approaches. At most two simultaneous transitions animate; larger updates place actors directly at their final reserved positions. Reduced motion and disconnected observation also use final placement. Navigation uses conservative desk/rack/bookcase envelopes with body clearance and full-length rear/left walls. Every A* edge, off-grid starting connector, and rendered movement segment is checked. These two-dimensional envelopes are not per-pixel furniture silhouettes, and this policy does not establish completed crowd walking. Pose playback expresses eligible recorded activity; it does not prove actual hand movement, attendance, or successful execution.
 
 ### Raster Workspaces
 
@@ -148,7 +148,7 @@ The inspector's labeled native select offers all sixteen appearances using the e
 
 ### Selection Caption and Room Guide
 
-The selected visible record gets a DOM status caption below Canvas naming its short session identity and activity, pointing to session details for state and evidence. The numbered guide retains full room names and role descriptions. Canvas hit areas are expanded to at least (44px) while the roster remains an alternate selection route.
+The selected visible record gets a DOM status caption below Canvas naming its short session identity and activity, pointing to session details for state and evidence. The numbered guide retains full room names and role descriptions. Canvas hit areas are expanded to at least (44px) while the roster remains an alternate selection route. Room captions and status indicators are composed after furniture, avoid all visible character bounds and previously placed overlays, and stay inside the canvas. Displaced room captions retain a leader to their room anchor. Show at most three processing bubbles, with selected-record priority; remaining records keep a compact status dot outside the body. Faces never carry status dots. The roster and inspector retain the full state text.
 
 ### Asset Notices and Retry
 

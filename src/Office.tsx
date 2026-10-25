@@ -8,6 +8,7 @@ import {recordSpecies,type Species,type AppearanceRegistry} from './office/appea
 import {sceneSessions} from './office/runtime.ts';
 import {rasterRoom,drawSprite,type FurnitureJob} from './office/sprites.ts';
 import {OfficeNavigation} from './office/navigation.ts';
+import {placeOverlay} from './office/overlays.ts';
 import {floorBounds,isRoomView} from './office/world.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
@@ -62,7 +63,6 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         }
         plant(x+3.5,y+.6);
       });
-      rooms.filter(()=>!focused).forEach((r,index)=>{const label=p(r.x+1.9,r.y+3.65),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;ctx.font=`500 ${Math.max(11,11*scale)}px system-ui, sans-serif`;ctx.textAlign='center';const tw=ctx.measureText(text).width,pad=width<500?6:10*scale;ctx.fillStyle='#fffffff0';ctx.beginPath();ctx.roundRect(label.x-tw/2-pad,label.y-9,tw+pad*2,21,5);ctx.fill();ctx.fillStyle='#435566';ctx.fillText(text,label.x,label.y+6);});
       const globalSessions=sceneSessions(latest.current.sessions,selected,'all');
       navigation.current.sync([...new Map([...globalSessions,...sessions].map(s=>[s.id,s])).values()].map(s=>({id:s.id,room:roomId(s)})));
       const navigationMoving=navigation.current.step(dt,reduced||!latest.current.observing);
@@ -71,6 +71,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const renderedActors:{id:string;species:Species;pose:string;seated:boolean;rect:Rect}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
+      const indicators:{id:string;rect:Rect;color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
       hits.current=[];
       [...sessions].sort((a,b)=>{const aa=actors.current.get(a.id)!,bb=actors.current.get(b.id)!;return aa.x+aa.y-bb.x-bb.y;}).forEach(s=>{
         const a=actors.current.get(s.id)!;paintFurniture(a.x+a.y);const q=p(a.x,a.y),idx=sessions.findIndex(x=>x.id===s.id),chosen=s.id===selected,fresh=recentActivity(s);
@@ -92,18 +93,34 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         ellipse(0,0,8,8,'#e7c4a5');ctx.fillStyle='#594b43';ctx.beginPath();ctx.arc(0,-2*scale,8*scale,Math.PI,Math.PI*2);ctx.fill();
         if(thinking&&!moving){ctx.strokeStyle=shirt;ctx.lineWidth=3*scale;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6*scale,14*scale);ctx.lineTo(9*scale,9*scale);ctx.lineTo(5*scale,(4+feedback.hand)*scale);ctx.stroke();ellipse(5*scale,(4+feedback.hand)*scale,2.5,2.5,'#e7c4a5');}
         ctx.restore();}
-        ellipse(q.x+10*scale,actorRect?actorRect.y+10*scale:q.y-27*scale,3.2,3.2,s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3');
-        if(feedback.state){
-          // A compact thought bubble carries no invented reasoning text. Labels live in the roster and inspector too.
-          const size=Math.max(scale,.65),x=q.x+12*size,y=actorRect?actorRect.y-19*size:q.y-51*size;
-          ellipse(x-10*size,y+14*size,1.7,1.7,'#ffffff');ellipse(x-6*size,y+10*size,2.4,2.4,'#ffffff');
-          ctx.fillStyle=thinking?'#ffffff':'#edf1f5';ctx.beginPath();ctx.roundRect(x-16*size,y-4*size,32*size,19*size,9*size);ctx.fill();
-          feedback.dots.forEach((pulse,i)=>{ctx.globalAlpha=thinking ? .45+pulse*.55 : .65;ctx.beginPath();ctx.arc(x+(i-1)*8*size,y+(6-(thinking&&!muted?pulse*2:0))*size,2*size,0,Math.PI*2);ctx.fillStyle=thinking?'#336ab1':'#657486';ctx.fill();});ctx.globalAlpha=1;
-        }
+        indicators.push({id:s.id,rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
         hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
       });
       paintFurniture(Infinity);
-      for(const actor of renderedActors)if(actor.id===selected&&actor.seated){ctx.fillStyle='#336ab1';ctx.beginPath();ctx.arc(actor.rect.x+actor.rect.width/2,actor.rect.y-5,3,0,Math.PI*2);ctx.fill();}
+      // Paint UI after depth compositing, reserving every character silhouette.
+      const blocked:Rect[]=indicators.map(i=>i.rect),overlays:{id:string;kind:string;rect:Rect}[]=[];
+      const screen={x:8,y:8,width:width-16,height:height-16};
+      let bubbleCount=0;
+      for(const i of [...indicators].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id))){
+        const size=Math.max(scale,.65),bubble=!!i.feedback.state&&bubbleCount<3,w=bubble?40*size:6.4*size,h=bubble?21*size:6.4*size;
+        const r=placeOverlay({x:i.rect.x+i.rect.width+7*size,y:bubble?i.rect.y-h/2-5*size:i.rect.y+i.rect.height-5*size},w,h,blocked,screen);if(!r)continue;
+        blocked.push(r);overlays.push({id:i.id,kind:'status',rect:r});
+        const x=r.x+r.width/2,y=r.y+4*size,thinking=i.feedback.state==='processing';
+        ctx.fillStyle=bubble?(thinking?'#ffffff':'#edf1f5'):i.color;ctx.beginPath();ctx.roundRect(r.x,r.y,r.width,r.height,bubble?9*size:4*size);ctx.fill();
+        if(bubble){
+          bubbleCount++;
+          i.feedback.dots.forEach((pulse,index)=>{ctx.globalAlpha=thinking?.45+pulse*.55:.65;ctx.beginPath();ctx.arc(x+(index-1)*7*size,y+(6-(thinking&&!i.muted?pulse*2:0))*size,1.8*size,0,Math.PI*2);ctx.fillStyle=thinking?'#336ab1':'#657486';ctx.fill();});ctx.globalAlpha=1;
+          ctx.beginPath();ctx.arc(r.x+r.width-4*size,r.y+4*size,2.5*size,0,Math.PI*2);ctx.fillStyle=i.color;ctx.fill();
+        }
+      }
+      for(const r of rooms.filter(()=>!focused)){
+        const anchor=p(r.x+1.9,r.y+4.15),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;
+        ctx.font=`500 ${Math.max(11,11*scale)}px system-ui, sans-serif`;ctx.textAlign='center';const tw=ctx.measureText(text).width,pad=width<500?6:10*scale;
+        const label=placeOverlay(anchor,tw+pad*2,21,blocked,screen);if(!label)continue;blocked.push(label);overlays.push({id:r.id,kind:'room',rect:label});
+        const x=label.x+label.width/2;ctx.strokeStyle='#8996a3';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(anchor.x,anchor.y);ctx.lineTo(x,label.y+label.height/2);ctx.stroke();
+        ctx.fillStyle='#fffffff0';ctx.beginPath();ctx.roundRect(label.x,label.y,label.width,label.height,5);ctx.fill();ctx.fillStyle='#435566';ctx.fillText(text,x,label.y+15);
+      }
+      canvas.dataset.overlays=JSON.stringify(overlays);
       canvas.dataset.actors=JSON.stringify(renderedActors);
       if(!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving))schedule();
     };schedule();return()=>{cancelAnimationFrame(frame);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
