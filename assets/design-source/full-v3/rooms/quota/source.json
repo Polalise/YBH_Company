@@ -1,0 +1,21 @@
+{
+  "id": "quota",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/quota/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/12-quota-waiting/a-empty-v1.png",
+      "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/quota/source.png",
+  "native": "exec-165e2e38-b890-4c32-8a96-fd046fdff0b7.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d"
+}

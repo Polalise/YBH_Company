@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-25T21:04:18.6364835+09:00",
+  "generatedAt": "2026-10-25T22:40:01.9046598+09:00",
   "title": "Design System: DevSpace Office Runtime",
   "extensions": {
     "colorMeta": {
@@ -128,7 +128,18 @@
       }
     },
     "shadows": [],
-    "motion": [],
+    "motion": [
+      {
+        "name": "walk-frame-duration",
+        "value": "115ms",
+        "purpose": "Four-frame front/back walking cycles during eligible bounded position transitions; stop while disconnected, hidden, offscreen, or reduced."
+      },
+      {
+        "name": "work-frame-duration",
+        "value": "400ms",
+        "purpose": "Two-frame seated reading/typing cycles for eligible observed tool activity; stop while disconnected, hidden, offscreen, or reduced."
+      }
+    ],
     "breakpoints": [
       {
         "name": "guide-two-columns",
@@ -191,16 +202,25 @@
       "description": "Native room focus control uses stable world coordinates and does not assign actors.",
       "html": "<label class=\"ds-room-picker\">방 확대 <select aria-label=\"방 확대\"><option>전체 층</option><option>자료실</option><option>개발실</option></select></label>",
       "css": ".ds-room-picker{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;color:var(--muted,#596879)}.ds-room-picker select{font:inherit;color:var(--ink,#243243);background:#fff;border:1px solid var(--line,#e1e7ed);border-radius:5px;padding:7px 30px 7px 10px;min-height:36px;max-width:220px}.ds-room-picker select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}"
+    },
+    {
+      "name": "Appearance Picker",
+      "kind": "input",
+      "refersTo": "appearance-picker",
+      "description": "Sixteen browser-local display appearances; storage failures are visible and do not change observation evidence.",
+      "html": "<label class=\"ds-appearance\">직원 외형<select aria-label=\"직원 외형\"><option>고양이</option><option>강아지</option><option>곰</option><option>토끼</option><option>여우</option><option>레서판다</option><option>사슴</option><option>양</option><option>펭귄</option><option>늑대</option><option>호랑이</option><option>햄스터</option><option>돼지</option><option>고슴도치</option><option>수달</option><option>너구리</option></select><small>표시용 · 이 브라우저에 저장</small></label>",
+      "css": ".ds-appearance{display:block;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:var(--ink,#243243);font-size:11px}.ds-appearance select{display:block;width:100%;font:inherit;color:var(--ink,#243243);background:#fff;border:1px solid var(--line,#e1e7ed);border-radius:5px;padding:7px;min-height:36px}.ds-appearance select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}.ds-appearance small{display:block;margin-top:5px;font-size:11px;color:var(--muted,#596879)}"
     }
   ],
   "narrative": {
     "northStar": "밝은 아이소메트릭 사무실 관찰기",
-    "overview": "This scoped extension preserves the root workbench's calm blue-gray shell. The library and development room add warm cream walls, oak floors, softly shaded furniture, and small animal figures through raster assets. Twelve stable room positions support the whole floor, purpose filters, and individual room focus. The other ten rooms retain legacy geometry or empty foundations; their finished raster art is not established. The Korean evidence interface retains its existing authority in the root DESIGN.md.\r\n\r\nThe visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.",
+    "overview": "This scoped extension preserves the root workbench's calm blue-gray shell. All twelve rooms use warm cream walls, oak floors, softly shaded raster furniture, and small animal figures. The library and development room use separate furniture pieces; ten further rooms use authored assembly kits. Stable room positions support the whole floor, purpose filters, and individual room focus. The Korean evidence interface retains its existing authority in the root DESIGN.md.\r\n\r\nThe visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.",
     "keyCharacteristics": [
       "Warm raster materials within restrained operational chrome.",
       "Shared 30-degree isometric projection and grounded sprite pivots.",
       "Stable room coordinates across the whole floor, filters, and room focus.",
-      "Stable cat, dog, bear, and rabbit identities keyed by session ID.",
+      "Sixteen animal appearances with browser-local persistent session identity.",
+      "Registered representative seating and bounded front/back activity cycles.",
       "DOM captions and room guidance remain readable outside Canvas.",
       "Explicit loading, degraded assets, and manual retry states."
     ],
@@ -218,17 +238,18 @@
     ],
     "dos": [
       "Do preserve the warm library material world and the root blue-gray workbench.",
-      "Do keep species deterministic by session ID and render only eligible actual records.",
+      "Do preserve registered session appearances and browser-local manual choices, and render only eligible actual records in the live office.",
       "Do preserve source images, registered pivots, species-compatible scale, and readable silhouettes.",
       "Do preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.",
       "Do preserve visible asset failure, fallback, retry, and reduced-motion behavior."
     ],
     "donts": [
-      "Don't infer runtime state or role from species, standing pose, or decorative motion.",
-      "Don't present standing assets as seated characters or a directional walking animation.",
+      "Don't infer runtime state, role, or successful work from species or pose playback.",
+      "Don't treat decorative chairs as interactive seats or reflected directions as independently authored views.",
       "Don't attach identity captions above character heads or bake readable interface text into raster assets.",
       "Don't turn asset normalization measurements or one-off furniture offsets into reusable design tokens.",
-      "Don't infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking."
+      "Don't infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking.",
+      "Don't mix synthetic design-proof occupants with live session records or attendance claims."
     ]
   }
 }

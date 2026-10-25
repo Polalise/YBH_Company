@@ -1,0 +1,21 @@
+{
+  "id": "lounge",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/lounge/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/11-break-lounge/a-empty-v1.png",
+      "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/lounge/source.png",
+  "native": "exec-80d47b38-cf90-41f0-a13b-cbed5b88818e.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2"
+}

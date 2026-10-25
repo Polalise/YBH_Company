@@ -1,0 +1,23 @@
+{
+  "id": "pig",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/pig/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/pig/source.png",
+  "native": "exec-fee2d15b-be82-499d-9b14-785f2de12b22.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "ce268a40e7d1c94a3834253528001db88aedae71f4aa137a7e670e375a6fe9f7"
+}

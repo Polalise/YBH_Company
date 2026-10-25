@@ -1,5 +1,5 @@
 import type {Point} from './geometry.ts';
-import {floorBounds,roomPosition,standingSlots,walkable} from './world.ts';
+import {floorBounds,roomPosition,standingSlots,occupiedSlots,walkable} from './world.ts';
 const STEP=.25;
 export const MAX_ANIMATED_MOVES=2;
 const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
@@ -24,7 +24,8 @@ export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
   return null;
 }
 export type Destination={id:string;room:string};
-export type Agent=Point&{id:string;room:string;slot:number;route:Point[];blocked:boolean;goal:Point;retryAfter:number;via:Point[]};
+export type Facing='se'|'sw'|'ne'|'nw';
+export type Agent=Point&{id:string;room:string;slot:number;route:Point[];blocked:boolean;goal:Point;retryAfter:number;via:Point[];facing:Facing};
 export class OfficeNavigation{
   agents=new Map<string,Agent>();
   private clock=0;
@@ -36,8 +37,8 @@ export class OfficeNavigation{
     for(const d of [...destinations].sort((a,b)=>a.id.localeCompare(b.id))){
       let a=this.agents.get(d.id);if(a?.room===d.room)continue;
       const used=retained.get(d.room)||new Set<number>(),slot=standingSlots.findIndex((_,i)=>!used.has(i));if(slot<0){this.agents.delete(d.id);continue;}used.add(slot);retained.set(d.room,used);
-      const r=d.room==='neutral'?{x:4.5,y:4.5}:roomPosition(d.room),local=standingSlots[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
-      if(!a){a={...goal,id:d.id,room:d.room,slot,goal,route:[],blocked:false,retryAfter:0,via:[]};this.agents.set(d.id,a);}
+      const r=d.room==='neutral'?{x:4.5,y:4.5}:roomPosition(d.room),local=occupiedSlots[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
+      if(!a){a={...goal,id:d.id,room:d.room,slot,goal,route:[],blocked:false,retryAfter:0,via:[],facing:'se'};this.agents.set(d.id,a);}
       else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=findPath(a,a.via[0]||goal)||[];a.blocked=!a.route.length;a.retryAfter=0;}
     }
     // Crowded cooperative walking is not approved. Large observation updates use
@@ -51,7 +52,7 @@ export class OfficeNavigation{
     let moving=false;
     for(const a of [...this.agents.values()].sort((a,b)=>a.id.localeCompare(b.id))){
       if(reduced){a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;continue;}
-      if(Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001){a.blocked=false;continue;}
+      if(Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001){a.route=[];a.via=[];a.blocked=false;continue;}
       if(a.via.length&&Math.hypot(a.x-a.via[0].x,a.y-a.via[0].y)<.001){a.via.shift();a.route=[];a.blocked=false;}
       // Deterministic yielding breaks symmetric head-on replanning oscillation.
       const target=a.via[0]||a.goal;
@@ -65,6 +66,7 @@ export class OfficeNavigation{
       const next=a.route[0];if(!next){moving=true;continue;}
       const dx=next.x-a.x,dy=next.y-a.y,d=Math.hypot(dx,dy),distance=Math.min(d,Math.max(0,Math.min(seconds,.04))*2.5),p=d?{x:a.x+dx/d*distance,y:a.y+dy/d*distance}:next;
       if(!walkable(p,occupied)){a.blocked=true;moving=true;continue;}
+      if(distance>0)a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?'se':'nw':dy>0?'sw':'ne';
       a.x=p.x;a.y=p.y;a.blocked=false;if(distance>=d)a.route.shift();moving=true;
     }
     return moving;

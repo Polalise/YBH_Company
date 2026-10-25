@@ -1,15 +1,15 @@
 export type Resolution = '1x' | '2x';
 export type Box = { left: number; top: number; width: number; height: number };
-export type Asset = { key: string; frame: [number, number]; pivot: [number, number]; bounds: Box; kind: string };
+export type Asset = { key: string; frame: [number, number]; pivot: [number, number]; bounds: Box; kind: string; nativeFacing?:string; occlusionY?:number };
 type Frame = { frame: { x: number; y: number; w: number; h: number }; rotated: boolean; trimmed: boolean };
-type Index = { assets: Record<string, Partial<Record<Resolution, { page: string; frame: string; pivot: [number, number] }>>> };
+type Index = { assets: Record<string, Partial<Record<Resolution, { page?: string; frame?: string; image?:string; pivot: [number, number] }>>> };
 export type Sprite = { asset: Asset; image: HTMLImageElement; crop: Frame['frame']; resolution: Resolution; pivot: [number, number] };
 export type AssetBatch = { sprites: Map<string, Sprite>; errors: Map<string, string> };
 type Dependencies = { json: (url: string) => Promise<unknown>; image: (url: string) => Promise<HTMLImageElement> };
 
 // Public URLs never expose repository-only source/master directories.
 export function publicAssetUrl(file: string): string {
-  if (!/^public\/office-assets\/(?:v1|runtime-v1)\/[a-zA-Z0-9/@_.-]+$/.test(file) || file.split('/').includes('..')) throw Error('잘못된 에셋 경로');
+  if (!/^public\/office-assets\/(?:v1|runtime-v1|full-v3)\/[a-zA-Z0-9/@_.-]+$/.test(file) || file.split('/').includes('..')) throw Error('잘못된 에셋 경로');
   return '/' + file.slice('public/'.length);
 }
 const browserDependencies: Dependencies = {
@@ -51,6 +51,12 @@ export class OfficeAssets {
     const [assets, index] = await Promise.all([this.catalog(), this.json(this.root + '/atlas-index.json') as Promise<Index>]);
     const asset = assets.find(a => a.key === key), entry = index.assets?.[key]?.[resolution];
     if (!asset || !entry) throw Error('선택한 에셋이 없습니다: ' + key);
+    if(entry.image){
+      const url=key===missingKey?'/office-assets/full-v3/missing-probe.png':publicAssetUrl(entry.image),image=await this.cached(this.images,url,()=>this.dependencies.image(url)),factor=resolution==='1x'?4:2;
+      if(image.naturalWidth!==asset.frame[0]/factor||image.naturalHeight!==asset.frame[1]/factor)throw Error('이미지 크기 불일치');
+      return {asset,image,crop:{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight},resolution,pivot:entry.pivot};
+    }
+    if(!entry.page||!entry.frame)throw Error('프레임 주소 누락');
     const page = await this.json(publicAssetUrl(entry.page)) as { frames: Record<string, Frame>; meta: { image: string } };
     const frame = page.frames?.[entry.frame];
     if (!frame || frame.rotated || frame.trimmed || !/^[a-zA-Z0-9_.-]+\.png$/.test(page.meta?.image)) throw Error('아틀라스 프레임이 올바르지 않습니다');
@@ -68,5 +74,10 @@ export class OfficeAssets {
       catch (error) { errors.set(key, error instanceof Error ? error.message : '에셋 로딩 실패'); }
     }));
     return { sprites, errors };
+  }
+  async retain(keys:string[],resolution:Resolution){
+    const index=await this.json(this.root+'/atlas-index.json') as Index;
+    const keep=new Set(keys.map(key=>index.assets[key]?.[resolution]?.image).filter((p):p is string=>!!p).map(publicAssetUrl));
+    if(this.root==='/office-assets/full-v3')for(const url of this.images.keys())if(!keep.has(url))this.images.delete(url);
   }
 }

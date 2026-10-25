@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "assets": 278,
+  "files": 556,
+  "species": 16,
+  "characterFrames": 254,
+  "walkingFrames": 128,
+  "roomAssemblies": 10,
+  "sharedAssets": 14,
+  "sourceHashes": "passed",
+  "exportHashes": "passed",
+  "nativeSourcesPreserved": true,
+  "delivery": "1x/2x loose images; working-set retention",
+  "directions": "two source views with horizontal rendering reflection for four isometric directions",
+  "artReview": "source sheets and room assemblies inspected; runtime interaction review recorded separately"
+}

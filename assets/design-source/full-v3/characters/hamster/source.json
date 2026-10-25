@@ -1,0 +1,23 @@
+{
+  "id": "hamster",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/hamster/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+      "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/hamster/source.png",
+  "native": "exec-fcd79202-62ba-490d-8063-802d0b67921f.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "814e330e35f294aba514ae56fbad189c1714cee30d2109afeb4a20eab7c0f266"
+}

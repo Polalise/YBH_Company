@@ -1,0 +1,21 @@
+{
+  "id": "review",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/review/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/07-inspection-room/a-empty-v1.png",
+      "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/review/source.png",
+  "native": "exec-3d42eb1e-6473-46c0-a1b3-b5dbd42173bd.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a"
+}

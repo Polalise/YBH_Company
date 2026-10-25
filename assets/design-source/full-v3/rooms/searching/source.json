@@ -1,0 +1,21 @@
+{
+  "id": "searching",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/searching/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/05-information-search/a-empty-v1.png",
+      "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/searching/source.png",
+  "native": "exec-42b3573a-e49c-48d4-a54d-e07f2af81e7f.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27"
+}

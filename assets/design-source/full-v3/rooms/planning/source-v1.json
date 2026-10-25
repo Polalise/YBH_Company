@@ -1,0 +1,21 @@
+{
+  "id": "planning",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/planning/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/04-planning-room/a-empty-v1.png",
+      "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/planning/source.png",
+  "native": "exec-9dcda1dd-0ec8-4aab-8fa4-7e2f497ee912.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159"
+}

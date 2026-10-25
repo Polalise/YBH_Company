@@ -1,0 +1,12 @@
+{
+  "input":{"seat":[700,700],"plane":650},
+  "planning":{"seat":[610,625],"plane":590},
+  "searching":{"seat":[640,675],"plane":640},
+  "executing":{"seat":[800,795],"plane":730},
+  "review":{"seat":[600,560],"plane":530},
+  "testing":{"seat":[600,695],"plane":670},
+  "meeting":{"seat":[620,620],"plane":600},
+  "production":{"seat":[470,625],"plane":600},
+  "lounge":{"seat":[350,800],"plane":990},
+  "quota":{"seat":[370,690],"plane":980}
+}

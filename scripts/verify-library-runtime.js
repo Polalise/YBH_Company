@@ -9,7 +9,7 @@ async page=>{
   const pixels=p=>p.locator('.office-canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=0;i<d.length;i+=4)h=Math.imul(h^d[i]^d[i+3],16777619);return h>>>0;});
   const settle=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const captionClear=async p=>{const a=await p.locator('.office-selection-note').boundingBox(),b=await p.locator('.scene-footer').boundingBox();assert(a&&b&&a.y+a.height<=b.y,'Selected caption overlaps scene legend');};
-  await scenario('reset');await page.setViewportSize({width:1440,height:1000});await page.reload();await ready(page);
+  await scenario('reset');await page.evaluate(()=>localStorage.removeItem('devspace-office.appearances.v3'));await page.setViewportSize({width:1440,height:1000});await page.reload();await ready(page);
   page.on('pageerror',e=>report.errors.push(e.message));
   await page.getByRole('checkbox',{name:'움직임 줄이기'}).check();
   assert(await page.locator('.session-row').count()===4,'Expected four real fixture records');
@@ -18,17 +18,16 @@ async page=>{
   await page.getByRole('button',{name:'자료실',exact:true}).click();
   await page.locator('.scene-label').filter({hasText:'화면 4명'}).waitFor();
   const canvas=page.locator('.office-canvas');
-  // Camera uses the same fixed 64px unit and safe standing slots in library focus.
-  const rect=await canvas.boundingBox(),unit=36*Math.min(64/36,(rect.width-40)/(8.6*Math.cos(Math.PI/6)*36),(rect.height-100)/(8.6*18+70)),originY=(rect.height-4.9*unit)/2+.9*unit;
+  await canvas.scrollIntoViewIfNeeded();await settle(page);const rect=await canvas.boundingBox();
   const snapshot=await page.evaluate(async()=> (await fetch('/api/snapshot')).json());
   const sorted=[...snapshot.sessions].sort((a,b)=>a.id.localeCompare(b.id));
   const rows=page.locator('.session-row');
   for(const [i,s]of sorted.entries()){
-    const x=.5+i,y=3.25;
-    await page.mouse.click(rect.x+rect.width/2+(x-y)*Math.cos(Math.PI/6)*unit,rect.y+originY+(x+y)/2*unit-30);
+    const a=await canvas.evaluate((c,id)=>JSON.parse(c.dataset.actors||'[]').find(a=>a.id===id),s.id);
+    await page.mouse.click(rect.x+a.rect.x+a.rect.width/2,rect.y+a.rect.y+10);
     await page.waitForFunction(id=>document.querySelector('.session-row.chosen')?.textContent?.includes(id),s.id.slice(-4));
     const species=await rows.filter({hasText:s.title}).getAttribute('data-species');
-    assert((await page.locator('.session-facts').innerText()).includes({cat:'고양이',dog:'강아지',bear:'곰',rabbit:'토끼'}[species]),'Canvas/list/inspector identity mismatch');
+    assert(await page.getByRole('combobox',{name:'직원 외형'}).inputValue()===species,'Canvas/list/inspector identity mismatch');
   }
   await captionClear(page);await page.locator('.office-section').screenshot({path:'output/playwright/runtime-library-final.png'});report.screens.push('library/4species');
   await settle(page);
@@ -64,11 +63,11 @@ async page=>{
   await page.unroute('**/api/events*');await page.getByRole('button',{name:'다시 연결',exact:true}).click();await ready(page);
   await scenario('returned');await page.locator('.identity .state-pill').filter({hasText:'응답 반환'}).waitFor();
   report.checks.push('observable processing, disconnected-unconfirmed and returned states; reconnect preserves real records');
-  await page.route('**/office-assets/runtime-v1/atlases/*.png',route=>route.fulfill({status:404,body:''}));
+  await page.route('**/office-assets/full-v3/characters/**/*.png',route=>route.fulfill({status:404,body:''}));
   await page.reload();await page.locator('.office-renderer[data-asset-status=degraded]').waitFor();
   assert(await page.getByRole('button',{name:'이미지 다시 불러오기'}).count()===1,'No image recovery control');
   assert(await rows.count()===4,'Image failure lost records');
-  await page.unroute('**/office-assets/runtime-v1/atlases/*.png');await page.getByRole('button',{name:'이미지 다시 불러오기'}).click();await ready(page);
+  await page.unroute('**/office-assets/full-v3/characters/**/*.png');await page.getByRole('button',{name:'이미지 다시 불러오기'}).click();await ready(page);
   report.checks.push('partial image404 fallback/retry without losing session records');
   const context=await page.context().browser().newContext({viewport:{width:390,height:844},deviceScaleFactor:2,reducedMotion:'reduce'});
   try{

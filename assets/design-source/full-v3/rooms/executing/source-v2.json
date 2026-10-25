@@ -1,0 +1,18 @@
+{
+  "id": "executing",
+  "kind": "rooms",
+  "format": "assembly",
+  "revision": 2,
+  "prompt": "assets/design-source/full-v3/rooms/executing/prompt-v2.txt",
+  "references": [
+    {
+      "file": "assets/design-source/full-v3/rooms/executing/source.png",
+      "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/executing/source-v2.png",
+  "native": "exec-493234b9-3b41-46a5-8e65-da03f6c479f8.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5"
+}

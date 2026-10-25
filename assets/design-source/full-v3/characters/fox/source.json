@@ -1,0 +1,23 @@
+{
+  "id": "fox",
+  "kind": "characters",
+  "format": "five-by-six",
+  "columns": 5,
+  "rows": 6,
+  "prompt": "assets/design-source/full-v3/characters/fox/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+      "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/fox/source.png",
+  "native": "exec-89153594-6ab6-49c5-8eaa-31098b6750d0.png",
+  "width": 1145,
+  "height": 1374,
+  "sha256": "7b08c0c85e6936af499a75c4dd5db89fdde171b884dfbad87bd5540daad925ca"
+}
