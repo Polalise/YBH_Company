@@ -1,10 +1,19 @@
 import type {Point} from './geometry.ts';
-import {floorBounds,roomPosition,standingSlots,occupiedSlots,walkable} from './world.ts';
+import {floorBounds,roomPosition,standingSlots,occupiedSlots,walkable,ROOM_PITCH,ROOM_SIZE} from './world.ts';
 const STEP=.25;
 export const MAX_ANIMATED_MOVES=2;
 const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
 const key=(p:Point)=>`${p.x},${p.y}`;
 const point=(p:Point)=>({x:p.x*STEP,y:p.y*STEP});
+// Right-hand traffic: the opposite direction uses the other half of each
+// two-unit corridor. Intersections and short entry crossings stay shared.
+export function lanePenalty(from:Point,to:Point){
+ const local=(n:number)=>((n%ROOM_PITCH)+ROOM_PITCH)%ROOM_PITCH;
+ const x=local(to.x),y=local(to.y),horizontal=y>ROOM_SIZE&&y<ROOM_PITCH,vertical=x>ROOM_SIZE&&x<ROOM_PITCH;
+ if(horizontal&&!vertical&&to.x!==from.x)return Math.abs(y-(to.x>from.x?ROOM_SIZE+1.5:ROOM_SIZE+.5))*8;
+ if(vertical&&!horizontal&&to.y!==from.y)return Math.abs(x-(to.y>from.y?ROOM_SIZE+.5:ROOM_SIZE+1.5))*8;
+ return 0;
+}
 // Bounded grid A*: four directions prevent diagonal corner cutting through furniture.
 export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
   const start=cell(from),goal=cell(to),target=key(goal),open=[start],scores=new Map([[key(start),0]]),parents=new Map<string,string>(),nodes=new Map([[key(start),start]]),closed=new Set<string>();
@@ -16,7 +25,7 @@ export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
     if(id===target){const route:Point[]=[];let cursor=id;while(cursor!==key(start)){route.push(point(nodes.get(cursor)!));cursor=parents.get(cursor)!;}return route.length?route.reverse():Math.hypot(from.x-to.x,from.y-to.y)>.001?[point(goal)]:[];}
     closed.add(id);
     for(const d of [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]){
-      const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1;
+      const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1+lanePenalty(point(current),point(next));
       if(closed.has(nextKey)||!walkable(point(next),occupied)||cost>=(scores.get(nextKey)??Infinity))continue;
       scores.set(nextKey,cost);parents.set(nextKey,id);nodes.set(nextKey,next);open.push(next);
     }

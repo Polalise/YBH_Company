@@ -1,0 +1,72 @@
+{
+  "issue": 40,
+  "date": "2026-10-25",
+  "tests": {
+    "passed": 113,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "build": "passed",
+  "camera": {
+    "scope": "camera, stable raster updates and widened circulation",
+    "checks": [
+      "buttons, keyboard, Ctrl+wheel zoom; drag; reset; scaled actor selection; SSE camera persistence",
+      {
+        "documentNavigations": 1,
+        "expectedInitialNavigation": 1
+      },
+      {
+        "mobile": {
+          "page": 390,
+          "viewport": 390,
+          "canvas": 358
+        }
+      }
+    ],
+    "errors": []
+  },
+  "regression": {
+    "scope": "full artwork, seating and walking; production App with labelled synthetic HTTP/SSE",
+    "checks": [
+      "16 species in real App; legacy migration, Canvas/list/inspector identity, saved choice/reload/search/SSE ordering",
+      {
+        "renderedWalkingFrames": [
+          "walk-front-3",
+          "walk-front-0",
+          "walk-back-1",
+          "walk-back-2",
+          "walk-front-1",
+          "walk-front-2"
+        ],
+        "reducedFinalPlacement": true,
+        "seatedTyping": true
+      },
+      "12 rooms rendered; no invented lounge/quota/meeting occupants; 404 fallback/retry preserves records",
+      "SSE disconnect becomes unconfirmed; reconnect/returned and metadata 503 retry preserve record state",
+      {
+        "mobile": {
+          "page": 390,
+          "viewport": 390,
+          "canvas": 716,
+          "css": 358
+        }
+      },
+      "16 species x front/back 4-frame cycles; opposite horizontal directions use rendering reflection"
+    ],
+    "errors": []
+  },
+  "delayedImages": {
+    "delayMs": 600,
+    "before": {
+      "sampledFrames": 72,
+      "zeroArtworkFrames": 2,
+      "minArtworkDraws": 0
+    },
+    "after": {
+      "sampledFrames": 70,
+      "zeroArtworkFrames": 0,
+      "minArtworkDraws": 61
+    }
+  },
+  "scope": "synthetic fixtures, Chromium desktop and 390px emulation; no real-device performance claim; grid topology retained"
+}
