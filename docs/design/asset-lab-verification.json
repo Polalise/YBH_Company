@@ -1,0 +1,123 @@
+{
+  "assets": [
+    {
+      "resolution": "1x",
+      "result": "56/56개 로딩 · 누락 0개 · 아틀라스 4페이지"
+    },
+    {
+      "resolution": "2x",
+      "result": "56/56개 로딩 · 누락 0개 · 아틀라스 6페이지"
+    }
+  ],
+  "cases": [
+    {
+      "case": "character",
+      "pixels": {
+        "visible": 5715,
+        "hash": 229284242,
+        "width": 1064,
+        "height": 372,
+        "dpr": 1
+      }
+    },
+    {
+      "case": "space/library",
+      "pixels": {
+        "visible": 86566,
+        "hash": 285265067,
+        "width": 1064,
+        "height": 394,
+        "dpr": 1
+      }
+    },
+    {
+      "case": "usage/library",
+      "pixels": {
+        "visible": 39685,
+        "hash": 4084359183,
+        "width": 1064,
+        "height": 564,
+        "dpr": 1
+      }
+    },
+    {
+      "case": "space/development",
+      "pixels": {
+        "visible": 86584,
+        "hash": 1260656569,
+        "width": 1064,
+        "height": 394,
+        "dpr": 1
+      }
+    },
+    {
+      "case": "usage/development",
+      "pixels": {
+        "visible": 58560,
+        "hash": 2931137627,
+        "width": 1064,
+        "height": 564,
+        "dpr": 1
+      }
+    },
+    {
+      "case": "mobile/character",
+      "info": {
+        "body": 390,
+        "viewport": 390,
+        "scroll": 82,
+        "canvasCss": 520,
+        "canvasBacking": 1040
+      },
+      "pixels": {
+        "visible": 12920,
+        "hash": 1086898363,
+        "width": 1040,
+        "height": 648,
+        "dpr": 2
+      }
+    },
+    {
+      "case": "mobile/space",
+      "info": {
+        "body": 390,
+        "viewport": 390,
+        "scroll": 132,
+        "canvasCss": 620,
+        "canvasBacking": 1240
+      },
+      "pixels": {
+        "visible": 194752,
+        "hash": 1433969204,
+        "width": 1240,
+        "height": 642,
+        "dpr": 2
+      }
+    },
+    {
+      "case": "mobile/usage",
+      "info": {
+        "body": 390,
+        "viewport": 390,
+        "scroll": 82,
+        "canvasCss": 520,
+        "canvasBacking": 1040
+      },
+      "pixels": {
+        "visible": 22969,
+        "hash": 2890123926,
+        "width": 1040,
+        "height": 648,
+        "dpr": 2
+      }
+    }
+  ],
+  "interactions": [
+    "36 character poses rendered; pointer/keyboard selection",
+    "image 404 and catalog 503 fallback/recovery",
+    "390px DPR2 reduced-motion; centered inner scroll; no API calls"
+  ],
+  "errors": [],
+  "checkedAt": "2026-10-25T10:53:43.544Z",
+  "scope": "implementation lab only; production seating, general occlusion and live-session integration incomplete"
+}
