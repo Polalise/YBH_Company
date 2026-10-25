@@ -1,0 +1,23 @@
+{
+  "assets": 13,
+  "characters": 4,
+  "libraryObjects": 9,
+  "frames": 26,
+  "alpha": "exact",
+  "visibleRgbTolerance": 1,
+  "budgets": [
+    {
+      "resolution": "1x",
+      "pages": 5,
+      "bytes": 832808,
+      "decodedBytes": 11924112
+    },
+    {
+      "resolution": "2x",
+      "pages": 7,
+      "bytes": 2916364,
+      "decodedBytes": 49344432
+    }
+  ],
+  "animationReady": false
+}

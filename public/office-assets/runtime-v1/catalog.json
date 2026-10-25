@@ -1,0 +1,851 @@
+{
+  "version": "library-runtime-v1",
+  "status": "standing-runtime",
+  "animationReady": false,
+  "bodyUnitMasterPx": 256,
+  "unitDisplayCssPx": 64,
+  "assets": [
+    {
+      "key": "characters/rabbit/idle-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "se",
+      "source": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sourceSha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "normalized": "assets/design-exports/characters/rabbit/idle-se-v1.png",
+      "normalizedSha256": "deb70b6ac6b742f29d366d12970b1f158a445717b528628dea70842272bd8934",
+      "frame": [
+        512,
+        512
+      ],
+      "bounds": {
+        "left": 173,
+        "top": 110,
+        "width": 177,
+        "height": 339
+      },
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        632.5,
+        1146.5
+      ],
+      "headWidthSource": 545,
+      "scale": 0.322936,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "c0e71aaad85032affed43f7e468e128d0097230ae89f4b26530ac0de7ed61e75"
+        },
+        {
+          "file": "public/office-assets/v1/characters/rabbit/idle-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "163bb9a60422621ac555adace8fc247d85d8a71200657d08df3b8043932f98dc"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/idle-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "se",
+      "source": "assets/design-source/characters/bear/idle-se-v1.png",
+      "sourceSha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af",
+      "normalized": "assets/design-exports/characters/bear/idle-se-v1.png",
+      "normalizedSha256": "390c3aa92e3c50861f7a9b99614bfead3f559da5fe8c24b0ae011e5faf8b4e75",
+      "frame": [
+        512,
+        512
+      ],
+      "bounds": {
+        "left": 170,
+        "top": 159,
+        "width": 177,
+        "height": 291
+      },
+      "pivot": [
+        256,
+        448
+      ],
+      "sourceAnchor": [
+        634.5,
+        1138
+      ],
+      "headWidthSource": 561,
+      "scale": 0.313725,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsKeyPose": true,
+        "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+        "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+        "remaining": [
+          "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+          "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+        ]
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "40072bb3aeefdf0fab52c774deacc5a1de2577831407510aa246761e71b25c30"
+        },
+        {
+          "file": "public/office-assets/v1/characters/bear/idle-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "88c48fb7f249ae8cc8c12ea21150951ecc5baa58487be7ec8ae2b21bdf744543"
+        }
+      ]
+    },
+    {
+      "key": "furniture/reading-desk-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/reading-desk-v1.png",
+      "sourceSha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22",
+      "normalized": "assets/design-exports/furniture/reading-desk-v1.png",
+      "normalizedSha256": "fbb9bd44acd8a774e4f77cab55c3f987f821813b3146bb70877f5e25bf8ab9b4",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 213,
+        "top": 434,
+        "width": 599,
+        "height": 463
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        627.5,
+        1096
+      ],
+      "headWidthSource": null,
+      "scale": 0.57118,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "둥근 오크 상판·다리·빈 작업 면을 확인했다. 뒤쪽 다리 하나는 상판에 가려진다. 바닥·소품은 없다.",
+        "remaining": [
+          "상판·앞 다리 가림층 분리와 좌석 접점 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/reading-desk-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "e2f1f36c9d233b154f159567c55c7e8f20dcea36a1948835e76cf5550da22154"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/reading-desk-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "4ea60c7a18d0a7f055ae6cde1185d96d1b18c93158f97f1a0d63ceea867ec232"
+        }
+      ]
+    },
+    {
+      "key": "furniture/reading-chair-se-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/reading-chair-se-v1.png",
+      "sourceSha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946",
+      "normalized": "assets/design-exports/furniture/reading-chair-se-v1.png",
+      "normalizedSha256": "40b43aa4d9f396cacf45753675d7fc13e7aea07cd81e77dee4d906c5a5c2de65",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 390,
+        "top": 611,
+        "width": 244,
+        "height": 286
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        639.5,
+        1108
+      ],
+      "headWidthSource": null,
+      "scale": 0.315081,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "크림 좌판·등받이와 오크 프레임의 앞쪽 3/4 방향을 확인했다.",
+        "remaining": [
+          "앉은 직원과의 좌석 높이·가림 분리 필요.",
+          "동일 3D 모델의 회전 렌더가 아니므로 정확한 형태 연속성은 미검증."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/reading-chair-se-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "5b2804e60b47280118ad6b6813e5b51c4da05565ccc570888b539d68c1730c94"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/reading-chair-se-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "5be418cb4f6dd1bba8de733db4e622636b0fd4f2bdd7562f2533340410a06043"
+        }
+      ]
+    },
+    {
+      "key": "furniture/low-bookcase-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/low-bookcase-v1.png",
+      "sourceSha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843",
+      "normalized": "assets/design-exports/furniture/low-bookcase-v1.png",
+      "normalizedSha256": "ee15b4e581a1d5e0e98cb2278b328ec2575e46730ec5cc7a8a8a8259508aef06",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 196,
+        "top": 422,
+        "width": 632,
+        "height": 474
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        637.5,
+        1109
+      ],
+      "headWidthSource": null,
+      "scale": 0.598345,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        2.4,
+        0.45,
+        0.8
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "오크 낮은 책장·2단 책/바인더·빈 상판과 글자 없는 책등을 확인했다.",
+        "remaining": [
+          "직원 앞을 가리는 영역 분리와 손 접점 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/low-bookcase-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "b50ce4ee5e2c797414081f917d1acfaa03e6cd098aa9917949d7799431bba73c"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/low-bookcase-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "18ac8a6a3bd85470d8c50b9c362033e139b8e2384081ae0c725d9f160957d7e0"
+        }
+      ]
+    },
+    {
+      "key": "furniture/desk-lamp-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/desk-lamp-v1.png",
+      "sourceSha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55",
+      "normalized": "assets/design-exports/furniture/desk-lamp-v1.png",
+      "normalizedSha256": "acc8b434b25ed37047b68ecec0476da893255a86b81e644625275a69de425115",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 435,
+        "top": 720,
+        "width": 155,
+        "height": 177
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        665,
+        1073
+      ],
+      "headWidthSource": null,
+      "scale": 0.22202,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.35,
+        0.35,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "세이지 색 둥근 갓·곡선 목·원형 받침과 외부 빛 패치 없는 단독 램프를 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/desk-lamp-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "550282023d4d3aeb2e939b0eee452aee089a6d9737d8edda6b455ea6b0e11d62"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/desk-lamp-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "b1a42d74652c5bc4c4c4c894dedc86b47ab0afc279492ca1149de6d42135b6c6"
+        }
+      ]
+    },
+    {
+      "key": "furniture/plant-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/plant-v1.png",
+      "sourceSha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a",
+      "normalized": "assets/design-exports/furniture/plant-v1.png",
+      "normalizedSha256": "9fe206673d8be32e7477ad55d24603baecca75e91c9099e43cdd59b8f9936854",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 423,
+        "top": 657,
+        "width": 177,
+        "height": 240
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        646.5,
+        1104
+      ],
+      "headWidthSource": null,
+      "scale": 0.245654,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.4,
+        0.4,
+        0.6
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "넓은 초록 잎·크림 화분과 바닥 없는 전체 실루엣을 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/plant-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "68a654126f9bda7f95296c8800abc4d00b4e2ae75d8bddeb75b2a883c71a96f4"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/plant-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "5561468a0418cee0cf9c6e0807ad1d441d1a1d2acf36bd6c875ea037685caa14"
+        }
+      ]
+    },
+    {
+      "key": "furniture/open-book-v1",
+      "kind": "furniture",
+      "source": "assets/design-source/furniture/open-book-v1.png",
+      "sourceSha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+      "normalized": "assets/design-exports/furniture/open-book-v1.png",
+      "normalizedSha256": "3a8da4decf338360f22defac2dc52b9045f551f21dd15a898f48eac3862da2ed",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 409,
+        "top": 762,
+        "width": 206,
+        "height": 134
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        637.5,
+        1049
+      ],
+      "headWidthSource": null,
+      "scale": 0.19162,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.55,
+        0.38,
+        0.035
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "펼친 크림 페이지·청회색 표지와 글자 대신 회색 선을 확인했다.",
+        "remaining": [
+          "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/furniture/open-book-v1@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "6e213e547f188357af6700f4a36064c75cd7271ca143afc854be5227704819b8"
+        },
+        {
+          "file": "public/office-assets/v1/furniture/open-book-v1@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "9eed44788e3c6cc58f18aeb0df1e269a5762a5b7956768c7d1ee0720c9aa9f64"
+        }
+      ]
+    },
+    {
+      "key": "architecture/oak-floor-v1",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/oak-floor-v1.png",
+      "sourceSha256": "b34b23cb5ae69b9643e8c817af03e19b00d4c174c48e593301771e8cf1a48eac",
+      "normalized": "assets/design-exports/architecture/oak-floor-v1.png",
+      "normalizedSha256": "c4af8d0443fe321858d62f7c65177041957bc738e28a4475ee5e9c0b9864a81f",
+      "frame": [
+        2048,
+        2048
+      ],
+      "bounds": {
+        "left": 138,
+        "top": 597,
+        "width": 1774,
+        "height": 1196
+      },
+      "pivot": [
+        1024,
+        1792
+      ],
+      "sourceAnchor": [
+        626.5,
+        1051
+      ],
+      "headWidthSource": null,
+      "scale": 1.480484,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        4,
+        4,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "오크 널판 모듈·다이아몬드 외곽과 투명 배경을 확인했다. 얇은 앞면 단면이 남아 있다.",
+        "remaining": [
+          "이음매 없는 반복 타일은 아니다. 모듈 연결 시 단면/경계와 투영 축을 보정한다."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/oak-floor-v1@1x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "f4e18c14fcb01da446cad63a3f3b9e83bf9a9c3d7f587d8870ec576693856de2"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/oak-floor-v1@2x.png",
+          "width": 1024,
+          "height": 1024,
+          "pivot": [
+            512,
+            896
+          ],
+          "sha256": "7b12641a06a8cc33f089f47abf738f9454f0fb8ec3f247b758ce646ef91358c1"
+        }
+      ]
+    },
+    {
+      "key": "architecture/cream-wall-left-v2",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/cream-wall-left-v2.png",
+      "sourceSha256": "4cc262132fe7b45ed1939ef8d828abeb0af359825be8b4abcee805004d3ef4da",
+      "normalized": "assets/design-exports/architecture/cream-wall-left-v2.png",
+      "normalizedSha256": "3c7c8b7c3d60e492159bdf5a54335f2ba206231bf11599d7af02bb6a3076ecac",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 56,
+        "top": 189,
+        "width": 913,
+        "height": 708
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        643.5,
+        1139
+      ],
+      "headWidthSource": null,
+      "scale": 0.783374,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        4,
+        0.12,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "위쪽 오른쪽으로 올라가는 벽과 오크 걸레받이를 확인했다. v1의 넓은 빛 번짐이 사라졌다.",
+        "remaining": [
+          "벽 이음매·높이와 가림 영역 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-left-v2@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "acc823981aed57244feeeda144e8c18ef61799f5dee236f19b43ce5575e97f98"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-left-v2@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "6e48547f4a968d280d6f8d367a091414345dfe72687c81c21840f22c78873893"
+        }
+      ]
+    },
+    {
+      "key": "architecture/cream-wall-right-v2",
+      "kind": "architecture",
+      "source": "assets/design-source/architecture/cream-wall-right-v2.png",
+      "sourceSha256": "8a34b5766fac3eed1c1b09a6a535864e5f8e3e835da3828c80944c61ed9e1f25",
+      "normalized": "assets/design-exports/architecture/cream-wall-right-v2.png",
+      "normalizedSha256": "9ad21c48e5b78a06a206f91b97a4e4bf1f780d9fdf0e1fc60623d5518f2fc668",
+      "frame": [
+        1024,
+        1024
+      ],
+      "bounds": {
+        "left": 56,
+        "top": 128,
+        "width": 913,
+        "height": 768
+      },
+      "pivot": [
+        512,
+        896
+      ],
+      "sourceAnchor": [
+        629,
+        1181
+      ],
+      "headWidthSource": null,
+      "scale": 0.819206,
+      "scaleClamped": false,
+      "registration": "shoe-contact estimate and fixed head width; furniture bounding-box bottom-center, not calibrated footprint; review before layout use",
+      "sizeWorld": [
+        0.12,
+        4,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "visualReview": {
+        "inspected": true,
+        "acceptedAsObjectCandidate": true,
+        "observed": "위쪽 왼쪽에서 아래쪽 오른쪽으로 내려가는 벽과 오크 걸레받이를 확인했다. 왼쪽 벽과 반대 축이고 넓은 빛 번짐이 없다.",
+        "remaining": [
+          "벽 이음매·높이와 가림 영역 보정 필요."
+        ],
+        "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+      },
+      "files": [
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-right-v2@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "f043d2f839189d603e68a323763066cbede603033007911546383229d42a147f"
+        },
+        {
+          "file": "public/office-assets/v1/architecture/cream-wall-right-v2@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "246b711f040e3a79f78fb0cca55c90ad4d9613d6fdd963545d013cb83346ccf5"
+        }
+      ]
+    },
+    {
+      "key": "characters/cat/idle-se-v1",
+      "kind": "character",
+      "species": "cat",
+      "action": "idle",
+      "direction": "se",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 160,
+        "top": 172,
+        "width": 183,
+        "height": 278
+      },
+      "source": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+      "sourceSha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42",
+      "normalized": "assets/design-exports/runtime-v1/cat-idle-se-v1.png",
+      "normalizedSha256": "3a55744a0f2e15ea71d22b914bc7c375b551a8d861788ebb21c962eecfe6f259",
+      "headCoreRatio": 1,
+      "sourceAnchor": [
+        676.5,
+        1139
+      ],
+      "scale": 0.2838709677419355,
+      "files": [
+        {
+          "file": "public/office-assets/runtime-v1/cat-idle-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "ee3c3cf23ca5e88150933473f3ac42be98f1a9d6a92174aabb7a9c07cf622433"
+        },
+        {
+          "file": "public/office-assets/runtime-v1/cat-idle-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "d01986feeb881670d003c5580adcbaef2a32591c7e626f8b7b41fc483ac5197b"
+        }
+      ]
+    },
+    {
+      "key": "characters/dog/idle-se-v1",
+      "kind": "character",
+      "species": "dog",
+      "action": "idle",
+      "direction": "se",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 142,
+        "top": 188,
+        "width": 221,
+        "height": 262
+      },
+      "source": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+      "sourceSha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5",
+      "normalized": "assets/design-exports/runtime-v1/dog-idle-se-v1.png",
+      "normalizedSha256": "b866afdec8ac0fbd0e8d6ac6ac9c361f9250b298f6d4729907254221491b6c3b",
+      "headCoreRatio": 0.8,
+      "sourceAnchor": [
+        659,
+        1111
+      ],
+      "scale": 0.28061224489795916,
+      "files": [
+        {
+          "file": "public/office-assets/runtime-v1/dog-idle-se-v1@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "5dbc5d2384f9b44e43f100f64fec4f9504d80fcf7cefa1e8d7fef22aeff1b15d"
+        },
+        {
+          "file": "public/office-assets/runtime-v1/dog-idle-se-v1@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "c166125cf6160f597703480af62874f2ce128f46973881d64c485bc2555b8dcf"
+        }
+      ]
+    }
+  ]
+}

@@ -11,3 +11,9 @@
 @media(max-width:680px){.form-grid{grid-template-columns:1fr}.wide-field{grid-column:auto}.board-form{padding:16px}.task-row,.handoff-row{padding:16px}.task-title{flex-wrap:wrap;gap:6px}.task-actions{flex-wrap:wrap}.task-actions time{width:100%}.task-board>.section-heading{align-items:flex-start}.participant-names{gap:12px}.studio-summary dl>div{grid-template-columns:1fr;gap:4px}.board-caption{font-size:12px}.office-views{justify-content:space-between}.office-views button{flex:1;padding:8px}.task-board .state-pill{white-space:normal}}
 
 .handoff-history{font-size:12px;margin:12px 0}.handoff-history summary{cursor:pointer;color:var(--accent)}.handoff-history ol{margin:10px 0;padding-left:20px}.handoff-history li{padding:8px 0;font-size:12px;line-height:1.8}.handoff-history time{display:block;color:var(--muted);font-size:11px}.handoff-history p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.office-renderer{position:relative;max-width:100%;min-width:0}.office-renderer.reading-focus{overflow-x:auto}.reading-focus .office-canvas{min-width:620px}.office-asset-note{position:absolute;z-index:1;top:30px;left:12px;right:12px;padding:9px 12px;border-radius:5px;background:#fff3dc;color:#74501e;display:flex;gap:12px;align-items:center;font-size:12px;line-height:1.6}.office-asset-note button{margin-left:auto;flex-shrink:0;color:inherit;border:1px solid #b27b32;background:#fff;padding:7px 10px;border-radius:5px;cursor:pointer}.office-asset-note[role=status]{background:#f8fafc;color:#596879}
+
+.reading-focus .office-canvas{height:500px;min-width:0}.office-selection-note{padding:0 16px 12px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:680px){.reading-focus .office-canvas{height:360px}}
+.office-stage .scene-footer{position:static;padding:10px 18px 15px}

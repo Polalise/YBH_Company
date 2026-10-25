@@ -9,7 +9,7 @@ type Dependencies = { json: (url: string) => Promise<unknown>; image: (url: stri
 
 // Public URLs never expose repository-only source/master directories.
 export function publicAssetUrl(file: string): string {
-  if (!/^public\/office-assets\/v1\/[a-zA-Z0-9/@_.-]+$/.test(file) || file.split('/').includes('..')) throw Error('잘못된 에셋 경로');
+  if (!/^public\/office-assets\/(?:v1|runtime-v1)\/[a-zA-Z0-9/@_.-]+$/.test(file) || file.split('/').includes('..')) throw Error('잘못된 에셋 경로');
   return '/' + file.slice('public/'.length);
 }
 const browserDependencies: Dependencies = {
@@ -31,7 +31,7 @@ const browserDependencies: Dependencies = {
 export class OfficeAssets {
   private jsons = new Map<string, Promise<unknown>>();
   private images = new Map<string, Promise<HTMLImageElement>>();
-  constructor(private dependencies: Dependencies = browserDependencies) {}
+  constructor(private dependencies: Dependencies = browserDependencies, private root = '/office-assets/v1') {}
   private cached<T>(cache: Map<string, Promise<T>>, key: string, load: () => Promise<T>): Promise<T> {
     let request = cache.get(key);
     if (!request) {
@@ -43,12 +43,12 @@ export class OfficeAssets {
   private json(url: string) { return this.cached(this.jsons, url, () => this.dependencies.json(url)); }
   get loadedPages() { return this.images.size; }
   async catalog(): Promise<Asset[]> {
-    const catalog = await this.json('/office-assets/v1/catalog.json') as { assets?: Asset[] };
+    const catalog = await this.json(this.root + '/catalog.json') as { assets?: Asset[] };
     if (!Array.isArray(catalog.assets) || catalog.assets.some(a => !a.key || !a.bounds || !a.frame || !a.pivot)) throw Error('에셋 카탈로그 형식이 올바르지 않습니다');
     return catalog.assets;
   }
   async load(key: string, resolution: Resolution, missingKey?: string): Promise<Sprite> {
-    const [assets, index] = await Promise.all([this.catalog(), this.json('/office-assets/v1/atlas-index.json') as Promise<Index>]);
+    const [assets, index] = await Promise.all([this.catalog(), this.json(this.root + '/atlas-index.json') as Promise<Index>]);
     const asset = assets.find(a => a.key === key), entry = index.assets?.[key]?.[resolution];
     if (!asset || !entry) throw Error('선택한 에셋이 없습니다: ' + key);
     const page = await this.json(publicAssetUrl(entry.page)) as { frames: Record<string, Frame>; meta: { image: string } };

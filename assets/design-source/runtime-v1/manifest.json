@@ -1,0 +1,47 @@
+{
+  "version": "library-runtime-v1",
+  "artifacts": [
+    {
+      "species": "cat",
+      "key": "characters/cat/idle-se-v1",
+      "prompt": "assets/design-source/runtime-v1/cat-idle-se-v1-prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+      "sourceFile": "exec-5314acef-3ead-4c0a-8668-63fd5dc2444e.png",
+      "sha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true
+    },
+    {
+      "species": "dog",
+      "key": "characters/dog/idle-se-v1",
+      "prompt": "assets/design-source/runtime-v1/dog-idle-se-v1-prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+      "sourceFile": "exec-da3001c9-2979-4678-8d3a-e146afe7abe4.png",
+      "sha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true
+    }
+  ]
+}

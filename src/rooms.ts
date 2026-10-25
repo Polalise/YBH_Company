@@ -1,6 +1,6 @@
 import type { Session } from '../shared/contracts.ts';
-export type OfficeView='all'|'work'|'verification'|'collaboration';
-export const officeViewLabels:Record<OfficeView,string>={all:'전체',work:'작업',verification:'검증',collaboration:'협업'};
+export type OfficeView='all'|'work'|'verification'|'collaboration'|'reading';
+export const officeViewLabels:Record<OfficeView,string>={all:'전체',work:'작업',reading:'자료실',verification:'검증',collaboration:'협업'};
 export const roomDefinitions=[
   {id:'reading',name:'자료실',description:'문서와 코드에서 필요한 근거를 확인합니다.',color:'#e7d6bd',views:['work']},
   {id:'planning',name:'기획실',description:'작업 카드로 담당·선행 조건·완료 기준을 정리합니다.',color:'#e1e5f0',views:['work','collaboration']},
@@ -24,4 +24,4 @@ export function roomId(session:Session):string{
   if(stage==='reporting')return 'input';
   return session.activity;
 }
-export function roomsForView(view:OfficeView){return roomDefinitions.filter(r=>view==='all'||r.views.includes(view)).map((r,i)=>({...r,x:(i%3)*4,y:Math.floor(i/3)*4.6}));}
+export function roomsForView(view:OfficeView){return roomDefinitions.filter(r=>view==='all'||(view==='reading'?r.id==='reading':r.views.includes(view))).map((r,i)=>({...r,x:(i%3)*4,y:Math.floor(i/3)*4.6}));}
