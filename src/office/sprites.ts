@@ -1,7 +1,11 @@
 import type {Sprite,AssetBatch} from './assets.ts';
 import type {Point,Rect} from './geometry.ts';
 import {COS30,project} from './geometry.ts';
-import {interactionSeat} from './world.ts';
+import {interactionSeat,interactionSeatFor} from './world.ts';
+// Heights measured against the visible seat surfaces, in world units.
+export function seatedOffset(room:string):Point {
+  return room==='reading'?{x:.04,y:-.12}:room==='editing'?{x:.06,y:-.25}:room==='lounge'?{x:-.08,y:-.23}:{x:0,y:0};
+}
 export type FurnitureJob={depth:number;draw:()=>void};
 export function drawSprite(ctx:CanvasRenderingContext2D,s:Sprite,at:Point,unit:number,flip=false):Rect{
   const factor=unit/(s.resolution==='1x'?64:128),r=s.crop,b=s.asset.bounds,p=s.asset.pivot;
@@ -21,28 +25,38 @@ export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:
   const keys=['architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'];
   if(keys.some(k=>!batch.sprites.has(k)))return null;
   tight(ctx,batch.sprites.get(keys[0])!,{x:origin.x-4*COS30*unit,y:origin.y,width:8*COS30*unit,height:4*unit});
-  for(const [i,x]of [[1,origin.x-4*COS30*unit],[2,origin.x]])tight(ctx,batch.sprites.get(keys[i])!,{x,y:origin.y-.9*unit,width:4*COS30*unit,height:2.9*unit});
+  const jobs:FurnitureJob[]=[];
+  // Split each wall into narrow vertical slices: each slice has its own floor
+  // depth. The original alpha silhouette is preserved, including rounded ends.
+  for(const [i,x]of [[1,origin.x-4*COS30*unit],[2,origin.x]]){
+    const rect={x,y:origin.y-.9*unit,width:4*COS30*unit,height:2.9*unit};
+    for(let n=0;n<32;n++){
+      const dpr=ctx.getTransform().a,left=Math.round((rect.x+rect.width*n/32)*dpr)/dpr,right=Math.round((rect.x+rect.width*(n+1)/32)*dpr)/dpr,w=right-left;
+      jobs.push({depth:depthOffset+(i===1?4-(n+.5)/8:(n+.5)/8),draw:()=>{
+        const sprite=batch.sprites.get(keys[i])!,d=sprite.resolution==='1x'?4:2,b=sprite.asset.bounds,f=(left-rect.x)/rect.width;
+        ctx.drawImage(sprite.image,sprite.crop.x+(b.left+b.width*f)/d,sprite.crop.y+b.top/d,b.width*w/rect.width/d,b.height/d,left,rect.y,w,rect.height);
+      }});
+    }
+  }
   const p=(x:number,y:number)=>{const q=project({x,y},unit);return{x:origin.x+q.x,y:origin.y+q.y};};
   if(room!=='reading'&&room!=='editing'){
     const assembly=batch.sprites.get(`rooms/${room}/assembly-v3`);if(!assembly)return null;
     const at=p(interactionSeat.x,interactionSeat.y);
-    drawSprite(ctx,assembly,at,unit);
-    // A flattened assembly has no trustworthy per-object foreground mask.
-    // Repainting a horizontal strip also repainted the chair through the actor.
-    // Keep this complete background behind the complete seated sprite.
-    return [];
+    // Sort the intact transparent assembly before its occupant and after actors
+    // in the rear corridor. Never repaint a strip through a seated body.
+    jobs.push({depth:depthOffset+interactionSeat.x+interactionSeat.y-.01,draw:()=>{drawSprite(ctx,assembly,at,unit);}});
+    return jobs;
   }
-  const jobs:FurnitureJob[]=[];
   const draw=(name:string,at:Point,depth:number)=>{const sprite=batch.sprites.get('furniture/'+name+'-v1');if(sprite)jobs.push({depth:depthOffset+depth,draw:()=>{drawSprite(ctx,sprite,at,unit);}});};
   draw(room==='reading'?'low-bookcase':'low-cabinet',p(.7,2.8),3.5);draw('plant',p(3.6,.8),4.4);
   const desk=p(3,2.2),k=unit/64;
-  draw(room==='reading'?'reading-chair-se':'task-chair-se',{x:desk.x-48*k,y:desk.y-53*k},3);
+  draw(room==='reading'?'reading-chair-se':'task-chair-se',p(interactionSeatFor(room).x,interactionSeatFor(room).y),3.99);
   // Each desk/prop assembly is one depth item: the monitor never sorts behind its own table.
   const start=jobs.length;
   draw(room==='reading'?'reading-desk':'developer-desk',desk,5.2);
   draw(room==='reading'?'desk-lamp':'monitor',{x:desk.x+20*k,y:desk.y-88*k},5.2);
   draw(room==='reading'?'open-book':'keyboard-mouse',{x:desk.x-25*k,y:desk.y-70*k},5.2);
   const table=jobs.splice(start);
-  jobs.push({depth:depthOffset+.5,draw:()=>table.forEach(j=>j.draw())});
+  jobs.push({depth:depthOffset+5.2,draw:()=>table.forEach(j=>j.draw())});
   return jobs;
 }

@@ -3,9 +3,9 @@ import {createRoot} from 'react-dom/client';
 import {allSpecies,appearanceNames,type Species} from './office/appearance.ts';
 import {useFullAssets} from './office/use-full-assets.ts';
 import {architectureKeys,furnitureKeys,fullKey} from './office/full-assets.ts';
-import {rasterRoom,drawSprite} from './office/sprites.ts';
+import {rasterRoom,drawSprite,seatedOffset} from './office/sprites.ts';
 import {project} from './office/geometry.ts';
-import {interactionSeat} from './office/world.ts';
+import {interactionSeatFor} from './office/world.ts';
 import {roomDefinitions} from './rooms.ts';
 import './design-proof.css';
 function Preview({room,species,pose='read',animated=false,compact=false}:{room:string;species:Species;pose?:string;animated?:boolean;compact?:boolean}){
@@ -16,10 +16,10 @@ function Preview({room,species,pose='read',animated=false,compact=false}:{room:s
    if(canvas.width!==width*dpr||canvas.height!==height*dpr){canvas.width=width*dpr;canvas.height=height*dpr;}
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const origin={x:width/2,y:compact?58:100},batch=assets.batch;
    if(batch){const jobs=rasterRoom(ctx,batch,origin,unit,room,0)||[];jobs.sort((a,b)=>a.depth-b.depth);
-    const seated=!pose.startsWith('walk')&&pose!=='idle',position=seated?interactionSeat:{x:.5,y:3.75},p=project(position,unit),at={x:origin.x+p.x,y:origin.y+p.y};
+    const seated=!pose.startsWith('walk')&&pose!=='idle',position=seated?interactionSeatFor(room):{x:.5,y:3.75},p=project(position,unit),at={x:origin.x+p.x,y:origin.y+p.y};
     const name=pose.startsWith('walk')?pose+'-'+(animated?Math.floor(time/115)%4:0):pose==='idle'?'idle-front':pose==='sit'?(species==='fox'?'type-0':'sit'):pose+'-'+(animated?Math.floor(time/400)%2:0);
     const sprite=batch.sprites.get(fullKey(species,name));let i=0;while(i<jobs.length&&jobs[i].depth<=position.x+position.y)jobs[i++].draw();
-    if(sprite){drawSprite(ctx,sprite,at,unit,pose==='walk-back'?false:sprite.asset.nativeFacing==='sw');canvas.dataset.frame=name;}
+    if(sprite){const offset=seated?seatedOffset(room):{x:0,y:0};drawSprite(ctx,sprite,{x:at.x+offset.x*unit,y:at.y+offset.y*unit},unit,pose==='walk-back'?false:sprite.asset.nativeFacing==='sw');canvas.dataset.frame=name;}
     while(i<jobs.length)jobs[i++].draw();
    }
    if(animated)request=requestAnimationFrame(draw);

@@ -7,6 +7,7 @@ export const architectureKeys=['architecture/oak-floor-v1','architecture/cream-w
 export const furnitureKeys=(room:string)=>['plant',...(room==='reading'?['reading-desk','reading-chair-se','low-bookcase','desk-lamp','open-book']:['developer-desk','task-chair-se','low-cabinet','monitor','keyboard-mouse'])].map(n=>`furniture/${n}-v1`);
 export function seatedPose(session:Session):'read'|'type'|'sit'{
  if(!recentActivity(session)||session.phase!=='active'||!Object.keys(session.activeTools).length)return 'sit';
+ if(['lounge','quota'].includes(roomId(session)))return 'sit';
  return ['reading','review','planning','meeting'].includes(roomId(session))?'read':roomId(session)==='input'?'sit':'type';
 }
 export function fullAssetKeys(sessions:Session[],view:OfficeView,registry:AppearanceRegistry|null,moving:Species[]):string[]{

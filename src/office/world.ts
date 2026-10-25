@@ -12,6 +12,8 @@ export function roomPosition(id:string):Point{
 export function isRoomView(view:string):view is FloorRoomId{return floorRoomIds.includes(view as FloorRoomId);}
 export const standingSlots=[.5,1.5,2.5,3.5].map(x=>({x,y:3.75}));
 export const interactionSeat={x:1.5,y:1.75};
+export function interactionSeatFor(room:string):Point{return room==='reading'||room==='editing'?{x:1.5,y:2.5}:interactionSeat;}
+export function roomSlots(room:string):Point[]{return [interactionSeatFor(room),...occupiedSlots.slice(1)];}
 export const occupiedSlots=[interactionSeat,...[.5,2.5,3.5].map(x=>({x,y:3.75}))];
 export type Obstacle=Rect&{roomId:FloorRoomId};
 export const obstacles:Obstacle[]=floorRoomIds.flatMap(roomId=>{

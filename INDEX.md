@@ -6,7 +6,7 @@
 
 ## 1. 처음 들어온 Agent의 읽기 순서
 
-착석 잘림·갱신 깜빡임·복도 양방향 경로·확대/축소 작업은 [현재 보완 결과](docs/design/NAVIGATION.md) → `src/office/use-full-assets.ts`·`sprites.ts`·`navigation.ts`·`src/Office.tsx` → `tests/corridor.test.ts`·`scripts/verify-office-camera.js`를 먼저 확인한다.
+착석 잘림·갱신 깜빡임·복도 양방향 경로·확대/축소 작업은 [현재 보완 결과](docs/design/NAVIGATION.md) → `src/office/use-full-assets.ts`·`sprites.ts`·`navigation.ts`·`src/Office.tsx` → `tests/corridor.test.ts`·`tests/scene-compositing.test.ts`·`scripts/verify-office-camera.js`·`scripts/verify-scene-alignment.js`를 먼저 확인한다. 2026-10-26 후속은 NAVIGATION의 `사용자 첨부 화면 후속 수정` 절에 방 이름 고정·벽/가구 깊이·방별 착석 좌표와 검증 한계를 기록했다.
 
 1. 적용되는 Agent 지침을 먼저 따른 뒤 이 Index에서 작업 행을 고른다.
 2. 제품을 바꾸는 작업은 [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md)의 `확정한 범위`, `첫 구현`, `후속 범위`를 읽는다. 단순 문구·링크 수정에는 전체 기획서를 읽지 않는다.
