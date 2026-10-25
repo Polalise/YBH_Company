@@ -6,9 +6,9 @@ import {useFullAssets} from './office/use-full-assets.ts';
 import {fullAssetKeys,fullKey,seatedPose} from './office/full-assets.ts';
 import {recordSpecies,type Species,type AppearanceRegistry} from './office/appearance.ts';
 import {sceneSessions} from './office/runtime.ts';
-import {rasterRoom,drawSprite,type FurnitureJob} from './office/sprites.ts';
+import {rasterRoom,drawSprite,seatedOffset,type FurnitureJob} from './office/sprites.ts';
 import {OfficeNavigation} from './office/navigation.ts';
-import {placeOverlay} from './office/overlays.ts';
+import {placeOverlay,anchoredOverlay} from './office/overlays.ts';
 import {floorBounds,isRoomView,ROOM_PITCH,ROOM_SIZE,CORRIDOR_WIDTH} from './office/world.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
@@ -100,7 +100,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         const pose=seated?(workPose==='sit'?(species==='fox'?'type-0':'sit'):workPose+'-'+(!muted&&fresh&&s.phase==='active'?Math.floor(time/400)%2:0)):moving&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
         const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
         const facing=seated?'se':a.facing,flip=sprite?(['se','ne'].includes(facing)!==['se','ne'].includes(sprite.asset.nativeFacing||'sw')):false;
-        const actorRect=sprite?drawSprite(ctx,sprite,{x:q.x,y:q.y+bob},36*scale,flip):undefined;
+        const seatOffset=seated?seatedOffset(a.room):{x:0,y:0};
+        const actorRect=sprite?drawSprite(ctx,sprite,{x:q.x+seatOffset.x*36*scale,y:q.y+bob+seatOffset.y*36*scale},36*scale,flip):undefined;
         if(actorRect)renderedActors.push({id:s.id,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,rect:actorRect});
         if(!actorRect){ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(q.x-7*scale,q.y-22*scale+bob,14*scale,18*scale,4*scale);ctx.fill();
         ctx.fillStyle='#445367';ctx.fillRect(q.x-5*scale,q.y-6*scale,4*scale,7*scale);ctx.fillRect(q.x+1*scale,q.y-6*scale,4*scale,7*scale);
@@ -131,11 +132,13 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         }
       }
       for(const r of rooms.filter(()=>!focused)){
-        const anchor=p(r.x+1.9,r.y+4.15),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;
+        const anchor=p(r.x+1.9,r.y+4.3),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;
         ctx.font=`500 ${Math.max(11,11*scale)}px system-ui, sans-serif`;ctx.textAlign='center';const tw=ctx.measureText(text).width,pad=width<500?6:10*scale;
-        const label=placeOverlay(anchor,tw+pad*2,21,blocked,screen);if(!label)continue;blocked.push(label);overlays.push({id:r.id,kind:'room',rect:label});
-        const x=label.x+label.width/2;ctx.strokeStyle='#8996a3';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(anchor.x,anchor.y);ctx.lineTo(x,label.y+label.height/2);ctx.stroke();
-        ctx.fillStyle='#fffffff0';ctx.beginPath();ctx.roundRect(label.x,label.y,label.width,label.height,5);ctx.fill();ctx.fillStyle='#435566';ctx.fillText(text,x,label.y+15);
+        // Room names belong to world anchors. Never clamp them to the viewport
+        // or relocate them in response to a walking actor/status bubble.
+        const label=anchoredOverlay(anchor,tw+pad*2,21,blocked,screen);if(!label)continue;
+        blocked.push(label);overlays.push({id:r.id,kind:'room',rect:label});
+        ctx.fillStyle='#fffffff0';ctx.beginPath();ctx.roundRect(label.x,label.y,label.width,label.height,5);ctx.fill();ctx.fillStyle='#435566';ctx.fillText(text,anchor.x,label.y+15);
       }
       canvas.dataset.overlays=JSON.stringify(overlays);
       canvas.dataset.actors=JSON.stringify(renderedActors);

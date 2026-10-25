@@ -1,5 +1,5 @@
 import type {Point} from './geometry.ts';
-import {floorBounds,roomPosition,standingSlots,occupiedSlots,walkable,clearSegment,ROOM_PITCH,ROOM_SIZE} from './world.ts';
+import {floorBounds,roomPosition,standingSlots,roomSlots,walkable,clearSegment,ROOM_PITCH,ROOM_SIZE} from './world.ts';
 const STEP=.25;
 export const MAX_ANIMATED_MOVES=2;
 const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
@@ -47,7 +47,7 @@ export class OfficeNavigation{
     for(const d of [...destinations].sort((a,b)=>a.id.localeCompare(b.id))){
       let a=this.agents.get(d.id);if(a?.room===d.room)continue;
       const used=retained.get(d.room)||new Set<number>(),slot=standingSlots.findIndex((_,i)=>!used.has(i));if(slot<0){this.agents.delete(d.id);continue;}used.add(slot);retained.set(d.room,used);
-      const r=d.room==='neutral'?{x:4.5,y:4.5}:roomPosition(d.room),local=occupiedSlots[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
+      const r=d.room==='neutral'?{x:4.5,y:4.5}:roomPosition(d.room),local=roomSlots(d.room)[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
       if(!a){a={...goal,id:d.id,room:d.room,slot,goal,route:[],blocked:false,retryAfter:0,via:[],facing:'se'};this.agents.set(d.id,a);}
       else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=findPath(a,a.via[0]||goal)||[];a.blocked=!a.route.length;a.retryAfter=0;}
     }

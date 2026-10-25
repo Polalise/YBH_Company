@@ -15,3 +15,10 @@ export function placeOverlay(anchor:Point,width:number,height:number,blocked:Rec
   }
   return null;
 }
+
+// Names stay attached to the floor. Offscreen or occluded names are omitted,
+// never dragged to an unrelated screen edge or a free spot in another room.
+export function anchoredOverlay(anchor:Point,width:number,height:number,blocked:Rect[],bounds:Rect):Rect|null{
+  const r={x:anchor.x-width/2,y:anchor.y-height/2,width,height};
+  return r.x<bounds.x||r.y<bounds.y||r.x+width>bounds.x+bounds.width||r.y+height>bounds.y+bounds.height||blocked.some(b=>overlaps(r,b))?null:r;
+}

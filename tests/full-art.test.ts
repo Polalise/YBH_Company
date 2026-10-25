@@ -7,7 +7,7 @@ import {fullAssetKeys} from '../src/office/full-assets.ts';
 import {OfficeAssets,publicAssetUrl} from '../src/office/assets.ts';
 import {OfficeNavigation,findPath} from '../src/office/navigation.ts';
 import {drawSprite} from '../src/office/sprites.ts';
-import {occupiedSlots,roomPosition,walkable,floorRoomIds} from '../src/office/world.ts';
+import {roomSlots,roomPosition,walkable,floorRoomIds} from '../src/office/world.ts';
 import type {Session} from '../shared/contracts.ts';
 test('appearance migration retains known four-species identities; later records and choices survive reload/order/room',()=>{
  const old=Array.from({length:24},(_,i)=>'old-'+i),migrated=registerSessions(old,null);for(const id of old)assert.equal(recordSpecies(id,migrated),speciesForSession(id));
@@ -18,7 +18,7 @@ test('appearance migration retains known four-species identities; later records 
  const special=registerSessions(['__proto__','constructor'],null);assert.equal(recordSpecies('__proto__',special),speciesForSession('__proto__'));assert.ok(Object.hasOwn(special.records,'__proto__'));
 });
 test('all room interaction seats and three waiting places remain reachable; a room owns only one active seat',()=>{
- for(const room of floorRoomIds){const r=roomPosition(room);for(const p of occupiedSlots){const goal={x:r.x+p.x,y:r.y+p.y};assert.ok(walkable(goal));assert.ok(findPath({x:4.5,y:4.5},goal),room);}}
+ for(const room of floorRoomIds){const r=roomPosition(room);for(const p of roomSlots(room)){const goal={x:r.x+p.x,y:r.y+p.y};assert.ok(walkable(goal));assert.ok(findPath({x:4.5,y:4.5},goal),room);}}
  const nav=new OfficeNavigation();nav.sync(['a','b','c','d'].map(id=>({id,room:'editing'})));assert.equal([...nav.agents.values()].filter(a=>a.slot===0).length,1);
  const assigned=new Map([...nav.agents].map(([id,a])=>[id,a.slot]));nav.sync(['d','b','a','c'].map(id=>({id,room:'editing'})));for(const [id,a]of nav.agents)assert.equal(a.slot,assigned.get(id));
  nav.sync(['b','c','d'].map(id=>({id,room:'editing'})));nav.sync(['b','c','d','e'].map(id=>({id,room:'editing'})));assert.equal(nav.agents.get('e')!.slot,0);

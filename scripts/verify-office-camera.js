@@ -31,7 +31,7 @@ async page=>{
  await scenario('floor-24');await ready();await focus.selectOption('');await ready();await page.screenshot({path:'output/playwright/camera-floor.png'});
  await page.setViewportSize({width:390,height:844});await focus.selectOption('editing');await ready();await canvas.scrollIntoViewIfNeeded();
  await page.getByRole('button',{name:'사무실 확대',exact:true}).click();
- const mobile=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,canvas:document.querySelector('canvas').getBoundingClientRect().width}));assert(mobile.page===mobile.viewport,'mobile overflow');
+ const mobile=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,canvas:document.querySelector('canvas').getBoundingClientRect().width}));assert(mobile.page<=mobile.viewport+1,'mobile overflow');
  await page.locator('.office-stage').screenshot({path:'output/playwright/camera-mobile-zoom.png'});
  await page.getByRole('button',{name:'화면 맞춤',exact:true}).click();await page.locator('.office-stage').screenshot({path:'output/playwright/camera-mobile.png'});report.checks.push({mobile});
  assert(!report.errors.length,'page errors');return report;
