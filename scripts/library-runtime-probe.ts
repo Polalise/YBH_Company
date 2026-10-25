@@ -24,6 +24,7 @@ const server=http.createServer(async(req,res)=>{
     else if(action==='overflow')state.sessions.push(make('fixture-overflow'));
     else if(action==='move')state.sessions[0]={...state.sessions[0],activity:'editing',activeTools:{editing:'editing'}};
     else if(action==='development')state.sessions=ids.map(id=>make(id,'editing'));
+    else if(action==='server')state.sessions=ids.map(id=>make(id,'executing'));
     else if(action==='neutral')state.sessions=ids.map(id=>make(id,'neutral'));
     else if(action==='floor-24')state.sessions=Array.from({length:24},(_,i)=>make('floor-'+i,(['reading','editing','input','planning','searching','executing'] as const)[Math.floor(i/4)]));
     else if(action==='floor-12')state.sessions=Array.from({length:12},(_,i)=>make('floor-'+i,(['reading','editing','input','planning','searching','executing'] as const)[i%6]));

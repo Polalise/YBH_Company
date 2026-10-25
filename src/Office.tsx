@@ -9,25 +9,31 @@ import {sceneSessions} from './office/runtime.ts';
 import {rasterRoom,drawSprite,type FurnitureJob} from './office/sprites.ts';
 import {OfficeNavigation} from './office/navigation.ts';
 import {placeOverlay} from './office/overlays.ts';
-import {floorBounds,isRoomView} from './office/world.ts';
+import {floorBounds,isRoomView,ROOM_PITCH,ROOM_SIZE,CORRIDOR_WIDTH} from './office/world.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
 export function Office({sessions,selected,onSelect,reduced,view='all',observing=true,appearanceRegistry=null}:{sessions:Session[];selected:string|null;onSelect:(id:string)=>void;reduced:boolean;view?:OfficeView;observing?:boolean;appearanceRegistry?:AppearanceRegistry|null}){
   const [movingSpecies,setMovingSpecies]=useState<Species[]>([]);
   const movingSignature=useRef('');
+  const [camera,setCamera]=useState({zoom:1,x:0,y:0});
+  const gesture=useRef<{x:number;y:number;dragged:boolean}|null>(null),suppressClick=useRef(false);
+  const zoomBy=(amount:number)=>setCamera(c=>({...c,zoom:Math.max(.5,Math.min(3,Math.round((c.zoom+amount)*100)/100))}));
+  const resetCamera=()=>setCamera({zoom:1,x:0,y:0});
+  useEffect(()=>{resetCamera();},[view]);
   const visible=sceneSessions(sessions,selected,view);
   const runtime=useFullAssets(fullAssetKeys(visible,view,appearanceRegistry,movingSpecies));
-  const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect}[]>([]);
-  latest.current={sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch};
+  const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect}[]>([]);
+  latest.current={sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera};
   const invalidate=useRef<(()=>void)|null>(null);
 
-  useEffect(()=>{invalidate.current?.();},[sessions,selected,reduced,view,observing,appearanceRegistry,runtime.batch]);
-  useEffect(()=>{const canvas=ref.current!;const ctx=canvas.getContext('2d')!;let frame=0,last=0,width=800,height=540;
+  useEffect(()=>{invalidate.current?.();},[sessions,selected,reduced,view,observing,appearanceRegistry,runtime.batch,camera]);
+  useEffect(()=>{const canvas=ref.current!;const wheel=(event:WheelEvent)=>{if(event.ctrlKey||event.metaKey){event.preventDefault();zoomBy(event.deltaY>0?-.1:.1);}};canvas.addEventListener('wheel',wheel,{passive:false});const ctx=canvas.getContext('2d')!;let frame=0,last=0,width=800,height=540;
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw);};invalidate.current=schedule;
     let inViewport=true;const visibility=new IntersectionObserver(entries=>{inViewport=entries[0].isIntersecting;if(inViewport)schedule();});visibility.observe(canvas);
     const visibilityChanged=()=>{if(!document.hidden)schedule();};document.addEventListener('visibilitychange',visibilityChanged);
-    const resize=new ResizeObserver(entries=>{const rect=entries[0].contentRect;if(rect.width<=40||rect.height<=100)return;width=rect.width;height=rect.height;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=width*dpr;canvas.height=height*dpr;const viewport=canvas.parentElement;if(viewport)viewport.scrollLeft=Math.max(0,(width-viewport.clientWidth)/2);schedule();});resize.observe(canvas);
-    const draw=(time:number)=>{frame=0;if(document.hidden||!inViewport)return;const dt=Math.min((time-last)/1000,.04)||.016;last=time;const {selected,reduced}=latest.current;const rooms=roomsForView(latest.current.view);const sessions=sceneSessions(latest.current.sessions,selected,latest.current.view);const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const focused=isRoomView(latest.current.view),worldW=focused?4:floorBounds.width,worldH=focused?4.6:floorBounds.height+.5;const scale=Math.min(focused?64/36:Infinity,(width-40)/((worldW+worldH)*COS30*36),(height-100)/((worldW+worldH)*18+70));const origin=focused?{x:width/2,y:(height-4.9*36*scale)/2+.9*36*scale}:{x:width/2-(worldW-worldH)*COS30*18*scale,y:75*scale+(height-((worldW+worldH)*18+70)*scale)/2};
+    const resize=new ResizeObserver(entries=>{const rect=entries[0].contentRect;if(rect.width<=40||rect.height<=100)return;width=rect.width;height=rect.height;const dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}schedule();});resize.observe(canvas);
+    const draw=(time:number)=>{frame=0;if(document.hidden||!inViewport)return;const dt=Math.min((time-last)/1000,.04)||.016;last=time;const {selected,reduced}=latest.current;const rooms=roomsForView(latest.current.view);const sessions=sceneSessions(latest.current.sessions,selected,latest.current.view);const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const focused=isRoomView(latest.current.view),worldW=focused?4:floorBounds.width,worldH=focused?4.6:floorBounds.height+.5;const scale=latest.current.camera.zoom*Math.min(focused?64/36:Infinity,(width-40)/((worldW+worldH)*COS30*36),(height-100)/((worldW+worldH)*18+70));const origin=focused?{x:width/2,y:(height-4.9*36*scale)/2+.9*36*scale}:{x:width/2-(worldW-worldH)*COS30*18*scale,y:75*scale+(height-((worldW+worldH)*18+70)*scale)/2};
+      origin.x=width/2+(origin.x-width/2)+latest.current.camera.x;origin.y=height/2+(origin.y-height/2)+latest.current.camera.y;
       const p=(x:number,y:number,z=0)=>({x:origin.x+((x-(focused?rooms[0].x:0))-(y-(focused?rooms[0].y:0)))*COS30*36*scale,y:origin.y+(((x-(focused?rooms[0].x:0))+(y-(focused?rooms[0].y:0)))*18-z)*scale});
       const poly=(points:{x:number;y:number}[],fill:string,stroke?:string)=>{ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.7*scale;ctx.stroke();}};
       const tile=(x:number,y:number,w:number,h:number,color:string,z=0)=>poly([p(x,y,z),p(x+w,y,z),p(x+w,y+h,z),p(x,y+h,z)],color);
@@ -37,6 +43,15 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const monitor=(x:number,y:number)=>{box(x,y,.65,.12,29,'#3d4e5d','#526779');const q=p(x+.1,y,24);ctx.fillStyle='#a9c8d8';ctx.fillRect(q.x,q.y-13*scale,14*scale,10*scale);ctx.fillStyle='#edf5f8';ctx.fillRect(q.x+3*scale,q.y-10*scale,7*scale,1.5*scale);};
       if(!focused){ctx.save();ctx.shadowColor='#899aaa45';ctx.shadowBlur=25*scale;ctx.shadowOffsetY=18*scale;tile(-.1,-.1,worldW+.2,worldH+.2,'#c1cbd5',-9);ctx.restore();
       box(-.1,-.1,worldW+.2,worldH+.2,0,'#bcc7d1','#eef0ed');}
+      if(!focused){
+        // A continuous warm floor makes the widened circulation space visible.
+        tile(0,0,worldW,worldH,'#e8dbc5');
+        for(let row=0;row<3;row++)tile(0,row*ROOM_PITCH+ROOM_SIZE,worldW,CORRIDOR_WIDTH,'#f0e5d3');
+        for(let col=0;col<2;col++)tile(col*ROOM_PITCH+ROOM_SIZE,0,CORRIDOR_WIDTH,worldH,'#f0e5d3');
+        const arrow=(x:number,y:number,dx:number,dy:number)=>{const a=p(x-dx*.25,y-dy*.25),b=p(x+dx*.25,y+dy*.25),l=p(x+dx*.1-dy*.12,y+dy*.1+dx*.12),r=p(x+dx*.1+dy*.12,y+dy*.1-dx*.12);ctx.strokeStyle='#a99576';ctx.lineWidth=Math.max(1,scale);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(l.x,l.y);ctx.lineTo(b.x,b.y);ctx.lineTo(r.x,r.y);ctx.stroke();};
+        for(let row=0;row<3;row++)for(let col=0;col<3;col++){arrow(col*ROOM_PITCH+2,row*ROOM_PITCH+4.5,-1,0);arrow(col*ROOM_PITCH+2,row*ROOM_PITCH+5.5,1,0);}
+        for(let col=0;col<2;col++)for(let row=0;row<4;row++){arrow(col*ROOM_PITCH+4.5,row*ROOM_PITCH+2,0,1);arrow(col*ROOM_PITCH+5.5,row*ROOM_PITCH+2,0,-1);}
+      }
       const furnitureJobs:FurnitureJob[]=[];
       rooms.forEach(r=>{
         const x=r.x,y=r.y;
@@ -99,6 +114,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       paintFurniture(Infinity);
       // Paint UI after depth compositing, reserving every character silhouette.
       const blocked:Rect[]=indicators.map(i=>i.rect),overlays:{id:string;kind:string;rect:Rect}[]=[];
+      const controls=canvas.parentElement?.querySelector('.office-camera')?.getBoundingClientRect(),canvasBox=canvas.getBoundingClientRect();
+      if(controls)blocked.push({x:controls.left-canvasBox.left,y:controls.top-canvasBox.top,width:controls.width,height:controls.height});
       const screen={x:8,y:8,width:width-16,height:height-16};
       let bubbleCount=0;
       for(const i of [...indicators].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id))){
@@ -123,10 +140,13 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       canvas.dataset.overlays=JSON.stringify(overlays);
       canvas.dataset.actors=JSON.stringify(renderedActors);
       if(!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving))schedule();
-    };schedule();return()=>{cancelAnimationFrame(frame);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
+    };schedule();return()=>{cancelAnimationFrame(frame);canvas.removeEventListener('wheel',wheel);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
   },[]);
   const chosenSession=sceneSessions(sessions,selected,view).find(s=>s.id===selected);
-  return <div className={`office-renderer ${isRoomView(view)?'reading-focus':''}`} data-asset-status={runtime.status} data-asset-resolution={runtime.resolution}>{runtime.status==='loading'&&<p className="office-asset-note" role="status">사무실 이미지를 불러오는 중입니다.</p>}<canvas ref={ref} className="office-canvas" aria-label="실제 관측된 세션의 사무실. 공간별 역할은 아래 안내에서 확인하고, 세션 목록에서도 선택할 수 있습니다." onClick={e=>{const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);if(hit)onSelect(hit.id);}}/>{chosenSession&&<p className="office-selection-note" role="status">선택: 세션 {chosenSession.id.slice(-4)} · {activityLabels[chosenSession.activity]} · 상태와 근거는 세션 상세에서 확인하세요.</p>}{runtime.status==='degraded'&&<div className="office-asset-note" role="alert"><span>일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</span><button onClick={runtime.retry}>이미지 다시 불러오기</button></div>}</div>;
+  return <div className={`office-renderer ${isRoomView(view)?'reading-focus':''}`} data-asset-status={runtime.status} data-asset-resolution={runtime.resolution}>{runtime.status==='loading'&&!runtime.batch&&<p className="office-asset-note" role="status">사무실 이미지를 불러오는 중입니다.</p>}<div className="office-camera" role="group" aria-label="사무실 확대와 이동"><button type="button" aria-label="사무실 축소" disabled={camera.zoom<=.5} onClick={()=>zoomBy(-.25)}>−</button><output aria-label="사무실 배율">{Math.round(camera.zoom*100)}%</output><button type="button" aria-label="사무실 확대" disabled={camera.zoom>=3} onClick={()=>zoomBy(.25)}>+</button><button type="button" onClick={resetCamera}>화면 맞춤</button><span id="office-camera-help">드래그로 이동 · Ctrl+휠로 확대</span></div><canvas ref={ref} tabIndex={0} aria-describedby="office-camera-help" onKeyDown={e=>{if(['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();if(e.key==='Home')resetCamera();else if(['+','=','-'].includes(e.key))zoomBy(e.key==='-'?-.25:.25);else setCamera(c=>({...c,x:c.x+(e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0),y:c.y+(e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0)}));}}}
+      onPointerDown={e=>{if(e.button!==0)return;gesture.current={x:e.clientX,y:e.clientY,dragged:false};suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);}}
+      onPointerMove={e=>{const g=gesture.current;if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>3||g.dragged){g.dragged=true;suppressClick.current=true;setCamera(c=>({...c,x:Math.max(-2000,Math.min(2000,c.x+dx)),y:Math.max(-2000,Math.min(2000,c.y+dy))}));g.x=e.clientX;g.y=e.clientY;}}}
+      onPointerUp={()=>{gesture.current=null;}} onPointerCancel={()=>{gesture.current=null;}} className="office-canvas" aria-label="실제 관측된 세션의 사무실. 공간별 역할은 아래 안내에서 확인하고, 세션 목록에서도 선택할 수 있습니다." onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);if(hit)onSelect(hit.id);}}/>{chosenSession&&<p className="office-selection-note" role="status">선택: 세션 {chosenSession.id.slice(-4)} · {activityLabels[chosenSession.activity]} · 상태와 근거는 세션 상세에서 확인하세요.</p>}{runtime.status==='degraded'&&<div className="office-asset-note" role="alert"><span>일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</span><button onClick={runtime.retry}>이미지 다시 불러오기</button></div>}</div>;
 }
 
 export function RoomGuide({view='all',meetingCount=0}:{view?:OfficeView;meetingCount?:number}){

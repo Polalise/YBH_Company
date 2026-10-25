@@ -2,8 +2,8 @@ import type {Point,Rect} from './geometry.ts';
 // Stable floor coordinates shared by overview, filtered views, navigation and focus.
 export const floorRoomIds=['reading','editing','input','planning','searching','executing','review','testing','meeting','production','lounge','quota'] as const;
 export type FloorRoomId=typeof floorRoomIds[number];
-export const ROOM_SIZE=4,ROOM_PITCH=5;
-export const floorBounds={width:14,height:19};
+export const ROOM_SIZE=4,CORRIDOR_WIDTH=2,ROOM_PITCH=ROOM_SIZE+CORRIDOR_WIDTH;
+export const floorBounds={width:ROOM_PITCH*2+ROOM_SIZE,height:ROOM_PITCH*3+ROOM_SIZE};
 export function roomPosition(id:string):Point{
   const index=floorRoomIds.indexOf(id as FloorRoomId);
   if(index<0)throw Error('Unknown room: '+id);

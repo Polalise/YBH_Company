@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-25T22:40:01.9046598+09:00",
+  "generatedAt": "2026-10-25T23:25:50.3443802+09:00",
   "title": "Design System: DevSpace Office Runtime",
   "extensions": {
     "colorMeta": {
@@ -168,7 +168,7 @@
       "name": "Asset Loading Notice",
       "kind": "custom",
       "refersTo": "asset-note",
-      "description": "Quiet transient loading status inside the renderer.",
+      "description": "Initial loading status when no completed asset batch exists; replacement loading retains the last completed batch.",
       "html": "<p class=\"ds-asset-loading\" role=\"status\">사무실 이미지를 불러오는 중입니다.</p>",
       "css": ".ds-asset-loading{margin:0;padding:9px 12px;border-radius:5px;background:#f8fafc;color:#596879;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}"
     },
@@ -176,7 +176,7 @@
       "name": "Asset Failure Notice",
       "kind": "custom",
       "refersTo": "asset-warning",
-      "description": "Explicit fallback message; pair with the retry control.",
+      "description": "Explicit fallback message remains degraded and actionable across observation and asset-key changes until explicit retry.",
       "html": "<div class=\"ds-asset-warning\" role=\"alert\">일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</div>",
       "css": ".ds-asset-warning{padding:9px 12px;border-radius:5px;background:#fff3dc;color:#74501e;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}"
     },
@@ -184,7 +184,7 @@
       "name": "Asset Retry Button",
       "kind": "button",
       "refersTo": "retry-button",
-      "description": "Reload the asset batch without changing the observed records.",
+      "description": "Create a fresh loader and reload required assets without changing observed records; failed loaders stop further batch requests until this explicit action.",
       "html": "<button class=\"ds-retry\" type=\"button\">이미지 다시 불러오기</button>",
       "css": ".ds-retry{color:#74501e;border:1px solid #b27b32;background:#fff;padding:7px 10px;border-radius:5px;cursor:pointer;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;line-height:1.6}.ds-retry:focus-visible{outline:3px solid #6598d9;outline-offset:3px}.ds-retry:disabled{cursor:default;opacity:.5}"
     },
@@ -202,6 +202,13 @@
       "description": "Native room focus control uses stable world coordinates and does not assign actors.",
       "html": "<label class=\"ds-room-picker\">방 확대 <select aria-label=\"방 확대\"><option>전체 층</option><option>자료실</option><option>개발실</option></select></label>",
       "css": ".ds-room-picker{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;color:var(--muted,#596879)}.ds-room-picker select{font:inherit;color:var(--ink,#243243);background:#fff;border:1px solid var(--line,#e1e7ed);border-radius:5px;padding:7px 30px 7px 10px;min-height:36px;max-width:220px}.ds-room-picker select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}"
+    },
+    {
+      "name": "Office Camera Controls",
+      "kind": "custom",
+      "description": "Relative 50–300% zoom, fit reset, and pointer or keyboard panning. View changes reset framing; observation updates preserve it.",
+      "html": "<div class=\"ds-camera\" role=\"group\" aria-label=\"사무실 확대와 이동\"><button type=\"button\" aria-label=\"사무실 축소\">−</button><output aria-label=\"사무실 배율\">100%</output><button type=\"button\" aria-label=\"사무실 확대\">+</button><button type=\"button\">화면 맞춤</button><span>드래그로 이동 · Ctrl+휠로 확대</span></div>",
+      "css": ".ds-camera{display:inline-flex;align-items:center;gap:4px;padding:4px;background:#ffffffed;border:1px solid var(--line,#e1e7ed);border-radius:6px;color:var(--muted,#596879);font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:11px}.ds-camera button{border:0;min-width:32px;min-height:32px;padding:4px 8px;background:transparent;border-radius:4px;color:var(--ink,#243243);font:inherit;cursor:pointer}.ds-camera button:hover{background:#edf3fa}.ds-camera button:focus-visible{outline:3px solid #6598d9;outline-offset:3px}.ds-camera button:disabled{opacity:.4;cursor:default}.ds-camera output{min-width:40px;text-align:center;font-variant-numeric:tabular-nums}.ds-camera span{padding:0 6px}"
     },
     {
       "name": "Appearance Picker",
@@ -241,7 +248,8 @@
       "Do preserve registered session appearances and browser-local manual choices, and render only eligible actual records in the live office.",
       "Do preserve source images, registered pivots, species-compatible scale, and readable silhouettes.",
       "Do preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.",
-      "Do preserve visible asset failure, fallback, retry, and reduced-motion behavior."
+      "Do preserve visible asset failure, fallback, retry, and reduced-motion behavior.",
+      "Do preserve the last completed asset batch during replacement loading and preserve camera framing across observation updates."
     ],
     "donts": [
       "Don't infer runtime state, role, or successful work from species or pose playback.",
@@ -249,7 +257,8 @@
       "Don't attach identity captions above character heads or bake readable interface text into raster assets.",
       "Don't turn asset normalization measurements or one-off furniture offsets into reusable design tokens.",
       "Don't infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking.",
-      "Don't mix synthetic design-proof occupants with live session records or attendance claims."
+      "Don't mix synthetic design-proof occupants with live session records or attendance claims.",
+      "Don't repaint an arbitrary furniture strip over actors or claim exact foreground occlusion for flattened room assemblies."
     ]
   }
 }

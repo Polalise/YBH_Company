@@ -108,13 +108,17 @@ Twelve room positions have one shared world definition. The whole-floor composit
 
 Every focused room fits its available width with no forced canvas minimum width. Its canvas is (500px) tall on larger viewports and (360px) at widths up to (680px). The room guide remains below the scene, using three, two, then one column at the inherited (900px / 420px) breakpoints. Keep the legend in document flow, separate from the selected-session caption.
 
+The existing three-column room topology uses four-unit rooms separated by two-unit corridors, with a six-unit room pitch. Directional arrows and a right-hand A* lane preference separate opposing travel along corridor halves; intersections and room-entry crossings remain shared. This widens the incumbent grid without establishing fidelity to a separate full-floor concept or completed crowd simulation.
+
+The camera starts at fitted framing and supports (50–300%) relative zoom. Compact overlay controls provide minus, plus, a percentage readout, and 화면 맞춤. Pointer dragging pans the scene; a focused canvas accepts plus/minus, arrow keys, and Home, while Ctrl/Meta plus wheel changes zoom. View changes reset zoom and pan; observation updates preserve them. Keep these controls and the DOM guide outside the transformed scene so labels remain readable.
+
 **The Selected Record Rule.** Each room shows at most four eligible actual session records; combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster. Empty input stays empty.
 
 Each room reserves one representative interaction seat and three waiting points by session ID. Retain reservations across record reordering and release them when records disappear or change destination. Decorative chairs elsewhere in a room are not additional interactive seats. Unknown activity belongs in the neutral corridor. Lounge and quota rooms do not acquire occupants from silence, disconnection, or an assumed usage limit; placement requires observed grounds.
 
 ## Elevation & Depth
 
-The raster rooms carry their own warm material shading. Depth comes from the isometric floor, cutaway walls, furniture overlap, and actor grounding ellipses. Furniture jobs and actors share floor-depth ordering; a desk and its props remain one assembly so a monitor cannot sort behind its own desk. Authored room-seat calibration and a clipped foreground repaint place the representative seated actor behind the intended furniture plane. This is a calibrated two-dimensional composition, not a general physical rig, per-chair interaction system, or organic occlusion mask. Preserve each assembly's seat anchor and foreground plane when changing artwork. The blue grounding ellipse and selected seated actor's small blue marker identify selection; readable identity text remains below Canvas. Surrounding panels keep the root system's restrained separators.
+The raster rooms carry their own warm material shading. Depth comes from the isometric floor, cutaway walls, furniture overlap, and actor grounding ellipses. Separate furniture jobs and actors share floor-depth ordering; a desk and its props remain one assembly so a monitor cannot sort behind its own desk. The ten flattened room assemblies render behind the complete actor sprite. They have no trustworthy foreground mask, so horizontal-strip repaint is removed: it had repainted furniture through the actor's torso. Exact front/back interleaving remains limited until artwork is split into reliable layers. Preserve each assembly's registered seat anchor without claiming a general physical rig or per-chair interaction system. The blue grounding ellipse and selected seated actor's small blue marker identify selection; readable identity text remains below Canvas. Surrounding panels keep the root system's restrained separators.
 
 ## Shapes
 
@@ -136,6 +140,8 @@ Position transitions use bounded A* paths around logical furniture and wall regi
 
 Use the versioned full asset catalog, preserving original source images separately from normalized exports. Demand-load individual (1x / 2x) PNGs for the visible rooms, cast, current pose families, and bounded moving cast; release unused full-catalog images rather than loading a whole character atlas. Register every pose consistently so changing a frame does not shift its floor contact.
 
+Keep the last completed asset batch visible while replacement images decode, including observation changes and walking-pose requests. Show the initial loading notice only when no completed batch exists. Resize the canvas backing store only when its measured pixel dimensions actually change; an unchanged layout observation must not clear the scene through a redundant resize. These continuity rules preserve rendered artwork during updates without claiming every missing or failed image is available.
+
 The library combines bookcase, reading furniture, lamp, and book; the development room combines cabinet, task chair, desk, monitor, and keyboard/mouse. The other ten room assemblies provide their own purpose-specific furniture at a calibrated representative seat. All twelve rooms render their artwork with healthy images, including when no actor records exist. Legacy vector rooms and basic actors remain loading/failure fallbacks. Do not add demonstration actors to the live observation screen.
 
 ### Room Picker
@@ -152,7 +158,11 @@ The selected visible record gets a DOM status caption below Canvas naming its sh
 
 ### Asset Notices and Retry
 
-Loading is a quiet status notice. Asset failure is an amber alert with a plain retry button; its message explicitly states that basic display remains. Use the global visible focus outline for keyboard controls. A retry reloads the asset batch; it does not modify session state.
+Loading is a quiet status notice. Asset failure is an amber alert with a plain retry button; its message explicitly states that basic display remains. Keep the degraded state and retry action visible across observation updates and asset-key changes. A failed loader does not issue further batch requests until the user explicitly retries, avoiding repeated requests to a failing image endpoint. Use the global visible focus outline for keyboard controls. Retry creates a fresh loader and reloads the required asset batch; it does not modify session state.
+
+### Camera Controls
+
+The camera toolbar is a compact translucent white group with a fine divider border, modest corners, dark controls, a muted tabular percentage, and pale blue hover. Zoom buttons disable at the range limits. The canvas uses grab/grabbing cursors and a visible inset focus outline. Desktop help names dragging and Ctrl-wheel; mobile hides that extra help while retaining the controls and accessible description. Panning and zooming affect framing only, leaving room positions and observation records intact.
 
 ### Isolated Design Proof
 
@@ -166,6 +176,7 @@ The separate design-proof surface reuses the asset loader, sprite renderer, and 
 - **Do** preserve source images, registered pivots, species-compatible scale, and readable silhouettes.
 - **Do** preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.
 - **Do** preserve visible asset failure, fallback, retry, and reduced-motion behavior.
+- **Do** preserve the last completed asset batch during replacement loading and preserve camera framing across observation updates.
 
 ### Don't:
 - **Don't** infer runtime state, role, or successful work from species or pose playback.
@@ -174,3 +185,4 @@ The separate design-proof surface reuses the asset loader, sprite renderer, and 
 - **Don't** turn asset normalization measurements or one-off furniture offsets into reusable design tokens.
 - **Don't** infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking.
 - **Don't** mix synthetic design-proof occupants with live session records or attendance claims.
+- **Don't** repaint an arbitrary furniture strip over actors or claim exact foreground occlusion for flattened room assemblies.

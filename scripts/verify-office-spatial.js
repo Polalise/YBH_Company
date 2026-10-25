@@ -7,6 +7,8 @@ async page=>{
  const check=async()=>{await ready();return page.evaluate(()=>{
   const c=document.querySelector('canvas.office-canvas'),actors=JSON.parse(c.dataset.actors||'[]'),overlays=JSON.parse(c.dataset.overlays||'[]');
   const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+  const control=document.querySelector('.office-camera')?.getBoundingClientRect(),canvasBox=c.getBoundingClientRect();
+  if(control&&overlays.some(o=>overlap(o.rect,{x:control.x-canvasBox.x,y:control.y-canvasBox.y,width:control.width,height:control.height})))throw Error('Overlay behind camera controls');
   if(overlays.some(o=>actors.some(a=>overlap(o.rect,a.rect))))throw Error('Overlay covers a character');
   if(overlays.some((o,i)=>overlays.slice(i+1).some(b=>overlap(o.rect,b.rect))))throw Error('Overlays overlap');
   return {actors:actors.length,labels:overlays.filter(o=>o.kind==='room').length,statuses:overlays.filter(o=>o.kind==='status').length};
