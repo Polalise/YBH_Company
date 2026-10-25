@@ -56,6 +56,19 @@ test('disk, I/O, lock and unknown failures are never skipped, even after the row
   failing.mock.restore();await collector.poll();assert.equal(store.seq,2);assert.equal(collector.snapshot().sessions[0].phase,'returned');
 });
 
+test('a failing event after a saved prefix in a Claude record still reaches the retry limit without losing subsequent records',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,checkout,collector,store}=await stabilityFixture(t);
+  const dir=path.join(root,'claude','projects','fixture');await mkdir(dir,{recursive:true});
+  const row=(type:string,content:unknown,second:number,stop_reason?:string)=>JSON.stringify({cwd:checkout,sessionId:'multi',type,timestamp:new Date(Date.UTC(2026,9,20,0,0,second)).toISOString(),message:{content,stop_reason}})+'\n';
+  await writeFile(path.join(dir,'multi.jsonl'),row('user','PRIVATE',1)+row('assistant',[{type:'tool_use',name:'Read',id:'a',input:{file_path:path.join(checkout,'a.ts')}},{type:'tool_use',name:'Read',id:'b',input:{file_path:path.join(checkout,'b.ts')}}],2,'tool_use')+row('assistant',[{type:'text',text:'PRIVATE'}],3,'end_turn'));
+  store.db.exec(`CREATE TRIGGER reject_second BEFORE INSERT ON events WHEN json_extract(NEW.data,'$.toolId')='b' BEGIN SELECT RAISE(ABORT,'constraint'); END`);
+  await collector.discover();
+  for(let i=1;i<RECORD_FAILURE_LIMIT;i++){await collector.poll();assert.equal(collector.snapshot().observer.status,'error');}
+  await collector.poll();const snapshot=collector.snapshot();assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');
+  assert.equal(snapshot.sessions.find(s=>s.id==='claude:multi')?.phase,'returned');
+  assert.deepEqual(store.after(0).filter(e=>e.sessionId==='claude:multi').map(e=>[e.kind,e.toolId]),[['turn.started',undefined],['tool.started','a'],['turn.returned',undefined]]);
+});
+
 test('a failed reset save leaves memory and durable state unchanged and the next poll retries replacement',async t=>{
   t.mock.method(console,'error',()=>{});const {collector,store,file,row,meta}=await stabilityFixture(t);
   const previous=collector.sessions.get('s')!;
