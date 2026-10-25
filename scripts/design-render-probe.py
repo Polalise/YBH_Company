@@ -30,4 +30,3 @@ bpy.context.object.data.shape = 'DISK'
 bpy.context.object.data.size = 4
 scene.render.filepath = sys.argv[sys.argv.index('--') + 1]
 bpy.ops.render.render(write_still=True)
-

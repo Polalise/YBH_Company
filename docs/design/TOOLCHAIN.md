@@ -72,4 +72,3 @@ Playwright 브라우저는 테스트 전용 번들이다. 실제 사용자의 Ch
 - [lessmsi 명령줄의 출력 경로 규칙](https://github.com/activescott/lessmsi/wiki/Command-Line)
 - [sharp 출력](https://sharp.pixelplumbing.com/api-output/) / [AssetPack 패킹](https://pixijs.io/assetpack/docs/guide/pipes/texture-packer/)
 - [Playwright 설치](https://playwright.dev/docs/intro) / [스크린샷 비교와 환경 고정](https://playwright.dev/docs/test-snapshots)
-

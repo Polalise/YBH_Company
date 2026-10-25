@@ -49,4 +49,3 @@ foreach ($entry in $toolLock.tools) {
   $record | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding UTF8
   Write-Output ("Installed: " + $exePath)
 }
-

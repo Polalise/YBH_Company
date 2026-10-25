@@ -11,4 +11,3 @@ await fs.access(receipt.executable);
 const child = spawn(receipt.executable, [], { cwd: path.dirname(receipt.executable), detached: true, stdio: 'ignore', windowsHide: false });
 child.once('error', error => { console.error(id + ': ' + error.message); process.exitCode = 1; });
 child.once('spawn', () => { console.log('Opened ' + id + ': ' + receipt.executable); child.unref(); });
-

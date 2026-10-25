@@ -104,4 +104,3 @@ const reportPath = path.join(base, 'latest.json');
 await fs.writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));
 if (report.errors.length) process.exitCode = 1;
-
