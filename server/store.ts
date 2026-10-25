@@ -5,29 +5,38 @@ import type { Observation,Session,OfficeBoard } from '../shared/contracts.ts';
 // PRAGMA user_version counts the one-time maintenance steps a database file has been through. It only ever moves up:
 // a later step must use a higher number and run only below it.
 export const WORK_PURGE_VERSION=1;
+export const SQLITE_BUSY_TIMEOUT_MS=1000;
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
   db:DatabaseSync;
-  constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file);
+  constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file,{timeout:SQLITE_BUSY_TIMEOUT_MS});
     // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
     const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
     if(fresh&&userVersion(this.db)<WORK_PURGE_VERSION)this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
-  // One-time cleanup of files written by older builds, which saved every Work session (title included) on each discovery.
+  // Remove rows on every start, including those a rolled-back build wrote after maintenance was marked complete.
   // DELETE alone leaves the old bytes in free pages and in the WAL, so the file is rebuilt (VACUUM, outside any transaction) and the WAL truncated.
   // Keyed on user_version rather than on finding rows, so it still runs once on a file whose rows are already gone.
   // The DELETE matches the exact case-sensitive "work:" prefix only (no LIKE wildcards or case folding); no other row is touched.
-  // Returns the deleted row count, or undefined when the step was already done.
+  // Rebuild only for pending maintenance or newly found rows; clean starts perform no writes.
   purgeWorkSessions(log:(line:string)=>void=console.log):number|undefined{
-    if(userVersion(this.db)>=WORK_PURGE_VERSION)return;
+    const version=userVersion(this.db);
+    const pendingTable=this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='office_maintenance_pending'").get();
+    const pending=pendingTable&&this.db.prepare('SELECT 1 FROM office_maintenance_pending WHERE step=?').get(WORK_PURGE_VERSION);
+    if(version>=WORK_PURGE_VERSION&&!pending&&!this.db.prepare("SELECT 1 FROM sessions WHERE substr(id,1,5)='work:' LIMIT 1").get())return;
     const started=Date.now();log(`[office] Work session cleanup started (database maintenance ${WORK_PURGE_VERSION})`);
+    // Persist pending work before deleting any rows. A rollback can introduce Work rows even at a newer user_version;
+    // if VACUUM/checkpoint then fails, row presence and user_version alone cannot tell us to retry byte cleanup.
+    this.db.exec('CREATE TABLE IF NOT EXISTS office_maintenance_pending(step INTEGER PRIMARY KEY)');
+    this.db.prepare('INSERT OR IGNORE INTO office_maintenance_pending(step) VALUES(?)').run(WORK_PURGE_VERSION);
     const deleted=Number(this.db.prepare("DELETE FROM sessions WHERE substr(id,1,5)='work:'").run().changes);
     this.db.exec('VACUUM');
     const checkpoint=this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get() as {busy:number};
     // Another open connection can keep old WAL frames alive; leave the step unmarked so the next start retries it.
     if(checkpoint.busy){log(`[office] Work session cleanup incomplete: removed ${deleted} row(s) in ${Date.now()-started} ms, WAL still in use; retrying at next start`);return deleted;}
-    this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);
+    if(version<WORK_PURGE_VERSION)this.db.exec(`PRAGMA user_version=${WORK_PURGE_VERSION}`);
+    this.db.prepare('DELETE FROM office_maintenance_pending WHERE step=?').run(WORK_PURGE_VERSION);
     log(`[office] Work session cleanup done: removed ${deleted} row(s) in ${Date.now()-started} ms`);
     return deleted;
   }

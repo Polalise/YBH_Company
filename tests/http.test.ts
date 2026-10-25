@@ -124,6 +124,15 @@ test('broadcast survives a failing snapshot and still writes to clients afterwar
   fail=false;broadcast();assert.equal(chunks.length,1);assert.match(chunks[0],/^id: 7\nevent: snapshot\n/);
 });
 
+test('one throwing SSE client is removed while all other clients receive the same update',t=>{
+  const logged=t.mock.method(console,'error',()=>{}),chunks:string[]=[];let destroyed=0;
+  const bad={writableLength:0,write:()=>{throw new Error('closed socket');},destroy:()=>{destroyed++;}} as unknown as http.ServerResponse;
+  const good={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const clients=new Set([bad,good]),broadcast=createBroadcast(()=>fixture,clients);
+  broadcast();assert.equal(destroyed,1);assert.deepEqual([...clients],[good]);assert.equal(chunks.length,1);assert.match(chunks[0],/event: snapshot/);
+  assert.equal(logged.mock.calls.length,1);broadcast();assert.equal(chunks.length,1,'a failed peer does not cause a duplicate send to healthy peers');
+});
+
 test('every response, Host and Origin refusals and errors included, carries the four protective headers',async t=>{
   t.mock.method(console,'error',()=>{});let fail=false;
   const {port}=await serve(t,{snapshot:()=>{if(fail)throw new Error('snapshot failed');return fixture;}});

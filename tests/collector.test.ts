@@ -1,12 +1,85 @@
-import { test } from 'node:test';
+import { test,type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,appendFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { Collector } from '../server/collector.ts';
+import { Collector,RECORD_FAILURE_LIMIT } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import { normalize } from '../server/normalize.ts';
 import type { OfficeConfig,Session } from '../shared/contracts.ts';
+
+async function stabilityFixture(t:TestContext){
+  const root=await mkdtemp(path.join(tmpdir(),'office-stability-')),home=path.join(root,'codex'),checkout=path.join(root,'project');
+  await mkdir(path.join(home,'sessions'),{recursive:true});await mkdir(checkout);
+  const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+  const file=path.join(home,'sessions','rollout-stability.jsonl'),store=new Store(':memory:');
+  t.after(async()=>{store.close();await rm(root,{recursive:true,force:true});});
+  const row=(type:string,second:number)=>JSON.stringify({type:'event_msg',timestamp:new Date(Date.UTC(2026,9,20,0,0,second)).toISOString(),payload:{type}})+'\n';
+  const meta=JSON.stringify({type:'session_meta',payload:{id:'s',cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}})+'\n';
+  await writeFile(file,meta+row('task_started',1));
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  await collector.poll();assert.equal(store.seq,1);
+  return {root,home,checkout,file,store,collector,config,row,meta};
+}
+
+test('a discovery failure clears the previous poll retry error and recovery consumes the pending record',async t=>{
+  t.mock.method(console,'error',()=>{});const {collector,store,file,row,config}=await stabilityFixture(t);
+  const failing=t.mock.method(store,'append',()=>{throw new Error('temporary failure');});
+  await appendFile(file,row('task_complete',2));await collector.poll();assert.match(collector.snapshot().observer.error!,/일부 기록을 저장/);
+  failing.mock.restore();config.observer.discoveryMs=-1;
+  const discover=t.mock.method(collector,'discover',async()=>{throw new Error('discovery failed');});
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.doesNotMatch(collector.snapshot().observer.error!,/일부 기록을 저장/);
+  discover.mock.restore();await collector.poll();assert.equal(collector.snapshot().observer.error,undefined);assert.equal(collector.snapshot().sessions[0].phase,'returned');assert.equal(store.seq,2);
+});
+
+test('a persistent row constraint is skipped after bounded retries, later records continue and logs exclude record content',async t=>{
+  const logged=t.mock.method(console,'error',()=>{}),{collector,store,file,row}=await stabilityFixture(t);
+  // A real SQLite trigger produces extended SQLITE_CONSTRAINT_TRIGGER, rather than an exception message heuristic.
+  store.db.exec(`CREATE TRIGGER reject_one BEFORE INSERT ON events WHEN json_extract(NEW.data,'$.kind')='turn.interrupted' BEGIN SELECT RAISE(ABORT,'PRIVATE RECORD BODY'); END`);
+  await appendFile(file,row('turn_aborted',2)+row('task_complete',3));
+  for(let i=1;i<RECORD_FAILURE_LIMIT;i++){await collector.poll();assert.equal(store.seq,1);assert.equal(collector.snapshot().observer.status,'error');}
+  await collector.poll();const snapshot=collector.snapshot();
+  assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.sessions[0].phase,'returned');
+  assert.deepEqual(store.after(0).map(e=>e.kind),['turn.started','turn.returned']);
+  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry').length,1);
+  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record rejected').length,1);
+  assert.ok(!JSON.stringify(logged.mock.calls).includes('PRIVATE RECORD BODY'));
+});
+
+test('disk, I/O, lock and unknown failures are never skipped, even after the row failure limit',async t=>{
+  t.mock.method(console,'error',()=>{});const {collector,store,file,row}=await stabilityFixture(t);
+  let code:number|undefined;
+  const failing=t.mock.method(store,'append',()=>{throw Object.assign(new Error('PRIVATE'),{errcode:code});});
+  await appendFile(file,row('task_complete',2));
+  for(code of [5,6,8,10,13,undefined])for(let i=0;i<=RECORD_FAILURE_LIMIT;i++)await collector.poll();
+  assert.equal(store.seq,1);assert.equal(collector.snapshot().observer.parseErrors,0);assert.equal(collector.snapshot().observer.status,'error');
+  failing.mock.restore();await collector.poll();assert.equal(store.seq,2);assert.equal(collector.snapshot().sessions[0].phase,'returned');
+});
+
+test('a failing event after a saved prefix in a Claude record still reaches the retry limit without losing subsequent records',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,checkout,collector,store}=await stabilityFixture(t);
+  const dir=path.join(root,'claude','projects','fixture');await mkdir(dir,{recursive:true});
+  const row=(type:string,content:unknown,second:number,stop_reason?:string)=>JSON.stringify({cwd:checkout,sessionId:'multi',type,timestamp:new Date(Date.UTC(2026,9,20,0,0,second)).toISOString(),message:{content,stop_reason}})+'\n';
+  await writeFile(path.join(dir,'multi.jsonl'),row('user','PRIVATE',1)+row('assistant',[{type:'tool_use',name:'Read',id:'a',input:{file_path:path.join(checkout,'a.ts')}},{type:'tool_use',name:'Read',id:'b',input:{file_path:path.join(checkout,'b.ts')}}],2,'tool_use')+row('assistant',[{type:'text',text:'PRIVATE'}],3,'end_turn'));
+  store.db.exec(`CREATE TRIGGER reject_second BEFORE INSERT ON events WHEN json_extract(NEW.data,'$.toolId')='b' BEGIN SELECT RAISE(ABORT,'constraint'); END`);
+  await collector.discover();
+  for(let i=1;i<RECORD_FAILURE_LIMIT;i++){await collector.poll();assert.equal(collector.snapshot().observer.status,'error');}
+  await collector.poll();const snapshot=collector.snapshot();assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');
+  assert.equal(snapshot.sessions.find(s=>s.id==='claude:multi')?.phase,'returned');
+  assert.deepEqual(store.after(0).filter(e=>e.sessionId==='claude:multi').map(e=>[e.kind,e.toolId]),[['turn.started',undefined],['tool.started','a'],['turn.returned',undefined]]);
+});
+
+test('a failed reset save leaves memory and durable state unchanged and the next poll retries replacement',async t=>{
+  t.mock.method(console,'error',()=>{});const {collector,store,file,row,meta}=await stabilityFixture(t);
+  const previous=collector.sessions.get('s')!;
+  const failing=t.mock.method(store,'save',()=>{throw new Error('write failed');});
+  // Shorter contents and a different head both indicate replacement.
+  await writeFile(file,meta+row('task_complete',2));
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.deepEqual(collector.sessions.get('s'),previous);
+  assert.deepEqual(store.sessions()[0],JSON.parse(JSON.stringify(previous)));assert.equal(store.seq,1);
+  failing.mock.restore();await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');
+  assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(store.sessions()[0].phase,'returned');assert.equal(store.seq,2);
+});
 test('same observer connects Nest then Loop, receives new activity and restarts without duplicates or phantom projects',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-integration-'));const home=path.join(root,'codex');const dir=path.join(home,'sessions','2026','10','20');let store:Store|undefined;
   try{await mkdir(dir,{recursive:true});const config:OfficeConfig={workspaceRoot:root,projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
@@ -34,7 +107,7 @@ test('a failed event write is retried on the next poll without loss, duplicates,
     assert.equal(snapshot.observer.parseErrors,0);assert.equal(snapshot.lastSeq,0);assert.equal(store.after(0).length,0);assert.equal(collector.tailers.size,1);
     // A line stuck across polls logs its cause once, not on every poll.
     await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(retries().length,1);
-    assert.deepEqual(retries()[0].arguments.slice(1,3),[file,Buffer.byteLength(meta)]);assert.match(String((retries()[0].arguments[3] as Error).message),/database is locked/);
+    assert.deepEqual(retries()[0].arguments.slice(1,3),[file,Buffer.byteLength(meta)]);assert.equal((retries()[0].arguments[3] as {name:string}).name,'Error');
     await collector.poll();snapshot=collector.snapshot();
     assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);assert.equal(snapshot.observer.parseErrors,0);
     assert.deepEqual(store.after(0).map(e=>[e.kind,e.evidence.historical]),[['turn.started',true],['tool.completed',true]]);

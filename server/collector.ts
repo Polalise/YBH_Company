@@ -12,6 +12,11 @@ import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 const isWorkSession=(id:string)=>id.startsWith('work:');
+export const RECORD_FAILURE_LIMIT=5;
+// Log failure categories and positions, never record bodies or exception messages that may contain them.
+const failureInfo=(error:unknown)=>{const e=error as {name?:unknown;code?:unknown;errcode?:unknown}|null;return {name:e?.name==='TypeError'?'TypeError':'Error',code:typeof e?.code==='string'&&/^[A-Z_]{1,50}$/.test(e.code)?e.code:undefined,sqliteCode:typeof e?.errcode==='number'?e.errcode:undefined};};
+// Only row-specific, deterministic SQLite failures may be skipped. Locks, full disks, I/O and unknown errors always retry.
+const rejectedRow=(error:unknown)=>{const code=failureInfo(error).sqliteCode;return code!==undefined&&[18,19,20].includes(code&255);};
 export class Collector {
   registry:Registry; sessions=new Map<string,Session>();tailers=new Map<string,JsonlTailer>();
   // Replaceable in tests to simulate a failing Work step.
@@ -23,10 +28,13 @@ export class Collector {
   private discoveryError?:string;private retryError?:string;
   // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
   private retryLogged=new Map<string,number>();
+  private rejectedWrites=new Map<string,{offset:number;attempts:number}>();
+  private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
-    store.purgeWorkSessions();
+    // Optional legacy maintenance must not prevent observation. An unfinished step stays unmarked for next start.
+    try{store.purgeWorkSessions();}catch(error){console.error('[office] Work session cleanup failed; retrying at next start',error);}
     // Work rows are skipped even after the one-time cleanup: Work sessions are kept in memory only.
     for(const s of store.sessions())if(!isWorkSession(s.id)&&config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
     this.observer={mode:'rollout',status:'starting',files:0,parseErrors:0,unsupported:0,codexHome:'Codex 로컬 세션',scope:'프로젝트별 최근 세션 · 기록 기반 관찰'};
@@ -72,41 +80,62 @@ export class Collector {
         try{
           const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
-        }catch{this.observer.parseErrors++;return;}
+        }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
         for(const event of events){const current=this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        let next:Session;try{next=reduce(current,event);}catch{this.observer.parseErrors++;continue;}
+        let next:Session;try{next=reduce(current,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
-      },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.sessions.set(id,next);this.store.save(next);}));
+        try{if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
+        catch(error){
+          if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
+          const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
+          this.rejectedWrites.set(source.file,{offset,attempts});
+          if(attempts<RECORD_FAILURE_LIMIT)throw error;
+          this.observer.parseErrors++;
+          console.error('[office] record rejected',basename(source.file),offset,'store',failureInfo(error));
+          // Skip the remainder of this record, which may contain several events; later records continue.
+          this.rejectedWrites.delete(source.file);return;
+        }}
+        this.rejectedWrites.delete(source.file);
+      },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.store.save(next);this.sessions.set(id,next);this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);}));
       }
     }
     await this.mergeWork(selected);
-    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);}this.observer.files=this.tailers.size;
+    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);}this.observer.files=this.tailers.size;
   }
-  // Work sessions live only in memory: they are rebuilt from the catalog on each discovery, so titles never reach the database.
-  // A failure here only marks observer.work; Codex/Claude discovery and the tailers carry on.
-  private async mergeWork(selected:Set<string>){try{
-    const work=await this.workCatalog(this.config,this.codexHome);this.observer.work=work.state;
-    const current=new Set(work.sessions.map(s=>s.id));
+  // Last successful Work rows stay in memory through a read failure; a successful empty result really removes them.
+  // Scope changes invalidate retained rows immediately, so a disabled/remapped project never shows old titles.
+  private async mergeWork(selected:Set<string>){
+    let work:Awaited<ReturnType<typeof readWorkCatalog>>;
+    try{work=await this.workCatalog(this.config,this.codexHome);}
+    catch{work={sessions:[],state:{status:'error',sessions:0,error:'Work 대화 목록을 반영하지 못했습니다. 다음 탐색에서 다시 확인합니다.'}};}
+    const scopes=new Map(this.config.projects.filter(p=>p.enabled&&p.workProjectIds?.length).map(p=>[p.id,JSON.stringify([...new Set(p.workProjectIds)].sort())]));
+    let sessions:Session[];
+    if(work.state.status==='watching'){
+      sessions=work.sessions;this.workScopes=scopes;this.lastWorkSuccessAt=new Date().toISOString();this.workFailure=undefined;
+    }else{
+      sessions=[...this.sessions.values()].filter(s=>isWorkSession(s.id)&&scopes.has(s.projectId)&&scopes.get(s.projectId)===this.workScopes.get(s.projectId));
+      const failure=work.state.status+':'+(work.state.error||'');
+      if((work.state.status==='error'||this.lastWorkSuccessAt)&&failure!==this.workFailure)console.error('[office] work merge failed',work.state.status);
+      this.workFailure=failure;
+    }
+    this.observer.work={...work.state,sessions:sessions.length,stale:work.state.status!=='watching'&&sessions.length>0,lastSuccessAt:this.lastWorkSuccessAt};
+    const current=new Set(sessions.map(s=>s.id));
     for(const id of this.sessions.keys())if(isWorkSession(id)&&!current.has(id))this.sessions.delete(id);
-    for(const session of work.sessions){selected.add(session.id);this.sessions.set(session.id,session);}
-  }catch(error){
-    this.observer.work={status:'error',sessions:0,error:'Work 대화 목록을 반영하지 못했습니다. 다음 탐색에서 다시 확인합니다.'};
-    console.error('[office] work merge failed',error);
-  }}
+    for(const session of sessions){selected.add(session.id);this.sessions.set(session.id,session);}
+  }
   private syncError(){const errors=[this.discoveryError,this.retryError].filter(e=>e);this.observer.error=errors.length?errors.join(' · '):undefined;}
   // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
   async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
-  private async cycle(){try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
+  private async cycle(){this.retryError=undefined;this.syncError();try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
       let retry:string|undefined;
       for(const [file,tailer]of this.tailers){try{await tailer.poll();this.retryLogged.delete(file);}catch(error){
         // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
         if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';
-          if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,error.cause);}
+          if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,failureInfo(error.cause));}
           continue;}
-        this.tailers.delete(file);this.retryLogged.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
+        this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
       }}
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();

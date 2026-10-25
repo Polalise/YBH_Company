@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { OfficeConfig,Session } from '../shared/contracts.ts';
+import { SQLITE_BUSY_TIMEOUT_MS } from './store.ts';
 
 export interface WorkCatalogState { status:'watching'|'unavailable'|'error'; sessions:number; error?:string }
 // Desktop catalog metadata only. Never read conversation bodies, credentials or turn outputs.
@@ -10,7 +11,7 @@ export async function readWorkCatalog(config:OfficeConfig,codexHome:string):Prom
   let db:DatabaseSync|undefined;
   try{
     if(!await stat(file).catch((e:NodeJS.ErrnoException)=>{if(e.code==='ENOENT')return undefined;throw e;}))return {sessions:[],state:{status:'unavailable',sessions:0}};
-    db=new DatabaseSync(file,{readOnly:true});
+    db=new DatabaseSync(file,{readOnly:true,timeout:SQLITE_BUSY_TIMEOUT_MS});
     const query=db.prepare(`SELECT thread_id,display_title,source_updated_at,project_id FROM local_thread_catalog
       WHERE source_kind='chatgpt' AND conversation_origin='tpp' AND missing_candidate=0 AND project_id=?
       ORDER BY source_updated_at DESC LIMIT ?`);

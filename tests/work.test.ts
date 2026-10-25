@@ -126,8 +126,70 @@ test('the one-time cleanup works on an in-memory database, is not needed by a ne
     assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),WORK_PURGE_VERSION);assert.deepEqual(store.sessions().map(s=>s.id),['nest']);
     assert.equal(store.purgeWorkSessions(),undefined);assert.equal(cleanupLines(logged).length,2);
     // A later maintenance level set by a newer step is left as it is.
-    store.db.exec('PRAGMA user_version=5');store.save(stored('work:again'));assert.equal(store.purgeWorkSessions(),undefined);assert.equal(maintenance(store),5);
+    store.db.exec('PRAGMA user_version=5');store.save(stored('work:again'));assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),5);
+    assert.deepEqual(store.sessions().map(s=>s.id),['nest']);assert.equal(store.purgeWorkSessions(),undefined);
   }finally{store.close();}
+});
+
+test('locked legacy cleanup does not prevent startup, skips Work restoration and retries on next start',async t=>{
+  t.mock.method(console,'log',()=>{});const logged=t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-maintenance-lock-'));let store:Store|undefined,locker:DatabaseSync|undefined;
+  try{
+    const {home,config}=await codexAndWork(root),file=join(root,'state.sqlite');
+    store=olderBuild(file);store.save(stored('nest'));store.save(stored('work:legacy'));
+    locker=new DatabaseSync(file);locker.exec('BEGIN IMMEDIATE');
+    // Reopening the server store while another connection holds a write lock is also supported.
+    store.close();store=new Store(file);
+    const collector=new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.ok(collector.sessions.has('nest'));assert.ok(!collector.sessions.has('work:legacy'));
+    assert.equal(maintenance(store),0);assert.ok(store.sessions().some(s=>s.id==='work:legacy'));
+    assert.equal(logged.mock.calls.length,1);assert.match(String(logged.mock.calls[0].arguments[0]),/cleanup failed/);
+    locker.exec('ROLLBACK');locker.close();locker=undefined;
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');
+    new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(maintenance(store),WORK_PURGE_VERSION);assert.ok(!store.sessions().some(s=>s.id.startsWith('work:')));
+  }finally{locker?.close();store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('failed VACUUM is nonfatal and leaves maintenance pending until a later successful startup',async t=>{
+  t.mock.method(console,'log',()=>{});t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-maintenance-full-'));let store:Store|undefined;
+  try{
+    const {home,config}=await codexAndWork(root);store=olderBuild(join(root,'state.sqlite'));
+    store.save(stored('work:legacy'));store.save(stored('nest'));
+    const exec=store.db.exec.bind(store.db);
+    const failing=t.mock.method(store.db,'exec',(sql:string)=>{if(sql==='VACUUM')throw Object.assign(new Error('database or disk is full'),{errcode:13});return exec(sql);});
+    const collector=new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(maintenance(store),0);assert.deepEqual(store.sessions().map(s=>s.id),['nest']);
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');
+    failing.mock.restore();new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(maintenance(store),WORK_PURGE_VERSION);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('a reader keeping old WAL frames alive leaves cleanup unmarked for the next start',async t=>{
+  t.mock.method(console,'log',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-maintenance-reader-'));let store:Store|undefined,reader:DatabaseSync|undefined;
+  try{
+    const file=join(root,'state.sqlite');store=olderBuild(file);store.save(stored('work:legacy'));store.save(stored('nest'));
+    reader=new DatabaseSync(file);reader.exec('BEGIN');reader.prepare('SELECT * FROM sessions').all();
+    assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),0);
+    reader.exec('ROLLBACK');reader.close();reader=undefined;
+    assert.equal(store.purgeWorkSessions(),0);assert.equal(maintenance(store),WORK_PURGE_VERSION);
+  }finally{reader?.close();store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('rollback cleanup retries byte removal after a busy checkpoint even when rows are gone and user_version is newer',async t=>{
+  t.mock.method(console,'log',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-rollback-reader-'));let store:Store|undefined,reader:DatabaseSync|undefined;
+  try{
+    const file=join(root,'state.sqlite');store=new Store(file);store.db.exec('PRAGMA user_version=5');store.save(stored('work:rollback'));
+    reader=new DatabaseSync(file);reader.exec('BEGIN');reader.prepare('SELECT * FROM sessions').all();
+    assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),5);assert.equal(store.sessions().length,0);
+    reader.exec('ROLLBACK');reader.close();reader=undefined;store.close();store=new Store(file);
+    assert.equal(store.purgeWorkSessions(),0,'pending byte cleanup survives reopening with no Work rows');
+    assert.equal(maintenance(store),5);assert.equal(store.purgeWorkSessions(),undefined);
+  }finally{reader?.close();store?.close();await rm(root,{recursive:true,force:true});}
 });
 
 test('Work sessions appear in the snapshot from memory only and leave memory with the catalog',async()=>{
@@ -163,5 +225,65 @@ test('a failing Work step affects only observer.work: discovery completes, taile
     await appendFile(file,row('event_msg',{type:'task_complete'},'02')+'\n');await collector.poll();snapshot=collector.snapshot();
     assert.equal(calls,1);assert.equal(snapshot.sessions.find(s=>s.id==='nest')?.phase,'returned');assert.equal(snapshot.observer.status,'watching');
     assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] work merge failed').length,1);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('Work errors retain the last successful list without refreshing its observation time; recovery and empty success replace it',async t=>{
+  const logged=t.mock.method(console,'error',()=>{}),root=await mkdtemp(join(tmpdir(),'office-work-retain-'));let store:Store|undefined;
+  try{
+    const {home,file,config,catalog}=await codexAndWork(root);store=new Store(':memory:');
+    const collector=new Collector(config,store,()=>{},home,join(root,'claude'));await collector.poll();
+    const original=collector.snapshot(),work=original.sessions.find(s=>s.provider==='work')!,read=collector.workCatalog;
+    assert.equal(original.observer.work?.stale,false);assert.ok(original.observer.work?.lastSuccessAt);
+    collector.workCatalog=async()=>({sessions:[],state:{status:'error',sessions:0,error:'읽기 실패'}});
+    await collector.discover();await collector.discover();
+    await appendFile(file,row('event_msg',{type:'task_complete'},'02')+'\n');await collector.poll();
+    let snapshot=collector.snapshot();
+    assert.deepEqual(snapshot.sessions.find(s=>s.provider==='work'),work);assert.equal(snapshot.observer.work?.stale,true);
+    assert.equal(snapshot.observer.work?.lastSuccessAt,original.observer.work?.lastSuccessAt);assert.equal(snapshot.observer.work?.sessions,1);
+    assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.sessions.find(s=>s.id==='nest')?.phase,'returned');
+    assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] work merge failed').length,1);
+    // A thrown reader also retains the successful cache. Repeated identical failures log once.
+    collector.workCatalog=async()=>{throw new Error('PRIVATE DATABASE BODY');};await collector.discover();await collector.discover();
+    assert.deepEqual(collector.snapshot().sessions.find(s=>s.provider==='work'),work);assert.ok(!JSON.stringify(logged.mock.calls).includes('PRIVATE DATABASE BODY'));
+    const update=(sql:string)=>{const db=new DatabaseSync(catalog);try{db.exec(sql);}finally{db.close();}};
+    update("UPDATE local_thread_catalog SET display_title='새 제목'");collector.workCatalog=read;await collector.discover();snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.work?.stale,false);assert.equal(snapshot.observer.work?.status,'watching');assert.equal(snapshot.sessions.find(s=>s.provider==='work')?.title,'새 제목');
+    collector.workCatalog=async()=>({sessions:[],state:{status:'error',sessions:0,error:'읽기 실패'}});await collector.discover();
+    assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] work merge failed').length,3,'a new failure after recovery is logged again');
+    update('UPDATE local_thread_catalog SET missing_candidate=1');collector.workCatalog=read;await collector.discover();snapshot=collector.snapshot();
+    assert.equal(snapshot.observer.work?.stale,false);assert.equal(snapshot.observer.work?.sessions,0);assert.ok(!snapshot.sessions.some(s=>s.provider==='work'));assert.ok(!collector.sessions.has(work.id));
+    assert.ok(!JSON.stringify(store.sessions()).includes('새 제목'));assert.equal(store.sessions().length,1);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('a real exclusive catalog lock retains Work rows and releases cleanly on the next discovery',async t=>{
+  t.mock.method(console,'error',()=>{});const root=await mkdtemp(join(tmpdir(),'office-work-lock-'));let store:Store|undefined,locker:DatabaseSync|undefined;
+  try{
+    const {home,config,catalog}=await codexAndWork(root);store=new Store(':memory:');
+    const collector=new Collector(config,store,()=>{},home,join(root,'claude'));await collector.poll();
+    const work=collector.snapshot().sessions.find(s=>s.provider==='work');
+    locker=new DatabaseSync(catalog);locker.exec('PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE');
+    await collector.discover();assert.equal(collector.snapshot().observer.work?.status,'error');assert.equal(collector.snapshot().observer.work?.stale,true);
+    assert.deepEqual(collector.snapshot().sessions.find(s=>s.provider==='work'),work);
+    locker.exec('ROLLBACK');locker.close();locker=undefined;
+    await collector.discover();assert.equal(collector.snapshot().observer.work?.status,'watching');assert.equal(collector.snapshot().observer.work?.stale,false);
+  }finally{locker?.close();store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('an unavailable catalog retains memory only for unchanged, enabled Work mappings and never across restart',async t=>{
+  t.mock.method(console,'error',()=>{});const root=await mkdtemp(join(tmpdir(),'office-work-scope-'));let store:Store|undefined;
+  try{
+    const {home,config}=await codexAndWork(root);store=new Store(':memory:');
+    let collector=new Collector(config,store,()=>{},home,join(root,'claude'));await collector.poll();const read=collector.workCatalog;
+    const unavailable:typeof read=async()=>({sessions:[],state:{status:'unavailable',sessions:0}});
+    collector.workCatalog=unavailable;await collector.discover();assert.equal(collector.snapshot().observer.work?.stale,true);
+    config.projects[0].workProjectIds=['other-mapping'];await collector.discover();assert.ok(!collector.snapshot().sessions.some(s=>s.provider==='work'));
+    config.projects[0].workProjectIds=['mapped'];collector.workCatalog=read;await collector.discover();assert.ok(collector.snapshot().sessions.some(s=>s.provider==='work'));
+    config.projects[0].enabled=false;collector.workCatalog=unavailable;await collector.discover();assert.equal(collector.snapshot().sessions.length,0);
+    config.projects[0].enabled=true;
+    collector=new Collector(config,store,()=>{},home,join(root,'claude'));collector.workCatalog=unavailable;await collector.poll();
+    assert.equal(collector.snapshot().observer.work?.stale,false);assert.ok(!collector.snapshot().sessions.some(s=>s.provider==='work'));
+    assert.equal(collector.snapshot().observer.work?.lastSuccessAt,undefined);assert.ok(store.sessions().every(s=>s.provider!=='work'));
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
