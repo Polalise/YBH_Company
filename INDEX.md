@@ -6,6 +6,8 @@
 
 ## 1. 처음 들어온 Agent의 읽기 순서
 
+착석 잘림·갱신 깜빡임·복도 양방향 경로·확대/축소 작업은 [현재 보완 결과](docs/design/NAVIGATION.md) → `src/office/use-full-assets.ts`·`sprites.ts`·`navigation.ts`·`src/Office.tsx` → `tests/corridor.test.ts`·`scripts/verify-office-camera.js`를 먼저 확인한다.
+
 1. 적용되는 Agent 지침을 먼저 따른 뒤 이 Index에서 작업 행을 고른다.
 2. 제품을 바꾸는 작업은 [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md)의 `확정한 범위`, `첫 구현`, `후속 범위`를 읽는다. 단순 문구·링크 수정에는 전체 기획서를 읽지 않는다.
 3. 아래 표의 **먼저 읽을 범위**와 해당 코드만 읽는다. 문서는 제목 목록을 먼저 검색하고, 선택한 제목부터 다음 같은 수준 또는 상위 제목 전까지 읽는다. 코드 블록 안의 제목은 제외한다.

@@ -25,9 +25,12 @@ export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:
   const p=(x:number,y:number)=>{const q=project({x,y},unit);return{x:origin.x+q.x,y:origin.y+q.y};};
   if(room!=='reading'&&room!=='editing'){
     const assembly=batch.sprites.get(`rooms/${room}/assembly-v3`);if(!assembly)return null;
-    const at=p(interactionSeat.x,interactionSeat.y),plane=at.y+((assembly.asset.occlusionY??1024)-assembly.asset.pivot[1])*unit/256;
+    const at=p(interactionSeat.x,interactionSeat.y);
     drawSprite(ctx,assembly,at,unit);
-    return [{depth:depthOffset+3.6,draw:()=>{ctx.save();ctx.beginPath();ctx.rect(-10000,plane,20000,20000);ctx.clip();drawSprite(ctx,assembly,at,unit);ctx.restore();}}];
+    // A flattened assembly has no trustworthy per-object foreground mask.
+    // Repainting a horizontal strip also repainted the chair through the actor.
+    // Keep this complete background behind the complete seated sprite.
+    return [];
   }
   const jobs:FurnitureJob[]=[];
   const draw=(name:string,at:Point,depth:number)=>{const sprite=batch.sprites.get('furniture/'+name+'-v1');if(sprite)jobs.push({depth:depthOffset+depth,draw:()=>{drawSprite(ctx,sprite,at,unit);}});};
@@ -41,6 +44,5 @@ export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:
   draw(room==='reading'?'open-book':'keyboard-mouse',{x:desk.x-25*k,y:desk.y-70*k},5.2);
   const table=jobs.splice(start);
   jobs.push({depth:depthOffset+.5,draw:()=>table.forEach(j=>j.draw())});
-  jobs.push({depth:depthOffset+3.6,draw:()=>{ctx.save();ctx.beginPath();ctx.rect(-10000,desk.y-80*k,20000,20000);ctx.clip();table.forEach(j=>j.draw());ctx.restore();}});
   return jobs;
 }
