@@ -8,7 +8,7 @@
     "agreedBeforeSharedCodeChanges": true,
     "preserved": ["server 8x6.5", "six station IDs and reservation policy", "server local obstacles", "verification room origins and L-shaped floor"]
   },
-  "tests": {"passed": 126, "failed": 0, "typecheck": "passed", "build": "passed"},
+  "tests": {"passed": 132, "failed": 0, "typecheck": "passed", "build": "passed", "includesLatestMainProgressChanges": true},
   "artwork": {"assets": 292, "files": 584, "sourceAndExportHashes": "passed", "newModules": 13, "exactRuntimePrompts": "26 PNGs; 0 missing", "nativeSourcesPreserved": true},
   "browser": {
     "fixturePort": 4398,
