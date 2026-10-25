@@ -4,7 +4,7 @@ import { wrapperActivity } from './codex-wrapper.ts';
 type Json=Record<string,any>;
 export function classify(name:string,command=''):Activity {
   // Tool names come from logs; bound them so the backtracking patterns below stay linear.
-  const n=name.slice(0,200).toLowerCase();
+  const n=name.slice(0,256).toLowerCase();
   if(/request_user_input|ask_user|elicitation/.test(n))return 'input';
   if(/apply_patch|filechange|write_file|edit_file|replace_file/.test(n))return 'editing';
   if(/update_plan|todo_write/.test(n))return 'planning';

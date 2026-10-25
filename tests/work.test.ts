@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtemp,mkdir,rm,writeFile,appendFile,readFile,copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { readWorkCatalog } from '../server/work.ts';
+import { readWorkCatalog,readCatalogRows } from '../server/work.ts';
 import { Collector } from '../server/collector.ts';
 import { Store,WORK_PURGE_VERSION } from '../server/store.ts';
 import { recentActivity,visibleSessions,actorBob } from '../src/office-state.ts';
@@ -264,11 +265,25 @@ test('a real exclusive catalog lock retains Work rows and releases cleanly on th
     const collector=new Collector(config,store,()=>{},home,join(root,'claude'));await collector.poll();
     const work=collector.snapshot().sessions.find(s=>s.provider==='work');
     locker=new DatabaseSync(catalog);locker.exec('PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE');
-    await collector.discover();assert.equal(collector.snapshot().observer.work?.status,'error');assert.equal(collector.snapshot().observer.work?.stale,true);
+    let ticks=0;const timer=setInterval(()=>ticks++,10);try{await collector.discover();}finally{clearInterval(timer);}assert.ok(ticks>=2,'catalog lock waits must not block the main event loop');
+    assert.equal(collector.snapshot().observer.work?.status,'error');assert.equal(collector.snapshot().observer.work?.stale,true);
     assert.deepEqual(collector.snapshot().sessions.find(s=>s.provider==='work'),work);
     locker.exec('ROLLBACK');locker.close();locker=undefined;
     await collector.discover();assert.equal(collector.snapshot().observer.work?.status,'watching');assert.equal(collector.snapshot().observer.work?.stale,false);
   }finally{locker?.close();store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('catalog views are rejected without evaluating their expensive query; reader processes have a hard deadline',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'office-catalog-budget-'));try{
+    await mkdir(join(root,'sqlite'));const file=join(root,'sqlite','codex-dev.db'),db=new DatabaseSync(file);
+    db.exec(`CREATE VIEW local_thread_catalog AS WITH RECURSIVE endless(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM endless) SELECT x AS thread_id,'title' AS display_title,x AS source_updated_at,'mapped' AS project_id,'chatgpt' AS source_kind,'tpp' AS conversation_origin,0 AS missing_candidate FROM endless`);db.close();
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root,floor:1,enabled:true,color:'#000',workProjectIds:['mapped']}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+    assert.equal((await readWorkCatalog(config,root)).state.status,'error');
+    const hanging=join(root,'hanging.mjs');await writeFile(hanging,"process.on('message',()=>{for(;;)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10000);});");
+    const started=Date.now();let ticks=0;const timer=setInterval(()=>ticks++,10);
+    try{await assert.rejects(readCatalogRows(file,config,{readerFile:pathToFileURL(hanging),timeoutMs:150}),/unavailable/);}finally{clearInterval(timer);}
+    assert.ok(Date.now()-started<1500,'native-style stalls are terminated without waiting for a JS return');assert.ok(ticks>2);
+  }finally{await rm(root,{recursive:true,force:true});}
 });
 
 test('an unavailable catalog retains memory only for unchanged, enabled Work mappings and never across restart',async t=>{

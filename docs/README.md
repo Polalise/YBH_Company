@@ -12,6 +12,8 @@ Agent는 먼저 [루트 INDEX.md](../INDEX.md)에서 작업별로 필요한 절�
 
 ## 현재 기준과 검증 이력
 
+Work 연결 ID의 현재 저장 위치·이관 규칙, 보드 크기·이력·초안 보존과 P3 검증 방법은 [루트 README](../README.md)의 `ChatGPT Work 대화 목록`·`공간 확장과 수동 작업 보드`를 따른다. `config/projects.json`에 사용자 Work 연결 ID를 다시 넣지 않는다.
+
 | 문서 제목 | 성격·찾을 내용 |
 | --- | --- |
 | [DevSpace Office 관찰기 확정 범위와 Claude Code·휴대폰 확장 로드맵](관찰기_확정범위_Claude_휴대폰_로드맵.md) | 확정 범위와 후속 제안을 구분하는 기준. Claude·휴대폰 절의 구현 상태는 작성 당시 설명이므로 현재 코드·루트 README와 대조 |

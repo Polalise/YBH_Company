@@ -1,0 +1,38 @@
+import { readFile,writeFile,mkdir } from 'node:fs/promises';
+import { dirname,join,resolve,isAbsolute } from 'node:path';
+import { homedir } from 'node:os';
+import { createHash } from 'node:crypto';
+import type { OfficeConfig } from '../shared/contracts.ts';
+
+export function localConfigFile(config:OfficeConfig){
+  const workspace=resolve(config.workspaceRoot),key=createHash('sha256').update(process.platform==='win32'?workspace.toLowerCase():workspace).digest('hex').slice(0,16);
+  return join(process.env.CODEX_HOME||join(homedir(),'.codex'),'devspace-office',key,'projects.local.json');
+}
+type LocalConfig={workProjects:Record<string,string[]>};
+async function readLocal(file:string):Promise<LocalConfig|undefined>{
+  try{return JSON.parse(await readFile(file,'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;if(error instanceof SyntaxError)throw new Error('Invalid local Work mappings');throw error;}
+}
+function validateLocal(local:LocalConfig,config:OfficeConfig){
+  if(!local||typeof local!=='object'||!local.workProjects||Array.isArray(local.workProjects)||typeof local.workProjects!=='object')throw new Error('Invalid local Work mappings');
+  for(const [id,ids] of Object.entries(local.workProjects))if(!/^[a-z0-9_-]+$/.test(id)||!Array.isArray(ids)||ids.length>20||ids.some(id=>typeof id!=='string'||!/^g-p-[a-zA-Z0-9_-]{1,160}$/.test(id)))throw new Error('Invalid local Work mappings');
+}
+// An existing local file is authoritative and is never overwritten by automatic migration.
+export async function migrateWorkMappings(config:OfficeConfig,file=localConfigFile(config)){
+  const existing=await readLocal(file);if(existing){validateLocal(existing,config);return file;}
+  const workProjects:Record<string,string[]>=Object.create(null);
+  for(const project of config.projects)if(project.workProjectIds?.length&&!Object.hasOwn(workProjects,project.id))workProjects[project.id]=project.workProjectIds;
+  const local={workProjects};validateLocal(local,config);
+  if(JSON.stringify(local)===JSON.stringify(existing)||!Object.keys(workProjects).length)return file;
+  await mkdir(dirname(file),{recursive:true});
+  // Never overwrite an existing file during automatic migration, including a simultaneous first start.
+  if(!existing)try{await writeFile(file,JSON.stringify(local,null,2)+'\n',{flag:'wx',mode:0o600});}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}
+  return file;
+}
+export async function loadOfficeConfig(root:string,file?:string):Promise<OfficeConfig>{
+  const config=JSON.parse(await readFile(join(root,'config/projects.json'),'utf8')) as OfficeConfig;
+  if(!Array.isArray(config.projects)||new Set(config.projects.map(p=>p.id)).size!==config.projects.length||!config.projects.every(p=>/^[a-z0-9_-]+$/.test(p.id)&&isAbsolute(p.root))||config.observer.pollMs<250)throw new Error('Invalid project registry');
+  const privateFile=file||localConfigFile(config);
+  if(config.projects.some(p=>p.workProjectIds?.length))await migrateWorkMappings(config,privateFile);
+  const local=await readLocal(privateFile);if(local)validateLocal(local,config);
+  return {...config,projects:config.projects.map(({workProjectIds,...project})=>({...project,workProjectIds:local&&Object.hasOwn(local.workProjects,project.id)?local.workProjects[project.id]:[]}))};
+}

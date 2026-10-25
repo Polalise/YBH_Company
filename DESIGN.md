@@ -288,6 +288,8 @@ Room placement expresses work purpose separately from observed tool activity and
 
 ### Manual Work Board and Review Connections
 
+Review-connection drafts stay visible across remote edits and deletion. A conflicting edit disables save and offers an explicit reload; deletion offers an explicit discard. History disclosure states how many older entries were omitted by the retention limit. Reuse the existing inline warning and caption styles for these states.
+
 Task records are flat white rows with thin separators and (18px 20px) padding, reduced to (16px) on mobile. They show project, stage, manual state, owner, parent, prerequisites, acceptance criteria, evidence notes, and artifact version with wrapped text. A manual state pill and timestamp preserve provenance. Prerequisite and stale-version notes reuse the amber warning treatment. A four-row production summary groups the manually assigned document, presentation, design, and analysis seats.
 
 Review connections use the same row language, two participant name columns, explicit attendance uncertainty, artifact ID/version, a collapsible manual history, and inline status fields. The add form is a native disclosure. These controls record local user intent; they do not run agents, send messages, or turn review status into observed completion.
