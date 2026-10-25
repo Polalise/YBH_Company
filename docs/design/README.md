@@ -6,6 +6,8 @@
 
 ## 전체 목록
 
+[장소별 상세 시안 52종](details/README.md)에서 13개 대상의 빈 공간·가구·상호작용·상태/가림 최종 선택본 52장과 프롬프트·검토 기록을 확인한다. 수정 전 버전 16장도 함께 보존했다. [완료 검토·파일 검증](details/VERIFICATION.md)과 [다음 구현 준비물](details/COMMON.md)을 함께 확인한다. 아래 18장은 기존 콘셉트 목록이다.
+
 | 구분 | 시안 PNG | 원본 생성 프롬프트 |
 | --- | --- | --- |
 | 캐릭터 | [고양이·강아지·곰·토끼](animal-employees-comparison-v1.png) | [프롬프트](animal-employees-comparison-v1-prompt.txt) |

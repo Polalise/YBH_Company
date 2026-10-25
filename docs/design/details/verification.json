@@ -1,0 +1,13 @@
+{
+  "selectedCount": 52,
+  "expectedCount": 52,
+  "roomCount": 13,
+  "allVersions": 68,
+  "decodedPngCount": 68,
+  "promptsChecked": 68,
+  "localLinksChecked": 204,
+  "referenceHashesChecked": 101,
+  "uniqueFinalHashes": 52,
+  "errors": [],
+  "scope": "File completeness, full PNG decode, dimensions, prompts, content hashes, references, duplicate bytes, selected review records, local Markdown links. Does not prove visual quality, CSS scale, collisions, motion or runtime behavior."
+}
