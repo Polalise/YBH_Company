@@ -3,6 +3,7 @@ import { join,basename } from 'node:path';
 import type { Activity,Observation,Session } from '../shared/contracts.ts';
 import { classify } from './normalize.ts';
 import { commandDetail,fileTarget,webTarget } from './work-detail.ts';
+import { progressText } from './progress.ts';
 
 type Json=Record<string,any>;
 export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number};
@@ -97,7 +98,13 @@ export function normalizeClaude(record:unknown,context:{session:Session;key:stri
       add('start',{kind:'turn.started',activity:'neutral',summary:'요청 처리 시작'});
   }
   if(r.type==='assistant'){
-    const uses=content.filter((b:Json)=>b?.type==='tool_use');
+    const uses=content.filter((b:Json)=>b?.type==='tool_use'&&typeof b.name==='string'&&typeof b.id==='string');
+    // Text accompanying an explicit tool request is user-visible progress.
+    // Final answers and thinking/redacted_thinking blocks remain excluded.
+    if(uses.length&&r.message?.stop_reason!=='end_turn'&&!r.isMeta&&!r.isCompactSummary){
+      const progress=progressText('commentary',content.filter((b:Json)=>b?.type==='text').map((b:Json)=>b.text));
+      if(progress)add('progress',{kind:'agent.progress',activity:'neutral',summary:'공개 진행 설명',progress});
+    }
     uses.forEach((b:Json,i:number)=>{if(typeof b.name!=='string'||typeof b.id!=='string')return;
       const tool=b.name.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100),input=b.input&&typeof b.input==='object'?b.input:{};
       add(`use-${i}`,{kind:'tool.started',tool,toolId:b.id,activity:claudeActivity(tool,input),detail:claudeDetail(tool,input,context.session.checkout),summary:`${tool} 요청`});
