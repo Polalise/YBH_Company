@@ -1,0 +1,321 @@
+{
+  "expected": 20,
+  "jobs": [
+    {
+      "key": "furniture/reading-desk-v1",
+      "kind": "furniture",
+      "object": "reading-desk",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: Rounded honey-oak reading desk, bare tabletop with soft corners and FOUR short square-round tapered wood legs, generous clear legroom, no drawers, no chair or props. View long edge runs down-right, two floor axes +/-30 degrees.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 1.8 by 0.9 employee-height units, height 0.5 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/developer-desk-v1",
+      "kind": "furniture",
+      "object": "developer-desk",
+      "sizeWorld": [
+        1.8,
+        0.9,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: Honey-oak compact developer desk, bare rounded tabletop, two cream-front low drawer pedestals under sides leaving clear central knee space. NO monitor, keyboard, chair or props. Same oak/color/height as reading desk.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 1.8 by 0.9 employee-height units, height 0.5 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/reading-chair-se-v1",
+      "kind": "furniture",
+      "object": "reading-chair-se",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: One cream upholstered compact reading chair, honey-oak legs and frame, low rounded cream back and seat. FRONT 3/4 view, seat faces SCREEN RIGHT (SE). Four short wood legs. No wheels, armrests or person.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.55 by 0.55 employee-height units, height 0.58 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/reading-chair-nw-v1",
+      "kind": "furniture",
+      "object": "reading-chair-nw",
+      "sizeWorld": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: Same cream upholstered compact reading chair with honey-oak legs/frame, low rounded cream back and seat. BACK 3/4 view, seat faces upper-left away from viewer (NW); visible exterior cream backrest and back legs. Four wood legs, no wheels/armrests/person.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.55 by 0.55 employee-height units, height 0.58 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/task-chair-se-v1",
+      "kind": "furniture",
+      "object": "task-chair-se",
+      "sizeWorld": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: One cream upholstered blue-gray task chair, low rounded cream backrest, blue-gray seat cushion, subtle gray five-spoke wheeled base, short cream armrests. FRONT 3/4 facing SCREEN RIGHT SE, seat front visible. No person, no desk.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.65 by 0.65 employee-height units, height 0.65 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/task-chair-nw-v1",
+      "kind": "furniture",
+      "object": "task-chair-nw",
+      "sizeWorld": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: Same cream upholstered blue-gray task chair, low rounded cream backrest, blue-gray seat cushion, gray five-spoke wheeled base and short cream armrests. BACK 3/4 facing upper-left away NW; outer shell of backrest visible. No person/desk.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.65 by 0.65 employee-height units, height 0.65 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/low-bookcase-v1",
+      "kind": "furniture",
+      "object": "low-bookcase",
+      "sizeWorld": [
+        2.4,
+        0.45,
+        0.8
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE low long honey-oak bookcase, two rows of simple cream/sage/bluegray books and binders with plain spines NO text, rounded outer corners, closed sides/back. Low silhouette, clear front faces. Nothing on top, no floor.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 2.4 by 0.45 employee-height units, height 0.8 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/low-cabinet-v1",
+      "kind": "furniture",
+      "object": "low-cabinet",
+      "sizeWorld": [
+        1.5,
+        0.55,
+        0.5
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE low honey-oak storage cabinet with rounded edges, two cream cupboard doors on left, open small cubby with a few plain bluegray binders on right. Clean bare top, no objects/plant. Matches desk wood.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 1.5 by 0.55 employee-height units, height 0.5 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/monitor-v1",
+      "kind": "furniture",
+      "object": "monitor",
+      "sizeWorld": [
+        0.7,
+        0.28,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE modest thin dark bluegray desktop monitor on short simple stand, FRONT screen visible at isometric 3/4 angle facing down-right toward viewer. Abstract gray-blue code line blocks, no words, logos or actual code text. Entire stand included. No desk, keyboard, mouse or cables.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.7 by 0.28 employee-height units, height 0.5 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/keyboard-mouse-v1",
+      "kind": "furniture",
+      "object": "keyboard-mouse",
+      "sizeWorld": [
+        0.7,
+        0.35,
+        0.03
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE workstation input assembly: compact cream keyboard and small cream mouse beside its right edge, with blue-gray thin rectangular desk mat directly underneath. Same isometric perspective; keys simple blank rounded rectangles. No letters, cords, monitor, desk or hands.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.7 by 0.35 employee-height units, height 0.03 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/desk-lamp-v1",
+      "kind": "furniture",
+      "object": "desk-lamp",
+      "sizeWorld": [
+        0.35,
+        0.35,
+        0.5
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE sage green reading desk lamp, rounded dome shade, curved short neck, circular stable base. Modest miniature desk lamp size, soft warm light on shade only. No cast light patch or shadow outside lamp, no power cable, no table.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.35 by 0.35 employee-height units, height 0.5 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/plant-v1",
+      "kind": "furniture",
+      "object": "plant",
+      "sizeWorld": [
+        0.4,
+        0.4,
+        0.6
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE small green rounded-leaf office plant in matte cream round pot, broad simple leaves with subdued greens, compact proportions. No soil spill, saucer shadow, stand or ground.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.4 by 0.4 employee-height units, height 0.6 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/open-book-v1",
+      "kind": "furniture",
+      "object": "open-book",
+      "sizeWorld": [
+        0.55,
+        0.38,
+        0.035
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE open book resting flat, cream pages with several faint neutral gray lines, bluegray cover edges, visible spine. No hands, bookmark, text, table or shadow. Pages form modest open V, not upright.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.55 by 0.38 employee-height units, height 0.035 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/book-stack-v1",
+      "kind": "furniture",
+      "object": "book-stack",
+      "sizeWorld": [
+        0.42,
+        0.32,
+        0.14
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE tidy stack of TWO closed books, blue-gray and sage cloth covers with cream page blocks. Same isometric angle, modest rounded edges. No labels, text, extra stationary or surface.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.42 by 0.32 employee-height units, height 0.14 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/file-folder-v1",
+      "kind": "furniture",
+      "object": "file-folder",
+      "sizeWorld": [
+        0.42,
+        0.32,
+        0.025
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE plain cream paper file folder with small tab, a few offwhite pages inside, closed and resting flat at isometric angle. No label or readable text, no hand/table/shadow.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 0.42 by 0.32 employee-height units, height 0.025 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "furniture/ivory-rug-v1",
+      "kind": "furniture",
+      "object": "ivory-rug",
+      "sizeWorld": [
+        2.7,
+        2,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png",
+        "docs/design/details/02-development/c-interaction-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: ONE flat rounded rectangular ivory rug with only subtle woven matte texture, same isometric floor axes +/-30, long edges match desk orientation. Clean thin fabric edge. No floor under it, no furniture, tassels, heavy ornate pattern or shadow.\nMatch reference room material and camera, render ONLY this object assembly fully isolated, no room walls/background or presentation labels. Full object with generous margin, base/feet near lower 82% of square. Furniture dimensions are proportional design hints, not printed measurements: footprint 2.7 by 2 employee-height units, height 0.01 units. Plain matte surfaces, minimal busy grain. No character parts, no fake cutaway holes."
+    },
+    {
+      "key": "architecture/oak-floor-v1",
+      "kind": "architecture",
+      "module": "floor",
+      "sizeWorld": [
+        4,
+        4,
+        0.01
+      ],
+      "requiresOcclusionSplit": false,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: One flat square oak parquet floor MODULE, simple evenly spaced quiet planks aligned to floor axes. Four sharp clean module edges form an isometric diamond, no raised plinth, no bevel platform, no walls, furniture or text.\nExactly one separate reusable room module on TRANSPARENT alpha. Orthographic camera, wood/cream matching reference, soft upper-left light. No shadow beyond object. Preserve full silhouette and padding. Proportional design footprint 4 by 4 units, height 0.01; no dimension labels."
+    },
+    {
+      "key": "architecture/cream-wall-left-v1",
+      "kind": "architecture",
+      "module": "wall",
+      "sizeWorld": [
+        4,
+        0.12,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: One straight low cream wall MODULE along screen up-right diagonal (left/back wall in room view), honey-oak narrow baseboard, slightly rounded top edge, thin thickness. No floor, corner return, door/window, picture or prop.\nExactly one separate reusable room module on TRANSPARENT alpha. Orthographic camera, wood/cream matching reference, soft upper-left light. No shadow beyond object. Preserve full silhouette and padding. Proportional design footprint 4 by 0.12 units, height 0.9; no dimension labels."
+    },
+    {
+      "key": "architecture/cream-wall-right-v1",
+      "kind": "architecture",
+      "module": "wall",
+      "sizeWorld": [
+        0.12,
+        4,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: One straight low cream wall MODULE along screen down-right diagonal (right/back wall in room view), honey-oak narrow baseboard, slightly rounded top edge, thin thickness. No floor, corner return, door/window, picture or prop.\nExactly one separate reusable room module on TRANSPARENT alpha. Orthographic camera, wood/cream matching reference, soft upper-left light. No shadow beyond object. Preserve full silhouette and padding. Proportional design footprint 0.12 by 4 units, height 0.9; no dimension labels."
+    },
+    {
+      "key": "architecture/oak-doorframe-v1",
+      "kind": "architecture",
+      "module": "door",
+      "sizeWorld": [
+        1.2,
+        0.15,
+        0.9
+      ],
+      "requiresOcclusionSplit": true,
+      "references": [
+        "docs/design/details/01-library/c-interaction-v2.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nAsset: One freestanding low honey-oak OPEN doorway module at isometric angle, two upright posts and short lintel, generous opening about two chibi workers can pass. No door panel, wall, floor, room nameplate or threshold platform.\nExactly one separate reusable room module on TRANSPARENT alpha. Orthographic camera, wood/cream matching reference, soft upper-left light. No shadow beyond object. Preserve full silhouette and padding. Proportional design footprint 1.2 by 0.15 units, height 0.9; no dimension labels."
+    }
+  ]
+}

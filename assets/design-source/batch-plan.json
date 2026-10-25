@@ -1,0 +1,442 @@
+{
+  "batch": "first-two-rooms-v1",
+  "keyPoseTarget": 36,
+  "animationTarget": 96,
+  "animationStatus": "not-generated; key poses first",
+  "common": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.",
+  "jobs": [
+    {
+      "key": "characters/rabbit/idle-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "docs/design/animal-employees-comparison-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nCharacter: ONLY the WHITE RABBIT from the reference (fourth column). Two-heads-tall office worker, round cream-white rabbit head, two long upright ears with quiet peach inner ears, black oval eyes, tiny peach nose, round cream cheeks. Cream short-sleeved collared shirt, blue-gray trousers, small clipped/neck employee ID with simple portrait icon NO text, brown rounded shoes. Character identity and costume must be faithfully preserved.\nPose: idle standing relaxed, both feet fully visible flat on same imaginary ground, hands resting at sides. Front three-quarter view facing SCREEN RIGHT (SE), both eyes and tiny mouth visible. No book or furniture. Head big and body short like reference, do NOT lengthen legs. Center body horizontally, sole contact near 88% of canvas height. Keep camera/elevation fixed for later pose variants."
+    },
+    {
+      "key": "characters/rabbit/idle-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/idle-ne-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-right / NE. Back of round head and torso dominate, ears visible, nose/eyes not visible, no face on back of head.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/idle-nw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "idle",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-left / NW. Back of head and shirt dominate, ears visible, nose/eyes not visible.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/wait-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/wait-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/wait-ne-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-right / NE. Back of round head and torso dominate, ears visible, nose/eyes not visible, no face on back of head.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/wait-nw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "wait",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-left / NW. Back of head and shirt dominate, ears visible, nose/eyes not visible.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/read-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "read",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: SEATED on an invisible chair, hips and knees bent naturally, both shoes visible and resting at imaginary floor. Hold one small open blue-gray book in both hands, look down slightly at pages while face stays readable. No table, chair, stool or other furniture. Keep head and torso scale same as idle reference; do not enlarge whole seated character to fill canvas.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/read-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "read",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: SEATED on an invisible chair, hips and knees bent naturally, both shoes visible and resting at imaginary floor. Hold one small open blue-gray book in both hands, look down slightly at pages while face stays readable. No table, chair, stool or other furniture. Keep head and torso scale same as idle reference; do not enlarge whole seated character to fill canvas.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/type-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "type",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: SEATED on an invisible chair, hips/knees bent, both shoes visible. Both forearms forward at an imaginary desk, relaxed hands hovering in a natural typing pose. No keyboard, monitor, desk, chair or stool (those are separate sprites). Face follows hands with visible eyes. Preserve head size relative to standing identity; short legs.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/type-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "type",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: SEATED on an invisible chair, hips/knees bent, both shoes visible. Both forearms forward at an imaginary desk, relaxed hands hovering in a natural typing pose. No keyboard, monitor, desk, chair or stool (those are separate sprites). Face follows hands with visible eyes. Preserve head size relative to standing identity; short legs.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/reach-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "reach",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: STANDING with both feet on ground, one hand extends forward/up a modest distance toward an imaginary low shelf, other hand at side. No shelf or prop. Face and hand visible, no stretched tall anatomy. Preserve head size and costume.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/reach-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "reach",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: STANDING with both feet on ground, one hand extends forward/up a modest distance toward an imaginary low shelf, other hand at side. No shelf or prop. Face and hand visible, no stretched tall anatomy. Preserve head size and costume.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/note-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "note",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: STANDING with both feet visible, one hand supports a small blue-gray clipboard/notebook at chest/belly height, the other holds a small pencil making a note. Readable face and hands, no table or chair. No written letters, only a few neutral page strokes.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/note-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "note",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: STANDING with both feet visible, one hand supports a small blue-gray clipboard/notebook at chest/belly height, the other holds a small pencil making a note. Readable face and hands, no table or chair. No written letters, only a few neutral page strokes.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/input-se-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "input",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: STANDING with one hand raised to shoulder height in a calm request gesture, other hand down at side, open awake eyes, both feet visible. No speech balloon or status icon. Preserve compact proportions.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/rabbit/input-sw-v1",
+      "kind": "character",
+      "species": "rabbit",
+      "action": "input",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY the white rabbit from reference. Round cream-white head, long upright ears with peach inner ears, black oval eyes, peach tiny nose, no whisker lines. Two-heads-tall with short limbs.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: STANDING with one hand raised to shoulder height in a calm request gesture, other hand down at side, open awake eyes, both feet visible. No speech balloon or status icon. Preserve compact proportions.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/idle-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "docs/design/animal-employees-comparison-v1.png",
+        "assets/design-source/characters/rabbit/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/idle-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/idle-ne-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-right / NE. Back of round head and torso dominate, ears visible, nose/eyes not visible, no face on back of head.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/idle-nw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "idle",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-left / NW. Back of head and shirt dominate, ears visible, nose/eyes not visible.\nPose: Idle STANDING on both feet, short relaxed arms at sides, neutral awake expression. No props.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/wait-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/wait-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/wait-ne-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "ne",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-right / NE. Back of round head and torso dominate, ears visible, nose/eyes not visible, no face on back of head.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/wait-nw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "wait",
+      "direction": "nw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: BACK three-quarter view facing away toward upper-left / NW. Back of head and shirt dominate, ears visible, nose/eyes not visible.\nPose: Explicit waiting STANDING still, hands gently folded together at lower belly; back views show upper arms folded forward and hands naturally hidden. Both shoes still on imaginary ground. Awake; no hourglass or status symbol.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/read-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "read",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: SEATED on an invisible chair, hips and knees bent naturally, both shoes visible and resting at imaginary floor. Hold one small open blue-gray book in both hands, look down slightly at pages while face stays readable. No table, chair, stool or other furniture. Keep head and torso scale same as idle reference; do not enlarge whole seated character to fill canvas.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/read-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "read",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: SEATED on an invisible chair, hips and knees bent naturally, both shoes visible and resting at imaginary floor. Hold one small open blue-gray book in both hands, look down slightly at pages while face stays readable. No table, chair, stool or other furniture. Keep head and torso scale same as idle reference; do not enlarge whole seated character to fill canvas.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/type-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "type",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: SEATED on an invisible chair, hips/knees bent, both shoes visible. Both forearms forward at an imaginary desk, relaxed hands hovering in a natural typing pose. No keyboard, monitor, desk, chair or stool (those are separate sprites). Face follows hands with visible eyes. Preserve head size relative to standing identity; short legs.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/type-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "type",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: SEATED on an invisible chair, hips/knees bent, both shoes visible. Both forearms forward at an imaginary desk, relaxed hands hovering in a natural typing pose. No keyboard, monitor, desk, chair or stool (those are separate sprites). Face follows hands with visible eyes. Preserve head size relative to standing identity; short legs.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/reach-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "reach",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: STANDING with both feet on ground, one hand extends forward/up a modest distance toward an imaginary low shelf, other hand at side. No shelf or prop. Face and hand visible, no stretched tall anatomy. Preserve head size and costume.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/reach-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "reach",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: STANDING with both feet on ground, one hand extends forward/up a modest distance toward an imaginary low shelf, other hand at side. No shelf or prop. Face and hand visible, no stretched tall anatomy. Preserve head size and costume.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/note-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "note",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: STANDING with both feet visible, one hand supports a small blue-gray clipboard/notebook at chest/belly height, the other holds a small pencil making a note. Readable face and hands, no table or chair. No written letters, only a few neutral page strokes.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/note-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "note",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: STANDING with both feet visible, one hand supports a small blue-gray clipboard/notebook at chest/belly height, the other holds a small pencil making a note. Readable face and hands, no table or chair. No written letters, only a few neutral page strokes.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/input-se-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "input",
+      "direction": "se",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN RIGHT / SE. Both eyes/nose/mouth visible.\nPose: STANDING with one hand raised to shoulder height in a calm request gesture, other hand down at side, open awake eyes, both feet visible. No speech balloon or status icon. Preserve compact proportions.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    },
+    {
+      "key": "characters/bear/input-sw-v1",
+      "kind": "character",
+      "species": "bear",
+      "action": "input",
+      "direction": "sw",
+      "frame": 0,
+      "references": [
+        "assets/design-source/characters/bear/idle-se-v1.png"
+      ],
+      "prompt": "Use case: stylized-concept. Production-ready isolated 2.5D sprite for YBH WORKS miniature office, not a presentation board. TRUE TRANSPARENT alpha background. Fixed orthographic isometric camera looking down with floor axes +/-30 degrees. Soft light from upper-left. Warm matte softly shaded broad rounded forms, simplified fuzzy toy-like animal surfaces matching reference, no realistic hair strands, no black outlines, neon or gloss. Exactly one specified asset, full subject within square canvas, generous transparent padding on every side. No text, numbers, captions, border, watermark, floor, platform, cast shadow, contact-shadow blob, pedestal, gradient, extra props or extra characters. Clean usable alpha edges. Referenced images give identity/style ONLY, never reproduce their panels or backgrounds.\nIdentity: ONLY a round brown bear employee matching the THIRD column of original comparison. Rounded brown head, two small ROUND ears, cream oval muzzle, black oval eyes and tiny dark nose. No pointed ears, no long snout, no stripes, no rabbit ears. Same two-heads-tall proportions as rabbit.\nWardrobe LOCK: cream short-sleeved collared shirt, blue-gray trousers, simple portrait employee ID on dark neck clip/lanyard, brown shoes. Reference 1 is identity, not requested pose. If reference 2 present, it is proportions/material style only. No different species.\nView: Front three-quarter, facing SCREEN LEFT / SW. Both eyes/nose/mouth visible. Do not mirror text; ID has no text.\nPose: STANDING with one hand raised to shoulder height in a calm request gesture, other hand down at side, open awake eyes, both feet visible. No speech balloon or status icon. Preserve compact proportions.\nFull-body portrait with identical imaginary ground, center of pelvis horizontally centered, shoes near 88% canvas height, transparent padding around ears, feet and extended hand. Do not crop any extremity. Preserve matching head/body and clothing geometry, orthographic elevated camera; this is ONE key pose, not a collage, strip or sheet."
+    }
+  ]
+}

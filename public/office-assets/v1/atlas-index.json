@@ -1,0 +1,1119 @@
+{
+  "version": "first-two-rooms-v1",
+  "maxPagePx": 2048,
+  "padding": 2,
+  "trim": false,
+  "rotation": false,
+  "pages": [
+    {
+      "file": "public/office-assets/v1/atlases/architecture-1x.json",
+      "image": "public/office-assets/v1/atlases/architecture-1x.png",
+      "resolution": "1x",
+      "width": 774,
+      "height": 774,
+      "bytes": 236789,
+      "decodedBytes": 2396304,
+      "sha256": "80522a9f56cdadf7f482f076e48f01251a58a2950dee8d5b30b498f20c4daade"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/architecture-2x.json",
+      "image": "public/office-assets/v1/atlases/architecture-2x.png",
+      "resolution": "2x",
+      "width": 1542,
+      "height": 1542,
+      "bytes": 908339,
+      "decodedBytes": 9511056,
+      "sha256": "d1974860e91fb4bc167df2e1e8bb0e1209aee6c6a39a8c06431c014b6ba33796"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/bear-1x.json",
+      "image": "public/office-assets/v1/atlases/bear-1x.png",
+      "resolution": "1x",
+      "width": 652,
+      "height": 522,
+      "bytes": 159421,
+      "decodedBytes": 1361376,
+      "sha256": "98fee9674fd3b8808715b85bf41ba079150d1bebaae229ffcf60bb8fb8d1e3aa"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/bear-2x.json",
+      "image": "public/office-assets/v1/atlases/bear-2x.png",
+      "resolution": "2x",
+      "width": 1292,
+      "height": 1034,
+      "bytes": 528877,
+      "decodedBytes": 5343712,
+      "sha256": "aa7ddf6dd6d8c7d77e22b07387a903e67c36a04d239a7fd92b65480dcebdf7be"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/furniture-1x.json",
+      "image": "public/office-assets/v1/atlases/furniture-1x.png",
+      "resolution": "1x",
+      "width": 1292,
+      "height": 1290,
+      "bytes": 247473,
+      "decodedBytes": 6666720,
+      "sha256": "3e8bd8ccf85c22d15bad4ecd603e1ad631742adf79646e0db186c964647e85b3"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/furniture-2x-0.json",
+      "image": "public/office-assets/v1/atlases/furniture-2x-0.png",
+      "resolution": "2x",
+      "width": 1544,
+      "height": 1544,
+      "bytes": 370185,
+      "decodedBytes": 9535744,
+      "sha256": "7354a9dd2ff2bb90d6944401081c9c04b5ae3ecb4f7fa86907e7c08e3889b17b"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/furniture-2x-1.json",
+      "image": "public/office-assets/v1/atlases/furniture-2x-1.png",
+      "resolution": "2x",
+      "width": 1544,
+      "height": 1544,
+      "bytes": 458496,
+      "decodedBytes": 9535744,
+      "sha256": "8df0b377d042590cecf139bf32ed13226d9bcf5ed5111e83a99dcf89203ac317"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/furniture-2x-2.json",
+      "image": "public/office-assets/v1/atlases/furniture-2x-2.png",
+      "resolution": "2x",
+      "width": 1544,
+      "height": 1544,
+      "bytes": 34473,
+      "decodedBytes": 9535744,
+      "sha256": "23a4031ce159d764113f3423c5d33f5f368b4b8fa1c0bbd983b98b8a08654f2b"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/rabbit-1x.json",
+      "image": "public/office-assets/v1/atlases/rabbit-1x.png",
+      "resolution": "1x",
+      "width": 652,
+      "height": 522,
+      "bytes": 170949,
+      "decodedBytes": 1361376,
+      "sha256": "3730b0164fc62859a96960aa74a36acc4483c7fa3139ca1c1bca7ab9408f53f2"
+    },
+    {
+      "file": "public/office-assets/v1/atlases/rabbit-2x.json",
+      "image": "public/office-assets/v1/atlases/rabbit-2x.png",
+      "resolution": "2x",
+      "width": 1292,
+      "height": 1034,
+      "bytes": 556079,
+      "decodedBytes": 5343712,
+      "sha256": "23d395d1cd6a535a94d2d6a3cfdb48ec16dc10c6f1ecde6f5865d7d4e126aa62"
+    }
+  ],
+  "assets": {
+    "architecture/oak-floor-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/architecture-1x.json",
+        "frame": "architecture--oak-floor-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/architecture-2x.json",
+        "frame": "architecture--oak-floor-v1.png",
+        "pivot": [
+          512,
+          896
+        ]
+      }
+    },
+    "architecture/oak-doorframe-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/architecture-1x.json",
+        "frame": "architecture--oak-doorframe-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/architecture-2x.json",
+        "frame": "architecture--oak-doorframe-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "architecture/cream-wall-right-v2": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/architecture-1x.json",
+        "frame": "architecture--cream-wall-right-v2.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/architecture-2x.json",
+        "frame": "architecture--cream-wall-right-v2.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "architecture/cream-wall-left-v2": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/architecture-1x.json",
+        "frame": "architecture--cream-wall-left-v2.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/architecture-2x.json",
+        "frame": "architecture--cream-wall-left-v2.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "characters/bear/wait-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--wait-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--wait-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/wait-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--wait-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--wait-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/wait-nw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--wait-nw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--wait-nw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/wait-ne-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--wait-ne-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--wait-ne-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/type-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--type-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--type-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/type-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--type-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--type-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/read-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--read-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--read-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/read-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--read-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--read-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/reach-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--reach-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--reach-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/reach-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--reach-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--reach-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/note-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--note-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--note-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/note-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--note-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--note-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/input-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--input-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--input-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/input-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--input-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--input-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/idle-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--idle-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--idle-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/idle-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--idle-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--idle-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/idle-nw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--idle-nw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--idle-nw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/idle-ne-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/bear-1x.json",
+        "frame": "characters--bear--idle-ne-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/bear-2x.json",
+        "frame": "characters--bear--idle-ne-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "furniture/task-chair-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--task-chair-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--task-chair-se-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/task-chair-nw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--task-chair-nw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--task-chair-nw-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/reading-desk-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--reading-desk-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--reading-desk-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/reading-chair-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--reading-chair-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--reading-chair-se-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/reading-chair-nw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--reading-chair-nw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--reading-chair-nw-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/plant-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--plant-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--plant-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/open-book-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--open-book-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--open-book-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/monitor-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--monitor-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--monitor-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/low-cabinet-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--low-cabinet-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-0.json",
+        "frame": "furniture--low-cabinet-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/low-bookcase-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--low-bookcase-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-1.json",
+        "frame": "furniture--low-bookcase-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/keyboard-mouse-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--keyboard-mouse-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-1.json",
+        "frame": "furniture--keyboard-mouse-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/ivory-rug-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--ivory-rug-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-1.json",
+        "frame": "furniture--ivory-rug-v1.png",
+        "pivot": [
+          512,
+          896
+        ]
+      }
+    },
+    "furniture/file-folder-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--file-folder-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-1.json",
+        "frame": "furniture--file-folder-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/developer-desk-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--developer-desk-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-1.json",
+        "frame": "furniture--developer-desk-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/desk-lamp-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--desk-lamp-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-2.json",
+        "frame": "furniture--desk-lamp-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/book-stack-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/furniture-1x.json",
+        "frame": "furniture--book-stack-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/furniture-2x-2.json",
+        "frame": "furniture--book-stack-v1.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "characters/rabbit/wait-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--wait-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--wait-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/wait-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--wait-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--wait-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/wait-nw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--wait-nw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--wait-nw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/wait-ne-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--wait-ne-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--wait-ne-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/type-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--type-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--type-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/type-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--type-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--type-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/read-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--read-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--read-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/read-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--read-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--read-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/reach-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--reach-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--reach-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/reach-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--reach-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--reach-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/note-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--note-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--note-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/note-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--note-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--note-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/input-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--input-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--input-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/input-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--input-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--input-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/idle-sw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--idle-sw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--idle-sw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/idle-se-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--idle-se-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--idle-se-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/idle-nw-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--idle-nw-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--idle-nw-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/idle-ne-v1": {
+      "1x": {
+        "page": "public/office-assets/v1/atlases/rabbit-1x.json",
+        "frame": "characters--rabbit--idle-ne-v1.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "page": "public/office-assets/v1/atlases/rabbit-2x.json",
+        "frame": "characters--rabbit--idle-ne-v1.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    }
+  }
+}

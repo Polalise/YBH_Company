@@ -1,0 +1,559 @@
+{
+  "characters/rabbit/idle-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/rabbit/idle-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/rabbit/idle-ne-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/rabbit/idle-nw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/bear/idle-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/bear/idle-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앞쪽 3/4 얼굴·양손·신발과 공통 복장을 확인했다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/bear/idle-ne-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/bear/idle-nw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "뒤쪽 3/4 머리·옷·신발을 확인했고 뒤통수에 얼굴이 없다.",
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다.",
+    "remaining": [
+      "실제 앱의 발 접점·가림·입력 판정은 미검증.",
+      "서로 다른 생성 이미지이므로 회전 보간이나 연속 애니메이션으로 확정하지 않는다."
+    ]
+  },
+  "characters/rabbit/wait-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앞에서 손을 모은 정지 자세, 두 발과 얼굴을 확인했다.",
+    "remaining": [
+      "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/wait-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앞에서 손을 모은 정지 자세, 두 발과 얼굴을 확인했다.",
+    "remaining": [
+      "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/wait-ne-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "뒤에서 팔을 앞으로 모으고 손이 자연스럽게 가려진 자세와 뒤통수를 확인했다.",
+    "remaining": [
+      "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/wait-nw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "뒤에서 팔을 앞으로 모으고 손이 자연스럽게 가려진 자세와 뒤통수를 확인했다.",
+    "remaining": [
+      "뒤쪽 대기와 기본 정지의 차이는 작으므로 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/wait-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "곰의 공통 복장과 얼굴, 손을 모은 대기 자세, 두 신발을 확인했다.",
+    "remaining": [
+      "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/wait-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "곰의 공통 복장과 얼굴, 손을 모은 대기 자세, 두 신발을 확인했다.",
+    "remaining": [
+      "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/wait-ne-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "곰의 뒤통수·옷과 앞으로 모은 팔, 두 신발을 확인했다.",
+    "remaining": [
+      "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/wait-nw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "곰의 뒤통수·옷과 앞으로 모은 팔, 두 신발을 확인했다.",
+    "remaining": [
+      "뒤쪽 자세만으로 대기를 판정하지 않고 명시적 상태 문구·아이콘과 함께 사용한다.",
+      "실제 배치용 앵커·연속 프레임은 별도 검토한다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/read-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/read-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/type-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/type-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/read-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/read-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·펼친 책·양손·신발·공통 복장을 확인했다. 의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/type-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/type-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "앉은 자세·앞으로 뻗은 양손·신발·공통 복장을 확인했다. 키보드·책상·의자는 포함하지 않았다.",
+    "remaining": [
+      "손과 가구의 접점·좌석 높이·가림층은 실제 합성에서 조정한다.",
+      "독립 생성한 정적 키 포즈이며 연속 애니메이션이 아니다."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/reach-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "한 손을 앞으로 뻗은 전신과 빈 손을 확인했다.",
+    "remaining": [
+      "책장 높이와 손 접점 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/reach-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/note-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "클립보드·연필을 든 양손, 전신·공통 복장을 확인했다. 종이에 문자 대신 선만 있다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/note-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "클립보드·연필을 든 양손, 전신·공통 복장을 확인했다. 종이에 문자 대신 선만 있다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/input-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/rabbit/input-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/reach-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/reach-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면에서 책장 접근과 입력 요청은 상태 텍스트와 함께 구분한다.",
+      "접점·가림과 연속 애니메이션은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/note-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "클립보드·연필을 든 양손과 전신·공통 복장을 확인했다. 종이에 글자 대신 선이 있다.",
+    "remaining": [
+      "작은 화면의 상태는 텍스트로 함께 설명한다.",
+      "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/note-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "클립보드·연필을 든 양손과 전신·공통 복장을 확인했다. 종이에 글자 대신 선이 있다.",
+    "remaining": [
+      "작은 화면의 상태는 텍스트로 함께 설명한다.",
+      "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/input-se-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신·얼굴과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면의 상태는 텍스트로 함께 설명한다.",
+      "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "characters/bear/input-sw-v1": {
+    "inspected": true,
+    "acceptedAsKeyPose": true,
+    "observed": "빈 손 하나를 든 전신·얼굴과 공통 복장을 확인했다.",
+    "remaining": [
+      "작은 화면의 상태는 텍스트로 함께 설명한다.",
+      "독립 생성한 정적 키 포즈이며 실제 손 접점과 가림은 미검증."
+    ],
+    "smallView": "64/48 CSS px 크기의 밝은 체크·어두운 배경에서 전신과 종·앞뒤 방향을 확인했다. 자세만으로 업무 상태를 판정하지 않는다."
+  },
+  "furniture/reading-desk-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "둥근 오크 상판·다리·빈 작업 면을 확인했다. 뒤쪽 다리 하나는 상판에 가려진다. 바닥·소품은 없다.",
+    "remaining": [
+      "상판·앞 다리 가림층 분리와 좌석 접점 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/developer-desk-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "오크 상판·양쪽 크림 서랍·중앙 무릎 공간·빈 작업 면을 확인했다.",
+    "remaining": [
+      "상판·앞 서랍 가림층 분리와 좌석 접점 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/reading-chair-se-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "크림 좌판·등받이와 오크 프레임의 앞쪽 3/4 방향을 확인했다.",
+    "remaining": [
+      "앉은 직원과의 좌석 높이·가림 분리 필요.",
+      "동일 3D 모델의 회전 렌더가 아니므로 정확한 형태 연속성은 미검증."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/reading-chair-nw-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "같은 크림·오크 의자의 뒤쪽 등받이와 좌판이 보이는 방향을 확인했다.",
+    "remaining": [
+      "앉은 직원과의 좌석 높이·가림 분리 필요.",
+      "동일 3D 모델의 회전 렌더가 아니므로 정확한 형태 연속성은 미검증."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/task-chair-se-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "크림 등받이·팔걸이·청회색 좌판·다섯 갈래 바퀴 받침을 앞쪽 방향에서 확인했다.",
+    "remaining": [
+      "좌석·팔걸이와 캐릭터의 가림 분리·접점 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/task-chair-nw-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "크림 등받이·팔걸이·청회색 좌판·다섯 갈래 바퀴 받침을 뒤쪽 방향에서 확인했다.",
+    "remaining": [
+      "좌석·팔걸이와 캐릭터의 가림 분리·접점 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/low-bookcase-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "오크 낮은 책장·2단 책/바인더·빈 상판과 글자 없는 책등을 확인했다.",
+    "remaining": [
+      "직원 앞을 가리는 영역 분리와 손 접점 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/low-cabinet-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "크림 문 2개·바인더 칸·빈 오크 상판을 확인했다.",
+    "remaining": [
+      "풋프린트·가림 경계 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/monitor-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "청회색 프레임·전체 받침·글자 대신 추상 선/점 화면을 확인했다.",
+    "remaining": [
+      "책상 높이와 사용자/화면 방향을 실제 배치에서 맞춘다."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/keyboard-mouse-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "글자 없는 크림 키보드·마우스와 청회색 매트 한 묶음을 확인했다.",
+    "remaining": [
+      "타이핑 손·상판 높이와 배치 방향 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/desk-lamp-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "세이지 색 둥근 갓·곡선 목·원형 받침과 외부 빛 패치 없는 단독 램프를 확인했다.",
+    "remaining": [
+      "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/plant-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "넓은 초록 잎·크림 화분과 바닥 없는 전체 실루엣을 확인했다.",
+    "remaining": [
+      "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/open-book-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "펼친 크림 페이지·청회색 표지와 글자 대신 회색 선을 확인했다.",
+    "remaining": [
+      "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/book-stack-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "세이지·청회색 닫힌 책 두 권과 크림 페이지 단면을 확인했다.",
+    "remaining": [
+      "책상/바닥의 실제 위치·방향·앵커 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/file-folder-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "탭이 있는 크림 폴더와 내부 페이지, 글자 없는 표면을 확인했다.",
+    "remaining": [
+      "상판 위치와 앵커 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "furniture/ivory-rug-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "얇고 둥근 직사각형 아이보리 러그·작은 직조 무늬·바닥 없는 투명 외곽을 확인했다.",
+    "remaining": [
+      "바닥의 투영 축과 위치를 실제 장면에서 맞춘다."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "architecture/oak-floor-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "오크 널판 모듈·다이아몬드 외곽과 투명 배경을 확인했다. 얇은 앞면 단면이 남아 있다.",
+    "remaining": [
+      "이음매 없는 반복 타일은 아니다. 모듈 연결 시 단면/경계와 투영 축을 보정한다."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "architecture/cream-wall-left-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": false,
+    "observed": "벽 바깥에 넓은 빛 번짐이 남았다. 두 벽의 방향도 같아 선택에서 제외했다.",
+    "remaining": [
+      "원본 이력으로만 보존하며 배포 카탈로그·내보내기에서 제외한다."
+    ]
+  },
+  "architecture/cream-wall-right-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": false,
+    "observed": "벽 바깥에 넓은 빛 번짐이 남았다. 두 벽의 방향도 같아 선택에서 제외했다.",
+    "remaining": [
+      "원본 이력으로만 보존하며 배포 카탈로그·내보내기에서 제외한다."
+    ]
+  },
+  "architecture/cream-wall-left-v2": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "위쪽 오른쪽으로 올라가는 벽과 오크 걸레받이를 확인했다. v1의 넓은 빛 번짐이 사라졌다.",
+    "remaining": [
+      "벽 이음매·높이와 가림 영역 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "architecture/oak-doorframe-v1": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "두 오크 기둥·상부 보·투명한 출입구를 확인했다. 기둥에 크림 장식 면이 있다.",
+    "remaining": [
+      "통과 폭·충돌 영역·직원과의 가림 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  },
+  "architecture/cream-wall-right-v2": {
+    "inspected": true,
+    "acceptedAsObjectCandidate": true,
+    "observed": "위쪽 왼쪽에서 아래쪽 오른쪽으로 내려가는 벽과 오크 걸레받이를 확인했다. 왼쪽 벽과 반대 축이고 넓은 빛 번짐이 없다.",
+    "remaining": [
+      "벽 이음매·높이와 가림 영역 보정 필요."
+    ],
+    "smallView": "1u 64/48 CSS px의 밝은 체크·어두운 배경에서 전체 실루엣과 방향을 검토했다. 작은 책/폴더는 세부 선보다 외곽·색으로 구분한다."
+  }
+}
