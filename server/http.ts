@@ -8,7 +8,11 @@ export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServ
 
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return ()=>{try{
-    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.sessions.map(s=>[s.id,s.title,s.lastEventAt]),current.observer.work,current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last)return;last=signature;const body=JSON.stringify(current);for(const res of clients){if(res.writableLength>1024*1024){res.destroy();clients.delete(res);continue;}res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
+    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.sessions.map(s=>[s.id,s.title,s.lastEventAt]),current.observer.work,current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last)return;
+    const body=JSON.stringify(current);
+    for(const res of clients){try{if(res.writableLength>1024*1024){clients.delete(res);res.destroy();continue;}res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
+      catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
+    last=signature;
   }catch(error){console.error('[office] broadcast failed',error);}};
 }
 

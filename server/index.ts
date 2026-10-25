@@ -23,5 +23,5 @@ await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.li
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);
 await collector.start();
 // The store closes only after any in-flight poll has finished with it.
-async function shutdown(){await collector.stop();for(const res of clients)res.end();await vite?.close();server.close();store.close();}
+async function shutdown(){await collector.stop();for(const res of clients)res.end();await vite?.close();server.close();server.closeAllConnections();store.close();}
 process.once('SIGINT',()=>void shutdown());process.once('SIGTERM',()=>void shutdown());
