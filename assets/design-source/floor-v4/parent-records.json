@@ -1,0 +1,18 @@
+[
+  {
+    "id": "wall-axis-ne-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a1739b-6a57-7b43-8418-0414b3d9a415/exec-9defb6e0-6851-436e-980f-7254a6439fd6.png",
+    "observed": "오크 걸레받이를 가진 크림 직선 벽. 우상향 축과 열린 양 끝을 확인했다. 넓은 반투명 번짐이 남아 있다.",
+    "remaining": [
+      "외곽 번짐 제거",
+      "끝단 연결·높이·피벗 보정",
+      "합성 장면의 빛 일치 검토"
+    ],
+    "retry": {
+      "generatedPath": "C:/Users/user/.codex/generated_images/01a1739b-6a57-7b43-8418-0414b3d9a415/exec-0532fc83-d625-42e4-87f9-d003adc6e502.png",
+      "prompt": "Use case: background-extraction. Edit the supplied wall sprite ONLY to remove the broad diffuse cream/brown glow and ALL cast shadow OUTSIDE the physical wall and oak skirting silhouette. Preserve the wall pixels, shape, camera, texture, light, scale, and entire composition exactly. Make every background pixel beyond a tiny antialiased silhouette edge fully transparent (alpha zero). Do not render black or white behind it. No replacement floor, no ambient haze, no shadows outside object, no new objects, no labels. This is a compositing sprite whose outside region must have genuine clean alpha.",
+      "disposition": "rejected",
+      "reason": "배경 추출 수정 후에도 넓은 번짐이 시각적으로 남았다. 동일 원인 재시도 중단."
+    }
+  }
+]

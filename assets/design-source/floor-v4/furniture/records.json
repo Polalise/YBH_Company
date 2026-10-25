@@ -1,0 +1,50 @@
+[
+  {
+    "id": "central-round-table-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173cb-649a-7660-8ac9-fe5552cd0e61/exec-5fcdbe58-9c72-4b12-b0c4-2e72abf3ba2c.png",
+    "prompt": "Use case: stylized-concept. Production asset: ONE single round honey-oak meeting table sprite isolated on genuinely transparent background, no contact shadow or ground. Input image is STYLE REFERENCE ONLY for warm miniature YBH Works office. Fixed orthographic isometric camera, floor axes +/-30 degrees, soft matte clay-like beveled forms, honey oak wood subtle grain, upper-left soft lighting. Subject: bare round tabletop with thick softly rounded edge, short stout central pedestal and stable compact base. Intended proportions tabletop diameter 2 world units, tabletop height .5u, rounded miniature furniture. Show entire table including its base, comfortably centered with transparent padding. NO chairs, NO props, NO plant, NO rug, NO floor or walls, NO text, NO people, NO glow, NO halo, NO scene or asset sheet. Only one independent reusable furniture object. Preserve alpha transparency, naturally clean silhouette.",
+    "observed": "단독 오크 원형 상판·짧은 중앙 받침·원형 하부를 확인했다. 의자·소품·바닥은 포함하지 않는다. 외곽에 넓은 황갈색 확산 후광이 남았다.",
+    "remaining": [
+      "candidate, not runtime-ready: 외곽 확산 후광 제거 필요. v2 단일 편집에서도 해소되지 않아 추가 재시도 중단.",
+      "제안 치수의 실측·바닥 앵커·좌석/손 접점은 미검증.",
+      "책상 앞판·상판 가림층은 분리 제작하지 않았다."
+    ]
+  },
+  {
+    "id": "meeting-chair-front-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173cb-649a-7660-8ac9-fe5552cd0e61/exec-48310402-c658-4f38-bc9e-27badda4e88d.png",
+    "prompt": "Use case: stylized-concept. Create ONE production sprite of a single rounded upholstered miniature meeting chair, on true transparent alpha background, isolated no ground/contact shadow. Supplied office concept is STYLE REFERENCE only: YBH Works warm matte honey oak, cream and muted sage, softly beveled miniature furniture, soft light upper left, no outlines. Fixed orthographic isometric view floor axes +/-30 degrees, camera above front. Chair facing screen lower-right towards viewer: show open cream seat cushion, rounded cream back cushion with muted sage upholstery on outer back, four short sturdy honey oak legs. Rounded comfortable chair with small armrests, seat height .28 world units, total height .55u, width .45u, consistent chibi employee furniture scale. Entire chair visible centered with generous transparency. NO table, no floor, no walls, no people, no plant, no extra objects, no lettering, no labels, no glow or halo. One isolated reusable chair, not scene or variants sheet.",
+    "observed": "크림 방석/등 쿠션, 세이지 외장, 오크 다리, 앞쪽 좌면과 양 팔걸이를 확인했다. 단독 의자이며 넓은 후광은 눈에 띄지 않는다.",
+    "remaining": [
+      "candidate, not runtime-ready: 가장자리 미세 밝은 테두리와 배경 합성 검토 필요.",
+      "제안 치수·앵커·착석/손 접점·48~64 CSS px 축소는 미검증.",
+      "등받이·팔걸이 전경층은 분리하지 않았다."
+    ]
+  },
+  {
+    "id": "meeting-chair-back-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173cb-649a-7660-8ac9-fe5552cd0e61/exec-bc391094-b6e2-4215-bdd8-8f909c69c570.png",
+    "prompt": "Use case: stylized-concept. Create ONE production sprite of a single miniature meeting chair on genuinely transparent alpha background. Image 1 is the exact chair design reference: preserve its rounded cream upholstery, muted sage outer back and sides, low padded armrests, honey-oak frame and four short thick tapered legs. Image 2 is office style reference only. Change the viewing orientation to show the SAME chair from BEHIND, chair facing screen upper-left away from camera (opposite to image1). Show rear sage backrest panel and rear oak legs; visible little of cream seat along side, no human. Fixed orthographic isometric, floor axes +/-30 degrees, soft upper-left light unchanged. Seat height .28u total height .55u width .45u as proposed scale. Whole chair centered isolated with generous alpha padding, no shadow under or around object, NO floor/walls/table/props/text/labels/people. No glow or halo. One independent sprite not a scene.",
+    "references": [
+      "meeting-chair-front-v1.png",
+      "../../../../docs/design/details/13-floor-layout/c-interaction-v2.png"
+    ],
+    "observed": "앞모습 의자와 대응하는 세이지 등판·크림 팔걸이·오크 다리의 뒷모습을 확인했다. 다른 가구나 바닥은 없다.",
+    "remaining": [
+      "candidate, not runtime-ready: 가장자리 미세 밝은 테두리와 배경 합성 검토 필요.",
+      "전후 독립 생성물이므로 정확한 리그·치수·픽셀 일치는 보장하지 않는다.",
+      "앵커·착석 접점·등받이 전경층 분리는 미완료."
+    ]
+  },
+  {
+    "id": "long-workbench-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173cb-649a-7660-8ac9-fe5552cd0e61/exec-a299f9fa-bd3c-43d3-9405-ee383b8780e5.png",
+    "prompt": "Use case: stylized-concept. Create ONE reusable production sprite: a bare long three-person communal office workbench, isolated on genuine transparent alpha, absolutely no floor or ground shadow. Input image is STYLE REFERENCE ONLY for YBH Works warm miniature office. Fixed orthographic isometric camera with floor axes +/-30 degrees, long table axis screen lower-left to upper-right. Honey oak tabletop with subtle fine grain, soft matte bevels and rounded corners, simple sturdy honey oak trestle legs at ends with central support unobtrusive. Intended dimensions 3 world units long .9u deep .5u tall. Bare empty working surface. Entire table and feet visible, generously centered and padded. NO computers, monitors, keyboards, chairs, people, plants, papers, floor, walls, room, labels, text. No glow, no drop shadow, no dark outlines, no photorealistic gloss. Standalone furniture sprite matching rounded warm miniature reference.",
+    "observed": "긴 빈 오크 상판과 양끝·중앙 지지 구조를 확인했다. 모니터·의자·소품이 없어 별도 배치가 가능하다. 넓은 황갈색 후광이 남았다.",
+    "remaining": [
+      "candidate, not runtime-ready: 외곽 확산 후광 제거 필요. 동일 문제 반복 방지를 위해 추가 편집 중단.",
+      "제안 길이/깊이/높이 실측·다인용 좌석 접근·바닥 앵커는 미검증.",
+      "상판·다리·전경 가림층은 분리하지 않았다."
+    ]
+  }
+]

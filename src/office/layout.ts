@@ -1,5 +1,6 @@
 import type {Point,Rect} from './geometry.ts';
 import {isRoomView,roomPosition,roomSlots,type FloorRoomId} from './world.ts';
+import {overviewOrigins,floorRoomSize,wallFootprints,centralSeats,centralTableObstacle,floorEntrance} from './floor-plan.ts';
 
 export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw'};
 export const serverStations:Station[]=[
@@ -16,12 +17,19 @@ export type SceneLayout={key:string;rooms:PlacedRoom[];bounds:Rect;obstacles:Rec
 // Local geometry is shared by the overview, purpose view and room focus.
 // A view moves the room, never scales its furniture or changes its stations.
 export function stationsFor(room:string):Station[]{
+  if(room==='meeting')return centralSeats.map((s,i)=>({...s,x:s.x+(i===2 ? .25 : i===3 ? -1.25 : 0),y:s.y+(i===3 ? .25 : i===2 ? -1.25 : 0),id:'place-'+i,label:i<2?'공동 테이블 '+(i+1):'자료 확인 '+(i-1),pose:i<2?'type':'inspect'}));
   return room==='executing'?serverStations:roomSlots(room).map((p,i)=>({...p,id:'place-'+i,label:i?'대기 자리':'작업석',pose:i?'sit':'type',facing:'se'}));
 }
 export function roomCapacity(room:string){return room==='executing'?serverStations.length:4;}
-const sizeFor=(id:FloorRoomId)=>id==='executing'?{width:8,height:6.5}:{width:4,height:4};
+const sizeFor=floorRoomSize;
 const makeRoom=(id:FloorRoomId,x:number,y:number):PlacedRoom=>({id,x,y,...sizeFor(id)});
 export function localObstacles(room:PlacedRoom):Rect[]{
+  if(room.id==='meeting')return [...wallFootprints(room),centralTableObstacle];
+  if(['reading','editing','production','searching','input','lounge','quota'].includes(room.id))return[
+    ...wallFootprints(room),{x:1.85,y:.5,width:2.15,height:2.55},{x:.25,y:.5,width:.85,height:2.4},
+    ...(room.id==='reading'?[{x:3.95,y:.6,width:1,height:2.3}]:[]),
+    ...(['editing','production'].includes(room.id)?[{x:4.55,y:.7,width:1.6,height:2.1}]:[]),
+  ];
   const walls=[{x:0,y:0,width:room.width,height:.2},{x:0,y:0,width:.2,height:room.height}];
   return [...walls,...(room.id==='executing'?[
     {x:2,y:1,width:1.5,height:2}, {x:5,y:1,width:1.5,height:2},
@@ -36,18 +44,18 @@ export function layoutFor(view:string):SceneLayout{
   if(view==='verification')rooms=[makeRoom('executing',0,0),makeRoom('testing',10,0),makeRoom('review',10,6)];
   else if(isRoomView(view))rooms=[makeRoom(view,0,0)];
   else if(view==='all'){
-    rooms=[makeRoom('reading',0,0),makeRoom('editing',6,0),makeRoom('input',12,0),
-      makeRoom('planning',0,6),makeRoom('executing',6,6),makeRoom('searching',16,6),
-      makeRoom('review',0,14),makeRoom('testing',6,14),makeRoom('meeting',12,14),
-      makeRoom('production',0,20),makeRoom('lounge',6,20),makeRoom('quota',12,20)];
+    rooms=Object.entries(overviewOrigins).map(([id,p])=>makeRoom(id as FloorRoomId,p.x,p.y));
   }else{
     const ids:FloorRoomId[]=view==='collaboration'?['planning','meeting','input']:['reading','editing','planning','searching','production','lounge','quota'];
-    rooms=ids.map((id,i)=>makeRoom(id,(i%3)*6,Math.floor(i/3)*6));
+    const columnWidths=[0,1,2].map(c=>Math.max(0,...ids.filter((_,i)=>i%3===c).map(id=>sizeFor(id).width)));
+    const rowHeights=[0,1,2].map(row=>Math.max(0,...ids.slice(row*3,row*3+3).map(id=>sizeFor(id).height)));
+    rooms=ids.map((id,i)=>makeRoom(id,columnWidths.slice(0,i%3).reduce((n,w)=>n+w+2,0),rowHeights.slice(0,Math.floor(i/3)).reduce((n,h)=>n+h+2,0)));
   }
   const width=Math.max(...rooms.map(r=>r.x+r.width)),height=Math.max(...rooms.map(r=>r.y+r.height));
   const bounds={x:0,y:0,width:width+1,height:height+1.5};
   const obstacles=rooms.flatMap(r=>localObstacles(r).map(o=>({...o,x:o.x+r.x,y:o.y+r.y})));
-  const entry={x:.5,y:rooms[0].height+.5};
+  if(view==='all')obstacles.push({x:.3,y:19.8,width:2.7,height:1});
+  const entry=view==='all'?floorEntrance:{x:.5,y:rooms[0].height+.5};
   const outline=view==='verification'?[{x:0,y:0},{x:bounds.width,y:0},{x:bounds.width,y:bounds.height},{x:9,y:bounds.height},{x:9,y:8},{x:0,y:8}]:[{x:0,y:0},{x:bounds.width,y:0},{x:bounds.width,y:bounds.height},{x:0,y:bounds.height}];
   const layout={key:view,rooms,bounds,obstacles,entry,outline};cache.set(view,layout);return layout;
 }

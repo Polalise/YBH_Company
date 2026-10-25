@@ -1,0 +1,12 @@
+[
+  {
+    "id": "central-round-table-v2",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173cb-649a-7660-8ac9-fe5552cd0e61/exec-e66641a6-24ed-4858-86e4-ffbf1f93f9d6.png",
+    "prompt": "Use case: background-extraction. EDIT ONLY the alpha cutout of the supplied round table image. Preserve the exact table, its tabletop, pedestal and base, wood texture, lighting, shape and camera. Remove ALL diffuse orange/yellow/brown glow, haze, bloom, shadow, ambient gradient and any semi-transparent cloud OUTSIDE the physical table silhouette. Every pixel outside actual wood must be alpha=0, including under the base and beside table. No residual halo at any distance. Clean antialiased edge around solid wood only. Genuine transparent PNG, not a black background. Do not alter table shape or add anything.",
+    "status": "rejected",
+    "observed": "후광 제거를 요청한 단일 편집이지만 넓은 황갈색 후광이 여전히 남았다.",
+    "remaining": [
+      "선택본에 포함하지 않는다. 원본과 시도 기록만 보존한다."
+    ]
+  }
+]

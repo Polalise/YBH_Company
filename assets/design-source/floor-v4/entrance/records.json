@@ -1,0 +1,66 @@
+[
+  {
+    "id": "cream-corridor-tile-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173ca-d2c5-7ad0-8f06-ed826adc63e7/exec-dfd647cd-74b7-42af-acf1-8a980a6ccaba.png",
+    "prompt": "Use case: stylized-concept. Production reusable raster sprite for YBH Works miniature office. Supplied image is STYLE reference only, not an edit target. Subject: ONE isolated thin square cream stone corridor floor tile plate, seen as a diamond in orthographic isometric with horizontal floor axes +/-30 degrees, no perspective. Flat continuous warm ivory cream upper surface with restrained fine stone texture, barely visible regular grout subdivision, slim clean beveled edge and thin cream side thickness. Matte softly rounded miniature construction like reference, upper-left soft lighting. No walls, furniture, plants, people, text, arrows, labels or extra objects. No scene, no contact shadow, no glow, no ambient surrounding haze. True transparent background, full object with generous transparent padding. Edges should be straight and clean to support later modular placement; do not depict surrounding floor. Intended as one reusable corridor tile, not a collage.",
+    "observed": "크림색 얇은 마름모 바닥판과 규칙적인 줄눈을 확인했다. 문자·직원·벽 없이 단독 바닥으로 생성됐다.",
+    "remaining": [
+      "바닥판 주변에 넓은 반투명 번짐이 있다.",
+      "이음매 없는 반복·정확한 30도 투영·오크 바닥과의 두께 일치는 미검증이다.",
+      "월드 치수와 접점 보정이 필요하다."
+    ],
+    "source": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1.png",
+    "promptPath": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1-prompt.txt",
+    "status": "candidate-calibration-required",
+    "generator": "built-in image_gen",
+    "styleReference": "docs/design/details/13-floor-layout/c-interaction-v2.png"
+  },
+  {
+    "id": "oak-room-floor-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173ca-d2c5-7ad0-8f06-ed826adc63e7/exec-3eb44530-a026-46c9-80bb-9c11a40516f5.png",
+    "prompt": "Use case: stylized-concept. Production sprite for YBH Works miniature office. Reference image supplies only material style and camera. Create ONE isolated thin square honey-oak plank floor plate, viewed as a diamond from a fixed orthographic isometric camera, floor axes +/-30 degrees, no perspective. Honey oak planks run along one projected floor axis; gentle regular seams and very restrained broad wood grain. Matte warm light wood, small clean bevel, slim oak side thickness, soft upper-left illumination matching reference. NO walls, furniture, plants, people, text, borders, arrows, labels or room assembly. No ground shadow, glow or surrounding haze. True transparent background, entire plate centered with transparent padding. Straight modular edges; later tiling will be calibrated separately. One floor plate only, not a sheet or collage.",
+    "observed": "Honey-oak planks, a thin diamond floor plate and no walls/furniture/text are visible.",
+    "remaining": [
+      "Broad soft alpha halo around plate.",
+      "Seamless repetition, exact +/-30 degree projection and thickness match with cream plate are unverified.",
+      "Requires placement anchor and dimensions calibration."
+    ],
+    "source": "assets/design-source/floor-v4/entrance/oak-room-floor-v1.png",
+    "promptPath": "assets/design-source/floor-v4/entrance/oak-room-floor-v1-prompt.txt",
+    "status": "candidate-calibration-required",
+    "generator": "built-in image_gen",
+    "styleReference": "docs/design/details/13-floor-layout/c-interaction-v2.png"
+  },
+  {
+    "id": "outer-plinth-corner-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173ca-d2c5-7ad0-8f06-ed826adc63e7/exec-c5bcc21e-e386-4540-a2b9-03eeca390925.png",
+    "prompt": "Use case: stylized-concept. Single isolated production sprite for YBH Works office. Reference image is only a style and camera reference. Subject: ONE low thin L-shaped honey-oak perimeter foundation border, two equal joined arms forming exactly one right-angle corner in world space, shown orthographic isometric with axes +/-30 degrees. Like the exposed wooden foundation edge underneath the reference floor. Broad clean matte honey oak bevels, tiny wood grain, soft upper-left illumination. The entire inner area is EMPTY and genuinely transparent, there is NO floor plate filling the L. Two arms only, no third or fourth side. No walls, posts, plants, furnishings, people, lettering or arrows. No ground plane, no cast shadow, NO glow, NO fuzzy halo; crisp object silhouette terminating directly into alpha zero. Center object with transparent margin. Not a scene or a sheet of assets.",
+    "observed": "Two joined honey-oak border arms form an open L in world space, with an empty inner area and no added floor or furnishings. Silhouette is visibly tighter than floor/elevator candidates.",
+    "remaining": [
+      "Fine colored/alpha fringe visible along some outer pixels; inspect on light/dark backgrounds.",
+      "Arm lengths appear unequal in projection; requires geometry/anchor calibration.",
+      "Straight continuation seams and exact floor thickness match unverified."
+    ],
+    "source": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1.png",
+    "promptPath": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1-prompt.txt",
+    "status": "candidate-calibration-required",
+    "generator": "built-in image_gen",
+    "styleReference": "docs/design/details/13-floor-layout/c-interaction-v2.png"
+  },
+  {
+    "id": "elevator-entry-v1",
+    "generatedPath": "C:/Users/user/.codex/generated_images/01a173ca-d2c5-7ad0-8f06-ed826adc63e7/exec-c7c2eb12-ca34-42a8-8f6c-c44bd47871b8.png",
+    "prompt": "Use case: stylized-concept. Create ONE isolated miniature elevator entry architectural sprite for YBH Works office. Supplied floor image is STYLE reference only. Fixed orthographic isometric camera, floor axes +/-30 degrees. A compact closed elevator with TWO silver matte sliding door leaves joined at center, integrated into a short warm cream plaster enclosure, honey-oak side trim and slim oak threshold. Elevator front faces toward screen lower-left, as reference entrance near front-left. Modest tiny blank call panel with two simple unlettered button shapes on right jamb; no glowing indicators. Soft rounded miniature form, warm restrained cream and oak, silver doors, upper-left soft light. No floor platform, no room, no adjacent furniture, no people, no lettering, room names, numerals, labels or arrows. No ground shadow, glow or fuzzy halo. True transparent background, complete object visible with ample margin. One asset, not a scene/collage.",
+    "observed": "Closed silver two-leaf elevator, cream enclosure, oak skirting/threshold, two simple call-button shapes. No lettering, floor platform or nearby objects.",
+    "remaining": [
+      "Broad soft alpha halo outside enclosure.",
+      "Single front direction only; lacks open-door/side/back variants.",
+      "World dimensions, floor anchor and wall-join alignment uncalibrated; not runtime ready."
+    ],
+    "source": "assets/design-source/floor-v4/entrance/elevator-entry-v1.png",
+    "promptPath": "assets/design-source/floor-v4/entrance/elevator-entry-v1-prompt.txt",
+    "status": "candidate-calibration-required",
+    "generator": "built-in image_gen",
+    "styleReference": "docs/design/details/13-floor-layout/c-interaction-v2.png"
+  }
+]

@@ -28,6 +28,7 @@ const server=http.createServer(async(req,res)=>{
     else if(action==='server-six')state.sessions=Array.from({length:6},(_,i)=>make('server-'+i,'executing'));
     else if(action==='server-overflow')state.sessions=Array.from({length:9},(_,i)=>make('server-'+i,'executing'));
     else if(action==='verification')state.sessions=[...Array.from({length:6},(_,i)=>make('server-'+i,'executing')),...(['testing','review'] as const).flatMap(stage=>Array.from({length:2},(_,i)=>({...make(stage+'-'+i,'executing'),stage:{stage,source:'command' as const,occurredAt:now()}})))];
+    else if(action==='connected-floor')state.sessions=[...(['reading','editing','planning','searching','input'] as const).flatMap(activity=>Array.from({length:2},(_,i)=>make(activity+'-'+i,activity))),...Array.from({length:6},(_,i)=>make('server-'+i,'executing')),...(['testing','review','production'] as const).map(stage=>({...make(stage+'-0','executing'),stage:{stage,source:'command' as const,occurredAt:now()}}))];
     else if(action==='neutral')state.sessions=ids.map(id=>make(id,'neutral'));
     else if(action==='floor-24')state.sessions=Array.from({length:24},(_,i)=>make('floor-'+i,(['reading','editing','input','planning','searching','executing'] as const)[Math.floor(i/4)]));
     else if(action==='floor-12')state.sessions=Array.from({length:12},(_,i)=>make('floor-'+i,(['reading','editing','input','planning','searching','executing'] as const)[i%6]));

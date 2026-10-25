@@ -2,6 +2,7 @@ import type {Sprite,AssetBatch} from './assets.ts';
 import type {Point,Rect} from './geometry.ts';
 import {COS30,project} from './geometry.ts';
 import {interactionSeat,interactionSeatFor} from './world.ts';
+import {readingDeskAnchor} from './floor-plan.ts';
 // Heights measured against the visible seat surfaces, in world units.
 export function seatedOffset(room:string):Point {
   return room==='reading'?{x:.04,y:-.12}:room==='editing'?{x:.06,y:-.25}:room==='lounge'?{x:-.08,y:-.23}:{x:0,y:0};
@@ -21,11 +22,12 @@ export function drawLibraryRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,or
   const jobs=rasterRoom(ctx,batch,origin,unit,'reading',0);if(!jobs)return false;
   jobs.sort((a,b)=>a.depth-b.depth).forEach(job=>job.draw());return true;
 }
-export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:Point,unit:number,room:string,depthOffset:number):FurnitureJob[]|null{
+export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:Point,unit:number,room:string,depthOffset:number,architecture=true):FurnitureJob[]|null{
   const keys=['architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'];
-  if(keys.some(k=>!batch.sprites.has(k)))return null;
-  tight(ctx,batch.sprites.get(keys[0])!,{x:origin.x-4*COS30*unit,y:origin.y,width:8*COS30*unit,height:4*unit});
+  if(architecture&&keys.some(k=>!batch.sprites.has(k)))return null;
   const jobs:FurnitureJob[]=[];
+  if(architecture){
+  tight(ctx,batch.sprites.get(keys[0])!,{x:origin.x-4*COS30*unit,y:origin.y,width:8*COS30*unit,height:4*unit});
   // Split each wall into narrow vertical slices: each slice has its own floor
   // depth. The original alpha silhouette is preserved, including rounded ends.
   for(const [i,x]of [[1,origin.x-4*COS30*unit],[2,origin.x]]){
@@ -38,6 +40,7 @@ export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:
       }});
     }
   }
+  }
   const p=(x:number,y:number)=>{const q=project({x,y},unit);return{x:origin.x+q.x,y:origin.y+q.y};};
   if(room!=='reading'&&room!=='editing'){
     const assembly=batch.sprites.get(`rooms/${room}/assembly-v3`);if(!assembly)return null;
@@ -49,14 +52,19 @@ export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:
   }
   const draw=(name:string,at:Point,depth:number)=>{const sprite=batch.sprites.get('furniture/'+name+'-v1');if(sprite)jobs.push({depth:depthOffset+depth,draw:()=>{drawSprite(ctx,sprite,at,unit);}});};
   draw(room==='reading'?'low-bookcase':'low-cabinet',p(.7,2.8),3.5);draw('plant',p(3.6,.8),4.4);
-  const desk=p(3,2.2),k=unit/64;
+  const registeredReading=room==='reading'&&!architecture;
+  const desk=registeredReading?p(readingDeskAnchor.x,readingDeskAnchor.y):p(3,2.2),k=unit/64;
   draw(room==='reading'?'reading-chair-se':'task-chair-se',p(interactionSeatFor(room).x,interactionSeatFor(room).y),3.99);
   // Each desk/prop assembly is one depth item: the monitor never sorts behind its own table.
   const start=jobs.length;
   draw(room==='reading'?'reading-desk':'developer-desk',desk,5.2);
-  draw(room==='reading'?'desk-lamp':'monitor',{x:desk.x+20*k,y:desk.y-88*k},5.2);
-  draw(room==='reading'?'open-book':'keyboard-mouse',{x:desk.x-25*k,y:desk.y-70*k},5.2);
+  draw(room==='reading'?'desk-lamp':'monitor',{x:desk.x+20*k,y:desk.y-(registeredReading?72:88)*k},5.2);
+  draw(room==='reading'?'open-book':'keyboard-mouse',{x:desk.x-25*k,y:desk.y-(registeredReading?56:70)*k},5.2);
   const table=jobs.splice(start);
-  jobs.push({depth:depthOffset+5.2,draw:()=>table.forEach(j=>j.draw())});
+  const tableDepth=registeredReading?interactionSeatFor(room).x+interactionSeatFor(room).y-.005:5.2;
+  jobs.push({depth:depthOffset+tableDepth,draw:()=>{
+    if(registeredReading){ctx.save();ctx.fillStyle='#8b64382b';ctx.beginPath();ctx.ellipse(desk.x,desk.y-unit*.12,unit*.65,unit*.15,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+    table.forEach(j=>j.draw());
+  }});
   return jobs;
 }

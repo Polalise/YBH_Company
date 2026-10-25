@@ -1,0 +1,57 @@
+[
+  {
+    "id": "wall-axis-nw-v1",
+    "sourceGeneratedPath": "C:\\Users\\user\\.codex\\generated_images\\01a173ca-46c9-7f41-95e3-a6392fa0946b\\exec-381fd745-75c1-4138-899f-722183cbd893.png",
+    "source": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1.png",
+    "promptFile": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1-prompt.txt",
+    "prompt": "Use case: stylized-concept. Production game sprite for the YBH Works warm miniature office. Input reference is STYLE ONLY: honey oak, warm cream matte plaster, soft beveled edges, restrained material detail, upper-left soft light. Fixed orthographic isometric projection: floor axes +/-30 degrees, no perspective convergence. ONE isolated object, no scene, centered with generous transparent padding. True transparent background including openings. NO ground, floor, shadow outside the object, halo, glow, backdrop, lettering, labels, people, decoration, dimension lines, or frame. A single straight LOW cream partition wall, length 2u, height .7u, thickness .14u. Honey oak base skirting. The wall axis runs from screen UPPER LEFT to LOWER RIGHT, descending right at 30 degrees. Broad front face visible, top visible, flush vertical ends suitable for modular joining. No posts. This is the opposite diagonal from a wall that rises to the right.",
+    "status": "candidate-needs-alpha-and-registration-review",
+    "observed": "Cream wall and oak skirting on requested descending-right diagonal; solid object silhouette intact.",
+    "remaining": [
+      "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+      "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration."
+    ]
+  },
+  {
+    "id": "doorway-axis-ne-v1",
+    "sourceGeneratedPath": "C:\\Users\\user\\.codex\\generated_images\\01a173ca-46c9-7f41-95e3-a6392fa0946b\\exec-0a69ad13-7391-47c0-97f6-c74a1db42555.png",
+    "source": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1.png",
+    "promptFile": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1-prompt.txt",
+    "prompt": "Use case: stylized-concept. Production game sprite for the YBH Works warm miniature office. Input reference is STYLE ONLY: honey oak, warm cream matte plaster, soft beveled edges, restrained material detail, upper-left soft light. Fixed orthographic isometric projection: floor axes +/-30 degrees, no perspective convergence. ONE isolated object, no scene, centered with generous transparent padding. True transparent background including openings. NO ground, floor, shadow outside the object, halo, glow, backdrop, lettering, labels, people, decoration, dimension lines, or frame. A low cream partition wall with a wide open walk-through gap in its center and short honey-oak door jambs on BOTH sides of the gap. Total wall run 3u, opening 1.2u, wall height .7u, thickness .14u. Wall axis runs from screen LOWER LEFT to UPPER RIGHT, rising right at 30 degrees. Two short disconnected wall wings form one portal module with empty center gap. The gap stays truly empty and transparent all the way to its bottom. NO threshold, NO door leaf, NO lintel or arch, NO floor connecting the wings.",
+    "status": "candidate-needs-alpha-and-registration-review",
+    "observed": "Two low wall wings and oak jambs define open central gap on requested diagonal; no door leaf, lintel or floor.",
+    "remaining": [
+      "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+      "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration.",
+      "Opening width and both disconnected wings need placement/clearance calibration."
+    ]
+  },
+  {
+    "id": "doorway-axis-nw-v1",
+    "sourceGeneratedPath": "C:\\Users\\user\\.codex\\generated_images\\01a173ca-46c9-7f41-95e3-a6392fa0946b\\exec-8a4be363-45af-4367-8bca-bcf5686eeabd.png",
+    "source": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1.png",
+    "promptFile": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1-prompt.txt",
+    "prompt": "Use case: stylized-concept. Production game sprite for the YBH Works warm miniature office. Input reference is STYLE ONLY: honey oak, warm cream matte plaster, soft beveled edges, restrained material detail, upper-left soft light. Fixed orthographic isometric projection: floor axes +/-30 degrees, no perspective convergence. ONE isolated object, no scene, centered with generous transparent padding. True transparent background including openings. NO ground, floor, shadow outside the object, halo, glow, backdrop, lettering, labels, people, decoration, dimension lines, or frame. A low cream partition wall with a wide open walk-through gap in its center and short honey-oak door jambs on BOTH sides of the gap. Total wall run 3u, opening 1.2u, wall height .7u, thickness .14u. Wall axis runs from screen UPPER LEFT to LOWER RIGHT, descending right at 30 degrees. Two short disconnected wall wings form one portal module with empty center gap. The gap stays truly empty and transparent all the way to its bottom. NO threshold, NO door leaf, NO lintel or arch, NO floor connecting the wings.",
+    "status": "candidate-needs-alpha-and-registration-review",
+    "observed": "Two low wall wings and oak jambs define open central gap on requested diagonal; no door leaf, lintel or floor.",
+    "remaining": [
+      "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+      "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration.",
+      "Opening width and both disconnected wings need placement/clearance calibration."
+    ]
+  },
+  {
+    "id": "corner-wall-v1",
+    "sourceGeneratedPath": "C:\\Users\\user\\.codex\\generated_images\\01a173ca-46c9-7f41-95e3-a6392fa0946b\\exec-69305fe6-5976-4cbf-9428-525adabee9f3.png",
+    "source": "assets/design-source/floor-v4/architecture/corner-wall-v1.png",
+    "promptFile": "assets/design-source/floor-v4/architecture/corner-wall-v1-prompt.txt",
+    "prompt": "Use case: stylized-concept. Production game sprite for the YBH Works warm miniature office. Input reference is STYLE ONLY: honey oak, warm cream matte plaster, soft beveled edges, restrained material detail, upper-left soft light. Fixed orthographic isometric projection: floor axes +/-30 degrees, no perspective convergence. ONE isolated object, no scene, centered with generous transparent padding. True transparent background including openings. NO ground, floor, shadow outside the object, halo, glow, backdrop, lettering, labels, people, decoration, dimension lines, or frame. One L-shaped joined inner REAR CORNER of a room, two low cream plaster wall segments each length 1.5u, height .7u, thickness .14u, honey-oak base skirting. The corner is at screen top center, arms extend toward bottom left and bottom right, interior faces visible to camera. Both floor axes +/-30 degrees. Open front and absolutely NO floor slab, no furniture, no posts, no ground shadow. This reusable wall corner is the only object.",
+    "status": "candidate-needs-alpha-and-registration-review",
+    "observed": "Joined inner/rear L corner with open front and no floor or furniture; both interior wall faces visible.",
+    "remaining": [
+      "Diffuse cream/oak halo is visible outside silhouette despite transparent output request; preserve original, inspect/condition alpha before runtime use.",
+      "World dimensions are prompt proposals, not measured calibration. Floor anchor, exact solid footprint, modular seams, and occlusion ordering need layout registration.",
+      "End caps protrude slightly; flush modular endpoint fitting needs review."
+    ]
+  }
+]

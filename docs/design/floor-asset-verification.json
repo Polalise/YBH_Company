@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-26",
+  "assets": 13,
+  "exports": 26,
+  "passed": true,
+  "runtimeReady": false,
+  "checks": [
+    "unique PNG/hash",
+    "RGBA transparent background and visible content",
+    "original/prompt/reference/export hashes",
+    "proportional review sizes",
+    "recorded visual review and uncalibrated status"
+  ],
+  "notVerified": [
+    "clean alpha silhouette",
+    "seamless joins",
+    "precise isometric projection",
+    "floor placement and collisions",
+    "seating contact and foreground occlusion",
+    "app integration"
+  ]
+}
