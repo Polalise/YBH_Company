@@ -6,6 +6,8 @@
 
 ## 전체 목록
 
+진행 중인 [장소별 상세 시안 52종 제작 현황](details/README.md)에서 빈 공간·가구·상호작용·상태/가림 시안과 검토 기록을 확인한다. 아래 18장은 기존 콘셉트 목록이다.
+
 | 구분 | 시안 PNG | 원본 생성 프롬프트 |
 | --- | --- | --- |
 | 캐릭터 | [고양이·강아지·곰·토끼](animal-employees-comparison-v1.png) | [프롬프트](animal-employees-comparison-v1-prompt.txt) |

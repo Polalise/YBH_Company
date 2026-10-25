@@ -1,0 +1,807 @@
+{
+  "expected": 52,
+  "artifacts": [
+    {
+      "room": "01-library",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../library-room-concept-v1.png",
+          "sha256": "47f417417c9e58608c6daadb51d5c47e0b36467f017c9a10c98caa2186b97ffa"
+        }
+      ],
+      "file": "01-library/a-empty-v1.png",
+      "prompt": "01-library/a-empty-v1-prompt.txt",
+      "source": "exec-baf72956-0cd8-4a8a-bc89-9a7020074c6d.png",
+      "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "01-library",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        }
+      ],
+      "file": "01-library/b-furniture-v1.png",
+      "prompt": "01-library/b-furniture-v1-prompt.txt",
+      "source": "exec-862bb12c-5251-4542-ba4d-2ae8a7790b2a.png",
+      "sha256": "5ae96a1257a037b0dcd57c0fd8cba08d46d84238b2ce01de820e2c83d61b302c",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "01-library",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "01-library/c-interaction-v1.png",
+      "prompt": "01-library/c-interaction-v1-prompt.txt",
+      "source": "exec-42b46e89-ccb8-4089-a117-e1224246fb2b.png",
+      "sha256": "fdca5aa029d092ebd3d273bab3895b310cacf379d49551ce34ea8145051f5792",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "01-library",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "01-library/d-state-occlusion-v1.png",
+      "prompt": "01-library/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-3ad10131-82b4-479d-a759-411653d430cd.png",
+      "sha256": "3d3224a5111c8c23dd2563b63a1b54e9cac9647a6bbaa03f8398530eddde47d9",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "01-library",
+      "stem": "b-furniture-v2",
+      "kind": "B",
+      "references": [
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        }
+      ],
+      "file": "01-library/b-furniture-v2.png",
+      "prompt": "01-library/b-furniture-v2-prompt.txt",
+      "source": "exec-f3ada868-ae31-4c41-a128-347ee8120567.png",
+      "sha256": "c980a6d70b03a7b66c0a0a78125933ccbb3a963af9b350fd1b34442b89f6191d",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "01-library",
+      "stem": "c-interaction-v2",
+      "kind": "C",
+      "references": [
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "01-library/c-interaction-v2.png",
+      "prompt": "01-library/c-interaction-v2-prompt.txt",
+      "source": "exec-b8ac943c-768f-46a8-8cfa-052c7cd0b0b4.png",
+      "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "01-library",
+      "stem": "d-state-occlusion-v2",
+      "kind": "D",
+      "references": [
+        {
+          "file": "01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        }
+      ],
+      "file": "01-library/d-state-occlusion-v2.png",
+      "prompt": "01-library/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-433dff70-5452-46e3-8661-e41573dab17f.png",
+      "sha256": "aa843302751ab641e9e3f8ada180239e12e42942a4ec672649ca1816c1b2c037",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "02-development",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../development-room-concept-v1.png",
+          "sha256": "380ed79f42f486b07920041abfa196fc4a03c2137b65d0b21e07c332843ab53e"
+        }
+      ],
+      "file": "02-development/a-empty-v1.png",
+      "prompt": "02-development/a-empty-v1-prompt.txt",
+      "source": "exec-def97805-86a3-461b-b4eb-c99151e90c20.png",
+      "sha256": "abe80c00665a3c0e3dbcaec9a675b82c64392fd090deb8f0cd4cd669ea607083",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 독립 개발 책상 두 개·낮은 수납장·앞 입구·중앙 공간을 확인.",
+          "B: 책상·의자·모니터·수납장·메모 레일을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C: 토끼는 화면을 향해 타이핑, 곰은 빈 좌석 옆에서 노트 확인. 얼굴·손과 화면 방향이 자연스러움.",
+          "D: 같은 토끼·곰, 선택 링, 원형 편집 아이콘과 모래시계 중단 아이콘을 확인."
+        ],
+        "remaining": [
+          "곰의 노트 읽기와 작업 중단 자세 차이가 작아 실제 적용에서 도구를 내려놓는 자세를 명확히 할 수 있음.",
+          "실제 CSS 크기·경로 충돌·동작 재생·정확한 물리 치수는 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "02-development",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "02-development/a-empty-v1.png",
+          "sha256": "abe80c00665a3c0e3dbcaec9a675b82c64392fd090deb8f0cd4cd669ea607083"
+        }
+      ],
+      "file": "02-development/b-furniture-v1.png",
+      "prompt": "02-development/b-furniture-v1-prompt.txt",
+      "source": "exec-656149d0-b8e6-4692-b0c6-6f4d81d128ab.png",
+      "sha256": "c48789e79329811608579fad784818a51d6b5dd359a544cf5f6cb35f6d759c22",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 독립 개발 책상 두 개·낮은 수납장·앞 입구·중앙 공간을 확인.",
+          "B: 책상·의자·모니터·수납장·메모 레일을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C: 토끼는 화면을 향해 타이핑, 곰은 빈 좌석 옆에서 노트 확인. 얼굴·손과 화면 방향이 자연스러움.",
+          "D: 같은 토끼·곰, 선택 링, 원형 편집 아이콘과 모래시계 중단 아이콘을 확인."
+        ],
+        "remaining": [
+          "곰의 노트 읽기와 작업 중단 자세 차이가 작아 실제 적용에서 도구를 내려놓는 자세를 명확히 할 수 있음.",
+          "실제 CSS 크기·경로 충돌·동작 재생·정확한 물리 치수는 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "02-development",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "02-development/a-empty-v1.png",
+          "sha256": "abe80c00665a3c0e3dbcaec9a675b82c64392fd090deb8f0cd4cd669ea607083"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "02-development/c-interaction-v1.png",
+      "prompt": "02-development/c-interaction-v1-prompt.txt",
+      "source": "exec-3db855d8-be32-4eb4-bc23-2f0bdf574aa7.png",
+      "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 독립 개발 책상 두 개·낮은 수납장·앞 입구·중앙 공간을 확인.",
+          "B: 책상·의자·모니터·수납장·메모 레일을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C: 토끼는 화면을 향해 타이핑, 곰은 빈 좌석 옆에서 노트 확인. 얼굴·손과 화면 방향이 자연스러움.",
+          "D: 같은 토끼·곰, 선택 링, 원형 편집 아이콘과 모래시계 중단 아이콘을 확인."
+        ],
+        "remaining": [
+          "곰의 노트 읽기와 작업 중단 자세 차이가 작아 실제 적용에서 도구를 내려놓는 자세를 명확히 할 수 있음.",
+          "실제 CSS 크기·경로 충돌·동작 재생·정확한 물리 치수는 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "02-development",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "02-development/c-interaction-v1.png",
+          "sha256": "1fd8ddd9b312796ce93b4cec596472f412983cecad60b01598f636c67bf4cead"
+        },
+        {
+          "file": "02-development/a-empty-v1.png",
+          "sha256": "abe80c00665a3c0e3dbcaec9a675b82c64392fd090deb8f0cd4cd669ea607083"
+        }
+      ],
+      "file": "02-development/d-state-occlusion-v1.png",
+      "prompt": "02-development/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-639a4548-a3eb-48de-8e8f-22dc5e480475.png",
+      "sha256": "68ca6e097231275aa18dbe7f1996cef972369afafad08279e6d3b1180b843141",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 독립 개발 책상 두 개·낮은 수납장·앞 입구·중앙 공간을 확인.",
+          "B: 책상·의자·모니터·수납장·메모 레일을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C: 토끼는 화면을 향해 타이핑, 곰은 빈 좌석 옆에서 노트 확인. 얼굴·손과 화면 방향이 자연스러움.",
+          "D: 같은 토끼·곰, 선택 링, 원형 편집 아이콘과 모래시계 중단 아이콘을 확인."
+        ],
+        "remaining": [
+          "곰의 노트 읽기와 작업 중단 자세 차이가 작아 실제 적용에서 도구를 내려놓는 자세를 명확히 할 수 있음.",
+          "실제 CSS 크기·경로 충돌·동작 재생·정확한 물리 치수는 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "01-library",
+      "stem": "b-furniture-v3",
+      "kind": "B",
+      "references": [
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        }
+      ],
+      "file": "01-library/b-furniture-v3.png",
+      "prompt": "01-library/b-furniture-v3-prompt.txt",
+      "source": "exec-f8c5b919-e7af-4ab5-9787-d0fffdebf142.png",
+      "sha256": "23bc737d272ac6d199b4e05908c026f26cf879dffbeb052bdc1f32f33c77f859",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "01-library",
+      "stem": "d-state-occlusion-v3",
+      "kind": "D",
+      "references": [
+        {
+          "file": "01-library/c-interaction-v2.png",
+          "sha256": "8f0f9b469c23d92328868355c49288a53f56afe5ddf8fccb02568647d93878b9"
+        },
+        {
+          "file": "01-library/a-empty-v1.png",
+          "sha256": "106a156b00c31a673fac9723036a0af4ab6c6fa07c4f8efe64d5839ee9a84b0c"
+        }
+      ],
+      "file": "01-library/d-state-occlusion-v3.png",
+      "prompt": "01-library/d-state-occlusion-v3-prompt.txt",
+      "source": "exec-cd64d423-f700-4d81-9f02-d0ea738aad48.png",
+      "sha256": "4d81137b39ace715fb6647a28f5f65446a2e7129d22fee4f712b936295c7a085",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 양쪽 낮은 책장·독서 테이블 두 개·중앙 통로가 보이며 직원은 없음.",
+          "B v3: 책상·의자·스탠드와 책장을 확대하고 점선 가구 영역과 파란 작업 위치를 구분. 수치 눈금 제거.",
+          "C v2: 토끼의 독서와 곰의 자료 꺼내기. 곰의 얼굴을 옆 방향으로 돌려 눈·코·입이 보이게 수정.",
+          "D v3: 토끼·곰 정체성, 선택 링, 원형 활동 아이콘과 모래시계 대기 아이콘을 확인."
+        ],
+        "remaining": [
+          "C/D에는 독서자 맞은편 보조 의자가 추가되어 A의 테이블당 의자 한 개와 다름. 실제 에셋 통합 때 방문 좌석을 포함할지 결정해야 함.",
+          "D의 대기는 아이콘·문구로 주로 표현되며 곰이 파일을 잡고 있어 손을 멈춘 자세를 더 분명히 할 여지가 있음.",
+          "B 가구는 확대 전시다. 옆 실루엣을 실측 도구로 사용하지 않으며 정확한 비율·CSS 크기·동작·충돌은 후속 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "03-user-briefing",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../01-user-briefing.png",
+          "sha256": "2742755863bd8b05ed094e9d41adc35246f6cb9964e942682d751e68af87a7cc"
+        }
+      ],
+      "file": "03-user-briefing/a-empty-v1.png",
+      "prompt": "03-user-briefing/a-empty-v1-prompt.txt",
+      "source": "exec-c340c61d-3223-494e-89b3-e3c372d64aa6.png",
+      "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 안내 데스크·방문 좌석·보고 테이블과 중앙 통로가 보이며 직원은 없음.",
+          "B: 카운터·상담 좌석·자료 보관장을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C v2: 토끼는 카운터에서 손을 들고, 곰은 빈 방문 좌석 옆에서 보고서를 설명. 두 직원의 얼굴·손이 보임.",
+          "D v2: 입력 요청은 말풍선, 결과 설명은 문서 아이콘으로 구분. 같은 토끼·곰과 선택 링 유지."
+        ],
+        "remaining": [
+          "카운터 뒤 접근은 공간의 후면 진입으로 해석되며 실제 충돌·통로 구현에서 확인 필요.",
+          "CSS 표시 크기·실제 키보드 선택과 모션 줄이기는 후속 앱 적용에서 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "03-user-briefing",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "03-user-briefing/a-empty-v1.png",
+          "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+        }
+      ],
+      "file": "03-user-briefing/b-furniture-v1.png",
+      "prompt": "03-user-briefing/b-furniture-v1-prompt.txt",
+      "source": "exec-34e6abb4-b194-405b-9681-043e671cd7de.png",
+      "sha256": "399cef6da78d3587883036145daf1f0988b555003dccdeb761fc647c2ceff2e2",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 안내 데스크·방문 좌석·보고 테이블과 중앙 통로가 보이며 직원은 없음.",
+          "B: 카운터·상담 좌석·자료 보관장을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C v2: 토끼는 카운터에서 손을 들고, 곰은 빈 방문 좌석 옆에서 보고서를 설명. 두 직원의 얼굴·손이 보임.",
+          "D v2: 입력 요청은 말풍선, 결과 설명은 문서 아이콘으로 구분. 같은 토끼·곰과 선택 링 유지."
+        ],
+        "remaining": [
+          "카운터 뒤 접근은 공간의 후면 진입으로 해석되며 실제 충돌·통로 구현에서 확인 필요.",
+          "CSS 표시 크기·실제 키보드 선택과 모션 줄이기는 후속 앱 적용에서 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "03-user-briefing",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "03-user-briefing/a-empty-v1.png",
+          "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "03-user-briefing/c-interaction-v1.png",
+      "prompt": "03-user-briefing/c-interaction-v1-prompt.txt",
+      "source": "exec-4626ffd4-a716-43e7-9f84-5e018af82048.png",
+      "sha256": "a84dffcfbbdb37e44cf2f9230000cb2339e1173f829274ba6cb0f8334059cd07",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 안내 데스크·방문 좌석·보고 테이블과 중앙 통로가 보이며 직원은 없음.",
+          "B: 카운터·상담 좌석·자료 보관장을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C v2: 토끼는 카운터에서 손을 들고, 곰은 빈 방문 좌석 옆에서 보고서를 설명. 두 직원의 얼굴·손이 보임.",
+          "D v2: 입력 요청은 말풍선, 결과 설명은 문서 아이콘으로 구분. 같은 토끼·곰과 선택 링 유지."
+        ],
+        "remaining": [
+          "카운터 뒤 접근은 공간의 후면 진입으로 해석되며 실제 충돌·통로 구현에서 확인 필요.",
+          "CSS 표시 크기·실제 키보드 선택과 모션 줄이기는 후속 앱 적용에서 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "03-user-briefing",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "03-user-briefing/c-interaction-v1.png",
+          "sha256": "a84dffcfbbdb37e44cf2f9230000cb2339e1173f829274ba6cb0f8334059cd07"
+        },
+        {
+          "file": "03-user-briefing/a-empty-v1.png",
+          "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+        }
+      ],
+      "file": "03-user-briefing/d-state-occlusion-v1.png",
+      "prompt": "03-user-briefing/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-8a043647-354c-4238-85f1-1d3529acace3.png",
+      "sha256": "5499e7fcbeed6d37e9a955de93b605f962eb9b13e6484847a05c8f296ffb0f06",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 안내 데스크·방문 좌석·보고 테이블과 중앙 통로가 보이며 직원은 없음.",
+          "B: 카운터·상담 좌석·자료 보관장을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C v2: 토끼는 카운터에서 손을 들고, 곰은 빈 방문 좌석 옆에서 보고서를 설명. 두 직원의 얼굴·손이 보임.",
+          "D v2: 입력 요청은 말풍선, 결과 설명은 문서 아이콘으로 구분. 같은 토끼·곰과 선택 링 유지."
+        ],
+        "remaining": [
+          "카운터 뒤 접근은 공간의 후면 진입으로 해석되며 실제 충돌·통로 구현에서 확인 필요.",
+          "CSS 표시 크기·실제 키보드 선택과 모션 줄이기는 후속 앱 적용에서 검증."
+        ],
+        "superseded": true
+      },
+      "selected": false
+    },
+    {
+      "room": "03-user-briefing",
+      "stem": "c-interaction-v2",
+      "kind": "C",
+      "references": [
+        {
+          "file": "03-user-briefing/a-empty-v1.png",
+          "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "03-user-briefing/c-interaction-v2.png",
+      "prompt": "03-user-briefing/c-interaction-v2-prompt.txt",
+      "source": "exec-e0153119-5dac-4609-aa15-89e38f96ee18.png",
+      "sha256": "226371c3247ca66e713800c66c12ba56650942451e1a6c0d0b5fb2ba908f2cb3",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 안내 데스크·방문 좌석·보고 테이블과 중앙 통로가 보이며 직원은 없음.",
+          "B: 카운터·상담 좌석·자료 보관장을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C v2: 토끼는 카운터에서 손을 들고, 곰은 빈 방문 좌석 옆에서 보고서를 설명. 두 직원의 얼굴·손이 보임.",
+          "D v2: 입력 요청은 말풍선, 결과 설명은 문서 아이콘으로 구분. 같은 토끼·곰과 선택 링 유지."
+        ],
+        "remaining": [
+          "카운터 뒤 접근은 공간의 후면 진입으로 해석되며 실제 충돌·통로 구현에서 확인 필요.",
+          "CSS 표시 크기·실제 키보드 선택과 모션 줄이기는 후속 앱 적용에서 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "03-user-briefing",
+      "stem": "d-state-occlusion-v2",
+      "kind": "D",
+      "references": [
+        {
+          "file": "03-user-briefing/c-interaction-v2.png",
+          "sha256": "226371c3247ca66e713800c66c12ba56650942451e1a6c0d0b5fb2ba908f2cb3"
+        },
+        {
+          "file": "03-user-briefing/a-empty-v1.png",
+          "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+        }
+      ],
+      "file": "03-user-briefing/d-state-occlusion-v2.png",
+      "prompt": "03-user-briefing/d-state-occlusion-v2-prompt.txt",
+      "source": "exec-141b021e-6dbe-4842-87b0-dcfa0d08b8f5.png",
+      "sha256": "2592697de8fe804652d80c96a05d1b8c4298b6819e346c263dc52fdccb384152",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 안내 데스크·방문 좌석·보고 테이블과 중앙 통로가 보이며 직원은 없음.",
+          "B: 카운터·상담 좌석·자료 보관장을 확대하고 가구 영역과 작업 위치를 구분.",
+          "C v2: 토끼는 카운터에서 손을 들고, 곰은 빈 방문 좌석 옆에서 보고서를 설명. 두 직원의 얼굴·손이 보임.",
+          "D v2: 입력 요청은 말풍선, 결과 설명은 문서 아이콘으로 구분. 같은 토끼·곰과 선택 링 유지."
+        ],
+        "remaining": [
+          "카운터 뒤 접근은 공간의 후면 진입으로 해석되며 실제 충돌·통로 구현에서 확인 필요.",
+          "CSS 표시 크기·실제 키보드 선택과 모션 줄이기는 후속 앱 적용에서 검증."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "04-planning-room",
+      "stem": "a-empty-v1",
+      "kind": "A",
+      "references": [
+        {
+          "file": "../meeting-room-concept-v2.png",
+          "sha256": "63606b583a7292ee418895d9ec9a21dc56460e4835d4c98adc385cba0c335235"
+        }
+      ],
+      "file": "04-planning-room/a-empty-v1.png",
+      "prompt": "04-planning-room/a-empty-v1-prompt.txt",
+      "source": "exec-bc20631d-24f0-4282-8208-43af8488cf2c.png",
+      "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·이동식 보드·낮은 수납장과 별도 보드 접근 통로를 확인.",
+          "B: 동일한 원탁 세트·보드·수납장 세 그룹, 가구 영역과 작업 지점을 구분.",
+          "C: 토끼는 보드에 계획 표시, 곰은 원탁에서 메모. 얼굴·손과 보드 내용이 보임.",
+          "D: 같은 직원과 선택 링을 유지하고 계획 작성·입력 대기를 원형/모래시계와 펜 사용/손 멈춤 자세로 구분."
+        ],
+        "remaining": [
+          "두 기존 회의실 안 중 2안 선택. 이동식 보드와 원탁 사이의 접근 통로가 분리되며 좌석 배분이 쉬움.",
+          "원탁 뒤쪽 의자·직원 발·의자 다리의 정확한 겹침과 통행 폭은 실제 에셋 배치에서 추가 검증.",
+          "실제 CSS 크기·키보드 탐색·움직임 줄이기 동작은 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "04-planning-room",
+      "stem": "b-furniture-v1",
+      "kind": "B",
+      "references": [
+        {
+          "file": "04-planning-room/a-empty-v1.png",
+          "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf"
+        }
+      ],
+      "file": "04-planning-room/b-furniture-v1.png",
+      "prompt": "04-planning-room/b-furniture-v1-prompt.txt",
+      "source": "exec-f81a2bbf-c1f3-4450-ac61-ffb9e1db4a91.png",
+      "sha256": "61c5393b3b12360dd3af9544d64cb9f5ed0f166daaa1a841f4feb1528916de68",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·이동식 보드·낮은 수납장과 별도 보드 접근 통로를 확인.",
+          "B: 동일한 원탁 세트·보드·수납장 세 그룹, 가구 영역과 작업 지점을 구분.",
+          "C: 토끼는 보드에 계획 표시, 곰은 원탁에서 메모. 얼굴·손과 보드 내용이 보임.",
+          "D: 같은 직원과 선택 링을 유지하고 계획 작성·입력 대기를 원형/모래시계와 펜 사용/손 멈춤 자세로 구분."
+        ],
+        "remaining": [
+          "두 기존 회의실 안 중 2안 선택. 이동식 보드와 원탁 사이의 접근 통로가 분리되며 좌석 배분이 쉬움.",
+          "원탁 뒤쪽 의자·직원 발·의자 다리의 정확한 겹침과 통행 폭은 실제 에셋 배치에서 추가 검증.",
+          "실제 CSS 크기·키보드 탐색·움직임 줄이기 동작은 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "04-planning-room",
+      "stem": "c-interaction-v1",
+      "kind": "C",
+      "references": [
+        {
+          "file": "04-planning-room/a-empty-v1.png",
+          "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf"
+        },
+        {
+          "file": "../animal-employees-comparison-v1.png",
+          "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+        }
+      ],
+      "file": "04-planning-room/c-interaction-v1.png",
+      "prompt": "04-planning-room/c-interaction-v1-prompt.txt",
+      "source": "exec-6134dd31-c7d2-4fb9-a548-73b6f957b8a4.png",
+      "sha256": "a9fca70ce264ea64a3358409994d2b3592379d24f5f63b57f790e0cdea0bf7c0",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·이동식 보드·낮은 수납장과 별도 보드 접근 통로를 확인.",
+          "B: 동일한 원탁 세트·보드·수납장 세 그룹, 가구 영역과 작업 지점을 구분.",
+          "C: 토끼는 보드에 계획 표시, 곰은 원탁에서 메모. 얼굴·손과 보드 내용이 보임.",
+          "D: 같은 직원과 선택 링을 유지하고 계획 작성·입력 대기를 원형/모래시계와 펜 사용/손 멈춤 자세로 구분."
+        ],
+        "remaining": [
+          "두 기존 회의실 안 중 2안 선택. 이동식 보드와 원탁 사이의 접근 통로가 분리되며 좌석 배분이 쉬움.",
+          "원탁 뒤쪽 의자·직원 발·의자 다리의 정확한 겹침과 통행 폭은 실제 에셋 배치에서 추가 검증.",
+          "실제 CSS 크기·키보드 탐색·움직임 줄이기 동작은 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    },
+    {
+      "room": "04-planning-room",
+      "stem": "d-state-occlusion-v1",
+      "kind": "D",
+      "references": [
+        {
+          "file": "04-planning-room/c-interaction-v1.png",
+          "sha256": "a9fca70ce264ea64a3358409994d2b3592379d24f5f63b57f790e0cdea0bf7c0"
+        },
+        {
+          "file": "04-planning-room/a-empty-v1.png",
+          "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf"
+        }
+      ],
+      "file": "04-planning-room/d-state-occlusion-v1.png",
+      "prompt": "04-planning-room/d-state-occlusion-v1-prompt.txt",
+      "source": "exec-47d3c01e-753b-4bf4-8776-68e642b5f745.png",
+      "sha256": "a3e99d948c17a9667a92300d04c15275c3351c9fd5c0c041b764995cf2334fde",
+      "width": 1536,
+      "height": 1024,
+      "visualReview": {
+        "inspected": true,
+        "observed": [
+          "A: 원탁 네 좌석·이동식 보드·낮은 수납장과 별도 보드 접근 통로를 확인.",
+          "B: 동일한 원탁 세트·보드·수납장 세 그룹, 가구 영역과 작업 지점을 구분.",
+          "C: 토끼는 보드에 계획 표시, 곰은 원탁에서 메모. 얼굴·손과 보드 내용이 보임.",
+          "D: 같은 직원과 선택 링을 유지하고 계획 작성·입력 대기를 원형/모래시계와 펜 사용/손 멈춤 자세로 구분."
+        ],
+        "remaining": [
+          "두 기존 회의실 안 중 2안 선택. 이동식 보드와 원탁 사이의 접근 통로가 분리되며 좌석 배분이 쉬움.",
+          "원탁 뒤쪽 의자·직원 발·의자 다리의 정확한 겹침과 통행 폭은 실제 에셋 배치에서 추가 검증.",
+          "실제 CSS 크기·키보드 탐색·움직임 줄이기 동작은 검증하지 않음."
+        ],
+        "superseded": false
+      },
+      "selected": true
+    }
+  ],
+  "finalCount": 16
+}
