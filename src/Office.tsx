@@ -1,21 +1,26 @@
-import { useEffect,useRef } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import type { Activity,Session } from '../shared/contracts.ts';
 import { activityLabels } from '../shared/contracts.ts';
 import { actorBob,recentActivity,processingMotion } from './office-state.ts';
-import {useRuntimeAssets} from './office/use-runtime-assets.ts';
-import {sceneSessions,runtimeCharacterKey} from './office/runtime.ts';
+import {useFullAssets} from './office/use-full-assets.ts';
+import {fullAssetKeys,fullKey,seatedPose} from './office/full-assets.ts';
+import {recordSpecies,type Species,type AppearanceRegistry} from './office/appearance.ts';
+import {sceneSessions} from './office/runtime.ts';
 import {rasterRoom,drawSprite,type FurnitureJob} from './office/sprites.ts';
 import {OfficeNavigation} from './office/navigation.ts';
 import {floorBounds,isRoomView} from './office/world.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
-export function Office({sessions,selected,onSelect,reduced,view='all',observing=true}:{sessions:Session[];selected:string|null;onSelect:(id:string)=>void;reduced:boolean;view?:OfficeView;observing?:boolean}){
-  const runtime=useRuntimeAssets();
-  const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,batch:runtime.batch}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect}[]>([]);
-  latest.current={sessions,selected,onSelect,reduced,view,observing,batch:runtime.batch};
+export function Office({sessions,selected,onSelect,reduced,view='all',observing=true,appearanceRegistry=null}:{sessions:Session[];selected:string|null;onSelect:(id:string)=>void;reduced:boolean;view?:OfficeView;observing?:boolean;appearanceRegistry?:AppearanceRegistry|null}){
+  const [movingSpecies,setMovingSpecies]=useState<Species[]>([]);
+  const movingSignature=useRef('');
+  const visible=sceneSessions(sessions,selected,view);
+  const runtime=useFullAssets(fullAssetKeys(visible,view,appearanceRegistry,movingSpecies));
+  const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect}[]>([]);
+  latest.current={sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch};
   const invalidate=useRef<(()=>void)|null>(null);
 
-  useEffect(()=>{invalidate.current?.();},[sessions,selected,reduced,view,observing,runtime.batch]);
+  useEffect(()=>{invalidate.current?.();},[sessions,selected,reduced,view,observing,appearanceRegistry,runtime.batch]);
   useEffect(()=>{const canvas=ref.current!;const ctx=canvas.getContext('2d')!;let frame=0,last=0,width=800,height=540;
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw);};invalidate.current=schedule;
     let inViewport=true;const visibility=new IntersectionObserver(entries=>{inViewport=entries[0].isIntersecting;if(inViewport)schedule();});visibility.observe(canvas);
@@ -34,7 +39,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const furnitureJobs:FurnitureJob[]=[];
       rooms.forEach(r=>{
         const x=r.x,y=r.y;
-        if((r.id==='reading'||r.id==='editing')&&latest.current.batch){const jobs=rasterRoom(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y);if(jobs){furnitureJobs.push(...jobs);return;}}
+        if(latest.current.batch){const jobs=rasterRoom(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y);if(jobs){furnitureJobs.push(...jobs);return;}}
         tile(x+.15,y+.15,3.7,3.85,r.color);
         poly([p(x+.15,y+.15),p(x+3.85,y+.15),p(x+3.85,y+.15,25),p(x+.15,y+.15,25)],'#f6f7f7');
         if(r.id==='lounge'||r.id==='quota'){plant(x+3.5,y+.6);return;}
@@ -60,18 +65,27 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       rooms.filter(()=>!focused).forEach((r,index)=>{const label=p(r.x+1.9,r.y+3.65),text=width<500?String(roomDefinitions.findIndex(d=>d.id===r.id)+1):`${roomDefinitions.findIndex(d=>d.id===r.id)+1} ${r.name}`;ctx.font=`500 ${Math.max(11,11*scale)}px system-ui, sans-serif`;ctx.textAlign='center';const tw=ctx.measureText(text).width,pad=width<500?6:10*scale;ctx.fillStyle='#fffffff0';ctx.beginPath();ctx.roundRect(label.x-tw/2-pad,label.y-9,tw+pad*2,21,5);ctx.fill();ctx.fillStyle='#435566';ctx.fillText(text,label.x,label.y+6);});
       const globalSessions=sceneSessions(latest.current.sessions,selected,'all');
       navigation.current.sync([...new Map([...globalSessions,...sessions].map(s=>[s.id,s])).values()].map(s=>({id:s.id,room:roomId(s)})));
-      const navigationMoving=navigation.current.step(dt,reduced);
+      const navigationMoving=navigation.current.step(dt,reduced||!latest.current.observing);
+      const movingNow=[...new Set([...actors.current.values()].filter(a=>a.route.length&&!a.blocked&&sessions.some(s=>s.id===a.id)).map(a=>recordSpecies(a.id,latest.current.appearanceRegistry)))].sort();
+      if(movingSignature.current!==movingNow.join('|')){movingSignature.current=movingNow.join('|');setMovingSpecies(movingNow);}
+      const renderedActors:{id:string;species:Species;pose:string;seated:boolean;rect:Rect}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
       hits.current=[];
       [...sessions].sort((a,b)=>{const aa=actors.current.get(a.id)!,bb=actors.current.get(b.id)!;return aa.x+aa.y-bb.x-bb.y;}).forEach(s=>{
         const a=actors.current.get(s.id)!;paintFurniture(a.x+a.y);const q=p(a.x,a.y),idx=sessions.findIndex(x=>x.id===s.id),chosen=s.id===selected,fresh=recentActivity(s);
-        const moving=a.route.length>0,muted=reduced||document.hidden||!inViewport;
+        const moving=a.route.length>0&&!a.blocked,muted=reduced||document.hidden||!inViewport||!latest.current.observing;
         const feedback=processingMotion(s,time,muted,Date.now(),latest.current.observing),thinking=feedback.state==='processing';
-        const bob=actorBob(s,moving,time,muted)*scale,shirt=['#688ab9','#719b85','#a08aac','#b9966c'][idx%4];
+        const seated=a.slot===0&&a.room!=='neutral'&&Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001;
+        const bob=seated?0:actorBob(s,moving,time,muted)*scale,shirt=['#688ab9','#719b85','#a08aac','#b9966c'][idx%4];
         ellipse(q.x,q.y+2*scale,10,4,'#5c6c7b30');
         if(chosen){ctx.beginPath();ctx.ellipse(q.x,q.y+1*scale,14*scale,6*scale,0,0,Math.PI*2);ctx.strokeStyle='#336ab1';ctx.lineWidth=2*scale;ctx.stroke();}
-        const sprite=latest.current.batch?.sprites.get(runtimeCharacterKey(s.id)),actorRect=sprite?drawSprite(ctx,sprite,{x:q.x,y:q.y+bob},36*scale):undefined;
+        const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=seatedPose(s),rear=a.facing==='ne'||a.facing==='nw';
+        const pose=seated?(workPose==='sit'?(species==='fox'?'type-0':'sit'):workPose+'-'+(!muted&&fresh&&s.phase==='active'?Math.floor(time/400)%2:0)):moving&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
+        const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
+        const facing=seated?'se':a.facing,flip=sprite?(['se','ne'].includes(facing)!==['se','ne'].includes(sprite.asset.nativeFacing||'sw')):false;
+        const actorRect=sprite?drawSprite(ctx,sprite,{x:q.x,y:q.y+bob},36*scale,flip):undefined;
+        if(actorRect)renderedActors.push({id:s.id,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,rect:actorRect});
         if(!actorRect){ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(q.x-7*scale,q.y-22*scale+bob,14*scale,18*scale,4*scale);ctx.fill();
         ctx.fillStyle='#445367';ctx.fillRect(q.x-5*scale,q.y-6*scale,4*scale,7*scale);ctx.fillRect(q.x+1*scale,q.y-6*scale,4*scale,7*scale);
         ctx.save();ctx.translate(q.x,q.y-29*scale+bob);ctx.rotate(!moving?feedback.tilt:0);
@@ -89,6 +103,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
       });
       paintFurniture(Infinity);
+      for(const actor of renderedActors)if(actor.id===selected&&actor.seated){ctx.fillStyle='#336ab1';ctx.beginPath();ctx.arc(actor.rect.x+actor.rect.width/2,actor.rect.y-5,3,0,Math.PI*2);ctx.fill();}
+      canvas.dataset.actors=JSON.stringify(renderedActors);
       if(!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving))schedule();
     };schedule();return()=>{cancelAnimationFrame(frame);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
   },[]);

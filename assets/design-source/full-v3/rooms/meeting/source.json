@@ -1,0 +1,21 @@
+{
+  "id": "meeting",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/meeting/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/09-shared-review/a-empty-v1.png",
+      "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/meeting/source.png",
+  "native": "exec-ca2a4778-fa88-4489-ae7c-3d8c0472d797.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb"
+}

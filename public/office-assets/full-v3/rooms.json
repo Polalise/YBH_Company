@@ -1,0 +1,462 @@
+[
+  {
+    "key": "rooms/input/assembly-v3",
+    "kind": "room",
+    "room": "input",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      687.5017835909632,
+      680.0665873959572
+    ],
+    "bounds": {
+      "left": 229,
+      "top": 96,
+      "width": 1079,
+      "height": 800
+    },
+    "occlusionY": 632.5041617122473,
+    "source": "assets/design-source/full-v3/rooms/input/source.png",
+    "sourceSha256": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df",
+    "normalized": "assets/design-exports/full-v3/rooms/input.png",
+    "normalizedSha256": "39b80a98a80e5cadd2456cc3fb8965eb37650c20c2e2f89dc4472be7caf9937a",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/input@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          171.8754458977408,
+          170.0166468489893
+        ],
+        "sha256": "9c59615cf592dc323afee5a053fa2c1cfdb0e05b7fa04dfadeabba6dc032f786"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/input@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          343.7508917954816,
+          340.0332936979786
+        ],
+        "sha256": "e5ef1b8c2db7d3948162b72d8123fc3244c8f13a98ba19ffd4b16e451d55a32f"
+      }
+    ]
+  },
+  {
+    "key": "rooms/planning/assembly-v3",
+    "kind": "room",
+    "room": "planning",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      572.7428571428571,
+      635.4285714285714
+    ],
+    "bounds": {
+      "left": 186,
+      "top": 96,
+      "width": 1165,
+      "height": 800
+    },
+    "occlusionY": 603.4285714285713,
+    "source": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+    "sourceSha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764",
+    "normalized": "assets/design-exports/full-v3/rooms/planning.png",
+    "normalizedSha256": "347ff68d7ec6af32cb5b0f80361ff9e465cab2074fa03ffc606aca4a5475ca8c",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/planning@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          143.18571428571428,
+          158.85714285714286
+        ],
+        "sha256": "94fa9f6733ee488bbd076603241203d1f47d2247f4e21a8d5609a41b9f84b37f"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/planning@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          286.37142857142857,
+          317.7142857142857
+        ],
+        "sha256": "623015624f2c138dc8c79eff3abd7add9325d4e58defee99b6a27eb5c05c700b"
+      }
+    ]
+  },
+  {
+    "key": "rooms/searching/assembly-v3",
+    "kind": "room",
+    "room": "searching",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      658.7104413347686,
+      623.8794402583424
+    ],
+    "bounds": {
+      "left": 198,
+      "top": 96,
+      "width": 1140,
+      "height": 800
+    },
+    "occlusionY": 593.7395048439182,
+    "source": "assets/design-source/full-v3/rooms/searching/source.png",
+    "sourceSha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27",
+    "normalized": "assets/design-exports/full-v3/rooms/searching.png",
+    "normalizedSha256": "b21f62bddb160d34d92f1f4f5a1a9668d3093ff2e30ad159f575dc70ae1f6005",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/searching@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          164.67761033369214,
+          155.9698600645856
+        ],
+        "sha256": "18dba201e8dd84854d7674982424872ce702f7176ae98add565150a05b996bd3"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/searching@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          329.3552206673843,
+          311.9397201291712
+        ],
+        "sha256": "66ce5df32e0914754c81e874b8c21ef47d0bc89fed1964dfe92af051662d51fa"
+      }
+    ]
+  },
+  {
+    "key": "rooms/executing/assembly-v3",
+    "kind": "room",
+    "room": "executing",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      781.7443946188341,
+      764.1614349775786
+    ],
+    "bounds": {
+      "left": 223,
+      "top": 96,
+      "width": 1091,
+      "height": 800
+    },
+    "occlusionY": 705.865470852018,
+    "source": "assets/design-source/full-v3/rooms/executing/source-v2.png",
+    "sourceSha256": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5",
+    "normalized": "assets/design-exports/full-v3/rooms/executing.png",
+    "normalizedSha256": "89ea4d9e5aa41e2048af931aad7e0c3d973ca11ab5145075529c67e70d58bdb5",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/executing@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          195.43609865470853,
+          191.04035874439464
+        ],
+        "sha256": "f80e2c9ced58296d507718d9cb569c9f15b320b68169981a649d74496a354d56"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/executing@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          390.87219730941706,
+          382.0807174887893
+        ],
+        "sha256": "1d07a9ee14a6bb19893fa6d1af45221727aef469a30d6dfdb3cd3467ebe473f5"
+      }
+    ]
+  },
+  {
+    "key": "rooms/review/assembly-v3",
+    "kind": "room",
+    "room": "review",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      557.361631753032,
+      529.9581036383682
+    ],
+    "bounds": {
+      "left": 261,
+      "top": 96,
+      "width": 1015,
+      "height": 800
+    },
+    "occlusionY": 503.497243660419,
+    "source": "assets/design-source/full-v3/rooms/review/source.png",
+    "sourceSha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a",
+    "normalized": "assets/design-exports/full-v3/rooms/review.png",
+    "normalizedSha256": "4155d182b59501d8fd5b1a7be1db03c1447495e95c44d69dee85d40c3a8839b5",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/review@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          139.340407938258,
+          132.48952590959206
+        ],
+        "sha256": "340db0e1bda0d06d8073fa8071e9fedd88b0eca685218ff224e3a3ed574370dc"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/review@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          278.680815876516,
+          264.9790518191841
+        ],
+        "sha256": "c1e568f6a02d6157687d3c19463527350a9c1a248846e54ef4250913b0f79a12"
+      }
+    ]
+  },
+  {
+    "key": "rooms/testing/assembly-v3",
+    "kind": "room",
+    "room": "testing",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      562.5925925925926,
+      653.7342047930283
+    ],
+    "bounds": {
+      "left": 370,
+      "top": 96,
+      "width": 796,
+      "height": 800
+    },
+    "occlusionY": 631.9477124183007,
+    "source": "assets/design-source/full-v3/rooms/testing/source.png",
+    "sourceSha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+    "normalized": "assets/design-exports/full-v3/rooms/testing.png",
+    "normalizedSha256": "4550a5cb5a4d867c901949e8386a0978b8cde84ec3c5a09616ee16bf6f094596",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/testing@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          140.64814814814815,
+          163.43355119825708
+        ],
+        "sha256": "7e8d94a324339c9421cedf0199ca8bd6d9219a9fe4b7e3748e3b6f59c0cf3712"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/testing@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          281.2962962962963,
+          326.86710239651416
+        ],
+        "sha256": "a60c6b2ee0830a272435c9b4bd9799dcbb40235c53b29608f20df3e1c84b0681"
+      }
+    ]
+  },
+  {
+    "key": "rooms/meeting/assembly-v3",
+    "kind": "room",
+    "room": "meeting",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      616.978835978836,
+      596.3174603174602
+    ],
+    "bounds": {
+      "left": 181,
+      "top": 96,
+      "width": 1175,
+      "height": 800
+    },
+    "occlusionY": 579.3862433862433,
+    "source": "assets/design-source/full-v3/rooms/meeting/source.png",
+    "sourceSha256": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb",
+    "normalized": "assets/design-exports/full-v3/rooms/meeting.png",
+    "normalizedSha256": "57c4a6b0225e3729cd619746dce374dab4c4395a5e36cd6be301b0a096f932fb",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/meeting@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          154.244708994709,
+          149.07936507936506
+        ],
+        "sha256": "5de27512d0bb33e2707c03be4330b91cd7ec93a1bdf7b1226c4899a9fec6d7e6"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/meeting@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          308.489417989418,
+          298.1587301587301
+        ],
+        "sha256": "44070b1bf58339849d2959cde127fce9f32829163db25e8ee64bb0d7eb1cc6f6"
+      }
+    ]
+  },
+  {
+    "key": "rooms/production/assembly-v3",
+    "kind": "room",
+    "room": "production",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      517.873417721519,
+      582.9198312236288
+    ],
+    "bounds": {
+      "left": 328,
+      "top": 96,
+      "width": 880,
+      "height": 800
+    },
+    "occlusionY": 561.8227848101267,
+    "source": "assets/design-source/full-v3/rooms/production/source.png",
+    "sourceSha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86",
+    "normalized": "assets/design-exports/full-v3/rooms/production.png",
+    "normalizedSha256": "50cde1aebec0ced5cc9895aa0684ed9fbd17a9a9ad90e38924e8197711771b46",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/production@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          129.46835443037975,
+          145.7299578059072
+        ],
+        "sha256": "5a4a8866629463c4921491816bf32a6e2279217bf69585b89b9e6a1a0d9a816f"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/production@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          258.9367088607595,
+          291.4599156118144
+        ],
+        "sha256": "c6f46b66c7552bd905d095a1601a3e299a981cfeed2b3d92b79f5d1f9e19ab97"
+      }
+    ]
+  },
+  {
+    "key": "rooms/lounge/assembly-v3",
+    "kind": "room",
+    "room": "lounge",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      380.4899135446686,
+      796.3025936599423
+    ],
+    "bounds": {
+      "left": 154,
+      "top": 223,
+      "width": 1228,
+      "height": 673
+    },
+    "occlusionY": 964.400576368876,
+    "source": "assets/design-source/full-v3/rooms/lounge/source.png",
+    "sourceSha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2",
+    "normalized": "assets/design-exports/full-v3/rooms/lounge.png",
+    "normalizedSha256": "d30d2ffab577554c5aa24368749706b2e5671279f0fb23c599b935c0fe10d377",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/lounge@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          95.12247838616715,
+          199.07564841498558
+        ],
+        "sha256": "dae189e9330d56b891af64acb5ac2b2cbe3b35c87f9bf104734e93352df6f8e9"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/lounge@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          190.2449567723343,
+          398.15129682997116
+        ],
+        "sha256": "dda771a89ae8f5525b69700fcb18fc67e497b7baa73360d74044499eb799d0de"
+      }
+    ]
+  },
+  {
+    "key": "rooms/quota/assembly-v3",
+    "kind": "room",
+    "room": "quota",
+    "frame": [
+      1536,
+      1024
+    ],
+    "pivot": [
+      433.26027397260276,
+      646.4741833508957
+    ],
+    "bounds": {
+      "left": 236,
+      "top": 96,
+      "width": 1065,
+      "height": 800
+    },
+    "occlusionY": 890.9420442571128,
+    "source": "assets/design-source/full-v3/rooms/quota/source.png",
+    "sourceSha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d",
+    "normalized": "assets/design-exports/full-v3/rooms/quota.png",
+    "normalizedSha256": "be54484b70030f4afb134c8b7edd20ac9723b9340331358624991d15dd1bff76",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/rooms/quota@1x.png",
+        "width": 384,
+        "height": 256,
+        "pivot": [
+          108.31506849315069,
+          161.61854583772393
+        ],
+        "sha256": "eeb310a1bcb9c0f50fdaa490766a8aebb7f0d24a8c01cec4edaeb716e6149c37"
+      },
+      {
+        "file": "public/office-assets/full-v3/rooms/quota@2x.png",
+        "width": 768,
+        "height": 512,
+        "pivot": [
+          216.63013698630138,
+          323.23709167544786
+        ],
+        "sha256": "744eafaeac1769b0479916e2a1a1fa8c2705e4724f334188035139b1a261cf62"
+      }
+    ]
+  }
+]

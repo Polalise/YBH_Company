@@ -1,0 +1,21 @@
+{
+  "id": "production",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/production/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/10-production-studio/a-empty-v1.png",
+      "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/production/source.png",
+  "native": "exec-1cc90dd6-3639-4fab-8ca9-76006d0a1eb3.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "cat",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/cat/prompt.txt",
+  "references": [
+    {
+      "file": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+      "sha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/cat/source.png",
+  "native": "exec-e4dbe73e-ef23-44e6-a682-937dfaf270d4.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+}

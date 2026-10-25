@@ -1,0 +1,21 @@
+{
+  "id": "executing",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/executing/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/06-server-room/a-empty-v1.png",
+      "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/executing/source.png",
+  "native": "exec-7699e7b0-afbb-4d48-8ce2-d80a229ca1c2.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9"
+}

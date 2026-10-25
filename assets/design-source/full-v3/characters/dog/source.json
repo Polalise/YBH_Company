@@ -1,0 +1,23 @@
+{
+  "id": "dog",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/dog/prompt.txt",
+  "references": [
+    {
+      "file": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+      "sha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/dog/source.png",
+  "native": "exec-c59fe385-d082-4918-9ce4-13df99366a4b.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "b0adfc23ac766ce826d5ffd8702df12d9a19392d1e07410631042a031745de13"
+}

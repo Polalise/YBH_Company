@@ -1,0 +1,18 @@
+{
+  "id": "planning",
+  "kind": "rooms",
+  "format": "assembly",
+  "revision": 2,
+  "prompt": "assets/design-source/full-v3/rooms/planning/prompt-v2.txt",
+  "references": [
+    {
+      "file": "assets/design-source/full-v3/rooms/planning/source.png",
+      "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+  "native": "exec-6c0139cb-6bd7-4207-ae10-7a98fc3a192a.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764"
+}

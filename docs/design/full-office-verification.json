@@ -1,0 +1,179 @@
+{
+  "date": "2026-10-25",
+  "issue": 38,
+  "scope": "12 raster rooms, 16 selectable persistent species, representative seating and bounded walking",
+  "tests": {
+    "total": 111,
+    "passed": 111,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "build": "passed",
+  "assets": {
+    "version": 3,
+    "assets": 278,
+    "files": 556,
+    "species": 16,
+    "characterFrames": 254,
+    "walkingFrames": 128,
+    "roomAssemblies": 10,
+    "sharedAssets": 14,
+    "sourceHashes": "passed",
+    "exportHashes": "passed",
+    "nativeSourcesPreserved": true,
+    "delivery": "1x/2x loose images; working-set retention",
+    "directions": "two source views with horizontal rendering reflection for four isometric directions",
+    "artReview": "source sheets and room assemblies inspected; runtime interaction review recorded separately"
+  },
+  "workingSet": {
+    "scope": "conservative 24-record / 16-species / two walking-species demand plan",
+    "budgets": [
+      {
+        "resolution": "1x",
+        "files": 120,
+        "bytes": 2115209,
+        "decodedBytes": 14680064
+      },
+      {
+        "resolution": "2x",
+        "files": 120,
+        "bytes": 7390676,
+        "decodedBytes": 58720256
+      }
+    ],
+    "limits": {
+      "encodedBytes": 8388608,
+      "decodedBytes": 67108864
+    },
+    "includes": "all room/shared images plus requested poses",
+    "notMeasured": "actual browser/GPU transient peak memory"
+  },
+  "full": {
+    "scope": "full artwork, seating and walking; production App with labelled synthetic HTTP/SSE",
+    "checks": [
+      "16 species in real App; legacy migration, Canvas/list/inspector identity, saved choice/reload/search/SSE ordering",
+      {
+        "renderedWalkingFrames": [
+          "walk-front-3",
+          "walk-front-0",
+          "walk-front-1",
+          "walk-front-2"
+        ],
+        "reducedFinalPlacement": true,
+        "seatedTyping": true
+      },
+      "12 rooms rendered; no invented lounge/quota/meeting occupants; 404 fallback/retry preserves records",
+      "SSE disconnect becomes unconfirmed; reconnect/returned and metadata 503 retry preserve record state",
+      {
+        "mobile": {
+          "page": 390,
+          "viewport": 390,
+          "canvas": 716,
+          "css": 358
+        }
+      },
+      "16 species x front/back 4-frame cycles; opposite horizontal directions use rendering reflection"
+    ],
+    "errors": []
+  },
+  "libraryRegression": {
+    "scope": "built production entry and HTTP/SSE handler with isolated fixtures",
+    "checks": [
+      {
+        "reducedStatic": {
+          "count": 178,
+          "left": 218,
+          "top": 93,
+          "right": 659,
+          "bottom": 403,
+          "maxDelta": 1,
+          "reduced": true
+        },
+        "channelTolerance": 1
+      },
+      "4 species; Canvas/list/inspector selection; ID stability across SSE ordering, search and project filtering; 4-place focus",
+      "observable processing, disconnected-unconfirmed and returned states; reconnect preserves real records",
+      "partial image404 fallback/retry without losing session records",
+      {
+        "mobile": {
+          "page": 390,
+          "viewport": 390,
+          "canvas": 716,
+          "css": 358,
+          "scroll": 0
+        },
+        "mobileHashes": [
+          958248025,
+          251217345
+        ],
+        "emptyNoDemo": true
+      }
+    ],
+    "screens": [
+      "overview",
+      "library/4species",
+      "mobile/DPR2"
+    ],
+    "errors": []
+  },
+  "foundationRegression": {
+    "scope": "office foundation, actual production entry with labelled synthetic data",
+    "counts": [
+      1,
+      6,
+      12,
+      24
+    ],
+    "performance": [
+      {
+        "actors": 12,
+        "frames": 79,
+        "fps": 71.90265486646649,
+        "maxGapMs": 14.199999988079071
+      },
+      {
+        "actors": 24,
+        "frames": 79,
+        "fps": 71.91591370327485,
+        "maxGapMs": 14.199999988079071
+      }
+    ],
+    "errors": [],
+    "mobile": {
+      "width": 390,
+      "page": 390,
+      "canvas": 358,
+      "backing": 716
+    }
+  },
+  "actualCollector": {
+    "actualCollector": true,
+    "records": 63,
+    "speciesOptions": 16,
+    "roomOptions": 13,
+    "assets": "ready",
+    "inspector": 1,
+    "errors": []
+  },
+  "captures": {
+    "desktop": "full/desktop.png",
+    "mobileOfficeSection": "full/mobile.png",
+    "syntheticRooms": "full/rooms.png",
+    "syntheticSpecies": "full/species.png"
+  },
+  "visualReview": {
+    "disposition": "ship",
+    "reviewer": "independent Impeccable finish reviewer",
+    "materialFixes": [],
+    "scope": "existing-world extension, four supplied captures and sampled source; no interaction recording, general rig, every-chair, crowd or mobile-device performance certification"
+  },
+  "limits": [
+    "one representative workseat and three waiting positions per room",
+    "two concurrent path animations; larger batches placed immediately",
+    "two native gait views reflected into four directions",
+    "decoded image working-set estimate, not measured GPU peak",
+    "synthetic captures; actual collector identities not saved",
+    "operating server and database untouched",
+    "Firefox blocked previously; Safari real device untested"
+  ]
+}

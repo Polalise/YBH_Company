@@ -1,0 +1,648 @@
+{
+  "version": 3,
+  "selected": 26,
+  "records": [
+    {
+      "id": "bear",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/bear/prompt.txt",
+      "references": [
+        {
+          "file": "assets/design-source/characters/bear/idle-se-v1.png",
+          "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/bear/source.png",
+      "native": "exec-5913a7a4-a9df-46fd-bbaa-ad9c640c90d5.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6165125d739c2ba5168d2a2680275eda1a5ba62043d4ba1965514065b616050c",
+      "selected": true
+    },
+    {
+      "id": "cat",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/cat/prompt.txt",
+      "references": [
+        {
+          "file": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+          "sha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "native": "exec-e4dbe73e-ef23-44e6-a682-937dfaf270d4.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c",
+      "selected": true
+    },
+    {
+      "id": "deer",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/deer/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+          "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/deer/source.png",
+      "native": "exec-91589d4e-e2cf-44af-aa57-aac746700a78.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1448af078553edccbc6bb44ac16ac83568ad77374d7ed6c28114277000e3f747",
+      "selected": true
+    },
+    {
+      "id": "dog",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/dog/prompt.txt",
+      "references": [
+        {
+          "file": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+          "sha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/dog/source.png",
+      "native": "exec-c59fe385-d082-4918-9ce4-13df99366a4b.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b0adfc23ac766ce826d5ffd8702df12d9a19392d1e07410631042a031745de13",
+      "selected": true
+    },
+    {
+      "id": "fox",
+      "kind": "characters",
+      "format": "five-by-six",
+      "columns": 5,
+      "rows": 6,
+      "prompt": "assets/design-source/full-v3/characters/fox/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/fox/source.png",
+      "native": "exec-89153594-6ab6-49c5-8eaa-31098b6750d0.png",
+      "width": 1145,
+      "height": 1374,
+      "sha256": "7b08c0c85e6936af499a75c4dd5db89fdde171b884dfbad87bd5540daad925ca",
+      "selected": true
+    },
+    {
+      "id": "hamster",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/hamster/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+          "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/hamster/source.png",
+      "native": "exec-fcd79202-62ba-490d-8063-802d0b67921f.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "814e330e35f294aba514ae56fbad189c1714cee30d2109afeb4a20eab7c0f266",
+      "selected": true
+    },
+    {
+      "id": "hedgehog",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/hedgehog/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+          "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/hedgehog/source.png",
+      "native": "exec-88e8daaf-4665-44b8-922f-ef39db4dd3be.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "472f3a693372f6017989edbbb4faf661e056242cac89e5d298dc3edd827a232c",
+      "selected": true
+    },
+    {
+      "id": "otter",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/otter/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+          "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/otter/source.png",
+      "native": "exec-9e669162-3dc4-4f9a-9753-1d419328c4f1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6d5376ca53f4f844db43ad2b7f3c0b53c251f9f8aecae8c030ea4a1067f2620f",
+      "selected": true
+    },
+    {
+      "id": "penguin",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/penguin/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/penguin/source.png",
+      "native": "exec-1622e44b-65ee-43fb-81b5-d0190459f0f8.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "aec2212265a73cef78d5b12a55e90569ef658a62c9670ec8c971a995b9382010",
+      "selected": true
+    },
+    {
+      "id": "pig",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/pig/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+          "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/pig/source.png",
+      "native": "exec-fee2d15b-be82-499d-9b14-785f2de12b22.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ce268a40e7d1c94a3834253528001db88aedae71f4aa137a7e670e375a6fe9f7",
+      "selected": true
+    },
+    {
+      "id": "rabbit",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/rabbit/prompt.txt",
+      "references": [
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "native": "exec-b031985a-127c-49d0-aed3-2597941e3c12.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647",
+      "selected": true
+    },
+    {
+      "id": "raccoon-dog",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/raccoon-dog/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+          "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/raccoon-dog/source.png",
+      "native": "exec-17eb5b9b-d489-48fa-8c44-46d755115d8a.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a81d739201f82fe63af0ccfbe56f5e3c52c059a1921b956e6c0392f398cd5295",
+      "selected": true
+    },
+    {
+      "id": "red-panda",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/red-panda/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+          "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/red-panda/source.png",
+      "native": "exec-ef30b889-853d-4202-b0b0-3ddfc5cf73cc.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7d4cf420537c9fc858dde4052ee81595af78eb54599eaed97ab4d99d9d8cb629",
+      "selected": true
+    },
+    {
+      "id": "sheep",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/sheep/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+          "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/sheep/source.png",
+      "native": "exec-667b3aa6-0f61-4d35-b8d0-116807e76efa.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "d5b14770a36c024b627b93523d328d90aa0e596de161436eb6ce88e25b666ccf",
+      "selected": true
+    },
+    {
+      "id": "tiger",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/tiger/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/tiger/source.png",
+      "native": "exec-1dfe0463-0119-411f-a114-5045e238e732.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "91d3961c22489d2db3ef4b21fa54e9422ce7d27c4ec8d4a8d1f30078ad6fc019",
+      "selected": true
+    },
+    {
+      "id": "wolf",
+      "kind": "characters",
+      "format": "four-by-four",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "assets/design-source/full-v3/characters/wolf/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+          "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/characters/wolf/source.png",
+      "native": "exec-5de9e6b5-f7f1-42f0-bb1f-8da6cc3e100d.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "235cef7727166a17d56b729f2e5920d8b90f004704b07e864bae01e2877d1beb",
+      "selected": true
+    },
+    {
+      "id": "executing",
+      "kind": "rooms",
+      "format": "assembly",
+      "revision": 2,
+      "prompt": "assets/design-source/full-v3/rooms/executing/prompt-v2.txt",
+      "references": [
+        {
+          "file": "assets/design-source/full-v3/rooms/executing/source.png",
+          "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/executing/source-v2.png",
+      "native": "exec-493234b9-3b41-46a5-8e65-da03f6c479f8.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5",
+      "selected": true
+    },
+    {
+      "id": "executing",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/executing/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/06-server-room/a-empty-v1.png",
+          "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/executing/source.png",
+      "native": "exec-7699e7b0-afbb-4d48-8ce2-d80a229ca1c2.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9",
+      "selected": false
+    },
+    {
+      "id": "input",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/input/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/03-user-briefing/a-empty-v1.png",
+          "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/input/source.png",
+      "native": "exec-0e94f57a-ba45-4620-b826-3bebfb014d20.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df",
+      "selected": true
+    },
+    {
+      "id": "lounge",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/lounge/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/11-break-lounge/a-empty-v1.png",
+          "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/lounge/source.png",
+      "native": "exec-80d47b38-cf90-41f0-a13b-cbed5b88818e.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2",
+      "selected": true
+    },
+    {
+      "id": "meeting",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/meeting/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/09-shared-review/a-empty-v1.png",
+          "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/meeting/source.png",
+      "native": "exec-ca2a4778-fa88-4489-ae7c-3d8c0472d797.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb",
+      "selected": true
+    },
+    {
+      "id": "planning",
+      "kind": "rooms",
+      "format": "assembly",
+      "revision": 2,
+      "prompt": "assets/design-source/full-v3/rooms/planning/prompt-v2.txt",
+      "references": [
+        {
+          "file": "assets/design-source/full-v3/rooms/planning/source.png",
+          "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+      "native": "exec-6c0139cb-6bd7-4207-ae10-7a98fc3a192a.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764",
+      "selected": true
+    },
+    {
+      "id": "planning",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/planning/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/04-planning-room/a-empty-v1.png",
+          "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/planning/source.png",
+      "native": "exec-9dcda1dd-0ec8-4aab-8fa4-7e2f497ee912.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159",
+      "selected": false
+    },
+    {
+      "id": "production",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/production/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/10-production-studio/a-empty-v1.png",
+          "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/production/source.png",
+      "native": "exec-1cc90dd6-3639-4fab-8ca9-76006d0a1eb3.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86",
+      "selected": true
+    },
+    {
+      "id": "quota",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/quota/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/12-quota-waiting/a-empty-v1.png",
+          "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/quota/source.png",
+      "native": "exec-165e2e38-b890-4c32-8a96-fd046fdff0b7.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d",
+      "selected": true
+    },
+    {
+      "id": "review",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/review/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/07-inspection-room/a-empty-v1.png",
+          "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/review/source.png",
+      "native": "exec-3d42eb1e-6473-46c0-a1b3-b5dbd42173bd.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a",
+      "selected": true
+    },
+    {
+      "id": "searching",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/searching/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/05-information-search/a-empty-v1.png",
+          "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/searching/source.png",
+      "native": "exec-42b3573a-e49c-48d4-a54d-e07f2af81e7f.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27",
+      "selected": true
+    },
+    {
+      "id": "testing",
+      "kind": "rooms",
+      "format": "assembly",
+      "prompt": "assets/design-source/full-v3/rooms/testing/prompt.txt",
+      "references": [
+        {
+          "file": "docs/design/details/08-testing-room/a-empty-v1.png",
+          "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95"
+        },
+        {
+          "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+          "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+        }
+      ],
+      "source": "assets/design-source/full-v3/rooms/testing/source.png",
+      "native": "exec-b621ced7-33c7-4ae6-9b68-7c1e0caf573c.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+      "selected": true
+    }
+  ]
+}

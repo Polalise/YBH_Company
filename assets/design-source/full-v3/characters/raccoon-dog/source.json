@@ -1,0 +1,23 @@
+{
+  "id": "raccoon-dog",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/raccoon-dog/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/raccoon-dog/source.png",
+  "native": "exec-17eb5b9b-d489-48fa-8c44-46d755115d8a.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "a81d739201f82fe63af0ccfbe56f5e3c52c059a1921b956e6c0392f398cd5295"
+}

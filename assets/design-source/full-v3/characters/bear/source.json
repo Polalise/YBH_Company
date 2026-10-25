@@ -1,0 +1,23 @@
+{
+  "id": "bear",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/bear/prompt.txt",
+  "references": [
+    {
+      "file": "assets/design-source/characters/bear/idle-se-v1.png",
+      "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/bear/source.png",
+  "native": "exec-5913a7a4-a9df-46fd-bbaa-ad9c640c90d5.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "6165125d739c2ba5168d2a2680275eda1a5ba62043d4ba1965514065b616050c"
+}

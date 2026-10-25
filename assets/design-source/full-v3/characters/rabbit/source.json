@@ -1,0 +1,23 @@
+{
+  "id": "rabbit",
+  "kind": "characters",
+  "format": "four-by-four",
+  "columns": 4,
+  "rows": 4,
+  "prompt": "assets/design-source/full-v3/characters/rabbit/prompt.txt",
+  "references": [
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+  "native": "exec-b031985a-127c-49d0-aed3-2597941e3c12.png",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+}

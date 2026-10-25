@@ -1,0 +1,21 @@
+{
+  "id": "testing",
+  "kind": "rooms",
+  "format": "assembly",
+  "prompt": "assets/design-source/full-v3/rooms/testing/prompt.txt",
+  "references": [
+    {
+      "file": "docs/design/details/08-testing-room/a-empty-v1.png",
+      "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95"
+    },
+    {
+      "file": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    }
+  ],
+  "source": "assets/design-source/full-v3/rooms/testing/source.png",
+  "native": "exec-b621ced7-33c7-4ae6-9b68-7c1e0caf573c.png",
+  "width": 1536,
+  "height": 1024,
+  "sha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13"
+}

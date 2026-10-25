@@ -1,6 +1,6 @@
 ---
 name: DevSpace Office Runtime
-description: A stable twelve-room floor with two raster workspaces and evidence-based animal identities.
+description: A stable twelve-room raster office with persistent animal identities and bounded activity animation.
 colors:
   accent: "#336ab1"
   ink: "#243243"
@@ -54,6 +54,12 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.control}"
     padding: "7px 30px 7px 10px"
+  appearance-picker:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "7px"
+    width: "100%"
 ---
 
 # Design System: DevSpace Office Runtime
@@ -62,7 +68,7 @@ components:
 
 **Creative North Star: "밝은 아이소메트릭 사무실 관찰기"**
 
-This scoped extension preserves the root workbench's calm blue-gray shell. The library and development room add warm cream walls, oak floors, softly shaded furniture, and small animal figures through raster assets. Twelve stable room positions support the whole floor, purpose filters, and individual room focus. The other ten rooms retain legacy geometry or empty foundations; their finished raster art is not established. The Korean evidence interface retains its existing authority in the root DESIGN.md.
+This scoped extension preserves the root workbench's calm blue-gray shell. All twelve rooms use warm cream walls, oak floors, softly shaded raster furniture, and small animal figures. The library and development room use separate furniture pieces; ten further rooms use authored assembly kits. Stable room positions support the whole floor, purpose filters, and individual room focus. The Korean evidence interface retains its existing authority in the root DESIGN.md.
 
 The visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.
 
@@ -70,7 +76,8 @@ The visible cast derives only from actual session records. A miniature is a spat
 - Warm raster materials within restrained operational chrome.
 - Shared 30-degree isometric projection and grounded sprite pivots.
 - Stable room coordinates across the whole floor, filters, and room focus.
-- Stable cat, dog, bear, and rabbit identities keyed by session ID.
+- Sixteen animal appearances with browser-local persistent session identity.
+- Registered representative seating and bounded front/back activity cycles.
 - DOM captions and room guidance remain readable outside Canvas.
 - Explicit loading, degraded assets, and manual retry states.
 
@@ -95,7 +102,7 @@ The Korean UI inherits the root sans-serif stack. Supporting guidance and select
 
 ## Layout
 
-The library uses the shared 30-degree projection, a warm floor diamond, two cream cutaway walls, a low bookcase, plant, reading desk, chair, lamp, and open book. Asset pivots and bounds register the furniture and standing figures to the same floor. Keep silhouettes and contact points visible; preserve species-compatible head scale when exporting assets rather than forcing identical total-height boxes.
+Rooms use the shared 30-degree projection, a warm floor diamond, two cream cutaway walls, and purpose-specific furniture. Asset pivots and bounds register furniture and figures to the same floor. Keep silhouettes and contact points visible; preserve species-compatible head scale when exporting assets rather than forcing identical total-height boxes.
 
 Twelve room positions have one shared world definition. The whole-floor composition is the thirteenth target, combining those rooms rather than introducing a thirteenth room. Purpose filters hide rooms without repacking their coordinates; focusing a room changes framing without changing its world position. The room picker exposes all twelve room targets.
 
@@ -103,11 +110,11 @@ Every focused room fits its available width with no forced canvas minimum width.
 
 **The Selected Record Rule.** Each room shows at most four eligible actual session records; combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster. Empty input stays empty.
 
-Standing positions are reserved by session ID and retained across record reordering. Remove reservations when records disappear or change destination. Unknown activity belongs in the neutral corridor. Lounge and quota-room foundations do not acquire occupants from silence, disconnection, or an assumed usage limit; placement requires observed grounds.
+Each room reserves one representative interaction seat and three waiting points by session ID. Retain reservations across record reordering and release them when records disappear or change destination. Decorative chairs elsewhere in a room are not additional interactive seats. Unknown activity belongs in the neutral corridor. Lounge and quota rooms do not acquire occupants from silence, disconnection, or an assumed usage limit; placement requires observed grounds.
 
 ## Elevation & Depth
 
-The two raster rooms carry their own warm material shading. Depth comes from the isometric floor, cutaway walls, furniture overlap, and actor grounding ellipses. Their furniture assemblies and actors share floor-depth ordering; each desk and its props remain one assembly so a monitor cannot sort behind its own desk. This is limited to the two connected raster rooms and does not establish general seating masks, organic occlusion, or precise collision silhouettes. The blue selection ellipse remains a floor marker; readable identity text belongs below the canvas. Surrounding panels keep the root system's restrained separators.
+The raster rooms carry their own warm material shading. Depth comes from the isometric floor, cutaway walls, furniture overlap, and actor grounding ellipses. Furniture jobs and actors share floor-depth ordering; a desk and its props remain one assembly so a monitor cannot sort behind its own desk. Authored room-seat calibration and a clipped foreground repaint place the representative seated actor behind the intended furniture plane. This is a calibrated two-dimensional composition, not a general physical rig, per-chair interaction system, or organic occlusion mask. Preserve each assembly's seat anchor and foreground plane when changing artwork. The blue grounding ellipse and selected seated actor's small blue marker identify selection; readable identity text remains below Canvas. Surrounding panels keep the root system's restrained separators.
 
 ## Shapes
 
@@ -117,19 +124,27 @@ Preserve the source assets' soft silhouettes and material texture. Character ear
 
 ### Runtime Actors
 
-Cat, dog, bear, and rabbit share the standing southeast asset contract. Species derives deterministically from session ID, independent of list position, tool, provider, or room. Reordering and selecting records must not change species. These are static standing images: position interpolation and subtle motion do not imply a walking cycle, seated pose, or observed runtime behavior. Keep reduced-motion behavior and offscreen/hidden rendering suspension.
+The cast comprises cat, dog, bear, rabbit, fox, red panda, deer, sheep, penguin, wolf, tiger, hamster, pig, hedgehog, otter, and raccoon dog. Appearance remains independent of list position, tool, provider, room, and runtime state. Reordering and selecting records must not change a registered appearance.
 
-Preserve the existing four-species hash contract. Adding species requires an explicit assignment-version and persistence policy that preserves existing identities; expanding the current modulo list changes incumbent assignments.
+The browser-local versioned appearance registry migrates initially observed records with the original four-species mapping; newly encountered IDs in an established registry use the sixteen-species hash. Manual inspector selections persist in that same registry. Storage failure keeps a usable in-memory appearance and exposes the existing persistence message. This is browser-local display identity, not a shared assignment, job role, or observer record.
 
-Position transitions use bounded A* paths around logical furniture and wall regions, through room-front exits and destination approaches. At most two simultaneous transitions animate; larger updates place actors directly at their final reserved positions. Reduced motion also uses final placement. Logical navigation regions are not calibrated furniture silhouettes, and this policy does not establish completed crowd walking or directional animation.
+Two native front/back pose families plus horizontal reflection cover the four isometric travel directions. Use four-frame walking cycles for eligible position transitions and two-frame reading/typing cycles for eligible seated tool activity. Idle and waiting poses remain available; a missing dedicated fox waiting/sitting pose uses its static typing frame. Do not describe reflected directions as four separately authored camera views. Stop activity pose cycling when observation disconnects, the document is hidden, the scene is offscreen, or reduced motion is enabled.
+
+Position transitions use bounded A* paths around logical furniture and wall regions, through room-front exits and destination approaches. At most two simultaneous transitions animate; larger updates place actors directly at their final reserved positions. Reduced motion and disconnected observation also use final placement. Logical navigation regions are not calibrated furniture silhouettes, and this policy does not establish completed crowd walking. Pose playback expresses eligible recorded activity; it does not prove actual hand movement, attendance, or successful execution.
 
 ### Raster Workspaces
 
-Use the versioned production catalog and atlas loader, preserving original source assets. Load resolution appropriate to display density. The library combines bookcase, reading furniture, lamp, and book; the development room combines cabinet, task chair, desk, monitor, and keyboard/mouse. When required architecture cannot load, retain the existing vector fallback. A missing character keeps the existing basic actor fallback. Do not fill the scene with demonstration actors or treat the remaining ten foundations as finished art.
+Use the versioned full asset catalog, preserving original source images separately from normalized exports. Demand-load individual (1x / 2x) PNGs for the visible rooms, cast, current pose families, and bounded moving cast; release unused full-catalog images rather than loading a whole character atlas. Register every pose consistently so changing a frame does not shift its floor contact.
+
+The library combines bookcase, reading furniture, lamp, and book; the development room combines cabinet, task chair, desk, monitor, and keyboard/mouse. The other ten room assemblies provide their own purpose-specific furniture at a calibrated representative seat. All twelve rooms render their artwork with healthy images, including when no actor records exist. Legacy vector rooms and basic actors remain loading/failure fallbacks. Do not add demonstration actors to the live observation screen.
 
 ### Room Picker
 
 The labeled native select uses a white surface, fine divider border, modest corners, inherited compact type, and the existing visible focus outline. It chooses a room framing from the shared world; it does not relocate rooms, assign actors, or assert a session's activity.
+
+### Appearance Picker
+
+The inspector's labeled native select offers all sixteen appearances using the existing white field, thin border, modest corners, and visible keyboard focus. A nearby caption explicitly says the choice is display-only and saved in this browser; a storage-error message explains when the choice applies only to the current screen. Changing appearance does not alter observation evidence or dispatch work.
 
 ### Selection Caption and Room Guide
 
@@ -139,18 +154,23 @@ The selected visible record gets a DOM status caption below Canvas naming its sh
 
 Loading is a quiet status notice. Asset failure is an amber alert with a plain retry button; its message explicitly states that basic display remains. Use the global visible focus outline for keyboard controls. A retry reloads the asset batch; it does not modify session state.
 
+### Isolated Design Proof
+
+The separate design-proof surface reuses the asset loader, sprite renderer, and room assembly code to inspect poses and room interactions. It labels its cast as synthetic, links back to actual observation, and connects to no observation API or database. Keep synthetic lounge, quota, or meeting interaction examples isolated from actual session attendance and evidence.
+
 ## Do's and Don'ts
 
 ### Do:
 - **Do** preserve the warm library material world and the root blue-gray workbench.
-- **Do** keep species deterministic by session ID and render only eligible actual records.
+- **Do** preserve registered session appearances and browser-local manual choices, and render only eligible actual records in the live office.
 - **Do** preserve source images, registered pivots, species-compatible scale, and readable silhouettes.
 - **Do** preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.
 - **Do** preserve visible asset failure, fallback, retry, and reduced-motion behavior.
 
 ### Don't:
-- **Don't** infer runtime state or role from species, standing pose, or decorative motion.
-- **Don't** present standing assets as seated characters or a directional walking animation.
+- **Don't** infer runtime state, role, or successful work from species or pose playback.
+- **Don't** treat decorative chairs as interactive seats or reflected directions as independently authored views.
 - **Don't** attach identity captions above character heads or bake readable interface text into raster assets.
 - **Don't** turn asset normalization measurements or one-off furniture offsets into reusable design tokens.
 - **Don't** infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking.
+- **Don't** mix synthetic design-proof occupants with live session records or attendance claims.
