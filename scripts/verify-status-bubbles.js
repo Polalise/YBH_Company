@@ -26,13 +26,13 @@ async page=>{
  await page.getByRole('button',{name:'화면 맞춤'}).click();await page.waitForTimeout(150);
  const clickRect=await bubble('owner');await canvas.click({position:{x:clickRect.x+clickRect.width/2,y:clickRect.y+clickRect.height/2}});
  await page.getByRole('complementary',{name:'선택 세션 상세'}).waitFor();
- assert(await page.locator('.inspector').evaluate(e=>e===document.activeElement),'Inspector did not receive focus');
+ assert(await page.locator('#thought-details').evaluate(e=>e===document.activeElement),'Inspector did not receive focus');
  assert(await page.locator('.technical').textContent().then(t=>t.includes('owner')),'Wrong bubble owner selected');
  await page.locator('.office-section').screenshot({path:'output/playwright/status-bubbles-desktop.png'});
  await page.setViewportSize({width:390,height:844});await page.getByLabel('확대할 방').selectOption('reading');await page.waitForTimeout(300);
  await bubble('owner');
- await page.getByRole('button',{name:'활동 상세 보기'}).focus();await page.keyboard.press('Enter');
- assert(await page.locator('.inspector').evaluate(e=>e===document.activeElement),'Keyboard detail did not focus inspector');
+ await page.getByRole('button',{name:'생각·활동 상세 보기'}).focus();await page.keyboard.press('Enter');
+ assert(await page.locator('#thought-details').evaluate(e=>e===document.activeElement),'Keyboard detail did not focus inspector');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile overflow');
  await page.locator('.office-section').screenshot({path:'output/playwright/status-bubbles-mobile.png'});
  return {neighbourIndependent:true,bubbleClick:true,inspectorReopened:true,keyboardDetails:true,dragSuppressed:true,mobileNoOverflow:true};

@@ -10,6 +10,8 @@ Agent는 먼저 [루트 INDEX.md](../INDEX.md)에서 작업별로 필요한 절�
 
 기존 네 보고서는 조사 원문으로 보존한다. 공통 타입과 실행 방법은 실제 코드 및 루트 README를 기준으로 한다.
 
+생각·진행 요약의 확장 범위·구현 계획·검증은 [생각·진행 요약 계획](design/THOUGHT_PROGRESS.md)과 루트 README의 해당 절을 확인한다.
+
 ## 현재 기준과 검증 이력
 
 Work 연결 ID의 현재 저장 위치·이관 규칙, 보드 크기·이력·초안 보존과 P3 검증 방법은 [루트 README](../README.md)의 `ChatGPT Work 대화 목록`·`공간 확장과 수동 작업 보드`를 따른다. `config/projects.json`에 사용자 Work 연결 ID를 다시 넣지 않는다.

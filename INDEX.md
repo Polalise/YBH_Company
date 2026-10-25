@@ -40,9 +40,11 @@
 | 한도 대기·충전실·오피스 소식 설계 | [공간 확장 제안](docs/공간확장_작업분해_공동검토_GitHub_설계제안.md) §5.1, §7.3, §11.2 | 검토 보류 §8.3 / 추가 기록 §10.1 / 검증 §12 중 해당 절 | 한도 회복 예정·실제 재개·예약 확인을 구분. 설계 문서 자체는 한도 수집이나 자동 재개 실행이 아님 |
 | 회사·직원·생활 설정 예시 | [회사 설정집](docs/AI직원_회사_조직_인물_설정집_v1.0.pdf) 목차 p.2와 목표 p.3 | 회사·조직 p.3~9 / 관계·기억 p.10~18 / 직원 프로필 p.19~28 중 필요한 쪽 | 생활·갈등 예시 p.29~33, 로컬 활동·데이터·지침 p.34~38. 가상 설정을 실제 경험·권한으로 쓰지 않음 |
 
+생각·진행 요약은 [계획과 검증](docs/design/THOUGHT_PROGRESS.md) → `server/progress.ts`, `server/normalize.ts`, `server/claude.ts`, `server/store.ts`, `shared/contracts.ts` → `src/ThoughtDetails.tsx`, `src/progress-state.ts` → `tests/progress.test.ts`, `scripts/verify-thought-progress.js` 순으로 확인한다. 공개 진행 설명/제공 요약과 비공개 분석의 제외 경계를 구분한다.
+
 ## 3. 문서별 역할과 충돌 판단
 
-처리 말풍선의 고정 위치·클릭 상세·모바일 키보드 이동 검증은 `src/Office.tsx`, `src/App.tsx`, `scripts/verify-status-bubbles.js`를 확인한다. 말풍선은 주변 캐릭터와 무관하게 소유 캐릭터의 월드 좌표에 고정한다. 생각 원문은 수집하지 않으며 클릭 시 관측된 활동 근거를 연다.
+처리 말풍선의 고정 위치·클릭 상세·모바일 키보드 이동 검증은 `src/Office.tsx`, `src/App.tsx`, `scripts/verify-status-bubbles.js`를 확인한다. 말풍선은 주변 캐릭터와 무관하게 소유 캐릭터의 월드 좌표에 고정한다. 비공개 분석은 수집하지 않으며 클릭 시 생각·진행 요약으로 이동한다.
 
 도구 사이 요청 처리 표시를 바꿀 때는 `src/office-state.ts`의 `processingState`·`processingMotion`, `tests/office-state.test.ts`, 격리 서버용 `scripts/verify-processing-motion.js`를 함께 확인한다.
 
