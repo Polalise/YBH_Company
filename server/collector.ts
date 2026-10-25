@@ -26,7 +26,8 @@ export class Collector {
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
-    store.purgeWorkSessions();
+    // Optional legacy maintenance must not prevent observation. An unfinished step stays unmarked for next start.
+    try{store.purgeWorkSessions();}catch(error){console.error('[office] Work session cleanup failed; retrying at next start',error);}
     // Work rows are skipped even after the one-time cleanup: Work sessions are kept in memory only.
     for(const s of store.sessions())if(!isWorkSession(s.id)&&config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
     this.observer={mode:'rollout',status:'starting',files:0,parseErrors:0,unsupported:0,codexHome:'Codex 로컬 세션',scope:'프로젝트별 최근 세션 · 기록 기반 관찰'};

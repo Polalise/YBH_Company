@@ -126,8 +126,57 @@ test('the one-time cleanup works on an in-memory database, is not needed by a ne
     assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),WORK_PURGE_VERSION);assert.deepEqual(store.sessions().map(s=>s.id),['nest']);
     assert.equal(store.purgeWorkSessions(),undefined);assert.equal(cleanupLines(logged).length,2);
     // A later maintenance level set by a newer step is left as it is.
-    store.db.exec('PRAGMA user_version=5');store.save(stored('work:again'));assert.equal(store.purgeWorkSessions(),undefined);assert.equal(maintenance(store),5);
+    store.db.exec('PRAGMA user_version=5');store.save(stored('work:again'));assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),5);
+    assert.deepEqual(store.sessions().map(s=>s.id),['nest']);assert.equal(store.purgeWorkSessions(),undefined);
   }finally{store.close();}
+});
+
+test('locked legacy cleanup does not prevent startup, skips Work restoration and retries on next start',async t=>{
+  t.mock.method(console,'log',()=>{});const logged=t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-maintenance-lock-'));let store:Store|undefined,locker:DatabaseSync|undefined;
+  try{
+    const {home,config}=await codexAndWork(root),file=join(root,'state.sqlite');
+    store=olderBuild(file);store.save(stored('nest'));store.save(stored('work:legacy'));
+    locker=new DatabaseSync(file);locker.exec('BEGIN IMMEDIATE');
+    // Reopening the server store while another connection holds a write lock is also supported.
+    store.close();store=new Store(file);
+    const collector=new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.ok(collector.sessions.has('nest'));assert.ok(!collector.sessions.has('work:legacy'));
+    assert.equal(maintenance(store),0);assert.ok(store.sessions().some(s=>s.id==='work:legacy'));
+    assert.equal(logged.mock.calls.length,1);assert.match(String(logged.mock.calls[0].arguments[0]),/cleanup failed/);
+    locker.exec('ROLLBACK');locker.close();locker=undefined;
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');
+    new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(maintenance(store),WORK_PURGE_VERSION);assert.ok(!store.sessions().some(s=>s.id.startsWith('work:')));
+  }finally{locker?.close();store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('failed VACUUM is nonfatal and leaves maintenance pending until a later successful startup',async t=>{
+  t.mock.method(console,'log',()=>{});t.mock.method(console,'error',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-maintenance-full-'));let store:Store|undefined;
+  try{
+    const {home,config}=await codexAndWork(root);store=olderBuild(join(root,'state.sqlite'));
+    store.save(stored('work:legacy'));store.save(stored('nest'));
+    const exec=store.db.exec.bind(store.db);
+    const failing=t.mock.method(store.db,'exec',(sql:string)=>{if(sql==='VACUUM')throw Object.assign(new Error('database or disk is full'),{errcode:13});return exec(sql);});
+    const collector=new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(maintenance(store),0);assert.deepEqual(store.sessions().map(s=>s.id),['nest']);
+    await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');
+    failing.mock.restore();new Collector(config,store,()=>{},home,join(root,'claude'));
+    assert.equal(maintenance(store),WORK_PURGE_VERSION);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('a reader keeping old WAL frames alive leaves cleanup unmarked for the next start',async t=>{
+  t.mock.method(console,'log',()=>{});
+  const root=await mkdtemp(join(tmpdir(),'office-maintenance-reader-'));let store:Store|undefined,reader:DatabaseSync|undefined;
+  try{
+    const file=join(root,'state.sqlite');store=olderBuild(file);store.save(stored('work:legacy'));store.save(stored('nest'));
+    reader=new DatabaseSync(file);reader.exec('BEGIN');reader.prepare('SELECT * FROM sessions').all();
+    assert.equal(store.purgeWorkSessions(),1);assert.equal(maintenance(store),0);
+    reader.exec('ROLLBACK');reader.close();reader=undefined;
+    assert.equal(store.purgeWorkSessions(),0);assert.equal(maintenance(store),WORK_PURGE_VERSION);
+  }finally{reader?.close();store?.close();await rm(root,{recursive:true,force:true});}
 });
 
 test('Work sessions appear in the snapshot from memory only and leave memory with the catalog',async()=>{
