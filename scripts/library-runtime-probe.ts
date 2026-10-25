@@ -30,6 +30,7 @@ const server=http.createServer(async(req,res)=>{
     else if(action==='floor-12')state.sessions=Array.from({length:12},(_,i)=>make('floor-'+i,(['reading','editing','input','planning','searching','executing'] as const)[i%6]));
     else if(action==='floor-1')state.sessions=[make(ids[0])];
     else if(action==='floor-6')state.sessions=Array.from({length:6},(_,i)=>make('floor-'+i,(['reading','editing','input','planning','searching','executing'] as const)[i]));
+    else if(action==='processing-all')state.sessions=state.sessions.map(s=>({...s,activeTools:{}}));
     else if(action==='processing')state.sessions[0]={...state.sessions[0],activeTools:{}};
     else if(action==='returned')state.sessions[0]={...state.sessions[0],phase:'returned',activeTools:{}};
     else if(action==='other-project')state.sessions[1]={...state.sessions[1],projectId:'other'};
