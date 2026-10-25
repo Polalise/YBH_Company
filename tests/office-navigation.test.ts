@@ -5,10 +5,11 @@ import {OfficeNavigation,findPath} from '../src/office/navigation.ts';
 import {roomsForView,roomId} from '../src/rooms.ts';
 import {sceneSessions} from '../src/office/runtime.ts';
 import type {Session} from '../shared/contracts.ts';
-test('all twelve rooms share stable coordinates in filtered and focused views; empty lounges require no inference',()=>{
+import {roomCapacity} from '../src/office/layout.ts';
+test('all twelve rooms retain identity and dimensions in purpose and focused views; empty lounges require no inference',()=>{
   const all=roomsForView('all');assert.equal(all.length,12);
-  for(const id of floorRoomIds){const a=all.find(r=>r.id===id)!;assert.deepEqual({x:a.x,y:a.y},roomPosition(id));assert.deepEqual(roomsForView(id).map(r=>({x:r.x,y:r.y})),[roomPosition(id)]);}
-  for(const r of roomsForView('work'))assert.deepEqual({x:r.x,y:r.y},roomPosition(r.id));
+  for(const id of floorRoomIds){const a=all.find(r=>r.id===id)!,focus=roomsForView(id)[0];assert.deepEqual({width:a.width,height:a.height},{width:focus.width,height:focus.height});assert.deepEqual({x:focus.x,y:focus.y},{x:0,y:0});}
+  for(const r of roomsForView('work'))assert.ok(all.some(a=>a.id===r.id));
   for(const activity of ['neutral','reading','editing','input'] as const)assert.ok(!['lounge','quota'].includes(roomId({activity} as Session)));
 });
 test('all room entries and reserved standing places have connected obstacle-free routes',()=>{
@@ -34,7 +35,7 @@ test('two crossing room changes avoid actor overlap; reduced motion reaches rese
 test('whole-floor capacity retains selected records and a focused room beyond the first 24',()=>{
   const now=Date.now(),sessions=floorRoomIds.slice(0,10).flatMap(room=>Array.from({length:5},(_,i)=>({id:`${room}-${i}`,activity:room==='editing'?'editing':'reading',stage:{stage:room==='review'?'review':room==='testing'?'testing':room==='production'?'production':room==='planning'?'planning':room==='executing'?'integration':room==='input'?'reporting':room==='searching'?'research':'implementation',source:'manual'},phase:'active',lastEventAt:new Date(now).toISOString()} as Session)));
   const chosen=sessions.at(-1)!.id,all=sceneSessions(sessions,chosen,'all',now);assert.ok(all.length<=24);assert.ok(all.some(s=>s.id===chosen));
-  const counts=new Map<string,number>();for(const s of all){const room=roomId(s);counts.set(room,(counts.get(room)||0)+1);}assert.ok([...counts.values()].every(n=>n<=4));
+  const counts=new Map<string,number>();for(const s of all){const room=roomId(s);counts.set(room,(counts.get(room)||0)+1);}assert.ok([...counts].every(([room,n])=>n<=roomCapacity(room)));
 });
 test('24 simultaneous room changes use safe final placement rather than unapproved crowd walking',()=>{
   const n=new OfficeNavigation(),before=Array.from({length:24},(_,i)=>({id:String(i),room:floorRoomIds[Math.floor(i/4)]}));

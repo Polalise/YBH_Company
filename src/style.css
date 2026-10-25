@@ -15,6 +15,7 @@
 .office-renderer{position:relative;max-width:100%;min-width:0}.office-renderer.reading-focus{overflow-x:auto}.reading-focus .office-canvas{min-width:620px}.office-asset-note{position:absolute;z-index:1;top:30px;left:12px;right:12px;padding:9px 12px;border-radius:5px;background:#fff3dc;color:#74501e;display:flex;gap:12px;align-items:center;font-size:12px;line-height:1.6}.office-asset-note button{margin-left:auto;flex-shrink:0;color:inherit;border:1px solid #b27b32;background:#fff;padding:7px 10px;border-radius:5px;cursor:pointer}.office-asset-note[role=status]{background:#f8fafc;color:#596879}
 
 .reading-focus .office-canvas{height:500px;min-width:0}.office-selection-note{padding:0 16px 12px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.office-capacity-note{margin:0;padding:8px 16px;color:var(--muted);font-size:12px;line-height:1.6}
 @media(max-width:680px){.reading-focus .office-canvas{height:360px}}
 .office-stage .scene-footer{position:static;padding:10px 18px 15px}
 .room-focus-control{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;color:var(--muted);margin:-4px 0 12px}.room-focus-control select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 30px 7px 10px;min-height:36px;max-width:220px}.room-focus-control select:focus-visible{outline:3px solid #6598d9;outline-offset:3px}

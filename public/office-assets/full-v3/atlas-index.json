@@ -4448,6 +4448,22 @@
           323.23709167544786
         ]
       }
+    },
+    "furniture/server-rack-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/furniture/server-rack-v1@1x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/furniture/server-rack-v1@2x.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
     }
   }
 }

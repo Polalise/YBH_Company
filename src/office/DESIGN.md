@@ -68,14 +68,14 @@ components:
 
 **Creative North Star: "밝은 아이소메트릭 사무실 관찰기"**
 
-This scoped extension preserves the root workbench's calm blue-gray shell. All twelve rooms use warm cream walls, oak floors, softly shaded raster furniture, and small animal figures. The library and development room use separate furniture pieces; ten further rooms use authored assembly kits. Stable room positions support the whole floor, purpose filters, and individual room focus. The Korean evidence interface retains its existing authority in the root DESIGN.md.
+This scoped extension preserves the root workbench's calm blue-gray shell. All twelve rooms use warm cream walls, oak floors, softly shaded raster furniture, and small animal figures. The library, development room and expanded server room use separate furniture pieces; nine further rooms use authored assembly kits. Each view has authored room origins while room identity and local geometry remain shared. The Korean evidence interface retains its existing authority in the root DESIGN.md.
 
 The visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.
 
 **Key Characteristics:**
 - Warm raster materials within restrained operational chrome.
 - Shared 30-degree isometric projection and grounded sprite pivots.
-- Stable room coordinates across the whole floor, filters, and room focus.
+- Stable room identity and local geometry across view-specific floor plans.
 - Sixteen animal appearances with browser-local persistent session identity.
 - Registered representative seating and bounded front/back activity cycles.
 - DOM captions and room guidance remain readable outside Canvas.
@@ -104,17 +104,17 @@ The Korean UI inherits the root sans-serif stack. Supporting guidance and select
 
 Rooms use the shared 30-degree projection, a warm floor diamond, two cream cutaway walls, and purpose-specific furniture. Asset pivots and bounds register furniture and figures to the same floor. Keep silhouettes and contact points visible; preserve species-compatible head scale when exporting assets rather than forcing identical total-height boxes.
 
-Twelve room positions have one shared world definition. The whole-floor composition is the thirteenth target, combining those rooms rather than introducing a thirteenth room. Purpose filters hide rooms without repacking their coordinates; focusing a room changes framing without changing its world position. The room picker exposes all twelve room targets.
+Twelve room identities share local geometry and station definitions. Each view uses its own room origins and fitted bounds from layout.ts. The verification view has an L-shaped floor connecting an 8×6.5 server room with the existing inspection and test rooms. Work and collaboration views pack their included rooms; individual room focus uses a local origin. The room picker exposes all twelve targets. Reprojection is a view change, not an observed agent trip. The whole-floor composition is provisional pending the separate full-floor implementation.
 
 Every focused room fits its available width with no forced canvas minimum width. Its canvas is (500px) tall on larger viewports and (360px) at widths up to (680px). The room guide remains below the scene, using three, two, then one column at the inherited (900px / 420px) breakpoints. Keep the legend in document flow, separate from the selected-session caption.
 
-The existing three-column room topology uses four-unit rooms separated by two-unit corridors, with a six-unit room pitch. Directional arrows and a right-hand A* lane preference separate opposing travel along corridor halves; intersections and room-entry crossings remain shared. This widens the incumbent grid without establishing fidelity to a separate full-floor concept or completed crowd simulation.
+Room bounds, floor outline, furniture obstacles and interaction positions feed both drawing and navigation. Corridors prefer right-hand travel; intersections and room-entry crossings remain shared. The legacy fixed grid remains available for the isolated asset proof. This does not establish completed crowd simulation or fidelity to the full-floor concept.
 
-The camera starts at fitted framing and supports (50–300%) relative zoom. Compact overlay controls provide minus, plus, a percentage readout, and 화면 맞춤. Pointer dragging pans the scene; a focused canvas accepts plus/minus, arrow keys, and Home, while Ctrl/Meta plus wheel changes zoom. View changes reset zoom and pan; observation updates preserve them. Keep these controls and the DOM guide outside the transformed scene so labels remain readable.
+The camera starts at fitted framing and supports (50–300%) relative zoom. Compact overlay controls provide minus, plus, a percentage readout, and 화면 맞춤. Pointer dragging pans the scene; a focused canvas accepts plus/minus, arrow keys, and Home, while Ctrl/Meta plus wheel changes zoom. Each view remembers its zoom and pan; observation updates preserve them. Keep these controls and the DOM guide outside the transformed scene so labels remain readable.
 
-**The Selected Record Rule.** Each room shows at most four eligible actual session records; combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster. Empty input stays empty.
+**The Selected Record Rule.** The server room shows at most six eligible actual session records; other rooms show at most four and combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster, with a server overflow notice. Empty input stays empty.
 
-Each room reserves one representative interaction seat and three waiting points by session ID. Retain reservations across record reordering and release them when records disappear or change destination. Decorative chairs elsewhere in a room are not additional interactive seats. Unknown activity belongs in the neutral corridor. Lounge and quota rooms do not acquire occupants from silence, disconnection, or an assumed usage limit; placement requires observed grounds.
+The server room reserves two computer seats, two rack inspection positions, one workbench position and one console position by session ID. Other rooms retain one representative seat and three waiting points. Retain reservations across record reordering and release them when records disappear or change destination. Decorative chairs elsewhere are not additional seats. Unknown activity belongs in the neutral corridor. Lounge and quota rooms do not acquire occupants from silence, disconnection, or an assumed usage limit; placement requires observed grounds.
 
 ## Elevation & Depth
 
@@ -142,7 +142,7 @@ Use the versioned full asset catalog, preserving original source images separate
 
 Keep the last completed asset batch visible while replacement images decode, including observation changes and walking-pose requests. Show the initial loading notice only when no completed batch exists. Resize the canvas backing store only when its measured pixel dimensions actually change; an unchanged layout observation must not clear the scene through a redundant resize. These continuity rules preserve rendered artwork during updates without claiming every missing or failed image is available.
 
-The library combines bookcase, reading furniture, lamp, and book; the development room combines cabinet, task chair, desk, monitor, and keyboard/mouse. The other ten room assemblies provide their own purpose-specific furniture at a calibrated representative seat. All twelve rooms render their artwork with healthy images, including when no actor records exist. Legacy vector rooms and basic actors remain loading/failure fallbacks. Do not add demonstration actors to the live observation screen.
+The library combines bookcase, reading furniture, lamp, and book; the development room combines cabinet, task chair, desk, monitor, and keyboard/mouse. The server room reuses those modular props with a generated standalone rack and variable architecture. Its standing inspection positions use existing idle poses; dedicated panel hand-animation is not authored. Nine other assemblies provide purpose-specific furniture at a representative seat. All twelve rooms render their artwork with healthy images, including when no actor records exist. Do not add demonstration actors to the live observation screen.
 
 ### Room Picker
 
@@ -174,7 +174,7 @@ The separate design-proof surface reuses the asset loader, sprite renderer, and 
 - **Do** preserve the warm library material world and the root blue-gray workbench.
 - **Do** preserve registered session appearances and browser-local manual choices, and render only eligible actual records in the live office.
 - **Do** preserve source images, registered pivots, species-compatible scale, and readable silhouettes.
-- **Do** preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.
+- **Do** preserve shared room identity and local geometry across view-specific origins, fit focused rooms on mobile, and keep captions and room guidance in DOM text.
 - **Do** preserve visible asset failure, fallback, retry, and reduced-motion behavior.
 - **Do** preserve the last completed asset batch during replacement loading and preserve camera framing across observation updates.
 

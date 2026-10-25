@@ -1,5 +1,6 @@
 import type { Session } from '../shared/contracts.ts';
-import {floorRoomIds,isRoomView,roomPosition,type FloorRoomId} from './office/world.ts';
+import {floorRoomIds,type FloorRoomId} from './office/world.ts';
+import {layoutFor} from './office/layout.ts';
 export type OfficeView='all'|'work'|'verification'|'collaboration'|FloorRoomId;
 export const officeViewLabels={all:'전체',work:'작업',reading:'자료실',verification:'검증',collaboration:'협업'} as const;
 export const roomDefinitions=[
@@ -27,4 +28,4 @@ export function roomId(session:Session):string{
   if(stage==='reporting')return 'input';
   return session.activity;
 }
-export function roomsForView(view:OfficeView){return roomDefinitions.filter(r=>view==='all'||(isRoomView(view)?r.id===view:r.views.includes(view))).map(r=>({...r,...roomPosition(r.id)}));}
+export function roomsForView(view:OfficeView){return layoutFor(view).rooms.map(placed=>({...roomDefinitions.find(r=>r.id===placed.id)!,...placed})).sort((a,b)=>floorRoomIds.indexOf(a.id)-floorRoomIds.indexOf(b.id));}

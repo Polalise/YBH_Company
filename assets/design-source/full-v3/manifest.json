@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "selected": 26,
+  "selected": 27,
   "records": [
     {
       "id": "bear",
@@ -642,6 +642,20 @@
       "width": 1536,
       "height": 1024,
       "sha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+      "selected": true
+    },
+    {
+      "source": "assets/design-source/server-rack-v1.png",
+      "sha256": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b",
+      "prompt": "assets/design-source/server-rack-v1.prompt.txt",
+      "references": [
+        {
+          "file": "public/office-assets/full-v3/rooms/executing@2x.png",
+          "sha256": "1d07a9ee14a6bb19893fa6d1af45221727aef469a30d6dfdb3cd3467ebe473f5"
+        }
+      ],
+      "tool": "built-in image_gen",
+      "transparent": true,
       "selected": true
     }
   ]
