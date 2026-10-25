@@ -93,6 +93,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+전체 디자인 구현은 [진행표](docs/design/FULL_IMPLEMENTATION.md) → `src/office/world.ts`·`navigation.ts` → `src/rooms.ts`·`src/Office.tsx` → `tests/office-navigation.test.ts`·`scripts/verify-office-foundation.js` 순으로 확인한다. 12개 방 좌표/확대·개발실 이미지·서 있는 자리/소수 이동의 공통 기반이며, 나머지 공간 미술·추가 12종·착석·군중 보행 완료와 구분한다.
+
 실제 관측 화면의 자료실·고양이/강아지/곰/토끼 적용은 [실제 적용 결과](docs/design/LIBRARY_RUNTIME.md) → `src/Office.tsx`·`src/office/runtime.ts`·`sprites.ts` → `tests/library-runtime.test.ts`·`scripts/verify-library-runtime.js` 순으로 확인한다. 서 있는 포즈 적용이며 범용 착석·보행 프레임 완료와 구분한다.
 
 이전 캐릭터·공간·가구 사용 소규모 구현은 [검증실 결과](docs/design/ASSET_LAB.md) → `src/office/` → `src/asset-lab/` → `tests/office-assets.test.ts`·`scripts/verify-asset-lab.js` 순으로 확인한다. 검증실 자체를 실제 관측 화면 적용이나 범용 착석 완료로 해석하지 않는다.

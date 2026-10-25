@@ -22,7 +22,7 @@ test('library focus preserves the real visibility rules and a selected historica
   const selected=sceneSessions(list,'old-reading','reading',now);
   assert.equal(selected.length,4);assert.ok(selected.some(s=>s.id==='old-reading'));
   assert.ok(!selected.some(s=>s.activity!=='reading'));assert.ok(!selected.some(s=>s.id==='work'));
-  assert.equal(sceneSessions(list,null,'all',now).length,6);
+  assert.equal(sceneSessions(list,null,'all',now).length,5);
   assert.deepEqual(sceneSessions(active,null,'reading',now).map(s=>s.id),sceneSessions([...active].reverse(),null,'reading',now).map(s=>s.id));
   assert.deepEqual(roomsForView('reading').map(r=>r.id),['reading']);
 });

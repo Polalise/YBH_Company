@@ -1,13 +1,15 @@
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
-const root='public/office-assets/runtime-v1',read=async p=>JSON.parse(await fs.readFile(p,'utf8'));
+const production=process.argv.includes('--production');
+const root=production?'public/office-assets/production-v2':'public/office-assets/runtime-v1',read=async p=>JSON.parse(await fs.readFile(p,'utf8'));
 const catalog=await read(root+'/catalog.json'),index=await read(root+'/atlas-index.json');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
 const species=catalog.assets.filter(a=>a.kind==='character').map(a=>a.species).sort();
 assert(species.join(',')==='bear,cat,dog,rabbit','Wrong runtime species');
-assert(catalog.assets.length===13&&!catalog.animationReady,'Unexpected runtime scope');
+const count=production?18:13;
+assert(catalog.assets.length===count&&!catalog.animationReady,'Unexpected runtime scope');
 for(const a of catalog.assets){
   assert(hash(await fs.readFile(a.source))===a.sourceSha256,'Source hash '+a.key);
   for(const [i,res]of ['1x','2x'].entries()){
@@ -26,5 +28,5 @@ for(const resolution of ['1x','2x']){const files=[...new Set(index.pages.filter(
   for(const file of files){const data=await fs.readFile(file),m=await sharp(data).metadata();bytes+=data.length;decoded+=m.width*m.height*4;}
   assert(bytes<8*1024*1024&&decoded<64*1024*1024,'Runtime budget exceeded');budgets.push({resolution,pages:files.length,bytes,decodedBytes:decoded});
 }
-await fs.writeFile('docs/design/runtime-asset-verification.json',JSON.stringify({assets:13,characters:4,libraryObjects:9,frames:26,alpha:'exact',visibleRgbTolerance:1,budgets,animationReady:false},null,2)+'\n');
-console.log(JSON.stringify({assets:13,frames:26,budgets}));
+await fs.writeFile(production?'docs/design/production-asset-verification.json':'docs/design/runtime-asset-verification.json',JSON.stringify({assets:count,characters:4,objects:count-4,frames:count*2,alpha:'exact',visibleRgbTolerance:1,budgets,animationReady:false},null,2)+'\n');
+console.log(JSON.stringify({assets:count,frames:count*2,budgets}));

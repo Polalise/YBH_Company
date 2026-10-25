@@ -1,6 +1,7 @@
 import type {Sprite,AssetBatch} from './assets.ts';
 import type {Point,Rect} from './geometry.ts';
 import {COS30,project} from './geometry.ts';
+export type FurnitureJob={depth:number;draw:()=>void};
 export function drawSprite(ctx:CanvasRenderingContext2D,s:Sprite,at:Point,unit:number):Rect{
   const factor=unit/(s.resolution==='1x'?64:128),r=s.crop,b=s.asset.bounds,p=s.asset.pivot;
   ctx.drawImage(s.image,r.x,r.y,r.w,r.h,at.x-s.pivot[0]*factor,at.y-s.pivot[1]*factor,r.w*factor,r.h*factor);
@@ -12,15 +13,26 @@ function tight(ctx:CanvasRenderingContext2D,s:Sprite,rect:Rect){
 }
 // Production-safe standing layout. No unapproved seating mask is used here.
 export function drawLibraryRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:Point,unit:number):boolean{
+  const jobs=rasterRoom(ctx,batch,origin,unit,'reading',0);if(!jobs)return false;
+  jobs.sort((a,b)=>a.depth-b.depth).forEach(job=>job.draw());return true;
+}
+export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:Point,unit:number,room:'reading'|'editing',depthOffset:number):FurnitureJob[]|null{
   const keys=['architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'];
-  if(keys.some(k=>!batch.sprites.has(k)))return false;
+  if(keys.some(k=>!batch.sprites.has(k)))return null;
   tight(ctx,batch.sprites.get(keys[0])!,{x:origin.x-4*COS30*unit,y:origin.y,width:8*COS30*unit,height:4*unit});
   for(const [i,x]of [[1,origin.x-4*COS30*unit],[2,origin.x]])tight(ctx,batch.sprites.get(keys[i])!,{x,y:origin.y-.9*unit,width:4*COS30*unit,height:2.9*unit});
   const p=(x:number,y:number)=>{const q=project({x,y},unit);return{x:origin.x+q.x,y:origin.y+q.y};};
-  const draw=(name:string,at:Point)=>{const sprite=batch.sprites.get('furniture/'+name+'-v1');if(sprite)drawSprite(ctx,sprite,at,unit);};
-  draw('low-bookcase',p(.7,3.1));draw('plant',p(3.6,.8));
+  const jobs:FurnitureJob[]=[];
+  const draw=(name:string,at:Point,depth:number)=>{const sprite=batch.sprites.get('furniture/'+name+'-v1');if(sprite)jobs.push({depth:depthOffset+depth,draw:()=>{drawSprite(ctx,sprite,at,unit);}});};
+  draw(room==='reading'?'low-bookcase':'low-cabinet',p(.7,2.8),3.5);draw('plant',p(3.6,.8),4.4);
   const desk=p(3,2.2),k=unit/64;
-  draw('reading-chair-se',{x:desk.x-48*k,y:desk.y-53*k});draw('reading-desk',desk);
-  draw('desk-lamp',{x:desk.x+20*k,y:desk.y-88*k});draw('open-book',{x:desk.x-25*k,y:desk.y-70*k});
-  return true;
+  draw(room==='reading'?'reading-chair-se':'task-chair-se',{x:desk.x-48*k,y:desk.y-53*k},3.55);
+  // Each desk/prop assembly is one depth item: the monitor never sorts behind its own table.
+  const start=jobs.length;
+  draw(room==='reading'?'reading-desk':'developer-desk',desk,5.2);
+  draw(room==='reading'?'desk-lamp':'monitor',{x:desk.x+20*k,y:desk.y-88*k},5.2);
+  draw(room==='reading'?'open-book':'keyboard-mouse',{x:desk.x-25*k,y:desk.y-70*k},5.2);
+  const table=jobs.splice(start);
+  jobs.push({depth:depthOffset+5.2,draw:()=>table.forEach(j=>j.draw())});
+  return jobs;
 }

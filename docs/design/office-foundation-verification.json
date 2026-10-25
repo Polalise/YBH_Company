@@ -1,0 +1,131 @@
+{
+  "date": "2026-10-25",
+  "scope": "first foundation phase; full artwork and animation not completed",
+  "automated": {
+    "tests": 106,
+    "failed": 0,
+    "newNavigationTests": 7,
+    "typecheck": true,
+    "productionBuild": true,
+    "assets": 18,
+    "frames": 36
+  },
+  "browser": {
+    "scope": "office foundation, actual production entry with labelled synthetic data",
+    "counts": [
+      1,
+      6,
+      12,
+      24
+    ],
+    "performance": [
+      {
+        "actors": 12,
+        "frames": 73,
+        "fps": 64.95263870094723,
+        "maxGapMs": 27
+      },
+      {
+        "actors": 24,
+        "frames": 72,
+        "fps": 64.17208966154192,
+        "maxGapMs": 24.5
+      }
+    ],
+    "errors": [],
+    "mobile": {
+      "width": 390,
+      "page": 390,
+      "canvas": 358,
+      "backing": 716
+    }
+  },
+  "regression": {
+    "scope": "built production entry and HTTP/SSE handler with isolated fixtures",
+    "checks": [
+      {
+        "reducedStatic": {
+          "count": 178,
+          "left": 218,
+          "top": 93,
+          "right": 659,
+          "bottom": 403,
+          "maxDelta": 1,
+          "reduced": true
+        },
+        "channelTolerance": 1
+      },
+      "4 species; Canvas/list/inspector selection; ID stability across SSE ordering, search and project filtering; 4-place focus",
+      "observable processing, disconnected-unconfirmed and returned states; reconnect preserves real records",
+      "partial image404 fallback/retry without losing session records",
+      {
+        "mobile": {
+          "page": 390,
+          "viewport": 390,
+          "canvas": 716,
+          "css": 358,
+          "scroll": 0
+        },
+        "mobileHashes": [
+          3247900783,
+          2968151488
+        ],
+        "emptyNoDemo": true
+      }
+    ],
+    "screens": [
+      "overview",
+      "library/4species",
+      "mobile/DPR2"
+    ],
+    "errors": []
+  },
+  "actualCollectorReadOnlySmoke": {
+    "actualCollector": true,
+    "records": 63,
+    "roomOptions": 13,
+    "assets": "ready",
+    "inspector": 1,
+    "errors": []
+  },
+  "movement": {
+    "maxAnimated": 2,
+    "largeUpdate": "direct final placement",
+    "crowdExperiment": {
+      "approved": false,
+      "arrivedBeforePolicy": 18,
+      "actors": 24,
+      "collisions": 0
+    },
+    "policyCheck": {
+      "arrived": 24,
+      "actors": 24,
+      "collisions": 0
+    }
+  },
+  "performanceConditions": {
+    "browser": "Chromium",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "dpr": 1,
+    "durationMs": 1100,
+    "activity": "stationary active actors with decorative bob; actual Canvas clearRect timing",
+    "notMeasured": [
+      "mobile FPS",
+      "crowd movement FPS",
+      "long-term GPU memory"
+    ]
+  },
+  "visualReview": {
+    "disposition": "ship",
+    "scope": "scored persistence fix for foundation phase"
+  },
+  "captures": {
+    "desktop": "foundation/desktop.png",
+    "mobile": "foundation/mobile.png",
+    "floor": "foundation/floor.png",
+    "cropNotes": "desktop is viewport; mobile and floor are office-section crops"
+  }
+}
