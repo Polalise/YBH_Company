@@ -12,7 +12,8 @@ export function seatedPose(session:Session):'read'|'type'|'sit'{
 }
 export function fullAssetKeys(sessions:Session[],view:OfficeView,registry:AppearanceRegistry|null,moving:Species[]):string[]{
  const keys=[...architectureKeys];
- for(const r of roomsForView(view))keys.push(...(['reading','editing'].includes(r.id)?furnitureKeys(r.id):[`rooms/${r.id}/assembly-v3`]));
+ for(const r of roomsForView(view))keys.push(...(['reading','editing','executing'].includes(r.id)?furnitureKeys(r.id):[`rooms/${r.id}/assembly-v3`]));
+ if(roomsForView(view).some(r=>r.id==='executing'))keys.push('furniture/server-rack-v1');
  const species=new Set(sessions.map(s=>recordSpecies(s.id,registry)));
  for(const s of species)keys.push(fullKey(s,'idle-front'),fullKey(s,'idle-back'));
  for(const session of sessions){const s=recordSpecies(session.id,registry),pose=seatedPose(session);if(pose==='sit')keys.push(fullKey(s,s==='fox'?'type-0':'sit'));else keys.push(fullKey(s,pose+'-0'),fullKey(s,pose+'-1'));}

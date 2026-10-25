@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-26",
+  "scope": "production App/HTTP/SSE with isolated synthetic fixtures, port 4397, no collector or SQLite opened",
+  "tests": {"total": 122, "passed": 122},
+  "typecheck": "passed",
+  "build": "passed",
+  "assets": {"catalog": 279, "exports": 558, "sourceAndExportHashes": "passed"},
+  "browser": {"engine": "Chromium", "desktop": [1440, 1000], "mobile": [390, 844], "serverActors": 6, "seated": 2, "rackWorkers": 2, "stations": 6, "verificationActors": 10, "overflow": 3, "reorderStable": true, "cameraRestored": true, "selection": true, "mobileOverflow": false, "browserErrors": []},
+  "limits": ["Synthetic records, not observed attendance", "No authored rack panel hand-animation", "Other room interiors still have one representative seat", "At most two animated position transitions", "Not deployed to operation server"]
+}

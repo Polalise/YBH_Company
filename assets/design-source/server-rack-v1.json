@@ -1,0 +1,14 @@
+{
+  "source": "assets/design-source/server-rack-v1.png",
+  "sha256": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b",
+  "prompt": "assets/design-source/server-rack-v1.prompt.txt",
+  "references": [
+    {
+      "file": "public/office-assets/full-v3/rooms/executing@2x.png",
+      "sha256": "1d07a9ee14a6bb19893fa6d1af45221727aef469a30d6dfdb3cd3467ebe473f5"
+    }
+  ],
+  "tool": "built-in image_gen",
+  "transparent": true,
+  "selected": true
+}

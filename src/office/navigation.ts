@@ -1,5 +1,6 @@
 import type {Point} from './geometry.ts';
-import {floorBounds,roomPosition,standingSlots,roomSlots,walkable,clearSegment,ROOM_PITCH,ROOM_SIZE} from './world.ts';
+import {floorBounds,roomPosition,standingSlots,roomSlots,walkable as legacyWalkable,clearSegment,clearSegment as legacyClearSegment,ROOM_PITCH,ROOM_SIZE} from './world.ts';
+import {placement,stationsFor,sceneWalkable,sceneClearSegment,sceneLanePenalty,type SceneLayout} from './layout.ts';
 const STEP=.25;
 export const MAX_ANIMATED_MOVES=2;
 const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
@@ -15,18 +16,21 @@ export function lanePenalty(from:Point,to:Point){
  return 0;
 }
 // Bounded grid A*: four directions prevent diagonal corner cutting through furniture.
-export function findPath(from:Point,to:Point,occupied:Point[]=[]):Point[]|null{
+export function findPath(from:Point,to:Point,occupied:Point[]=[],layout?:SceneLayout):Point[]|null{
+  const walkable=(p:Point,extra:Point[])=>layout?sceneWalkable(layout,p,extra):legacyWalkable(p,extra);
+  const clearSegment=(a:Point,b:Point,extra:Point[])=>layout?sceneClearSegment(layout,a,b,extra):legacyClearSegment(a,b,extra);
   if(!walkable(from,occupied)||!walkable(to,occupied))return null;
   const start=cell(from),goal=cell(to),target=key(goal),open=[start],scores=new Map([[key(start),0]]),parents=new Map<string,string>(),nodes=new Map([[key(start),start]]),closed=new Set<string>();
   const heuristic=(p:Point)=>Math.abs(p.x-goal.x)+Math.abs(p.y-goal.y);
-  const maxNodes=Math.ceil((floorBounds.width/STEP+1)*(floorBounds.height/STEP+3));
+  const bounds=layout?.bounds||floorBounds;
+  const maxNodes=Math.ceil((bounds.width/STEP+1)*(bounds.height/STEP+3));
   while(open.length&&closed.size<maxNodes){
     open.sort((a,b)=>(scores.get(key(a))!+heuristic(a))-(scores.get(key(b))!+heuristic(b))||a.y-b.y||a.x-b.x);
     const current=open.shift()!,id=key(current);if(closed.has(id))continue;
     if(id===target){const route:Point[]=[];let cursor=id;while(cursor!==key(start)){route.push(point(nodes.get(cursor)!));cursor=parents.get(cursor)!;}return route.length?route.reverse():Math.hypot(from.x-to.x,from.y-to.y)>.001?[point(goal)]:[];}
     closed.add(id);
     for(const d of [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]){
-      const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1+lanePenalty(point(current),point(next));
+      const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1+(layout?sceneLanePenalty(layout,point(current),point(next)):lanePenalty(point(current),point(next)));
       if(closed.has(nextKey)||!clearSegment(id===key(start)?from:point(current),point(next),occupied)||cost>=(scores.get(nextKey)??Infinity))continue;
       scores.set(nextKey,cost);parents.set(nextKey,id);nodes.set(nextKey,next);open.push(next);
     }
@@ -39,6 +43,17 @@ export type Agent=Point&{id:string;room:string;slot:number;route:Point[];blocked
 export class OfficeNavigation{
   agents=new Map<string,Agent>();
   private clock=0;
+  constructor(private layout?:SceneLayout){}
+  setLayout(layout:SceneLayout){
+    if(this.layout?.key===layout.key)return;
+    this.layout=layout;
+    // A view change is a new projection, not an observed trip between rooms.
+    for(const a of this.agents.values()){
+      const r=placement(layout,a.room),local=stationsFor(a.room)[a.slot];
+      if(!local)continue;
+      a.goal={x:r.x+local.x,y:r.y+local.y};a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;
+    }
+  }
   sync(destinations:Destination[]){
     const present=new Set(destinations.map(d=>d.id));for(const id of this.agents.keys())if(!present.has(id))this.agents.delete(id);
     // Keep reservations when data order changes. Release a changed room before reallocating.
@@ -46,10 +61,10 @@ export class OfficeNavigation{
     for(const d of destinations){const a=this.agents.get(d.id);if(a?.room===d.room){const used=retained.get(d.room)||new Set();used.add(a.slot);retained.set(d.room,used);}}
     for(const d of [...destinations].sort((a,b)=>a.id.localeCompare(b.id))){
       let a=this.agents.get(d.id);if(a?.room===d.room)continue;
-      const used=retained.get(d.room)||new Set<number>(),slot=standingSlots.findIndex((_,i)=>!used.has(i));if(slot<0){this.agents.delete(d.id);continue;}used.add(slot);retained.set(d.room,used);
-      const r=d.room==='neutral'?{x:4.5,y:4.5}:roomPosition(d.room),local=roomSlots(d.room)[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
+      const used=retained.get(d.room)||new Set<number>(),places=this.layout?stationsFor(d.room):standingSlots,slot=places.findIndex((_,i)=>!used.has(i));if(slot<0){this.agents.delete(d.id);continue;}used.add(slot);retained.set(d.room,used);
+      const r=placement(this.layout,d.room),local=this.layout?stationsFor(d.room)[slot]:roomSlots(d.room)[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
       if(!a){a={...goal,id:d.id,room:d.room,slot,goal,route:[],blocked:false,retryAfter:0,via:[],facing:'se'};this.agents.set(d.id,a);}
-      else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=findPath(a,a.via[0]||goal)||[];a.blocked=!a.route.length;a.retryAfter=0;}
+      else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=this.layout?[]:[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=findPath(a,a.via[0]||goal,[],this.layout)||[];a.blocked=!a.route.length;a.retryAfter=0;}
     }
     // Crowded cooperative walking is not approved. Large observation updates use
     // direct final placement instead of enabling the unpassed crowd simulation.
@@ -72,10 +87,10 @@ export class OfficeNavigation{
       });
       if(shouldYield){a.blocked=true;moving=true;continue;}
       const occupied=[...this.agents.values()].filter(b=>b!==a).map(b=>({x:b.x,y:b.y}));
-      if(!a.route.length||a.blocked){if(replanned||a.retryAfter>this.clock){moving=true;continue;}a.route=findPath(a,a.via[0]||a.goal,occupied)||[];a.blocked=!a.route.length;a.retryAfter=this.clock+.3;replanned=true;}
+      if(!a.route.length||a.blocked){if(replanned||a.retryAfter>this.clock){moving=true;continue;}a.route=findPath(a,a.via[0]||a.goal,occupied,this.layout)||[];a.blocked=!a.route.length;a.retryAfter=this.clock+.3;replanned=true;}
       const next=a.route[0];if(!next){moving=true;continue;}
       const dx=next.x-a.x,dy=next.y-a.y,d=Math.hypot(dx,dy),distance=Math.min(d,Math.max(0,Math.min(seconds,.04))*2.5),p=d?{x:a.x+dx/d*distance,y:a.y+dy/d*distance}:next;
-      if(!clearSegment(a,p,occupied)){a.blocked=true;moving=true;continue;}
+      if(!(this.layout?sceneClearSegment(this.layout,a,p,occupied):clearSegment(a,p,occupied))){a.blocked=true;moving=true;continue;}
       if(distance>0)a.facing=Math.abs(dx)>Math.abs(dy)?dx>0?'se':'nw':dy>0?'sw':'ne';
       a.x=p.x;a.y=p.y;a.blocked=false;if(distance>=d)a.route.shift();moving=true;
     }
