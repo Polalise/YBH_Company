@@ -1,0 +1,6 @@
+{
+  "origin": "Captured from the isolated built observation UI on localhost:4398 using scripts/verify-layout-phase1.mjs. Synthetic fixture sessions only. rooms/*.png are raw Canvas exports without the surrounding empty-state DOM overlay. Existing approved PNG furniture, no new generated art.",
+  "source": "src/Office.tsx",
+  "captureScript": "scripts/verify-layout-phase1.mjs",
+  "prompt": "Origin: Captured from the isolated built observation UI on localhost:4398 using scripts/verify-layout-phase1.mjs. Synthetic fixture sessions only. rooms/*.png are raw Canvas exports without the surrounding empty-state DOM overlay. Existing approved PNG furniture, no new generated art."
+}

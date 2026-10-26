@@ -1,5 +1,9 @@
 # Agent 자료 Index
 
+최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](docs/design/interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.
+
+시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](docs/design/layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
+
 확인일: 2026-10-21. 목적은 작업에 필요한 문서의 **절과 코드 경로를 선택**하는 것이다. 이 파일은 기존 문서의 본문·결정·구현 계약을 대체하지 않는다.
 
 `docs` 파일명은 내용 중심으로 정리했으며, 페르소나 보고서 2개와 공간 확장 보고서 3개는 각각 하나로 통합했다. 전체 자료와 통합 기준은 [문서 안내](docs/README.md)를 참조한다.
@@ -100,6 +104,12 @@
 `node_modules/`, `dist/`, `yarn.lock`, `.git/`, `.playwright-cli/`는 일반 자료 읽기에서 제외한다. 의존성·빌드 산출물·Git 이력·브라우저 진단 자체가 작업 대상일 때만 필요한 파일을 확인한다.
 
 ## 5. 검색·인계·유지 규칙
+
+실제 에셋 기반 **연결된 사무실 구현 시안**은 [실행 가능한 시안](docs/design/office-proposal/README.md) → `src/proposal/layout.ts`·`scene.ts`·`assets.ts` → `src/office-proposal.tsx` → `tests/office-proposal.test.ts`·`scripts/verify-office-proposal.mjs` 순으로 확인한다. 오프라인 `preview.html`, 전체 층·12개 방·38개 경로와 합성 이동 예시이며 운영 관측 화면 반영과 구분한다.
+
+방별 시안의 최신 수정본은 [독립 가구·착석·접근 경로 v2](docs/design/room-studies-v2/README.md) → `scripts/room-studies-v2-layout.ts`·`room-studies-v2-scene.ts` → `tests/room-studies.test.ts`·`scripts/verify-room-studies-v2.mjs` 순으로 확인한다. 새 에셋 5종과 12개 방의 36장, 38개 작업점 제안이다. 선언된 점유 영역의 경로 검사와 실제 앱의 물리/예약 통합을 구분한다.
+
+2026-10-26 실제 에셋 기반 방별 재설계 시안은 [12개 방 배치 시안](docs/design/room-studies/README.md) → `docs/design/room-studies/layout.json` → `scripts/room-studies-scene.ts`·`scripts/render-room-studies.mjs` 순으로 확인한다. 배포 PNG 28종을 합성한 가구/직원 비교 24장이며 현재 앱의 방 좌표·좌석·충돌·이동 계약을 변경하지 않는다.
 
 2026-10-26 전체 층 시안 구현은 [연결형 전체 층](docs/design/CONNECTED_FLOOR.md) → `src/office/floor-plan.ts`·`layout.ts`·`architecture.ts` → `Office.tsx`·`sprites.ts` 순으로 확인한다. #53 공통 API와 서버실/검증 평면을 먼저 조율·통합했다. 경로/가림은 `tests/floor-layout.test.ts`·`tests/scene-compositing.test.ts`, 격리 App 검사는 `scripts/verify-connected-floor.js`를 따른다. 원본 후보의 생성 완료와 실제 등록 결과를 구분한다.
 

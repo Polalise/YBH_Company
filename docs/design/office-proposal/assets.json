@@ -1,0 +1,327 @@
+{
+  "assetCount": 46,
+  "assets": [
+    {
+      "key": "furniture/low-bookcase-v1",
+      "file": "public/office-assets/v1/furniture/low-bookcase-v1@2x.png",
+      "sha256": "18ac8a6a3bd85470d8c50b9c362033e139b8e2384081ae0c725d9f160957d7e0",
+      "source": "assets/design-source/furniture/low-bookcase-v1.png",
+      "sourceSha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843"
+    },
+    {
+      "key": "furniture/reading-desk-v1",
+      "file": "public/office-assets/v1/furniture/reading-desk-v1@2x.png",
+      "sha256": "4ea60c7a18d0a7f055ae6cde1185d96d1b18c93158f97f1a0d63ceea867ec232",
+      "source": "assets/design-source/furniture/reading-desk-v1.png",
+      "sourceSha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22"
+    },
+    {
+      "key": "furniture/reading-chair-se-v1",
+      "file": "public/office-assets/v1/furniture/reading-chair-se-v1@2x.png",
+      "sha256": "5be418cb4f6dd1bba8de733db4e622636b0fd4f2bdd7562f2533340410a06043",
+      "source": "assets/design-source/furniture/reading-chair-se-v1.png",
+      "sourceSha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946"
+    },
+    {
+      "key": "furniture/desk-lamp-v1",
+      "file": "public/office-assets/v1/furniture/desk-lamp-v1@2x.png",
+      "sha256": "b1a42d74652c5bc4c4c4c894dedc86b47ab0afc279492ca1149de6d42135b6c6",
+      "source": "assets/design-source/furniture/desk-lamp-v1.png",
+      "sourceSha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55"
+    },
+    {
+      "key": "furniture/open-book-v1",
+      "file": "public/office-assets/v1/furniture/open-book-v1@2x.png",
+      "sha256": "9eed44788e3c6cc58f18aeb0df1e269a5762a5b7956768c7d1ee0720c9aa9f64",
+      "source": "assets/design-source/furniture/open-book-v1.png",
+      "sourceSha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb"
+    },
+    {
+      "key": "furniture/plant-v1",
+      "file": "public/office-assets/v1/furniture/plant-v1@2x.png",
+      "sha256": "5561468a0418cee0cf9c6e0807ad1d441d1a1d2acf36bd6c875ea037685caa14",
+      "source": "assets/design-source/furniture/plant-v1.png",
+      "sourceSha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a"
+    },
+    {
+      "key": "furniture/low-cabinet-v1",
+      "file": "public/office-assets/v1/furniture/low-cabinet-v1@2x.png",
+      "sha256": "84c7b80ae04929c62138320c3f885c5a9e7bece7dad475abf909a7405e993328",
+      "source": "assets/design-source/furniture/low-cabinet-v1.png",
+      "sourceSha256": "6d34e9995ee026b81f73fdbdd53f6896a6fcc9337a89f73953ef8eb7f97310b2"
+    },
+    {
+      "key": "furniture/developer-desk-v1",
+      "file": "public/office-assets/v1/furniture/developer-desk-v1@2x.png",
+      "sha256": "766cbdc46205d99d8f2a23c6dca4e8c1a920252080aad9e6eb246629f86e2cb0",
+      "source": "assets/design-source/furniture/developer-desk-v1.png",
+      "sourceSha256": "ca44447e079936c4051afceb55b17e34b77e3c700fe61e43fef5fa3b4a19bf3f"
+    },
+    {
+      "key": "furniture/task-chair-se-v1",
+      "file": "public/office-assets/v1/furniture/task-chair-se-v1@2x.png",
+      "sha256": "08758b6ccef068a63089136a106e7fc7d83131186cb5ac8188df4a676eca63a7",
+      "source": "assets/design-source/furniture/task-chair-se-v1.png",
+      "sourceSha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf"
+    },
+    {
+      "key": "furniture/monitor-v1",
+      "file": "public/office-assets/v1/furniture/monitor-v1@2x.png",
+      "sha256": "319c0c00bc44f1048629eeeb9af6ce3472c2df5f76954a26f55a8861da93674c",
+      "source": "assets/design-source/furniture/monitor-v1.png",
+      "sourceSha256": "2bae09eb76a80bc987dfa523ebc8b4f6b966019bbe7bcd76f4b4e0a18ff3af0b"
+    },
+    {
+      "key": "furniture/keyboard-mouse-v1",
+      "file": "public/office-assets/v1/furniture/keyboard-mouse-v1@2x.png",
+      "sha256": "c645a313a5f73a81c26970e0233db9f9eb0e8d4b2af7b08fc2a9751d5f67f11c",
+      "source": "assets/design-source/furniture/keyboard-mouse-v1.png",
+      "sourceSha256": "805aba022b9c5aa0d7fe73e15f80f4f2c10553762da015a6045dcad35d44e652"
+    },
+    {
+      "key": "floor/central-round-table-v3",
+      "file": "public/office-assets/full-v3/floor/central-round-table-v3@2x.png",
+      "sha256": "3a2ad09a24bbff0cebafae56a24b71b69cbe75acfd2858870953265ea189eda7",
+      "source": "assets/design-source/floor-v4/runtime/central-round-table-v3.png",
+      "sourceSha256": "9597410c40febbbeb1249aa3836daeafc2bfb8139b28e69fa2fb8c46c7085d05"
+    },
+    {
+      "key": "floor/meeting-chair-front-v1",
+      "file": "public/office-assets/full-v3/floor/meeting-chair-front-v1@2x.png",
+      "sha256": "547d9a842974fa4c7f0041107bdc5e3228e40f21273f6b11db6d0c5cb1089b0c",
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+      "sourceSha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8"
+    },
+    {
+      "key": "floor/meeting-chair-back-v1",
+      "file": "public/office-assets/full-v3/floor/meeting-chair-back-v1@2x.png",
+      "sha256": "c7beeee2f52f5216f94b2755781251e907ed3251456055995a21cf6381852f5c",
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1.png",
+      "sourceSha256": "7a132e635a48e6d5474114e5c335d678abf7dc3f54f58c0e45b08974d9935919"
+    },
+    {
+      "key": "furniture/server-rack-v1",
+      "file": "public/office-assets/full-v3/furniture/server-rack-v1@2x.png",
+      "sha256": "28337bb7a00cb0efb30eeeffff314bcd4e339915be0b0a96adf551d6ec612409",
+      "source": "assets/design-source/server-rack-v1.png",
+      "sourceSha256": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b"
+    },
+    {
+      "key": "characters/cat/idle-front-v3",
+      "file": "public/office-assets/full-v3/characters/cat/idle-front@2x.png",
+      "sha256": "31ca4c0be1db59071572b5d3f941f8aecb131a4eb01983321385ae2867f1fbed",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/idle-back-v3",
+      "file": "public/office-assets/full-v3/characters/cat/idle-back@2x.png",
+      "sha256": "34bf1fc4091426c6d96520854e3442c55d2234c15fade30b5d88a40c8f019810",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/sit-v3",
+      "file": "public/office-assets/full-v3/characters/cat/sit@2x.png",
+      "sha256": "46033efb18eeed29ddf8f67916b63ecd38e1caffc38078a878541f0825103461",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/read-0-v3",
+      "file": "public/office-assets/full-v3/characters/cat/read-0@2x.png",
+      "sha256": "561d6a13d4380bf09ae4cdc1a865807229f1549f8dc164b5413119f4d8f46b1b",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/type-0-v3",
+      "file": "public/office-assets/full-v3/characters/cat/type-0@2x.png",
+      "sha256": "fc39cd886f65215ef3404995f4cd82bc078764db93e0827cadb9e80806cf91c3",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/rabbit/idle-front-v3",
+      "file": "public/office-assets/full-v3/characters/rabbit/idle-front@2x.png",
+      "sha256": "a41083e46a704ea30437d37effc6514ac3f0249bc030b691204cfe71d769599f",
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "sourceSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+    },
+    {
+      "key": "characters/rabbit/idle-back-v3",
+      "file": "public/office-assets/full-v3/characters/rabbit/idle-back@2x.png",
+      "sha256": "ff6b6a7d33451bc9065dd0114d74d67f85043b23178a0e7b3b7ff439402c1c85",
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "sourceSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+    },
+    {
+      "key": "characters/rabbit/sit-v3",
+      "file": "public/office-assets/full-v3/characters/rabbit/sit@2x.png",
+      "sha256": "fe49312502895a1c6ac47157a10e76e7a75629b5cf618f96a6926208028a5c30",
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "sourceSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+    },
+    {
+      "key": "characters/rabbit/read-0-v3",
+      "file": "public/office-assets/full-v3/characters/rabbit/read-0@2x.png",
+      "sha256": "0f6bc31c2fe553a754391b2298fdfa7271383c86879581d832571cf62510dbb9",
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "sourceSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+    },
+    {
+      "key": "characters/rabbit/type-0-v3",
+      "file": "public/office-assets/full-v3/characters/rabbit/type-0@2x.png",
+      "sha256": "bab94372b826451b9befc53c2c1f0499925e2e24fb496b1fdd15228da697cd5e",
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "sourceSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+    },
+    {
+      "key": "characters/cat/walk-front-0-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-front-0@2x.png",
+      "sha256": "b41aae756318c7541aa4a568434bb3b3456a1ae000554b6ee82989f6010acaa2",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-front-1-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-front-1@2x.png",
+      "sha256": "c8dd57286fc9eda144915cf31d465286f5a4d17f4376ffc813374462c828cf8a",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-front-2-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-front-2@2x.png",
+      "sha256": "b5b11316f60f7edf0f351e075a4e96f7516e835f7d0129242951c439811e7cf4",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-front-3-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-front-3@2x.png",
+      "sha256": "bac964de1cd4985f7972c9b1d330f2d8e1495ee29852edaface788120851afac",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-back-0-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-back-0@2x.png",
+      "sha256": "3f455b7a5ec6bb7b7681b919cf825ebc45a117b6700f1947ad8580b088015a54",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-back-1-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-back-1@2x.png",
+      "sha256": "db4819e3187507fd27457b964a33f9328d2ac31d5e332b823d37b23d0550be61",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-back-2-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-back-2@2x.png",
+      "sha256": "156ad44a1f9fa64c81dfe8604b71e9889b637deca56245b9f37ba569ec8cb9f5",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "characters/cat/walk-back-3-v3",
+      "file": "public/office-assets/full-v3/characters/cat/walk-back-3@2x.png",
+      "sha256": "12a7ab59f8cc5aebcd0dea10cee62a34dc1fb36d85d6d9304d1f217a37fce3dc",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "key": "floor/oak-room-floor-v1",
+      "file": "public/office-assets/full-v3/floor/oak-room-floor-v1@2x.png",
+      "sha256": "b53bd0e2822c5e132efecd4dbaf26cec8f3cc0e2c71861f1bc04bcf0c4f3c03e",
+      "source": "assets/design-source/floor-v4/entrance/oak-room-floor-v1.png",
+      "sourceSha256": "b179227a34d1b58d2a9085f1406b0731ae9e26c2556115797c08b6717ce24964"
+    },
+    {
+      "key": "floor/cream-corridor-tile-v1",
+      "file": "public/office-assets/full-v3/floor/cream-corridor-tile-v1@2x.png",
+      "sha256": "1a28229c5279197229846f4549a494ccbf5d2e0bbc056e91433822361066d5aa",
+      "source": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1.png",
+      "sourceSha256": "6d224b092683e65fdb50a5fd6ad3027b2a0f2b2768e83947dc6b1c87baf86919"
+    },
+    {
+      "key": "floor/wall-axis-ne-v1",
+      "file": "public/office-assets/full-v3/floor/wall-axis-ne-v1@2x.png",
+      "sha256": "bb1db51a14bb6709942af918096815be8fd37c844bea831286628149c6ec4da1",
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1.png",
+      "sourceSha256": "a2a9ff313ff247b06b152d98c9fde1d859e2de8a1cfb1ed3fd08abca6cff711a"
+    },
+    {
+      "key": "floor/wall-axis-nw-v1",
+      "file": "public/office-assets/full-v3/floor/wall-axis-nw-v1@2x.png",
+      "sha256": "a7256212f52fe19f2e7d8d367ef84e4db76d6c1dcbdf2754683f4186f31aa8a4",
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1.png",
+      "sourceSha256": "346aab80e61611e387ee0df8ffc62ef266148a8c22b2e404706b2cb142590b6a"
+    },
+    {
+      "key": "floor/doorway-axis-ne-v1",
+      "file": "public/office-assets/full-v3/floor/doorway-axis-ne-v1@2x.png",
+      "sha256": "bc1ba32396db8dd111dd3fac0bec9e278016541254792061187d01c6745f7493",
+      "source": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1.png",
+      "sourceSha256": "69fcafb926cbb2222c55196a0ec8f24c3d2a6273e06985fbfb3fee7df4400231"
+    },
+    {
+      "key": "floor/doorway-axis-nw-v1",
+      "file": "public/office-assets/full-v3/floor/doorway-axis-nw-v1@2x.png",
+      "sha256": "54be9371e6a407d58744c6d752159704ef8812635dff8042584cc9ce610811c4",
+      "source": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1.png",
+      "sourceSha256": "221884ec5fdc0d030dec6206328ed87f543f320c19dae16a6b12d99458c99002"
+    },
+    {
+      "key": "floor/outer-plinth-corner-v1",
+      "file": "public/office-assets/full-v3/floor/outer-plinth-corner-v1@2x.png",
+      "sha256": "9e98a9a868e034a34efcd4236379ea67129e829dd5668bd7ca9f54e4bca2dc0b",
+      "source": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1.png",
+      "sourceSha256": "a3b191a4e7ed35c4d76268d4d7be1bf479e6f0ac5050428dcaa0ab21d6cb81e3"
+    },
+    {
+      "key": "floor/elevator-entry-v1",
+      "file": "public/office-assets/full-v3/floor/elevator-entry-v1@2x.png",
+      "sha256": "a43bc3ac7bfba8b9f557ae243950cd98b95b021a1e9c838d411500adfad2a8d5",
+      "source": "assets/design-source/floor-v4/entrance/elevator-entry-v1.png",
+      "sourceSha256": "cc50cc5bb0f5c3505946ba95f0378e7c8fa1aa5d8a20975f28fefc294bf51a92"
+    },
+    {
+      "key": "study/mobile-board",
+      "file": "public/office-assets/room-studies-v2/mobile-board@2x.png",
+      "sha256": "86a1d41fad1a2f47ef4e2abeb558859182849a60a80d2838840a6d382ce5a4ed",
+      "source": "assets/design-source/room-studies-v2/mobile-board.png",
+      "sourceSha256": "74ead6db673fca2f56a7e2cd66162d193b15570ec3326a8960edf5b921a6d133"
+    },
+    {
+      "key": "study/pen-display",
+      "file": "public/office-assets/room-studies-v2/pen-display@2x.png",
+      "sha256": "3e74a39ba3dcfb97dde052d9b14df6e62fdfacad06093d6a0d774e786713b204",
+      "source": "assets/design-source/room-studies-v2/pen-display.png",
+      "sourceSha256": "5c099c1fc51244302dd49ca7dce28316226987bed63dc2b86e118f4014747e18"
+    },
+    {
+      "key": "study/search-kiosk",
+      "file": "public/office-assets/room-studies-v2/search-kiosk@2x.png",
+      "sha256": "88defeb9058214e7e7de494110dfaad74f17ea37eb060b81608a87b7d5db1aab",
+      "source": "assets/design-source/room-studies-v2/search-kiosk.png",
+      "sourceSha256": "6acfdd61b64045f4381c5ef686839ccfd8cc61516d27d43aca134b803addf9b3"
+    },
+    {
+      "key": "study/lounge-chair",
+      "file": "public/office-assets/room-studies-v2/lounge-chair@2x.png",
+      "sha256": "a9d76385a93c1a2fd36f9c8cae7692b86ddba4e1219ead1f7cfda0ed99058c49",
+      "source": "assets/design-source/room-studies-v2/lounge-chair.png",
+      "sourceSha256": "5da3412bf1da20dcd91426da256a47869a621d6339e247774ef95b53e7b02dcd"
+    },
+    {
+      "key": "study/coffee-machine",
+      "file": "public/office-assets/room-studies-v2/coffee-machine@2x.png",
+      "sha256": "47ffdb2600a03190ef299587100c16784947f07a73ab93f3cae0ff8f8a24c02a",
+      "source": "assets/design-source/room-studies-v2/coffee-machine.png",
+      "sourceSha256": "d3ed242a33a821ff61ddc375a8ee437a4a2e1338e2ca51f31569d0f7158dadc0"
+    }
+  ]
+}

@@ -38,6 +38,8 @@ test('full asset plans cover 16 species/12 rooms and keep a worst 24-record DPR2
  for(const key of keys){const a=assets.get(key);assert.ok(a,key);const f=a.files[1];decoded+=f.width*f.height*4;}
  assert.ok(decoded<64*1024*1024,`decoded ${decoded}`);
  assert.ok(!keys.some(k=>k.includes('hamster/walk')),'Nonmoving species eagerly loaded walking frames');
+ const custom=JSON.parse(await fs.readFile('public/office-assets/room-studies-v2/catalog.json','utf8'));
+ for(const a of custom.assets)assets.set(a.key,{...a,files:[null,{width:a.frame[0]/2,height:a.frame[1]/2}]});
  const connected=fullAssetKeys(sessions,'all',{version:3,records},['wolf','deer'],true);
  const connectedDecoded=connected.reduce((n,key)=>{const a=assets.get(key);assert(a,key);const f=a.files[1];return n+f.width*f.height*4;},0);
  assert(connectedDecoded<64*1024*1024,`connected decoded ${connectedDecoded}`);

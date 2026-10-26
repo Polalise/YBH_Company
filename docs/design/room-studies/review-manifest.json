@@ -1,0 +1,170 @@
+[
+  {
+    "index": 1,
+    "title": "자료실",
+    "output": "01-reading.png",
+    "caption": "서가를 뒤로 모으고 두 독서석 사이에 여유를 둔 조용한 자료실",
+    "prompt": "서가 2 · 독서석 2 · 앞쪽 이동 여백"
+  },
+  {
+    "index": 1,
+    "title": "자료실 · 직원 크기 비교",
+    "output": "01-reading-people.png",
+    "caption": "서가를 뒤로 모으고 두 독서석 사이에 여유를 둔 조용한 자료실",
+    "prompt": "서가 2 · 독서석 2 · 앞쪽 이동 여백"
+  },
+  {
+    "index": 2,
+    "title": "개발실",
+    "output": "02-editing.png",
+    "caption": "두 작업석을 엇갈리게 놓고 뒤쪽 수납과 앞쪽 통로를 분리",
+    "prompt": "개발 작업석 2 · 공용 수납 1 · 교차 시야 확보"
+  },
+  {
+    "index": 2,
+    "title": "개발실 · 직원 크기 비교",
+    "output": "02-editing-people.png",
+    "caption": "두 작업석을 엇갈리게 놓고 뒤쪽 수납과 앞쪽 통로를 분리",
+    "prompt": "개발 작업석 2 · 공용 수납 1 · 교차 시야 확보"
+  },
+  {
+    "index": 3,
+    "title": "사용자 자리",
+    "output": "03-input.png",
+    "caption": "기존 브리핑 가구와 옆 기록석을 분리한 응대 공간",
+    "prompt": "브리핑 조립체 1 · 독립 기록석 1 · 입구 대기 여백"
+  },
+  {
+    "index": 3,
+    "title": "사용자 자리 · 직원 크기 비교",
+    "output": "03-input-people.png",
+    "caption": "기존 브리핑 가구와 옆 기록석을 분리한 응대 공간",
+    "prompt": "브리핑 조립체 1 · 독립 기록석 1 · 입구 대기 여백"
+  },
+  {
+    "index": 4,
+    "title": "회의실",
+    "output": "04-planning.png",
+    "caption": "보드와 회의 테이블을 중심에 두고 입구 쪽을 비운 계획 공간",
+    "prompt": "회의 가구 조립체 1 · 보조 수납 · 전면 접근 공간"
+  },
+  {
+    "index": 4,
+    "title": "회의실 · 직원 크기 비교",
+    "output": "04-planning-people.png",
+    "caption": "보드와 회의 테이블을 중심에 두고 입구 쪽을 비운 계획 공간",
+    "prompt": "회의 가구 조립체 1 · 보조 수납 · 전면 접근 공간"
+  },
+  {
+    "index": 5,
+    "title": "정보검색실",
+    "output": "05-searching.png",
+    "caption": "검색 장비 묶음과 별도 자료 확인석을 나눈 조사 공간",
+    "prompt": "검색 조립체 1 · 독립 자료석 1 · 전면 이동 공간"
+  },
+  {
+    "index": 5,
+    "title": "정보검색실 · 직원 크기 비교",
+    "output": "05-searching-people.png",
+    "caption": "검색 장비 묶음과 별도 자료 확인석을 나눈 조사 공간",
+    "prompt": "검색 조립체 1 · 독립 자료석 1 · 전면 이동 공간"
+  },
+  {
+    "index": 6,
+    "title": "서버실",
+    "output": "06-executing.png",
+    "caption": "랙 구역과 콘솔 구역을 분리하고 중앙 점검 공간을 확보",
+    "prompt": "독립 랙 2 · 콘솔 작업석 2 · 정비 수납 2"
+  },
+  {
+    "index": 6,
+    "title": "서버실 · 직원 크기 비교",
+    "output": "06-executing-people.png",
+    "caption": "랙 구역과 콘솔 구역을 분리하고 중앙 점검 공간을 확보",
+    "prompt": "독립 랙 2 · 콘솔 작업석 2 · 정비 수납 2"
+  },
+  {
+    "index": 7,
+    "title": "검사실",
+    "output": "07-review.png",
+    "caption": "검사 보드·장비와 별도 재검토석을 나눈 이중 확인 공간",
+    "prompt": "검사 조립체 1 · 독립 재검토석 1 · 수납 1"
+  },
+  {
+    "index": 7,
+    "title": "검사실 · 직원 크기 비교",
+    "output": "07-review-people.png",
+    "caption": "검사 보드·장비와 별도 재검토석을 나눈 이중 확인 공간",
+    "prompt": "검사 조립체 1 · 독립 재검토석 1 · 수납 1"
+  },
+  {
+    "index": 8,
+    "title": "실험실",
+    "output": "08-testing.png",
+    "caption": "다기기 재현 장비와 별도 실행석을 나란히 둔 실험 공간",
+    "prompt": "다기기 조립체 1 · 실행석 1 · 테스트 랙 1"
+  },
+  {
+    "index": 8,
+    "title": "실험실 · 직원 크기 비교",
+    "output": "08-testing-people.png",
+    "caption": "다기기 재현 장비와 별도 실행석을 나란히 둔 실험 공간",
+    "prompt": "다기기 조립체 1 · 실행석 1 · 테스트 랙 1"
+  },
+  {
+    "index": 9,
+    "title": "공동 미팅룸",
+    "output": "09-meeting.png",
+    "caption": "분리된 원탁·의자 네 개와 외곽 기록석으로 만든 공동 검토 공간",
+    "prompt": "독립 원탁 1 · 의자 4 · 기록석 1 · 자료 서가"
+  },
+  {
+    "index": 9,
+    "title": "공동 미팅룸 · 직원 크기 비교",
+    "output": "09-meeting-people.png",
+    "caption": "분리된 원탁·의자 네 개와 외곽 기록석으로 만든 공동 검토 공간",
+    "prompt": "독립 원탁 1 · 의자 4 · 기록석 1 · 자료 서가"
+  },
+  {
+    "index": 10,
+    "title": "제작 스튜디오",
+    "output": "10-production.png",
+    "caption": "기존 제작 장비와 편집석을 분리한 두 작업 구역",
+    "prompt": "제작 조립체 1 · 독립 편집석 1 · 결과물 수납"
+  },
+  {
+    "index": 10,
+    "title": "제작 스튜디오 · 직원 크기 비교",
+    "output": "10-production-people.png",
+    "caption": "기존 제작 장비와 편집석을 분리한 두 작업 구역",
+    "prompt": "제작 조립체 1 · 독립 편집석 1 · 결과물 수납"
+  },
+  {
+    "index": 11,
+    "title": "휴게실",
+    "output": "11-lounge.png",
+    "caption": "소파와 커피 테이블을 안쪽에 두고 외곽에 짧은 독서석을 배치",
+    "prompt": "휴게 조립체 1 · 독립 독서석 1 · 전면 진입 여백"
+  },
+  {
+    "index": 11,
+    "title": "휴게실 · 직원 크기 비교",
+    "output": "11-lounge-people.png",
+    "caption": "소파와 커피 테이블을 안쪽에 두고 외곽에 짧은 독서석을 배치",
+    "prompt": "휴게 조립체 1 · 독립 독서석 1 · 전면 진입 여백"
+  },
+  {
+    "index": 12,
+    "title": "충전실",
+    "output": "12-quota.png",
+    "caption": "휴식 가구와 자료 확인석을 떨어뜨린 조용한 대기 공간",
+    "prompt": "충전 조립체 1 · 독립 확인석 1 · 상태 표시는 별도"
+  },
+  {
+    "index": 12,
+    "title": "충전실 · 직원 크기 비교",
+    "output": "12-quota-people.png",
+    "caption": "휴식 가구와 자료 확인석을 떨어뜨린 조용한 대기 공간",
+    "prompt": "충전 조립체 1 · 독립 확인석 1 · 상태 표시는 별도"
+  }
+]

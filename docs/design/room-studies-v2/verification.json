@@ -1,0 +1,23 @@
+{
+  "rooms": 12,
+  "images": 36,
+  "sourceAndDeploymentHashes": 33,
+  "workpoints": 38,
+  "clippedActors": 0,
+  "clippedFurniture": 0,
+  "checks": [
+    {
+      "width": 1440,
+      "count": 36,
+      "broken": 0,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "count": 36,
+      "broken": 0,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}
