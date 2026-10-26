@@ -16,7 +16,7 @@ const fixture:Snapshot={workspaceRoot:'/workspace',projects:[],sessions:[],event
 const observation={key:'k',sessionId:'s',projectId:'p',occurredAt:'2026-10-20T00:00:00.000Z',observedAt:'2026-10-20T00:00:00.000Z',kind:'turn.started',activity:'neutral',summary:'요청 처리 시작',evidence:{source:'rollout',file:'f',lineOffset:0,historical:true},seq:1} satisfies Observation&{seq:number};
 const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 
-function request(port:number,pathname:string,options:{method?:string;headers?:Record<string,string>;body?:string|Buffer;agent?:http.Agent}={}):Promise<Reply>{
+function request(port:number,pathname:string,options:{method?:string;headers?:Record<string,string>;body?:string|Buffer;agent?:http.Agent;timeoutMs?:number}={}):Promise<Reply>{
   return new Promise(resolve=>{let replied=false;
     const req=http.request({host:'127.0.0.1',port,path:pathname,method:options.method||'GET',agent:options.agent||false,headers:{host:`127.0.0.1:${port}`,...options.headers}},res=>{replied=true;
       let body='';res.setEncoding('utf8');res.on('data',chunk=>{body+=chunk;});
@@ -25,6 +25,7 @@ function request(port:number,pathname:string,options:{method?:string;headers?:Re
     });
     // Once a reply has arrived it settles the request, even if the server then closes while the body is still uploading.
     req.on('error',error=>{if(!replied)resolve({headers:{},body:'',complete:false,error:(error as NodeJS.ErrnoException).code||error.message});});
+    if(options.timeoutMs)req.setTimeout(options.timeoutMs,()=>req.destroy(new Error('Request timed out')));
     req.end(options.body);
   });
 }
@@ -75,6 +76,22 @@ test('host, origin, method, API and static path checks behave as before the move
   // Encoded separators escape after decoding and are refused; dot segments are normalized back inside dist.
   for(const [target,status] of [['/..%2fsecret.txt',403],['/%2e%2e%2fsecret.txt',403],['/..%2f..%2fsecret.txt',403],['/../secret.txt',404],['/%2e%2e/secret.txt',404],['/..%5csecret.txt',process.platform==='win32'?403:404]] as const){
     const reply=await request(port,target);assert.equal(reply.status,status,target);assert.ok(!reply.body.includes('TOP SECRET'),target);
+  }
+});
+
+test('HEAD on the event stream completes without a subscriber, replay or snapshot work',async t=>{
+  let snapshots=0,replays=0;
+  const {port,clients}=await serve(t,{snapshot:()=>{snapshots++;return fixture;},after:()=>{replays++;return [observation];}});
+  const reply=await request(port,'/api/events?after=0',{method:'HEAD',timeoutMs:1000});
+  assert.equal(reply.status,200);assert.equal(reply.complete,true);assert.equal(reply.body,'');
+  assert.equal(reply.headers['content-type'],'text/event-stream; charset=utf-8');
+  assert.equal(clients.size,0);assert.equal(snapshots,0);assert.equal(replays,0);
+  const stream=await openStream(port,'/api/events?after=0');
+  try{assert.match(stream.first,/event: observation/);assert.equal(clients.size,1);assert.equal(snapshots,1);assert.equal(replays,1);}
+  finally{stream.close();}
+  for(let i=0;i<100&&clients.size;i++)await delay(10);assert.equal(clients.size,0);
+  for(const route of ['/api/snapshot','/app.js']){
+    const head=await request(port,route,{method:'HEAD',timeoutMs:1000});assert.equal(head.status,200);assert.equal(head.complete,true);assert.equal(head.body,'');
   }
 });
 
