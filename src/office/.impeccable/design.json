@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-25T23:25:50.3443802+09:00",
+  "generatedAt": "2026-10-26T14:06:27.869Z",
   "title": "Design System: DevSpace Office Runtime",
   "extensions": {
     "colorMeta": {
@@ -138,6 +138,11 @@
         "name": "work-frame-duration",
         "value": "400ms",
         "purpose": "Two-frame seated reading/typing cycles for eligible observed tool activity; stop while disconnected, hidden, offscreen, or reduced."
+      },
+      {
+        "name": "chair-contact-transition",
+        "value": "280ms; smoothstep t*t*(3-2*t)",
+        "purpose": "Approach/exit position interpolation with navigation held on exit; snap for reduced motion or disconnected observation. Not an anatomical seated rig."
       }
     ],
     "breakpoints": [
@@ -221,13 +226,13 @@
   ],
   "narrative": {
     "northStar": "밝은 아이소메트릭 사무실 관찰기",
-    "overview": "This scoped extension preserves the root workbench's calm blue-gray shell. All twelve rooms use warm cream walls, oak floors, softly shaded raster furniture, and small animal figures. The library and development room use separate furniture pieces; ten further rooms use authored assembly kits. Stable room positions support the whole floor, purpose filters, and individual room focus. The Korean evidence interface retains its existing authority in the root DESIGN.md.\r\n\r\nThe visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.",
+    "overview": "",
     "keyCharacteristics": [
       "Warm raster materials within restrained operational chrome.",
       "Shared 30-degree isometric projection and grounded sprite pivots.",
-      "Stable room coordinates across the whole floor, filters, and room focus.",
+      "Stable room identity and local geometry across view-specific floor plans.",
       "Sixteen animal appearances with browser-local persistent session identity.",
-      "Registered representative seating and bounded front/back activity cycles.",
+      "Supported front-chair seating, prop-based contact poses and bounded front/back activity cycles.",
       "DOM captions and room guidance remain readable outside Canvas.",
       "Explicit loading, degraded assets, and manual retry states."
     ],
@@ -239,26 +244,31 @@
       },
       {
         "name": "The Selected Record Rule",
-        "body": "Each room shows at most four eligible actual session records; combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster. Empty input stays empty.",
+        "body": "The server room shows at most six eligible actual session records; other rooms show at most four and combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster, with a server overflow notice. Empty input stays empty.",
         "section": "layout"
+      },
+      {
+        "name": "The Prop Contact Rule",
+        "body": "Use every furnished chair supported by native front-facing seated art; rear reservations stay standing at their approaches. Read or type only at compatible visible props during eligible observed tool activity; tables, lounge seats and pen displays use calm sitting. Approach and exit interpolate for 280ms with smoothstep, holding navigation during chair exit; this is position interpolation and pose change, not anatomical sitting or bending.",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do preserve the warm library material world and the root blue-gray workbench.",
-      "Do preserve registered session appearances and browser-local manual choices, and render only eligible actual records in the live office.",
-      "Do preserve source images, registered pivots, species-compatible scale, and readable silhouettes.",
-      "Do preserve shared room positions across views, fit focused rooms on mobile, and keep captions and room guidance in DOM text.",
-      "Do preserve visible asset failure, fallback, retry, and reduced-motion behavior.",
-      "Do preserve the last completed asset batch during replacement loading and preserve camera framing across observation updates."
+      "**Do** preserve the warm library material world and the root blue-gray workbench.",
+      "**Do** preserve registered session appearances and browser-local manual choices, and render only eligible actual records in the live office.",
+      "**Do** preserve source images, registered pivots, species-compatible scale, and readable silhouettes.",
+      "**Do** preserve shared room identity and local geometry across view-specific origins, fit focused rooms on mobile, and keep captions and room guidance in DOM text.",
+      "**Do** preserve visible asset failure, fallback, retry, and reduced-motion behavior.",
+      "**Do** preserve the last completed asset batch during replacement loading and preserve camera framing across observation updates."
     ],
     "donts": [
-      "Don't infer runtime state, role, or successful work from species or pose playback.",
-      "Don't treat decorative chairs as interactive seats or reflected directions as independently authored views.",
-      "Don't attach identity captions above character heads or bake readable interface text into raster assets.",
-      "Don't turn asset normalization measurements or one-off furniture offsets into reusable design tokens.",
-      "Don't infer lounge or quota placement from silence or disconnection, or describe the two-move transition policy as completed crowd walking.",
-      "Don't mix synthetic design-proof occupants with live session records or attendance claims.",
-      "Don't repaint an arbitrary furniture strip over actors or claim exact foreground occlusion for flattened room assemblies."
+      "**Don't** infer runtime state, role, or successful work from species or pose playback.",
+      "**Don't** treat decorative chairs as interactive seats or reflected directions as independently authored views.",
+      "**Don't** attach identity captions above character heads or bake readable interface text into raster assets.",
+      "**Don't** turn asset normalization measurements or one-off furniture offsets into reusable design tokens.",
+      "**Don't** infer meeting attendance, lounge or quota placement from silence, disconnection or manual review links, or describe the two-move transition policy as completed crowd walking.",
+      "**Don't** mix synthetic design-proof occupants with live session records or attendance claims.",
+      "**Don't** repaint an arbitrary furniture strip over actors or claim exact foreground occlusion for flattened room assemblies."
     ]
   }
 }

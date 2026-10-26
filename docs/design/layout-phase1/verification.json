@@ -1,0 +1,80 @@
+{
+  "rooms": 12,
+  "cases": [
+    {
+      "room": "reading",
+      "items": 11,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "editing",
+      "items": 10,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "input",
+      "items": 7,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "planning",
+      "items": 6,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "searching",
+      "items": 6,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "executing",
+      "items": 14,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "review",
+      "items": 6,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "testing",
+      "items": 10,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "meeting",
+      "items": 7,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "production",
+      "items": 5,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "lounge",
+      "items": 5,
+      "allTransformsEqual": true
+    },
+    {
+      "room": "quota",
+      "items": 4,
+      "allTransformsEqual": true
+    }
+  ],
+  "regression": {
+    "serverActors": 6,
+    "seated": 2,
+    "rackWorkers": 2,
+    "stations": 6,
+    "verificationActors": 10,
+    "overflow": 3,
+    "reorderStable": true,
+    "cameraRestored": true,
+    "selection": true,
+    "mobileOverflow": false,
+    "browserErrors": []
+  },
+  "browserErrors": [],
+  "operatingServerTouched": false
+}

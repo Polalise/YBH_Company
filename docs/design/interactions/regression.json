@@ -1,0 +1,13 @@
+{
+  "serverActors": 6,
+  "seated": 2,
+  "rackWorkers": 2,
+  "stations": 6,
+  "verificationActors": 10,
+  "overflow": 3,
+  "reorderStable": true,
+  "cameraRestored": true,
+  "selection": true,
+  "mobileOverflow": false,
+  "browserErrors": []
+}

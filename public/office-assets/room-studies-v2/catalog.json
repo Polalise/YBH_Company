@@ -1,0 +1,159 @@
+{
+  "version": 2,
+  "assets": [
+    {
+      "key": "study/mobile-board",
+      "kind": "furniture",
+      "frame": [
+        1536,
+        1536
+      ],
+      "pivot": [
+        768,
+        1152
+      ],
+      "bounds": {
+        "left": 476.93333333333334,
+        "top": 607.4761904761905,
+        "width": 588.8,
+        "height": 679.6190476190476
+      },
+      "source": "assets/design-source/room-studies-v2/mobile-board.png",
+      "sourceSha256": "74ead6db673fca2f56a7e2cd66162d193b15570ec3326a8960edf5b921a6d133",
+      "file": "public/office-assets/room-studies-v2/mobile-board@2x.png",
+      "sha256": "86a1d41fad1a2f47ef4e2abeb558859182849a60a80d2838840a6d382ce5a4ed",
+      "promptFile": "assets/design-source/room-studies-v2/mobile-board-prompt.txt",
+      "promptSha256": "bb467862ce74eb178f8e1bf79cf40bc50af9df450a20e9dcd87b10d41317fa91",
+      "sourceAnchor": [
+        660,
+        944
+      ],
+      "visibleWidth": 2.3,
+      "registration": "Freestanding review board with two posts and visible wheeled base; manually estimated floor/table support anchor; alpha preserved"
+    },
+    {
+      "key": "study/pen-display",
+      "kind": "furniture",
+      "frame": [
+        1536,
+        1536
+      ],
+      "pivot": [
+        768,
+        1152
+      ],
+      "bounds": {
+        "left": 653.8050156739812,
+        "top": 990.5579937304075,
+        "width": 217.6,
+        "height": 167.4633228840125
+      },
+      "source": "assets/design-source/room-studies-v2/pen-display.png",
+      "sourceSha256": "5c099c1fc51244302dd49ca7dce28316226987bed63dc2b86e118f4014747e18",
+      "file": "public/office-assets/room-studies-v2/pen-display@2x.png",
+      "sha256": "3e74a39ba3dcfb97dde052d9b14df6e62fdfacad06093d6a0d774e786713b204",
+      "promptFile": "assets/design-source/room-studies-v2/pen-display-prompt.txt",
+      "promptSha256": "942904668a95cb228899de8444f8af2827d2acf4fb28e6e5e26370304e868c43",
+      "editPromptFile": "assets/design-source/room-studies-v2/pen-display-edge-edit-prompt.txt",
+      "editPromptSha256": "e3d41b96bfe783146d0929298860dd46f6c95299656c4cdda2633db66eefa47b",
+      "referenceFile": "assets/design-source/room-studies-v2/pen-display-before-edge-review.png",
+      "referenceSha256": "df8132a32d5bc0c539fa5b887017be24579c74ad92da7ced3eb323915026ea3a",
+      "sourceAnchor": [
+        790,
+        963
+      ],
+      "visibleWidth": 0.85,
+      "registration": "Desktop drawing display and stylus on its own angled stand; manually estimated floor/table support anchor; alpha preserved"
+    },
+    {
+      "key": "study/search-kiosk",
+      "kind": "furniture",
+      "frame": [
+        1536,
+        1536
+      ],
+      "pivot": [
+        768,
+        1152
+      ],
+      "bounds": {
+        "left": 620.8472919418758,
+        "top": 726.1513870541612,
+        "width": 281.6,
+        "height": 481.73315719947163
+      },
+      "source": "assets/design-source/room-studies-v2/search-kiosk.png",
+      "sourceSha256": "6acfdd61b64045f4381c5ef686839ccfd8cc61516d27d43aca134b803addf9b3",
+      "file": "public/office-assets/room-studies-v2/search-kiosk@2x.png",
+      "sha256": "88defeb9058214e7e7de494110dfaad74f17ea37eb060b81608a87b7d5db1aab",
+      "promptFile": "assets/design-source/room-studies-v2/search-kiosk-prompt.txt",
+      "promptSha256": "af7c879b7a3792086d1507a344dde14299c4739e34a1450c8e1c554df2824da8",
+      "sourceAnchor": [
+        530,
+        1260
+      ],
+      "visibleWidth": 1.1,
+      "registration": "Information search touchscreen on a physically supported oak pedestal; manually estimated floor/table support anchor; alpha preserved"
+    },
+    {
+      "key": "study/lounge-chair",
+      "kind": "furniture",
+      "frame": [
+        1536,
+        1536
+      ],
+      "pivot": [
+        768,
+        1152
+      ],
+      "bounds": {
+        "left": 626.7527896995708,
+        "top": 891.8909871244635,
+        "width": 281.6,
+        "height": 311.5124463519314
+      },
+      "source": "assets/design-source/room-studies-v2/lounge-chair.png",
+      "sourceSha256": "5da3412bf1da20dcd91426da256a47869a621d6339e247774ef95b53e7b02dcd",
+      "file": "public/office-assets/room-studies-v2/lounge-chair@2x.png",
+      "sha256": "a9d76385a93c1a2fd36f9c8cae7692b86ddba4e1219ead1f7cfda0ed99058c49",
+      "promptFile": "assets/design-source/room-studies-v2/lounge-chair-prompt.txt",
+      "promptSha256": "c79702250efda472771ed513649897c3abb655504d167b6c42a89ebd2efb57be",
+      "sourceAnchor": [
+        680,
+        950
+      ],
+      "visibleWidth": 1.1,
+      "registration": "Independent upholstered lounge chair; estimated floor support centre; manually estimated floor/table support anchor; alpha preserved"
+    },
+    {
+      "key": "study/coffee-machine",
+      "kind": "furniture",
+      "frame": [
+        1536,
+        1536
+      ],
+      "pivot": [
+        768,
+        1152
+      ],
+      "bounds": {
+        "left": 692.2600823045268,
+        "top": 992.7906172839506,
+        "width": 148.48,
+        "height": 169.56049382716049
+      },
+      "source": "assets/design-source/room-studies-v2/coffee-machine.png",
+      "sourceSha256": "d3ed242a33a821ff61ddc375a8ee437a4a2e1338e2ca51f31569d0f7158dadc0",
+      "file": "public/office-assets/room-studies-v2/coffee-machine@2x.png",
+      "sha256": "47ffdb2600a03190ef299587100c16784947f07a73ab93f3cae0ff8f8a24c02a",
+      "promptFile": "assets/design-source/room-studies-v2/coffee-machine-prompt.txt",
+      "promptSha256": "7f4be9274cd240f16698b40e844d6e766107ec9bdfd72a0dd3b429e93be195c7",
+      "sourceAnchor": [
+        680,
+        1090
+      ],
+      "visibleWidth": 0.58,
+      "registration": "Coffee machine and mug; tabletop support centre; manually estimated floor/table support anchor; alpha preserved"
+    }
+  ]
+}

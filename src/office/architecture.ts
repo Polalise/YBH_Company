@@ -1,7 +1,7 @@
 import type {AssetBatch,Sprite} from './assets.ts';
 import {project,type Point,type Rect} from './geometry.ts';
 import {drawSprite,type FurnitureJob} from './sprites.ts';
-import {roomWallSegments,floorEntrance,centralSeats,centralTable} from './floor-plan.ts';
+import {roomWallSegments,floorElevator,centralSeats,centralTable,type WallSegment} from './floor-plan.ts';
 import type {FloorRoomId} from './world.ts';
 
 type Projection=(x:number,y:number,z?:number)=>Point;
@@ -39,6 +39,19 @@ function materialPatch(ctx:CanvasRenderingContext2D,s:Sprite|undefined,points:[P
  const b=imageBox(s),x=b.x+b.width*(wood ? .43 : .46),y=b.y+b.height*(wood ? .37 : .45),w=b.width*.07,h=b.height*.07;
  mapped(ctx,s,[{x,y},{x:x+w,y},{x,y:y+h}],[points[0],points[1],points[3]],points);
 }
+// A measured furniture extension needs exact planar dimensions. Reuse the
+// authored desk's wood pixels, as walls/floors reuse authored material planes.
+// The keyboard remains its original independent PNG; no character is stretched.
+export function keyboardTray(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,desk:Point,unit:number){
+ const c={x:desk.x-1.3*unit,y:desk.y-1.28*unit},a={x:.55*.8660254*unit,y:.55*.5*unit},b={x:-.28*.8660254*unit,y:.28*.5*unit};
+ const q=(u:number,v:number)=>({x:c.x+a.x*u+b.x*v,y:c.y+a.y*u+b.y*v});
+ const points:[Point,Point,Point,Point]=[q(-1,-1),q(1,-1),q(1,1),q(-1,1)],low=(p:Point)=>({x:p.x,y:p.y+.055*unit});
+ ctx.save();ctx.strokeStyle='#59616a';ctx.lineWidth=.065*unit;
+ for(const v of [-.7,.7]){const at=q(.7,v);ctx.beginPath();ctx.moveTo(at.x,at.y);ctx.lineTo(at.x+.6*unit,at.y-.1*unit);ctx.stroke();}
+ materialPatch(ctx,batch?.sprites.get('furniture/developer-desk-v1'),[points[3],points[2],low(points[2]),low(points[3])],'#bd8e5d',true);
+ materialPatch(ctx,batch?.sprites.get('furniture/developer-desk-v1'),[points[1],points[2],low(points[2]),low(points[1])],'#bd8e5d',true);
+ materialPatch(ctx,batch?.sprites.get('furniture/developer-desk-v1'),points,'#e3bb87',true);ctx.restore();
+}
 export function texturedFloor(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,p:Projection,rect:Rect,oak:boolean){
  const {x,y,width:w,height:h}=rect,pts=[p(x,y),p(x+w,y),p(x+w,y+h),p(x,y+h)];
  polygon(ctx,pts,oak?'#e6c698':'#f0e6d6');
@@ -57,13 +70,13 @@ export function connectedFloorBase(ctx:CanvasRenderingContext2D,batch:AssetBatch
  if(overview){
   // Entrance remains architectural scenery, with no invented receptionist actor.
   const s=batch?.sprites.get(floorKey('elevator-entry-v1'));
-  if(s)drawSprite(ctx,s,p(floorEntrance.x,floorEntrance.y),Math.hypot(p(1,0).x-p(0,0).x,p(1,0).y-p(0,0).y));
+  if(s)drawSprite(ctx,s,p(floorElevator.x,floorElevator.y),Math.hypot(p(1,0).x-p(0,0).x,p(1,0).y-p(0,0).y));
  }
 }
-export function roomArchitecture(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,p:Projection,room:Rect&{id:FloorRoomId}):FurnitureJob[]{
+export function roomArchitecture(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,p:Projection,room:Rect&{id:FloorRoomId},wallOverride?:WallSegment[]):FurnitureJob[]{
  texturedFloor(ctx,batch,p,room,true);
  const jobs:FurnitureJob[]=[];
- const walls=roomWallSegments(room);
+ const walls=wallOverride??roomWallSegments(room);
  for(const wall of walls){
   const count=Math.ceil(wall.length/.4);
   for(let i=0;i<count;i++){

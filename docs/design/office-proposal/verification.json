@@ -1,0 +1,85 @@
+{
+  "rooms": 12,
+  "workpoints": 38,
+  "doors": 12,
+  "syntheticActors": 24,
+  "viewCoordinateChecks": [
+    {
+      "room": "reading",
+      "stationCount": 3,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "editing",
+      "stationCount": 2,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "input",
+      "stationCount": 2,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "planning",
+      "stationCount": 5,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "searching",
+      "stationCount": 2,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "executing",
+      "stationCount": 6,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "review",
+      "stationCount": 2,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "testing",
+      "stationCount": 4,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "meeting",
+      "stationCount": 5,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "production",
+      "stationCount": 2,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "lounge",
+      "stationCount": 3,
+      "unchangedWorldCoordinates": true
+    },
+    {
+      "room": "quota",
+      "stationCount": 2,
+      "unchangedWorldCoordinates": true
+    }
+  ],
+  "zoomKeyboardAndVisibility": true,
+  "tripPauseResumeArrival": true,
+  "httpFailureRetry": true,
+  "offlineStandalone": true,
+  "offlineNetworkRequests": 0,
+  "reducedMotionInstantArrival": true,
+  "desktop": {
+    "width": 1920,
+    "height": 1200
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844,
+    "overflow": false
+  },
+  "errors": [],
+  "apiRequests": []
+}

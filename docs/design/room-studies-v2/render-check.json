@@ -1,0 +1,2801 @@
+{
+  "errors": [],
+  "reports": [
+    {
+      "room": "reading",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "shelf-1",
+          "key": "furniture/low-bookcase-v1",
+          "x": 569.3914437108083,
+          "y": 253.84151785714283,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "shelf-2",
+          "key": "furniture/low-bookcase-v1",
+          "x": 341.00817294136925,
+          "y": 385.6986607142857,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "read-1-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 716.5270586178885,
+          "y": 470.72433035714283,
+          "width": 96.67410714285714,
+          "height": 113.31473214285714
+        },
+        {
+          "id": "read-1",
+          "key": "furniture/reading-desk-v1",
+          "x": 804.510205551676,
+          "y": 461.453125,
+          "width": 237.32700892857144,
+          "height": 183.44308035714286
+        },
+        {
+          "id": "read-1-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 924.1642234088189,
+          "y": 460.6607142857142,
+          "width": 61.41183035714286,
+          "height": 70.12834821428572
+        },
+        {
+          "id": "read-1-lower",
+          "key": "furniture/open-book-v1",
+          "x": 842.5459198373903,
+          "y": 502.6584821428571,
+          "width": 81.61830357142857,
+          "height": 53.09151785714286
+        },
+        {
+          "id": "plant-10",
+          "key": "furniture/plant-v1",
+          "x": 1230.2882367058348,
+          "y": 595.4497767857142,
+          "width": 70.12834821428572,
+          "height": 95.08928571428572
+        },
+        {
+          "id": "read-2-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 707.7430866652179,
+          "y": 709.0814732142857,
+          "width": 96.67410714285714,
+          "height": 113.31473214285714
+        },
+        {
+          "id": "read-2",
+          "key": "furniture/reading-desk-v1",
+          "x": 795.7262335990052,
+          "y": 699.8102678571429,
+          "width": 237.32700892857144,
+          "height": 183.44308035714286
+        },
+        {
+          "id": "read-2-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 915.3802514561481,
+          "y": 699.0178571428571,
+          "width": 61.41183035714286,
+          "height": 70.12834821428572
+        },
+        {
+          "id": "read-2-lower",
+          "key": "furniture/open-book-v1",
+          "x": 833.7619478847196,
+          "y": 741.015625,
+          "width": 81.61830357142857,
+          "height": 53.09151785714286
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "reading",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "shelf-1",
+          "key": "furniture/low-bookcase-v1",
+          "x": 569.3914437108083,
+          "y": 253.84151785714283,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "shelf-2",
+          "key": "furniture/low-bookcase-v1",
+          "x": 341.00817294136925,
+          "y": 385.6986607142857,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "read-1-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 716.5270586178885,
+          "y": 470.72433035714283,
+          "width": 96.67410714285714,
+          "height": 113.31473214285714
+        },
+        {
+          "id": "read-1",
+          "key": "furniture/reading-desk-v1",
+          "x": 804.510205551676,
+          "y": 461.453125,
+          "width": 237.32700892857144,
+          "height": 183.44308035714286
+        },
+        {
+          "id": "read-1-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 924.1642234088189,
+          "y": 460.6607142857142,
+          "width": 61.41183035714286,
+          "height": 70.12834821428572
+        },
+        {
+          "id": "read-1-lower",
+          "key": "furniture/open-book-v1",
+          "x": 842.5459198373903,
+          "y": 502.6584821428571,
+          "width": 81.61830357142857,
+          "height": 53.09151785714286
+        },
+        {
+          "id": "plant-10",
+          "key": "furniture/plant-v1",
+          "x": 1230.2882367058348,
+          "y": 595.4497767857142,
+          "width": 70.12834821428572,
+          "height": 95.08928571428572
+        },
+        {
+          "id": "read-2-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 707.7430866652179,
+          "y": 709.0814732142857,
+          "width": 96.67410714285714,
+          "height": 113.31473214285714
+        },
+        {
+          "id": "read-2",
+          "key": "furniture/reading-desk-v1",
+          "x": 795.7262335990052,
+          "y": 699.8102678571429,
+          "width": 237.32700892857144,
+          "height": 183.44308035714286
+        },
+        {
+          "id": "read-2-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 915.3802514561481,
+          "y": 699.0178571428571,
+          "width": 61.41183035714286,
+          "height": 70.12834821428572
+        },
+        {
+          "id": "read-2-lower",
+          "key": "furniture/open-book-v1",
+          "x": 833.7619478847196,
+          "y": 741.015625,
+          "width": 81.61830357142857,
+          "height": 53.09151785714286
+        }
+      ],
+      "actors": [
+        {
+          "station": "read-1",
+          "pose": "read-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 718.2545139750314,
+            "y": 459.45624999999995,
+            "width": 83.99553571428572,
+            "height": 100.63616071428572
+          }
+        },
+        {
+          "station": "read-2",
+          "pose": "read-0",
+          "facing": "se",
+          "nativeFacing": "sw",
+          "flip": true,
+          "rect": {
+            "x": 712.2439795223607,
+            "y": 668.0979910714286,
+            "width": 79.63727678571429,
+            "height": 131.14397321428572
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "reading",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "shelf-1",
+          "key": "furniture/low-bookcase-v1",
+          "x": 569.3914437108083,
+          "y": 253.84151785714283,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "shelf-2",
+          "key": "furniture/low-bookcase-v1",
+          "x": 341.00817294136925,
+          "y": 385.6986607142857,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "read-1-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 716.5270586178885,
+          "y": 470.72433035714283,
+          "width": 96.67410714285714,
+          "height": 113.31473214285714
+        },
+        {
+          "id": "read-1",
+          "key": "furniture/reading-desk-v1",
+          "x": 804.510205551676,
+          "y": 461.453125,
+          "width": 237.32700892857144,
+          "height": 183.44308035714286
+        },
+        {
+          "id": "read-1-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 924.1642234088189,
+          "y": 460.6607142857142,
+          "width": 61.41183035714286,
+          "height": 70.12834821428572
+        },
+        {
+          "id": "read-1-lower",
+          "key": "furniture/open-book-v1",
+          "x": 842.5459198373903,
+          "y": 502.6584821428571,
+          "width": 81.61830357142857,
+          "height": 53.09151785714286
+        },
+        {
+          "id": "plant-10",
+          "key": "furniture/plant-v1",
+          "x": 1230.2882367058348,
+          "y": 595.4497767857142,
+          "width": 70.12834821428572,
+          "height": 95.08928571428572
+        },
+        {
+          "id": "read-2-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 707.7430866652179,
+          "y": 709.0814732142857,
+          "width": 96.67410714285714,
+          "height": 113.31473214285714
+        },
+        {
+          "id": "read-2",
+          "key": "furniture/reading-desk-v1",
+          "x": 795.7262335990052,
+          "y": 699.8102678571429,
+          "width": 237.32700892857144,
+          "height": 183.44308035714286
+        },
+        {
+          "id": "read-2-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 915.3802514561481,
+          "y": 699.0178571428571,
+          "width": 61.41183035714286,
+          "height": 70.12834821428572
+        },
+        {
+          "id": "read-2-lower",
+          "key": "furniture/open-book-v1",
+          "x": 833.7619478847196,
+          "y": 741.015625,
+          "width": 81.61830357142857,
+          "height": 53.09151785714286
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "editing",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 608.546407817392,
+          "y": 275.5901442307693,
+          "width": 193.7139423076923,
+          "height": 153.60576923076923
+        },
+        {
+          "id": "dev-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 587.2030986616735,
+          "y": 385.75961538461536,
+          "width": 122.88461538461539,
+          "height": 174.08653846153845
+        },
+        {
+          "id": "dev-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 691.3411992057524,
+          "y": 418.0168269230769,
+          "width": 255.58293269230768,
+          "height": 207.79447115384613
+        },
+        {
+          "id": "dev-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 806.9722088211371,
+          "y": 367.6682692307692,
+          "width": 92.59014423076923,
+          "height": 107.52403846153845
+        },
+        {
+          "id": "dev-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 703.8856703595986,
+          "y": 440.2043269230769,
+          "width": 99.4170673076923,
+          "height": 65.70913461538461
+        },
+        {
+          "id": "plant-9",
+          "key": "furniture/plant-v1",
+          "x": 1244.4680076313005,
+          "y": 627.1766826923077,
+          "width": 75.52283653846153,
+          "height": 102.40384615384615
+        },
+        {
+          "id": "dev-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 729.0980302048162,
+          "y": 653.3749999999999,
+          "width": 122.88461538461539,
+          "height": 174.08653846153845
+        },
+        {
+          "id": "dev-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 833.236130748895,
+          "y": 685.6322115384615,
+          "width": 255.58293269230768,
+          "height": 207.79447115384613
+        },
+        {
+          "id": "dev-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 948.8671403642796,
+          "y": 635.2836538461539,
+          "width": 92.59014423076923,
+          "height": 107.52403846153845
+        },
+        {
+          "id": "dev-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 845.7806019027412,
+          "y": 707.8197115384615,
+          "width": 99.4170673076923,
+          "height": 65.70913461538461
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "editing",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 608.546407817392,
+          "y": 275.5901442307693,
+          "width": 193.7139423076923,
+          "height": 153.60576923076923
+        },
+        {
+          "id": "dev-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 587.2030986616735,
+          "y": 385.75961538461536,
+          "width": 122.88461538461539,
+          "height": 174.08653846153845
+        },
+        {
+          "id": "dev-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 691.3411992057524,
+          "y": 418.0168269230769,
+          "width": 255.58293269230768,
+          "height": 207.79447115384613
+        },
+        {
+          "id": "dev-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 806.9722088211371,
+          "y": 367.6682692307692,
+          "width": 92.59014423076923,
+          "height": 107.52403846153845
+        },
+        {
+          "id": "dev-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 703.8856703595986,
+          "y": 440.2043269230769,
+          "width": 99.4170673076923,
+          "height": 65.70913461538461
+        },
+        {
+          "id": "plant-9",
+          "key": "furniture/plant-v1",
+          "x": 1244.4680076313005,
+          "y": 627.1766826923077,
+          "width": 75.52283653846153,
+          "height": 102.40384615384615
+        },
+        {
+          "id": "dev-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 729.0980302048162,
+          "y": 653.3749999999999,
+          "width": 122.88461538461539,
+          "height": 174.08653846153845
+        },
+        {
+          "id": "dev-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 833.236130748895,
+          "y": 685.6322115384615,
+          "width": 255.58293269230768,
+          "height": 207.79447115384613
+        },
+        {
+          "id": "dev-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 948.8671403642796,
+          "y": 635.2836538461539,
+          "width": 92.59014423076923,
+          "height": 107.52403846153845
+        },
+        {
+          "id": "dev-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 845.7806019027412,
+          "y": 707.8197115384615,
+          "width": 99.4170673076923,
+          "height": 65.70913461538461
+        }
+      ],
+      "actors": [
+        {
+          "station": "dev-1",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 613.8110313539812,
+            "y": 421.3108173076923,
+            "width": 83.203125,
+            "height": 108.80408653846153
+          }
+        },
+        {
+          "station": "dev-2",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "sw",
+          "flip": true,
+          "rect": {
+            "x": 759.1194244355854,
+            "y": 654.7915865384614,
+            "width": 79.78966346153845,
+            "height": 143.3653846153846
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "editing",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 608.546407817392,
+          "y": 275.5901442307693,
+          "width": 193.7139423076923,
+          "height": 153.60576923076923
+        },
+        {
+          "id": "dev-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 587.2030986616735,
+          "y": 385.75961538461536,
+          "width": 122.88461538461539,
+          "height": 174.08653846153845
+        },
+        {
+          "id": "dev-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 691.3411992057524,
+          "y": 418.0168269230769,
+          "width": 255.58293269230768,
+          "height": 207.79447115384613
+        },
+        {
+          "id": "dev-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 806.9722088211371,
+          "y": 367.6682692307692,
+          "width": 92.59014423076923,
+          "height": 107.52403846153845
+        },
+        {
+          "id": "dev-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 703.8856703595986,
+          "y": 440.2043269230769,
+          "width": 99.4170673076923,
+          "height": 65.70913461538461
+        },
+        {
+          "id": "plant-9",
+          "key": "furniture/plant-v1",
+          "x": 1244.4680076313005,
+          "y": 627.1766826923077,
+          "width": 75.52283653846153,
+          "height": 102.40384615384615
+        },
+        {
+          "id": "dev-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 729.0980302048162,
+          "y": 653.3749999999999,
+          "width": 122.88461538461539,
+          "height": 174.08653846153845
+        },
+        {
+          "id": "dev-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 833.236130748895,
+          "y": 685.6322115384615,
+          "width": 255.58293269230768,
+          "height": 207.79447115384613
+        },
+        {
+          "id": "dev-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 948.8671403642796,
+          "y": 635.2836538461539,
+          "width": 92.59014423076923,
+          "height": 107.52403846153845
+        },
+        {
+          "id": "dev-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 845.7806019027412,
+          "y": 707.8197115384615,
+          "width": 99.4170673076923,
+          "height": 65.70913461538461
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "input",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 726.0054982064547,
+          "y": 260.3708333333334,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 395.15373754485006,
+          "y": 403.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "plant-6",
+          "key": "furniture/plant-v1",
+          "x": 1212.0885302909358,
+          "y": 578.8375000000001,
+          "width": 77.4375,
+          "height": 105
+        },
+        {
+          "id": "briefing-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 712.7512886940358,
+          "y": 577.7,
+          "width": 126,
+          "height": 178.5
+        },
+        {
+          "id": "briefing",
+          "key": "furniture/developer-desk-v1",
+          "x": 819.5295100969786,
+          "y": 610.7750000000001,
+          "width": 262.0625,
+          "height": 213.0625
+        },
+        {
+          "id": "briefing-upper",
+          "key": "furniture/monitor-v1",
+          "x": 938.0920100969786,
+          "y": 559.1500000000001,
+          "width": 94.9375,
+          "height": 110.25
+        },
+        {
+          "id": "briefing-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 832.3920100969785,
+          "y": 633.5250000000001,
+          "width": 101.9375,
+          "height": 67.375
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "input",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 726.0054982064547,
+          "y": 260.3708333333334,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 395.15373754485006,
+          "y": 403.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "plant-6",
+          "key": "furniture/plant-v1",
+          "x": 1212.0885302909358,
+          "y": 578.8375000000001,
+          "width": 77.4375,
+          "height": 105
+        },
+        {
+          "id": "briefing-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 712.7512886940358,
+          "y": 577.7,
+          "width": 126,
+          "height": 178.5
+        },
+        {
+          "id": "briefing",
+          "key": "furniture/developer-desk-v1",
+          "x": 819.5295100969786,
+          "y": 610.7750000000001,
+          "width": 262.0625,
+          "height": 213.0625
+        },
+        {
+          "id": "briefing-upper",
+          "key": "furniture/monitor-v1",
+          "x": 938.0920100969786,
+          "y": 559.1500000000001,
+          "width": 94.9375,
+          "height": 110.25
+        },
+        {
+          "id": "briefing-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 832.3920100969785,
+          "y": 633.5250000000001,
+          "width": 101.9375,
+          "height": 67.375
+        }
+      ],
+      "actors": [
+        {
+          "station": "board-check",
+          "pose": "idle-back",
+          "facing": "ne",
+          "nativeFacing": "nw",
+          "flip": true,
+          "rect": {
+            "x": 706.3655928656857,
+            "y": 418.1875,
+            "width": 75.25,
+            "height": 146.125
+          }
+        },
+        {
+          "station": "briefing",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 740.0337886940358,
+            "y": 614.1525,
+            "width": 85.3125,
+            "height": 111.5625
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "input",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 726.0054982064547,
+          "y": 260.3708333333334,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 395.15373754485006,
+          "y": 403.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "plant-6",
+          "key": "furniture/plant-v1",
+          "x": 1212.0885302909358,
+          "y": 578.8375000000001,
+          "width": 77.4375,
+          "height": 105
+        },
+        {
+          "id": "briefing-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 712.7512886940358,
+          "y": 577.7,
+          "width": 126,
+          "height": 178.5
+        },
+        {
+          "id": "briefing",
+          "key": "furniture/developer-desk-v1",
+          "x": 819.5295100969786,
+          "y": 610.7750000000001,
+          "width": 262.0625,
+          "height": 213.0625
+        },
+        {
+          "id": "briefing-upper",
+          "key": "furniture/monitor-v1",
+          "x": 938.0920100969786,
+          "y": 559.1500000000001,
+          "width": 94.9375,
+          "height": 110.25
+        },
+        {
+          "id": "briefing-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 832.3920100969785,
+          "y": 633.5250000000001,
+          "width": 101.9375,
+          "height": 67.375
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "planning",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 585.2773671663385,
+          "y": 513.4256628787879,
+          "width": 103.37357954545455,
+          "height": 123.5440340909091
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 836.818382174637,
+          "y": 513.4256628787879,
+          "width": 103.37357954545455,
+          "height": 123.5440340909091
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1050.341960365829,
+          "y": 418.9086737914863,
+          "width": 247.4242424242424,
+          "height": 285.5880230880231
+        },
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 627.1513902954878,
+          "y": 553.3883759469697,
+          "width": 271.16654829545456,
+          "height": 197.41832386363637
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 836.8183821746369,
+          "y": 678.8233901515151,
+          "width": 103.37357954545455,
+          "height": 103.37357954545455
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 585.2773671663385,
+          "y": 678.8233901515151,
+          "width": 103.37357954545455,
+          "height": 103.37357954545455
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "planning",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 585.2773671663385,
+          "y": 513.4256628787879,
+          "width": 103.37357954545455,
+          "height": 123.5440340909091
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 836.818382174637,
+          "y": 513.4256628787879,
+          "width": 103.37357954545455,
+          "height": 123.5440340909091
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1050.341960365829,
+          "y": 418.9086737914863,
+          "width": 247.4242424242424,
+          "height": 285.5880230880231
+        },
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 627.1513902954878,
+          "y": 553.3883759469697,
+          "width": 271.16654829545456,
+          "height": 197.41832386363637
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 836.8183821746369,
+          "y": 678.8233901515151,
+          "width": 103.37357954545455,
+          "height": 103.37357954545455
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 585.2773671663385,
+          "y": 678.8233901515151,
+          "width": 103.37357954545455,
+          "height": 103.37357954545455
+        }
+      ],
+      "actors": [
+        {
+          "station": "round-seat-1",
+          "pose": "sit",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 597.8839012572477,
+            "y": 491.43986742424244,
+            "width": 84.04356060606061,
+            "height": 109.6768465909091
+          }
+        },
+        {
+          "station": "round-seat-2",
+          "pose": "sit",
+          "facing": "sw",
+          "nativeFacing": "sw",
+          "flip": false,
+          "rect": {
+            "x": 848.5844806594855,
+            "y": 460.7639678030303,
+            "width": 78.58072916666667,
+            "height": 140.35274621212122
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "planning",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 585.2773671663385,
+          "y": 513.4256628787879,
+          "width": 103.37357954545455,
+          "height": 123.5440340909091
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 836.818382174637,
+          "y": 513.4256628787879,
+          "width": 103.37357954545455,
+          "height": 123.5440340909091
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1050.341960365829,
+          "y": 418.9086737914863,
+          "width": 247.4242424242424,
+          "height": 285.5880230880231
+        },
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 627.1513902954878,
+          "y": 553.3883759469697,
+          "width": 271.16654829545456,
+          "height": 197.41832386363637
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 836.8183821746369,
+          "y": 678.8233901515151,
+          "width": 103.37357954545455,
+          "height": 103.37357954545455
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 585.2773671663385,
+          "y": 678.8233901515151,
+          "width": 103.37357954545455,
+          "height": 103.37357954545455
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "searching",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "kiosk",
+          "key": "study/search-kiosk",
+          "x": 672.5740408290636,
+          "y": 379.4912318361955,
+          "width": 123.20000000000002,
+          "height": 210.75825627476883
+        },
+        {
+          "id": "reference",
+          "key": "furniture/low-bookcase-v1",
+          "x": 1015.7811850670787,
+          "y": 509.625,
+          "width": 276.5,
+          "height": 207.375
+        },
+        {
+          "id": "reference-read-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 635.0809279925643,
+          "y": 681.9125000000001,
+          "width": 106.75,
+          "height": 125.125
+        },
+        {
+          "id": "reference-read",
+          "key": "furniture/reading-desk-v1",
+          "x": 732.2341493955072,
+          "y": 671.6750000000001,
+          "width": 262.0625,
+          "height": 202.5625
+        },
+        {
+          "id": "reference-read-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 864.3591493955072,
+          "y": 670.8000000000001,
+          "width": 67.8125,
+          "height": 77.4375
+        },
+        {
+          "id": "reference-read-lower",
+          "key": "furniture/open-book-v1",
+          "x": 774.2341493955072,
+          "y": 717.1750000000001,
+          "width": 90.125,
+          "height": 58.625
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "searching",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "kiosk",
+          "key": "study/search-kiosk",
+          "x": 672.5740408290636,
+          "y": 379.4912318361955,
+          "width": 123.20000000000002,
+          "height": 210.75825627476883
+        },
+        {
+          "id": "reference",
+          "key": "furniture/low-bookcase-v1",
+          "x": 1015.7811850670787,
+          "y": 509.625,
+          "width": 276.5,
+          "height": 207.375
+        },
+        {
+          "id": "reference-read-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 635.0809279925643,
+          "y": 681.9125000000001,
+          "width": 106.75,
+          "height": 125.125
+        },
+        {
+          "id": "reference-read",
+          "key": "furniture/reading-desk-v1",
+          "x": 732.2341493955072,
+          "y": 671.6750000000001,
+          "width": 262.0625,
+          "height": 202.5625
+        },
+        {
+          "id": "reference-read-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 864.3591493955072,
+          "y": 670.8000000000001,
+          "width": 67.8125,
+          "height": 77.4375
+        },
+        {
+          "id": "reference-read-lower",
+          "key": "furniture/open-book-v1",
+          "x": 774.2341493955072,
+          "y": 717.1750000000001,
+          "width": 90.125,
+          "height": 58.625
+        }
+      ],
+      "actors": [
+        {
+          "station": "search",
+          "pose": "idle-back",
+          "facing": "ne",
+          "nativeFacing": "nw",
+          "flip": true,
+          "rect": {
+            "x": 571.9970363358643,
+            "y": 513.125,
+            "width": 83.5625,
+            "height": 121.1875
+          }
+        },
+        {
+          "station": "reference-read",
+          "pose": "read-0",
+          "facing": "se",
+          "nativeFacing": "sw",
+          "flip": true,
+          "rect": {
+            "x": 640.0509279925643,
+            "y": 636.6575000000001,
+            "width": 87.9375,
+            "height": 144.8125
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "searching",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "kiosk",
+          "key": "study/search-kiosk",
+          "x": 672.5740408290636,
+          "y": 379.4912318361955,
+          "width": 123.20000000000002,
+          "height": 210.75825627476883
+        },
+        {
+          "id": "reference",
+          "key": "furniture/low-bookcase-v1",
+          "x": 1015.7811850670787,
+          "y": 509.625,
+          "width": 276.5,
+          "height": 207.375
+        },
+        {
+          "id": "reference-read-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 635.0809279925643,
+          "y": 681.9125000000001,
+          "width": 106.75,
+          "height": 125.125
+        },
+        {
+          "id": "reference-read",
+          "key": "furniture/reading-desk-v1",
+          "x": 732.2341493955072,
+          "y": 671.6750000000001,
+          "width": 262.0625,
+          "height": 202.5625
+        },
+        {
+          "id": "reference-read-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 864.3591493955072,
+          "y": 670.8000000000001,
+          "width": 67.8125,
+          "height": 77.4375
+        },
+        {
+          "id": "reference-read-lower",
+          "key": "furniture/open-book-v1",
+          "x": 774.2341493955072,
+          "y": 717.1750000000001,
+          "width": 90.125,
+          "height": 58.625
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "executing",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "rack-1",
+          "key": "furniture/server-rack-v1",
+          "x": 603.8416974511173,
+          "y": 253.64020270270277,
+          "width": 159.66005067567565,
+          "height": 224.87331081081078
+        },
+        {
+          "id": "rack-2",
+          "key": "furniture/server-rack-v1",
+          "x": 803.26160124148,
+          "y": 368.77533783783775,
+          "width": 159.66005067567565,
+          "height": 224.87331081081078
+        },
+        {
+          "id": "bench",
+          "key": "furniture/low-cabinet-v1",
+          "x": 349.31977379424507,
+          "y": 487.8832347972973,
+          "width": 170.1541385135135,
+          "height": 134.92398648648648
+        },
+        {
+          "id": "bench-prop",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 390.92133629424507,
+          "y": 497.5527871621621,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        },
+        {
+          "id": "console",
+          "key": "furniture/low-cabinet-v1",
+          "x": 548.7396775846076,
+          "y": 603.0183699324324,
+          "width": 170.1541385135135,
+          "height": 134.92398648648648
+        },
+        {
+          "id": "console-prop",
+          "key": "furniture/monitor-v1",
+          "x": 593.3395508954185,
+          "y": 575.9586148648648,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 953.7594718536998,
+          "y": 551.0726351351351,
+          "width": 107.93918918918918,
+          "height": 152.91385135135133
+        },
+        {
+          "id": "computer-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 1045.2321277370124,
+          "y": 579.4066722972972,
+          "width": 224.49852195945942,
+          "height": 182.5221706081081
+        },
+        {
+          "id": "computer-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 1146.7999064532285,
+          "y": 535.1815878378378,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 1056.2509199667422,
+          "y": 598.8956925675675,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        },
+        {
+          "id": "computer-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 729.4120800895419,
+          "y": 680.5996621621621,
+          "width": 107.93918918918918,
+          "height": 152.91385135135133
+        },
+        {
+          "id": "computer-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 820.8847359728544,
+          "y": 708.9336993243243,
+          "width": 224.49852195945942,
+          "height": 182.5221706081081
+        },
+        {
+          "id": "computer-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 922.4525146890707,
+          "y": 664.7086148648649,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 831.9035282025841,
+          "y": 728.4227195945946,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "executing",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "rack-1",
+          "key": "furniture/server-rack-v1",
+          "x": 603.8416974511173,
+          "y": 253.64020270270277,
+          "width": 159.66005067567565,
+          "height": 224.87331081081078
+        },
+        {
+          "id": "rack-2",
+          "key": "furniture/server-rack-v1",
+          "x": 803.26160124148,
+          "y": 368.77533783783775,
+          "width": 159.66005067567565,
+          "height": 224.87331081081078
+        },
+        {
+          "id": "bench",
+          "key": "furniture/low-cabinet-v1",
+          "x": 349.31977379424507,
+          "y": 487.8832347972973,
+          "width": 170.1541385135135,
+          "height": 134.92398648648648
+        },
+        {
+          "id": "bench-prop",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 390.92133629424507,
+          "y": 497.5527871621621,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        },
+        {
+          "id": "console",
+          "key": "furniture/low-cabinet-v1",
+          "x": 548.7396775846076,
+          "y": 603.0183699324324,
+          "width": 170.1541385135135,
+          "height": 134.92398648648648
+        },
+        {
+          "id": "console-prop",
+          "key": "furniture/monitor-v1",
+          "x": 593.3395508954185,
+          "y": 575.9586148648648,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 953.7594718536998,
+          "y": 551.0726351351351,
+          "width": 107.93918918918918,
+          "height": 152.91385135135133
+        },
+        {
+          "id": "computer-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 1045.2321277370124,
+          "y": 579.4066722972972,
+          "width": 224.49852195945942,
+          "height": 182.5221706081081
+        },
+        {
+          "id": "computer-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 1146.7999064532285,
+          "y": 535.1815878378378,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 1056.2509199667422,
+          "y": 598.8956925675675,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        },
+        {
+          "id": "computer-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 729.4120800895419,
+          "y": 680.5996621621621,
+          "width": 107.93918918918918,
+          "height": 152.91385135135133
+        },
+        {
+          "id": "computer-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 820.8847359728544,
+          "y": 708.9336993243243,
+          "width": 224.49852195945942,
+          "height": 182.5221706081081
+        },
+        {
+          "id": "computer-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 922.4525146890707,
+          "y": 664.7086148648649,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 831.9035282025841,
+          "y": 728.4227195945946,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        }
+      ],
+      "actors": [
+        {
+          "station": "computer-1",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 977.1313046239701,
+            "y": 582.3000422297297,
+            "width": 73.0838260135135,
+            "height": 95.57115709459458
+          }
+        },
+        {
+          "station": "computer-2",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "sw",
+          "flip": true,
+          "rect": {
+            "x": 755.7822236706229,
+            "y": 681.8439611486485,
+            "width": 70.0855152027027,
+            "height": 125.92905405405403
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "executing",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "rack-1",
+          "key": "furniture/server-rack-v1",
+          "x": 603.8416974511173,
+          "y": 253.64020270270277,
+          "width": 159.66005067567565,
+          "height": 224.87331081081078
+        },
+        {
+          "id": "rack-2",
+          "key": "furniture/server-rack-v1",
+          "x": 803.26160124148,
+          "y": 368.77533783783775,
+          "width": 159.66005067567565,
+          "height": 224.87331081081078
+        },
+        {
+          "id": "bench",
+          "key": "furniture/low-cabinet-v1",
+          "x": 349.31977379424507,
+          "y": 487.8832347972973,
+          "width": 170.1541385135135,
+          "height": 134.92398648648648
+        },
+        {
+          "id": "bench-prop",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 390.92133629424507,
+          "y": 497.5527871621621,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        },
+        {
+          "id": "console",
+          "key": "furniture/low-cabinet-v1",
+          "x": 548.7396775846076,
+          "y": 603.0183699324324,
+          "width": 170.1541385135135,
+          "height": 134.92398648648648
+        },
+        {
+          "id": "console-prop",
+          "key": "furniture/monitor-v1",
+          "x": 593.3395508954185,
+          "y": 575.9586148648648,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 953.7594718536998,
+          "y": 551.0726351351351,
+          "width": 107.93918918918918,
+          "height": 152.91385135135133
+        },
+        {
+          "id": "computer-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 1045.2321277370124,
+          "y": 579.4066722972972,
+          "width": 224.49852195945942,
+          "height": 182.5221706081081
+        },
+        {
+          "id": "computer-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 1146.7999064532285,
+          "y": 535.1815878378378,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 1056.2509199667422,
+          "y": 598.8956925675675,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        },
+        {
+          "id": "computer-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 729.4120800895419,
+          "y": 680.5996621621621,
+          "width": 107.93918918918918,
+          "height": 152.91385135135133
+        },
+        {
+          "id": "computer-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 820.8847359728544,
+          "y": 708.9336993243243,
+          "width": 224.49852195945942,
+          "height": 182.5221706081081
+        },
+        {
+          "id": "computer-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 922.4525146890707,
+          "y": 664.7086148648649,
+          "width": 81.32918074324324,
+          "height": 94.44679054054053
+        },
+        {
+          "id": "computer-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 831.9035282025841,
+          "y": 728.4227195945946,
+          "width": 87.32580236486486,
+          "height": 57.717483108108105
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "review",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "review-files",
+          "key": "furniture/low-cabinet-v1",
+          "x": 608.5423970373357,
+          "y": 291.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 997.5910648332547,
+          "y": 405.9708333333334,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "review-desk-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 489.5886601567786,
+          "y": 541.9124999999999,
+          "width": 106.75,
+          "height": 125.125
+        },
+        {
+          "id": "review-desk",
+          "key": "furniture/reading-desk-v1",
+          "x": 586.7418815597215,
+          "y": 531.675,
+          "width": 262.0625,
+          "height": 202.5625
+        },
+        {
+          "id": "review-desk-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 718.8668815597215,
+          "y": 530.8,
+          "width": 67.8125,
+          "height": 77.4375
+        },
+        {
+          "id": "review-desk-lower",
+          "key": "furniture/open-book-v1",
+          "x": 628.7418815597215,
+          "y": 577.175,
+          "width": 90.125,
+          "height": 58.625
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "review",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "review-files",
+          "key": "furniture/low-cabinet-v1",
+          "x": 608.5423970373357,
+          "y": 291.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 997.5910648332547,
+          "y": 405.9708333333334,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "review-desk-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 489.5886601567786,
+          "y": 541.9124999999999,
+          "width": 106.75,
+          "height": 125.125
+        },
+        {
+          "id": "review-desk",
+          "key": "furniture/reading-desk-v1",
+          "x": 586.7418815597215,
+          "y": 531.675,
+          "width": 262.0625,
+          "height": 202.5625
+        },
+        {
+          "id": "review-desk-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 718.8668815597215,
+          "y": 530.8,
+          "width": 67.8125,
+          "height": 77.4375
+        },
+        {
+          "id": "review-desk-lower",
+          "key": "furniture/open-book-v1",
+          "x": 628.7418815597215,
+          "y": 577.175,
+          "width": 90.125,
+          "height": 58.625
+        }
+      ],
+      "actors": [
+        {
+          "station": "board-check",
+          "pose": "idle-back",
+          "facing": "ne",
+          "nativeFacing": "nw",
+          "flip": true,
+          "rect": {
+            "x": 977.9511594924858,
+            "y": 563.7874999999999,
+            "width": 75.25,
+            "height": 146.125
+          }
+        },
+        {
+          "station": "review-desk",
+          "pose": "read-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 491.4961601567786,
+            "y": 529.4699999999999,
+            "width": 92.75,
+            "height": 111.125
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "review",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "review-files",
+          "key": "furniture/low-cabinet-v1",
+          "x": 608.5423970373357,
+          "y": 291.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 997.5910648332547,
+          "y": 405.9708333333334,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "review-desk-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 489.5886601567786,
+          "y": 541.9124999999999,
+          "width": 106.75,
+          "height": 125.125
+        },
+        {
+          "id": "review-desk",
+          "key": "furniture/reading-desk-v1",
+          "x": 586.7418815597215,
+          "y": 531.675,
+          "width": 262.0625,
+          "height": 202.5625
+        },
+        {
+          "id": "review-desk-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 718.8668815597215,
+          "y": 530.8,
+          "width": 67.8125,
+          "height": 77.4375
+        },
+        {
+          "id": "review-desk-lower",
+          "key": "furniture/open-book-v1",
+          "x": 628.7418815597215,
+          "y": 577.175,
+          "width": 90.125,
+          "height": 58.625
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "testing",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "reproduce-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 582.0000896637077,
+          "y": 396.12588652482265,
+          "width": 113.29787234042553,
+          "height": 160.50531914893617
+        },
+        {
+          "id": "reproduce",
+          "key": "furniture/developer-desk-v1",
+          "x": 678.0139412291705,
+          "y": 425.8665780141844,
+          "width": 235.64383865248226,
+          "height": 191.583554964539
+        },
+        {
+          "id": "reproduce-upper",
+          "key": "furniture/monitor-v1",
+          "x": 784.6240919383904,
+          "y": 379.44592198581563,
+          "width": 85.36679964539006,
+          "height": 99.13563829787233
+        },
+        {
+          "id": "reproduce-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 689.5797656972558,
+          "y": 446.3231382978724,
+          "width": 91.66112588652481,
+          "height": 60.58289007092198
+        },
+        {
+          "id": "test-rack",
+          "key": "furniture/server-rack-v1",
+          "x": 319.3706022091306,
+          "y": 396.12588652482265,
+          "width": 167.58643617021275,
+          "height": 236.03723404255317
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1038.723523439549,
+          "y": 438.0918080884836,
+          "width": 231.6312056737588,
+          "height": 267.3590003377237
+        },
+        {
+          "id": "run-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 712.8252038524208,
+          "y": 673.0762411347516,
+          "width": 113.29787234042553,
+          "height": 160.50531914893617
+        },
+        {
+          "id": "run",
+          "key": "furniture/developer-desk-v1",
+          "x": 808.8390554178836,
+          "y": 702.8169326241134,
+          "width": 235.64383865248226,
+          "height": 191.583554964539
+        },
+        {
+          "id": "run-upper",
+          "key": "furniture/monitor-v1",
+          "x": 915.4492061271035,
+          "y": 656.3962765957447,
+          "width": 85.36679964539006,
+          "height": 99.13563829787233
+        },
+        {
+          "id": "run-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 820.4048798859689,
+          "y": 723.2734929078014,
+          "width": 91.66112588652481,
+          "height": 60.58289007092198
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "testing",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "reproduce-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 582.0000896637077,
+          "y": 396.12588652482265,
+          "width": 113.29787234042553,
+          "height": 160.50531914893617
+        },
+        {
+          "id": "reproduce",
+          "key": "furniture/developer-desk-v1",
+          "x": 678.0139412291705,
+          "y": 425.8665780141844,
+          "width": 235.64383865248226,
+          "height": 191.583554964539
+        },
+        {
+          "id": "reproduce-upper",
+          "key": "furniture/monitor-v1",
+          "x": 784.6240919383904,
+          "y": 379.44592198581563,
+          "width": 85.36679964539006,
+          "height": 99.13563829787233
+        },
+        {
+          "id": "reproduce-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 689.5797656972558,
+          "y": 446.3231382978724,
+          "width": 91.66112588652481,
+          "height": 60.58289007092198
+        },
+        {
+          "id": "test-rack",
+          "key": "furniture/server-rack-v1",
+          "x": 319.3706022091306,
+          "y": 396.12588652482265,
+          "width": 167.58643617021275,
+          "height": 236.03723404255317
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1038.723523439549,
+          "y": 438.0918080884836,
+          "width": 231.6312056737588,
+          "height": 267.3590003377237
+        },
+        {
+          "id": "run-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 712.8252038524208,
+          "y": 673.0762411347516,
+          "width": 113.29787234042553,
+          "height": 160.50531914893617
+        },
+        {
+          "id": "run",
+          "key": "furniture/developer-desk-v1",
+          "x": 808.8390554178836,
+          "y": 702.8169326241134,
+          "width": 235.64383865248226,
+          "height": 191.583554964539
+        },
+        {
+          "id": "run-upper",
+          "key": "furniture/monitor-v1",
+          "x": 915.4492061271035,
+          "y": 656.3962765957447,
+          "width": 85.36679964539006,
+          "height": 99.13563829787233
+        },
+        {
+          "id": "run-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 820.4048798859689,
+          "y": 723.2734929078014,
+          "width": 91.66112588652481,
+          "height": 60.58289007092198
+        }
+      ],
+      "actors": [
+        {
+          "station": "reproduce",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 606.5322261885304,
+            "y": 428.90359042553183,
+            "width": 76.71210106382978,
+            "height": 100.3158244680851
+          }
+        },
+        {
+          "station": "run",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "sw",
+          "flip": true,
+          "rect": {
+            "x": 740.5045034978109,
+            "y": 674.3823138297871,
+            "width": 73.56493794326241,
+            "height": 132.18085106382978
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "testing",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "reproduce-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 582.0000896637077,
+          "y": 396.12588652482265,
+          "width": 113.29787234042553,
+          "height": 160.50531914893617
+        },
+        {
+          "id": "reproduce",
+          "key": "furniture/developer-desk-v1",
+          "x": 678.0139412291705,
+          "y": 425.8665780141844,
+          "width": 235.64383865248226,
+          "height": 191.583554964539
+        },
+        {
+          "id": "reproduce-upper",
+          "key": "furniture/monitor-v1",
+          "x": 784.6240919383904,
+          "y": 379.44592198581563,
+          "width": 85.36679964539006,
+          "height": 99.13563829787233
+        },
+        {
+          "id": "reproduce-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 689.5797656972558,
+          "y": 446.3231382978724,
+          "width": 91.66112588652481,
+          "height": 60.58289007092198
+        },
+        {
+          "id": "test-rack",
+          "key": "furniture/server-rack-v1",
+          "x": 319.3706022091306,
+          "y": 396.12588652482265,
+          "width": 167.58643617021275,
+          "height": 236.03723404255317
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1038.723523439549,
+          "y": 438.0918080884836,
+          "width": 231.6312056737588,
+          "height": 267.3590003377237
+        },
+        {
+          "id": "run-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 712.8252038524208,
+          "y": 673.0762411347516,
+          "width": 113.29787234042553,
+          "height": 160.50531914893617
+        },
+        {
+          "id": "run",
+          "key": "furniture/developer-desk-v1",
+          "x": 808.8390554178836,
+          "y": 702.8169326241134,
+          "width": 235.64383865248226,
+          "height": 191.583554964539
+        },
+        {
+          "id": "run-upper",
+          "key": "furniture/monitor-v1",
+          "x": 915.4492061271035,
+          "y": 656.3962765957447,
+          "width": 85.36679964539006,
+          "height": 99.13563829787233
+        },
+        {
+          "id": "run-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 820.4048798859689,
+          "y": 723.2734929078014,
+          "width": 91.66112588652481,
+          "height": 60.58289007092198
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "meeting",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "artifacts",
+          "key": "furniture/low-bookcase-v1",
+          "x": 586.9593876161497,
+          "y": 248.77008928571428,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 588.7632599470198,
+          "y": 512.8013392857143,
+          "width": 97.46651785714285,
+          "height": 116.484375
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 825.9305026691297,
+          "y": 512.8013392857143,
+          "width": 97.46651785714285,
+          "height": 116.484375
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1079.9565652511353,
+          "y": 449.04246386054416,
+          "width": 233.28571428571428,
+          "height": 269.2687074829932
+        },
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 628.2444817545033,
+          "y": 550.48046875,
+          "width": 255.67131696428572,
+          "height": 186.1372767857143
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 825.9305026691299,
+          "y": 668.7477678571429,
+          "width": 97.46651785714285,
+          "height": 97.46651785714285
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 588.7632599470198,
+          "y": 668.7477678571429,
+          "width": 97.46651785714285,
+          "height": 97.46651785714285
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "meeting",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "artifacts",
+          "key": "furniture/low-bookcase-v1",
+          "x": 586.9593876161497,
+          "y": 248.77008928571428,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 588.7632599470198,
+          "y": 512.8013392857143,
+          "width": 97.46651785714285,
+          "height": 116.484375
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 825.9305026691297,
+          "y": 512.8013392857143,
+          "width": 97.46651785714285,
+          "height": 116.484375
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1079.9565652511353,
+          "y": 449.04246386054416,
+          "width": 233.28571428571428,
+          "height": 269.2687074829932
+        },
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 628.2444817545033,
+          "y": 550.48046875,
+          "width": 255.67131696428572,
+          "height": 186.1372767857143
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 825.9305026691299,
+          "y": 668.7477678571429,
+          "width": 97.46651785714285,
+          "height": 97.46651785714285
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 588.7632599470198,
+          "y": 668.7477678571429,
+          "width": 97.46651785714285,
+          "height": 97.46651785714285
+        }
+      ],
+      "actors": [
+        {
+          "station": "round-seat-1",
+          "pose": "sit",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 600.6494206613056,
+            "y": 492.0718750000001,
+            "width": 79.24107142857143,
+            "height": 103.40959821428572
+          }
+        },
+        {
+          "station": "round-seat-2",
+          "pose": "sit",
+          "facing": "sw",
+          "nativeFacing": "sw",
+          "flip": false,
+          "rect": {
+            "x": 837.0242526691297,
+            "y": 463.1488839285715,
+            "width": 74.09040178571429,
+            "height": 132.33258928571428
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "meeting",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "artifacts",
+          "key": "furniture/low-bookcase-v1",
+          "x": 586.9593876161497,
+          "y": 248.77008928571428,
+          "width": 250.40178571428572,
+          "height": 187.80133928571428
+        },
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 588.7632599470198,
+          "y": 512.8013392857143,
+          "width": 97.46651785714285,
+          "height": 116.484375
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 825.9305026691297,
+          "y": 512.8013392857143,
+          "width": 97.46651785714285,
+          "height": 116.484375
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1079.9565652511353,
+          "y": 449.04246386054416,
+          "width": 233.28571428571428,
+          "height": 269.2687074829932
+        },
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 628.2444817545033,
+          "y": 550.48046875,
+          "width": 255.67131696428572,
+          "height": 186.1372767857143
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 825.9305026691299,
+          "y": 668.7477678571429,
+          "width": 97.46651785714285,
+          "height": 97.46651785714285
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 588.7632599470198,
+          "y": 668.7477678571429,
+          "width": 97.46651785714285,
+          "height": 97.46651785714285
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "production",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "outputs",
+          "key": "furniture/low-cabinet-v1",
+          "x": 593.9931702537572,
+          "y": 291.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1021.8397761392189,
+          "y": 428.3708333333333,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "design-desk-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 484.8134024179715,
+          "y": 510.5,
+          "width": 126,
+          "height": 178.5
+        },
+        {
+          "id": "design-desk",
+          "key": "furniture/developer-desk-v1",
+          "x": 591.5916238209144,
+          "y": 543.575,
+          "width": 262.0625,
+          "height": 213.0625
+        },
+        {
+          "id": "design-desk-display",
+          "key": "study/pen-display",
+          "x": 594.0438181782812,
+          "y": 571.3291222570533,
+          "width": 95.2,
+          "height": 73.26520376175547
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "production",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "outputs",
+          "key": "furniture/low-cabinet-v1",
+          "x": 593.9931702537572,
+          "y": 291.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1021.8397761392189,
+          "y": 428.3708333333333,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "design-desk-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 484.8134024179715,
+          "y": 510.5,
+          "width": 126,
+          "height": 178.5
+        },
+        {
+          "id": "design-desk",
+          "key": "furniture/developer-desk-v1",
+          "x": 591.5916238209144,
+          "y": 543.575,
+          "width": 262.0625,
+          "height": 213.0625
+        },
+        {
+          "id": "design-desk-display",
+          "key": "study/pen-display",
+          "x": 594.0438181782812,
+          "y": 571.3291222570533,
+          "width": 95.2,
+          "height": 73.26520376175547
+        }
+      ],
+      "actors": [
+        {
+          "station": "board-check",
+          "pose": "idle-back",
+          "facing": "ne",
+          "nativeFacing": "nw",
+          "flip": true,
+          "rect": {
+            "x": 1002.1998707984499,
+            "y": 586.1875,
+            "width": 75.25,
+            "height": 146.125
+          }
+        },
+        {
+          "station": "design-desk",
+          "pose": "type-0",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 512.0959024179715,
+            "y": 546.9525,
+            "width": 85.3125,
+            "height": 111.5625
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "production",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "outputs",
+          "key": "furniture/low-cabinet-v1",
+          "x": 593.9931702537572,
+          "y": 291.13750000000005,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 1021.8397761392189,
+          "y": 428.3708333333333,
+          "width": 257.59999999999997,
+          "height": 297.3333333333333
+        },
+        {
+          "id": "design-desk-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 484.8134024179715,
+          "y": 510.5,
+          "width": 126,
+          "height": 178.5
+        },
+        {
+          "id": "design-desk",
+          "key": "furniture/developer-desk-v1",
+          "x": 591.5916238209144,
+          "y": 543.575,
+          "width": 262.0625,
+          "height": 213.0625
+        },
+        {
+          "id": "design-desk-display",
+          "key": "study/pen-display",
+          "x": 594.0438181782812,
+          "y": 571.3291222570533,
+          "width": 95.2,
+          "height": 73.26520376175547
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "lounge",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "lounge-1",
+          "key": "study/lounge-chair",
+          "x": 587.8623353965836,
+          "y": 494.00230686695284,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "lounge-2",
+          "key": "study/lounge-chair",
+          "x": 850.1397265138735,
+          "y": 494.00230686695284,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "coffee-table",
+          "key": "floor/central-round-table-v3",
+          "x": 694.3369684552285,
+          "y": 599.4218750000001,
+          "width": 172.52812500000002,
+          "height": 125.60625000000002
+        },
+        {
+          "id": "coffee-counter",
+          "key": "furniture/low-cabinet-v1",
+          "x": 981.9725511491856,
+          "y": 565.5374999999999,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "coffee-machine",
+          "key": "study/coffee-machine",
+          "x": 1048.148837157416,
+          "y": 576.7858950617283,
+          "width": 64.96,
+          "height": 74.18271604938272
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "lounge",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "lounge-1",
+          "key": "study/lounge-chair",
+          "x": 587.8623353965836,
+          "y": 494.00230686695284,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "lounge-2",
+          "key": "study/lounge-chair",
+          "x": 850.1397265138735,
+          "y": 494.00230686695284,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "coffee-table",
+          "key": "floor/central-round-table-v3",
+          "x": 694.3369684552285,
+          "y": 599.4218750000001,
+          "width": 172.52812500000002,
+          "height": 125.60625000000002
+        },
+        {
+          "id": "coffee-counter",
+          "key": "furniture/low-cabinet-v1",
+          "x": 981.9725511491856,
+          "y": 565.5374999999999,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "coffee-machine",
+          "key": "study/coffee-machine",
+          "x": 1048.148837157416,
+          "y": 576.7858950617283,
+          "width": 64.96,
+          "height": 74.18271604938272
+        }
+      ],
+      "actors": [
+        {
+          "station": "lounge-1",
+          "pose": "sit",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 615.6904899030214,
+            "y": 472.5250000000001,
+            "width": 87.5,
+            "height": 114.1875
+          }
+        },
+        {
+          "station": "lounge-2",
+          "pose": "sit",
+          "facing": "sw",
+          "nativeFacing": "sw",
+          "flip": false,
+          "rect": {
+            "x": 863.2615720074357,
+            "y": 440.5875000000001,
+            "width": 81.8125,
+            "height": 146.125
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "lounge",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "lounge-1",
+          "key": "study/lounge-chair",
+          "x": 587.8623353965836,
+          "y": 494.00230686695284,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "lounge-2",
+          "key": "study/lounge-chair",
+          "x": 850.1397265138735,
+          "y": 494.00230686695284,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "coffee-table",
+          "key": "floor/central-round-table-v3",
+          "x": 694.3369684552285,
+          "y": 599.4218750000001,
+          "width": 172.52812500000002,
+          "height": 125.60625000000002
+        },
+        {
+          "id": "coffee-counter",
+          "key": "furniture/low-cabinet-v1",
+          "x": 981.9725511491856,
+          "y": 565.5374999999999,
+          "width": 198.625,
+          "height": 157.5
+        },
+        {
+          "id": "coffee-machine",
+          "key": "study/coffee-machine",
+          "x": 1048.148837157416,
+          "y": 576.7858950617283,
+          "width": 64.96,
+          "height": 74.18271604938272
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "quota",
+      "variant": "furniture",
+      "itemBounds": [
+        {
+          "id": "waiting-1",
+          "key": "study/lounge-chair",
+          "x": 587.8623353965836,
+          "y": 468.8023068669527,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "waiting-2",
+          "key": "study/lounge-chair",
+          "x": 859.8392110362593,
+          "y": 468.8023068669527,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "plant-3",
+          "key": "furniture/plant-v1",
+          "x": 1124.7931695894642,
+          "y": 539.6375,
+          "width": 77.4375,
+          "height": 105
+        },
+        {
+          "id": "waiting-table",
+          "key": "floor/central-round-table-v3",
+          "x": 710.1657732164215,
+          "y": 587.71,
+          "width": 150.57,
+          "height": 109.61999999999999
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    },
+    {
+      "room": "quota",
+      "variant": "people",
+      "itemBounds": [
+        {
+          "id": "waiting-1",
+          "key": "study/lounge-chair",
+          "x": 587.8623353965836,
+          "y": 468.8023068669527,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "waiting-2",
+          "key": "study/lounge-chair",
+          "x": 859.8392110362593,
+          "y": 468.8023068669527,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "plant-3",
+          "key": "furniture/plant-v1",
+          "x": 1124.7931695894642,
+          "y": 539.6375,
+          "width": 77.4375,
+          "height": 105
+        },
+        {
+          "id": "waiting-table",
+          "key": "floor/central-round-table-v3",
+          "x": 710.1657732164215,
+          "y": 587.71,
+          "width": 150.57,
+          "height": 109.61999999999999
+        }
+      ],
+      "actors": [
+        {
+          "station": "waiting-1",
+          "pose": "sit",
+          "facing": "se",
+          "nativeFacing": "se",
+          "flip": false,
+          "rect": {
+            "x": 615.6904899030214,
+            "y": 447.32499999999993,
+            "width": 87.5,
+            "height": 114.1875
+          }
+        },
+        {
+          "station": "waiting-2",
+          "pose": "sit",
+          "facing": "sw",
+          "nativeFacing": "sw",
+          "flip": false,
+          "rect": {
+            "x": 872.9610565298215,
+            "y": 415.38749999999993,
+            "width": 81.8125,
+            "height": 146.125
+          }
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "room": "quota",
+      "variant": "plan",
+      "itemBounds": [
+        {
+          "id": "waiting-1",
+          "key": "study/lounge-chair",
+          "x": 587.8623353965836,
+          "y": 468.8023068669527,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "waiting-2",
+          "key": "study/lounge-chair",
+          "x": 859.8392110362593,
+          "y": 468.8023068669527,
+          "width": 123.20000000000002,
+          "height": 136.28669527896997
+        },
+        {
+          "id": "plant-3",
+          "key": "furniture/plant-v1",
+          "x": 1124.7931695894642,
+          "y": 539.6375,
+          "width": 77.4375,
+          "height": 105
+        },
+        {
+          "id": "waiting-table",
+          "key": "floor/central-round-table-v3",
+          "x": 710.1657732164215,
+          "y": 587.71,
+          "width": 150.57,
+          "height": 109.61999999999999
+        }
+      ],
+      "actors": [],
+      "clipped": []
+    }
+  ]
+}

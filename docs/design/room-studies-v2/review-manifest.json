@@ -1,0 +1,254 @@
+[
+  {
+    "index": 1,
+    "title": "자료실 · 가구 배치",
+    "output": "01-reading.png",
+    "caption": "왼쪽 서가와 두 독서석을 분리하고 중앙 접근로를 확보",
+    "prompt": "독립 서가 2 · 독서석 2 · 서가 접근점"
+  },
+  {
+    "index": 1,
+    "title": "자료실 · 작업·착석",
+    "output": "01-reading-people.png",
+    "caption": "왼쪽 서가와 두 독서석을 분리하고 중앙 접근로를 확보",
+    "prompt": "독립 서가 2 · 독서석 2 · 서가 접근점"
+  },
+  {
+    "index": 1,
+    "title": "자료실 · 접근 경로",
+    "output": "01-reading-plan.png",
+    "caption": "왼쪽 서가와 두 독서석을 분리하고 중앙 접근로를 확보",
+    "prompt": "독립 서가 2 · 독서석 2 · 서가 접근점"
+  },
+  {
+    "index": 2,
+    "title": "개발실 · 가구 배치",
+    "output": "02-editing.png",
+    "caption": "엇갈린 두 개발석과 수납 사이에 실제 접근 공간 확보",
+    "prompt": "개발석 2 · 수납 1 · 독립 접근 경로"
+  },
+  {
+    "index": 2,
+    "title": "개발실 · 작업·착석",
+    "output": "02-editing-people.png",
+    "caption": "엇갈린 두 개발석과 수납 사이에 실제 접근 공간 확보",
+    "prompt": "개발석 2 · 수납 1 · 독립 접근 경로"
+  },
+  {
+    "index": 2,
+    "title": "개발실 · 접근 경로",
+    "output": "02-editing-plan.png",
+    "caption": "엇갈린 두 개발석과 수납 사이에 실제 접근 공간 확보",
+    "prompt": "개발석 2 · 수납 1 · 독립 접근 경로"
+  },
+  {
+    "index": 3,
+    "title": "사용자 자리 · 가구 배치",
+    "output": "03-input.png",
+    "caption": "브리핑 작업석과 지지대가 있는 요청 보드를 분리",
+    "prompt": "브리핑 작업석 · 요청 보드 · 전면 전달 공간"
+  },
+  {
+    "index": 3,
+    "title": "사용자 자리 · 작업·착석",
+    "output": "03-input-people.png",
+    "caption": "브리핑 작업석과 지지대가 있는 요청 보드를 분리",
+    "prompt": "브리핑 작업석 · 요청 보드 · 전면 전달 공간"
+  },
+  {
+    "index": 3,
+    "title": "사용자 자리 · 접근 경로",
+    "output": "03-input-plan.png",
+    "caption": "브리핑 작업석과 지지대가 있는 요청 보드를 분리",
+    "prompt": "브리핑 작업석 · 요청 보드 · 전면 전달 공간"
+  },
+  {
+    "index": 4,
+    "title": "회의실 · 가구 배치",
+    "output": "04-planning.png",
+    "caption": "한 중심에 맞춘 원탁 네 자리와 독립 계획 보드",
+    "prompt": "원탁 4석 · 계획 보드 · 각 자리 접근점"
+  },
+  {
+    "index": 4,
+    "title": "회의실 · 작업·착석",
+    "output": "04-planning-people.png",
+    "caption": "한 중심에 맞춘 원탁 네 자리와 독립 계획 보드",
+    "prompt": "원탁 4석 · 계획 보드 · 각 자리 접근점"
+  },
+  {
+    "index": 4,
+    "title": "회의실 · 접근 경로",
+    "output": "04-planning-plan.png",
+    "caption": "한 중심에 맞춘 원탁 네 자리와 독립 계획 보드",
+    "prompt": "원탁 4석 · 계획 보드 · 각 자리 접근점"
+  },
+  {
+    "index": 5,
+    "title": "정보검색실 · 가구 배치",
+    "output": "05-searching.png",
+    "caption": "검색 키오스크와 참고 서가를 분리한 조사 공간",
+    "prompt": "검색 키오스크 · 참고 서가 · 자료 확인석"
+  },
+  {
+    "index": 5,
+    "title": "정보검색실 · 작업·착석",
+    "output": "05-searching-people.png",
+    "caption": "검색 키오스크와 참고 서가를 분리한 조사 공간",
+    "prompt": "검색 키오스크 · 참고 서가 · 자료 확인석"
+  },
+  {
+    "index": 5,
+    "title": "정보검색실 · 접근 경로",
+    "output": "05-searching-plan.png",
+    "caption": "검색 키오스크와 참고 서가를 분리한 조사 공간",
+    "prompt": "검색 키오스크 · 참고 서가 · 자료 확인석"
+  },
+  {
+    "index": 6,
+    "title": "서버실 · 가구 배치",
+    "output": "06-executing.png",
+    "caption": "랙 점검·컴퓨터 작업·정비·모니터링의 여섯 지점을 구분",
+    "prompt": "컴퓨터 2 · 랙 점검 2 · 정비 · 모니터링"
+  },
+  {
+    "index": 6,
+    "title": "서버실 · 작업·착석",
+    "output": "06-executing-people.png",
+    "caption": "랙 점검·컴퓨터 작업·정비·모니터링의 여섯 지점을 구분",
+    "prompt": "컴퓨터 2 · 랙 점검 2 · 정비 · 모니터링"
+  },
+  {
+    "index": 6,
+    "title": "서버실 · 접근 경로",
+    "output": "06-executing-plan.png",
+    "caption": "랙 점검·컴퓨터 작업·정비·모니터링의 여섯 지점을 구분",
+    "prompt": "컴퓨터 2 · 랙 점검 2 · 정비 · 모니터링"
+  },
+  {
+    "index": 7,
+    "title": "검사실 · 가구 배치",
+    "output": "07-review.png",
+    "caption": "문서 검토석과 체크리스트 보드를 연결한 검사 공간",
+    "prompt": "문서 검토석 · 체크리스트 보드 · 검토 자료 수납"
+  },
+  {
+    "index": 7,
+    "title": "검사실 · 작업·착석",
+    "output": "07-review-people.png",
+    "caption": "문서 검토석과 체크리스트 보드를 연결한 검사 공간",
+    "prompt": "문서 검토석 · 체크리스트 보드 · 검토 자료 수납"
+  },
+  {
+    "index": 7,
+    "title": "검사실 · 접근 경로",
+    "output": "07-review-plan.png",
+    "caption": "문서 검토석과 체크리스트 보드를 연결한 검사 공간",
+    "prompt": "문서 검토석 · 체크리스트 보드 · 검토 자료 수납"
+  },
+  {
+    "index": 8,
+    "title": "실험실 · 가구 배치",
+    "output": "08-testing.png",
+    "caption": "재현석과 실행석을 떨어뜨리고 테스트 랙과 결과 보드를 분리",
+    "prompt": "재현석 · 실행석 · 테스트 랙 · 결과 보드"
+  },
+  {
+    "index": 8,
+    "title": "실험실 · 작업·착석",
+    "output": "08-testing-people.png",
+    "caption": "재현석과 실행석을 떨어뜨리고 테스트 랙과 결과 보드를 분리",
+    "prompt": "재현석 · 실행석 · 테스트 랙 · 결과 보드"
+  },
+  {
+    "index": 8,
+    "title": "실험실 · 접근 경로",
+    "output": "08-testing-plan.png",
+    "caption": "재현석과 실행석을 떨어뜨리고 테스트 랙과 결과 보드를 분리",
+    "prompt": "재현석 · 실행석 · 테스트 랙 · 결과 보드"
+  },
+  {
+    "index": 9,
+    "title": "공동 미팅룸 · 가구 배치",
+    "output": "09-meeting.png",
+    "caption": "원탁 좌석과 공유 산출물 보드 사이의 이동을 확보",
+    "prompt": "원탁 4석 · 공유 산출물 보드 · 자료 수납"
+  },
+  {
+    "index": 9,
+    "title": "공동 미팅룸 · 작업·착석",
+    "output": "09-meeting-people.png",
+    "caption": "원탁 좌석과 공유 산출물 보드 사이의 이동을 확보",
+    "prompt": "원탁 4석 · 공유 산출물 보드 · 자료 수납"
+  },
+  {
+    "index": 9,
+    "title": "공동 미팅룸 · 접근 경로",
+    "output": "09-meeting-plan.png",
+    "caption": "원탁 좌석과 공유 산출물 보드 사이의 이동을 확보",
+    "prompt": "원탁 4석 · 공유 산출물 보드 · 자료 수납"
+  },
+  {
+    "index": 10,
+    "title": "제작 스튜디오 · 가구 배치",
+    "output": "10-production.png",
+    "caption": "펜 디스플레이 제작석과 독립 전시 보드를 분리",
+    "prompt": "펜 디스플레이 · 전시 보드 · 결과물 수납"
+  },
+  {
+    "index": 10,
+    "title": "제작 스튜디오 · 작업·착석",
+    "output": "10-production-people.png",
+    "caption": "펜 디스플레이 제작석과 독립 전시 보드를 분리",
+    "prompt": "펜 디스플레이 · 전시 보드 · 결과물 수납"
+  },
+  {
+    "index": 10,
+    "title": "제작 스튜디오 · 접근 경로",
+    "output": "10-production-plan.png",
+    "caption": "펜 디스플레이 제작석과 독립 전시 보드를 분리",
+    "prompt": "펜 디스플레이 · 전시 보드 · 결과물 수납"
+  },
+  {
+    "index": 11,
+    "title": "휴게실 · 가구 배치",
+    "output": "11-lounge.png",
+    "caption": "독립 안락의자와 커피 구역만 남긴 대화 공간",
+    "prompt": "안락의자 2 · 낮은 원탁 · 커피 코너"
+  },
+  {
+    "index": 11,
+    "title": "휴게실 · 작업·착석",
+    "output": "11-lounge-people.png",
+    "caption": "독립 안락의자와 커피 구역만 남긴 대화 공간",
+    "prompt": "안락의자 2 · 낮은 원탁 · 커피 코너"
+  },
+  {
+    "index": 11,
+    "title": "휴게실 · 접근 경로",
+    "output": "11-lounge-plan.png",
+    "caption": "독립 안락의자와 커피 구역만 남긴 대화 공간",
+    "prompt": "안락의자 2 · 낮은 원탁 · 커피 코너"
+  },
+  {
+    "index": 12,
+    "title": "충전실 · 가구 배치",
+    "output": "12-quota.png",
+    "caption": "업무 장비를 제거하고 두 대기 좌석과 여백으로 정돈",
+    "prompt": "대기 좌석 2 · 낮은 테이블 · 업무 책상 없음"
+  },
+  {
+    "index": 12,
+    "title": "충전실 · 작업·착석",
+    "output": "12-quota-people.png",
+    "caption": "업무 장비를 제거하고 두 대기 좌석과 여백으로 정돈",
+    "prompt": "대기 좌석 2 · 낮은 테이블 · 업무 책상 없음"
+  },
+  {
+    "index": 12,
+    "title": "충전실 · 접근 경로",
+    "output": "12-quota-plan.png",
+    "caption": "업무 장비를 제거하고 두 대기 좌석과 여백으로 정돈",
+    "prompt": "대기 좌석 2 · 낮은 테이블 · 업무 책상 없음"
+  }
+]

@@ -1,47 +1,45 @@
 import type {Point,Rect} from './geometry.ts';
 import {isRoomView,roomPosition,roomSlots,type FloorRoomId} from './world.ts';
-import {overviewOrigins,floorRoomSize,wallFootprints,centralSeats,centralTableObstacle,floorEntrance} from './floor-plan.ts';
+import {overviewOrigins,floorRoomSize,wallFootprints,floorEntrance} from './floor-plan.ts';
 
-export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw'};
-export const serverStations:Station[]=[
-  {id:'computer-1',label:'운영 컴퓨터 1',x:1.5,y:2.5,pose:'type',facing:'se'},
-  {id:'computer-2',label:'운영 컴퓨터 2',x:4.5,y:2.5,pose:'type',facing:'se'},
-  {id:'rack-1',label:'서버 랙 1',x:1.5,y:5,pose:'inspect',facing:'ne'},
-  {id:'rack-2',label:'서버 랙 2',x:4,y:5,pose:'inspect',facing:'ne'},
-  {id:'bench',label:'정비 작업대',x:6.25,y:6.25,pose:'inspect',facing:'ne'},
-  {id:'console',label:'모니터링 콘솔',x:7,y:2.5,pose:'inspect',facing:'ne'},
-];
+import {designFor} from './design-furniture.ts';
+import {free,route} from '../../scripts/room-studies-v2-layout.ts';
+import {floorBounds as proposedBounds,elevatorFootprint} from '../proposal/layout.ts';
+export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw';use?:'read'|'type'|'sit'|'inspect';seat?:Point;dx?:number;dy?:number;depth?:number};
 export type PlacedRoom=Rect&{id:FloorRoomId};
 export type SceneLayout={key:string;rooms:PlacedRoom[];bounds:Rect;obstacles:Rect[];entry:Point;outline:Point[]};
-
-// Local geometry is shared by the overview, purpose view and room focus.
-// A view moves the room, never scales its furniture or changes its stations.
+const stationCache=new Map<string,Station[]>();
 export function stationsFor(room:string):Station[]{
-  if(room==='meeting')return centralSeats.map((s,i)=>({...s,x:s.x+(i===2 ? .25 : i===3 ? -1.25 : 0),y:s.y+(i===3 ? .25 : i===2 ? -1.25 : 0),id:'place-'+i,label:i<2?'공동 테이블 '+(i+1):'자료 확인 '+(i-1),pose:i<2?'type':'inspect'}));
-  return room==='executing'?serverStations:roomSlots(room).map((p,i)=>({...p,id:'place-'+i,label:i?'대기 자리':'작업석',pose:i?'sit':'type',facing:'se'}));
+ const cached=stationCache.get(room);if(cached)return cached;
+ const design=designFor(room);if(!design)return roomSlots(room).map((p,i)=>({...p,id:'place-'+i,label:'대기 자리',pose:'sit',facing:'se'}));
+ // Only front-facing seated art exists. Rear table reservations remain at
+ // their outer approaches, facing the table, rather than mirroring a front pose.
+ const result:Station[]=design.stations.slice(0,room==='executing'?6:4).map((s,i)=>{
+  const goal=s.owner?s.approach:s.at,desk=design.items.find(i=>i.id===s.id),owner=design.items.find(i=>i.id===s.owner);
+  const seated=!!s.owner&&['se','sw'].includes(s.facing),use=seated?(s.pose==='read'?'read':s.pose==='type'&&!desk?.role.includes('제작')?'type':'sit'):'inspect';
+  return{...goal,id:s.id,label:!seated&&s.owner?'원탁 옆 대기':s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1:undefined};
+ });
+ // Preserve four reservations without inventing more furniture or workstations.
+ for(let y=design.size[1]-.8;result.length<(room==='executing'?6:4)&&y>=.5;y-=.75)for(let x=.75;x<design.size[0]-.5&&result.length<4;x+=.75){
+  const at={x,y};if(!free(design,at)||result.some(s=>Math.hypot(s.x-x,s.y-y)<.85||s.seat&&Math.hypot(s.seat.x-x,s.seat.y-y)<.85))continue;
+  try{route(design,at);}catch{continue;}
+  result.push({...at,id:'waiting-'+result.length,label:'대기 자리',pose:'sit',facing:'se'});
+ }
+ stationCache.set(room,result);return result;
 }
-export function roomCapacity(room:string){return room==='executing'?serverStations.length:4;}
+export const serverStations=stationsFor('executing');
+export function roomCapacity(room:string){return room==='executing'?6:4;}
 const sizeFor=floorRoomSize;
 const makeRoom=(id:FloorRoomId,x:number,y:number):PlacedRoom=>({id,x,y,...sizeFor(id)});
 export function localObstacles(room:PlacedRoom):Rect[]{
-  if(room.id==='meeting')return [...wallFootprints(room),centralTableObstacle];
-  if(['reading','editing','production','searching','input','lounge','quota'].includes(room.id))return[
-    ...wallFootprints(room),{x:1.85,y:.5,width:2.15,height:2.55},{x:.25,y:.5,width:.85,height:2.4},
-    ...(room.id==='reading'?[{x:3.95,y:.6,width:1,height:2.3}]:[]),
-    ...(['editing','production'].includes(room.id)?[{x:4.55,y:.7,width:1.6,height:2.1}]:[]),
-  ];
-  const walls=[{x:0,y:0,width:room.width,height:.2},{x:0,y:0,width:.2,height:room.height}];
-  return [...walls,...(room.id==='executing'?[
-    {x:2,y:1,width:1.5,height:2}, {x:5,y:1,width:1.5,height:2},
-    {x:.5,y:3.75,width:1.5,height:.65}, {x:3,y:3.75,width:1.5,height:.65},
-    {x:6.75,y:3.75,width:1,height:1.75}, {x:7,y:.5,width:.75,height:1.25},
-  ]:[{x:1.85,y:.5,width:2.15,height:2.55},{x:.25,y:.5,width:.85,height:2.4}])];
+  return [...wallFootprints(room),...designFor(room.id)!.obstacles];
 }
+
 const cache=new Map<string,SceneLayout>();
 export function layoutFor(view:string):SceneLayout{
   const cached=cache.get(view);if(cached)return cached;
   let rooms:PlacedRoom[];
-  if(view==='verification')rooms=[makeRoom('executing',0,0),makeRoom('testing',10,0),makeRoom('review',10,6)];
+  if(view==='verification')rooms=[makeRoom('executing',0,0),makeRoom('testing',10.5,0),makeRoom('review',10.5,9)];
   else if(isRoomView(view))rooms=[makeRoom(view,0,0)];
   else if(view==='all'){
     rooms=Object.entries(overviewOrigins).map(([id,p])=>makeRoom(id as FloorRoomId,p.x,p.y));
@@ -52,11 +50,11 @@ export function layoutFor(view:string):SceneLayout{
     rooms=ids.map((id,i)=>makeRoom(id,columnWidths.slice(0,i%3).reduce((n,w)=>n+w+2,0),rowHeights.slice(0,Math.floor(i/3)).reduce((n,h)=>n+h+2,0)));
   }
   const width=Math.max(...rooms.map(r=>r.x+r.width)),height=Math.max(...rooms.map(r=>r.y+r.height));
-  const bounds={x:0,y:0,width:width+1,height:height+1.5};
+  const bounds=view==='all'?proposedBounds:{x:0,y:0,width:width+1,height:height+1.5};
   const obstacles=rooms.flatMap(r=>localObstacles(r).map(o=>({...o,x:o.x+r.x,y:o.y+r.y})));
-  if(view==='all')obstacles.push({x:.3,y:19.8,width:2.7,height:1});
+  if(view==='all')obstacles.push(elevatorFootprint);
   const entry=view==='all'?floorEntrance:{x:.5,y:rooms[0].height+.5};
-  const outline=view==='verification'?[{x:0,y:0},{x:bounds.width,y:0},{x:bounds.width,y:bounds.height},{x:9,y:bounds.height},{x:9,y:8},{x:0,y:8}]:[{x:0,y:0},{x:bounds.width,y:0},{x:bounds.width,y:bounds.height},{x:0,y:bounds.height}];
+  const outline=view==='verification'?[{x:0,y:0},{x:bounds.width,y:0},{x:bounds.width,y:bounds.height},{x:9,y:bounds.height},{x:9,y:8},{x:0,y:8}]:[{x:bounds.x,y:bounds.y},{x:bounds.x+bounds.width,y:bounds.y},{x:bounds.x+bounds.width,y:bounds.y+bounds.height},{x:bounds.x,y:bounds.y+bounds.height}];
   const layout={key:view,rooms,bounds,obstacles,entry,outline};cache.set(view,layout);return layout;
 }
 function onFloor(outline:Point[],p:Point){
@@ -68,7 +66,7 @@ function onFloor(outline:Point[],p:Point){
 }
 export function sceneWalkable(layout:SceneLayout,p:Point,occupied:Point[]=[]){
   const b=layout.bounds,margin=.22;
-  return p.x>=.5&&p.y>=.5&&p.x<=b.width&&p.y<=b.height&&onFloor(layout.outline,p)&&
+  return p.x>=b.x+.22&&p.y>=b.y+.22&&p.x<=b.x+b.width-.22&&p.y<=b.y+b.height-.22&&onFloor(layout.outline,p)&&
     !layout.obstacles.some(r=>p.x>r.x-margin&&p.x<r.x+r.width+margin&&p.y>r.y-margin&&p.y<r.y+r.height+margin)&&
     !occupied.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.38);
 }
