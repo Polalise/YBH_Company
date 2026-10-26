@@ -19,6 +19,16 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname==='/__probe/scenario'){
     const action=url.searchParams.get('name');
     if(action==='reset')state=initial();
+    else if(action==='contact-room'){
+      const room=url.searchParams.get('room')||'editing';
+      const activity=(['reading','editing','input','planning','searching','executing'].includes(room)?room:'executing') as Session['activity'];
+      state.sessions=Array.from({length:room==='executing'?6:4},(_,i)=>({...make('contact-'+i,activity),...(['testing','review','production'].includes(room)?{stage:{stage:room as 'testing'|'review'|'production',source:'command' as const,occurredAt:now()}}:{})}));
+      // Lounge/quota/meeting are presentation fixtures only; real classification
+      // never infers these destinations from record silence.
+      if(['lounge','quota','meeting'].includes(room))state.sessions=state.sessions.map(s=>({...s,activity:room as Session['activity']}));
+    }
+    else if(action==='contact-gap')state.sessions=state.sessions.map(s=>({...s,activeTools:{}}));
+    else if(action==='contact-move')state.sessions=state.sessions.map((s,i)=>i? s:{...s,activity:'reading',stage:undefined,activeTools:{read:'reading'}});
     else if(action==='reverse')state.sessions.reverse();
     else if(action==='empty')state.sessions=[];
     else if(action==='overflow')state.sessions.push(make('fixture-overflow'));

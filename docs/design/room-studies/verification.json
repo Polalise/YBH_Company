@@ -1,0 +1,715 @@
+{
+  "rooms": 12,
+  "images": 24,
+  "assetCount": 28,
+  "errors": [],
+  "reports": [
+    {
+      "id": "reading",
+      "placements": 11,
+      "bounds": [
+        {
+          "key": "furniture/low-bookcase-v1",
+          "left": 579.3043815597214,
+          "top": 235.22500000000002,
+          "right": 855.8043815597214,
+          "bottom": 442.6
+        },
+        {
+          "key": "furniture/low-bookcase-v1",
+          "left": 841.1904636641357,
+          "top": 352.82500000000005,
+          "right": 1117.6904636641357,
+          "bottom": 560.2
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 499.28814467916436,
+          "top": 469.11249999999995,
+          "right": 606.0381446791644,
+          "bottom": 594.2375
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 596.4413660821072,
+          "top": 458.875,
+          "right": 858.5038660821072,
+          "bottom": 661.4375
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 728.5663660821072,
+          "top": 458,
+          "right": 796.3788660821072,
+          "bottom": 535.4375
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 638.4413660821072,
+          "top": 504.375,
+          "right": 728.5663660821072,
+          "bottom": 563
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 1221.7880148133213,
+          "top": 618.0374999999999,
+          "right": 1299.2255148133213,
+          "bottom": 723.0374999999999
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 790.2726803507358,
+          "top": 637.1125,
+          "right": 897.0226803507358,
+          "bottom": 762.2375
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 887.4259017536785,
+          "top": 626.875,
+          "right": 1149.4884017536785,
+          "bottom": 829.4375
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 1019.5509017536785,
+          "top": 626,
+          "right": 1087.3634017536785,
+          "bottom": 703.4375
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 929.4259017536785,
+          "top": 672.375,
+          "right": 1019.5509017536785,
+          "bottom": 731
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "editing",
+      "placements": 10,
+      "bounds": [
+        {
+          "key": "furniture/low-cabinet-v1",
+          "left": 618.2418815597214,
+          "top": 307.9375,
+          "right": 816.8668815597214,
+          "bottom": 465.4375
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 586.6579899030214,
+          "top": 359.29999999999995,
+          "right": 712.6579899030214,
+          "bottom": 537.8
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 693.4362113059643,
+          "top": 392.375,
+          "right": 955.4987113059643,
+          "bottom": 605.4375
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 811.9987113059643,
+          "top": 340.75,
+          "right": 906.9362113059643,
+          "bottom": 451
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 729.7487113059643,
+          "top": 415.125,
+          "right": 831.6862113059643,
+          "bottom": 482.5
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 1231.487499335707,
+          "top": 623.6375,
+          "right": 1308.924999335707,
+          "bottom": 728.6375
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 722.4507732164215,
+          "top": 616.9000000000001,
+          "right": 848.4507732164215,
+          "bottom": 795.4000000000001
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 829.2289946193644,
+          "top": 649.975,
+          "right": 1091.2914946193644,
+          "bottom": 863.0375
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 947.7914946193644,
+          "top": 598.35,
+          "right": 1042.7289946193644,
+          "bottom": 708.6
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 865.5414946193644,
+          "top": 672.725,
+          "right": 967.4789946193644,
+          "bottom": 740.1
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "input",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/input/assembly-v3",
+          "left": 461.220505420014,
+          "top": 354.85430008683187,
+          "right": 929.8832499757361,
+          "bottom": 702.3336287657733
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 1218.7503320918752,
+          "top": 638.165744971896,
+          "right": 1295.630133562091,
+          "bottom": 742.4095435755784
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 694.0464394134985,
+          "top": 712.7000609735287,
+          "right": 800.0276346605757,
+          "bottom": 836.9239209762502
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 790.4999712766161,
+          "top": 702.5362906096699,
+          "right": 1050.6751186249735,
+          "bottom": 903.6399520826072
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 921.6734178529165,
+          "top": 701.6675922879726,
+          "right": 988.9975377844614,
+          "bottom": 778.5473937581884
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 832.197490718089,
+          "top": 747.7086033379322,
+          "right": 921.6734178529165,
+          "bottom": 805.911390891655
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "planning",
+      "placements": 3,
+      "bounds": [
+        {
+          "key": "furniture/plant-v1",
+          "left": 688.3163660821072,
+          "top": 332.4375,
+          "right": 765.7538660821072,
+          "bottom": 437.4375
+        },
+        {
+          "key": "rooms/planning/assembly-v3",
+          "left": 538.6548970373358,
+          "top": 391.4000000000001,
+          "right": 1048.3423970373358,
+          "bottom": 741.4000000000001
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "left": 1015.9207469775356,
+          "top": 615.9375,
+          "right": 1214.5457469775356,
+          "bottom": 773.4375
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "searching",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/searching/assembly-v3",
+          "left": 479.5204360416494,
+          "top": 368.1398017788099,
+          "right": 974.6784794091409,
+          "bottom": 715.6191304577512
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 1209.1207024622456,
+          "top": 643.725414230759,
+          "right": 1286.0005039324615,
+          "bottom": 747.9692128344415
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 694.0464394134985,
+          "top": 723.8193994912549,
+          "right": 800.0276346605757,
+          "bottom": 848.0432594939764
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 790.4999712766161,
+          "top": 713.655629127396,
+          "right": 1050.6751186249735,
+          "bottom": 914.7592906003333
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 921.6734178529165,
+          "top": 712.7869308056986,
+          "right": 988.9975377844614,
+          "bottom": 789.6667322759143
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 832.197490718089,
+          "top": 758.8279418556583,
+          "right": 921.6734178529165,
+          "bottom": 817.030729409381
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "executing",
+      "placements": 12,
+      "bounds": [
+        {
+          "key": "furniture/server-rack-v1",
+          "left": 574.8985508951467,
+          "top": 248.0033735830732,
+          "right": 747.1704146220943,
+          "bottom": 490.63980136750644
+        },
+        {
+          "key": "furniture/server-rack-v1",
+          "left": 781.1054474468709,
+          "top": 367.0569808159684,
+          "right": 953.3773111738185,
+          "bottom": 609.6934086004017
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "left": 309.23703424684334,
+          "top": 505.92589631792566,
+          "right": 492.83193127039783,
+          "bottom": 651.5077529885856
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "left": 515.4439307985675,
+          "top": 624.9795035508209,
+          "right": 699.038827822122,
+          "bottom": 770.5613602214809
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 943.4913952627704,
+          "top": 553.4017573544131,
+          "right": 1059.9568805992983,
+          "bottom": 718.3945282478278
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 1042.1896284299528,
+          "top": 583.9739472552518,
+          "right": 1284.4216621680787,
+          "bottom": 780.9138478069501
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 1151.780414979255,
+          "top": 536.2554497909799,
+          "right": 1239.5339230279585,
+          "bottom": 638.1627494604419
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 1075.7543342734662,
+          "top": 605.0024376632359,
+          "right": 1169.9781470630878,
+          "bottom": 667.2791207945738
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 701.422429745529,
+          "top": 693.1603397582467,
+          "right": 817.887915082057,
+          "bottom": 858.1531106516613
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 800.1206629127114,
+          "top": 723.7325296590853,
+          "right": 1042.3526966508373,
+          "bottom": 920.6724302107837
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 909.7114494620138,
+          "top": 676.0140321948135,
+          "right": 997.4649575107171,
+          "bottom": 777.9213318642754
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 833.6853687562246,
+          "top": 744.7610200670695,
+          "right": 927.9091815458462,
+          "bottom": 807.0377031984074
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "review",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/review/assembly-v3",
+          "left": 531.6459443106964,
+          "top": 420.05379404320786,
+          "right": 972.5103425721034,
+          "bottom": 767.5331227221493
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "left": 1101.03237011698,
+          "top": 574.9245071523285,
+          "right": 1298.2268891422793,
+          "bottom": 731.2902050578521
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 694.0464394134985,
+          "top": 723.8193994912549,
+          "right": 800.0276346605757,
+          "bottom": 848.0432594939764
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 790.4999712766161,
+          "top": 713.655629127396,
+          "right": 1050.6751186249735,
+          "bottom": 914.7592906003333
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 921.6734178529165,
+          "top": 712.7869308056986,
+          "right": 988.9975377844614,
+          "bottom": 789.6667322759143
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 832.197490718089,
+          "top": 758.8279418556583,
+          "right": 921.6734178529165,
+          "bottom": 817.030729409381
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "testing",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/testing/assembly-v3",
+          "left": 576.7179393921067,
+          "top": 377.41108689128635,
+          "right": 922.4598714276534,
+          "bottom": 724.8904155702278
+        },
+        {
+          "key": "furniture/server-rack-v1",
+          "left": 1107.1132583688616,
+          "top": 492.4850364232497,
+          "right": 1292.1460008903978,
+          "bottom": 753.0945329324558
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 684.4907578748276,
+          "top": 659.2751141891415,
+          "right": 809.5833161992465,
+          "bottom": 836.4895718154016
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 790.4999712766161,
+          "top": 692.1119107493016,
+          "right": 1050.6751186249735,
+          "bottom": 903.6399520826071
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 908.2085938666075,
+          "top": 640.8587097691578,
+          "right": 1002.4623617707704,
+          "bottom": 750.3146983030243
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 826.5509516270562,
+          "top": 714.6980671134328,
+          "right": 927.7543061047978,
+          "bottom": 781.587837884129
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "meeting",
+      "placements": 11,
+      "bounds": [
+        {
+          "key": "furniture/low-bookcase-v1",
+          "left": 631.8666537806582,
+          "top": 252.37082928319296,
+          "right": 887.4436910469279,
+          "bottom": 444.0536072328952
+        },
+        {
+          "key": "floor/meeting-chair-front-v1",
+          "left": 538.8944378396995,
+          "top": 489.9118920841531,
+          "right": 621.7952173327143,
+          "bottom": 588.9884334294634
+        },
+        {
+          "key": "floor/meeting-chair-front-v1",
+          "left": 807.8599550810789,
+          "top": 489.9118920841531,
+          "right": 890.7607345740936,
+          "bottom": 588.9884334294634
+        },
+        {
+          "key": "floor/central-round-table-v3",
+          "left": 577.1010838857576,
+          "top": 466.09308275664796,
+          "right": 852.5540885280354,
+          "bottom": 666.632090320482
+        },
+        {
+          "key": "floor/meeting-chair-back-v1",
+          "left": 565.7909895638375,
+          "top": 645.8462363402822,
+          "right": 648.6917690568522,
+          "bottom": 728.7470158332969
+        },
+        {
+          "key": "floor/meeting-chair-back-v1",
+          "left": 780.963403356941,
+          "top": 645.8462363402822,
+          "right": 863.8641828499557,
+          "bottom": 728.7470158332969
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 943.4913952627704,
+          "top": 574.1067325253514,
+          "right": 1059.9568805992983,
+          "bottom": 739.0995034187661
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 1042.1896284299528,
+          "top": 604.67892242619,
+          "right": 1284.4216621680787,
+          "bottom": 801.6188229778883
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 1151.780414979255,
+          "top": 556.9604249619181,
+          "right": 1239.5339230279585,
+          "bottom": 658.86772463138
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 1075.7543342734662,
+          "top": 625.7074128341741,
+          "right": 1169.9781470630878,
+          "bottom": 687.984095965512
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 876.0778953958838,
+          "top": 870.2040532316214,
+          "right": 947.6556415922917,
+          "bottom": 967.2586243453947
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "production",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/production/assembly-v3",
+          "left": 577.8990107155583,
+          "top": 408.1692506271798,
+          "right": 960.126272262394,
+          "bottom": 755.6485793061212
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "left": 1110.6619997466098,
+          "top": 591.6035149289178,
+          "right": 1307.8565187719091,
+          "bottom": 747.9692128344414
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "left": 684.4907578748276,
+          "top": 670.3944527068677,
+          "right": 809.5833161992465,
+          "bottom": 847.6089103331278
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "left": 790.4999712766161,
+          "top": 703.2312492670277,
+          "right": 1050.6751186249735,
+          "bottom": 914.7592906003333
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "left": 908.2085938666075,
+          "top": 651.9780482868839,
+          "right": 1002.4623617707704,
+          "bottom": 761.4340368207504
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "left": 826.5509516270562,
+          "top": 725.8174056311589,
+          "right": 927.7543061047978,
+          "bottom": 792.7071764018551
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "lounge",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/lounge/assembly-v3",
+          "left": 484.95762944451724,
+          "top": 348.4102932157242,
+          "right": 1018.3383989666922,
+          "bottom": 640.7272784668837
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 1199.491072832616,
+          "top": 649.2850834896221,
+          "right": 1276.370874302832,
+          "bottom": 753.5288820933046
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 665.1575505246097,
+          "top": 729.379068750118,
+          "right": 771.1387457716869,
+          "bottom": 853.6029287528395
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 761.6110823877272,
+          "top": 719.215298386259,
+          "right": 1021.7862297360846,
+          "bottom": 920.3189598591963
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 892.7845289640276,
+          "top": 718.3466000645617,
+          "right": 960.1086488955725,
+          "bottom": 795.2264015347774
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 803.3086018292001,
+          "top": 764.3876111145213,
+          "right": 892.7845289640276,
+          "bottom": 822.590398668244
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "id": "quota",
+      "placements": 6,
+      "bounds": [
+        {
+          "key": "rooms/quota/assembly-v3",
+          "left": 536.1720173830718,
+          "top": 358.3257940769679,
+          "right": 998.7538736869126,
+          "bottom": 705.8051227559092
+        },
+        {
+          "key": "furniture/plant-v1",
+          "left": 1209.1207024622456,
+          "top": 632.6060757130329,
+          "right": 1286.0005039324615,
+          "bottom": 736.8498743167153
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "left": 684.4168097838689,
+          "top": 729.379068750118,
+          "right": 790.398005030946,
+          "bottom": 853.6029287528395
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "left": 780.8703416469864,
+          "top": 719.215298386259,
+          "right": 1041.0454889953437,
+          "bottom": 920.3189598591963
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "left": 912.0437882232868,
+          "top": 718.3466000645617,
+          "right": 979.3679081548318,
+          "bottom": 795.2264015347774
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "left": 822.5678610884594,
+          "top": 764.3876111145213,
+          "right": 912.0437882232868,
+          "bottom": 822.590398668244
+        }
+      ],
+      "clipped": []
+    }
+  ]
+}

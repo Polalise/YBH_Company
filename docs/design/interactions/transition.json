@@ -1,0 +1,58 @@
+{
+  "samples": 608,
+  "maxGroundStep": 0.17120345359259673,
+  "stages": [
+    "type",
+    "접점 이동",
+    "walking",
+    "read"
+  ],
+  "start": {
+    "t": 15815,
+    "id": "contact-0",
+    "species": "raccoon-dog",
+    "pose": "type-1",
+    "seated": true,
+    "station": "dev-1",
+    "stationLabel": "컴퓨터 작업",
+    "interaction": "type",
+    "ground": {
+      "x": 30.8,
+      "y": 12.6
+    },
+    "anchor": {
+      "x": 582.2602832665883,
+      "y": 268.80374615599663
+    },
+    "rect": {
+      "x": 578.2964824209075,
+      "y": 260.22157184791723,
+      "width": 7.563950237629298,
+      "height": 8.69126974419905
+    }
+  },
+  "end": {
+    "t": 42397.69999998808,
+    "id": "contact-0",
+    "species": "raccoon-dog",
+    "pose": "read-1",
+    "seated": true,
+    "station": "read-1",
+    "stationLabel": "자료 확인",
+    "interaction": "read",
+    "ground": {
+      "x": 2.5999999999999996,
+      "y": 21.3
+    },
+    "anchor": {
+      "x": 284.76348835235706,
+      "y": 178.40872239306682
+    },
+    "rect": {
+      "x": 279.8905588723459,
+      "y": 170.1538343933464,
+      "width": 7.491219946882862,
+      "height": 8.327618290466871
+    }
+  }
+}

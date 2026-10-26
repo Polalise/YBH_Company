@@ -1,4 +1,14 @@
-import { open, stat } from 'node:fs/promises';
+import { open, stat,type FileHandle } from 'node:fs/promises';
+// Metadata scans are bounded byte windows, not streams. Strip partial records
+// before UTF-8 decoding so a split code point cannot alter byte accounting.
+export async function readJsonlWindow(file:FileHandle,offset:number,length:number){
+  const prefix=offset>0?1:0,buffer=Buffer.alloc(length+prefix);
+  const result=await file.read(buffer,0,buffer.length,offset-prefix),data=buffer.subarray(0,result.bytesRead);
+  let start=prefix;
+  if(prefix&&data[0]!==10){const newline=data.indexOf(10,start);start=newline<0?data.length:newline+1;}
+  const end=data.lastIndexOf(10)+1;
+  return {text:end>start?data.subarray(start,end).toString('utf8'):'',bytesRead:Math.max(0,result.bytesRead-prefix)};
+}
 // A well-formed record whose handler failed. The tailer has rewound to that line, so the next poll retries it.
 export class RecordHandlerError extends Error {
   constructor(public offset:number,cause:unknown){super(`Record handler failed at byte ${offset}`,{cause});this.name='RecordHandlerError';}
@@ -9,10 +19,14 @@ export class JsonlTailer {
   async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
     const changed=this.generation&&(identity!==this.generation||s.size<this.offset||(this.anchor.length>0&&!head.subarray(0,this.anchor.length).equals(this.anchor)));
+    const initialOffset=Math.max(0,s.size-this.maxInitialBytes);let skipInitial=initialOffset>0;
+    // The window may already begin at a complete record. Inspect the preceding
+    // byte before committing/resetting state, and skip only a partial prefix.
+    if((!this.generation||changed)&&skipInitial){const previous=Buffer.alloc(1);const r=await f.read(previous,0,1,initialOffset-1);skipInitial=r.bytesRead!==1||previous[0]!==10;}
     // Reset only after the handler succeeds; otherwise the unchanged state re-detects the replacement and retries it next poll.
     if(changed){try{this.onReset();}catch(error){throw new RecordHandlerError(this.offset,error);}this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;}
     // Lines already in the file when a generation starts are history, however many polls the catch-up takes.
-    if(!this.generation||changed){this.generation=identity;this.anchor=head;this.offset=Math.max(0,s.size-this.maxInitialBytes);this.skipping=this.offset>0;this.historicalUntil=s.size;}
+    if(!this.generation||changed){this.generation=identity;this.anchor=head;this.offset=initialOffset;this.skipping=skipInitial;this.historicalUntil=s.size;}
     // Catch-up is bounded per poll; reads preserve byte offsets and unfinished UTF-8 lines.
     const end=Math.min(s.size,this.offset+4*1024*1024);if(end<=this.offset)return;
     const b=Buffer.alloc(end-this.offset);const {bytesRead}=await f.read(b,0,b.length,this.offset);const start=this.offset-this.pending.length;this.offset+=bytesRead;

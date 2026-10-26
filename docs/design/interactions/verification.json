@@ -1,0 +1,1024 @@
+{
+  "cases": [
+    {
+      "room": "reading",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "bear",
+          "station": "shelf",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "cat",
+          "station": "read-1",
+          "interaction": "read",
+          "pose": "read-0"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "rabbit",
+          "station": "read-2",
+          "interaction": "read",
+          "pose": "read-0"
+        }
+      ]
+    },
+    {
+      "room": "editing",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "dev-1",
+          "interaction": "type",
+          "pose": "type-0"
+        },
+        {
+          "species": "bear",
+          "station": "waiting-2",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "rabbit",
+          "station": "dev-2",
+          "interaction": "type",
+          "pose": "type-0"
+        }
+      ]
+    },
+    {
+      "room": "input",
+      "seated": 1,
+      "poses": [
+        {
+          "species": "rabbit",
+          "station": "board-check",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "bear",
+          "station": "waiting-2",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "cat",
+          "station": "briefing",
+          "interaction": "sit",
+          "pose": "sit"
+        }
+      ]
+    },
+    {
+      "room": "planning",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "round-seat-1",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "rabbit",
+          "station": "round-seat-2",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "bear",
+          "station": "round-seat-3",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "dog",
+          "station": "round-seat-4",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        }
+      ]
+    },
+    {
+      "room": "searching",
+      "seated": 1,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "search",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "bear",
+          "station": "waiting-2",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "rabbit",
+          "station": "reference-read",
+          "interaction": "read",
+          "pose": "read-0"
+        }
+      ]
+    },
+    {
+      "room": "executing",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "bear",
+          "station": "rack-1",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "dog",
+          "station": "rack-2",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "tiger",
+          "station": "bench",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "cat",
+          "station": "computer-1",
+          "interaction": "type",
+          "pose": "type-0"
+        },
+        {
+          "species": "hedgehog",
+          "station": "console",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "rabbit",
+          "station": "computer-2",
+          "interaction": "type",
+          "pose": "type-0"
+        }
+      ]
+    },
+    {
+      "room": "review",
+      "seated": 1,
+      "poses": [
+        {
+          "species": "rabbit",
+          "station": "board-check",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "cat",
+          "station": "review-desk",
+          "interaction": "read",
+          "pose": "read-0"
+        },
+        {
+          "species": "bear",
+          "station": "waiting-2",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        }
+      ]
+    },
+    {
+      "room": "testing",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "reproduce",
+          "interaction": "type",
+          "pose": "type-0"
+        },
+        {
+          "species": "dog",
+          "station": "rack-check",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "bear",
+          "station": "board-check",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "rabbit",
+          "station": "run",
+          "interaction": "type",
+          "pose": "type-0"
+        }
+      ]
+    },
+    {
+      "room": "meeting",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "round-seat-1",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "rabbit",
+          "station": "round-seat-2",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "dog",
+          "station": "round-seat-4",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "bear",
+          "station": "round-seat-3",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        }
+      ]
+    },
+    {
+      "room": "production",
+      "seated": 1,
+      "poses": [
+        {
+          "species": "bear",
+          "station": "waiting-2",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "rabbit",
+          "station": "board-check",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        },
+        {
+          "species": "cat",
+          "station": "design-desk",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        }
+      ]
+    },
+    {
+      "room": "lounge",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "lounge-1",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "rabbit",
+          "station": "lounge-2",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "bear",
+          "station": "coffee",
+          "interaction": "inspect",
+          "pose": "idle-back"
+        }
+      ]
+    },
+    {
+      "room": "quota",
+      "seated": 2,
+      "poses": [
+        {
+          "species": "cat",
+          "station": "waiting-1",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "rabbit",
+          "station": "waiting-2",
+          "interaction": "sit",
+          "pose": "sit"
+        },
+        {
+          "species": "bear",
+          "station": "waiting-2",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        },
+        {
+          "species": "dog",
+          "station": "waiting-3",
+          "interaction": "waiting",
+          "pose": "idle-front"
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "room": "editing",
+      "species": "cat",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "dog",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "bear",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "rabbit",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "fox",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "red-panda",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "deer",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "sheep",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "penguin",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "wolf",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "tiger",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "hamster",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "pig",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "hedgehog",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "otter",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "editing",
+      "species": "raccoon-dog",
+      "pose": "type-0",
+      "interaction": "type",
+      "ground": {
+        "x": 1.7000000000000002,
+        "y": 2.5999999999999996
+      }
+    },
+    {
+      "room": "reading",
+      "species": "cat",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "dog",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "bear",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "rabbit",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "fox",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "red-panda",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "deer",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "sheep",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "penguin",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "wolf",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "tiger",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "hamster",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "pig",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "hedgehog",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "otter",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "reading",
+      "species": "raccoon-dog",
+      "pose": "read-0",
+      "interaction": "read",
+      "ground": {
+        "x": 2.5999999999999996,
+        "y": 2.5
+      }
+    },
+    {
+      "room": "planning",
+      "species": "cat",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "dog",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "bear",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "rabbit",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "fox",
+      "pose": "type-0",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "red-panda",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "deer",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "sheep",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "penguin",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "wolf",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "tiger",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "hamster",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "pig",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "hedgehog",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "otter",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "planning",
+      "species": "raccoon-dog",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.9,
+        "y": 3.45
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "cat",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "dog",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "bear",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "rabbit",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "fox",
+      "pose": "type-0",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "red-panda",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "deer",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "sheep",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "penguin",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "wolf",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "tiger",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "hamster",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "pig",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "hedgehog",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "otter",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    },
+    {
+      "room": "lounge",
+      "species": "raccoon-dog",
+      "pose": "sit",
+      "interaction": "sit",
+      "ground": {
+        "x": 1.85,
+        "y": 3.2
+      }
+    }
+  ],
+  "transition": {
+    "samples": 608,
+    "maxGroundStep": 0.17120345359259673
+  },
+  "mobileOverflow": false,
+  "browserErrors": []
+}

@@ -4,6 +4,7 @@ import type { Activity,Observation,Session } from '../shared/contracts.ts';
 import { classify } from './normalize.ts';
 import { commandDetail,fileTarget,webTarget } from './work-detail.ts';
 import { progressText } from './progress.ts';
+import { readJsonlWindow } from './tailer.ts';
 
 type Json=Record<string,any>;
 export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number};
@@ -36,8 +37,8 @@ export class ClaudeSource {
       const s=await f.stat(),signature=`${s.dev}:${s.ino}:${s.birthtimeMs}:${s.size}:${s.mtimeMs}`;
       const cached=this.cache.get(file);if(cached?.signature===signature)return cached.candidate;
       let meta:Json|undefined,cwdAt=0,startAt=Infinity;
-      const scan=async(offset:number,length:number)=>{const b=Buffer.alloc(length),r=await f.read(b,0,length,offset),text=b.subarray(0,r.bytesRead).toString('utf8');
-        for(const line of text.slice(offset?text.indexOf('\n')+1:0,text.lastIndexOf('\n')+1).split('\n')){try{
+      const scan=async(offset:number,length:number)=>{const {text}=await readJsonlWindow(f,offset,length);
+        for(const line of text.split('\n')){try{
           const row=JSON.parse(line),at=Date.parse(row.timestamp);
           if(typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
           startAt=Math.min(startAt,at);

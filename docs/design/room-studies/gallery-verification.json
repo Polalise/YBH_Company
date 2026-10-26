@@ -1,0 +1,20 @@
+{
+  "rooms": 12,
+  "images": 24,
+  "assetHashes": 28,
+  "gallery": [
+    {
+      "width": 1440,
+      "images": 24,
+      "broken": 0,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "images": 24,
+      "broken": 0,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

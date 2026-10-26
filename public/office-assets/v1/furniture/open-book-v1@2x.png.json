@@ -1,0 +1,8 @@
+{
+  "prompt": "Origin: pre-existing project asset furniture/open-book-v1; source assets/design-source/furniture/open-book-v1.png; source SHA256 81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb.",
+  "origin": "Origin: pre-existing project asset furniture/open-book-v1; source assets/design-source/furniture/open-book-v1.png; source SHA256 81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb.",
+  "source": "assets/design-source/furniture/open-book-v1.png",
+  "sourceSha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+  "generationPrompt": null,
+  "editPrompt": null
+}

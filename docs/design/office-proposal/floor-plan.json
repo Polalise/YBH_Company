@@ -1,0 +1,9941 @@
+{
+  "version": 1,
+  "entrance": {
+    "x": 3.5,
+    "y": 32
+  },
+  "corridors": [
+    {
+      "a": {
+        "x": 0,
+        "y": 8.5
+      },
+      "b": {
+        "x": 36.3,
+        "y": 8.5
+      }
+    },
+    {
+      "a": {
+        "x": 8.9,
+        "y": 8.5
+      },
+      "b": {
+        "x": 8.9,
+        "y": 26.9
+      }
+    },
+    {
+      "a": {
+        "x": 25.8,
+        "y": 8.5
+      },
+      "b": {
+        "x": 25.8,
+        "y": 35.3
+      }
+    },
+    {
+      "a": {
+        "x": 8.9,
+        "y": 19.2
+      },
+      "b": {
+        "x": 25.8,
+        "y": 19.2
+      }
+    },
+    {
+      "a": {
+        "x": 3.5,
+        "y": 26.9
+      },
+      "b": {
+        "x": 36.3,
+        "y": 26.9
+      }
+    },
+    {
+      "a": {
+        "x": 3.5,
+        "y": 26.9
+      },
+      "b": {
+        "x": 3.5,
+        "y": 35.3
+      }
+    },
+    {
+      "a": {
+        "x": 3.5,
+        "y": 35.3
+      },
+      "b": {
+        "x": 35.3,
+        "y": 35.3
+      }
+    },
+    {
+      "a": {
+        "x": 1.2,
+        "y": 25.9
+      },
+      "b": {
+        "x": 8.9,
+        "y": 25.9
+      }
+    },
+    {
+      "a": {
+        "x": 25.8,
+        "y": 16.4
+      },
+      "b": {
+        "x": 30.3,
+        "y": 16.4
+      }
+    },
+    {
+      "a": {
+        "x": 9.7,
+        "y": 34.7
+      },
+      "b": {
+        "x": 9.7,
+        "y": 35.3
+      }
+    },
+    {
+      "a": {
+        "x": 1.2,
+        "y": 7
+      },
+      "b": {
+        "x": 1.2,
+        "y": 8.5
+      }
+    },
+    {
+      "a": {
+        "x": 1.2,
+        "y": 16.4
+      },
+      "b": {
+        "x": 8.9,
+        "y": 16.4
+      }
+    },
+    {
+      "a": {
+        "x": 29.5,
+        "y": 7.3999999999999995
+      },
+      "b": {
+        "x": 29.5,
+        "y": 8.5
+      }
+    },
+    {
+      "a": {
+        "x": 10.5,
+        "y": 6.199999999999999
+      },
+      "b": {
+        "x": 10.5,
+        "y": 8.5
+      }
+    },
+    {
+      "a": {
+        "x": 19.3,
+        "y": 7
+      },
+      "b": {
+        "x": 19.3,
+        "y": 8.5
+      }
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 18.4
+      },
+      "b": {
+        "x": 15,
+        "y": 19.2
+      }
+    },
+    {
+      "a": {
+        "x": 25.8,
+        "y": 25.2
+      },
+      "b": {
+        "x": 30.7,
+        "y": 25.2
+      }
+    },
+    {
+      "a": {
+        "x": 19.2,
+        "y": 34.5
+      },
+      "b": {
+        "x": 19.2,
+        "y": 35.3
+      }
+    },
+    {
+      "a": {
+        "x": 28.2,
+        "y": 34.1
+      },
+      "b": {
+        "x": 28.2,
+        "y": 35.3
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "id": "reading",
+      "name": "자료실",
+      "origin": {
+        "x": 0,
+        "y": 18.8
+      },
+      "size": [
+        7.5,
+        6.5
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 7.5,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 6.5,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 7.5,
+          "y": 0,
+          "length": 6.5,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 6.5,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 6.5,
+          "length": 5.5,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "shelf-1",
+          "key": "furniture/low-bookcase-v1",
+          "x": 0.8,
+          "y": 1.5,
+          "role": "서가"
+        },
+        {
+          "id": "shelf-2",
+          "key": "furniture/low-bookcase-v1",
+          "x": 0.8,
+          "y": 4.1,
+          "role": "서가"
+        },
+        {
+          "id": "read-1",
+          "key": "furniture/reading-desk-v1",
+          "x": 4.1,
+          "y": 2.2,
+          "role": "독서·검토 책상",
+          "depth": 6.3
+        },
+        {
+          "id": "read-1-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 2.5999999999999996,
+          "y": 2.5,
+          "role": "사용 가능한 작업 의자",
+          "depth": 6.2
+        },
+        {
+          "id": "read-1-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 4.1,
+          "y": 2.2,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 6.31,
+          "support": "read-1"
+        },
+        {
+          "id": "read-1-lower",
+          "key": "furniture/open-book-v1",
+          "x": 4.1,
+          "y": 2.2,
+          "role": "자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 6.319999999999999,
+          "support": "read-1"
+        },
+        {
+          "id": "read-2",
+          "key": "furniture/reading-desk-v1",
+          "x": 6.4,
+          "y": 4.6,
+          "role": "독서·검토 책상",
+          "depth": 11
+        },
+        {
+          "id": "read-2-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.9,
+          "y": 4.8999999999999995,
+          "role": "사용 가능한 작업 의자",
+          "depth": 10.9
+        },
+        {
+          "id": "read-2-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 6.4,
+          "y": 4.6,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 11.01,
+          "support": "read-2"
+        },
+        {
+          "id": "read-2-lower",
+          "key": "furniture/open-book-v1",
+          "x": 6.4,
+          "y": 4.6,
+          "role": "자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 11.02,
+          "support": "read-2"
+        },
+        {
+          "id": "plant-10",
+          "key": "furniture/plant-v1",
+          "x": 6.5,
+          "y": 0.7,
+          "role": "식재"
+        }
+      ],
+      "stations": [
+        {
+          "id": "read-1",
+          "label": "자료 확인",
+          "at": {
+            "x": 2.5999999999999996,
+            "y": 2.5
+          },
+          "approach": {
+            "x": 1.7999999999999996,
+            "y": 2.6
+          },
+          "owner": "read-1-chair",
+          "pose": "read",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.24
+        },
+        {
+          "id": "read-2",
+          "label": "자료 확인",
+          "at": {
+            "x": 4.9,
+            "y": 4.8999999999999995
+          },
+          "approach": {
+            "x": 4.1000000000000005,
+            "y": 4.999999999999999
+          },
+          "owner": "read-2-chair",
+          "pose": "read",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.24
+        },
+        {
+          "id": "shelf",
+          "label": "자료 찾기",
+          "at": {
+            "x": 1.7,
+            "y": 4.1
+          },
+          "approach": {
+            "x": 2.1,
+            "y": 4.2
+          },
+          "pose": "stand",
+          "facing": "nw"
+        }
+      ]
+    },
+    {
+      "id": "editing",
+      "name": "개발실",
+      "origin": {
+        "x": 29.1,
+        "y": 10
+      },
+      "size": [
+        7.2,
+        5.8
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 7.2,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 7.2,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.8,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.8,
+          "length": 5.2,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 0.8,
+          "y": 1.1,
+          "role": "수납장"
+        },
+        {
+          "id": "dev-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 3.2,
+          "y": 2.3,
+          "role": "컴퓨터 책상",
+          "depth": 5.5
+        },
+        {
+          "id": "dev-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 1.7000000000000002,
+          "y": 2.5999999999999996,
+          "role": "사용 가능한 작업 의자",
+          "depth": 5.4
+        },
+        {
+          "id": "dev-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 3.2,
+          "y": 2.3,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 5.51,
+          "support": "dev-1"
+        },
+        {
+          "id": "dev-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 3.2,
+          "y": 2.3,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 5.52,
+          "support": "dev-1"
+        },
+        {
+          "id": "dev-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 6.4,
+          "y": 4,
+          "role": "컴퓨터 책상",
+          "depth": 10.4
+        },
+        {
+          "id": "dev-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 4.9,
+          "y": 4.3,
+          "role": "사용 가능한 작업 의자",
+          "depth": 10.3
+        },
+        {
+          "id": "dev-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 6.4,
+          "y": 4,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 10.41,
+          "support": "dev-2"
+        },
+        {
+          "id": "dev-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6.4,
+          "y": 4,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 10.42,
+          "support": "dev-2"
+        },
+        {
+          "id": "plant-9",
+          "key": "furniture/plant-v1",
+          "x": 6.6,
+          "y": 0.8,
+          "role": "식재"
+        }
+      ],
+      "stations": [
+        {
+          "id": "dev-1",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 1.7000000000000002,
+            "y": 2.5999999999999996
+          },
+          "approach": {
+            "x": 0.9000000000000001,
+            "y": 2.6999999999999997
+          },
+          "owner": "dev-1-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "dev-2",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 4.9,
+            "y": 4.3
+          },
+          "approach": {
+            "x": 4.1000000000000005,
+            "y": 4.3999999999999995
+          },
+          "owner": "dev-2-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "name": "사용자 자리",
+      "origin": {
+        "x": 8.5,
+        "y": 28.3
+      },
+      "size": [
+        6.5,
+        5.8
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 6.5,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 6.5,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.8,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.8,
+          "length": 4.5,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "briefing",
+          "key": "furniture/developer-desk-v1",
+          "x": 5.4,
+          "y": 3.5,
+          "role": "컴퓨터 책상",
+          "depth": 8.9
+        },
+        {
+          "id": "briefing-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 3.9000000000000004,
+          "y": 3.8,
+          "role": "사용 가능한 작업 의자",
+          "depth": 8.8
+        },
+        {
+          "id": "briefing-upper",
+          "key": "furniture/monitor-v1",
+          "x": 5.4,
+          "y": 3.5,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 8.91,
+          "support": "briefing"
+        },
+        {
+          "id": "briefing-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 5.4,
+          "y": 3.5,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 8.92,
+          "support": "briefing"
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 2,
+          "y": 1.1,
+          "role": "지지대와 바퀴가 있는 이동식 보드"
+        },
+        {
+          "id": "storage",
+          "key": "furniture/low-cabinet-v1",
+          "x": 0.7,
+          "y": 3.5,
+          "role": "수납장"
+        },
+        {
+          "id": "plant-6",
+          "key": "furniture/plant-v1",
+          "x": 5.7,
+          "y": 0.7,
+          "role": "식재"
+        }
+      ],
+      "stations": [
+        {
+          "id": "briefing",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 3.9000000000000004,
+            "y": 3.8
+          },
+          "approach": {
+            "x": 3.1000000000000005,
+            "y": 3.9
+          },
+          "owner": "briefing-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "board-check",
+          "label": "요청·선택 확인",
+          "at": {
+            "x": 2,
+            "y": 2.25
+          },
+          "approach": {
+            "x": 2,
+            "y": 2.5
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "planning",
+      "name": "회의실",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "size": [
+        6.8,
+        6.4
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 6.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 6.4,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 6.8,
+          "y": 0,
+          "length": 6.4,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 6.4,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 6.4,
+          "length": 4.8,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 3.25,
+          "y": 3.45,
+          "role": "원탁",
+          "scale": 0.9,
+          "pivot": [
+            511.5,
+            600
+          ],
+          "depth": 6.7
+        },
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 1.9,
+          "y": 3.45,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": false,
+          "pivot": [
+            255.5,
+            330
+          ],
+          "depth": 5.33
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 3.25,
+          "y": 2.1,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": true,
+          "pivot": [
+            255.5,
+            330
+          ],
+          "depth": 5.33
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 4.6,
+          "y": 3.45,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": false,
+          "pivot": [
+            255.5,
+            310
+          ],
+          "depth": 8.030000000000001
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 3.25,
+          "y": 4.800000000000001,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": true,
+          "pivot": [
+            255.5,
+            310
+          ],
+          "depth": 8.030000000000001
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 5.1,
+          "y": 0.9,
+          "role": "지지대와 바퀴가 있는 이동식 보드"
+        }
+      ],
+      "stations": [
+        {
+          "id": "round-seat-1",
+          "label": "원탁 자리 1",
+          "at": {
+            "x": 1.9,
+            "y": 3.45
+          },
+          "approach": {
+            "x": 1.0899999999999999,
+            "y": 3.45
+          },
+          "owner": "round-seat-1",
+          "pose": "sit",
+          "facing": "se",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "round-seat-2",
+          "label": "원탁 자리 2",
+          "at": {
+            "x": 3.25,
+            "y": 2.1
+          },
+          "approach": {
+            "x": 3.25,
+            "y": 1.29
+          },
+          "owner": "round-seat-2",
+          "pose": "sit",
+          "facing": "sw",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "round-seat-3",
+          "label": "원탁 자리 3",
+          "at": {
+            "x": 4.6,
+            "y": 3.45
+          },
+          "approach": {
+            "x": 5.41,
+            "y": 3.45
+          },
+          "owner": "round-seat-3",
+          "pose": "sit",
+          "facing": "nw",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "round-seat-4",
+          "label": "원탁 자리 4",
+          "at": {
+            "x": 3.25,
+            "y": 4.800000000000001
+          },
+          "approach": {
+            "x": 3.25,
+            "y": 5.610000000000001
+          },
+          "owner": "round-seat-4",
+          "pose": "sit",
+          "facing": "ne",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "board-check",
+          "label": "계획 보드 확인",
+          "at": {
+            "x": 5.1,
+            "y": 2.05
+          },
+          "approach": {
+            "x": 5.1,
+            "y": 2.3
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "searching",
+      "name": "정보검색실",
+      "origin": {
+        "x": 0,
+        "y": 10
+      },
+      "size": [
+        6.5,
+        5.8
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 6.5,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 6.5,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.8,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.8,
+          "length": 4.5,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "kiosk",
+          "key": "study/search-kiosk",
+          "x": 2,
+          "y": 2.3,
+          "role": "독립 검색 키오스크"
+        },
+        {
+          "id": "reference",
+          "key": "furniture/low-bookcase-v1",
+          "x": 5.5,
+          "y": 1.5,
+          "role": "서가"
+        },
+        {
+          "id": "reference-read",
+          "key": "furniture/reading-desk-v1",
+          "x": 5.4,
+          "y": 4.4,
+          "role": "독서·검토 책상",
+          "depth": 9.8
+        },
+        {
+          "id": "reference-read-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 3.9000000000000004,
+          "y": 4.7,
+          "role": "사용 가능한 작업 의자",
+          "depth": 9.700000000000001
+        },
+        {
+          "id": "reference-read-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 5.4,
+          "y": 4.4,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 9.81,
+          "support": "reference-read"
+        },
+        {
+          "id": "reference-read-lower",
+          "key": "furniture/open-book-v1",
+          "x": 5.4,
+          "y": 4.4,
+          "role": "자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 9.82,
+          "support": "reference-read"
+        }
+      ],
+      "stations": [
+        {
+          "id": "search",
+          "label": "키오스크 검색",
+          "at": {
+            "x": 2,
+            "y": 3.5
+          },
+          "approach": {
+            "x": 2,
+            "y": 3.9
+          },
+          "pose": "stand",
+          "facing": "ne"
+        },
+        {
+          "id": "reference-read",
+          "label": "자료 확인",
+          "at": {
+            "x": 3.9000000000000004,
+            "y": 4.7
+          },
+          "approach": {
+            "x": 3.1000000000000005,
+            "y": 4.8
+          },
+          "owner": "reference-read-chair",
+          "pose": "read",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.24
+        }
+      ]
+    },
+    {
+      "id": "executing",
+      "name": "서버실",
+      "origin": {
+        "x": 28.3,
+        "y": 0
+      },
+      "size": [
+        8,
+        6.8
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 6.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 8,
+          "y": 0,
+          "length": 6.8,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 6.8,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 6.8,
+          "length": 6,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "computer-1",
+          "key": "furniture/developer-desk-v1",
+          "x": 7,
+          "y": 2.1,
+          "role": "컴퓨터 책상",
+          "depth": 9.1
+        },
+        {
+          "id": "computer-1-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 5.5,
+          "y": 2.4,
+          "role": "사용 가능한 작업 의자",
+          "depth": 9
+        },
+        {
+          "id": "computer-1-upper",
+          "key": "furniture/monitor-v1",
+          "x": 7,
+          "y": 2.1,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 9.11,
+          "support": "computer-1"
+        },
+        {
+          "id": "computer-1-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 7,
+          "y": 2.1,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 9.12,
+          "support": "computer-1"
+        },
+        {
+          "id": "computer-2",
+          "key": "furniture/developer-desk-v1",
+          "x": 7,
+          "y": 4.8,
+          "role": "컴퓨터 책상",
+          "depth": 11.8
+        },
+        {
+          "id": "computer-2-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 5.5,
+          "y": 5.1,
+          "role": "사용 가능한 작업 의자",
+          "depth": 11.700000000000001
+        },
+        {
+          "id": "computer-2-upper",
+          "key": "furniture/monitor-v1",
+          "x": 7,
+          "y": 4.8,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 11.81,
+          "support": "computer-2"
+        },
+        {
+          "id": "computer-2-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 7,
+          "y": 4.8,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 11.82,
+          "support": "computer-2"
+        },
+        {
+          "id": "rack-1",
+          "key": "furniture/server-rack-v1",
+          "x": 1.2,
+          "y": 2,
+          "role": "서버 랙"
+        },
+        {
+          "id": "rack-2",
+          "key": "furniture/server-rack-v1",
+          "x": 3.6,
+          "y": 2,
+          "role": "서버 랙"
+        },
+        {
+          "id": "bench",
+          "key": "furniture/low-cabinet-v1",
+          "x": 1.2,
+          "y": 5,
+          "role": "수납장"
+        },
+        {
+          "id": "console",
+          "key": "furniture/low-cabinet-v1",
+          "x": 3.6,
+          "y": 5,
+          "role": "수납장"
+        },
+        {
+          "id": "bench-prop",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 1.2,
+          "y": 5,
+          "role": "정비 입력 장치",
+          "dy": -0.7,
+          "support": "bench",
+          "depth": 6.21
+        },
+        {
+          "id": "console-prop",
+          "key": "furniture/monitor-v1",
+          "x": 3.6,
+          "y": 5,
+          "role": "모니터링 화면",
+          "dy": -0.7,
+          "support": "console",
+          "depth": 8.61
+        }
+      ],
+      "stations": [
+        {
+          "id": "computer-1",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 5.5,
+            "y": 2.4
+          },
+          "approach": {
+            "x": 4.7,
+            "y": 2.5
+          },
+          "owner": "computer-1-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "computer-2",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 5.5,
+            "y": 5.1
+          },
+          "approach": {
+            "x": 4.7,
+            "y": 5.199999999999999
+          },
+          "owner": "computer-2-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "rack-1",
+          "label": "서버 랙 점검 1",
+          "at": {
+            "x": 1.2,
+            "y": 3.25
+          },
+          "approach": {
+            "x": 1.2,
+            "y": 3.6
+          },
+          "pose": "stand",
+          "facing": "ne"
+        },
+        {
+          "id": "rack-2",
+          "label": "서버 랙 점검 2",
+          "at": {
+            "x": 3.6,
+            "y": 3.25
+          },
+          "approach": {
+            "x": 3.6,
+            "y": 3.6
+          },
+          "pose": "stand",
+          "facing": "ne"
+        },
+        {
+          "id": "bench",
+          "label": "정비 작업",
+          "at": {
+            "x": 1.2,
+            "y": 6.4
+          },
+          "approach": {
+            "x": 1.6,
+            "y": 6.4
+          },
+          "pose": "stand",
+          "facing": "ne"
+        },
+        {
+          "id": "console",
+          "label": "모니터링",
+          "at": {
+            "x": 3.6,
+            "y": 6.4
+          },
+          "approach": {
+            "x": 4.1,
+            "y": 6.4
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "검사실",
+      "origin": {
+        "x": 9.3,
+        "y": 0
+      },
+      "size": [
+        6.3,
+        5.6
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 6.3,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.6,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 6.3,
+          "y": 0,
+          "length": 5.6,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.6,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.6,
+          "length": 4.3,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "review-desk",
+          "key": "furniture/reading-desk-v1",
+          "x": 3.4,
+          "y": 3.9,
+          "role": "독서·검토 책상",
+          "depth": 7.3
+        },
+        {
+          "id": "review-desk-chair",
+          "key": "furniture/reading-chair-se-v1",
+          "x": 1.9,
+          "y": 4.2,
+          "role": "사용 가능한 작업 의자",
+          "depth": 7.2
+        },
+        {
+          "id": "review-desk-upper",
+          "key": "furniture/desk-lamp-v1",
+          "x": 3.4,
+          "y": 3.9,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 7.31,
+          "support": "review-desk"
+        },
+        {
+          "id": "review-desk-lower",
+          "key": "furniture/open-book-v1",
+          "x": 3.4,
+          "y": 3.9,
+          "role": "자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 7.319999999999999,
+          "support": "review-desk"
+        },
+        {
+          "id": "review-files",
+          "key": "furniture/low-cabinet-v1",
+          "x": 0.8,
+          "y": 1.4,
+          "role": "수납장"
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 4.7,
+          "y": 1,
+          "role": "지지대와 바퀴가 있는 이동식 보드"
+        }
+      ],
+      "stations": [
+        {
+          "id": "review-desk",
+          "label": "자료 확인",
+          "at": {
+            "x": 1.9,
+            "y": 4.2
+          },
+          "approach": {
+            "x": 1.0999999999999999,
+            "y": 4.3
+          },
+          "owner": "review-desk-chair",
+          "pose": "read",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.24
+        },
+        {
+          "id": "board-check",
+          "label": "검사 결과 확인",
+          "at": {
+            "x": 4.7,
+            "y": 2.15
+          },
+          "approach": {
+            "x": 4.7,
+            "y": 2.4
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "실험실",
+      "origin": {
+        "x": 18.1,
+        "y": 0
+      },
+      "size": [
+        7.7,
+        6.4
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 7.7,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 6.4,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 7.7,
+          "y": 0,
+          "length": 6.4,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 6.4,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 6.4,
+          "length": 5.7,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "reproduce",
+          "key": "furniture/developer-desk-v1",
+          "x": 3.2,
+          "y": 2.6,
+          "role": "컴퓨터 책상",
+          "depth": 5.800000000000001
+        },
+        {
+          "id": "reproduce-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 1.7000000000000002,
+          "y": 2.9,
+          "role": "사용 가능한 작업 의자",
+          "depth": 5.700000000000001
+        },
+        {
+          "id": "reproduce-upper",
+          "key": "furniture/monitor-v1",
+          "x": 3.2,
+          "y": 2.6,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 5.8100000000000005,
+          "support": "reproduce"
+        },
+        {
+          "id": "reproduce-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 3.2,
+          "y": 2.6,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 5.82,
+          "support": "reproduce"
+        },
+        {
+          "id": "run",
+          "key": "furniture/developer-desk-v1",
+          "x": 6.7,
+          "y": 4.6,
+          "role": "컴퓨터 책상",
+          "depth": 11.3
+        },
+        {
+          "id": "run-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 5.2,
+          "y": 4.8999999999999995,
+          "role": "사용 가능한 작업 의자",
+          "depth": 11.200000000000001
+        },
+        {
+          "id": "run-upper",
+          "key": "furniture/monitor-v1",
+          "x": 6.7,
+          "y": 4.6,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 11.31,
+          "support": "run"
+        },
+        {
+          "id": "run-lower",
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6.7,
+          "y": 4.6,
+          "role": "키보드·마우스",
+          "dx": -0.6,
+          "dy": -1.09375,
+          "depth": 11.32,
+          "support": "run"
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 5.6,
+          "y": 0.9,
+          "role": "지지대와 바퀴가 있는 이동식 보드"
+        },
+        {
+          "id": "test-rack",
+          "key": "furniture/server-rack-v1",
+          "x": 1.1,
+          "y": 5,
+          "role": "테스트 랙"
+        }
+      ],
+      "stations": [
+        {
+          "id": "reproduce",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 1.7000000000000002,
+            "y": 2.9
+          },
+          "approach": {
+            "x": 0.9000000000000001,
+            "y": 3
+          },
+          "owner": "reproduce-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "run",
+          "label": "컴퓨터 작업",
+          "at": {
+            "x": 5.2,
+            "y": 4.8999999999999995
+          },
+          "approach": {
+            "x": 4.4,
+            "y": 4.999999999999999
+          },
+          "owner": "run-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "board-check",
+          "label": "테스트 결과 확인",
+          "at": {
+            "x": 5.6,
+            "y": 2.05
+          },
+          "approach": {
+            "x": 5.6,
+            "y": 2.3
+          },
+          "pose": "stand",
+          "facing": "ne"
+        },
+        {
+          "id": "rack-check",
+          "label": "테스트 랙 접근",
+          "at": {
+            "x": 2.2,
+            "y": 5
+          },
+          "approach": {
+            "x": 2.4,
+            "y": 5.4
+          },
+          "pose": "stand",
+          "facing": "nw"
+        }
+      ]
+    },
+    {
+      "id": "meeting",
+      "name": "공동 미팅룸",
+      "origin": {
+        "x": 13.8,
+        "y": 11
+      },
+      "size": [
+        7.2,
+        6.8
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 7.2,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 6.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 7.2,
+          "y": 0,
+          "length": 6.8,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 6.8,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 6.8,
+          "length": 5.2,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "round-table",
+          "key": "floor/central-round-table-v3",
+          "x": 3.3,
+          "y": 3.6,
+          "role": "원탁",
+          "scale": 0.9,
+          "pivot": [
+            511.5,
+            600
+          ],
+          "depth": 6.9
+        },
+        {
+          "id": "round-seat-1",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 1.9499999999999997,
+          "y": 3.6,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": false,
+          "pivot": [
+            255.5,
+            330
+          ],
+          "depth": 5.53
+        },
+        {
+          "id": "round-seat-2",
+          "key": "floor/meeting-chair-front-v1",
+          "x": 3.3,
+          "y": 2.25,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": true,
+          "pivot": [
+            255.5,
+            330
+          ],
+          "depth": 5.53
+        },
+        {
+          "id": "round-seat-3",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 4.65,
+          "y": 3.6,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": false,
+          "pivot": [
+            255.5,
+            310
+          ],
+          "depth": 8.23
+        },
+        {
+          "id": "round-seat-4",
+          "key": "floor/meeting-chair-back-v1",
+          "x": 3.3,
+          "y": 4.95,
+          "role": "원탁 의자",
+          "scale": 1.2,
+          "flip": true,
+          "pivot": [
+            255.5,
+            310
+          ],
+          "depth": 8.23
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 5.7,
+          "y": 1,
+          "role": "지지대와 바퀴가 있는 이동식 보드"
+        },
+        {
+          "id": "artifacts",
+          "key": "furniture/low-bookcase-v1",
+          "x": 0.7,
+          "y": 1.5,
+          "role": "서가"
+        }
+      ],
+      "stations": [
+        {
+          "id": "round-seat-1",
+          "label": "원탁 자리 1",
+          "at": {
+            "x": 1.9499999999999997,
+            "y": 3.6
+          },
+          "approach": {
+            "x": 1.1399999999999997,
+            "y": 3.6
+          },
+          "owner": "round-seat-1",
+          "pose": "sit",
+          "facing": "se",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "round-seat-2",
+          "label": "원탁 자리 2",
+          "at": {
+            "x": 3.3,
+            "y": 2.25
+          },
+          "approach": {
+            "x": 3.3,
+            "y": 1.44
+          },
+          "owner": "round-seat-2",
+          "pose": "sit",
+          "facing": "sw",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "round-seat-3",
+          "label": "원탁 자리 3",
+          "at": {
+            "x": 4.65,
+            "y": 3.6
+          },
+          "approach": {
+            "x": 5.460000000000001,
+            "y": 3.6
+          },
+          "owner": "round-seat-3",
+          "pose": "sit",
+          "facing": "nw",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "round-seat-4",
+          "label": "원탁 자리 4",
+          "at": {
+            "x": 3.3,
+            "y": 4.95
+          },
+          "approach": {
+            "x": 3.3,
+            "y": 5.76
+          },
+          "owner": "round-seat-4",
+          "pose": "sit",
+          "facing": "ne",
+          "dx": 0,
+          "dy": -0.12
+        },
+        {
+          "id": "board-check",
+          "label": "공유 산출물 확인",
+          "at": {
+            "x": 5.7,
+            "y": 2.15
+          },
+          "approach": {
+            "x": 5.7,
+            "y": 2.4
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "name": "제작 스튜디오",
+      "origin": {
+        "x": 29.5,
+        "y": 18.8
+      },
+      "size": [
+        6.8,
+        5.8
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 6.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 6.8,
+          "y": 0,
+          "length": 5.8,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.8,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.8,
+          "length": 4.8,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "design-desk",
+          "key": "furniture/developer-desk-v1",
+          "x": 3.7,
+          "y": 4,
+          "role": "제작 책상",
+          "depth": 7.7
+        },
+        {
+          "id": "design-desk-chair",
+          "key": "furniture/task-chair-se-v1",
+          "x": 2.2,
+          "y": 4.3,
+          "role": "사용 가능한 작업 의자",
+          "depth": 7.6000000000000005
+        },
+        {
+          "id": "design-desk-display",
+          "key": "study/pen-display",
+          "x": 3.7,
+          "y": 4,
+          "role": "펜 디스플레이와 스타일러스",
+          "dx": -0.7,
+          "dy": -1.02,
+          "depth": 7.71,
+          "support": "design-desk"
+        },
+        {
+          "id": "outputs",
+          "key": "furniture/low-cabinet-v1",
+          "x": 0.8,
+          "y": 1.4,
+          "role": "수납장"
+        },
+        {
+          "id": "board",
+          "key": "study/mobile-board",
+          "x": 5.1,
+          "y": 1,
+          "role": "지지대와 바퀴가 있는 이동식 보드"
+        }
+      ],
+      "stations": [
+        {
+          "id": "design-desk",
+          "label": "펜 디스플레이 제작",
+          "at": {
+            "x": 2.2,
+            "y": 4.3
+          },
+          "approach": {
+            "x": 1.4000000000000001,
+            "y": 4.3999999999999995
+          },
+          "owner": "design-desk-chair",
+          "pose": "type",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.28
+        },
+        {
+          "id": "board-check",
+          "label": "제작물 비교",
+          "at": {
+            "x": 5.1,
+            "y": 2.15
+          },
+          "approach": {
+            "x": 5.1,
+            "y": 2.4
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "lounge",
+      "name": "휴게실",
+      "origin": {
+        "x": 18,
+        "y": 28.3
+      },
+      "size": [
+        6,
+        5.6
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 6,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.6,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 6,
+          "y": 0,
+          "length": 5.6,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.6,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.6,
+          "length": 4,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "lounge-1",
+          "key": "study/lounge-chair",
+          "x": 1.85,
+          "y": 3.2,
+          "role": "안락의자",
+          "flip": false
+        },
+        {
+          "id": "lounge-2",
+          "key": "study/lounge-chair",
+          "x": 3.2,
+          "y": 1.85,
+          "role": "안락의자",
+          "flip": true
+        },
+        {
+          "id": "coffee-table",
+          "key": "floor/central-round-table-v3",
+          "x": 3.2,
+          "y": 3.2,
+          "role": "낮은 커피 테이블",
+          "scale": 0.55,
+          "pivot": [
+            511.5,
+            600
+          ]
+        },
+        {
+          "id": "coffee-counter",
+          "key": "furniture/low-cabinet-v1",
+          "x": 5.1,
+          "y": 2,
+          "role": "수납장"
+        },
+        {
+          "id": "coffee-machine",
+          "key": "study/coffee-machine",
+          "x": 5.1,
+          "y": 2,
+          "role": "커피 머신",
+          "dy": -0.68,
+          "depth": 7.11,
+          "support": "coffee-counter"
+        }
+      ],
+      "stations": [
+        {
+          "id": "lounge-1",
+          "label": "대화·대기 좌석 1",
+          "at": {
+            "x": 1.85,
+            "y": 3.2
+          },
+          "approach": {
+            "x": 0.95,
+            "y": 3.2
+          },
+          "owner": "lounge-1",
+          "pose": "sit",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.2
+        },
+        {
+          "id": "lounge-2",
+          "label": "대화·대기 좌석 2",
+          "at": {
+            "x": 3.2,
+            "y": 1.85
+          },
+          "approach": {
+            "x": 3.2,
+            "y": 0.9
+          },
+          "owner": "lounge-2",
+          "pose": "sit",
+          "facing": "sw",
+          "dx": -0.06,
+          "dy": -0.2
+        },
+        {
+          "id": "coffee",
+          "label": "커피 이용",
+          "at": {
+            "x": 5.1,
+            "y": 3.55
+          },
+          "approach": {
+            "x": 5.5,
+            "y": 3.7
+          },
+          "pose": "stand",
+          "facing": "ne"
+        }
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "충전실",
+      "origin": {
+        "x": 27,
+        "y": 28.3
+      },
+      "size": [
+        5.5,
+        5.2
+      ],
+      "walls": [
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 0,
+          "length": 5.5,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 0,
+          "y": 0,
+          "length": 5.2,
+          "height": 0.85
+        },
+        {
+          "axis": "y",
+          "x": 5.5,
+          "y": 0,
+          "length": 5.2,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 0,
+          "y": 5.2,
+          "length": 0.3999999999999999,
+          "height": 0.2
+        },
+        {
+          "axis": "x",
+          "x": 2,
+          "y": 5.2,
+          "length": 3.5,
+          "height": 0.2
+        }
+      ],
+      "items": [
+        {
+          "id": "waiting-1",
+          "key": "study/lounge-chair",
+          "x": 1.6,
+          "y": 3,
+          "role": "안락의자",
+          "flip": false
+        },
+        {
+          "id": "waiting-2",
+          "key": "study/lounge-chair",
+          "x": 3,
+          "y": 1.6,
+          "role": "안락의자",
+          "flip": true
+        },
+        {
+          "id": "waiting-table",
+          "key": "floor/central-round-table-v3",
+          "x": 3,
+          "y": 3,
+          "role": "대기 테이블",
+          "scale": 0.48,
+          "pivot": [
+            511.5,
+            600
+          ]
+        },
+        {
+          "id": "plant-3",
+          "key": "furniture/plant-v1",
+          "x": 4.8,
+          "y": 0.9,
+          "role": "식재"
+        }
+      ],
+      "stations": [
+        {
+          "id": "waiting-1",
+          "label": "대화·대기 좌석 1",
+          "at": {
+            "x": 1.6,
+            "y": 3
+          },
+          "approach": {
+            "x": 0.8,
+            "y": 3
+          },
+          "owner": "waiting-1",
+          "pose": "sit",
+          "facing": "se",
+          "dx": 0.06,
+          "dy": -0.2
+        },
+        {
+          "id": "waiting-2",
+          "label": "대화·대기 좌석 2",
+          "at": {
+            "x": 3,
+            "y": 1.6
+          },
+          "approach": {
+            "x": 3,
+            "y": 0.8
+          },
+          "owner": "waiting-2",
+          "pose": "sit",
+          "facing": "sw",
+          "dx": -0.06,
+          "dy": -0.2
+        }
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "room": "reading",
+      "station": "read-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 1.2,
+          "y": 25.9
+        },
+        {
+          "x": 1.2,
+          "y": 25
+        },
+        {
+          "x": 0.45,
+          "y": 25
+        },
+        {
+          "x": 0.5,
+          "y": 25
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 24.900000000000002
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 24.8
+        },
+        {
+          "x": 0.8,
+          "y": 24.700000000000003
+        },
+        {
+          "x": 0.9,
+          "y": 24.6
+        },
+        {
+          "x": 1,
+          "y": 24.5
+        },
+        {
+          "x": 1.1,
+          "y": 24.400000000000002
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 24.3
+        },
+        {
+          "x": 1.3,
+          "y": 24.200000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 24.1
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 24
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.900000000000002
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.8
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.700000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.6
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.5
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.400000000000002
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.3
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.200000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.1
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.900000000000002
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.8
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.700000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.6
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.5
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.400000000000002
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.3
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.200000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22.1
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 22
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 21.900000000000002
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 21.8
+        },
+        {
+          "x": 1.5,
+          "y": 21.700000000000003
+        },
+        {
+          "x": 1.6,
+          "y": 21.6
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 21.5
+        },
+        {
+          "x": 1.8,
+          "y": 21.400000000000002
+        },
+        {
+          "x": 2.5999999999999996,
+          "y": 21.3
+        }
+      ],
+      "length": 25.844703405914878
+    },
+    {
+      "room": "reading",
+      "station": "read-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 1.2,
+          "y": 25.9
+        },
+        {
+          "x": 1.2,
+          "y": 25
+        },
+        {
+          "x": 0.45,
+          "y": 25
+        },
+        {
+          "x": 0.5,
+          "y": 25
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 25
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 25
+        },
+        {
+          "x": 0.8,
+          "y": 25
+        },
+        {
+          "x": 0.9,
+          "y": 25
+        },
+        {
+          "x": 1,
+          "y": 25
+        },
+        {
+          "x": 1.1,
+          "y": 25
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 25
+        },
+        {
+          "x": 1.3,
+          "y": 25
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 25
+        },
+        {
+          "x": 1.5,
+          "y": 25
+        },
+        {
+          "x": 1.6,
+          "y": 25
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 25
+        },
+        {
+          "x": 1.8,
+          "y": 25
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 25
+        },
+        {
+          "x": 2,
+          "y": 25
+        },
+        {
+          "x": 2.1,
+          "y": 25
+        },
+        {
+          "x": 2.2,
+          "y": 25
+        },
+        {
+          "x": 2.3000000000000003,
+          "y": 25
+        },
+        {
+          "x": 2.4000000000000004,
+          "y": 25
+        },
+        {
+          "x": 2.5,
+          "y": 25
+        },
+        {
+          "x": 2.6,
+          "y": 25
+        },
+        {
+          "x": 2.7,
+          "y": 25
+        },
+        {
+          "x": 2.8000000000000003,
+          "y": 25
+        },
+        {
+          "x": 2.9000000000000004,
+          "y": 25
+        },
+        {
+          "x": 3,
+          "y": 24.900000000000002
+        },
+        {
+          "x": 3.1,
+          "y": 24.8
+        },
+        {
+          "x": 3.2,
+          "y": 24.700000000000003
+        },
+        {
+          "x": 3.3000000000000003,
+          "y": 24.6
+        },
+        {
+          "x": 3.4000000000000004,
+          "y": 24.5
+        },
+        {
+          "x": 3.5,
+          "y": 24.400000000000002
+        },
+        {
+          "x": 3.6,
+          "y": 24.3
+        },
+        {
+          "x": 3.7,
+          "y": 24.200000000000003
+        },
+        {
+          "x": 3.8000000000000003,
+          "y": 24.1
+        },
+        {
+          "x": 3.9000000000000004,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 23.900000000000002
+        },
+        {
+          "x": 4.1000000000000005,
+          "y": 23.8
+        },
+        {
+          "x": 4.9,
+          "y": 23.7
+        }
+      ],
+      "length": 25.8032820496776
+    },
+    {
+      "room": "reading",
+      "station": "shelf",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 1.2,
+          "y": 25.9
+        },
+        {
+          "x": 1.2,
+          "y": 25
+        },
+        {
+          "x": 0.45,
+          "y": 25
+        },
+        {
+          "x": 0.5,
+          "y": 25
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 24.900000000000002
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 24.8
+        },
+        {
+          "x": 0.8,
+          "y": 24.700000000000003
+        },
+        {
+          "x": 0.9,
+          "y": 24.6
+        },
+        {
+          "x": 1,
+          "y": 24.5
+        },
+        {
+          "x": 1.1,
+          "y": 24.400000000000002
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 24.3
+        },
+        {
+          "x": 1.3,
+          "y": 24.200000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 24.1
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 24
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.900000000000002
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.8
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 23.700000000000003
+        },
+        {
+          "x": 1.5,
+          "y": 23.6
+        },
+        {
+          "x": 1.6,
+          "y": 23.5
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 23.400000000000002
+        },
+        {
+          "x": 1.8,
+          "y": 23.3
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 23.200000000000003
+        },
+        {
+          "x": 2,
+          "y": 23.1
+        },
+        {
+          "x": 2.1,
+          "y": 23
+        },
+        {
+          "x": 1.7,
+          "y": 22.9
+        }
+      ],
+      "length": 23.975052262358716
+    },
+    {
+      "room": "editing",
+      "station": "dev-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 30.3,
+          "y": 16.4
+        },
+        {
+          "x": 30.3,
+          "y": 15.5
+        },
+        {
+          "x": 29.55,
+          "y": 15.5
+        },
+        {
+          "x": 29.6,
+          "y": 15.5
+        },
+        {
+          "x": 29.6,
+          "y": 15.4
+        },
+        {
+          "x": 29.6,
+          "y": 15.3
+        },
+        {
+          "x": 29.6,
+          "y": 15.2
+        },
+        {
+          "x": 29.6,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 29.6,
+          "y": 15
+        },
+        {
+          "x": 29.6,
+          "y": 14.9
+        },
+        {
+          "x": 29.6,
+          "y": 14.8
+        },
+        {
+          "x": 29.6,
+          "y": 14.7
+        },
+        {
+          "x": 29.6,
+          "y": 14.600000000000001
+        },
+        {
+          "x": 29.6,
+          "y": 14.5
+        },
+        {
+          "x": 29.6,
+          "y": 14.4
+        },
+        {
+          "x": 29.6,
+          "y": 14.3
+        },
+        {
+          "x": 29.6,
+          "y": 14.2
+        },
+        {
+          "x": 29.6,
+          "y": 14.100000000000001
+        },
+        {
+          "x": 29.6,
+          "y": 14
+        },
+        {
+          "x": 29.6,
+          "y": 13.9
+        },
+        {
+          "x": 29.6,
+          "y": 13.8
+        },
+        {
+          "x": 29.6,
+          "y": 13.7
+        },
+        {
+          "x": 29.6,
+          "y": 13.6
+        },
+        {
+          "x": 29.6,
+          "y": 13.5
+        },
+        {
+          "x": 29.6,
+          "y": 13.4
+        },
+        {
+          "x": 29.6,
+          "y": 13.3
+        },
+        {
+          "x": 29.6,
+          "y": 13.2
+        },
+        {
+          "x": 29.6,
+          "y": 13.1
+        },
+        {
+          "x": 29.700000000000003,
+          "y": 13
+        },
+        {
+          "x": 29.8,
+          "y": 12.9
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 12.8
+        },
+        {
+          "x": 30,
+          "y": 12.7
+        },
+        {
+          "x": 30.8,
+          "y": 12.6
+        }
+      ],
+      "length": 47.871911199779106
+    },
+    {
+      "room": "editing",
+      "station": "dev-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 30.3,
+          "y": 16.4
+        },
+        {
+          "x": 30.3,
+          "y": 15.5
+        },
+        {
+          "x": 29.55,
+          "y": 15.5
+        },
+        {
+          "x": 29.6,
+          "y": 15.5
+        },
+        {
+          "x": 29.700000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 29.8,
+          "y": 15.5
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 30,
+          "y": 15.5
+        },
+        {
+          "x": 30.1,
+          "y": 15.5
+        },
+        {
+          "x": 30.200000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 30.3,
+          "y": 15.5
+        },
+        {
+          "x": 30.400000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 30.5,
+          "y": 15.5
+        },
+        {
+          "x": 30.6,
+          "y": 15.5
+        },
+        {
+          "x": 30.700000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 30.8,
+          "y": 15.5
+        },
+        {
+          "x": 30.900000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 31,
+          "y": 15.5
+        },
+        {
+          "x": 31.1,
+          "y": 15.5
+        },
+        {
+          "x": 31.200000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 31.3,
+          "y": 15.5
+        },
+        {
+          "x": 31.400000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 31.5,
+          "y": 15.5
+        },
+        {
+          "x": 31.6,
+          "y": 15.5
+        },
+        {
+          "x": 31.700000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 31.8,
+          "y": 15.5
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 32,
+          "y": 15.5
+        },
+        {
+          "x": 32.1,
+          "y": 15.5
+        },
+        {
+          "x": 32.2,
+          "y": 15.4
+        },
+        {
+          "x": 32.300000000000004,
+          "y": 15.3
+        },
+        {
+          "x": 32.4,
+          "y": 15.2
+        },
+        {
+          "x": 32.5,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 32.6,
+          "y": 15
+        },
+        {
+          "x": 32.7,
+          "y": 14.9
+        },
+        {
+          "x": 32.800000000000004,
+          "y": 14.8
+        },
+        {
+          "x": 32.9,
+          "y": 14.7
+        },
+        {
+          "x": 33,
+          "y": 14.600000000000001
+        },
+        {
+          "x": 33.1,
+          "y": 14.5
+        },
+        {
+          "x": 33.2,
+          "y": 14.4
+        },
+        {
+          "x": 34,
+          "y": 14.3
+        }
+      ],
+      "length": 48.96186069344026
+    },
+    {
+      "room": "input",
+      "station": "briefing",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 34.7
+        },
+        {
+          "x": 9.7,
+          "y": 33.8
+        },
+        {
+          "x": 8.95,
+          "y": 33.8
+        },
+        {
+          "x": 9,
+          "y": 33.8
+        },
+        {
+          "x": 9.1,
+          "y": 33.8
+        },
+        {
+          "x": 9.2,
+          "y": 33.8
+        },
+        {
+          "x": 9.3,
+          "y": 33.8
+        },
+        {
+          "x": 9.4,
+          "y": 33.8
+        },
+        {
+          "x": 9.5,
+          "y": 33.8
+        },
+        {
+          "x": 9.6,
+          "y": 33.8
+        },
+        {
+          "x": 9.7,
+          "y": 33.8
+        },
+        {
+          "x": 9.8,
+          "y": 33.8
+        },
+        {
+          "x": 9.9,
+          "y": 33.8
+        },
+        {
+          "x": 10,
+          "y": 33.8
+        },
+        {
+          "x": 10.1,
+          "y": 33.7
+        },
+        {
+          "x": 10.2,
+          "y": 33.6
+        },
+        {
+          "x": 10.3,
+          "y": 33.5
+        },
+        {
+          "x": 10.4,
+          "y": 33.4
+        },
+        {
+          "x": 10.5,
+          "y": 33.3
+        },
+        {
+          "x": 10.6,
+          "y": 33.2
+        },
+        {
+          "x": 10.7,
+          "y": 33.1
+        },
+        {
+          "x": 10.8,
+          "y": 33
+        },
+        {
+          "x": 10.9,
+          "y": 32.9
+        },
+        {
+          "x": 11,
+          "y": 32.8
+        },
+        {
+          "x": 11.1,
+          "y": 32.7
+        },
+        {
+          "x": 11.2,
+          "y": 32.6
+        },
+        {
+          "x": 11.3,
+          "y": 32.5
+        },
+        {
+          "x": 11.4,
+          "y": 32.4
+        },
+        {
+          "x": 11.5,
+          "y": 32.3
+        },
+        {
+          "x": 11.6,
+          "y": 32.2
+        },
+        {
+          "x": 12.4,
+          "y": 32.1
+        }
+      ],
+      "length": 15.868967474626807
+    },
+    {
+      "room": "input",
+      "station": "board-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 34.7
+        },
+        {
+          "x": 9.7,
+          "y": 33.8
+        },
+        {
+          "x": 8.95,
+          "y": 33.8
+        },
+        {
+          "x": 9,
+          "y": 33.8
+        },
+        {
+          "x": 9.1,
+          "y": 33.7
+        },
+        {
+          "x": 9.2,
+          "y": 33.6
+        },
+        {
+          "x": 9.3,
+          "y": 33.5
+        },
+        {
+          "x": 9.4,
+          "y": 33.4
+        },
+        {
+          "x": 9.5,
+          "y": 33.3
+        },
+        {
+          "x": 9.6,
+          "y": 33.2
+        },
+        {
+          "x": 9.7,
+          "y": 33.1
+        },
+        {
+          "x": 9.8,
+          "y": 33
+        },
+        {
+          "x": 9.8,
+          "y": 32.9
+        },
+        {
+          "x": 9.8,
+          "y": 32.8
+        },
+        {
+          "x": 9.8,
+          "y": 32.7
+        },
+        {
+          "x": 9.8,
+          "y": 32.6
+        },
+        {
+          "x": 9.8,
+          "y": 32.5
+        },
+        {
+          "x": 9.8,
+          "y": 32.4
+        },
+        {
+          "x": 9.8,
+          "y": 32.3
+        },
+        {
+          "x": 9.8,
+          "y": 32.2
+        },
+        {
+          "x": 9.8,
+          "y": 32.1
+        },
+        {
+          "x": 9.8,
+          "y": 32
+        },
+        {
+          "x": 9.8,
+          "y": 31.900000000000002
+        },
+        {
+          "x": 9.8,
+          "y": 31.8
+        },
+        {
+          "x": 9.8,
+          "y": 31.700000000000003
+        },
+        {
+          "x": 9.8,
+          "y": 31.6
+        },
+        {
+          "x": 9.8,
+          "y": 31.5
+        },
+        {
+          "x": 9.9,
+          "y": 31.400000000000002
+        },
+        {
+          "x": 10,
+          "y": 31.3
+        },
+        {
+          "x": 10.1,
+          "y": 31.200000000000003
+        },
+        {
+          "x": 10.2,
+          "y": 31.1
+        },
+        {
+          "x": 10.3,
+          "y": 31
+        },
+        {
+          "x": 10.4,
+          "y": 30.900000000000002
+        },
+        {
+          "x": 10.5,
+          "y": 30.8
+        },
+        {
+          "x": 10.5,
+          "y": 30.55
+        }
+      ],
+      "length": 15.67132034355964
+    },
+    {
+      "room": "planning",
+      "station": "round-seat-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 7
+        },
+        {
+          "x": 1.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.45,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6
+        },
+        {
+          "x": 0.5,
+          "y": 5.9
+        },
+        {
+          "x": 0.5,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 0.5,
+          "y": 5.7
+        },
+        {
+          "x": 0.5,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 5.5
+        },
+        {
+          "x": 0.5,
+          "y": 5.4
+        },
+        {
+          "x": 0.5,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 0.5,
+          "y": 5.2
+        },
+        {
+          "x": 0.5,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 5
+        },
+        {
+          "x": 0.5,
+          "y": 4.9
+        },
+        {
+          "x": 0.5,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 0.5,
+          "y": 4.7
+        },
+        {
+          "x": 0.5,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 4.5
+        },
+        {
+          "x": 0.5,
+          "y": 4.4
+        },
+        {
+          "x": 0.5,
+          "y": 4.3
+        },
+        {
+          "x": 0.5,
+          "y": 4.2
+        },
+        {
+          "x": 0.5,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 4
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 0.8,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 0.9,
+          "y": 3.7
+        },
+        {
+          "x": 1,
+          "y": 3.6
+        },
+        {
+          "x": 1.1,
+          "y": 3.5
+        },
+        {
+          "x": 1.0899999999999999,
+          "y": 3.45
+        },
+        {
+          "x": 1.9,
+          "y": 3.45
+        }
+      ],
+      "length": 43.509518332559814
+    },
+    {
+      "room": "planning",
+      "station": "round-seat-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 7
+        },
+        {
+          "x": 1.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.45,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6
+        },
+        {
+          "x": 0.5,
+          "y": 5.9
+        },
+        {
+          "x": 0.5,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 0.5,
+          "y": 5.7
+        },
+        {
+          "x": 0.5,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 5.5
+        },
+        {
+          "x": 0.5,
+          "y": 5.4
+        },
+        {
+          "x": 0.5,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 0.5,
+          "y": 5.2
+        },
+        {
+          "x": 0.5,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 5
+        },
+        {
+          "x": 0.5,
+          "y": 4.9
+        },
+        {
+          "x": 0.5,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 0.5,
+          "y": 4.7
+        },
+        {
+          "x": 0.5,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 4.5
+        },
+        {
+          "x": 0.5,
+          "y": 4.4
+        },
+        {
+          "x": 0.5,
+          "y": 4.3
+        },
+        {
+          "x": 0.5,
+          "y": 4.2
+        },
+        {
+          "x": 0.5,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 4
+        },
+        {
+          "x": 0.5,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 0.5,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 0.5,
+          "y": 3.7
+        },
+        {
+          "x": 0.5,
+          "y": 3.6
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 3.5
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 3.4000000000000004
+        },
+        {
+          "x": 0.8,
+          "y": 3.3000000000000003
+        },
+        {
+          "x": 0.9,
+          "y": 3.2
+        },
+        {
+          "x": 1,
+          "y": 3.1
+        },
+        {
+          "x": 1.1,
+          "y": 3
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 2.9000000000000004
+        },
+        {
+          "x": 1.3,
+          "y": 2.8000000000000003
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 2.7
+        },
+        {
+          "x": 1.5,
+          "y": 2.6
+        },
+        {
+          "x": 1.6,
+          "y": 2.5
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 2.4000000000000004
+        },
+        {
+          "x": 1.8,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 2.2
+        },
+        {
+          "x": 2,
+          "y": 2.1
+        },
+        {
+          "x": 2.1,
+          "y": 2.1
+        },
+        {
+          "x": 2.2,
+          "y": 2
+        },
+        {
+          "x": 2.3000000000000003,
+          "y": 1.9000000000000001
+        },
+        {
+          "x": 2.4000000000000004,
+          "y": 1.8
+        },
+        {
+          "x": 2.5,
+          "y": 1.7000000000000002
+        },
+        {
+          "x": 2.6,
+          "y": 1.6
+        },
+        {
+          "x": 2.7,
+          "y": 1.5
+        },
+        {
+          "x": 2.8000000000000003,
+          "y": 1.5
+        },
+        {
+          "x": 2.9000000000000004,
+          "y": 1.5
+        },
+        {
+          "x": 3,
+          "y": 1.5
+        },
+        {
+          "x": 3.1,
+          "y": 1.5
+        },
+        {
+          "x": 3.2,
+          "y": 1.4000000000000001
+        },
+        {
+          "x": 3.3000000000000003,
+          "y": 1.3
+        },
+        {
+          "x": 3.25,
+          "y": 1.29
+        },
+        {
+          "x": 3.25,
+          "y": 2.1
+        }
+      ],
+      "length": 46.913681388594085
+    },
+    {
+      "room": "planning",
+      "station": "round-seat-3",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 7
+        },
+        {
+          "x": 1.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.45,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.9,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.3000000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.4000000000000004,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.7,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.8000000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.9000000000000004,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3.3000000000000003,
+          "y": 6
+        },
+        {
+          "x": 3.4000000000000004,
+          "y": 5.9
+        },
+        {
+          "x": 3.5,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 3.6,
+          "y": 5.7
+        },
+        {
+          "x": 3.7,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 3.8000000000000003,
+          "y": 5.5
+        },
+        {
+          "x": 3.9000000000000004,
+          "y": 5.4
+        },
+        {
+          "x": 4,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 4.1000000000000005,
+          "y": 5.2
+        },
+        {
+          "x": 4.2,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 4.3,
+          "y": 5
+        },
+        {
+          "x": 4.4,
+          "y": 4.9
+        },
+        {
+          "x": 4.5,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 4.6000000000000005,
+          "y": 4.7
+        },
+        {
+          "x": 4.6000000000000005,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 4.7,
+          "y": 4.5
+        },
+        {
+          "x": 4.800000000000001,
+          "y": 4.4
+        },
+        {
+          "x": 4.9,
+          "y": 4.3
+        },
+        {
+          "x": 5,
+          "y": 4.2
+        },
+        {
+          "x": 5.1000000000000005,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 5.2,
+          "y": 4
+        },
+        {
+          "x": 5.2,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 5.2,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 5.2,
+          "y": 3.7
+        },
+        {
+          "x": 5.300000000000001,
+          "y": 3.6
+        },
+        {
+          "x": 5.4,
+          "y": 3.5
+        },
+        {
+          "x": 5.41,
+          "y": 3.45
+        },
+        {
+          "x": 4.6,
+          "y": 3.45
+        }
+      ],
+      "length": 46.87226003235678
+    },
+    {
+      "room": "planning",
+      "station": "round-seat-4",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 7
+        },
+        {
+          "x": 1.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.45,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.9,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.3000000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.4000000000000004,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.7,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.8000000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.9000000000000004,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 5.9
+        },
+        {
+          "x": 3.1,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 3.2,
+          "y": 5.7
+        },
+        {
+          "x": 3.3000000000000003,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 3.25,
+          "y": 5.610000000000001
+        },
+        {
+          "x": 3.25,
+          "y": 4.800000000000001
+        }
+      ],
+      "length": 43.66809697632251
+    },
+    {
+      "room": "planning",
+      "station": "board-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 8.5
+        },
+        {
+          "x": 1.2,
+          "y": 7
+        },
+        {
+          "x": 1.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.45,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 0.9,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.3000000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.4000000000000004,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.7,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.8000000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 2.9000000000000004,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3.2,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 3.3000000000000003,
+          "y": 6
+        },
+        {
+          "x": 3.4000000000000004,
+          "y": 5.9
+        },
+        {
+          "x": 3.5,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 3.6,
+          "y": 5.7
+        },
+        {
+          "x": 3.7,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 3.8000000000000003,
+          "y": 5.5
+        },
+        {
+          "x": 3.9000000000000004,
+          "y": 5.4
+        },
+        {
+          "x": 4,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 4.1000000000000005,
+          "y": 5.2
+        },
+        {
+          "x": 4.2,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 4.3,
+          "y": 5
+        },
+        {
+          "x": 4.4,
+          "y": 4.9
+        },
+        {
+          "x": 4.5,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 4.6000000000000005,
+          "y": 4.7
+        },
+        {
+          "x": 4.6000000000000005,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 4.7,
+          "y": 4.5
+        },
+        {
+          "x": 4.800000000000001,
+          "y": 4.4
+        },
+        {
+          "x": 4.9,
+          "y": 4.3
+        },
+        {
+          "x": 5,
+          "y": 4.2
+        },
+        {
+          "x": 5.1000000000000005,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 5.2,
+          "y": 4
+        },
+        {
+          "x": 5.2,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 5.2,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 5.2,
+          "y": 3.7
+        },
+        {
+          "x": 5.2,
+          "y": 3.6
+        },
+        {
+          "x": 5.2,
+          "y": 3.5
+        },
+        {
+          "x": 5.2,
+          "y": 3.4000000000000004
+        },
+        {
+          "x": 5.2,
+          "y": 3.3000000000000003
+        },
+        {
+          "x": 5.2,
+          "y": 3.2
+        },
+        {
+          "x": 5.2,
+          "y": 3.1
+        },
+        {
+          "x": 5.2,
+          "y": 3
+        },
+        {
+          "x": 5.2,
+          "y": 2.9000000000000004
+        },
+        {
+          "x": 5.2,
+          "y": 2.8000000000000003
+        },
+        {
+          "x": 5.2,
+          "y": 2.7
+        },
+        {
+          "x": 5.2,
+          "y": 2.6
+        },
+        {
+          "x": 5.2,
+          "y": 2.5
+        },
+        {
+          "x": 5.2,
+          "y": 2.4000000000000004
+        },
+        {
+          "x": 5.1000000000000005,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 5.1,
+          "y": 2.05
+        }
+      ],
+      "length": 47.41984848098355
+    },
+    {
+      "room": "searching",
+      "station": "search",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 1.2,
+          "y": 16.4
+        },
+        {
+          "x": 1.2,
+          "y": 15.5
+        },
+        {
+          "x": 0.45,
+          "y": 15.5
+        },
+        {
+          "x": 0.5,
+          "y": 15.5
+        },
+        {
+          "x": 0.5,
+          "y": 15.4
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 15.3
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 15.2
+        },
+        {
+          "x": 0.8,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 0.9,
+          "y": 15
+        },
+        {
+          "x": 1,
+          "y": 14.9
+        },
+        {
+          "x": 1.1,
+          "y": 14.8
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 14.7
+        },
+        {
+          "x": 1.3,
+          "y": 14.600000000000001
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 14.5
+        },
+        {
+          "x": 1.5,
+          "y": 14.4
+        },
+        {
+          "x": 1.6,
+          "y": 14.3
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 14.2
+        },
+        {
+          "x": 1.8,
+          "y": 14.100000000000001
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 14
+        },
+        {
+          "x": 2,
+          "y": 13.9
+        },
+        {
+          "x": 2,
+          "y": 13.5
+        }
+      ],
+      "length": 33.02132034355964
+    },
+    {
+      "room": "searching",
+      "station": "reference-read",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 1.2,
+          "y": 16.4
+        },
+        {
+          "x": 1.2,
+          "y": 15.5
+        },
+        {
+          "x": 0.45,
+          "y": 15.5
+        },
+        {
+          "x": 0.5,
+          "y": 15.5
+        },
+        {
+          "x": 0.6000000000000001,
+          "y": 15.5
+        },
+        {
+          "x": 0.7000000000000001,
+          "y": 15.5
+        },
+        {
+          "x": 0.8,
+          "y": 15.5
+        },
+        {
+          "x": 0.9,
+          "y": 15.5
+        },
+        {
+          "x": 1,
+          "y": 15.5
+        },
+        {
+          "x": 1.1,
+          "y": 15.5
+        },
+        {
+          "x": 1.2000000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 1.3,
+          "y": 15.5
+        },
+        {
+          "x": 1.4000000000000001,
+          "y": 15.5
+        },
+        {
+          "x": 1.5,
+          "y": 15.5
+        },
+        {
+          "x": 1.6,
+          "y": 15.5
+        },
+        {
+          "x": 1.7000000000000002,
+          "y": 15.5
+        },
+        {
+          "x": 1.8,
+          "y": 15.5
+        },
+        {
+          "x": 1.9000000000000001,
+          "y": 15.5
+        },
+        {
+          "x": 2,
+          "y": 15.5
+        },
+        {
+          "x": 2.1,
+          "y": 15.5
+        },
+        {
+          "x": 2.2,
+          "y": 15.5
+        },
+        {
+          "x": 2.3000000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 2.4000000000000004,
+          "y": 15.5
+        },
+        {
+          "x": 2.5,
+          "y": 15.4
+        },
+        {
+          "x": 2.6,
+          "y": 15.3
+        },
+        {
+          "x": 2.7,
+          "y": 15.2
+        },
+        {
+          "x": 2.8000000000000003,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 2.9000000000000004,
+          "y": 15
+        },
+        {
+          "x": 3,
+          "y": 14.9
+        },
+        {
+          "x": 3.1,
+          "y": 14.8
+        },
+        {
+          "x": 3.9000000000000004,
+          "y": 14.7
+        }
+      ],
+      "length": 34.096175268491045
+    },
+    {
+      "room": "executing",
+      "station": "computer-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 25.8,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 7.3999999999999995
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 28.75,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.5
+        },
+        {
+          "x": 28.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29,
+          "y": 6.5
+        },
+        {
+          "x": 29.1,
+          "y": 6.5
+        },
+        {
+          "x": 29.2,
+          "y": 6.5
+        },
+        {
+          "x": 29.3,
+          "y": 6.5
+        },
+        {
+          "x": 29.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 29.6,
+          "y": 6.5
+        },
+        {
+          "x": 29.7,
+          "y": 6.5
+        },
+        {
+          "x": 29.8,
+          "y": 6.5
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 6.4
+        },
+        {
+          "x": 30,
+          "y": 6.300000000000001
+        },
+        {
+          "x": 30.1,
+          "y": 6.2
+        },
+        {
+          "x": 30.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 30.1,
+          "y": 6
+        },
+        {
+          "x": 30.1,
+          "y": 5.9
+        },
+        {
+          "x": 30.1,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 30.1,
+          "y": 5.7
+        },
+        {
+          "x": 30.1,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 30.1,
+          "y": 5.5
+        },
+        {
+          "x": 30.1,
+          "y": 5.4
+        },
+        {
+          "x": 30.1,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 30.1,
+          "y": 5.2
+        },
+        {
+          "x": 30.1,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 30.1,
+          "y": 5
+        },
+        {
+          "x": 30.2,
+          "y": 4.9
+        },
+        {
+          "x": 30.3,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 30.400000000000002,
+          "y": 4.7
+        },
+        {
+          "x": 30.5,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 30.6,
+          "y": 4.5
+        },
+        {
+          "x": 30.700000000000003,
+          "y": 4.4
+        },
+        {
+          "x": 30.8,
+          "y": 4.3
+        },
+        {
+          "x": 30.900000000000002,
+          "y": 4.2
+        },
+        {
+          "x": 31,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 31.1,
+          "y": 4
+        },
+        {
+          "x": 31.200000000000003,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 31.3,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 31.400000000000002,
+          "y": 3.7
+        },
+        {
+          "x": 31.5,
+          "y": 3.7
+        },
+        {
+          "x": 31.6,
+          "y": 3.7
+        },
+        {
+          "x": 31.700000000000003,
+          "y": 3.7
+        },
+        {
+          "x": 31.8,
+          "y": 3.7
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 3.6
+        },
+        {
+          "x": 32,
+          "y": 3.5
+        },
+        {
+          "x": 32.1,
+          "y": 3.4000000000000004
+        },
+        {
+          "x": 32.2,
+          "y": 3.3000000000000003
+        },
+        {
+          "x": 32.3,
+          "y": 3.2
+        },
+        {
+          "x": 32.4,
+          "y": 3.1
+        },
+        {
+          "x": 32.5,
+          "y": 3
+        },
+        {
+          "x": 32.6,
+          "y": 2.9000000000000004
+        },
+        {
+          "x": 32.7,
+          "y": 2.8000000000000003
+        },
+        {
+          "x": 32.8,
+          "y": 2.7
+        },
+        {
+          "x": 32.9,
+          "y": 2.6
+        },
+        {
+          "x": 33,
+          "y": 2.5
+        },
+        {
+          "x": 33.8,
+          "y": 2.4
+        }
+      ],
+      "length": 59.666023749474505
+    },
+    {
+      "room": "executing",
+      "station": "computer-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 25.8,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 7.3999999999999995
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 28.75,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.5
+        },
+        {
+          "x": 28.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29,
+          "y": 6.5
+        },
+        {
+          "x": 29.1,
+          "y": 6.5
+        },
+        {
+          "x": 29.2,
+          "y": 6.5
+        },
+        {
+          "x": 29.3,
+          "y": 6.5
+        },
+        {
+          "x": 29.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 29.6,
+          "y": 6.5
+        },
+        {
+          "x": 29.7,
+          "y": 6.5
+        },
+        {
+          "x": 29.8,
+          "y": 6.5
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 30,
+          "y": 6.5
+        },
+        {
+          "x": 30.1,
+          "y": 6.5
+        },
+        {
+          "x": 30.2,
+          "y": 6.5
+        },
+        {
+          "x": 30.3,
+          "y": 6.5
+        },
+        {
+          "x": 30.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 30.5,
+          "y": 6.5
+        },
+        {
+          "x": 30.6,
+          "y": 6.5
+        },
+        {
+          "x": 30.700000000000003,
+          "y": 6.5
+        },
+        {
+          "x": 30.8,
+          "y": 6.5
+        },
+        {
+          "x": 30.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 31,
+          "y": 6.5
+        },
+        {
+          "x": 31.1,
+          "y": 6.5
+        },
+        {
+          "x": 31.200000000000003,
+          "y": 6.5
+        },
+        {
+          "x": 31.3,
+          "y": 6.5
+        },
+        {
+          "x": 31.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 31.5,
+          "y": 6.5
+        },
+        {
+          "x": 31.6,
+          "y": 6.5
+        },
+        {
+          "x": 31.700000000000003,
+          "y": 6.5
+        },
+        {
+          "x": 31.8,
+          "y": 6.5
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 32,
+          "y": 6.5
+        },
+        {
+          "x": 32.1,
+          "y": 6.5
+        },
+        {
+          "x": 32.2,
+          "y": 6.5
+        },
+        {
+          "x": 32.3,
+          "y": 6.4
+        },
+        {
+          "x": 32.4,
+          "y": 6.300000000000001
+        },
+        {
+          "x": 32.5,
+          "y": 6.2
+        },
+        {
+          "x": 32.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 32.5,
+          "y": 6
+        },
+        {
+          "x": 32.5,
+          "y": 5.9
+        },
+        {
+          "x": 32.5,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 32.5,
+          "y": 5.7
+        },
+        {
+          "x": 32.6,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 32.7,
+          "y": 5.5
+        },
+        {
+          "x": 32.8,
+          "y": 5.4
+        },
+        {
+          "x": 32.9,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 33,
+          "y": 5.2
+        },
+        {
+          "x": 33.8,
+          "y": 5.1
+        }
+      ],
+      "length": 58.13759662472831
+    },
+    {
+      "room": "executing",
+      "station": "rack-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 25.8,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 7.3999999999999995
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 28.75,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.4
+        },
+        {
+          "x": 28.8,
+          "y": 6.300000000000001
+        },
+        {
+          "x": 28.8,
+          "y": 6.2
+        },
+        {
+          "x": 28.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 28.8,
+          "y": 6
+        },
+        {
+          "x": 28.8,
+          "y": 5.9
+        },
+        {
+          "x": 28.8,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 28.8,
+          "y": 5.7
+        },
+        {
+          "x": 28.8,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 28.8,
+          "y": 5.5
+        },
+        {
+          "x": 28.8,
+          "y": 5.4
+        },
+        {
+          "x": 28.8,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 28.8,
+          "y": 5.2
+        },
+        {
+          "x": 28.8,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 28.8,
+          "y": 5
+        },
+        {
+          "x": 28.8,
+          "y": 4.9
+        },
+        {
+          "x": 28.8,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 28.8,
+          "y": 4.7
+        },
+        {
+          "x": 28.8,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 28.8,
+          "y": 4.5
+        },
+        {
+          "x": 28.8,
+          "y": 4.4
+        },
+        {
+          "x": 28.8,
+          "y": 4.3
+        },
+        {
+          "x": 28.8,
+          "y": 4.2
+        },
+        {
+          "x": 28.8,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 28.8,
+          "y": 4
+        },
+        {
+          "x": 28.8,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 28.900000000000002,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 29,
+          "y": 3.7
+        },
+        {
+          "x": 29.1,
+          "y": 3.7
+        },
+        {
+          "x": 29.2,
+          "y": 3.7
+        },
+        {
+          "x": 29.3,
+          "y": 3.7
+        },
+        {
+          "x": 29.400000000000002,
+          "y": 3.7
+        },
+        {
+          "x": 29.5,
+          "y": 3.6
+        },
+        {
+          "x": 29.5,
+          "y": 3.25
+        }
+      ],
+      "length": 56.074264068711955
+    },
+    {
+      "room": "executing",
+      "station": "rack-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 25.8,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 7.3999999999999995
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 28.75,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.5
+        },
+        {
+          "x": 28.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29,
+          "y": 6.5
+        },
+        {
+          "x": 29.1,
+          "y": 6.5
+        },
+        {
+          "x": 29.2,
+          "y": 6.5
+        },
+        {
+          "x": 29.3,
+          "y": 6.5
+        },
+        {
+          "x": 29.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 29.6,
+          "y": 6.5
+        },
+        {
+          "x": 29.7,
+          "y": 6.5
+        },
+        {
+          "x": 29.8,
+          "y": 6.5
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 6.4
+        },
+        {
+          "x": 30,
+          "y": 6.300000000000001
+        },
+        {
+          "x": 30.1,
+          "y": 6.2
+        },
+        {
+          "x": 30.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 30.1,
+          "y": 6
+        },
+        {
+          "x": 30.1,
+          "y": 5.9
+        },
+        {
+          "x": 30.1,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 30.1,
+          "y": 5.7
+        },
+        {
+          "x": 30.1,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 30.1,
+          "y": 5.5
+        },
+        {
+          "x": 30.1,
+          "y": 5.4
+        },
+        {
+          "x": 30.1,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 30.1,
+          "y": 5.2
+        },
+        {
+          "x": 30.1,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 30.1,
+          "y": 5
+        },
+        {
+          "x": 30.2,
+          "y": 4.9
+        },
+        {
+          "x": 30.3,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 30.400000000000002,
+          "y": 4.7
+        },
+        {
+          "x": 30.5,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 30.6,
+          "y": 4.5
+        },
+        {
+          "x": 30.700000000000003,
+          "y": 4.4
+        },
+        {
+          "x": 30.8,
+          "y": 4.3
+        },
+        {
+          "x": 30.900000000000002,
+          "y": 4.2
+        },
+        {
+          "x": 31,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 31.1,
+          "y": 4
+        },
+        {
+          "x": 31.200000000000003,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 31.3,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 31.400000000000002,
+          "y": 3.7
+        },
+        {
+          "x": 31.5,
+          "y": 3.7
+        },
+        {
+          "x": 31.6,
+          "y": 3.7
+        },
+        {
+          "x": 31.700000000000003,
+          "y": 3.7
+        },
+        {
+          "x": 31.8,
+          "y": 3.7
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 3.6
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 3.25
+        }
+      ],
+      "length": 57.654163056034264
+    },
+    {
+      "room": "executing",
+      "station": "bench",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 25.8,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 7.3999999999999995
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 28.75,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.5
+        },
+        {
+          "x": 28.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29,
+          "y": 6.5
+        },
+        {
+          "x": 29.1,
+          "y": 6.5
+        },
+        {
+          "x": 29.2,
+          "y": 6.5
+        },
+        {
+          "x": 29.3,
+          "y": 6.5
+        },
+        {
+          "x": 29.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 29.6,
+          "y": 6.5
+        },
+        {
+          "x": 29.7,
+          "y": 6.5
+        },
+        {
+          "x": 29.8,
+          "y": 6.5
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 6.4
+        },
+        {
+          "x": 29.5,
+          "y": 6.4
+        }
+      ],
+      "length": 53.841421356237305
+    },
+    {
+      "room": "executing",
+      "station": "console",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 25.8,
+          "y": 19.2
+        },
+        {
+          "x": 25.8,
+          "y": 16.4
+        },
+        {
+          "x": 25.8,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 8.5
+        },
+        {
+          "x": 29.5,
+          "y": 7.3999999999999995
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 28.75,
+          "y": 6.5
+        },
+        {
+          "x": 28.8,
+          "y": 6.5
+        },
+        {
+          "x": 28.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29,
+          "y": 6.5
+        },
+        {
+          "x": 29.1,
+          "y": 6.5
+        },
+        {
+          "x": 29.2,
+          "y": 6.5
+        },
+        {
+          "x": 29.3,
+          "y": 6.5
+        },
+        {
+          "x": 29.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 29.5,
+          "y": 6.5
+        },
+        {
+          "x": 29.6,
+          "y": 6.5
+        },
+        {
+          "x": 29.7,
+          "y": 6.5
+        },
+        {
+          "x": 29.8,
+          "y": 6.5
+        },
+        {
+          "x": 29.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 30,
+          "y": 6.5
+        },
+        {
+          "x": 30.1,
+          "y": 6.5
+        },
+        {
+          "x": 30.2,
+          "y": 6.5
+        },
+        {
+          "x": 30.3,
+          "y": 6.5
+        },
+        {
+          "x": 30.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 30.5,
+          "y": 6.5
+        },
+        {
+          "x": 30.6,
+          "y": 6.5
+        },
+        {
+          "x": 30.700000000000003,
+          "y": 6.5
+        },
+        {
+          "x": 30.8,
+          "y": 6.5
+        },
+        {
+          "x": 30.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 31,
+          "y": 6.5
+        },
+        {
+          "x": 31.1,
+          "y": 6.5
+        },
+        {
+          "x": 31.200000000000003,
+          "y": 6.5
+        },
+        {
+          "x": 31.3,
+          "y": 6.5
+        },
+        {
+          "x": 31.400000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 31.5,
+          "y": 6.5
+        },
+        {
+          "x": 31.6,
+          "y": 6.5
+        },
+        {
+          "x": 31.700000000000003,
+          "y": 6.5
+        },
+        {
+          "x": 31.8,
+          "y": 6.5
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 6.5
+        },
+        {
+          "x": 32,
+          "y": 6.5
+        },
+        {
+          "x": 32.1,
+          "y": 6.5
+        },
+        {
+          "x": 32.2,
+          "y": 6.5
+        },
+        {
+          "x": 32.3,
+          "y": 6.5
+        },
+        {
+          "x": 32.4,
+          "y": 6.4
+        },
+        {
+          "x": 31.900000000000002,
+          "y": 6.4
+        }
+      ],
+      "length": 56.441421356237285
+    },
+    {
+      "room": "review",
+      "station": "review-desk",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 6.199999999999999
+        },
+        {
+          "x": 10.5,
+          "y": 5.3
+        },
+        {
+          "x": 9.75,
+          "y": 5.3
+        },
+        {
+          "x": 9.8,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 9.8,
+          "y": 5.2
+        },
+        {
+          "x": 9.8,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 9.8,
+          "y": 5
+        },
+        {
+          "x": 9.8,
+          "y": 4.9
+        },
+        {
+          "x": 9.9,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 10,
+          "y": 4.7
+        },
+        {
+          "x": 10.100000000000001,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 10.200000000000001,
+          "y": 4.5
+        },
+        {
+          "x": 10.3,
+          "y": 4.4
+        },
+        {
+          "x": 10.4,
+          "y": 4.3
+        },
+        {
+          "x": 11.200000000000001,
+          "y": 4.2
+        }
+      ],
+      "length": 36.554753912253716
+    },
+    {
+      "room": "review",
+      "station": "board-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 6.199999999999999
+        },
+        {
+          "x": 10.5,
+          "y": 5.3
+        },
+        {
+          "x": 9.75,
+          "y": 5.3
+        },
+        {
+          "x": 9.8,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 9.8,
+          "y": 5.2
+        },
+        {
+          "x": 9.8,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 9.8,
+          "y": 5
+        },
+        {
+          "x": 9.8,
+          "y": 4.9
+        },
+        {
+          "x": 9.8,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 9.8,
+          "y": 4.7
+        },
+        {
+          "x": 9.8,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 9.8,
+          "y": 4.5
+        },
+        {
+          "x": 9.8,
+          "y": 4.4
+        },
+        {
+          "x": 9.8,
+          "y": 4.3
+        },
+        {
+          "x": 9.8,
+          "y": 4.2
+        },
+        {
+          "x": 9.8,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 9.8,
+          "y": 4
+        },
+        {
+          "x": 9.8,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 9.9,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 10,
+          "y": 3.7
+        },
+        {
+          "x": 10.100000000000001,
+          "y": 3.6
+        },
+        {
+          "x": 10.200000000000001,
+          "y": 3.5
+        },
+        {
+          "x": 10.3,
+          "y": 3.4000000000000004
+        },
+        {
+          "x": 10.4,
+          "y": 3.3000000000000003
+        },
+        {
+          "x": 10.5,
+          "y": 3.2
+        },
+        {
+          "x": 10.600000000000001,
+          "y": 3.1
+        },
+        {
+          "x": 10.700000000000001,
+          "y": 3
+        },
+        {
+          "x": 10.8,
+          "y": 2.9000000000000004
+        },
+        {
+          "x": 10.9,
+          "y": 2.8000000000000003
+        },
+        {
+          "x": 11,
+          "y": 2.7
+        },
+        {
+          "x": 11.100000000000001,
+          "y": 2.6
+        },
+        {
+          "x": 11.200000000000001,
+          "y": 2.5
+        },
+        {
+          "x": 11.3,
+          "y": 2.4000000000000004
+        },
+        {
+          "x": 11.4,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 11.5,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 11.600000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 11.700000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 11.8,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 11.9,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.100000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.200000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.3,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.4,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.5,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.600000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.700000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.8,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 12.9,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.100000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.200000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.3,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.400000000000002,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.5,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.600000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.700000000000001,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.8,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 13.900000000000002,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 14,
+          "y": 2.4000000000000004
+        },
+        {
+          "x": 14,
+          "y": 2.15
+        }
+      ],
+      "length": 41.054163056034305
+    },
+    {
+      "room": "testing",
+      "station": "reproduce",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 7
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.55,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.6,
+          "y": 6
+        },
+        {
+          "x": 18.6,
+          "y": 5.9
+        },
+        {
+          "x": 18.6,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 18.5,
+          "y": 5.7
+        },
+        {
+          "x": 18.5,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 18.5,
+          "y": 5.5
+        },
+        {
+          "x": 18.5,
+          "y": 5.4
+        },
+        {
+          "x": 18.5,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 18.5,
+          "y": 5.2
+        },
+        {
+          "x": 18.5,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 18.5,
+          "y": 5
+        },
+        {
+          "x": 18.5,
+          "y": 4.9
+        },
+        {
+          "x": 18.5,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 18.5,
+          "y": 4.7
+        },
+        {
+          "x": 18.5,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 18.5,
+          "y": 4.5
+        },
+        {
+          "x": 18.5,
+          "y": 4.4
+        },
+        {
+          "x": 18.5,
+          "y": 4.3
+        },
+        {
+          "x": 18.5,
+          "y": 4.2
+        },
+        {
+          "x": 18.5,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 18.5,
+          "y": 4
+        },
+        {
+          "x": 18.5,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 18.5,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 18.5,
+          "y": 3.7
+        },
+        {
+          "x": 18.5,
+          "y": 3.6
+        },
+        {
+          "x": 18.5,
+          "y": 3.5
+        },
+        {
+          "x": 18.6,
+          "y": 3.4000000000000004
+        },
+        {
+          "x": 18.700000000000003,
+          "y": 3.3000000000000003
+        },
+        {
+          "x": 18.8,
+          "y": 3.2
+        },
+        {
+          "x": 18.900000000000002,
+          "y": 3.1
+        },
+        {
+          "x": 19,
+          "y": 3
+        },
+        {
+          "x": 19.8,
+          "y": 2.9
+        }
+      ],
+      "length": 46.654753912253746
+    },
+    {
+      "room": "testing",
+      "station": "run",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 7
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.55,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.900000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.200000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.400000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.900000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.200000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.400000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20.900000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 21,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 21.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 21.200000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 21.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 21.400000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 21.5,
+          "y": 6
+        },
+        {
+          "x": 21.6,
+          "y": 5.9
+        },
+        {
+          "x": 21.700000000000003,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 21.8,
+          "y": 5.7
+        },
+        {
+          "x": 21.900000000000002,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 22,
+          "y": 5.5
+        },
+        {
+          "x": 22.1,
+          "y": 5.4
+        },
+        {
+          "x": 22.200000000000003,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 22.3,
+          "y": 5.2
+        },
+        {
+          "x": 22.400000000000002,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 22.5,
+          "y": 5
+        },
+        {
+          "x": 23.3,
+          "y": 4.8999999999999995
+        }
+      ],
+      "length": 47.66186069344026
+    },
+    {
+      "room": "testing",
+      "station": "board-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 7
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.55,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.900000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.200000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.400000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.900000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 20,
+          "y": 6
+        },
+        {
+          "x": 20.1,
+          "y": 5.9
+        },
+        {
+          "x": 20.200000000000003,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 20.3,
+          "y": 5.7
+        },
+        {
+          "x": 20.400000000000002,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 20.5,
+          "y": 5.5
+        },
+        {
+          "x": 20.6,
+          "y": 5.4
+        },
+        {
+          "x": 20.700000000000003,
+          "y": 5.300000000000001
+        },
+        {
+          "x": 20.8,
+          "y": 5.2
+        },
+        {
+          "x": 20.900000000000002,
+          "y": 5.1000000000000005
+        },
+        {
+          "x": 21,
+          "y": 5
+        },
+        {
+          "x": 21.1,
+          "y": 4.9
+        },
+        {
+          "x": 21.200000000000003,
+          "y": 4.800000000000001
+        },
+        {
+          "x": 21.3,
+          "y": 4.7
+        },
+        {
+          "x": 21.400000000000002,
+          "y": 4.6000000000000005
+        },
+        {
+          "x": 21.5,
+          "y": 4.5
+        },
+        {
+          "x": 21.6,
+          "y": 4.4
+        },
+        {
+          "x": 21.700000000000003,
+          "y": 4.3
+        },
+        {
+          "x": 21.8,
+          "y": 4.2
+        },
+        {
+          "x": 21.900000000000002,
+          "y": 4.1000000000000005
+        },
+        {
+          "x": 22,
+          "y": 4
+        },
+        {
+          "x": 22.1,
+          "y": 3.9000000000000004
+        },
+        {
+          "x": 22.200000000000003,
+          "y": 3.8000000000000003
+        },
+        {
+          "x": 22.3,
+          "y": 3.7
+        },
+        {
+          "x": 22.400000000000002,
+          "y": 3.6
+        },
+        {
+          "x": 22.5,
+          "y": 3.5
+        },
+        {
+          "x": 22.6,
+          "y": 3.4000000000000004
+        },
+        {
+          "x": 22.700000000000003,
+          "y": 3.3000000000000003
+        },
+        {
+          "x": 22.8,
+          "y": 3.2
+        },
+        {
+          "x": 22.900000000000002,
+          "y": 3.1
+        },
+        {
+          "x": 23,
+          "y": 3
+        },
+        {
+          "x": 23.1,
+          "y": 2.9000000000000004
+        },
+        {
+          "x": 23.200000000000003,
+          "y": 2.8000000000000003
+        },
+        {
+          "x": 23.3,
+          "y": 2.7
+        },
+        {
+          "x": 23.400000000000002,
+          "y": 2.6
+        },
+        {
+          "x": 23.5,
+          "y": 2.5
+        },
+        {
+          "x": 23.6,
+          "y": 2.4000000000000004
+        },
+        {
+          "x": 23.700000000000003,
+          "y": 2.3000000000000003
+        },
+        {
+          "x": 23.700000000000003,
+          "y": 2.05
+        }
+      ],
+      "length": 49.424011537017755
+    },
+    {
+      "room": "testing",
+      "station": "rack-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 8.9,
+          "y": 16.4
+        },
+        {
+          "x": 8.9,
+          "y": 8.5
+        },
+        {
+          "x": 10.5,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 8.5
+        },
+        {
+          "x": 19.3,
+          "y": 7
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.55,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 18.900000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.1,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.200000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.3,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.400000000000002,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.5,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.6,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.700000000000003,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.8,
+          "y": 6.1000000000000005
+        },
+        {
+          "x": 19.900000000000002,
+          "y": 6
+        },
+        {
+          "x": 20,
+          "y": 5.9
+        },
+        {
+          "x": 20.1,
+          "y": 5.800000000000001
+        },
+        {
+          "x": 20.200000000000003,
+          "y": 5.7
+        },
+        {
+          "x": 20.3,
+          "y": 5.6000000000000005
+        },
+        {
+          "x": 20.400000000000002,
+          "y": 5.5
+        },
+        {
+          "x": 20.5,
+          "y": 5.4
+        },
+        {
+          "x": 20.3,
+          "y": 5
+        }
+      ],
+      "length": 45.13716308916113
+    },
+    {
+      "room": "meeting",
+      "station": "round-seat-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 18.4
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 14.25,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.4
+        },
+        {
+          "x": 14.3,
+          "y": 17.3
+        },
+        {
+          "x": 14.3,
+          "y": 17.2
+        },
+        {
+          "x": 14.3,
+          "y": 17.1
+        },
+        {
+          "x": 14.3,
+          "y": 17
+        },
+        {
+          "x": 14.3,
+          "y": 16.9
+        },
+        {
+          "x": 14.3,
+          "y": 16.8
+        },
+        {
+          "x": 14.3,
+          "y": 16.7
+        },
+        {
+          "x": 14.3,
+          "y": 16.6
+        },
+        {
+          "x": 14.3,
+          "y": 16.5
+        },
+        {
+          "x": 14.3,
+          "y": 16.4
+        },
+        {
+          "x": 14.3,
+          "y": 16.3
+        },
+        {
+          "x": 14.3,
+          "y": 16.2
+        },
+        {
+          "x": 14.3,
+          "y": 16.1
+        },
+        {
+          "x": 14.3,
+          "y": 16
+        },
+        {
+          "x": 14.3,
+          "y": 15.9
+        },
+        {
+          "x": 14.3,
+          "y": 15.8
+        },
+        {
+          "x": 14.3,
+          "y": 15.7
+        },
+        {
+          "x": 14.3,
+          "y": 15.600000000000001
+        },
+        {
+          "x": 14.3,
+          "y": 15.5
+        },
+        {
+          "x": 14.3,
+          "y": 15.4
+        },
+        {
+          "x": 14.3,
+          "y": 15.3
+        },
+        {
+          "x": 14.3,
+          "y": 15.2
+        },
+        {
+          "x": 14.4,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 14.5,
+          "y": 15
+        },
+        {
+          "x": 14.600000000000001,
+          "y": 14.9
+        },
+        {
+          "x": 14.700000000000001,
+          "y": 14.8
+        },
+        {
+          "x": 14.8,
+          "y": 14.7
+        },
+        {
+          "x": 14.9,
+          "y": 14.6
+        },
+        {
+          "x": 14.940000000000001,
+          "y": 14.6
+        },
+        {
+          "x": 15.75,
+          "y": 14.6
+        }
+      ],
+      "length": 30.79852813742386
+    },
+    {
+      "room": "meeting",
+      "station": "round-seat-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 18.4
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 14.25,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.4
+        },
+        {
+          "x": 14.3,
+          "y": 17.3
+        },
+        {
+          "x": 14.3,
+          "y": 17.2
+        },
+        {
+          "x": 14.3,
+          "y": 17.1
+        },
+        {
+          "x": 14.3,
+          "y": 17
+        },
+        {
+          "x": 14.3,
+          "y": 16.9
+        },
+        {
+          "x": 14.3,
+          "y": 16.8
+        },
+        {
+          "x": 14.3,
+          "y": 16.7
+        },
+        {
+          "x": 14.3,
+          "y": 16.6
+        },
+        {
+          "x": 14.3,
+          "y": 16.5
+        },
+        {
+          "x": 14.3,
+          "y": 16.4
+        },
+        {
+          "x": 14.3,
+          "y": 16.3
+        },
+        {
+          "x": 14.3,
+          "y": 16.2
+        },
+        {
+          "x": 14.3,
+          "y": 16.1
+        },
+        {
+          "x": 14.3,
+          "y": 16
+        },
+        {
+          "x": 14.3,
+          "y": 15.9
+        },
+        {
+          "x": 14.3,
+          "y": 15.8
+        },
+        {
+          "x": 14.3,
+          "y": 15.7
+        },
+        {
+          "x": 14.3,
+          "y": 15.600000000000001
+        },
+        {
+          "x": 14.3,
+          "y": 15.5
+        },
+        {
+          "x": 14.3,
+          "y": 15.4
+        },
+        {
+          "x": 14.3,
+          "y": 15.3
+        },
+        {
+          "x": 14.3,
+          "y": 15.2
+        },
+        {
+          "x": 14.3,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 14.3,
+          "y": 15
+        },
+        {
+          "x": 14.3,
+          "y": 14.9
+        },
+        {
+          "x": 14.3,
+          "y": 14.8
+        },
+        {
+          "x": 14.4,
+          "y": 14.7
+        },
+        {
+          "x": 14.5,
+          "y": 14.6
+        },
+        {
+          "x": 14.600000000000001,
+          "y": 14.5
+        },
+        {
+          "x": 14.700000000000001,
+          "y": 14.4
+        },
+        {
+          "x": 14.8,
+          "y": 14.3
+        },
+        {
+          "x": 14.9,
+          "y": 14.2
+        },
+        {
+          "x": 15,
+          "y": 14.1
+        },
+        {
+          "x": 15.100000000000001,
+          "y": 14
+        },
+        {
+          "x": 15.200000000000001,
+          "y": 13.9
+        },
+        {
+          "x": 15.3,
+          "y": 13.8
+        },
+        {
+          "x": 15.4,
+          "y": 13.7
+        },
+        {
+          "x": 15.5,
+          "y": 13.6
+        },
+        {
+          "x": 15.600000000000001,
+          "y": 13.5
+        },
+        {
+          "x": 15.700000000000001,
+          "y": 13.4
+        },
+        {
+          "x": 15.8,
+          "y": 13.3
+        },
+        {
+          "x": 15.9,
+          "y": 13.2
+        },
+        {
+          "x": 16,
+          "y": 13.2
+        },
+        {
+          "x": 16.1,
+          "y": 13.1
+        },
+        {
+          "x": 16.200000000000003,
+          "y": 13
+        },
+        {
+          "x": 16.3,
+          "y": 12.9
+        },
+        {
+          "x": 16.400000000000002,
+          "y": 12.8
+        },
+        {
+          "x": 16.5,
+          "y": 12.7
+        },
+        {
+          "x": 16.6,
+          "y": 12.6
+        },
+        {
+          "x": 16.700000000000003,
+          "y": 12.6
+        },
+        {
+          "x": 16.8,
+          "y": 12.6
+        },
+        {
+          "x": 16.900000000000002,
+          "y": 12.6
+        },
+        {
+          "x": 17,
+          "y": 12.5
+        },
+        {
+          "x": 17.1,
+          "y": 12.4
+        },
+        {
+          "x": 17.1,
+          "y": 12.44
+        },
+        {
+          "x": 17.1,
+          "y": 13.25
+        }
+      ],
+      "length": 34.144112549695436
+    },
+    {
+      "room": "meeting",
+      "station": "round-seat-3",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 18.4
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 14.25,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.5
+        },
+        {
+          "x": 14.4,
+          "y": 17.5
+        },
+        {
+          "x": 14.5,
+          "y": 17.5
+        },
+        {
+          "x": 14.600000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 14.700000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 14.8,
+          "y": 17.5
+        },
+        {
+          "x": 14.9,
+          "y": 17.5
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 15.100000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.200000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.3,
+          "y": 17.5
+        },
+        {
+          "x": 15.4,
+          "y": 17.5
+        },
+        {
+          "x": 15.5,
+          "y": 17.5
+        },
+        {
+          "x": 15.600000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.700000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.8,
+          "y": 17.5
+        },
+        {
+          "x": 15.9,
+          "y": 17.5
+        },
+        {
+          "x": 16,
+          "y": 17.5
+        },
+        {
+          "x": 16.1,
+          "y": 17.5
+        },
+        {
+          "x": 16.200000000000003,
+          "y": 17.5
+        },
+        {
+          "x": 16.3,
+          "y": 17.5
+        },
+        {
+          "x": 16.400000000000002,
+          "y": 17.5
+        },
+        {
+          "x": 16.5,
+          "y": 17.5
+        },
+        {
+          "x": 16.6,
+          "y": 17.5
+        },
+        {
+          "x": 16.700000000000003,
+          "y": 17.5
+        },
+        {
+          "x": 16.8,
+          "y": 17.5
+        },
+        {
+          "x": 16.900000000000002,
+          "y": 17.4
+        },
+        {
+          "x": 17,
+          "y": 17.3
+        },
+        {
+          "x": 17.1,
+          "y": 17.2
+        },
+        {
+          "x": 17.200000000000003,
+          "y": 17.1
+        },
+        {
+          "x": 17.3,
+          "y": 17
+        },
+        {
+          "x": 17.400000000000002,
+          "y": 16.9
+        },
+        {
+          "x": 17.5,
+          "y": 16.8
+        },
+        {
+          "x": 17.6,
+          "y": 16.7
+        },
+        {
+          "x": 17.700000000000003,
+          "y": 16.6
+        },
+        {
+          "x": 17.8,
+          "y": 16.5
+        },
+        {
+          "x": 17.900000000000002,
+          "y": 16.4
+        },
+        {
+          "x": 18,
+          "y": 16.3
+        },
+        {
+          "x": 18.1,
+          "y": 16.2
+        },
+        {
+          "x": 18.200000000000003,
+          "y": 16.1
+        },
+        {
+          "x": 18.3,
+          "y": 16
+        },
+        {
+          "x": 18.400000000000002,
+          "y": 15.9
+        },
+        {
+          "x": 18.400000000000002,
+          "y": 15.8
+        },
+        {
+          "x": 18.5,
+          "y": 15.7
+        },
+        {
+          "x": 18.6,
+          "y": 15.600000000000001
+        },
+        {
+          "x": 18.700000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 18.8,
+          "y": 15.4
+        },
+        {
+          "x": 18.900000000000002,
+          "y": 15.3
+        },
+        {
+          "x": 19,
+          "y": 15.2
+        },
+        {
+          "x": 19,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 19,
+          "y": 15
+        },
+        {
+          "x": 19,
+          "y": 14.9
+        },
+        {
+          "x": 19.1,
+          "y": 14.8
+        },
+        {
+          "x": 19.200000000000003,
+          "y": 14.7
+        },
+        {
+          "x": 19.3,
+          "y": 14.6
+        },
+        {
+          "x": 19.26,
+          "y": 14.6
+        },
+        {
+          "x": 18.450000000000003,
+          "y": 14.6
+        }
+      ],
+      "length": 34.08553390593278
+    },
+    {
+      "room": "meeting",
+      "station": "round-seat-4",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 18.4
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 14.25,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.5
+        },
+        {
+          "x": 14.4,
+          "y": 17.5
+        },
+        {
+          "x": 14.5,
+          "y": 17.5
+        },
+        {
+          "x": 14.600000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 14.700000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 14.8,
+          "y": 17.5
+        },
+        {
+          "x": 14.9,
+          "y": 17.5
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 15.100000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.200000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.3,
+          "y": 17.5
+        },
+        {
+          "x": 15.4,
+          "y": 17.5
+        },
+        {
+          "x": 15.5,
+          "y": 17.5
+        },
+        {
+          "x": 15.600000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.700000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.8,
+          "y": 17.5
+        },
+        {
+          "x": 15.9,
+          "y": 17.5
+        },
+        {
+          "x": 16,
+          "y": 17.5
+        },
+        {
+          "x": 16.1,
+          "y": 17.5
+        },
+        {
+          "x": 16.200000000000003,
+          "y": 17.5
+        },
+        {
+          "x": 16.3,
+          "y": 17.5
+        },
+        {
+          "x": 16.400000000000002,
+          "y": 17.5
+        },
+        {
+          "x": 16.5,
+          "y": 17.4
+        },
+        {
+          "x": 16.6,
+          "y": 17.3
+        },
+        {
+          "x": 16.700000000000003,
+          "y": 17.2
+        },
+        {
+          "x": 16.8,
+          "y": 17.1
+        },
+        {
+          "x": 16.900000000000002,
+          "y": 17
+        },
+        {
+          "x": 17,
+          "y": 16.9
+        },
+        {
+          "x": 17.1,
+          "y": 16.8
+        },
+        {
+          "x": 17.1,
+          "y": 16.759999999999998
+        },
+        {
+          "x": 17.1,
+          "y": 15.95
+        }
+      ],
+      "length": 30.7399494936612
+    },
+    {
+      "room": "meeting",
+      "station": "board-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 25.9
+        },
+        {
+          "x": 8.9,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 19.2
+        },
+        {
+          "x": 15,
+          "y": 18.4
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 14.25,
+          "y": 17.5
+        },
+        {
+          "x": 14.3,
+          "y": 17.5
+        },
+        {
+          "x": 14.4,
+          "y": 17.5
+        },
+        {
+          "x": 14.5,
+          "y": 17.5
+        },
+        {
+          "x": 14.600000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 14.700000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 14.8,
+          "y": 17.5
+        },
+        {
+          "x": 14.9,
+          "y": 17.5
+        },
+        {
+          "x": 15,
+          "y": 17.5
+        },
+        {
+          "x": 15.100000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.200000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.3,
+          "y": 17.5
+        },
+        {
+          "x": 15.4,
+          "y": 17.5
+        },
+        {
+          "x": 15.5,
+          "y": 17.5
+        },
+        {
+          "x": 15.600000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.700000000000001,
+          "y": 17.5
+        },
+        {
+          "x": 15.8,
+          "y": 17.5
+        },
+        {
+          "x": 15.9,
+          "y": 17.5
+        },
+        {
+          "x": 16,
+          "y": 17.5
+        },
+        {
+          "x": 16.1,
+          "y": 17.5
+        },
+        {
+          "x": 16.200000000000003,
+          "y": 17.5
+        },
+        {
+          "x": 16.3,
+          "y": 17.5
+        },
+        {
+          "x": 16.400000000000002,
+          "y": 17.5
+        },
+        {
+          "x": 16.5,
+          "y": 17.5
+        },
+        {
+          "x": 16.6,
+          "y": 17.5
+        },
+        {
+          "x": 16.700000000000003,
+          "y": 17.5
+        },
+        {
+          "x": 16.8,
+          "y": 17.5
+        },
+        {
+          "x": 16.900000000000002,
+          "y": 17.4
+        },
+        {
+          "x": 17,
+          "y": 17.3
+        },
+        {
+          "x": 17.1,
+          "y": 17.2
+        },
+        {
+          "x": 17.200000000000003,
+          "y": 17.1
+        },
+        {
+          "x": 17.3,
+          "y": 17
+        },
+        {
+          "x": 17.400000000000002,
+          "y": 16.9
+        },
+        {
+          "x": 17.5,
+          "y": 16.8
+        },
+        {
+          "x": 17.6,
+          "y": 16.7
+        },
+        {
+          "x": 17.700000000000003,
+          "y": 16.6
+        },
+        {
+          "x": 17.8,
+          "y": 16.5
+        },
+        {
+          "x": 17.900000000000002,
+          "y": 16.4
+        },
+        {
+          "x": 18,
+          "y": 16.3
+        },
+        {
+          "x": 18.1,
+          "y": 16.2
+        },
+        {
+          "x": 18.200000000000003,
+          "y": 16.1
+        },
+        {
+          "x": 18.3,
+          "y": 16
+        },
+        {
+          "x": 18.400000000000002,
+          "y": 15.9
+        },
+        {
+          "x": 18.400000000000002,
+          "y": 15.8
+        },
+        {
+          "x": 18.5,
+          "y": 15.7
+        },
+        {
+          "x": 18.6,
+          "y": 15.600000000000001
+        },
+        {
+          "x": 18.700000000000003,
+          "y": 15.5
+        },
+        {
+          "x": 18.8,
+          "y": 15.4
+        },
+        {
+          "x": 18.900000000000002,
+          "y": 15.3
+        },
+        {
+          "x": 19,
+          "y": 15.2
+        },
+        {
+          "x": 19,
+          "y": 15.100000000000001
+        },
+        {
+          "x": 19,
+          "y": 15
+        },
+        {
+          "x": 19,
+          "y": 14.9
+        },
+        {
+          "x": 19,
+          "y": 14.8
+        },
+        {
+          "x": 19,
+          "y": 14.7
+        },
+        {
+          "x": 19,
+          "y": 14.6
+        },
+        {
+          "x": 19,
+          "y": 14.5
+        },
+        {
+          "x": 19,
+          "y": 14.4
+        },
+        {
+          "x": 19,
+          "y": 14.3
+        },
+        {
+          "x": 19,
+          "y": 14.2
+        },
+        {
+          "x": 19,
+          "y": 14.1
+        },
+        {
+          "x": 19,
+          "y": 14
+        },
+        {
+          "x": 19,
+          "y": 13.9
+        },
+        {
+          "x": 19.1,
+          "y": 13.8
+        },
+        {
+          "x": 19.200000000000003,
+          "y": 13.7
+        },
+        {
+          "x": 19.3,
+          "y": 13.6
+        },
+        {
+          "x": 19.400000000000002,
+          "y": 13.5
+        },
+        {
+          "x": 19.5,
+          "y": 13.4
+        },
+        {
+          "x": 19.5,
+          "y": 13.15
+        }
+      ],
+      "length": 34.76837661840741
+    },
+    {
+      "room": "production",
+      "station": "design-desk",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 30.7,
+          "y": 25.2
+        },
+        {
+          "x": 30.7,
+          "y": 24.3
+        },
+        {
+          "x": 29.95,
+          "y": 24.3
+        },
+        {
+          "x": 30,
+          "y": 24.3
+        },
+        {
+          "x": 30,
+          "y": 24.200000000000003
+        },
+        {
+          "x": 30,
+          "y": 24.1
+        },
+        {
+          "x": 30.1,
+          "y": 24
+        },
+        {
+          "x": 30.2,
+          "y": 23.900000000000002
+        },
+        {
+          "x": 30.3,
+          "y": 23.8
+        },
+        {
+          "x": 30.4,
+          "y": 23.700000000000003
+        },
+        {
+          "x": 30.5,
+          "y": 23.6
+        },
+        {
+          "x": 30.6,
+          "y": 23.5
+        },
+        {
+          "x": 30.7,
+          "y": 23.400000000000002
+        },
+        {
+          "x": 30.8,
+          "y": 23.3
+        },
+        {
+          "x": 30.9,
+          "y": 23.200000000000003
+        },
+        {
+          "x": 31.7,
+          "y": 23.1
+        }
+      ],
+      "length": 37.97901798096564
+    },
+    {
+      "room": "production",
+      "station": "board-check",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 26.9
+        },
+        {
+          "x": 8.9,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 26.9
+        },
+        {
+          "x": 25.8,
+          "y": 25.2
+        },
+        {
+          "x": 30.7,
+          "y": 25.2
+        },
+        {
+          "x": 30.7,
+          "y": 24.3
+        },
+        {
+          "x": 29.95,
+          "y": 24.3
+        },
+        {
+          "x": 30,
+          "y": 24.3
+        },
+        {
+          "x": 30,
+          "y": 24.200000000000003
+        },
+        {
+          "x": 30,
+          "y": 24.1
+        },
+        {
+          "x": 30,
+          "y": 24
+        },
+        {
+          "x": 30,
+          "y": 23.900000000000002
+        },
+        {
+          "x": 30,
+          "y": 23.8
+        },
+        {
+          "x": 30,
+          "y": 23.700000000000003
+        },
+        {
+          "x": 30,
+          "y": 23.6
+        },
+        {
+          "x": 30,
+          "y": 23.5
+        },
+        {
+          "x": 30,
+          "y": 23.400000000000002
+        },
+        {
+          "x": 30,
+          "y": 23.3
+        },
+        {
+          "x": 30,
+          "y": 23.200000000000003
+        },
+        {
+          "x": 30,
+          "y": 23.1
+        },
+        {
+          "x": 30.1,
+          "y": 23
+        },
+        {
+          "x": 30.2,
+          "y": 22.900000000000002
+        },
+        {
+          "x": 30.3,
+          "y": 22.8
+        },
+        {
+          "x": 30.4,
+          "y": 22.700000000000003
+        },
+        {
+          "x": 30.5,
+          "y": 22.6
+        },
+        {
+          "x": 30.6,
+          "y": 22.5
+        },
+        {
+          "x": 30.7,
+          "y": 22.400000000000002
+        },
+        {
+          "x": 30.8,
+          "y": 22.3
+        },
+        {
+          "x": 30.9,
+          "y": 22.200000000000003
+        },
+        {
+          "x": 31,
+          "y": 22.1
+        },
+        {
+          "x": 31.1,
+          "y": 22
+        },
+        {
+          "x": 31.2,
+          "y": 21.900000000000002
+        },
+        {
+          "x": 31.3,
+          "y": 21.8
+        },
+        {
+          "x": 31.4,
+          "y": 21.700000000000003
+        },
+        {
+          "x": 31.5,
+          "y": 21.6
+        },
+        {
+          "x": 31.6,
+          "y": 21.5
+        },
+        {
+          "x": 31.7,
+          "y": 21.400000000000002
+        },
+        {
+          "x": 31.8,
+          "y": 21.3
+        },
+        {
+          "x": 31.9,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.1,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.2,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.3,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.4,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.5,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.6,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.7,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.8,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 32.9,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.1,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.2,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.3,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.4,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.5,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.6,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.7,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.8,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 33.9,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.1,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.2,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.3,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.4,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.5,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.6,
+          "y": 21.200000000000003
+        },
+        {
+          "x": 34.6,
+          "y": 20.95
+        }
+      ],
+      "length": 42.53700576850888
+    },
+    {
+      "room": "lounge",
+      "station": "lounge-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 34.5
+        },
+        {
+          "x": 19.2,
+          "y": 33.6
+        },
+        {
+          "x": 18.45,
+          "y": 33.6
+        },
+        {
+          "x": 18.5,
+          "y": 33.6
+        },
+        {
+          "x": 18.5,
+          "y": 33.5
+        },
+        {
+          "x": 18.5,
+          "y": 33.4
+        },
+        {
+          "x": 18.5,
+          "y": 33.3
+        },
+        {
+          "x": 18.5,
+          "y": 33.2
+        },
+        {
+          "x": 18.5,
+          "y": 33.1
+        },
+        {
+          "x": 18.5,
+          "y": 33
+        },
+        {
+          "x": 18.5,
+          "y": 32.9
+        },
+        {
+          "x": 18.5,
+          "y": 32.8
+        },
+        {
+          "x": 18.5,
+          "y": 32.7
+        },
+        {
+          "x": 18.5,
+          "y": 32.6
+        },
+        {
+          "x": 18.5,
+          "y": 32.5
+        },
+        {
+          "x": 18.5,
+          "y": 32.4
+        },
+        {
+          "x": 18.5,
+          "y": 32.3
+        },
+        {
+          "x": 18.5,
+          "y": 32.2
+        },
+        {
+          "x": 18.5,
+          "y": 32.1
+        },
+        {
+          "x": 18.5,
+          "y": 32
+        },
+        {
+          "x": 18.5,
+          "y": 31.900000000000002
+        },
+        {
+          "x": 18.6,
+          "y": 31.8
+        },
+        {
+          "x": 18.7,
+          "y": 31.700000000000003
+        },
+        {
+          "x": 18.8,
+          "y": 31.6
+        },
+        {
+          "x": 18.9,
+          "y": 31.5
+        },
+        {
+          "x": 18.95,
+          "y": 31.5
+        },
+        {
+          "x": 19.85,
+          "y": 31.5
+        }
+      ],
+      "length": 24.715685424949235
+    },
+    {
+      "room": "lounge",
+      "station": "lounge-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 34.5
+        },
+        {
+          "x": 19.2,
+          "y": 33.6
+        },
+        {
+          "x": 18.45,
+          "y": 33.6
+        },
+        {
+          "x": 18.5,
+          "y": 33.6
+        },
+        {
+          "x": 18.5,
+          "y": 33.5
+        },
+        {
+          "x": 18.5,
+          "y": 33.4
+        },
+        {
+          "x": 18.5,
+          "y": 33.3
+        },
+        {
+          "x": 18.5,
+          "y": 33.2
+        },
+        {
+          "x": 18.5,
+          "y": 33.1
+        },
+        {
+          "x": 18.5,
+          "y": 33
+        },
+        {
+          "x": 18.5,
+          "y": 32.9
+        },
+        {
+          "x": 18.5,
+          "y": 32.8
+        },
+        {
+          "x": 18.5,
+          "y": 32.7
+        },
+        {
+          "x": 18.5,
+          "y": 32.6
+        },
+        {
+          "x": 18.5,
+          "y": 32.5
+        },
+        {
+          "x": 18.5,
+          "y": 32.4
+        },
+        {
+          "x": 18.5,
+          "y": 32.3
+        },
+        {
+          "x": 18.5,
+          "y": 32.2
+        },
+        {
+          "x": 18.5,
+          "y": 32.1
+        },
+        {
+          "x": 18.5,
+          "y": 32
+        },
+        {
+          "x": 18.5,
+          "y": 31.900000000000002
+        },
+        {
+          "x": 18.5,
+          "y": 31.8
+        },
+        {
+          "x": 18.5,
+          "y": 31.700000000000003
+        },
+        {
+          "x": 18.5,
+          "y": 31.6
+        },
+        {
+          "x": 18.5,
+          "y": 31.5
+        },
+        {
+          "x": 18.6,
+          "y": 31.400000000000002
+        },
+        {
+          "x": 18.7,
+          "y": 31.3
+        },
+        {
+          "x": 18.8,
+          "y": 31.200000000000003
+        },
+        {
+          "x": 18.9,
+          "y": 31.1
+        },
+        {
+          "x": 19,
+          "y": 31
+        },
+        {
+          "x": 19.1,
+          "y": 30.900000000000002
+        },
+        {
+          "x": 19.2,
+          "y": 30.8
+        },
+        {
+          "x": 19.3,
+          "y": 30.700000000000003
+        },
+        {
+          "x": 19.4,
+          "y": 30.6
+        },
+        {
+          "x": 19.5,
+          "y": 30.5
+        },
+        {
+          "x": 19.6,
+          "y": 30.400000000000002
+        },
+        {
+          "x": 19.7,
+          "y": 30.3
+        },
+        {
+          "x": 19.8,
+          "y": 30.2
+        },
+        {
+          "x": 19.9,
+          "y": 30.1
+        },
+        {
+          "x": 20,
+          "y": 30
+        },
+        {
+          "x": 20.1,
+          "y": 29.900000000000002
+        },
+        {
+          "x": 20.2,
+          "y": 29.8
+        },
+        {
+          "x": 20.3,
+          "y": 29.7
+        },
+        {
+          "x": 20.4,
+          "y": 29.6
+        },
+        {
+          "x": 20.5,
+          "y": 29.5
+        },
+        {
+          "x": 20.6,
+          "y": 29.5
+        },
+        {
+          "x": 20.7,
+          "y": 29.5
+        },
+        {
+          "x": 20.8,
+          "y": 29.5
+        },
+        {
+          "x": 20.9,
+          "y": 29.5
+        },
+        {
+          "x": 21,
+          "y": 29.400000000000002
+        },
+        {
+          "x": 21.1,
+          "y": 29.3
+        },
+        {
+          "x": 21.2,
+          "y": 29.2
+        },
+        {
+          "x": 21.2,
+          "y": 30.150000000000002
+        }
+      ],
+      "length": 28.202691193458126
+    },
+    {
+      "room": "lounge",
+      "station": "coffee",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 34.5
+        },
+        {
+          "x": 19.2,
+          "y": 33.6
+        },
+        {
+          "x": 18.45,
+          "y": 33.6
+        },
+        {
+          "x": 18.5,
+          "y": 33.6
+        },
+        {
+          "x": 18.6,
+          "y": 33.6
+        },
+        {
+          "x": 18.7,
+          "y": 33.6
+        },
+        {
+          "x": 18.8,
+          "y": 33.6
+        },
+        {
+          "x": 18.9,
+          "y": 33.6
+        },
+        {
+          "x": 19,
+          "y": 33.6
+        },
+        {
+          "x": 19.1,
+          "y": 33.6
+        },
+        {
+          "x": 19.2,
+          "y": 33.6
+        },
+        {
+          "x": 19.3,
+          "y": 33.6
+        },
+        {
+          "x": 19.4,
+          "y": 33.6
+        },
+        {
+          "x": 19.5,
+          "y": 33.6
+        },
+        {
+          "x": 19.6,
+          "y": 33.6
+        },
+        {
+          "x": 19.7,
+          "y": 33.6
+        },
+        {
+          "x": 19.8,
+          "y": 33.6
+        },
+        {
+          "x": 19.9,
+          "y": 33.6
+        },
+        {
+          "x": 20,
+          "y": 33.6
+        },
+        {
+          "x": 20.1,
+          "y": 33.6
+        },
+        {
+          "x": 20.2,
+          "y": 33.6
+        },
+        {
+          "x": 20.3,
+          "y": 33.6
+        },
+        {
+          "x": 20.4,
+          "y": 33.6
+        },
+        {
+          "x": 20.5,
+          "y": 33.6
+        },
+        {
+          "x": 20.6,
+          "y": 33.6
+        },
+        {
+          "x": 20.7,
+          "y": 33.6
+        },
+        {
+          "x": 20.8,
+          "y": 33.6
+        },
+        {
+          "x": 20.9,
+          "y": 33.6
+        },
+        {
+          "x": 21,
+          "y": 33.6
+        },
+        {
+          "x": 21.1,
+          "y": 33.6
+        },
+        {
+          "x": 21.2,
+          "y": 33.6
+        },
+        {
+          "x": 21.3,
+          "y": 33.6
+        },
+        {
+          "x": 21.4,
+          "y": 33.6
+        },
+        {
+          "x": 21.5,
+          "y": 33.6
+        },
+        {
+          "x": 21.6,
+          "y": 33.6
+        },
+        {
+          "x": 21.7,
+          "y": 33.6
+        },
+        {
+          "x": 21.8,
+          "y": 33.6
+        },
+        {
+          "x": 21.9,
+          "y": 33.6
+        },
+        {
+          "x": 22,
+          "y": 33.5
+        },
+        {
+          "x": 22.1,
+          "y": 33.4
+        },
+        {
+          "x": 22.2,
+          "y": 33.3
+        },
+        {
+          "x": 22.3,
+          "y": 33.2
+        },
+        {
+          "x": 22.4,
+          "y": 33.1
+        },
+        {
+          "x": 22.5,
+          "y": 33
+        },
+        {
+          "x": 22.6,
+          "y": 32.9
+        },
+        {
+          "x": 22.7,
+          "y": 32.8
+        },
+        {
+          "x": 22.8,
+          "y": 32.7
+        },
+        {
+          "x": 22.9,
+          "y": 32.6
+        },
+        {
+          "x": 23,
+          "y": 32.5
+        },
+        {
+          "x": 23.1,
+          "y": 32.4
+        },
+        {
+          "x": 23.2,
+          "y": 32.3
+        },
+        {
+          "x": 23.3,
+          "y": 32.2
+        },
+        {
+          "x": 23.4,
+          "y": 32.1
+        },
+        {
+          "x": 23.5,
+          "y": 32
+        },
+        {
+          "x": 23.1,
+          "y": 31.85
+        }
+      ],
+      "length": 27.589941887062828
+    },
+    {
+      "room": "quota",
+      "station": "waiting-1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 35.3
+        },
+        {
+          "x": 25.8,
+          "y": 35.3
+        },
+        {
+          "x": 28.2,
+          "y": 35.3
+        },
+        {
+          "x": 28.2,
+          "y": 34.1
+        },
+        {
+          "x": 28.2,
+          "y": 33.2
+        },
+        {
+          "x": 27.45,
+          "y": 33.2
+        },
+        {
+          "x": 27.5,
+          "y": 33.2
+        },
+        {
+          "x": 27.5,
+          "y": 33.1
+        },
+        {
+          "x": 27.5,
+          "y": 33
+        },
+        {
+          "x": 27.5,
+          "y": 32.9
+        },
+        {
+          "x": 27.5,
+          "y": 32.8
+        },
+        {
+          "x": 27.5,
+          "y": 32.7
+        },
+        {
+          "x": 27.5,
+          "y": 32.6
+        },
+        {
+          "x": 27.5,
+          "y": 32.5
+        },
+        {
+          "x": 27.5,
+          "y": 32.4
+        },
+        {
+          "x": 27.5,
+          "y": 32.3
+        },
+        {
+          "x": 27.5,
+          "y": 32.2
+        },
+        {
+          "x": 27.5,
+          "y": 32.1
+        },
+        {
+          "x": 27.5,
+          "y": 32
+        },
+        {
+          "x": 27.5,
+          "y": 31.900000000000002
+        },
+        {
+          "x": 27.5,
+          "y": 31.8
+        },
+        {
+          "x": 27.5,
+          "y": 31.700000000000003
+        },
+        {
+          "x": 27.5,
+          "y": 31.6
+        },
+        {
+          "x": 27.6,
+          "y": 31.5
+        },
+        {
+          "x": 27.7,
+          "y": 31.400000000000002
+        },
+        {
+          "x": 27.8,
+          "y": 31.3
+        },
+        {
+          "x": 28.6,
+          "y": 31.3
+        }
+      ],
+      "length": 33.72426406871192
+    },
+    {
+      "room": "quota",
+      "station": "waiting-2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": 32
+        },
+        {
+          "x": 3.5,
+          "y": 35.3
+        },
+        {
+          "x": 9.7,
+          "y": 35.3
+        },
+        {
+          "x": 19.2,
+          "y": 35.3
+        },
+        {
+          "x": 25.8,
+          "y": 35.3
+        },
+        {
+          "x": 28.2,
+          "y": 35.3
+        },
+        {
+          "x": 28.2,
+          "y": 34.1
+        },
+        {
+          "x": 28.2,
+          "y": 33.2
+        },
+        {
+          "x": 27.45,
+          "y": 33.2
+        },
+        {
+          "x": 27.5,
+          "y": 33.2
+        },
+        {
+          "x": 27.5,
+          "y": 33.1
+        },
+        {
+          "x": 27.5,
+          "y": 33
+        },
+        {
+          "x": 27.5,
+          "y": 32.9
+        },
+        {
+          "x": 27.5,
+          "y": 32.8
+        },
+        {
+          "x": 27.5,
+          "y": 32.7
+        },
+        {
+          "x": 27.5,
+          "y": 32.6
+        },
+        {
+          "x": 27.5,
+          "y": 32.5
+        },
+        {
+          "x": 27.5,
+          "y": 32.4
+        },
+        {
+          "x": 27.5,
+          "y": 32.3
+        },
+        {
+          "x": 27.5,
+          "y": 32.2
+        },
+        {
+          "x": 27.5,
+          "y": 32.1
+        },
+        {
+          "x": 27.5,
+          "y": 32
+        },
+        {
+          "x": 27.5,
+          "y": 31.900000000000002
+        },
+        {
+          "x": 27.5,
+          "y": 31.8
+        },
+        {
+          "x": 27.5,
+          "y": 31.700000000000003
+        },
+        {
+          "x": 27.5,
+          "y": 31.6
+        },
+        {
+          "x": 27.5,
+          "y": 31.5
+        },
+        {
+          "x": 27.5,
+          "y": 31.400000000000002
+        },
+        {
+          "x": 27.5,
+          "y": 31.3
+        },
+        {
+          "x": 27.5,
+          "y": 31.200000000000003
+        },
+        {
+          "x": 27.5,
+          "y": 31.1
+        },
+        {
+          "x": 27.6,
+          "y": 31
+        },
+        {
+          "x": 27.7,
+          "y": 30.900000000000002
+        },
+        {
+          "x": 27.8,
+          "y": 30.8
+        },
+        {
+          "x": 27.9,
+          "y": 30.700000000000003
+        },
+        {
+          "x": 28,
+          "y": 30.6
+        },
+        {
+          "x": 28.1,
+          "y": 30.5
+        },
+        {
+          "x": 28.2,
+          "y": 30.400000000000002
+        },
+        {
+          "x": 28.3,
+          "y": 30.3
+        },
+        {
+          "x": 28.4,
+          "y": 30.2
+        },
+        {
+          "x": 28.5,
+          "y": 30.1
+        },
+        {
+          "x": 28.6,
+          "y": 30
+        },
+        {
+          "x": 28.7,
+          "y": 29.900000000000002
+        },
+        {
+          "x": 28.8,
+          "y": 29.8
+        },
+        {
+          "x": 28.9,
+          "y": 29.7
+        },
+        {
+          "x": 29,
+          "y": 29.6
+        },
+        {
+          "x": 29.1,
+          "y": 29.5
+        },
+        {
+          "x": 29.2,
+          "y": 29.400000000000002
+        },
+        {
+          "x": 29.3,
+          "y": 29.3
+        },
+        {
+          "x": 29.4,
+          "y": 29.2
+        },
+        {
+          "x": 29.5,
+          "y": 29.2
+        },
+        {
+          "x": 29.6,
+          "y": 29.2
+        },
+        {
+          "x": 29.7,
+          "y": 29.2
+        },
+        {
+          "x": 29.8,
+          "y": 29.2
+        },
+        {
+          "x": 29.9,
+          "y": 29.2
+        },
+        {
+          "x": 30,
+          "y": 29.1
+        },
+        {
+          "x": 30,
+          "y": 29.900000000000002
+        }
+      ],
+      "length": 37.12842712474618
+    }
+  ]
+}

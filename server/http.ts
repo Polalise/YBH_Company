@@ -78,6 +78,8 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshot());res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
     if(url.pathname==='/api/events'){
       res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
+      // HEAD describes the stream; it must not create a live subscription or timer.
+      if(req.method==='HEAD'){res.end();return;}
       const current=snapshot();const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);
       // Reconnect always receives authoritative state, never animation instructions or task starts.
       if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(event)}\n\n`);}
