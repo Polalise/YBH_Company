@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp,writeFile,appendFile,rm } from 'node:fs/promises';
+import { mkdtemp,writeFile,appendFile,rm,open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { JsonlTailer,RecordHandlerError } from '../server/tailer.ts';
+import { JsonlTailer,RecordHandlerError,readJsonlWindow } from '../server/tailer.ts';
 
 type Delivery={n:number;offset:number;historical:boolean};
 const line=(n:number,pad=0)=>JSON.stringify({n,pad:'x'.repeat(pad)})+'\n';
@@ -21,6 +21,18 @@ function recorder(failOnce:number[]){
   };
   return {delivered,onRecord,onError:()=>{errors++;},errors:()=>errors};
 }
+
+test('metadata windows return only complete original records at every UTF-8 byte boundary',async()=>withDir(async dir=>{
+  const rows=[JSON.stringify({text:'한글🐱'})+'\r\n',JSON.stringify({text:'é'})+'\n','{}\n'],content=Buffer.from(rows.join('')+'{"pending":"미완성');
+  let cursor=0;const records=rows.map(text=>{const start=cursor;cursor+=Buffer.byteLength(text);return {text,start,end:cursor};});
+  const file=path.join(dir,'windows.jsonl');await writeFile(file,content);const handle=await open(file,'r');
+  try{
+    for(let offset=0;offset<=content.length+1;offset++)for(const length of [0,1,5,13,Math.max(0,content.length-offset),content.length+10]){
+      const window=await readJsonlWindow(handle,offset,length),expected=records.filter(r=>r.start>=offset&&r.end<=offset+length).map(r=>r.text).join('');
+      assert.equal(window.text,expected,`byte ${offset}, length ${length}`);assert.equal(window.bytesRead,Math.max(0,Math.min(length,content.length-offset)));assert.ok(!window.text.includes('\ufffd'));
+    }
+  }finally{await handle.close();}
+}));
 
 test('a failing record handler rewinds to that line, keeps earlier deliveries, and retries exactly once without a parse error',async()=>withDir(async dir=>{
   const file=path.join(dir,'events.jsonl'),rows=[line(1),line(2),line(3)];await writeFile(file,rows.join(''));

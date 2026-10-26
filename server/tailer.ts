@@ -1,4 +1,14 @@
-import { open, stat } from 'node:fs/promises';
+import { open, stat,type FileHandle } from 'node:fs/promises';
+// Metadata scans are bounded byte windows, not streams. Strip partial records
+// before UTF-8 decoding so a split code point cannot alter byte accounting.
+export async function readJsonlWindow(file:FileHandle,offset:number,length:number){
+  const prefix=offset>0?1:0,buffer=Buffer.alloc(length+prefix);
+  const result=await file.read(buffer,0,buffer.length,offset-prefix),data=buffer.subarray(0,result.bytesRead);
+  let start=prefix;
+  if(prefix&&data[0]!==10){const newline=data.indexOf(10,start);start=newline<0?data.length:newline+1;}
+  const end=data.lastIndexOf(10)+1;
+  return {text:end>start?data.subarray(start,end).toString('utf8'):'',bytesRead:Math.max(0,result.bytesRead-prefix)};
+}
 // A well-formed record whose handler failed. The tailer has rewound to that line, so the next poll retries it.
 export class RecordHandlerError extends Error {
   constructor(public offset:number,cause:unknown){super(`Record handler failed at byte ${offset}`,{cause});this.name='RecordHandlerError';}

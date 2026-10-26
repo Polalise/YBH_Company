@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
-import { JsonlTailer,RecordHandlerError } from './tailer.ts';
+import { JsonlTailer,RecordHandlerError,readJsonlWindow } from './tailer.ts';
 import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
@@ -43,8 +43,7 @@ export class Collector {
   async metadata(file:string):Promise<Candidate|undefined>{const f=await open(file,'r');try{
     const s=await f.stat(),identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`,signature=`${identity}:${s.mtimeMs}:${s.size}`;
     const cached=this.metadataCache.get(file);if(cached?.signature===signature)return cached.candidate;
-    const read=async(offset:number,length:number)=>{const b=Buffer.alloc(length);const r=await f.read(b,0,length,offset);return b.subarray(0,r.bytesRead).toString('utf8');};
-    const head=await read(0,Math.min(s.size,2*1024*1024)),nl=head.indexOf('\n');if(nl<0)return;
+    const window=await readJsonlWindow(f,0,Math.min(s.size,2*1024*1024)),head=window.text,nl=head.indexOf('\n');if(nl<0)return;
     const record=JSON.parse(head.slice(0,nl));if(record.type!=='session_meta'||typeof record.payload?.cwd!=='string'||typeof record.payload?.id!=='string')return;
     const candidate:Candidate=cached?.identity===identity&&s.size>cached.size
       ?{...cached.candidate,meta:{...cached.candidate.meta},mtime:s.mtimeMs}
@@ -54,9 +53,9 @@ export class Collector {
       const at=Date.parse(r.timestamp);if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
     }catch{/* Incomplete lines are handled by the tailer, not metadata discovery. */}};
     head.slice(nl+1,head.lastIndexOf('\n')+1).split('\n').forEach(consider);
-    if(s.size>Buffer.byteLength(head)){
-      const offset=Math.max(0,s.size-this.config.observer.maxInitialBytes),tail=await read(offset,s.size-offset);
-      tail.slice(offset?tail.indexOf('\n')+1:0,tail.lastIndexOf('\n')+1).split('\n').forEach(consider);
+    if(s.size>window.bytesRead){
+      const offset=Math.max(0,s.size-this.config.observer.maxInitialBytes),tail=await readJsonlWindow(f,offset,s.size-offset);
+      tail.text.split('\n').forEach(consider);
     }
     this.metadataCache.set(file,{identity,signature,size:s.size,candidate});return candidate;
   }catch{this.observer.parseErrors++;}finally{await f.close();}}

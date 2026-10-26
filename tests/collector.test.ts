@@ -46,6 +46,21 @@ test('an aligned bounded tail restores its first complete event into a fresh sna
   }finally{await collector.stop();store.close();}
 });
 
+test('a complete folder change at the tail boundary maps a large Codex transcript to the latest project',async t=>{
+  const {root,home,checkout,file,config}=await stabilityFixture(t);
+  const current=path.join(root,'current');await mkdir(current);config.projects.push({id:'current',name:'Current',root:current,floor:2,color:'#000',enabled:true});
+  for(const type of ['turn_context','thread_settings_applied']){
+    const payload=type==='turn_context'?{cwd:current}:{type,thread_settings:{cwd:current}};
+    const suffix=JSON.stringify({type:type==='turn_context'?type:'event_msg',timestamp:'2026-10-20T00:00:02Z',payload})+'\n'+JSON.stringify({type:'event_msg',timestamp:'2026-10-20T00:00:03Z',payload:{type:'task_started'}})+'\n';
+    const meta=JSON.stringify({type:'session_meta',payload:{id:'s',cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}})+'\n';
+    await writeFile(file,meta+JSON.stringify({ignored:'x'.repeat(2*1024*1024)})+'\n'+suffix);config.observer.maxInitialBytes=Buffer.byteLength(suffix);
+    const store=new Store(':memory:');try{
+      const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();const snap=collector.snapshot();
+      assert.equal(snap.sessions[0].projectId,'current',type);assert.equal(snap.sessions[0].checkout,current);assert.equal(snap.observer.parseErrors,0);await collector.stop();
+    }finally{store.close();}
+  }
+});
+
 test('a persistent row constraint is skipped after bounded retries, later records continue and logs exclude record content',async t=>{
   const logged=t.mock.method(console,'error',()=>{}),{collector,store,file,row}=await stabilityFixture(t);
   // A real SQLite trigger produces extended SQLITE_CONSTRAINT_TRIGGER, rather than an exception message heuristic.
