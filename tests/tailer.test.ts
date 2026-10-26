@@ -30,6 +30,27 @@ test('an asynchronous reset must finish before replacement records are delivered
   await tailer.poll();assert.deepEqual(delivered,[1,2]);assert.equal(resets,2);assert.ok(resetComplete);
 }));
 
+test('same-file replacement with an unchanged head is detected at an equal or larger size',async()=>withDir(async dir=>{
+  const file=path.join(dir,'rewrite.jsonl'),header=JSON.stringify({padding:'x'.repeat(400)})+'\n',delivered:Delivery[]=[];let resets=0;
+  await writeFile(file,header+line(1));const tailer=new JsonlTailer(file,10000,(r,offset,_generation,historical)=>{if((r as {n?:number}).n)delivered.push({n:(r as {n:number}).n,offset,historical});},()=>assert.fail('valid rewritten records rejected'),()=>{resets++;});
+  await tailer.poll();await writeFile(file,header+line(2));await tailer.poll();assert.equal(resets,1);assert.deepEqual(delivered.map(d=>d.n),[1,2]);
+  await writeFile(file,header+line(3)+line(4));await tailer.poll();assert.equal(resets,2);assert.deepEqual(delivered.map(d=>d.n),[1,2,3,4]);assert.ok(delivered.every(d=>d.historical));
+  await appendFile(file,line(5));await tailer.poll();assert.equal(resets,2);assert.deepEqual(delivered.at(-1),{n:5,offset:Buffer.byteLength(header+line(3)+line(4)),historical:false});
+}));
+
+test('a failed checkpoint reset preserves its old checkpoint and retries before delivery',async()=>withDir(async dir=>{
+  const file=path.join(dir,'rewrite-retry.jsonl'),header=line(0,400),r=recorder([]);let fail=true,resets=0;
+  await writeFile(file,header+line(1));const tailer=new JsonlTailer(file,10000,r.onRecord,r.onError,()=>{if(fail){fail=false;throw Error('save failed');}resets++;});await tailer.poll();const offset=tailer.offset;
+  await writeFile(file,header+line(2));await assert.rejects(tailer.poll(),RecordHandlerError);assert.equal(tailer.offset,offset);assert.equal(resets,0);assert.deepEqual(r.delivered.map(d=>d.n),[0,1]);
+  await tailer.poll();assert.equal(resets,1);assert.deepEqual(r.delivered.map(d=>d.n),[0,1,0,2]);assert.equal(r.errors(),0);
+}));
+
+test('checkpoint reads preserve a split UTF-8 append and a failed handler retry',async()=>withDir(async dir=>{
+  const file=path.join(dir,'checkpoint-partial.jsonl'),header=line(0,400),record=Buffer.from(JSON.stringify({n:2,text:'한글🐱'})+'\n'),split=record.indexOf(Buffer.from('한'))+1,r=recorder([2]);let resets=0;
+  await writeFile(file,Buffer.concat([Buffer.from(header+line(1)),record.subarray(0,split)]));const tailer=new JsonlTailer(file,10000,r.onRecord,r.onError,()=>{resets++;});await tailer.poll();
+  await appendFile(file,record.subarray(split));await assert.rejects(tailer.poll(),RecordHandlerError);await tailer.poll();assert.equal(resets,0);assert.deepEqual(r.delivered.map(d=>d.n),[0,1,2]);assert.equal(r.errors(),0);
+}));
+
 test('an asynchronous handler rejection rewinds and retries before later records are delivered',async()=>withDir(async dir=>{
   const file=path.join(dir,'async.jsonl'),rows=[line(1),line(2),line(3)],delivered:number[]=[];await writeFile(file,rows.join(''));let fail=true,errors=0;
   const tailer=new JsonlTailer(file,10000,async record=>{

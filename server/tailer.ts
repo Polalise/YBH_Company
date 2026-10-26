@@ -17,12 +17,16 @@ export class RecordHandlerError extends Error {
   constructor(public offset:number,cause:unknown){super(`Record handler failed at byte ${offset}`,{cause});this.name='RecordHandlerError';}
 }
 export class JsonlTailer {
-  offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private skipping=false;private historicalUntil=0;
+  offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private checkpoint=Buffer.alloc(0);private checkpointAt=0;private skipping=false;private historicalUntil=0;
   get initialReadComplete(){return !!this.generation&&this.offset>=this.historicalUntil;}
   constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>unknown,private onError:()=>void,private onReset:()=>unknown=()=>{},private onSlice:()=>void=()=>{}){}
   async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
-    const changed=this.generation&&(identity!==this.generation||s.size<this.offset||(this.anchor.length>0&&!head.subarray(0,this.anchor.length).equals(this.anchor)));
+    // A writer may truncate and regrow between polls without changing the inode,
+    // header, or final size. Compare a bounded window of already-read tail bytes.
+    // Keep this checkpoint unchanged until reset succeeds, just like the offset.
+    let checkpointMatches=true;if(this.checkpoint.length){const previous=Buffer.alloc(this.checkpoint.length),read=await f.read(previous,0,previous.length,this.checkpointAt);checkpointMatches=read.bytesRead===previous.length&&previous.equals(this.checkpoint);}
+    const changed=this.generation&&(identity!==this.generation||s.size<this.offset||(this.anchor.length>0&&!head.subarray(0,this.anchor.length).equals(this.anchor))||!checkpointMatches);
     const initialOffset=Math.max(0,s.size-this.maxInitialBytes);let skipInitial=initialOffset>0;
     // The window may already begin at a complete record. Inspect the preceding
     // byte before committing/resetting state, and skip only a partial prefix.
@@ -30,10 +34,13 @@ export class JsonlTailer {
     // Reset only after the handler succeeds; otherwise the unchanged state re-detects the replacement and retries it next poll.
     if(changed){try{await this.onReset();}catch(error){throw new RecordHandlerError(this.offset,error);}this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;}
     // Lines already in the file when a generation starts are history, however many polls the catch-up takes.
-    if(!this.generation||changed){this.generation=identity;this.anchor=head;this.offset=initialOffset;this.skipping=skipInitial;this.historicalUntil=s.size;}
+    if(!this.generation||changed){this.generation=identity;this.anchor=head;this.checkpoint=Buffer.alloc(0);this.checkpointAt=0;this.offset=initialOffset;this.skipping=skipInitial;this.historicalUntil=s.size;}
     // Catch-up is bounded per poll; reads preserve byte offsets and unfinished UTF-8 lines.
     const end=Math.min(s.size,this.offset+4*1024*1024);if(end<=this.offset)return;
     const b=Buffer.alloc(end-this.offset);const {bytesRead}=await f.read(b,0,b.length,this.offset);const start=this.offset-this.pending.length;this.offset+=bytesRead;
+    // Track bytes read even if a later handler rewinds delivery. Their content
+    // must still match before retrying that physical record.
+    if(bytesRead){this.checkpoint=Buffer.from(b.subarray(Math.max(0,bytesRead-256),bytesRead));this.checkpointAt=this.offset-this.checkpoint.length;}
     const all=Buffer.concat([this.pending,b.subarray(0,bytesRead)]);let cursor=0,index:number,sliceAt=performance.now();
     while((index=all.indexOf(10,cursor))!==-1){
       // Yield only at record boundaries, with no transaction held open. A single
