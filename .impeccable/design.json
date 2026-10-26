@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-26T13:05:00.819Z",
+  "generatedAt": "2026-10-26T13:30:24.417Z",
   "title": "Design System: DevSpace Office",
   "extensions": {
     "shadows": [
@@ -648,6 +648,11 @@
     ],
     "overview": "The established world is a bright miniature office inside a quiet desktop workbench. Warm shelving, muted mint flooring, cool desks, small figures, and low cutaway walls make tool activity spatially recognizable. The surrounding Korean interface is restrained, with white surfaces and inspectable evidence.\n\nThis refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, `src/Office.tsx`, `src/rooms.ts`, and `src/TaskBoard.tsx`. Visual authority remains `docs/아이소메트릭_화면_공간_행동_기준.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a Canvas 2D isometric scene fitted to the selected room layout. No approved composition image, fidelity target, 3D engine, or additional design framework is established.",
     "rules": [
+      {
+        "section": "components",
+        "name": "The Live Layout Scope Rule",
+        "body": "Reuse the proposal's architecture and individual furniture transforms in the observer while retaining observed session identity, existing occupancy policy and evidence semantics. Shared furniture is layout integration, not adoption of the proposal's synthetic cast or scripted trip. Seat artwork, grounding shadows, selection rings, status anchors and hit regions follow the registered seat position; new behaviors, all-chair use, all-species contact and crowd traffic require separate verification."
+      },
       {
         "section": "components",
         "name": "The Proposal Coordinate Rule",

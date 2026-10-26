@@ -1,7 +1,7 @@
 import type {AssetBatch,Sprite} from './assets.ts';
 import {project,type Point,type Rect} from './geometry.ts';
 import {drawSprite,type FurnitureJob} from './sprites.ts';
-import {roomWallSegments,floorEntrance,centralSeats,centralTable,type WallSegment} from './floor-plan.ts';
+import {roomWallSegments,floorElevator,centralSeats,centralTable,type WallSegment} from './floor-plan.ts';
 import type {FloorRoomId} from './world.ts';
 
 type Projection=(x:number,y:number,z?:number)=>Point;
@@ -57,7 +57,7 @@ export function connectedFloorBase(ctx:CanvasRenderingContext2D,batch:AssetBatch
  if(overview){
   // Entrance remains architectural scenery, with no invented receptionist actor.
   const s=batch?.sprites.get(floorKey('elevator-entry-v1'));
-  if(s)drawSprite(ctx,s,p(floorEntrance.x,floorEntrance.y),Math.hypot(p(1,0).x-p(0,0).x,p(1,0).y-p(0,0).y));
+  if(s)drawSprite(ctx,s,p(floorElevator.x,floorElevator.y),Math.hypot(p(1,0).x-p(0,0).x,p(1,0).y-p(0,0).y));
  }
 }
 export function roomArchitecture(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,p:Projection,room:Rect&{id:FloorRoomId},wallOverride?:WallSegment[]):FurnitureJob[]{

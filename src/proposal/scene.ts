@@ -4,7 +4,7 @@ import {connectedFloorBase,roomArchitecture} from '../office/architecture.ts';
 import {drawSprite,type FurnitureJob} from '../office/sprites.ts';
 import type {FloorRoomId} from '../office/world.ts';
 import {rooms,floorBounds,elevator,wallsFor,tripTo,tripPosition,type Trip} from './layout.ts';
-import {registered} from './assets.ts';
+import {designFurniture} from '../office/design-furniture.ts';
 export type View={focus:string;target:string;people:boolean;paths:boolean;zoom:number;pan:{x:number;y:number};trip:Trip|null;distance:number;time:number};
 export function paintProposal(ctx:CanvasRenderingContext2D,width:number,height:number,batch:AssetBatch,view:View){
  ctx.clearRect(0,0,width,height);ctx.fillStyle='#e8edf2';ctx.fillRect(0,0,width,height);
@@ -24,10 +24,7 @@ export function paintProposal(ctx:CanvasRenderingContext2D,width:number,height:n
    const {x,y}=r.origin;ctx.beginPath();[p(x,y),p(x+r.size[0],y),p(x+r.size[0],y+r.size[1]),p(x,y+r.size[1])].forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.strokeStyle='#336ab1';ctx.lineWidth=2;ctx.stroke();
   }
   renderedRooms.push({id:r.id,origin:r.origin,size:r.size,items:r.items.map(i=>({id:i.id,x:i.x+r.origin.x,y:i.y+r.origin.y}))});
-  for(const item of r.items){
-   const sprite=registered(batch.sprites.get(item.key)!,item.pivot),at=p(r.origin.x+item.x,r.origin.y+item.y);at.x+=(item.dx??0)*unit;at.y+=(item.dy??0)*unit;
-   jobs.push({depth:r.origin.x+r.origin.y+(item.depth??item.x+item.y),draw:()=>{drawSprite(ctx,sprite,at,unit*(item.scale??1),item.flip);}});
-  }
+  jobs.push(...designFurniture(ctx,batch,p,{id:r.id,x:r.origin.x,y:r.origin.y},unit));
   if(view.people)for(const [i,s]of r.stations.slice(0,2).entries()){
    const travelling=i===0&&view.trip?.room===r.id&&view.distance<view.trip.length;
    if(travelling)continue;

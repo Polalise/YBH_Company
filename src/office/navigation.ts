@@ -27,7 +27,13 @@ export function findPath(from:Point,to:Point,occupied:Point[]=[],layout?:SceneLa
   while(open.length&&closed.size<maxNodes){
     open.sort((a,b)=>(scores.get(key(a))!+heuristic(a))-(scores.get(key(b))!+heuristic(b))||a.y-b.y||a.x-b.x);
     const current=open.shift()!,id=key(current);if(closed.has(id))continue;
-    if(id===target){const route:Point[]=[];let cursor=id;while(cursor!==key(start)){route.push(point(nodes.get(cursor)!));cursor=parents.get(cursor)!;}return route.length?route.reverse():Math.hypot(from.x-to.x,from.y-to.y)>.001?[point(goal)]:[];}
+    // Authored room origins and approach anchors need not land on the .25 grid.
+    // Finish at the exact goal through a checked connector, never stop at its
+    // rounded cell (which leaves the actor permanently marked as moving).
+    if((id===target||layout&&Math.hypot(point(current).x-to.x,point(current).y-to.y)<STEP*1.5)&&clearSegment(id===key(start)?from:point(current),to,occupied)){
+      const route:Point[]=[];let cursor=id;while(cursor!==key(start)){route.push(point(nodes.get(cursor)!));cursor=parents.get(cursor)!;}
+      route.reverse();if(Math.hypot((route.at(-1)||from).x-to.x,(route.at(-1)||from).y-to.y)>.001)route.push(to);return route;
+    }
     closed.add(id);
     for(const d of [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]){
       const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1+(layout?sceneLanePenalty(layout,point(current),point(next)):lanePenalty(point(current),point(next)));

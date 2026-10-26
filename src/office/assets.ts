@@ -9,7 +9,7 @@ type Dependencies = { json: (url: string) => Promise<unknown>; image: (url: stri
 
 // Public URLs never expose repository-only source/master directories.
 export function publicAssetUrl(file: string): string {
-  if (!/^public\/office-assets\/(?:v1|runtime-v1|full-v3)\/[a-zA-Z0-9/@_.-]+$/.test(file) || file.split('/').includes('..')) throw Error('잘못된 에셋 경로');
+  if (!/^public\/office-assets\/(?:v1|runtime-v1|full-v3|room-studies-v2)\/[a-zA-Z0-9/@_.-]+$/.test(file) || file.split('/').includes('..')) throw Error('잘못된 에셋 경로');
   return '/' + file.slice('public/'.length);
 }
 const browserDependencies: Dependencies = {
@@ -48,6 +48,14 @@ export class OfficeAssets {
     return catalog.assets;
   }
   async load(key: string, resolution: Resolution, missingKey?: string): Promise<Sprite> {
+    if(key.startsWith('study/')){
+      const catalog=await this.json('/office-assets/room-studies-v2/catalog.json') as {assets:(Asset&{file:string})[]};
+      const asset=catalog.assets.find(a=>a.key===key);
+      if(!asset||!/^public\/office-assets\/room-studies-v2\/[a-z-]+@2x\.png$/.test(asset.file))throw Error('선택한 시안 에셋이 없습니다: '+key);
+      const url=publicAssetUrl(asset.file),image=await this.cached(this.images,url,()=>this.dependencies.image(url));
+      if(image.naturalWidth!==asset.frame[0]/2||image.naturalHeight!==asset.frame[1]/2)throw Error('이미지 크기 불일치');
+      return{asset,image,crop:{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight},resolution:'2x',pivot:[asset.pivot[0]/2,asset.pivot[1]/2]};
+    }
     const [assets, index] = await Promise.all([this.catalog(), this.json(this.root + '/atlas-index.json') as Promise<Index>]);
     const asset = assets.find(a => a.key === key), entry = index.assets?.[key]?.[resolution];
     if (!asset || !entry) throw Error('선택한 에셋이 없습니다: ' + key);
@@ -78,6 +86,10 @@ export class OfficeAssets {
   async retain(keys:string[],resolution:Resolution){
     const index=await this.json(this.root+'/atlas-index.json') as Index;
     const keep=new Set(keys.map(key=>index.assets[key]?.[resolution]?.image).filter((p):p is string=>!!p).map(publicAssetUrl));
+    if(keys.some(key=>key.startsWith('study/'))){
+      const catalog=await this.json('/office-assets/room-studies-v2/catalog.json') as {assets:(Asset&{file:string})[]};
+      for(const asset of catalog.assets)if(keys.includes(asset.key))keep.add(publicAssetUrl(asset.file));
+    }
     if(this.root==='/office-assets/full-v3')for(const url of this.images.keys())if(!keep.has(url))this.images.delete(url);
   }
 }
