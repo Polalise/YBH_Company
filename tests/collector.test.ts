@@ -32,6 +32,20 @@ test('a discovery failure clears the previous poll retry error and recovery cons
   discover.mock.restore();await collector.poll();assert.equal(collector.snapshot().observer.error,undefined);assert.equal(collector.snapshot().sessions[0].phase,'returned');assert.equal(store.seq,2);
 });
 
+test('an aligned bounded tail restores its first complete event into a fresh snapshot and survives restart',async t=>{
+  const {collector,config,file,row,root,home}=await stabilityFixture(t);
+  const returned=row('task_complete',2);await appendFile(file,returned);config.observer.maxInitialBytes=Buffer.byteLength(returned);
+  const db=path.join(root,'bounded.sqlite');let store=new Store(db);
+  try{
+    const restored=new Collector(config,store,()=>{},home,path.join(root,'claude'));await restored.poll();
+    const snapshot=restored.snapshot();assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.parseErrors,0);
+    assert.equal(snapshot.sessions[0].phase,'returned');assert.equal(snapshot.events.length,1);assert.equal(snapshot.events[0].kind,'turn.returned');assert.equal(snapshot.events[0].evidence.historical,true);
+    const seq=store.seq;await restored.stop();store.close();store=new Store(db);
+    const restarted=new Collector(config,store,()=>{},home,path.join(root,'claude'));await restarted.poll();
+    assert.equal(restarted.snapshot().sessions[0].phase,'returned');assert.equal(store.seq,seq);await restarted.stop();
+  }finally{await collector.stop();store.close();}
+});
+
 test('a persistent row constraint is skipped after bounded retries, later records continue and logs exclude record content',async t=>{
   const logged=t.mock.method(console,'error',()=>{}),{collector,store,file,row}=await stabilityFixture(t);
   // A real SQLite trigger produces extended SQLITE_CONSTRAINT_TRIGGER, rather than an exception message heuristic.

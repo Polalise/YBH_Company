@@ -51,6 +51,24 @@ test('retry after a bounded start does not skip the rewound line, and malformed 
   assert.deepEqual(r.delivered.map(d=>d.n),[2,3,4]);assert.equal(r.errors(),1);assert.ok(r.delivered.every(d=>d.historical));
 }));
 
+test('a bounded window retains a complete first line and skips only an incomplete prefix',async()=>withDir(async dir=>{
+  const file=path.join(dir,'events.jsonl'),rows=[JSON.stringify({text:'한글🐱'})+'\r\n',line(2),line(3)];
+  const content=Buffer.from(rows.join('')),boundary=Buffer.byteLength(rows[0]);await writeFile(file,content);
+  for(const start of [boundary,boundary-1,Buffer.from(rows[0]).indexOf(Buffer.from('한'))+1]){
+    const r=recorder([]),t=new JsonlTailer(file,content.length-start,r.onRecord,r.onError);
+    await t.poll();assert.deepEqual(r.delivered,[{n:2,offset:boundary,historical:true},{n:3,offset:boundary+Buffer.byteLength(rows[1]),historical:true}],`window byte ${start}`);
+    assert.equal(r.errors(),0);await t.poll();assert.equal(r.delivered.length,2);
+  }
+}));
+
+test('an aligned initial window keeps split UTF-8 records and retries the first complete record',async()=>withDir(async dir=>{
+  const file=path.join(dir,'events.jsonl'),prefix=line(1),record=Buffer.from(JSON.stringify({n:2,text:'한글🐱'})+'\n');
+  const split=record.indexOf(Buffer.from('한'))+1;await writeFile(file,Buffer.concat([Buffer.from(prefix),record.subarray(0,split)]));
+  const r=recorder([2]),t=new JsonlTailer(file,split,r.onRecord,r.onError);await t.poll();assert.equal(r.delivered.length,0);
+  await appendFile(file,record.subarray(split));await assert.rejects(t.poll(),RecordHandlerError);
+  await t.poll();assert.deepEqual(r.delivered,[{n:2,offset:Buffer.byteLength(prefix),historical:true}]);assert.equal(r.errors(),0);
+}));
+
 test('a failing reset handler leaves the tailer unchanged so the replacement is detected and reset again next poll',async()=>withDir(async dir=>{
   const file=path.join(dir,'events.jsonl');await writeFile(file,line(1)+line(2));
   let failures=1,resets=0;const r=recorder([]);
