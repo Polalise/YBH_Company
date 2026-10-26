@@ -23,6 +23,18 @@ function recorder(failOnce:number[]){
   return {delivered,onRecord,onError:()=>{errors++;},errors:()=>errors};
 }
 
+test('an asynchronous handler rejection rewinds and retries before later records are delivered',async()=>withDir(async dir=>{
+  const file=path.join(dir,'async.jsonl'),rows=[line(1),line(2),line(3)],delivered:number[]=[];await writeFile(file,rows.join(''));let fail=true,errors=0;
+  const tailer=new JsonlTailer(file,10000,async record=>{
+    await new Promise<void>(resolve=>setImmediate(resolve));const n=(record as {n:number}).n;
+    if(n===2&&fail){fail=false;throw new Error('asynchronous storage failure');}delivered.push(n);
+  },()=>{errors++;});
+  await assert.rejects(tailer.poll(),(error:unknown)=>{assert.ok(error instanceof RecordHandlerError);assert.equal(error.offset,Buffer.byteLength(rows[0]));assert.match(String(error.cause),/asynchronous storage failure/);return true;});
+  assert.deepEqual(delivered,[1]);assert.equal(tailer.offset,Buffer.byteLength(rows[0]));assert.equal(errors,0);
+  await tailer.poll();assert.deepEqual(delivered,[1,2,3]);assert.equal(tailer.offset,Buffer.byteLength(rows.join('')));assert.equal(errors,0);
+  await tailer.poll();assert.deepEqual(delivered,[1,2,3]);
+}));
+
 test('metadata windows return only complete original records at every UTF-8 byte boundary',async()=>withDir(async dir=>{
   const rows=[JSON.stringify({text:'한글🐱'})+'\r\n',JSON.stringify({text:'é'})+'\n','{}\n'],content=Buffer.from(rows.join('')+'{"pending":"미완성');
   let cursor=0;const records=rows.map(text=>{const start=cursor;cursor+=Buffer.byteLength(text);return {text,start,end:cursor};});

@@ -198,6 +198,38 @@ test('Claude multi-event projection replay skips its saved prefix when a later e
   assert.ok(!JSON.stringify(collector.snapshot()).includes('PRIVATE_'));
 });
 
+test('a multi-event Claude record yields committed progress and I/O while stop waits for its whole record',async t=>{
+  const {root,checkout,collector:previous,store,config,home}=await stabilityFixture(t);await previous.stop();
+  const dir=path.join(root,'claude','projects','fixture');await mkdir(dir,{recursive:true});
+  const common={cwd:checkout,sessionId:'batch',timestamp:'2026-10-20T00:00:02Z'};
+  await writeFile(path.join(dir,'batch.jsonl'),JSON.stringify({...common,type:'user',message:{content:'Synthetic request'}})+'\n'+JSON.stringify({...common,type:'assistant',message:{stop_reason:'tool_use',content:Array.from({length:80},(_,i)=>({type:'tool_use',name:'Read',id:`tool-${i}`,input:{file_path:'README.md'}}))}})+'\n');
+  const append=store.append.bind(store);let writes=0,ioAt=0,inTransaction=true,stopped=false,stopping:Promise<void>|undefined;
+  t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{const seq=append(...args);if(args[0].sessionId==='claude:batch'&&args[0].kind==='tool.started'){writes++;if(writes===1)setImmediate(()=>{ioAt=writes;inTransaction=store.db.isTransaction;});const until=performance.now()+16;while(performance.now()<until){/* Bounded per-write cost after its transaction has committed. */}}return seq;});
+  const frames:{tools:number;clock?:string;force?:boolean}[]=[];let collector:Collector;
+  collector=new Collector(config,store,force=>{const snapshot=collector.snapshot(),tools=Object.keys(snapshot.sessions.find(s=>s.id==='claude:batch')?.activeTools||{}).length;frames.push({tools,clock:snapshot.observer.lastPollAt,force});if(tools>0&&tools<80&&!stopping)stopping=collector.stop().then(()=>{stopped=true;});},home,path.join(root,'claude'));
+  try{await collector.poll();await new Promise<void>(resolve=>setImmediate(resolve));
+    assert.ok(ioAt>0&&ioAt<80,`Queued I/O ran only after ${ioAt} of 80 writes`);assert.equal(inTransaction,false);
+    const partial=frames.filter(f=>f.tools>0&&f.tools<80);assert.ok(partial.length>0);assert.ok(partial.every(f=>f.clock===undefined));
+    assert.equal(frames.at(-1)?.tools,80);assert.ok(frames.at(-1)?.clock);assert.equal(frames.at(-1)?.force,true);
+    await stopping;assert.equal(stopped,true);assert.equal(writes,80);assert.equal(store.seq,82);assert.equal(collector.snapshot().observer.parseErrors,0);
+  }finally{await collector.stop();}
+});
+
+test('storage failure after yielding inside a Claude record retries its committed prefix without duplicate events',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,checkout,collector,store,config}=await stabilityFixture(t);const dir=path.join(root,'claude','projects','fixture');await mkdir(dir,{recursive:true});
+  const common={cwd:checkout,sessionId:'yield-retry',timestamp:'2026-10-20T00:00:02Z'};
+  await writeFile(path.join(dir,'retry.jsonl'),JSON.stringify({...common,type:'user',message:{content:'Synthetic request'}})+'\n'+JSON.stringify({...common,type:'assistant',message:{stop_reason:'tool_use',content:Array.from({length:20},(_,i)=>({type:'tool_use',name:'Read',id:`tool-${i}`,input:{file_path:'README.md'}}))}})+'\n');config.observer.discoveryMs=-1;
+  const append=store.append.bind(store);let fail=true,yielded=false,yieldedBeforeFailure=false;
+  t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{if(args[0].sessionId==='claude:yield-retry'&&args[0].kind==='tool.started'){
+    if(args[0].toolId==='tool-0'&&!yielded)setImmediate(()=>{yielded=true;});if(args[0].toolId==='tool-10'&&fail){fail=false;yieldedBeforeFailure=yielded;throw Object.assign(new Error('temporary lock'),{errcode:5});}
+    const seq=append(...args),until=performance.now()+2;while(performance.now()<until){/* Committed per-event fixture cost. */}return seq;}return append(...args);});
+  await collector.poll();assert.equal(yieldedBeforeFailure,true);assert.equal(collector.snapshot().observer.status,'error');assert.equal(collector.snapshot().observer.parseErrors,0);assert.equal(Object.keys(collector.sessions.get('claude:yield-retry')!.activeTools).length,10);const failedSeq=store.seq;
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.equal(Object.keys(collector.sessions.get('claude:yield-retry')!.activeTools).length,20);
+  // INSERT OR IGNORE can consume AUTOINCREMENT numbers without adding rows.
+  // Assert unique evidence, rather than treating sequence gaps as duplicates.
+  const rows=store.after(0),tools=rows.filter(e=>e.sessionId==='claude:yield-retry'&&e.kind==='tool.started');assert.equal(rows.length,22);assert.equal(tools.length,20);assert.equal(new Set(tools.map(e=>e.key)).size,20);assert.ok(store.seq>failedSeq);
+});
+
 test('a failed replay completion keeps its durable marker and retries without reducing saved events again',async t=>{
   t.mock.method(console,'error',()=>{});const {collector,store,file,row,meta}=await stabilityFixture(t);
   await appendFile(file,row('task_complete',2));await collector.poll();const seq=store.seq;
