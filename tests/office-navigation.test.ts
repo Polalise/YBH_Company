@@ -5,7 +5,7 @@ import {OfficeNavigation,findPath} from '../src/office/navigation.ts';
 import {roomsForView,roomId} from '../src/rooms.ts';
 import {sceneSessions} from '../src/office/runtime.ts';
 import type {Session} from '../shared/contracts.ts';
-import {roomCapacity} from '../src/office/layout.ts';
+import {roomCapacity,layoutFor} from '../src/office/layout.ts';
 test('all twelve rooms retain identity and dimensions in purpose and focused views; empty lounges require no inference',()=>{
   const all=roomsForView('all');assert.equal(all.length,12);
   for(const id of floorRoomIds){const a=all.find(r=>r.id===id)!,focus=roomsForView(id)[0];assert.deepEqual({width:a.width,height:a.height},{width:focus.width,height:focus.height});assert.deepEqual({x:focus.x,y:focus.y},{x:0,y:0});}
@@ -43,6 +43,17 @@ test('24 simultaneous room changes use safe final placement rather than unapprov
   const agents=[...n.agents.values()];assert.equal(agents.length,24);
   for(const a of agents){assert.deepEqual({x:a.x,y:a.y},a.goal);assert.ok(!a.route.length&&!a.via.length);assert.ok(walkable(a));}
   for(let i=0;i<agents.length;i++)for(let j=i+1;j<agents.length;j++)assert.ok(Math.hypot(agents[i].x-agents[j].x,agents[i].y-agents[j].y)>=.38);
+});
+
+test('authored batches settle before later one/two-person trips and include existing movers in the budget',()=>{
+  const nav=new OfficeNavigation(layoutFor('all')),rooms=['reading','editing','input','planning','searching','executing'];
+  const before=Array.from({length:24},(_,i)=>({id:String(i),room:rooms[Math.floor(i/4)]})),after=before.map((d,i)=>({...d,room:rooms[(Math.floor(i/4)+1)%6]}));nav.sync(before);nav.sync(after);
+  const settled=()=>{assert.equal(nav.agents.size,24);for(const a of nav.agents.values()){assert.deepEqual({x:a.x,y:a.y},a.goal);assert.equal(a.route.length,0);assert.equal(a.via.length,0);assert.equal(a.blocked,false);}};settled();
+  const reservations=new Map([...nav.agents].map(([id,a])=>[id,a.slot]));nav.sync(after.slice().reverse());settled();assert.deepEqual(new Map([...nav.agents].map(([id,a])=>[id,a.slot])),reservations);
+  const two=after.map(d=>['0','1'].includes(d.id)?{...d,room:'executing'}:d);nav.sync(two);for(const id of ['0','1'])assert.ok(nav.agents.get(id)!.route.length>0,'two trips must still plan paths');
+  // Two old trips plus one new trip exceed the same global animation budget.
+  const three=two.map(d=>d.id==='8'?{...d,room:'editing'}:d);nav.sync(three);settled();assert.equal(nav.step(.04),false);
+  const one=three.map(d=>d.id==='8'?{...d,room:'planning'}:d);nav.sync(one);assert.ok(nav.agents.get('8')!.route.length>0,'a subsequent small update must not inherit the crowd shortcut');nav.step(0,true);settled();
 });
 test('destination changes between grid points abandon the old route and reach the new reservation',()=>{
   const n=new OfficeNavigation();n.sync([{id:'a',room:'reading'}]);n.sync([{id:'a',room:'editing'}]);

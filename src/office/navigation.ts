@@ -65,18 +65,23 @@ export class OfficeNavigation{
     // Keep reservations when data order changes. Release a changed room before reallocating.
     const retained=new Map<string,Set<number>>();
     for(const d of destinations){const a=this.agents.get(d.id);if(a?.room===d.room){const used=retained.get(d.room)||new Set();used.add(a.slot);retained.set(d.room,used);}}
+    const reroute:Agent[]=[];
     for(const d of [...destinations].sort((a,b)=>a.id.localeCompare(b.id))){
       let a=this.agents.get(d.id);if(a?.room===d.room)continue;
       const used=retained.get(d.room)||new Set<number>(),places=this.layout?stationsFor(d.room):standingSlots,slot=places.findIndex((_,i)=>!used.has(i));if(slot<0){this.agents.delete(d.id);continue;}used.add(slot);retained.set(d.room,used);
       const r=placement(this.layout,d.room),local=this.layout?stationsFor(d.room)[slot]:roomSlots(d.room)[slot],goal=d.room==='neutral'?{x:r.x,y:r.y+slot*.5}:{x:r.x+local.x,y:r.y+local.y};
       if(!a){a={...goal,id:d.id,room:d.room,slot,goal,route:[],blocked:false,retryAfter:0,via:[],facing:'se'};this.agents.set(d.id,a);}
-      else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=this.layout?[]:[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=findPath(a,a.via[0]||goal,[],this.layout)||[];a.blocked=!a.route.length;a.retryAfter=0;}
+      else{const exit=a.room==='neutral'?[]:[{x:Math.round(a.x/STEP)*STEP,y:roomPosition(a.room).y+4.25}];a.room=d.room;a.slot=slot;a.goal=goal;a.via=this.layout?[]:[...exit,...(d.room==='neutral'?[]:[{x:goal.x,y:r.y+3.75}])];a.route=[];a.blocked=false;a.retryAfter=0;reroute.push(a);}
     }
     // Crowded cooperative walking is not approved. Large observation updates use
     // direct final placement instead of enabling the unpassed crowd simulation.
     if([...this.agents.values()].filter(a=>Math.hypot(a.x-a.goal.x,a.y-a.goal.y)>.001).length>MAX_ANIMATED_MOVES){
       for(const a of this.agents.values()){a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;}
+      return;
     }
+    // Plan only trips that will actually animate. Large batches have already
+    // reached their final placement, so constructing their routes is wasted work.
+    for(const a of reroute){a.route=findPath(a,a.via[0]||a.goal,[],this.layout)||[];a.blocked=!a.route.length;}
   }
   step(seconds:number,reduced=false,contactHolds:ReadonlySet<string>=new Set()){
     this.clock+=Math.max(0,Math.min(seconds,.04));let replanned=false;
