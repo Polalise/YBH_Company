@@ -17,6 +17,29 @@ function tight(ctx:CanvasRenderingContext2D,s:Sprite,rect:Rect){
   const d=s.resolution==='1x'?4:2,b=s.asset.bounds;
   ctx.drawImage(s.image,s.crop.x+b.left/d,s.crop.y+b.top/d,b.width/d,b.height/d,rect.x,rect.y,rect.width,rect.height);
 }
+// Measured contacts in the normalized 1536x1024 search-room assembly.
+// These follow its pivot/scale, rather than adding a detached room-wide shadow.
+const searchContacts=[
+  {x:330,y:618,rx:132,ry:18,angle:-.45}, // kiosk plinth
+  {x:509,y:620,rx:17,ry:8,angle:0}, // chair foot
+  {x:605,y:370,rx:35,ry:10,angle:0}, // rear floor planter
+  {x:805,y:382,rx:23,ry:9,angle:0},
+  {x:1050,y:470,rx:65,ry:13,angle:.4},
+  {x:1308,y:561,rx:27,ry:10,angle:0}, // shelf base
+  {x:649,y:787,rx:23,ry:10,angle:0},
+  {x:860,y:892,rx:24,ry:10,angle:0},
+  {x:1253,y:747,rx:22,ry:9,angle:0}, // desk feet
+];
+function searchGrounding(ctx:CanvasRenderingContext2D,s:Sprite,at:Point,unit:number){
+  ctx.save();ctx.translate(at.x,at.y);ctx.scale(unit/256,unit/256);
+  for(const contact of searchContacts){
+    ctx.save();ctx.translate(contact.x-s.asset.pivot[0],contact.y-s.asset.pivot[1]);ctx.rotate(contact.angle);ctx.scale(contact.rx,contact.ry);
+    const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+    shade.addColorStop(0,'#8b64384d');shade.addColorStop(.45,'#8b64382b');shade.addColorStop(1,'#8b643800');
+    ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  ctx.restore();
+}
 // Production-safe standing layout. No unapproved seating mask is used here.
 export function drawLibraryRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:Point,unit:number):boolean{
   const jobs=rasterRoom(ctx,batch,origin,unit,'reading',0);if(!jobs)return false;
@@ -45,6 +68,8 @@ export function rasterRoom(ctx:CanvasRenderingContext2D,batch:AssetBatch,origin:
   if(room!=='reading'&&room!=='editing'){
     const assembly=batch.sprites.get(`rooms/${room}/assembly-v3`);if(!assembly)return null;
     const at=p(interactionSeat.x,interactionSeat.y);
+    // Ground contacts belong on the floor, before furniture and actor depth jobs.
+    if(room==='searching')searchGrounding(ctx,assembly,at,unit);
     // Sort the intact transparent assembly before its occupant and after actors
     // in the rear corridor. Never repaint a strip through a seated body.
     jobs.push({depth:depthOffset+interactionSeat.x+interactionSeat.y-.01,draw:()=>{drawSprite(ctx,assembly,at,unit);}});
