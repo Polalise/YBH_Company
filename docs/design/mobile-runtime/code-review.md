@@ -1,5 +1,13 @@
 # 모바일 production UI 독립 코드 검토
 
+## 2026-10-27 desktop Activity 대칭 보존 변경의 한정 재검토
+
+`src/App.tsx`의 추가 diff만 검토했다. 초기 viewport에 맞춘 `desktopVisited`와 방문 effect를 추가하고, 기존 desktop 조건 렌더를 반대 mode의 두 번째 Activity로 감싼 변경이다. 한번 방문한 desktop 트리는 mobile 구간에서 hidden으로 유지되고, 복귀 시 동일한 React 위치의 트리가 visible로 돌아오므로 viewport 전환만으로 TaskBoard state/DOM 초안을 unmount하는 원인을 제거했다. 처음부터 mobile인 경우 미방문 desktop은 생성하지 않는다.
+
+이 한정 범위에서 새 실질 코드 문제를 찾지 못했다. shared snapshot/SSE 및 recovery state는 두 Activity 바깥 App에 그대로 하나만 존재하고, 숨겨지는 desktop 자식의 effect cleanup 경계도 Activity에 포함된다. desktop/mobile ID prefix 분리와 desktop 범위로 한정한 상세 focus selector는 그대로 유지된다. 변경에서 POST나 자동 저장 호출을 추가하지 않았다.
+
+기존 코드의 desktop→mobile→desktop 초안 유실은 `output/mobile-runtime/desktop-draft-before.txt`의 재현 오류를 확인했다. 추가된 `verify-mobile-desktop-draft.js`는 한글 초안 복원, 자동 저장 없음, hidden desktop canvas draw 정지, 중복 ID 없음, desktop 상세 focus 및 단일 SSE를 검사한다. 새 빌드 뒤 실행 예정인 probe의 결과를 이 정적 재검토에서 미리 통과로 판정하지 않는다. 코드 수정은 하지 않았으며 이 검토는 보안·실제 휴대폰 기기 인증이 아니다.
+
 ## 2026-10-27 Activity 초안 보존 변경의 한정 재검토
 
 대상은 `src/App.tsx`의 Activity 도입 diff와 해당 선택/포커스 호출 경로뿐이다. 모바일 트리를 한번 방문한 뒤 `Activity mode="hidden"`으로 유지하는 구조는 모바일 state/DOM 초안을 보존하며, snapshot/SSE effect는 Activity 바깥 App에 하나만 유지된다. 기존 자식 effect의 cleanup을 Activity 숨김 수명에 맡기는 구성 자체에는 이번 변경 범위에서 별도 확정 문제를 찾지 못했다. 자동 POST를 새로 호출하는 코드도 없다. 아래 1건은 후속 소스 재확인에서 해결로 판정했다.

@@ -185,3 +185,5 @@ Reuse the existing TaskBoard contract and server writes. Local task edits are ma
 Not canonized: unresolved production seating/full-floor/real-device limitations; small metadata sizes and inherited system-font fallbacks are implementation context rather than a new display or body-text standard.
 
 추가 구현 계약: App은 한번 방문한 모바일 트리를 React Activity hidden 상태로 보존한다. 모바일→데스크톱→모바일 경계에서도 미저장 작업 입력을 유지하며 숨겨진 효과를 정리한다. 페이지 새로고침 보존이나 초안 자동 저장은 제공하지 않는다. 장면 이름/장소 라벨은 최대 확대에서도 가로22..78%와 세로 하단48px 제한(별도60px 줌 제어 영역) 안에 남겨 가림을 막는다. 모바일 작업 보드 primary button은 #225d45 배경에 #fff 글자를 쓴다.
+
+대칭 전환 보존: 데스크톱에서 시작한 미저장 한글 초안도 desktopVisited와 React Activity로 desktop→mobile→desktop 전환 후 유지한다. 각 화면의 초안은 독립적이며 서버 자동 저장이나 화면간 초안 병합은 하지 않는다. 숨겨진 desktop Office 효과를 정리하고 다시 표시할 때 재시작한다.

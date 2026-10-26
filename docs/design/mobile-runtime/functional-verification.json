@@ -7,6 +7,6 @@
     "Mobile manual board: draft survives tabs and desktop/mobile boundary without autosave; actual POST/GET/SSE with in-memory store; primary button contrast"
   ],
   "errors": [],
-  "canvasDrawsPer2Seconds": 7,
+  "canvasDrawsPer2Seconds": 6,
   "scope": "Built production App and real HTTP/SSE/board handlers with explicitly synthetic records; no production collector/DB or physical-phone FPS claim"
 }
