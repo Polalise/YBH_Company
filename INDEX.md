@@ -101,6 +101,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+방별 시안의 최신 수정본은 [독립 가구·착석·접근 경로 v2](docs/design/room-studies-v2/README.md) → `scripts/room-studies-v2-layout.ts`·`room-studies-v2-scene.ts` → `tests/room-studies.test.ts`·`scripts/verify-room-studies-v2.mjs` 순으로 확인한다. 새 에셋 5종과 12개 방의 36장, 38개 작업점 제안이다. 선언된 점유 영역의 경로 검사와 실제 앱의 물리/예약 통합을 구분한다.
+
 2026-10-26 실제 에셋 기반 방별 재설계 시안은 [12개 방 배치 시안](docs/design/room-studies/README.md) → `docs/design/room-studies/layout.json` → `scripts/room-studies-scene.ts`·`scripts/render-room-studies.mjs` 순으로 확인한다. 배포 PNG 28종을 합성한 가구/직원 비교 24장이며 현재 앱의 방 좌표·좌석·충돌·이동 계약을 변경하지 않는다.
 
 2026-10-26 전체 층 시안 구현은 [연결형 전체 층](docs/design/CONNECTED_FLOOR.md) → `src/office/floor-plan.ts`·`layout.ts`·`architecture.ts` → `Office.tsx`·`sprites.ts` 순으로 확인한다. #53 공통 API와 서버실/검증 평면을 먼저 조율·통합했다. 경로/가림은 `tests/floor-layout.test.ts`·`tests/scene-compositing.test.ts`, 격리 App 검사는 `scripts/verify-connected-floor.js`를 따른다. 원본 후보의 생성 완료와 실제 등록 결과를 구분한다.
