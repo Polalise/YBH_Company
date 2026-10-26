@@ -145,6 +145,22 @@ test('projection changes broadcast even when event seq and activity time are unc
   broadcast();assert.equal(chunks.length,3);
 });
 
+test('broadcast avoids snapshot queries when no subscribers are present',()=>{
+  let snapshots=0;const clients=new Set<http.ServerResponse>(),chunks:string[]=[];
+  const broadcast=createBroadcast(()=>{snapshots++;return fixture;},clients);broadcast();assert.equal(snapshots,0);
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  clients.add(client);broadcast();assert.equal(snapshots,1);assert.equal(chunks.length,1);
+  clients.delete(client);broadcast();assert.equal(snapshots,1);
+});
+
+test('a completed long poll can publish its clock after an otherwise identical partial snapshot',t=>{
+  t.mock.method(Date,'now',()=>1793010000000);let current:Snapshot={...fixture,observer:{...fixture.observer,lastPollAt:'2026-10-26T00:00:00Z'}};const chunks:string[]=[];
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,lastPollAt:'2026-10-26T00:00:01Z'}};broadcast();assert.equal(chunks.length,1,'ordinary unchanged polls remain coalesced');
+  broadcast(true);assert.equal(chunks.length,2);assert.match(chunks[1],/2026-10-26T00:00:01Z/);broadcast();assert.equal(chunks.length,2);
+});
+
 test('broadcast survives a failing snapshot and still writes to clients afterwards',t=>{
   const logged=t.mock.method(console,'error',()=>{});let fail=true;const chunks:string[]=[];
   const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;

@@ -1,8 +1,9 @@
 import { test,type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp,mkdir,writeFile,appendFile,rm } from 'node:fs/promises';
+import { mkdtemp,mkdir,writeFile,appendFile,utimes,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {performance} from 'node:perf_hooks';
 import { Collector,RECORD_FAILURE_LIMIT } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import { normalize } from '../server/normalize.ts';
@@ -324,6 +325,42 @@ test('Claude records whose normalizing or reducing throws are skipped as parse e
     assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry').length,0);
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
+test('long polls publish throttled committed progress without advancing the completion clock or losing records to a listener failure',async t=>{
+  const logged=t.mock.method(console,'error',()=>{}),{root,home,file,meta,row,config}=await stabilityFixture(t);
+  await writeFile(file,meta+Array.from({length:50},(_,i)=>row('task_started',i+1)).join(''));
+  const store=new Store(':memory:');let collector:Collector,failed=false,stopDone=false,stopping:Promise<void>|undefined;
+  const append=store.append.bind(store);
+  t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{const seq=append(...args);const until=performance.now()+24;while(performance.now()<until){/* Bounded per-record work to exercise I/O slices. */}return seq;});
+  const frames:{seq:number;completedAt?:string;status:string;at:number;force?:boolean}[]=[];
+  collector=new Collector(config,store,force=>{const at=performance.now(),snap=collector.snapshot();assert.equal(stopDone,false);frames.push({seq:snap.lastSeq,completedAt:snap.observer.lastPollAt,status:snap.observer.status,at,force});if(snap.lastSeq>0&&snap.lastSeq<50&&!failed){failed=true;stopping=collector.stop().then(()=>{stopDone=true;});throw new Error('listener failure');}},home,path.join(root,'claude'));
+  try{
+    await collector.poll();const progress=frames.filter(f=>f.seq>0&&f.seq<50);assert.ok(progress.length>0,'No committed progress was published before the final record');
+    assert.ok(progress.every(f=>f.completedAt===undefined));for(let i=1;i<progress.length;i++)assert.ok(progress[i].at-progress[i-1].at>=1000);
+    assert.equal(frames.at(-1)?.seq,50);assert.ok(frames.at(-1)?.completedAt);assert.equal(frames.at(-1)?.status,'watching');assert.equal(frames.at(-1)?.force,true);assert.equal(store.seq,50);assert.equal(collector.snapshot().observer.parseErrors,0);
+    assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] change listener failed').length,1);
+    await stopping;assert.equal(stopDone,true);const count=frames.length;await collector.poll();assert.equal(frames.length,count,'stopped collectors cannot publish another poll');
+  }finally{await collector.stop();store.close();}
+});
+
+test('a known source storage failure is included in partial frames from later sources',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,home,file,row,config,store}=await stabilityFixture(t);
+  await appendFile(file,row('task_complete',2));const other=path.join(path.dirname(file),'rollout-other.jsonl');
+  const otherMeta=JSON.stringify({type:'session_meta',payload:{id:'other',cwd:config.projects[0].root,timestamp:'2026-10-20T00:00:00Z'}})+'\n';
+  await writeFile(other,otherMeta+Array.from({length:50},(_,i)=>row('task_started',i+1)).join(''));config.observer.discoveryMs=-1;
+  // Discovery orders session groups by mtime. Exercise failure before progress
+  // deterministically, independently of filesystem timestamp resolution.
+  await utimes(file,new Date('2026-10-27T00:00:00Z'),new Date('2026-10-27T00:00:00Z'));
+  await utimes(other,new Date('2026-10-26T00:00:00Z'),new Date('2026-10-26T00:00:00Z'));
+  const append=store.append.bind(store);let locked=true;
+  t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{if(args[0].sessionId==='s'&&args[0].kind==='turn.returned'&&locked)throw Object.assign(new Error('temporary lock'),{errcode:5});const seq=append(...args);if(args[0].sessionId==='other'){const until=performance.now()+24;while(performance.now()<until){/* Exercise a long second source. */}}return seq;});
+  const frames:{seq:number;status:string;error?:string}[]=[];let collector:Collector;
+  collector=new Collector(config,store,()=>{const snap=collector.snapshot();frames.push({seq:snap.lastSeq,status:snap.observer.status,error:snap.observer.error});},home,path.join(root,'claude'));
+  try{
+    await collector.poll();const partial=frames.filter(f=>f.seq>1&&f.seq<51);assert.ok(partial.length>0);assert.ok(partial.every(f=>f.status==='error'&&f.error?.includes('일부 기록을 저장')));
+    assert.equal(collector.snapshot().observer.status,'error');locked=false;await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.equal(collector.sessions.get('s')?.phase,'returned');
+  }finally{await collector.stop();}
+});
+
 test('a throwing change listener never rejects a poll, and stop waits for the in-flight poll before the store may close',async t=>{
   const logged=t.mock.method(console,'error',()=>{});
   const root=await mkdtemp(path.join(tmpdir(),'office-lifecycle-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
