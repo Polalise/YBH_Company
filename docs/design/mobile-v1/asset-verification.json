@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "catalogFiles": 160,
+  "characterFrames": 64,
+  "characterResolutionFiles": 128,
+  "selectedSourceImages": 16,
+  "transferUpperBoundMiB": 7.98,
+  "decodedUpperBoundMiB": 31,
+  "sourceHashChecks": true,
+  "outputHashChecks": true,
+  "normalizedFrameClipping": false,
+  "walkFramesDistinct": true,
+  "scope": "File structure/alpha/hash checks; full production seating, crowd navigation, real phone performance not certified"
+}

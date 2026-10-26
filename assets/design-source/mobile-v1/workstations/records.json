@@ -1,0 +1,163 @@
+[
+  {
+    "kind": "workstation-layer-atlas-candidate",
+    "referenceFiles": [
+      "../references/compact.png",
+      "../references/detail.png"
+    ],
+    "panelLayout": "2x1",
+    "runtimeReady": false,
+    "alpha": "Native Format32bppArgb with genuine transparent pixels; sampled alpha includes many partially transparent object pixels; no masks or alpha edits applied.",
+    "id": "asset-station-reading",
+    "room": "reading",
+    "source": "reading-layers.png",
+    "promptFile": "reading-prompt.txt",
+    "dimensions": {
+      "width": 1254,
+      "height": 1254
+    },
+    "notes": [
+      "Requested 2048 square, native returned1254 square.",
+      "Left rear furniture crosses half-width split and includes lower front supports.",
+      "Right front occluder is sparse but has mismatched local anchor/scale; halves cannot be superposed at same origin without adjustment.",
+      "Preserved original candidate; not runtime-ready."
+    ]
+  },
+  {
+    "kind": "workstation-layer-atlas-candidate",
+    "referenceFiles": [
+      "../references/compact.png",
+      "../references/detail.png"
+    ],
+    "panelLayout": "2x1",
+    "runtimeReady": false,
+    "alpha": "Native Format32bppArgb with genuine transparent pixels; sampled alpha includes many partially transparent object pixels; no masks or alpha edits applied.",
+    "id": "asset-station-executing",
+    "room": "executing",
+    "source": "executing-layers.png",
+    "promptFile": "executing-prompt.txt",
+    "dimensions": {
+      "width": 1774,
+      "height": 887
+    },
+    "notes": [
+      "Requested 2048 square, native returned1774x887 landscape.",
+      "Left rear layer includes complete front apron and front supports instead of excluding them.",
+      "Monitor back faces camera, compatible with some seating angles but differs from approved screen-visible desk.",
+      "Right occluder position and span not registered to left; candidate only."
+    ]
+  },
+  {
+    "kind": "workstation-layer-atlas-candidate",
+    "referenceFiles": [
+      "../references/compact.png",
+      "../references/detail.png"
+    ],
+    "panelLayout": "2x1",
+    "runtimeReady": false,
+    "alpha": "Native Format32bppArgb with genuine transparent pixels; sampled alpha includes many partially transparent object pixels; no masks or alpha edits applied.",
+    "id": "asset-station-editing",
+    "room": "editing",
+    "source": "editing-layers.png",
+    "promptFile": "editing-prompt.txt",
+    "dimensions": {
+      "width": 1774,
+      "height": 887
+    },
+    "notes": [
+      "Requested 2048 square, native returned1774x887 landscape.",
+      "Best layer separation of three: rear desk tabletop/chair and standalone front apron/legs.",
+      "Left rear layer crosses halfway boundary so automatic equal split would clip the desk.",
+      "Right occluder shape/scale and local anchor do not exactly match tabletop front; candidate only."
+    ]
+  }
+,
+{
+    "id": "asset-station-reading-front",
+    "kind": "standalone-workstation-front",
+    "room": "reading",
+    "source": "reading-front.png",
+    "referenceFiles": [
+      "reading-layers.png",
+      "../references/compact.png"
+    ],
+    "promptFile": "reading-front-prompt.txt",
+    "panelLayout": "1x1",
+    "dimensions": {
+      "width": 1254,
+      "height": 1254
+    },
+    "runtimeReady": false,
+    "notes": [
+      "Native genuine transparent alpha; sampled object pixels predominantly alpha250..255; no alpha editing applied.",
+      "One coherent desk with open knee gap, no chair or body. Requires browser-calibrated scale/anchor and head-occlusion verification.",
+      "Single full desk replaces invalid paired atlas; not an automatically registered layer pair."
+    ]
+  },
+  {
+    "id": "asset-station-executing-front",
+    "kind": "standalone-workstation-front",
+    "room": "executing",
+    "source": "executing-front.png",
+    "referenceFiles": [
+      "executing-layers.png",
+      "../references/compact.png"
+    ],
+    "promptFile": "executing-front-prompt.txt",
+    "panelLayout": "1x1",
+    "dimensions": {
+      "width": 1254,
+      "height": 1254
+    },
+    "runtimeReady": false,
+    "notes": [
+      "Native genuine transparent alpha; sampled object pixels predominantly alpha250..255; no alpha editing applied.",
+      "One coherent desk with open knee gap, no chair or body. Requires browser-calibrated scale/anchor and head-occlusion verification.",
+      "Single full desk replaces invalid paired atlas; not an automatically registered layer pair."
+    ]
+  },
+  {
+    "id": "asset-station-editing-front",
+    "kind": "standalone-workstation-front",
+    "room": "editing",
+    "source": "editing-front.png",
+    "referenceFiles": [
+      "editing-layers.png",
+      "../references/compact.png"
+    ],
+    "promptFile": "editing-front-prompt.txt",
+    "panelLayout": "1x1",
+    "dimensions": {
+      "width": 1254,
+      "height": 1254
+    },
+    "runtimeReady": false,
+    "notes": [
+      "Native genuine transparent alpha; sampled object pixels predominantly alpha250..255; no alpha editing applied.",
+      "One coherent desk with open knee gap, no chair or body. Requires browser-calibrated scale/anchor and head-occlusion verification.",
+      "Single full desk replaces invalid paired atlas; not an automatically registered layer pair."
+    ]
+  },
+  {
+    "id": "asset-shared-chair",
+    "kind": "standalone-chair-rear",
+    "room": "shared",
+    "source": "shared-chair.png",
+    "referenceFiles": [
+      "reading-layers.png",
+      "../references/compact.png"
+    ],
+    "promptFile": "shared-chair-prompt.txt",
+    "panelLayout": "1x1",
+    "dimensions": {
+      "width": 1254,
+      "height": 1254
+    },
+    "runtimeReady": false,
+    "notes": [
+      "Green upholstered oak chair only; no desk/body/floor.",
+      "Native genuine alpha, sampled object pixels predominantly alpha250..255; no alpha manipulation.",
+      "Requires browser seating scale and pivot calibration behind sprite; arms are integrated into chair image."
+    ]
+  }
+]

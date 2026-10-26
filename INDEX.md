@@ -101,6 +101,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+2026-10-26 모바일 에셋 조합 검증은 [제작·검증 결과](docs/design/MOBILE_ASSETS.md) → `assets/design-source/mobile-v1/manifest.json`·`public/office-assets/mobile-v1/catalog.json` → `src/mobile-proof/` → `scripts/prepare-mobile-assets.mjs`·`verify-mobile-pack.mjs`·`verify-mobile-assets.js` 순으로 확인한다. 4종 직원·3작업실·별도 합성 데이터 화면이며 운영 UI 교체나 실제 휴대폰 연결 완료가 아니다.
+
 2026-10-26 전체 층 시안 구현은 [연결형 전체 층](docs/design/CONNECTED_FLOOR.md) → `src/office/floor-plan.ts`·`layout.ts`·`architecture.ts` → `Office.tsx`·`sprites.ts` 순으로 확인한다. #53 공통 API와 서버실/검증 평면을 먼저 조율·통합했다. 경로/가림은 `tests/floor-layout.test.ts`·`tests/scene-compositing.test.ts`, 격리 App 검사는 `scripts/verify-connected-floor.js`를 따른다. 원본 후보의 생성 완료와 실제 등록 결과를 구분한다.
 
 2026-10-26 연결형 플로어 추가 에셋은 [제작 기록](docs/design/FLOOR_ASSETS.md) → [밝은/어두운 배경 갤러리](docs/design/FLOOR_ASSET_GALLERY.html) → `assets/design-source/floor-v4/manifest.json` 순으로 확인한다. 별도 원본 13종이며 외곽 알파·이음매·좌석/충돌 보정 전 후보다. 현재 앱 반영·시안 평면 재현 완료로 해석하지 않는다. 재현/파일 검사는 `scripts/prepare-floor-assets.mjs`, `scripts/verify-floor-assets.mjs`를 따른다.

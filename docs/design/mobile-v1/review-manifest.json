@@ -1,0 +1,110 @@
+[
+  {
+    "id": "portrait/cat",
+    "title": "고양이 · 투명 초상화",
+    "src": "../../../public/office-assets/mobile-v1/portraits/cat-portrait.png",
+    "href": "../../../public/office-assets/mobile-v1/portraits/cat-portrait.png",
+    "prompt": "Source: assets/design-source/mobile-v1/characters/cat-portrait.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "portrait/rabbit",
+    "title": "토끼 · 투명 초상화",
+    "src": "../../../public/office-assets/mobile-v1/portraits/rabbit-portrait.png",
+    "href": "../../../public/office-assets/mobile-v1/portraits/rabbit-portrait.png",
+    "prompt": "Source: assets/design-source/mobile-v1/characters/rabbit-portrait.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "portrait/dog",
+    "title": "강아지 · 투명 초상화",
+    "src": "../../../public/office-assets/mobile-v1/portraits/dog-portrait.png",
+    "href": "../../../public/office-assets/mobile-v1/portraits/dog-portrait.png",
+    "prompt": "Source: assets/design-source/mobile-v1/characters/dog-portrait.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "portrait/bear",
+    "title": "곰 · 투명 초상화",
+    "src": "../../../public/office-assets/mobile-v1/portraits/bear-portrait.png",
+    "href": "../../../public/office-assets/mobile-v1/portraits/bear-portrait.png",
+    "prompt": "Source: assets/design-source/mobile-v1/characters/bear-portrait.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "background/reading",
+    "title": "자료실 · 장소 배경",
+    "src": "../../../public/office-assets/mobile-v1/backgrounds/reading.png",
+    "href": "../../../public/office-assets/mobile-v1/backgrounds/reading.png",
+    "prompt": "Source: assets/design-source/mobile-v1/backgrounds/reading-background.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "background/executing",
+    "title": "서버실 · 장소 배경",
+    "src": "../../../public/office-assets/mobile-v1/backgrounds/executing.png",
+    "href": "../../../public/office-assets/mobile-v1/backgrounds/executing.png",
+    "prompt": "Source: assets/design-source/mobile-v1/backgrounds/executing-background.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "background/editing",
+    "title": "개발실 · 장소 배경",
+    "src": "../../../public/office-assets/mobile-v1/backgrounds/editing.png",
+    "href": "../../../public/office-assets/mobile-v1/backgrounds/editing.png",
+    "prompt": "Source: assets/design-source/mobile-v1/backgrounds/editing-background.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "background/unknown",
+    "title": "위치 미확인 · 장소 배경",
+    "src": "../../../public/office-assets/mobile-v1/backgrounds/unknown.png",
+    "href": "../../../public/office-assets/mobile-v1/backgrounds/unknown.png",
+    "prompt": "Source: assets/design-source/mobile-v1/backgrounds/unknown-background.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "workstation/reading/front",
+    "title": "자료실 · 전경 작업대",
+    "src": "../../../public/office-assets/mobile-v1/workstations/reading-front.png",
+    "href": "../../../public/office-assets/mobile-v1/workstations/reading-front.png",
+    "prompt": "Source: assets/design-source/mobile-v1/workstations/reading-front.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "workstation/executing/front",
+    "title": "서버실 · 전경 작업대",
+    "src": "../../../public/office-assets/mobile-v1/workstations/executing-front.png",
+    "href": "../../../public/office-assets/mobile-v1/workstations/executing-front.png",
+    "prompt": "Source: assets/design-source/mobile-v1/workstations/executing-front.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "workstation/editing/front",
+    "title": "개발실 · 전경 작업대",
+    "src": "../../../public/office-assets/mobile-v1/workstations/editing-front.png",
+    "href": "../../../public/office-assets/mobile-v1/workstations/editing-front.png",
+    "prompt": "Source: assets/design-source/mobile-v1/workstations/editing-front.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "workstation/shared/rear",
+    "title": "공통 의자 · 후경",
+    "src": "../../../public/office-assets/mobile-v1/workstations/shared-chair.png",
+    "href": "../../../public/office-assets/mobile-v1/workstations/shared-chair.png",
+    "prompt": "Source: assets/design-source/mobile-v1/workstations/shared-chair.png. 자세한 프롬프트는 원본 폴더에서 확인."
+  },
+  {
+    "id": "poses-cat",
+    "title": "고양이 · 동작 기준 원본 16자세",
+    "src": "../../../assets/design-source/mobile-v1/characters/cat-poses.png",
+    "prompt": "균등 격자 대신 native alpha 연결 요소별 경계로 프레임 추출. 원본 RGBA 보존."
+  },
+  {
+    "id": "poses-rabbit",
+    "title": "토끼 · 동작 기준 원본 16자세",
+    "src": "../../../assets/design-source/mobile-v1/characters/rabbit-poses.png",
+    "prompt": "균등 격자 대신 native alpha 연결 요소별 경계로 프레임 추출. 원본 RGBA 보존."
+  },
+  {
+    "id": "poses-dog",
+    "title": "강아지 · 동작 기준 원본 16자세",
+    "src": "../../../assets/design-source/mobile-v1/characters/dog-poses.png",
+    "prompt": "균등 격자 대신 native alpha 연결 요소별 경계로 프레임 추출. 원본 RGBA 보존."
+  },
+  {
+    "id": "poses-bear",
+    "title": "곰 · 동작 기준 원본 16자세",
+    "src": "../../../assets/design-source/mobile-v1/characters/bear-poses.png",
+    "prompt": "균등 격자 대신 native alpha 연결 요소별 경계로 프레임 추출. 원본 RGBA 보존."
+  }
+]

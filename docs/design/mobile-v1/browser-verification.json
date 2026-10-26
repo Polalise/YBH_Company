@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "Native read/type frame pixels change",
+    "Actor click opens same employee and location",
+    "320px no page/card overflow",
+    "390px no page/card overflow",
+    "430px no page/card overflow",
+    "768px no page/card overflow",
+    "Location change, disconnection, reconnection, reduced motion",
+    "Empty data, catalog503, explicit retry recovery"
+  ],
+  "errors": [],
+  "expectedFailureRequests": [
+    "503 http://127.0.0.1:4327/office-assets/mobile-v1/catalog.json"
+  ],
+  "scope": "Synthetic mobile composition, Chromium only; no production DB/server or actual device performance claim"
+}
