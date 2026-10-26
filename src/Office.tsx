@@ -11,7 +11,7 @@ import {OfficeNavigation} from './office/navigation.ts';
 import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
 import {layoutFor,stationsFor,roomCapacity} from './office/layout.ts';
-import {serverRoom} from './office/server-room.ts';
+import {serverFurniture} from './office/server-room.ts';
 import {connectedFloorBase,roomArchitecture,extraFloorFurniture} from './office/architecture.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
@@ -59,8 +59,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const furnitureJobs:FurnitureJob[]=[];
       rooms.forEach(r=>{
         const x=r.x,y=r.y;
-        if(r.id==='executing'){furnitureJobs.push(...serverRoom(ctx,latest.current.batch,p(x,y),36*scale,x+y));return;}
         furnitureJobs.push(...roomArchitecture(ctx,latest.current.batch,worldProjection,r));
+        if(r.id==='executing'){furnitureJobs.push(...serverFurniture(ctx,latest.current.batch,p(x,y),36*scale,x+y));return;}
         if(r.id==='meeting'){furnitureJobs.push(...extraFloorFurniture(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y));return;}
         if(latest.current.batch){const jobs=rasterRoom(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y,false);if(jobs){furnitureJobs.push(...jobs,...extraFloorFurniture(ctx,latest.current.batch,p(x,y),36*scale,r.id,x+y));return;}}
         tile(x+.15,y+.15,3.7,3.85,r.color);

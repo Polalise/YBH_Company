@@ -6,9 +6,9 @@ export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';fa
 export const serverStations:Station[]=[
   {id:'computer-1',label:'운영 컴퓨터 1',x:1.5,y:2.5,pose:'type',facing:'se'},
   {id:'computer-2',label:'운영 컴퓨터 2',x:4.5,y:2.5,pose:'type',facing:'se'},
-  {id:'rack-1',label:'서버 랙 1',x:1.5,y:5,pose:'inspect',facing:'nw'},
-  {id:'rack-2',label:'서버 랙 2',x:4,y:5,pose:'inspect',facing:'nw'},
-  {id:'bench',label:'정비 작업대',x:6.25,y:5,pose:'inspect',facing:'se'},
+  {id:'rack-1',label:'서버 랙 1',x:1.5,y:5,pose:'inspect',facing:'ne'},
+  {id:'rack-2',label:'서버 랙 2',x:4,y:5,pose:'inspect',facing:'ne'},
+  {id:'bench',label:'정비 작업대',x:6.25,y:6.25,pose:'inspect',facing:'ne'},
   {id:'console',label:'모니터링 콘솔',x:7,y:2.5,pose:'inspect',facing:'ne'},
 ];
 export type PlacedRoom=Rect&{id:FloorRoomId};
