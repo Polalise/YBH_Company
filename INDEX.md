@@ -101,6 +101,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+실제 에셋 기반 **연결된 사무실 구현 시안**은 [실행 가능한 시안](docs/design/office-proposal/README.md) → `src/proposal/layout.ts`·`scene.ts`·`assets.ts` → `src/office-proposal.tsx` → `tests/office-proposal.test.ts`·`scripts/verify-office-proposal.mjs` 순으로 확인한다. 오프라인 `preview.html`, 전체 층·12개 방·38개 경로와 합성 이동 예시이며 운영 관측 화면 반영과 구분한다.
+
 방별 시안의 최신 수정본은 [독립 가구·착석·접근 경로 v2](docs/design/room-studies-v2/README.md) → `scripts/room-studies-v2-layout.ts`·`room-studies-v2-scene.ts` → `tests/room-studies.test.ts`·`scripts/verify-room-studies-v2.mjs` 순으로 확인한다. 새 에셋 5종과 12개 방의 36장, 38개 작업점 제안이다. 선언된 점유 영역의 경로 검사와 실제 앱의 물리/예약 통합을 구분한다.
 
 2026-10-26 실제 에셋 기반 방별 재설계 시안은 [12개 방 배치 시안](docs/design/room-studies/README.md) → `docs/design/room-studies/layout.json` → `scripts/room-studies-scene.ts`·`scripts/render-room-studies.mjs` 순으로 확인한다. 배포 PNG 28종을 합성한 가구/직원 비교 24장이며 현재 앱의 방 좌표·좌석·충돌·이동 계약을 변경하지 않는다.

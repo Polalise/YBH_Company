@@ -1,7 +1,7 @@
 import type {AssetBatch,Sprite} from './assets.ts';
 import {project,type Point,type Rect} from './geometry.ts';
 import {drawSprite,type FurnitureJob} from './sprites.ts';
-import {roomWallSegments,floorEntrance,centralSeats,centralTable} from './floor-plan.ts';
+import {roomWallSegments,floorEntrance,centralSeats,centralTable,type WallSegment} from './floor-plan.ts';
 import type {FloorRoomId} from './world.ts';
 
 type Projection=(x:number,y:number,z?:number)=>Point;
@@ -60,10 +60,10 @@ export function connectedFloorBase(ctx:CanvasRenderingContext2D,batch:AssetBatch
   if(s)drawSprite(ctx,s,p(floorEntrance.x,floorEntrance.y),Math.hypot(p(1,0).x-p(0,0).x,p(1,0).y-p(0,0).y));
  }
 }
-export function roomArchitecture(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,p:Projection,room:Rect&{id:FloorRoomId}):FurnitureJob[]{
+export function roomArchitecture(ctx:CanvasRenderingContext2D,batch:AssetBatch|null,p:Projection,room:Rect&{id:FloorRoomId},wallOverride?:WallSegment[]):FurnitureJob[]{
  texturedFloor(ctx,batch,p,room,true);
  const jobs:FurnitureJob[]=[];
- const walls=roomWallSegments(room);
+ const walls=wallOverride??roomWallSegments(room);
  for(const wall of walls){
   const count=Math.ceil(wall.length/.4);
   for(let i=0;i<count;i++){

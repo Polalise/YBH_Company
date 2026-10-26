@@ -319,6 +319,14 @@ The inspector places a plain-text thought/progress section after identity. Disti
 
 Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.
 
+### Connected Office Proposal
+
+The isolated `/office-proposal.html` route and self-contained `docs/design/office-proposal/preview.html` extend this world with a continuous twelve-room floor. Cool workbench chrome, blue selection, cream corridors, oak rooms and authored PNG furniture retain the incumbent identity. The proposal uses 46 PNG assets, including the five previously generated v2 furniture assets; it establishes no new global tokens.
+
+**The Proposal Coordinate Rule.** Overview and room focus use the same global furniture, actor and workpoint coordinates; camera framing alone changes. The 38 workpoints connect through public corridors and open (1.6u) doorways, whose wall segments also drive collision checks. The scene remains dominant beside a narrow directory. At mobile widths up to (620px), the directory scrolls horizontally and the overview adds a wrapping two-column guide pairing every floor number with its room name and purpose.
+
+Camera controls support drag/arrow panning, relative zoom (65–300%), fit/Escape, and room selection. PNG export refits the selected view to (2560 × 1800) while retaining occupant/path toggles. A visible synthetic-example label applies to the cat/rabbit occupants and one entrance-to-workpoint trip; reduced motion places that traveler at arrival without walking and removes control transitions. Loading errors expose retry. This proposal has no observation API or database integration; its routes and poses do not establish all-species contact, crowd traffic, live attendance or runtime success. See `.impeccable/surfaces/src-office-proposal-tsx.md` for its scoped contract.
+
 ## Do's and Don'ts
 
 ### Do:
