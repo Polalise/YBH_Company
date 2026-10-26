@@ -69,6 +69,12 @@ export function reduce(session:Session,event:Observation):Session {
   // Display content never starts work or refreshes the activity/animation clock.
   if(event.kind==='agent.progress')return session;
   if(Date.parse(event.occurredAt)<Date.parse(session.lastEventAt))return session;
+  // A late result or termination from another turn cannot resolve known active work.
+  // A start boundary or pending tools confirms that identity; an unlinked wrapper
+  // with neither still needs its native result to recover a missing start.
+  const knownActiveTurn=!!session.turnStartedAt||Object.keys(session.activeTools).length>0;
+  if(session.phase==='active'&&knownActiveTurn&&session.turnId&&event.turnId&&session.turnId!==event.turnId&&
+    (event.kind==='tool.completed'||event.kind==='turn.returned'||event.kind==='turn.interrupted'))return session;
   const next={...session,activeTools:{...session.activeTools},lastEventAt:event.occurredAt,lastObservedAt:event.observedAt,summary:event.summary};
   if(event.kind==='tool.started'){if(event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};else delete next.stage;}
   if(event.kind==='tool.completed'&&event.detail?.stage)next.stage={stage:event.detail.stage,source:'command',occurredAt:event.occurredAt};

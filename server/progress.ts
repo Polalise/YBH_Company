@@ -14,7 +14,7 @@ export function progressText(kind:AgentProgress['kind'],parts:unknown[]):AgentPr
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'')
     .replace(/\b(?:sk-[a-zA-Z0-9_-]{8,}|gh[pousr]_[a-zA-Z0-9_]+|github_pat_[a-zA-Z0-9_]+|xox[baprs]-[a-zA-Z0-9-]+|AKIA[A-Z0-9]{16}|Bearer\s+[^\s"'<>]+)/gi,'[비공개]')
     .replace(/\b((?:[a-z0-9_]*(?:api[_-]?key|password|passwd|secret|token)[a-z0-9_]*)\s*[=:]\s*)(?:"[^"\n]*"|'[^'\n]*'|[^\s,;]+)/gi,'$1[비공개]')
-    .replace(/https?:\/\/[^\s<>"')]+/g,value=>{try{const url=new URL(value);if(url.username||url.password)return '[비공개 URL]';url.search='';url.hash='';return url.href;}catch{return '[URL 생략]';}})
+    .replace(/https?:\/\/[^\s<>"')]+/gi,value=>{try{const url=new URL(value);if(url.username||url.password)return '[비공개 URL]';url.search='';url.hash='';return url.href;}catch{return '[URL 생략]';}})
     .trim();
   if(!clean)return;
   const chars=Array.from(clean);limited ||= chars.length>PROGRESS_TEXT_LIMIT;

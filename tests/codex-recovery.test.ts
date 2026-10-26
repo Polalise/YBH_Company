@@ -35,6 +35,47 @@ test('late results, known closed turns and non-newer requests cannot revive Code
   ])assert.equal(reduce(session,{...e,...patch}).phase,'returned');
 });
 
+test('late results and termination from another turn leave the active turn unchanged',()=>{
+  const active:Session={...session,phase:'active',turnId:'current',activity:'editing',activeTools:{currentTool:'editing'},stage:{stage:'implementation',source:'command',occurredAt:session.lastEventAt}};
+  for(const payload of [
+    {type:'task_complete',turn_id:'previous'},
+    {type:'turn_aborted',turn_id:'previous'},
+    {type:'item_completed',turn_id:'previous',item:{type:'CommandExecution',id:'previousTool',command:'yarn test',exit_code:1,status:'completed'}},
+  ]){
+    const event=normalize({type:'event_msg',timestamp:'2026-10-21T00:00:03Z',payload},{...context,session:active})!;
+    for(const current of [active,{...active,activeTools:{},turnStartedAt:session.lastEventAt}])assert.deepEqual(reduce(current,event),current,payload.type);
+    // Matching IDs and legacy records without a turn ID still resolve normally.
+    for(const turnId of ['current',undefined]){
+      const next=reduce(active,{...event,turnId});
+      if(event.kind==='tool.completed')assert.equal(next.lastOutcome,'failed');
+      else {assert.equal(next.phase,event.kind==='turn.returned'?'returned':'interrupted');assert.deepEqual(next.activeTools,{});}
+    }
+  }
+  const started=normalize({type:'event_msg',timestamp:'2026-10-21T00:00:04Z',payload:{type:'task_started',turn_id:'next'}},{...context,session:active})!;
+  assert.equal(reduce(active,started).turnId,'next');
+});
+
+test('collector preserves the current projection while retaining late foreign-turn evidence across restart',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-turn-isolation-'));
+  let store:Store|undefined,collector:Collector|undefined;
+  try{
+    const home=path.join(root,'codex'),checkout=path.join(root,'project'),file=path.join(home,'sessions','rollout-isolation.jsonl');
+    await mkdir(path.dirname(file),{recursive:true});await mkdir(checkout);
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:1024*1024}};
+    const row=(second:number,payload:unknown)=>JSON.stringify({type:'event_msg',timestamp:`2026-10-21T00:00:0${second}Z`,payload})+'\n';
+    await writeFile(file,JSON.stringify({type:'session_meta',payload:{id:'codex',cwd:checkout,timestamp:'2026-10-21T00:00:00Z'}})+'\n'+row(1,{type:'task_started',turn_id:'current'})+row(2,{type:'item_started',turn_id:'current',item:{type:'FileChange',id:'currentTool',changes:[]}}));
+    const db=path.join(root,'state.sqlite');store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();
+    const active=collector.snapshot().sessions[0];
+    await appendFile(file,row(3,{type:'item_completed',turn_id:'previous',item:{type:'CommandExecution',id:'oldTool',command:'yarn test',exit_code:1,status:'completed'}})+row(4,{type:'turn_aborted',turn_id:'previous'})+row(5,{type:'task_complete',turn_id:'previous'}));
+    await collector.poll();assert.deepEqual(collector.snapshot().sessions[0],active);
+    assert.equal(collector.snapshot().events.filter(e=>e.turnId==='previous').length,3);
+    const seq=store.seq;await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();
+    assert.deepEqual(collector.snapshot().sessions[0],JSON.parse(JSON.stringify(active)));assert.equal(store.seq,seq);
+    await appendFile(file,row(6,{type:'task_complete',turn_id:'current'}));await collector.poll();
+    assert.equal(collector.snapshot().sessions[0].phase,'returned');assert.deepEqual(collector.snapshot().sessions[0].activeTools,{});
+  }finally{await collector?.stop();store?.close();assert.ok(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});}
+});
+
 test('collector recovers a truncated turn on restart and still returns on task_complete',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-codex-recovery-'));
   let store:Store|undefined;
