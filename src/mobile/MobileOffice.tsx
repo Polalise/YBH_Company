@@ -6,24 +6,24 @@ import {appearanceNames,allSpecies,type Species} from '../office/appearance.ts';
 import {ThoughtDetails} from '../ThoughtDetails.tsx';
 import {TaskBoard} from '../TaskBoard.tsx';
 import {MobileScene} from './MobileScene.tsx';
-import {useObservationClock} from './use-mobile.ts';
-import {backgroundRoom,eventLocation,latestWork,locationLabel,mobileState,portraitUrl,providerLabel,safeTargetUrl,sceneCast,sessionLabel,workLabel} from './state.ts';
+import {useObservationClock,type SceneRecovery} from './use-mobile.ts';
+import {backgroundRoom,eventLocation,latestWork,locationLabel,mobileState,portraitUrl,providerLabel,safeTargetUrl,sceneCast,sessionLabel,workLabel,type MobileTab} from './state.ts';
 import './style.css';
 
-type Props={data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>};
-type Tab='office'|'employees'|'tasks'|'history';
+type Props={data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function Picture({src,alt,className,retry,onError}:{src:string;alt:string;className:string;retry:number;onError:()=>void}){
- const [failed,setFailed]=useState(false);
- useEffect(()=>setFailed(false),[src,retry]);
- return failed?<span className={`${className} mo-picture-fallback`} role={alt?'img':undefined} aria-label={alt||undefined}>{alt&&<Users aria-hidden="true"/>}</span>:<img className={className} src={retry?`${src}?retry=${retry}`:src} alt={alt} decoding="async" onError={()=>{setFailed(true);onError();}}/>;
+ const [failed,setFailed]=useState(false),element=useRef<HTMLImageElement>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),reported=useRef(false),report=useRef(onError);report.current=onError;
+ const fail=()=>{if(reported.current)return;reported.current=true;clearTimeout(timer.current);if(element.current)element.current.src='';setFailed(true);report.current();};
+ useEffect(()=>{reported.current=false;setFailed(false);if(element.current?.complete){if(element.current.naturalWidth)return;fail();return;}timer.current=setTimeout(fail,10000);return()=>clearTimeout(timer.current);},[src,retry]);
+ return failed?<span className={`${className} mo-picture-fallback`} role={alt?'img':undefined} aria-label={alt||undefined}>{alt&&<Users aria-hidden="true"/>}</span>:<img ref={element} className={className} src={retry?`${src}?retry=${retry}`:src} alt={alt} decoding="async" onLoad={()=>clearTimeout(timer.current)} onError={fail}/>;
 }
 function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
 function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
 
-export default function MobileOffice({data,sessions,connection,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange}:Props){
- const [tab,setTab]=useState<Tab>('office'),[imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(false);
+export default function MobileOffice({data,sessions,connection,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+ const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
  const now=useObservationClock(),detailRef=useRef<HTMLElement>(null);
  const selectedSession=sessions.find(s=>s.id===selected)||sessions[0],work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
  const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
@@ -32,8 +32,8 @@ export default function MobileOffice({data,sessions,connection,observing,floor,q
  const sessionById=new Map(sessions.map(s=>[s.id,s]));
  const cards=sessions.slice(0,limit);if(selectedSession&&!cards.some(s=>s.id===selectedSession.id)&&cards.length)cards[cards.length-1]=selectedSession;
  const headline=!data?(connection==='error'?'관찰기에 연결하지 못했어요':'관찰 기록을 불러오는 중'):!observing?'활동 확인을 기다리는 중':!sessions.length?(query?'검색 결과가 없어요':'아직 관측된 직원이 없어요'):active?`지금 ${active}명이 작업 중`:sessions.every(s=>s.provider==='work')?'대화 목록을 확인했어요':'최근 관측한 직원';
- const choose=(id:string)=>{onSelect(id);setTab('employees');requestAnimationFrame(()=>{detailRef.current?.focus({preventScroll:true});detailRef.current?.scrollIntoView({block:'start',behavior:'instant'});});};
- const changeTab=(next:Tab)=>{if(next==='tasks')setBoardVisited(true);setTab(next);window.scrollTo({top:0,behavior:'instant'});};
+ const choose=(id:string)=>{onSelect(id);onTab('employees');requestAnimationFrame(()=>{detailRef.current?.focus({preventScroll:true});detailRef.current?.scrollIntoView({block:'start',behavior:'instant'});});};
+ const changeTab=(next:MobileTab)=>{if(next==='tasks')setBoardVisited(true);onTab(next);window.scrollTo({top:0,behavior:'instant'});};
  const retryPictures=()=>{setImageError(false);setImageRetry(n=>n+1);};
  const badge=connection==='connecting'?'연결 중':observing?'관찰기 연결됨':'활동 확인 대기';
  const observerWork=data?.observer.work;
@@ -50,7 +50,7 @@ export default function MobileOffice({data,sessions,connection,observing,floor,q
   <main>
    <div className="mo-title"><h1>{tab==='tasks'?'수동 작업 보드':tab==='history'?'오피스 기록':tab==='employees'?(observing&&active>0?'함께 일하는 중':'최근 관측한 직원'):headline}</h1><p>{project?.name||'전체 프로젝트'} · {sessions.length}개 세션</p></div>
    <section className="mo-panel" hidden={tab!=='office'} aria-label="간략 보기">
-    {data&&cast.length>0?<><MobileScene sessions={cast} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose}/><p className="mo-scene-scope">선택 직원과 최근 작업을 우선 표시합니다. 나머지는 상세 보기에서 확인하세요.</p></>:<div className="mo-empty"><Users size={28}/><h2>{data?'표시할 최근 작업이 없습니다':'로컬 기록을 확인하고 있습니다'}</h2><p>{sessions.some(s=>s.provider==='work')?'Work 대화 목록에는 실제 도구 활동이 제공되지 않습니다.':data?'직원은 실제 관측 기록이 있을 때 나타납니다.':'첫 연결에는 잠시 시간이 걸릴 수 있습니다.'}</p></div>}
+    {data&&cast.length>0?<><MobileScene sessions={cast} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">선택 직원과 최근 작업을 우선 표시합니다. 나머지는 상세 보기에서 확인하세요.</p></>:<div className="mo-empty"><Users size={28}/><h2>{data?'표시할 최근 작업이 없습니다':'로컬 기록을 확인하고 있습니다'}</h2><p>{sessions.some(s=>s.provider==='work')?'Work 대화 목록에는 실제 도구 활동이 제공되지 않습니다.':data?'직원은 실제 관측 기록이 있을 때 나타납니다.':'첫 연결에는 잠시 시간이 걸릴 수 있습니다.'}</p></div>}
     {data&&<dl className="mo-counts"><div><dt><i className="mo-dot mo-active"/>작업 관측</dt><dd>{active}</dd></div><div><dt><i className="mo-dot mo-history"/>대기·기록</dt><dd>{sessions.length-active-failed}</dd></div><div><dt><i className="mo-dot mo-failed"/>최근 실패</dt><dd>{failed}</dd></div></dl>}
     <div className="mo-section-title"><h2>최근 활동</h2><button type="button" onClick={()=>changeTab('history')}>모두 보기<ChevronRight size={16}/></button></div>
     <EventList events={history.slice(0,5)} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/>

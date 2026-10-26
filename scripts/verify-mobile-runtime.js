@@ -36,7 +36,7 @@ async page=>{
  await page.emulateMedia({reducedMotion:'no-preference'});
  await scenario('disconnect');await page.getByRole('button',{name:'다시 연결',exact:true}).waitFor();assert((await page.locator('h1').textContent()).includes('활동 확인'),'disconnect headline claims activity');await page.locator('.mo-scene canvas[data-animated=false]').waitFor();
  await scenario('restore');await page.getByRole('button',{name:'다시 연결',exact:true}).click();await page.locator('.mo-connection').filter({hasText:'관찰기 연결됨'}).waitFor();
- await page.evaluate(()=>window.dispatchEvent(new Event('online')));await page.locator('.mo-connection').filter({hasText:'관찰기 연결됨'}).waitFor();assert((await scenario('stats')).clients===1,'online resume duplicated SSE');
+ const resumedSnapshot=page.waitForResponse(r=>r.url()===`${base}/api/snapshot`&&r.status()===200);await page.evaluate(()=>window.dispatchEvent(new Event('online')));await resumedSnapshot;await page.locator('.mo-connection').filter({hasText:'관찰기 연결됨'}).waitFor();const resumedClients=(await scenario('stats')).clients;assert(resumedClients===1,`online resync expected one SSE, observed ${resumedClients}`);
  checks.push('Return is static; OS reduced motion; actual SSE disconnect/reconnect; mobile online resync');
  await scenario('old');await page.waitForFunction(()=>Array.from(document.querySelectorAll('.mo-counts dd'))[0]?.textContent==='0');assert(await page.locator('.mo-scene canvas').getAttribute('data-animated')==='false','stale session still animates');
  await scenario('work-only');await page.waitForFunction(()=>document.querySelector('h1')?.textContent==='대화 목록을 확인했어요');assert(await page.locator('.mo-scene canvas').count()===0,'Work-only data fabricated actors');

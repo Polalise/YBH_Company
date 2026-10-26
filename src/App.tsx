@@ -11,7 +11,8 @@ import { recentActivity,processingState } from './office-state.ts';
 import {sceneSessions} from './office/runtime.ts';
 import {useAppearances} from './office/use-appearances.ts';
 import {allSpecies,appearanceNames,type Species} from './office/appearance.ts';
-import {useMobileViewport} from './mobile/use-mobile.ts';
+import {useMobileViewport,useSceneRecovery} from './mobile/use-mobile.ts';
+import type {MobileTab} from './mobile/state.ts';
 const MobileOffice=lazy(()=>import('./mobile/MobileOffice.tsx'));
 const time=(value:string)=>new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(value));
 const date=(value:string)=>new Intl.DateTimeFormat('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -23,9 +24,24 @@ function WorkDetails({detail}:{detail:WorkDetail}){
 }
 export function App(){
   const mobile=useMobileViewport();
+  const sceneRecovery=useSceneRecovery();
+  const [mobileTab,setMobileTab]=useState<MobileTab>('office');
   const [view,setView]=useState<OfficeView>('all'),[data,setData]=useState<Snapshot|null>(null),[connection,setConnection]=useState<'connecting'|'connected'|'error'>('connecting'),[floor,setFloor]=useState('all'),[selected,setSelected]=useState<string|null>(null),[query,setQuery]=useState(''),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[inspector,setInspector]=useState(true),[retry,setRetry]=useState(0);
   useEffect(()=>{if(!mobile)return;const resume=()=>{if(!document.hidden)setRetry(n=>n+1);},restore=(event:PageTransitionEvent)=>{if(event.persisted)resume();};document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('pageshow',restore);return()=>{document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);window.removeEventListener('pageshow',restore);};},[mobile]);
-  useEffect(()=>{let stopped=false,source:EventSource|undefined;const controller=new AbortController();async function connect(){try{const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw new Error('snapshot');const initial=await res.json() as Snapshot;if(stopped)return;setData(initial);source=new EventSource(`/api/events?after=${initial.lastSeq}`);source.addEventListener('snapshot',event=>{if(stopped)return;try{setData(JSON.parse((event as MessageEvent).data));setConnection('connected');}catch{setConnection('error');}});source.onerror=()=>!stopped&&setConnection('error');}catch{if(!stopped)setConnection('error');}}setConnection('connecting');void connect();return()=>{stopped=true;controller.abort();source?.close();};},[retry]);
+  useEffect(()=>{
+    let stopped=false,source:EventSource|undefined;
+    const controller=new AbortController();
+    const deadline=window.setTimeout(()=>{if(stopped)return;controller.abort();source?.close();setConnection('error');},10000);
+    async function connect(){try{
+      const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
+      const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;setData(initial);
+      source=new EventSource(`/api/events?after=${initial.lastSeq}`);
+      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{setData(JSON.parse((event as MessageEvent).data));setConnection('connected');}catch{setConnection('error');}});
+      source.onerror=()=>{if(stopped)return;clearTimeout(deadline);setConnection('error');};
+    }catch{clearTimeout(deadline);if(!stopped)setConnection('error');}}
+    setConnection('connecting');void connect();
+    return()=>{stopped=true;clearTimeout(deadline);controller.abort();source?.close();};
+  },[retry]);
   useEffect(()=>{const preference=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(preference.matches);preference.addEventListener('change',change);return()=>preference.removeEventListener('change',change);},[]);
   const appearances=useAppearances((data?.sessions||[]).map(s=>s.id),data!==null);
   const projects=data?.projects||[],project=projects.find(p=>p.id===floor),allSessions=data?.sessions||[],sessions=allSessions.filter(s=>(floor==='all'||s.projectId===floor)&&(!query||`${providerName(s)} ${appearanceNames[appearances.species(s.id)]} ${s.id} ${s.title||''} ${s.summary} ${s.checkout} ${(data?.events||[]).filter(e=>e.sessionId===s.id&&e.detail).map(e=>e.detail!.label).join(" ")}`.toLowerCase().includes(query.toLowerCase()))),actor=sessions.find(s=>s.id===selected)||sessions[0];
@@ -40,7 +56,7 @@ export function App(){
   const inspectSession=(id:string)=>{setSelected(id);setInspector(true);setDetailRequest(n=>n+1);};
   useEffect(()=>{if(!detailRequest)return;const panel=document.querySelector<HTMLElement>('#thought-details');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'nearest',behavior:'instant'});},[detailRequest]);
   const switchFloor=(id:string)=>{setFloor(id);setSelected(null);setQuery('');};
-  if(mobile)return <Suspense fallback={<p role="status">모바일 관제 화면을 불러오는 중입니다.</p>}><MobileOffice data={data} sessions={sessions} connection={connection} observing={observing} floor={floor} query={query} selected={actor?.id||null} species={appearances.species} setSpecies={appearances.setSpecies} appearanceError={appearances.saveError} reduced={reduced} onReduced={setReduced} onProject={switchFloor} onQuery={setQuery} onSelect={id=>{setSelected(id);if(!sessions.some(s=>s.id===id))setQuery('');}} onRetry={()=>setRetry(n=>n+1)} onBoardChange={refreshBoard}/></Suspense>;
+  if(mobile)return <Suspense fallback={<p role="status">모바일 관제 화면을 불러오는 중입니다.</p>}><MobileOffice data={data} sessions={sessions} connection={connection} observing={observing} floor={floor} query={query} selected={actor?.id||null} species={appearances.species} setSpecies={appearances.setSpecies} appearanceError={appearances.saveError} reduced={reduced} onReduced={setReduced} onProject={switchFloor} onQuery={setQuery} onSelect={id=>{setSelected(id);if(!sessions.some(s=>s.id===id))setQuery('');}} onRetry={()=>setRetry(n=>n+1)} onBoardChange={refreshBoard} sceneRecovery={sceneRecovery} tab={mobileTab} onTab={setMobileTab}/></Suspense>;
   return <div className={`app ${inspector?'':'inspector-hidden'}`}>
     <header className="topbar"><a className="brand" href="/" aria-label="DevSpace Office 홈"><span className="brand-mark"><Building2 size={20}/></span><strong>DevSpace <span>Office</span></strong></a><div className="breadcrumb"><span>작업 공간</span><ChevronRight size={14}/><b>{project?.name||'전체 관제'}</b></div><div className={`connection ${connection}`}><span className="signal"/>{connection==='connected'?'관찰기 연결됨':connection==='error'?'연결 확인 중':'연결 중'}</div><button className="icon-button" aria-label={inspector?'상세 패널 접기':'상세 패널 열기'} onClick={()=>setInspector(!inspector)}>{inspector?<PanelRightClose size={18}/>:<PanelRightOpen size={18}/>}</button></header>
     <nav className="sidebar" aria-label="프로젝트 층"><div className="workspace"><Layers3 size={19}/><div><strong>DevSpace</strong><span>F:\DevSpace</span></div></div><button className={`nav-item ${floor==='all'?'selected':''}`} onClick={()=>switchFloor('all')}><Building2 size={17}/><span>전체 관제</span><span className="nav-count">{projects.length}</span></button><div className="nav-heading">프로젝트</div>{projects.map(p=><button key={p.id} className={`nav-item floor-item ${floor===p.id?'selected':''}`} onClick={()=>switchFloor(p.id)}><span className="floor-number">{p.floor}F</span><span>{p.name}<small>{p.id==='nest'?'첫 연결 대상':p.id==='loop'?'다음 연결 대상':'관제 앱 개발'}</small></span><span className={`project-dot ${allSessions.some(s=>s.projectId===p.id&&fresh(s))?'recent':''}`}/></button>)}<div className="nav-note"><ShieldCheck size={17}/><p>활동 관찰 · 수동 작업 보드<br/><span>원래 에이전트 작업은<br/>독립적으로 계속됩니다.</span></p></div><div className="sidebar-bottom"><span className="tiny-dot"/> 로컬 작업 공간<span>v0.1</span></div></nav>

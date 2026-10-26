@@ -5,6 +5,7 @@ import {roomDefinitions,roomId} from '../rooms.ts';
 import type {Species} from '../office/appearance.ts';
 
 export type MobileState={kind:'active'|'processing'|'input'|'failed'|'returned'|'interrupted'|'history'|'unknown'|'disconnected'|'metadata';label:string;animate:boolean;active:boolean};
+export type MobileTab='office'|'employees'|'tasks'|'history';
 export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.provider==='claude'?'Claude Code':'Codex';
 export const sessionLabel=(s:Session)=>s.title||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';
@@ -51,5 +52,5 @@ export const newSpecies=new Set<Species>(['cat','rabbit','dog','bear']);
 export function portraitUrl(species:Species,thumbnail=false){return newSpecies.has(species)?`/office-assets/mobile-v1/portraits/${species}-${thumbnail?'thumbnail':'portrait'}.png`:`/office-assets/full-v3/characters/${species}/idle-front@2x.png`;}
 export function spriteUrl(species:Species,pose:string){return newSpecies.has(species)?`/office-assets/mobile-v1/characters/${species}/${pose}@2x.png`:`/office-assets/full-v3/characters/${species}/${pose==='wait'?'idle-front':pose==='sit'&&species==='fox'?'type-0':pose}@2x.png`;}
 export function backgroundRoom(s:Session){const id=roomId(s);return s.provider!=='work'&&['reading','executing','editing'].includes(id)?id:'unknown';}
-export function stationRoom(s:Session){return ['reading','review','planning','meeting'].includes(roomId(s))?'reading':roomId(s)==='executing'?'executing':'editing';}
+export function stationRoom(s:Session){const room=roomId(s);return ['reading','review'].includes(room)?'reading':room==='executing'?'executing':['editing','testing'].includes(room)?'editing':'neutral';}
 export function safeTargetUrl(value?:string){try{if(!value)return;const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:undefined;}catch{return;}}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {Observation,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../src/office/appearance.ts';
-import {eventLocation,locationLabel,mobileState,portraitUrl,safeTargetUrl,sceneCast,spriteUrl} from '../src/mobile/state.ts';
+import {eventLocation,locationLabel,mobileState,portraitUrl,safeTargetUrl,sceneCast,spriteUrl,stationRoom} from '../src/mobile/state.ts';
 const now=Date.parse('2026-10-26T14:00:00Z');
 const make=(id:string,extra:Partial<Session>={}):Session=>({id,projectId:'test',checkout:'',version:'test',phase:'active',activity:'reading',summary:'test',lastEventAt:new Date(now-1000).toISOString(),lastObservedAt:new Date(now).toISOString(),activeTools:{tool:'reading'},...extra});
 test('mobile never counts Work metadata, returned/stale/future/disconnected records as active work',()=>{
@@ -23,6 +23,8 @@ test('mobile place labels keep manual/unknown/history distinct and use existing 
  assert.equal(locationLabel(make('manual',{stage:{stage:'production',source:'manual',occurredAt:new Date(now).toISOString()}}),true,now),'수동 지정 · 제작 스튜디오');
  assert.equal(locationLabel(make('work',{provider:'work'}),true,now),'작업 위치 미확인');
  assert.equal(locationLabel(make('offline'),false,now),'마지막 관측 · 자료실');
+ assert.equal(stationRoom(make('meeting',{activity:'planning'})),'neutral');
+ assert.equal(stationRoom(make('input',{activity:'input'})),'neutral');
  const event={activity:'editing',occurredAt:new Date(now-500).toISOString()} as Observation;
  assert.equal(eventLocation(event,make('current-server',{activity:'executing',stage:{stage:'integration',source:'command',occurredAt:new Date(now).toISOString()}})),'개발실');
 });
