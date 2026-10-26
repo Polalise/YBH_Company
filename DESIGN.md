@@ -41,6 +41,7 @@ colors:
   search-icon: "#748495"
   search-placeholder: "#68798b"
   session-avatar-ink: "#6585aa"
+  actor-failure: "#b35353"
   failure-fill: "#f6e9e7"
   failure-ink: "#a44d42"
   session-caption: "#60758a"
@@ -267,6 +268,8 @@ Project and session selection are full-row buttons. Navigation uses transparent 
 Focusable controls inherit `3px solid #6598d9` outlines with (3px) offset. Disabled buttons use reduced opacity and a default cursor. Manual board save and add actions use a blue fill, white text, (5px) corners, and (9px 14px) padding; their hover uses the existing brand-mark tone. Underlined blue text buttons carry edit, delete, cancel, and session selection actions. Space-view buttons use transparent rest, pale blue hover, and a white selected surface with a blue inset bottom edge and `aria-pressed` state.
 
 ### Chips and State Indicators
+
+The visible legend below the scene explains the actor-side dots: green for recent active activity, red for the last failed outcome, and gray for idle or unconfirmed activity. Labels accompany every color and wrap on mobile. The red dot uses the existing Canvas actor failure color (`actor-failure`, `#b35353`).
 
 Compact neutral pills pair state text with quiet backgrounds. Recent project pills use green tint. Connection status combines a dot and explicit text. Failures have red-tinted avatar or timeline accents backed by observed outcomes; a dot alone is insufficient evidence.
 
