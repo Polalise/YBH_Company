@@ -23,6 +23,17 @@ async function stabilityFixture(t:TestContext){
   return {root,home,checkout,file,store,collector,config,row,meta};
 }
 
+for(const grows of [false,true])for(const sameEvent of [false,true])for(const discoverFirst of [false,true])test(`replacement session identity rebinds an existing source (grows=${grows}, identical event=${sameEvent}, discover first=${discoverFirst})`,async t=>{
+  const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const store=new Store(':memory:');
+  const content=(id:string,second:number)=>JSON.stringify({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',fixturePadding:'x'.repeat(400)}})+'\n'+row('task_started',second);
+  await writeFile(file,content('old',1));let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{await collector.poll();const old=store.after(0)[0];await writeFile(file,content('new',sameEvent?1:2)+(grows?JSON.stringify({type:'fixture_padding',payload:'x'.repeat(200)})+'\n':''));if(discoverFirst)await collector.discover();await collector.poll();
+    if(!discoverFirst){assert.deepEqual(store.after(0),[old]);assert.equal(collector.snapshot().observer.status,'error');assert.match(collector.snapshot().observer.error!,/세션 연결/);await collector.poll();}
+    const snapshot=collector.snapshot();assert.deepEqual(snapshot.sessions.map(s=>s.id),['new']);assert.equal(snapshot.sessions[0].phase,'active');assert.equal(snapshot.sessions[0].lastEventAt,`2026-10-20T00:00:0${sameEvent?1:2}.000Z`);assert.equal(store.after(0).length,2);assert.deepEqual(store.after(0).find(e=>e.sessionId==='old'),old);assert.equal(store.after(0).find(e=>e.sessionId==='new')?.kind,'turn.started');assert.equal(collector.observer.parseErrors,0);
+    const evidence=store.after(0);await collector.stop();collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();assert.equal(collector.snapshot().sessions[0].phase,'active');assert.deepEqual(store.after(0),evidence);
+  }finally{await collector.stop();store.close();}
+});
+
 test('a discovery failure clears the previous poll retry error and recovery consumes the pending record',async t=>{
   t.mock.method(console,'error',()=>{});const {collector,store,file,row,config}=await stabilityFixture(t);
   const failing=t.mock.method(store,'append',()=>{throw new Error('temporary failure');});

@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Observation,Session,OfficeBoard } from '../shared/contracts.ts';
@@ -58,10 +59,17 @@ export class Store {
   append(event:Observation,session:Session,restoreProjection=false):number|undefined{
     // INSERT OR IGNORE still writes sqlite_sequence for a duplicate. Ordinary
     // unchanged evidence needs no write; explicit projection replay still does.
-    if(!restoreProjection){const old=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;
-      if(old&&eventMeaning(JSON.parse(old.data))===eventMeaning(event))return;}
+    const find=()=>{const row=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;return row?JSON.parse(row.data) as Observation:undefined;};let previous=find();
+    // A path/inode/offset can be reused by a different session with identical
+    // physical records. Keep existing keys stable; namespace only a collision.
+    if(previous&&previous.sessionId!==event.sessionId){event={...event,key:createHash('sha256').update(JSON.stringify([event.key,event.sessionId])).digest('hex')};previous=find();}
+    if(previous&&previous.sessionId!==event.sessionId)throw new Error('Event key ownership conflict');
+    if(!restoreProjection&&previous&&eventMeaning(previous)===eventMeaning(event))return;
     this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
       const old=this.db.prepare('SELECT seq,data FROM events WHERE event_key=?').get(event.key) as {seq:number;data:string};const previous=JSON.parse(old.data) as Observation;
+      // Another writer may have inserted after the preflight. Roll back rather
+      // than assigning its evidence to this session; retry resolves the key.
+      if(previous.sessionId!==event.sessionId)throw new Error('Event key ownership changed; retry required');
       if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
       // A replaced/truncated source must rebuild state even when its evidence is
       // already stored. Keep the original row, seq and observation provenance.

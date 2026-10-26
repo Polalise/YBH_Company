@@ -23,6 +23,13 @@ function recorder(failOnce:number[]){
   return {delivered,onRecord,onError:()=>{errors++;},errors:()=>errors};
 }
 
+test('an asynchronous reset must finish before replacement records are delivered and rejection keeps the old cursor',async()=>withDir(async dir=>{
+  const file=path.join(dir,'async-reset.jsonl'),delivered:number[]=[];let fail=true,resetComplete=false,resets=0;await writeFile(file,line(1));
+  const tailer=new JsonlTailer(file,10000,r=>{const n=(r as {n:number}).n;if(n===2)assert.ok(resetComplete);delivered.push(n);},()=>assert.fail('valid record rejected'),async()=>{resets++;await new Promise<void>(resolve=>setImmediate(resolve));if(fail){fail=false;throw Error('reset storage failed');}resetComplete=true;});
+  await tailer.poll();const offset=tailer.offset;await writeFile(file,line(2));await assert.rejects(tailer.poll(),RecordHandlerError);assert.equal(tailer.offset,offset);assert.deepEqual(delivered,[1]);assert.equal(resetComplete,false);
+  await tailer.poll();assert.deepEqual(delivered,[1,2]);assert.equal(resets,2);assert.ok(resetComplete);
+}));
+
 test('an asynchronous handler rejection rewinds and retries before later records are delivered',async()=>withDir(async dir=>{
   const file=path.join(dir,'async.jsonl'),rows=[line(1),line(2),line(3)],delivered:number[]=[];await writeFile(file,rows.join(''));let fail=true,errors=0;
   const tailer=new JsonlTailer(file,10000,async record=>{
