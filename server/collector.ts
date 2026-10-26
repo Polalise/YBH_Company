@@ -15,6 +15,11 @@ import { readWorkCatalog } from './work.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
+const METADATA_RECOVERY='metadata';
+const canonicalTime=(value:unknown)=>{if(typeof value!=='string')return;const at=Date.parse(value);return Number.isFinite(at)?new Date(at).toISOString():undefined;};
+// Unknown metadata has a display hint, not an observed activity clock. A real
+// event may predate file mtime or an incorrect creation-time hint.
+const metadataOnly=(s:Session)=>s.phase==='unknown'&&!s.turnId&&!s.turnStartedAt&&s.lastOutcome===undefined&&!s.stage&&!Object.keys(s.activeTools).length&&(!s.projectionRecovery||s.projectionRecovery.source===METADATA_RECOVERY);
 const isWorkSession=(id:string)=>id.startsWith('work:');
 export const RECORD_FAILURE_LIMIT=5;
 // Log failure categories and positions, never record bodies or exception messages that may contain them.
@@ -40,6 +45,7 @@ export class Collector {
   private sourceOwners=new Map<string,string>();
   private lastNotificationAt=0;
   private partialNotification=false;
+  private metadataRecoveryLogged=false;
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
   constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
@@ -58,9 +64,10 @@ export class Collector {
     const window=await readJsonlWindow(f,0,Math.min(s.size,2*1024*1024)),head=window.text,nl=head.indexOf('\n');if(nl<0)return;
     const record=JSON.parse(head.slice(0,nl));if(record.type!=='session_meta'||typeof record.payload?.cwd!=='string'||typeof record.payload?.id!=='string')return;
     const header=createHash('sha256').update(head.slice(0,nl)).digest('hex');
+    const createdAt=canonicalTime(record.payload.timestamp)||canonicalTime(record.timestamp);
     const candidate:Candidate=cached?.identity===identity&&cached.header===header&&s.size>cached.size
       ?{...cached.candidate,meta:{...cached.candidate.meta},mtime:s.mtimeMs}
-      :{file,meta:{...record.payload},mtime:s.mtimeMs,cwdAt:Date.parse(record.payload.timestamp||record.timestamp)||0};
+      :{file,meta:{...record.payload,timestamp:createdAt},mtime:s.mtimeMs,cwdAt:Date.parse(createdAt||'')||0};
     // Only explicit folder metadata changes the mapping; file mtime is not activity.
     const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
       const at=Date.parse(r.timestamp);if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
@@ -82,8 +89,13 @@ export class Collector {
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>(),sourceCounts=new Map<string,number>();
     for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
       const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const quota=`${project?.id}:${c.meta.provider||'codex'}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
+      const timeHint=canonicalTime(c.meta.timestamp)||new Date(c.mtime).toISOString(),saved=this.sessions.get(id);
+      if(saved){const knownTime=canonicalTime(saved.lastEventAt);if(!knownTime||knownTime!==saved.lastEventAt){
+        const repaired:Session=knownTime?{...saved,lastEventAt:knownTime}:{...saved,lastEventAt:timeHint,phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,summary:'기록 시각 재확인 · 현재 실행 여부 미확인'};
+        this.store.save(repaired);this.sessions.set(id,repaired);
+      }}
       if(!this.sessions.has(id)){const sub=c.meta.source?.subagent?.thread_spawn||c.meta.source?.subagent||c.meta.thread_source?.subagent?.thread_spawn;const parent=sub?.parent_thread_id||c.meta.parent_thread_id;
-        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:String(c.meta.cli_version||'미제공'),phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:c.meta.timestamp||new Date(c.mtime).toISOString(),lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.sessions.set(id,initial);this.store.save(initial);}
+        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:String(c.meta.cli_version||'미제공'),phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.sessions.set(id,initial);this.store.save(initial);}
       const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
@@ -108,6 +120,12 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>e.kind!=='agent.progress')){
+          // Keep a durable group marker until every source's initial window is
+          // consumed. Resumed files must all rebuild cached duplicate evidence.
+          const marked={...live,projectionRecovery:{source:METADATA_RECOVERY,untilOffset:0,untilAt:live.lastEventAt}};
+          this.store.save(marked);this.sessions.set(id,marked);
+        }
         let eventSliceAt=performance.now();
         for(const event of events){
         // Claude can expand one physical record into many events. Yield only
@@ -118,9 +136,10 @@ export class Collector {
         const current=replay&&event.kind!=='agent.progress'?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        let next:Session;try{next=reduce(current,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
+        const activityClock=event.kind!=='agent.progress'&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
+        let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        try{if(this.store.append(event,next,!!replay)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
+        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
           if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
           const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
@@ -191,6 +210,16 @@ export class Collector {
           continue;}
         this.forgetSource(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';this.syncError();this.observer.status='error';
       }finally{this.notify();}}
+      if(!retry&&!this.discoveryError&&[...this.tailers.values()].every(t=>t.initialReadComplete)){
+        let failed=false,sliceAt=performance.now();
+        for(const [id,s]of this.sessions){if(!this.selected.has(id)||s.projectionRecovery?.source!==METADATA_RECOVERY)continue;
+          if(performance.now()-sliceAt>=12){await yieldToIO();this.notify();sliceAt=performance.now();}
+          try{const restored={...s,projectionRecovery:undefined};this.store.save(restored);this.sessions.set(id,restored);
+            for(const [file,replay]of this.projectionReplays)if(replay.state.id===id&&replay.state.projectionRecovery?.source===METADATA_RECOVERY)this.projectionReplays.delete(file);
+          }catch(error){failed=true;retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';this.retryError=retry;this.syncError();this.observer.status='error';if(!this.metadataRecoveryLogged)console.error('[office] metadata recovery retry',failureInfo(error));this.metadataRecoveryLogged=true;}
+        }
+        if(!failed)this.metadataRecoveryLogged=false;
+      }
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
     }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.notify(true);}}

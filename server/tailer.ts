@@ -18,6 +18,7 @@ export class RecordHandlerError extends Error {
 }
 export class JsonlTailer {
   offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private skipping=false;private historicalUntil=0;
+  get initialReadComplete(){return !!this.generation&&this.offset>=this.historicalUntil;}
   constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>unknown,private onError:()=>void,private onReset:()=>unknown=()=>{},private onSlice:()=>void=()=>{}){}
   async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);

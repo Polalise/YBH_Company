@@ -34,6 +34,56 @@ for(const grows of [false,true])for(const sameEvent of [false,true])for(const di
   }finally{await collector.stop();store.close();}
 });
 
+test('root metadata time and malformed payload times cannot hide valid work or break snapshots',async t=>{
+  const {root,home,checkout,store,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const folder=path.join(home,'sessions');
+  const values=[undefined,null,123,'INVALID_TIME',{synthetic:true}];
+  for(const [i,timestamp]of values.entries()){const meta={type:'session_meta',timestamp:'2026-10-20T00:00:00Z',payload:{id:`clock-${i}`,cwd:checkout,timestamp}};
+    await writeFile(path.join(folder,`rollout-clock-${i}.jsonl`),JSON.stringify(meta)+'\n'+row('task_started',1)+row('task_complete',2));}
+  await writeFile(path.join(folder,'rollout-meta-only.jsonl'),JSON.stringify({type:'session_meta',timestamp:'2026-10-20T00:00:00Z',payload:{id:'meta-only',cwd:checkout,timestamp:{synthetic:true}}})+'\n');
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();
+    for(let i=0;i<values.length;i++){const s=collector.sessions.get(`clock-${i}`)!;assert.equal(s.phase,'returned',`payload time ${i}`);assert.equal(s.lastEventAt,'2026-10-20T00:00:02.000Z');assert.equal(s.projectionRecovery,undefined);}
+    const snapshot=collector.snapshot();assert.ok(snapshot.sessions.every(s=>typeof s.lastEventAt==='string'&&Number.isFinite(Date.parse(s.lastEventAt))));assert.equal(collector.sessions.get('meta-only')?.lastEventAt,'2026-10-20T00:00:00.000Z');assert.equal(collector.sessions.get('meta-only')?.phase,'unknown');
+  }finally{await collector.stop();}
+});
+
+test('invalid restored metadata clocks become unknown without fabricated tools or events',async t=>{
+  const {root,home,checkout,store,config,collector:previous}=await stabilityFixture(t);await previous.stop();const healthy=store.sessions()[0],count=store.after(0).length;
+  const invalidTimes=[{synthetic:true},undefined,null,123,'INVALID_TIME'];
+  for(const [i,lastEventAt]of invalidTimes.entries()){const id=`invalid-cache-${i}`;
+    store.save({...healthy,id,phase:'active',lastEventAt:lastEventAt as unknown as string,activeTools:{stale:'editing'},turnId:'stale',turnStartedAt:healthy.lastEventAt});
+    await writeFile(path.join(home,'sessions',`rollout-cache-${i}.jsonl`),JSON.stringify({type:'session_meta',timestamp:'2026-10-20T00:00:00Z',payload:{id,cwd:checkout,timestamp:'INVALID_TIME'}})+'\n');
+  }
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();for(const [i]of invalidTimes.entries()){const repaired=collector.snapshot().sessions.find(s=>s.id===`invalid-cache-${i}`)!;
+    assert.equal(repaired.phase,'unknown');assert.deepEqual(repaired.activeTools,{});assert.equal(repaired.turnId,undefined);assert.equal(repaired.lastEventAt,'2026-10-20T00:00:00.000Z');assert.equal(store.after(0).length,count);assert.notEqual(repaired.lastEventAt,'1970-01-01T00:00:00.000Z');
+  }}finally{await collector.stop();}
+});
+
+test('metadata-only cached projections rebuild across bounded reads and restart without changing event provenance',async t=>{
+  const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();config.observer.maxInitialBytes=8*1024*1024;
+  const meta=JSON.stringify({type:'session_meta',payload:{id:'s',cwd:checkout}})+'\n',padding=JSON.stringify({type:'fixture_padding',payload:'x'.repeat(2100000)})+'\n';await writeFile(file,meta+row('task_started',1)+padding+padding+row('task_complete',2));
+  const db=path.join(root,'clock.sqlite');let store=new Store(db),collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{await collector.poll();assert.ok(store.sessions()[0].projectionRecovery);assert.notEqual(store.sessions()[0].lastEventAt,'1970-01-01T00:00:00.000Z');await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'returned');const evidence=store.after(0);
+    store.save({...store.sessions()[0],phase:'unknown',activity:'neutral',activeTools:{},lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,lastEventAt:new Date().toISOString()});await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+    await collector.poll();assert.ok(store.sessions()[0].projectionRecovery);await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();await collector.poll();
+    assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(store.sessions()[0].projectionRecovery,undefined);assert.equal(store.sessions()[0].lastEventAt,'2026-10-20T00:00:02.000Z');assert.deepEqual(store.after(0),evidence);
+  }finally{await collector.stop();store.close();}
+});
+
+test('metadata recovery combines duplicate resumed sources without regressing a newer clock',async t=>{
+  const {root,home,checkout,store,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const folder=path.join(home,'sessions');
+  for(const [id,start,end]of [['multi-returned',1,2],['multi-newer',3,2]] as const){const meta=JSON.stringify({type:'session_meta',payload:{id,cwd:checkout}})+'\n',a=path.join(folder,`rollout-${id}-a.jsonl`),b=path.join(folder,`rollout-${id}-b.jsonl`);await writeFile(a,meta+row('task_started',start));await writeFile(b,meta+row('task_complete',end));await utimes(a,new Date('2026-10-21'),new Date('2026-10-21'));await utimes(b,new Date('2026-10-22'),new Date('2026-10-22'));}
+  let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();const evidence=store.after(0);for(const id of ['multi-returned','multi-newer'])store.save({...store.sessions().find(s=>s.id===id)!,phase:'unknown',activity:'neutral',activeTools:{},lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,lastEventAt:new Date().toISOString()});await collector.stop();collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();
+    assert.equal(collector.sessions.get('multi-returned')?.phase,'returned');assert.equal(collector.sessions.get('multi-newer')?.phase,'active');assert.equal(collector.sessions.get('multi-newer')?.lastEventAt,'2026-10-20T00:00:03.000Z');assert.ok(store.sessions().every(s=>!s.projectionRecovery));assert.deepEqual(store.after(0),evidence);
+  }finally{await collector.stop();}
+});
+
+test('a metadata recovery completion write retries without dropping its durable marker',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,home,checkout,store,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();await writeFile(path.join(home,'sessions','rollout-clear.jsonl'),JSON.stringify({type:'session_meta',payload:{id:'clear-clock',cwd:checkout}})+'\n'+row('task_started',1)+row('task_complete',2));
+  const save=store.save.bind(store);let fails=true;t.mock.method(store,'save',(...args:Parameters<Store['save']>)=>{if(args[0].id==='clear-clock'&&args[0].phase==='returned'&&!args[0].projectionRecovery&&fails){fails=false;throw Object.assign(new Error('temporary lock'),{errcode:5});}return save(...args);});
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.ok(collector.sessions.get('clear-clock')?.projectionRecovery);const seq=store.seq;await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.equal(collector.sessions.get('clear-clock')?.projectionRecovery,undefined);assert.equal(collector.sessions.get('clear-clock')?.phase,'returned');assert.equal(store.seq,seq);
+  }finally{await collector.stop();}
+});
+
 test('a discovery failure clears the previous poll retry error and recovery consumes the pending record',async t=>{
   t.mock.method(console,'error',()=>{});const {collector,store,file,row,config}=await stabilityFixture(t);
   const failing=t.mock.method(store,'append',()=>{throw new Error('temporary failure');});
