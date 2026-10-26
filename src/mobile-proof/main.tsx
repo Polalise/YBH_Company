@@ -3,8 +3,8 @@ import {createRoot} from 'react-dom/client';
 import {Home,Users,ClipboardList,Clock3,MapPin,FileText,ChevronRight,Wifi,WifiOff,Pause,Play,RotateCcw,ZoomIn,ZoomOut} from 'lucide-react';
 import type {Session} from '../../shared/contracts.ts';
 import {roomId,roomDefinitions} from '../rooms.ts';
-import {OfficeAssets} from '../office/assets.ts';
-import {rasterRoom} from '../office/sprites.ts';
+import {MobileScene} from '../mobile/MobileScene.tsx';
+import '../mobile/style.css';
 import './style.css';
 
 type Animal='cat'|'rabbit'|'dog'|'bear';
@@ -13,29 +13,15 @@ type Asset={key:string;file:string;width:number;height:number;kind:string};
 type Catalog={assets:Asset[];warnings:string[]};
 const base='/office-assets/mobile-v1';
 const source=(file:string)=>'/'+file.replace(/^public\//,'');
-function employees():Employee[]{return ([['coco','cat','코코','reading','API 설계 검토','api-contract.md'],['luna','rabbit','루나','executing','빌드 실행','build-report.md'],['momo','dog','모모','editing','화면 구현','MobileView.tsx'],['bori','bear','보리','executing','빌드 실패','build.log']] as const).map<Employee>(([id,species,name,activity,task,file])=>({species,name,task,file,session:{id,provider:id==='luna'?'claude':'codex',projectId:'example',checkout:'',version:'검증 예시',phase:id==='bori'?'returned':'active',activity,summary:task,lastEventAt:new Date().toISOString(),lastObservedAt:new Date().toISOString(),activeTools:Object.fromEntries(id==='bori'?[]:[['example',activity]]),lastOutcome:id==='bori'?'failed':'unknown'}}));}
+function employees():Employee[]{return ([['coco','cat','코코','reading','API 설계 검토','api-contract.md'],['luna','rabbit','루나','executing','빌드 실행','build-report.md'],['momo','dog','모모','editing','화면 구현','MobileView.tsx'],['bori','bear','보리','executing','빌드 실패','build.log']] as const).map<Employee>(([id,species,name,activity,task,file])=>({species,name,task,file,session:{id,title:name,provider:id==='luna'?'claude':'codex',projectId:'example',checkout:'',version:'검증 예시',phase:id==='bori'?'returned':'active',activity,summary:task,lastEventAt:new Date().toISOString(),lastObservedAt:new Date().toISOString(),activeTools:Object.fromEntries(id==='bori'?[]:[['example',activity]]),lastOutcome:id==='bori'?'failed':'unknown'}}));}
 const place=(e:Employee)=>roomDefinitions.find(r=>r.id===roomId(e.session))?.name||'위치 미확인';
 const roomKey=(e:Employee)=>['reading','executing','editing'].includes(roomId(e.session))?roomId(e.session):'unknown';
 const failed=(e:Employee)=>e.session.lastOutcome==='failed';
 function useMotion(){const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);useEffect(()=>{const q=matchMedia('(prefers-reduced-motion: reduce)'),fn=()=>setReduced(q.matches);q.addEventListener('change',fn);return()=>q.removeEventListener('change',fn);},[]);return reduced;}
 function Status({employee,connected}:{employee:Employee;connected:boolean}){const text=!connected?'활동 확인 대기':failed(employee)?'실패':'작업 중';return <span className={`state ${!connected?'waiting':failed(employee)?'failure':''}`}><i/>{text}</span>;}
 function MiniOffice({items,catalog,onSelect,connected,paused}:{items:Employee[];catalog:Catalog;onSelect:(id:string)=>void;connected:boolean;paused:boolean}){
- const canvas=useRef<HTMLCanvasElement>(null),[ready,setReady]=useState(false),[zoom,setZoom]=useState(1),[hidden,setHidden]=useState(document.hidden),[inView,setInView]=useState(true),reduced=useMotion();
- const stopped=paused||reduced||!connected||hidden||!inView;
- const placements=[{x:92,y:135,room:'reading'},{x:246,y:135,room:'executing'},{x:175,y:235,room:'editing'}];
- useEffect(()=>{const fn=()=>setHidden(document.hidden);document.addEventListener('visibilitychange',fn);return()=>document.removeEventListener('visibilitychange',fn);},[]);
- useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setInView(entry.isIntersecting));if(canvas.current)observer.observe(canvas.current);return()=>observer.disconnect();},[]);
- useEffect(()=>{let active=true,raf=0;const images=new Map<string,HTMLImageElement>();setReady(false);const wanted=catalog.assets.filter(a=>a.kind==='workstation'||a.kind==='character'&&a.key.endsWith('/2x'));
- const architecture=new OfficeAssets();
- Promise.all([Promise.all(wanted.map(a=>new Promise<void>((resolve,reject)=>{const img=new Image();img.onload=()=>{images.set(a.key,img);resolve();};img.onerror=()=>reject(Error(a.key));img.src=source(a.file);}))),architecture.batch(['architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'],'2x')]).then(([,building])=>{if(!active)return;if(building.errors.size)throw Error('공간 건축 에셋 로딩 실패');setReady(true);const draw=(time:number)=>{if(!active||!canvas.current)return;const el=canvas.current,w=el.clientWidth,h=el.clientHeight,dpr=Math.min(devicePixelRatio,2);if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}const ctx=el.getContext('2d')!;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const fit=w/350;ctx.save();ctx.scale(fit,fit);ctx.translate(175,155);ctx.scale(zoom,zoom);ctx.translate(-175,-155);
- const step=stopped?0:Math.floor(time/420)%2;el.dataset.frame=String(step);el.dataset.animated=String(!stopped);
- for(const p of placements){const baseJobs=rasterRoom(ctx,building,{x:p.x,y:p.y-60},20,'reading',0);baseJobs?.sort((a,b)=>a.depth-b.depth).forEach(job=>job.draw());
- const rear=images.get('workstation/shared/rear'),front=images.get(`workstation/${p.room}/front`);if(rear)ctx.drawImage(rear,p.x-42,p.y-90,84,84);
- const e=items.find(e=>roomId(e.session)===p.room&&!failed(e));if(e){const pose=(p.room==='reading'?'read-':'type-')+step;const img=images.get(`character/${e.species}/${pose}/2x`)||images.get(`character/${e.species}/sit/2x`);if(img)ctx.drawImage(img,p.x-48,p.y-124,96,96);}
- if(front)ctx.drawImage(front,p.x-64,p.y-67,128,128);
- }ctx.restore();if(!stopped)raf=requestAnimationFrame(draw);};draw(performance.now());}).catch(()=>{if(active)setReady(false);});return()=>{active=false;cancelAnimationFrame(raf);};
- },[catalog,items,stopped,zoom]);
- return <section className="mini-office" aria-label="에셋을 합성한 실시간 오피스 검증"><div className="scene-caption"><span><i className={connected?'':'offline'}/>{connected?'오피스 동작 예시':'연결 끊김 · 정지'}</span><span>3개 공간</span></div><canvas ref={canvas} data-ready={ready} aria-label="자료실·서버실·개발실에서 작업하는 동물"/>{!ready&&<p className="asset-loading" role="status">장면 에셋을 불러오는 중</p>}<div className="scene-labels">{placements.map(p=>{const e=items.find(e=>roomId(e.session)===p.room&&!failed(e));return e&&<button key={p.room} style={{left:`${p.x/350*100}%`,top:`${(p.y+24)/300*100}%`}} onClick={()=>onSelect(e.session.id)} aria-label={`${e.name} · ${place(e)} 상세 보기`}><i/>{e.name} · {place(e)}</button>;})}</div><div className="zoom"><button aria-label="오피스 축소" disabled={zoom<=.85} onClick={()=>setZoom(z=>Math.max(.85,z-.15))}><ZoomOut size={17}/></button><button aria-label="오피스 확대" disabled={zoom>=1.3} onClick={()=>setZoom(z=>Math.min(1.3,z+.15))}><ZoomIn size={17}/></button></div></section>;
+ const reduced=useMotion();
+ return <MobileScene sessions={items.filter(e=>!failed(e)).map(e=>e.session)} species={id=>items.find(e=>e.session.id===id)!.species} selected={null} observing={connected} now={Date.now()} reduced={paused||reduced} onSelect={onSelect}/>;
 }
 function App(){const [catalog,setCatalog]=useState<Catalog|null>(null),[error,setError]=useState(''),[mode,setMode]=useState<'compact'|'detail'>('compact'),[items,setItems]=useState(employees),[selected,setSelected]=useState('luna'),[connected,setConnected]=useState(true),[paused,setPaused]=useState(false),[empty,setEmpty]=useState(false);const reduced=useMotion();
  const load=()=>{setError('');fetch(`${base}/catalog.json`).then(r=>{if(!r.ok)throw Error('에셋 목록을 불러오지 못했습니다.');return r.json();}).then(setCatalog).catch(e=>setError(e.message));};useEffect(load,[]);
