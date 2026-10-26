@@ -1,2 +1,8 @@
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# Preserve generated source/prompt bytes used by the floor-v4 provenance hashes.
+assets/design-source/floor-v4/** -text
+# Preserve native source/prompt/record bytes for the mobile composition pack.
+assets/design-source/mobile-v1/** -text
 # Preserve exact native generation prompts, including original trailing spaces.
 assets/design-source/mobile-v1/**/*prompt.txt -whitespace
