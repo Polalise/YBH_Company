@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "Touch390 portrait→844 landscape retains mobile mode, selection and detailed view",
+    "30-session long-name case; bounded card pages; keyboard focus and no overflow",
+    "All scene name/place labels stay inside canvas without overlapping each other or zoom controls at maximum zoom",
+    "Offscreen compact scene stops drawing"
+  ],
+  "errors": [],
+  "scope": "Chromium touch/DPR2 emulation, not a physical Android/iPhone certification"
+}

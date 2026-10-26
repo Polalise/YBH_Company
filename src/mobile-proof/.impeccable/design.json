@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-26T13:55:24Z",
+  "title": "Design System: Mobile Composition Proof",
+  "extensions": {
+    "colorMeta": {
+      "forest": {
+        "role": "primary",
+        "displayName": "forest",
+        "tonalRamp": [
+          "oklch(15% 0.0492 178.56)",
+          "oklch(26% 0.0492 178.56)",
+          "oklch(38% 0.0492 178.56)",
+          "oklch(49% 0.0492 178.56)",
+          "oklch(61% 0.0492 178.56)",
+          "oklch(72% 0.0492 178.56)",
+          "oklch(84% 0.0492 178.56)",
+          "oklch(95% 0.0492 178.56)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "cream",
+        "tonalRamp": [
+          "oklch(15% 0.0095 93.57)",
+          "oklch(26% 0.0095 93.57)",
+          "oklch(38% 0.0095 93.57)",
+          "oklch(49% 0.0095 93.57)",
+          "oklch(61% 0.0095 93.57)",
+          "oklch(72% 0.0095 93.57)",
+          "oklch(84% 0.0095 93.57)",
+          "oklch(95% 0.0095 93.57)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "outer-neutral": {
+        "role": "neutral",
+        "displayName": "outer neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0094 99.99)",
+          "oklch(26% 0.0094 99.99)",
+          "oklch(38% 0.0094 99.99)",
+          "oklch(49% 0.0094 99.99)",
+          "oklch(61% 0.0094 99.99)",
+          "oklch(72% 0.0094 99.99)",
+          "oklch(84% 0.0094 99.99)",
+          "oklch(95% 0.0094 99.99)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "sage-surface": {
+        "role": "neutral",
+        "displayName": "sage surface",
+        "tonalRamp": [
+          "oklch(15% 0.0139 124.56)",
+          "oklch(26% 0.0139 124.56)",
+          "oklch(38% 0.0139 124.56)",
+          "oklch(49% 0.0139 124.56)",
+          "oklch(61% 0.0139 124.56)",
+          "oklch(72% 0.0139 124.56)",
+          "oklch(84% 0.0139 124.56)",
+          "oklch(95% 0.0139 124.56)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "count-surface": {
+        "role": "neutral",
+        "displayName": "count surface",
+        "tonalRamp": [
+          "oklch(15% 0.0133 106.65)",
+          "oklch(26% 0.0133 106.65)",
+          "oklch(38% 0.0133 106.65)",
+          "oklch(49% 0.0133 106.65)",
+          "oklch(61% 0.0133 106.65)",
+          "oklch(72% 0.0133 106.65)",
+          "oklch(84% 0.0133 106.65)",
+          "oklch(95% 0.0133 106.65)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "selected-surface": {
+        "role": "neutral",
+        "displayName": "selected surface",
+        "tonalRamp": [
+          "oklch(15% 0.0193 122.84)",
+          "oklch(26% 0.0193 122.84)",
+          "oklch(38% 0.0193 122.84)",
+          "oklch(49% 0.0193 122.84)",
+          "oklch(61% 0.0193 122.84)",
+          "oklch(72% 0.0193 122.84)",
+          "oklch(84% 0.0193 122.84)",
+          "oklch(95% 0.0193 122.84)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "muted-text": {
+        "role": "neutral",
+        "displayName": "muted text",
+        "tonalRamp": [
+          "oklch(15% 0.0203 153.17)",
+          "oklch(26% 0.0203 153.17)",
+          "oklch(38% 0.0203 153.17)",
+          "oklch(49% 0.0203 153.17)",
+          "oklch(61% 0.0203 153.17)",
+          "oklch(72% 0.0203 153.17)",
+          "oklch(84% 0.0203 153.17)",
+          "oklch(95% 0.0203 153.17)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "active-dot": {
+        "role": "neutral",
+        "displayName": "active dot",
+        "tonalRamp": [
+          "oklch(15% 0.1451 151.08)",
+          "oklch(26% 0.1451 151.08)",
+          "oklch(38% 0.1451 151.08)",
+          "oklch(49% 0.1451 151.08)",
+          "oklch(61% 0.1451 151.08)",
+          "oklch(72% 0.1451 151.08)",
+          "oklch(84% 0.1451 151.08)",
+          "oklch(95% 0.1451 151.08)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "waiting-dot": {
+        "role": "neutral",
+        "displayName": "waiting dot",
+        "tonalRamp": [
+          "oklch(15% 0.1163 74.30)",
+          "oklch(26% 0.1163 74.30)",
+          "oklch(38% 0.1163 74.30)",
+          "oklch(49% 0.1163 74.30)",
+          "oklch(61% 0.1163 74.30)",
+          "oklch(72% 0.1163 74.30)",
+          "oklch(84% 0.1163 74.30)",
+          "oklch(95% 0.1163 74.30)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "failure-dot": {
+        "role": "neutral",
+        "displayName": "failure dot",
+        "tonalRamp": [
+          "oklch(15% 0.1580 30.45)",
+          "oklch(26% 0.1580 30.45)",
+          "oklch(38% 0.1580 30.45)",
+          "oklch(49% 0.1580 30.45)",
+          "oklch(61% 0.1580 30.45)",
+          "oklch(72% 0.1580 30.45)",
+          "oklch(84% 0.1580 30.45)",
+          "oklch(95% 0.1580 30.45)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "selected-border": {
+        "role": "neutral",
+        "displayName": "selected border",
+        "tonalRamp": [
+          "oklch(15% 0.0936 157.55)",
+          "oklch(26% 0.0936 157.55)",
+          "oklch(38% 0.0936 157.55)",
+          "oklch(49% 0.0936 157.55)",
+          "oklch(61% 0.0936 157.55)",
+          "oklch(72% 0.0936 157.55)",
+          "oklch(84% 0.0936 157.55)",
+          "oklch(95% 0.0936 157.55)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      },
+      "control-surface": {
+        "role": "neutral",
+        "displayName": "control surface",
+        "tonalRamp": [
+          "oklch(15% 0.0182 123.99)",
+          "oklch(26% 0.0182 123.99)",
+          "oklch(38% 0.0182 123.99)",
+          "oklch(49% 0.0182 123.99)",
+          "oklch(61% 0.0182 123.99)",
+          "oklch(72% 0.0182 123.99)",
+          "oklch(84% 0.0182 123.99)",
+          "oklch(95% 0.0182 123.99)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp; not shipped CSS tokens."
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Existing Korean body stack",
+        "purpose": "Implementation inheritance, not new display identity."
+      }
+    },
+    "shadows": [
+      {
+        "name": "wide-page-ambient",
+        "value": "0 14px 45px #1c2b1e14",
+        "purpose": "Outer page only above700px."
+      },
+      {
+        "name": "employee-default",
+        "value": "inset 0 0 0 1px #dedfd3",
+        "purpose": "Default card stroke."
+      },
+      {
+        "name": "employee-selected",
+        "value": "inset 0 0 0 2px #28704b",
+        "purpose": "Selected card."
+      }
+    ],
+    "motion": [
+      {
+        "name": "action-pose-step",
+        "value": "420ms",
+        "purpose": "Two eligible canvas action poses; paused on reduced motion, disconnect, hidden, offscreen or manual pause."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "350px"
+      },
+      {
+        "name": "wide-surround",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Selected viewing mode",
+      "kind": "button",
+      "refersTo": "mode-selected",
+      "description": "Selected half of compact/detail switch.",
+      "html": "<button class=\"ds-mode\" aria-pressed=\"true\">간략 보기</button>",
+      "css": ".ds-mode{font:650 15px Pretendard,'Malgun Gothic',sans-serif;color:white;background:#123d35;border:0;border-radius:10px;min-height:44px;padding:0 24px;cursor:pointer}.ds-mode:hover,.ds-mode:active{background:#123d35}.ds-mode:focus-visible,.ds-card:focus-visible,.ds-action:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Unselected viewing mode",
+      "kind": "button",
+      "description": "Other half of the same switch.",
+      "html": "<button class=\"ds-mode\" aria-pressed=\"false\">상세 보기</button>",
+      "css": ".ds-mode{font:650 15px Pretendard,'Malgun Gothic',sans-serif;color:#677167;background:#eaece2;border:0;border-radius:10px;min-height:44px;padding:0 24px;cursor:pointer}.ds-mode:hover,.ds-mode:active{background:#eaece2}.ds-mode:focus-visible,.ds-card:focus-visible,.ds-action:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Employee selection",
+      "kind": "card",
+      "description": "Text portion of selected employee card; raster image layers omitted from portable specimen.",
+      "html": "<button class=\"ds-card\" aria-pressed=\"true\"><strong>코코</strong><span>Codex</span><b>● 작업 중</b><p>API 설계 검토</p><small>자료실에서 작업 중</small></button>",
+      "css": ".ds-card{font:15px/1.5 Pretendard,'Malgun Gothic',sans-serif;text-align:left;color:#123d35;background:#f9f8f0;border:0;border-radius:12px;padding:10px 11px 14px;box-shadow:inset 0 0 0 2px #28704b;cursor:pointer}.ds-card strong{display:block;font-size:23px;line-height:1.25;letter-spacing:-.025em}.ds-card span{display:block;font-size:12px;color:#687369}.ds-card b{display:block;font-size:13px;color:#227542;margin:6px 0}.ds-card p{font-size:14px;line-height:1.4;margin:5px 0 8px}.ds-card small{font-size:13px;line-height:1.5;color:#5c685f}.ds-card:hover,.ds-card:active{background:#f9f8f0}.ds-mode:focus-visible,.ds-card:focus-visible,.ds-action:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Activity row",
+      "kind": "custom",
+      "refersTo": "activity-row",
+      "description": "Clickable activity text; time and thumbnail remain external timeline structure.",
+      "html": "<button class=\"ds-action\"><small>루나 · Claude</small><strong>빌드 실행</strong><span>서버실에서 작업 중</span></button>",
+      "css": ".ds-action{font:15px Pretendard,'Malgun Gothic',sans-serif;border:0;text-align:left;background:#eaeee4;color:#123d35;border-radius:12px;padding:12px 9px;cursor:pointer}.ds-action small{display:block;font-size:11px;color:#58685f}.ds-action strong{display:block;font-size:17px;letter-spacing:-.025em;margin:2px 0 6px}.ds-action span{font-size:13px;line-height:1.5;color:#5c685f}.ds-action:hover,.ds-action:active{background:#eaeee4}.ds-mode:focus-visible,.ds-card:focus-visible,.ds-action:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Proof control",
+      "kind": "button",
+      "refersTo": "proof-control",
+      "description": "Fixture-only test action.",
+      "html": "<button class=\"ds-action\">연결 끊김 예시</button>",
+      "css": ".ds-action{font:12px Pretendard,'Malgun Gothic',sans-serif;color:#123d35;background:#e2e7da;border:0;border-radius:7px;padding:8px 11px;min-height:44px;cursor:pointer}.ds-action:hover,.ds-action:active{background:#e2e7da}.ds-mode:focus-visible,.ds-card:focus-visible,.ds-action:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Bottom navigation",
+      "kind": "nav",
+      "description": "Mode-specific active state; visible labels remain paired with inline icons.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-active\"><svg viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z\"/><path d=\"M9 21v-9h6v9\"/></svg>오피스</button><button><svg viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/></svg>직원</button></nav>",
+      "css": ".ds-nav{display:flex;background:#f7f5eef5;border-top:1px solid #e1e2d6;padding:10px}.ds-nav button{font:11px Pretendard,'Malgun Gothic',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:70px;min-height:49px;color:#73796d;background:none;border:0;cursor:pointer}.ds-nav .ds-active{color:#123d35;font-weight:700}.ds-nav button:hover,.ds-nav button:active{background:none}.ds-mode:focus-visible,.ds-card:focus-visible,.ds-action:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A warm miniature office in your hand",
+    "overview": "Mode: Operate. This scoped system records the implemented `/mobile-proof.html` surface, not the production observer. It merges approved direction 04 employee detail and direction 06 compact timeline: cream surfaces, forest emphasis, cozy animal identity and explicit workrooms. It retains the root product's Korean interface, bright miniature-office world and evidence-before-state principle.\n\nSessions are explicitly synthetic. The surface fetches its asset catalog, not the production observation database. A workroom represents work purpose through the existing `roomId()` classifier, not measured physical location. Compact and detail modes share the same fixture employee identity.",
+    "keyCharacteristics": [
+      "Cream and forest interface surrounding tactile animal and furniture imagery.",
+      "Compact animated office followed by activity, or two-column employee cards.",
+      "DOM labels for identity, state, workroom and selected-task evidence.",
+      "Persistent synthetic-data disclosure and separate composition controls."
+    ],
+    "rules": [
+      {
+        "name": "The Text With State Rule",
+        "body": "A status color accompanies a readable state word. Connection loss changes the headline and state wording.",
+        "section": "colors"
+      },
+      {
+        "name": "The Critical Label Rule",
+        "body": "Preserve task and location/state sizes; wrap their content instead of shrinking it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Same Employee Rule",
+        "body": "Compact name or timeline selection opens that same employee in detail; species, workroom and recent task follow the fixture identity.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do retain the synthetic-data label and separate proof URL.",
+      "Do preserve employee identity across compact selection, detail and task evidence.",
+      "Do keep state and workroom labels in DOM text.",
+      "Do stop animation for pause, reduced motion, disconnect, hidden and offscreen states.",
+      "Do preserve actual native-source and export provenance."
+    ],
+    "donts": [
+      "Don't present fixture activity as live production observation.",
+      "Don't infer physical location, private thinking or process survival from these visuals.",
+      "Don't treat the four-fix ship review as approval of production integration, calibrated production seating, full connected-floor fidelity or actual-phone performance.",
+      "Don't change the root design system from this scoped proof."
+    ]
+  }
+}

@@ -1,0 +1,4758 @@
+{
+  "version": "mobile-v1",
+  "generatedWith": "built-in image_gen",
+  "runtimeIntegrated": true,
+  "poses": [
+    "idle-front",
+    "idle-back",
+    "sit",
+    "wait",
+    "read-0",
+    "read-1",
+    "type-0",
+    "type-1",
+    "walk-front-0",
+    "walk-front-1",
+    "walk-front-2",
+    "walk-front-3",
+    "walk-back-0",
+    "walk-back-1",
+    "walk-back-2",
+    "walk-back-3"
+  ],
+  "species": [
+    "cat",
+    "rabbit",
+    "dog",
+    "bear"
+  ],
+  "rooms": [
+    "reading",
+    "executing",
+    "editing",
+    "unknown"
+  ],
+  "assets": [
+    {
+      "key": "portrait/cat",
+      "kind": "portrait",
+      "source": "assets/design-source/mobile-v1/characters/cat-portrait.png",
+      "sourceSha256": "b6c0912b5756b93a33df590877f2a0e9b467122da7f0c9c3c297b598834d9331",
+      "file": "public/office-assets/mobile-v1/portraits/cat-portrait.png",
+      "sha256": "8961291b98e48b004d1ee1dacfd0b3d5614689eb7ffa4e2aac3b6682bba1a96b",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "key": "thumbnail/cat",
+      "kind": "thumbnail",
+      "source": "assets/design-source/mobile-v1/characters/cat-portrait.png",
+      "sourceSha256": "b6c0912b5756b93a33df590877f2a0e9b467122da7f0c9c3c297b598834d9331",
+      "file": "public/office-assets/mobile-v1/portraits/cat-thumbnail.png",
+      "sha256": "97b9a83a224f99a2f1ec93e23fab8bf210cb7b60db1df69e8b0d9e51e94fd3e8",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "key": "character/cat/idle-front/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "idle-front",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 56,
+        "top": 24,
+        "width": 208,
+        "height": 289
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/idle-front@1x.png",
+      "sha256": "81d519ea85060f4e52437b5b54735ee3ee862f6b1d385be9b7d465d3669ed1b5",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 286,
+        "count": 39224,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/idle-front/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "idle-front",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 56,
+        "top": 24,
+        "width": 208,
+        "height": 289
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/idle-front@2x.png",
+      "sha256": "459392d9c557c227671d48dbd99bb1540f82a930011cc0b8bfb61a28b19dc637",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 286,
+        "count": 39224,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/idle-back/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "idle-back",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 387,
+        "top": 17,
+        "width": 206,
+        "height": 298
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/idle-back@1x.png",
+      "sha256": "9be97b00c43ed997bd391322665583106ac8c89746238151fd82f37cedaa585a",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 204,
+        "height": 295,
+        "count": 38596,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/idle-back/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "idle-back",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 387,
+        "top": 17,
+        "width": 206,
+        "height": 298
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/idle-back@2x.png",
+      "sha256": "87549986803cbf6ca764423aca8d4805feeabd7e215974ac06cca3b5d5c5c571",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 204,
+        "height": 295,
+        "count": 38596,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/sit/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "sit",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 665,
+        "top": 68,
+        "width": 234,
+        "height": 253
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/sit@1x.png",
+      "sha256": "d9089ae00018f7af12ad3e08083cad77c146c12b8476c00eb47004f5796cf514",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 232,
+        "height": 249,
+        "count": 36611,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/sit/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "sit",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 665,
+        "top": 68,
+        "width": 234,
+        "height": 253
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/sit@2x.png",
+      "sha256": "a6e21b7e2ee944577aa5c1db899093499b06b2a164d0db43e970a8f46f9e5c56",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 232,
+        "height": 249,
+        "count": 36611,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/wait/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "wait",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 994,
+        "top": 15,
+        "width": 188,
+        "height": 299
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/wait@1x.png",
+      "sha256": "431ba35b65b24fe3ce4b1cc2e5af177b5f63176d4cf349019d2966cc00c3eca8",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 186,
+        "height": 295,
+        "count": 36502,
+        "border": 17
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/wait/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "wait",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 994,
+        "top": 15,
+        "width": 188,
+        "height": 299
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/wait@2x.png",
+      "sha256": "20eb19a8a376a0cd6d2b549fef09914969da94821e42dde8cd94545c8613ae72",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 186,
+        "height": 295,
+        "count": 36502,
+        "border": 17
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/read-0/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "read-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 59,
+        "top": 351,
+        "width": 222,
+        "height": 246
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/read-0@1x.png",
+      "sha256": "cd983b84f1a166b2591fa1a24f9fd4bcdcca87ab37c3303e92fdbcc556c00d14",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 220,
+        "height": 242,
+        "count": 38738,
+        "border": 20
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/read-0/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "read-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 59,
+        "top": 351,
+        "width": 222,
+        "height": 246
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/read-0@2x.png",
+      "sha256": "5ca863cd8d7d9573b5620b44d443a207eb3738ef91ce7108c91bdab06abfb13c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 220,
+        "height": 242,
+        "count": 38738,
+        "border": 20
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/read-1/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "read-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 363,
+        "top": 348,
+        "width": 227,
+        "height": 248
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/read-1@1x.png",
+      "sha256": "c493d67b2ef7ffd0cad8951dbf4e3aab97240363ac1ce3fea4f0727f3475ae33",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 224,
+        "height": 246,
+        "count": 37769,
+        "border": 20
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/read-1/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "read-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 363,
+        "top": 348,
+        "width": 227,
+        "height": 248
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/read-1@2x.png",
+      "sha256": "c08b70c7a3452e29b1f3ab820af51606e711e2a2c2d1c3af0325a25b3bd64e59",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 224,
+        "height": 246,
+        "count": 37769,
+        "border": 20
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/type-0/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "type-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 673,
+        "top": 349,
+        "width": 233,
+        "height": 250
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/type-0@1x.png",
+      "sha256": "a3c9e2e05058b91db43046b304fcf6424f55ce6ab053965316004683fe9a5acf",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 230,
+        "height": 246,
+        "count": 39369,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/type-0/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "type-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 673,
+        "top": 349,
+        "width": 233,
+        "height": 250
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/type-0@2x.png",
+      "sha256": "e01ea208c4a9b91c300fab026fcef9dd6353982723e9b7e8013a23e2bac01e0c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 230,
+        "height": 246,
+        "count": 39369,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/type-1/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "type-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 990,
+        "top": 349,
+        "width": 216,
+        "height": 246
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/type-1@1x.png",
+      "sha256": "4c1af432907096311797ac728958db2590a809eb9f1a13e551c435d3d41b5784",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 212,
+        "height": 243,
+        "count": 36563,
+        "border": 3
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/type-1/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "type-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 990,
+        "top": 349,
+        "width": 216,
+        "height": 246
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/type-1@2x.png",
+      "sha256": "2ba4ea59ceb825d824f6bc4c9ed1ceab5dd201658612192b17aefc5b3526c3ae",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 212,
+        "height": 243,
+        "count": 36563,
+        "border": 3
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-0/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 62,
+        "top": 615,
+        "width": 208,
+        "height": 279
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-0@1x.png",
+      "sha256": "a13fece1d03a36fb78e00ecb42af2d829760692d8a13f4490c62d27d65146487",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 276,
+        "count": 34049,
+        "border": 26
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-0/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 62,
+        "top": 615,
+        "width": 208,
+        "height": 279
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-0@2x.png",
+      "sha256": "0dcd24e960460eed7535b8fd45630d0dd4c1577aa5966f7119820fc67f2bca89",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 276,
+        "count": 34049,
+        "border": 26
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-1/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 374,
+        "top": 618,
+        "width": 208,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-1@1x.png",
+      "sha256": "84123de2c0f58f5779586b5e1108f442da02e4c3aeaf8b2d1c98be10ad3ce007",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 272,
+        "count": 32901,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-1/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 374,
+        "top": 618,
+        "width": 208,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-1@2x.png",
+      "sha256": "a83e61c85108abe6889664179f30f88323704e488b29ccae4041b61889b6abf0",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 272,
+        "count": 32901,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-2/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 689,
+        "top": 615,
+        "width": 211,
+        "height": 282
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-2@1x.png",
+      "sha256": "591029b520676c75e93c2965ee63a70920450f9a8a6543dd14faefb6306f145e",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 1,
+        "width": 209,
+        "height": 280,
+        "count": 34137,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-2/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 689,
+        "top": 615,
+        "width": 211,
+        "height": 282
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-2@2x.png",
+      "sha256": "a85f5f72d74718156832f4ebc33b1fe3634736283c2f180795bf5b7f0bc7d9ba",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 1,
+        "width": 209,
+        "height": 280,
+        "count": 34137,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-3/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 995,
+        "top": 625,
+        "width": 211,
+        "height": 269
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-3@1x.png",
+      "sha256": "468fcbdb399538cc7350e21787d6738cc6dee27884ac343227d3c2a9b09908d6",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 208,
+        "height": 266,
+        "count": 33311,
+        "border": 9
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-front-3/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-front-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 995,
+        "top": 625,
+        "width": 211,
+        "height": 269
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-front-3@2x.png",
+      "sha256": "f4bc978665b4be3f343096ef3d8988324093b6b3a9f23ce36ff3636b17332a65",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 208,
+        "height": 266,
+        "count": 33311,
+        "border": 9
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-0/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 93,
+        "top": 909,
+        "width": 221,
+        "height": 300
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-0@1x.png",
+      "sha256": "a40e1a20029918735d706f0674e0c7e14c2860625fe0b4f579c3bb44d942f75a",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 218,
+        "height": 296,
+        "count": 37046,
+        "border": 12
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-0/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 93,
+        "top": 909,
+        "width": 221,
+        "height": 300
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-0@2x.png",
+      "sha256": "941c18892a171d7e305ba9dd48d4217ecc3f05d1ed61bfef2f03fb8d61c7a927",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 218,
+        "height": 296,
+        "count": 37046,
+        "border": 12
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-1/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 385,
+        "top": 909,
+        "width": 203,
+        "height": 292
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-1@1x.png",
+      "sha256": "911482ab9e8101824bf18e0a702f7132b1e554909cfe318366d333455bcf027b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 201,
+        "height": 289,
+        "count": 35487,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-1/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 385,
+        "top": 909,
+        "width": 203,
+        "height": 292
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-1@2x.png",
+      "sha256": "154c937f218035dc807d3ee1be2445c4f92da222fdca1b6e5969c337d801877e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 201,
+        "height": 289,
+        "count": 35487,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-2/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 708,
+        "top": 909,
+        "width": 220,
+        "height": 309
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-2@1x.png",
+      "sha256": "45a6bba4bdb019581a475511b7ccbb7b209ea5981cd297ee78148dca9a974c8c",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 218,
+        "height": 306,
+        "count": 38401,
+        "border": 17
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-2/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 708,
+        "top": 909,
+        "width": 220,
+        "height": 309
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-2@2x.png",
+      "sha256": "8b8710a3fed3c433d0ecb2c3de6383aaca723242679bd55755882ce0fa3d9200",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 218,
+        "height": 306,
+        "count": 38401,
+        "border": 17
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-3/1x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 1017,
+        "top": 911,
+        "width": 195,
+        "height": 291
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-3@1x.png",
+      "sha256": "cc0fe7b206f2819a1d5bc833e5a6a76f1bf4e00aa64735dc4a1e9f7f598c4304",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 193,
+        "height": 287,
+        "count": 33838,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/cat/walk-back-3/2x",
+      "kind": "character",
+      "species": "cat",
+      "pose": "walk-back-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sourceSha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "sourceRect": {
+        "left": 1017,
+        "top": 911,
+        "width": 195,
+        "height": 291
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/cat/walk-back-3@2x.png",
+      "sha256": "60ce8d41e22f45ef663606603ff8a783b6cfd4c990e3655c5a736baa406e123e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 193,
+        "height": 287,
+        "count": 33838,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "portrait/rabbit",
+      "kind": "portrait",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-portrait.png",
+      "sourceSha256": "c07924796e605494cacbcd56ccbb3c67d343e887427a018616608f56ba62494c",
+      "file": "public/office-assets/mobile-v1/portraits/rabbit-portrait.png",
+      "sha256": "7cbfd1b7a0d896c85ba51b1a448316fedcbe641df59fe733ec68669294554b6f",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "key": "thumbnail/rabbit",
+      "kind": "thumbnail",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-portrait.png",
+      "sourceSha256": "c07924796e605494cacbcd56ccbb3c67d343e887427a018616608f56ba62494c",
+      "file": "public/office-assets/mobile-v1/portraits/rabbit-thumbnail.png",
+      "sha256": "ef25011066052e55e6a43a4b810211541779ab07f039d1109a18b1657a10f7e5",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "key": "character/rabbit/idle-front/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "idle-front",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 93,
+        "top": 8,
+        "width": 163,
+        "height": 310
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/idle-front@1x.png",
+      "sha256": "1512e96e3229d93f05da28c52caa18070c289684740e2d336f73cafb9b2df326",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 160,
+        "height": 308,
+        "count": 29723,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/idle-front/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "idle-front",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 93,
+        "top": 8,
+        "width": 163,
+        "height": 310
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/idle-front@2x.png",
+      "sha256": "cbfc3efa46ad6cfac41b54d6db41f87eda22a9a031f29b8cb5b90dc4af98c562",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 160,
+        "height": 308,
+        "count": 29723,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/idle-back/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "idle-back",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 389,
+        "top": 13,
+        "width": 152,
+        "height": 302
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/idle-back@1x.png",
+      "sha256": "d919aaa9215a9c3f7e5ca6f2debde33b940c92696fa4978e68c25e6f790a5ffa",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 150,
+        "height": 300,
+        "count": 27218,
+        "border": 16
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/idle-back/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "idle-back",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 389,
+        "top": 13,
+        "width": 152,
+        "height": 302
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/idle-back@2x.png",
+      "sha256": "a0c3e301949494f3d5a124dddccab8dd1be3715cd7574340e05bdc17475a2464",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 150,
+        "height": 300,
+        "count": 27218,
+        "border": 16
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/sit/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "sit",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 706,
+        "top": 41,
+        "width": 166,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/sit@1x.png",
+      "sha256": "ea038a52b222605e6a5e8b0ab1f879d741583c70c18f87e623246f9f0403ffd0",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 163,
+        "height": 271,
+        "count": 29493,
+        "border": 2
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/sit/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "sit",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 706,
+        "top": 41,
+        "width": 166,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/sit@2x.png",
+      "sha256": "a102904e080dca64c26b1354db33e1bdb0ce041508157bb715049809af060691",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 163,
+        "height": 271,
+        "count": 29493,
+        "border": 2
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/wait/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "wait",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1025,
+        "top": 2,
+        "width": 150,
+        "height": 313
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/wait@1x.png",
+      "sha256": "e6c868818d03c858436e3bf656dda0ff39646ac91ed3e76ea2594aaebe003cb3",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "width": 147,
+        "height": 312,
+        "count": 28232,
+        "border": 27
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/wait/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "wait",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1025,
+        "top": 2,
+        "width": 150,
+        "height": 313
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/wait@2x.png",
+      "sha256": "fd7ff01915a2102ab0d95ff688f764b806470bfe5fe5a80daf539f6c178eedfe",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "width": 147,
+        "height": 312,
+        "count": 28232,
+        "border": 27
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/read-0/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "read-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 91,
+        "top": 346,
+        "width": 178,
+        "height": 277
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/read-0@1x.png",
+      "sha256": "e2c8b76cb673974673907a890e9596ea348514997288c440782f98e373240525",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 175,
+        "height": 274,
+        "count": 29422,
+        "border": 6
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/read-0/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "read-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 91,
+        "top": 346,
+        "width": 178,
+        "height": 277
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/read-0@2x.png",
+      "sha256": "f8493e842c090680a36b3f5bccc2c10a441dd03e89755abab1d92a1af7611644",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 175,
+        "height": 274,
+        "count": 29422,
+        "border": 6
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/read-1/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "read-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 406,
+        "top": 349,
+        "width": 172,
+        "height": 272
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/read-1@1x.png",
+      "sha256": "784d643005791c18e3ba2dd1616a65902dd9c93fad45f54341b0227f4718871b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 170,
+        "height": 270,
+        "count": 29341,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/read-1/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "read-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 406,
+        "top": 349,
+        "width": 172,
+        "height": 272
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/read-1@2x.png",
+      "sha256": "9af9ca2a25a1d96682293e8cdae0520934b83004039ec6ffffe46e46e44c3252",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 170,
+        "height": 270,
+        "count": 29341,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/type-0/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "type-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 716,
+        "top": 335,
+        "width": 151,
+        "height": 283
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/type-0@1x.png",
+      "sha256": "7ec1e85d8d2b1e56a585f5ddcd20a24fd9e48f3b6a537f81cb58e01c44aeebbd",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 149,
+        "height": 280,
+        "count": 30415,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/type-0/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "type-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 716,
+        "top": 335,
+        "width": 151,
+        "height": 283
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/type-0@2x.png",
+      "sha256": "7ed659c30ed4b161dd0ae41c23242e98af975c2a841ac2b74e5cc0137602b02f",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 149,
+        "height": 280,
+        "count": 30415,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/type-1/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "type-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1025,
+        "top": 331,
+        "width": 158,
+        "height": 288
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/type-1@1x.png",
+      "sha256": "a57fce56a1b028e6c4684d57d6a95eb2ee27dd3149064a5e4e86a16775250fb7",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 155,
+        "height": 284,
+        "count": 30552,
+        "border": 5
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/type-1/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "type-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1025,
+        "top": 331,
+        "width": 158,
+        "height": 288
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/type-1@2x.png",
+      "sha256": "c585dbc9921c6287dc29cb45dc79396d0b7fd7e8b4a8a6a096f6151a251bda8c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 155,
+        "height": 284,
+        "count": 30552,
+        "border": 5
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-0/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 94,
+        "top": 626,
+        "width": 167,
+        "height": 295
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-0@1x.png",
+      "sha256": "8e2bf7a5fc9bb4d5dc678b34e94a4360ede583ce6553d5728642879209a58056",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 165,
+        "height": 293,
+        "count": 28279,
+        "border": 28
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-0/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 94,
+        "top": 626,
+        "width": 167,
+        "height": 295
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-0@2x.png",
+      "sha256": "7e1fc2efe5b5cb4d9931c13ad4c84d284f46ecbe854cfcebe85962525bc18be9",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 165,
+        "height": 293,
+        "count": 28279,
+        "border": 28
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-1/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 421,
+        "top": 628,
+        "width": 145,
+        "height": 282
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-1@1x.png",
+      "sha256": "738e23db205e448444dcc2f8905cc302abc3d76c8e8611f7bfa717cf3bac69d4",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 141,
+        "height": 278,
+        "count": 26287,
+        "border": 0
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-1/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 421,
+        "top": 628,
+        "width": 145,
+        "height": 282
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-1@2x.png",
+      "sha256": "9b353aff9a90d949dc933b26161317153f4fc9bb9e3017a18e4aa07b6d9bb62d",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 141,
+        "height": 278,
+        "count": 26287,
+        "border": 0
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-2/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 716,
+        "top": 626,
+        "width": 151,
+        "height": 295
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-2@1x.png",
+      "sha256": "51de5b87c32f95c2e60d4caa788cee8ef88933471d5fccda296fdaf65feebe55",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 148,
+        "height": 292,
+        "count": 27937,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-2/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 716,
+        "top": 626,
+        "width": 151,
+        "height": 295
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-2@2x.png",
+      "sha256": "273e035f7f53454e2839eae8b9ef1359c30848bf9e9eedf4217baf0d9f627471",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 148,
+        "height": 292,
+        "count": 27937,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-3/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1036,
+        "top": 627,
+        "width": 146,
+        "height": 294
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-3@1x.png",
+      "sha256": "a26e51ef3cb70ffe1574bab84f05b0788de3ac9036d92602dd5b059479ad6c63",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 143,
+        "height": 292,
+        "count": 26282,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-front-3/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-front-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1036,
+        "top": 627,
+        "width": 146,
+        "height": 294
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-front-3@2x.png",
+      "sha256": "dd687aa33fc654815c186a5731965a3dad4d68b4a00c1a1f311d43f74d9e4da0",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 143,
+        "height": 292,
+        "count": 26282,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-0/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 99,
+        "top": 932,
+        "width": 155,
+        "height": 294
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-0@1x.png",
+      "sha256": "3e74761306ae1f790c15191e5b38d392593fa5313a98af51e3b789fa43f44969",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 1,
+        "width": 153,
+        "height": 291,
+        "count": 27584,
+        "border": 6
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-0/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 99,
+        "top": 932,
+        "width": 155,
+        "height": 294
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-0@2x.png",
+      "sha256": "5ab0a81d101283d4cbdcb291b48fe6f3e14b68157cdb54c2137758c37f49b675",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 1,
+        "width": 153,
+        "height": 291,
+        "count": 27584,
+        "border": 6
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-1/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 407,
+        "top": 937,
+        "width": 150,
+        "height": 289
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-1@1x.png",
+      "sha256": "1ad45c10f3a362a65a0136e227f92d7824acdd76c76fbf3b558f02605daf4e7a",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 147,
+        "height": 286,
+        "count": 26425,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-1/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 407,
+        "top": 937,
+        "width": 150,
+        "height": 289
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-1@2x.png",
+      "sha256": "57f4a48a1996de7f07b3b124b5fd9b54104fee5f6dec76c5bf370eb2b8d55a60",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 147,
+        "height": 286,
+        "count": 26425,
+        "border": 11
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-2/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 713,
+        "top": 934,
+        "width": 166,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-2@1x.png",
+      "sha256": "895ef67ffde4f2f55bb72d877899644a025ba458d048ad15cb5eb412918e0f31",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 163,
+        "height": 292,
+        "count": 27933,
+        "border": 5
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-2/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 713,
+        "top": 934,
+        "width": 166,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-2@2x.png",
+      "sha256": "35f96c39d7a74e0ac58d98f1e4368134859c320aa93a02aeeae1cb28b7d88de9",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 163,
+        "height": 292,
+        "count": 27933,
+        "border": 5
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-3/1x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1033,
+        "top": 938,
+        "width": 137,
+        "height": 289
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-3@1x.png",
+      "sha256": "5e9343e4883de18b18fe6152dd1f184d935a237f205d043e03a58ff7fe276d3b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 1,
+        "width": 135,
+        "height": 286,
+        "count": 25561,
+        "border": 27
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/rabbit/walk-back-3/2x",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "walk-back-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sourceSha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "sourceRect": {
+        "left": 1033,
+        "top": 938,
+        "width": 137,
+        "height": 289
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/rabbit/walk-back-3@2x.png",
+      "sha256": "1cba98db741eb210e8b69bdf8707ac2f00a482b6351e60566a0de00634106a42",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 1,
+        "width": 135,
+        "height": 286,
+        "count": 25561,
+        "border": 27
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "portrait/dog",
+      "kind": "portrait",
+      "source": "assets/design-source/mobile-v1/characters/dog-portrait.png",
+      "sourceSha256": "713b0a3d9b29201e284d00e6182a3766b71d007b617407da34488c1a4a8e90f4",
+      "file": "public/office-assets/mobile-v1/portraits/dog-portrait.png",
+      "sha256": "1ac366e04fcfab89a765532ecfc00d4ff86b00d09a9f190d8d8a4379dd35e08b",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "key": "thumbnail/dog",
+      "kind": "thumbnail",
+      "source": "assets/design-source/mobile-v1/characters/dog-portrait.png",
+      "sourceSha256": "713b0a3d9b29201e284d00e6182a3766b71d007b617407da34488c1a4a8e90f4",
+      "file": "public/office-assets/mobile-v1/portraits/dog-thumbnail.png",
+      "sha256": "202f070c17d4c883a85ed664cb6f10747fe3e9f3a74f9540be3b278735c98318",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "key": "character/dog/idle-front/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "idle-front",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 75,
+        "top": 17,
+        "width": 199,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/idle-front@1x.png",
+      "sha256": "9eedfc02c04fa945d15c74b4eaf4e618a7f50f189b1bf857b543d6fe6b75ba1b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 196,
+        "height": 293,
+        "count": 40160,
+        "border": 12
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/idle-front/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "idle-front",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 75,
+        "top": 17,
+        "width": 199,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/idle-front@2x.png",
+      "sha256": "1ac8e250f7bc9403e30cbfa4c8ce71a868c1464f48f877f9ec53228a444ebeae",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 196,
+        "height": 293,
+        "count": 40160,
+        "border": 12
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/idle-back/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "idle-back",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 364,
+        "top": 14,
+        "width": 193,
+        "height": 295
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/idle-back@1x.png",
+      "sha256": "61daad2ca4eb4833a203f7aff7fc5d25e97a863e75ac199f1d3b7072f1dc394f",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 192,
+        "height": 293,
+        "count": 38386,
+        "border": 48
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/idle-back/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "idle-back",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 364,
+        "top": 14,
+        "width": 193,
+        "height": 295
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/idle-back@2x.png",
+      "sha256": "dd8877a8adf46a6ea5e2f8423e064b882f81675817797f03b8a31e30430b103c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 192,
+        "height": 293,
+        "count": 38386,
+        "border": 48
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/sit/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "sit",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 679,
+        "top": 48,
+        "width": 212,
+        "height": 267
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/sit@1x.png",
+      "sha256": "bc6b805e00857a0cc0ded8f1a004c32b6ad82d22a361cba35faf8f762b0bfed7",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 210,
+        "height": 264,
+        "count": 40544,
+        "border": 26
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/sit/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "sit",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 679,
+        "top": 48,
+        "width": 212,
+        "height": 267
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/sit@2x.png",
+      "sha256": "7125bfa39406c8a96b989e8d355e91000c267af6361f7162462c844821be0f2a",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 210,
+        "height": 264,
+        "count": 40544,
+        "border": 26
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/wait/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "wait",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 973,
+        "top": 16,
+        "width": 207,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/wait@1x.png",
+      "sha256": "117c4b44a8ddb981273d6026d051aa6305068cbd7c98e7a124d63c32cf84c252",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 206,
+        "height": 293,
+        "count": 40124,
+        "border": 31
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/wait/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "wait",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 973,
+        "top": 16,
+        "width": 207,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/wait@2x.png",
+      "sha256": "42e343b4dbc88e975247f403cb1a17a4933acaddbf0957dba0564d3b9688278d",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 206,
+        "height": 293,
+        "count": 40124,
+        "border": 31
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/read-0/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "read-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 57,
+        "top": 327,
+        "width": 215,
+        "height": 265
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/read-0@1x.png",
+      "sha256": "1143ddea7555579c54fb1d94bd3833486c5958551c725b8fc6ceaa7d1262889a",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "width": 213,
+        "height": 263,
+        "count": 41127,
+        "border": 60
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/read-0/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "read-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 57,
+        "top": 327,
+        "width": 215,
+        "height": 265
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/read-0@2x.png",
+      "sha256": "0a5875bb471a4bb23fcb592b52904a260efda8bcafde49023397e0e10cd2e66f",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "width": 213,
+        "height": 263,
+        "count": 41127,
+        "border": 60
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/read-1/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "read-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 360,
+        "top": 331,
+        "width": 215,
+        "height": 261
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/read-1@1x.png",
+      "sha256": "618158347d5a5d797f7150d29e03f9953089c22f69c929fc752806323d957a4c",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 213,
+        "height": 258,
+        "count": 40502,
+        "border": 21
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/read-1/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "read-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 360,
+        "top": 331,
+        "width": 215,
+        "height": 261
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/read-1@2x.png",
+      "sha256": "fe244ded4bbb54a5897f4c846b06e29028c3d9a497b3dc2867553067bc39d5ae",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 213,
+        "height": 258,
+        "count": 40502,
+        "border": 21
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/type-0/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "type-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 671,
+        "top": 325,
+        "width": 214,
+        "height": 268
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/type-0@1x.png",
+      "sha256": "7ff67751084ed4486bb2d4fbf682cd38d68ba3ab84e5baca5de074a9767ffd7d",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 0,
+        "width": 213,
+        "height": 266,
+        "count": 42864,
+        "border": 62
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/type-0/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "type-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 671,
+        "top": 325,
+        "width": 214,
+        "height": 268
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/type-0@2x.png",
+      "sha256": "52b136df4fbb2dcfac952e66aa5c2b4742e41d53b8705b5ebfc9e680b8b8af27",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 0,
+        "top": 0,
+        "width": 213,
+        "height": 266,
+        "count": 42864,
+        "border": 62
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/type-1/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "type-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 980,
+        "top": 323,
+        "width": 215,
+        "height": 269
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/type-1@1x.png",
+      "sha256": "1ecce4a5eaa9260b48e39456789fb296c014bc32f02b32a12e66c3b454004b16",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 212,
+        "height": 267,
+        "count": 42359,
+        "border": 13
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/type-1/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "type-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 980,
+        "top": 323,
+        "width": 215,
+        "height": 269
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/type-1@2x.png",
+      "sha256": "89883756d770fbc85dd999d4949cfd4befc8cc9da3bb326bc83698153242b58b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 212,
+        "height": 267,
+        "count": 42359,
+        "border": 13
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-0/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 62,
+        "top": 624,
+        "width": 213,
+        "height": 276
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-0@1x.png",
+      "sha256": "8c418a0a298d68b63dcdaeea6b9d5e83b16fab6aec7525fbbc456550eb42d251",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 0,
+        "width": 210,
+        "height": 274,
+        "count": 38015,
+        "border": 28
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-0/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 62,
+        "top": 624,
+        "width": 213,
+        "height": 276
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-0@2x.png",
+      "sha256": "65521d7c357580d3386f11a39967cef9856dbe6574a43f2464b426c23e70327e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 0,
+        "width": 210,
+        "height": 274,
+        "count": 38015,
+        "border": 28
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-1/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 380,
+        "top": 623,
+        "width": 199,
+        "height": 273
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-1@1x.png",
+      "sha256": "10df0f7046c2a91b8b74b7ecfeb86c88e4f2b5fd49ed22458ac7da238b5c614f",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 196,
+        "height": 271,
+        "count": 35633,
+        "border": 40
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-1/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 380,
+        "top": 623,
+        "width": 199,
+        "height": 273
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-1@2x.png",
+      "sha256": "8b0d183abbcb032dbc1b3de550d27888de01c6fea72f7e6d28ee8f3875ac785d",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 196,
+        "height": 271,
+        "count": 35633,
+        "border": 40
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-2/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 680,
+        "top": 623,
+        "width": 210,
+        "height": 277
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-2@1x.png",
+      "sha256": "36e2dea73a4e377c7d1c94f046e6168e667a88bc92b985b5027beca8d6c5912e",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 207,
+        "height": 275,
+        "count": 37790,
+        "border": 33
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-2/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 680,
+        "top": 623,
+        "width": 210,
+        "height": 277
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-2@2x.png",
+      "sha256": "1997234047621b06060bcbe337c61aab6e29cf219200a6e6a29c3c7c3077f6e0",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 207,
+        "height": 275,
+        "count": 37790,
+        "border": 33
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-3/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 1010,
+        "top": 622,
+        "width": 198,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-3@1x.png",
+      "sha256": "25c9a4752397db3f67f7391f9b847590f242e59911122ef1785f07a500a79061",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "width": 195,
+        "height": 274,
+        "count": 36526,
+        "border": 50
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-front-3/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-front-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 1010,
+        "top": 622,
+        "width": 198,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-front-3@2x.png",
+      "sha256": "4ce65caf6b00467ac982303edc5f02b593189e09001c58f22d95930cab2bc2a9",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "width": 195,
+        "height": 274,
+        "count": 36526,
+        "border": 50
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-0/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 60,
+        "top": 912,
+        "width": 211,
+        "height": 290
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-0@1x.png",
+      "sha256": "2c38246b8be390dfca9bd5561038944fdae0d1f414230255772f9789ca6cdbd5",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 209,
+        "height": 287,
+        "count": 39186,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-0/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 60,
+        "top": 912,
+        "width": 211,
+        "height": 290
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-0@2x.png",
+      "sha256": "338270b0385fe8501dae61a1e8f1b245666759a79cc9890f01b243e0621d5330",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 209,
+        "height": 287,
+        "count": 39186,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-1/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 366,
+        "top": 914,
+        "width": 211,
+        "height": 285
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-1@1x.png",
+      "sha256": "32e4809473154a800b6acc8785709f468e91073ea5baf9330e29532782ff7428",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 208,
+        "height": 283,
+        "count": 37090,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-1/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 366,
+        "top": 914,
+        "width": 211,
+        "height": 285
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-1@2x.png",
+      "sha256": "338e67467f2402e65c251b18fe62de6d37fb0bad4302e96c7aee884dc046393e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 208,
+        "height": 283,
+        "count": 37090,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-2/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 678,
+        "top": 914,
+        "width": 209,
+        "height": 287
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-2@1x.png",
+      "sha256": "81dcb3651dcbbe9c973fe9d92dc2cb10283fafc0c1e80a096cbe6b53d42384bf",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 283,
+        "count": 39396,
+        "border": 1
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-2/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 678,
+        "top": 914,
+        "width": 209,
+        "height": 287
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-2@2x.png",
+      "sha256": "d8f40485daea2b36d098e1493969e6c95ca07b40a20e1f62594f0ec78e0de5f4",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 206,
+        "height": 283,
+        "count": 39396,
+        "border": 1
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-3/1x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 987,
+        "top": 914,
+        "width": 207,
+        "height": 284
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-3@1x.png",
+      "sha256": "2f2c0d3e6d2ba508ac8e8aed9ea6cf2eae747ccad770bd3835225fbd3d4b265d",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 205,
+        "height": 282,
+        "count": 38000,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/dog/walk-back-3/2x",
+      "kind": "character",
+      "species": "dog",
+      "pose": "walk-back-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sourceSha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "sourceRect": {
+        "left": 987,
+        "top": 914,
+        "width": 207,
+        "height": 284
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/dog/walk-back-3@2x.png",
+      "sha256": "64fb0eac76e8849e4e82a997512c64ceb6e6cb173df67853a2f9ad239b8ca594",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 205,
+        "height": 282,
+        "count": 38000,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "portrait/bear",
+      "kind": "portrait",
+      "source": "assets/design-source/mobile-v1/characters/bear-portrait.png",
+      "sourceSha256": "d98e2ccfead549d73679c8544e30b2a9778cfb633f971f6150b5d59cdd2ab662",
+      "file": "public/office-assets/mobile-v1/portraits/bear-portrait.png",
+      "sha256": "9b40363e1387b0e175f0abd44ec042a42a7bd8eff362fab53bd43ddc71199330",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "key": "thumbnail/bear",
+      "kind": "thumbnail",
+      "source": "assets/design-source/mobile-v1/characters/bear-portrait.png",
+      "sourceSha256": "d98e2ccfead549d73679c8544e30b2a9778cfb633f971f6150b5d59cdd2ab662",
+      "file": "public/office-assets/mobile-v1/portraits/bear-thumbnail.png",
+      "sha256": "f5e5c620ed14c8ba9220310c49e12c1b12b5e7a7691d2d1e0893aaa9375291b2",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "key": "character/bear/idle-front/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "idle-front",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 113,
+        "top": 12,
+        "width": 172,
+        "height": 303
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/idle-front@1x.png",
+      "sha256": "6dbd4fefdfdd3c2116a4c71979941771f1efe0303974335fd3068f0661ddd449",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 169,
+        "height": 300,
+        "count": 41680,
+        "border": 5
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/idle-front/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "idle-front",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 113,
+        "top": 12,
+        "width": 172,
+        "height": 303
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/idle-front@2x.png",
+      "sha256": "0e50032ef6421199d969bf87390f105d0d8221590a472396a79f1a5bed2220f3",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 169,
+        "height": 300,
+        "count": 41680,
+        "border": 5
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/idle-back/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "idle-back",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 384,
+        "top": 13,
+        "width": 168,
+        "height": 299
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/idle-back@1x.png",
+      "sha256": "39ab01ce2e071796cbd4e428cff5fcede1da0300aadb5dae43377bf6a07b193b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 165,
+        "height": 296,
+        "count": 38305,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/idle-back/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "idle-back",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 384,
+        "top": 13,
+        "width": 168,
+        "height": 299
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/idle-back@2x.png",
+      "sha256": "8d6186c3196d11da2c80f819944b3dd06d5ddeec74c7edb9ad36aa19f72484e0",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 165,
+        "height": 296,
+        "count": 38305,
+        "border": 15
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/sit/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "sit",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 680,
+        "top": 55,
+        "width": 210,
+        "height": 264
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/sit@1x.png",
+      "sha256": "c0403563b34b18a3a173c2d1c2bb505b20687858c3e0aa67720b10caba14ae59",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 207,
+        "height": 261,
+        "count": 38900,
+        "border": 10
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/sit/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "sit",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 680,
+        "top": 55,
+        "width": 210,
+        "height": 264
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/sit@2x.png",
+      "sha256": "1833961840911edb58012cd96db8c01b8edfda0172c1ea8717012a2335f751c0",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 207,
+        "height": 261,
+        "count": 38900,
+        "border": 10
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/wait/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "wait",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 988,
+        "top": 7,
+        "width": 189,
+        "height": 308
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/wait@1x.png",
+      "sha256": "5a77d9d204a3b5704e7d6b6d7dcc1c98d1fa8ff898d0386aa6a2bb5595381d46",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 186,
+        "height": 304,
+        "count": 39700,
+        "border": 3
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/wait/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "wait",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 988,
+        "top": 7,
+        "width": 189,
+        "height": 308
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/wait@2x.png",
+      "sha256": "1105e91a2ef2175f07bcf9123b1c6c54373a0f4b9173415b153bb75a824c626c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 186,
+        "height": 304,
+        "count": 39700,
+        "border": 3
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/read-0/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "read-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 78,
+        "top": 342,
+        "width": 209,
+        "height": 271
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/read-0@1x.png",
+      "sha256": "7719f81425052cbaab4c338b9a71f9c7aee1a7d9937a7daebdcc484b9787c88b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 206,
+        "height": 269,
+        "count": 44377,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/read-0/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "read-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 78,
+        "top": 342,
+        "width": 209,
+        "height": 271
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/read-0@2x.png",
+      "sha256": "7667820d39ffc50ac84657501e4f9af8bedfbb541bc482b721d7b50ed743752d",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 206,
+        "height": 269,
+        "count": 44377,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/read-1/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "read-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 384,
+        "top": 342,
+        "width": 209,
+        "height": 272
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/read-1@1x.png",
+      "sha256": "8102cfd4e125561e524480487caf5aaab57948574dd4a58e7c27f86a08ade8b5",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 206,
+        "height": 269,
+        "count": 42321,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/read-1/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "read-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 384,
+        "top": 342,
+        "width": 209,
+        "height": 272
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/read-1@2x.png",
+      "sha256": "73df16201ffe87e793507dbc84f3baa4dd54ec8f7e5f7efc9ef45c4a21aa8e90",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 206,
+        "height": 269,
+        "count": 42321,
+        "border": 22
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/type-0/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "type-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 691,
+        "top": 340,
+        "width": 209,
+        "height": 274
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/type-0@1x.png",
+      "sha256": "33f96eb5b9fd01d337436705aae98f6b9a329678583f8934d20d3b0e77484a1e",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 206,
+        "height": 271,
+        "count": 43497,
+        "border": 21
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/type-0/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "type-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 691,
+        "top": 340,
+        "width": 209,
+        "height": 274
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/type-0@2x.png",
+      "sha256": "59e086bd41a3e8b84c6b80040a1b193e21977b0cf1676541b579ca64a790e42c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 206,
+        "height": 271,
+        "count": 43497,
+        "border": 21
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/type-1/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "type-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 988,
+        "top": 339,
+        "width": 217,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/type-1@1x.png",
+      "sha256": "a3aa8bdcc8ed2b6b2a0277a1a5c9c9c76c11fcfc7cceba1d3a61489b982a4bd0",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 215,
+        "height": 272,
+        "count": 43105,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/type-1/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "type-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 988,
+        "top": 339,
+        "width": 217,
+        "height": 275
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/type-1@2x.png",
+      "sha256": "c76d61012dd46077c418627da83083693fbe62a430d7207b7a6afe96fac25f93",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 215,
+        "height": 272,
+        "count": 43105,
+        "border": 18
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-0/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 74,
+        "top": 622,
+        "width": 218,
+        "height": 290
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-0@1x.png",
+      "sha256": "049fa6008a59b7c3c6449ec8810d232d96f6569d3f22143795bb8c2cac7a10e2",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 214,
+        "height": 288,
+        "count": 39683,
+        "border": 24
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-0/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 74,
+        "top": 622,
+        "width": 218,
+        "height": 290
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-0@2x.png",
+      "sha256": "9494ff932ef7665991f207c6eb937dd1521baf331fc5eb82f388a3ea909392a1",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 214,
+        "height": 288,
+        "count": 39683,
+        "border": 24
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-1/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 398,
+        "top": 621,
+        "width": 178,
+        "height": 288
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-1@1x.png",
+      "sha256": "45d09f8180800f5995e43c99b9d6a97723ba21dc6331d85b7fc2ba03a42da26a",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 175,
+        "height": 286,
+        "count": 37051,
+        "border": 42
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-1/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 398,
+        "top": 621,
+        "width": 178,
+        "height": 288
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-1@2x.png",
+      "sha256": "2ed73e0f480fe0fa3fb8aeefc5933682b74389dbbadd93e79533c10c15db7873",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 1,
+        "width": 175,
+        "height": 286,
+        "count": 37051,
+        "border": 42
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-2/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 689,
+        "top": 620,
+        "width": 215,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-2@1x.png",
+      "sha256": "34bbcb5091982bdb9e437129237f5cb794777d48bc69655a13594d92d69d463b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 211,
+        "height": 292,
+        "count": 40215,
+        "border": 0
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-2/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 689,
+        "top": 620,
+        "width": 215,
+        "height": 296
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-2@2x.png",
+      "sha256": "8cc771d983f83c56e4cf65ccd53f1d307557fed8fc8cf7038be6efb99e54a74e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 211,
+        "height": 292,
+        "count": 40215,
+        "border": 0
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-3/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 1026,
+        "top": 622,
+        "width": 169,
+        "height": 291
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-3@1x.png",
+      "sha256": "8a8afde69fa5c6545f28934b92c190cdf4493c1cd102d9faf311635c18b604a6",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 166,
+        "height": 288,
+        "count": 37914,
+        "border": 17
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-front-3/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-front-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 1026,
+        "top": 622,
+        "width": 169,
+        "height": 291
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-front-3@2x.png",
+      "sha256": "c5c52bc2741708082fefdd0dbb9e8533e5c8865d71ea9fa14f312e5ad083ee3e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 1,
+        "width": 166,
+        "height": 288,
+        "count": 37914,
+        "border": 17
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-0/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-0",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 87,
+        "top": 922,
+        "width": 199,
+        "height": 302
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-0@1x.png",
+      "sha256": "43fed758da49a1249f79ec8de45223b54b4246f5de1c9e6ee721f4c0ba58ef33",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 196,
+        "height": 299,
+        "count": 39052,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-0/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-0",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 87,
+        "top": 922,
+        "width": 199,
+        "height": 302
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-0@2x.png",
+      "sha256": "3b98ecc47ff209f4d7262b9d0fd33a7ce16926862df1d2420d11406c0280d28c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 196,
+        "height": 299,
+        "count": 39052,
+        "border": 14
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-1/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-1",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 397,
+        "top": 920,
+        "width": 194,
+        "height": 301
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-1@1x.png",
+      "sha256": "86647a5a6fdbffb74d5bc56734753cd8735812e4ce82a59fc1851281a1d363de",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 190,
+        "height": 297,
+        "count": 37778,
+        "border": 0
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-1/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-1",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 397,
+        "top": 920,
+        "width": 194,
+        "height": 301
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-1@2x.png",
+      "sha256": "2bc9c5fdc093ee7f54a91a2753eccb4b225c96114c1a5cbedaf2d87b32066462",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 190,
+        "height": 297,
+        "count": 37778,
+        "border": 0
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-2/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-2",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 687,
+        "top": 925,
+        "width": 221,
+        "height": 300
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-2@1x.png",
+      "sha256": "269bbd200bec31fac66b02ad2c42341dbd41d943308c134e0a1fd99063aa8993",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 218,
+        "height": 296,
+        "count": 39564,
+        "border": 2
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-2/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-2",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 687,
+        "top": 925,
+        "width": 221,
+        "height": 300
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-2@2x.png",
+      "sha256": "e21beade3cc8b48cd9289d2f8b79e3ebafec5bc046e444d9e67752331c85871f",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 2,
+        "top": 2,
+        "width": 218,
+        "height": 296,
+        "count": 39564,
+        "border": 2
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-3/1x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-3",
+      "resolution": "1x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 1004,
+        "top": 917,
+        "width": 194,
+        "height": 305
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-3@1x.png",
+      "sha256": "dd4e7907c5b56272b2108deee07274ba66a8ae19aa3f170fe9e338e69207c3fe",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        64,
+        112
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 191,
+        "height": 301,
+        "count": 39117,
+        "border": 4
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "character/bear/walk-back-3/2x",
+      "kind": "character",
+      "species": "bear",
+      "pose": "walk-back-3",
+      "resolution": "2x",
+      "source": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sourceSha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "sourceRect": {
+        "left": 1004,
+        "top": 917,
+        "width": 194,
+        "height": 305
+      },
+      "extraction": "connected-alpha silhouette rectangle; source RGBA retained without masks",
+      "file": "public/office-assets/mobile-v1/characters/bear/walk-back-3@2x.png",
+      "sha256": "8ae0c7ffa72f6257cb33430150c8937330a4c435c6278e7b6ed9611d6f3548be",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        224
+      ],
+      "anchorStatus": "estimated-bottom-center; seating and gait require visual review",
+      "alphaBounds": {
+        "left": 1,
+        "top": 2,
+        "width": 191,
+        "height": 301,
+        "count": 39117,
+        "border": 4
+      },
+      "normalizationScale": 1
+    },
+    {
+      "key": "background/reading",
+      "kind": "background",
+      "room": "reading",
+      "source": "assets/design-source/mobile-v1/backgrounds/reading-background.png",
+      "sourceSha256": "f4b4b072d0107cbeb42ec4398491d315e6251972d681260b9179cfeeec0af7da",
+      "file": "public/office-assets/mobile-v1/backgrounds/reading.png",
+      "sha256": "33ea05242b7fd4d62df8304e45882e76e9d607ba57083d9abc40a9d7ad4c5d73",
+      "width": 768,
+      "height": 576
+    },
+    {
+      "key": "background/executing",
+      "kind": "background",
+      "room": "executing",
+      "source": "assets/design-source/mobile-v1/backgrounds/executing-background.png",
+      "sourceSha256": "c1cf538d99cdff4413f90c4359816103af5e0e5412284fba29fc99cad6f93b03",
+      "file": "public/office-assets/mobile-v1/backgrounds/executing.png",
+      "sha256": "336d9820c65931ddae9e0269a700d38d9f6abd06503d3df2246659bee10ec60e",
+      "width": 768,
+      "height": 576
+    },
+    {
+      "key": "background/editing",
+      "kind": "background",
+      "room": "editing",
+      "source": "assets/design-source/mobile-v1/backgrounds/editing-background.png",
+      "sourceSha256": "c142fe2babca6df472f7895069d6c2aa6012db07ea1d00a2d676b116866ed0f5",
+      "file": "public/office-assets/mobile-v1/backgrounds/editing.png",
+      "sha256": "ee7020a0addc641c1de743efc973efca2696bf06e27f1aae2288517a484c57a2",
+      "width": 768,
+      "height": 576
+    },
+    {
+      "key": "background/unknown",
+      "kind": "background",
+      "room": "unknown",
+      "source": "assets/design-source/mobile-v1/backgrounds/unknown-background.png",
+      "sourceSha256": "0dbb659e4f21be856cc90d644871e3edb3982b197064682bedd35b4e84c029ba",
+      "file": "public/office-assets/mobile-v1/backgrounds/unknown.png",
+      "sha256": "3fc04f60deef4556a00d6465684af9cab2268fef4c24d724e097b703d689f7a2",
+      "width": 768,
+      "height": 576
+    },
+    {
+      "key": "workstation/reading/front",
+      "kind": "workstation",
+      "room": "reading",
+      "layer": "front",
+      "source": "assets/design-source/mobile-v1/workstations/reading-front.png",
+      "sourceSha256": "de887607a302c4b5d7a2513677cf1ab37bde133ece76204a6e263862fd50a593",
+      "file": "public/office-assets/mobile-v1/workstations/reading-front.png",
+      "sha256": "cc0bd15650856cf6551180e1703c535f4d3762629107aebdfff9ecfb21df3c62",
+      "width": 512,
+      "height": 512,
+      "sourceBounds": {
+        "left": 161,
+        "top": 267,
+        "width": 1009,
+        "height": 858,
+        "count": 367796,
+        "border": 0
+      },
+      "pivot": [
+        256,
+        448
+      ],
+      "registration": "native-alpha bbox export; seat contact calibrated in proof only"
+    },
+    {
+      "key": "workstation/executing/front",
+      "kind": "workstation",
+      "room": "executing",
+      "layer": "front",
+      "source": "assets/design-source/mobile-v1/workstations/executing-front.png",
+      "sourceSha256": "01305e388330241ec4c4302e89420799514c1605b8ab201b9e7a4feba81b9a94",
+      "file": "public/office-assets/mobile-v1/workstations/executing-front.png",
+      "sha256": "8a2cb8eb3c874d80accabd4e9f98941b3e9543214f5e22dc57a8e00d5624ed8f",
+      "width": 512,
+      "height": 512,
+      "sourceBounds": {
+        "left": 112,
+        "top": 219,
+        "width": 1058,
+        "height": 885,
+        "count": 413040,
+        "border": 0
+      },
+      "pivot": [
+        256,
+        448
+      ],
+      "registration": "native-alpha bbox export; seat contact calibrated in proof only"
+    },
+    {
+      "key": "workstation/editing/front",
+      "kind": "workstation",
+      "room": "editing",
+      "layer": "front",
+      "source": "assets/design-source/mobile-v1/workstations/editing-front.png",
+      "sourceSha256": "a5d603f5019e0fc0c3a017ae8c0b0cd5c38293abca09543b77f884c5a0ec6fa0",
+      "file": "public/office-assets/mobile-v1/workstations/editing-front.png",
+      "sha256": "a4e270cd57f946227d7d307db0c68848d0bc1717cbb68b925154c57034407d64",
+      "width": 512,
+      "height": 512,
+      "sourceBounds": {
+        "left": 110,
+        "top": 247,
+        "width": 1074,
+        "height": 876,
+        "count": 432612,
+        "border": 0
+      },
+      "pivot": [
+        256,
+        448
+      ],
+      "registration": "native-alpha bbox export; seat contact calibrated in proof only"
+    },
+    {
+      "key": "workstation/shared/rear",
+      "kind": "workstation",
+      "room": "shared",
+      "layer": "rear",
+      "source": "assets/design-source/mobile-v1/workstations/shared-chair.png",
+      "sourceSha256": "090139adc3f63fca7d414342478de19f315cb37c9eee150b172bd7508a9913f6",
+      "file": "public/office-assets/mobile-v1/workstations/shared-chair.png",
+      "sha256": "518bbf4e14bd00959017371880fa6ec7119ff0ccc70169c781602ba8724cde00",
+      "width": 512,
+      "height": 512,
+      "sourceBounds": {
+        "left": 262,
+        "top": 144,
+        "width": 795,
+        "height": 968,
+        "count": 462411,
+        "border": 0
+      },
+      "pivot": [
+        256,
+        448
+      ],
+      "registration": "native-alpha bbox export; seat contact calibrated in proof only"
+    },
+    {
+      "key": "icon/check",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/check.svg",
+      "sha256": "fdbdce9e6a0e08341157edbd298cd28d58281ad898fcb0f182389209185d748a",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/connected",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/connected.svg",
+      "sha256": "e3c389b68eff7dd9140285d106776ac4899a59c60ae38455783df07fd2b2d925",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/disconnected",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/disconnected.svg",
+      "sha256": "df723b4719c8abc6618a829f88dd18352fb545122daf963b57dcff7bcfd76df2",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/employees",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/employees.svg",
+      "sha256": "2a0f6ceebf6e734f71406e3498bd3feb7997f40caf95da72809dca6a8e32b4f1",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/file",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/file.svg",
+      "sha256": "312dbc68389fc5ec1237c3d913b38201e7ffead31c8bdeb84babb5b58be83315",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/history",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/history.svg",
+      "sha256": "a0eee99fa24d42f005694dee951872e4ea0c3a18bdeb6144323df32ab783f1f2",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/home",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/home.svg",
+      "sha256": "b95ea1bcb1e680f7f6ec1e5afa12025fe8fa47d9504dbcc68b95b0f5eb6007fc",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/location",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/location.svg",
+      "sha256": "709ad71d59e3ab4da3b42f9c595460ab333983c60b50c5fb0b17d3ea0fde075a",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/next",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/next.svg",
+      "sha256": "f8ca098a26eef5de6a161577ccda00c15b9c7d058e174e9d065c437837738092",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/pause",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/pause.svg",
+      "sha256": "5720344ac71d0e784158688691938505202678572c20bb830046264427571c36",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/play",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/play.svg",
+      "sha256": "5229305ba96e625c7fff1ac914f8f4928136ddcaa59ce355961a7fca8eeec7f0",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/reset",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/reset.svg",
+      "sha256": "807d72970d50f1e11b0563b233d7fe45775df53cebf0a2507db4abcc0cd014fc",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/tasks",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/tasks.svg",
+      "sha256": "b082f468320874993d41e5d607d1c08193829b8bfbfaa23dd11e52d0a393b146",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/warning",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/warning.svg",
+      "sha256": "3e4d6ce288df303c40002711f996b8c7b2628f784c731119b899b4b2d26de528",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/zoom-in",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/zoom-in.svg",
+      "sha256": "f31b2fd2f374d26c041f31af60fe60e03d14b79c7c4443e50ac311771c9070f3",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    },
+    {
+      "key": "icon/zoom-out",
+      "kind": "icon",
+      "file": "public/office-assets/mobile-v1/icons/zoom-out.svg",
+      "sha256": "433b4f7433899fbe4ccb0d777336f8b604517ad0d8b4c1db9b93bd660de2433a",
+      "width": 24,
+      "height": 24,
+      "origin": "lucide-react; ISC license"
+    }
+  ],
+  "warnings": []
+}

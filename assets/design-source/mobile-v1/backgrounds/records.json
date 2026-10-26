@@ -1,0 +1,58 @@
+[
+  {
+    "id": "bg-reading",
+    "kind": "background",
+    "room": "reading",
+    "source": "C:/Users/user/.codex/generated_images/01a17833-b346-7683-89f9-9171679c207d/exec-9e2ca38e-4a12-4c39-a638-1431d31d5a93.png",
+    "file": "reading-background.png",
+    "promptFile": "reading-background.prompt.txt",
+    "referenceFiles": [
+      "../references/detail.png",
+      "../references/compact.png"
+    ],
+    "generation": "built-in image_gen; new-generation prompt informed by visually inspected references",
+    "notes": "Low oak library shelves; upper-left light; clear central bust area; untested compositing pending parent browser proof."
+  },
+  {
+    "id": "bg-executing",
+    "kind": "background",
+    "room": "executing",
+    "source": "C:/Users/user/.codex/generated_images/01a17833-b346-7683-89f9-9171679c207d/exec-fa7b5e05-0faa-44c6-ac02-156cc665d9f8.png",
+    "file": "executing-background.png",
+    "promptFile": "executing-background.prompt.txt",
+    "referenceFiles": [
+      "../references/detail.png",
+      "../references/compact.png"
+    ],
+    "generation": "built-in image_gen; new-generation prompt informed by visually inspected references",
+    "notes": "Server racks retain blue-gray cues around centered bust; warm cream trim unifies palette; pending actual layered screen proof."
+  },
+  {
+    "id": "bg-editing",
+    "kind": "background",
+    "room": "editing",
+    "source": "C:/Users/user/.codex/generated_images/01a17833-b346-7683-89f9-9171679c207d/exec-ebb1939f-5448-4029-b902-6a2aaf7819d1.png",
+    "file": "editing-background.png",
+    "promptFile": "editing-background.prompt.txt",
+    "referenceFiles": [
+      "../references/detail.png",
+      "../references/compact.png"
+    ],
+    "generation": "built-in image_gen; new-generation prompt informed by visually inspected references",
+    "notes": "Side code monitors remain recognizable outside center bust; quiet desk foreground; generated abstract code lines have no intentionally readable text."
+  },
+  {
+    "id": "bg-unknown",
+    "kind": "background",
+    "room": "unknown",
+    "source": "C:/Users/user/.codex/generated_images/01a17833-b346-7683-89f9-9171679c207d/exec-c23a8095-0d8a-4573-827b-40c4d5687795.png",
+    "file": "unknown-background.png",
+    "promptFile": "unknown-background.prompt.txt",
+    "referenceFiles": [
+      "../references/detail.png",
+      "../references/compact.png"
+    ],
+    "generation": "built-in image_gen; new-generation prompt informed by visually inspected references",
+    "notes": "Neutral unspecialized backdrop for unconfirmed room state; center is deliberately plain; no inferred specialized activity."
+  }
+]

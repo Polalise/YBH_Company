@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "portrait pending: 10s deadline, metadata retained, explicit retry recovery",
+    "background pending: 10s deadline, metadata retained, explicit retry recovery",
+    "snapshot pending: bounded connecting, explicit retry, recovered real SSE",
+    "SSE initial snapshot pending: bounded connecting, explicit retry, recovered real SSE"
+  ],
+  "errors": [],
+  "scope": "Built App with real fixture HTTP/SSE and pending requests; source deadlines 10s; no physical-device certification"
+}

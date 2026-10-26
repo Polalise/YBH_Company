@@ -1,0 +1,57 @@
+// Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
+import http from 'node:http';
+import path from 'node:path';
+import type {Activity,Observation,Session,Snapshot,OfficeConfig} from '../shared/contracts.ts';
+import {createBroadcast,createRequestHandler} from '../server/http.ts';
+import {Store} from '../server/store.ts';
+import {createBoardEditor,projectStages} from '../server/board.ts';
+import {runtimeSpecies,speciesForSession} from '../src/office/runtime.ts';
+const port=Number(process.env.OFFICE_PORT||4334);
+if(!Number.isInteger(port)||port===4310)throw Error('Use an isolated verification port.');
+const stamp=()=>new Date().toISOString();
+const store=new Store(':memory:');
+const ids=Object.fromEntries(runtimeSpecies.map(animal=>{for(let i=0;i<1000;i++){const id=`mobile-${animal}-${i}`;if(speciesForSession(id)===animal)return [animal,id];}throw Error('Fixture identity');}));
+const session=(id:string,title:string,activity:Activity,extra:Partial<Session>={}):Session=>({id,title,provider:'codex',projectId:'mobile-fixture',checkout:'F:/synthetic-mobile-fixture',version:'fixture',phase:'active',activity,summary:title,lastEventAt:stamp(),lastObservedAt:stamp(),activeTools:{fixture:activity},...extra});
+let seq=0;
+function event(s:Session,summary:string,kind:Observation['kind']='tool.started',target='fixture.md'){
+ return {seq:++seq,key:`fixture-${seq}`,sessionId:s.id,projectId:s.projectId,occurredAt:stamp(),observedAt:stamp(),kind,activity:s.activity,summary,detail:{label:summary,targets:[{kind:'file' as const,name:target}]},outcome:s.lastOutcome,evidence:{source:s.provider==='claude'?'claude' as const:'rollout' as const,file:'synthetic-fixture.jsonl',lineOffset:0,historical:false}};
+}
+function initial():Snapshot{
+ const sessions=[session(ids.cat,'검증 고양이 · 자료 확인','reading'),session(ids.rabbit,'검증 토끼 · 빌드 실행','executing',{provider:'claude'}),session(ids.dog,'검증 강아지 · 화면 구현','editing'),session(ids.bear,'검증 곰 · 빌드 실패','executing',{phase:'returned',activeTools:{},lastOutcome:'failed'}),session('mobile-processing','검증 요청 처리','neutral',{activeTools:{}}),session('mobile-input','검증 입력 요청','input',{activeTools:{}}),session('mobile-work','검증 Work 대화','editing',{provider:'work'}),session('mobile-other','다른 프로젝트 직원','searching',{projectId:'other'})];
+ const events=sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary,s.phase==='returned'?'tool.completed':'tool.started'));
+ return {workspaceRoot:'F:/synthetic-mobile-fixture',projects:[{id:'mobile-fixture',name:'검증 데이터 · 실제 세션 아님',floor:1,root:'F:/synthetic-mobile-fixture',enabled:true,exists:true,color:'#336ab1',sessionCount:7},{id:'other',name:'다른 검증 프로젝트',floor:2,root:'F:/synthetic-other',enabled:true,exists:true,color:'#4b896c',sessionCount:1},{id:'empty',name:'빈 검증 프로젝트',floor:3,root:'F:/synthetic-empty',enabled:true,exists:true,color:'#526358',sessionCount:0}],sessions,events,lastSeq:seq,observer:{mode:'rollout',status:'watching',lastPollAt:stamp(),files:7,parseErrors:0,unsupported:0,codexHome:'synthetic-fixture',scope:'Synthetic HTTP/SSE mobile integration'},board:{tasks:[],collaborations:[],revision:0}};
+}
+let state=initial(),offline=false;
+const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
+const config:OfficeConfig={workspaceRoot:state.workspaceRoot,projects:state.projects,observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152}};
+const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
+const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard});
+const server=http.createServer(async(req,res)=>{
+ const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+ if(url.pathname==='/__mobile/scenario'){
+  if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
+  const action=url.searchParams.get('name');
+  if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  else if(action==='move'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='executing';s.activeTools={build:'executing'};s.summary='동적 빌드 실행';s.stage={stage:'integration',source:'command',occurredAt:stamp()};s.lastEventAt=stamp();state.events.push(event(s,'동적 빌드 실행','tool.started','build-report.md'));}
+  else if(action==='returned'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.phase='returned';s.activeTools={};s.lastOutcome='succeeded';s.lastEventAt=stamp();state.events.push(event(s,'응답 반환','turn.returned'));}
+  else if(action==='old')state.sessions=state.sessions.map(s=>({...s,lastEventAt:new Date(Date.now()-180000).toISOString()}));
+  else if(action==='future')state.sessions=state.sessions.map(s=>({...s,lastEventAt:new Date(Date.now()+3600000).toISOString()}));
+  else if(action==='projection-recovery')state.sessions=state.sessions.map(s=>s.id===ids.cat?{...s,projectionRecovery:{source:'synthetic-source',untilOffset:1024,untilAt:stamp()}}:s);
+  else if(action==='work-only')state.sessions=state.sessions.filter(s=>s.provider==='work');
+  else if(action==='empty'){state.sessions=[];state.events=[];}
+  else if(action==='disconnect'){offline=true;for(const client of clients)client.end();clients.clear();}
+  else if(action==='restore')offline=false;
+  else if(action==='collector-error'){state.observer.status='error';state.observer.error='검증용 수집 오류';}
+  else if(action==='work-stale')state.observer.work={status:'error',sessions:1,stale:true,error:'검증용 Work 갱신 실패',lastSuccessAt:stamp()};
+  else if(action==='many'){state.sessions=Array.from({length:30},(_,i)=>session(`mobile-many-${i}`,`검증 직원 ${i} · 아주 긴 작업 이름과 파일 경로를 확인합니다`,(['reading','editing','executing'] as const)[i%3]));state.events=state.sessions.slice(0,5).map(s=>event(s,s.summary));}
+  else if(action==='stats'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({clients:clients.size,ids,offline}));return;}
+  state.lastSeq=seq;state.observer.lastPollAt=stamp();if(!offline)broadcast();
+  res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({ids,offline,lastSeq:state.lastSeq}));return;
+ }
+ if(offline&&url.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'text/plain'}).end('Synthetic disconnect');return;}
+ await handler(req,res);
+});
+await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
+console.log(`Isolated real HTTP/SSE mobile fixture: http://127.0.0.1:${port}`);
+const stop=()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();};
+process.on('SIGINT',stop);process.on('SIGTERM',stop);
