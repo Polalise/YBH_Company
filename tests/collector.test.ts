@@ -23,6 +23,18 @@ async function stabilityFixture(t:TestContext){
   return {root,home,checkout,file,store,collector,config,row,meta};
 }
 
+test('an in-place transcript rewrite with the same metadata header rebuilds state without duplicating its saved prefix',async t=>{
+  const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const store=new Store(':memory:');
+  const meta=JSON.stringify({type:'session_meta',payload:{id:'rewrite',cwd:checkout,timestamp:'2026-10-20T00:00:00Z',fixturePadding:'x'.repeat(400)}})+'\n';
+  const command=(type:string,second:number)=>JSON.stringify({type:'event_msg',timestamp:new Date(Date.UTC(2026,9,20,0,0,second)).toISOString(),payload:{type,item:{type:'CommandExecution',id:'new-tool',command:'yarn test',exit_code:type==='item_completed'?0:undefined}}})+'\n';
+  await writeFile(file,meta+row('task_started',1)+row('task_complete',2));const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{await collector.poll();assert.equal(collector.sessions.get('rewrite')?.phase,'returned');const prefix=store.after(0)[0];assert.equal(store.seq,2);
+    await writeFile(file,meta+row('task_started',1)+row('task_started',3)+command('item_started',4));await collector.poll();
+    const active=collector.sessions.get('rewrite')!;assert.equal(active.phase,'active');assert.deepEqual(active.activeTools,{'new-tool':'executing'});assert.equal(active.projectionRecovery,undefined);assert.equal(active.lastEventAt,'2026-10-20T00:00:04.000Z');assert.equal(store.after(0).length,4);assert.deepEqual(store.after(0).find(e=>e.key===prefix.key),prefix);assert.equal(collector.observer.parseErrors,0);
+    await appendFile(file,command('item_completed',5));await collector.poll();assert.deepEqual(collector.sessions.get('rewrite')?.activeTools,{});assert.equal(collector.sessions.get('rewrite')?.lastOutcome,'succeeded');assert.equal(store.after(0).length,5);
+  }finally{await collector.stop();store.close();}
+});
+
 test('a discovery failure clears the previous poll retry error and recovery consumes the pending record',async t=>{
   t.mock.method(console,'error',()=>{});const {collector,store,file,row,config}=await stabilityFixture(t);
   const failing=t.mock.method(store,'append',()=>{throw new Error('temporary failure');});
