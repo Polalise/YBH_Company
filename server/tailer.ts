@@ -1,4 +1,7 @@
 import { open, stat,type FileHandle } from 'node:fs/promises';
+import {setImmediate as yieldToIO} from 'node:timers/promises';
+import {performance} from 'node:perf_hooks';
+const RECORD_SLICE_MS=12;
 // Metadata scans are bounded byte windows, not streams. Strip partial records
 // before UTF-8 decoding so a split code point cannot alter byte accounting.
 export async function readJsonlWindow(file:FileHandle,offset:number,length:number){
@@ -30,8 +33,12 @@ export class JsonlTailer {
     // Catch-up is bounded per poll; reads preserve byte offsets and unfinished UTF-8 lines.
     const end=Math.min(s.size,this.offset+4*1024*1024);if(end<=this.offset)return;
     const b=Buffer.alloc(end-this.offset);const {bytesRead}=await f.read(b,0,b.length,this.offset);const start=this.offset-this.pending.length;this.offset+=bytesRead;
-    const all=Buffer.concat([this.pending,b.subarray(0,bytesRead)]);let cursor=0,index:number;
-    while((index=all.indexOf(10,cursor))!==-1){const part=all.subarray(cursor,index);const at=start+cursor;cursor=index+1;if(this.skipping){this.skipping=false;continue;}if(part.length>4*1024*1024){this.onError();continue;}if(!part.length)continue;
+    const all=Buffer.concat([this.pending,b.subarray(0,bytesRead)]);let cursor=0,index:number,sliceAt=performance.now();
+    while((index=all.indexOf(10,cursor))!==-1){
+      // Yield only at record boundaries, with no transaction held open. A single
+      // native parse/write may exceed this budget; its work cannot be preempted.
+      if(performance.now()-sliceAt>=RECORD_SLICE_MS){await yieldToIO();sliceAt=performance.now();}
+      const part=all.subarray(cursor,index);const at=start+cursor;cursor=index+1;if(this.skipping){this.skipping=false;continue;}if(part.length>4*1024*1024){this.onError();continue;}if(!part.length)continue;
       let record:unknown;try{record=JSON.parse(part.toString('utf8'));}catch{this.onError();continue;}
       try{this.onRecord(record,at,this.generation,at<this.historicalUntil,start+cursor);}
       catch(error){

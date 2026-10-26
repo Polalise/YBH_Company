@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp,writeFile,appendFile,rm,open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {performance} from 'node:perf_hooks';
 import { JsonlTailer,RecordHandlerError,readJsonlWindow } from '../server/tailer.ts';
 
 type Delivery={n:number;offset:number;historical:boolean};
@@ -99,4 +100,14 @@ test('initial catch-up split across bounded polls stays historical; later append
   await t.poll();assert.equal(r.delivered.length,rows.length);assert.ok(r.delivered.every(d=>d.historical));
   await appendFile(file,line(9999));await t.poll();
   assert.deepEqual(r.delivered.at(-1),{n:9999,offset:Buffer.byteLength(rows.join('')),historical:false});
+}));
+
+for(const valid of [true,false])test(`long ${valid?'valid':'malformed'} record batches yield to queued I/O without changing deliveries`,async()=>withDir(async dir=>{
+  const file=path.join(dir,'fairness.jsonl'),count=32,text=Array.from({length:count},(_,i)=>valid?line(i):'not JSON\n').join('');await writeFile(file,text);
+  const delivered:number[]=[];let errors=0,processed=0,scheduled:Promise<number>|undefined;
+  const work=()=>{processed++;if(processed===1)scheduled=new Promise(resolve=>setImmediate(()=>resolve(processed)));const until=performance.now()+2;while(performance.now()<until){/* Simulate bounded synchronous per-record work. */}};
+  const tailer=new JsonlTailer(file,200000,record=>{delivered.push((record as {n:number}).n);work();},()=>{errors++;work();});
+  await tailer.poll();assert.ok(scheduled);const beforeDone=await scheduled;
+  assert.ok(beforeDone>0&&beforeDone<count,`Queued I/O only ran after all ${beforeDone} records`);
+  assert.deepEqual(delivered,valid?Array.from({length:count},(_,i)=>i):[]);assert.equal(errors,valid?0:count);assert.equal(tailer.offset,Buffer.byteLength(text));
 }));
