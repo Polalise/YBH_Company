@@ -3,15 +3,16 @@ import type { Activity,Session } from '../shared/contracts.ts';
 import { activityLabels } from '../shared/contracts.ts';
 import { actorBob,recentActivity,processingMotion,visibleSessions } from './office-state.ts';
 import {useFullAssets} from './office/use-full-assets.ts';
-import {fullAssetKeys,fullKey,seatedPose} from './office/full-assets.ts';
+import {fullAssetKeys,fullKey} from './office/full-assets.ts';
 import {recordSpecies,type Species,type AppearanceRegistry} from './office/appearance.ts';
 import {sceneSessions} from './office/runtime.ts';
 import {drawSprite,type FurnitureJob} from './office/sprites.ts';
+import {ContactMotion,contactPose,contactFrame} from './office/interactions.ts';
 import {OfficeNavigation} from './office/navigation.ts';
 import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
 import {layoutFor,stationsFor,roomCapacity} from './office/layout.ts';
-import {designFurniture,designFor} from './office/design-furniture.ts';
+import {designFurniture,designFor,contactItems} from './office/design-furniture.ts';
 import {connectedFloorBase,roomArchitecture} from './office/architecture.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
@@ -28,6 +29,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
   const runtime=useFullAssets(fullAssetKeys(visible,view,appearanceRegistry,movingSpecies,true));
   const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect}[]>([]);
   latest.current={sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera};
+  const contacts=useRef(new ContactMotion()),contactRooms=useRef(new Map<string,string>());
   const invalidate=useRef<(()=>void)|null>(null);
 
   useEffect(()=>{invalidate.current?.();},[sessions,selected,reduced,view,observing,appearanceRegistry,runtime.batch,camera]);
@@ -56,38 +58,51 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       const furnitureJobs:FurnitureJob[]=[];
       rooms.forEach(r=>{
         furnitureJobs.push(...roomArchitecture(ctx,latest.current.batch,worldProjection,r));
-        furnitureJobs.push(...designFurniture(ctx,latest.current.batch,worldProjection,r,36*scale));
+        furnitureJobs.push(...designFurniture(ctx,latest.current.batch,worldProjection,r,36*scale,true));
       });
       navigation.current.setLayout(layout);
       navigation.current.sync(sessions.map(s=>({id:s.id,room:roomId(s)})));
-      const navigationMoving=navigation.current.step(dt,reduced||!latest.current.observing);
-      const movingNow=[...new Set([...actors.current.values()].filter(a=>a.route.length&&!a.blocked&&sessions.some(s=>s.id===a.id)).map(a=>recordSpecies(a.id,latest.current.appearanceRegistry)))].sort();
+      const present=new Set(sessions.map(s=>s.id));contacts.current.retain(present);
+      for(const id of contactRooms.current.keys())if(!present.has(id))contactRooms.current.delete(id);
+      const contactHolds=new Set([...actors.current.values()].filter(a=>Math.hypot(a.x-a.goal.x,a.y-a.goal.y)>.001&&Math.hypot(contacts.current.offset(a.id).x,contacts.current.offset(a.id).y)>.001).map(a=>a.id));
+      const navigationMoving=navigation.current.step(dt,reduced||!latest.current.observing,contactHolds);
+      let contactMoving=false;
+      const contactStates=new Map(sessions.map(s=>{
+        const a=actors.current.get(s.id)!,station=stationsFor(a.room)[a.slot],arrived=a.room!=='neutral'&&Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001;
+        const target=arrived&&station.seat?{x:station.seat.x-station.x,y:station.seat.y-station.y}:{x:0,y:0};
+        const direct=arrived&&contactRooms.current.has(s.id)&&contactRooms.current.get(s.id)!==a.room;
+        const motion=contacts.current.sample(s.id,layout.key,target,dt,reduced||!latest.current.observing||direct);contactRooms.current.set(s.id,a.room);
+        contactMoving||=motion.moving;
+        const seated=arrived&&!!station.seat&&!motion.moving,ground={x:a.x+motion.offset.x,y:a.y+motion.offset.y};
+        const facing=arrived?station.facing:contactHolds.has(a.id)?Math.abs(motion.offset.x)>Math.abs(motion.offset.y)?motion.offset.x>0?'nw':'se':motion.offset.y>0?'ne':'sw':a.facing;
+        const room=layout.rooms.find(r=>r.id===a.room),depth=seated&&station.depth!==undefined&&room?room.x+room.y+station.depth:ground.x+ground.y;
+        return[s.id,{station,arrived,seated,ground,facing,depth,transition:motion.moving?'contact':null}] as const;
+      }));
+      const movingNow=[...new Set([...actors.current.values()].filter(a=>((a.route.length&&!a.blocked)||contactStates.get(a.id)?.transition)&&sessions.some(s=>s.id===a.id)).map(a=>recordSpecies(a.id,latest.current.appearanceRegistry)))].sort();
       if(movingSignature.current!==movingNow.join('|')){movingSignature.current=movingNow.join('|');setMovingSpecies(movingNow);}
-      const renderedActors:{id:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;rect:Rect}[]=[];
+      const renderedActors:{id:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;interaction:string;ground:{x:number;y:number};anchor:{x:number;y:number};rect:Rect}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
       const indicators:{id:string;rect:Rect;anchor:{x:number;y:number};dotAnchor:{x:number;y:number};color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
       hits.current=[];
-      const actorDepth=(id:string)=>{const a=actors.current.get(id)!,s=stationsFor(a.room)[a.slot],r=layout.rooms.find(r=>r.id===a.room),seated=Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001&&s?.seat&&(['executing','meeting'].includes(a.room)?s.pose==='type':a.slot===0);return seated&&s.depth!==undefined&&r?r.x+r.y+s.depth:a.x+a.y;};
+      const actorDepth=(id:string)=>contactStates.get(id)!.depth;
       [...sessions].sort((a,b)=>actorDepth(a.id)-actorDepth(b.id)).forEach(s=>{
         const a=actors.current.get(s.id)!;paintFurniture(actorDepth(s.id));const q=p(a.x,a.y),idx=sessions.findIndex(x=>x.id===s.id),chosen=s.id===selected,fresh=recentActivity(s);
         const moving=a.route.length>0&&!a.blocked,muted=reduced||document.hidden||!inViewport||!latest.current.observing;
         const feedback=processingMotion(s,time,muted,Date.now(),latest.current.observing),thinking=feedback.state==='processing';
-        const station=stationsFor(a.room)[a.slot],arrived=a.room!=='neutral'&&Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001;
-        const seated=arrived&&!!station.seat&&(['executing','meeting'].includes(a.room)?station.pose==='type':a.slot===0);
-        const bob=seated?0:actorBob(s,moving,time,muted)*scale,shirt=['#688ab9','#719b85','#a08aac','#b9966c'][idx%4];
-        const seatPoint=seated&&station.seat?p(a.goal.x+station.seat.x-station.x,a.goal.y+station.seat.y-station.y):q;
-        const seatOffset=seated?{x:(seatPoint.x-q.x)/(36*scale)+(station.dx??0),y:(seatPoint.y-q.y)/(36*scale)+(station.dy??0)}:{x:0,y:0};
-        const foot={x:q.x+seatOffset.x*36*scale,y:q.y+seatOffset.y*36*scale};
-        ellipse(foot.x,foot.y+2*scale,10,4,'#5c6c7b30');
-        if(chosen){ctx.beginPath();ctx.ellipse(foot.x,foot.y+1*scale,14*scale,6*scale,0,0,Math.PI*2);ctx.strokeStyle='#336ab1';ctx.lineWidth=2*scale;ctx.stroke();}
-        const facing=arrived?station.facing:a.facing;
-        const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=seatedPose(s),rear=facing==='ne'||facing==='nw';
-        const pose=seated?(workPose==='sit'?(species==='fox'?'type-0':'sit'):workPose+'-'+(!muted&&fresh&&s.phase==='active'?Math.floor(time/400)%2:0)):moving&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
-        const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
+        const {station,arrived,seated,ground,facing,transition}=contactStates.get(s.id)!;
+        const bob=seated||transition?0:actorBob(s,moving,time,muted)*scale,shirt=['#688ab9','#719b85','#a08aac','#b9966c'][idx%4];
+        const floorPoint=p(ground.x,ground.y),foot={x:floorPoint.x+(seated?station.dx??0:0)*36*scale,y:floorPoint.y+(seated?station.dy??0:0)*36*scale};
+        // Ground decoration belongs to the floor; pose registration belongs to
+        // the figure. Raising seated feet must never raise the floor shadow.
+        if(!seated)ellipse(floorPoint.x,floorPoint.y+2*scale,10,4,'#5c6c7b30');
+        if(chosen){ctx.beginPath();ctx.ellipse(floorPoint.x,floorPoint.y+1*scale,14*scale,6*scale,0,0,Math.PI*2);ctx.strokeStyle='#336ab1';ctx.lineWidth=2*scale;ctx.stroke();}
+        const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=contactPose(s,station,latest.current.observing),rear=facing==='ne'||facing==='nw';
+        const pose=seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active'):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
+        const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,seated?contactFrame(species,'sit',0,false):rear?'idle-back':'idle-front'))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
         const flip=sprite?(['se','ne'].includes(facing)!==['se','ne'].includes(sprite.asset.nativeFacing||'sw')):false;
-        const actorRect=sprite?drawSprite(ctx,sprite,{x:q.x+seatOffset.x*36*scale,y:q.y+bob+seatOffset.y*36*scale},36*scale,flip):undefined;
-        if(actorRect)renderedActors.push({id:s.id,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',rect:actorRect});
+        const actorRect=sprite?drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},36*scale,flip):undefined;
+        if(actorRect)renderedActors.push({id:s.id,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect});
         if(!actorRect){ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(q.x-7*scale,q.y-22*scale+bob,14*scale,18*scale,4*scale);ctx.fill();
         ctx.fillStyle='#445367';ctx.fillRect(q.x-5*scale,q.y-6*scale,4*scale,7*scale);ctx.fillRect(q.x+1*scale,q.y-6*scale,4*scale,7*scale);
         ctx.save();ctx.translate(q.x,q.y-29*scale+bob);ctx.rotate(!moving?feedback.tilt:0);
@@ -135,9 +150,9 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       canvas.dataset.overlays=JSON.stringify(overlays);
       canvas.dataset.actors=JSON.stringify(renderedActors);
       canvas.dataset.layout=layout.key;
-      canvas.dataset.furniture=JSON.stringify(rooms.flatMap(r=>designFor(r.id)!.items.map(item=>({...item,room:r.id,x:r.x+item.x,y:r.y+item.y}))));
+      canvas.dataset.furniture=JSON.stringify(rooms.flatMap(r=>contactItems(r.id).map(item=>({...item,room:r.id,x:r.x+item.x,y:r.y+item.y}))));
       canvas.dataset.rooms=JSON.stringify(rooms.map(({id,x,y,width,height})=>({id,x,y,width,height})));
-      if(!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving))schedule();
+      if(!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving||contactMoving))schedule();
     };schedule();return()=>{cancelAnimationFrame(frame);canvas.removeEventListener('wheel',wheel);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
   },[]);
   const chosenSession=sceneSessions(sessions,selected,view).find(s=>s.id===selected);

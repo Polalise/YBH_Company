@@ -78,11 +78,14 @@ export class OfficeNavigation{
       for(const a of this.agents.values()){a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;}
     }
   }
-  step(seconds:number,reduced=false){
+  step(seconds:number,reduced=false,contactHolds:ReadonlySet<string>=new Set()){
     this.clock+=Math.max(0,Math.min(seconds,.04));let replanned=false;
     let moving=false;
     for(const a of [...this.agents.values()].sort((a,b)=>a.id.localeCompare(b.id))){
       if(reduced){a.x=a.goal.x;a.y=a.goal.y;a.route=[];a.via=[];a.blocked=false;continue;}
+      // Leave the chair through its registered connector before starting the
+      // corridor route. The collision/path model stays at the clear approach.
+      if(contactHolds.has(a.id)){moving=true;continue;}
       if(Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001){a.route=[];a.via=[];a.blocked=false;continue;}
       if(a.via.length&&Math.hypot(a.x-a.via[0].x,a.y-a.via[0].y)<.001){a.via.shift();a.route=[];a.blocked=false;}
       // Deterministic yielding breaks symmetric head-on replanning oscillation.

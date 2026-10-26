@@ -5,18 +5,19 @@ import {overviewOrigins,floorRoomSize,wallFootprints,floorEntrance} from './floo
 import {designFor} from './design-furniture.ts';
 import {free,route} from '../../scripts/room-studies-v2-layout.ts';
 import {floorBounds as proposedBounds,elevatorFootprint} from '../proposal/layout.ts';
-export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw';seat?:Point;dx?:number;dy?:number;depth?:number};
+export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw';use?:'read'|'type'|'sit'|'inspect';seat?:Point;dx?:number;dy?:number;depth?:number};
 export type PlacedRoom=Rect&{id:FloorRoomId};
 export type SceneLayout={key:string;rooms:PlacedRoom[];bounds:Rect;obstacles:Rect[];entry:Point;outline:Point[]};
 const stationCache=new Map<string,Station[]>();
 export function stationsFor(room:string):Station[]{
  const cached=stationCache.get(room);if(cached)return cached;
  const design=designFor(room);if(!design)return roomSlots(room).map((p,i)=>({...p,id:'place-'+i,label:'대기 자리',pose:'sit',facing:'se'}));
- // Existing capacity/seat policy stays unchanged. Chair approaches are walkable
- // goals; only the arrived seated artwork receives the registered seat offset.
+ // Only front-facing seated art exists. Rear table reservations remain at
+ // their outer approaches, facing the table, rather than mirroring a front pose.
  const result:Station[]=design.stations.slice(0,room==='executing'?6:4).map((s,i)=>{
   const goal=s.owner?s.approach:s.at,desk=design.items.find(i=>i.id===s.id),owner=design.items.find(i=>i.id===s.owner);
-  return{...goal,id:s.id,label:s.label,pose:s.owner&&!(room==='meeting'&&i>=2)?'type':'inspect',facing:s.facing,seat:s.owner?s.at:undefined,dx:s.dx,dy:s.dy,depth:s.owner?Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1:undefined};
+  const seated=!!s.owner&&['se','sw'].includes(s.facing),use=seated?(s.pose==='read'?'read':s.pose==='type'&&!desk?.role.includes('제작')?'type':'sit'):'inspect';
+  return{...goal,id:s.id,label:!seated&&s.owner?'원탁 옆 대기':s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1:undefined};
  });
  // Preserve four reservations without inventing more furniture or workstations.
  for(let y=design.size[1]-.8;result.length<(room==='executing'?6:4)&&y>=.5;y-=.75)for(let x=.75;x<design.size[0]-.5&&result.length<4;x+=.75){

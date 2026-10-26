@@ -3,6 +3,8 @@ import {roomId,roomsForView,type OfficeView} from '../rooms.ts';
 import {recentActivity} from '../office-state.ts';
 import {recordSpecies,type Species,type AppearanceRegistry} from './appearance.ts';
 import {designFor} from './design-furniture.ts';
+import {stationsFor} from './layout.ts';
+import {contactPose,contactFrame} from './interactions.ts';
 import {connectedKeysForRooms} from './architecture.ts';
 export const fullKey=(species:Species,pose:string)=>`characters/${species}/${pose}-v3`;
 export const architectureKeys=['architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'];
@@ -18,7 +20,14 @@ export function fullAssetKeys(sessions:Session[],view:OfficeView,registry:Appear
  if(connected)keys.push('floor/doorway-axis-ne-v1','floor/doorway-axis-nw-v1');
  const species=new Set(sessions.map(s=>recordSpecies(s.id,registry)));
  for(const s of species)keys.push(fullKey(s,'idle-front'),fullKey(s,'idle-back'));
- for(const session of sessions){const s=recordSpecies(session.id,registry),pose=seatedPose(session);if(pose==='sit')keys.push(fullKey(s,s==='fox'?'type-0':'sit'));else keys.push(fullKey(s,pose+'-0'),fullKey(s,pose+'-1'));}
+ for(const session of sessions){
+  const s=recordSpecies(session.id,registry),poses=connected?new Set(stationsFor(roomId(session)).filter(station=>station.seat).map(station=>contactPose(session,station))):new Set([seatedPose(session)]);
+  // Always retain a calm seated frame for tool gaps/disconnection without a
+  // transient standing fallback or eager loading of unrelated room actions.
+  if(connected&&poses.size)poses.add('sit');
+  for(const pose of poses){keys.push(fullKey(s,contactFrame(s,pose,0,false)));if(pose!=='sit')keys.push(fullKey(s,contactFrame(s,pose,400,true)));}
+ }
+
  for(const s of moving.slice(0,2))for(const side of ['front','back'])for(let f=0;f<4;f++)keys.push(fullKey(s,`walk-${side}-${f}`));
  return [...new Set(keys)].sort();
 }

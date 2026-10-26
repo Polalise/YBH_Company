@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-26T13:30:24.417Z",
+  "generatedAt": "2026-10-26T14:06:27.864Z",
   "title": "Design System: DevSpace Office",
   "extensions": {
     "shadows": [
@@ -35,6 +35,11 @@
         "name": "initial-placement",
         "value": "immediate",
         "purpose": "Snapshot actors start at observed destinations; historical arrivals are not replayed."
+      },
+      {
+        "name": "chair-contact-transition",
+        "value": "280ms; smoothstep t*t*(3-2*t)",
+        "purpose": "Approach/exit position interpolation with navigation held on exit; snap for reduced motion or disconnected observation. Not an anatomical seated rig."
       }
     ],
     "breakpoints": [
@@ -649,9 +654,9 @@
     "overview": "The established world is a bright miniature office inside a quiet desktop workbench. Warm shelving, muted mint flooring, cool desks, small figures, and low cutaway walls make tool activity spatially recognizable. The surrounding Korean interface is restrained, with white surfaces and inspectable evidence.\n\nThis refresh merges the incumbent visual contract with `src/style.css`, `src/App.tsx`, `src/Office.tsx`, `src/rooms.ts`, and `src/TaskBoard.tsx`. Visual authority remains `docs/아이소메트릭_화면_공간_행동_기준.md` §§5–7; its proposed measurements and colors are not extracted implementation tokens. The build uses a Canvas 2D isometric scene fitted to the selected room layout. No approved composition image, fidelity target, 3D engine, or additional design framework is established.",
     "rules": [
       {
-        "section": "components",
         "name": "The Live Layout Scope Rule",
-        "body": "Reuse the proposal's architecture and individual furniture transforms in the observer while retaining observed session identity, existing occupancy policy and evidence semantics. Shared furniture is layout integration, not adoption of the proposal's synthetic cast or scripted trip. Seat artwork, grounding shadows, selection rings, status anchors and hit regions follow the registered seat position; new behaviors, all-chair use, all-species contact and crowd traffic require separate verification."
+        "body": "Preserve approved room, desk and chair origins and observed session identity. The observer may apply the documented keyboard-tray contact refinement without altering the isolated proposal. Keep selection rings on the floor, separate seat artwork lift from ground contact, and omit the extra actor shadow while seated. Sharing furniture and pose playback never establishes attendance or successful work.",
+        "section": "components"
       },
       {
         "section": "components",
@@ -672,6 +677,11 @@
         "section": "elevation",
         "name": "The Miniature Depth Rule",
         "body": "Keep strong spatial depth in the office; use restrained separators for workbench panels."
+      },
+      {
+        "name": "The Prop Contact Rule",
+        "body": "Use every furnished chair supported by native front-facing seated art; rear reservations stay standing at their approaches. Read or type only at compatible visible props during eligible observed tool activity; tables, lounge seats and pen displays use calm sitting. Approach and exit interpolate for 280ms with smoothstep, holding navigation during chair exit; this is position interpolation and pose change, not anatomical sitting or bending.",
+        "section": "components"
       }
     ],
     "donts": [
