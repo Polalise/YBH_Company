@@ -3,11 +3,24 @@ import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,appendFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { normalizeClaude,claudeActivity } from '../server/claude.ts';
+import { normalizeClaude,claudeActivity,ClaudeSource } from '../server/claude.ts';
 import { reduce } from '../server/normalize.ts';
 import { Collector } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import type { Session,OfficeConfig } from '../shared/contracts.ts';
+
+test('a complete Claude folder record at an aligned tail boundary is retained without message text',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-claude-window-'));
+  try{
+    const project=path.join(root,'projects','fixture');await mkdir(project,{recursive:true});const file=path.join(project,'s.jsonl');
+    const row=(cwd:string,time:string)=>JSON.stringify({type:'user',cwd,sessionId:'s',timestamp:time,message:{content:'PRIVATE_CONTENT'}})+'\n';
+    const suffix=row('/latest','2026-10-20T00:00:02Z')+JSON.stringify({type:'ignored'})+'\n';
+    await writeFile(file,row('/old','2026-10-20T00:00:00Z')+JSON.stringify({ignored:'x'.repeat(2*1024*1024)})+'\n'+suffix);
+    const source=new ClaudeSource(root,Buffer.byteLength(suffix)),candidates=await source.discover();
+    assert.equal(candidates.length,1);assert.equal(candidates[0].meta.cwd,'/latest');assert.ok(!JSON.stringify(candidates).includes('PRIVATE_CONTENT'));
+    assert.deepEqual(await source.discover(),candidates);
+  }finally{assert.ok(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});}
+});
 
 test('Claude parallel tools, explicit failure and end_turn; private message content is discarded',()=>{
   let session:Session={id:'claude:s',provider:'claude',projectId:'office',checkout:'/project',version:'fixture',phase:'unknown',activity:'neutral',summary:'',lastEventAt:'2026-10-20T00:00:00Z',lastObservedAt:'2026-10-20T00:00:00Z',activeTools:{}};
