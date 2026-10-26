@@ -76,6 +76,14 @@ test('authored batches settle before later one/two-person trips and include exis
   const three=two.map(d=>d.id==='8'?{...d,room:'editing'}:d);nav.sync(three);settled();assert.equal(nav.step(.04),false);
   const one=three.map(d=>d.id==='8'?{...d,room:'planning'}:d);nav.sync(one);assert.ok(nav.agents.get('8')!.route.length>0,'a subsequent small update must not inherit the crowd shortcut');nav.step(0,true);settled();
 });
+
+test('two agents swap authored rooms on a populated floor without contact or a stuck trip',()=>{
+  const layout=layoutFor('all'),nav=new OfficeNavigation(layout),rooms=['reading','editing','input','planning','searching','executing'];
+  const before=Array.from({length:24},(_,i)=>({id:String(i),room:rooms[Math.floor(i/4)]}));nav.sync(before);
+  const changed=before.map(d=>d.id==='0'?{...d,room:'editing'}:d.id==='4'?{...d,room:'reading'}:d);nav.sync(changed);let minimum=Infinity;
+  for(let frame=0;frame<2400;frame++){nav.step(.04);const agents=[...nav.agents.values()];for(let i=0;i<agents.length;i++)for(let j=i+1;j<agents.length;j++)minimum=Math.min(minimum,Math.hypot(agents[i].x-agents[j].x,agents[i].y-agents[j].y));if(agents.every(a=>Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001))break;}
+  assert.ok(minimum>=.38-1e-9);for(const a of nav.agents.values()){assert.ok(Math.hypot(a.x-a.goal.x,a.y-a.goal.y)<.001,a.id);assert.equal(a.route.length,0);}
+});
 test('destination changes between grid points abandon the old route and reach the new reservation',()=>{
   const n=new OfficeNavigation();n.sync([{id:'a',room:'reading'}]);n.sync([{id:'a',room:'editing'}]);
   for(let i=0;i<37;i++)n.step(.04);
