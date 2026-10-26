@@ -11,6 +11,7 @@ import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
+type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 const isWorkSession=(id:string)=>id.startsWith('work:');
 export const RECORD_FAILURE_LIMIT=5;
 // Log failure categories and positions, never record bodies or exception messages that may contain them.
@@ -29,6 +30,10 @@ export class Collector {
   // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
   private retryLogged=new Map<string,number>();
   private rejectedWrites=new Map<string,{offset:number;attempts:number}>();
+  // Only replaced sources replay existing projections. Keys are bounded to one
+  // JSONL record, so a retried multi-event record cannot reduce its saved prefix twice.
+  private projectionReplays=new Map<string,ProjectionReplay>();
+  private sourceCounts=new Map<string,number>();
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   constructor(public config:OfficeConfig,public store:Store,private changed:()=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
@@ -66,26 +71,41 @@ export class Collector {
     this.discoveryError=errors.length?errors.join(' · '):undefined;this.syncError();
     for(const file of this.metadataCache.keys())if(!files.includes(file))this.metadataCache.delete(file);
     const groups=new Map<string,Candidate[]>();for(const c of candidates){const group=groups.get(c.meta.id)||[];group.push(c);groups.set(c.meta.id,group);}
-    const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>();
+    const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>(),sourceCounts=new Map<string,number>();
     for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
       const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const quota=`${project?.id}:${c.meta.provider||'codex'}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
       if(!this.sessions.has(id)){const sub=c.meta.source?.subagent?.thread_spawn||c.meta.source?.subagent||c.meta.thread_source?.subagent?.thread_spawn;const parent=sub?.parent_thread_id||c.meta.parent_thread_id;
         const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:String(c.meta.cli_version||'미제공'),phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:c.meta.timestamp||new Date(c.mtime).toISOString(),lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.sessions.set(id,initial);this.store.save(initial);}
       const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
-      for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);
-      if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,(record,offset,generation,historical)=>{
+      sourceCounts.set(id,group.length);
+      for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
+      if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,(record,offset,generation,historical,endOffset)=>{
+        const live=this.sessions.get(id)!;let replay=this.projectionReplays.get(source.file);
+        if(!replay&&live.projectionRecovery?.source===sourceKey){replay={state:{...live,lastEventAt:'1970-01-01T00:00:00.000Z',phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined},published:live,offset:-1,keys:new Set(),hasActivity:false};this.projectionReplays.set(source.file,replay);}
+        if(replay){
+          if(replay.offset!==offset){replay.offset=offset;replay.keys.clear();}
+          // Another source for this session may have progressed while this one
+          // waited for a storage retry. Rebase on that state instead of regressing it.
+          if(live!==replay.published){
+            const changed=live.activeTools!==replay.published.activeTools||live.phase!==replay.published.phase||live.lastEventAt!==replay.published.lastEventAt;
+            replay.state=changed?live:{...replay.state,projectId:live.projectId,checkout:live.checkout,provider:live.provider};if(changed)replay.hasActivity=true;replay.published=live;
+          }
+        }
         // Normalizing and reducing are deterministic: a record they reject would fail on every retry, so it is a parse error and is skipped.
         let events:Observation[];
         try{
-          const current=this.sessions.get(id)!;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
+          const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
-        for(const event of events){const current=this.sessions.get(id)!;
+        for(const event of events){
+        if(replay?.keys.has(event.key))continue;
+        // Progress text never advances a transient replay clock or work state.
+        const current=replay&&event.kind!=='agent.progress'?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
         let next:Session;try{next=reduce(current,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        try{if(this.store.append(event,next)!==undefined)this.sessions.set(id,next);}
+        try{if(this.store.append(event,next,!!replay)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
           if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
           const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
@@ -97,11 +117,22 @@ export class Collector {
           this.rejectedWrites.delete(source.file);return;
         }}
         this.rejectedWrites.delete(source.file);
-      },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!;const next={...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인'};this.store.save(next);this.sessions.set(id,next);this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);}));
+        const pending=replay?.state.projectionRecovery;
+        if(replay&&pending?.source===sourceKey&&(endOffset>=pending.untilOffset||Date.parse(replay.state.lastEventAt)>Date.parse(pending.untilAt))){
+          const restored={...(replay.hasActivity?replay.state:this.sessions.get(id)!),projectionRecovery:undefined};this.store.save(restored);this.sessions.set(id,restored);this.projectionReplays.delete(source.file);
+        }
+      },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!,shared=(this.sourceCounts.get(id)||1)>1;
+        // One old resumed segment must not erase the combined state from the
+        // session's other sources. Its replays still obey the current clock.
+        const previous=s.projectionRecovery?.source===sourceKey?s.projectionRecovery:undefined;
+        const recovery={source:sourceKey,untilOffset:Math.max(previous?.untilOffset||0,this.tailers.get(source.file)!.offset),untilAt:previous?.untilAt||s.lastEventAt};
+        const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery};this.store.save(next);this.sessions.set(id,next);
+        // This clock is transient; no synthetic event or timestamp is stored.
+        this.projectionReplays.set(source.file,{state:shared?next:{...next,lastEventAt:'1970-01-01T00:00:00.000Z'},published:next,offset:-1,keys:new Set(),hasActivity:shared});this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);}));
       }
     }
     await this.mergeWork(selected);
-    this.selected=selected;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);}this.observer.files=this.tailers.size;
+    this.selected=selected;this.sourceCounts=sourceCounts;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}this.observer.files=this.tailers.size;
   }
   // Last successful Work rows stay in memory through a read failure; a successful empty result really removes them.
   // Scope changes invalidate retained rows immediately, so a disabled/remapped project never shows old titles.
@@ -134,7 +165,7 @@ export class Collector {
         if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';
           if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,failureInfo(error.cause));}
           continue;}
-        this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
+        this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';
       }}
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();

@@ -54,10 +54,13 @@ export class Store {
     return true;
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
-  append(event:Observation,session:Session):number|undefined{this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
+  append(event:Observation,session:Session,restoreProjection=false):number|undefined{this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
       const old=this.db.prepare('SELECT seq,data FROM events WHERE event_key=?').get(event.key) as {seq:number;data:string};const previous=JSON.parse(old.data) as Observation;
       const meaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress]);
       if(meaning(previous)!==meaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
+      // A replaced/truncated source must rebuild state even when its evidence is
+      // already stored. Keep the original row, seq and observation provenance.
+      if(restoreProjection){this.save(session);this.db.exec('COMMIT');return old.seq;}
       this.db.exec('COMMIT');return;
     }this.save(session);this.db.exec('COMMIT');return Number(r.lastInsertRowid);}catch(e){this.db.exec('ROLLBACK');throw e;}}
   recent(limit=160):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events ORDER BY seq DESC LIMIT ?').all(limit) as {seq:number;data:string}[]).reverse().map(r=>({...JSON.parse(r.data),seq:r.seq}));}
