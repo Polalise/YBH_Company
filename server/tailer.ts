@@ -18,7 +18,7 @@ export class RecordHandlerError extends Error {
 }
 export class JsonlTailer {
   offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private skipping=false;private historicalUntil=0;
-  constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>void,private onError:()=>void,private onReset:()=>void=()=>{}){}
+  constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>void,private onError:()=>void,private onReset:()=>void=()=>{},private onSlice:()=>void=()=>{}){}
   async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
     const changed=this.generation&&(identity!==this.generation||s.size<this.offset||(this.anchor.length>0&&!head.subarray(0,this.anchor.length).equals(this.anchor)));
@@ -37,7 +37,7 @@ export class JsonlTailer {
     while((index=all.indexOf(10,cursor))!==-1){
       // Yield only at record boundaries, with no transaction held open. A single
       // native parse/write may exceed this budget; its work cannot be preempted.
-      if(performance.now()-sliceAt>=RECORD_SLICE_MS){await yieldToIO();sliceAt=performance.now();}
+      if(performance.now()-sliceAt>=RECORD_SLICE_MS){await yieldToIO();this.onSlice();sliceAt=performance.now();}
       const part=all.subarray(cursor,index);const at=start+cursor;cursor=index+1;if(this.skipping){this.skipping=false;continue;}if(part.length>4*1024*1024){this.onError();continue;}if(!part.length)continue;
       let record:unknown;try{record=JSON.parse(part.toString('utf8'));}catch{this.onError();continue;}
       try{this.onRecord(record,at,this.generation,at<this.historicalUntil,start+cursor);}
