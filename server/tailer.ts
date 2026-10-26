@@ -19,7 +19,7 @@ export class RecordHandlerError extends Error {
 export class JsonlTailer {
   offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private checkpoint=Buffer.alloc(0);private checkpointAt=0;private skipping=false;private historicalUntil=0;
   get initialReadComplete(){return !!this.generation&&this.offset>=this.historicalUntil;}
-  constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>unknown,private onError:()=>void,private onReset:()=>void=()=>{},private onSlice:()=>void=()=>{}){}
+  constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>unknown,private onError:()=>void,private onReset:()=>unknown=()=>{},private onSlice:()=>void=()=>{}){}
   async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
     // A writer may truncate and regrow between polls without changing the inode,
@@ -32,7 +32,7 @@ export class JsonlTailer {
     // byte before committing/resetting state, and skip only a partial prefix.
     if((!this.generation||changed)&&skipInitial){const previous=Buffer.alloc(1);const r=await f.read(previous,0,1,initialOffset-1);skipInitial=r.bytesRead!==1||previous[0]!==10;}
     // Reset only after the handler succeeds; otherwise the unchanged state re-detects the replacement and retries it next poll.
-    if(changed){try{this.onReset();}catch(error){throw new RecordHandlerError(this.offset,error);}this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;}
+    if(changed){try{await this.onReset();}catch(error){throw new RecordHandlerError(this.offset,error);}this.offset=0;this.pending=Buffer.alloc(0);this.skipping=false;}
     // Lines already in the file when a generation starts are history, however many polls the catch-up takes.
     if(!this.generation||changed){this.generation=identity;this.anchor=head;this.checkpoint=Buffer.alloc(0);this.checkpointAt=0;this.offset=initialOffset;this.skipping=skipInitial;this.historicalUntil=s.size;}
     // Catch-up is bounded per poll; reads preserve byte offsets and unfinished UTF-8 lines.
