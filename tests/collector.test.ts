@@ -23,6 +23,22 @@ async function stabilityFixture(t:TestContext){
   return {root,home,checkout,file,store,collector,config,row,meta};
 }
 
+test('a header invalidated after discovery cannot deliver a zero-offset work record to the cached owner',async t=>{
+  const {root,home,file,row,meta,config,store,collector:previous}=await stabilityFixture(t);await previous.stop();const original=store.after(0),collector=new Collector(config,store,()=>{},home,path.join(root,'claude')),discover=collector.discover.bind(collector);let replace=true;
+  t.mock.method(collector,'discover',async()=>{await discover();if(replace){replace=false;await writeFile(file,row('task_started',2));}});
+  try{await collector.poll();assert.deepEqual(store.after(0),original);assert.equal(collector.snapshot().observer.status,'error');await collector.poll();assert.deepEqual(collector.snapshot().sessions,[]);assert.deepEqual(store.after(0),original);
+    await writeFile(file,meta.replace('"id":"s"','"id":"new"')+row('task_started',3));await collector.discover();await collector.poll();assert.equal(collector.snapshot().sessions[0].id,'new');assert.equal(collector.snapshot().sessions[0].phase,'active');assert.equal(store.after(0).length,2);assert.equal(store.after(0)[1].sessionId,'new');
+  }finally{await collector.stop();}
+});
+
+for(const header of ['numeric-id','missing-id','event-only'])for(const recoveryId of ['s','new'])test(`an unowned replacement header cannot write work to the previous session (${header}, restore=${recoveryId})`,async t=>{
+  const {collector,store,file,row,meta,checkout}=await stabilityFixture(t);const original=store.after(0);
+  try{const invalid=header==='event-only'?row('task_started',2):JSON.stringify({type:'session_meta',payload:{id:header==='numeric-id'?123:undefined,cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}})+'\n';
+    await writeFile(file,invalid+row('task_started',3));await collector.poll();assert.deepEqual(store.after(0),original);assert.equal(collector.snapshot().observer.status,'error');assert.match(collector.snapshot().observer.error!,/세션 연결/);assert.equal(collector.sessions.get('s')?.phase,'unknown');await collector.poll();assert.deepEqual(store.after(0),original);assert.deepEqual(collector.snapshot().sessions,[]);
+    await writeFile(file,meta.replace('"id":"s"',`"id":"${recoveryId}"`)+row('task_started',4));await collector.discover();await collector.poll();assert.deepEqual(collector.snapshot().sessions.map(s=>s.id),[recoveryId]);assert.equal(collector.sessions.get(recoveryId)?.phase,'active');assert.equal(collector.sessions.get(recoveryId)?.lastEventAt,'2026-10-20T00:00:04.000Z');assert.equal(store.after(0).length,2);assert.deepEqual(store.after(0)[0],original[0]);assert.equal(store.after(0)[1].sessionId,recoveryId);
+  }finally{await collector.stop();}
+});
+
 for(const grows of [false,true])for(const sameEvent of [false,true])for(const discoverFirst of [false,true])test(`replacement session identity rebinds an existing source (grows=${grows}, identical event=${sameEvent}, discover first=${discoverFirst})`,async t=>{
   const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const store=new Store(':memory:');
   const content=(id:string,second:number)=>JSON.stringify({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',fixturePadding:'x'.repeat(400)}})+'\n'+row('task_started',second);

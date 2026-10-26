@@ -102,8 +102,8 @@ export class Collector {
       const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);
       if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,async(record,offset,generation,historical,endOffset)=>{
         const live=this.sessions.get(id)!;let replay=this.projectionReplays.get(source.file);
-        const header=record as {type?:unknown;payload?:{id?:unknown}}|null;
-        if(offset===0&&live.provider!=='claude'&&header?.type==='session_meta'&&typeof header.payload?.id==='string'&&header.payload.id!==id){this.metadataCache.delete(source.file);throw new SourceRoutingChanged();}
+        const header=record as {type?:unknown;payload?:{id?:unknown;provider?:unknown}}|null;
+        if(offset===0&&provider!=='claude'&&(header?.type!=='session_meta'||typeof header.payload?.id!=='string'||header.payload.id!==id||(header.payload.provider==='claude'?'claude':'codex')!==provider)){this.metadataCache.delete(source.file);throw new SourceRoutingChanged();}
         if(!replay&&live.projectionRecovery?.source===sourceKey){replay={state:{...live,lastEventAt:'1970-01-01T00:00:00.000Z',phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined},published:live,offset:-1,keys:new Set(),hasActivity:false};this.projectionReplays.set(source.file,replay);}
         if(replay){
           if(replay.offset!==offset){replay.offset=offset;replay.keys.clear();}
@@ -156,13 +156,17 @@ export class Collector {
           const restored={...(replay.hasActivity?replay.state:this.sessions.get(id)!),projectionRecovery:undefined};this.store.save(restored);this.sessions.set(id,restored);this.projectionReplays.delete(source.file);
         }
       },()=>this.observer.parseErrors++,async()=>{
-        if(provider!=='claude'){this.metadataCache.delete(source.file);const updated=await this.metadata(source.file);if(updated&&(updated.meta.id!==id||(updated.meta.provider==='claude'?'claude':'codex')!==provider))throw new SourceRoutingChanged();}
+        let unconfirmed=false;
+        if(provider!=='claude'){this.metadataCache.delete(source.file);const updated=await this.metadata(source.file);unconfirmed=!updated;if(updated&&(updated.meta.id!==id||(updated.meta.provider==='claude'?'claude':'codex')!==provider))throw new SourceRoutingChanged();}
         const s=this.sessions.get(id)!,shared=(this.sourceCounts.get(id)||1)>1;
         // One old resumed segment must not erase the combined state from the
         // session's other sources. Its replays still obey the current clock.
         const previous=s.projectionRecovery?.source===sourceKey?s.projectionRecovery:undefined;
         const recovery={source:sourceKey,untilOffset:Math.max(previous?.untilOffset||0,this.tailers.get(source.file)!.offset),untilAt:previous?.untilAt||s.lastEventAt};
         const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery};this.store.save(next);this.sessions.set(id,next);
+        // An empty, incomplete or malformed header cannot authorize more work
+        // for the previous owner. Keep recovery durable, then rediscover it.
+        if(unconfirmed)throw new SourceRoutingChanged();
         // This clock is transient; no synthetic event or timestamp is stored.
         this.projectionReplays.set(source.file,{state:shared?next:{...next,lastEventAt:'1970-01-01T00:00:00.000Z'},published:next,offset:-1,keys:new Set(),hasActivity:shared});this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);},()=>this.notify()));
       }
