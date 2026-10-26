@@ -44,6 +44,19 @@ test('summary sanitization bounds unicode, strips format characters and common c
   assert.equal(progressText('commentary',['가'.repeat(20000)])?.limited,true);
 });
 
+test('HTTP URL sanitization is case-insensitive before summaries reach SQLite',()=>{
+  const store=new Store(':memory:');
+  try{
+    for(const scheme of ['http','HTTP','hTtP','https','HTTPS','hTtPs']){
+      const progress=progressText('commentary',[`${scheme}://host.test/path?q=PRIVATE_QUERY#PRIVATE_FRAGMENT ${scheme}://PRIVATE_USER:PRIVATE_PASS@host.test/path`])!;
+      assert.equal(progress.text,`${scheme.toLowerCase()}://host.test/path [비공개 URL]`);
+      store.append({...summary(),key:scheme,progress},session);
+    }
+    const stored=store.db.prepare('SELECT data FROM events').all();
+    assert.equal(stored.length,6);assert.ok(!JSON.stringify(stored).includes('PRIVATE_'));
+  }finally{store.close();}
+});
+
 test('summary events never alter state, pending tools, outcomes, motion freshness or turn boundaries',()=>{
   const event=summary();for(const phase of ['unknown','active','returned','interrupted'] as const){const input={...session,phase};assert.deepEqual(reduce(input,event),input);}
   const started=reduce(session,{...event,kind:'turn.started',turnId:'next'});assert.equal(started.turnStartedAt,event.occurredAt);
