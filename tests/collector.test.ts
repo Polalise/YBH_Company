@@ -109,6 +109,104 @@ test('a failed reset save leaves memory and durable state unchanged and the next
   failing.mock.restore();await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');
   assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(store.sessions()[0].phase,'returned');assert.equal(store.seq,2);
 });
+
+test('a truncated transcript rebuilds projection from duplicate events without adding observations',async t=>{
+  const {collector,store,file,row,meta}=await stabilityFixture(t);
+  await appendFile(file,row('task_complete',2));await collector.poll();assert.equal(collector.snapshot().sessions[0].phase,'returned');const seq=store.seq;
+  await writeFile(file,meta);await collector.poll();assert.equal(collector.snapshot().sessions[0].phase,'unknown');
+  await appendFile(file,row('task_started',1));await collector.poll();assert.equal(collector.snapshot().sessions[0].phase,'active');
+  await appendFile(file,row('task_complete',2));await collector.poll();
+  assert.equal(collector.snapshot().sessions[0].phase,'returned');assert.equal(store.sessions()[0].phase,'returned');assert.equal(store.seq,seq);assert.equal(store.after(0).length,2);
+});
+
+test('projection reconstruction survives restarts before and during duplicate catch-up',async t=>{
+  const {collector:original,root,home,file,row,meta,config}=await stabilityFixture(t);await original.stop();
+  await appendFile(file,row('task_complete',2));const db=path.join(root,'reconstruction.sqlite');let store=new Store(db),collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  const restart=async()=>{await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));};
+  try{
+    await collector.poll();const seq=store.seq;await writeFile(file,meta);await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'unknown');
+    await restart();await appendFile(file,row('task_started',1));await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'active');
+    await restart();await appendFile(file,row('task_complete',2));await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(store.seq,seq);
+    await restart();await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(store.seq,seq);
+  }finally{await collector.stop();store.close();}
+});
+
+test('same-time records keep the recovery marker until their original byte checkpoint is restored',async t=>{
+  const {collector:original,root,home,file,row,meta,config}=await stabilityFixture(t);await original.stop();
+  const tool=(type:string,id:string)=>'  '+JSON.stringify({type:'event_msg',timestamp:'2026-10-20T00:00:02Z',payload:{type,item:{type:'CommandExecution',id,command:'yarn test',exit_code:type==='item_completed'?0:undefined}}})+'\r\n';
+  const prefix=row('task_started',1)+tool('item_started','a'),suffix=tool('item_started','b')+tool('item_completed','a');await writeFile(file,meta+prefix+suffix);
+  const db=path.join(root,'same-time.sqlite');let store=new Store(db),collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{
+    await collector.poll();const seq=store.seq;assert.deepEqual(collector.sessions.get('s')?.activeTools,{b:'executing'});
+    await writeFile(file,meta);await collector.poll();await appendFile(file,prefix);await collector.poll();assert.ok(store.sessions()[0].projectionRecovery);
+    await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();
+    assert.deepEqual(collector.sessions.get('s')?.activeTools,{a:'executing'});await appendFile(file,suffix);await collector.poll();
+    assert.deepEqual(collector.sessions.get('s')?.activeTools,{b:'executing'});assert.equal(store.sessions()[0].projectionRecovery,undefined);assert.equal(store.seq,seq);
+  }finally{await collector.stop();store.close();}
+});
+
+test('a metadata-only source reset never persists the transient replay clock',async t=>{
+  const {root,home,file,meta,config}=await stabilityFixture(t);await writeFile(file,meta);const store=new Store(':memory:');
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{
+    await collector.poll();const originalTime=collector.sessions.get('s')!.lastEventAt;
+    await writeFile(file,'');await collector.poll();await appendFile(file,meta);await collector.poll();
+    assert.equal(collector.sessions.get('s')?.phase,'unknown');assert.equal(collector.sessions.get('s')?.lastEventAt,originalTime);assert.equal(store.sessions()[0].lastEventAt,originalTime);assert.equal(store.seq,0);
+  }finally{await collector.stop();store.close();}
+});
+
+test('projection replay retries storage failure and restores all concurrent tools before a result',async t=>{
+  t.mock.method(console,'error',()=>{});const {collector,store,file,meta,row}=await stabilityFixture(t);
+  const tool=(type:string,id:string,time:number)=>JSON.stringify({type:'event_msg',timestamp:`2026-10-20T00:00:0${time}Z`,payload:{type,item:{type:'CommandExecution',id,command:id==='a'?'yarn test':'Get-Content README.md',exit_code:type==='item_completed'?0:undefined}}})+'\n';
+  const original=row('task_started',1)+tool('item_started','a',2)+tool('item_started','b',3)+tool('item_completed','b',4);
+  await writeFile(file,meta+original);await collector.poll();assert.deepEqual(collector.sessions.get('s')?.activeTools,{a:'executing'});const seq=store.seq;
+  await writeFile(file,meta);await collector.poll();await appendFile(file,original);
+  const append=store.append.bind(store);let fails=1;
+  const mocked=t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{if(args[0].toolId==='b'&&fails-->0)throw Object.assign(new Error('temporary storage error'),{errcode:5});return append(...args);});
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.deepEqual(collector.sessions.get('s')?.activeTools,{a:'executing'});
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.deepEqual(collector.sessions.get('s')?.activeTools,{a:'executing'});assert.equal(collector.sessions.get('s')?.activity,'executing');assert.equal(store.seq,seq);
+  mocked.mock.restore();
+});
+
+test('an older resumed segment cannot erase or regress the other source during projection retry',async t=>{
+  t.mock.method(console,'error',()=>{});const {collector,store,file,meta,row,config}=await stabilityFixture(t);
+  await appendFile(file,row('task_complete',2));await collector.poll();
+  const resumed=path.join(path.dirname(file),'rollout-resumed.jsonl');await writeFile(resumed,meta+row('task_started',10));config.observer.discoveryMs=-1;await collector.poll();
+  assert.equal(collector.sessions.get('s')?.phase,'active');assert.equal(collector.sessions.get('s')?.lastEventAt,'2026-10-20T00:00:10.000Z');
+  await writeFile(file,meta);await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'active');
+  await appendFile(file,row('task_started',1)+row('task_complete',2));await appendFile(resumed,row('task_complete',11));
+  const append=store.append.bind(store);let failures=1;
+  t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{if(args[0].occurredAt==='2026-10-20T00:00:01.000Z'&&failures-->0)throw Object.assign(new Error('temporary lock'),{errcode:5});return append(...args);});
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(collector.sessions.get('s')?.lastEventAt,'2026-10-20T00:00:11.000Z');
+  const seq=store.seq;await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(collector.sessions.get('s')?.lastEventAt,'2026-10-20T00:00:11.000Z');assert.equal(store.seq,seq);
+});
+
+test('Claude multi-event projection replay skips its saved prefix when a later event retries',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,checkout,collector,store,config}=await stabilityFixture(t);
+  const dir=path.join(root,'claude','projects','fixture');await mkdir(dir,{recursive:true});const file=path.join(dir,'replay.jsonl');
+  const row=(type:string,content:unknown,time:number)=>JSON.stringify({cwd:checkout,sessionId:'replay',type,timestamp:`2026-10-20T00:00:0${time}Z`,message:{content,stop_reason:type==='assistant'?'tool_use':undefined}})+'\n';
+  const user=row('user','PRIVATE_PROMPT',1),assistant=row('assistant',[{type:'text',text:'公開進行説明'},{type:'tool_use',name:'Read',id:'a',input:{file_path:path.join(checkout,'a.ts')}},{type:'tool_use',name:'Edit',id:'b',input:{file_path:path.join(checkout,'b.ts'),new_string:'PRIVATE_SOURCE'}}],2);
+  await writeFile(file,user+assistant);config.observer.discoveryMs=-1;await collector.poll();const seq=store.seq;
+  assert.deepEqual(collector.sessions.get('claude:replay')?.activeTools,{a:'reading',b:'editing'});
+  await writeFile(file,user);await collector.poll();await appendFile(file,assistant);
+  const append=store.append.bind(store);let failures=1;
+  const mocked=t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{if(args[0].toolId==='b'&&failures-->0)throw Object.assign(new Error('temporary lock'),{errcode:5});return append(...args);});
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.deepEqual(collector.sessions.get('claude:replay')?.activeTools,{a:'reading'});
+  await collector.poll();assert.deepEqual(collector.sessions.get('claude:replay')?.activeTools,{a:'reading',b:'editing'});assert.equal(store.seq,seq);assert.equal(collector.sessions.get('claude:replay')?.projectionRecovery,undefined);
+  assert.equal(mocked.mock.calls.filter(c=>c.arguments[0].toolId==='a').length,1);assert.equal(mocked.mock.calls.filter(c=>c.arguments[0].toolId==='b').length,2);
+  assert.ok(!JSON.stringify(collector.snapshot()).includes('PRIVATE_'));
+});
+
+test('a failed replay completion keeps its durable marker and retries without reducing saved events again',async t=>{
+  t.mock.method(console,'error',()=>{});const {collector,store,file,row,meta}=await stabilityFixture(t);
+  await appendFile(file,row('task_complete',2));await collector.poll();const seq=store.seq;
+  await writeFile(file,meta);await collector.poll();await appendFile(file,row('task_started',1)+row('task_complete',2));
+  const save=store.save.bind(store);let failures=1;
+  t.mock.method(store,'save',(...args:Parameters<Store['save']>)=>{if(args[0].phase==='returned'&&!args[0].projectionRecovery&&failures-->0)throw Object.assign(new Error('temporary lock'),{errcode:5});return save(...args);});
+  const appended=t.mock.method(store,'append');await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.ok(store.sessions()[0].projectionRecovery);
+  await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.equal(store.sessions()[0].projectionRecovery,undefined);assert.equal(store.sessions()[0].phase,'returned');assert.equal(store.seq,seq);
+  assert.equal(appended.mock.calls.filter(c=>c.arguments[0].kind==='turn.returned').length,1);
+});
 test('same observer connects Nest then Loop, receives new activity and restarts without duplicates or phantom projects',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'office-integration-'));const home=path.join(root,'codex');const dir=path.join(home,'sessions','2026','10','20');let store:Store|undefined;
   try{await mkdir(dir,{recursive:true});const config:OfficeConfig={workspaceRoot:root,projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
