@@ -1,0 +1,1400 @@
+{
+  "version": 1,
+  "date": "2026-10-26",
+  "projection": "30-degree isometric; 1u=unit pixels; floor anchors plus explicit screen offsets",
+  "notes": "Design proposal only. Composite assemblies remain atomic; actors are synthetic standing scale references. No runtime seats, paths, collisions or new behavior are registered.",
+  "studies": [
+    {
+      "id": "reading",
+      "name": "자료실",
+      "intent": "서가를 뒤로 모으고 두 독서석 사이에 여유를 둔 조용한 자료실",
+      "size": [
+        7,
+        5.5
+      ],
+      "items": [
+        {
+          "key": "furniture/low-bookcase-v1",
+          "x": 1,
+          "y": 1.1,
+          "role": "자료 서가"
+        },
+        {
+          "key": "furniture/low-bookcase-v1",
+          "x": 3.4,
+          "y": 0.8,
+          "role": "자료 서가"
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 1.5,
+          "y": 3.3,
+          "role": "작업 의자",
+          "depth": 5.9
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 3,
+          "y": 3,
+          "role": "작업 책상",
+          "depth": 6
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 3,
+          "y": 3,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 6.01
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 3,
+          "y": 3,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 6.02
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.5,
+          "y": 3.3,
+          "role": "작업 의자",
+          "depth": 8.9
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 6,
+          "y": 3,
+          "role": "작업 책상",
+          "depth": 9
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 6,
+          "y": 3,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 9.01
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 6,
+          "y": 3,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 9.02
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 6.3,
+          "y": 0.8,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          4.8
+        ],
+        [
+          5.8,
+          4.8
+        ]
+      ],
+      "notes": "서가 2 · 독서석 2 · 앞쪽 이동 여백"
+    },
+    {
+      "id": "editing",
+      "name": "개발실",
+      "intent": "두 작업석을 엇갈리게 놓고 뒤쪽 수납과 앞쪽 통로를 분리",
+      "size": [
+        7,
+        5.5
+      ],
+      "items": [
+        {
+          "key": "furniture/low-cabinet-v1",
+          "x": 1.2,
+          "y": 1.3,
+          "role": "보조 수납"
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 1.5,
+          "y": 2.3,
+          "role": "작업 의자",
+          "depth": 4.9
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 3,
+          "y": 2,
+          "role": "작업 책상",
+          "depth": 5
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 3,
+          "y": 2,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 5.01
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 3,
+          "y": 2,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 5.02
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 4.5,
+          "y": 3.9,
+          "role": "작업 의자",
+          "depth": 9.5
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 6,
+          "y": 3.6,
+          "role": "작업 책상",
+          "depth": 9.6
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 6,
+          "y": 3.6,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 9.61
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6,
+          "y": 3.6,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 9.62
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 6.4,
+          "y": 0.8,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1,
+          4.6
+        ],
+        [
+          5,
+          4.8
+        ]
+      ],
+      "notes": "개발 작업석 2 · 공용 수납 1 · 교차 시야 확보"
+    },
+    {
+      "id": "input",
+      "name": "사용자 자리",
+      "intent": "기존 브리핑 가구와 옆 기록석을 분리한 응대 공간",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/input/assembly-v3",
+          "x": 2.2,
+          "y": 2.9,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.7,
+          "y": 4.5,
+          "role": "작업 의자",
+          "depth": 10.3
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 6.2,
+          "y": 4.2,
+          "role": "작업 책상",
+          "depth": 10.4
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 6.2,
+          "y": 4.2,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 10.41
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 6.2,
+          "y": 4.2,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 10.42
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 6.5,
+          "y": 1,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          5
+        ],
+        [
+          4.3,
+          5.3
+        ]
+      ],
+      "notes": "브리핑 조립체 1 · 독립 기록석 1 · 입구 대기 여백"
+    },
+    {
+      "id": "planning",
+      "name": "회의실",
+      "intent": "보드와 회의 테이블을 중심에 두고 입구 쪽을 비운 계획 공간",
+      "size": [
+        7,
+        5.5
+      ],
+      "items": [
+        {
+          "key": "rooms/planning/assembly-v3",
+          "x": 2.6,
+          "y": 2.8,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "x": 6,
+          "y": 2,
+          "role": "보조 수납"
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 1,
+          "y": 1,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.1,
+          4.6
+        ],
+        [
+          4.8,
+          4.9
+        ]
+      ],
+      "notes": "회의 가구 조립체 1 · 보조 수납 · 전면 접근 공간"
+    },
+    {
+      "id": "searching",
+      "name": "정보검색실",
+      "intent": "검색 장비 묶음과 별도 자료 확인석을 나눈 조사 공간",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/searching/assembly-v3",
+          "x": 2.2,
+          "y": 2.7,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.8,
+          "y": 4.6,
+          "role": "작업 의자",
+          "depth": 10.5
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "작업 책상",
+          "depth": 10.6
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 10.61
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 10.62
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 6.5,
+          "y": 1.1,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          5
+        ],
+        [
+          4.4,
+          5.3
+        ]
+      ],
+      "notes": "검색 조립체 1 · 독립 자료석 1 · 전면 이동 공간"
+    },
+    {
+      "id": "executing",
+      "name": "서버실",
+      "intent": "랙 구역과 콘솔 구역을 분리하고 중앙 점검 공간을 확보",
+      "size": [
+        8,
+        6.5
+      ],
+      "items": [
+        {
+          "key": "furniture/server-rack-v1",
+          "x": 1.2,
+          "y": 2,
+          "role": "서버 랙"
+        },
+        {
+          "key": "furniture/server-rack-v1",
+          "x": 3.5,
+          "y": 2,
+          "role": "서버 랙"
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 5.3,
+          "y": 2.3,
+          "role": "작업 의자",
+          "depth": 8.700000000000001
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 6.8,
+          "y": 2,
+          "role": "작업 책상",
+          "depth": 8.8
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 6.8,
+          "y": 2,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 8.81
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6.8,
+          "y": 2,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 8.82
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 5.3,
+          "y": 5,
+          "role": "작업 의자",
+          "depth": 11.4
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 6.8,
+          "y": 4.7,
+          "role": "작업 책상",
+          "depth": 11.5
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 6.8,
+          "y": 4.7,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 11.51
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6.8,
+          "y": 4.7,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 11.52
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "x": 1.3,
+          "y": 5,
+          "role": "보조 수납"
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "x": 3.6,
+          "y": 5,
+          "role": "보조 수납"
+        }
+      ],
+      "actors": [
+        [
+          2,
+          3.6
+        ],
+        [
+          4,
+          5.8
+        ]
+      ],
+      "notes": "독립 랙 2 · 콘솔 작업석 2 · 정비 수납 2"
+    },
+    {
+      "id": "review",
+      "name": "검사실",
+      "intent": "검사 보드·장비와 별도 재검토석을 나눈 이중 확인 공간",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/review/assembly-v3",
+          "x": 2.2,
+          "y": 2.9,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.8,
+          "y": 4.6,
+          "role": "작업 의자",
+          "depth": 10.5
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "작업 책상",
+          "depth": 10.6
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 10.61
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 10.62
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "x": 6.1,
+          "y": 1.2,
+          "role": "보조 수납"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          5.1
+        ],
+        [
+          4.3,
+          5.3
+        ]
+      ],
+      "notes": "검사 조립체 1 · 독립 재검토석 1 · 수납 1"
+    },
+    {
+      "id": "testing",
+      "name": "실험실",
+      "intent": "다기기 재현 장비와 별도 실행석을 나란히 둔 실험 공간",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/testing/assembly-v3",
+          "x": 2.3,
+          "y": 3,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 4.7,
+          "y": 4.5,
+          "role": "작업 의자",
+          "depth": 10.3
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 6.2,
+          "y": 4.2,
+          "role": "작업 책상",
+          "depth": 10.4
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 6.2,
+          "y": 4.2,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 10.41
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6.2,
+          "y": 4.2,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 10.42
+        },
+        {
+          "key": "furniture/server-rack-v1",
+          "x": 6.3,
+          "y": 1.4,
+          "role": "테스트 장비 랙"
+        }
+      ],
+      "actors": [
+        [
+          1.1,
+          5.1
+        ],
+        [
+          4.3,
+          5.3
+        ]
+      ],
+      "notes": "다기기 조립체 1 · 실행석 1 · 테스트 랙 1"
+    },
+    {
+      "id": "meeting",
+      "name": "공동 미팅룸",
+      "intent": "분리된 원탁·의자 네 개와 외곽 기록석으로 만든 공동 검토 공간",
+      "size": [
+        8,
+        6.5
+      ],
+      "items": [
+        {
+          "key": "floor/meeting-chair-front-v1",
+          "x": 1.7000000000000002,
+          "y": 3.4,
+          "role": "미팅 의자",
+          "flip": true
+        },
+        {
+          "key": "floor/meeting-chair-front-v1",
+          "x": 3.2,
+          "y": 1.9,
+          "role": "미팅 의자"
+        },
+        {
+          "key": "floor/meeting-chair-back-v1",
+          "x": 4.4,
+          "y": 3.4,
+          "role": "미팅 의자"
+        },
+        {
+          "key": "floor/meeting-chair-back-v1",
+          "x": 3.2,
+          "y": 4.6,
+          "role": "미팅 의자",
+          "flip": true
+        },
+        {
+          "key": "floor/central-round-table-v3",
+          "x": 3.2,
+          "y": 3.4,
+          "role": "공동 원탁",
+          "depth": 6.5,
+          "scale": 0.95
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 5.5,
+          "y": 2.5,
+          "role": "작업 의자",
+          "depth": 9.1
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 7,
+          "y": 2.2,
+          "role": "작업 책상",
+          "depth": 9.2
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 7,
+          "y": 2.2,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 9.209999999999999
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 7,
+          "y": 2.2,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 9.219999999999999
+        },
+        {
+          "key": "furniture/low-bookcase-v1",
+          "x": 1.3,
+          "y": 1,
+          "role": "검토 자료"
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 7.2,
+          "y": 5.2,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          5.8
+        ],
+        [
+          5.2,
+          5.8
+        ]
+      ],
+      "notes": "독립 원탁 1 · 의자 4 · 기록석 1 · 자료 서가"
+    },
+    {
+      "id": "production",
+      "name": "제작 스튜디오",
+      "intent": "기존 제작 장비와 편집석을 분리한 두 작업 구역",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/production/assembly-v3",
+          "x": 2.3,
+          "y": 3,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/task-chair-se-v1",
+          "x": 4.8,
+          "y": 4.6,
+          "role": "작업 의자",
+          "depth": 10.5
+        },
+        {
+          "key": "furniture/developer-desk-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "작업 책상",
+          "depth": 10.6
+        },
+        {
+          "key": "furniture/monitor-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "모니터",
+          "dx": 0.3125,
+          "dy": -1.375,
+          "depth": 10.61
+        },
+        {
+          "key": "furniture/keyboard-mouse-v1",
+          "x": 6.3,
+          "y": 4.3,
+          "role": "입력 장치",
+          "dx": -0.390625,
+          "dy": -1.09375,
+          "depth": 10.62
+        },
+        {
+          "key": "furniture/low-cabinet-v1",
+          "x": 6.3,
+          "y": 1.3,
+          "role": "보조 수납"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          5.1
+        ],
+        [
+          4.3,
+          5.3
+        ]
+      ],
+      "notes": "제작 조립체 1 · 독립 편집석 1 · 결과물 수납"
+    },
+    {
+      "id": "lounge",
+      "name": "휴게실",
+      "intent": "소파와 커피 테이블을 안쪽에 두고 외곽에 짧은 독서석을 배치",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/lounge/assembly-v3",
+          "x": 1.7,
+          "y": 3.2,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.7,
+          "y": 4.8,
+          "role": "작업 의자",
+          "depth": 10.6
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 6.2,
+          "y": 4.5,
+          "role": "작업 책상",
+          "depth": 10.7
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 6.2,
+          "y": 4.5,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 10.709999999999999
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 6.2,
+          "y": 4.5,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 10.719999999999999
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 6.5,
+          "y": 1.2,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.2,
+          5.1
+        ],
+        [
+          4.4,
+          5.4
+        ]
+      ],
+      "notes": "휴게 조립체 1 · 독립 독서석 1 · 전면 진입 여백"
+    },
+    {
+      "id": "quota",
+      "name": "충전실",
+      "intent": "휴식 가구와 자료 확인석을 떨어뜨린 조용한 대기 공간",
+      "size": [
+        7.5,
+        6
+      ],
+      "items": [
+        {
+          "key": "rooms/quota/assembly-v3",
+          "x": 1.9,
+          "y": 3,
+          "role": "기존 가구 조립체 (내부 분리 불가)"
+        },
+        {
+          "key": "furniture/reading-chair-se-v1",
+          "x": 4.8,
+          "y": 4.7,
+          "role": "작업 의자",
+          "depth": 10.6
+        },
+        {
+          "key": "furniture/reading-desk-v1",
+          "x": 6.3,
+          "y": 4.4,
+          "role": "작업 책상",
+          "depth": 10.7
+        },
+        {
+          "key": "furniture/desk-lamp-v1",
+          "x": 6.3,
+          "y": 4.4,
+          "role": "독서 조명",
+          "dx": 0.3125,
+          "dy": -1.125,
+          "depth": 10.709999999999999
+        },
+        {
+          "key": "furniture/open-book-v1",
+          "x": 6.3,
+          "y": 4.4,
+          "role": "독서 자료",
+          "dx": -0.390625,
+          "dy": -0.875,
+          "depth": 10.719999999999999
+        },
+        {
+          "key": "furniture/plant-v1",
+          "x": 6.4,
+          "y": 1,
+          "role": "식재"
+        }
+      ],
+      "actors": [
+        [
+          1.1,
+          5.1
+        ],
+        [
+          4.4,
+          5.4
+        ]
+      ],
+      "notes": "충전 조립체 1 · 독립 확인석 1 · 상태 표시는 별도"
+    }
+  ],
+  "assets": [
+    {
+      "key": "furniture/low-bookcase-v1",
+      "file": "public/office-assets/v1/furniture/low-bookcase-v1@2x.png",
+      "sha256": "18ac8a6a3bd85470d8c50b9c362033e139b8e2384081ae0c725d9f160957d7e0",
+      "source": "assets/design-source/furniture/low-bookcase-v1.png",
+      "sourceSha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 196,
+        "top": 422,
+        "width": 632,
+        "height": 474
+      }
+    },
+    {
+      "key": "furniture/reading-chair-se-v1",
+      "file": "public/office-assets/v1/furniture/reading-chair-se-v1@2x.png",
+      "sha256": "5be418cb4f6dd1bba8de733db4e622636b0fd4f2bdd7562f2533340410a06043",
+      "source": "assets/design-source/furniture/reading-chair-se-v1.png",
+      "sourceSha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 390,
+        "top": 611,
+        "width": 244,
+        "height": 286
+      }
+    },
+    {
+      "key": "furniture/reading-desk-v1",
+      "file": "public/office-assets/v1/furniture/reading-desk-v1@2x.png",
+      "sha256": "4ea60c7a18d0a7f055ae6cde1185d96d1b18c93158f97f1a0d63ceea867ec232",
+      "source": "assets/design-source/furniture/reading-desk-v1.png",
+      "sourceSha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 213,
+        "top": 434,
+        "width": 599,
+        "height": 463
+      }
+    },
+    {
+      "key": "furniture/desk-lamp-v1",
+      "file": "public/office-assets/v1/furniture/desk-lamp-v1@2x.png",
+      "sha256": "b1a42d74652c5bc4c4c4c894dedc86b47ab0afc279492ca1149de6d42135b6c6",
+      "source": "assets/design-source/furniture/desk-lamp-v1.png",
+      "sourceSha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 435,
+        "top": 720,
+        "width": 155,
+        "height": 177
+      }
+    },
+    {
+      "key": "furniture/open-book-v1",
+      "file": "public/office-assets/v1/furniture/open-book-v1@2x.png",
+      "sha256": "9eed44788e3c6cc58f18aeb0df1e269a5762a5b7956768c7d1ee0720c9aa9f64",
+      "source": "assets/design-source/furniture/open-book-v1.png",
+      "sourceSha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 409,
+        "top": 762,
+        "width": 206,
+        "height": 134
+      }
+    },
+    {
+      "key": "furniture/plant-v1",
+      "file": "public/office-assets/v1/furniture/plant-v1@2x.png",
+      "sha256": "5561468a0418cee0cf9c6e0807ad1d441d1a1d2acf36bd6c875ea037685caa14",
+      "source": "assets/design-source/furniture/plant-v1.png",
+      "sourceSha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 423,
+        "top": 657,
+        "width": 177,
+        "height": 240
+      }
+    },
+    {
+      "key": "furniture/low-cabinet-v1",
+      "file": "public/office-assets/v1/furniture/low-cabinet-v1@2x.png",
+      "sha256": "84c7b80ae04929c62138320c3f885c5a9e7bece7dad475abf909a7405e993328",
+      "source": "assets/design-source/furniture/low-cabinet-v1.png",
+      "sourceSha256": "6d34e9995ee026b81f73fdbdd53f6896a6fcc9337a89f73953ef8eb7f97310b2",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 285,
+        "top": 537,
+        "width": 454,
+        "height": 360
+      }
+    },
+    {
+      "key": "furniture/task-chair-se-v1",
+      "file": "public/office-assets/v1/furniture/task-chair-se-v1@2x.png",
+      "sha256": "08758b6ccef068a63089136a106e7fc7d83131186cb5ac8188df4a676eca63a7",
+      "source": "assets/design-source/furniture/task-chair-se-v1.png",
+      "sourceSha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 368,
+        "top": 488,
+        "width": 288,
+        "height": 408
+      }
+    },
+    {
+      "key": "furniture/developer-desk-v1",
+      "file": "public/office-assets/v1/furniture/developer-desk-v1@2x.png",
+      "sha256": "766cbdc46205d99d8f2a23c6dca4e8c1a920252080aad9e6eb246629f86e2cb0",
+      "source": "assets/design-source/furniture/developer-desk-v1.png",
+      "sourceSha256": "ca44447e079936c4051afceb55b17e34b77e3c700fe61e43fef5fa3b4a19bf3f",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 213,
+        "top": 410,
+        "width": 599,
+        "height": 487
+      }
+    },
+    {
+      "key": "furniture/monitor-v1",
+      "file": "public/office-assets/v1/furniture/monitor-v1@2x.png",
+      "sha256": "319c0c00bc44f1048629eeeb9af6ce3472c2df5f76954a26f55a8861da93674c",
+      "source": "assets/design-source/furniture/monitor-v1.png",
+      "sourceSha256": "2bae09eb76a80bc987dfa523ebc8b4f6b966019bbe7bcd76f4b4e0a18ff3af0b",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 404,
+        "top": 644,
+        "width": 217,
+        "height": 252
+      }
+    },
+    {
+      "key": "furniture/keyboard-mouse-v1",
+      "file": "public/office-assets/v1/furniture/keyboard-mouse-v1@2x.png",
+      "sha256": "c645a313a5f73a81c26970e0233db9f9eb0e8d4b2af7b08fc2a9751d5f67f11c",
+      "source": "assets/design-source/furniture/keyboard-mouse-v1.png",
+      "sourceSha256": "805aba022b9c5aa0d7fe73e15f80f4f2c10553762da015a6045dcad35d44e652",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 396,
+        "top": 742,
+        "width": 233,
+        "height": 154
+      }
+    },
+    {
+      "key": "rooms/input/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/input@2x.png",
+      "sha256": "e5ef1b8c2db7d3948162b72d8123fc3244c8f13a98ba19ffd4b16e451d55a32f",
+      "source": "assets/design-source/full-v3/rooms/input/source.png",
+      "sourceSha256": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df",
+      "pivot": [
+        687.5017835909632,
+        680.0665873959572
+      ],
+      "bounds": {
+        "left": 229,
+        "top": 96,
+        "width": 1079,
+        "height": 800
+      }
+    },
+    {
+      "key": "rooms/planning/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/planning@2x.png",
+      "sha256": "623015624f2c138dc8c79eff3abd7add9325d4e58defee99b6a27eb5c05c700b",
+      "source": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+      "sourceSha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764",
+      "pivot": [
+        572.7428571428571,
+        635.4285714285714
+      ],
+      "bounds": {
+        "left": 186,
+        "top": 96,
+        "width": 1165,
+        "height": 800
+      }
+    },
+    {
+      "key": "rooms/searching/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/searching@2x.png",
+      "sha256": "66ce5df32e0914754c81e874b8c21ef47d0bc89fed1964dfe92af051662d51fa",
+      "source": "assets/design-source/full-v3/rooms/searching/source.png",
+      "sourceSha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27",
+      "pivot": [
+        658.7104413347686,
+        623.8794402583424
+      ],
+      "bounds": {
+        "left": 198,
+        "top": 96,
+        "width": 1140,
+        "height": 800
+      }
+    },
+    {
+      "key": "furniture/server-rack-v1",
+      "file": "public/office-assets/full-v3/furniture/server-rack-v1@2x.png",
+      "sha256": "28337bb7a00cb0efb30eeeffff314bcd4e339915be0b0a96adf551d6ec612409",
+      "source": "assets/design-source/server-rack-v1.png",
+      "sourceSha256": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b",
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 299,
+        "top": 296,
+        "width": 426,
+        "height": 600
+      }
+    },
+    {
+      "key": "rooms/review/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/review@2x.png",
+      "sha256": "c1e568f6a02d6157687d3c19463527350a9c1a248846e54ef4250913b0f79a12",
+      "source": "assets/design-source/full-v3/rooms/review/source.png",
+      "sourceSha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a",
+      "pivot": [
+        557.361631753032,
+        529.9581036383682
+      ],
+      "bounds": {
+        "left": 261,
+        "top": 96,
+        "width": 1015,
+        "height": 800
+      }
+    },
+    {
+      "key": "rooms/testing/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/testing@2x.png",
+      "sha256": "a60c6b2ee0830a272435c9b4bd9799dcbb40235c53b29608f20df3e1c84b0681",
+      "source": "assets/design-source/full-v3/rooms/testing/source.png",
+      "sourceSha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+      "pivot": [
+        562.5925925925926,
+        653.7342047930283
+      ],
+      "bounds": {
+        "left": 370,
+        "top": 96,
+        "width": 796,
+        "height": 800
+      }
+    },
+    {
+      "key": "floor/meeting-chair-front-v1",
+      "file": "public/office-assets/full-v3/floor/meeting-chair-front-v1@2x.png",
+      "sha256": "547d9a842974fa4c7f0041107bdc5e3228e40f21273f6b11db6d0c5cb1089b0c",
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+      "sourceSha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8",
+      "pivot": [
+        255.5,
+        378
+      ],
+      "bounds": {
+        "left": 153,
+        "top": 133,
+        "width": 205,
+        "height": 245
+      }
+    },
+    {
+      "key": "floor/meeting-chair-back-v1",
+      "file": "public/office-assets/full-v3/floor/meeting-chair-back-v1@2x.png",
+      "sha256": "c7beeee2f52f5216f94b2755781251e907ed3251456055995a21cf6381852f5c",
+      "source": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1.png",
+      "sourceSha256": "7a132e635a48e6d5474114e5c335d678abf7dc3f54f58c0e45b08974d9935919",
+      "pivot": [
+        255.5,
+        358
+      ],
+      "bounds": {
+        "left": 153,
+        "top": 153,
+        "width": 205,
+        "height": 205
+      }
+    },
+    {
+      "key": "floor/central-round-table-v3",
+      "file": "public/office-assets/full-v3/floor/central-round-table-v3@2x.png",
+      "sha256": "3a2ad09a24bbff0cebafae56a24b71b69cbe75acfd2858870953265ea189eda7",
+      "source": "assets/design-source/floor-v4/runtime/central-round-table-v3.png",
+      "sourceSha256": "9597410c40febbbeb1249aa3836daeafc2bfb8139b28e69fa2fb8c46c7085d05",
+      "pivot": [
+        511.5,
+        773
+      ],
+      "bounds": {
+        "left": 153,
+        "top": 251,
+        "width": 717,
+        "height": 522
+      }
+    },
+    {
+      "key": "rooms/production/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/production@2x.png",
+      "sha256": "c6f46b66c7552bd905d095a1601a3e299a981cfeed2b3d92b79f5d1f9e19ab97",
+      "source": "assets/design-source/full-v3/rooms/production/source.png",
+      "sourceSha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86",
+      "pivot": [
+        517.873417721519,
+        582.9198312236288
+      ],
+      "bounds": {
+        "left": 328,
+        "top": 96,
+        "width": 880,
+        "height": 800
+      }
+    },
+    {
+      "key": "rooms/lounge/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/lounge@2x.png",
+      "sha256": "dda771a89ae8f5525b69700fcb18fc67e497b7baa73360d74044499eb799d0de",
+      "source": "assets/design-source/full-v3/rooms/lounge/source.png",
+      "sourceSha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2",
+      "pivot": [
+        380.4899135446686,
+        796.3025936599423
+      ],
+      "bounds": {
+        "left": 154,
+        "top": 223,
+        "width": 1228,
+        "height": 673
+      }
+    },
+    {
+      "key": "rooms/quota/assembly-v3",
+      "file": "public/office-assets/full-v3/rooms/quota@2x.png",
+      "sha256": "744eafaeac1769b0479916e2a1a1fa8c2705e4724f334188035139b1a261cf62",
+      "source": "assets/design-source/full-v3/rooms/quota/source.png",
+      "sourceSha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d",
+      "pivot": [
+        433.26027397260276,
+        646.4741833508957
+      ],
+      "bounds": {
+        "left": 236,
+        "top": 96,
+        "width": 1065,
+        "height": 800
+      }
+    },
+    {
+      "key": "floor/oak-room-floor-v1",
+      "file": "public/office-assets/full-v3/floor/oak-room-floor-v1@2x.png",
+      "sha256": "b53bd0e2822c5e132efecd4dbaf26cec8f3cc0e2c71861f1bc04bcf0c4f3c03e",
+      "source": "assets/design-source/floor-v4/entrance/oak-room-floor-v1.png",
+      "sourceSha256": "b179227a34d1b58d2a9085f1406b0731ae9e26c2556115797c08b6717ce24964",
+      "pivot": [
+        512,
+        773
+      ],
+      "bounds": {
+        "left": 128,
+        "top": 250,
+        "width": 768,
+        "height": 523
+      }
+    },
+    {
+      "key": "floor/wall-axis-ne-v1",
+      "file": "public/office-assets/full-v3/floor/wall-axis-ne-v1@2x.png",
+      "sha256": "bb1db51a14bb6709942af918096815be8fd37c844bea831286628149c6ec4da1",
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1.png",
+      "sourceSha256": "a2a9ff313ff247b06b152d98c9fde1d859e2de8a1cfb1ed3fd08abca6cff711a",
+      "pivot": [
+        384,
+        545
+      ],
+      "bounds": {
+        "left": 147,
+        "top": 223,
+        "width": 474,
+        "height": 322
+      }
+    },
+    {
+      "key": "floor/wall-axis-nw-v1",
+      "file": "public/office-assets/full-v3/floor/wall-axis-nw-v1@2x.png",
+      "sha256": "a7256212f52fe19f2e7d8d367ef84e4db76d6c1dcbdf2754683f4186f31aa8a4",
+      "source": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1.png",
+      "sourceSha256": "346aab80e61611e387ee0df8ffc62ef266148a8c22b2e404706b2cb142590b6a",
+      "pivot": [
+        384,
+        555
+      ],
+      "bounds": {
+        "left": 147,
+        "top": 213,
+        "width": 474,
+        "height": 342
+      }
+    },
+    {
+      "key": "characters/cat/idle-front-v3",
+      "file": "public/office-assets/full-v3/characters/cat/idle-front@2x.png",
+      "sha256": "31ca4c0be1db59071572b5d3f941f8aecb131a4eb01983321385ae2867f1fbed",
+      "source": "assets/design-source/full-v3/characters/cat/source.png",
+      "sourceSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c",
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 148,
+        "top": 173,
+        "width": 195,
+        "height": 278
+      }
+    },
+    {
+      "key": "characters/rabbit/idle-front-v3",
+      "file": "public/office-assets/full-v3/characters/rabbit/idle-front@2x.png",
+      "sha256": "a41083e46a704ea30437d37effc6514ac3f0249bc030b691204cfe71d769599f",
+      "source": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "sourceSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647",
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 174,
+        "top": 114,
+        "width": 180,
+        "height": 337
+      }
+    }
+  ]
+}

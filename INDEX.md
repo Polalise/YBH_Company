@@ -101,6 +101,8 @@
 
 ## 5. 검색·인계·유지 규칙
 
+2026-10-26 실제 에셋 기반 방별 재설계 시안은 [12개 방 배치 시안](docs/design/room-studies/README.md) → `docs/design/room-studies/layout.json` → `scripts/room-studies-scene.ts`·`scripts/render-room-studies.mjs` 순으로 확인한다. 배포 PNG 28종을 합성한 가구/직원 비교 24장이며 현재 앱의 방 좌표·좌석·충돌·이동 계약을 변경하지 않는다.
+
 2026-10-26 전체 층 시안 구현은 [연결형 전체 층](docs/design/CONNECTED_FLOOR.md) → `src/office/floor-plan.ts`·`layout.ts`·`architecture.ts` → `Office.tsx`·`sprites.ts` 순으로 확인한다. #53 공통 API와 서버실/검증 평면을 먼저 조율·통합했다. 경로/가림은 `tests/floor-layout.test.ts`·`tests/scene-compositing.test.ts`, 격리 App 검사는 `scripts/verify-connected-floor.js`를 따른다. 원본 후보의 생성 완료와 실제 등록 결과를 구분한다.
 
 2026-10-26 연결형 플로어 추가 에셋은 [제작 기록](docs/design/FLOOR_ASSETS.md) → [밝은/어두운 배경 갤러리](docs/design/FLOOR_ASSET_GALLERY.html) → `assets/design-source/floor-v4/manifest.json` 순으로 확인한다. 별도 원본 13종이며 외곽 알파·이음매·좌석/충돌 보정 전 후보다. 현재 앱 반영·시안 평면 재현 완료로 해석하지 않는다. 재현/파일 검사는 `scripts/prepare-floor-assets.mjs`, `scripts/verify-floor-assets.mjs`를 따른다.
