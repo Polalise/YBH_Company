@@ -9,6 +9,17 @@ export function localConfigFile(config:OfficeConfig){
   return join(process.env.CODEX_HOME||join(homedir(),'.codex'),'devspace-office',key,'projects.local.json');
 }
 type LocalConfig={workProjects:Record<string,string[]>};
+// Node clamps an overflowing interval to 1ms. Bound file windows and selected
+// sessions as well, before discovery or migration can allocate/work on them.
+const observerBounds={pollMs:[250,2147483647],discoveryMs:[0,2147483647],maxSessionsPerProject:[1,100],maxInitialBytes:[1,16*1024*1024]} as const;
+function validateObserver(observer:OfficeConfig['observer']){
+  if(!observer||typeof observer!=='object'||Array.isArray(observer))throw new Error('Invalid observer settings');
+  if(observer.mode!=='rollout')throw new Error('Invalid observer.mode: expected rollout');
+  for(const [field,[min,max]]of Object.entries(observerBounds)){
+    const value=observer[field as keyof typeof observerBounds];
+    if(!Number.isSafeInteger(value)||value<min||value>max)throw new Error(`Invalid observer.${field}: expected an integer from ${min} to ${max}`);
+  }
+}
 async function readLocal(file:string):Promise<LocalConfig|undefined>{
   try{return JSON.parse(await readFile(file,'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;if(error instanceof SyntaxError)throw new Error('Invalid local Work mappings');throw error;}
 }
@@ -30,7 +41,8 @@ export async function migrateWorkMappings(config:OfficeConfig,file=localConfigFi
 }
 export async function loadOfficeConfig(root:string,file?:string):Promise<OfficeConfig>{
   const config=JSON.parse(await readFile(join(root,'config/projects.json'),'utf8')) as OfficeConfig;
-  if(!Array.isArray(config.projects)||new Set(config.projects.map(p=>p.id)).size!==config.projects.length||!config.projects.every(p=>/^[a-z0-9_-]+$/.test(p.id)&&isAbsolute(p.root))||config.observer.pollMs<250)throw new Error('Invalid project registry');
+  if(!config||typeof config!=='object'||typeof config.workspaceRoot!=='string'||!isAbsolute(config.workspaceRoot)||!Array.isArray(config.projects)||!config.projects.every(p=>p&&typeof p.id==='string'&&/^[a-z0-9_-]+$/.test(p.id)&&typeof p.root==='string'&&isAbsolute(p.root))||new Set(config.projects.map(p=>p.id)).size!==config.projects.length)throw new Error('Invalid project registry');
+  validateObserver(config.observer);
   const privateFile=file||localConfigFile(config);
   if(config.projects.some(p=>p.workProjectIds?.length))await migrateWorkMappings(config,privateFile);
   const local=await readLocal(privateFile);if(local)validateLocal(local,config);
