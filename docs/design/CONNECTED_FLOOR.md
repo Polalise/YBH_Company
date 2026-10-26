@@ -76,3 +76,9 @@ yarn tsx scripts/library-runtime-probe.ts
 작업/읽음: Index의 전체 디자인·기물/이동 경로, scoped DESIGN, NAVIGATION/FULL_OFFICE/ASSETS/IMPLEMENTATION_PLAN, 13-floor-layout/COMMON, 관제 계획의 확정/첫 구현/후속 범위. 확인: 렌더·좌표·예약·경로 계약과 위 검증. 미확인: 범용 가림/추가 자세/실제 모바일 GPU. 다음 확장은 해당 모듈과 개별 A/B 시안의 가구 계약을 먼저 읽는다.
 
 한도 조회의 `ordinaryUsageAllowed=true` 외 `normalModelSlug=null`·`secondary=null`이어서 모든 적용 초기화 조건을 확정하지 못했다. 임의 heartbeat는 등록하지 않았고 실제 한도 오류는 관측하지 않았다.
+
+## 개발실 보조 의자 간격 후속 — #58
+
+보조 책상 `(5.2,2.2)`에 의자 `(4.6,2.5)`를 배치해 대표 책상 `(3,2.2)`/의자 `(1.5,2.5)`와 간격이 달랐다. 보조 의자를 `(3.7,2.5)`로 옮기고 깊이도 새 접점 `6.19`로 정렬했다. 같은 보조 가구 함수를 사용하는 제작 스튜디오에도 적용된다. 대표 작업석과 실제 예약/이동 좌표는 바꾸지 않는다.
+
+격리 4398 fixture의 개발실에서 대표 작업석 착석/대기 3명, 1440px·390px 화면을 직접 검토했고 페이지 넘침은 없었다. 이미지 기록은 작업 워크트리 `output/playwright/editing-before.png`, `editing-after.png`, `editing-after-mobile.png`다. 전체 테스트 132개, 타입 검사/빌드 통과, 변경 파일 디자인 검사 자문 0건. 운영 서버는 미반영이다.

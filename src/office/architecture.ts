@@ -115,7 +115,9 @@ export function extraFloorFurniture(ctx:CanvasRenderingContext2D,batch:AssetBatc
   const desk=p(5.2,2.2),k=unit/64;
   const pieces=[['developer-desk',desk],['monitor',{x:desk.x+20*k,y:desk.y-88*k}],['keyboard-mouse',{x:desk.x-25*k,y:desk.y-70*k}]] as const;
   jobs.push({depth:depthOffset+7.4,draw:()=>{for(const [id,at]of pieces){const s=batch?.sprites.get('furniture/'+id+'-v1');if(s)drawSprite(ctx,s,at,unit);}}});
-  const chair=batch?.sprites.get('furniture/task-chair-se-v1');if(chair)jobs.push({depth:depthOffset+7.1,draw:()=>{drawSprite(ctx,chair,p(4.6,2.5),unit);}});
+  // Match the primary desk at (3, 2.2) and its chair at (1.5, 2.5):
+  // the same artwork needs the same local offset for the auxiliary desk.
+  const chair=batch?.sprites.get('furniture/task-chair-se-v1');if(chair)jobs.push({depth:depthOffset+6.19,draw:()=>{drawSprite(ctx,chair,p(3.7,2.5),unit);}});
  }
  return jobs;
 }
