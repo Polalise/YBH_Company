@@ -1,0 +1,223 @@
+{
+  "version": "mobile-v1",
+  "tool": "built-in image_gen",
+  "apiKeyUsed": false,
+  "selectedSourceImages": 16,
+  "preservedCandidates": 7,
+  "originals": [
+    {
+      "file": "assets/design-source/mobile-v1/characters/bear-portrait.png",
+      "sha256": "d98e2ccfead549d73679c8544e30b2a9778cfb633f971f6150b5d59cdd2ab662",
+      "promptFile": "assets/design-source/mobile-v1/characters/bear-portrait.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/bear-poses-v2.png",
+      "sha256": "5314a8ac2806dd948aee71595158ffc30b513175580caac23f4c3fcd09755946",
+      "promptFile": "assets/design-source/mobile-v1/characters/bear-poses-v2.prompt.txt",
+      "selected": false,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/bear-poses.png",
+      "sha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+      "promptFile": "assets/design-source/mobile-v1/characters/bear-poses.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/cat-portrait.png",
+      "sha256": "b6c0912b5756b93a33df590877f2a0e9b467122da7f0c9c3c297b598834d9331",
+      "promptFile": "assets/design-source/mobile-v1/characters/cat-portrait.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/cat-poses-v2.png",
+      "sha256": "78408a93083b85bb23291dc4d8a478afbfdb86c3f5f5a11a348d757d14ed2b79",
+      "promptFile": "assets/design-source/mobile-v1/characters/cat-poses-v2.prompt.txt",
+      "selected": false,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/cat-poses.png",
+      "sha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+      "promptFile": "assets/design-source/mobile-v1/characters/cat-poses.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/dog-portrait.png",
+      "sha256": "713b0a3d9b29201e284d00e6182a3766b71d007b617407da34488c1a4a8e90f4",
+      "promptFile": "assets/design-source/mobile-v1/characters/dog-portrait.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/dog-poses-v2.png",
+      "sha256": "8f513f8e6201f092c22e63a36b60036f871cf1cae84290db36f8a2b9b15c1d9d",
+      "promptFile": "assets/design-source/mobile-v1/characters/dog-poses-v2.prompt.txt",
+      "selected": false,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/dog-poses.png",
+      "sha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+      "promptFile": "assets/design-source/mobile-v1/characters/dog-poses.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/rabbit-portrait.png",
+      "sha256": "c07924796e605494cacbcd56ccbb3c67d343e887427a018616608f56ba62494c",
+      "promptFile": "assets/design-source/mobile-v1/characters/rabbit-portrait.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/rabbit-poses-v2.png",
+      "sha256": "d3d5572e4071ca4430c87258613cf2530467c5d36cc73e276ceb78dd57152f83",
+      "promptFile": "assets/design-source/mobile-v1/characters/rabbit-poses-v2.prompt.txt",
+      "selected": false,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/characters/rabbit-poses.png",
+      "sha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+      "promptFile": "assets/design-source/mobile-v1/characters/rabbit-poses.prompt.txt",
+      "selected": true,
+      "category": "characters",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/backgrounds/editing-background.png",
+      "sha256": "c142fe2babca6df472f7895069d6c2aa6012db07ea1d00a2d676b116866ed0f5",
+      "promptFile": "assets/design-source/mobile-v1/backgrounds/editing-background.prompt.txt",
+      "selected": true,
+      "category": "backgrounds",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/backgrounds/executing-background.png",
+      "sha256": "c1cf538d99cdff4413f90c4359816103af5e0e5412284fba29fc99cad6f93b03",
+      "promptFile": "assets/design-source/mobile-v1/backgrounds/executing-background.prompt.txt",
+      "selected": true,
+      "category": "backgrounds",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/backgrounds/reading-background.png",
+      "sha256": "f4b4b072d0107cbeb42ec4398491d315e6251972d681260b9179cfeeec0af7da",
+      "promptFile": "assets/design-source/mobile-v1/backgrounds/reading-background.prompt.txt",
+      "selected": true,
+      "category": "backgrounds",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/backgrounds/unknown-background.png",
+      "sha256": "0dbb659e4f21be856cc90d644871e3edb3982b197064682bedd35b4e84c029ba",
+      "promptFile": "assets/design-source/mobile-v1/backgrounds/unknown-background.prompt.txt",
+      "selected": true,
+      "category": "backgrounds",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/editing-front.png",
+      "sha256": "a5d603f5019e0fc0c3a017ae8c0b0cd5c38293abca09543b77f884c5a0ec6fa0",
+      "promptFile": "assets/design-source/mobile-v1/workstations/editing-front-prompt.txt",
+      "selected": true,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/editing-layers.png",
+      "sha256": "4d25209d7177adaf90db99783fde0cecaf34d04b1f975e8be34973d16977369a",
+      "promptFile": "assets/design-source/mobile-v1/workstations/editing-prompt.txt",
+      "selected": false,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/executing-front.png",
+      "sha256": "01305e388330241ec4c4302e89420799514c1605b8ab201b9e7a4feba81b9a94",
+      "promptFile": "assets/design-source/mobile-v1/workstations/executing-front-prompt.txt",
+      "selected": true,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/executing-layers.png",
+      "sha256": "846355202b9d4a9fed47734f3e78fb9ed4d23834cc935075cf1573fc720c3656",
+      "promptFile": "assets/design-source/mobile-v1/workstations/executing-prompt.txt",
+      "selected": false,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/reading-front.png",
+      "sha256": "de887607a302c4b5d7a2513677cf1ab37bde133ece76204a6e263862fd50a593",
+      "promptFile": "assets/design-source/mobile-v1/workstations/reading-front-prompt.txt",
+      "selected": true,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/reading-layers.png",
+      "sha256": "41e8eadf52148d9546de1ebd94dbb2c5baab13445bf5c48afffe4c8a4d83ebfb",
+      "promptFile": "assets/design-source/mobile-v1/workstations/reading-prompt.txt",
+      "selected": false,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "preserved-candidate-not-deployed"
+    },
+    {
+      "file": "assets/design-source/mobile-v1/workstations/shared-chair.png",
+      "sha256": "090139adc3f63fca7d414342478de19f315cb37c9eee150b172bd7508a9913f6",
+      "promptFile": "assets/design-source/mobile-v1/workstations/shared-chair-prompt.txt",
+      "selected": true,
+      "category": "workstations",
+      "tool": "built-in image_gen",
+      "status": "used-in-composition-proof"
+    }
+  ],
+  "references": [
+    "assets/design-source/mobile-v1/references/compact.png",
+    "assets/design-source/mobile-v1/references/detail.png"
+  ],
+  "catalog": "public/office-assets/mobile-v1/catalog.json",
+  "proof": "mobile-proof.html",
+  "runtimeIntegrated": true
+}

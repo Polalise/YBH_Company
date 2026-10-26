@@ -1,0 +1,1202 @@
+[
+  {
+    "file": "bear-portrait.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 1,
+    "minBodyBoundsGap": null,
+    "minCanvasMargin": 27,
+    "sha256": "d98e2ccfead549d73679c8544e30b2a9778cfb633f971f6150b5d59cdd2ab662",
+    "components": [
+      {
+        "x": 148,
+        "y": 81,
+        "width": 992,
+        "height": 1146,
+        "count": 867634,
+        "edgeMargin": 27
+      }
+    ]
+  },
+  {
+    "file": "bear-poses-v2.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 15,
+    "minCanvasMargin": 35,
+    "sha256": "5314a8ac2806dd948aee71595158ffc30b513175580caac23f4c3fcd09755946",
+    "components": [
+      {
+        "x": 98,
+        "y": 50,
+        "width": 169,
+        "height": 284,
+        "count": 34966,
+        "edgeMargin": 50
+      },
+      {
+        "x": 984,
+        "y": 50,
+        "width": 175,
+        "height": 285,
+        "count": 31652,
+        "edgeMargin": 50
+      },
+      {
+        "x": 408,
+        "y": 57,
+        "width": 155,
+        "height": 276,
+        "count": 34114,
+        "edgeMargin": 57
+      },
+      {
+        "x": 693,
+        "y": 111,
+        "width": 177,
+        "height": 230,
+        "count": 31891,
+        "edgeMargin": 111
+      },
+      {
+        "x": 1005,
+        "y": 401,
+        "width": 185,
+        "height": 231,
+        "count": 31264,
+        "edgeMargin": 64
+      },
+      {
+        "x": 696,
+        "y": 402,
+        "width": 183,
+        "height": 228,
+        "count": 31262,
+        "edgeMargin": 375
+      },
+      {
+        "x": 92,
+        "y": 404,
+        "width": 185,
+        "height": 225,
+        "count": 32224,
+        "edgeMargin": 92
+      },
+      {
+        "x": 402,
+        "y": 404,
+        "width": 180,
+        "height": 225,
+        "count": 31619,
+        "edgeMargin": 402
+      },
+      {
+        "x": 85,
+        "y": 671,
+        "width": 183,
+        "height": 264,
+        "count": 31503,
+        "edgeMargin": 85
+      },
+      {
+        "x": 395,
+        "y": 671,
+        "width": 185,
+        "height": 264,
+        "count": 31634,
+        "edgeMargin": 319
+      },
+      {
+        "x": 691,
+        "y": 672,
+        "width": 188,
+        "height": 264,
+        "count": 31649,
+        "edgeMargin": 318
+      },
+      {
+        "x": 1001,
+        "y": 674,
+        "width": 191,
+        "height": 265,
+        "count": 32288,
+        "edgeMargin": 62
+      },
+      {
+        "x": 400,
+        "y": 953,
+        "width": 184,
+        "height": 266,
+        "count": 29416,
+        "edgeMargin": 35
+      },
+      {
+        "x": 98,
+        "y": 954,
+        "width": 175,
+        "height": 265,
+        "count": 29203,
+        "edgeMargin": 35
+      },
+      {
+        "x": 1013,
+        "y": 954,
+        "width": 173,
+        "height": 263,
+        "count": 29428,
+        "edgeMargin": 37
+      },
+      {
+        "x": 698,
+        "y": 956,
+        "width": 180,
+        "height": 261,
+        "count": 28520,
+        "edgeMargin": 37
+      }
+    ]
+  },
+  {
+    "file": "bear-poses.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 8,
+    "minCanvasMargin": 9,
+    "sha256": "a087622c9e4955c74dbbf18c2bc6c788329d971da5203045158e7fe930df028b",
+    "components": [
+      {
+        "x": 990,
+        "y": 9,
+        "width": 185,
+        "height": 304,
+        "count": 39181,
+        "edgeMargin": 9
+      },
+      {
+        "x": 115,
+        "y": 14,
+        "width": 168,
+        "height": 299,
+        "count": 41173,
+        "edgeMargin": 14
+      },
+      {
+        "x": 386,
+        "y": 15,
+        "width": 164,
+        "height": 295,
+        "count": 37861,
+        "edgeMargin": 15
+      },
+      {
+        "x": 682,
+        "y": 57,
+        "width": 206,
+        "height": 260,
+        "count": 38445,
+        "edgeMargin": 57
+      },
+      {
+        "x": 990,
+        "y": 341,
+        "width": 213,
+        "height": 271,
+        "count": 42580,
+        "edgeMargin": 51
+      },
+      {
+        "x": 693,
+        "y": 342,
+        "width": 205,
+        "height": 270,
+        "count": 43011,
+        "edgeMargin": 342
+      },
+      {
+        "x": 80,
+        "y": 344,
+        "width": 205,
+        "height": 267,
+        "count": 43883,
+        "edgeMargin": 80
+      },
+      {
+        "x": 386,
+        "y": 344,
+        "width": 205,
+        "height": 268,
+        "count": 41839,
+        "edgeMargin": 344
+      },
+      {
+        "x": 691,
+        "y": 622,
+        "width": 211,
+        "height": 292,
+        "count": 39677,
+        "edgeMargin": 340
+      },
+      {
+        "x": 400,
+        "y": 623,
+        "width": 174,
+        "height": 284,
+        "count": 36592,
+        "edgeMargin": 347
+      },
+      {
+        "x": 76,
+        "y": 624,
+        "width": 214,
+        "height": 286,
+        "count": 39191,
+        "edgeMargin": 76
+      },
+      {
+        "x": 1028,
+        "y": 624,
+        "width": 165,
+        "height": 287,
+        "count": 37427,
+        "edgeMargin": 61
+      },
+      {
+        "x": 1006,
+        "y": 919,
+        "width": 190,
+        "height": 301,
+        "count": 38629,
+        "edgeMargin": 34
+      },
+      {
+        "x": 399,
+        "y": 922,
+        "width": 190,
+        "height": 297,
+        "count": 37331,
+        "edgeMargin": 35
+      },
+      {
+        "x": 89,
+        "y": 924,
+        "width": 195,
+        "height": 298,
+        "count": 38570,
+        "edgeMargin": 32
+      },
+      {
+        "x": 689,
+        "y": 927,
+        "width": 217,
+        "height": 296,
+        "count": 39036,
+        "edgeMargin": 31
+      }
+    ]
+  },
+  {
+    "file": "cat-portrait.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 1,
+    "minBodyBoundsGap": null,
+    "minCanvasMargin": 23,
+    "sha256": "b6c0912b5756b93a33df590877f2a0e9b467122da7f0c9c3c297b598834d9331",
+    "components": [
+      {
+        "x": 165,
+        "y": 47,
+        "width": 901,
+        "height": 1184,
+        "count": 822840,
+        "edgeMargin": 23
+      }
+    ]
+  },
+  {
+    "file": "cat-poses-v2.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 41,
+    "minCanvasMargin": 46,
+    "sha256": "78408a93083b85bb23291dc4d8a478afbfdb86c3f5f5a11a348d757d14ed2b79",
+    "components": [
+      {
+        "x": 418,
+        "y": 56,
+        "width": 165,
+        "height": 263,
+        "count": 27098,
+        "edgeMargin": 56
+      },
+      {
+        "x": 77,
+        "y": 66,
+        "width": 172,
+        "height": 254,
+        "count": 28770,
+        "edgeMargin": 66
+      },
+      {
+        "x": 1015,
+        "y": 67,
+        "width": 162,
+        "height": 253,
+        "count": 27705,
+        "edgeMargin": 67
+      },
+      {
+        "x": 715,
+        "y": 88,
+        "width": 172,
+        "height": 234,
+        "count": 27892,
+        "edgeMargin": 88
+      },
+      {
+        "x": 68,
+        "y": 403,
+        "width": 184,
+        "height": 222,
+        "count": 28890,
+        "edgeMargin": 68
+      },
+      {
+        "x": 693,
+        "y": 405,
+        "width": 183,
+        "height": 220,
+        "count": 28316,
+        "edgeMargin": 378
+      },
+      {
+        "x": 1004,
+        "y": 405,
+        "width": 184,
+        "height": 220,
+        "count": 28142,
+        "edgeMargin": 66
+      },
+      {
+        "x": 383,
+        "y": 406,
+        "width": 181,
+        "height": 219,
+        "count": 28205,
+        "edgeMargin": 383
+      },
+      {
+        "x": 80,
+        "y": 679,
+        "width": 186,
+        "height": 236,
+        "count": 28028,
+        "edgeMargin": 80
+      },
+      {
+        "x": 399,
+        "y": 681,
+        "width": 181,
+        "height": 232,
+        "count": 26464,
+        "edgeMargin": 341
+      },
+      {
+        "x": 703,
+        "y": 681,
+        "width": 188,
+        "height": 232,
+        "count": 26997,
+        "edgeMargin": 341
+      },
+      {
+        "x": 1020,
+        "y": 682,
+        "width": 188,
+        "height": 229,
+        "count": 26478,
+        "edgeMargin": 46
+      },
+      {
+        "x": 709,
+        "y": 954,
+        "width": 175,
+        "height": 251,
+        "count": 24820,
+        "edgeMargin": 49
+      },
+      {
+        "x": 404,
+        "y": 955,
+        "width": 179,
+        "height": 248,
+        "count": 24383,
+        "edgeMargin": 51
+      },
+      {
+        "x": 1018,
+        "y": 957,
+        "width": 178,
+        "height": 248,
+        "count": 24887,
+        "edgeMargin": 49
+      },
+      {
+        "x": 91,
+        "y": 959,
+        "width": 175,
+        "height": 246,
+        "count": 24084,
+        "edgeMargin": 49
+      }
+    ]
+  },
+  {
+    "file": "cat-poses.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 16,
+    "minCanvasMargin": 17,
+    "sha256": "d07a04fde6c9b09a1b7a1f0c10a800ea006c76645e5177a06882ef7818d86cd8",
+    "components": [
+      {
+        "x": 996,
+        "y": 17,
+        "width": 184,
+        "height": 295,
+        "count": 35905,
+        "edgeMargin": 17
+      },
+      {
+        "x": 389,
+        "y": 19,
+        "width": 202,
+        "height": 294,
+        "count": 37981,
+        "edgeMargin": 19
+      },
+      {
+        "x": 58,
+        "y": 26,
+        "width": 204,
+        "height": 285,
+        "count": 38543,
+        "edgeMargin": 26
+      },
+      {
+        "x": 667,
+        "y": 70,
+        "width": 230,
+        "height": 249,
+        "count": 35984,
+        "edgeMargin": 70
+      },
+      {
+        "x": 365,
+        "y": 350,
+        "width": 223,
+        "height": 244,
+        "count": 37107,
+        "edgeMargin": 350
+      },
+      {
+        "x": 675,
+        "y": 351,
+        "width": 229,
+        "height": 246,
+        "count": 38744,
+        "edgeMargin": 350
+      },
+      {
+        "x": 992,
+        "y": 351,
+        "width": 212,
+        "height": 242,
+        "count": 35929,
+        "edgeMargin": 50
+      },
+      {
+        "x": 61,
+        "y": 353,
+        "width": 218,
+        "height": 242,
+        "count": 38157,
+        "edgeMargin": 61
+      },
+      {
+        "x": 64,
+        "y": 617,
+        "width": 204,
+        "height": 275,
+        "count": 33423,
+        "edgeMargin": 64
+      },
+      {
+        "x": 691,
+        "y": 617,
+        "width": 207,
+        "height": 278,
+        "count": 33532,
+        "edgeMargin": 356
+      },
+      {
+        "x": 376,
+        "y": 620,
+        "width": 204,
+        "height": 271,
+        "count": 32320,
+        "edgeMargin": 363
+      },
+      {
+        "x": 997,
+        "y": 627,
+        "width": 207,
+        "height": 265,
+        "count": 32701,
+        "edgeMargin": 50
+      },
+      {
+        "x": 95,
+        "y": 911,
+        "width": 217,
+        "height": 296,
+        "count": 36338,
+        "edgeMargin": 47
+      },
+      {
+        "x": 387,
+        "y": 911,
+        "width": 199,
+        "height": 288,
+        "count": 34857,
+        "edgeMargin": 55
+      },
+      {
+        "x": 710,
+        "y": 911,
+        "width": 216,
+        "height": 305,
+        "count": 37728,
+        "edgeMargin": 38
+      },
+      {
+        "x": 1019,
+        "y": 913,
+        "width": 191,
+        "height": 287,
+        "count": 33278,
+        "edgeMargin": 44
+      }
+    ]
+  },
+  {
+    "file": "dog-portrait.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 1,
+    "minBodyBoundsGap": null,
+    "minCanvasMargin": 27,
+    "sha256": "713b0a3d9b29201e284d00e6182a3766b71d007b617407da34488c1a4a8e90f4",
+    "components": [
+      {
+        "x": 168,
+        "y": 68,
+        "width": 919,
+        "height": 1159,
+        "count": 812024,
+        "edgeMargin": 27
+      }
+    ]
+  },
+  {
+    "file": "dog-poses-v2.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 47,
+    "minCanvasMargin": 54,
+    "sha256": "8f513f8e6201f092c22e63a36b60036f871cf1cae84290db36f8a2b9b15c1d9d",
+    "components": [
+      {
+        "x": 94,
+        "y": 80,
+        "width": 167,
+        "height": 247,
+        "count": 28329,
+        "edgeMargin": 80
+      },
+      {
+        "x": 406,
+        "y": 80,
+        "width": 157,
+        "height": 245,
+        "count": 26932,
+        "edgeMargin": 80
+      },
+      {
+        "x": 1000,
+        "y": 84,
+        "width": 155,
+        "height": 242,
+        "count": 25978,
+        "edgeMargin": 84
+      },
+      {
+        "x": 703,
+        "y": 128,
+        "width": 170,
+        "height": 199,
+        "count": 24099,
+        "edgeMargin": 128
+      },
+      {
+        "x": 691,
+        "y": 414,
+        "width": 182,
+        "height": 214,
+        "count": 27644,
+        "edgeMargin": 381
+      },
+      {
+        "x": 1003,
+        "y": 416,
+        "width": 173,
+        "height": 212,
+        "count": 26057,
+        "edgeMargin": 78
+      },
+      {
+        "x": 84,
+        "y": 418,
+        "width": 170,
+        "height": 205,
+        "count": 25522,
+        "edgeMargin": 84
+      },
+      {
+        "x": 390,
+        "y": 419,
+        "width": 181,
+        "height": 209,
+        "count": 26337,
+        "edgeMargin": 390
+      },
+      {
+        "x": 89,
+        "y": 676,
+        "width": 175,
+        "height": 239,
+        "count": 26817,
+        "edgeMargin": 89
+      },
+      {
+        "x": 1008,
+        "y": 676,
+        "width": 179,
+        "height": 241,
+        "count": 27206,
+        "edgeMargin": 67
+      },
+      {
+        "x": 399,
+        "y": 678,
+        "width": 169,
+        "height": 235,
+        "count": 25714,
+        "edgeMargin": 341
+      },
+      {
+        "x": 699,
+        "y": 680,
+        "width": 176,
+        "height": 237,
+        "count": 26319,
+        "edgeMargin": 337
+      },
+      {
+        "x": 100,
+        "y": 962,
+        "width": 162,
+        "height": 236,
+        "count": 24689,
+        "edgeMargin": 56
+      },
+      {
+        "x": 406,
+        "y": 965,
+        "width": 165,
+        "height": 234,
+        "count": 24228,
+        "edgeMargin": 55
+      },
+      {
+        "x": 1028,
+        "y": 966,
+        "width": 157,
+        "height": 233,
+        "count": 23706,
+        "edgeMargin": 55
+      },
+      {
+        "x": 720,
+        "y": 967,
+        "width": 157,
+        "height": 233,
+        "count": 22742,
+        "edgeMargin": 54
+      }
+    ]
+  },
+  {
+    "file": "dog-poses.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 14,
+    "minCanvasMargin": 16,
+    "sha256": "b32e28455a83a18a2cba43ae5f055c7227db17444a9859f9107d9f39f8dabdff",
+    "components": [
+      {
+        "x": 366,
+        "y": 16,
+        "width": 189,
+        "height": 291,
+        "count": 37674,
+        "edgeMargin": 16
+      },
+      {
+        "x": 975,
+        "y": 18,
+        "width": 203,
+        "height": 292,
+        "count": 39403,
+        "edgeMargin": 18
+      },
+      {
+        "x": 77,
+        "y": 19,
+        "width": 195,
+        "height": 292,
+        "count": 39461,
+        "edgeMargin": 19
+      },
+      {
+        "x": 681,
+        "y": 50,
+        "width": 208,
+        "height": 263,
+        "count": 39832,
+        "edgeMargin": 50
+      },
+      {
+        "x": 982,
+        "y": 325,
+        "width": 211,
+        "height": 265,
+        "count": 41550,
+        "edgeMargin": 61
+      },
+      {
+        "x": 673,
+        "y": 327,
+        "width": 210,
+        "height": 264,
+        "count": 42087,
+        "edgeMargin": 327
+      },
+      {
+        "x": 59,
+        "y": 329,
+        "width": 211,
+        "height": 261,
+        "count": 40382,
+        "edgeMargin": 59
+      },
+      {
+        "x": 362,
+        "y": 333,
+        "width": 211,
+        "height": 257,
+        "count": 39812,
+        "edgeMargin": 333
+      },
+      {
+        "x": 1012,
+        "y": 624,
+        "width": 194,
+        "height": 271,
+        "count": 35799,
+        "edgeMargin": 48
+      },
+      {
+        "x": 382,
+        "y": 625,
+        "width": 195,
+        "height": 269,
+        "count": 34958,
+        "edgeMargin": 360
+      },
+      {
+        "x": 682,
+        "y": 625,
+        "width": 206,
+        "height": 273,
+        "count": 37100,
+        "edgeMargin": 356
+      },
+      {
+        "x": 64,
+        "y": 626,
+        "width": 209,
+        "height": 272,
+        "count": 37288,
+        "edgeMargin": 64
+      },
+      {
+        "x": 62,
+        "y": 914,
+        "width": 207,
+        "height": 286,
+        "count": 38552,
+        "edgeMargin": 54
+      },
+      {
+        "x": 368,
+        "y": 916,
+        "width": 207,
+        "height": 281,
+        "count": 36456,
+        "edgeMargin": 57
+      },
+      {
+        "x": 680,
+        "y": 916,
+        "width": 205,
+        "height": 283,
+        "count": 38750,
+        "edgeMargin": 55
+      },
+      {
+        "x": 989,
+        "y": 916,
+        "width": 203,
+        "height": 280,
+        "count": 37368,
+        "edgeMargin": 58
+      }
+    ]
+  },
+  {
+    "file": "rabbit-portrait.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 1,
+    "minBodyBoundsGap": null,
+    "minCanvasMargin": 15,
+    "sha256": "c07924796e605494cacbcd56ccbb3c67d343e887427a018616608f56ba62494c",
+    "components": [
+      {
+        "x": 293,
+        "y": 24,
+        "width": 732,
+        "height": 1215,
+        "count": 603353,
+        "edgeMargin": 15
+      }
+    ]
+  },
+  {
+    "file": "rabbit-poses-v2.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 31,
+    "minCanvasMargin": 40,
+    "sha256": "d3d5572e4071ca4430c87258613cf2530467c5d36cc73e276ceb78dd57152f83",
+    "components": [
+      {
+        "x": 111,
+        "y": 53,
+        "width": 141,
+        "height": 275,
+        "count": 23766,
+        "edgeMargin": 53
+      },
+      {
+        "x": 423,
+        "y": 58,
+        "width": 119,
+        "height": 270,
+        "count": 21582,
+        "edgeMargin": 58
+      },
+      {
+        "x": 1026,
+        "y": 59,
+        "width": 148,
+        "height": 270,
+        "count": 23741,
+        "edgeMargin": 59
+      },
+      {
+        "x": 715,
+        "y": 80,
+        "width": 151,
+        "height": 249,
+        "count": 24098,
+        "edgeMargin": 80
+      },
+      {
+        "x": 414,
+        "y": 391,
+        "width": 149,
+        "height": 244,
+        "count": 22748,
+        "edgeMargin": 391
+      },
+      {
+        "x": 718,
+        "y": 391,
+        "width": 149,
+        "height": 244,
+        "count": 23571,
+        "edgeMargin": 387
+      },
+      {
+        "x": 103,
+        "y": 394,
+        "width": 157,
+        "height": 240,
+        "count": 23047,
+        "edgeMargin": 103
+      },
+      {
+        "x": 1037,
+        "y": 394,
+        "width": 144,
+        "height": 241,
+        "count": 22999,
+        "edgeMargin": 73
+      },
+      {
+        "x": 108,
+        "y": 678,
+        "width": 140,
+        "height": 250,
+        "count": 20461,
+        "edgeMargin": 108
+      },
+      {
+        "x": 1037,
+        "y": 683,
+        "width": 134,
+        "height": 246,
+        "count": 20087,
+        "edgeMargin": 83
+      },
+      {
+        "x": 427,
+        "y": 684,
+        "width": 135,
+        "height": 246,
+        "count": 20164,
+        "edgeMargin": 324
+      },
+      {
+        "x": 720,
+        "y": 684,
+        "width": 138,
+        "height": 245,
+        "count": 19926,
+        "edgeMargin": 325
+      },
+      {
+        "x": 118,
+        "y": 959,
+        "width": 127,
+        "height": 255,
+        "count": 19475,
+        "edgeMargin": 40
+      },
+      {
+        "x": 739,
+        "y": 961,
+        "width": 128,
+        "height": 253,
+        "count": 18568,
+        "edgeMargin": 40
+      },
+      {
+        "x": 1053,
+        "y": 962,
+        "width": 125,
+        "height": 252,
+        "count": 18756,
+        "edgeMargin": 40
+      },
+      {
+        "x": 435,
+        "y": 965,
+        "width": 124,
+        "height": 246,
+        "count": 17985,
+        "edgeMargin": 43
+      }
+    ]
+  },
+  {
+    "file": "rabbit-poses.png",
+    "width": 1254,
+    "height": 1254,
+    "alphaThreshold": 64,
+    "bodyComponentCount": 16,
+    "minBodyBoundsGap": 7,
+    "minCanvasMargin": 4,
+    "sha256": "18811a28cec261b743858182bdfac2de62785e81d66652b56d9d35583246f1c7",
+    "components": [
+      {
+        "x": 1027,
+        "y": 4,
+        "width": 146,
+        "height": 309,
+        "count": 27660,
+        "edgeMargin": 4
+      },
+      {
+        "x": 95,
+        "y": 10,
+        "width": 159,
+        "height": 306,
+        "count": 29143,
+        "edgeMargin": 10
+      },
+      {
+        "x": 391,
+        "y": 15,
+        "width": 148,
+        "height": 298,
+        "count": 26669,
+        "edgeMargin": 15
+      },
+      {
+        "x": 708,
+        "y": 43,
+        "width": 162,
+        "height": 271,
+        "count": 28929,
+        "edgeMargin": 43
+      },
+      {
+        "x": 1027,
+        "y": 333,
+        "width": 154,
+        "height": 284,
+        "count": 30003,
+        "edgeMargin": 73
+      },
+      {
+        "x": 718,
+        "y": 337,
+        "width": 147,
+        "height": 279,
+        "count": 29871,
+        "edgeMargin": 337
+      },
+      {
+        "x": 93,
+        "y": 348,
+        "width": 174,
+        "height": 273,
+        "count": 28863,
+        "edgeMargin": 93
+      },
+      {
+        "x": 408,
+        "y": 351,
+        "width": 168,
+        "height": 268,
+        "count": 28785,
+        "edgeMargin": 351
+      },
+      {
+        "x": 96,
+        "y": 628,
+        "width": 163,
+        "height": 291,
+        "count": 27693,
+        "edgeMargin": 96
+      },
+      {
+        "x": 718,
+        "y": 628,
+        "width": 147,
+        "height": 291,
+        "count": 27419,
+        "edgeMargin": 335
+      },
+      {
+        "x": 1038,
+        "y": 629,
+        "width": 142,
+        "height": 290,
+        "count": 25729,
+        "edgeMargin": 74
+      },
+      {
+        "x": 423,
+        "y": 630,
+        "width": 141,
+        "height": 278,
+        "count": 25773,
+        "edgeMargin": 346
+      },
+      {
+        "x": 101,
+        "y": 934,
+        "width": 151,
+        "height": 290,
+        "count": 27059,
+        "edgeMargin": 30
+      },
+      {
+        "x": 715,
+        "y": 936,
+        "width": 162,
+        "height": 292,
+        "count": 27348,
+        "edgeMargin": 26
+      },
+      {
+        "x": 409,
+        "y": 939,
+        "width": 146,
+        "height": 285,
+        "count": 25914,
+        "edgeMargin": 30
+      },
+      {
+        "x": 1035,
+        "y": 940,
+        "width": 133,
+        "height": 285,
+        "count": 25101,
+        "edgeMargin": 29
+      }
+    ]
+  }
+]

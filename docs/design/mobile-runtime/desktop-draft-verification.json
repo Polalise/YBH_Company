@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "Desktop Korean unsaved draft survives desktop→mobile→desktop without autosave",
+    "Hidden desktop canvas stops drawing",
+    "Unique IDs, desktop details focus and single SSE connection"
+  ],
+  "errors": [],
+  "scope": "Built App with synthetic HTTP/SSE fixture; desktop-origin draft retention, no server draft persistence"
+}

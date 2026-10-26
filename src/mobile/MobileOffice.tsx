@@ -1,0 +1,86 @@
+import {useEffect,useRef,useState} from 'react';
+import {Home,Users,ClipboardList,Clock3,MapPin,FileText,ChevronRight,Wifi,WifiOff,RefreshCw,Search} from 'lucide-react';
+import type {Observation,Session,Snapshot,WorkDetail} from '../../shared/contracts.ts';
+import {stageLabels} from '../../shared/contracts.ts';
+import {appearanceNames,allSpecies,type Species} from '../office/appearance.ts';
+import {ThoughtDetails} from '../ThoughtDetails.tsx';
+import {TaskBoard} from '../TaskBoard.tsx';
+import {MobileScene} from './MobileScene.tsx';
+import {useObservationClock,type SceneRecovery} from './use-mobile.ts';
+import {backgroundRoom,eventLocation,latestWork,locationLabel,mobileState,portraitUrl,providerLabel,safeTargetUrl,sceneCast,sessionLabel,workLabel,type MobileTab} from './state.ts';
+import './style.css';
+
+type Props={data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
+
+function Picture({src,alt,className,retry,onError}:{src:string;alt:string;className:string;retry:number;onError:()=>void}){
+ const [failed,setFailed]=useState(false),element=useRef<HTMLImageElement>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),reported=useRef(false),report=useRef(onError);report.current=onError;
+ const fail=()=>{if(reported.current)return;reported.current=true;clearTimeout(timer.current);if(element.current)element.current.src='';setFailed(true);report.current();};
+ useEffect(()=>{reported.current=false;setFailed(false);if(element.current?.complete){if(element.current.naturalWidth)return;fail();return;}timer.current=setTimeout(fail,10000);return()=>clearTimeout(timer.current);},[src,retry]);
+ return failed?<span className={`${className} mo-picture-fallback`} role={alt?'img':undefined} aria-label={alt||undefined}>{alt&&<Users aria-hidden="true"/>}</span>:<img ref={element} className={className} src={retry?`${src}?retry=${retry}`:src} alt={alt} decoding="async" onLoad={()=>clearTimeout(timer.current)} onError={fail}/>;
+}
+function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
+function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
+
+export default function MobileOffice({data,sessions,connection,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+ const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
+ const now=useObservationClock(),detailRef=useRef<HTMLElement>(null);
+ const selectedSession=sessions.find(s=>s.id===selected)||sessions[0],work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
+ const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
+ const cast=sceneCast(sessions,selectedSession?.id||null,observing,now),visibleIds=new Set(sessions.map(s=>s.id));
+ const history=(data?.events||[]).filter(e=>e.kind!=='agent.progress'&&visibleIds.has(e.sessionId)).toSorted((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||b.seq-a.seq).slice(0,35);
+ const sessionById=new Map(sessions.map(s=>[s.id,s]));
+ const cards=sessions.slice(0,limit);if(selectedSession&&!cards.some(s=>s.id===selectedSession.id)&&cards.length)cards[cards.length-1]=selectedSession;
+ const headline=!data?(connection==='error'?'관찰기에 연결하지 못했어요':'관찰 기록을 불러오는 중'):!observing?'활동 확인을 기다리는 중':!sessions.length?(query?'검색 결과가 없어요':'아직 관측된 직원이 없어요'):active?`지금 ${active}명이 작업 중`:sessions.every(s=>s.provider==='work')?'대화 목록을 확인했어요':'최근 관측한 직원';
+ const choose=(id:string)=>{onSelect(id);onTab('employees');requestAnimationFrame(()=>{detailRef.current?.focus({preventScroll:true});detailRef.current?.scrollIntoView({block:'start',behavior:'instant'});});};
+ const changeTab=(next:MobileTab)=>{if(next==='tasks')setBoardVisited(true);onTab(next);window.scrollTo({top:0,behavior:'instant'});};
+ const retryPictures=()=>{setImageError(false);setImageRetry(n=>n+1);};
+ const badge=connection==='connecting'?'연결 중':observing?'관찰기 연결됨':'활동 확인 대기';
+ const observerWork=data?.observer.work;
+
+ return <div className="mobile-office" data-mobile-view={tab}>
+  <header className="mo-header"><a href="/" aria-label="DevSpace Office 홈">DevSpace Office</a><span className={`mo-connection ${observing?'':'mo-offline'}`}>{observing?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{badge}</span></span></header>
+  <div className="mo-controls"><label className="mo-project"><span>프로젝트</span><select aria-label="프로젝트 선택" value={floor} onChange={e=>onProject(e.target.value)}><option value="all">전체 관제</option>{projects.map(p=><option value={p.id} key={p.id}>{p.floor}F · {p.name}</option>)}</select></label><label className="mo-search"><Search size={17}/><input type="search" aria-label="세션 검색" placeholder="직원·세션·작업 검색" value={query} onChange={e=>onQuery(e.target.value)}/></label></div>
+  <div className="mo-switch" role="group" aria-label="보기 방식"><button type="button" aria-pressed={tab==='office'} onClick={()=>changeTab('office')}>간략 보기</button><button type="button" aria-pressed={tab==='employees'} onClick={()=>changeTab('employees')}>상세 보기</button></div>
+  {(connection==='error'||data?.observer.status==='error')&&<div className="mo-notice mo-error" role="alert"><p>{data?.observer.error||'관찰기 연결을 확인하고 있습니다. 마지막 수신 기록을 유지합니다.'}</p><button type="button" onClick={onRetry}><RefreshCw size={16}/>다시 연결</button></div>}
+  {observerWork?.status==='error'&&<p className="mo-notice" role="status">{observerWork.error||'Work 목록을 갱신하지 못했습니다.'}{observerWork.stale?` 마지막 정상 목록 · ${date(observerWork.lastSuccessAt,true)}`:''} · 실행 상태는 미확인입니다.</p>}
+  {!!data?.observer.parseErrors&&<p className="mo-notice" role="status">기록 처리 오류 {data.observer.parseErrors}건 · 일부 활동 근거가 누락될 수 있습니다.</p>}
+  {imageError&&<div className="mo-notice mo-error" role="alert"><p>일부 직원 그림을 불러오지 못했습니다. 작업 정보는 계속 확인할 수 있습니다.</p><button type="button" onClick={retryPictures}>직원 그림 다시 불러오기</button></div>}
+
+  <main>
+   <div className="mo-title"><h1>{tab==='tasks'?'수동 작업 보드':tab==='history'?'오피스 기록':tab==='employees'?(observing&&active>0?'함께 일하는 중':'최근 관측한 직원'):headline}</h1><p>{project?.name||'전체 프로젝트'} · {sessions.length}개 세션</p></div>
+   <section className="mo-panel" hidden={tab!=='office'} aria-label="간략 보기">
+    {data&&cast.length>0?<><MobileScene sessions={cast} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">선택 직원과 최근 작업을 우선 표시합니다. 나머지는 상세 보기에서 확인하세요.</p></>:<div className="mo-empty"><Users size={28}/><h2>{data?'표시할 최근 작업이 없습니다':'로컬 기록을 확인하고 있습니다'}</h2><p>{sessions.some(s=>s.provider==='work')?'Work 대화 목록에는 실제 도구 활동이 제공되지 않습니다.':data?'직원은 실제 관측 기록이 있을 때 나타납니다.':'첫 연결에는 잠시 시간이 걸릴 수 있습니다.'}</p></div>}
+    {data&&<dl className="mo-counts"><div><dt><i className="mo-dot mo-active"/>작업 관측</dt><dd>{active}</dd></div><div><dt><i className="mo-dot mo-history"/>대기·기록</dt><dd>{sessions.length-active-failed}</dd></div><div><dt><i className="mo-dot mo-failed"/>최근 실패</dt><dd>{failed}</dd></div></dl>}
+    <div className="mo-section-title"><h2>최근 활동</h2><button type="button" onClick={()=>changeTab('history')}>모두 보기<ChevronRight size={16}/></button></div>
+    <EventList events={history.slice(0,5)} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/>
+   </section>
+
+   <section className="mo-panel" hidden={tab!=='employees'} aria-label="직원별 상세 보기">
+    {!sessions.length?<div className="mo-empty"><Users size={28}/><h2>{query?'검색 결과가 없습니다':'관측된 직원이 없습니다'}</h2><p>프로젝트와 검색 조건을 확인해 주세요.</p></div>:<>
+     <div className="mo-employee-grid">{cards.map(s=><button type="button" className={`mo-employee ${selectedSession?.id===s.id?'mo-selected':''}`} key={s.id} onClick={()=>choose(s.id)} aria-pressed={selectedSession?.id===s.id} data-session-id={s.id} data-species={species(s.id)}><div className="mo-portrait-scene"><Picture className="mo-background" src={`/office-assets/mobile-v1/backgrounds/${backgroundRoom(s)}.png`} alt="" retry={imageRetry} onError={()=>setImageError(true)}/><Picture className="mo-portrait" src={portraitUrl(species(s.id))} alt={appearanceNames[species(s.id)]} retry={imageRetry} onError={()=>setImageError(true)}/></div><div className="mo-employee-info"><h2>{sessionLabel(s)}</h2><p className="mo-provider">{providerLabel(s)}{s.parentSessionId?' · 하위 세션':''}</p><State session={s} observing={observing} now={now}/><p className="mo-task">{workLabel(s,work.get(s.id))}</p><p className="mo-location"><MapPin size={14}/>{locationLabel(s,observing,now)}</p></div></button>)}</div>
+     {cards.length<sessions.length&&<button type="button" className="mo-more" onClick={()=>setLimit(n=>n+8)}>직원 더 보기 · {cards.length}/{sessions.length}</button>}
+     {selectedSession&&<section className="mo-selected-work" ref={detailRef} tabIndex={-1} aria-label="선택 직원 상세" data-session-id={selectedSession.id}>
+      <h2>{sessionLabel(selectedSession)}의 최근 작업</h2><p className="mo-location"><MapPin size={15}/>{locationLabel(selectedSession,observing,now)}</p><State session={selectedSession} observing={observing} now={now}/>
+      {work.get(selectedSession.id)?.detail?<Targets detail={work.get(selectedSession.id)!.detail!}/>:<p className="mo-note">{selectedSession.provider==='work'?'대화 목록에는 도구·파일 작업 정보가 없습니다.':'이 세션의 최근 기록에는 작업 대상 정보가 없습니다.'}</p>}
+      <p className="mo-note">마지막 기록 <time dateTime={selectedSession.lastEventAt}>{date(selectedSession.lastEventAt,true)}</time></p>
+      {selectedSession.stage&&<p className="mo-note">{stageLabels[selectedSession.stage.stage]} · {selectedSession.stage.source==='manual'?'수동 지정 · 실제 실행과 별도':'명령 근거 · 마지막 관측'}</p>}
+      <label className="mo-appearance">직원 외형<select aria-label="직원 외형" value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · 이 브라우저에 저장{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
+      <ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
+      <details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
+     </section>}
+    </>}
+   </section>
+
+   <section className="mo-panel mo-task-panel" hidden={tab!=='tasks'} aria-label="수동 작업 관리">{data&&boardVisited?<TaskBoard idPrefix="mobile-" board={data.board} projects={projects} sessions={data.sessions} projectId={floor} onChange={onBoardChange} onSelect={choose}/>:<p className="mo-note">관찰기에 연결하면 작업 보드를 표시합니다.</p>}</section>
+   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
+  </main>
+  <label className="mo-motion"><input type="checkbox" checked={reduced} onChange={e=>onReduced(e.target.checked)}/>움직임 줄이기</label>
+  <footer className="mo-observation-note"><p>마지막 수집 확인 {date(data?.observer.lastPollAt,true)}</p><p>방은 관측된 작업 목적의 표현입니다. 최근 2분 기록을 기준으로 하며 프로세스 생존이나 업무 완료를 보증하지 않습니다.</p><p>화면 표시를 위한 추가 모델 호출 없음</p></footer>
+  <nav className="mo-nav" aria-label="모바일 화면"><button type="button" aria-current={tab==='office'?'page':undefined} onClick={()=>changeTab('office')}><Home/>오피스</button><button type="button" aria-current={tab==='employees'?'page':undefined} onClick={()=>changeTab('employees')}><Users/>직원</button><button type="button" aria-current={tab==='tasks'?'page':undefined} onClick={()=>changeTab('tasks')}><ClipboardList/>작업</button><button type="button" aria-current={tab==='history'?'page':undefined} onClick={()=>changeTab('history')}><Clock3/>기록</button></nav>
+ </div>;
+}
+
+function EventList({events,sessions,species,imageRetry,onImageError,onSelect}:{events:(Observation&{seq:number})[];sessions:Map<string,Session>;species:(id:string)=>Species;imageRetry:number;onImageError:()=>void;onSelect:(id:string)=>void}){
+ return events.length?<ol className="mo-events">{events.map(e=>{const s=sessions.get(e.sessionId);if(!s)return null;return <li key={`${e.seq}-${e.key}`}><time dateTime={e.occurredAt}>{date(e.occurredAt)}</time><button type="button" onClick={()=>onSelect(s.id)} className={e.outcome==='failed'?'mo-failed-event':''} data-session-id={s.id}><Picture className="mo-avatar" src={portraitUrl(species(s.id),true)} alt="" retry={imageRetry} onError={onImageError}/><span><small>{sessionLabel(s)} · {providerLabel(s)}</small><strong>{e.detail?.label||e.summary}</strong><span className="mo-location"><MapPin size={13}/>{eventLocation(e,s)}{e.outcome==='failed'?' · 실패 기록':''}</span><small>{e.evidence.historical?'기록 복원':'새 기록 수신'} · {date(e.occurredAt,true)}</small></span><ChevronRight size={17}/></button></li>;})}</ol>:<p className="mo-note mo-no-events">표시할 활동 기록이 없습니다. 실제 기록이 수신되면 여기에 표시합니다.</p>;
+}
