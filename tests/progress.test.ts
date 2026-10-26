@@ -57,6 +57,20 @@ test('HTTP URL sanitization is case-insensitive before summaries reach SQLite',(
   }finally{store.close();}
 });
 
+test('quoted credential assignments and ASCII format obfuscation are redacted before either provider reaches SQLite',()=>{
+  const inputs=[JSON.stringify({api_key:'CANARY_JSON_VALUE'}),JSON.stringify({OPENAI_API_KEY:'CANARY_UPPERCASE_VALUE'}),"{'password': 'CANARY_SINGLE_VALUE'}",`secret=${JSON.stringify('CANARY_ESCAPED_"QUOTES"_AND_SPACE tail')}`,`{"access_token": ${JSON.stringify('CANARY_BACKSLASH_\\_TAIL')}}`];
+  for(const format of ['\u200b','\u200c','\u200d','\u200e','\u200f','\u2060','\ufeff'])inputs.push(`sk-proj-${format}CANARY_TOKEN_VALUE`,`to${format}ken${format} = CANARY_ASSIGNMENT_VALUE`,`token= ${format} "CANARY_SPACED_VALUE"`,`Bearer ${format} CANARY_BEARER_VALUE`,`h${format}ttps://host.test/path?q=CANARY_QUERY#CANARY_FRAGMENT`);
+  const store=new Store(':memory:');try{
+    for(const [i,input]of inputs.entries()){
+      const codex=normalize(row({type:'message',role:'assistant',phase:'commentary',content:[{type:'output_text',text:input}]}),{...context,key:`codex-${i}`})!;
+      const claude=normalizeClaude({type:'assistant',timestamp:row({}).timestamp,message:{stop_reason:'tool_use',content:[{type:'text',text:input},{type:'tool_use',name:'Read',id:'read',input:{file_path:'README.md'}}]}},{...context,key:`claude-${i}`,session:{...session,provider:'claude'}}).find(e=>e.kind==='agent.progress')!;
+      for(const event of [codex,claude]){assert.ok(event.progress);assert.ok(!event.progress.text.includes('CANARY_'),`credential escaped redaction: ${JSON.stringify(input)}`);store.append(event,session);}
+    }
+    assert.ok(!JSON.stringify(store.db.prepare('SELECT data FROM events').all()).includes('CANARY_'));
+    const readable='한글 진행 확인 · 가족 👨‍👩‍👧‍👦 개발 👩‍💻 · 일반 이름과 https://host.test/path';assert.equal(progressText('commentary',[readable])?.text,readable,'normal text and emoji joiners must remain intact');
+  }finally{store.close();}
+});
+
 test('summary events never alter state, pending tools, outcomes, motion freshness or turn boundaries',()=>{
   const event=summary();for(const phase of ['unknown','active','returned','interrupted'] as const){const input={...session,phase};assert.deepEqual(reduce(input,event),input);}
   const started=reduce(session,{...event,kind:'turn.started',turnId:'next'});assert.equal(started.turnStartedAt,event.occurredAt);

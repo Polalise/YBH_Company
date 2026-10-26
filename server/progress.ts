@@ -12,8 +12,11 @@ export function progressText(kind:AgentProgress['kind'],parts:unknown[]):AgentPr
   }
   const clean=raw.replace(/\r\n?/g,'\n')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'')
+    // Invisible runs must not split ASCII credentials, keys or whitespace
+    // separators. Keep joiners between non-ASCII characters (e.g. emoji).
+    .replace(/\p{Cf}+/gu,(format,offset,text)=>offset===0||offset+format.length===text.length||text.charCodeAt(offset-1)<=127||text.charCodeAt(offset+format.length)<=127?'':format)
     .replace(/\b(?:sk-[a-zA-Z0-9_-]{8,}|gh[pousr]_[a-zA-Z0-9_]+|github_pat_[a-zA-Z0-9_]+|xox[baprs]-[a-zA-Z0-9-]+|AKIA[A-Z0-9]{16}|Bearer\s+[^\s"'<>]+)/gi,'[비공개]')
-    .replace(/\b((?:[a-z0-9_]*(?:api[_-]?key|password|passwd|secret|token)[a-z0-9_]*)\s*[=:]\s*)(?:"[^"\n]*"|'[^'\n]*'|[^\s,;]+)/gi,'$1[비공개]')
+    .replace(/\b((?:[a-z0-9_]*(?:api[_-]?key|password|passwd|secret|token)[a-z0-9_]*)(?:["'])?\s*[=:]\s*)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s,;]+)/gi,'$1[비공개]')
     .replace(/https?:\/\/[^\s<>"')]+/gi,value=>{try{const url=new URL(value);if(url.username||url.password)return '[비공개 URL]';url.search='';url.hash='';return url.href;}catch{return '[URL 생략]';}})
     .trim();
   if(!clean)return;
