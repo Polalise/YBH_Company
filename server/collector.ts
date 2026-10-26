@@ -3,6 +3,7 @@ import { basename,join } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
 import {performance} from 'node:perf_hooks';
+import {setImmediate as yieldToIO} from 'node:timers/promises';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
@@ -82,7 +83,7 @@ export class Collector {
       const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
-      if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,(record,offset,generation,historical,endOffset)=>{
+      if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,async(record,offset,generation,historical,endOffset)=>{
         const live=this.sessions.get(id)!;let replay=this.projectionReplays.get(source.file);
         if(!replay&&live.projectionRecovery?.source===sourceKey){replay={state:{...live,lastEventAt:'1970-01-01T00:00:00.000Z',phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined},published:live,offset:-1,keys:new Set(),hasActivity:false};this.projectionReplays.set(source.file,replay);}
         if(replay){
@@ -100,7 +101,11 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        let eventSliceAt=performance.now();
         for(const event of events){
+        // Claude can expand one physical record into many events. Yield only
+        // between fully committed writes, never during Store.append's transaction.
+        if(performance.now()-eventSliceAt>=12){await yieldToIO();this.notify();eventSliceAt=performance.now();}
         if(replay?.keys.has(event.key))continue;
         // Progress text never advances a transient replay clock or work state.
         const current=replay&&event.kind!=='agent.progress'?replay.state:this.sessions.get(id)!;
