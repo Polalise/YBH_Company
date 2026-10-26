@@ -1,7 +1,7 @@
 {
   "version": "mobile-v1",
   "generatedWith": "built-in image_gen",
-  "runtimeIntegrated": false,
+  "runtimeIntegrated": true,
   "poses": [
     "idle-front",
     "idle-back",

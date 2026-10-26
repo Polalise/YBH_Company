@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-26T15:18:17Z",
+  "title": "Design System: Mobile Observer",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "ink",
+        "tonalRamp": [
+          "oklch(15% 0.0492 178.56)",
+          "oklch(26% 0.0492 178.56)",
+          "oklch(38% 0.0492 178.56)",
+          "oklch(49% 0.0492 178.56)",
+          "oklch(61% 0.0492 178.56)",
+          "oklch(72% 0.0492 178.56)",
+          "oklch(84% 0.0492 178.56)",
+          "oklch(95% 0.0492 178.56)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "ground",
+        "tonalRamp": [
+          "oklch(15% 0.0095 93.57)",
+          "oklch(26% 0.0095 93.57)",
+          "oklch(38% 0.0095 93.57)",
+          "oklch(49% 0.0095 93.57)",
+          "oklch(61% 0.0095 93.57)",
+          "oklch(72% 0.0095 93.57)",
+          "oklch(84% 0.0095 93.57)",
+          "oklch(95% 0.0095 93.57)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "muted",
+        "tonalRamp": [
+          "oklch(15% 0.0271 156.86)",
+          "oklch(26% 0.0271 156.86)",
+          "oklch(38% 0.0271 156.86)",
+          "oklch(49% 0.0271 156.86)",
+          "oklch(61% 0.0271 156.86)",
+          "oklch(72% 0.0271 156.86)",
+          "oklch(84% 0.0271 156.86)",
+          "oklch(95% 0.0271 156.86)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "line",
+        "tonalRamp": [
+          "oklch(15% 0.0186 127.16)",
+          "oklch(26% 0.0186 127.16)",
+          "oklch(38% 0.0186 127.16)",
+          "oklch(49% 0.0186 127.16)",
+          "oklch(61% 0.0186 127.16)",
+          "oklch(72% 0.0186 127.16)",
+          "oklch(84% 0.0186 127.16)",
+          "oklch(95% 0.0186 127.16)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "field",
+        "tonalRamp": [
+          "oklch(15% 0.0133 106.65)",
+          "oklch(26% 0.0133 106.65)",
+          "oklch(38% 0.0133 106.65)",
+          "oklch(49% 0.0133 106.65)",
+          "oklch(61% 0.0133 106.65)",
+          "oklch(72% 0.0133 106.65)",
+          "oklch(84% 0.0133 106.65)",
+          "oklch(95% 0.0133 106.65)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "activity": {
+        "role": "neutral",
+        "displayName": "activity",
+        "tonalRamp": [
+          "oklch(15% 0.0139 124.56)",
+          "oklch(26% 0.0139 124.56)",
+          "oklch(38% 0.0139 124.56)",
+          "oklch(49% 0.0139 124.56)",
+          "oklch(61% 0.0139 124.56)",
+          "oklch(72% 0.0139 124.56)",
+          "oklch(84% 0.0139 124.56)",
+          "oklch(95% 0.0139 124.56)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "selected-surface": {
+        "role": "neutral",
+        "displayName": "selected surface",
+        "tonalRamp": [
+          "oklch(15% 0.0193 122.84)",
+          "oklch(26% 0.0193 122.84)",
+          "oklch(38% 0.0193 122.84)",
+          "oklch(49% 0.0193 122.84)",
+          "oklch(61% 0.0193 122.84)",
+          "oklch(72% 0.0193 122.84)",
+          "oklch(84% 0.0193 122.84)",
+          "oklch(95% 0.0193 122.84)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "selected-border": {
+        "role": "neutral",
+        "displayName": "selected border",
+        "tonalRamp": [
+          "oklch(15% 0.0936 157.55)",
+          "oklch(26% 0.0936 157.55)",
+          "oklch(38% 0.0936 157.55)",
+          "oklch(49% 0.0936 157.55)",
+          "oklch(61% 0.0936 157.55)",
+          "oklch(72% 0.0936 157.55)",
+          "oklch(84% 0.0936 157.55)",
+          "oklch(95% 0.0936 157.55)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "active-dot": {
+        "role": "neutral",
+        "displayName": "active dot",
+        "tonalRamp": [
+          "oklch(15% 0.1231 151.29)",
+          "oklch(26% 0.1231 151.29)",
+          "oklch(38% 0.1231 151.29)",
+          "oklch(49% 0.1231 151.29)",
+          "oklch(61% 0.1231 151.29)",
+          "oklch(72% 0.1231 151.29)",
+          "oklch(84% 0.1231 151.29)",
+          "oklch(95% 0.1231 151.29)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "input-dot": {
+        "role": "neutral",
+        "displayName": "input dot",
+        "tonalRamp": [
+          "oklch(15% 0.1117 72.14)",
+          "oklch(26% 0.1117 72.14)",
+          "oklch(38% 0.1117 72.14)",
+          "oklch(49% 0.1117 72.14)",
+          "oklch(61% 0.1117 72.14)",
+          "oklch(72% 0.1117 72.14)",
+          "oklch(84% 0.1117 72.14)",
+          "oklch(95% 0.1117 72.14)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "failure-dot": {
+        "role": "neutral",
+        "displayName": "failure dot",
+        "tonalRamp": [
+          "oklch(15% 0.1590 29.50)",
+          "oklch(26% 0.1590 29.50)",
+          "oklch(38% 0.1590 29.50)",
+          "oklch(49% 0.1590 29.50)",
+          "oklch(61% 0.1590 29.50)",
+          "oklch(72% 0.1590 29.50)",
+          "oklch(84% 0.1590 29.50)",
+          "oklch(95% 0.1590 29.50)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "unknown-dot": {
+        "role": "neutral",
+        "displayName": "unknown dot",
+        "tonalRamp": [
+          "oklch(15% 0.0227 122.08)",
+          "oklch(26% 0.0227 122.08)",
+          "oklch(38% 0.0227 122.08)",
+          "oklch(49% 0.0227 122.08)",
+          "oklch(61% 0.0227 122.08)",
+          "oklch(72% 0.0227 122.08)",
+          "oklch(84% 0.0227 122.08)",
+          "oklch(95% 0.0227 122.08)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "focus",
+        "tonalRamp": [
+          "oklch(15% 0.0847 168.19)",
+          "oklch(26% 0.0847 168.19)",
+          "oklch(38% 0.0847 168.19)",
+          "oklch(49% 0.0847 168.19)",
+          "oklch(61% 0.0847 168.19)",
+          "oklch(72% 0.0847 168.19)",
+          "oklch(84% 0.0847 168.19)",
+          "oklch(95% 0.0847 168.19)"
+        ],
+        "rampProvenance": "Synthesized inspection ramp, not shipped CSS token values."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-default",
+        "value": "inset 0 0 0 1px #d4dbce",
+        "purpose": "Default employee stroke."
+      },
+      {
+        "name": "card-selected",
+        "value": "inset 0 0 0 2px #28704b",
+        "purpose": "Selected employee stroke."
+      }
+    ],
+    "motion": [
+      {
+        "name": "eligible-action-step",
+        "value": "420ms",
+        "purpose": "Timeout plus one rAF only when an actor can animate."
+      },
+      {
+        "name": "observation-clock",
+        "value": "5000ms",
+        "purpose": "Refresh freshness while visible."
+      },
+      {
+        "name": "viewport-settle",
+        "value": "75ms",
+        "purpose": "Settle matching media changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "350px"
+      },
+      {
+        "name": "mobile",
+        "value": "680px"
+      },
+      {
+        "name": "touch-mobile",
+        "value": "1024px"
+      }
+    ],
+    "responsiveCondition": "width<=680px OR ((maxTouchPoints>0 OR pointer:coarse) AND width<=1024px)",
+    "recovery": {
+      "scope": "Parent-owned scene latch; explicit retry clears failure and increments attempt.",
+      "loadingDeadlines": "10000ms connection startup, scene image load, architecture metadata, employee picture load. Decode follows load and is not separately timed."
+    }
+  },
+  "components": [
+    {
+      "name": "Selected mode",
+      "kind": "button",
+      "refersTo": "selected-mode",
+      "description": "Active compact/detail mode.",
+      "html": "<button class=\"ds-control\" aria-pressed=\"true\">간략 보기</button>",
+      "css": ".ds-control{font:15px/1.5 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-weight:650;min-height:44px;padding:4px 22px;border:0;border-radius:10px;background:#123d35;color:white;cursor:pointer}.ds-control:hover,.ds-control:active{background:#123d35}.ds-control:focus-visible,.ds-card:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Project select",
+      "kind": "input",
+      "refersTo": "project-field",
+      "description": "Real-project filter shared with parent observation state.",
+      "html": "<select class=\"ds-control\" aria-label=\"프로젝트 선택\"><option>전체 관제</option><option>1F · 프로젝트</option></select>",
+      "css": ".ds-control{font:15px/1.5 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;min-height:44px;background:#eeeee4;color:#123d35;border:1px solid #d8ded1;border-radius:8px;padding:7px 11px}.ds-control:hover{border-color:#d8ded1}.ds-control:focus-visible,.ds-card:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Session search",
+      "kind": "input",
+      "description": "Search sessions and observed work; no fake example identity.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-control\" type=\"search\" aria-label=\"세션 검색\" placeholder=\"직원·세션·작업 검색\"></label>",
+      "css": ".ds-search{display:flex;gap:9px;align-items:center;min-height:44px;background:#eeeee4;color:#586c5d;border-radius:8px;padding:0 11px}.ds-search input{font:15px/1.5 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:14px;min-width:0;border:0;background:transparent;color:#123d35;padding:9px 0;caret-color:#28704b}.ds-search input::placeholder{color:#627262}.ds-control:focus-visible,.ds-card:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Selected employee",
+      "kind": "card",
+      "description": "Text-only card specimen; real native portrait/background compositing stays in application.",
+      "html": "<button class=\"ds-card\" aria-pressed=\"true\"><strong>선택한 세션</strong><span>Codex</span><b>활동 확인 대기</b><p>관측된 작업 정보</p><small>마지막 관측 · 자료실</small></button>",
+      "css": ".ds-card{font:15px/1.5 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;text-align:left;padding:10px 11px 14px;border:0;border-radius:12px;background:#f9f8f0;color:#123d35;box-shadow:inset 0 0 0 2px #28704b;cursor:pointer}.ds-card strong{display:block;font-size:21px;font-weight:750;line-height:1.4;letter-spacing:-.025em}.ds-card span{font-size:12px;color:#566558}.ds-card b{display:block;font-size:13px;font-weight:650;color:#586653;margin:7px 0}.ds-card p{font-size:14px;line-height:1.5;color:#43594b;margin:6px 0 9px}.ds-card small{font-size:13px;line-height:1.5;color:#526358}.ds-card:hover,.ds-card:active{background:#f9f8f0}.ds-control:focus-visible,.ds-card:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Activity row",
+      "kind": "custom",
+      "refersTo": "activity-row",
+      "description": "One observed event opens its session; sample wording does not assert live execution.",
+      "html": "<button class=\"ds-control\"><small>관측된 세션 · Codex</small><strong>작업 기록</strong><span>마지막 관측 · 자료실</span><small>기록 복원</small></button>",
+      "css": ".ds-control{font:15px/1.5 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;display:block;text-align:left;padding:12px 9px;min-height:75px;border:0;border-radius:12px;background:#eaeee4;color:#123d35;cursor:pointer}.ds-control small{display:block;font-size:11px;color:#526358}.ds-control strong{display:block;margin:4px 0 7px;font-size:16px;font-weight:700;line-height:1.5}.ds-control span{font-size:13px;line-height:1.5;color:#526358}.ds-control:hover,.ds-control:active{background:#eaeee4}.ds-control:focus-visible,.ds-card:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    },
+    {
+      "name": "Mobile navigation",
+      "kind": "nav",
+      "description": "Current tab state; icons are self-contained inline SVG.",
+      "html": "<nav class=\"ds-nav\"><button aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z\"/><path d=\"M9 21v-9h6v9\"/></svg>오피스</button><button><svg viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></svg>직원</button></nav>",
+      "css": ".ds-nav{display:flex;background:#f7f5eef5;border-top:1px solid #d8ded1;padding:9px 10px}.ds-nav button{font:15px/1.5 Pretendard,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:12px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-height:49px;min-width:80px;border:0;background:none;color:#616d5f;cursor:pointer}.ds-nav [aria-current=page]{color:#123d35;font-weight:750}.ds-nav button:hover,.ds-nav button:active{background:none}.ds-control:focus-visible,.ds-card:focus-visible,.ds-nav button:focus-visible{outline:3px solid #327d64;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A warm miniature office grounded in observed work",
+    "overview": "This contract applies only to `src/mobile/`, the actual observation UI selected by `App.tsx`. It inherits the root product's Korean language, bright miniature office, animal identity and evidence-before-state principles. It does not replace root `DESIGN.md`. The separate `src/mobile-proof/` contract remains a synthetic composition proof.\n\nApproved employee-detail and compact-timeline directions become a cream/forest interface around native raster animals and furniture. Sessions, project filters, selected identity, connection and observation data come from the parent application. Compact mode presents selected/recent work; employee detail, manual tasks and history remain distinct navigation destinations.\n\n**Key Characteristics:",
+    "keyCharacteristics": [
+      "Tactile miniature artwork framed by quiet cream and sage surfaces.",
+      "Real-session identity preserved from scene or event selection into details.",
+      "Work purpose, state, provenance and unknowns expressed with DOM text.",
+      "Reading and manual task management remain separate from agent execution."
+    ],
+    "rules": [
+      {
+        "name": "The Evidence Before Color Rule",
+        "body": "Derive state from the shared mobile classifier; never paint Work metadata, stale records or recovery projections as active work.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Work Rule",
+        "body": "Preserve task and location/state sizes on narrow screens. Keep full evidence available in the selected employee section instead of shrinking labels to fit cards.",
+        "section": "typography"
+      },
+      {
+        "name": "The Same Session Rule",
+        "body": "Titles, appearance, workroom, state and targets follow the selected session ID across the scene, event list and employee detail.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do derive counts, place and state from real session/event inputs.",
+      "Do keep Work, unknown, disconnected and projection-recovery states distinct.",
+      "Do retain selected identity and readable work evidence across tabs.",
+      "Do preserve parent-latched scene failures until explicit retry.",
+      "Do stop animation when evidence or visibility cannot support it.",
+      "Do preserve native asset provenance and explicit visualization limits."
+    ],
+    "donts": [
+      "Don't reuse synthetic proof claims as actual observation evidence.",
+      "Don't equate a room metaphor with physical presence or process survival.",
+      "Don't show Work listing refresh as tool execution.",
+      "Don't turn manual records or public progress into automatic work execution or private thought access.",
+      "Don't describe all production seating, full-floor fidelity or actual-phone performance as completed by this design contract."
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "Actual App snapshot/SSE: tool/processing/input/failure/unknown Work",
+    "320/390/430/680px, search, SSE place/targets, all-species identity, desktop1280, one stream",
+    "Return is static; OS reduced motion; actual SSE disconnect/reconnect; mobile online resync",
+    "Stale data, Work-only, empty, projection replay and collector failure do not claim live activity",
+    "Mobile manual board: draft survives tabs and desktop/mobile boundary without autosave; actual POST/GET/SSE with in-memory store; primary button contrast"
+  ],
+  "errors": [],
+  "canvasDrawsPer2Seconds": 7,
+  "scope": "Built production App and real HTTP/SSE/board handlers with explicitly synthetic records; no production collector/DB or physical-phone FPS claim"
+}

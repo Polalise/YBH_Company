@@ -10,10 +10,10 @@ function ProgressEntry({session,event}:{session:Session;event:ProgressEvent}){
     <details className="thought-evidence"><summary>요약 근거 위치</summary><code>{event.evidence.file} · byte {event.evidence.lineOffset}</code></details>
   </article>;
 }
-export function ThoughtDetails({session,events,observing}:{session:Session;events:Observation[];observing:boolean}){
+export function ThoughtDetails({session,events,observing,idPrefix=''}:{session:Session;events:Observation[];observing:boolean;idPrefix?:string}){
   const [latest,...history]=progressHistory(session,events);
-  return <section id="thought-details" className="thought-details" tabIndex={-1} aria-labelledby="thought-heading">
-    <h3 id="thought-heading">생각·진행 요약</h3>
+  return <section id={`${idPrefix}thought-details`} className="thought-details" tabIndex={-1} aria-labelledby={`${idPrefix}thought-heading`}>
+    <h3 id={`${idPrefix}thought-heading`}>생각·진행 요약</h3>
     <p className="thought-meta">제공된 요약과 공개 진행 설명입니다. 실행 상태·완료 여부는 활동 근거에서 확인하세요.</p>
     {!observing&&<p className="thought-notice" role="status">연결 확인 중 · 마지막 수신 기록을 표시합니다.</p>}
     {session.provider==='work'?<p>Work 대화 목록에서는 생각·진행 요약을 제공하지 않습니다.</p>:latest?<>

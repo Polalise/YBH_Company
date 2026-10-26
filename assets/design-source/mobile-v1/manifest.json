@@ -219,5 +219,5 @@
   ],
   "catalog": "public/office-assets/mobile-v1/catalog.json",
   "proof": "mobile-proof.html",
-  "runtimeIntegrated": false
+  "runtimeIntegrated": true
 }

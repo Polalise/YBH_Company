@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "required image404: explicit error, no infinite loading or SSE retry storm, retry recovery",
+    "image decode failure: explicit error, no infinite loading or SSE retry storm, retry recovery",
+    "architecture metadata503: explicit error, no infinite loading or SSE retry storm, retry recovery",
+    "pending image timeout: explicit error, no infinite loading or SSE retry storm, retry recovery",
+    "Card portrait404: readable text fallback and explicit retry",
+    "Initial snapshot503: truthful error and reconnect recovery"
+  ],
+  "errors": [],
+  "scope": "Built App, real HTTP/SSE handler; injected404, invalid PNG, metadata503 and snapshot503; synthetic records only"
+}

@@ -1,5 +1,21 @@
 # 모바일 production UI 독립 코드 검토
 
+## 2026-10-27 Activity 초안 보존 변경의 한정 재검토
+
+대상은 `src/App.tsx`의 Activity 도입 diff와 해당 선택/포커스 호출 경로뿐이다. 모바일 트리를 한번 방문한 뒤 `Activity mode="hidden"`으로 유지하는 구조는 모바일 state/DOM 초안을 보존하며, snapshot/SSE effect는 Activity 바깥 App에 하나만 유지된다. 기존 자식 effect의 cleanup을 Activity 숨김 수명에 맡기는 구성 자체에는 이번 변경 범위에서 별도 확정 문제를 찾지 못했다. 자동 POST를 새로 호출하는 코드도 없다. 아래 1건은 후속 소스 재확인에서 해결로 판정했다.
+
+### [P2 / 해결·resolved] 숨겨진 모바일 상세가 데스크톱 포커스 대상보다 먼저 선택된다
+
+후속 판정: App의 selector가 `.app .inspector #thought-details`로 제한되어 숨겨진 모바일 상세를 선택하지 않는다. `ThoughtDetails`와 `TaskBoard`는 기본값이 빈 optional `idPrefix`를 도입하고 모바일에서만 `mobile-`을 전달한다. 해당 section/heading ID와 `aria-labelledby`가 함께 prefix되어 desktop 기본 계약을 유지하면서 모바일 중복 ID를 없앴다. 이 지적의 소스 수정은 해결로 확인했다. runtime probe에는 DOM 중복 ID 없음과 실제 데스크톱 상세 버튼 클릭 후 해당 panel focus 확인이 추가됐다. 실행 중인 새 probe의 통과 결과는 아직 판정 근거로 사용하지 않았다. 아래는 최초 발견 이력이다.
+
+- 위치: `src/App.tsx`의 `document.querySelector('#thought-details')`를 사용하는 상세 선택 effect와 새 Activity/desktop 형제 렌더.
+- 재현 조건: 모바일을 한번 방문해 선택 직원의 `ThoughtDetails`가 렌더된 뒤 1280px 데스크톱으로 전환하고 사무실의 `생각·활동 상세 보기`를 누른다.
+- 원인/결과: Activity는 숨겨진 모바일 DOM을 보존하고 그 뒤에 desktop DOM을 렌더한다. `ThoughtDetails`는 고정 ID `thought-details`/`thought-heading`을 쓰므로 두 트리에 같은 ID가 존재한다. App의 전역 querySelector는 먼저 나타나는 숨겨진 모바일 section을 잡아, 새로 선택한 데스크톱 inspector로 focus/scroll이 이동하지 않는다. 초안 보존 전에는 모바일 트리가 unmount되어 이 중복 경로가 없었다.
+- 수정 방향: 데스크톱 상세 ref 또는 `.app .inspector`에 한정한 selector를 사용하고, 가능하면 상세 ID/label 연결도 인스턴스별로 분리한다. 모바일 방문→데스크톱 상세 선택에서 실제 표시된 panel에 focus가 도착하는지 검증한다.
+- 검증 스크립트 참고: 기존 `verify-mobile-runtime.js`의 `.mobile-office` count가0이어야 한다는 assertion은 DOM 보존 설계와 맞지 않는다. 데스크톱에서 모바일 트리가 hidden임을 검사하도록 바꿔야 한다. 이는 제품 결함과 별개로 테스트 계약 갱신 사항이다.
+
+이번 재검토에서 브라우저를 별도로 실행하지 않았다. 부모 작업에서 실행 중인 한글 초안→desktop→mobile 유지·자동 POST 없음 검증의 결과를 미리 통과로 판정하지 않는다. 실제 휴대폰 인증 범위도 아니다.
+
 검토 기준: 최신 main `39a5033`을 통합한 작업 트리. 코드 수정 없이 정적 검토했다. 기존 runtime probe의 통과 결과는 부모 작업의 근거이며 이 검토에서 새 브라우저 실행으로 재확인한 결과는 아니다.
 
 ## 발견 사항 — 최초 검토 이력

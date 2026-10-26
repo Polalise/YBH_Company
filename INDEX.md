@@ -105,7 +105,7 @@
 
 ## 5. 검색·인계·유지 규칙
 
-2026-10-26 모바일 에셋 조합 검증은 [제작·검증 결과](docs/design/MOBILE_ASSETS.md) → `assets/design-source/mobile-v1/manifest.json`·`public/office-assets/mobile-v1/catalog.json` → `src/mobile-proof/` → `scripts/prepare-mobile-assets.mjs`·`verify-mobile-pack.mjs`·`verify-mobile-assets.js` 순으로 확인한다. 4종 직원·3작업실·별도 합성 데이터 화면이며 운영 UI 교체나 실제 휴대폰 연결 완료가 아니다.
+2026-10-27 실제 모바일 UI는 [구현·검증](docs/design/mobile-runtime/README.md) → `src/App.tsx`·`src/mobile/DESIGN.md` → `src/mobile/` → `tests/mobile-state.test.ts`·`scripts/verify-mobile-runtime*.js`·`verify-mobile-pending.js` 순으로 확인한다. 앱 루트에서 실제 snapshot/SSE를 사용한다. 운영 서버 재시작·실기기 접속 완료와 구분한다. 이전 에셋 제작·합성 시안은 [에셋 결과](docs/design/MOBILE_ASSETS.md) → `assets/design-source/mobile-v1/manifest.json`·`public/office-assets/mobile-v1/catalog.json` → `src/mobile-proof/` 순으로 확인한다.
 실제 에셋 기반 **연결된 사무실 구현 시안**은 [실행 가능한 시안](docs/design/office-proposal/README.md) → `src/proposal/layout.ts`·`scene.ts`·`assets.ts` → `src/office-proposal.tsx` → `tests/office-proposal.test.ts`·`scripts/verify-office-proposal.mjs` 순으로 확인한다. 오프라인 `preview.html`, 전체 층·12개 방·38개 경로와 합성 이동 예시이며 운영 관측 화면 반영과 구분한다.
 
 방별 시안의 최신 수정본은 [독립 가구·착석·접근 경로 v2](docs/design/room-studies-v2/README.md) → `scripts/room-studies-v2-layout.ts`·`room-studies-v2-scene.ts` → `tests/room-studies.test.ts`·`scripts/verify-room-studies-v2.mjs` 순으로 확인한다. 새 에셋 5종과 12개 방의 36장, 38개 작업점 제안이다. 선언된 점유 영역의 경로 검사와 실제 앱의 물리/예약 통합을 구분한다.
