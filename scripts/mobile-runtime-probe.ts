@@ -36,6 +36,7 @@ const server=http.createServer(async(req,res)=>{
   else if(action==='returned'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.phase='returned';s.activeTools={};s.lastOutcome='succeeded';s.lastEventAt=stamp();state.events.push(event(s,'응답 반환','turn.returned'));}
   else if(action==='old')state.sessions=state.sessions.map(s=>({...s,lastEventAt:new Date(Date.now()-180000).toISOString()}));
   else if(action==='future')state.sessions=state.sessions.map(s=>({...s,lastEventAt:new Date(Date.now()+3600000).toISOString()}));
+  else if(action==='projection-recovery')state.sessions=state.sessions.map(s=>s.id===ids.cat?{...s,projectionRecovery:{source:'synthetic-source',untilOffset:1024,untilAt:stamp()}}:s);
   else if(action==='work-only')state.sessions=state.sessions.filter(s=>s.provider==='work');
   else if(action==='empty'){state.sessions=[];state.events=[];}
   else if(action==='disconnect'){offline=true;for(const client of clients)client.end();clients.clear();}

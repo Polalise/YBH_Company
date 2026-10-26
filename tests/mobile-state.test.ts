@@ -17,6 +17,10 @@ test('mobile separates tool motion, between-tool processing, input, failure, and
  assert.equal(mobileState(make('failed',{lastOutcome:'failed',activeTools:{}}),true,now).kind,'failed');
  assert.equal(mobileState(make('reply',{phase:'returned',activeTools:{}}),true,now).kind,'returned');
 });
+test('mobile recovery projections cannot animate, count as active, or claim the previous room',()=>{
+ const recovering=make('recovery',{projectionRecovery:{source:'fixture',untilOffset:1024,untilAt:new Date(now).toISOString()}});
+ assert.equal(mobileState(recovering,true,now).active,false);assert.equal(mobileState(recovering,true,now).label,'기록 재확인 중');assert.equal(locationLabel(recovering,true,now),'작업 위치 재확인 중');assert.equal(stationRoom(recovering),'neutral');assert.deepEqual(sceneCast([recovering],null,true,now),[]);
+});
 test('mobile place labels keep manual/unknown/history distinct and use existing testing room contract',()=>{
  assert.equal(locationLabel(make('build',{activity:'executing'}),true,now),'서버실에서 작업 중');
  assert.equal(locationLabel(make('test',{activity:'executing',stage:{stage:'testing',source:'command',occurredAt:new Date(now).toISOString()}}),true,now),'실험실에서 작업 중');

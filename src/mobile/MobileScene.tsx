@@ -4,8 +4,7 @@ import type {Session} from '../../shared/contracts.ts';
 import type {Species} from '../office/appearance.ts';
 import {OfficeAssets,type AssetBatch} from '../office/assets.ts';
 import {rasterRoom} from '../office/sprites.ts';
-import {roomId} from '../rooms.ts';
-import {mobileState,roomName,sessionLabel,spriteUrl,stationRoom} from './state.ts';
+import {mobileState,observedRoom,roomName,sessionLabel,spriteUrl,stationRoom} from './state.ts';
 import type {SceneRecovery} from './use-mobile.ts';
 
 type Props={sessions:Session[];species:(id:string)=>Species;selected:string|null;observing:boolean;now:number;reduced:boolean;onSelect:(id:string)=>void;recovery:SceneRecovery};
@@ -42,16 +41,16 @@ export function MobileScene({sessions,species,selected,observing,now,reduced,onS
     const pose=state.kind==='processing'?'wait':station==='neutral'?'idle-front':state.animate?(station==='reading'?'read-':'type-')+(stopped?0:step):'sit';
     const sprite=batch.images.get(spriteUrl(animal,pose))||batch.images.get(spriteUrl(animal,'idle-front'));if(sprite)ctx.drawImage(sprite,p.x-48,p.y-124,96,96);
     const desk=station==='neutral'?undefined:batch.images.get(`/office-assets/mobile-v1/workstations/${station}-front.png`);if(desk)ctx.drawImage(desk,p.x-64,p.y-67,128,128);
-    actors.push({id:s.id,room:roomId(s),species:animal,pose,animate:station!=='neutral'&&state.animate&&!stopped});
+    actors.push({id:s.id,room:observedRoom(s),species:animal,pose,animate:station!=='neutral'&&state.animate&&!stopped});
    }
    ctx.restore();el.dataset.actors=JSON.stringify(actors);el.dataset.frame=String(step);el.dataset.animated=String(!stopped&&actors.some(a=>a.animate));el.dataset.drawCount=String(Number(el.dataset.drawCount||0)+1);
    if(!stopped&&actors.some(a=>a.animate))ticker=window.setTimeout(()=>{frame=requestAnimationFrame(draw);},Math.max(40,420-time%420));
   };
   draw(performance.now());const resize=new ResizeObserver(()=>draw(performance.now()));resize.observe(canvas.current);
   return()=>{disposed=true;cancelAnimationFrame(frame);clearTimeout(ticker);resize.disconnect();};
- },[batch,signature,selected,stopped,zoom,sessions.map(s=>`${s.id}:${roomId(s)}:${mobileState(s,observing,now).kind}`).join('|')]);
+ },[batch,signature,selected,stopped,zoom,sessions.map(s=>`${s.id}:${observedRoom(s)}:${mobileState(s,observing,now).kind}`).join('|')]);
  return <section className="mo-scene" aria-label="관측된 직원의 오피스"><div className="mo-scene-caption"><span>{observing?'최근 관측 오피스':'마지막 관측 · 동작 정지'}</span><span>화면 {sessions.length}명</span></div><canvas ref={canvas} data-ready={status==='ready'} aria-label="관측된 직원과 작업 공간" onClick={event=>{const box=event.currentTarget.getBoundingClientRect(),x=(((event.clientX-box.left)/box.width*350)-175)/zoom+175,y=(((event.clientY-box.top)/box.width*350)-155)/zoom+155;const match=sessions.find((_,i)=>{const p=sessions.length===1?{x:175,y:193}:slots[i];return x>=p.x-48&&x<=p.x+48&&y>=p.y-124&&y<=p.y-28;});if(match)onSelect(match.id);}}/>
-  <div className="mo-scene-labels">{sessions.map((s,i)=>{const p=sessions.length===1?{x:175,y:193}:slots[i];return <button type="button" key={s.id} style={{left:`${(175+(p.x-175)*zoom)/350*100}%`,top:`${(155+(p.y+24-155)*zoom)/300*100}%`}} onClick={()=>onSelect(s.id)} aria-label={`${sessionLabel(s)} · ${roomName(roomId(s))} 상세 보기`}><span className={`mo-dot mo-${mobileState(s,observing,now).kind}`}/><span>{sessionLabel(s)}<small>{roomName(roomId(s))}</small></span></button>;})}</div>
+  <div className="mo-scene-labels">{sessions.map((s,i)=>{const p=sessions.length===1?{x:175,y:193}:slots[i];return <button type="button" key={s.id} style={{left:`${(175+(p.x-175)*zoom)/350*100}%`,top:`${(155+(p.y+24-155)*zoom)/300*100}%`}} onClick={()=>onSelect(s.id)} aria-label={`${sessionLabel(s)} · ${roomName(observedRoom(s))} 상세 보기`}><span className={`mo-dot mo-${mobileState(s,observing,now).kind}`}/><span>{sessionLabel(s)}<small>{roomName(observedRoom(s))}</small></span></button>;})}</div>
   {status==='loading'&&<p className="mo-scene-message" role="status">{batch?'새 직원 그림을 불러오는 중':'오피스 그림을 불러오는 중'}</p>}
   {status==='error'&&<div className="mo-scene-error" role="alert"><p>{error}</p><button type="button" onClick={recovery.retry}><RefreshCw size={15}/>오피스 그림 다시 불러오기</button></div>}
   <div className="mo-zoom"><button type="button" aria-label="오피스 축소" disabled={zoom<=.85} onClick={()=>setZoom(z=>Math.max(.85,z-.15))}><ZoomOut size={17}/></button><button type="button" aria-label="오피스 확대" disabled={zoom>=1.3} onClick={()=>setZoom(z=>Math.min(1.3,z+.15))}><ZoomIn size={17}/></button></div>
