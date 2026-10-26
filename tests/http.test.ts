@@ -133,6 +133,18 @@ test('an exception before headers are sent answers 500 and is logged',async t=>{
   assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,2);
 });
 
+test('projection changes broadcast even when event seq and activity time are unchanged',t=>{
+  t.mock.method(Date,'now',()=>1793010000000);const chunks:string[]=[];
+  const actor:Session={id:'s',projectId:'p',checkout:'fixture',version:'fixture',phase:'returned',activity:'neutral',summary:'returned',lastEventAt:'2026-10-26T00:00:00Z',lastObservedAt:'2026-10-26T00:00:00Z',activeTools:{}};
+  let current:Snapshot={...fixture,sessions:[actor]};
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
+  current={...current,sessions:[{...actor,phase:'unknown',summary:'기록 파일 교체 · 상태 재확인'}]};broadcast();assert.equal(chunks.length,2);
+  assert.match(chunks[1],/"phase":"unknown"/);assert.match(chunks[1],/^id: 7\n/);
+  current={...current,sessions:[{...actor,phase:'active',activity:'reading',activeTools:{a:'reading'}}]};broadcast();assert.equal(chunks.length,3);
+  broadcast();assert.equal(chunks.length,3);
+});
+
 test('broadcast survives a failing snapshot and still writes to clients afterwards',t=>{
   const logged=t.mock.method(console,'error',()=>{});let fail=true;const chunks:string[]=[];
   const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
