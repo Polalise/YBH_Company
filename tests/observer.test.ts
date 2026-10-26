@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,appendFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { Registry } from '../server/registry.ts';
 import { JsonlTailer } from '../server/tailer.ts';
 import { classify,commandText,normalize,reduce } from '../server/normalize.ts';
@@ -18,6 +19,18 @@ test('classification uses meaning rather than transport and leaves unknown MCP n
 test('real Windows argv and parsed_cmd records classify reading without exposing raw command',()=>{const command=['C:\\runtime\\pwsh.exe','-Command','Get-Content README.md -TotalCount 12'];assert.equal(classify('CommandExecution',commandText({command})),'reading');assert.equal(classify('CommandExecution',commandText({command,parsed_cmd:[{type:'unknown',cmd:'Get-Content README.md -TotalCount 12'}]})),'reading');assert.equal(classify('CommandExecution',commandText({command,parsed_cmd:[{cmd:'Get-Content README.md'},{cmd:'Start-Sleep -Seconds 8'}]})),'executing');assert.equal(classify('CommandExecution','Get-Content $(Remove-Item file)'),'executing');const result=normalize({type:'event_msg',timestamp:'2026-10-20',payload:{type:'item_completed',item:{type:'CommandExecution',id:'actual',command,parsed_cmd:[{type:'unknown',cmd:command[2]}],exit_code:0}}},{session,key:'argv',file:'sample',offset:0,historical:false})!;assert.equal(result.activity,'reading');assert.equal(result.detail?.targets[0].name,'README.md');assert.ok(!JSON.stringify(result).includes('Get-Content')); });
 test('adapter corrections update cached meaning without duplicate events or changing original observation provenance',()=>{const store=new Store(':memory:');try{const original=event({activity:'executing'});store.append(original,reduce(session,original));const corrected=event({activity:'reading',observedAt:'2026-10-21T00:00:00.000Z',evidence:{...original.evidence,historical:false}});assert.equal(store.append(corrected,reduce(session,corrected)),1);const rows=store.after(0);assert.equal(rows.length,1);assert.equal(rows[0].activity,'reading');assert.equal(rows[0].evidence.historical,true);assert.equal(rows[0].observedAt,original.observedAt);}finally{store.close();}});
 test('durable replay is unique and survives reopen with projection preserved',async()=>{const dir=await mkdtemp(path.join(tmpdir(),'office-db-'));try{const file=path.join(dir,'state.sqlite');let store=new Store(file);const e=event(),s=reduce(session,e);assert.equal(store.append(e,s),1);assert.equal(store.append(e,s),undefined);assert.equal(store.after(0).length,1);store.close();store=new Store(file);assert.equal(store.seq,1);assert.deepEqual(store.sessions()[0],s);store.close();}finally{await rm(dir,{recursive:true,force:true});}});
+
+test('ordinary unchanged duplicates leave durable SQLite metadata and session state untouched',async()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'office-duplicate-write-'));let store:Store|undefined,reader:DatabaseSync|undefined;
+  try{const file=path.join(dir,'state.sqlite');store=new Store(file);const original=event(),state=reduce(session,original),firstSeq=store.append(original,state)!;reader=new DatabaseSync(file,{readOnly:true});
+    const version=()=>Number(reader!.prepare('PRAGMA data_version').get()!.data_version),sequence=()=>Number(store!.db.prepare("SELECT seq FROM sqlite_sequence WHERE name='events'").get()!.seq);
+    const before={version:version(),sequence:sequence(),events:store.after(0),sessions:store.sessions()};
+    assert.equal(store.append({...original,observedAt:'2026-10-21T00:00:00Z'},{...state,phase:'returned',activeTools:{}}),undefined);
+    assert.deepEqual(store.after(0),before.events);assert.deepEqual(store.sessions(),before.sessions);
+    assert.equal(version(),before.version,'an unchanged duplicate must not commit a SQLite write');assert.equal(sequence(),before.sequence);
+    const next=store.append({...original,key:'next'},state)!;assert.ok(next>firstSeq);assert.equal(store.after(0).length,2);assert.ok(version()>before.version,'new evidence must still commit');
+  }finally{reader?.close();store?.close();await rm(dir,{recursive:true,force:true});}
+});
 
 test('projection-only duplicate restoration is explicit and atomic without changing event provenance',()=>{
   const store=new Store(':memory:');try{

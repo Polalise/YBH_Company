@@ -7,6 +7,7 @@ import { runMaintenance } from './maintenance.ts';
 // a later step must use a higher number and run only below it.
 export const WORK_PURGE_VERSION=1;
 export const SQLITE_BUSY_TIMEOUT_MS=1000;
+const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress]);
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
   db:DatabaseSync;
@@ -54,10 +55,14 @@ export class Store {
     return true;
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
-  append(event:Observation,session:Session,restoreProjection=false):number|undefined{this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
+  append(event:Observation,session:Session,restoreProjection=false):number|undefined{
+    // INSERT OR IGNORE still writes sqlite_sequence for a duplicate. Ordinary
+    // unchanged evidence needs no write; explicit projection replay still does.
+    if(!restoreProjection){const old=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;
+      if(old&&eventMeaning(JSON.parse(old.data))===eventMeaning(event))return;}
+    this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
       const old=this.db.prepare('SELECT seq,data FROM events WHERE event_key=?').get(event.key) as {seq:number;data:string};const previous=JSON.parse(old.data) as Observation;
-      const meaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress]);
-      if(meaning(previous)!==meaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
+      if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
       // A replaced/truncated source must rebuild state even when its evidence is
       // already stored. Keep the original row, seq and observation provenance.
       if(restoreProjection){this.save(session);this.db.exec('COMMIT');return old.seq;}
