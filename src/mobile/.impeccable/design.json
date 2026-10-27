@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-26T15:18:17Z",
+  "generatedAt": "2026-10-27T15:44:10Z",
   "title": "Design System: Mobile Observer",
   "extensions": {
     "colorMeta": {
@@ -227,6 +227,21 @@
         "name": "viewport-settle",
         "value": "75ms",
         "purpose": "Settle matching media changes."
+      },
+      {
+        "name": "waiting-thinking-sequence",
+        "value": "frames 0,1,0,2; holds 2600ms,160ms,2200ms,650ms",
+        "purpose": "Authored cat/rabbit/dog/bear missing-place portraits only while classified processing; paused by reduced motion, hidden document, offscreen portrait, disconnection or employee-picture error."
+      },
+      {
+        "name": "connection-refresh-busy",
+        "value": "1s linear infinite",
+        "purpose": "Busy refresh icon; disabled by OS or in-app reduced motion."
+      },
+      {
+        "name": "connection-refresh-success",
+        "value": "3000ms",
+        "purpose": "Transient success text in a stable status line below the header."
       }
     ],
     "breakpoints": [
@@ -246,7 +261,13 @@
     "responsiveCondition": "width<=680px OR ((maxTouchPoints>0 OR pointer:coarse) AND width<=1024px)",
     "recovery": {
       "scope": "Parent-owned scene latch; explicit retry clears failure and increments attempt.",
-      "loadingDeadlines": "10000ms connection startup, scene image load, architecture metadata, employee picture load. Decode follows load and is not separately timed."
+      "loadingDeadlines": "10000ms connection startup through first SSE snapshot, scene image load, architecture metadata, employee picture load. Decode follows load and is not separately timed.",
+      "connectionRefresh": "Header refresh replaces snapshot/SSE without navigation or observer-server restart; guards repeated taps while connecting/busy and preserves filter, query, selection, tab, drafts and scroll. Image retry stays separate."
+    },
+    "waitingPresentation": {
+      "placement": "Separate strip below the room canvas and before counts, maximum three people plus remainder link to employee detail; selected session first, otherwise recent active records. Missing-place employee detail uses the same neutral seating.",
+      "artwork": "256px native-alpha sit and three thinking frames for cat, rabbit, dog and bear, composited above separate sage cushion and contact shadow; twelve other appearances retain their own static art.",
+      "evidence": "Work excluded. Selected stale/recovery records stay labeled and static. Known/manual rooms retain existing presentation. Seats convey state only, without physical-location, rest, private-thought or persisted-stage claims."
     }
   },
   "components": [

@@ -117,6 +117,8 @@ The app uses this UI at width (680px) or less, or at width (1024px) or less when
 
 Order: identity/connection header, project and search controls, compact/detail switch, notices, state-aware title, current panel. Compact uses an office scene at aspect ratio (350/300), real state counts and five recent activities. Detail uses two equal columns with (12px 10px) gaps, initially eight cards and an eight-card load-more increment, preserving selected visibility. History shows up to thirty-five non-progress events. The manual board mounts after first visit and remains a separate hidden panel when inactive.
 
+Missing-place sessions use a separate waiting strip below the room canvas and before counts. It displays at most three people, prioritizes the selected session, and links the remainder to employee detail. Only the selected record or recent active records enter this strip; selected stale/recovery records remain explicitly labeled and static. Work metadata stays outside both the strip and room canvas. Detail cards use the same neutral seating treatment for missing-place sessions; known and manually assigned rooms retain their existing presentation.
+
 Fixed bottom navigation shares the page width and reserves the device bottom safe area. Its four items use `aria-current` from actual tab state. Scene/event selection focuses and scrolls to the same employee's selected-work section.
 
 **The Same Session Rule.** Titles, appearance, workroom, state and targets follow the selected session ID across the scene, event list and employee detail.
@@ -129,7 +131,9 @@ A compact scene shows at most three distinct workrooms with selected-session pri
 
 Native cat/rabbit/dog/bear portraits and sprites use mobile-v1 assets; other supported appearances reuse full-v3. Room backgrounds are separate from portraits. Generated source files and catalog hashes retain provenance. Rejected paired workstation atlases are not registered-layer successes. Production seating precision, complete isometric floor fidelity and actual-phone performance are not established by this contract.
 
-Motion follows observed eligible tool activity, not a perpetual decorative loop. The action step is (420ms), scheduled by a timeout and a single animation-frame callback. No continuous frame loop is scheduled when no actor can animate. Reduced motion, disconnection, hidden document, offscreen scene and loading/error states stop action cycles. Processing uses a static waiting pose. Resize redraws framing without restarting activity.
+Motion follows observed eligible tool activity, not a perpetual decorative loop. The action step is (420ms), scheduled by a timeout and a single animation-frame callback. No continuous frame loop is scheduled when no actor can animate. Reduced motion, disconnection, hidden document, offscreen scene and loading/error states stop action cycles. Processing in known rooms keeps its existing static pose; missing-place processing uses authored floor-sitting thinking frames in the separate waiting strip and detail cards. Resize redraws framing without restarting activity.
+
+Waiting artwork composites a contact shadow, sage cushion and native-alpha animal as separate layers. Cat, rabbit, dog and bear use authored (256px) sit artwork and three thinking frames; the other twelve appearances preserve their own static art. Only the shared classifier's processing state enables the thinking sequence. Its frame order is (0→1→0→2), held for (2600/160/2200/650ms). Reduced motion, hidden document, offscreen portrait, connection loss or any employee-picture failure stops the sequence. The seating is a state visualization, not a physical room, rest inference, private thought access or persisted stage change.
 
 ## Shapes
 
@@ -141,19 +145,23 @@ Recurring content surfaces have modest rounded corners; fields are slightly tigh
 
 Project select, search, mode controls, scene labels, zoom and principal actions have minimum (44px) targets. Keyboard focus is a (3px) outline offset by (3px). Existing Lucide icons accompany visible labels or accessible names. Zoom is bounded to (85–130%) and affects framing.
 
+The header connection refresh is a (44px) square field-toned button with (10px) corners, an accessible name and a busy state. A stable status line below the header announces busy, success and failure feedback without shifting the controls. Its busy icon rotates once per second; reduced-motion preferences and the in-app motion control stop rotation.
+
 ### Employee and evidence
 
 Cards preserve provider, actual session title or ID suffix, state, task and work-purpose location. Selected evidence shows observed targets, timestamp, manual/command stage provenance, existing public-progress details and technical metadata. Appearance selection is display-only browser storage. Target links accept HTTP/HTTPS and use the existing referrer protections.
 
 ### State and location
 
-Work is explicitly “대화 목록 · 실행 미확인” with unconfirmed work location; it stays out of compact activity animation and active counts. Disconnection means “활동 확인 대기”. Recovery projections show “기록 재확인 중” and “작업 위치 재확인 중” at neutral positions, not confident seated work.
+Work is explicitly “대화 목록 · 실행 미확인” with unconfirmed work location; it stays out of compact activity animation and active counts. Disconnection means “활동 확인 대기”. Recovery projections show “기록 재확인 중” and “작업 위치 재확인 중” in the static missing-place waiting presentation, not confident seated work.
 
 The classifier distinguishes stale history, interruption, input waiting, last failure, response returned, active tools, processing and unknown. Location derives from work purpose: manual stages say “수동 지정”; current eligible activity says “에서 작업 중”; otherwise a known place is “마지막 관측”. Event locations derive from each event's activity/stage, not the session's latest room.
 
 ### Loading, errors and recovery
 
 The parent snapshot→SSE connection has a (10s) startup deadline through first SSE snapshot. Last received data remains available on error; reconnect is explicit and mobile visibility/online/bfcache return triggers resynchronization. Parent scene recovery owns the latched failure and attempt counter so switching responsive layouts does not silently clear a failed scene. Only explicit scene retry clears its failure and increments its cache-busting attempt.
+
+Header connection refresh fetches the latest snapshot and replaces the shared SSE without navigation, preserving project, search, selected identity, current tab, manual drafts and scroll. Repeated taps are guarded while connecting or busy. Success feedback lasts (3s); failure permits explicit retry. This refresh does not restart the observer server or clear image-recovery state.
 
 Scene image requests and architecture metadata fetches have (10s) loading deadlines. Portrait/background/thumbnail requests also have a (10s) timeout and readable fallback; image failure does not remove work information. Scene and employee-picture retries are separate from reconnect. A successful image load proceeds through decode; the image loading timer is cleared on load, so this is not a claim that every browser decode is bounded by the same deadline.
 

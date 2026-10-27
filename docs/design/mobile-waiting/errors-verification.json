@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "Missing thinking frame shows explicit retry and preserves text; motion stops; cache-busted retry restores all visible asset layers",
+    "Desktop/mobile boundary preserves mobile detail with unique IDs and shared stream"
+  ],
+  "errors": [],
+  "scope": "Synthetic actual HTTP/SSE fixture; injected asset404 and explicit recovery"
+}

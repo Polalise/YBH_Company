@@ -10,7 +10,7 @@ async page=>{
  }
  for(const [name,pattern]of [['snapshot','**/api/snapshot'],['SSE initial snapshot','**/api/events?*']]){
   await page.request.get(`${base}/__mobile/scenario?name=reset`);await page.route(pattern,pending);const started=Date.now();await page.goto(base);
-  const retry=page.getByRole('button',{name:'다시 연결',exact:true});await retry.waitFor({timeout:18000});assert(Date.now()-started<18000,`${name} never left connecting`);assert(!(await page.locator('.mo-connection').textContent()).includes('연결 중'),`${name} still connecting`);await page.unroute(pattern);await retry.click();await page.locator('.mo-connection').filter({hasText:'관찰기 연결됨'}).waitFor();checks.push(`${name} pending: bounded connecting, explicit retry, recovered real SSE`);
+  const retry=page.getByRole('button',{name:'다시 연결',exact:true});await retry.waitFor({timeout:18000});assert(Date.now()-started<18000,`${name} never left connecting`);assert(!(await page.locator('.mo-connection').textContent()).includes('연결 중'),`${name} still connecting`);await page.unroute(pattern);await retry.click();await page.locator('.mo-connection').filter({hasText:'연결됨'}).waitFor();checks.push(`${name} pending: bounded connecting, explicit retry, recovered real SSE`);
  }
  assert(errors.length===0,errors.join(';'));return {checks,errors,scope:'Built App with real fixture HTTP/SSE and pending requests; source deadlines 10s; no physical-device certification'};
 }

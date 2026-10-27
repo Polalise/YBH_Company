@@ -153,3 +153,5 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 최소 읽기: README의 `공간 확장과 수동 작업 보드` → `shared/contracts.ts`의 WorkStage/OfficeTask/Collaboration → `server/board.ts`, `server/store.ts`, `server/index.ts` → `src/rooms.ts`, `src/Office.tsx`, `src/TaskBoard.tsx`, `src/App.tsx` → `tests/expansion.test.ts`. 명령 목적 추출 변경 때는 `server/work-detail.ts`, `server/normalize.ts`도 확인한다. 실제 검증은 `docs/구현_검증이력_관찰한계.md`의 `공간 확장·수동 작업·검토 인계`를 참조한다.
 
 동시 편집 초안 보존·충돌 검증은 `scripts/verify-board-editing.js`를 참조한다. README의 실행 방법에 따라 4312 포트와 별도의 빈 DB를 사용하며, 두 탭의 SSE 변경·삭제 및 저장 직전 409를 확인한다. 산출물 삭제 후 기존 연결 종료의 회귀 사례는 `tests/expansion.test.ts`에 있다.
+
+2026-10-28 모바일 연결 갱신·생각/대기 자리는 [구현·에셋·검증](docs/design/mobile-waiting/README.md) → `src/App.tsx`·`src/mobile/WaitingPortrait.tsx`·`MobileOffice.tsx`·`state.ts` → `tests/mobile-waiting.test.ts`·`scripts/verify-mobile-waiting*.js` 순으로 확인한다. 작업 위치 미확인 표시와 실제 방/휴식/내부 추론을 구분하며, 연결 버튼은 서버 재시작이 아닌 snapshot/SSE 교체다.

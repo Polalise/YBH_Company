@@ -29,6 +29,10 @@ export function App(){
   const [mobileVisited,setMobileVisited]=useState(mobile),[desktopVisited,setDesktopVisited]=useState(!mobile);
   useEffect(()=>{if(mobile)setMobileVisited(true);else setDesktopVisited(true);},[mobile]);
   const sceneRecovery=useSceneRecovery();
+  const manualRefresh=useRef(false);
+  const [refreshState,setRefreshState]=useState<'idle'|'busy'|'success'|'error'>('idle');
+  const refreshConnection=()=>{if(manualRefresh.current||connection==='connecting')return;manualRefresh.current=true;setRefreshState('busy');setRetry(n=>n+1);};
+  useEffect(()=>{if(refreshState!=='success')return;const timer=setTimeout(()=>setRefreshState('idle'),3000);return()=>clearTimeout(timer);},[refreshState]);
   const [mobileTab,setMobileTab]=useState<MobileTab>('office');
   const [view,setView]=useState<OfficeView>('all'),[data,setData]=useState<Snapshot|null>(null),[connection,setConnection]=useState<'connecting'|'connected'|'error'>('connecting'),[floor,setFloor]=useState('all'),[selected,setSelected]=useState<string|null>(null),[query,setQuery]=useState(''),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[inspector,setInspector]=useState(true),[retry,setRetry]=useState(0);
   useEffect(()=>{if(!mobile)return;const resume=()=>{if(!document.hidden)setRetry(n=>n+1);},restore=(event:PageTransitionEvent)=>{if(event.persisted)resume();};document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('pageshow',restore);return()=>{document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);window.removeEventListener('pageshow',restore);};},[mobile]);
@@ -36,15 +40,16 @@ export function App(){
     snapshotOrder.current.invalidate();
     let stopped=false,source:EventSource|undefined;
     const controller=new AbortController();
-    const deadline=window.setTimeout(()=>{if(stopped)return;controller.abort();source?.close();setConnection('error');},10000);
+    const finishRefresh=(success:boolean)=>{if(!manualRefresh.current){if(success)setRefreshState(current=>current==='error'?'idle':current);return;}manualRefresh.current=false;setRefreshState(success?'success':'error');};
+    const deadline=window.setTimeout(()=>{if(stopped)return;controller.abort();source?.close();setConnection('error');finishRefresh(false);},10000);
     async function connect(){try{
       const receipt=snapshotOrder.current.beginRefresh();
       const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
       const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt))setData(initial);
       source=new EventSource(`/api/events?after=${initial.lastSeq}`);
-      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{const next=JSON.parse((event as MessageEvent).data) as Snapshot;snapshotOrder.current.received();setData(next);setConnection('connected');}catch{setConnection('error');}});
-      source.onerror=()=>{if(stopped)return;clearTimeout(deadline);setConnection('error');};
-    }catch{clearTimeout(deadline);if(!stopped)setConnection('error');}}
+      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{const next=JSON.parse((event as MessageEvent).data) as Snapshot;snapshotOrder.current.received();setData(next);setConnection('connected');finishRefresh(true);}catch{setConnection('error');finishRefresh(false);}});
+      source.onerror=()=>{if(stopped)return;clearTimeout(deadline);setConnection('error');finishRefresh(false);};
+    }catch{clearTimeout(deadline);if(!stopped){setConnection('error');finishRefresh(false);}}}
     setConnection('connecting');void connect();
     return()=>{stopped=true;snapshotOrder.current.invalidate();clearTimeout(deadline);controller.abort();source?.close();};
   },[retry]);
@@ -62,7 +67,7 @@ export function App(){
   const inspectSession=(id:string)=>{setSelected(id);setInspector(true);setDetailRequest(n=>n+1);};
   useEffect(()=>{if(!detailRequest)return;const panel=document.querySelector<HTMLElement>('.app .inspector #thought-details');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'nearest',behavior:'instant'});},[detailRequest]);
   const switchFloor=(id:string)=>{setFloor(id);setSelected(null);setQuery('');};
-  return <><Activity mode={mobile?'visible':'hidden'}>{(mobile||mobileVisited)&&<Suspense fallback={<p role="status">모바일 관제 화면을 불러오는 중입니다.</p>}><MobileOffice data={data} sessions={sessions} connection={connection} observing={observing} floor={floor} query={query} selected={actor?.id||null} species={appearances.species} setSpecies={appearances.setSpecies} appearanceError={appearances.saveError} reduced={reduced} onReduced={setReduced} onProject={switchFloor} onQuery={setQuery} onSelect={id=>{setSelected(id);if(!sessions.some(s=>s.id===id))setQuery('');}} onRetry={()=>setRetry(n=>n+1)} onBoardChange={refreshBoard} sceneRecovery={sceneRecovery} tab={mobileTab} onTab={setMobileTab}/></Suspense>}</Activity><Activity mode={mobile?'hidden':'visible'}>{(!mobile||desktopVisited)&&<div className={`app ${inspector?'':'inspector-hidden'}`}>
+  return <><Activity mode={mobile?'visible':'hidden'}>{(mobile||mobileVisited)&&<Suspense fallback={<p role="status">모바일 관제 화면을 불러오는 중입니다.</p>}><MobileOffice data={data} sessions={sessions} connection={connection} observing={observing} floor={floor} query={query} selected={actor?.id||null} species={appearances.species} setSpecies={appearances.setSpecies} appearanceError={appearances.saveError} reduced={reduced} onReduced={setReduced} onProject={switchFloor} onQuery={setQuery} onSelect={id=>{setSelected(id);if(!sessions.some(s=>s.id===id))setQuery('');}} onRetry={refreshConnection} refreshState={refreshState} onBoardChange={refreshBoard} sceneRecovery={sceneRecovery} tab={mobileTab} onTab={setMobileTab}/></Suspense>}</Activity><Activity mode={mobile?'hidden':'visible'}>{(!mobile||desktopVisited)&&<div className={`app ${inspector?'':'inspector-hidden'}`}>
     <header className="topbar"><a className="brand" href="/" aria-label="DevSpace Office 홈"><span className="brand-mark"><Building2 size={20}/></span><strong>DevSpace <span>Office</span></strong></a><div className="breadcrumb"><span>작업 공간</span><ChevronRight size={14}/><b>{project?.name||'전체 관제'}</b></div><div className={`connection ${connection}`}><span className="signal"/>{connection==='connected'?'관찰기 연결됨':connection==='error'?'연결 확인 중':'연결 중'}</div><button className="icon-button" aria-label={inspector?'상세 패널 접기':'상세 패널 열기'} onClick={()=>setInspector(!inspector)}>{inspector?<PanelRightClose size={18}/>:<PanelRightOpen size={18}/>}</button></header>
     <nav className="sidebar" aria-label="프로젝트 층"><div className="workspace"><Layers3 size={19}/><div><strong>DevSpace</strong><span>F:\DevSpace</span></div></div><button className={`nav-item ${floor==='all'?'selected':''}`} onClick={()=>switchFloor('all')}><Building2 size={17}/><span>전체 관제</span><span className="nav-count">{projects.length}</span></button><div className="nav-heading">프로젝트</div>{projects.map(p=><button key={p.id} className={`nav-item floor-item ${floor===p.id?'selected':''}`} onClick={()=>switchFloor(p.id)}><span className="floor-number">{p.floor}F</span><span>{p.name}<small>{p.id==='nest'?'첫 연결 대상':p.id==='loop'?'다음 연결 대상':'관제 앱 개발'}</small></span><span className={`project-dot ${allSessions.some(s=>s.projectId===p.id&&fresh(s))?'recent':''}`}/></button>)}<div className="nav-note"><ShieldCheck size={17}/><p>활동 관찰 · 수동 작업 보드<br/><span>원래 에이전트 작업은<br/>독립적으로 계속됩니다.</span></p></div><div className="sidebar-bottom"><span className="tiny-dot"/> 로컬 작업 공간<span>v0.1</span></div></nav>
     <main className="main"><div className="page-heading"><div><h1>{project?`${project.name} 사무실`:'전체 관제'}</h1><p>{project?'세션의 활동을 공간으로 살펴보세요.':'프로젝트마다 이어지는 작업을 한곳에서.'}</p></div><span className="observer-tag"><Radio size={14}/> 기록 기반 관찰</span></div>
