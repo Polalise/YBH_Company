@@ -6,13 +6,14 @@ import type {Point} from './geometry.ts';
 
 // The prop at the reserved station determines the pose, not the room's name.
 // A board, table or pen display must not acquire an invisible keyboard/book.
-export function contactPose(session:Session,station:Station,observing=true):'read'|'type'|'sit'{
+export function contactPose(session:Session,station:Station,observing=true):'read'|'type'|'draw'|'sit'{
  const active=observing&&recentActivity(session)&&session.phase==='active'&&session.activity!=='input'&&Object.keys(session.activeTools).length>0;
- return active&&(station.use==='read'||station.use==='type')?station.use:'sit';
+ return active&&(station.use==='read'||station.use==='type'||station.use==='draw')?station.use:'sit';
 }
-export function contactFrame(species:Species,pose:'read'|'type'|'sit',time:number,animate:boolean,rear=false){
- // One authored neutral working pose, not invented rear read/type animation.
- if(rear)return 'sit-back';
+export function contactFrame(species:Species,pose:'read'|'type'|'draw'|'sit',time:number,animate:boolean,rear=false){
+ // Desk art registers the pelvis, with hanging shins and extended forearms.
+ if(rear)return pose==='sit'?'sit-back':'desk-back';
+ if(pose==='draw')return species==='fox'?'type-0':'sit';
  // Fox currently has a relaxed open-hand seated frame but no separate sit PNG.
  return pose==='sit'?(species==='fox'?'type-0':'sit'):`${pose}-${animate?Math.floor(time/400)%2:0}`;
 }

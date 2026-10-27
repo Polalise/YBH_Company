@@ -1,0 +1,222 @@
+[
+  {
+    "key": "furniture/contact-chair-reading-v1",
+    "kind": "furniture",
+    "frame": [
+      1024,
+      1024
+    ],
+    "pivot": [
+      512,
+      896
+    ],
+    "bounds": {
+      "left": 352,
+      "top": 562,
+      "width": 320,
+      "height": 334
+    },
+    "source": "assets/design-source/contact-poses/chairs.png",
+    "sourceSha256": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e",
+    "normalized": "assets/design-exports/full-v3/contact-chair-reading.png",
+    "normalizedSha256": "35f6e796951a2a0177f39c078fa8519d27693a83dd29b8ec7f699791d485d547",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/contact-chair-reading@1x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "883c9db34232470c9796ea00cdbc3e2f6a053ff364554ff3e3443f1b5f1fce17"
+      },
+      {
+        "file": "public/office-assets/full-v3/contact-chair-reading@2x.png",
+        "width": 512,
+        "height": 512,
+        "pivot": [
+          256,
+          448
+        ],
+        "sha256": "7c52d1444a4462d7ce1e9b88c1f271e3f6ab7a411a6b39f79ac4c87b92ae50e6"
+      }
+    ]
+  },
+  {
+    "key": "furniture/contact-chair-task-v1",
+    "kind": "furniture",
+    "frame": [
+      1024,
+      1024
+    ],
+    "pivot": [
+      512,
+      896
+    ],
+    "bounds": {
+      "left": 352,
+      "top": 540,
+      "width": 320,
+      "height": 356
+    },
+    "source": "assets/design-source/contact-poses/chairs.png",
+    "sourceSha256": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e",
+    "normalized": "assets/design-exports/full-v3/contact-chair-task.png",
+    "normalizedSha256": "264e31a717a5deb6e05c1e2dfc68b272c2cdd41f502185a650922ccc32f149b6",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/contact-chair-task@1x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "4758a0cea3fa5ea5428dadfc8110f1770ba193dacbdeccc5b32af1c2b556da53"
+      },
+      {
+        "file": "public/office-assets/full-v3/contact-chair-task@2x.png",
+        "width": 512,
+        "height": 512,
+        "pivot": [
+          256,
+          448
+        ],
+        "sha256": "ce8fb9b43ba27475134d5f87228a36d65df374770ff6781179fd474c01a23209"
+      }
+    ]
+  },
+  {
+    "key": "furniture/contact-kiosk-v1",
+    "kind": "furniture",
+    "frame": [
+      1024,
+      1024
+    ],
+    "pivot": [
+      512,
+      896
+    ],
+    "bounds": {
+      "left": 392,
+      "top": 612,
+      "width": 240,
+      "height": 284
+    },
+    "source": "assets/design-source/contact-poses/utilities.png",
+    "sourceSha256": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515",
+    "normalized": "assets/design-exports/full-v3/contact-kiosk.png",
+    "normalizedSha256": "def23b73b04c44e0ac4b6be447156e0f31bff53c6eaa2fdbbf0db81c6332cf0d",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/contact-kiosk@1x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "352a9e8d3738df87067b6b9f1ee5cd8f6a163e0fd45203d4cff3b738d2fb338c"
+      },
+      {
+        "file": "public/office-assets/full-v3/contact-kiosk@2x.png",
+        "width": 512,
+        "height": 512,
+        "pivot": [
+          256,
+          448
+        ],
+        "sha256": "ca932aa209e08638f5dd1feea01f46dcf57df9ddbb21d9f89187b230c1ce9d75"
+      }
+    ]
+  },
+  {
+    "key": "furniture/contact-coffee-v1",
+    "kind": "furniture",
+    "frame": [
+      1024,
+      1024
+    ],
+    "pivot": [
+      512,
+      896
+    ],
+    "bounds": {
+      "left": 422,
+      "top": 693,
+      "width": 180,
+      "height": 203
+    },
+    "source": "assets/design-source/contact-poses/utilities.png",
+    "sourceSha256": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515",
+    "normalized": "assets/design-exports/full-v3/contact-coffee.png",
+    "normalizedSha256": "9f76f9eb5de89ca140624a352d78f5254837de25d2ee5f1aa76b096225702ba7",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/contact-coffee@1x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "2ef5f575f93b8c2f57e6effab22e673461e2f00f88014bbcb3db6d561ece096e"
+      },
+      {
+        "file": "public/office-assets/full-v3/contact-coffee@2x.png",
+        "width": 512,
+        "height": 512,
+        "pivot": [
+          256,
+          448
+        ],
+        "sha256": "a6029c5ba17f17bc090b2b98707a84b207c593d816e72e802b40f4638a59203f"
+      }
+    ]
+  },
+  {
+    "key": "furniture/contact-meeting-stool-v1",
+    "kind": "furniture",
+    "frame": [
+      1024,
+      1024
+    ],
+    "pivot": [
+      512,
+      896
+    ],
+    "bounds": {
+      "left": 402,
+      "top": 682,
+      "width": 220,
+      "height": 214
+    },
+    "source": "assets/design-source/contact-poses/meeting-stool.png",
+    "sourceSha256": "e62840af7678dc49481cb808cd1f520353ea84c98582371ee4e09829fc3f9895",
+    "normalized": "assets/design-exports/full-v3/contact-meeting-stool.png",
+    "normalizedSha256": "3db0649d30000d867342f8afa7742826c4ccd21dc0c7e35864ec4d28266047fc",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/contact-meeting-stool@1x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "08ef1203b8e0c51e46b8d4cab18f73b1eecbaf4ae5956b7bf99adbf92c3fe76d"
+      },
+      {
+        "file": "public/office-assets/full-v3/contact-meeting-stool@2x.png",
+        "width": 512,
+        "height": 512,
+        "pivot": [
+          256,
+          448
+        ],
+        "sha256": "f75b5cd8e230188b74c68d8641103450931c9c769ac580d56ac71e9321270395"
+      }
+    ]
+  }
+]

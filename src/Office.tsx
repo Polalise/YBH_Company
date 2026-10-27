@@ -8,6 +8,7 @@ import {recordSpecies,type Species,type AppearanceRegistry} from './office/appea
 import {sceneSessions} from './office/runtime.ts';
 import {drawSprite,type FurnitureJob} from './office/sprites.ts';
 import {ContactMotion,contactPose,contactFrame} from './office/interactions.ts';
+import {propContact,spritePoint,drawContact} from './office/contact-rig.ts';
 import {OfficeNavigation} from './office/navigation.ts';
 import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
@@ -80,7 +81,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       }));
       const movingNow=[...new Set([...actors.current.values()].filter(a=>((a.route.length&&!a.blocked)||contactStates.get(a.id)?.transition)&&sessions.some(s=>s.id===a.id)).map(a=>recordSpecies(a.id,latest.current.appearanceRegistry)))].sort();
       if(movingSignature.current!==movingNow.join('|')){movingSignature.current=movingNow.join('|');setMovingSpecies(movingNow);}
-      const renderedActors:{id:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;interaction:string;ground:{x:number;y:number};anchor:{x:number;y:number};rect:Rect}[]=[];
+      const renderedActors:{id:string;room:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;interaction:string;ground:{x:number;y:number};anchor:{x:number;y:number};rect:Rect;contact?:ReturnType<typeof drawContact>}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
       const indicators:{id:string;rect:Rect;anchor:{x:number;y:number};dotAnchor:{x:number;y:number};color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
@@ -98,11 +99,16 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         if(!seated)ellipse(floorPoint.x,floorPoint.y+2*scale,10,4,'#5c6c7b30');
         if(chosen){ctx.beginPath();ctx.ellipse(floorPoint.x,floorPoint.y+1*scale,14*scale,6*scale,0,0,Math.PI*2);ctx.strokeStyle='#336ab1';ctx.lineWidth=2*scale;ctx.stroke();}
         const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=contactPose(s,station,latest.current.observing),rear=facing==='ne'||facing==='nw';
-        const pose=seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active',rear):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
+        const deskSeat=seated&&rear&&['read','type','draw'].includes(station.use??'');
+        const reach=arrived&&!seated&&station.use==='inspect'&&station.id!=='console'&&fresh&&s.phase==='active'&&Object.keys(s.activeTools).length>0&&latest.current.observing;
+        const pose=deskSeat?'desk-back':seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active',rear):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:reach?'reach-back':'idle-'+(rear?'back':'front');
         const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,seated?contactFrame(species,'sit',0,false,rear):rear?'idle-back':'idle-front'))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
         const flip=sprite?(['se','ne'].includes(facing)!==['se','ne'].includes(sprite.asset.nativeFacing||'sw')):false;
-        const actorRect=sprite?drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},36*scale,flip):undefined;
-        if(actorRect)renderedActors.push({id:s.id,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect});
+        const actorUnit=36*scale*(deskSeat?1.25:1);
+        const actorRect=sprite?drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},actorUnit,flip):undefined;
+        const contactRoom=layout.rooms.find(r=>r.id===a.room),binding=contactRoom&&(deskSeat&&workPose!=='sit'||reach)?propContact(contactRoom,station,latest.current.batch,p,36*scale):undefined;
+        const hand=sprite?.asset.landmarks?.hand,contact=binding&&hand&&sprite?drawContact(ctx,species,spritePoint(sprite,hand,foot,actorUnit,flip),binding,36*scale,time,!muted&&fresh&&s.phase==='active'):undefined;
+        if(actorRect)renderedActors.push({id:s.id,room:a.room,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect,contact});
         if(!actorRect){ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(q.x-7*scale,q.y-22*scale+bob,14*scale,18*scale,4*scale);ctx.fill();
         ctx.fillStyle='#445367';ctx.fillRect(q.x-5*scale,q.y-6*scale,4*scale,7*scale);ctx.fillRect(q.x+1*scale,q.y-6*scale,4*scale,7*scale);
         ctx.save();ctx.translate(q.x,q.y-29*scale+bob);ctx.rotate(!moving?feedback.tilt:0);

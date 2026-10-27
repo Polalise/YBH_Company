@@ -12,7 +12,7 @@ test('all authored front and rear chairs are used with native directional seated
  for(const room of ['meeting','planning','quota']){
   const stations=stationsFor(room);assert(stations.every(s=>s.seat&&s.use==='sit'));
  }
- assert.equal(stationsFor('production')[0].use,'sit');
+ assert.equal(stationsFor('production')[0].use,'draw');
  assert.equal(stationsFor('searching')[1].use,'read');
 });
 test('station props select work posture; input, gaps, stale and disconnected observations stay calm',()=>{

@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+const raw=await fs.readFile('output/contact-verification.log','utf8'),match=raw.match(/### Result\r?\n([^\r\n]+)/);
+if(!match)throw Error('CLI did not return verification: '+raw.slice(0,1000));
+const {report,html,failed}=JSON.parse(match[1]),out='output/playwright/contact-poses';
+await fs.writeFile(out+'/verification.json',JSON.stringify(report,null,2)+'\n');
+if(html)await fs.writeFile(out+'/index.html',html);
+console.log(JSON.stringify({rooms:report.rooms.length,species:report.species.length,motion:report.motion.map(m=>m.case),mobile:report.mobile.length,errors:report.errors}));
+const complete=report.rooms.length===12&&report.species.length===176&&report.motion.length===4&&report.mobile.length===12;
+if(!complete)console.error('Incomplete browser verification; do not report it as a pass');
+if(failed||report.errors.length||!complete)process.exitCode=1;

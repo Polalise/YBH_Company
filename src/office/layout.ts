@@ -5,7 +5,7 @@ import {overviewOrigins,floorRoomSize,wallFootprints,floorEntrance} from './floo
 import {designFor} from './design-furniture.ts';
 import {free,route} from '../../scripts/room-studies-v2-layout.ts';
 import {floorBounds as proposedBounds,elevatorFootprint} from '../proposal/layout.ts';
-export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw';use?:'read'|'type'|'sit'|'inspect';seat?:Point;dx?:number;dy?:number;depth?:number};
+export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw';use?:'read'|'type'|'draw'|'sit'|'inspect';seat?:Point;dx?:number;dy?:number;depth?:number};
 export type PlacedRoom=Rect&{id:FloorRoomId};
 export type SceneLayout={key:string;rooms:PlacedRoom[];bounds:Rect;obstacles:Rect[];entry:Point;outline:Point[]};
 const stationCache=new Map<string,Station[]>();
@@ -15,8 +15,9 @@ export function stationsFor(room:string):Station[]{
  // Native rear seated art lets every authored chair retain its real direction.
  const result:Station[]=design.stations.slice(0,room==='executing'?6:4).map((s,i)=>{
   const goal=s.owner?s.approach:s.at,desk=design.items.find(i=>i.id===s.id),owner=design.items.find(i=>i.id===s.owner);
-  const seated=!!s.owner,rear=['ne','nw'].includes(s.facing),use=seated?(s.pose==='read'?'read':s.pose==='type'&&!desk?.role.includes('제작')?'type':'sit'):'inspect';
-  return{...goal,id:s.id,label:s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?(rear?(owner?.depth??s.at.x+s.at.y)-.01:Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1):undefined};
+  const seated=!!s.owner,rear=['ne','nw'].includes(s.facing),use=seated?(desk?.role.includes('제작')?'draw':s.pose==='read'?'read':s.pose==='type'?'type':'sit'):'inspect';
+  const backless=owner?.key==='furniture/contact-meeting-stool-v1';
+  return{...goal,id:s.id,label:s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?(backless?s.at.x+s.at.y+.01:rear?(owner?.depth??s.at.x+s.at.y)-.01:Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1):undefined};
  });
  // Preserve four reservations without inventing more furniture or workstations.
  for(let y=.8;result.length<(room==='executing'?6:4)&&y<design.size[1]-.5;y+=.75)for(let x=design.size[0]-.75;x>.5&&result.length<4;x-=.75){

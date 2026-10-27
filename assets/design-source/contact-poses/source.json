@@ -1,0 +1,96 @@
+{
+  "sources": [
+    {
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "tool": "built-in image_gen",
+      "prompt": "assets/design-source/contact-poses/desk-atlas.prompt.txt",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+          "sha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "tool": "built-in image_gen",
+      "prompt": "assets/design-source/contact-poses/reach-atlas.prompt.txt",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+          "sha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/contact-poses/chairs.png",
+      "sha256": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e",
+      "tool": "built-in image_gen",
+      "prompt": "assets/design-source/contact-poses/chairs.prompt.txt",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-exports/furniture/reading-chair-nw-v1.png",
+          "sha256": "cc317cdddb005c39d9315f16240289b6f470b50e9a58eea6a2c175021d0bf50f"
+        },
+        {
+          "file": "assets/design-exports/furniture/task-chair-nw-v1.png",
+          "sha256": "e14c8dcac5835d474a730be69d17258df5ff995faa3cd11734679294344e5cfa"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/contact-poses/utilities.png",
+      "sha256": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515",
+      "tool": "built-in image_gen",
+      "prompt": "assets/design-source/contact-poses/utilities.prompt.txt",
+      "selected": true,
+      "references": [
+        {
+          "file": "public/office-assets/room-studies-v2/search-kiosk@2x.png",
+          "sha256": "88defeb9058214e7e7de494110dfaad74f17ea37eb060b81608a87b7d5db1aab"
+        },
+        {
+          "file": "public/office-assets/room-studies-v2/coffee-machine@2x.png",
+          "sha256": "47ffdb2600a03190ef299587100c16784947f07a73ab93f3cae0ff8f8a24c02a"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/contact-poses/meeting-stool.png",
+      "sha256": "e62840af7678dc49481cb808cd1f520353ea84c98582371ee4e09829fc3f9895",
+      "tool": "built-in image_gen",
+      "prompt": "assets/design-source/contact-poses/meeting-stool.prompt.txt",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+          "sha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8"
+        }
+      ]
+    }
+  ],
+  "normalization": "Alpha-connected silhouettes, not grid boundaries. Desk: measured neck-to-pelvis scale and pelvis pivot. Reach: foot pivot. RGBA source retained.",
+  "species": [
+    "cat",
+    "dog",
+    "bear",
+    "rabbit",
+    "fox",
+    "red-panda",
+    "deer",
+    "sheep",
+    "penguin",
+    "wolf",
+    "tiger",
+    "hamster",
+    "pig",
+    "hedgehog",
+    "otter",
+    "raccoon-dog"
+  ]
+}

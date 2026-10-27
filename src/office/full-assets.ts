@@ -23,9 +23,11 @@ export function fullAssetKeys(sessions:Session[],view:OfficeView,registry:Appear
  for(const session of sessions){
   const s=recordSpecies(session.id,registry);
   if(connected){
+   keys.push(fullKey(s,'reach-back'));
    for(const station of stationsFor(roomId(session)).filter(station=>station.seat)){
     const rear=['ne','nw'].includes(station.facing),pose=contactPose(session,station);
-    keys.push(fullKey(s,contactFrame(s,'sit',0,false,rear)),fullKey(s,contactFrame(s,pose,0,false,rear)));
+    const desk=rear&&['read','type','draw'].includes(station.use??'');
+    keys.push(fullKey(s,contactFrame(s,'sit',0,false,rear)),fullKey(s,desk?'desk-back':contactFrame(s,pose,0,false,rear)));
     if(!rear&&pose!=='sit')keys.push(fullKey(s,contactFrame(s,pose,400,true)));
    }
   }else{
