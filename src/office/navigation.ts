@@ -6,6 +6,28 @@ export const MAX_ANIMATED_MOVES=2;
 const cell=(p:Point)=>({x:Math.round(p.x/STEP),y:Math.round(p.y/STEP)});
 const key=(p:Point)=>`${p.x},${p.y}`;
 const point=(p:Point)=>({x:p.x*STEP,y:p.y*STEP});
+type FrontierEntry={point:Point;score:number;priority:number};
+// Immutable queued scores allow stale entries to be skipped after a better
+// route is found. Tie ordering matches the former sorted frontier exactly.
+class FrontierQueue{
+  private entries:FrontierEntry[]=[];
+  get size(){return this.entries.length;}
+  private compare(a:FrontierEntry,b:FrontierEntry){return a.priority-b.priority||a.point.y-b.point.y||a.point.x-b.point.x;}
+  push(entry:FrontierEntry){
+    let index=this.entries.length;this.entries.push(entry);
+    while(index>0){const parent=(index-1)>>1;if(this.compare(this.entries[parent],entry)<=0)break;this.entries[index]=this.entries[parent];index=parent;}
+    this.entries[index]=entry;
+  }
+  pop(){
+    const first=this.entries[0],last=this.entries.pop();
+    if(this.entries.length&&last){let index=0;
+      while(index*2+1<this.entries.length){let child=index*2+1;if(child+1<this.entries.length&&this.compare(this.entries[child+1],this.entries[child])<0)child++;
+        if(this.compare(last,this.entries[child])<=0)break;this.entries[index]=this.entries[child];index=child;}
+      this.entries[index]=last;
+    }
+    return first;
+  }
+}
 // Right-hand traffic: the opposite direction uses the other half of each
 // two-unit corridor. Intersections and short entry crossings stay shared.
 export function lanePenalty(from:Point,to:Point){
@@ -20,13 +42,13 @@ export function findPath(from:Point,to:Point,occupied:Point[]=[],layout?:SceneLa
   const walkable=(p:Point,extra:Point[])=>layout?sceneWalkable(layout,p,extra):legacyWalkable(p,extra);
   const clearSegment=(a:Point,b:Point,extra:Point[])=>layout?sceneClearSegment(layout,a,b,extra):legacyClearSegment(a,b,extra);
   if(!walkable(from,occupied)||!walkable(to,occupied))return null;
-  const start=cell(from),goal=cell(to),target=key(goal),open=[start],scores=new Map([[key(start),0]]),parents=new Map<string,string>(),nodes=new Map([[key(start),start]]),closed=new Set<string>();
+  const start=cell(from),goal=cell(to),target=key(goal),open=new FrontierQueue(),scores=new Map([[key(start),0]]),parents=new Map<string,string>(),nodes=new Map([[key(start),start]]),closed=new Set<string>();
   const heuristic=(p:Point)=>Math.abs(p.x-goal.x)+Math.abs(p.y-goal.y);
   const bounds=layout?.bounds||floorBounds;
   const maxNodes=Math.ceil((bounds.width/STEP+1)*(bounds.height/STEP+3));
-  while(open.length&&closed.size<maxNodes){
-    open.sort((a,b)=>(scores.get(key(a))!+heuristic(a))-(scores.get(key(b))!+heuristic(b))||a.y-b.y||a.x-b.x);
-    const current=open.shift()!,id=key(current);if(closed.has(id))continue;
+  open.push({point:start,score:0,priority:heuristic(start)});
+  while(open.size&&closed.size<maxNodes){
+    const entry=open.pop()!,current=entry.point,id=key(current);if(closed.has(id)||entry.score!==scores.get(id))continue;
     // Authored room origins and approach anchors need not land on the .25 grid.
     // Finish at the exact goal through a checked connector, never stop at its
     // rounded cell (which leaves the actor permanently marked as moving).
@@ -38,7 +60,7 @@ export function findPath(from:Point,to:Point,occupied:Point[]=[],layout?:SceneLa
     for(const d of [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]){
       const next={x:current.x+d.x,y:current.y+d.y},nextKey=key(next),cost=scores.get(id)!+1+(layout?sceneLanePenalty(layout,point(current),point(next)):lanePenalty(point(current),point(next)));
       if(closed.has(nextKey)||!clearSegment(id===key(start)?from:point(current),point(next),occupied)||cost>=(scores.get(nextKey)??Infinity))continue;
-      scores.set(nextKey,cost);parents.set(nextKey,id);nodes.set(nextKey,next);open.push(next);
+      scores.set(nextKey,cost);parents.set(nextKey,id);nodes.set(nextKey,next);open.push({point:next,score:cost,priority:cost+heuristic(next)});
     }
   }
   return null;
