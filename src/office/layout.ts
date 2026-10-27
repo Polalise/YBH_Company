@@ -71,8 +71,17 @@ export function sceneWalkable(layout:SceneLayout,p:Point,occupied:Point[]=[]){
     !occupied.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.38);
 }
 export function sceneClearSegment(layout:SceneLayout,from:Point,to:Point,occupied:Point[]=[]){
+  // Keep the same .025 samples and exact point predicates. A blocker outside
+  // the segment's expanded bounds cannot affect any of those samples, so scan
+  // the full scene once per segment rather than once per sample.
+  const minX=Math.min(from.x,to.x),maxX=Math.max(from.x,to.x),minY=Math.min(from.y,to.y),maxY=Math.max(from.y,to.y);
+  // Include boundary neighbours conservatively: interpolation and decimal
+  // subtraction can differ by an ulp at tangent endpoints.
+  const padding=1e-9;
+  const nearby={...layout,obstacles:layout.obstacles.filter(r=>r.x-.22-padding<=maxX&&r.x+r.width+.22+padding>=minX&&r.y-.22-padding<=maxY&&r.y+r.height+.22+padding>=minY)};
+  const actors=occupied.filter(p=>p.x+.38+padding>=minX&&p.x-.38-padding<=maxX&&p.y+.38+padding>=minY&&p.y-.38-padding<=maxY);
   const steps=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.y-from.y)/.025));
-  for(let i=0;i<=steps;i++)if(!sceneWalkable(layout,{x:from.x+(to.x-from.x)*i/steps,y:from.y+(to.y-from.y)*i/steps},occupied))return false;
+  for(let i=0;i<=steps;i++)if(!sceneWalkable(nearby,{x:from.x+(to.x-from.x)*i/steps,y:from.y+(to.y-from.y)*i/steps},actors))return false;
   return true;
 }
 export function sceneLanePenalty(layout:SceneLayout,from:Point,to:Point){

@@ -32,7 +32,13 @@ function mapped(ctx:CanvasRenderingContext2D,s:Sprite,source:[Point,Point,Point]
  const b=((q.y-p.y)*vy-(r.y-p.y)*uy)/det,d=((r.y-p.y)*ux-(q.y-p.y)*vx)/det;
  ctx.save();ctx.beginPath();clip.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.closePath();ctx.clip();
  ctx.transform(a,b,c,d,p.x-a*u.x-c*u.y,p.y-b*u.x-d*u.y);
- ctx.drawImage(s.image,s.crop.x,s.crop.y,s.crop.w,s.crop.h,0,0,s.crop.w,s.crop.h);ctx.restore();
+ // The clipped plane uses only this source parallelogram. Restrict sampling
+ // to its bounds instead of repeatedly transforming the entire source raster.
+ // An integer border keeps filtering neighbours available along the clip edge.
+ const fourth={x:v.x+w.x-u.x,y:v.y+w.y-u.y};
+ const left=Math.max(0,Math.floor(Math.min(u.x,v.x,w.x,fourth.x))-2),top=Math.max(0,Math.floor(Math.min(u.y,v.y,w.y,fourth.y))-2);
+ const right=Math.min(s.crop.w,Math.ceil(Math.max(u.x,v.x,w.x,fourth.x))+2),bottom=Math.min(s.crop.h,Math.ceil(Math.max(u.y,v.y,w.y,fourth.y))+2);
+ if(right>left&&bottom>top)ctx.drawImage(s.image,s.crop.x+left,s.crop.y+top,right-left,bottom-top,left,top,right-left,bottom-top);ctx.restore();
 }
 function materialPatch(ctx:CanvasRenderingContext2D,s:Sprite|undefined,points:[Point,Point,Point,Point],base:string,wood=false){
  polygon(ctx,points,base);if(!s)return;
