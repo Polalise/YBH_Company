@@ -10,6 +10,11 @@ export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.pro
 export const sessionLabel=(s:Session)=>s.title||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
+export const usesWaitingPlace=(s:Session)=>s.provider!=='work'&&observedRoom(s)==='neutral';
+export function waitingSessions(sessions:Session[],selected:string|null,now=Date.now()){
+ return sessions.filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
+  .toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
+}
 export function mobileState(s:Session,observing:boolean,now=Date.now()):MobileState{
  const state=(kind:MobileState['kind'],label:string,animate=false,active=false)=>({kind,label,animate,active});
  if(s.provider==='work')return state('metadata','대화 목록 · 실행 미확인');
@@ -47,7 +52,7 @@ export function latestWork(events:Observation[]){
 }
 export function workLabel(s:Session,event?:Observation){return s.provider==='work'?'대화 목록 메타데이터':event?.detail?.label||s.summary||activityLabels[s.activity];}
 export function sceneCast(sessions:Session[],selected:string|null,observing:boolean,now=Date.now()){
- const eligible=sessions.filter(s=>s.provider!=='work'&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));
+ const eligible=sessions.filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));
  const ordered=eligible.toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
  const rooms=new Set<string>();return ordered.filter(s=>{const room=observedRoom(s);if(rooms.has(room)||rooms.size>=3)return false;rooms.add(room);return true;});
 }

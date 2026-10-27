@@ -32,6 +32,7 @@ const server=http.createServer(async(req,res)=>{
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='move'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='executing';s.activeTools={build:'executing'};s.summary='동적 빌드 실행';s.stage={stage:'integration',source:'command',occurredAt:stamp()};s.lastEventAt=stamp();state.events.push(event(s,'동적 빌드 실행','tool.started','build-report.md'));}
   else if(action==='returned'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.phase='returned';s.activeTools={};s.lastOutcome='succeeded';s.lastEventAt=stamp();state.events.push(event(s,'응답 반환','turn.returned'));}
   else if(action==='old')state.sessions=state.sessions.map(s=>({...s,lastEventAt:new Date(Date.now()-180000).toISOString()}));

@@ -1,0 +1,343 @@
+{
+  "version": "mobile-waiting-v1",
+  "generatedWith": "built-in image_gen",
+  "poses": [
+    "sit",
+    "think-0",
+    "think-1",
+    "think-2"
+  ],
+  "assets": [
+    {
+      "file": "public/office-assets/mobile-waiting-v1/cat/sit.png",
+      "source": "assets/design-source/mobile-waiting-v1/cat-poses.png",
+      "sourceSha256": "be0ce2a68ad3b424fcd57e57313ba9c644d6509cc7384cc4b79efb55a9d6cb74",
+      "sha256": "2455cf3fd2f5c4c29efaa7d09efdc076df1bf536b3adb1f457c11c2e7e0afed4",
+      "species": "cat",
+      "pose": "sit",
+      "rect": {
+        "left": 56,
+        "top": 28,
+        "width": 523,
+        "height": 592
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/cat/think-0.png",
+      "source": "assets/design-source/mobile-waiting-v1/cat-poses.png",
+      "sourceSha256": "be0ce2a68ad3b424fcd57e57313ba9c644d6509cc7384cc4b79efb55a9d6cb74",
+      "sha256": "fe660aa67e08e867b7ad7e2363ceb3ff45f2c003f1418056073469ef1e48e0a8",
+      "species": "cat",
+      "pose": "think-0",
+      "rect": {
+        "left": 654,
+        "top": 31,
+        "width": 534,
+        "height": 594
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/cat/think-1.png",
+      "source": "assets/design-source/mobile-waiting-v1/cat-poses.png",
+      "sourceSha256": "be0ce2a68ad3b424fcd57e57313ba9c644d6509cc7384cc4b79efb55a9d6cb74",
+      "sha256": "a88905932c6813a7622f0c2cec65594bf43cce3348e94e99a9a5c00c3a71fa37",
+      "species": "cat",
+      "pose": "think-1",
+      "rect": {
+        "left": 51,
+        "top": 638,
+        "width": 536,
+        "height": 587
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/cat/think-2.png",
+      "source": "assets/design-source/mobile-waiting-v1/cat-poses.png",
+      "sourceSha256": "be0ce2a68ad3b424fcd57e57313ba9c644d6509cc7384cc4b79efb55a9d6cb74",
+      "sha256": "4ea63943b997c371c422ea261e324d6eda2f95e29427dde4c6c0f48c2bf093ca",
+      "species": "cat",
+      "pose": "think-2",
+      "rect": {
+        "left": 661,
+        "top": 634,
+        "width": 563,
+        "height": 591
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/rabbit/sit.png",
+      "source": "assets/design-source/mobile-waiting-v1/rabbit-poses.png",
+      "sourceSha256": "4641e3534eef459bf99d8f1ef6bc0d09d801abdbf09fad798d1e66562eab07e3",
+      "sha256": "b3ee49519129de7cfacbfd994fc77f10c159e5859c0b89b609135b99b49195c2",
+      "species": "rabbit",
+      "pose": "sit",
+      "rect": {
+        "left": 184,
+        "top": 18,
+        "width": 373,
+        "height": 612
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/rabbit/think-0.png",
+      "source": "assets/design-source/mobile-waiting-v1/rabbit-poses.png",
+      "sourceSha256": "4641e3534eef459bf99d8f1ef6bc0d09d801abdbf09fad798d1e66562eab07e3",
+      "sha256": "250751900f62e556cd7f590e289d4c58a564486947091799e722bc7272bb39bb",
+      "species": "rabbit",
+      "pose": "think-0",
+      "rect": {
+        "left": 754,
+        "top": 31,
+        "width": 406,
+        "height": 601
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/rabbit/think-1.png",
+      "source": "assets/design-source/mobile-waiting-v1/rabbit-poses.png",
+      "sourceSha256": "4641e3534eef459bf99d8f1ef6bc0d09d801abdbf09fad798d1e66562eab07e3",
+      "sha256": "a1ea621b3269b07a222e8af689a4c1223c2626dec0f7b1b5ae9887085b02634b",
+      "species": "rabbit",
+      "pose": "think-1",
+      "rect": {
+        "left": 187,
+        "top": 642,
+        "width": 381,
+        "height": 594
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/rabbit/think-2.png",
+      "source": "assets/design-source/mobile-waiting-v1/rabbit-poses.png",
+      "sourceSha256": "4641e3534eef459bf99d8f1ef6bc0d09d801abdbf09fad798d1e66562eab07e3",
+      "sha256": "2a113c5ad32f4652598bb11b00f04ce72f63224b5c54cfe0f331d29f6db3fcd7",
+      "species": "rabbit",
+      "pose": "think-2",
+      "rect": {
+        "left": 761,
+        "top": 642,
+        "width": 446,
+        "height": 595
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/dog/sit.png",
+      "source": "assets/design-source/mobile-waiting-v1/dog-poses.png",
+      "sourceSha256": "3e6e94550934a00246f820a44e18c32d04f5620e525bcfe8cb994c3d4d85a776",
+      "sha256": "ddca03615a0424e96a5e8847053d73427809a5461eea099517fec87003740cae",
+      "species": "dog",
+      "pose": "sit",
+      "rect": {
+        "left": 95,
+        "top": 69,
+        "width": 470,
+        "height": 542
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/dog/think-0.png",
+      "source": "assets/design-source/mobile-waiting-v1/dog-poses.png",
+      "sourceSha256": "3e6e94550934a00246f820a44e18c32d04f5620e525bcfe8cb994c3d4d85a776",
+      "sha256": "dd9db1cfead2b10fde0e037978349c36532ce96622e4f255c87cc8e9c512a161",
+      "species": "dog",
+      "pose": "think-0",
+      "rect": {
+        "left": 702,
+        "top": 75,
+        "width": 462,
+        "height": 537
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/dog/think-1.png",
+      "source": "assets/design-source/mobile-waiting-v1/dog-poses.png",
+      "sourceSha256": "3e6e94550934a00246f820a44e18c32d04f5620e525bcfe8cb994c3d4d85a776",
+      "sha256": "808380b7f41c82e60e3fa868d8772b9df2a1c21a5c2df31e37b7069dd1f8fa5e",
+      "species": "dog",
+      "pose": "think-1",
+      "rect": {
+        "left": 100,
+        "top": 679,
+        "width": 466,
+        "height": 533
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/dog/think-2.png",
+      "source": "assets/design-source/mobile-waiting-v1/dog-poses.png",
+      "sourceSha256": "3e6e94550934a00246f820a44e18c32d04f5620e525bcfe8cb994c3d4d85a776",
+      "sha256": "84bde6461ac4d578d38890506a76e3d1cc849fd9a54155b06e4538242067a7da",
+      "species": "dog",
+      "pose": "think-2",
+      "rect": {
+        "left": 706,
+        "top": 681,
+        "width": 463,
+        "height": 532
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/bear/sit.png",
+      "source": "assets/design-source/mobile-waiting-v1/bear-poses.png",
+      "sourceSha256": "b2ee7cb8a983390b307c56f8d13a8f361cc900bc0611fcc384e3fa97c1c71a39",
+      "sha256": "0d9b8f44ef7fcf1941f824a86492212e35a874da4e44cde92501898992a25087",
+      "species": "bear",
+      "pose": "sit",
+      "rect": {
+        "left": 122,
+        "top": 32,
+        "width": 469,
+        "height": 580
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/bear/think-0.png",
+      "source": "assets/design-source/mobile-waiting-v1/bear-poses.png",
+      "sourceSha256": "b2ee7cb8a983390b307c56f8d13a8f361cc900bc0611fcc384e3fa97c1c71a39",
+      "sha256": "bfdcb6dcc7c0b1a8d302980a4d2024f0dca5bc0b19ef8f4cb68a5c61963f4412",
+      "species": "bear",
+      "pose": "think-0",
+      "rect": {
+        "left": 729,
+        "top": 39,
+        "width": 463,
+        "height": 577
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/bear/think-1.png",
+      "source": "assets/design-source/mobile-waiting-v1/bear-poses.png",
+      "sourceSha256": "b2ee7cb8a983390b307c56f8d13a8f361cc900bc0611fcc384e3fa97c1c71a39",
+      "sha256": "415e11cff4b15d2e0a40178b1bc06d1d6626dd7d20d154bd100d8c15e8734169",
+      "species": "bear",
+      "pose": "think-1",
+      "rect": {
+        "left": 114,
+        "top": 643,
+        "width": 462,
+        "height": 575
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/bear/think-2.png",
+      "source": "assets/design-source/mobile-waiting-v1/bear-poses.png",
+      "sourceSha256": "b2ee7cb8a983390b307c56f8d13a8f361cc900bc0611fcc384e3fa97c1c71a39",
+      "sha256": "14d680ae6c8790f82b2f01eb9565b87b1e195fbe3dca18f696ac373b11cfa048",
+      "species": "bear",
+      "pose": "think-2",
+      "rect": {
+        "left": 728,
+        "top": 651,
+        "width": 480,
+        "height": 571
+      },
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        128,
+        232
+      ]
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/cushion.png",
+      "source": "assets/design-source/mobile-waiting-v1/cushion.png",
+      "sourceSha256": "a3aec1e80e81fb3893d4d400fe65ee412bc3733a1ec1f3d2263b1b2039fc8673",
+      "sha256": "cf893c132903a295e262b3ada33c9d18ec262ccc9e24dd166a3caa74a5566739"
+    },
+    {
+      "file": "public/office-assets/mobile-waiting-v1/shadow.png",
+      "sha256": "72a34bd61c573f9d88f17302dacdc6c4f2ae6e6369ccbe7cb965daddc84458d4",
+      "origin": "code-authored geometry"
+    }
+  ]
+}

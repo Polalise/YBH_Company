@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "unitTests": 227,
+  "typecheckAndProductionBuild": "pass",
+  "waitingAssetFiles": 18,
+  "authoredSpecies": 4,
+  "poseFrames": 16,
+  "nativeAlphaSourceHashAndOutputHashChecks": true,
+  "promptProvenanceScan": {"rasters": 23, "missing": 0},
+  "browserResults": ["browser-verification.json", "errors-verification.json", "regression-verification.json"],
+  "scope": "Synthetic real HTTP/SSE fixture and Chromium viewport verification; no physical-device performance certification"
+}

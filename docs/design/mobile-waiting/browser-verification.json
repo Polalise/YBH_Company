@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Connection-only refresh preserves document, project/search/tab/selection/Korean draft/scroll; rapid taps cause one GET and one SSE",
+    "Refresh503 retains existing screen and draft; explicit retry recovers",
+    "Manual refresh pending has 10s deadline and recovers without navigation",
+    "Three missing-place seats plus overflow link; no neutral rooms; authored blink; reduced motion and offscreen stop",
+    "Four new species compose in detail; other species retain own static art; 320/390/430px no overflow",
+    "Future records remain static and only selected; Work metadata never enters waiting seats"
+  ],
+  "errors": [],
+  "failures": [],
+  "scope": "Built App with actual snapshot/SSE handlers and explicitly synthetic records; read-only state transitions and unsaved board draft, no production DB"
+}
