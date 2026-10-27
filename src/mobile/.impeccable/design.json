@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-27T15:44:10Z",
+  "generatedAt": "2026-10-27T16:31:01Z",
   "title": "Design System: Mobile Observer",
   "extensions": {
     "colorMeta": {
@@ -226,7 +226,7 @@
       {
         "name": "viewport-settle",
         "value": "75ms",
-        "purpose": "Settle matching media changes."
+        "purpose": "Settle mobile/desktop matching media changes; the short-landscape condition updates directly without this delay."
       },
       {
         "name": "waiting-thinking-sequence",
@@ -256,9 +256,24 @@
       {
         "name": "touch-mobile",
         "value": "1024px"
+      },
+      {
+        "name": "short-landscape",
+        "value": "(min-width: 540px) and (max-height: 500px)"
       }
     ],
     "responsiveCondition": "width<=680px OR ((maxTouchPoints>0 OR pointer:coarse) AND width<=1024px)",
+    "employeeCardLayout": {
+      "default": "Two equal grid columns, with flex-column card contents aligned to the top. Nonshrinking equal-width portraits and immediately following title starts align across each row despite differing text lengths; text has no fixed reserved height.",
+      "shortLandscape": "At width>=540px and height<=500px inside the mobile UI, cards use a horizontal 80px portrait beside top-aligned information, 18px names and the existing two-column grid."
+    },
+    "shortLandscapeLayout": {
+      "condition": "(min-width: 540px) and (max-height: 500px), scoped to the mobile UI",
+      "chrome": "10px top and 85px bottom page padding; header and refresh help share the first row beside a 140px filter button column. Help truncates with ellipsis. Expanded filters span the row with side-by-side fields; page headings are 23px. Navigation uses inline icon/label pairs and minimum 44px targets, retaining the bottom safe area.",
+      "filters": "Initially collapsed controlled button with aria-expanded and aria-controls; hidden field group leaves keyboard navigation. Applied project/search values add a dot and an accessible applied-state label. Outside this media condition fields are always expanded and the toggle is hidden, including narrow keyboard-shortened portrait viewports.",
+      "timing": "Initial matchMedia read, direct media change updates, and effect-start resynchronization after React Activity reactivation; no debounce or timed chevron transition.",
+      "preservation": "Rotation, collapsing and responsive reactivation retain project/search values, selected session and tab. The explicit filter open choice stays in component state."
+    },
     "recovery": {
       "scope": "Parent-owned scene latch; explicit retry clears failure and increments attempt.",
       "loadingDeadlines": "10000ms connection startup through first SSE snapshot, scene image load, architecture metadata, employee picture load. Decode follows load and is not separately timed.",

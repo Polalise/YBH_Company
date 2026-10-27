@@ -1,4 +1,10 @@
 import {useEffect,useState} from 'react';
+export function useSmallLandscape(){
+ const query='(min-width: 540px) and (max-height: 500px)';
+ const [landscape,setLandscape]=useState(()=>matchMedia(query).matches);
+ useEffect(()=>{const media=matchMedia(query),change=()=>setLandscape(media.matches);change();media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
+ return landscape;
+}
 export type SceneRecovery={attempt:number;failure:string;fail:(message:string)=>void;retry:()=>void};
 export function useSceneRecovery():SceneRecovery{
  const [attempt,setAttempt]=useState(0),[failure,setFailure]=useState('');
