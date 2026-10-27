@@ -1,4 +1,4 @@
-import { Activity,lazy,Suspense,useEffect,useState } from 'react';
+import { Activity,lazy,Suspense,useEffect,useRef,useState } from 'react';
 import { Activity as ActivityIcon,ArrowDownLeft,ArrowUpRight,Building2,ChevronRight,Clock3,Layers3,Link2,Radio,RefreshCw,Search,ShieldCheck,WifiOff,PanelRightClose,PanelRightOpen } from 'lucide-react';
 import type { Snapshot,Session,WorkDetail,Observation } from '../shared/contracts.ts';
 import { activityLabels,stageLabels,studioSeatLabels } from '../shared/contracts.ts';
@@ -13,6 +13,7 @@ import {useAppearances} from './office/use-appearances.ts';
 import {allSpecies,appearanceNames,type Species} from './office/appearance.ts';
 import {useMobileViewport,useSceneRecovery} from './mobile/use-mobile.ts';
 import type {MobileTab} from './mobile/state.ts';
+import {SnapshotOrder} from './snapshot-order.ts';
 const MobileOffice=lazy(()=>import('./mobile/MobileOffice.tsx'));
 const time=(value:string)=>new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(value));
 const date=(value:string)=>new Intl.DateTimeFormat('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -23,6 +24,7 @@ function WorkDetails({detail}:{detail:WorkDetail}){
   return <div className="work-details"><p>{detail.targets.length?detail.label.split(' · ')[0]:detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map(target=><li key={target.url||target.name}>{target.url?<a href={target.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}<small>{new URL(target.url).hostname}</small></a>:<span>{target.name}</span>}</li>)}</ul>}{detail.limited&&<small>확인된 대상 중 일부를 표시해요.</small>}</div>;
 }
 export function App(){
+  const snapshotOrder=useRef(new SnapshotOrder());
   const mobile=useMobileViewport();
   const [mobileVisited,setMobileVisited]=useState(mobile),[desktopVisited,setDesktopVisited]=useState(!mobile);
   useEffect(()=>{if(mobile)setMobileVisited(true);else setDesktopVisited(true);},[mobile]);
@@ -31,18 +33,20 @@ export function App(){
   const [view,setView]=useState<OfficeView>('all'),[data,setData]=useState<Snapshot|null>(null),[connection,setConnection]=useState<'connecting'|'connected'|'error'>('connecting'),[floor,setFloor]=useState('all'),[selected,setSelected]=useState<string|null>(null),[query,setQuery]=useState(''),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[inspector,setInspector]=useState(true),[retry,setRetry]=useState(0);
   useEffect(()=>{if(!mobile)return;const resume=()=>{if(!document.hidden)setRetry(n=>n+1);},restore=(event:PageTransitionEvent)=>{if(event.persisted)resume();};document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('pageshow',restore);return()=>{document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);window.removeEventListener('pageshow',restore);};},[mobile]);
   useEffect(()=>{
+    snapshotOrder.current.invalidate();
     let stopped=false,source:EventSource|undefined;
     const controller=new AbortController();
     const deadline=window.setTimeout(()=>{if(stopped)return;controller.abort();source?.close();setConnection('error');},10000);
     async function connect(){try{
+      const receipt=snapshotOrder.current.beginRefresh();
       const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
-      const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;setData(initial);
+      const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt))setData(initial);
       source=new EventSource(`/api/events?after=${initial.lastSeq}`);
-      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{setData(JSON.parse((event as MessageEvent).data));setConnection('connected');}catch{setConnection('error');}});
+      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{const next=JSON.parse((event as MessageEvent).data) as Snapshot;snapshotOrder.current.received();setData(next);setConnection('connected');}catch{setConnection('error');}});
       source.onerror=()=>{if(stopped)return;clearTimeout(deadline);setConnection('error');};
     }catch{clearTimeout(deadline);if(!stopped)setConnection('error');}}
     setConnection('connecting');void connect();
-    return()=>{stopped=true;clearTimeout(deadline);controller.abort();source?.close();};
+    return()=>{stopped=true;snapshotOrder.current.invalidate();clearTimeout(deadline);controller.abort();source?.close();};
   },[retry]);
   useEffect(()=>{const preference=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(preference.matches);preference.addEventListener('change',change);return()=>preference.removeEventListener('change',change);},[]);
   const appearances=useAppearances((data?.sessions||[]).map(s=>s.id),data!==null);
@@ -52,7 +56,7 @@ export function App(){
   const work=actor?workBySession.get(actor.id):undefined;
   const observing=connection==='connected'&&data?.observer.status==='watching';
   const visible=sceneSessions(sessions,actor?.id||null,view);
-  const refreshBoard=async()=>{const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');setData(await response.json());};
+  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next=await response.json() as Snapshot;if(snapshotOrder.current.acceptRefresh(receipt))setData(next);};
   const events=(data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||e.sessionId===actor.id)).slice(-35).reverse();
   const [detailRequest,setDetailRequest]=useState(0);
   const inspectSession=(id:string)=>{setSelected(id);setInspector(true);setDetailRequest(n=>n+1);};
