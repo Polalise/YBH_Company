@@ -118,7 +118,7 @@ The server room retains six reservations: two computer seats, two rack inspectio
 
 ## Elevation & Depth
 
-The raster rooms carry their own warm material shading. Individual furniture jobs, wall slices and actors share floor-depth ordering; each source raster stays indivisible for occlusion. Keep registered seat artwork lift separate from the ground point: selection rings stay on the floor and seated actors receive no extra actor shadow. Status anchors and hit regions follow the displayed actor. Preserve source pivots and readable silhouettes without claiming per-pixel contact, a physical rig or rear seated artwork. Surrounding panels retain the root system's restrained separators.
+The raster rooms carry their own warm material shading. Individual furniture jobs, wall slices and actors share floor-depth ordering; each source raster stays indivisible for occlusion. Keep registered seat artwork lift separate from the ground point: selection rings stay on the floor and seated actors receive no extra actor shadow. Status anchors and hit regions follow the displayed actor. Preserve source pivots and readable silhouettes without claiming per-pixel contact or a physical rig. Surrounding panels retain the root system's restrained separators.
 
 ## Shapes
 
