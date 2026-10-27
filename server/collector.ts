@@ -14,6 +14,12 @@ import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
+class SourceRoutingChanged extends Error {}
+const METADATA_RECOVERY='metadata';
+const canonicalTime=(value:unknown)=>{if(typeof value!=='string')return;const at=Date.parse(value);return Number.isFinite(at)?new Date(at).toISOString():undefined;};
+// Unknown metadata has a display hint, not an observed activity clock. A real
+// event may predate file mtime or an incorrect creation-time hint.
+const metadataOnly=(s:Session)=>s.phase==='unknown'&&!s.turnId&&!s.turnStartedAt&&s.lastOutcome===undefined&&!s.stage&&!Object.keys(s.activeTools).length&&(!s.projectionRecovery||s.projectionRecovery.source===METADATA_RECOVERY);
 const isWorkSession=(id:string)=>id.startsWith('work:');
 export const RECORD_FAILURE_LIMIT=5;
 // Log failure categories and positions, never record bodies or exception messages that may contain them.
@@ -25,7 +31,7 @@ export class Collector {
   // Replaceable in tests to simulate a failing Work step.
   workCatalog=readWorkCatalog;
   observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
-  private metadataCache=new Map<string,{identity:string;signature:string;size:number;candidate:Candidate}>();
+  private metadataCache=new Map<string,{identity:string;signature:string;header:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
   private discoveryError?:string;private retryError?:string;
@@ -36,9 +42,12 @@ export class Collector {
   // JSONL record, so a retried multi-event record cannot reduce its saved prefix twice.
   private projectionReplays=new Map<string,ProjectionReplay>();
   private sourceCounts=new Map<string,number>();
+  private sourceOwners=new Map<string,string>();
   private lastNotificationAt=0;
   private partialNotification=false;
+  private metadataRecoveryLogged=false;
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
+  private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
   constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
@@ -54,9 +63,11 @@ export class Collector {
     const cached=this.metadataCache.get(file);if(cached?.signature===signature)return cached.candidate;
     const window=await readJsonlWindow(f,0,Math.min(s.size,2*1024*1024)),head=window.text,nl=head.indexOf('\n');if(nl<0)return;
     const record=JSON.parse(head.slice(0,nl));if(record.type!=='session_meta'||typeof record.payload?.cwd!=='string'||typeof record.payload?.id!=='string')return;
-    const candidate:Candidate=cached?.identity===identity&&s.size>cached.size
+    const header=createHash('sha256').update(head.slice(0,nl)).digest('hex');
+    const createdAt=canonicalTime(record.payload.timestamp)||canonicalTime(record.timestamp);
+    const candidate:Candidate=cached?.identity===identity&&cached.header===header&&s.size>cached.size
       ?{...cached.candidate,meta:{...cached.candidate.meta},mtime:s.mtimeMs}
-      :{file,meta:{...record.payload},mtime:s.mtimeMs,cwdAt:Date.parse(record.payload.timestamp||record.timestamp)||0};
+      :{file,meta:{...record.payload,timestamp:createdAt},mtime:s.mtimeMs,cwdAt:Date.parse(createdAt||'')||0};
     // Only explicit folder metadata changes the mapping; file mtime is not activity.
     const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
       const at=Date.parse(r.timestamp);if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
@@ -66,7 +77,7 @@ export class Collector {
       const offset=Math.max(0,s.size-this.config.observer.maxInitialBytes),tail=await readJsonlWindow(f,offset,s.size-offset);
       tail.text.split('\n').forEach(consider);
     }
-    this.metadataCache.set(file,{identity,signature,size:s.size,candidate});return candidate;
+    this.metadataCache.set(file,{identity,signature,header,size:s.size,candidate});return candidate;
   }catch{this.observer.parseErrors++;}finally{await f.close();}}
   async discover(){await this.registry.refresh();const candidates:Candidate[]=[];const errors:string[]=[];
     const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')errors.push('Codex 기록 접근 실패');return [] as string[];});
@@ -78,13 +89,21 @@ export class Collector {
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>(),sourceCounts=new Map<string,number>();
     for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
       const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const quota=`${project?.id}:${c.meta.provider||'codex'}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
+      const timeHint=canonicalTime(c.meta.timestamp)||new Date(c.mtime).toISOString(),saved=this.sessions.get(id);
+      if(saved){const knownTime=canonicalTime(saved.lastEventAt);if(!knownTime||knownTime!==saved.lastEventAt){
+        const repaired:Session=knownTime?{...saved,lastEventAt:knownTime}:{...saved,lastEventAt:timeHint,phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,summary:'기록 시각 재확인 · 현재 실행 여부 미확인'};
+        this.store.save(repaired);this.sessions.set(id,repaired);
+      }}
       if(!this.sessions.has(id)){const sub=c.meta.source?.subagent?.thread_spawn||c.meta.source?.subagent||c.meta.thread_source?.subagent?.thread_spawn;const parent=sub?.parent_thread_id||c.meta.parent_thread_id;
-        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:String(c.meta.cli_version||'미제공'),phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:c.meta.timestamp||new Date(c.mtime).toISOString(),lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.sessions.set(id,initial);this.store.save(initial);}
+        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:String(c.meta.cli_version||'미제공'),phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.sessions.set(id,initial);this.store.save(initial);}
       const previous=this.sessions.get(id)!;const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.sessions.set(id,updated);this.store.save(updated);}
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
+      const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);
       if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,async(record,offset,generation,historical,endOffset)=>{
         const live=this.sessions.get(id)!;let replay=this.projectionReplays.get(source.file);
+        const header=record as {type?:unknown;payload?:{id?:unknown;provider?:unknown}}|null;
+        if(offset===0&&provider!=='claude'&&(header?.type!=='session_meta'||typeof header.payload?.id!=='string'||header.payload.id!==id||(header.payload.provider==='claude'?'claude':'codex')!==provider)){this.metadataCache.delete(source.file);throw new SourceRoutingChanged();}
         if(!replay&&live.projectionRecovery?.source===sourceKey){replay={state:{...live,lastEventAt:'1970-01-01T00:00:00.000Z',phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined},published:live,offset:-1,keys:new Set(),hasActivity:false};this.projectionReplays.set(source.file,replay);}
         if(replay){
           if(replay.offset!==offset){replay.offset=offset;replay.keys.clear();}
@@ -101,6 +120,12 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>e.kind!=='agent.progress')){
+          // Keep a durable group marker until every source's initial window is
+          // consumed. Resumed files must all rebuild cached duplicate evidence.
+          const marked={...live,projectionRecovery:{source:METADATA_RECOVERY,untilOffset:0,untilAt:live.lastEventAt}};
+          this.store.save(marked);this.sessions.set(id,marked);
+        }
         let eventSliceAt=performance.now();
         for(const event of events){
         // Claude can expand one physical record into many events. Yield only
@@ -111,9 +136,10 @@ export class Collector {
         const current=replay&&event.kind!=='agent.progress'?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        let next:Session;try{next=reduce(current,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
+        const activityClock=event.kind!=='agent.progress'&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
+        let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        try{if(this.store.append(event,next,!!replay)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
+        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
           if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
           const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
@@ -129,18 +155,24 @@ export class Collector {
         if(replay&&pending?.source===sourceKey&&(endOffset>=pending.untilOffset||Date.parse(replay.state.lastEventAt)>Date.parse(pending.untilAt))){
           const restored={...(replay.hasActivity?replay.state:this.sessions.get(id)!),projectionRecovery:undefined};this.store.save(restored);this.sessions.set(id,restored);this.projectionReplays.delete(source.file);
         }
-      },()=>this.observer.parseErrors++,()=>{const s=this.sessions.get(id)!,shared=(this.sourceCounts.get(id)||1)>1;
+      },()=>this.observer.parseErrors++,async()=>{
+        let unconfirmed=false;
+        if(provider!=='claude'){this.metadataCache.delete(source.file);const updated=await this.metadata(source.file);unconfirmed=!updated;if(updated&&(updated.meta.id!==id||(updated.meta.provider==='claude'?'claude':'codex')!==provider))throw new SourceRoutingChanged();}
+        const s=this.sessions.get(id)!,shared=(this.sourceCounts.get(id)||1)>1;
         // One old resumed segment must not erase the combined state from the
         // session's other sources. Its replays still obey the current clock.
         const previous=s.projectionRecovery?.source===sourceKey?s.projectionRecovery:undefined;
         const recovery={source:sourceKey,untilOffset:Math.max(previous?.untilOffset||0,this.tailers.get(source.file)!.offset),untilAt:previous?.untilAt||s.lastEventAt};
         const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery};this.store.save(next);this.sessions.set(id,next);
+        // An empty, incomplete or malformed header cannot authorize more work
+        // for the previous owner. Keep recovery durable, then rediscover it.
+        if(unconfirmed)throw new SourceRoutingChanged();
         // This clock is transient; no synthetic event or timestamp is stored.
         this.projectionReplays.set(source.file,{state:shared?next:{...next,lastEventAt:'1970-01-01T00:00:00.000Z'},published:next,offset:-1,keys:new Set(),hasActivity:shared});this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);},()=>this.notify()));
       }
     }
     await this.mergeWork(selected);
-    this.selected=selected;this.sourceCounts=sourceCounts;for(const [file]of this.tailers)if(!selectedFiles.has(file)){this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}this.observer.files=this.tailers.size;
+    this.selected=selected;this.sourceCounts=sourceCounts;for(const [file]of this.tailers)if(!selectedFiles.has(file))this.forgetSource(file);this.observer.files=this.tailers.size;
   }
   // Last successful Work rows stay in memory through a read failure; a successful empty result really removes them.
   // Scope changes invalidate retained rows immediately, so a disabled/remapped project never shows old titles.
@@ -174,13 +206,24 @@ export class Collector {
   private async cycle(){this.lastNotificationAt=performance.now();this.retryError=undefined;this.syncError();try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
       let retry:string|undefined;
       for(const [file,tailer]of this.tailers){try{await tailer.poll();this.retryLogged.delete(file);}catch(error){
+        if(error instanceof RecordHandlerError&&error.cause instanceof SourceRoutingChanged){this.forgetSource(file);this.discovery=0;this.discoveryError='기록 파일의 세션 연결이 바뀌었습니다. 다음 탐색에서 다시 연결합니다.';this.syncError();this.observer.status='error';continue;}
         // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
         if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';
           this.retryError=retry;this.syncError();this.observer.status='error';
           if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,failureInfo(error.cause));}
           continue;}
-        this.tailers.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';this.syncError();this.observer.status='error';
+        this.forgetSource(file);this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';this.syncError();this.observer.status='error';
       }finally{this.notify();}}
+      if(!retry&&!this.discoveryError&&[...this.tailers.values()].every(t=>t.initialReadComplete)){
+        let failed=false,sliceAt=performance.now();
+        for(const [id,s]of this.sessions){if(!this.selected.has(id)||s.projectionRecovery?.source!==METADATA_RECOVERY)continue;
+          if(performance.now()-sliceAt>=12){await yieldToIO();this.notify();sliceAt=performance.now();}
+          try{const restored={...s,projectionRecovery:undefined};this.store.save(restored);this.sessions.set(id,restored);
+            for(const [file,replay]of this.projectionReplays)if(replay.state.id===id&&replay.state.projectionRecovery?.source===METADATA_RECOVERY)this.projectionReplays.delete(file);
+          }catch(error){failed=true;retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';this.retryError=retry;this.syncError();this.observer.status='error';if(!this.metadataRecoveryLogged)console.error('[office] metadata recovery retry',failureInfo(error));this.metadataRecoveryLogged=true;}
+        }
+        if(!failed)this.metadataRecoveryLogged=false;
+      }
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
     }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.notify(true);}}

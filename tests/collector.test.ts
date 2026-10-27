@@ -23,6 +23,95 @@ async function stabilityFixture(t:TestContext){
   return {root,home,checkout,file,store,collector,config,row,meta};
 }
 
+test('a header invalidated after discovery cannot deliver a zero-offset work record to the cached owner',async t=>{
+  const {root,home,file,row,meta,config,store,collector:previous}=await stabilityFixture(t);await previous.stop();const original=store.after(0),collector=new Collector(config,store,()=>{},home,path.join(root,'claude')),discover=collector.discover.bind(collector);let replace=true;
+  t.mock.method(collector,'discover',async()=>{await discover();if(replace){replace=false;await writeFile(file,row('task_started',2));}});
+  try{await collector.poll();assert.deepEqual(store.after(0),original);assert.equal(collector.snapshot().observer.status,'error');await collector.poll();assert.deepEqual(collector.snapshot().sessions,[]);assert.deepEqual(store.after(0),original);
+    await writeFile(file,meta.replace('"id":"s"','"id":"new"')+row('task_started',3));await collector.discover();await collector.poll();assert.equal(collector.snapshot().sessions[0].id,'new');assert.equal(collector.snapshot().sessions[0].phase,'active');assert.equal(store.after(0).length,2);assert.equal(store.after(0)[1].sessionId,'new');
+  }finally{await collector.stop();}
+});
+
+for(const header of ['numeric-id','missing-id','event-only'])for(const recoveryId of ['s','new'])test(`an unowned replacement header cannot write work to the previous session (${header}, restore=${recoveryId})`,async t=>{
+  const {collector,store,file,row,meta,checkout}=await stabilityFixture(t);const original=store.after(0);
+  try{const invalid=header==='event-only'?row('task_started',2):JSON.stringify({type:'session_meta',payload:{id:header==='numeric-id'?123:undefined,cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}})+'\n';
+    await writeFile(file,invalid+row('task_started',3));await collector.poll();assert.deepEqual(store.after(0),original);assert.equal(collector.snapshot().observer.status,'error');assert.match(collector.snapshot().observer.error!,/세션 연결/);assert.equal(collector.sessions.get('s')?.phase,'unknown');await collector.poll();assert.deepEqual(store.after(0),original);assert.deepEqual(collector.snapshot().sessions,[]);
+    await writeFile(file,meta.replace('"id":"s"',`"id":"${recoveryId}"`)+row('task_started',4));await collector.discover();await collector.poll();assert.deepEqual(collector.snapshot().sessions.map(s=>s.id),[recoveryId]);assert.equal(collector.sessions.get(recoveryId)?.phase,'active');assert.equal(collector.sessions.get(recoveryId)?.lastEventAt,'2026-10-20T00:00:04.000Z');assert.equal(store.after(0).length,2);assert.deepEqual(store.after(0)[0],original[0]);assert.equal(store.after(0)[1].sessionId,recoveryId);
+  }finally{await collector.stop();}
+});
+
+for(const grows of [false,true])for(const sameEvent of [false,true])for(const discoverFirst of [false,true])test(`replacement session identity rebinds an existing source (grows=${grows}, identical event=${sameEvent}, discover first=${discoverFirst})`,async t=>{
+  const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const store=new Store(':memory:');
+  const content=(id:string,second:number)=>JSON.stringify({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',fixturePadding:'x'.repeat(400)}})+'\n'+row('task_started',second);
+  await writeFile(file,content('old',1));let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{await collector.poll();const old=store.after(0)[0];await writeFile(file,content('new',sameEvent?1:2)+(grows?JSON.stringify({type:'fixture_padding',payload:'x'.repeat(200)})+'\n':''));if(discoverFirst)await collector.discover();await collector.poll();
+    if(!discoverFirst){assert.deepEqual(store.after(0),[old]);assert.equal(collector.snapshot().observer.status,'error');assert.match(collector.snapshot().observer.error!,/세션 연결/);await collector.poll();}
+    const snapshot=collector.snapshot();assert.deepEqual(snapshot.sessions.map(s=>s.id),['new']);assert.equal(snapshot.sessions[0].phase,'active');assert.equal(snapshot.sessions[0].lastEventAt,`2026-10-20T00:00:0${sameEvent?1:2}.000Z`);assert.equal(store.after(0).length,2);assert.deepEqual(store.after(0).find(e=>e.sessionId==='old'),old);assert.equal(store.after(0).find(e=>e.sessionId==='new')?.kind,'turn.started');assert.equal(collector.observer.parseErrors,0);
+    const evidence=store.after(0);await collector.stop();collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();assert.equal(collector.snapshot().sessions[0].phase,'active');assert.deepEqual(store.after(0),evidence);
+  }finally{await collector.stop();store.close();}
+});
+
+test('root metadata time and malformed payload times cannot hide valid work or break snapshots',async t=>{
+  const {root,home,checkout,store,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const folder=path.join(home,'sessions');
+  const values=[undefined,null,123,'INVALID_TIME',{synthetic:true}];
+  for(const [i,timestamp]of values.entries()){const meta={type:'session_meta',timestamp:'2026-10-20T00:00:00Z',payload:{id:`clock-${i}`,cwd:checkout,timestamp}};
+    await writeFile(path.join(folder,`rollout-clock-${i}.jsonl`),JSON.stringify(meta)+'\n'+row('task_started',1)+row('task_complete',2));}
+  await writeFile(path.join(folder,'rollout-meta-only.jsonl'),JSON.stringify({type:'session_meta',timestamp:'2026-10-20T00:00:00Z',payload:{id:'meta-only',cwd:checkout,timestamp:{synthetic:true}}})+'\n');
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();
+    for(let i=0;i<values.length;i++){const s=collector.sessions.get(`clock-${i}`)!;assert.equal(s.phase,'returned',`payload time ${i}`);assert.equal(s.lastEventAt,'2026-10-20T00:00:02.000Z');assert.equal(s.projectionRecovery,undefined);}
+    const snapshot=collector.snapshot();assert.ok(snapshot.sessions.every(s=>typeof s.lastEventAt==='string'&&Number.isFinite(Date.parse(s.lastEventAt))));assert.equal(collector.sessions.get('meta-only')?.lastEventAt,'2026-10-20T00:00:00.000Z');assert.equal(collector.sessions.get('meta-only')?.phase,'unknown');
+  }finally{await collector.stop();}
+});
+
+test('invalid restored metadata clocks become unknown without fabricated tools or events',async t=>{
+  const {root,home,checkout,store,config,collector:previous}=await stabilityFixture(t);await previous.stop();const healthy=store.sessions()[0],count=store.after(0).length;
+  const invalidTimes=[{synthetic:true},undefined,null,123,'INVALID_TIME'];
+  for(const [i,lastEventAt]of invalidTimes.entries()){const id=`invalid-cache-${i}`;
+    store.save({...healthy,id,phase:'active',lastEventAt:lastEventAt as unknown as string,activeTools:{stale:'editing'},turnId:'stale',turnStartedAt:healthy.lastEventAt});
+    await writeFile(path.join(home,'sessions',`rollout-cache-${i}.jsonl`),JSON.stringify({type:'session_meta',timestamp:'2026-10-20T00:00:00Z',payload:{id,cwd:checkout,timestamp:'INVALID_TIME'}})+'\n');
+  }
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();for(const [i]of invalidTimes.entries()){const repaired=collector.snapshot().sessions.find(s=>s.id===`invalid-cache-${i}`)!;
+    assert.equal(repaired.phase,'unknown');assert.deepEqual(repaired.activeTools,{});assert.equal(repaired.turnId,undefined);assert.equal(repaired.lastEventAt,'2026-10-20T00:00:00.000Z');assert.equal(store.after(0).length,count);assert.notEqual(repaired.lastEventAt,'1970-01-01T00:00:00.000Z');
+  }}finally{await collector.stop();}
+});
+
+test('metadata-only cached projections rebuild across bounded reads and restart without changing event provenance',async t=>{
+  const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();config.observer.maxInitialBytes=8*1024*1024;
+  const meta=JSON.stringify({type:'session_meta',payload:{id:'s',cwd:checkout}})+'\n',padding=JSON.stringify({type:'fixture_padding',payload:'x'.repeat(2100000)})+'\n';await writeFile(file,meta+row('task_started',1)+padding+padding+row('task_complete',2));
+  const db=path.join(root,'clock.sqlite');let store=new Store(db),collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{await collector.poll();assert.ok(store.sessions()[0].projectionRecovery);assert.notEqual(store.sessions()[0].lastEventAt,'1970-01-01T00:00:00.000Z');await collector.poll();assert.equal(collector.sessions.get('s')?.phase,'returned');const evidence=store.after(0);
+    store.save({...store.sessions()[0],phase:'unknown',activity:'neutral',activeTools:{},lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,lastEventAt:new Date().toISOString()});await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+    await collector.poll();assert.ok(store.sessions()[0].projectionRecovery);await collector.stop();store.close();store=new Store(db);collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();await collector.poll();
+    assert.equal(collector.sessions.get('s')?.phase,'returned');assert.equal(store.sessions()[0].projectionRecovery,undefined);assert.equal(store.sessions()[0].lastEventAt,'2026-10-20T00:00:02.000Z');assert.deepEqual(store.after(0),evidence);
+  }finally{await collector.stop();store.close();}
+});
+
+test('metadata recovery combines duplicate resumed sources without regressing a newer clock',async t=>{
+  const {root,home,checkout,store,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const folder=path.join(home,'sessions');
+  for(const [id,start,end]of [['multi-returned',1,2],['multi-newer',3,2]] as const){const meta=JSON.stringify({type:'session_meta',payload:{id,cwd:checkout}})+'\n',a=path.join(folder,`rollout-${id}-a.jsonl`),b=path.join(folder,`rollout-${id}-b.jsonl`);await writeFile(a,meta+row('task_started',start));await writeFile(b,meta+row('task_complete',end));await utimes(a,new Date('2026-10-21'),new Date('2026-10-21'));await utimes(b,new Date('2026-10-22'),new Date('2026-10-22'));}
+  let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();const evidence=store.after(0);for(const id of ['multi-returned','multi-newer'])store.save({...store.sessions().find(s=>s.id===id)!,phase:'unknown',activity:'neutral',activeTools:{},lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,lastEventAt:new Date().toISOString()});await collector.stop();collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();
+    assert.equal(collector.sessions.get('multi-returned')?.phase,'returned');assert.equal(collector.sessions.get('multi-newer')?.phase,'active');assert.equal(collector.sessions.get('multi-newer')?.lastEventAt,'2026-10-20T00:00:03.000Z');assert.ok(store.sessions().every(s=>!s.projectionRecovery));assert.deepEqual(store.after(0),evidence);
+  }finally{await collector.stop();}
+});
+
+test('a metadata recovery completion write retries without dropping its durable marker',async t=>{
+  t.mock.method(console,'error',()=>{});const {root,home,checkout,store,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();await writeFile(path.join(home,'sessions','rollout-clear.jsonl'),JSON.stringify({type:'session_meta',payload:{id:'clear-clock',cwd:checkout}})+'\n'+row('task_started',1)+row('task_complete',2));
+  const save=store.save.bind(store);let fails=true;t.mock.method(store,'save',(...args:Parameters<Store['save']>)=>{if(args[0].id==='clear-clock'&&args[0].phase==='returned'&&!args[0].projectionRecovery&&fails){fails=false;throw Object.assign(new Error('temporary lock'),{errcode:5});}return save(...args);});
+  const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.ok(collector.sessions.get('clear-clock')?.projectionRecovery);const seq=store.seq;await collector.poll();assert.equal(collector.snapshot().observer.status,'watching');assert.equal(collector.sessions.get('clear-clock')?.projectionRecovery,undefined);assert.equal(collector.sessions.get('clear-clock')?.phase,'returned');assert.equal(store.seq,seq);
+  }finally{await collector.stop();}
+});
+
+test('an in-place transcript rewrite with the same metadata header rebuilds state without duplicating its saved prefix',async t=>{
+  const {root,home,checkout,file,config,collector:previous,row}=await stabilityFixture(t);await previous.stop();const store=new Store(':memory:');
+  const meta=JSON.stringify({type:'session_meta',payload:{id:'rewrite',cwd:checkout,timestamp:'2026-10-20T00:00:00Z',fixturePadding:'x'.repeat(400)}})+'\n';
+  const command=(type:string,second:number)=>JSON.stringify({type:'event_msg',timestamp:new Date(Date.UTC(2026,9,20,0,0,second)).toISOString(),payload:{type,item:{type:'CommandExecution',id:'new-tool',command:'yarn test',exit_code:type==='item_completed'?0:undefined}}})+'\n';
+  await writeFile(file,meta+row('task_started',1)+row('task_complete',2));const collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
+  try{await collector.poll();assert.equal(collector.sessions.get('rewrite')?.phase,'returned');const prefix=store.after(0)[0];assert.equal(store.seq,2);
+    await writeFile(file,meta+row('task_started',1)+row('task_started',3)+command('item_started',4));await collector.poll();
+    const active=collector.sessions.get('rewrite')!;assert.equal(active.phase,'active');assert.deepEqual(active.activeTools,{'new-tool':'executing'});assert.equal(active.projectionRecovery,undefined);assert.equal(active.lastEventAt,'2026-10-20T00:00:04.000Z');assert.equal(store.after(0).length,4);assert.deepEqual(store.after(0).find(e=>e.key===prefix.key),prefix);assert.equal(collector.observer.parseErrors,0);
+    await appendFile(file,command('item_completed',5));await collector.poll();assert.deepEqual(collector.sessions.get('rewrite')?.activeTools,{});assert.equal(collector.sessions.get('rewrite')?.lastOutcome,'succeeded');assert.equal(store.after(0).length,5);
+  }finally{await collector.stop();store.close();}
+});
+
 test('a discovery failure clears the previous poll retry error and recovery consumes the pending record',async t=>{
   t.mock.method(console,'error',()=>{});const {collector,store,file,row,config}=await stabilityFixture(t);
   const failing=t.mock.method(store,'append',()=>{throw new Error('temporary failure');});
