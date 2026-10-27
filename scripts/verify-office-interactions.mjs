@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const out='docs/design/interactions',root='http://127.0.0.1:4399';
 await mkdir(out+'/rooms',{recursive:true});await mkdir(out+'/species',{recursive:true});
 const species=['cat','dog','bear','rabbit','fox','red-panda','deer','sheep','penguin','wolf','tiger','hamster','pig','hedgehog','otter','raccoon-dog'];
-const expected={reading:2,editing:2,input:1,planning:2,searching:1,executing:2,review:1,testing:2,meeting:2,production:1,lounge:2,quota:2};
+const expected={reading:2,editing:2,input:1,planning:4,searching:1,executing:2,review:1,testing:2,meeting:4,production:1,lounge:2,quota:4};
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];

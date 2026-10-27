@@ -21,11 +21,16 @@ export function fullAssetKeys(sessions:Session[],view:OfficeView,registry:Appear
  const species=new Set(sessions.map(s=>recordSpecies(s.id,registry)));
  for(const s of species)keys.push(fullKey(s,'idle-front'),fullKey(s,'idle-back'));
  for(const session of sessions){
-  const s=recordSpecies(session.id,registry),poses=connected?new Set(stationsFor(roomId(session)).filter(station=>station.seat).map(station=>contactPose(session,station))):new Set([seatedPose(session)]);
-  // Always retain a calm seated frame for tool gaps/disconnection without a
-  // transient standing fallback or eager loading of unrelated room actions.
-  if(connected&&poses.size)poses.add('sit');
-  for(const pose of poses){keys.push(fullKey(s,contactFrame(s,pose,0,false)));if(pose!=='sit')keys.push(fullKey(s,contactFrame(s,pose,400,true)));}
+  const s=recordSpecies(session.id,registry);
+  if(connected){
+   for(const station of stationsFor(roomId(session)).filter(station=>station.seat)){
+    const rear=['ne','nw'].includes(station.facing),pose=contactPose(session,station);
+    keys.push(fullKey(s,contactFrame(s,'sit',0,false,rear)),fullKey(s,contactFrame(s,pose,0,false,rear)));
+    if(!rear&&pose!=='sit')keys.push(fullKey(s,contactFrame(s,pose,400,true)));
+   }
+  }else{
+   const pose=seatedPose(session);keys.push(fullKey(s,contactFrame(s,pose,0,false)));if(pose!=='sit')keys.push(fullKey(s,contactFrame(s,pose,400,true)));
+  }
  }
 
  for(const s of moving.slice(0,2))for(const side of ['front','back'])for(let f=0;f<4;f++)keys.push(fullKey(s,`walk-${side}-${f}`));

@@ -1,0 +1,1690 @@
+{
+  "synthetic": true,
+  "base": "http://127.0.0.1:4404",
+  "capturedAt": "2026-10-27T15:48:14.122Z",
+  "rooms": [
+    {
+      "id": "reading",
+      "name": "자료실",
+      "seated": 2,
+      "actors": [
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "shelf",
+          "stationLabel": "자료 찾기",
+          "interaction": "inspect",
+          "ground": {
+            "x": 1.4,
+            "y": 4.1
+          },
+          "anchor": {
+            "x": 390.7581494475124,
+            "y": 239.6457765667575
+          },
+          "rect": {
+            "x": 376.8106017635887,
+            "y": 194.43119891008175,
+            "width": 26.97547683923706,
+            "height": 45.67438692098093
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "read-1",
+          "stationLabel": "자료 확인",
+          "interaction": "read",
+          "ground": {
+            "x": 3.9499999999999997,
+            "y": 2.8000000000000003
+          },
+          "anchor": {
+            "x": 521.5822594905894,
+            "y": 236.70299727520435
+          },
+          "rect": {
+            "x": 506.4085537685186,
+            "y": 196.69959128065395,
+            "width": 30.34741144414169,
+            "height": 40.00340599455041
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 6,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 659.2024271982419,
+            "y": 265.14986376021795
+          },
+          "rect": {
+            "x": 643.4156424570975,
+            "y": 225.7595367847411,
+            "width": 34.485694822888284,
+            "height": 39.85013623978202
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "read-2",
+          "stationLabel": "자료 확인",
+          "interaction": "read",
+          "ground": {
+            "x": 6.25,
+            "y": 5.199999999999999
+          },
+          "anchor": {
+            "x": 518.1842306583018,
+            "y": 328.9100817438692
+          },
+          "rect": {
+            "x": 503.0105249362309,
+            "y": 277.7179836512262,
+            "width": 30.34741144414169,
+            "height": 51.19209809264306
+          }
+        }
+      ]
+    },
+    {
+      "id": "editing",
+      "name": "개발실",
+      "seated": 2,
+      "actors": [
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 4.2,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 596.4119173431603,
+            "y": 239.11174785100286
+          },
+          "rect": {
+            "x": 579.8109144778308,
+            "y": 197.68982808022923,
+            "width": 36.26432664756447,
+            "height": 41.90544412607449
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "dev-1",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "type",
+          "ground": {
+            "x": 3.0500000000000003,
+            "y": 2.9
+          },
+          "anchor": {
+            "x": 480.28014399900064,
+            "y": 227.7650429799427
+          },
+          "rect": {
+            "x": 464.32384027407227,
+            "y": 185.69842406876793,
+            "width": 31.91260744985673,
+            "height": 42.06661891117478
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-2",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 5.7,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 650.0111973481571,
+            "y": 270.0573065902579
+          },
+          "rect": {
+            "x": 637.4395641103348,
+            "y": 222.1883954154728,
+            "width": 29.817335243553007,
+            "height": 48.352435530085955
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "dev-2",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "type",
+          "ground": {
+            "x": 6.25,
+            "y": 4.6
+          },
+          "anchor": {
+            "x": 533.8794240039974,
+            "y": 328.85386819484233
+          },
+          "rect": {
+            "x": 517.923120279069,
+            "y": 275.0214899713466,
+            "width": 31.91260744985673,
+            "height": 53.832378223495695
+          }
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "name": "사용자 자리",
+      "seated": 1,
+      "actors": [
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "board-check",
+          "stationLabel": "요청·선택 확인",
+          "interaction": "inspect",
+          "ground": {
+            "x": 2,
+            "y": 2.25
+          },
+          "anchor": {
+            "x": 478.0250652940738,
+            "y": 230.1426872770511
+          },
+          "rect": {
+            "x": 464.4809214177361,
+            "y": 174.79563020214027,
+            "width": 28.760404280618307,
+            "height": 55.84869203329369
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.5,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 587.3852292440231,
+            "y": 231.2128418549346
+          },
+          "rect": {
+            "x": 570.1624290062109,
+            "y": 188.23944708680142,
+            "width": 37.62262187871581,
+            "height": 43.47502972651605
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-2",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 5,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 642.992092269421,
+            "y": 263.31747919143874
+          },
+          "rect": {
+            "x": 629.9495833514662,
+            "y": 213.65561831153389,
+            "width": 30.93415576694411,
+            "height": 50.163495838287744
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "briefing",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "sit",
+          "ground": {
+            "x": 5.25,
+            "y": 4.1
+          },
+          "anchor": {
+            "x": 529.9248041177785,
+            "y": 307.1938168846611
+          },
+          "rect": {
+            "x": 513.3708504911435,
+            "y": 263.55157550535074,
+            "width": 33.107907253269914,
+            "height": 43.642241379310335
+          }
+        }
+      ]
+    },
+    {
+      "id": "planning",
+      "name": "회의실",
+      "seated": 4,
+      "actors": [
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true,
+          "station": "round-seat-1",
+          "stationLabel": "원탁 자리 1",
+          "interaction": "sit",
+          "ground": {
+            "x": 1.9,
+            "y": 3.45
+          },
+          "anchor": {
+            "x": 437.947961651322,
+            "y": 239.42711287577995
+          },
+          "rect": {
+            "x": 423.1117449752017,
+            "y": 198.2685762904141,
+            "width": 31.9058423142371,
+            "height": 41.637124220079414
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit",
+          "seated": true,
+          "station": "round-seat-2",
+          "stationLabel": "원탁 자리 2",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.25,
+            "y": 2.1
+          },
+          "anchor": {
+            "x": 533.4416306789425,
+            "y": 239.42711287577995
+          },
+          "rect": {
+            "x": 518.2863555796798,
+            "y": 186.62294384571754,
+            "width": 29.831962563811686,
+            "height": 53.28275666477595
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "round-seat-3",
+          "stationLabel": "원탁 자리 3",
+          "interaction": "sit",
+          "ground": {
+            "x": 4.6,
+            "y": 3.45
+          },
+          "anchor": {
+            "x": 533.4416306789424,
+            "y": 282.30856494611464
+          },
+          "rect": {
+            "x": 517.0101218871102,
+            "y": 236.52368122518442,
+            "width": 32.70348837209303,
+            "height": 45.78488372093024
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "round-seat-4",
+          "stationLabel": "원탁 자리 4",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.25,
+            "y": 4.800000000000001
+          },
+          "anchor": {
+            "x": 437.947961651322,
+            "y": 282.30856494611464
+          },
+          "rect": {
+            "x": 419.1235146859221,
+            "y": 242.1072036301759,
+            "width": 37.80842314237096,
+            "height": 40.20136131593874
+          }
+        }
+      ]
+    },
+    {
+      "id": "searching",
+      "name": "정보검색실",
+      "seated": 1,
+      "actors": [
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 2.75,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 559.5817977313242,
+            "y": 215.1605231866825
+          },
+          "rect": {
+            "x": 542.358997493512,
+            "y": 172.18712841854932,
+            "width": 37.62262187871581,
+            "height": 43.47502972651605
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-2",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 4.25,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 615.1886607567221,
+            "y": 247.26516052318664
+          },
+          "rect": {
+            "x": 602.1461518387673,
+            "y": 197.6032996432818,
+            "width": 30.93415576694411,
+            "height": 50.163495838287744
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "search",
+          "stationLabel": "키오스크 검색",
+          "interaction": "inspect",
+          "ground": {
+            "x": 2,
+            "y": 3.1
+          },
+          "anchor": {
+            "x": 446.5145095796816,
+            "y": 248.33531510107014
+          },
+          "rect": {
+            "x": 427.95401611951513,
+            "y": 202.519322235434,
+            "width": 31.937425683709865,
+            "height": 46.31762782401902
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "reference-read",
+          "stationLabel": "자료 확인",
+          "interaction": "read",
+          "ground": {
+            "x": 5.25,
+            "y": 5
+          },
+          "anchor": {
+            "x": 496.5606863025398,
+            "y": 328.5969084423306
+          },
+          "rect": {
+            "x": 480.00673267590486,
+            "y": 272.7482164090369,
+            "width": 33.107907253269914,
+            "height": 55.84869203329369
+          }
+        }
+      ]
+    },
+    {
+      "id": "executing",
+      "name": "서버실",
+      "seated": 2,
+      "actors": [
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "rack-1",
+          "stationLabel": "서버 랙 점검 1",
+          "interaction": "inspect",
+          "ground": {
+            "x": 2,
+            "y": 2
+          },
+          "anchor": {
+            "x": 479.55593068937185,
+            "y": 204.16885159937073
+          },
+          "rect": {
+            "x": 466.1349815546052,
+            "y": 160.6613791295228,
+            "width": 25.957000524383847,
+            "height": 43.94992134242265
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "rack-2",
+          "stationLabel": "서버 랙 점검 2",
+          "interaction": "inspect",
+          "ground": {
+            "x": 4.4,
+            "y": 2
+          },
+          "anchor": {
+            "x": 558.0295488193933,
+            "y": 249.4756161510225
+          },
+          "rect": {
+            "x": 541.2164916615537,
+            "y": 211.13004719454636,
+            "width": 33.18366544310435,
+            "height": 38.788017829050865
+          }
+        },
+        {
+          "id": "contact-4",
+          "species": "otter",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "bench",
+          "stationLabel": "정비 작업",
+          "interaction": "inspect",
+          "ground": {
+            "x": 1.85,
+            "y": 5
+          },
+          "anchor": {
+            "x": 376.5593068937186,
+            "y": 257.9706345044572
+          },
+          "rect": {
+            "x": 363.5808066315267,
+            "y": 219.03513371788145,
+            "width": 33.92108023072889,
+            "height": 39.23046670162559
+          }
+        },
+        {
+          "id": "contact-5",
+          "species": "penguin",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "console",
+          "stationLabel": "모니터링",
+          "interaction": "inspect",
+          "ground": {
+            "x": 4.25,
+            "y": 5
+          },
+          "anchor": {
+            "x": 455.0329250237401,
+            "y": 303.27739905610906
+          },
+          "rect": {
+            "x": 441.1695270163988,
+            "y": 265.5217619297326,
+            "width": 25.957000524383847,
+            "height": 38.05060304142632
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "computer-1",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "type",
+          "ground": {
+            "x": 6.85,
+            "y": 2.7
+          },
+          "anchor": {
+            "x": 615.249895372534,
+            "y": 280.6240167802831
+          },
+          "rect": {
+            "x": 600.649082577568,
+            "y": 242.13096486628206,
+            "width": 29.20162558993183,
+            "height": 38.49305191400105
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "computer-2",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "type",
+          "ground": {
+            "x": 6.85,
+            "y": 5.3999999999999995
+          },
+          "anchor": {
+            "x": 526.9670749762598,
+            "y": 331.5941269008914
+          },
+          "rect": {
+            "x": 512.3662621812939,
+            "y": 282.33481908757204,
+            "width": 29.20162558993183,
+            "height": 49.259307813319346
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "검사실",
+      "seated": 1,
+      "actors": [
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-2",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 2.55,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 553.5053572111733,
+            "y": 214.39854191980558
+          },
+          "rect": {
+            "x": 540.177592934138,
+            "y": 163.65051640340218,
+            "width": 31.610722964763067,
+            "height": 51.26063183475092
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.3,
+            "y": 2.3
+          },
+          "anchor": {
+            "x": 525.0938312060945,
+            "y": 263.60874848116646
+          },
+          "rect": {
+            "x": 507.4943476094967,
+            "y": 219.69547387606318,
+            "width": 38.44547387606319,
+            "height": 44.4258809234508
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "board-check",
+          "stationLabel": "검사 결과 확인",
+          "interaction": "inspect",
+          "ground": {
+            "x": 4.7,
+            "y": 2.15
+          },
+          "anchor": {
+            "x": 583.810984949924,
+            "y": 290.94775212636694
+          },
+          "rect": {
+            "x": 569.9706143545412,
+            "y": 234.39018833535843,
+            "width": 29.38942891859053,
+            "height": 57.07017010935602
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "review-desk",
+          "stationLabel": "자료 확인",
+          "interaction": "read",
+          "ground": {
+            "x": 3.25,
+            "y": 4.5
+          },
+          "anchor": {
+            "x": 439.85925319085817,
+            "y": 280.0121506682868
+          },
+          "rect": {
+            "x": 422.94324468539037,
+            "y": 235.41540097205348,
+            "width": 33.83201701093561,
+            "height": 44.5967496962333
+          }
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "실험실",
+      "seated": 2,
+      "actors": [
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "reproduce",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "type",
+          "ground": {
+            "x": 3.0500000000000003,
+            "y": 3.2
+          },
+          "anchor": {
+            "x": 472.4020574892279,
+            "y": 224.07809110629063
+          },
+          "rect": {
+            "x": 457.3024099838049,
+            "y": 184.26992950108456,
+            "width": 30.19929501084599,
+            "height": 39.808161605206074
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "rack-check",
+          "stationLabel": "테스트 랙 접근",
+          "interaction": "inspect",
+          "ground": {
+            "x": 1.9,
+            "y": 5
+          },
+          "anchor": {
+            "x": 372.649456749632,
+            "y": 266.0520607375271
+          },
+          "rect": {
+            "x": 355.2619838645995,
+            "y": 226.39642082429498,
+            "width": 34.31738069414317,
+            "height": 40.11320498915401
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "board-check",
+          "stationLabel": "테스트 결과 확인",
+          "interaction": "inspect",
+          "ground": {
+            "x": 5.6,
+            "y": 2.05
+          },
+          "anchor": {
+            "x": 597.5154889253312,
+            "y": 280.6941431670282
+          },
+          "rect": {
+            "x": 584.5511451075438,
+            "y": 235.70024403470714,
+            "width": 26.843817787418658,
+            "height": 45.45146420824295
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "run",
+          "stationLabel": "컴퓨터 작업",
+          "interaction": "type",
+          "ground": {
+            "x": 6.55,
+            "y": 5.199999999999999
+          },
+          "anchor": {
+            "x": 523.1237188822428,
+            "y": 331.45336225596526
+          },
+          "rect": {
+            "x": 508.0240713768198,
+            "y": 280.5111171366594,
+            "width": 30.19929501084599,
+            "height": 50.94224511930586
+          }
+        }
+      ]
+    },
+    {
+      "id": "meeting",
+      "name": "공동 미팅룸",
+      "seated": 4,
+      "actors": [
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true,
+          "station": "round-seat-1",
+          "stationLabel": "원탁 자리 1",
+          "interaction": "sit",
+          "ground": {
+            "x": 1.9499999999999997,
+            "y": 3.6
+          },
+          "anchor": {
+            "x": 436.63153868339657,
+            "y": 235.91825613079016
+          },
+          "rect": {
+            "x": 422.3774514899361,
+            "y": 196.3746594005449,
+            "width": 30.65395095367848,
+            "height": 40.00340599455041
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit",
+          "seated": true,
+          "station": "round-seat-2",
+          "stationLabel": "원탁 자리 2",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.3,
+            "y": 2.25
+          },
+          "anchor": {
+            "x": 528.378317155165,
+            "y": 235.91825613079016
+          },
+          "rect": {
+            "x": 513.8176904521677,
+            "y": 185.18596730245227,
+            "width": 28.661444141689376,
+            "height": 51.19209809264306
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "round-seat-3",
+          "stationLabel": "원탁 자리 3",
+          "interaction": "sit",
+          "ground": {
+            "x": 4.65,
+            "y": 3.6
+          },
+          "anchor": {
+            "x": 528.378317155165,
+            "y": 277.117166212534
+          },
+          "rect": {
+            "x": 512.5915324140205,
+            "y": 233.1287465940054,
+            "width": 31.42029972752044,
+            "height": 43.98841961852862
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "round-seat-4",
+          "stationLabel": "원탁 자리 4",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.3,
+            "y": 4.95
+          },
+          "anchor": {
+            "x": 436.63153868339657,
+            "y": 277.117166212534
+          },
+          "rect": {
+            "x": 418.54570762072626,
+            "y": 238.49318801089913,
+            "width": 36.324931880109,
+            "height": 38.623978201634884
+          }
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "name": "제작 스튜디오",
+      "seated": 1,
+      "actors": [
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 1.5499999999999998,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 509.2427820574838,
+            "y": 187.27325921591572
+          },
+          "rect": {
+            "x": 492.29207989247504,
+            "y": 144.97878876535984,
+            "width": 37.02823288472791,
+            "height": 42.78818022235225
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-2",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.05,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 563.9711282299352,
+            "y": 218.87068461088353
+          },
+          "rect": {
+            "x": 551.1346741632295,
+            "y": 169.9934172030427,
+            "width": 30.44543592744295,
+            "height": 49.370977179637215
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "board-check",
+          "stationLabel": "제작물 비교",
+          "interaction": "inspect",
+          "ground": {
+            "x": 5.1,
+            "y": 2.15
+          },
+          "anchor": {
+            "x": 589.5110231104125,
+            "y": 290.49151550614397
+          },
+          "rect": {
+            "x": 576.1808592719104,
+            "y": 236.0188706846109,
+            "width": 28.306026916325337,
+            "height": 54.966354593329434
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "design-desk",
+          "stationLabel": "펜 디스플레이 제작",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.5500000000000003,
+            "y": 4.6
+          },
+          "anchor": {
+            "x": 443.5687666505422,
+            "y": 277.8525453481568
+          },
+          "rect": {
+            "x": 427.27634418126195,
+            "y": 234.89979520187242,
+            "width": 32.584844938560565,
+            "height": 42.95275014628438
+          }
+        }
+      ]
+    },
+    {
+      "id": "lounge",
+      "name": "휴게실",
+      "seated": 2,
+      "actors": [
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "idle-front",
+          "seated": false,
+          "station": "standing-wait-3",
+          "stationLabel": "통로 밖 대기 자리",
+          "interaction": "sit",
+          "ground": {
+            "x": 1.5,
+            "y": 0.8
+          },
+          "anchor": {
+            "x": 519.8853439186904,
+            "y": 193.79246448424956
+          },
+          "rect": {
+            "x": 501.99235441899924,
+            "y": 149.14684990735023,
+            "width": 39.08662754786906,
+            "height": 45.166769610870915
+          }
+        },
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true,
+          "station": "lounge-1",
+          "stationLabel": "대화·대기 좌석 1",
+          "interaction": "sit",
+          "ground": {
+            "x": 1.85,
+            "y": 3.2
+          },
+          "anchor": {
+            "x": 443.60038431487123,
+            "y": 246.04694255713406
+          },
+          "rect": {
+            "x": 427.44457826175204,
+            "y": 201.22760963557755,
+            "width": 34.74366893143917,
+            "height": 45.34048795552811
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit",
+          "seated": true,
+          "station": "lounge-2",
+          "stationLabel": "대화·대기 좌석 2",
+          "interaction": "sit",
+          "ground": {
+            "x": 3.2,
+            "y": 1.85
+          },
+          "anchor": {
+            "x": 542.2509948742875,
+            "y": 246.04694255713406
+          },
+          "rect": {
+            "x": 525.7477521318539,
+            "y": 188.54617047560225,
+            "width": 32.48533045089562,
+            "height": 58.0219271155034
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "idle-back",
+          "seated": false,
+          "station": "coffee",
+          "stationLabel": "커피 이용",
+          "interaction": "inspect",
+          "ground": {
+            "x": 5.45,
+            "y": 2
+          },
+          "anchor": {
+            "x": 625.798271620555,
+            "y": 308.30759728227304
+          },
+          "rect": {
+            "x": 609.9899022567503,
+            "y": 257.06068560840026,
+            "width": 30.574428659666467,
+            "height": 51.768066707844355
+          }
+        }
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "충전실",
+      "seated": 4,
+      "actors": [
+        {
+          "id": "contact-0",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true,
+          "station": "round-seat-1",
+          "stationLabel": "대기 좌석 1",
+          "interaction": "sit",
+          "ground": {
+            "x": 1.2999999999999998,
+            "y": 2.6
+          },
+          "anchor": {
+            "x": 442.3494181489106,
+            "y": 233.19895968790638
+          },
+          "rect": {
+            "x": 425.3427536495608,
+            "y": 186.01918075422628,
+            "width": 36.57347204161248,
+            "height": 47.72838101430429
+          }
+        },
+        {
+          "id": "contact-1",
+          "species": "rabbit",
+          "pose": "sit",
+          "seated": true,
+          "station": "round-seat-2",
+          "stationLabel": "대기 좌석 2",
+          "interaction": "sit",
+          "ground": {
+            "x": 2.65,
+            "y": 1.25
+          },
+          "anchor": {
+            "x": 551.8132273138617,
+            "y": 233.19895968790638
+          },
+          "rect": {
+            "x": 534.4408280940958,
+            "y": 172.6698634590377,
+            "width": 34.19619635890767,
+            "height": 61.077698309492845
+          }
+        },
+        {
+          "id": "contact-2",
+          "species": "bear",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "round-seat-3",
+          "stationLabel": "대기 좌석 3",
+          "interaction": "sit",
+          "ground": {
+            "x": 4,
+            "y": 2.6
+          },
+          "anchor": {
+            "x": 551.8132273138617,
+            "y": 282.3537061118335
+          },
+          "rect": {
+            "x": 532.9778892124313,
+            "y": 229.8707737321196,
+            "width": 37.4878088426528,
+            "height": 52.48293237971391
+          }
+        },
+        {
+          "id": "contact-3",
+          "species": "dog",
+          "pose": "sit-back",
+          "seated": true,
+          "station": "round-seat-4",
+          "stationLabel": "대기 좌석 4",
+          "interaction": "sit",
+          "ground": {
+            "x": 2.65,
+            "y": 3.95
+          },
+          "anchor": {
+            "x": 442.3494181489106,
+            "y": 282.3537061118335
+          },
+          "rect": {
+            "x": 420.7710696443593,
+            "y": 236.2711313394018,
+            "width": 43.33956436931079,
+            "height": 46.08257477243173
+          }
+        }
+      ]
+    }
+  ],
+  "mobile": [
+    {
+      "room": "reading",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "editing",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "input",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "planning",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "searching",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "executing",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "review",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "testing",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "meeting",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "production",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "lounge",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "room": "quota",
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "species": [
+    {
+      "room": "editing",
+      "species": "cat",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "dog",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "bear",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "rabbit",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "fox",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "red-panda",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "deer",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "sheep",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "penguin",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "wolf",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "tiger",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "hamster",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "pig",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "hedgehog",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "otter",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "editing",
+      "species": "raccoon-dog",
+      "pose": "sit-back",
+      "station": "dev-1"
+    },
+    {
+      "room": "reading",
+      "species": "cat",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "dog",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "bear",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "rabbit",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "fox",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "red-panda",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "deer",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "sheep",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "penguin",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "wolf",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "tiger",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "hamster",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "pig",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "hedgehog",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "otter",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "reading",
+      "species": "raccoon-dog",
+      "pose": "sit-back",
+      "station": "read-1"
+    },
+    {
+      "room": "planning",
+      "species": "cat",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "dog",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "bear",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "rabbit",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "fox",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "red-panda",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "deer",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "sheep",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "penguin",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "wolf",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "tiger",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "hamster",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "pig",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "hedgehog",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "otter",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "planning",
+      "species": "raccoon-dog",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "cat",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "dog",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "bear",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "rabbit",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "fox",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "red-panda",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "deer",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "sheep",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "penguin",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "wolf",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "tiger",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "hamster",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "pig",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "hedgehog",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "otter",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    },
+    {
+      "room": "quota",
+      "species": "raccoon-dog",
+      "pose": "sit-back",
+      "station": "round-seat-3"
+    }
+  ],
+  "errors": []
+}

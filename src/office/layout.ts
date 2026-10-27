@@ -12,18 +12,17 @@ const stationCache=new Map<string,Station[]>();
 export function stationsFor(room:string):Station[]{
  const cached=stationCache.get(room);if(cached)return cached;
  const design=designFor(room);if(!design)return roomSlots(room).map((p,i)=>({...p,id:'place-'+i,label:'대기 자리',pose:'sit',facing:'se'}));
- // Only front-facing seated art exists. Rear table reservations remain at
- // their outer approaches, facing the table, rather than mirroring a front pose.
+ // Native rear seated art lets every authored chair retain its real direction.
  const result:Station[]=design.stations.slice(0,room==='executing'?6:4).map((s,i)=>{
   const goal=s.owner?s.approach:s.at,desk=design.items.find(i=>i.id===s.id),owner=design.items.find(i=>i.id===s.owner);
-  const seated=!!s.owner&&['se','sw'].includes(s.facing),use=seated?(s.pose==='read'?'read':s.pose==='type'&&!desk?.role.includes('제작')?'type':'sit'):'inspect';
-  return{...goal,id:s.id,label:!seated&&s.owner?'원탁 옆 대기':s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1:undefined};
+  const seated=!!s.owner,rear=['ne','nw'].includes(s.facing),use=seated?(s.pose==='read'?'read':s.pose==='type'&&!desk?.role.includes('제작')?'type':'sit'):'inspect';
+  return{...goal,id:s.id,label:s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?(rear?(owner?.depth??s.at.x+s.at.y)-.01:Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1):undefined};
  });
  // Preserve four reservations without inventing more furniture or workstations.
- for(let y=design.size[1]-.8;result.length<(room==='executing'?6:4)&&y>=.5;y-=.75)for(let x=.75;x<design.size[0]-.5&&result.length<4;x+=.75){
-  const at={x,y};if(!free(design,at)||result.some(s=>Math.hypot(s.x-x,s.y-y)<.85||s.seat&&Math.hypot(s.seat.x-x,s.seat.y-y)<.85))continue;
+ for(let y=.8;result.length<(room==='executing'?6:4)&&y<design.size[1]-.5;y+=.75)for(let x=design.size[0]-.75;x>.5&&result.length<4;x-=.75){
+  const at={x,y};if(!free(design,at)||Math.hypot(x-design.entry.x,y-design.entry.y)<1.5||result.some(s=>Math.hypot(s.x-x,s.y-y)<1.2||s.seat&&Math.hypot(s.seat.x-x,s.seat.y-y)<1.6))continue;
   try{route(design,at);}catch{continue;}
-  result.push({...at,id:'waiting-'+result.length,label:'대기 자리',pose:'sit',facing:'se'});
+  result.push({...at,id:'standing-wait-'+result.length,label:'통로 밖 대기 자리',pose:'sit',use:'sit',facing:y<design.size[1]/2?'sw':'nw'});
  }
  stationCache.set(room,result);return result;
 }

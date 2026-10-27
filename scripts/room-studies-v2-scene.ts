@@ -18,7 +18,7 @@ function polygon(ctx:CanvasRenderingContext2D,points:Point[],fill:string,stroke?
 export async function renderStudies(){
  const geometry=studies.map(inspectStudy);
  const existing=[...new Set(studies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/')))];
- const characterKeys=['cat','rabbit'].flatMap(species=>['idle-front','idle-back','sit','read-0','type-0'].map(p=>`characters/${species}/${p}-v3`));
+ const characterKeys=['cat','rabbit'].flatMap(species=>['idle-front','idle-back','sit','sit-back','read-0','type-0'].map(p=>`characters/${species}/${p}-v3`));
  const keys=[...existing,...characterKeys,'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1'];
  const batch=await new OfficeAssets(undefined,'/office-assets/full-v3').batch(keys,'2x');
  if(batch.errors.size)throw Error(JSON.stringify([...batch.errors]));
@@ -45,12 +45,12 @@ export async function renderStudies(){
   for(const item of r.items)jobs.push({depth:item.depth??item.x+item.y,draw:()=>drawItem(item)});
   const actors:{station:string;pose:string;facing:string;nativeFacing:string|undefined;flip:boolean;rect:{x:number;y:number;width:number;height:number}}[]=[];
   if(variant==='people')for(const [i,station]of r.stations.slice(0,2).entries()){
-   const species=i?'rabbit':'cat',rear=station.facing==='ne'||station.facing==='nw',pose=station.pose==='stand'?'idle-'+(rear?'back':'front'):station.pose==='sit'?'sit':station.pose+'-0';
+   const species=i?'rabbit':'cat',rear=station.facing==='ne'||station.facing==='nw',pose=station.pose==='stand'?'idle-'+(rear?'back':'front'):rear?'sit-back':station.pose==='sit'?'sit':station.pose+'-0';
    const key=`characters/${species}/${pose}-v3`,sprite=batch.sprites.get(key)!;
    // Seated actors are deliberately after their own tabletop/chair, matching
    // the live renderer. Rear-facing seated poses are not invented from fronts.
    const owner=r.items.find(item=>item.id===station.owner),desk=r.items.find(item=>item.id===station.id);
-   const depth=station.pose==='stand'?station.at.x+station.at.y:Math.max(station.at.x+station.at.y,desk?.depth??0,(owner?.depth??0))+.1;
+   const depth=station.pose==='stand'?station.at.x+station.at.y:rear?(owner?.depth??station.at.x+station.at.y)-.01:Math.max(station.at.x+station.at.y,desk?.depth??0,(owner?.depth??0))+.1;
    jobs.push({depth,draw:()=>{
     const at=p(station.at.x,station.at.y);at.x+=(station.dx??0)*unit;at.y+=(station.dy??0)*unit;
     const flip=['se','ne'].includes(station.facing)!==['se','ne'].includes(sprite.asset.nativeFacing??'se');const rect=drawSprite(ctx,sprite,at,unit,flip);actors.push({station:station.id,pose,facing:station.facing,nativeFacing:sprite.asset.nativeFacing,flip,rect});

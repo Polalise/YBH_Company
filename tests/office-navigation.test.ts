@@ -18,16 +18,16 @@ test('all room entries and reserved standing places have connected obstacle-free
   const wall=obstacles[0];assert.equal(findPath(start,{x:wall.x+.1,y:wall.y+.1}),null);
 });
 
-test('authored weighted routes preserve pre-optimization turns, exact goals and collision-free connectors',()=>{
+test('authored weighted routes retain deterministic turns, exact ergonomic approaches and collision-free connectors',()=>{
   const layout=layoutFor('all'),at=(id:string)=>{const room=layout.rooms.find(r=>r.id===id)!,station=stationsFor(id)[0];return{x:room.x+station.x,y:room.y+station.y};};
-  // Baselines captured on62fafae before changing the frontier. These assert
-  // observable route choices, including right-hand lane costs and tie order.
+  // Room-local approach coordinates changed in #104; corridor lane costs and
+  // frontier ordering did not. Pin the revised approach connectors as well.
   const cases:{from:string;to:string;points:number;turns:number[][]}[]=[
-    {from:'entry',to:'reading',points:51,turns:[[3.5,27.5],[1.5,27.5],[1.5,21.5],[1.8,21.4]]},
-    {from:'entry',to:'executing',points:235,turns:[[3.5,27.5],[7.5,27.5],[7.5,25.75],[8,25.75],[8,25.5],[9,25.5],[9,9],[29,9],[29,6.25],[30.25,6.25],[30.25,2.75],[32.75,2.75],[33,2.5]]},
-    {from:'entry',to:'production',points:145,turns:[[3.5,27.5],[7.5,27.5],[7.5,26.75],[30.25,26.75],[30.25,23.25],[30.75,23.25],[30.9,23.2]]},
-    {from:'editing',to:'reading',points:184,turns:[[30,18],[21.5,18],[21.5,18.25],[21.25,18.25],[21.25,20],[8,20],[8,25.75],[1.5,25.75],[1.5,21.5],[1.8,21.4]]},
-    {from:'searching',to:'planning',points:78,turns:[[.75,13.5],[.75,16.25],[-.5,16.25],[-.5,8.5],[.75,8.5],[.75,3.5],[1.09,3.45]]}
+    {from:'entry',to:'reading',points:56,turns:[[3.5,27.5],[1.5,27.5],[1.5,21.75],[3,21.75],[3.15,21.65]]},
+    {from:'entry',to:'executing',points:240,turns:[[3.5,27.5],[7.5,27.5],[7.5,25.75],[8,25.75],[8,25.5],[9,25.5],[9,9],[29,9],[29,6.25],[30.25,6.25],[30.25,2.75],[34.35,2.75]]},
+    {from:'entry',to:'production',points:149,turns:[[3.5,27.5],[7.5,27.5],[7.5,26.75],[30.25,26.75],[30.25,23.5],[32,23.5],[32.25,23.45]]},
+    {from:'editing',to:'reading',points:193,turns:[[31,13],[30,13],[30,18],[21.5,18],[21.5,18.25],[21.25,18.25],[21.25,20],[8,20],[8,25.75],[1.5,25.75],[1.5,21.75],[3,21.75],[3.15,21.65]]},
+    {from:'searching',to:'planning',points:80,turns:[[2,13.25],[.75,13.25],[.75,16.25],[-.5,16.25],[-.5,8.5],[.75,8.5],[.75,3.5],[1.09,3.45]]}
   ];
   for(const item of cases){const from=item.from==='entry'?layout.entry:at(item.from),to=at(item.to),route=findPath(from,to,[],layout)!;assert.ok(route);assert.equal(route.length,item.points);assert.deepEqual(route.at(-1),to);let previous=from;
     const turns=route.filter((point,i)=>{assert.ok(sceneClearSegment(layout,previous,point));const prior=previous;previous=point;const next=route[i+1];return !next||Math.abs((point.x-prior.x)*(next.y-point.y)-(point.y-prior.y)*(next.x-point.x))>1e-9;}).map(p=>[Math.round(p.x*1e8)/1e8,Math.round(p.y*1e8)/1e8]);assert.deepEqual(turns,item.turns,`${item.from}→${item.to}`);

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {rooms,entrance,doorOutside,wallsFor,tripTo,tripPosition,corridorClear,roomSegmentClear} from '../src/proposal/layout.ts';
 
-test('one connected proposal floor reaches all 38 workpoints through open doors without changing local furniture',()=>{
+test('one connected proposal floor reaches all 40 workpoints through open doors without changing local furniture',()=>{
  let points=0;
  for(const [i,r]of rooms.entries()){
   for(const other of rooms.slice(i+1)){const a=r.origin,b=other.origin;assert(!(a.x<b.x+other.size[0]&&a.x+r.size[0]>b.x&&a.y<b.y+other.size[1]&&a.y+r.size[1]>b.y),r.id+' overlaps '+other.id);}
@@ -13,7 +13,7 @@ test('one connected proposal floor reaches all 38 workpoints through open doors 
   }
   assert.equal(tripTo(r.id),tripTo(r.id),'immutable trip reused for camera renders');
  }
- assert.equal(points,38);
+ assert.equal(points,40);
 });
 test('closed walls reject arbitrary room crossings while the declared doorway admits a body-sized actor',()=>{
  const r=rooms.find(r=>r.id==='reading')!,h=r.size[1];

@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "selected": 27,
+  "selected": 28,
   "records": [
     {
       "id": "bear",
@@ -656,6 +656,51 @@
       ],
       "tool": "built-in image_gen",
       "transparent": true,
+      "selected": true
+    },
+    {
+      "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+      "sha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+      "tool": "built-in image_gen",
+      "prompt": "assets/design-source/room-ergonomics/seated-back-atlas.prompt.txt",
+      "references": [
+        {
+          "file": "public/office-assets/full-v3/characters/cat/idle-back@2x.png",
+          "sha256": "34bf1fc4091426c6d96520854e3442c55d2234c15fade30b5d88a40c8f019810"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/cat/sit@2x.png",
+          "sha256": "46033efb18eeed29ddf8f67916b63ecd38e1caffc38078a878541f0825103461"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/idle-back@2x.png",
+          "sha256": "ff6b6a7d33451bc9065dd0114d74d67f85043b23178a0e7b3b7ff439402c1c85"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/sit@2x.png",
+          "sha256": "fe49312502895a1c6ac47157a10e76e7a75629b5cf618f96a6926208028a5c30"
+        }
+      ],
+      "format": "four-by-four",
+      "species": [
+        "cat",
+        "dog",
+        "bear",
+        "rabbit",
+        "fox",
+        "red-panda",
+        "deer",
+        "sheep",
+        "penguin",
+        "wolf",
+        "tiger",
+        "hamster",
+        "pig",
+        "hedgehog",
+        "otter",
+        "raccoon-dog"
+      ],
+      "normalization": "Separate grid cells; alpha preserved; uniform resize to incumbent seated height; original retained",
       "selected": true
     }
   ]

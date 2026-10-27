@@ -68,7 +68,7 @@ components:
 
 **Creative North Star: "밝은 아이소메트릭 사무실 관찰기"**
 
-This scoped extension preserves the root workbench's calm blue-gray shell. Twelve rooms form the approved connected proposal layout with warm cream walls, oak floors, individual v2 raster furniture and small animal figures. The overview shares the proposal origins and dimensions; purpose views retain subset packing and focus relocates room origins while preserving local furniture. Live contact refinement adds a supported keyboard tray without moving approved desks or chairs. The Korean evidence interface retains its existing authority in the root DESIGN.md.
+This scoped extension preserves the root workbench's calm blue-gray shell. Twelve rooms form the approved connected proposal layout with warm cream walls, oak floors, individual raster furniture and small animal figures. The overview shares proposal origins and dimensions. Focus preserves local furniture. The #104 ergonomic revision centres twelve desk chairs on their long working edge, removes the detached keyboard tray, and adds native rear seated art for sixteen species. The Korean evidence interface retains its existing authority in the root DESIGN.md.
 
 The visible cast derives only from actual session records. A miniature is a spatial way to inspect those records; its appearance and animation do not supply evidence of attendance, execution, reasoning, or task completion.
 
@@ -77,7 +77,7 @@ The visible cast derives only from actual session records. A miniature is a spat
 - Shared 30-degree isometric projection and grounded sprite pivots.
 - Stable room identity and local geometry across view-specific floor plans.
 - Sixteen animal appearances with browser-local persistent session identity.
-- Supported front-chair seating, prop-based contact poses and bounded front/back activity cycles.
+- Native front/rear seated art, prop-based front activity poses and bounded walking cycles.
 - DOM captions and room guidance remain readable outside Canvas.
 - Explicit loading, degraded assets, and manual retry states.
 
@@ -114,7 +114,7 @@ The camera starts at fitted framing and supports (50–300%) relative zoom. Comp
 
 **The Selected Record Rule.** The server room shows at most six eligible actual session records; other rooms show at most four and combined views show at most twenty-four. Stable ID ordering and selected-record priority determine the visible cast. Omitted records remain in the roster, with a server overflow notice. Empty input stays empty.
 
-The server room retains six reservations: two computer seats, two rack inspection positions, one workbench position and one console position. Ordinary rooms retain four reservations and combined views at most twenty-four. All furnished native front-facing chair stations are supported, commonly two per ordinary furnished room; the round table has two front seats and two rear standing approaches. Extra reservations use reachable waiting positions without new furniture. Retain reservations across record reordering and release them when records disappear or change destination. Unknown activity belongs in the neutral corridor. Meeting, lounge and quota placement requires observed grounds; silence, disconnection, manual review links and assumed usage limits do not establish attendance.
+The server room retains six reservations: two computer seats, two rack inspection positions, one workbench and one console. Ordinary rooms retain four and combined views at most twenty-four. All authored chairs support their real front/rear direction; meeting/planning/quota rooms seat all four occupants. Spare standing reservations remain outside furniture and at least 1.5u from the room entry and 1.6u from seated centres. Retain reservations across record reordering and release them when records disappear or change destination. Unknown activity belongs in the neutral corridor. Meeting, lounge and quota placement still requires observed grounds; silence, disconnection, manual review links and assumed usage limits do not establish attendance.
 
 ## Elevation & Depth
 
@@ -136,7 +136,7 @@ Two native front/back pose families plus horizontal reflection cover the four is
 
 Position transitions use bounded A* paths around logical furniture and wall regions, through room openings and destination approaches. At most two simultaneous transitions animate; larger updates place actors directly at their final reserved positions. Reduced motion and disconnected observation also use final placement. Navigation uses conservative desk/rack/bookcase envelopes with body clearance and room-specific wall footprints, including the connected floor's doorway gaps. Wall footprints follow the approved proposal geometry. Every A* edge, off-grid starting connector, and rendered movement segment is checked. These two-dimensional envelopes are not per-pixel furniture silhouettes, and this policy does not establish completed crowd walking. Pose playback expresses eligible recorded activity; it does not prove actual hand movement, attendance, or successful execution.
 
-**The Prop Contact Rule.** Use every furnished chair supported by native front-facing seated art; rear reservations stay standing at their approaches. Read or type only at compatible visible props during eligible observed tool activity; tables, lounge seats and pen displays use calm sitting. Approach and exit interpolate for 280ms with smoothstep, holding navigation during chair exit; this is position interpolation and pose change, not anatomical sitting or bending.
+**The Prop Contact Rule.** Use every authored chair with its compatible native front/rear seated art. Front read/type poses require eligible observed tool activity and compatible props; tables, lounge seats and pen displays stay calm. Rear chairs use a single static working-height seated pose, without inventing rear reading, typing or stylus animation. Approach and exit interpolate for 280ms with smoothstep, holding navigation during chair exit; this is position interpolation and pose change, not anatomical sitting or bending.
 
 Calm sitting remains visible while reading/typing frames decode. Rear walking falls back to rear idle; fox calm sitting retains the static native type-0 frame because no dedicated sit PNG exists. Reduced motion and disconnected observation snap contact placement and stop activity cycling. Existing two-traveler limits and conservative path checks remain.
 
@@ -148,7 +148,7 @@ The connected floor adds thirteen normalized modules from assets/design-source/f
 
 Keep the last completed asset batch visible while replacement images decode, including observation changes and walking-pose requests. Show the initial loading notice only when no completed batch exists. Resize the canvas backing store only when its measured pixel dimensions actually change; an unchanged layout observation must not clear the scene through a redundant resize. These continuity rules preserve rendered artwork during updates without claiming every missing or failed image is available.
 
-All twelve rooms consume individual v2 furniture through the shared design renderer. Preserve fixed room, desk and chair origins. In the observer only, developer-desk keyboards use contactItems offsets (dx −1.3, dy −0.98) on a dimensioned side/pullout tray with metal supports, textured from the existing authored desk PNG. The independent keyboard PNG and character proportions remain unchanged; the isolated proposal uses original item transforms. No new generated raster ships. All rooms render healthy furniture without actor records; never introduce synthetic cast into live observation.
+All twelve rooms consume individual furniture through the shared design renderer. Preserve room origins, envelopes, walls and doorways. Desk chairs sit at the long open working edge with NE-facing native rear seated characters. Books, keyboards and pen displays remain on their supported tabletop; no runtime-only side tray or detached keyboard offsets. Authored and runtime furniture transforms match. Chair backrests paint after rear occupants while their heads remain above the backrest; artwork lift never moves the floor selection ring. Preserve the original rear seated atlas, prompt and export hashes. Rooms render their furniture without actor records; never introduce synthetic cast into live observation.
 
 ### Room Picker
 
