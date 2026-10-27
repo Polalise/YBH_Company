@@ -82,7 +82,7 @@ function build():Study[]{
  r=room('lounge','휴게실',[6,5.6],'독립 안락의자와 커피 구역만 남긴 대화 공간','안락의자 2 · 낮은 원탁 · 커피 코너');
  loungeSeat(r,'lounge-1',1.85,3.2,false,point(.95,3.2));loungeSeat(r,'lounge-2',3.2,1.85,true,point(3.2,.9));
  add(r,'coffee-table','floor/central-round-table-v3',3.2,3.2,'낮은 커피 테이블',{scale:.55,pivot:[511.5,600]});block(r,'coffee-table',2.55,2.55,1.3,1.3);
- add(r,'coffee-station','furniture/contact-coffee-v1',4.8,2,'낮은 커피 코너',{flip:true,depth:6.91});block(r,'coffee-counter',4.5,1.4,.6,1.2);
+ add(r,'coffee-station','furniture/contact-coffee-empty-v2',4.8,2,'낮은 커피 코너',{flip:true,depth:6.91});block(r,'coffee-counter',4.5,1.4,.6,1.2);
  r.stations.push({id:'coffee',label:'커피 이용',at:point(5.45,2),approach:point(5.45,2.7),pose:'stand',facing:'nw'});out.push(r);
  r=room('quota','충전실',[5.5,5.2],'네 명의 표시 정원에 맞춘 대기 좌석과 낮은 테이블','대기 좌석 4 · 낮은 테이블 · 업무 책상 없음');
  round(r,2.65,2.6,true);plant(r,4.8,.9);out.push(r);

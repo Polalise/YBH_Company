@@ -1,0 +1,46 @@
+[
+  {
+    "key": "furniture/contact-coffee-empty-v2",
+    "kind": "furniture",
+    "frame": [
+      1024,
+      1024
+    ],
+    "pivot": [
+      512,
+      896
+    ],
+    "bounds": {
+      "left": 422,
+      "top": 689,
+      "width": 180,
+      "height": 207
+    },
+    "source": "assets/design-source/action-cycles/coffee-empty.png",
+    "sourceSha256": "425650a885ec99b05c415c604e9d2d4d75b3e1808a1ce824e8828b87adb7dffe",
+    "normalized": "assets/design-exports/full-v3/action-coffee-empty.png",
+    "normalizedSha256": "e098195a0bdfde55131f9fbf28a29705c47619be0150b2d26ded258ce1633521",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/action-coffee-empty@1x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "b01a397e53d5a917d3bb8b9b45e767b0f4488656203d09005130099f0a5b2763"
+      },
+      {
+        "file": "public/office-assets/full-v3/action-coffee-empty@2x.png",
+        "width": 512,
+        "height": 512,
+        "pivot": [
+          256,
+          448
+        ],
+        "sha256": "b6f31d7fbba5e90ba97382770f8b1646eee35c68315579d9f9674cc1b22f3420"
+      }
+    ]
+  }
+]

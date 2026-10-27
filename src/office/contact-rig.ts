@@ -4,7 +4,7 @@ import type {Station} from './layout.ts';
 import type {Species} from './appearance.ts';
 import {designFor} from './design-furniture.ts';
 
-export type ContactAction='type'|'read'|'draw'|'board'|'shelf'|'rack'|'search'|'coffee';
+export type ContactAction='type'|'read'|'draw'|'board'|'shelf'|'rack'|'search'|'coffee'|'monitor';
 type Binding={item:string;point:[number,number];action:ContactAction};
 // Points measured on the native prop masters: keyboard keys, open page,
 // tablet glass, lower board writing area and reachable rack/counter controls.
@@ -18,8 +18,9 @@ export function contactBinding(room:string,station:Station):Binding|undefined{
  if(station.id==='board-check')return{item:'board',point:[690,970],action:'board'};
  if(station.id==='shelf')return{item:'shelf-2',point:[570,790],action:'shelf'};
  if(station.id==='search')return{item:'kiosk',point:[500,740],action:'search'};
- if(station.id==='coffee')return{item:'coffee-station',point:[488,749],action:'coffee'};
+ if(station.id==='coffee')return{item:'coffee-station',point:[473,735],action:'coffee'};
  if(station.id==='bench')return{item:'bench-prop',point:[530,830],action:'type'};
+ if(station.id==='console')return{item:'console-prop',point:[512,760],action:'monitor'};
  if(station.id.startsWith('rack'))return{item:station.id==='rack-check'?'test-rack':station.id,point:[580,820],action:'rack'};
 }
 export function spritePoint(sprite:Sprite,point:[number,number],at:Point,unit:number,flip=false):Point{

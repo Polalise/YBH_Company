@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "selected": 33,
+  "selected": 35,
   "records": [
     {
       "id": "bear",
@@ -657,6 +657,32 @@
       "tool": "built-in image_gen",
       "transparent": true,
       "selected": true
+    },
+    {
+      "source": "assets/design-source/action-cycles/body-atlas.png",
+      "sha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+      "prompt": "assets/design-source/action-cycles/body-atlas.prompt.txt",
+      "tool": "built-in image_gen",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-source/contact-poses/reach-atlas.png",
+          "sha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/action-cycles/coffee-empty.png",
+      "sha256": "425650a885ec99b05c415c604e9d2d4d75b3e1808a1ce824e8828b87adb7dffe",
+      "prompt": "assets/design-source/action-cycles/coffee-empty.prompt.txt",
+      "tool": "built-in image_gen",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-exports/full-v3/contact-coffee.png",
+          "sha256": "9f76f9eb5de89ca140624a352d78f5254837de25d2ee5f1aa76b096225702ba7"
+        }
+      ]
     },
     {
       "source": "assets/design-source/contact-poses/desk-atlas.png",

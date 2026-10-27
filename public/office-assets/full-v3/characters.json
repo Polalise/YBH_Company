@@ -19056,5 +19056,1157 @@
         "sha256": "0789d41df133915ca586754d90ffa015664314ae3de399a118db4b8b935f859d"
       }
     ]
+  },
+  {
+    "key": "characters/cat/work-body-v3",
+    "kind": "character",
+    "species": "cat",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 137,
+      "top": 179,
+      "width": 194,
+      "height": 269
+    },
+    "landmarks": {
+      "near": [
+        296.39285714285717,
+        344
+      ],
+      "far": [
+        220.71428571428572,
+        350
+      ],
+      "neck": [
+        248.57142857142858,
+        323.57142857142856
+      ],
+      "hand": [
+        306.39285714285717,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 79,
+      "top": 40,
+      "width": 209,
+      "height": 290,
+      "area": 38168
+    },
+    "normalized": "assets/design-exports/full-v3/characters/cat/work-body.png",
+    "normalizedSha256": "2e9be103eab250035502ebfdacfa79c28362432bd6e0a197fcde1e3cd93692e9",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/cat/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "f594870c2cfca9396ddd267032eef3d53ad95d3f494c44f625da002ded3d1464"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/cat/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "c96e985efb72583e28918c759b7a94a88de3b388272c7dee9dff4971085f7a61"
+      }
+    ]
+  },
+  {
+    "key": "characters/dog/work-body-v3",
+    "kind": "character",
+    "species": "dog",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 139,
+      "top": 193,
+      "width": 202,
+      "height": 255
+    },
+    "landmarks": {
+      "near": [
+        300.57142857142856,
+        344
+      ],
+      "far": [
+        220.71428571428572,
+        350
+      ],
+      "neck": [
+        248.57142857142858,
+        323.57142857142856
+      ],
+      "hand": [
+        310.57142857142856,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 381,
+      "top": 56,
+      "width": 218,
+      "height": 275,
+      "area": 37417
+    },
+    "normalized": "assets/design-exports/full-v3/characters/dog/work-body.png",
+    "normalizedSha256": "942cab5e4e283cef24962f2563147b4b9fe209c6180dfda625af1c6ab50240a1",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/dog/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "2e01be2c0edb68f477b4b7b2b8b8fa84241e8a1529006e39b9b5bc7f67e0a05f"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/dog/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "8da9402d99505d8d5635d1cb35926119cf545160664e70b0f35431c2cbf5605c"
+      }
+    ]
+  },
+  {
+    "key": "characters/bear/work-body-v3",
+    "kind": "character",
+    "species": "bear",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 164,
+      "top": 187,
+      "width": 168,
+      "height": 261
+    },
+    "landmarks": {
+      "near": [
+        299.716814159292,
+        344
+      ],
+      "far": [
+        221.02654867256638,
+        350
+      ],
+      "neck": [
+        248.63716814159292,
+        323.75221238938053
+      ],
+      "hand": [
+        309.716814159292,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 707,
+      "top": 49,
+      "width": 183,
+      "height": 284,
+      "area": 37059
+    },
+    "normalized": "assets/design-exports/full-v3/characters/bear/work-body.png",
+    "normalizedSha256": "0761df285a816b0027541611453131306c609d0bbf2764ee373a285290e2cc3f",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/bear/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "8fd7463fa08a6c434a74c7c53e3e4eee1f9f9785160341a2f241e3a2e5cdc8d5"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/bear/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "0b97d048a5c93092865d83661b21840c69d8afc055078a8c6504db49325817ed"
+      }
+    ]
+  },
+  {
+    "key": "characters/rabbit/work-body-v3",
+    "kind": "character",
+    "species": "rabbit",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 136,
+      "top": 141,
+      "width": 186,
+      "height": 307
+    },
+    "landmarks": {
+      "near": [
+        296.9259259259259,
+        344
+      ],
+      "far": [
+        219.40740740740742,
+        350
+      ],
+      "neck": [
+        248.2962962962963,
+        322.81481481481484
+      ],
+      "hand": [
+        306.9259259259259,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 990,
+      "top": 17,
+      "width": 193,
+      "height": 319,
+      "area": 36328
+    },
+    "normalized": "assets/design-exports/full-v3/characters/rabbit/work-body.png",
+    "normalizedSha256": "27ea6dc5b4ac91fb993f57d707766f7194a8a958289a3c394cd6751ed58b3268",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/rabbit/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "8c63f5303c69ceb52a57ae1668275b6c76f8dff10e9c04e23b0ce48680c6b894"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/rabbit/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "b2cd303eedf1b1555f55d8dd8323683a18f0dbf0fbb69db04cdbd598c572ee46"
+      }
+    ]
+  },
+  {
+    "key": "characters/fox/work-body-v3",
+    "kind": "character",
+    "species": "fox",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 128,
+      "top": 170,
+      "width": 217,
+      "height": 278
+    },
+    "landmarks": {
+      "near": [
+        308,
+        344
+      ],
+      "far": [
+        220.71428571428572,
+        350
+      ],
+      "neck": [
+        248.57142857142858,
+        323.57142857142856
+      ],
+      "hand": [
+        318,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 59,
+      "top": 342,
+      "width": 234,
+      "height": 299,
+      "area": 43243
+    },
+    "normalized": "assets/design-exports/full-v3/characters/fox/work-body.png",
+    "normalizedSha256": "d322961299758cf5bc1e0b5909d1ddb0dbdbb3c62915693e6ffa61ff9df69ae3",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/fox/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "541e64404babc4fbd7d98d816283275595b3783c3347a0cf782ce8168c570e3b"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/fox/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "3babd7cb9af86f25636a72edd8ca03e949d9da64ca0f1e92aef7426b2dddc3b7"
+      }
+    ]
+  },
+  {
+    "key": "characters/red-panda/work-body-v3",
+    "kind": "character",
+    "species": "red-panda",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 138,
+      "top": 183,
+      "width": 195,
+      "height": 265
+    },
+    "landmarks": {
+      "near": [
+        302.8,
+        344
+      ],
+      "far": [
+        220.07272727272726,
+        350
+      ],
+      "neck": [
+        248.43636363636364,
+        323.2
+      ],
+      "hand": [
+        312.8,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 394,
+      "top": 359,
+      "width": 206,
+      "height": 280,
+      "area": 41047
+    },
+    "normalized": "assets/design-exports/full-v3/characters/red-panda/work-body.png",
+    "normalizedSha256": "c80367ba90ba3e4a3a080b709fd98a25c60cea917c38b05a3e28e6b412c0745f",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/red-panda/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "e2c7ebb6f71070e8e9a228fa8d49a137a58e40a35492a9903b6a756b38085729"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/red-panda/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "6632295153b02ca6ccde6cd47a919cdb6ac24a2b784001558fe518c23aab63cc"
+      }
+    ]
+  },
+  {
+    "key": "characters/deer/work-body-v3",
+    "kind": "character",
+    "species": "deer",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 140,
+      "top": 160,
+      "width": 205,
+      "height": 288
+    },
+    "landmarks": {
+      "near": [
+        300.57142857142856,
+        344
+      ],
+      "far": [
+        220.71428571428572,
+        350
+      ],
+      "neck": [
+        248.57142857142858,
+        323.57142857142856
+      ],
+      "hand": [
+        310.57142857142856,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 689,
+      "top": 331,
+      "width": 221,
+      "height": 310,
+      "area": 38533
+    },
+    "normalized": "assets/design-exports/full-v3/characters/deer/work-body.png",
+    "normalizedSha256": "e5a9e4b332490f8455872caedb637165fd2573b9178e6e4b20c37bd37be4fdac",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/deer/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "095a53505f6c02adf4f225e3a934504905cde6454ecfa71f006a2cafe67676d3"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/deer/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "9737c61f11008abee6402115b8572d901ee910befa95545f985fe155da6e02bb"
+      }
+    ]
+  },
+  {
+    "key": "characters/sheep/work-body-v3",
+    "kind": "character",
+    "species": "sheep",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 115,
+      "top": 169,
+      "width": 227,
+      "height": 279
+    },
+    "landmarks": {
+      "near": [
+        292.3495145631068,
+        344
+      ],
+      "far": [
+        217.63106796116506,
+        350
+      ],
+      "neck": [
+        247.92233009708738,
+        321.7864077669903
+      ],
+      "hand": [
+        302.3495145631068,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 980,
+      "top": 366,
+      "width": 225,
+      "height": 276,
+      "area": 36780
+    },
+    "normalized": "assets/design-exports/full-v3/characters/sheep/work-body.png",
+    "normalizedSha256": "301c6f992b8a8bc92c897c117c032ed9fd2ec9c69161a0990414e052bc9464ac",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/sheep/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "c8db1dd164f7d93a33dafcf7d8a33bd1c0b1c51056fa331f0f801a3eaede0781"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/sheep/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "1dc12812b0ce12cc25161fa60bbc74152c2099a086f12c3aa6529ba87720eb77"
+      }
+    ]
+  },
+  {
+    "key": "characters/penguin/work-body-v3",
+    "kind": "character",
+    "species": "penguin",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 161,
+      "top": 197,
+      "width": 171,
+      "height": 251
+    },
+    "landmarks": {
+      "near": [
+        308,
+        344
+      ],
+      "far": [
+        218.7169811320755,
+        350
+      ],
+      "neck": [
+        248.1509433962264,
+        322.41509433962267
+      ],
+      "hand": [
+        318,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 100,
+      "top": 666,
+      "width": 174,
+      "height": 256,
+      "area": 32796
+    },
+    "normalized": "assets/design-exports/full-v3/characters/penguin/work-body.png",
+    "normalizedSha256": "0261e5f3e0b10f902eaefa0a23f6a74fe4d9271afa5d2d2bf467ecad9846e806",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/penguin/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "9c31b76ced8e2338345fedc5fe482e1ee139baea3a06c9f03f14925d1a6ed631"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/penguin/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "edc8e2b3a2f3a98c86cf6d685c522e6086707d8fec2682af6f83b17805fde54e"
+      }
+    ]
+  },
+  {
+    "key": "characters/wolf/work-body-v3",
+    "kind": "character",
+    "species": "wolf",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 143,
+      "top": 165,
+      "width": 204,
+      "height": 283
+    },
+    "landmarks": {
+      "near": [
+        313.3457943925234,
+        344
+      ],
+      "far": [
+        219.06542056074767,
+        350
+      ],
+      "neck": [
+        248.22429906542055,
+        322.61682242990656
+      ],
+      "hand": [
+        323.3457943925234,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 390,
+      "top": 635,
+      "width": 210,
+      "height": 291,
+      "area": 42007
+    },
+    "normalized": "assets/design-exports/full-v3/characters/wolf/work-body.png",
+    "normalizedSha256": "3fcc198ebaedba160801438477260d0bb1650de9bf151065dcde06040cea8abb",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/wolf/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "3778e7129de2e83862c81e0da9d13879c86007ce4af0cbb7da9b92cd1fa766c0"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/wolf/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "b08f3ea2a12d1bb8543970f3f34d3cf240a40864086fe1c690001df45bd09b4f"
+      }
+    ]
+  },
+  {
+    "key": "characters/tiger/work-body-v3",
+    "kind": "character",
+    "species": "tiger",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 136,
+      "top": 178,
+      "width": 203,
+      "height": 270
+    },
+    "landmarks": {
+      "near": [
+        306.1090909090909,
+        344
+      ],
+      "far": [
+        220.07272727272726,
+        350
+      ],
+      "neck": [
+        248.43636363636364,
+        323.2
+      ],
+      "hand": [
+        316.1090909090909,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 682,
+      "top": 643,
+      "width": 215,
+      "height": 286,
+      "area": 41472
+    },
+    "normalized": "assets/design-exports/full-v3/characters/tiger/work-body.png",
+    "normalizedSha256": "77b0167d8bc6722bc05a62bb93d13b2afe4f7ac31f894e942b614b887d51cb14",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/tiger/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "e5acfd5d0aeac5c192df4a81a4d48866ded5281d5bd14c6a794313994b943722"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/tiger/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "e19148a1dcb3d71f226b33b09e748c922bb401cdcef422512ae02febba3da481"
+      }
+    ]
+  },
+  {
+    "key": "characters/hamster/work-body-v3",
+    "kind": "character",
+    "species": "hamster",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 151,
+      "top": 171,
+      "width": 183,
+      "height": 277
+    },
+    "landmarks": {
+      "near": [
+        298.12,
+        344
+      ],
+      "far": [
+        216.48,
+        350
+      ],
+      "neck": [
+        247.68,
+        321.12
+      ],
+      "hand": [
+        308.12,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 1014,
+      "top": 661,
+      "width": 176,
+      "height": 266,
+      "area": 33455
+    },
+    "normalized": "assets/design-exports/full-v3/characters/hamster/work-body.png",
+    "normalizedSha256": "39d7f71e0cd19650694ed308fdf42f7782d8c46ed30f87d8f67bf23eeed2fb77",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/hamster/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "85423be67d4417f644cc6a5a981da1aa120e894abaa77c7f775e9bfb114a4658"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/hamster/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "6d2f848c7393be1d9b9873ecf1ceebb6da05b16fcf033adab6d6a9c66f550c12"
+      }
+    ]
+  },
+  {
+    "key": "characters/pig/work-body-v3",
+    "kind": "character",
+    "species": "pig",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 134,
+      "top": 184,
+      "width": 227,
+      "height": 264
+    },
+    "landmarks": {
+      "near": [
+        301.62264150943395,
+        344
+      ],
+      "far": [
+        218.7169811320755,
+        350
+      ],
+      "neck": [
+        248.1509433962264,
+        322.41509433962267
+      ],
+      "hand": [
+        311.62264150943395,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 86,
+      "top": 944,
+      "width": 231,
+      "height": 269,
+      "area": 38173
+    },
+    "normalized": "assets/design-exports/full-v3/characters/pig/work-body.png",
+    "normalizedSha256": "369c3f5cd693d13181a66df1bfd37239a3a38abb77285e9d689f25e742782ad3",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/pig/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "50ef1b94be76af7af816bd411b338b43c038dc65c6b13aa46a7e3b0e4f69179f"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/pig/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "798f7d3c33c1fce98fcb29efc13055e827070cb1279cc88e23b6b732ef784d1d"
+      }
+    ]
+  },
+  {
+    "key": "characters/hedgehog/work-body-v3",
+    "kind": "character",
+    "species": "hedgehog",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 128,
+      "top": 157,
+      "width": 205,
+      "height": 291
+    },
+    "landmarks": {
+      "near": [
+        294.2352941176471,
+        344
+      ],
+      "far": [
+        217.2549019607843,
+        350
+      ],
+      "neck": [
+        247.84313725490196,
+        321.5686274509804
+      ],
+      "hand": [
+        304.2352941176471,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 395,
+      "top": 929,
+      "width": 201,
+      "height": 285,
+      "area": 40332
+    },
+    "normalized": "assets/design-exports/full-v3/characters/hedgehog/work-body.png",
+    "normalizedSha256": "1b7fde50ee013410a4d3cdaf243ad0298ee319e42220432b37790b4a27af8af6",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/hedgehog/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "76c0cc0b9f814edffca9aff63840338f4cd05d60de37363545121d9030aac152"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/hedgehog/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "9575ca06173236a656842d9c5ca416c4edddcb819cbc9a4c82e93076eb0652fa"
+      }
+    ]
+  },
+  {
+    "key": "characters/otter/work-body-v3",
+    "kind": "character",
+    "species": "otter",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 151,
+      "top": 187,
+      "width": 209,
+      "height": 261
+    },
+    "landmarks": {
+      "near": [
+        333.2710280373832,
+        344
+      ],
+      "far": [
+        219.06542056074767,
+        350
+      ],
+      "neck": [
+        248.22429906542055,
+        322.61682242990656
+      ],
+      "hand": [
+        343.2710280373832,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 676,
+      "top": 945,
+      "width": 215,
+      "height": 269,
+      "area": 38108
+    },
+    "normalized": "assets/design-exports/full-v3/characters/otter/work-body.png",
+    "normalizedSha256": "03d609dbf49b393282882ae26f2fbaa1bfe40c3da82b4f2ad3ce9da56e7cab83",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/otter/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "4331d549cbbb67428b2ff8b8ba89e085bf0e1fd5b944eab89248db0757e7ebc5"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/otter/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "86ee37c80c0eb299e762131ea715cf06c41eb66be923262290b0f27bc7891cde"
+      }
+    ]
+  },
+  {
+    "key": "characters/raccoon-dog/work-body-v3",
+    "kind": "character",
+    "species": "raccoon-dog",
+    "pose": "work-body",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 135,
+      "top": 168,
+      "width": 231,
+      "height": 280
+    },
+    "landmarks": {
+      "near": [
+        304.5,
+        344
+      ],
+      "far": [
+        218,
+        350
+      ],
+      "neck": [
+        248,
+        322
+      ],
+      "hand": [
+        314.5,
+        416
+      ]
+    },
+    "source": "assets/design-source/action-cycles/body-atlas.png",
+    "sourceSha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+    "sourceComponent": {
+      "left": 984,
+      "top": 936,
+      "width": 231,
+      "height": 280,
+      "area": 42966
+    },
+    "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/work-body.png",
+    "normalizedSha256": "da12b430b0ccdbf9803b134298e1ed46c20862b21ab4315ee849229662e36a77",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/raccoon-dog/work-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "eaaa64f56598708e41b059d9d4bf0d88003ebd5960d22df1df4f3ff7a67b96d6"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/raccoon-dog/work-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "9c87d950267a0f567b9931c410acfe8157ff08912cf01af92543d6b5a9025b5c"
+      }
+    ]
   }
 ]

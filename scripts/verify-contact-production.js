@@ -5,7 +5,7 @@ async ownedPage=>{
  try{
   const response=await page.goto('http://127.0.0.1:4310');if(!response.ok())throw Error('Production HTTP '+response.status());
   const catalog=await(await page.request.get('http://127.0.0.1:4310/office-assets/full-v3/catalog.json')).json();
-  if(catalog.assets.length!==347||catalog.assets.filter(a=>a.pose==='desk-back').length!==16||catalog.assets.filter(a=>a.pose==='reach-back').length!==16)throw Error('Old production asset catalog');
+  if(catalog.assets.length!==364||catalog.assets.filter(a=>a.pose==='work-body').length!==16||catalog.assets.filter(a=>a.pose==='desk-back').length!==16)throw Error('Old production asset catalog');
   await page.getByRole('checkbox',{name:'움직임 줄이기'}).check();
   const canvas=page.locator('canvas.office-canvas'),focus=page.getByRole('combobox',{name:'확대할 방'});
   for(const room of ['reading','editing','planning','searching','executing','review','testing','meeting','production','lounge','quota','input']){

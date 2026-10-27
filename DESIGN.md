@@ -285,6 +285,8 @@ Manual forms remain inline on white surfaces. Inputs, selects, and resizable tex
 
 ### Isometric Office
 
+The #111 station-state revision in `docs/design/action-cycles/README.md` is authoritative for standing interactions: registered body layers, independently composed arms, viewing/operating cycles, prop reactions, one movable book/cup and selected/hover verbs. It preserves #108's seated contacts and the evidence boundaries below.
+
 The #108 contact revision in `docs/design/contact-poses/README.md` and `src/office/DESIGN.md` is authoritative for current seating and prop gestures. It supersedes the historical rear-standing, keyboard-tray and static-rear limitations below: desks use pelvis-registered rear bodies and wrist contacts; round-table rooms use backless padded seats; eligible pen and standing interactions have visible prop contacts. The room envelope, camera, identity, accessibility and evidence boundaries below remain applicable.
 
 The runtime office extension is recorded in `src/office/DESIGN.md` and `src/office/.impeccable/design.json`. Rooms use warm cream-and-oak architecture and authored raster furniture; sixteen animal appearances use a browser-local versioned registry that preserves migrated four-species identities and inspector choices. Original source images and species-compatible scale remain authoritative. Demand-load individual density-appropriate PNGs for visible rooms and required poses. For current layout geometry, `docs/design/layout-phase1/README.md` records the approved proposal's layout-only implementation; `docs/design/VERIFICATION_LAYOUT.md` describes retained verification-view behavior and camera memory. The root palette and unrelated components retain their established authority.
