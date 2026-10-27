@@ -11,7 +11,7 @@ function furniture(r:Study,id:string,name:string,x:number,y:number,role:string,e
 function block(r:Study,id:string,x:number,y:number,width:number,height:number){r.obstacles.push({id,x,y,width,height});}
 function cabinet(r:Study,id:string,x:number,y:number,books=false){furniture(r,id,books?'low-bookcase':'low-cabinet',x,y,books?'서가':'수납장');block(r,id,x-.3,y-1.0,.6,2.0);}
 function plant(r:Study,x:number,y:number){const id='plant-'+r.items.length;furniture(r,id,'plant',x,y,'식재');block(r,id,x-.22,y-.22,.44,.44);}
-function board(r:Study,x:number,y:number,label:string){const id='board';add(r,id,'study/mobile-board',x,y,'지지대와 바퀴가 있는 이동식 보드');block(r,id,x-1.2,y-.32,2.4,.64);r.stations.push({id:'board-check',label,at:point(x,y+1.15),approach:point(x,y+1.4),pose:'stand',facing:'ne'});}
+function board(r:Study,x:number,y:number,label:string){const id='board';add(r,id,'study/mobile-board',x,y,'지지대와 바퀴가 있는 이동식 보드');block(r,id,x-1.2,y-.32,2.4,.64);r.stations.push({id:'board-check',label,at:point(x,y+.85),approach:point(x,y+1.4),pose:'stand',facing:'ne'});}
 function desk(r:Study,id:string,x:number,y:number,mode:'read'|'type'|'design'='type'){
  const reading=mode==='read',depth=x+y;
  furniture(r,id,reading?'reading-desk':'developer-desk',x,y,reading?'독서·검토 책상':mode==='design'?'제작 책상':'컴퓨터 책상',{depth});
@@ -19,14 +19,14 @@ function desk(r:Study,id:string,x:number,y:number,mode:'read'|'type'|'design'='t
  // Centre the chair on the long, open working edge. The native desk/monitor
  // face the near side; their user must face away from the camera (NE).
  const cx=x-.15,cy=y+.6,chair=id+'-chair';
- furniture(r,chair,reading?'reading-chair-nw':'task-chair-nw',cx,cy,'사용 가능한 작업 의자',{flip:true,depth:cx+cy+.02});
- block(r,chair,cx-.27,cy-.27,.54,.54);
- if(mode==='design')add(r,id+'-display','study/pen-display',x,y,'펜 디스플레이와 스타일러스',{dx:-.1,dy:-1.08,depth:depth+.01,support:id});
+ furniture(r,chair,reading?'contact-chair-reading':'contact-chair-task',cx,cy,'사용 가능한 작업 의자',{flip:true,depth:cx+cy+.02});
+ block(r,chair,cx-.34,cy-.34,.68,.68);
+ if(mode==='design')add(r,id+'-display','study/pen-display',x,y,'펜 디스플레이와 스타일러스',{dx:-.05,dy:-.65,depth:depth+.01,support:id});
  else{
   furniture(r,id+'-upper',reading?'desk-lamp':'monitor',x,y,reading?'독서 조명':'모니터',{dx:20/64,dy:-(reading?72:88)/64,depth:depth+.01,support:id});
-  furniture(r,id+'-lower',reading?'open-book':'keyboard-mouse',x,y,reading?'자료':'키보드·마우스',{dx:-.3,dy:-(reading?56:70)/64,depth:depth+.02,support:id});
+  furniture(r,id+'-lower',reading?'open-book':'keyboard-mouse',x,y,reading?'자료':'키보드·마우스',{dx:-.06,dy:reading?-.55:-.65,depth:depth+.02,support:id});
  }
- r.stations.push({id,label:reading?'자료 확인':mode==='design'?'펜 디스플레이 제작':'컴퓨터 작업',at:point(cx,cy),approach:point(cx-.8,cy+.05),owner:chair,pose:reading?'read':mode==='design'?'sit':'type',facing:'ne',dx:0,dy:reading?-.7:-.75});
+ r.stations.push({id,label:reading?'자료 확인':mode==='design'?'펜 디스플레이 제작':'컴퓨터 작업',at:point(cx,cy),approach:point(cx-.8,cy+.05),owner:chair,pose:reading?'read':mode==='design'?'sit':'type',facing:'ne',dx:.25,dy:reading?-.61:-.79});
 }
 function round(r:Study,x:number,y:number,compact=false){
  // Source bottom-centre was the front edge of the footprint. The measured
@@ -36,9 +36,9 @@ function round(r:Study,x:number,y:number,compact=false){
  block(r,'round-table',x-half,y-half,half*2,half*2);
  const seats=[{x:x-1.35,y,front:true,flip:false,facing:'se' as const},{x,y:y-1.35,front:true,flip:true,facing:'sw' as const},{x:x+1.35,y,front:false,flip:false,facing:'nw' as const},{x,y:y+1.35,front:false,flip:true,facing:'ne' as const}];
  for(const [i,s]of seats.entries()){
-  const id='round-seat-'+(i+1);add(r,id,`floor/meeting-chair-${s.front?'front':'back'}-v1`,s.x,s.y,'원탁 의자',{scale:1.2,flip:s.flip,pivot:[255.5,s.front?330:310],depth:s.x+s.y-.02});
+  const id='round-seat-'+(i+1);add(r,id,'furniture/contact-meeting-stool-v1',s.x,s.y,'등받이에 몸이 가리지 않는 원탁 좌석',{flip:s.flip,depth:s.x+s.y-.02});
   block(r,id,s.x-.3,s.y-.3,.6,.6);
-  r.stations.push({id,label:compact?'대기 좌석 '+(i+1):'원탁 자리 '+(i+1),at:point(s.x,s.y),approach:point(x+(s.x-x)*1.6,y+(s.y-y)*1.6),owner:id,pose:'sit',facing:s.facing,dx:0,dy:s.front?-.12:-.42});
+  r.stations.push({id,label:compact?'대기 좌석 '+(i+1):'원탁 자리 '+(i+1),at:point(s.x,s.y),approach:point(x+(s.x-x)*1.6,y+(s.y-y)*1.6),owner:id,pose:'sit',facing:s.facing,dx:0,dy:s.front?-.48:-.59});
  }
 }
 function loungeSeat(r:Study,id:string,x:number,y:number,flip:boolean,approach:Point){
@@ -57,7 +57,7 @@ function build():Study[]{
  r=room('planning','회의실',[6.8,6.4],'한 중심에 맞춘 원탁 네 자리와 독립 계획 보드','원탁 4석 · 계획 보드 · 각 자리 접근점');
  round(r,3.25,3.45);board(r,5.1,.9,'계획 보드 확인');out.push(r);
  r=room('searching','정보검색실',[6.5,5.8],'검색 키오스크와 참고 서가를 분리한 조사 공간','검색 키오스크 · 참고 서가 · 자료 확인석');
- add(r,'kiosk','study/search-kiosk',2,2.3,'독립 검색 키오스크');block(r,'kiosk',1.5,1.8,1,1);
+ add(r,'kiosk','furniture/contact-kiosk-v1',2,2.3,'낮은 검색 터치스크린');block(r,'kiosk',1.5,1.8,1,1);
  r.stations.push({id:'search',label:'키오스크 검색',at:point(2,3.1),approach:point(2,3.7),pose:'stand',facing:'ne'});
  cabinet(r,'reference',5.5,1.5,true);desk(r,'reference-read',5.4,4.4,'read');out.push(r);
  r=room('executing','서버실',[8,6.8],'랙 점검·컴퓨터 작업·정비·모니터링의 여섯 지점을 구분','컴퓨터 2 · 랙 점검 2 · 정비 · 모니터링');
@@ -66,8 +66,9 @@ function build():Study[]{
   const id='rack-'+(i+1);furniture(r,id,'server-rack',x,2,'서버 랙');block(r,id,x-.45,1.55,.9,.9);r.stations.push({id,label:'서버 랙 점검 '+(i+1),at:point(x+.8,2),approach:point(x+.9,2.7),pose:'stand',facing:'nw'});
  }
  cabinet(r,'bench',1.2,5);cabinet(r,'console',3.6,5);
- furniture(r,'bench-prop','keyboard-mouse',1.2,5,'정비 입력 장치',{dy:-.7,support:'bench',depth:6.21});
- furniture(r,'console-prop','monitor',3.6,5,'모니터링 화면',{dy:-.7,support:'console',depth:8.61});
+ r.items.find(i=>i.id==='bench')!.scale=.5;
+ furniture(r,'bench-prop','keyboard-mouse',1.2,5,'정비 입력 장치',{dx:.15,dy:-.18,scale:.65,flip:true,support:'bench',depth:6.21});
+ furniture(r,'console-prop','monitor',3.6,5,'모니터링 화면',{dy:-.7,flip:true,support:'console',depth:8.61});
  r.stations.push({id:'bench',label:'정비 작업',at:point(1.85,5),approach:point(2.15,5.4),pose:'stand',facing:'nw'},{id:'console',label:'모니터링',at:point(4.25,5),approach:point(4.55,5.4),pose:'stand',facing:'nw'});out.push(r);
  r=room('review','검사실',[6.3,5.6],'문서 검토석과 체크리스트 보드를 연결한 검사 공간','문서 검토석 · 체크리스트 보드 · 검토 자료 수납');
  desk(r,'review-desk',3.4,3.9,'read');cabinet(r,'review-files',.8,1.4);board(r,4.7,1,'검사 결과 확인');out.push(r);
@@ -81,7 +82,7 @@ function build():Study[]{
  r=room('lounge','휴게실',[6,5.6],'독립 안락의자와 커피 구역만 남긴 대화 공간','안락의자 2 · 낮은 원탁 · 커피 코너');
  loungeSeat(r,'lounge-1',1.85,3.2,false,point(.95,3.2));loungeSeat(r,'lounge-2',3.2,1.85,true,point(3.2,.9));
  add(r,'coffee-table','floor/central-round-table-v3',3.2,3.2,'낮은 커피 테이블',{scale:.55,pivot:[511.5,600]});block(r,'coffee-table',2.55,2.55,1.3,1.3);
- cabinet(r,'coffee-counter',4.8,2);add(r,'coffee-machine','study/coffee-machine',4.8,2,'커피 머신',{dy:-.68,depth:6.91,support:'coffee-counter'});
+ add(r,'coffee-station','furniture/contact-coffee-v1',4.8,2,'낮은 커피 코너',{flip:true,depth:6.91});block(r,'coffee-counter',4.5,1.4,.6,1.2);
  r.stations.push({id:'coffee',label:'커피 이용',at:point(5.45,2),approach:point(5.45,2.7),pose:'stand',facing:'nw'});out.push(r);
  r=room('quota','충전실',[5.5,5.2],'네 명의 표시 정원에 맞춘 대기 좌석과 낮은 테이블','대기 좌석 4 · 낮은 테이블 · 업무 책상 없음');
  round(r,2.65,2.6,true);plant(r,4.8,.9);out.push(r);

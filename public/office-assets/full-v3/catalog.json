@@ -17080,10 +17080,1721 @@
       ]
     },
     {
-      "key": "characters/cat/sit-back-v3",
+      "key": "characters/cat/desk-back-v3",
       "kind": "character",
       "species": "cat",
-      "pose": "sit-back",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 174,
+        "top": 154,
+        "width": 183,
+        "height": 240
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          341.77319587628864,
+          306.3917525773196
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 83,
+        "top": 24,
+        "width": 224,
+        "height": 293,
+        "area": 38506,
+        "cell": 0
+      },
+      "normalized": "assets/design-exports/full-v3/characters/cat/desk-back.png",
+      "normalizedSha256": "ebcd6dda3025050c97332f48c9996f750649cd3a298241c52a21e4b4f9087825",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/cat/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "d8dbb88b7776ac18fb5b9c617d76bc542ec6a73c5ed9afce1d3f066c1501a17e"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/cat/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "c673e3703a41c0961f7ab48cef122ab6a3d16fd006512a7df6913e7fe041b771"
+        }
+      ]
+    },
+    {
+      "key": "characters/dog/desk-back-v3",
+      "kind": "character",
+      "species": "dog",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 166,
+        "top": 175,
+        "width": 185,
+        "height": 220
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          336,
+          308.8
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 384,
+        "top": 46,
+        "width": 233,
+        "height": 277,
+        "area": 39414,
+        "cell": 1
+      },
+      "normalized": "assets/design-exports/full-v3/characters/dog/desk-back.png",
+      "normalizedSha256": "3b7233f8f26a0d2d99d9c38bbbbacde6c36eb6e8c6befa1c7a6be15eb038a708",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/dog/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "1b212ab695e575bbcadd5f903f4e734a5b53b9d7fbd4849ade6271157b11cc54"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/dog/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "0b4b926dd7e423b891936434f3c85416e77f092d87eb26dac40a2fb56a3cfcf2"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/desk-back-v3",
+      "kind": "character",
+      "species": "bear",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 171,
+        "top": 159,
+        "width": 166,
+        "height": 235
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          336.82474226804123,
+          306.3917525773196
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 707,
+        "top": 37,
+        "width": 203,
+        "height": 287,
+        "area": 38114,
+        "cell": 2
+      },
+      "normalized": "assets/design-exports/full-v3/characters/bear/desk-back.png",
+      "normalizedSha256": "c1a6235e1b5ea744547023659cc877c60c15d819d03d5b35463579a550f358f4",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/bear/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "29c177c7bd7f8ac8cf380dccf488d4e250cc71a6f272c625e5209fde72f73b4c"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/bear/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "b9edceb043949cbea2c5292323ad18337c94516688b06c9c403eb14f526d2b1f"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/desk-back-v3",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 155,
+        "top": 116,
+        "width": 181,
+        "height": 280
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          344.08988764044943,
+          300.6741573033708
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 1014,
+        "top": 11,
+        "width": 203,
+        "height": 313,
+        "area": 36000,
+        "cell": 3
+      },
+      "normalized": "assets/design-exports/full-v3/characters/rabbit/desk-back.png",
+      "normalizedSha256": "d24e4847673ab4e6d1065837e991dd42b3ce5277a60976aeca174b85b05a9a84",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "22821e398ef4996550cc0678c11a1917884470d4f8f746d30eed6f32fdc92683"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "00d143fe5918903727bf9e2c886ea879d8b998becf629e6ae8d02e265cee5097"
+        }
+      ]
+    },
+    {
+      "key": "characters/fox/desk-back-v3",
+      "kind": "character",
+      "species": "fox",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 152,
+        "top": 153,
+        "width": 205,
+        "height": 241
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          338.44897959183675,
+          306.9387755102041
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 61,
+        "top": 336,
+        "width": 253,
+        "height": 297,
+        "area": 43352,
+        "cell": 4
+      },
+      "normalized": "assets/design-exports/full-v3/characters/fox/desk-back.png",
+      "normalizedSha256": "ef3ca8704c4a4e03b0fdfdb2c5f0151e5f1915e6b356cfab1860f860295c521f",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/fox/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "932ceed6c4066572c4538577a8c37b43aa8773e2e83bacf0d733cb38215ea1c0"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/fox/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "371110cdfcb88ccff125d953172ec76cff25d74b72e49feac4eaf233e929e47e"
+        }
+      ]
+    },
+    {
+      "key": "characters/red-panda/desk-back-v3",
+      "kind": "character",
+      "species": "red-panda",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 172,
+        "top": 168,
+        "width": 178,
+        "height": 225
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          336,
+          305.85858585858585
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 396,
+        "top": 355,
+        "width": 222,
+        "height": 281,
+        "area": 40833,
+        "cell": 5
+      },
+      "normalized": "assets/design-exports/full-v3/characters/red-panda/desk-back.png",
+      "normalizedSha256": "beaa30aa1b435e7535ef4a53a49d064f01c9dc306b2897c4e121e0d6e98d6c9a",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/red-panda/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "505a97481146d114bc5cabfe32193c9141b6b7f5c41ecebe315b0942391391ef"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/red-panda/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "7701e64512751b90b94441ce7caeeefdf5d6ac11c6e0ffd02669edfc474ee246"
+        }
+      ]
+    },
+    {
+      "key": "characters/deer/desk-back-v3",
+      "kind": "character",
+      "species": "deer",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 150,
+        "top": 132,
+        "width": 194,
+        "height": 271
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          343.82608695652175,
+          306.95652173913044
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 689,
+        "top": 327,
+        "width": 225,
+        "height": 314,
+        "area": 39449,
+        "cell": 6
+      },
+      "normalized": "assets/design-exports/full-v3/characters/deer/desk-back.png",
+      "normalizedSha256": "0067cd7b29f36d1fd85a30cc54548844f993ed1c28548721a0fa3291a01f7b77",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/deer/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "1595edda969cd6a271c181744e63a262bb532cfbc77fb2413ef41c48b0c5a96a"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/deer/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "ddc929a8d084d68bba9f686b9a15bde62cc9612611571a6d5412e118ef8830e2"
+        }
+      ]
+    },
+    {
+      "key": "characters/sheep/desk-back-v3",
+      "kind": "character",
+      "species": "sheep",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 133,
+        "top": 152,
+        "width": 204,
+        "height": 251
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          344.1818181818182,
+          304.54545454545456
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 991,
+        "top": 363,
+        "width": 226,
+        "height": 278,
+        "area": 38460,
+        "cell": 7
+      },
+      "normalized": "assets/design-exports/full-v3/characters/sheep/desk-back.png",
+      "normalizedSha256": "b42fc4745becbe7a98f0f6699527060cfc7ddf36dd54e5d04f8303bf03fe5955",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/sheep/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "bb6c490b82935a11ce63065330ae2de8b2b6c34fa1e28b7e6b9ba26e746f8dd4"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/sheep/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "b8ef4f72abe2682465221048963d8ba131a0e2781f113d4a6b82e1cbeccae846"
+        }
+      ]
+    },
+    {
+      "key": "characters/penguin/desk-back-v3",
+      "kind": "character",
+      "species": "penguin",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 192,
+        "top": 169,
+        "width": 160,
+        "height": 210
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          340.12371134020617,
+          311.340206185567
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 107,
+        "top": 665,
+        "width": 196,
+        "height": 257,
+        "area": 32913,
+        "cell": 8
+      },
+      "normalized": "assets/design-exports/full-v3/characters/penguin/desk-back.png",
+      "normalizedSha256": "2c06acacbda340a88dfb662e126ea9d8232bd4f640aa1d6a57aff24e6cece1ab",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/penguin/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "c6722f509b81349d7244f80ddfdb999f3350f4c59133b5da193a63add2c76029"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/penguin/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "565395e7d90b6f9bc69135aaff6291bca779c683c39d65723333b4b19b1afece"
+        }
+      ]
+    },
+    {
+      "key": "characters/wolf/desk-back-v3",
+      "kind": "character",
+      "species": "wolf",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 154,
+        "top": 129,
+        "width": 204,
+        "height": 245
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          340.3010752688172,
+          302.36559139784947
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 382,
+        "top": 636,
+        "width": 239,
+        "height": 287,
+        "area": 42452,
+        "cell": 9
+      },
+      "normalized": "assets/design-exports/full-v3/characters/wolf/desk-back.png",
+      "normalizedSha256": "d7ddbd21b67a011b6fe3c9e17c7796c12c68cae2a26531af710ed7767b225186",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/wolf/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "e9ac6d4e5e766d0972deec4c430015316a198aeadc2d68abcd5de3131f11964c"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/wolf/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "cc96917fcbbaed5d0a79c769227cf23d65cf4848c7f370020065575561775325"
+        }
+      ]
+    },
+    {
+      "key": "characters/tiger/desk-back-v3",
+      "kind": "character",
+      "species": "tiger",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 150,
+        "top": 141,
+        "width": 191,
+        "height": 231
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          340.12371134020617,
+          305.5670103092784
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 685,
+        "top": 640,
+        "width": 234,
+        "height": 282,
+        "area": 41999,
+        "cell": 10
+      },
+      "normalized": "assets/design-exports/full-v3/characters/tiger/desk-back.png",
+      "normalizedSha256": "69561d682c9fd822e650b52cf9140b7a7079ed199adfcf14b5cfcde6619d0b86",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/tiger/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "8dd4fa2d0edc18e82ecebbc1b5c0f8123d460dfb1e58993e253ea6406415fd6c"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/tiger/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "4877bd8a62b84fe5b9b06f795383eb2d0cef28688c04bb8696f29d00d1c5bac6"
+        }
+      ]
+    },
+    {
+      "key": "characters/hamster/desk-back-v3",
+      "kind": "character",
+      "species": "hamster",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 172,
+        "top": 158,
+        "width": 164,
+        "height": 216
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          336,
+          308.57142857142856
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 1023,
+        "top": 657,
+        "width": 203,
+        "height": 266,
+        "area": 34918,
+        "cell": 11
+      },
+      "normalized": "assets/design-exports/full-v3/characters/hamster/desk-back.png",
+      "normalizedSha256": "59aec61545464022b8b209bb27ff8c8991623b1a6457b1ef550f26808b15f7ac",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/hamster/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "40fd5cb84ce8cd7535768ee8c13efca1b3c580db829ba9c542b68a0222e7d929"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/hamster/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "896b0c142f14a6fa7b1aac309ade7904bffe848c4cbbbb01ba5b9bd8a15de9a2"
+        }
+      ]
+    },
+    {
+      "key": "characters/pig/desk-back-v3",
+      "kind": "character",
+      "species": "pig",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 190,
+        "top": 150,
+        "width": 167,
+        "height": 209
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          332.8932038834952,
+          309.5145631067961
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 101,
+        "top": 949,
+        "width": 217,
+        "height": 271,
+        "area": 38788,
+        "cell": 12
+      },
+      "normalized": "assets/design-exports/full-v3/characters/pig/desk-back.png",
+      "normalizedSha256": "c0b7e51ff0d7e156d5b284cc84261d2d9cc59fb28022617e07f053309a17e977",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/pig/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "6c8ccc9f55ce405fd5619d84fae8b8ebbd6967b8299d80b75f161c9a9dd21513"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/pig/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "7b357de9aef8d61851bf757dc24b19f19404100f263db982bbcb1abb7cd9ad0d"
+        }
+      ]
+    },
+    {
+      "key": "characters/hedgehog/desk-back-v3",
+      "kind": "character",
+      "species": "hedgehog",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 159,
+        "top": 113,
+        "width": 198,
+        "height": 246
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          341.1612903225806,
+          304.0860215053763
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 387,
+        "top": 932,
+        "width": 232,
+        "height": 288,
+        "area": 41974,
+        "cell": 13
+      },
+      "normalized": "assets/design-exports/full-v3/characters/hedgehog/desk-back.png",
+      "normalizedSha256": "720992eb5b4728c04218f8f5d0c5e43939375d099978b63ae33a0030ce1e18f2",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/hedgehog/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "1da21a402ca543b7178cec59fb5f0d6df1bd4875902f3e6b72b3bee0f02f80fa"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/hedgehog/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "554780b64a8b9a18e60fd415b3e3cf3f58b52ac2d16bb5322a791a012556bcb1"
+        }
+      ]
+    },
+    {
+      "key": "characters/otter/desk-back-v3",
+      "kind": "character",
+      "species": "otter",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 145,
+        "top": 148,
+        "width": 186,
+        "height": 211
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          331.3398058252427,
+          306.4077669902913
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 673,
+        "top": 946,
+        "width": 242,
+        "height": 274,
+        "area": 39814,
+        "cell": 14
+      },
+      "normalized": "assets/design-exports/full-v3/characters/otter/desk-back.png",
+      "normalizedSha256": "97eaf8e4baf1fc53574eebdd2392306b5ddf267bbdc213f4efc0bf89842a3e2e",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/otter/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "ebfa42c84f5c490e4476e129e7e11ebb7c74084e6d77ff680efb622ee9e8788e"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/otter/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "a36262695f5a82316a23bff2043a1c2b4b79e5a0d4eb306ef818dcefb8ca05b4"
+        }
+      ]
+    },
+    {
+      "key": "characters/raccoon-dog/desk-back-v3",
+      "kind": "character",
+      "species": "raccoon-dog",
+      "pose": "desk-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 147,
+        "top": 123,
+        "width": 192,
+        "height": 238
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          336.82474226804123,
+          305.5670103092784
+        ]
+      },
+      "source": "assets/design-source/contact-poses/desk-atlas.png",
+      "sourceSha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "sourceComponent": {
+        "left": 995,
+        "top": 932,
+        "width": 235,
+        "height": 290,
+        "area": 44907,
+        "cell": 15
+      },
+      "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/desk-back.png",
+      "normalizedSha256": "372e40a81a697929d4e42c2eca55bd5804d08eccfdee60a97e8534d8b9b8ed40",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/raccoon-dog/desk-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "9f3ee043c92ee2f7d1677673b6055cca9c30c7cbed0c9a454e1495c25747ed31"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/raccoon-dog/desk-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "39086947f8156e42cfa950d4cf318adacfe69f8fcafcd6b753d854cc2c750f5b"
+        }
+      ]
+    },
+    {
+      "key": "characters/cat/reach-back-v3",
+      "kind": "character",
+      "species": "cat",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 143,
+        "top": 193,
+        "width": 227,
+        "height": 255
+      },
+      "landmarks": {
+        "hand": [
+          356.38,
+          289.9
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 78,
+        "top": 43,
+        "width": 254,
+        "height": 285,
+        "area": 40367,
+        "cell": 0
+      },
+      "normalized": "assets/design-exports/full-v3/characters/cat/reach-back.png",
+      "normalizedSha256": "706aa9f890e4a298e32c650477f53f56019aa5bd9ea03c2d1c739bd7838e2f61",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/cat/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "fe4a580a529cdb5287b263e7fbc8a517e76ef236da927924e4be0bc55c94c0be"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/cat/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "03815bc92540886dd03c92d58399a36a363ca8a135317b99df007d48feec5198"
+        }
+      ]
+    },
+    {
+      "key": "characters/dog/reach-back-v3",
+      "kind": "character",
+      "species": "dog",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 139,
+        "top": 207,
+        "width": 235,
+        "height": 241
+      },
+      "landmarks": {
+        "hand": [
+          359.9,
+          298.58
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 380,
+        "top": 60,
+        "width": 263,
+        "height": 270,
+        "area": 39833,
+        "cell": 1
+      },
+      "normalized": "assets/design-exports/full-v3/characters/dog/reach-back.png",
+      "normalizedSha256": "37e00f71694e5e6932f329d15f2b48968fcce63e7ce50804f76db216486e9cdb",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/dog/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "eefebd25f85ab58393ebb84e0a5702090526b417bb596408fde38fe005ef5ff4"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/dog/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "493b8854d15f2b126b7e4729945bddd834d868f4ef523e33ceb27595260c2095"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/reach-back-v3",
+      "kind": "character",
+      "species": "bear",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 152,
+        "top": 199,
+        "width": 208,
+        "height": 249
+      },
+      "landmarks": {
+        "hand": [
+          347.52,
+          293.62
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 708,
+        "top": 52,
+        "width": 233,
+        "height": 279,
+        "area": 39182,
+        "cell": 2
+      },
+      "normalized": "assets/design-exports/full-v3/characters/bear/reach-back.png",
+      "normalizedSha256": "946c451c512785857dbe35842fcd4fd64155883dbfb15aad4366c478f187e985",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/bear/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "69c0e2de191cf1d51fb084c37d5a227b5032bd87580a1d42f2f09d70fb5d6b85"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/bear/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "053be4075fd83932c23e082036613e7eb5ec22ec6591428913afb380521b3ff5"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/reach-back-v3",
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 151,
+        "top": 167,
+        "width": 210,
+        "height": 281
+      },
+      "landmarks": {
+        "hand": [
+          348.4,
+          273.78
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 991,
+        "top": 19,
+        "width": 235,
+        "height": 314,
+        "area": 38010,
+        "cell": 3
+      },
+      "normalized": "assets/design-exports/full-v3/characters/rabbit/reach-back.png",
+      "normalizedSha256": "e99d772d07c61930eed62bdd305db4e717a81b922d7d768a6b66ddf05976b84c",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "ec1ee6ebe830faf6af52f13f23d5ae868cf6a67c1a4f979e1d38bb0e6207d267"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "f2bd30a1edcb2e1aee438c3af93eb5fb775db0f97bcb01cde4ae4a22c0a12a8c"
+        }
+      ]
+    },
+    {
+      "key": "characters/fox/reach-back-v3",
+      "kind": "character",
+      "species": "fox",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 133,
+        "top": 183,
+        "width": 246,
+        "height": 265
+      },
+      "landmarks": {
+        "hand": [
+          364.24,
+          283.7
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 58,
+        "top": 344,
+        "width": 275,
+        "height": 296,
+        "area": 44804,
+        "cell": 4
+      },
+      "normalized": "assets/design-exports/full-v3/characters/fox/reach-back.png",
+      "normalizedSha256": "f779580e9ce1c1d2895bb9b850d7d1e8117a5eb3218f6ecc3a221b2dcebf62e1",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/fox/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "74b8306abddc020aed1492e1eb11a829d23a3449a093620033426fe8bce14dbf"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/fox/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "6b605e7f59d14d179e8a2e795d35034380f4e48313316b6c586020616afc57e4"
+        }
+      ]
+    },
+    {
+      "key": "characters/red-panda/reach-back-v3",
+      "kind": "character",
+      "species": "red-panda",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 142,
+        "top": 199,
+        "width": 228,
+        "height": 249
+      },
+      "landmarks": {
+        "hand": [
+          356.32,
+          293.62
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 395,
+        "top": 361,
+        "width": 255,
+        "height": 278,
+        "area": 43087,
+        "cell": 5
+      },
+      "normalized": "assets/design-exports/full-v3/characters/red-panda/reach-back.png",
+      "normalizedSha256": "53a4e1b9d7dc9aa5b3ba1ba244b019129ce4de9ee791c97eca04aa2451860b17",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/red-panda/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "4f6589c5d8ec0bd24349e91f11731ba06df3c09fccc1441789470f7e77faa07c"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/red-panda/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "8233c24b45848a8d18a86e781d40c90b9037819d80c74e0155716887dc3948cd"
+        }
+      ]
+    },
+    {
+      "key": "characters/deer/reach-back-v3",
+      "kind": "character",
+      "species": "deer",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 142,
+        "top": 172,
+        "width": 228,
+        "height": 276
+      },
+      "landmarks": {
+        "hand": [
+          356.32,
+          276.88
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 688,
+        "top": 331,
+        "width": 255,
+        "height": 309,
+        "area": 41109,
+        "cell": 6
+      },
+      "normalized": "assets/design-exports/full-v3/characters/deer/reach-back.png",
+      "normalizedSha256": "50b45e74c83fca36b112a71295e6727ddf0e2ec2d9ff51977f9e275c1e77a0e9",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/deer/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "ee614b849d361319a89853fcda0f3255c96e112d09c6748df9c874a663ef2174"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/deer/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "7dc493d336070aa5c142975832b949a44f866039e95e03bb506e557dcd142f8b"
+        }
+      ]
+    },
+    {
+      "key": "characters/sheep/reach-back-v3",
+      "kind": "character",
+      "species": "sheep",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 139,
+        "top": 205,
+        "width": 235,
+        "height": 243
+      },
+      "landmarks": {
+        "hand": [
+          359.9,
+          297.34000000000003
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 983,
+        "top": 367,
+        "width": 263,
+        "height": 272,
+        "area": 39553,
+        "cell": 7
+      },
+      "normalized": "assets/design-exports/full-v3/characters/sheep/reach-back.png",
+      "normalizedSha256": "06f2472a470fffdbbb6ba1cc11d3ba29070b8a994e66592487c937edb9633524",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/sheep/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "7ee4754094b6c1ae3cebecbe5cc406ced265683dc9c80409b1fa182cdcd0c1c6"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/sheep/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "0259670a659874cb4066c6b350d72a5b9cbd8552e1fc21d97662dcaa5f246c9e"
+        }
+      ]
+    },
+    {
+      "key": "characters/penguin/reach-back-v3",
+      "kind": "character",
+      "species": "penguin",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 158,
+        "top": 218,
+        "width": 197,
+        "height": 230
+      },
+      "landmarks": {
+        "hand": [
+          343.17999999999995,
+          305.4
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 101,
+        "top": 666,
+        "width": 221,
+        "height": 257,
+        "area": 35034,
+        "cell": 8
+      },
+      "normalized": "assets/design-exports/full-v3/characters/penguin/reach-back.png",
+      "normalizedSha256": "5fa93e3ae22a2168a0b0cba16ba617f39de25d9543028e2a38c1636f3d088fa2",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/penguin/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "b9a672bca38827e5d48c3b18554a07a28e4d59c3fe928b332186dc42415b5a0f"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/penguin/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "256c98c19b960a02be5e19ad33b9231617b00f6bc1210a53317f2d544b75411f"
+        }
+      ]
+    },
+    {
+      "key": "characters/wolf/reach-back-v3",
+      "kind": "character",
+      "species": "wolf",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 142,
+        "top": 185,
+        "width": 229,
+        "height": 263
+      },
+      "landmarks": {
+        "hand": [
+          357.26,
+          284.94
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 392,
+        "top": 635,
+        "width": 256,
+        "height": 293,
+        "area": 44139,
+        "cell": 9
+      },
+      "normalized": "assets/design-exports/full-v3/characters/wolf/reach-back.png",
+      "normalizedSha256": "47a4274d091b5a37b813c9a3ef881b4816bb3e83e11fa097f70b14be84baf042",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/wolf/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "ce614b588de031239458f55175bb5313a347cd7c0af73194f4e2598d35ddd69f"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/wolf/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "23b830a15658da5e2f6b10be6dd1682718d98e0a11c3c0447cc61237fd9833ae"
+        }
+      ]
+    },
+    {
+      "key": "characters/tiger/reach-back-v3",
+      "kind": "character",
+      "species": "tiger",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 139,
+        "top": 194,
+        "width": 234,
+        "height": 254
+      },
+      "landmarks": {
+        "hand": [
+          358.96,
+          290.52
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 683,
+        "top": 644,
+        "width": 262,
+        "height": 284,
+        "area": 43511,
+        "cell": 10
+      },
+      "normalized": "assets/design-exports/full-v3/characters/tiger/reach-back.png",
+      "normalizedSha256": "1949abe9ea9830eef3145421814e507bfdd01958dd0b8aa5b2e4cc961c545514",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/tiger/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "8711c25f35dd4f0e0d591d9a8bfece58c9b43524377f479a35f59cf398361ab9"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/tiger/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "fcff81102731d92523e2f78ea825ffca900570e13029e88fe263d269067a2737"
+        }
+      ]
+    },
+    {
+      "key": "characters/hamster/reach-back-v3",
+      "kind": "character",
+      "species": "hamster",
+      "pose": "reach-back",
       "nativeFacing": "ne",
       "frame": [
         512,
@@ -17095,21 +18806,337 @@
       ],
       "bounds": {
         "left": 157,
-        "top": 187,
-        "width": 198,
-        "height": 261
+        "top": 214,
+        "width": 199,
+        "height": 234
+      },
+      "landmarks": {
+        "hand": [
+          344.06,
+          302.92
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 1013,
+        "top": 664,
+        "width": 223,
+        "height": 262,
+        "area": 35573,
+        "cell": 11
+      },
+      "normalized": "assets/design-exports/full-v3/characters/hamster/reach-back.png",
+      "normalizedSha256": "4f6f987cbae8deb45084ce90d0d8aa6fd0c1a85704392952f168aa3b552bfe1d",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/hamster/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "a1ce2a7deed9f5e592b549ba5b87c6f378f053d79234ef312b273758a082a17f"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/hamster/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "6d2fac1954ff7f79c93b3a35f3673c44ba3841fee31bf685e64d1255dda3b7dc"
+        }
+      ]
+    },
+    {
+      "key": "characters/pig/reach-back-v3",
+      "kind": "character",
+      "species": "pig",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 144,
+        "top": 211,
+        "width": 224,
+        "height": 237
+      },
+      "landmarks": {
+        "hand": [
+          354.56,
+          301.06
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 88,
+        "top": 946,
+        "width": 251,
+        "height": 265,
+        "area": 40018,
+        "cell": 12
+      },
+      "normalized": "assets/design-exports/full-v3/characters/pig/reach-back.png",
+      "normalizedSha256": "d95ebc1b9f5cfa6aa7f8df4a0e27cc92a23ecce048c9e4c90a47f53e75c30514",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/pig/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "ce99ee0d0e096adcb2a4817276fec356914e4156a53fd681953607b2e5dbf69d"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/pig/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "f6c5c3ccc38758e16253cf38af38e96c5161317ac02ca5ccb5178cb0411da185"
+        }
+      ]
+    },
+    {
+      "key": "characters/hedgehog/reach-back-v3",
+      "kind": "character",
+      "species": "hedgehog",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 146,
+        "top": 196,
+        "width": 221,
+        "height": 252
+      },
+      "landmarks": {
+        "hand": [
+          353.74,
+          291.76
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 397,
+        "top": 931,
+        "width": 248,
+        "height": 282,
+        "area": 41898,
+        "cell": 13
+      },
+      "normalized": "assets/design-exports/full-v3/characters/hedgehog/reach-back.png",
+      "normalizedSha256": "51398f37183023548a68fa4bc07004ac710faa9e565b17b7dd3bc73cabf0c92f",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/hedgehog/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "38ad1eb03c708710a0594c7ec81ba30987cec504db3e2623c974b7aeab5567c5"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/hedgehog/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "be24216aef26237447778c6620f76b6aa543b45657f7e500604f704bec951300"
+        }
+      ]
+    },
+    {
+      "key": "characters/otter/reach-back-v3",
+      "kind": "character",
+      "species": "otter",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 139,
+        "top": 210,
+        "width": 235,
+        "height": 238
+      },
+      "landmarks": {
+        "hand": [
+          359.9,
+          300.44
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 679,
+        "top": 946,
+        "width": 263,
+        "height": 266,
+        "area": 39908,
+        "cell": 14
+      },
+      "normalized": "assets/design-exports/full-v3/characters/otter/reach-back.png",
+      "normalizedSha256": "8eb31829f707130063dbad2a224c12f16f488538884125fa66f6b0637cd2b7ab",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/otter/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "5ffa510af8992357c64332f54aef3dcc0f9dc119a2fd7f3eee0d9609d19364ec"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/otter/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "2230e8b6747a20a7448694234efb8e8871975bca0a7322ea8ea08843c9fbeea3"
+        }
+      ]
+    },
+    {
+      "key": "characters/raccoon-dog/reach-back-v3",
+      "kind": "character",
+      "species": "raccoon-dog",
+      "pose": "reach-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        448
+      ],
+      "bounds": {
+        "left": 140,
+        "top": 203,
+        "width": 232,
+        "height": 245
+      },
+      "landmarks": {
+        "hand": [
+          358.08,
+          296.1
+        ]
+      },
+      "source": "assets/design-source/contact-poses/reach-atlas.png",
+      "sourceSha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "sourceComponent": {
+        "left": 991,
+        "top": 939,
+        "width": 260,
+        "height": 274,
+        "area": 43795,
+        "cell": 15
+      },
+      "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/reach-back.png",
+      "normalizedSha256": "933b087887cd77c1df98dc695001daeb0774ee7d54671f91671aac29d6c95e79",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/raccoon-dog/reach-back@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            112
+          ],
+          "sha256": "5abb7d8ac56f5ec54b820a2c7b16acfe93479dba2c7e2011a7b32bd1e5e7ee01"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/raccoon-dog/reach-back@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "e430b1d7f62a5ded954a080bcee58346d9c0e54fefc87368fcc9ab2e73f2707d"
+        }
+      ]
+    },
+    {
+      "key": "characters/cat/sit-back-v3",
+      "kind": "character",
+      "species": "cat",
+      "pose": "sit-back",
+      "nativeFacing": "ne",
+      "frame": [
+        512,
+        512
+      ],
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 164,
+        "top": 145,
+        "width": 167,
+        "height": 220
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          343.1111111111111,
+          288.8888888888889
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 0,
-        "top": 0,
-        "width": 313,
-        "height": 313,
+        "left": 85,
+        "top": 47,
+        "width": 190,
+        "height": 250,
+        "area": 32206,
         "cell": 0
       },
       "normalized": "assets/design-exports/full-v3/characters/cat/sit-back.png",
-      "normalizedSha256": "e863c9b09fc570f9c3f0864f26e59ae898193fc246d58478f7e2ac83041781f0",
+      "normalizedSha256": "3e5f8fb60534bcc5acd8ea79e2910eb55e6e25e93162de120fbe0992f7cc2c08",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/cat/sit-back@1x.png",
@@ -17117,9 +19144,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "8328ed8f8cd1addd1613db7075df31e99802c54118921100532a880dc5e68be3"
+          "sha256": "5e1cbc4077ae4734d663180959b93a7c7206f0c38aa5d544180901679b03a4da"
         },
         {
           "file": "public/office-assets/full-v3/characters/cat/sit-back@2x.png",
@@ -17127,9 +19154,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "1ad0abbb2c3c66afabe07b0353c0dda8ef73222062bd24a16d7849c84b05bf29"
+          "sha256": "98a8ffef03211496369464805bd789053be01c46a5cdfd98888cf610c36fbdd6"
         }
       ]
     },
@@ -17145,25 +19172,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 138,
-        "top": 196,
-        "width": 237,
-        "height": 252
+        "left": 151,
+        "top": 166,
+        "width": 189,
+        "height": 202
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          340.44444444444446,
+          292.44444444444446
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 313,
-        "top": 0,
-        "width": 314,
-        "height": 313,
+        "left": 384,
+        "top": 71,
+        "width": 215,
+        "height": 229,
+        "area": 32465,
         "cell": 1
       },
       "normalized": "assets/design-exports/full-v3/characters/dog/sit-back.png",
-      "normalizedSha256": "2fa39f8d803a954c31ff03864016fde658b57ba06b7e90d75c80850e4b296e9d",
+      "normalizedSha256": "870e0aab4c040baace16609157ba6a24480907d3d8e99a80c469d56680881447",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/dog/sit-back@1x.png",
@@ -17171,9 +19209,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "8329d6b8a5d5b2dbdd073084de56172aa27f1e93f19057761897777c2983a918"
+          "sha256": "421889a78f453d1a7b87802c14727bf94ffc52174c18132adb38d563900c4d3d"
         },
         {
           "file": "public/office-assets/full-v3/characters/dog/sit-back@2x.png",
@@ -17181,9 +19219,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "23f4ea5dc9cd54d497ad39cb33aa2135477b529106d1a4aa6d857c115beec8d0"
+          "sha256": "96325f8a1d06ee3ac7304d40aa42cf9c647fbdba299cee94c12367921a29e0d9"
         }
       ]
     },
@@ -17199,25 +19237,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 154,
-        "top": 161,
-        "width": 205,
-        "height": 287
+        "left": 156,
+        "top": 154,
+        "width": 157,
+        "height": 220
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          337.77777777777777,
+          295.1111111111111
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 627,
-        "top": 0,
-        "width": 313,
-        "height": 313,
+        "left": 704,
+        "top": 57,
+        "width": 179,
+        "height": 250,
+        "area": 33149,
         "cell": 2
       },
       "normalized": "assets/design-exports/full-v3/characters/bear/sit-back.png",
-      "normalizedSha256": "d798154980f5ec4c8bcc2384ef93567703a543cd42eaddcaadd764e1586b23c8",
+      "normalizedSha256": "8fd7f3ce5d36f40988c00f39359031cefef46933c55b0c79308c422cc28f4633",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/bear/sit-back@1x.png",
@@ -17225,9 +19274,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "db06a5d6df3c54a8ee9f07bd9bd790c835be08790753860ff28ea7175089d7bc"
+          "sha256": "6ad02ba7615ac777d588302e33610e199dd4aa188bf62899910454cc476c31a4"
         },
         {
           "file": "public/office-assets/full-v3/characters/bear/sit-back@2x.png",
@@ -17235,9 +19284,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "336d23c3a11f0965f4152349d889dcc371911a8b3b6beb0819885205af5d696e"
+          "sha256": "04ee7c2a61c8c9aadfaefc55f8ecc9e68cfaedcfc386868d695e39ac52fec713"
         }
       ]
     },
@@ -17253,25 +19302,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 157,
-        "top": 114,
-        "width": 198,
-        "height": 334
+        "left": 158,
+        "top": 131,
+        "width": 144,
+        "height": 244
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          340.44444444444446,
+          295.1111111111111
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 940,
-        "top": 0,
-        "width": 314,
-        "height": 313,
+        "left": 1019,
+        "top": 31,
+        "width": 164,
+        "height": 277,
+        "area": 31364,
         "cell": 3
       },
       "normalized": "assets/design-exports/full-v3/characters/rabbit/sit-back.png",
-      "normalizedSha256": "565edaa1711f3a3bb32f7aac41702d8edc5467ac1f9864064835434f36d2503b",
+      "normalizedSha256": "926e7a2af1710b65a164a684e53eac8ba7ef14ede75fd310244a1830214b0ca6",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/rabbit/sit-back@1x.png",
@@ -17279,9 +19339,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "7be402e3f67c1465744402e3018917c2045581824dd152cb7485f6ffb9abdefa"
+          "sha256": "31ae5b00ded6447089b3191a2b3975d4c9ff62172d7ec01032aa265daf007a05"
         },
         {
           "file": "public/office-assets/full-v3/characters/rabbit/sit-back@2x.png",
@@ -17289,9 +19349,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "b9561d7cfef8ef8b257aae69bf31599f08c51236f6c7c337aedec90cf72811e6"
+          "sha256": "3b0326c92c504edb7520f68c685d1a2c900a6aac711cdf64897ca52e22fe02e3"
         }
       ]
     },
@@ -17307,25 +19367,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 132,
-        "top": 150,
-        "width": 249,
-        "height": 298
+        "left": 154,
+        "top": 129,
+        "width": 195,
+        "height": 233
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          344.8888888888889,
+          291.55555555555554
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 0,
-        "top": 313,
-        "width": 313,
-        "height": 314,
+        "left": 74,
+        "top": 342,
+        "width": 221,
+        "height": 264,
+        "area": 37842,
         "cell": 4
       },
       "normalized": "assets/design-exports/full-v3/characters/fox/sit-back.png",
-      "normalizedSha256": "2bce18e4067ba671f19e8264a094fea068789d6103db5fe883918ba08d2f8c3e",
+      "normalizedSha256": "d9bec311f71429e673a5a364946211523ed012cfac8fd933913ed3d780356e2a",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/fox/sit-back@1x.png",
@@ -17333,9 +19404,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "fac70062e25167457221daf2cddcc5fc95c05ac356b94844924d018ceafda13c"
+          "sha256": "1ea79d2c0d72086e354e13c8962b9ff7c7d777861eebadc5b89424c068560cc5"
         },
         {
           "file": "public/office-assets/full-v3/characters/fox/sit-back@2x.png",
@@ -17343,9 +19414,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "10dddcb6370eb015bb058c00b635560daa7514db9cf1076dfb357d336581ed66"
+          "sha256": "ee983aeaecefeec99661c107152ec429ee312ff3516f236edebab18ed5ee36e4"
         }
       ]
     },
@@ -17361,25 +19432,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 161,
-        "top": 214,
-        "width": 191,
-        "height": 234
+        "left": 163,
+        "top": 144,
+        "width": 180,
+        "height": 221
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          342.22222222222223,
+          291.55555555555554
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 313,
-        "top": 313,
-        "width": 314,
-        "height": 314,
+        "left": 397,
+        "top": 359,
+        "width": 205,
+        "height": 251,
+        "area": 36846,
         "cell": 5
       },
       "normalized": "assets/design-exports/full-v3/characters/red-panda/sit-back.png",
-      "normalizedSha256": "e598ea7ed479a87bc040447a6786a786624ba149283fd1d0778bf64472e0add4",
+      "normalizedSha256": "b3595cff73365be28d86edd5a9345a8f6547f8f5e5449207d7edee1a94ce82de",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/red-panda/sit-back@1x.png",
@@ -17387,9 +19469,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "efb0496b7eefd41a5893741de94654f5ef6a9c5880fd6dfe242fbc18d002f782"
+          "sha256": "0fc33c0b13844e2bf1c1f885e036ce4c64554d3cb8da2da79cef9ad91f582b22"
         },
         {
           "file": "public/office-assets/full-v3/characters/red-panda/sit-back@2x.png",
@@ -17397,9 +19479,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "8ecef13702d14d8d152c03cff0b2692b6e34f02390731983c02a7eef50d33929"
+          "sha256": "ba0409a0f465579030e8c8b942794e5d2f260fab1bf27b3886b124a7dafcef4d"
         }
       ]
     },
@@ -17415,25 +19497,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 166,
-        "top": 210,
-        "width": 180,
-        "height": 238
+        "left": 142,
+        "top": 122,
+        "width": 185,
+        "height": 244
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          341.3333333333333,
+          294.22222222222223
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 627,
-        "top": 313,
-        "width": 313,
-        "height": 314,
+        "left": 688,
+        "top": 334,
+        "width": 210,
+        "height": 277,
+        "area": 34224,
         "cell": 6
       },
       "normalized": "assets/design-exports/full-v3/characters/deer/sit-back.png",
-      "normalizedSha256": "af6e637ab52ecc4a6902da10a526f70a844f1c9e076e827bb2b285cbbc09b07d",
+      "normalizedSha256": "d9fc1e07bfafa42418873651cd3527c59e23bd25aee2584ae4b499340c104cfa",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/deer/sit-back@1x.png",
@@ -17441,9 +19534,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "16754f97d0d73d835e57e030d009ed01ca6a317dc6a1787f7fa5d1184e86b87e"
+          "sha256": "ea9bb12d41402039bcf17a1b0f9c364087238cc7f4efb0b42f3bd76d0927af13"
         },
         {
           "file": "public/office-assets/full-v3/characters/deer/sit-back@2x.png",
@@ -17451,9 +19544,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "60ee789df3f2f657fb6ca335ffe73f334f4043c7cfaa0ae5ca94d449225a16cb"
+          "sha256": "6a62fbc0db76346a5220325dd57d2a66e527c14e99bb04c85d3a69a16bd5d9f8"
         }
       ]
     },
@@ -17469,25 +19562,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 167,
-        "top": 249,
-        "width": 179,
-        "height": 199
+        "left": 132,
+        "top": 155,
+        "width": 192,
+        "height": 213
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          339.55555555555554,
+          296.8888888888889
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 940,
-        "top": 313,
-        "width": 314,
-        "height": 314,
+        "left": 990,
+        "top": 371,
+        "width": 218,
+        "height": 242,
+        "area": 33850,
         "cell": 7
       },
       "normalized": "assets/design-exports/full-v3/characters/sheep/sit-back.png",
-      "normalizedSha256": "331e9c25e7826eb7d52f62d977fb1bf9c0861fd6086b7b5939d2526f6cc0f82f",
+      "normalizedSha256": "aa3e84f60c4d4a58f3cdbabe8424be3054587eae1446dc7dd900395da67c5fb9",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/sheep/sit-back@1x.png",
@@ -17495,9 +19599,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "0d84fedc0a7d6ba33c283329ea6baa6b1d0cdabe0bb6e611d16e61f38f7ebc98"
+          "sha256": "fcf05f60a389efa01110dd8640eca94bd8a4250dd14d7ccf0f9dacbfd4939e17"
         },
         {
           "file": "public/office-assets/full-v3/characters/sheep/sit-back@2x.png",
@@ -17505,9 +19609,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "ab1e3c99be58ced5993abe2bff4f75e9b1fb5aec99b0479616f9222be3d0a79a"
+          "sha256": "4d205595eb50f3e77c219f026963aedb3da3a97a72cbbac2b22bc9ec160db265"
         }
       ]
     },
@@ -17523,25 +19627,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 165,
-        "top": 214,
-        "width": 183,
-        "height": 234
+        "left": 186,
+        "top": 138,
+        "width": 156,
+        "height": 200
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          343.1111111111111,
+          289.77777777777777
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 0,
-        "top": 627,
-        "width": 313,
-        "height": 313,
+        "left": 110,
+        "top": 666,
+        "width": 178,
+        "height": 227,
+        "area": 29296,
         "cell": 8
       },
       "normalized": "assets/design-exports/full-v3/characters/penguin/sit-back.png",
-      "normalizedSha256": "234575e95ea26038e3312672e21a246d486bac77072d1cafce5680504c577fae",
+      "normalizedSha256": "046c178233dfa631a664c242dd8fbb52b5ef07a7d1fb00f8fc401035e478ecf7",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/penguin/sit-back@1x.png",
@@ -17549,9 +19664,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "cefc0dac9f3c1dab5bc4db51f01ecaae91c20f0fd9f2348934e93f60a2da0e2f"
+          "sha256": "c2904d3bb41750e1a1091d7ea221dd27aea1c3ee4b9416d4981343a87a02f32f"
         },
         {
           "file": "public/office-assets/full-v3/characters/penguin/sit-back@2x.png",
@@ -17559,9 +19674,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "a8be2f91d57701ac106f2bbe6405100a0b0fd1eec1425f8fc30844b666513d7b"
+          "sha256": "855348ae432c235237357ea9eeeb3e5592734de1fd9472f7e17e293b966f10ef"
         }
       ]
     },
@@ -17577,25 +19692,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 165,
-        "top": 187,
-        "width": 183,
-        "height": 261
+        "left": 151,
+        "top": 111,
+        "width": 188,
+        "height": 232
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          341.3333333333333,
+          289.77777777777777
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 313,
-        "top": 627,
-        "width": 314,
-        "height": 313,
+        "left": 384,
+        "top": 636,
+        "width": 213,
+        "height": 263,
+        "area": 37963,
         "cell": 9
       },
       "normalized": "assets/design-exports/full-v3/characters/wolf/sit-back.png",
-      "normalizedSha256": "24eceadbc08c693736ea4049605c694707293e1e33128f1e442565ce90fbd842",
+      "normalizedSha256": "bf2ab4507bdb3186ae077c2db2f659873f62f0235000d4c25f59e73bad143a81",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/wolf/sit-back@1x.png",
@@ -17603,9 +19729,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "35774e6113067dc58fe99b0094e124c6d06baf1448f525f2bc162b5ac31b70b4"
+          "sha256": "6c3432c6f70d005c68a6714622a898639b524f8c9a3fa047c8b85183891aa3b2"
         },
         {
           "file": "public/office-assets/full-v3/characters/wolf/sit-back@2x.png",
@@ -17613,9 +19739,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "3d14aa6eb6f73d6d065fedb465d87207197eab0aa447a15506998619ec6edb2d"
+          "sha256": "6292b216200c16c067032b24f6140b47d11f8929096d808321b1665bf807b49f"
         }
       ]
     },
@@ -17631,25 +19757,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 159,
-        "top": 217,
-        "width": 194,
-        "height": 231
+        "left": 134,
+        "top": 115,
+        "width": 189,
+        "height": 226
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          344,
+          292.44444444444446
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 627,
-        "top": 627,
-        "width": 313,
-        "height": 313,
+        "left": 679,
+        "top": 640,
+        "width": 215,
+        "height": 256,
+        "area": 37407,
         "cell": 10
       },
       "normalized": "assets/design-exports/full-v3/characters/tiger/sit-back.png",
-      "normalizedSha256": "38496032203fe49f4bd62c7ae5427af16b97ad64ebbf3bfa9ca61a350ef84a0c",
+      "normalizedSha256": "5842cffd61c280c08d11b526835d27e674e896971d95e34127e433e4b7e2c5f8",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/tiger/sit-back@1x.png",
@@ -17657,9 +19794,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "0f924c69e991b984668912c635428f82e9572c0a9ef5efe63235e69159ea608b"
+          "sha256": "b2c764dd983ac098e57293ff073bec30ec363cc23686561052b81747b1557dc2"
         },
         {
           "file": "public/office-assets/full-v3/characters/tiger/sit-back@2x.png",
@@ -17667,9 +19804,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "d6bf6a50889642146e094ed76edf7648e3f902bc4e4e1edbd96ebd205c836771"
+          "sha256": "7c92d940eeb105b56ff58361651c6aeb885ef31c0cae32077fb36d8991e05e3b"
         }
       ]
     },
@@ -17685,25 +19822,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 184,
-        "top": 231,
-        "width": 144,
-        "height": 217
+        "left": 159,
+        "top": 140,
+        "width": 158,
+        "height": 201
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          340.44444444444446,
+          294.22222222222223
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 940,
-        "top": 627,
-        "width": 314,
-        "height": 313,
+        "left": 1020,
+        "top": 668,
+        "width": 180,
+        "height": 228,
+        "area": 29563,
         "cell": 11
       },
       "normalized": "assets/design-exports/full-v3/characters/hamster/sit-back.png",
-      "normalizedSha256": "2c9e773ebe7e7dd724105bbf5518d117decf1bc5e0366bf3c3b4b6c3b44fd523",
+      "normalizedSha256": "64c0c2ac271b07181e760c13b7781ca5afb817ad481d6a73db50e14117fe33f1",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/hamster/sit-back@1x.png",
@@ -17711,9 +19859,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "f9065739a1a3231b943439bc7436463d23ea66faedcefd03615a15713eafb073"
+          "sha256": "16df74794850696ae0d4c9ca32b32b7ead1103f916a20899a77be0ab0254382a"
         },
         {
           "file": "public/office-assets/full-v3/characters/hamster/sit-back@2x.png",
@@ -17721,9 +19869,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "b66f0e9cdf2ab2132fe7a89b54745c43134b322f4346a5dfca8b9b9b8c7da3c9"
+          "sha256": "04e2a414959007cbd51693537c78a14846a8762a6b12f0d4f282f1f52a98d719"
         }
       ]
     },
@@ -17739,25 +19887,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 154,
-        "top": 211,
-        "width": 204,
-        "height": 237
+        "left": 182,
+        "top": 109,
+        "width": 185,
+        "height": 212
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          341.3333333333333,
+          293.33333333333337
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 0,
-        "top": 940,
-        "width": 313,
-        "height": 314,
+        "left": 106,
+        "top": 947,
+        "width": 210,
+        "height": 241,
+        "area": 34536,
         "cell": 12
       },
       "normalized": "assets/design-exports/full-v3/characters/pig/sit-back.png",
-      "normalizedSha256": "7071a72bdaf9a31a607805725d3676efc7225b39133f265d375c0f8a8b9c46cc",
+      "normalizedSha256": "384762df752be78bd1b6ef0170c22b29a6bdac92536e121e625867fd93266312",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/pig/sit-back@1x.png",
@@ -17765,9 +19924,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "1988657a56f8b0c81b452299adefa41032ed336389568e9dbfd466bdbdeaed12"
+          "sha256": "2d8bf01da7f6f05b7a0df7de1751d558874a9348bae02042b71271ce534de008"
         },
         {
           "file": "public/office-assets/full-v3/characters/pig/sit-back@2x.png",
@@ -17775,9 +19934,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "30812b089e0dd8808903797b72efc43bf2d2260a85cdbf538b9fce90405a74a9"
+          "sha256": "7d658c94cb7b6c2583c91566459b2d66dd61a90f260a6032800ee148b2df71b5"
         }
       ]
     },
@@ -17793,25 +19952,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 126,
-        "top": 222,
-        "width": 260,
-        "height": 226
+        "left": 155,
+        "top": 100,
+        "width": 185,
+        "height": 222
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          342.22222222222223,
+          293.33333333333337
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 313,
-        "top": 940,
-        "width": 314,
-        "height": 314,
+        "left": 388,
+        "top": 936,
+        "width": 210,
+        "height": 252,
+        "area": 36654,
         "cell": 13
       },
       "normalized": "assets/design-exports/full-v3/characters/hedgehog/sit-back.png",
-      "normalizedSha256": "9810d14401000d64f582f3fd273300e94fcd7e1561c130daf35d9dd060b75df6",
+      "normalizedSha256": "964dc53ca4b169e022f9ca9e4dfc77d40d6998fffb041b1e5fbdba195a90d977",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/hedgehog/sit-back@1x.png",
@@ -17819,9 +19989,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "45ee94da31b31347840155d85ed64354d1d2c5949715f06488a78dda3621fa90"
+          "sha256": "a7bf4ae76ac084b8e24b28b097eeb71d75df7ff632b307b1e01596f117885504"
         },
         {
           "file": "public/office-assets/full-v3/characters/hedgehog/sit-back@2x.png",
@@ -17829,9 +19999,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "8d4aa7f0485eb0fff703b9804be533db22eefab7cac98e435a209ab6cdffd112"
+          "sha256": "942e58b617ef626adf9ad9889aaa84f49fc1dfe7beb4e26e93c4c97c3eabe4ac"
         }
       ]
     },
@@ -17847,25 +20017,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 143,
-        "top": 204,
-        "width": 226,
-        "height": 244
+        "left": 129,
+        "top": 109,
+        "width": 200,
+        "height": 216
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          342.22222222222223,
+          289.77777777777777
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 627,
-        "top": 940,
-        "width": 313,
-        "height": 314,
+        "left": 673,
+        "top": 947,
+        "width": 226,
+        "height": 245,
+        "area": 34217,
         "cell": 14
       },
       "normalized": "assets/design-exports/full-v3/characters/otter/sit-back.png",
-      "normalizedSha256": "8c349dd2a480e4986f406f72592f3ee740be7513c99168ed0d49a1e1820092eb",
+      "normalizedSha256": "0ab8f045818ddd32f58b521243a87fabda865e411784200adf2b25a4b04927b9",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/otter/sit-back@1x.png",
@@ -17873,9 +20054,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "deb4e10b6f2338b8fad4cc77acf3ee95df78e526e2394df49a5d978ae96fe819"
+          "sha256": "4cbab14971497f0383fc9652e3f64bdba29f39502bda22282a4f25f74150bbdc"
         },
         {
           "file": "public/office-assets/full-v3/characters/otter/sit-back@2x.png",
@@ -17883,9 +20064,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "0852a4267a190f7832e795301e35f8a81f79e0900a8048dbe73e1616688e300a"
+          "sha256": "d9f8ba669438387992c3802a171bbc92493696e1bc169a2b9ced9341aa282afe"
         }
       ]
     },
@@ -17901,25 +20082,36 @@
       ],
       "pivot": [
         256,
-        448
+        360
       ],
       "bounds": {
-        "left": 153,
-        "top": 214,
-        "width": 206,
-        "height": 234
+        "left": 134,
+        "top": 90,
+        "width": 195,
+        "height": 235
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "hand": [
+          341.3333333333333,
+          292.44444444444446
+        ]
       },
       "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
       "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
       "sourceComponent": {
-        "left": 940,
-        "top": 940,
-        "width": 314,
-        "height": 314,
+        "left": 992,
+        "top": 925,
+        "width": 221,
+        "height": 266,
+        "area": 39771,
         "cell": 15
       },
       "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/sit-back.png",
-      "normalizedSha256": "8b343cc5a6c8f7d44ec6e071112ad968ab564263866311b54028892371b4a692",
+      "normalizedSha256": "5a9e4b1193833070359f22aeefffccf7b3351d2cac5037b3f41f88e1f1e46294",
       "files": [
         {
           "file": "public/office-assets/full-v3/characters/raccoon-dog/sit-back@1x.png",
@@ -17927,9 +20119,9 @@
           "height": 128,
           "pivot": [
             64,
-            112
+            90
           ],
-          "sha256": "046b31eaec224bfe2c73957f2939007688da965508ed8f25c4154a3a2b6a4e82"
+          "sha256": "8ca87097470b8a9c2f0b6558f365451ff26cd6d83d6c80ab201ae251e3bc341d"
         },
         {
           "file": "public/office-assets/full-v3/characters/raccoon-dog/sit-back@2x.png",
@@ -17937,9 +20129,9 @@
           "height": 256,
           "pivot": [
             128,
-            224
+            180
           ],
-          "sha256": "ccf97c70e59ddf636b672ffd8614a0a2494560093bf78758e078b04c5f3ef578"
+          "sha256": "0789d41df133915ca586754d90ffa015664314ae3de399a118db4b8b935f859d"
         }
       ]
     },
@@ -19255,6 +21447,226 @@
             394
           ],
           "sha256": "cd834d88f4a2b7f56260ba78230d9994b8605a181d16c2ea53e73879185eb88d"
+        }
+      ]
+    },
+    {
+      "key": "furniture/contact-chair-reading-v1",
+      "kind": "furniture",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 352,
+        "top": 562,
+        "width": 320,
+        "height": 334
+      },
+      "source": "assets/design-source/contact-poses/chairs.png",
+      "sourceSha256": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e",
+      "normalized": "assets/design-exports/full-v3/contact-chair-reading.png",
+      "normalizedSha256": "35f6e796951a2a0177f39c078fa8519d27693a83dd29b8ec7f699791d485d547",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/contact-chair-reading@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "883c9db34232470c9796ea00cdbc3e2f6a053ff364554ff3e3443f1b5f1fce17"
+        },
+        {
+          "file": "public/office-assets/full-v3/contact-chair-reading@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "7c52d1444a4462d7ce1e9b88c1f271e3f6ab7a411a6b39f79ac4c87b92ae50e6"
+        }
+      ]
+    },
+    {
+      "key": "furniture/contact-chair-task-v1",
+      "kind": "furniture",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 352,
+        "top": 540,
+        "width": 320,
+        "height": 356
+      },
+      "source": "assets/design-source/contact-poses/chairs.png",
+      "sourceSha256": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e",
+      "normalized": "assets/design-exports/full-v3/contact-chair-task.png",
+      "normalizedSha256": "264e31a717a5deb6e05c1e2dfc68b272c2cdd41f502185a650922ccc32f149b6",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/contact-chair-task@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "4758a0cea3fa5ea5428dadfc8110f1770ba193dacbdeccc5b32af1c2b556da53"
+        },
+        {
+          "file": "public/office-assets/full-v3/contact-chair-task@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "ce8fb9b43ba27475134d5f87228a36d65df374770ff6781179fd474c01a23209"
+        }
+      ]
+    },
+    {
+      "key": "furniture/contact-kiosk-v1",
+      "kind": "furniture",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 392,
+        "top": 612,
+        "width": 240,
+        "height": 284
+      },
+      "source": "assets/design-source/contact-poses/utilities.png",
+      "sourceSha256": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515",
+      "normalized": "assets/design-exports/full-v3/contact-kiosk.png",
+      "normalizedSha256": "def23b73b04c44e0ac4b6be447156e0f31bff53c6eaa2fdbbf0db81c6332cf0d",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/contact-kiosk@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "352a9e8d3738df87067b6b9f1ee5cd8f6a163e0fd45203d4cff3b738d2fb338c"
+        },
+        {
+          "file": "public/office-assets/full-v3/contact-kiosk@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "ca932aa209e08638f5dd1feea01f46dcf57df9ddbb21d9f89187b230c1ce9d75"
+        }
+      ]
+    },
+    {
+      "key": "furniture/contact-coffee-v1",
+      "kind": "furniture",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 422,
+        "top": 693,
+        "width": 180,
+        "height": 203
+      },
+      "source": "assets/design-source/contact-poses/utilities.png",
+      "sourceSha256": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515",
+      "normalized": "assets/design-exports/full-v3/contact-coffee.png",
+      "normalizedSha256": "9f76f9eb5de89ca140624a352d78f5254837de25d2ee5f1aa76b096225702ba7",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/contact-coffee@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "2ef5f575f93b8c2f57e6effab22e673461e2f00f88014bbcb3db6d561ece096e"
+        },
+        {
+          "file": "public/office-assets/full-v3/contact-coffee@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "a6029c5ba17f17bc090b2b98707a84b207c593d816e72e802b40f4638a59203f"
+        }
+      ]
+    },
+    {
+      "key": "furniture/contact-meeting-stool-v1",
+      "kind": "furniture",
+      "frame": [
+        1024,
+        1024
+      ],
+      "pivot": [
+        512,
+        896
+      ],
+      "bounds": {
+        "left": 402,
+        "top": 682,
+        "width": 220,
+        "height": 214
+      },
+      "source": "assets/design-source/contact-poses/meeting-stool.png",
+      "sourceSha256": "e62840af7678dc49481cb808cd1f520353ea84c98582371ee4e09829fc3f9895",
+      "normalized": "assets/design-exports/full-v3/contact-meeting-stool.png",
+      "normalizedSha256": "3db0649d30000d867342f8afa7742826c4ccd21dc0c7e35864ec4d28266047fc",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/contact-meeting-stool@1x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            224
+          ],
+          "sha256": "08ef1203b8e0c51e46b8d4cab18f73b1eecbaf4ae5956b7bf99adbf92c3fe76d"
+        },
+        {
+          "file": "public/office-assets/full-v3/contact-meeting-stool@2x.png",
+          "width": 512,
+          "height": 512,
+          "pivot": [
+            256,
+            448
+          ],
+          "sha256": "f75b5cd8e230188b74c68d8641103450931c9c769ac580d56ac71e9321270395"
         }
       ]
     }

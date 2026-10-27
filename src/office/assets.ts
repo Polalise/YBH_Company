@@ -1,6 +1,6 @@
 export type Resolution = '1x' | '2x';
 export type Box = { left: number; top: number; width: number; height: number };
-export type Asset = { key: string; frame: [number, number]; pivot: [number, number]; bounds: Box; kind: string; nativeFacing?:string; occlusionY?:number };
+export type Asset = { key: string; frame: [number, number]; pivot: [number, number]; bounds: Box; kind: string; nativeFacing?:string; occlusionY?:number;landmarks?:{pelvis?:[number,number];hand:[number,number]} };
 type Frame = { frame: { x: number; y: number; w: number; h: number }; rotated: boolean; trimmed: boolean };
 type Index = { assets: Record<string, Partial<Record<Resolution, { page?: string; frame?: string; image?:string; pivot: [number, number] }>>> };
 export type Sprite = { asset: Asset; image: HTMLImageElement; crop: Frame['frame']; resolution: Resolution; pivot: [number, number] };

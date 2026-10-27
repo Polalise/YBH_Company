@@ -20,6 +20,7 @@ const server=http.createServer(async(req,res)=>{
     const action=url.searchParams.get('name');
     if(action==='reset')state=initial();
     else if(action==='contact-room'){
+      state.observer.status='watching';delete state.observer.error;
       const room=url.searchParams.get('room')||'editing';
       const activity=(['reading','editing','input','planning','searching','executing'].includes(room)?room:'executing') as Session['activity'];
       state.sessions=Array.from({length:room==='executing'?6:4},(_,i)=>({...make('contact-'+i,activity),...(['testing','review','production'].includes(room)?{stage:{stage:room as 'testing'|'review'|'production',source:'command' as const,occurredAt:now()}}:{})}));
@@ -28,6 +29,7 @@ const server=http.createServer(async(req,res)=>{
       if(['lounge','quota','meeting'].includes(room))state.sessions=state.sessions.map(s=>({...s,activity:room as Session['activity']}));
     }
     else if(action==='contact-gap')state.sessions=state.sessions.map(s=>({...s,activeTools:{}}));
+    else if(action==='contact-offline'){state.observer.status='error';state.observer.error='격리 검증용 관측 끊김';}
     else if(action==='contact-move')state.sessions=state.sessions.map((s,i)=>i? s:{...s,activity:'reading',stage:undefined,activeTools:{read:'reading'}});
     else if(action==='reverse')state.sessions.reverse();
     else if(action==='empty')state.sessions=[];

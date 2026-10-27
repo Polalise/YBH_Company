@@ -37,7 +37,7 @@ test('rear seated art exists for all species and is retained through processing,
  const rear=catalog.assets.filter((a:any)=>a.pose==='sit-back');assert.equal(rear.length,16);
  for(const a of rear){
   assert.equal(a.nativeFacing,'ne');assert(a.bounds.left>0&&a.bounds.top>0&&a.bounds.left+a.bounds.width<512);
-  for(const pose of ['read','type','sit'] as const)assert.equal(contactFrame(a.species,pose,400,true,true),'sit-back');
+  for(const pose of ['read','type','draw','sit'] as const)assert.equal(contactFrame(a.species,pose,400,true,true),pose==='sit'?'sit-back':'desk-back');
   const now=new Date().toISOString(),base={id:'worker',projectId:'fixture',checkout:'',version:'fixture',summary:'',activity:'editing',phase:'active',lastObservedAt:now,lastEventAt:now,activeTools:{edit:'editing'}} as Session;
   for(const session of [base,{...base,activeTools:{}},{...base,phase:'returned'}] as Session[]){
    const keys=fullAssetKeys([session],'editing',{version:3,records:{worker:a.species}},[],true);
@@ -49,7 +49,7 @@ test('rear seated art exists for all species and is retained through processing,
 test('rack and counter users approach the visible operating face with body clearance',()=>{
  for(const id of ['executing','testing','lounge']){
   const room=studies.find(r=>r.id===id)!;
-  const pairs=id==='executing'?[['rack-1','rack-1'],['rack-2','rack-2'],['bench','bench'],['console','console']]:id==='testing'?[['rack-check','test-rack']]:[['coffee','coffee-counter']];
+  const pairs=id==='executing'?[['rack-1','rack-1'],['rack-2','rack-2'],['bench','bench'],['console','console']]:id==='testing'?[['rack-check','test-rack']]:[['coffee','coffee-station']];
   for(const [stationId,itemId]of pairs){const station=room.stations.find(s=>s.id===stationId)!,item=room.items.find(i=>i.id===itemId)!;
    assert(station.at.x>item.x);assert.equal(station.at.y,item.y);assert.equal(station.facing,'nw');
   }

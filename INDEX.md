@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+착석·손목/도구 접점의 최신 기준은 [착석과 도구별 상호작용](docs/design/contact-poses/README.md) → `src/office/contact-rig.ts`·`interactions.ts`·`layout.ts`·`src/Office.tsx` → `tests/contact-rig.test.ts`·`scripts/verify-contact-poses.js` 순으로 확인한다. #108은 정적 뒤쪽 자세·전체 높이 정규화와 원탁 등받이 합성 제한을 대체한다. 원본은 `assets/design-source/contact-poses/`, 재생성은 `prepare-contact-chairs.mjs` → `prepare-contact-poses.mjs` 순서다.
+
 방별 가구 사용 면·의자 정렬·뒤쪽 착석·기물 접근 위치의 최신 기준은 [가구 배치 개선](docs/design/room-ergonomics/README.md) → `scripts/room-studies-v2-layout.ts`·`src/office/layout.ts`·`interactions.ts`·`full-assets.ts` → `tests/room-ergonomics.test.ts`·`scripts/verify-room-ergonomics.mjs` 순으로 확인한다. #104는 이전 고정 의자 원점·키보드 트레이·원탁 두 자리만 착석하는 제한을 대체한다. 뒤쪽은 16종의 새 정적 착석이며 읽기/타이핑 전용 애니메이션과 구분한다.
 
 최종 mixed 50 재질 투영·충돌 샘플링 성능 보완은 [NAVIGATION](docs/design/NAVIGATION.md)의 `최종 mixed 50 성능 보완` → `src/office/architecture.ts`·`layout.ts` → `tests/material-projection.test.ts`·`tests/segment-culling.test.ts`를 확인한다. 합성 부하의 단일 비교와 일반 성능 보장을 구분한다.
