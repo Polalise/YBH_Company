@@ -152,7 +152,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       canvas.dataset.layout=layout.key;
       canvas.dataset.furniture=JSON.stringify(rooms.flatMap(r=>contactItems(r.id).map(item=>({...item,room:r.id,x:r.x+item.x,y:r.y+item.y}))));
       canvas.dataset.rooms=JSON.stringify(rooms.map(({id,x,y,width,height})=>({id,x,y,width,height})));
-      if(!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving||contactMoving))schedule();
+      if(latest.current.observing&&!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving||contactMoving))schedule();
     };schedule();return()=>{cancelAnimationFrame(frame);canvas.removeEventListener('wheel',wheel);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
   },[]);
   const chosenSession=sceneSessions(sessions,selected,view).find(s=>s.id===selected);
