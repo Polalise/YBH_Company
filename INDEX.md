@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+최종 mixed 50 재질 투영·충돌 샘플링 성능 보완은 [NAVIGATION](docs/design/NAVIGATION.md)의 `최종 mixed 50 성능 보완` → `src/office/architecture.ts`·`layout.ts` → `tests/material-projection.test.ts`·`tests/segment-culling.test.ts`를 확인한다. 합성 부하의 단일 비교와 일반 성능 보장을 구분한다.
+
 최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](docs/design/interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.
 
 시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](docs/design/layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
