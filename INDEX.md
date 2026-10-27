@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+방별 가구 사용 면·의자 정렬·뒤쪽 착석·기물 접근 위치의 최신 기준은 [가구 배치 개선](docs/design/room-ergonomics/README.md) → `scripts/room-studies-v2-layout.ts`·`src/office/layout.ts`·`interactions.ts`·`full-assets.ts` → `tests/room-ergonomics.test.ts`·`scripts/verify-room-ergonomics.mjs` 순으로 확인한다. #104는 이전 고정 의자 원점·키보드 트레이·원탁 두 자리만 착석하는 제한을 대체한다. 뒤쪽은 16종의 새 정적 착석이며 읽기/타이핑 전용 애니메이션과 구분한다.
+
 최종 mixed 50 재질 투영·충돌 샘플링 성능 보완은 [NAVIGATION](docs/design/NAVIGATION.md)의 `최종 mixed 50 성능 보완` → `src/office/architecture.ts`·`layout.ts` → `tests/material-projection.test.ts`·`tests/segment-culling.test.ts`를 확인한다. 합성 부하의 단일 비교와 일반 성능 보장을 구분한다.
 
 최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](docs/design/interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.

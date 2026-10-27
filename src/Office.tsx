@@ -98,8 +98,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         if(!seated)ellipse(floorPoint.x,floorPoint.y+2*scale,10,4,'#5c6c7b30');
         if(chosen){ctx.beginPath();ctx.ellipse(floorPoint.x,floorPoint.y+1*scale,14*scale,6*scale,0,0,Math.PI*2);ctx.strokeStyle='#336ab1';ctx.lineWidth=2*scale;ctx.stroke();}
         const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=contactPose(s,station,latest.current.observing),rear=facing==='ne'||facing==='nw';
-        const pose=seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active'):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
-        const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,seated?contactFrame(species,'sit',0,false):rear?'idle-back':'idle-front'))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
+        const pose=seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active',rear):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:'idle-'+(rear?'back':'front');
+        const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,seated?contactFrame(species,'sit',0,false,rear):rear?'idle-back':'idle-front'))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
         const flip=sprite?(['se','ne'].includes(facing)!==['se','ne'].includes(sprite.asset.nativeFacing||'sw')):false;
         const actorRect=sprite?drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},36*scale,flip):undefined;
         if(actorRect)renderedActors.push({id:s.id,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect});

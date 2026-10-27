@@ -16000,5 +16000,869 @@
         "sha256": "0e908beccba462574719cfb1e419640bf62988a2cf52f2fe036b041347222581"
       }
     ]
+  },
+  {
+    "key": "characters/cat/sit-back-v3",
+    "kind": "character",
+    "species": "cat",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 157,
+      "top": 187,
+      "width": 198,
+      "height": 261
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 0,
+      "top": 0,
+      "width": 313,
+      "height": 313,
+      "cell": 0
+    },
+    "normalized": "assets/design-exports/full-v3/characters/cat/sit-back.png",
+    "normalizedSha256": "e863c9b09fc570f9c3f0864f26e59ae898193fc246d58478f7e2ac83041781f0",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/cat/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "8328ed8f8cd1addd1613db7075df31e99802c54118921100532a880dc5e68be3"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/cat/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "1ad0abbb2c3c66afabe07b0353c0dda8ef73222062bd24a16d7849c84b05bf29"
+      }
+    ]
+  },
+  {
+    "key": "characters/dog/sit-back-v3",
+    "kind": "character",
+    "species": "dog",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 138,
+      "top": 196,
+      "width": 237,
+      "height": 252
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 313,
+      "top": 0,
+      "width": 314,
+      "height": 313,
+      "cell": 1
+    },
+    "normalized": "assets/design-exports/full-v3/characters/dog/sit-back.png",
+    "normalizedSha256": "2fa39f8d803a954c31ff03864016fde658b57ba06b7e90d75c80850e4b296e9d",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/dog/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "8329d6b8a5d5b2dbdd073084de56172aa27f1e93f19057761897777c2983a918"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/dog/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "23f4ea5dc9cd54d497ad39cb33aa2135477b529106d1a4aa6d857c115beec8d0"
+      }
+    ]
+  },
+  {
+    "key": "characters/bear/sit-back-v3",
+    "kind": "character",
+    "species": "bear",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 154,
+      "top": 161,
+      "width": 205,
+      "height": 287
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 627,
+      "top": 0,
+      "width": 313,
+      "height": 313,
+      "cell": 2
+    },
+    "normalized": "assets/design-exports/full-v3/characters/bear/sit-back.png",
+    "normalizedSha256": "d798154980f5ec4c8bcc2384ef93567703a543cd42eaddcaadd764e1586b23c8",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/bear/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "db06a5d6df3c54a8ee9f07bd9bd790c835be08790753860ff28ea7175089d7bc"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/bear/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "336d23c3a11f0965f4152349d889dcc371911a8b3b6beb0819885205af5d696e"
+      }
+    ]
+  },
+  {
+    "key": "characters/rabbit/sit-back-v3",
+    "kind": "character",
+    "species": "rabbit",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 157,
+      "top": 114,
+      "width": 198,
+      "height": 334
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 940,
+      "top": 0,
+      "width": 314,
+      "height": 313,
+      "cell": 3
+    },
+    "normalized": "assets/design-exports/full-v3/characters/rabbit/sit-back.png",
+    "normalizedSha256": "565edaa1711f3a3bb32f7aac41702d8edc5467ac1f9864064835434f36d2503b",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/rabbit/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "7be402e3f67c1465744402e3018917c2045581824dd152cb7485f6ffb9abdefa"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/rabbit/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "b9561d7cfef8ef8b257aae69bf31599f08c51236f6c7c337aedec90cf72811e6"
+      }
+    ]
+  },
+  {
+    "key": "characters/fox/sit-back-v3",
+    "kind": "character",
+    "species": "fox",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 132,
+      "top": 150,
+      "width": 249,
+      "height": 298
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 0,
+      "top": 313,
+      "width": 313,
+      "height": 314,
+      "cell": 4
+    },
+    "normalized": "assets/design-exports/full-v3/characters/fox/sit-back.png",
+    "normalizedSha256": "2bce18e4067ba671f19e8264a094fea068789d6103db5fe883918ba08d2f8c3e",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/fox/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "fac70062e25167457221daf2cddcc5fc95c05ac356b94844924d018ceafda13c"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/fox/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "10dddcb6370eb015bb058c00b635560daa7514db9cf1076dfb357d336581ed66"
+      }
+    ]
+  },
+  {
+    "key": "characters/red-panda/sit-back-v3",
+    "kind": "character",
+    "species": "red-panda",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 161,
+      "top": 214,
+      "width": 191,
+      "height": 234
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 313,
+      "top": 313,
+      "width": 314,
+      "height": 314,
+      "cell": 5
+    },
+    "normalized": "assets/design-exports/full-v3/characters/red-panda/sit-back.png",
+    "normalizedSha256": "e598ea7ed479a87bc040447a6786a786624ba149283fd1d0778bf64472e0add4",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/red-panda/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "efb0496b7eefd41a5893741de94654f5ef6a9c5880fd6dfe242fbc18d002f782"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/red-panda/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "8ecef13702d14d8d152c03cff0b2692b6e34f02390731983c02a7eef50d33929"
+      }
+    ]
+  },
+  {
+    "key": "characters/deer/sit-back-v3",
+    "kind": "character",
+    "species": "deer",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 166,
+      "top": 210,
+      "width": 180,
+      "height": 238
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 627,
+      "top": 313,
+      "width": 313,
+      "height": 314,
+      "cell": 6
+    },
+    "normalized": "assets/design-exports/full-v3/characters/deer/sit-back.png",
+    "normalizedSha256": "af6e637ab52ecc4a6902da10a526f70a844f1c9e076e827bb2b285cbbc09b07d",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/deer/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "16754f97d0d73d835e57e030d009ed01ca6a317dc6a1787f7fa5d1184e86b87e"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/deer/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "60ee789df3f2f657fb6ca335ffe73f334f4043c7cfaa0ae5ca94d449225a16cb"
+      }
+    ]
+  },
+  {
+    "key": "characters/sheep/sit-back-v3",
+    "kind": "character",
+    "species": "sheep",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 167,
+      "top": 249,
+      "width": 179,
+      "height": 199
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 940,
+      "top": 313,
+      "width": 314,
+      "height": 314,
+      "cell": 7
+    },
+    "normalized": "assets/design-exports/full-v3/characters/sheep/sit-back.png",
+    "normalizedSha256": "331e9c25e7826eb7d52f62d977fb1bf9c0861fd6086b7b5939d2526f6cc0f82f",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/sheep/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "0d84fedc0a7d6ba33c283329ea6baa6b1d0cdabe0bb6e611d16e61f38f7ebc98"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/sheep/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "ab1e3c99be58ced5993abe2bff4f75e9b1fb5aec99b0479616f9222be3d0a79a"
+      }
+    ]
+  },
+  {
+    "key": "characters/penguin/sit-back-v3",
+    "kind": "character",
+    "species": "penguin",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 165,
+      "top": 214,
+      "width": 183,
+      "height": 234
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 0,
+      "top": 627,
+      "width": 313,
+      "height": 313,
+      "cell": 8
+    },
+    "normalized": "assets/design-exports/full-v3/characters/penguin/sit-back.png",
+    "normalizedSha256": "234575e95ea26038e3312672e21a246d486bac77072d1cafce5680504c577fae",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/penguin/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "cefc0dac9f3c1dab5bc4db51f01ecaae91c20f0fd9f2348934e93f60a2da0e2f"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/penguin/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "a8be2f91d57701ac106f2bbe6405100a0b0fd1eec1425f8fc30844b666513d7b"
+      }
+    ]
+  },
+  {
+    "key": "characters/wolf/sit-back-v3",
+    "kind": "character",
+    "species": "wolf",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 165,
+      "top": 187,
+      "width": 183,
+      "height": 261
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 313,
+      "top": 627,
+      "width": 314,
+      "height": 313,
+      "cell": 9
+    },
+    "normalized": "assets/design-exports/full-v3/characters/wolf/sit-back.png",
+    "normalizedSha256": "24eceadbc08c693736ea4049605c694707293e1e33128f1e442565ce90fbd842",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/wolf/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "35774e6113067dc58fe99b0094e124c6d06baf1448f525f2bc162b5ac31b70b4"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/wolf/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "3d14aa6eb6f73d6d065fedb465d87207197eab0aa447a15506998619ec6edb2d"
+      }
+    ]
+  },
+  {
+    "key": "characters/tiger/sit-back-v3",
+    "kind": "character",
+    "species": "tiger",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 159,
+      "top": 217,
+      "width": 194,
+      "height": 231
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 627,
+      "top": 627,
+      "width": 313,
+      "height": 313,
+      "cell": 10
+    },
+    "normalized": "assets/design-exports/full-v3/characters/tiger/sit-back.png",
+    "normalizedSha256": "38496032203fe49f4bd62c7ae5427af16b97ad64ebbf3bfa9ca61a350ef84a0c",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/tiger/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "0f924c69e991b984668912c635428f82e9572c0a9ef5efe63235e69159ea608b"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/tiger/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "d6bf6a50889642146e094ed76edf7648e3f902bc4e4e1edbd96ebd205c836771"
+      }
+    ]
+  },
+  {
+    "key": "characters/hamster/sit-back-v3",
+    "kind": "character",
+    "species": "hamster",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 184,
+      "top": 231,
+      "width": 144,
+      "height": 217
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 940,
+      "top": 627,
+      "width": 314,
+      "height": 313,
+      "cell": 11
+    },
+    "normalized": "assets/design-exports/full-v3/characters/hamster/sit-back.png",
+    "normalizedSha256": "2c9e773ebe7e7dd724105bbf5518d117decf1bc5e0366bf3c3b4b6c3b44fd523",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/hamster/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "f9065739a1a3231b943439bc7436463d23ea66faedcefd03615a15713eafb073"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/hamster/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "b66f0e9cdf2ab2132fe7a89b54745c43134b322f4346a5dfca8b9b9b8c7da3c9"
+      }
+    ]
+  },
+  {
+    "key": "characters/pig/sit-back-v3",
+    "kind": "character",
+    "species": "pig",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 154,
+      "top": 211,
+      "width": 204,
+      "height": 237
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 0,
+      "top": 940,
+      "width": 313,
+      "height": 314,
+      "cell": 12
+    },
+    "normalized": "assets/design-exports/full-v3/characters/pig/sit-back.png",
+    "normalizedSha256": "7071a72bdaf9a31a607805725d3676efc7225b39133f265d375c0f8a8b9c46cc",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/pig/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "1988657a56f8b0c81b452299adefa41032ed336389568e9dbfd466bdbdeaed12"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/pig/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "30812b089e0dd8808903797b72efc43bf2d2260a85cdbf538b9fce90405a74a9"
+      }
+    ]
+  },
+  {
+    "key": "characters/hedgehog/sit-back-v3",
+    "kind": "character",
+    "species": "hedgehog",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 126,
+      "top": 222,
+      "width": 260,
+      "height": 226
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 313,
+      "top": 940,
+      "width": 314,
+      "height": 314,
+      "cell": 13
+    },
+    "normalized": "assets/design-exports/full-v3/characters/hedgehog/sit-back.png",
+    "normalizedSha256": "9810d14401000d64f582f3fd273300e94fcd7e1561c130daf35d9dd060b75df6",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/hedgehog/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "45ee94da31b31347840155d85ed64354d1d2c5949715f06488a78dda3621fa90"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/hedgehog/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "8d4aa7f0485eb0fff703b9804be533db22eefab7cac98e435a209ab6cdffd112"
+      }
+    ]
+  },
+  {
+    "key": "characters/otter/sit-back-v3",
+    "kind": "character",
+    "species": "otter",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 143,
+      "top": 204,
+      "width": 226,
+      "height": 244
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 627,
+      "top": 940,
+      "width": 313,
+      "height": 314,
+      "cell": 14
+    },
+    "normalized": "assets/design-exports/full-v3/characters/otter/sit-back.png",
+    "normalizedSha256": "8c349dd2a480e4986f406f72592f3ee740be7513c99168ed0d49a1e1820092eb",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/otter/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "deb4e10b6f2338b8fad4cc77acf3ee95df78e526e2394df49a5d978ae96fe819"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/otter/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "0852a4267a190f7832e795301e35f8a81f79e0900a8048dbe73e1616688e300a"
+      }
+    ]
+  },
+  {
+    "key": "characters/raccoon-dog/sit-back-v3",
+    "kind": "character",
+    "species": "raccoon-dog",
+    "pose": "sit-back",
+    "nativeFacing": "ne",
+    "frame": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "bounds": {
+      "left": 153,
+      "top": 214,
+      "width": 206,
+      "height": 234
+    },
+    "source": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+    "sourceSha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+    "sourceComponent": {
+      "left": 940,
+      "top": 940,
+      "width": 314,
+      "height": 314,
+      "cell": 15
+    },
+    "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/sit-back.png",
+    "normalizedSha256": "8b343cc5a6c8f7d44ec6e071112ad968ab564263866311b54028892371b4a692",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/raccoon-dog/sit-back@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          112
+        ],
+        "sha256": "046b31eaec224bfe2c73957f2939007688da965508ed8f25c4154a3a2b6a4e82"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/raccoon-dog/sit-back@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          224
+        ],
+        "sha256": "ccf97c70e59ddf636b672ffd8614a0a2494560093bf78758e078b04c5f3ef578"
+      }
+    ]
   }
 ]

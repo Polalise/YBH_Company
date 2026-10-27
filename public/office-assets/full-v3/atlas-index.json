@@ -225,6 +225,38 @@
         ]
       }
     },
+    "furniture/reading-chair-nw-v1": {
+      "1x": {
+        "image": "public/office-assets/v1/furniture/reading-chair-nw-v1@1x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/v1/furniture/reading-chair-nw-v1@2x.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
+    "furniture/task-chair-nw-v1": {
+      "1x": {
+        "image": "public/office-assets/v1/furniture/task-chair-nw-v1@1x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/v1/furniture/task-chair-nw-v1@2x.png",
+        "pivot": [
+          256,
+          448
+        ]
+      }
+    },
     "characters/bear/idle-front-v3": {
       "1x": {
         "image": "public/office-assets/full-v3/characters/bear/idle-front@1x.png",
@@ -4289,6 +4321,262 @@
         ]
       }
     },
+    "characters/cat/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/cat/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/cat/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/dog/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/dog/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/dog/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/bear/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/bear/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/bear/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/rabbit/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/rabbit/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/rabbit/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/fox/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/fox/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/fox/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/red-panda/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/red-panda/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/red-panda/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/deer/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/deer/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/deer/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/sheep/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/sheep/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/sheep/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/penguin/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/penguin/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/penguin/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/wolf/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/wolf/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/wolf/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/tiger/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/tiger/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/tiger/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/hamster/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/hamster/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/hamster/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/pig/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/pig/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/pig/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/hedgehog/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/hedgehog/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/hedgehog/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/otter/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/otter/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/otter/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
+    "characters/raccoon-dog/sit-back-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/raccoon-dog/sit-back@1x.png",
+        "pivot": [
+          64,
+          112
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/raccoon-dog/sit-back@2x.png",
+        "pivot": [
+          128,
+          224
+        ]
+      }
+    },
     "rooms/input/assembly-v3": {
       "1x": {
         "image": "public/office-assets/full-v3/rooms/input@1x.png",
@@ -4609,19 +4897,19 @@
         ]
       }
     },
-    "floor/central-round-table-v1": {
+    "floor/central-round-table-v3": {
       "1x": {
-        "image": "public/office-assets/full-v3/floor/central-round-table-v1@1x.png",
+        "image": "public/office-assets/full-v3/floor/central-round-table-v3@1x.png",
         "pivot": [
           127.875,
-          208.5
+          193.25
         ]
       },
       "2x": {
-        "image": "public/office-assets/full-v3/floor/central-round-table-v1@2x.png",
+        "image": "public/office-assets/full-v3/floor/central-round-table-v3@2x.png",
         "pivot": [
           255.75,
-          417
+          386.5
         ]
       }
     },
@@ -4670,22 +4958,6 @@
         "pivot": [
           256,
           394
-        ]
-      }
-    },
-    "floor/central-round-table-v3": {
-      "1x": {
-        "image": "public/office-assets/full-v3/floor/central-round-table-v3@1x.png",
-        "pivot": [
-          127.875,
-          193.25
-        ]
-      },
-      "2x": {
-        "image": "public/office-assets/full-v3/floor/central-round-table-v3@2x.png",
-        "pivot": [
-          255.75,
-          386.5
         ]
       }
     }

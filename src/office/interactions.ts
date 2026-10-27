@@ -10,7 +10,9 @@ export function contactPose(session:Session,station:Station,observing=true):'rea
  const active=observing&&recentActivity(session)&&session.phase==='active'&&session.activity!=='input'&&Object.keys(session.activeTools).length>0;
  return active&&(station.use==='read'||station.use==='type')?station.use:'sit';
 }
-export function contactFrame(species:Species,pose:'read'|'type'|'sit',time:number,animate:boolean){
+export function contactFrame(species:Species,pose:'read'|'type'|'sit',time:number,animate:boolean,rear=false){
+ // One authored neutral working pose, not invented rear read/type animation.
+ if(rear)return 'sit-back';
  // Fox currently has a relaxed open-hand seated frame but no separate sit PNG.
  return pose==='sit'?(species==='fox'?'type-0':'sit'):`${pose}-${animate?Math.floor(time/400)%2:0}`;
 }

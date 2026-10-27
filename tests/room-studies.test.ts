@@ -12,7 +12,7 @@ test('revised room proposals give every declared work point a floor path and rem
   assert.equal(result.paths.length,r.stations.length);assert.deepEqual(result.overlaps,[]);
   for(const station of r.stations)if(station.pose!=='stand')assert(station.owner&&r.obstacles.some(b=>b.id===station.owner),r.id+'/'+station.id+' has no seat footprint');
  }
- assert.equal(points,38);
+ assert.equal(points,40);
  assert.deepEqual(studies.find(r=>r.id==='executing')!.stations.map(s=>s.id).sort(),['computer-1','computer-2','rack-1','rack-2','bench','console'].sort());
 });
 

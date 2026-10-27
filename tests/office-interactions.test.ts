@@ -7,10 +7,10 @@ import {OfficeNavigation} from '../src/office/navigation.ts';
 import {studies,clear} from '../scripts/room-studies-v2-layout.ts';
 import {contactItems} from '../src/office/design-furniture.ts';
 const active:Session={id:'test',projectId:'fixture',checkout:'fixture',version:'fixture',summary:'',lastObservedAt:new Date().toISOString(),activity:'editing',phase:'active',lastEventAt:new Date().toISOString(),activeTools:{edit:'editing'}};
-test('every supported chair is used; rear chairs never borrow an incompatible front pose',()=>{
- for(const room of ['reading','editing','testing','executing','lounge','quota'])assert.equal(stationsFor(room).filter(s=>s.seat).length,2,room);
- for(const room of ['meeting','planning']){
-  const stations=stationsFor(room);assert(stations.slice(0,2).every(s=>s.seat&&s.use==='sit'));assert(stations.slice(2).every(s=>!s.seat));
+test('all authored front and rear chairs are used with native directional seated art',()=>{
+ for(const room of ['reading','editing','testing','executing','lounge'])assert.equal(stationsFor(room).filter(s=>s.seat).length,2,room);
+ for(const room of ['meeting','planning','quota']){
+  const stations=stationsFor(room);assert(stations.every(s=>s.seat&&s.use==='sit'));
  }
  assert.equal(stationsFor('production')[0].use,'sit');
  assert.equal(stationsFor('searching')[1].use,'read');
@@ -39,13 +39,11 @@ test('a corridor trip waits for chair exit; releasing the contact hold resumes i
  const a=nav.agents.get('a')!,before={x:a.x,y:a.y};nav.step(.04,false,new Set(['a']));assert.deepEqual({x:a.x,y:a.y},before);
  nav.step(.04);assert.notDeepEqual({x:a.x,y:a.y},before);
 });
-test('keyboard contact correction keeps desk/chair geometry and never moves cabinet or reading props',()=>{
+test('runtime uses the authored tabletop props without a detached keyboard correction',()=>{
  for(const room of studies){
   const items=contactItems(room.id);
   for(const source of room.items){
-   const actual=items.find(i=>i.id===source.id)!,desk=room.items.find(i=>i.id===source.support),keyboard=source.key==='furniture/keyboard-mouse-v1'&&desk?.key==='furniture/developer-desk-v1';
-   if(keyboard){assert.equal(actual.x,source.x);assert.equal(actual.y,source.y);assert(actual.dx!<source.dx!,'keyboard must reach the native hand position');}
-   else assert.deepEqual(actual,source);
+   const actual=items.find(i=>i.id===source.id)!;assert.deepEqual(actual,source);
   }
  }
 });
