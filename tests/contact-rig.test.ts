@@ -25,7 +25,7 @@ test('prop bindings follow actual workstations, including pen, standing keyboard
  for(const room of ['reading','editing','input','searching','executing','review','testing','production','lounge'])for(const s of stationsFor(room)){
   const binding=contactBinding(room,s);
   if(s.seat&&['read','type','draw'].includes(s.use??''))assert.equal(binding?.action,s.use);
-  if(s.id.startsWith('standing-wait')||s.id==='console')assert.equal(binding,undefined);
+  if(s.id.startsWith('standing-wait'))assert.equal(binding,undefined);
  }
  assert.equal(contactBinding('lounge',stationsFor('lounge').find(s=>s.id==='coffee')!)?.action,'coffee');
  assert.equal(contactBinding('executing',stationsFor('executing').find(s=>s.id==='bench')!)?.action,'type');

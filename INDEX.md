@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+기물의 대기·열람·조작과 반복 동작의 최신 기준은 [기물별 상태·동작](docs/design/action-cycles/README.md) → `src/office/action-cycle.ts`·`action-drawing.ts`·`src/Office.tsx` → `tests/action-cycle.test.ts`·`scripts/verify-action-cycles.js` 순서다. #111은 정적 팔 뻗기 대신 손 떼기/확인과 기물 반응을 구현한다. 팔 합성용 몸통과 빈 커피 머신의 원본은 `assets/design-source/action-cycles/`, 재생성은 `prepare-action-cycles.mjs`다.
+
 착석·손목/도구 접점의 최신 기준은 [착석과 도구별 상호작용](docs/design/contact-poses/README.md) → `src/office/contact-rig.ts`·`interactions.ts`·`layout.ts`·`src/Office.tsx` → `tests/contact-rig.test.ts`·`scripts/verify-contact-poses.js` 순으로 확인한다. #108은 정적 뒤쪽 자세·전체 높이 정규화와 원탁 등받이 합성 제한을 대체한다. 원본은 `assets/design-source/contact-poses/`, 재생성은 `prepare-contact-chairs.mjs` → `prepare-contact-poses.mjs` 순서다.
 
 방별 가구 사용 면·의자 정렬·뒤쪽 착석·기물 접근 위치의 최신 기준은 [가구 배치 개선](docs/design/room-ergonomics/README.md) → `scripts/room-studies-v2-layout.ts`·`src/office/layout.ts`·`interactions.ts`·`full-assets.ts` → `tests/room-ergonomics.test.ts`·`scripts/verify-room-ergonomics.mjs` 순으로 확인한다. #104는 이전 고정 의자 원점·키보드 트레이·원탁 두 자리만 착석하는 제한을 대체한다. 뒤쪽은 16종의 새 정적 착석이며 읽기/타이핑 전용 애니메이션과 구분한다.
