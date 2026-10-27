@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "Uneven Korean title/task lengths keep image and title top aligned at320/360px",
+    "740x360 first employee name fully above fixed nav; filters collapsed;44px refresh/filter/navigation targets",
+    "Disclosure opens project/search; applied marker, project/query/selected session/detail tab survive rotation",
+    "Portrait keyboard-height340px keeps search visible; rotation preserves text and compact568x320 content",
+    "Empty filter state and keyboard Enter disclosure work",
+    "Desktop→mobile landscape reactivation resynchronizes disclosure media state"
+  ],
+  "geometry": {
+    "navTop": 306,
+    "firstNameTop": 208.390625,
+    "firstNameBottom": 258.765625,
+    "headingTop": 145.5
+  },
+  "errors": [],
+  "scope": "Chromium real touch/DPR3 emulation on built App + synthetic actual HTTP/SSE fixture; not a physical-phone claim"
+}

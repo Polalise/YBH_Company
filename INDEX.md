@@ -157,3 +157,5 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 동시 편집 초안 보존·충돌 검증은 `scripts/verify-board-editing.js`를 참조한다. README의 실행 방법에 따라 4312 포트와 별도의 빈 DB를 사용하며, 두 탭의 SSE 변경·삭제 및 저장 직전 409를 확인한다. 산출물 삭제 후 기존 연결 종료의 회귀 사례는 `tests/expansion.test.ts`에 있다.
 
 2026-10-28 모바일 연결 갱신·생각/대기 자리는 [구현·에셋·검증](docs/design/mobile-waiting/README.md) → `src/App.tsx`·`src/mobile/WaitingPortrait.tsx`·`MobileOffice.tsx`·`state.ts` → `tests/mobile-waiting.test.ts`·`scripts/verify-mobile-waiting*.js` 순으로 확인한다. 작업 위치 미확인 표시와 실제 방/휴식/내부 추론을 구분하며, 연결 버튼은 서버 재시작이 아닌 snapshot/SSE 교체다.
+
+2026-10-28 모바일 카드 상단 정렬·가로 필터 접기는 [보완·검증 결과](docs/design/mobile-layout-fix/README.md) → `src/mobile/MobileOffice.tsx`·`use-mobile.ts`·`style.css` → `scripts/verify-mobile-layout-fix.js` 순으로 확인한다. 세로 입력·회전/재활성화 상태 보존과 740/568 가로 본문 노출을 포함한다.

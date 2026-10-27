@@ -113,9 +113,15 @@ Section titles use (23px), selected-work headings (18px), activity titles (16px)
 
 ## Layout
 
-The app uses this UI at width (680px) or less, or at width (1024px) or less when touch points are present or the primary pointer is coarse. Media changes settle for (75ms). The page remains centered at maximum width (680px), minimum height (100dvh), with padding (22px 18px 105px). Below (350px), side gutters become (13px).
+The app uses this UI at width (680px) or less, or at width (1024px) or less when touch points are present or the primary pointer is coarse. Mobile/desktop media changes settle for (75ms). The page remains centered at maximum width (680px), minimum height (100dvh), with padding (22px 18px 105px). Below (350px), side gutters become (13px).
 
 Order: identity/connection header, project and search controls, compact/detail switch, notices, state-aware title, current panel. Compact uses an office scene at aspect ratio (350/300), real state counts and five recent activities. Detail uses two equal columns with (12px 10px) gaps, initially eight cards and an eight-card load-more increment, preserving selected visibility. History shows up to thirty-five non-progress events. The manual board mounts after first visit and remains a separate hidden panel when inactive.
+
+Employee cards start their contents at the top of each equal-height grid row. In the default vertical card, the portrait cannot shrink and the information follows immediately below it; differing title, task or location lengths must not vertically center a shorter card's contents. Portrait and title starts therefore align across the same row without reserving a fixed text height.
+
+Within the mobile UI, width at least (540px) and height at most (500px) enables the short-landscape layout. It uses top padding (10px), bottom padding (85px), and a header row with a (140px) filter-button column. Connection refresh help occupies the header row, with ellipsis when needed. Project/search controls initially collapse behind “필터·검색”; opening them spans the available width and places the two fields side by side. The view switch and main content follow directly. Cards retain two columns but place an (80px) portrait beside top-aligned information, with (18px) employee names and (23px) page headings. Bottom navigation uses inline icon/label pairs and minimum (44px) targets, with bottom safe-area padding retained.
+
+The short-landscape media condition is read initially, updated directly on its media change event, and resynchronized when the React Activity tree becomes visible again; it has no (75ms) settle delay. Outside that condition the filter fields are always expanded and the toggle is hidden, including a narrow portrait viewport shortened by a keyboard. Rotation and responsive reactivation preserve project/search values, selected session and current tab; the filter's explicit open choice remains local component state.
 
 Missing-place sessions use a separate waiting strip below the room canvas and before counts. It displays at most three people, prioritizes the selected session, and links the remainder to employee detail. Only the selected record or recent active records enter this strip; selected stale/recovery records remain explicitly labeled and static. Work metadata stays outside both the strip and room canvas. Detail cards use the same neutral seating treatment for missing-place sessions; known and manually assigned rooms retain their existing presentation.
 
@@ -144,6 +150,8 @@ Recurring content surfaces have modest rounded corners; fields are slightly tigh
 ### Controls and navigation
 
 Project select, search, mode controls, scene labels, zoom and principal actions have minimum (44px) targets. Keyboard focus is a (3px) outline offset by (3px). Existing Lucide icons accompany visible labels or accessible names. Zoom is bounded to (85–130%) and affects framing.
+
+The short-landscape filter is a controlled button with `aria-expanded` and `aria-controls` pointing to the field group. The group uses `hidden` while collapsed so its fields leave keyboard navigation. A selected project or nonempty search adds an applied-filter dot and “적용 중” to the button's accessible name. Collapsing changes field visibility only; it does not clear values. Its chevron rotates to reflect the expanded state, without a timed transition.
 
 The header connection refresh is a (44px) square field-toned button with (10px) corners, an accessible name and a busy state. A stable status line below the header announces busy, success and failure feedback without shifting the controls. Its busy icon rotates once per second; reduced-motion preferences and the in-app motion control stop rotation.
 

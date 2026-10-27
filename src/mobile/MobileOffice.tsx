@@ -6,7 +6,7 @@ import {appearanceNames,allSpecies,type Species} from '../office/appearance.ts';
 import {ThoughtDetails} from '../ThoughtDetails.tsx';
 import {TaskBoard} from '../TaskBoard.tsx';
 import {MobileScene} from './MobileScene.tsx';
-import {useObservationClock,type SceneRecovery} from './use-mobile.ts';
+import {useObservationClock,useSmallLandscape,type SceneRecovery} from './use-mobile.ts';
 import {usesWaitingPlace,waitingSessions,backgroundRoom,eventLocation,latestWork,locationLabel,mobileState,portraitUrl,providerLabel,safeTargetUrl,sceneCast,sessionLabel,workLabel,type MobileTab} from './state.ts';
 import './style.css';
 import {Picture} from './picture.tsx';
@@ -20,6 +20,8 @@ function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets
 
 export default function MobileOffice({data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
  const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
+ const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
+ const filtersExpanded=!landscape||filtersOpen;
  const now=useObservationClock(),detailRef=useRef<HTMLElement>(null);
  const selectedSession=sessions.find(s=>s.id===selected)||sessions[0],work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
  const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
@@ -35,9 +37,9 @@ export default function MobileOffice({data,sessions,connection,refreshState,obse
  const badge=connection==='connecting'?'연결 중':observing?'관찰기 연결됨':'활동 확인 대기';
  const observerWork=data?.observer.work;
 
- return <div className="mobile-office" data-mobile-view={tab} data-reduced={reduced}>
+ return <div className="mobile-office" data-mobile-view={tab} data-small-landscape={landscape} data-reduced={reduced}>
   <header className="mo-header"><a href="/" aria-label="DevSpace Office 홈">DevSpace Office</a><div className="mo-header-actions"><span className={`mo-connection ${observing?'':'mo-offline'}`} aria-label={badge}>{observing?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{connection==='connecting'?'연결 중':observing?'연결됨':'확인 대기'}</span></span><button type="button" className="mo-refresh" aria-label="연결 갱신" title="연결 갱신" disabled={connection==='connecting'||refreshState==='busy'} aria-busy={refreshState==='busy'} onClick={onRetry}><RefreshCw size={18}/></button></div></header><p className="mo-refresh-status" role="status">{refreshState==='busy'?'연결 갱신 중 · 현재 화면을 유지합니다':refreshState==='success'?'방금 갱신됨':refreshState==='error'?'연결하지 못했어요 · 상단에서 다시 시도하세요':'화면을 유지하며 연결만 갱신할 수 있어요'}</p>
-  <div className="mo-controls"><label className="mo-project"><span>프로젝트</span><select aria-label="프로젝트 선택" value={floor} onChange={e=>onProject(e.target.value)}><option value="all">전체 관제</option>{projects.map(p=><option value={p.id} key={p.id}>{p.floor}F · {p.name}</option>)}</select></label><label className="mo-search"><Search size={17}/><input type="search" aria-label="세션 검색" placeholder="직원·세션·작업 검색" value={query} onChange={e=>onQuery(e.target.value)}/></label></div>
+  <section className="mo-filter-panel" aria-label="프로젝트·검색 필터" data-open={filtersExpanded}><button type="button" className="mo-filter-toggle" aria-expanded={filtersExpanded} aria-controls="mobile-filters" onClick={()=>setFiltersOpen(!filtersExpanded)} aria-label={`필터·검색${query||floor!=='all'?' · 적용 중':''}`}><span>필터·검색</span>{(query||floor!=='all')&&<i className="mo-filter-indicator" aria-hidden="true"/>}<ChevronRight size={16} aria-hidden="true"/></button><div id="mobile-filters" className="mo-filter-content" hidden={!filtersExpanded}><div className="mo-controls"><label className="mo-project"><span>프로젝트</span><select aria-label="프로젝트 선택" value={floor} onChange={e=>onProject(e.target.value)}><option value="all">전체 관제</option>{projects.map(p=><option value={p.id} key={p.id}>{p.floor}F · {p.name}</option>)}</select></label><label className="mo-search"><Search size={17}/><input type="search" aria-label="세션 검색" placeholder="직원·세션·작업 검색" value={query} onChange={e=>onQuery(e.target.value)}/></label></div></div></section>
   <div className="mo-switch" role="group" aria-label="보기 방식"><button type="button" aria-pressed={tab==='office'} onClick={()=>changeTab('office')}>간략 보기</button><button type="button" aria-pressed={tab==='employees'} onClick={()=>changeTab('employees')}>상세 보기</button></div>
   {(connection==='error'||data?.observer.status==='error')&&<div className="mo-notice mo-error" role="alert"><p>{data?.observer.error||'관찰기 연결을 확인하고 있습니다. 마지막 수신 기록을 유지합니다.'}</p><button type="button" onClick={onRetry}><RefreshCw size={16}/>다시 연결</button></div>}
   {observerWork?.status==='error'&&<p className="mo-notice" role="status">{observerWork.error||'Work 목록을 갱신하지 못했습니다.'}{observerWork.stale?` 마지막 정상 목록 · ${date(observerWork.lastSuccessAt,true)}`:''} · 실행 상태는 미확인입니다.</p>}
