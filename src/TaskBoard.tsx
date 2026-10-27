@@ -34,7 +34,11 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     catch{throw new Error(BOARD_NETWORK_ERROR);}
     // Error replies may not be JSON (a proxy, an old server), so read text and let boardErrorMessage decide.
     if(!response.ok){const body=await response.text().catch(()=>'');if(response.status===409)await onChange();throw new Error(boardErrorMessage(response.status,response.headers.get('content-type'),body));}
-    const saved=await response.json() as OfficeBoard;await onChange();return saved;
+    const saved=await response.json() as OfficeBoard;
+    // The mutation is already acknowledged. A failed refresh must not leave a
+    // successful creation open for a retry that would create another record.
+    try{await onChange();}catch{setError('변경사항은 저장됐습니다. 최신 목록을 불러오지 못해 마지막 수신 화면을 표시합니다.');}
+    return saved;
   }catch(e){setError(e instanceof Error?e.message:BOARD_NETWORK_ERROR);return false;}finally{setBusy(false);}}
   async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=new FormData(event.currentTarget),value=(key:string)=>String(form.get(key)||'').trim();
     if(editConflict){setError('다른 창에서 이 작업을 변경하거나 삭제했습니다. 입력은 유지됩니다. 최신 내용을 확인해 주세요.');return;}
