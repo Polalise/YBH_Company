@@ -1,5 +1,7 @@
 # DevSpace Office
 
+사용량·한도는 세션/직원 상세의 **사용량·한도 근거**에서 확인합니다. 지원되는 Codex 기록만 표시하며 계정·모델 범위가 없으면 미확인으로 둡니다. [지원 범위와 검증](docs/design/USAGE_EVIDENCE.md)을 참고하세요.
+
 개발자용 **/layout-editor.html**에서 방의 가구 묶음 위치·반전, 좌석·접근점·점유 영역을 편집하고 검증한 공통 Study JSON을 내보낼 수 있습니다. 미리보기는 현재 페이지 메모리에만 적용하며 운영 관측과 분리됩니다. [사용법·검증·worktree 적용](docs/design/LAYOUT_EDITOR.md)을 확인하세요.
 
 작업 카드의 **GitHub PR URL**에 등록 프로젝트 origin의 PR을 연결하고 **GitHub 상태 새로고침**으로 검사·리뷰·머지를 읽을 수 있습니다. 60초 주기 조회는 선택 사항이며 수동 완료 기록을 바꾸지 않습니다. [사용법·인증·SHA·조회 범위](docs/design/GITHUB_STATUS.md)를 확인하세요.
