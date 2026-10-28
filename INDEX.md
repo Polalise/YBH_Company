@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
+
 에이전트 세션 가상 사무실의 외부 구현·공식 수집 경로를 비교할 때는 [광범위 웹 조사와 통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md) §1~4 → 공급자별 §5~6 → 현재 코드 대응·단계별 완료 조건 §11~12 순으로 확인한다. 2026-10-28에 선별한 공개 저장소 28개와 핵심 소스 6개의 고정 커밋을 포함하며, 외부 문서 확인과 실제 실행 검증·후속 제안을 구분한다.
 
 프로젝트를 만들며 참고한 외부 저장소·게시물·공식 문서·디자인·연구 자료는 [참조 저장소·자료 출처 목록](docs/참조저장소_자료_출처목록.md)에서 찾는다. 핵심 출처는 §1, 비교 저장소는 §2, 연결 계약은 §3, 시각/제작 자료는 §4~5, 후속 직원 연구는 §6을 읽는다. 조사 참고와 실제 코드·자산 도입은 구분한다.
