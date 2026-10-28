@@ -1,3 +1,4 @@
+import {createDirectoryEditor} from './directory.ts';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,8 @@ collector=new Collector(config,store,broadcast);
 const production=process.argv.includes('--production');
 const vite=production?undefined:await (await import('vite')).createServer({root,server:{middlewareMode:true},appType:'spa'});
 const editBoard=createBoardEditor(store,config,()=>collector.snapshot().sessions,broadcast);
-const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard}));
+const editDirectory=createDirectoryEditor(store,config,()=>collector.snapshot().sessions,broadcast);
+const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,editDirectory,directory:()=>store.directory()}));
 await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);
 await collector.start();

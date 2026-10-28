@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+직원 프로필·수동 프로젝트 노트는 [저장·연결·충돌·검증 계약](docs/design/STAFF_PROFILES.md) → shared/directory.ts·server/directory.ts → src/use-directory.ts·src/StaffPanel.tsx → tests/directory.test.ts·scripts/verify-staff.js 순서로 확인한다. 서버 수동 기록과 원본 관측 상태·브라우저 외형 설정을 구분한다.
+
 2026-10-28 #119: 실제 표면 접촉·키오스크 측면 접근·서가/컵 가림·팔 없는 착석 몸통과 재질 손의 최신 기준은 `docs/design/contact-surfaces/README.md` → `material-hands.ts`·`desk-drawing.ts`·`action-drawing.ts` → `tests/surface-contact.test.ts`를 따른다. #114의 고정 팔 길이와 관측 경계는 유지한다.
 
 

@@ -1,3 +1,6 @@
+import {randomUUID} from 'node:crypto';
+import type {Directory} from '../shared/directory.ts';
+import {EMPTY_DIRECTORY} from '../shared/directory.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
@@ -12,11 +15,13 @@ const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
   db:DatabaseSync;
+  private directoryCache?:Directory;private directoryVersion?:number;private directoryReady=false;private directoryRetryAt=0;
   private boardCache?:OfficeBoard;private boardDataVersion?:number;
   constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file,{timeout:SQLITE_BUSY_TIMEOUT_MS});
     // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
     const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE INDEX IF NOT EXISTS events_progress ON events(session_id,seq) WHERE json_extract(data,\'$.kind\')=\'agent.progress\'; CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
+    this.prepareDirectory();
     const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
     if(fresh&&userVersion(this.db)<latest)this.db.exec(`PRAGMA user_version=${latest}`);}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
@@ -87,5 +92,12 @@ export class Store {
     return structuredClone(this.boardCache!);
   }
   saveBoard(board:OfficeBoard){this.db.prepare('INSERT INTO office_board(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(JSON.stringify(board));this.boardCache=undefined;this.boardDataVersion=undefined;}
+  private prepareDirectory(){if(this.directoryReady)return true;if(Date.now()<this.directoryRetryAt)return false;try{
+    this.db.exec('CREATE TABLE IF NOT EXISTS office_directory(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL)');
+    if(!this.db.prepare('SELECT 1 FROM office_directory WHERE id=1').get())this.db.prepare('INSERT OR IGNORE INTO office_directory(id,data) VALUES(1,?)').run(JSON.stringify({generation:randomUUID(),revision:0,employees:[],links:[],notes:[]}));
+    this.directoryReady=true;return true;
+  }catch(error){if(![5,6].includes(Number((error as {errcode?:number}).errcode)&255))throw error;this.directoryRetryAt=Date.now()+5000;return false;}}
+  directory():Directory{if(!this.prepareDirectory())return structuredClone(EMPTY_DIRECTORY);const version=Number(this.db.prepare('PRAGMA data_version').get()?.data_version);if(!this.directoryCache||version!==this.directoryVersion){this.directoryCache=JSON.parse((this.db.prepare('SELECT data FROM office_directory WHERE id=1').get() as {data:string}).data);this.directoryVersion=version;}return structuredClone(this.directoryCache!);}
+  saveDirectory(value:Directory){this.db.prepare('UPDATE office_directory SET data=? WHERE id=1').run(JSON.stringify(value));this.directoryCache=undefined;this.directoryVersion=undefined;}
   close(){this.db.close();}
 }

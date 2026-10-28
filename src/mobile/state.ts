@@ -7,7 +7,7 @@ import type {Species} from '../office/appearance.ts';
 export type MobileState={kind:'active'|'processing'|'input'|'failed'|'returned'|'interrupted'|'history'|'unknown'|'disconnected'|'metadata';label:string;animate:boolean;active:boolean};
 export type MobileTab='office'|'employees'|'tasks'|'history';
 export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.provider==='claude'?'Claude Code':'Codex';
-export const sessionLabel=(s:Session)=>s.title||`${providerLabel(s)} · ${s.id.slice(-6)}`;
+export const sessionLabel=(s:Session)=>(s.manualProfile?s.manualProfile.name+' · 수동 프로필':s.title)||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
 export const usesWaitingPlace=(s:Session)=>s.provider!=='work'&&observedRoom(s)==='neutral';

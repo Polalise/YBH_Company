@@ -1,5 +1,7 @@
 # DevSpace Office
 
+직원 프로필과 수동 프로젝트 노트는 서버에 보관하며 관측 세션과 명시적으로 연결한다. 수동 이름·역할·기록을 실제 업무 경험이나 모델 기억으로 바꾸지 않는다. [구현 범위](docs/design/STAFF_PROFILES.md).
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
