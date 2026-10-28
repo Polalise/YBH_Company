@@ -1,5 +1,8 @@
 import {createDirectoryEditor} from '../server/directory.ts';
 import {memoryFixture} from './memory-fixture.ts';
+
+import {mkdir,writeFile} from 'node:fs/promises';
+import {MeetingManager} from '../server/meetings.ts';
 // Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
 import http from 'node:http';
 import path from 'node:path';
@@ -40,17 +43,20 @@ const fakeDriver:DriverFactory=(_bin,cwd,event)=>{const threadId='fixture-'+rand
   if(method==='config/read')return {config:{mcp_servers:{},hooks:{}}};
   if(method==='thread/start')return {thread:{id:threadId},model:'합성 검증 · 모델 호출 없음',cwd,sandbox:{type:'readOnly',networkAccess:false},approvalPolicy:'never'};
   if(method==='mcpServerStatus/list')return {data:[],nextCursor:null};
-  if(method==='turn/start'){const text=params.input[0].text;timer=setTimeout(()=>{if(closed)return;event({method:'turn/started',params:{threadId,turn:{id:turnId}}});if(text.includes('합성 중단 검증'))return;const failed=text.includes('합성 실패 검증');event({method:'item/completed',params:{threadId,turnId,item:{id:'command',type:'commandExecution',exitCode:failed?1:0}}});event({method:'item/completed',params:{threadId,turnId,item:{id:'answer',type:'agentMessage',text:'합성 검증 답변 · 실제 모델 호출 없음'}}});event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:failed?'failed':'completed'}}});},200);return {turn:{id:turnId}};}
+  if(method==='turn/start'){const text=params.input[0].text;timer=setTimeout(()=>{if(closed)return;event({method:'turn/started',params:{threadId,turn:{id:turnId}}});if(text.includes('합성 중단 검증'))return;const failed=text.includes('합성 실패 검증');if(!params.outputSchema)event({method:'item/completed',params:{threadId,turnId,item:{id:'command',type:'commandExecution',exitCode:failed?1:0}}});const second=text.includes('\"peerResponse\":\"not_applicable\"');const answer=params.outputSchema?JSON.stringify({position:second?'needs_changes':'no_blocker_found',peerResponse:second?'disagrees':'not_applicable',findings:[{line:1,note:second?'합성 반례: 추가 기준을 확인해 주세요.':'합성 검토: 문서의 두 역할 제한을 확인했습니다.'}]}):'합성 검증 답변 · 실제 모델 호출 없음';event({method:'item/completed',params:{threadId,turnId,item:{id:'answer',type:'agentMessage',text:answer}}});event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:failed?'failed':'completed'}}});},200);return {turn:{id:turnId}};}
   if(method==='turn/interrupt')timer=setTimeout(()=>{if(!closed)event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:'interrupted'}}});},200);
   return {};
  },async close(){closed=true;clearTimeout(timer);return true;}};
 };
-const execution=new ExecutionManager(store,{...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:process.cwd()}:p)},{enabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:process.cwd()}]},()=>{},fakeDriver);
+const runConfig={...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:process.cwd()}:p)};
+await mkdir('output/meeting',{recursive:true});await writeFile('output/meeting/ui-fixture.md','Two sequential review roles; returned speech is not task completion.\n');
+const execution=new ExecutionManager(store,runConfig,{enabled:true,meetingsEnabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:process.cwd()}]},()=>{},fakeDriver);
+const meetings=new MeetingManager(store,runConfig,execution);
 const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
 const editDirectory=createDirectoryEditor(store,config,()=>state.sessions,()=>{state.directory=store.directory();broadcast();});
 const history=new HistoryReader(store,config);
 const githubMock=githubFixture(),github=new GitHubObserver(config,()=>store.board(),githubMock);
-const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
+const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
  if(url.pathname==='/__mobile/scenario'){
@@ -82,6 +88,7 @@ const server=http.createServer(async(req,res)=>{
    }
    state.sessions[0]=updated;
   }
+  else if(action==='meeting-seed'){store.saveBoard({tasks:[{id:'meeting-task',projectId:'mobile-fixture',title:'합성 문서 자동 검토',artifact:{id:'fixture-artifact',name:'검토 문서',version:'v1'},dependsOn:[],stage:'research',state:'pending',acceptanceCriteria:['검토와 카드 완료를 구분한다.'],completionNote:'',studioSeat:'document',updatedAt:stamp(),source:'manual',revision:1}],collaborations:[],revision:1});state.board=store.board();}
   else if(action==='execution-seed'){store.saveBoard({tasks:['합성 실행 결과 확인','합성 중단 검증','합성 실패 검증'].map((title,i)=>({id:'run-task-'+i,projectId:'mobile-fixture',title,dependsOn:[],stage:'research' as const,state:'pending' as const,acceptanceCriteria:['합성 실행 결과를 구분한다.'],completionNote:'',studioSeat:'document' as const,updatedAt:stamp(),source:'manual' as const,revision:1})),collaborations:[],revision:1});state.board=store.board();}
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
@@ -109,5 +116,5 @@ const server=http.createServer(async(req,res)=>{
 });
 await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
 console.log(`Isolated real HTTP/SSE mobile fixture: http://127.0.0.1:${port}`);
-const stop=()=>{void execution.stop().then(()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();});};
+const stop=()=>{void meetings.stop().finally(()=>execution.stop()).then(()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();});};
 process.on('SIGINT',stop);process.on('SIGTERM',stop);

@@ -31,3 +31,5 @@ test('remote snapshots expose manual notes and SSE updates directory revisions w
  const f=await fixture(t),get=await request(f.port,'/api/snapshot');assert.equal(JSON.parse(get.body).directory.notes[0].source,'manual');
  await new Promise((resolve,reject)=>{let text='',changed=false;const req=http.get({hostname:'127.0.0.1',port:f.port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(!changed&&text.includes('"revision":0')){changed=true;f.changeDirectory();}if(text.includes('"revision":1')){clearTimeout(timer);req.destroy();assert.equal((text.match(/"lastSeq":1/g)||[]).length,2);resolve();}});});const timer=setTimeout(()=>{req.destroy();reject(Error('Manual directory update missing'));},2500);req.on('error',error=>{clearTimeout(timer);reject(error);});});
 });
+
+test('local meeting previews, responses and owned execution bodies never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id'])assert.equal((await request(f.port,route)).status,403);assert.equal(f.calls(),0);});

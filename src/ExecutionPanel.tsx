@@ -17,7 +17,7 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
   finally{inFlight.current=false;setBusy(false);}
  }
  const choices=tasks.filter(t=>t.state!=='completed'&&(projectId==='all'||t.projectId===projectId));
- const task=choices.find(t=>t.id===taskId),roots=view?.roots.filter(r=>r.projectId===task?.projectId)||[],shown=view?.runs.filter(r=>projectId==='all'||r.projectId===projectId)||[],active=view?.runs.some(r=>activeRunStates.includes(r.state));
+ const task=choices.find(t=>t.id===taskId),roots=view?.roots.filter(r=>r.projectId===task?.projectId)||[],shown=view?.runs.filter(r=>projectId==='all'||r.projectId===projectId)||[],active=view?.blockedByMeeting||view?.runs.some(r=>activeRunStates.includes(r.state));
  const currentReview=review&&view?.runs.find(r=>r.id===review.id)||review;
  async function answer(run:OwnedRun){try{const response=await fetch('/api/execution?result='+encodeURIComponent(run.id));const value=await response.json();if(!response.ok)throw Error(value.error||'응답을 읽을 수 없습니다.');setAnswers(old=>({...old,[run.id]:value.text}));}catch(e){setError(e instanceof Error?e.message:'응답을 읽을 수 없습니다.');}}
  return <details className="execution-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>사용자 시작형 단일 실행</summary>

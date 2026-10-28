@@ -12,6 +12,7 @@ import {GitHubObserver,validateGitHubBoardInput} from './github.ts';
 import {HistoryReader} from './history.ts';
 
 import {loadExecutionSettings} from './execution-config.ts';
+import {MeetingManager} from './meetings.ts';
 import {ExecutionManager} from './execution.ts';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const config=await loadOfficeConfig(root);
@@ -21,16 +22,17 @@ let collector:Collector;
 const broadcast=createBroadcast(()=>collector.snapshot(),clients);
 collector=new Collector(config,store,broadcast);
 const execution=new ExecutionManager(store,config,await loadExecutionSettings(root,config),broadcast);
+const meetings=new MeetingManager(store,config,execution);
 const production=process.argv.includes('--production');
 const vite=production?undefined:await (await import('vite')).createServer({root,server:{middlewareMode:true},appType:'spa'});
 const editBoard=createBoardEditor(store,config,()=>collector.snapshot().sessions,broadcast);
 const editDirectory=createDirectoryEditor(store,config,()=>collector.snapshot().sessions,broadcast);
 const history=new HistoryReader(store,config);
 const github=new GitHubObserver(config,()=>store.board());
-const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
+const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
 await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);
 await collector.start();
 // The store closes only after any in-flight poll has finished with it.
-async function shutdown(){await execution.stop();await collector.stop();for(const res of clients)res.end();await vite?.close();server.close();server.closeAllConnections();store.close();}
+async function shutdown(){try{await meetings.stop();}finally{await execution.stop();}await collector.stop();for(const res of clients)res.end();await vite?.close();server.close();server.closeAllConnections();store.close();}
 process.once('SIGINT',()=>void shutdown());process.once('SIGTERM',()=>void shutdown());

@@ -22,6 +22,8 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
       if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host)||!req.url?.startsWith('/')||req.url.startsWith('//')){res.writeHead(403).end();return;}
       if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
       const url=new URL(req.url,'http://127.0.0.1');
+      // Local source previews and model review bodies are not remote observation data.
+      if(['/api/meetings','/api/execution'].includes(url.pathname)){res.writeHead(403,{'Cache-Control':'no-store'}).end('Local review only');return;}
       const encoding=encodingFor(req.headers['accept-encoding']);
       const headers={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'",'Referrer-Policy':'no-referrer','Vary':'Accept-Encoding'};
       async function load(route){

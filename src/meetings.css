@@ -1,0 +1,14 @@
+.meeting-panel{margin:16px 0;border-top:1px solid var(--line,#e1e7ed);padding-top:12px;color:var(--ink,#243243)}
+.meeting-panel>summary,.meeting-panel details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.meeting-panel p{line-height:1.65;font-size:13px;margin:8px 0;overflow-wrap:anywhere}
+.meeting-panel fieldset{border:0;padding:0;display:grid;gap:12px;min-width:0;margin:12px 0}
+.meeting-panel label{display:grid;gap:6px;font-size:13px}
+.meeting-panel select,.meeting-panel input:not([type=checkbox]),.meeting-panel textarea{min-height:44px;width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--line,#e1e7ed);border-radius:6px;padding:8px;background:var(--panel,#fff);color:inherit;font:inherit}
+.meeting-panel button{min-height:44px;margin:4px 8px 4px 0;white-space:normal;max-width:100%}
+.meeting-preview,.meeting-records article{border-top:1px solid var(--line,#e1e7ed);padding:16px 0;min-width:0}
+.meeting-panel h3{font-size:15px;overflow-wrap:anywhere;margin:4px 0 10px}
+.meeting-preview pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--navigation,#f8fafc);padding:12px;font-size:12px;line-height:1.6}
+.meeting-panel .meeting-hash{overflow-wrap:anywhere;font:12px/1.6 monospace}
+.meeting-panel .meeting-consent{display:flex;align-items:center;min-height:44px;gap:10px}.meeting-consent input{width:20px;height:20px;flex-shrink:0}
+.meeting-records ol{padding-left:22px}.meeting-records li{font-size:13px;line-height:1.7;padding:6px 0}
+.meeting-panel :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--focus-ring,#6598d9);outline-offset:3px}

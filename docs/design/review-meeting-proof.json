@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-28T17:59:17.337Z",
+  "state": "returned",
+  "roles": [
+    {
+      "name": "요구사항 검토",
+      "state": "returned",
+      "position": "needs_changes",
+      "peerResponse": "not_applicable",
+      "responseHash": "c86c51ca9aa2fb20c8bb62787bb7100d2753477638c27bebb2775c05d42f40bc",
+      "threadId": "01a183aa-9ba9-7de3-bbc0-df9cfca4c2ce",
+      "turnId": "01a183aa-9e29-77c3-b72f-17376ac5df86",
+      "model": "gpt-6.1-sol",
+      "commands": 0
+    },
+    {
+      "name": "반례·대안 검토",
+      "state": "returned",
+      "position": "needs_changes",
+      "peerResponse": "agrees",
+      "responseHash": "aa5eb2fd45125864aee313d7d37723517da9c23d6a46a35fc8ecc66f24a95006",
+      "threadId": "01a183aa-baba-7370-bedc-125fcf8580d4",
+      "turnId": "01a183aa-bb49-7521-ad29-ebdf30c85f6a",
+      "model": "gpt-6.1-sol",
+      "commands": 0
+    }
+  ],
+  "manualTaskState": "pending",
+  "conclusion": null,
+  "sourceHash": "fc93c9739c54e8c8a7c7af546752e3051c75cb381ba0ef7adc26e926d9b33d83",
+  "productionDatabase": false,
+  "modelTurns": 2,
+  "runtime": "codex 0.159.0",
+  "scope": "one synthetic meeting; no production DB; no automatic retry; not a review-quality benchmark",
+  "automated": {
+    "tests": 291,
+    "remoteTests": 6,
+    "typecheck": true,
+    "build": true
+  },
+  "browser": {
+    "fixturePort": 4366,
+    "inMemoryDatabase": true,
+    "desktop": "1440x1000",
+    "touchMobile": "390x844",
+    "checks": [
+      "model-free preparation",
+      "transfer confirmation",
+      "two role returns",
+      "disagreement",
+      "manual conclusion",
+      "card unchanged",
+      "reload without replay",
+      "no horizontal overflow",
+      "no page errors"
+    ],
+    "modelCalls": 0,
+    "realPhone": false
+  }
+}

@@ -32,6 +32,8 @@ The user-authorized eighth priority adds a separate, opt-in Windows Codex execut
 
 The ninth-priority first stage retrieves manual project notes with explicit project/employee filters and source/version checks. Controlled review templates remain suggestions, not inferred truth or automatic actions. No model calls, vector store, automatic prompt context, or task dispatch is added. Changes and deletion revoke derived proposals.
 
+The tenth-priority experiment adds separately opt-in review meetings: one versioned text file, two sequential owned AI roles, at most two turns, shared execution reservation and explicit termination. Source preview and transfer confirmation precede start. Self-reported agreement, partial failure and manual conclusions remain distinct from task completion; observed sessions are never messaged. Full 3D and automatic assignment remain deferred. See docs/design/REVIEW_MEETINGS.md.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
