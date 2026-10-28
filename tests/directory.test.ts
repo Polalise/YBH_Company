@@ -1,0 +1,66 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {Store} from '../server/store.ts';
+import {DatabaseSync} from 'node:sqlite';
+import {mutateDirectory,createDirectoryEditor} from '../server/directory.ts';
+import {DIRECTORY_LIMITS,employeeForSession,type Directory} from '../shared/directory.ts';
+import {profileSessions,mergeDirectorySnapshot,directoryEditable} from '../src/directory-state.ts';
+import type {OfficeConfig,Session,Snapshot} from '../shared/contracts.ts';
+const config:OfficeConfig={workspaceRoot:'F:/fixture',projects:['p','q','disabled'].map((id,i)=>({id,name:id,root:'F:/'+id,floor:i+1,enabled:id!=='disabled',color:'#123456'})),observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+const s:Session={id:'session-one',projectId:'p',provider:'codex',checkout:'F:/p',version:'fixture',phase:'active',activity:'executing',summary:'observed',title:'observed title',activeTools:{call:'executing'},lastEventAt:'2026-10-28T00:00:00Z',lastObservedAt:'2026-10-28T00:00:00Z'};
+const person={name:'수동 직원',role:'직접 지정한 역할',species:'fox'};
+const note={projectId:'p',title:'수동 결정',text:'<script>plain text</script>\n직접 확인한 내용',provenance:'사용자가 확인한 문서'};
+function fixture(t:{after:(fn:()=>void)=>void}){const store=new Store(':memory:');t.after(()=>store.close());return {store,send:(type:string,data:unknown,sessions:Session[]=[s])=>mutateDirectory(store,config,sessions,{type,data,generation:store.directory().generation,revision:store.directory().revision})};}
+test('profiles persist separately from session identities and same names never merge',t=>{
+ const {store,send}=fixture(t);let d=send('employee.save',person),first=d.employees[0];d=send('employee.save',person);assert.equal(d.employees.length,2);assert.notEqual(d.employees[1].id,first.id);assert.equal(d.links.length,0);
+ d=send('session.link',{employeeId:first.id,sessionId:s.id});assert.equal(employeeForSession(d,s)?.id,first.id);assert.equal(employeeForSession(d,{...s,projectId:'q'}),undefined);assert.equal(employeeForSession(d,{...s,provider:'claude'}),undefined);
+ const projected=profileSessions([s],d)[0];assert.equal(projected.manualProfile?.name,person.name);assert.equal(projected.title,s.title);assert.equal(projected.activity,s.activity);assert.equal(projected.summary,s.summary);assert.strictEqual(projected.activeTools,s.activeTools);assert.equal(s.manualProfile,undefined);assert.equal(store.seq,0);assert.equal(store.sessions().length,0);
+});
+test('link replacement requires unlinking; missing old sessions can be detached and new sessions explicitly linked',t=>{
+ const {store,send}=fixture(t);let d=send('employee.save',person),first=d.employees[0];d=send('employee.save',{...person,name:'다른 직원'});const second=d.employees[1];
+ d=send('session.link',{employeeId:first.id,sessionId:s.id});const revision=d.revision;assert.equal(send('session.link',{employeeId:first.id,sessionId:s.id}).revision,revision);
+ assert.throws(()=>send('session.link',{employeeId:second.id,sessionId:s.id}),/해제/);assert.throws(()=>send('employee.delete',{id:first.id}),/연결/);
+ d=send('session.unlink',{sessionId:s.id},[]);assert.equal(d.links.length,0);assert.equal(employeeForSession(d,s),undefined);
+ const newSession={...s,id:'session-new',projectId:'q'};d=send('session.link',{employeeId:first.id,sessionId:newSession.id},[newSession]);assert.equal(employeeForSession(d,newSession)?.id,first.id);assert.equal(employeeForSession(d,s),undefined);
+ assert.throws(()=>send('session.link',{employeeId:first.id,sessionId:'missing'}));assert.throws(()=>send('session.link',{employeeId:first.id,sessionId:'work:one'},[{...s,id:'work:one',provider:'work'}]));assert.throws(()=>send('session.link',{employeeId:first.id,sessionId:'disabled'},[{...s,id:'disabled',projectId:'disabled'}]));assert.equal(store.seq,0);
+});
+test('manual notes retain provenance and server time; edits and deletion never create observations',t=>{
+ const {store,send}=fixture(t);const employee=send('employee.save',person).employees[0];let d=send('note.save',{...note,employeeId:employee.id,source:'observed',updatedAt:'fake'}),saved=d.notes[0];
+ assert.equal(saved.source,'manual');assert.equal(saved.provenance,note.provenance);assert.equal(saved.text,note.text);assert.ok(Number.isFinite(Date.parse(saved.updatedAt)));assert.notEqual(saved.updatedAt,'fake');assert.throws(()=>send('employee.delete',{id:employee.id}));
+ assert.throws(()=>send('note.save',{...saved,projectId:'q'}));assert.throws(()=>send('note.save',{...note,employeeId:'unknown'}));assert.throws(()=>send('note.save',{...note,provenance:''}));assert.throws(()=>send('note.save',{...note,text:'x'.repeat(4001)}));assert.throws(()=>send('note.save',{...note,projectId:'disabled'}));
+ d=send('note.save',{...saved,text:'修正した手動メモ',employeeId:''});assert.equal(d.notes[0].employeeId,undefined);send('employee.delete',{id:employee.id});d=send('note.delete',{id:saved.id});assert.equal(d.notes.length,0);assert.equal(store.seq,0);
+});
+test('stale revision and generation, invalid inputs and storage failure leave committed state untouched',t=>{
+ const {store,send}=fixture(t),initial=store.directory();send('employee.save',person);const before=store.directory();
+ for(const request of [{type:'employee.save',data:person,...initial},{type:'employee.save',data:person,generation:'wrong',revision:before.revision}])assert.throws(()=>mutateDirectory(store,config,[s],request),/다른 변경/);
+ for(const data of [{...person,name:''},{...person,species:'dragon'},{...person,name:'hidden\u202ename'},{...person,role:'x'.repeat(201)}])assert.throws(()=>send('employee.save',data));
+ assert.deepEqual(store.directory(),before);const save=store.saveDirectory.bind(store);store.saveDirectory=()=>{throw Error('synthetic write failure');};assert.throws(()=>send('employee.save',person));store.saveDirectory=save;assert.deepEqual(store.directory(),before);
+});
+test('directory survives reopen and separate SQLite connections reject stale versions',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'office-directory-')),file=path.join(root,'state.sqlite');let a:Store|undefined,b:Store|undefined;
+ try{a=new Store(file);const original=a.directory();b=new Store(file);mutateDirectory(b,config,[s],{...original,type:'employee.save',data:person});assert.equal(a.directory().revision,1);assert.throws(()=>mutateDirectory(a!,config,[s],{...original,type:'employee.save',data:person}),/다른変更|다른 변경/);b.close();b=undefined;a.close();a=new Store(file);assert.equal(a.directory().employees[0].name,person.name);assert.equal(a.directory().generation,original.generation);}
+ finally{b?.close();a?.close();assert.ok(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});}
+});
+test('caps prevent oversized shared snapshots and excessive profiles, links and notes',t=>{
+ const {store,send}=fixture(t);const base=store.directory(),entry=send('employee.save',person).employees[0];store.saveDirectory({...base,employees:Array.from({length:100},(_,i)=>({...entry,id:'employee-'+i}))});assert.throws(()=>send('employee.save',person));
+ const notes=Array.from({length:200},(_,i)=>({...note,id:'note-'+i,source:'manual' as const,updatedAt:s.lastEventAt}));store.saveDirectory({...base,notes});assert.throws(()=>send('note.save',note));
+ store.saveDirectory({...base,employees:[entry],links:Array.from({length:1000},(_,i)=>({sessionId:'old-'+i,employeeId:entry.id,projectId:'p',provider:'codex' as const,source:'manual' as const,updatedAt:s.lastEventAt}))});assert.throws(()=>send('session.link',{employeeId:entry.id,sessionId:s.id}));
+ const bulky:Directory={...base,notes:[]};while(Buffer.byteLength(JSON.stringify(bulky))<DIRECTORY_LIMITS.bytes-1000)bulky.notes.push({...notes[0],id:'bulk-'+bulky.notes.length,text:'한'.repeat(1000)});store.saveDirectory(bulky);assert.throws(()=>send('note.save',{...note,text:'한'.repeat(4000)}),/512 KiB/);assert.equal(store.directory().revision,base.revision);
+});
+test('a locked pre-feature database keeps observation available and retries optional directory setup',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'office-directory-lock-')),file=path.join(root,'state.sqlite');let store:Store|undefined,locker:DatabaseSync|undefined;
+ try{store=new Store(file);store.save(s);store.db.exec('DROP TABLE office_directory');store.close();store=undefined;locker=new DatabaseSync(file);locker.exec('BEGIN IMMEDIATE');store=new Store(file);assert.equal(store.directory().generation,'');assert.equal(store.sessions()[0].id,s.id);assert.throws(()=>mutateDirectory(store!,config,[s],{generation:'',revision:0,type:'employee.save',data:person}),/준비/);locker.exec('ROLLBACK');locker.close();locker=undefined;const later=Date.now()+6000;t.mock.method(Date,'now',()=>later);assert.ok(store.directory().generation);assert.equal(store.sessions()[0].summary,s.summary);}
+ finally{locker?.close();store?.close();assert.ok(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});}
+});
+test('editor announces committed changes only and no-op links leave the version alone',t=>{
+ const {store}=fixture(t);let notifications=0;const edit=createDirectoryEditor(store,config,()=>[s],()=>notifications++),post=(type:string,data:unknown)=>edit({...store.directory(),type,data});
+ const employee=post('employee.save',person).employees[0];assert.equal(notifications,1);post('session.link',{employeeId:employee.id,sessionId:s.id});assert.equal(notifications,2);post('session.link',{employeeId:employee.id,sessionId:s.id});assert.equal(notifications,2);assert.throws(()=>post('employee.delete',{id:employee.id}));assert.equal(notifications,2);
+});
+test('client revision guard preserves newer manual data but accepts a new database generation',t=>{
+ const {store}=fixture(t),d=store.directory(),snapshot={workspaceRoot:'fixture',directory:{...d,revision:2}} as Snapshot,older={...snapshot,directory:{...d,revision:1}};
+ assert.equal(mergeDirectorySnapshot(snapshot,older).directory?.revision,2);assert.equal(mergeDirectorySnapshot(snapshot,{...older,directory:{...d,generation:'new-db'}}).directory?.generation,'new-db');assert.equal(mergeDirectorySnapshot(snapshot,{...older,workspaceRoot:'other'}).directory?.revision,1);
+ assert.equal(directoryEditable('127.0.0.1'),true);assert.equal(directoryEditable('localhost'),true);assert.equal(directoryEditable('example.ngrok.app'),false);assert.equal(directoryEditable('localhost.evil.example'),false);
+});
