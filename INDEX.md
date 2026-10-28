@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+프로젝트를 만들며 참고한 외부 저장소·게시물·공식 문서·디자인·연구 자료는 [참조 저장소·자료 출처 목록](docs/참조저장소_자료_출처목록.md)에서 찾는다. 핵심 출처는 §1, 비교 저장소는 §2, 연결 계약은 §3, 시각/제작 자료는 §4~5, 후속 직원 연구는 §6을 읽는다. 조사 참고와 실제 코드·자산 도입은 구분한다.
+
 2026-10-28 #119: 실제 표면 접촉·키오스크 측면 접근·서가/컵 가림·팔 없는 착석 몸통과 재질 손의 최신 기준은 `docs/design/contact-surfaces/README.md` → `material-hands.ts`·`desk-drawing.ts`·`action-drawing.ts` → `tests/surface-contact.test.ts`를 따른다. #114의 고정 팔 길이와 관측 경계는 유지한다.
 
 
