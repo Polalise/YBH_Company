@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+개인 휴대폰 ngrok 관제·전송량·운영 갱신은 [외부 관제 운영](docs/REMOTE_ACCESS.md) → `scripts/remote-gateway.mjs`·`install-remote-gateway.ps1`·`remote-run.ps1` → `scripts/remote-gateway.test.mjs` 순으로 확인한다. Google 단일 계정·조회 전용 정책은 로컬 비밀 설정이며, 4310 운영 서버와 4311 중계기를 구분한다.
+
 2026-10-28 #114: 기물에 더 가까운 작업 위치와 고정 길이 상완·전완/팔꿈치, 어깨를 통과하지 않는 원호 경로는 `docs/design/close-reach/README.md` → `src/office/arm-rig.ts`·`action-drawing.ts` → `tests/arm-rig.test.ts`를 따른다. 기존 몸통·신체 비율과 착석 등록을 유지한다.
 
 
