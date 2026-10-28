@@ -180,3 +180,11 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 2026-10-28 모바일 연결 갱신·생각/대기 자리는 [구현·에셋·검증](docs/design/mobile-waiting/README.md) → `src/App.tsx`·`src/mobile/WaitingPortrait.tsx`·`MobileOffice.tsx`·`state.ts` → `tests/mobile-waiting.test.ts`·`scripts/verify-mobile-waiting*.js` 순으로 확인한다. 작업 위치 미확인 표시와 실제 방/휴식/내부 추론을 구분하며, 연결 버튼은 서버 재시작이 아닌 snapshot/SSE 교체다.
 
 2026-10-28 모바일 카드 상단 정렬·가로 필터 접기는 [보완·검증 결과](docs/design/mobile-layout-fix/README.md) → `src/mobile/MobileOffice.tsx`·`use-mobile.ts`·`style.css` → `scripts/verify-mobile-layout-fix.js` 순으로 확인한다. 세로 입력·회전/재활성화 상태 보존과 740/568 가로 본문 노출을 포함한다.
+
+## 보존 연구 원문 3개 — 2026-10-29
+
+사용자 요청으로 미추적 연구 문서 3개를 원문 그대로 보존했다. 현재 구현·확정 요구사항·검증 완료 기록의 기준은 기존 문서와 코드이며, 아래 자료는 과거 연구·설계 제안이다. 원문에 있는 출처·모델·수치의 최신성을 이번 보존 작업에서 재검증하지 않았다.
+
+- 공개 가상 사무실·관제 도구 비교: [AI 에이전트 사무실 참고자료 원문](docs/YBH_Company_AI_Agent_Office_Research.md) §1~4. 현재 코드 대응과 검증한 외부 근거는 기존 [웹 조사·통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md)을 먼저 읽는다.
+- 장기 기술 설계: [통합 기술 연구 원문](docs/YBH_Company_Integrated_Research_2026-10-28.md) §1~2로 범위를 확인한 뒤 관측·렌더링·협업·인지·기억·관계·사회·로컬 모델·평가 중 필요한 절만 읽는다. 전체 로드맵을 구현 승인으로 취급하지 않는다.
+- 초기 기획 이력: [초기 조사·기획 통합 원문](docs/YBH_Company_Pre10_Research_2026-10-28.md) §1~2에서 시점·역할을 확인하고 관련 주제만 읽는다. 과거 문서명은 현재 경로의 존재를 보장하지 않는다.
