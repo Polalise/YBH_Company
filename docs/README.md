@@ -1,5 +1,7 @@
 # DevSpace Office 문서 안내: 기준·검증 이력·연구·설계 제안
 
+[2~10순위 통합 기준과 검증](design/PRIORITY_RELEASE.md): 원본 PR head 보존, 서버/화면 조합, 전체 검증, 운영 갱신·개별 opt-in·후속 범위 구분.
+
 [사용량·한도 근거 표시](design/USAGE_EVIDENCE.md): 7순위의 지원 가능한 rollout 수치·출처·시각 표시, 오류 연결과 미확인 범위, 충전실 판정 보류·검증 경계.
 
 [두 역할 자동 검토 회의](design/REVIEW_MEETINGS.md): 10순위 첫 실험. 한 파일 버전·두 순차 발언·명시적 종료·미합의/부분 실패·수동 결론, 8순위 실행 슬롯 재사용. 전면 3D는 보류.

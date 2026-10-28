@@ -1,9 +1,5 @@
 # DevSpace Office
 
-과거 활동 조회와 선택 근거 인계는 추가 모델 호출 없이 제공한다. 수동 메모와 관측 사실, 도구 요청·결과·응답 반환을 구분한다. [구현 범위](docs/design/HISTORY_HANDOFF.md).
-
-직원 프로필과 수동 프로젝트 노트는 서버에 보관하며 관측 세션과 명시적으로 연결한다. 수동 이름·역할·기록을 실제 업무 경험이나 모델 기억으로 바꾸지 않는다. [구현 범위](docs/design/STAFF_PROFILES.md).
-
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -33,6 +29,10 @@ The user-authorized eighth priority adds a separate, opt-in Windows Codex execut
 The ninth-priority first stage retrieves manual project notes with explicit project/employee filters and source/version checks. Controlled review templates remain suggestions, not inferred truth or automatic actions. No model calls, vector store, automatic prompt context, or task dispatch is added. Changes and deletion revoke derived proposals.
 
 The tenth-priority experiment adds separately opt-in review meetings: one versioned text file, two sequential owned AI roles, at most two turns, shared execution reservation and explicit termination. Source preview and transfer confirmation precede start. Self-reported agreement, partial failure and manual conclusions remain distinct from task completion; observed sessions are never messaged. Full 3D and automatic assignment remain deferred. See docs/design/REVIEW_MEETINGS.md.
+
+과거 활동 조회와 선택 근거 인계는 추가 모델 호출 없이 제공한다. 수동 메모와 관측 사실, 도구 요청·결과·응답 반환을 구분한다. [구현 범위](docs/design/HISTORY_HANDOFF.md).
+
+직원 프로필과 수동 프로젝트 노트는 서버에 보관하며 관측 세션과 명시적으로 연결한다. 수동 이름·역할·기록을 실제 업무 경험이나 모델 기억으로 바꾸지 않는다. [구현 범위](docs/design/STAFF_PROFILES.md).
 
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
