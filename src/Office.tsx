@@ -7,10 +7,11 @@ import {fullAssetKeys,fullKey} from './office/full-assets.ts';
 import {recordSpecies,type Species,type AppearanceRegistry} from './office/appearance.ts';
 import {sceneSessions} from './office/runtime.ts';
 import {drawSprite,type FurnitureJob} from './office/sprites.ts';
-import {ContactMotion,contactPose,contactFrame} from './office/interactions.ts';
+import {ContactMotion,contactPose,contactFrame,roundAttention} from './office/interactions.ts';
 import {propContact,spritePoint,drawContact} from './office/contact-rig.ts';
 import {WorkClocks,workMode,workFrame,workSeed,type WorkFrame} from './office/action-cycle.ts';
-import {drawStandingWork,drawWorkReaction,drawWorkCup,coffeeHome} from './office/action-drawing.ts';
+import {drawStandingWork,drawWorkReaction,drawWorkCup,coffeeHome,drawSeatedAttention} from './office/action-drawing.ts';
+import {drawDeskWork} from './office/desk-drawing.ts';
 import {OfficeNavigation} from './office/navigation.ts';
 import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
@@ -91,9 +92,9 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       // The empty coffee fixture has one separate cup, also when unoccupied.
       for(const room of layout.rooms){const station=stationsFor(room.id).find(s=>s.id==='coffee');if(!station)continue;
         const holder=sessions.some(s=>{const c=contactStates.get(s.id)!;return actors.current.get(s.id)!.room===room.id&&c.arrived&&c.station.id==='coffee'&&latest.current.batch?.sprites.has(fullKey(recordSpecies(s.id,latest.current.appearanceRegistry),'work-body'));});
-        const binding=propContact(room,station,latest.current.batch,p,36*scale);if(!holder&&binding){const position=coffeeHome(binding.target,36*scale);renderedProps.push({kind:'cup',position,owner:room.id});furnitureJobs.push({depth:room.x+room.y+6.92,draw:()=>drawWorkCup(ctx,position,36*scale)});}
+        const binding=propContact(room,station,latest.current.batch,p,36*scale);if(!holder&&binding){const position=coffeeHome(binding.target,36*scale);renderedProps.push({kind:'cup',position,owner:room.id});furnitureJobs.push({depth:room.x+room.y+6.92,draw:()=>drawWorkCup(ctx,position,36*scale,latest.current.batch)});}
       }
-      const renderedActors:{id:string;room:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;interaction:string;ground:{x:number;y:number};anchor:{x:number;y:number};rect:Rect;contact?:ReturnType<typeof drawContact>;gesture?:WorkFrame}[]=[];
+      const renderedActors:{id:string;room:string;species:Species;pose:string;seated:boolean;station:string;stationLabel:string;interaction:string;ground:{x:number;y:number};anchor:{x:number;y:number};rect:Rect;contact?:ReturnType<typeof drawContact>|ReturnType<typeof drawStandingWork>|ReturnType<typeof drawDeskWork>;gesture?:WorkFrame}[]=[];
       furnitureJobs.sort((a,b)=>a.depth-b.depth);let furnitureIndex=0;
       const paintFurniture=(depth:number)=>{while(furnitureIndex<furnitureJobs.length&&furnitureJobs[furnitureIndex].depth<=depth)furnitureJobs[furnitureIndex++].draw();};
       const indicators:{id:string;rect:Rect;anchor:{x:number;y:number};dotAnchor:{x:number;y:number};color:string;feedback:ReturnType<typeof processingMotion>;muted:boolean}[]=[];
@@ -114,20 +115,21 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         const species=recordSpecies(s.id,latest.current.appearanceRegistry),workPose=contactPose(s,station,latest.current.observing),rear=facing==='ne'||facing==='nw';
         const deskSeat=seated&&rear&&['read','type','draw'].includes(station.use??'');
         const mode=workMode(s,station,latest.current.observing),seconds=workClocks.current.sample(s.id,a.room+'/'+station.id+'/'+mode,dt,!muted&&arrived&&mode!=='wait');
-        const pose=deskSeat?'desk-back':seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active',rear):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:standingStation?'work-body':'idle-'+(rear?'back':'front');
+        const pose=deskSeat?'desk-body':seated?contactFrame(species,workPose,time,!muted&&fresh&&s.phase==='active',rear):(moving||transition)&&!muted?'walk-'+(rear?'back':'front')+'-'+Math.floor(time/115)%4:standingStation?'work-body':'idle-'+(rear?'back':'front');
         const sprite=latest.current.batch?.sprites.get(fullKey(species,pose))||latest.current.batch?.sprites.get(fullKey(species,seated?contactFrame(species,'sit',0,false,rear):rear?'idle-back':'idle-front'))||latest.current.batch?.sprites.get(fullKey(species,'idle-front'));
         const flip=sprite?(['se','ne'].includes(facing)!==['se','ne'].includes(sprite.asset.nativeFacing||'sw')):false;
-        const actorUnit=36*scale*(deskSeat?1.25:1);
-        const contactRoom=layout.rooms.find(r=>r.id===a.room),binding=contactRoom&&(deskSeat&&workPose!=='sit'||standingStation)?propContact(contactRoom,station,latest.current.batch,p,36*scale):undefined;
+        const actorUnit=36*scale*(deskSeat?1.25:1),attention=seated&&!deskSeat&&roundAttention(s,a.room,latest.current.observing);
+        const contactRoom=layout.rooms.find(r=>r.id===a.room),binding=contactRoom&&(deskSeat||standingStation)?propContact(contactRoom,station,latest.current.batch,p,36*scale):undefined;
         const gesture=binding?workFrame(binding.action,mode,seconds,reduced,workSeed(s.id)):undefined,rigged=standingStation&&sprite?.asset.landmarks?.near&&gesture&&binding;
         if(rigged)drawWorkReaction(ctx,binding.target,36*scale,gesture,flip?-1:1,seconds);
+        const deskRig=deskSeat&&sprite?.asset.landmarks?.near&&gesture&&binding?drawDeskWork(ctx,sprite,foot,actorUnit,flip,species,gesture,binding.target,latest.current.batch):undefined;
         const rig=rigged?drawStandingWork(ctx,sprite!,foot,actorUnit,flip,species,gesture,binding.target,latest.current.batch,seconds):undefined;
         if(rig?.prop)renderedProps.push({...rig.prop,owner:s.id});
-        const actorRect=rig?.rect??(sprite?drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},actorUnit,flip):undefined);
-        const hand=sprite?.asset.landmarks?.hand,contact=rig??(binding&&deskSeat&&hand&&sprite?drawContact(ctx,species,spritePoint(sprite,hand,foot,actorUnit,flip),binding,36*scale,time,!muted&&fresh&&s.phase==='active',seatedCycles&&gesture?.mode==='operate'?gesture.reach:1):undefined);
-        const hint=binding?workFrame(binding.action,mode,0,true).label:'대기 · 활동 확인 대기';
+        const actorRect=rig?.rect??deskRig?.rect??(sprite?attention?drawSeatedAttention(ctx,sprite,foot,actorUnit,flip,muted?.02:Math.sin(time/1100+workSeed(s.id)%7)*.035):drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},actorUnit,flip):undefined);
+        const hand=sprite?.asset.landmarks?.hand,contact=rig??(deskRig?(mode==='wait'?undefined:deskRig):(binding&&deskSeat&&hand&&sprite?drawContact(ctx,species,spritePoint(sprite,hand,foot,actorUnit,flip),binding,36*scale,time,!muted&&fresh&&s.phase==='active',seatedCycles&&gesture?.mode==='operate'?gesture.reach:1):undefined));
+        const hint=binding?workFrame(binding.action,mode,0,true).label:attention?'검토 · 회의 공간 확인 중':'대기 · 활동 확인 대기';
         if(chosen&&hintRef.current!==s.id+'/'+hint){hintRef.current=s.id+'/'+hint;setSelectedHint(hint);}
-        if(actorRect)renderedActors.push({id:s.id,room:a.room,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect,contact,gesture});
+        if(actorRect)renderedActors.push({id:s.id,room:a.room,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':attention?'look':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect,contact,gesture});
         if(!actorRect){ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(q.x-7*scale,q.y-22*scale+bob,14*scale,18*scale,4*scale);ctx.fill();
         ctx.fillStyle='#445367';ctx.fillRect(q.x-5*scale,q.y-6*scale,4*scale,7*scale);ctx.fillRect(q.x+1*scale,q.y-6*scale,4*scale,7*scale);
         ctx.save();ctx.translate(q.x,q.y-29*scale+bob);ctx.rotate(!moving?feedback.tilt:0);

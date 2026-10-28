@@ -4,6 +4,10 @@ import type {Species} from './appearance.ts';
 import type {Station} from './layout.ts';
 import type {Point} from './geometry.ts';
 
+export function roundAttention(session:Session,room:string,observing=true){
+ return observing&&['planning','meeting'].includes(room)&&recentActivity(session)&&session.phase==='active'&&Object.keys(session.activeTools).length>0;
+}
+
 // The prop at the reserved station determines the pose, not the room's name.
 // A board, table or pen display must not acquire an invisible keyboard/book.
 export function contactPose(session:Session,station:Station,observing=true):'read'|'type'|'draw'|'sit'{

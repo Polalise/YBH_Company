@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';import sharp from 'sharp';
-const out='output/playwright/action-cycles',report=JSON.parse(await fs.readFile(out+'/verification.json','utf8'));
+const out=process.argv[2]??'output/playwright/action-cycles',raw=JSON.parse(await fs.readFile(out+'/verification.json','utf8')),report=raw.report??raw;
 for(const key of [...new Set(report.species.map(s=>s.key))]){
  const layers=[];for(const [i,s]of report.species.filter(s=>s.key===key).entries()){
   layers.push({input:await sharp(out+'/species/'+key+'-'+s.species+'.png').extract({left:140,top:150,width:240,height:230}).png().toBuffer(),left:i%4*240,top:Math.floor(i/4)*260});

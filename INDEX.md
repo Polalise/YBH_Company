@@ -1,5 +1,8 @@
 # Agent 자료 Index
 
+2026-10-28 #119: 실제 표면 접촉·키오스크 측면 접근·서가/컵 가림·팔 없는 착석 몸통과 재질 손의 최신 기준은 `docs/design/contact-surfaces/README.md` → `material-hands.ts`·`desk-drawing.ts`·`action-drawing.ts` → `tests/surface-contact.test.ts`를 따른다. #114의 고정 팔 길이와 관측 경계는 유지한다.
+
+
 모바일 방별 가구·직원 상호작용의 최신 기준은 [모바일 방 점검·반영](docs/design/mobile-room-interactions/README.md) → `src/mobile/MobileScene.tsx`·`src/Office.tsx` → `scripts/verify-mobile-rooms.js` 순서다. #117은 3종 고정 작업석 대신 12개 방의 공유 배치/접점을 사용하며 16종 외형과 실제 관측 경계를 유지한다.
 
 개인 휴대폰 ngrok 관제·전송량·운영 갱신은 [외부 관제 운영](docs/REMOTE_ACCESS.md) → `scripts/remote-gateway.mjs`·`install-remote-gateway.ps1`·`remote-run.ps1` → `scripts/remote-gateway.test.mjs` 순으로 확인한다. Google 단일 계정·조회 전용 정책은 로컬 비밀 설정이며, 4310 운영 서버와 4311 중계기를 구분한다.

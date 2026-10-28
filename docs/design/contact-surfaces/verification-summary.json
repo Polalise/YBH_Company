@@ -1,0 +1,88 @@
+{
+  "synthetic": true,
+  "desktop": {
+    "rooms": 12,
+    "positions": 50,
+    "phaseCaptures": 35,
+    "speciesCases": 160,
+    "cycles": 10,
+    "states": 12,
+    "errors": []
+  },
+  "mobile": {
+    "rooms": 12,
+    "states": [
+      "reduced motion fixed, roster and canvas count agree",
+      "tool-gap seat/feet fixed",
+      "observer disconnected stops props",
+      "activity moves room, browsing does not reclassify",
+      "SSE reorder preserves reserved station and ground",
+      "offscreen canvas stops drawing",
+      "all twelve empty rooms have no fake people",
+      "320/430 portrait, 740/568 landscape, keyboard-height no overflow",
+      "latched image error, explicit retry recovers",
+      "responsive retained trees have unique IDs"
+    ],
+    "errors": []
+  },
+  "tests": 248,
+  "assets": 431,
+  "deliveryFiles": 862,
+  "generatedSources": 2,
+  "newRegisteredAssets": 67,
+  "decodedVideoFrames": 60,
+  "surfaceChecks": "opaque native pixels; board sweep; all 16 head silhouettes",
+  "armChecks": "standing 192x851 samples; seated 192x500 samples",
+  "videos": [
+    {
+      "key": "shelf",
+      "duration": 10.032876,
+      "frames": 6
+    },
+    {
+      "key": "rack",
+      "duration": 10.006606,
+      "frames": 6
+    },
+    {
+      "key": "search",
+      "duration": 10.011763,
+      "frames": 6
+    },
+    {
+      "key": "board",
+      "duration": 9.949745,
+      "frames": 6
+    },
+    {
+      "key": "bench",
+      "duration": 9.949944,
+      "frames": 6
+    },
+    {
+      "key": "monitor",
+      "duration": 10.027334,
+      "frames": 6
+    },
+    {
+      "key": "coffee",
+      "duration": 10.028284,
+      "frames": 6
+    },
+    {
+      "key": "desk-read",
+      "duration": 10.004694,
+      "frames": 6
+    },
+    {
+      "key": "desk-type",
+      "duration": 10.017815,
+      "frames": 6
+    },
+    {
+      "key": "desk-draw",
+      "duration": 10.169677,
+      "frames": 6
+    }
+  ]
+}

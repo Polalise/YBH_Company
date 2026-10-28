@@ -27,7 +27,7 @@ test('authored weighted routes retain deterministic turns, exact ergonomic appro
     {from:'entry',to:'executing',points:240,turns:[[3.5,27.5],[7.5,27.5],[7.5,25.75],[8,25.75],[8,25.5],[9,25.5],[9,9],[29,9],[29,6.25],[30.25,6.25],[30.25,2.75],[34.35,2.75]]},
     {from:'entry',to:'production',points:149,turns:[[3.5,27.5],[7.5,27.5],[7.5,26.75],[30.25,26.75],[30.25,23.5],[32,23.5],[32.25,23.45]]},
     {from:'editing',to:'reading',points:193,turns:[[31,13],[30,13],[30,18],[21.5,18],[21.5,18.25],[21.25,18.25],[21.25,20],[8,20],[8,25.75],[1.5,25.75],[1.5,21.75],[3,21.75],[3.15,21.65]]},
-    {from:'searching',to:'planning',points:82,turns:[[1.75,12.5],[.75,12.5],[.75,16.25],[-.5,16.25],[-.5,8.5],[.75,8.5],[.75,3.5],[1.09,3.45]]}
+    {from:'searching',to:'planning',points:87,turns:[[2.5,12],[2.5,12.75],[.75,12.75],[.75,16.25],[-.5,16.25],[-.5,8.5],[.75,8.5],[.75,3.5],[1.09,3.45]]}
   ];
   for(const item of cases){const from=item.from==='entry'?layout.entry:at(item.from),to=at(item.to),route=findPath(from,to,[],layout)!;assert.ok(route);assert.equal(route.length,item.points);assert.deepEqual(route.at(-1),to);let previous=from;
     const turns=route.filter((point,i)=>{assert.ok(sceneClearSegment(layout,previous,point));const prior=previous;previous=point;const next=route[i+1];return !next||Math.abs((point.x-prior.x)*(next.y-point.y)-(point.y-prior.y)*(next.x-point.x))>1e-9;}).map(p=>[Math.round(p.x*1e8)/1e8,Math.round(p.y*1e8)/1e8]);assert.deepEqual(turns,item.turns,`${item.from}→${item.to}`);

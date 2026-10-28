@@ -5345,6 +5345,262 @@
         ]
       }
     },
+    "characters/cat/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/cat/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/cat/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/dog/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/dog/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/dog/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/bear/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/bear/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/bear/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/rabbit/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/rabbit/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/rabbit/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/fox/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/fox/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/fox/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/red-panda/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/red-panda/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/red-panda/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/deer/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/deer/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/deer/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/sheep/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/sheep/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/sheep/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/penguin/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/penguin/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/penguin/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/wolf/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/wolf/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/wolf/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/tiger/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/tiger/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/tiger/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/hamster/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/hamster/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/hamster/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/pig/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/pig/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/pig/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/hedgehog/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/hedgehog/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/hedgehog/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/otter/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/otter/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/otter/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
+    "characters/raccoon-dog/desk-body-v3": {
+      "1x": {
+        "image": "public/office-assets/full-v3/characters/raccoon-dog/desk-body@1x.png",
+        "pivot": [
+          64,
+          90
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/characters/raccoon-dog/desk-body@2x.png",
+        "pivot": [
+          128,
+          180
+        ]
+      }
+    },
     "rooms/input/assembly-v3": {
       "1x": {
         "image": "public/office-assets/full-v3/rooms/input@1x.png",
@@ -5822,6 +6078,822 @@
         "pivot": [
           256,
           448
+        ]
+      }
+    },
+    "parts/sleeve-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/sleeve@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/sleeve@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/cat-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/cat-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/cat-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/dog-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/dog-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/dog-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/bear-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/bear-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/bear-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/rabbit-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/rabbit-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/rabbit-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/fox-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/fox-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/fox-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/red-panda-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/red-panda-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/red-panda-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/deer-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/deer-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/deer-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/sheep-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/sheep-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/sheep-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/penguin-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/penguin-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/penguin-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/wolf-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/wolf-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/wolf-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/tiger-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/tiger-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/tiger-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/hamster-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/hamster-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/hamster-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/pig-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/pig-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/pig-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/hedgehog-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/hedgehog-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/hedgehog-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/otter-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/otter-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/otter-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/raccoon-dog-flat-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/raccoon-dog-flat@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/raccoon-dog-flat@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/cat-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/cat-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/cat-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/dog-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/dog-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/dog-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/bear-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/bear-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/bear-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/rabbit-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/rabbit-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/rabbit-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/fox-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/fox-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/fox-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/red-panda-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/red-panda-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/red-panda-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/deer-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/deer-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/deer-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/sheep-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/sheep-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/sheep-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/penguin-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/penguin-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/penguin-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/wolf-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/wolf-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/wolf-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/tiger-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/tiger-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/tiger-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/hamster-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/hamster-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/hamster-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/pig-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/pig-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/pig-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/hedgehog-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/hedgehog-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/hedgehog-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/otter-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/otter-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/otter-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/raccoon-dog-grip-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/raccoon-dog-grip@1x.png",
+        "pivot": [
+          102.5,
+          67.1
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/raccoon-dog-grip@2x.png",
+        "pivot": [
+          205,
+          134.2
+        ]
+      }
+    },
+    "parts/cat-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/cat-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/cat-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/dog-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/dog-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/dog-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/bear-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/bear-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/bear-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/rabbit-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/rabbit-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/rabbit-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/fox-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/fox-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/fox-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/red-panda-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/red-panda-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/red-panda-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/deer-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/deer-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/deer-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/sheep-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/sheep-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/sheep-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/penguin-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/penguin-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/penguin-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/wolf-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/wolf-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/wolf-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/tiger-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/tiger-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/tiger-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/hamster-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/hamster-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/hamster-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/pig-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/pig-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/pig-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/hedgehog-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/hedgehog-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/hedgehog-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/otter-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/otter-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/otter-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/raccoon-dog-tool-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/raccoon-dog-tool@1x.png",
+        "pivot": [
+          121,
+          60.57
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/raccoon-dog-tool@2x.png",
+        "pivot": [
+          242,
+          121.14
+        ]
+      }
+    },
+    "parts/closed-book-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/closed-book@1x.png",
+        "pivot": [
+          64,
+          64
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/closed-book@2x.png",
+        "pivot": [
+          128,
+          128
+        ]
+      }
+    },
+    "parts/cup-v1": {
+      "1x": {
+        "image": "public/office-assets/full-v3/parts/cup@1x.png",
+        "pivot": [
+          112.5,
+          69.0125
+        ]
+      },
+      "2x": {
+        "image": "public/office-assets/full-v3/parts/cup@2x.png",
+        "pivot": [
+          225,
+          138.025
         ]
       }
     }
