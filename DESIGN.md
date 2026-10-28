@@ -285,6 +285,9 @@ Manual forms remain inline on white surfaces. Inputs, selects, and resizable tex
 
 ### Isometric Office
 
+2026-10-28 #114: 기물에 더 가까운 작업 위치와 고정 길이 상완·전완/팔꿈치, 어깨를 통과하지 않는 원호 경로는 `docs/design/close-reach/README.md` → `src/office/arm-rig.ts`·`action-drawing.ts` → `tests/arm-rig.test.ts`를 따른다. 기존 몸통·신체 비율과 착석 등록을 유지한다.
+
+
 The #111 station-state revision in `docs/design/action-cycles/README.md` is authoritative for standing interactions: registered body layers, independently composed arms, viewing/operating cycles, prop reactions, one movable book/cup and selected/hover verbs. It preserves #108's seated contacts and the evidence boundaries below.
 
 The #108 contact revision in `docs/design/contact-poses/README.md` and `src/office/DESIGN.md` is authoritative for current seating and prop gestures. It supersedes the historical rear-standing, keyboard-tray and static-rear limitations below: desks use pelvis-registered rear bodies and wrist contacts; round-table rooms use backless padded seats; eligible pen and standing interactions have visible prop contacts. The room envelope, camera, identity, accessibility and evidence boundaries below remain applicable.

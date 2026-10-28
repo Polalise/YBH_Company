@@ -1,5 +1,5 @@
 async page=>{
- if(!page.url().startsWith('file:')||!page.url().endsWith('/action-cycles/index.html'))throw Error('Open the generated local action-cycles/index.html gallery first');
+ if(!/^(file:|http:\/\/127\.0\.0\.1:\d+\/)/.test(page.url())||!page.url().endsWith('/action-cycles/index.html'))throw Error('Open the generated local action-cycles/index.html gallery first');
  await page.setViewportSize({width:1600,height:1100});await page.reload();
  const keys=['shelf','rack','search','board','bench','monitor','coffee'],report=[];
  for(const [i,key]of keys.entries()){
