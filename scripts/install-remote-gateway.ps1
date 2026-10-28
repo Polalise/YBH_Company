@@ -4,6 +4,9 @@ $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 foreach ($name in @('ngrok.json','traffic-policy.json')) {
     if (-not (Test-Path -LiteralPath (Join-Path $InstallDir $name))) { throw ('Configure protected ngrok first; missing ' + $name) }
 }
+$userSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+& icacls.exe (Join-Path $InstallDir 'ngrok.json') /inheritance:r /grant:r "*${userSid}:(F)" '*S-1-5-18:(F)' '*S-1-5-32-544:(F)' | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Could not restrict access to the ngrok token file.' }
 $policyPath = Join-Path $InstallDir 'traffic-policy.json'
 $policy = Get-Content -LiteralPath $policyPath -Raw | ConvertFrom-Json
 $owner = @($policy.on_http_request | Where-Object { $_.name -eq 'owner-only' })
