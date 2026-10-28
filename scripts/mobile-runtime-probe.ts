@@ -4,6 +4,7 @@ import path from 'node:path';
 import type {Activity,Observation,Session,Snapshot,OfficeConfig} from '../shared/contracts.ts';
 import {createBroadcast,createRequestHandler} from '../server/http.ts';
 import {Store} from '../server/store.ts';
+import {HistoryReader} from '../server/history.ts';
 import {createBoardEditor,projectStages} from '../server/board.ts';
 import {runtimeSpecies,speciesForSession} from '../src/office/runtime.ts';
 const port=Number(process.env.OFFICE_PORT||4334);
@@ -25,13 +26,18 @@ let state=initial(),offline=false;
 const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
 const config:OfficeConfig={workspaceRoot:state.workspaceRoot,projects:state.projects,observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152}};
 const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
-const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard});
+const history=new HistoryReader(store,config);
+const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,history:params=>history.read(params)});
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
  if(url.pathname==='/__mobile/scenario'){
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  else if(action==='history-seed'){
+   store.db.exec('DELETE FROM events');
+   for(let i=0;i<120;i++){const s={...state.sessions[i%2?0:2],historyLimited:true};const e=event(s,'EXCLUDED synthetic raw summary',i%3===0?'turn.returned':i%3===1?'tool.started':'tool.completed','same.ts');e.occurredAt=new Date(Date.now()-3600000-i*1000).toISOString();e.outcome=i%3===2?'failed':undefined;store.append(e,s);}
+  }
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
   else if(action==='attention-input'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='input';s.activeTools={ask:'input'};s.lastEventAt=stamp();state.events.push(event(s,'합성 입력 요청','tool.started'));}

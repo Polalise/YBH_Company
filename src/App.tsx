@@ -4,6 +4,8 @@ import type { Snapshot,Session,WorkDetail,Observation } from '../shared/contract
 import { activityLabels,stageLabels,studioSeatLabels } from '../shared/contracts.ts';
 import { ThoughtDetails } from './ThoughtDetails.tsx';
 import {AttentionPanel,AttentionEvidence} from './AttentionPanel.tsx';
+import {HistoryHandoff} from './HistoryHandoff.tsx';
+import {useHistoryHandoff} from './use-history-handoff.ts';
 import {useAttention} from './use-attention.ts';
 import type {AttentionIncident} from './attention-state.ts';
 import { Office,RoomGuide } from './Office.tsx';
@@ -28,6 +30,7 @@ function WorkDetails({detail}:{detail:WorkDetail}){
 }
 export function App(){
   const attention=useAttention();
+  const historyHandoff=useHistoryHandoff();
   const [attentionFocus,setAttentionFocus]=useState<AttentionIncident|null>(null);
   const snapshotOrder=useRef(new SnapshotOrder());
   const mobile=useMobileViewport();
@@ -75,11 +78,12 @@ export function App(){
   const openAttention=(incident:AttentionIncident)=>{if(!incident.sessionId||!allSessions.some(s=>s.id===incident.sessionId))return;setFloor(incident.projectId||'all');setQuery('');setSelected(incident.sessionId);setInspector(true);setMobileTab('employees');setAttentionFocus({...incident});};
   attention.setOpen(openAttention);
   useEffect(()=>{if(!attentionFocus)return;const timer=requestAnimationFrame(()=>{const panel=document.querySelector<HTMLElement>(mobile?'.mobile-office .attention-evidence':'.app .attention-evidence');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'nearest',behavior:'instant'});});return()=>cancelAnimationFrame(timer);},[attentionFocus,mobile]);
-  return <><Activity mode={mobile?'visible':'hidden'}>{(mobile||mobileVisited)&&<Suspense fallback={<p role="status">모바일 관제 화면을 불러오는 중입니다.</p>}><MobileOffice attention={attention} attentionFocus={attentionFocus} onAttentionOpen={openAttention} data={data} sessions={sessions} connection={connection} observing={observing} floor={floor} query={query} selected={actor?.id||null} species={appearances.species} setSpecies={appearances.setSpecies} appearanceError={appearances.saveError} reduced={reduced} onReduced={setReduced} onProject={switchFloor} onQuery={setQuery} onSelect={id=>{setSelected(id);if(!sessions.some(s=>s.id===id))setQuery('');}} onRetry={refreshConnection} refreshState={refreshState} onBoardChange={refreshBoard} sceneRecovery={sceneRecovery} tab={mobileTab} onTab={setMobileTab}/></Suspense>}</Activity><Activity mode={mobile?'hidden':'visible'}>{(!mobile||desktopVisited)&&<div className={`app ${inspector?'':'inspector-hidden'}`}>
+  return <><Activity mode={mobile?'visible':'hidden'}>{(mobile||mobileVisited)&&<Suspense fallback={<p role="status">모바일 관제 화면을 불러오는 중입니다.</p>}><MobileOffice historyHandoff={historyHandoff} attention={attention} attentionFocus={attentionFocus} onAttentionOpen={openAttention} data={data} sessions={sessions} connection={connection} observing={observing} floor={floor} query={query} selected={actor?.id||null} species={appearances.species} setSpecies={appearances.setSpecies} appearanceError={appearances.saveError} reduced={reduced} onReduced={setReduced} onProject={switchFloor} onQuery={setQuery} onSelect={id=>{setSelected(id);if(!sessions.some(s=>s.id===id))setQuery('');}} onRetry={refreshConnection} refreshState={refreshState} onBoardChange={refreshBoard} sceneRecovery={sceneRecovery} tab={mobileTab} onTab={setMobileTab}/></Suspense>}</Activity><Activity mode={mobile?'hidden':'visible'}>{(!mobile||desktopVisited)&&<div className={`app ${inspector?'':'inspector-hidden'}`}>
     <header className="topbar"><a className="brand" href="/" aria-label="DevSpace Office 홈"><span className="brand-mark"><Building2 size={20}/></span><strong>DevSpace <span>Office</span></strong></a><div className="breadcrumb"><span>작업 공간</span><ChevronRight size={14}/><b>{project?.name||'전체 관제'}</b></div><div className={`connection ${connection}`}><span className="signal"/>{connection==='connected'?'관찰기 연결됨':connection==='error'?'연결 확인 중':'연결 중'}</div><button className="icon-button" aria-label={inspector?'상세 패널 접기':'상세 패널 열기'} onClick={()=>setInspector(!inspector)}>{inspector?<PanelRightClose size={18}/>:<PanelRightOpen size={18}/>}</button></header>
     <nav className="sidebar" aria-label="프로젝트 층"><div className="workspace"><Layers3 size={19}/><div><strong>DevSpace</strong><span>F:\DevSpace</span></div></div><button className={`nav-item ${floor==='all'?'selected':''}`} onClick={()=>switchFloor('all')}><Building2 size={17}/><span>전체 관제</span><span className="nav-count">{projects.length}</span></button><div className="nav-heading">프로젝트</div>{projects.map(p=><button key={p.id} className={`nav-item floor-item ${floor===p.id?'selected':''}`} onClick={()=>switchFloor(p.id)}><span className="floor-number">{p.floor}F</span><span>{p.name}<small>{p.id==='nest'?'첫 연결 대상':p.id==='loop'?'다음 연결 대상':'관제 앱 개발'}</small></span><span className={`project-dot ${allSessions.some(s=>s.projectId===p.id&&fresh(s))?'recent':''}`}/></button>)}<div className="nav-note"><ShieldCheck size={17}/><p>활동 관찰 · 수동 작업 보드<br/><span>원래 에이전트 작업은<br/>독립적으로 계속됩니다.</span></p></div><div className="sidebar-bottom"><span className="tiny-dot"/> 로컬 작업 공간<span>v0.1</span></div></nav>
     <main className="main"><div className="page-heading"><div><h1>{project?`${project.name} 사무실`:'전체 관제'}</h1><p>{project?'세션의 활동을 공간으로 살펴보세요.':'프로젝트마다 이어지는 작업을 한곳에서.'}</p></div><span className="observer-tag"><Radio size={14}/> 기록 기반 관찰</span></div>
       <AttentionPanel controller={attention} onOpen={openAttention}/>
+      <HistoryHandoff controller={historyHandoff} projects={projects} sessions={allSessions}/>
       {connection==='error'&&<div className="error-banner" role="alert"><WifiOff size={18}/><span>관찰기 연결을 확인하고 있습니다. 마지막 수신 화면을 유지합니다.</span><button onClick={()=>setRetry(n=>n+1)}>다시 연결</button></div>}
       {!!data?.observer.parseErrors&&<p className="scope-note" role="status">기록 처리 오류 {data.observer.parseErrors}건으로 일부 기록을 건너뛰었습니다. 활동 근거가 누락될 수 있습니다.</p>}
       {data?.observer.work?.status==='error'&&<div className="error-banner" role="alert">{data.observer.work.error}</div>}

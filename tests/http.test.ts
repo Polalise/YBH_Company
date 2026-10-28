@@ -6,7 +6,7 @@ import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
-import { createBoardEditor,BOARD_BYTE_LIMIT } from '../server/board.ts';
+import { createBoardEditor,BOARD_BYTE_LIMIT,BoardError } from '../server/board.ts';
 import { linkUpdatePayload } from '../src/board-api.ts';
 import { Store } from '../server/store.ts';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
@@ -296,4 +296,12 @@ test('over HTTP, a link with 3000-character notes is updated more than 20 times 
   const closed=await send('collaboration.save',linkUpdatePayload(link,'closed',note(26)));sizes.push(closed.size);
   assert.equal(closed.board.collaborations[0].state,'closed');assert.equal(closed.board.collaborations[0].history.length,27);
   assert.ok(Math.max(...sizes)<BOARD_BODY_LIMIT,`largest body ${Math.max(...sizes)}`);
+});
+
+test('history is a bounded no-store read behind the existing host, origin and method checks',async t=>{
+ let calls=0;const {port}=await serve(t,{history:params=>{calls++;if(params.has('bad'))throw new BoardError('기간을 확인해 주세요.');return {filters:{projectId:'all',sessionId:'',from:'2026-10-28T00:00:00Z',to:'2026-10-28T01:00:00Z',failuresOnly:false},records:[],anchor:0,fetchedAt:'2026-10-28T01:00:00Z',coverage:{days:30,pageSize:50,scanned:0,scanLimit:5000,periodClamped:false,partialSession:false,skipped:0,byteLimited:false}};}});
+ const good=await request(port,'/api/history');assert.equal(good.status,200);assert.match(String(good.headers['cache-control']),/no-store/);assert.deepEqual(JSON.parse(good.body).records,[]);
+ assert.equal((await request(port,'/api/history',{method:'HEAD'})).body,'');assert.equal(calls,1);
+ assert.equal((await request(port,'/api/history',{headers:{host:'evil.example'}})).status,403);assert.equal((await request(port,'/api/history',{headers:{origin:'https://evil.example'}})).status,403);assert.equal((await request(port,'/api/history',{method:'POST'})).status,405);assert.equal(calls,1);
+ assert.equal((await request(port,'/api/history?bad=1')).status,400);assert.equal(calls,2);
 });
