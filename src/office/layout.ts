@@ -3,9 +3,9 @@ import {isRoomView,roomPosition,roomSlots,type FloorRoomId} from './world.ts';
 import {overviewOrigins,floorRoomSize,wallFootprints,floorEntrance} from './floor-plan.ts';
 
 import {designFor} from './design-furniture.ts';
-import {free,route} from '../../scripts/room-studies-v2-layout.ts';
 import {floorBounds as proposedBounds,elevatorFootprint} from '../proposal/layout.ts';
-export type Station=Point&{id:string;label:string;pose:'type'|'inspect'|'sit';facing:'se'|'sw'|'ne'|'nw';use?:'read'|'type'|'draw'|'sit'|'inspect';seat?:Point;dx?:number;dy?:number;depth?:number};
+import {completeStations,type Station} from './station-model.ts';
+export type {Station};
 export type PlacedRoom=Rect&{id:FloorRoomId};
 export type SceneLayout={key:string;rooms:PlacedRoom[];bounds:Rect;obstacles:Rect[];entry:Point;outline:Point[]};
 const stationCache=new Map<string,Station[]>();
@@ -13,21 +13,9 @@ export function stationsFor(room:string):Station[]{
  const cached=stationCache.get(room);if(cached)return cached;
  const design=designFor(room);if(!design)return roomSlots(room).map((p,i)=>({...p,id:'place-'+i,label:'대기 자리',pose:'sit',facing:'se'}));
  // Native rear seated art lets every authored chair retain its real direction.
- const result:Station[]=design.stations.slice(0,room==='executing'?6:4).map((s,i)=>{
-  const goal=s.owner?s.approach:s.at,desk=design.items.find(i=>i.id===s.id),owner=design.items.find(i=>i.id===s.owner);
-  const seated=!!s.owner,rear=['ne','nw'].includes(s.facing),use=seated?(desk?.role.includes('제작')?'draw':s.pose==='read'?'read':s.pose==='type'?'type':'sit'):'inspect';
-  const backless=owner?.key==='furniture/contact-meeting-stool-v1';
-  return{...goal,id:s.id,label:s.label,pose:seated?'type':'inspect',use,facing:s.facing,seat:seated?s.at:undefined,dx:s.dx,dy:s.dy,depth:seated?(backless?s.at.x+s.at.y+.01:rear?(owner?.depth??s.at.x+s.at.y)-.01:Math.max(s.at.x+s.at.y,desk?.depth??0,owner?.depth??0)+.1):undefined};
- });
- // Preserve four reservations without inventing more furniture or workstations.
- for(let y=.8;result.length<(room==='executing'?6:4)&&y<design.size[1]-.5;y+=.75)for(let x=design.size[0]-.75;x>.5&&result.length<4;x-=.75){
-  const at={x,y};if(!free(design,at)||Math.hypot(x-design.entry.x,y-design.entry.y)<1.5||result.some(s=>Math.hypot(s.x-x,s.y-y)<1.2||s.seat&&Math.hypot(s.seat.x-x,s.seat.y-y)<1.6))continue;
-  try{route(design,at);}catch{continue;}
-  result.push({...at,id:'standing-wait-'+result.length,label:'통로 밖 대기 자리',pose:'sit',use:'sit',facing:y<design.size[1]/2?'sw':'nw'});
- }
+ const result=completeStations(design);
  stationCache.set(room,result);return result;
 }
-export const serverStations=stationsFor('executing');
 export function roomCapacity(room:string){return room==='executing'?6:4;}
 const sizeFor=floorRoomSize;
 const makeRoom=(id:FloorRoomId,x:number,y:number):PlacedRoom=>({id,x,y,...sizeFor(id)});
@@ -94,3 +82,5 @@ export function sceneLanePenalty(layout:SceneLayout,from:Point,to:Point){
 export function placement(layout:SceneLayout|undefined,room:string){
   return layout?.rooms.find(r=>r.id===room)||(room==='neutral'?{x:4.5,y:4.5}:roomPosition(room));
 }
+
+export function invalidateLayouts(){stationCache.clear();cache.clear();}

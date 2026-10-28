@@ -1,7 +1,7 @@
 import type {AssetBatch} from './assets.ts';
 import {project,type Point} from './geometry.ts';
 import {drawSprite,type FurnitureJob} from './sprites.ts';
-import {serverStations} from './layout.ts';
+import {stationsFor} from './layout.ts';
 
 // Architecture is drawn by roomArchitecture, just like every other room.
 // Keep the six-station furniture registration independent of its wall material.
@@ -12,7 +12,7 @@ export function serverFurniture(ctx:CanvasRenderingContext2D,batch:AssetBatch|nu
     const asset=batch?.sprites.get('furniture/'+name+'-v1');
     if(asset)jobs.push({depth:depthOffset+depth,draw:()=>{drawSprite(ctx,asset,p(x,y,height),unit);}});
   };
-  for(const station of serverStations.slice(0,2)){
+  for(const station of stationsFor('executing').slice(0,2)){
     const x=station.x,y=station.y,desk=p(x+1.5,y-.3),k=unit/64;
     sprite('task-chair-se',x,y,x+y-.01);
     const pieces=[['developer-desk',desk],['monitor',{x:desk.x+20*k,y:desk.y-88*k}],['keyboard-mouse',{x:desk.x-25*k,y:desk.y-70*k}]] as const;

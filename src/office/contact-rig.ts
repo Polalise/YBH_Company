@@ -1,3 +1,4 @@
+import type {Study} from './room-design.ts';
 import type {AssetBatch,Sprite} from './assets.ts';
 import type {Point} from './geometry.ts';
 import type {Station} from './layout.ts';
@@ -26,8 +27,8 @@ export function contactBinding(room:string,station:Station):Binding|undefined{
 export function spritePoint(sprite:Sprite,point:[number,number],at:Point,unit:number,flip=false):Point{
  return{x:at.x+(point[0]-sprite.asset.pivot[0])*unit/256*(flip?-1:1),y:at.y+(point[1]-sprite.asset.pivot[1])*unit/256};
 }
-export function propContact(room:{id:string;x:number;y:number},station:Station,batch:AssetBatch|null,project:(x:number,y:number)=>Point,unit:number){
- const binding=contactBinding(room.id,station),item=designFor(room.id)?.items.find(i=>i.id===binding?.item),sprite=item&&batch?.sprites.get(item.key);
+export function propContact(room:{id:string;x:number;y:number},station:Station,batch:AssetBatch|null,project:(x:number,y:number)=>Point,unit:number,design?:Study){
+ const binding=contactBinding(room.id,station),item=(design??designFor(room.id))?.items.find(i=>i.id===binding?.item),sprite=item&&batch?.sprites.get(item.key);
  if(!binding||!item||!sprite)return;
  const at=project(room.x+item.x,room.y+item.y);at.x+=(item.dx??0)*unit;at.y+=(item.dy??0)*unit;
  const pivot=item.pivot??sprite.asset.pivot;
