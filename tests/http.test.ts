@@ -9,6 +9,7 @@ import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandl
 import { createBoardEditor,BOARD_BYTE_LIMIT,BoardError } from '../server/board.ts';
 import { linkUpdatePayload } from '../src/board-api.ts';
 import { Store } from '../server/store.ts';
+import {createDirectoryEditor} from '../server/directory.ts';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 
 type Reply={status?:number;headers:http.IncomingHttpHeaders;body:string;complete:boolean;error?:string};
@@ -175,6 +176,12 @@ test('hook errors and queue changes broadcast without refreshing unchanged poll 
   current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,status:'error',error:'수신함 오류'}}};broadcast();assert.equal(chunks.length,3);assert.match(chunks[2],/수신함 오류/);assert.equal(current.observer.status,fixture.observer.status);
 });
 
+test('directory revision changes broadcast without a new observation sequence',()=>{
+  let current:Snapshot={...fixture,directory:{generation:'fixture',revision:0,employees:[],links:[],notes:[]}};const chunks:string[]=[];
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();current={...current,directory:{...current.directory!,revision:1}};broadcast();assert.equal(chunks.length,2);assert.equal(current.lastSeq,fixture.lastSeq);broadcast();assert.equal(chunks.length,2);
+});
+
 test('broadcast avoids snapshot queries when no subscribers are present',()=>{
   let snapshots=0;const clients=new Set<http.ServerResponse>(),chunks:string[]=[];
   const broadcast=createBroadcast(()=>{snapshots++;return fixture;},clients);broadcast();assert.equal(snapshots,0);
@@ -334,4 +341,15 @@ test('history is a bounded no-store read behind the existing host, origin and me
  assert.equal((await request(port,'/api/history',{method:'HEAD'})).body,'');assert.equal(calls,1);
  assert.equal((await request(port,'/api/history',{headers:{host:'evil.example'}})).status,403);assert.equal((await request(port,'/api/history',{headers:{origin:'https://evil.example'}})).status,403);assert.equal((await request(port,'/api/history',{method:'POST'})).status,405);assert.equal(calls,1);
  assert.equal((await request(port,'/api/history?bad=1')).status,400);assert.equal(calls,2);
+});
+
+test('directory writes share strict loopback/origin/intent/body protections and HEAD performs no read',async t=>{
+ const store=new Store(':memory:');t.after(async()=>store.close());const config:OfficeConfig={workspaceRoot:'/fixture',projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:1000,maxSessionsPerProject:1,maxInitialBytes:1000}};let reads=0,changes=0;
+ const {port}=await serve(t,{directory:()=>{reads++;return store.directory();},editDirectory:createDirectoryEditor(store,config,()=>[],()=>changes++)});
+ const get=await request(port,'/api/directory');assert.equal(get.status,200);assert.equal(get.headers['cache-control'],'no-store');assert.equal((await request(port,'/api/directory',{method:'HEAD'})).body,'');assert.equal(reads,1);
+ const body=JSON.stringify({...store.directory(),type:'employee.save',data:{name:'manual',role:'role',species:'cat'}}),headers={origin:'http://127.0.0.1:'+port,'x-office-intent':'manual','content-type':'application/json'};
+ assert.equal((await request(port,'/api/directory',{method:'POST',body})).status,403);assert.equal((await request(port,'/api/directory',{method:'POST',headers:{...headers,origin:'https://evil.example'},body})).status,403);assert.equal((await request(port,'/api/directory',{method:'POST',headers:{...headers,host:'evil.example'},body})).status,403);
+ assert.equal((await request(port,'/api/directory',{method:'POST',headers,body:'{'})).status,400);assert.equal((await request(port,'/api/directory',{method:'PUT',headers,body})).status,405);
+ const saved=await request(port,'/api/directory',{method:'POST',headers,body});assert.equal(saved.status,200);assert.equal(JSON.parse(saved.body).employees[0].source,'manual');assert.equal(changes,1);assert.equal((await request(port,'/api/directory',{method:'POST',headers,body})).status,409);assert.equal(changes,1);
+ assert.equal((await request(port,'/api/directory',{method:'POST',headers,body:'x'.repeat(BOARD_BODY_LIMIT+1)})).status,413);assert.equal(changes,1);
 });

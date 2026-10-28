@@ -1,3 +1,4 @@
+import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -6,12 +7,12 @@ import type { Observation,Snapshot } from '../shared/contracts.ts';
 import type {HistoryPage} from '../shared/history.ts';
 import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
-export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
     // Projection recovery can change phase/tools without inserting an event.
-    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
+    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
     const body=JSON.stringify(current);
     for(const res of clients){try{if(res.writableLength>1024*1024){clients.delete(res);res.destroy();continue;}res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
       catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
@@ -29,7 +30,7 @@ const boardMessages={
   failed:'저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
 };
 // Cannot throw, so even the host and origin refusals that run before URL parsing know to answer /api/board in JSON.
-const isBoardPath=(raw:string|undefined)=>{try{return new URL(raw||'/','http://127.0.0.1').pathname==='/api/board';}catch{return false;}};
+const isBoardPath=(raw:string|undefined)=>{try{return new URL(raw||'/','http://127.0.0.1').pathname==='/api/board'||new URL(raw||'/','http://127.0.0.1').pathname==='/api/directory';}catch{return false;}};
 const sendJson=(res:ServerResponse,status:number,body:unknown,headers:Record<string,string>={})=>{res.writeHead(status,{...JSON_HEADERS,...headers}).end(JSON.stringify(body));};
 // Resolves with the body, or with undefined as soon as it exceeds the limit; the request is then paused with the rest unread.
 function readBody(req:IncomingMessage,limit:number):Promise<Buffer|undefined>{
@@ -58,7 +59,7 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
   req.on('data',count);req.on('end',finish);req.on('error',finish);req.on('close',finish);req.resume();
 }
 
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,validateBoard,github,history}:RequestHandlerOptions){
+export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
     const boardRequest=isBoardPath(req.url);
@@ -69,12 +70,13 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
-    if(boardRequest&&req.method==='POST'&&editBoard){
+    const edit=url.pathname==='/api/board'?editBoard:url.pathname==='/api/directory'?editDirectory:undefined;
+    if(boardRequest&&req.method==='POST'&&edit){
       if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,BOARD_BODY_LIMIT);
       if(!body){rejectTooLarge(req,res);return;}
       try{let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
-        await validateBoard?.(input);sendJson(res,200,editBoard(input));
+        if(url.pathname==='/api/board')await validateBoard?.(input);sendJson(res,200,edit(input));
       }catch(e){if(e instanceof BoardError){sendJson(res,e.status,{error:e.message});}else throw e;}return;
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
@@ -87,6 +89,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
       try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.'});}return;
     }
+    if(url.pathname==='/api/directory'&&directory){if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}sendJson(res,200,directory());return;}
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshot());res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
     if(url.pathname==='/api/events'){
       res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});

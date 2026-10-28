@@ -2,6 +2,8 @@
 
 과거 활동 조회와 선택 근거 인계는 추가 모델 호출 없이 제공한다. 수동 메모와 관측 사실, 도구 요청·결과·응답 반환을 구분한다. [구현 범위](docs/design/HISTORY_HANDOFF.md).
 
+직원 프로필과 수동 프로젝트 노트는 서버에 보관하며 관측 세션과 명시적으로 연결한다. 수동 이름·역할·기록을 실제 업무 경험이나 모델 기억으로 바꾸지 않는다. [구현 범위](docs/design/STAFF_PROFILES.md).
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform

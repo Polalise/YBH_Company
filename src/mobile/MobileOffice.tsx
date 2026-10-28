@@ -2,6 +2,9 @@ import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
 
 import {HookStatus} from '../HookStatus.tsx';
+
+import {StaffPanel} from '../StaffPanel.tsx';
+import type {DirectoryController} from '../use-directory.ts';
 import {useRef,useState} from 'react';
 import {AttentionPanel,AttentionEvidence} from '../AttentionPanel.tsx';
 import type {AttentionController} from '../use-attention.ts';
@@ -19,13 +22,13 @@ import './style.css';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
 
-type Props={historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident)=>void;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+type Props={staff:DirectoryController;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident)=>void;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
 function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
 
-export default function MobileOffice({historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+export default function MobileOffice({staff,historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
  const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
  const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
  const filtersExpanded=!landscape||filtersOpen;
@@ -64,7 +67,7 @@ export default function MobileOffice({historyHandoff,attention,attentionFocus,on
     <EventList events={history.slice(0,5)} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/>
    </section>
 
-   <section className="mo-panel" hidden={tab!=='employees'} aria-label="직원별 상세 보기">
+   <section className="mo-panel" hidden={tab!=='employees'} aria-label="직원별 상세 보기"><StaffPanel controller={staff} projects={projects} sessions={data?.sessions||[]} mobile/>
     {!sessions.length?<div className="mo-empty"><Users size={28}/><h2>{query?'검색 결과가 없습니다':'관측된 직원이 없습니다'}</h2><p>프로젝트와 검색 조건을 확인해 주세요.</p></div>:<>
      <div className="mo-employee-grid">{cards.map(s=><button type="button" className={`mo-employee ${selectedSession?.id===s.id?'mo-selected':''}`} key={s.id} onClick={()=>choose(s.id)} aria-pressed={selectedSession?.id===s.id} data-session-id={s.id} data-species={species(s.id)}><div className={`mo-portrait-scene ${usesWaitingPlace(s)?'mo-wait-detail':''}`}>{usesWaitingPlace(s)?<WaitingPortrait animal={species(s.id)} animate={mobileState(s,observing,now).kind==='processing'&&!imageError} reduced={reduced} retry={imageRetry} onError={()=>setImageError(true)}/>:<><Picture className="mo-background" src={`/office-assets/mobile-v1/backgrounds/${backgroundRoom(s)}.png`} alt="" retry={imageRetry} onError={()=>setImageError(true)}/><Picture className="mo-portrait" src={portraitUrl(species(s.id))} alt={appearanceNames[species(s.id)]} retry={imageRetry} onError={()=>setImageError(true)}/></>}</div><div className="mo-employee-info"><h2>{sessionLabel(s)}</h2><p className="mo-provider">{providerLabel(s)}{s.parentSessionId?' · 하위 세션':''}</p><State session={s} observing={observing} now={now}/><p className="mo-task">{workLabel(s,work.get(s.id))}</p><p className="mo-location"><MapPin size={14}/>{locationLabel(s,observing,now)}</p></div></button>)}</div>
      {cards.length<sessions.length&&<button type="button" className="mo-more" onClick={()=>setLimit(n=>n+8)}>직원 더 보기 · {cards.length}/{sessions.length}</button>}
@@ -73,7 +76,7 @@ export default function MobileOffice({historyHandoff,attention,attentionFocus,on
       {work.get(selectedSession.id)?.detail?<Targets detail={work.get(selectedSession.id)!.detail!}/>:<p className="mo-note">{selectedSession.provider==='work'?'대화 목록에는 도구·파일 작업 정보가 없습니다.':'이 세션의 최근 기록에는 작업 대상 정보가 없습니다.'}</p>}
       <p className="mo-note">마지막 기록 <time dateTime={selectedSession.lastEventAt}>{date(selectedSession.lastEventAt,true)}</time></p>
       {selectedSession.stage&&<p className="mo-note">{stageLabels[selectedSession.stage.stage]} · {selectedSession.stage.source==='manual'?'수동 지정 · 실제 실행과 별도':'명령 근거 · 마지막 관측'}</p>}
-      <label className="mo-appearance">직원 외형<select aria-label="직원 외형" value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · 이 브라우저에 저장{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
+      <label className="mo-appearance">직원 외형<select aria-label="직원 외형" disabled={!!selectedSession.manualProfile} value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · {selectedSession.manualProfile?'공유 직원 외형 · 프로필에서 수정':'이 브라우저에 저장'}{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
       {attentionFocus?.sessionId===selectedSession.id&&<AttentionEvidence incident={attentionFocus}/>}
       <ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
       <details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
