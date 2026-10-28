@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "start": "tsx server/index.ts --production",
     "test": "tsx --test tests/*.test.ts",
+    "test:remote": "node --test scripts/remote-gateway.test.mjs",
     "inspect:runtime": "node scripts/inspect-runtime.mjs",
     "design:tools:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-design-tools.ps1",
     "design:browsers:install": "playwright install chromium firefox webkit",

@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+개인 휴대폰 ngrok 관제·전송량·운영 갱신은 [외부 관제 운영](docs/REMOTE_ACCESS.md) → `scripts/remote-gateway.mjs`·`install-remote-gateway.ps1`·`remote-run.ps1` → `scripts/remote-gateway.test.mjs` 순으로 확인한다. Google 단일 계정·조회 전용 정책은 로컬 비밀 설정이며, 4310 운영 서버와 4311 중계기를 구분한다.
+
 기물의 대기·열람·조작과 반복 동작의 최신 기준은 [기물별 상태·동작](docs/design/action-cycles/README.md) → `src/office/action-cycle.ts`·`action-drawing.ts`·`src/Office.tsx` → `tests/action-cycle.test.ts`·`scripts/verify-action-cycles.js` 순서다. #111은 정적 팔 뻗기 대신 손 떼기/확인과 기물 반응을 구현한다. 팔 합성용 몸통과 빈 커피 머신의 원본은 `assets/design-source/action-cycles/`, 재생성은 `prepare-action-cycles.mjs`다.
 
 착석·손목/도구 접점의 최신 기준은 [착석과 도구별 상호작용](docs/design/contact-poses/README.md) → `src/office/contact-rig.ts`·`interactions.ts`·`layout.ts`·`src/Office.tsx` → `tests/contact-rig.test.ts`·`scripts/verify-contact-poses.js` 순으로 확인한다. #108은 정적 뒤쪽 자세·전체 높이 정규화와 원탁 등받이 합성 제한을 대체한다. 원본은 `assets/design-source/contact-poses/`, 재생성은 `prepare-contact-chairs.mjs` → `prepare-contact-poses.mjs` 순서다.
