@@ -6,6 +6,8 @@
 
 방 배치 편집·접점 검증은 [개발 도구 계약](docs/design/LAYOUT_EDITOR.md) → src/office/room-designs.json·room-design.ts·station-model.ts → src/layout-editor/validation.ts·transforms.ts → tests/layout-editor.test.ts·scripts/verify-layout-editor.js 순서다. scripts/room-studies-v2-layout.ts는 공통 계약의 호환 진입점이다.
 
+과거 활동 조회·인계는 [사용법과 조회 한계](docs/design/HISTORY_HANDOFF.md) → `shared/history.ts`·`server/history.ts` → `src/use-history-handoff.ts`·`src/HistoryHandoff.tsx` → `tests/history.test.ts`·`scripts/verify-history.js` 순서로 확인한다. 원본 전체 이력이나 업무 완료 자동 판정과 구분한다.
+
 2026-10-28 #119: 실제 표면 접촉·키오스크 측면 접근·서가/컵 가림·팔 없는 착석 몸통과 재질 손의 최신 기준은 `docs/design/contact-surfaces/README.md` → `material-hands.ts`·`desk-drawing.ts`·`action-drawing.ts` → `tests/surface-contact.test.ts`를 따른다. #114의 고정 팔 길이와 관측 경계는 유지한다.
 
 

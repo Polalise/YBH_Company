@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-28",
+  "issue": 129,
+  "unitTests": {"command": "yarn test", "passed": 270, "failed": 0},
+  "build": {"command": "yarn build", "typecheckAndVite": "passed"},
+  "browser": {
+    "script": "scripts/verify-history.js",
+    "fixture": "scripts/mobile-runtime-probe.ts",
+    "port": 4358,
+    "database": ":memory:",
+    "productionUsed": false,
+    "desktop": {"width": 1360, "height": 950, "passed": true},
+    "mobile": {"width": 390, "height": 844, "hasTouch": true, "passed": true},
+    "landscape": {"width": 740, "height": 390, "hasTouch": true, "draftRetained": true},
+    "firstPage": 50,
+    "loadedAfterNextPage": 100,
+    "selected": 3,
+    "copyEqualsPreview": true,
+    "textDownloadEqualsPreview": true,
+    "jsonSelectionAndProvenanceMatch": true,
+    "clipboardFailureFallback": true,
+    "changedFilterBlocksExport": true,
+    "editedDraftDiscardCancellation": true,
+    "confirmedNewQueryClearsDraft": true,
+    "failedQueryRetainsPreviousScope": true,
+    "horizontalOverflow": false,
+    "pageErrors": []
+  },
+  "limits": ["Synthetic Chromium browser verification, not a physical phone test", "No operational deployment or long-term usability evaluation"]
+}

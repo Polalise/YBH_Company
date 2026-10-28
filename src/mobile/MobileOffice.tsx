@@ -1,3 +1,5 @@
+import {HistoryHandoff} from '../HistoryHandoff.tsx';
+import type {HistoryController} from '../use-history-handoff.ts';
 import {useRef,useState} from 'react';
 import {AttentionPanel,AttentionEvidence} from '../AttentionPanel.tsx';
 import type {AttentionController} from '../use-attention.ts';
@@ -15,13 +17,13 @@ import './style.css';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
 
-type Props={attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident)=>void;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+type Props={historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident)=>void;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
 function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
 
-export default function MobileOffice({attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+export default function MobileOffice({historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
  const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
  const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
  const filtersExpanded=!landscape||filtersOpen;
@@ -78,7 +80,7 @@ export default function MobileOffice({attention,attentionFocus,onAttentionOpen,d
    </section>
 
    <section className="mo-panel mo-task-panel" hidden={tab!=='tasks'} aria-label="수동 작업 관리">{data&&boardVisited?<TaskBoard idPrefix="mobile-" board={data.board} projects={projects} sessions={data.sessions} projectId={floor} onChange={onBoardChange} onSelect={choose}/>:<p className="mo-note">관찰기에 연결하면 작업 보드를 표시합니다.</p>}</section>
-   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
+   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><HistoryHandoff controller={historyHandoff} projects={data?.projects||[]} sessions={data?.sessions||[]} mobile/><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
   </main>
   <label className="mo-motion"><input type="checkbox" checked={reduced} onChange={e=>onReduced(e.target.checked)}/>움직임 줄이기</label>
   <footer className="mo-observation-note"><p>마지막 수집 확인 {date(data?.observer.lastPollAt,true)}</p><p>방은 관측된 작업 목적의 표현입니다. 최근 2분 기록을 기준으로 하며 프로세스 생존이나 업무 완료를 보증하지 않습니다.</p><p>화면 표시를 위한 추가 모델 호출 없음</p></footer>
