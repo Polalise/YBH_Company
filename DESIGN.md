@@ -335,6 +335,10 @@ Between tools, a recent active turn uses a small head tilt, hand at the chin and
 
 The inspector places a plain-text thought/progress section after identity. Distinguish provider reasoning summaries from public progress commentary, include timestamp/provider/evidence and restored or previous-turn labels, and keep older entries in a native disclosure. Missing summaries and unsupported Work records have explicit empty states. A disconnected observer retains the last received text with a notice. Never infer runtime or completion from a summary. Keep new summary text at 13px, metadata at 12px, natural line breaks and arbitrary-word wrapping, with a bounded scroll area for long content. Bubble clicks and the keyboard detail button focus this section. Private analysis, encrypted content, final answers and tool outputs stay excluded; no generated thought narration.
 
+### Project Memory Retrieval
+
+Extend StaffPanel with a native disclosure, explicit project selection, employee-ID classification, literal query and bounded source list. Keep provenance, modification time and old/unknown-time labels visible. Use inherited fields/buttons, mobile stacked controls and 44px checkbox labels. Review proposals use controlled templates and plain read-only JSON after a fresh directory version check; remove them when sources change. No confidence scores, autonomous motion or model narration.
+
 ### Evidence Inspector
 
 Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.

@@ -24,6 +24,8 @@ The first release observes activity, session relationships, evidence, and connec
 
 The approved attention feature collects observed input requests, explicit tool failures, and local observer connection transitions. Acknowledgements and opt-in foreground notifications are browser-local and never answer, execute, or change session state. Initial/replayed history remains quiet.
 
+The ninth-priority first stage retrieves manual project notes with explicit project/employee filters and source/version checks. Controlled review templates remain suggestions, not inferred truth or automatic actions. No model calls, vector store, automatic prompt context, or task dispatch is added. Changes and deletion revoke derived proposals.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 

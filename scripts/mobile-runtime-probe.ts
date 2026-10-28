@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {createDirectoryEditor} from '../server/directory.ts';
+import {memoryFixture} from './memory-fixture.ts';
 // Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
 import http from 'node:http';
 import path from 'node:path';
@@ -36,6 +37,7 @@ const server=http.createServer(async(req,res)=>{
   const action=url.searchParams.get('name');
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();state.directory=store.directory();}
   else if(action==='directory-reset'){store.saveDirectory({generation:randomUUID(),revision:0,employees:[],links:[],notes:[]});state.directory=store.directory();}
+  else if(action==='memory-seed'){store.saveDirectory(memoryFixture(Date.now(),randomUUID()));state.directory=store.directory();}
   else if(action==='staff-new-session'){if(!state.sessions.some(s=>s.id==='mobile-new-link'))state.sessions.push(session('mobile-new-link','새 검증 세션','reading'));}
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
