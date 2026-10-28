@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "selected": 35,
+  "selected": 37,
   "records": [
     {
       "id": "bear",
@@ -681,6 +681,32 @@
         {
           "file": "assets/design-exports/full-v3/contact-coffee.png",
           "sha256": "9f76f9eb5de89ca140624a352d78f5254837de25d2ee5f1aa76b096225702ba7"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "prompt": "assets/design-source/contact-surfaces/desk-body-atlas.prompt.txt",
+      "tool": "built-in image_gen",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-source/contact-poses/desk-atlas.png",
+          "sha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26"
+        }
+      ]
+    },
+    {
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "prompt": "assets/design-source/contact-surfaces/parts-atlas.prompt.txt",
+      "tool": "built-in image_gen",
+      "selected": true,
+      "references": [
+        {
+          "file": "assets/design-exports/full-v3/characters/cat/desk-back.png",
+          "sha256": "ebcd6dda3025050c97332f48c9996f750649cd3a298241c52a21e4b4f9087825"
         }
       ]
     },

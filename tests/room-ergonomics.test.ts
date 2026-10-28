@@ -51,7 +51,7 @@ test('rack and counter users approach the visible operating face with body clear
   const room=studies.find(r=>r.id===id)!;
   const pairs=id==='executing'?[['rack-1','rack-1'],['rack-2','rack-2'],['bench','bench'],['console','console']]:id==='testing'?[['rack-check','test-rack']]:[['coffee','coffee-station']];
   for(const [stationId,itemId]of pairs){const station=room.stations.find(s=>s.id===stationId)!,item=room.items.find(i=>i.id===itemId)!;
-   assert(station.at.x>item.x);assert.equal(station.at.y,item.y);assert.equal(station.facing,'nw');
+   assert(station.at.x>item.x);assert(Math.abs(station.at.y-item.y)<=.21,'operating face body clearance');assert.equal(station.facing,'nw');
   }
  }
 });

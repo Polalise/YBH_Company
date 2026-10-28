@@ -20208,5 +20208,1221 @@
         "sha256": "9c87d950267a0f567b9931c410acfe8157ff08912cf01af92543d6b5a9025b5c"
       }
     ]
+  },
+  {
+    "key": "characters/cat/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "cat",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 172,
+      "top": 151,
+      "width": 175,
+      "height": 246
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        296.41237113402065,
+        300.6185567010309
+      ],
+      "far": [
+        227.95876288659792,
+        303.6185567010309
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        326.41237113402065,
+        320.6185567010309
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 82,
+      "top": 21,
+      "width": 212,
+      "height": 298,
+      "area": 38106
+    },
+    "normalized": "assets/design-exports/full-v3/characters/cat/desk-body.png",
+    "normalizedSha256": "5afdb5f1e049c342bc952a0411eb9624a681a7772d08b449383493d565ba1693",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/cat/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "9a446c332a04c278ae7df2bb789406d0fa1c84133564ede73d6a91d683a86290"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/cat/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "599159fbafe5f001f6f9ca3afd5f24eb72aeb66dcbb26200caee46f59e193695"
+      }
+    ]
+  },
+  {
+    "key": "characters/dog/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "dog",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 162,
+      "top": 174,
+      "width": 182,
+      "height": 223
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        291.2,
+        301.6
+      ],
+      "far": [
+        228.8,
+        304.6
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        321.2,
+        321.6
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 381,
+      "top": 45,
+      "width": 227,
+      "height": 279,
+      "area": 38939
+    },
+    "normalized": "assets/design-exports/full-v3/characters/dog/desk-body.png",
+    "normalizedSha256": "f914c1032d987cf1bba92fdbc98057d87b1f6dd81622f4aae26943f39eff280f",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/dog/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "732dd7a4b5bf09a4737303d7443595dd5eaa37e066411d1f1206f601f80a6c7e"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/dog/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "3b60d6ca9aaee79771da21d85bb9121f893e100d8ffefcf6a6a32267c443ec7e"
+      }
+    ]
+  },
+  {
+    "key": "characters/bear/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "bear",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 168,
+      "top": 157,
+      "width": 162,
+      "height": 238
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        279.0927835051546,
+        301.44329896907215
+      ],
+      "far": [
+        227.95876288659792,
+        304.44329896907215
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        309.0927835051546,
+        321.44329896907215
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 704,
+      "top": 36,
+      "width": 197,
+      "height": 289,
+      "area": 37760
+    },
+    "normalized": "assets/design-exports/full-v3/characters/bear/desk-body.png",
+    "normalizedSha256": "86baa3a6a96e6e54da5c89c10b68c1266a74c5524bb69d9c59bb26b229116039",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/bear/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "999c0686b13d135fb7106c76793b5fedc033c1dabdbfdc51efcdd7127cf6ae5a"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/bear/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "bd999556ac27e287e4f2a637ea57344c399f0e09ff8e79373697462825b58cd0"
+      }
+    ]
+  },
+  {
+    "key": "characters/rabbit/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "rabbit",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 154,
+      "top": 116,
+      "width": 173,
+      "height": 285
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        271.2808988764045,
+        297.97752808988764
+      ],
+      "far": [
+        225.43820224719101,
+        300.97752808988764
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        301.2808988764045,
+        317.97752808988764
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 1014,
+      "top": 11,
+      "width": 192,
+      "height": 317,
+      "area": 35371
+    },
+    "normalized": "assets/design-exports/full-v3/characters/rabbit/desk-body.png",
+    "normalizedSha256": "7c7eea84a138ec10b8c96ff0a89cbc3114b9974e2ddbffb6076aeb1fa8aeccdb",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/rabbit/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "cee4a9b86e16d35603a9cd538a8cd788d955169e8f71330ee3b114c0092a4a91"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/rabbit/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "92dc064aad0cb1a659fd4fb1507a81eea007179ed026dc1ecab972d00406c9cb"
+      }
+    ]
+  },
+  {
+    "key": "characters/fox/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "fox",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 152,
+      "top": 150,
+      "width": 195,
+      "height": 246
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        295.18367346938777,
+        301.2244897959184
+      ],
+      "far": [
+        228.24489795918367,
+        304.2244897959184
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        325.18367346938777,
+        321.2244897959184
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 61,
+      "top": 334,
+      "width": 239,
+      "height": 301,
+      "area": 42968
+    },
+    "normalized": "assets/design-exports/full-v3/characters/fox/desk-body.png",
+    "normalizedSha256": "c5b22fbc1cc1a82fb4a33dbd145d4896f63ae762864a2feda4e25fb51135bef7",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/fox/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "97cfc38a38bbf60d5f5d1d439418030318a1e560c071713a3381a00ef53a995c"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/fox/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "a731568a63aa33ab8a22911b80732eb4b19c08e13f1b5a3e510f41c2e9ca3509"
+      }
+    ]
+  },
+  {
+    "key": "characters/red-panda/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "red-panda",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 170,
+      "top": 166,
+      "width": 174,
+      "height": 230
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        293.979797979798,
+        301.8181818181818
+      ],
+      "far": [
+        228.52525252525254,
+        304.8181818181818
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        323.979797979798,
+        321.8181818181818
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 394,
+      "top": 353,
+      "width": 215,
+      "height": 285,
+      "area": 41032
+    },
+    "normalized": "assets/design-exports/full-v3/characters/red-panda/desk-body.png",
+    "normalizedSha256": "13ad9425a6791ab20268e052c495a5e5f3814c0ac7f00637e7fccf28b7d09bf2",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/red-panda/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "1ce8dc4993f4319aa358858f253c2034d0eb25021d6cfeeb7149bd76cc37f642"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/red-panda/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "6466ca49fe71482559c33235457d5351b138dbe6801dc2cbf2fa3f47b17b3ea2"
+      }
+    ]
+  },
+  {
+    "key": "characters/deer/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "deer",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 146,
+      "top": 130,
+      "width": 191,
+      "height": 277
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        281.2173913043478,
+        307.82608695652175
+      ],
+      "far": [
+        226.43478260869566,
+        310.82608695652175
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        311.2173913043478,
+        327.82608695652175
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 686,
+      "top": 326,
+      "width": 220,
+      "height": 318,
+      "area": 39943
+    },
+    "normalized": "assets/design-exports/full-v3/characters/deer/desk-body.png",
+    "normalizedSha256": "6836a8a5b2ae5032258a7a0f0ddfd5ce4fde7e865163e92864e075c6d1997c17",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/deer/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "c3e08fce1af3ba714406b5ddbf8664c4cca54343788910959d66ba7bc4e26fe8"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/deer/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "cd13b6f462b62ce88e235775ded8406e42967d2d179424e7abfa3e031ecd476b"
+      }
+    ]
+  },
+  {
+    "key": "characters/sheep/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "sheep",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 131,
+      "top": 150,
+      "width": 210,
+      "height": 255
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        280.54545454545456,
+        306.3636363636364
+      ],
+      "far": [
+        225.0909090909091,
+        309.3636363636364
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        310.54545454545456,
+        326.3636363636364
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 989,
+      "top": 362,
+      "width": 231,
+      "height": 281,
+      "area": 37893
+    },
+    "normalized": "assets/design-exports/full-v3/characters/sheep/desk-body.png",
+    "normalizedSha256": "084aba18ee1172a031f3acfc6345a0aa1aa7fd231d1d6202303bd576fda8a550",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/sheep/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "bdfb6f6ba98563f906826bf450cc7eabd90ea8644956a740280bb89f27d0fc44"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/sheep/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "cb51358f73d6ebbf0ada44be5279c2c0f3a89a899563b79c81606f31ef529fa1"
+      }
+    ]
+  },
+  {
+    "key": "characters/penguin/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "penguin",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 188,
+      "top": 168,
+      "width": 162,
+      "height": 215
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        294.7628865979381,
+        293.1958762886598
+      ],
+      "far": [
+        227.95876288659792,
+        296.1958762886598
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        324.7628865979381,
+        313.1958762886598
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 104,
+      "top": 664,
+      "width": 197,
+      "height": 261,
+      "area": 33021
+    },
+    "normalized": "assets/design-exports/full-v3/characters/penguin/desk-body.png",
+    "normalizedSha256": "5420c157298e44521fc6dc87e4e329b53cd0a84b9c6073e99b9c9ed979aef3bf",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/penguin/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "55716df9a2e930f80cdfb0b5922a5788c3f7ba2cdf56ee229bf30ada84964674"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/penguin/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "b314cf9cfe5850a202972875a5ec9ee78dabf073cce21ca0060cf6cd25619cd5"
+      }
+    ]
+  },
+  {
+    "key": "characters/wolf/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "wolf",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 154,
+      "top": 126,
+      "width": 199,
+      "height": 252
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        296.4301075268817,
+        284.3010752688172
+      ],
+      "far": [
+        226.752688172043,
+        287.3010752688172
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        326.4301075268817,
+        304.3010752688172
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 382,
+      "top": 633,
+      "width": 231,
+      "height": 293,
+      "area": 42978
+    },
+    "normalized": "assets/design-exports/full-v3/characters/wolf/desk-body.png",
+    "normalizedSha256": "a379c4c780508bdd07b68337134175dc2eafca7cf207376a960231b7ba9f4099",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/wolf/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "c266a935aacdcc1c5f72e90543e08b523a4fda2d73c32628ab32c7c3bf695ac5"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/wolf/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "e7c3ac7b652f57f2dcd0e9966386f4f6893e5dcd5a34764465841d2aa31b18f2"
+      }
+    ]
+  },
+  {
+    "key": "characters/tiger/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "tiger",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 146,
+      "top": 139,
+      "width": 189,
+      "height": 237
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        284.0412371134021,
+        287.42268041237116
+      ],
+      "far": [
+        227.95876288659792,
+        290.42268041237116
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        314.0412371134021,
+        307.42268041237116
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 681,
+      "top": 639,
+      "width": 229,
+      "height": 287,
+      "area": 42170
+    },
+    "normalized": "assets/design-exports/full-v3/characters/tiger/desk-body.png",
+    "normalizedSha256": "5e0d790841062cbb7e995608a942b6cc920dc54d668fed06aba4e2faf860a226",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/tiger/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "fbc6b3b179b70ee3cb728cb825172aabc1b1d7f1a7fbfa34ae9fa856a5f9777f"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/tiger/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "46a7ba58c689e5679575bcb0c21bc9f8c0c8d34a8850f279567e6110da483697"
+      }
+    ]
+  },
+  {
+    "key": "characters/hamster/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "hamster",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 169,
+      "top": 156,
+      "width": 162,
+      "height": 220
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        280.48979591836735,
+        289.7959183673469
+      ],
+      "far": [
+        228.24489795918367,
+        292.7959183673469
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        310.48979591836735,
+        309.7959183673469
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 1020,
+      "top": 656,
+      "width": 198,
+      "height": 270,
+      "area": 34971
+    },
+    "normalized": "assets/design-exports/full-v3/characters/hamster/desk-body.png",
+    "normalizedSha256": "698db1f7ace5327e2a92febec2ef2a06c5939fd9e8e3d73822539d77990e1183",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/hamster/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "658fbc9cda7058a3190f1b61bf9201dba401c25fc007aaf4e81e0bae00d5f87a"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/hamster/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "54a9cb5610d341ba7f0371f5248d5c1b0d9e43d5fe9cfe1146340eae879d25bd"
+      }
+    ]
+  },
+  {
+    "key": "characters/pig/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "pig",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 188,
+      "top": 149,
+      "width": 172,
+      "height": 212
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        307.2621359223301,
+        269.90291262135923
+      ],
+      "far": [
+        229.59223300970874,
+        272.90291262135923
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        337.2621359223301,
+        289.90291262135923
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 100,
+      "top": 948,
+      "width": 221,
+      "height": 273,
+      "area": 38784
+    },
+    "normalized": "assets/design-exports/full-v3/characters/pig/desk-body.png",
+    "normalizedSha256": "c83554c009bc0e0a597b78488dc6166c5937b3134f3185cf0b1ea0ac688bd026",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/pig/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "c54fc510600429bc154aed7571467378dc09146a6e551fadc93cbe8e221ab2b6"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/pig/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "7d04139c0afa3e0d4e42435ff8eaf2fa50df850735d4910b203140f3f86014f8"
+      }
+    ]
+  },
+  {
+    "key": "characters/hedgehog/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "hedgehog",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 158,
+      "top": 111,
+      "width": 191,
+      "height": 251
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        301.5913978494624,
+        260.2150537634409
+      ],
+      "far": [
+        226.752688172043,
+        263.2150537634409
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        331.5913978494624,
+        280.2150537634409
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 387,
+      "top": 930,
+      "width": 222,
+      "height": 292,
+      "area": 42827
+    },
+    "normalized": "assets/design-exports/full-v3/characters/hedgehog/desk-body.png",
+    "normalizedSha256": "e74d8666ffc0d83c3e8f7762cd1c45dad7bee7dc235b9adb2cdf5ada657c2075",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/hedgehog/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "d7271058fae978887568cddf69eec6acac34a75c29ebbcd7eab05e08ba33669e"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/hedgehog/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "03d8143aa1e526da19086cdcd6bd027d5e864c44355c2a150926319ede091cff"
+      }
+    ]
+  },
+  {
+    "key": "characters/otter/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "otter",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 142,
+      "top": 146,
+      "width": 185,
+      "height": 214
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        279.3009708737864,
+        266.79611650485435
+      ],
+      "far": [
+        229.59223300970874,
+        269.79611650485435
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        309.3009708737864,
+        286.79611650485435
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 670,
+      "top": 945,
+      "width": 238,
+      "height": 276,
+      "area": 39617
+    },
+    "normalized": "assets/design-exports/full-v3/characters/otter/desk-body.png",
+    "normalizedSha256": "0cc6d4686c1b3515101bcec1cd16767dc58b1eaf9f953571449ca96be03a6b31",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/otter/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "827e7e39a05861d808642a7dbc8d3db5d77c246b421e81c87f5976b6ad4e770b"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/otter/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "aeea0270d58abefd4932686a12bcc67de931d0b21e06f991c343e35dcc1033d5"
+      }
+    ]
+  },
+  {
+    "key": "characters/raccoon-dog/desk-body-v3",
+    "frame": [
+      512,
+      512
+    ],
+    "kind": "character",
+    "species": "raccoon-dog",
+    "pose": "desk-body",
+    "nativeFacing": "ne",
+    "pivot": [
+      256,
+      360
+    ],
+    "bounds": {
+      "left": 144,
+      "top": 121,
+      "width": 197,
+      "height": 242
+    },
+    "landmarks": {
+      "pelvis": [
+        256,
+        360
+      ],
+      "near": [
+        272.49484536082474,
+        264.3298969072165
+      ],
+      "far": [
+        227.95876288659792,
+        267.3298969072165
+      ],
+      "neck": [
+        256,
+        280
+      ],
+      "hand": [
+        302.49484536082474,
+        284.3298969072165
+      ]
+    },
+    "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+    "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+    "sourceComponent": {
+      "left": 992,
+      "top": 930,
+      "width": 239,
+      "height": 294,
+      "area": 45639
+    },
+    "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/desk-body.png",
+    "normalizedSha256": "b7944737b21aad1d4c2f898102d4ae2af5d4996878e65b76aa95ec30890e1066",
+    "files": [
+      {
+        "file": "public/office-assets/full-v3/characters/raccoon-dog/desk-body@1x.png",
+        "width": 128,
+        "height": 128,
+        "pivot": [
+          64,
+          90
+        ],
+        "sha256": "999d938723afef80c629f5c551e772adab7aa17c2f2bf6c6a6554246701b396a"
+      },
+      {
+        "file": "public/office-assets/full-v3/characters/raccoon-dog/desk-body@2x.png",
+        "width": 256,
+        "height": 256,
+        "pivot": [
+          128,
+          180
+        ],
+        "sha256": "5d8e1c2044a263ea764067425fefa9aa92478da7ca6539ada5c214d1acdbe73e"
+      }
+    ]
   }
 ]

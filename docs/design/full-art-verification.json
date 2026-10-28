@@ -1,9 +1,9 @@
 {
   "version": 3,
-  "assets": 364,
-  "files": 728,
+  "assets": 431,
+  "files": 862,
   "species": 16,
-  "characterFrames": 318,
+  "characterFrames": 334,
   "walkingFrames": 128,
   "roomAssemblies": 10,
   "sharedAssets": 23,

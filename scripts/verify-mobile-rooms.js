@@ -1,6 +1,7 @@
 // Isolated real mobile App; no production records or writes. Run via playwright-cli.
 async ownedPage=>{
- const stage=new URL(ownedPage.url()).hash.slice(1)||'rooms',base='http://127.0.0.1:4427',out='output/playwright/mobile-rooms';
+ const stage=new URL(ownedPage.url()).hash.slice(1)||'rooms',base=new URL(ownedPage.url()).origin,out='output/playwright/mobile-rooms';
+ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)||base.endsWith(':4310'))throw Error('Open an isolated fixture URL, never the operation server');
  const context=await ownedPage.context().browser().newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,acceptDownloads:true}),page=await context.newPage();
  const rooms=['reading','editing','input','planning','searching','executing','review','testing','meeting','production','lounge','quota'],names=['cat','dog','bear','rabbit','fox','red-panda','deer','sheep','penguin','wolf','tiger','hamster','pig','hedgehog','otter','raccoon-dog'];
  const report={stage,synthetic:true,base,capturedAt:new Date().toISOString(),viewport:{width:390,height:844,dpr:3,touch:true},rooms:[],combinations:[],cycles:[],states:[],errors:[]},check=(v,m)=>{if(!v)throw Error(m);};

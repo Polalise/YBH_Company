@@ -21288,6 +21288,1222 @@
       ]
     },
     {
+      "key": "characters/cat/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "cat",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 172,
+        "top": 151,
+        "width": 175,
+        "height": 246
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          296.41237113402065,
+          300.6185567010309
+        ],
+        "far": [
+          227.95876288659792,
+          303.6185567010309
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          326.41237113402065,
+          320.6185567010309
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 82,
+        "top": 21,
+        "width": 212,
+        "height": 298,
+        "area": 38106
+      },
+      "normalized": "assets/design-exports/full-v3/characters/cat/desk-body.png",
+      "normalizedSha256": "5afdb5f1e049c342bc952a0411eb9624a681a7772d08b449383493d565ba1693",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/cat/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "9a446c332a04c278ae7df2bb789406d0fa1c84133564ede73d6a91d683a86290"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/cat/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "599159fbafe5f001f6f9ca3afd5f24eb72aeb66dcbb26200caee46f59e193695"
+        }
+      ]
+    },
+    {
+      "key": "characters/dog/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "dog",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 162,
+        "top": 174,
+        "width": 182,
+        "height": 223
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          291.2,
+          301.6
+        ],
+        "far": [
+          228.8,
+          304.6
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          321.2,
+          321.6
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 381,
+        "top": 45,
+        "width": 227,
+        "height": 279,
+        "area": 38939
+      },
+      "normalized": "assets/design-exports/full-v3/characters/dog/desk-body.png",
+      "normalizedSha256": "f914c1032d987cf1bba92fdbc98057d87b1f6dd81622f4aae26943f39eff280f",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/dog/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "732dd7a4b5bf09a4737303d7443595dd5eaa37e066411d1f1206f601f80a6c7e"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/dog/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "3b60d6ca9aaee79771da21d85bb9121f893e100d8ffefcf6a6a32267c443ec7e"
+        }
+      ]
+    },
+    {
+      "key": "characters/bear/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "bear",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 168,
+        "top": 157,
+        "width": 162,
+        "height": 238
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          279.0927835051546,
+          301.44329896907215
+        ],
+        "far": [
+          227.95876288659792,
+          304.44329896907215
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          309.0927835051546,
+          321.44329896907215
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 704,
+        "top": 36,
+        "width": 197,
+        "height": 289,
+        "area": 37760
+      },
+      "normalized": "assets/design-exports/full-v3/characters/bear/desk-body.png",
+      "normalizedSha256": "86baa3a6a96e6e54da5c89c10b68c1266a74c5524bb69d9c59bb26b229116039",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/bear/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "999c0686b13d135fb7106c76793b5fedc033c1dabdbfdc51efcdd7127cf6ae5a"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/bear/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "bd999556ac27e287e4f2a637ea57344c399f0e09ff8e79373697462825b58cd0"
+        }
+      ]
+    },
+    {
+      "key": "characters/rabbit/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "rabbit",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 154,
+        "top": 116,
+        "width": 173,
+        "height": 285
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          271.2808988764045,
+          297.97752808988764
+        ],
+        "far": [
+          225.43820224719101,
+          300.97752808988764
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          301.2808988764045,
+          317.97752808988764
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 1014,
+        "top": 11,
+        "width": 192,
+        "height": 317,
+        "area": 35371
+      },
+      "normalized": "assets/design-exports/full-v3/characters/rabbit/desk-body.png",
+      "normalizedSha256": "7c7eea84a138ec10b8c96ff0a89cbc3114b9974e2ddbffb6076aeb1fa8aeccdb",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "cee4a9b86e16d35603a9cd538a8cd788d955169e8f71330ee3b114c0092a4a91"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/rabbit/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "92dc064aad0cb1a659fd4fb1507a81eea007179ed026dc1ecab972d00406c9cb"
+        }
+      ]
+    },
+    {
+      "key": "characters/fox/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "fox",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 152,
+        "top": 150,
+        "width": 195,
+        "height": 246
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          295.18367346938777,
+          301.2244897959184
+        ],
+        "far": [
+          228.24489795918367,
+          304.2244897959184
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          325.18367346938777,
+          321.2244897959184
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 61,
+        "top": 334,
+        "width": 239,
+        "height": 301,
+        "area": 42968
+      },
+      "normalized": "assets/design-exports/full-v3/characters/fox/desk-body.png",
+      "normalizedSha256": "c5b22fbc1cc1a82fb4a33dbd145d4896f63ae762864a2feda4e25fb51135bef7",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/fox/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "97cfc38a38bbf60d5f5d1d439418030318a1e560c071713a3381a00ef53a995c"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/fox/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "a731568a63aa33ab8a22911b80732eb4b19c08e13f1b5a3e510f41c2e9ca3509"
+        }
+      ]
+    },
+    {
+      "key": "characters/red-panda/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "red-panda",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 170,
+        "top": 166,
+        "width": 174,
+        "height": 230
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          293.979797979798,
+          301.8181818181818
+        ],
+        "far": [
+          228.52525252525254,
+          304.8181818181818
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          323.979797979798,
+          321.8181818181818
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 394,
+        "top": 353,
+        "width": 215,
+        "height": 285,
+        "area": 41032
+      },
+      "normalized": "assets/design-exports/full-v3/characters/red-panda/desk-body.png",
+      "normalizedSha256": "13ad9425a6791ab20268e052c495a5e5f3814c0ac7f00637e7fccf28b7d09bf2",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/red-panda/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "1ce8dc4993f4319aa358858f253c2034d0eb25021d6cfeeb7149bd76cc37f642"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/red-panda/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "6466ca49fe71482559c33235457d5351b138dbe6801dc2cbf2fa3f47b17b3ea2"
+        }
+      ]
+    },
+    {
+      "key": "characters/deer/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "deer",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 146,
+        "top": 130,
+        "width": 191,
+        "height": 277
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          281.2173913043478,
+          307.82608695652175
+        ],
+        "far": [
+          226.43478260869566,
+          310.82608695652175
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          311.2173913043478,
+          327.82608695652175
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 686,
+        "top": 326,
+        "width": 220,
+        "height": 318,
+        "area": 39943
+      },
+      "normalized": "assets/design-exports/full-v3/characters/deer/desk-body.png",
+      "normalizedSha256": "6836a8a5b2ae5032258a7a0f0ddfd5ce4fde7e865163e92864e075c6d1997c17",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/deer/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "c3e08fce1af3ba714406b5ddbf8664c4cca54343788910959d66ba7bc4e26fe8"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/deer/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "cd13b6f462b62ce88e235775ded8406e42967d2d179424e7abfa3e031ecd476b"
+        }
+      ]
+    },
+    {
+      "key": "characters/sheep/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "sheep",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 131,
+        "top": 150,
+        "width": 210,
+        "height": 255
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          280.54545454545456,
+          306.3636363636364
+        ],
+        "far": [
+          225.0909090909091,
+          309.3636363636364
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          310.54545454545456,
+          326.3636363636364
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 989,
+        "top": 362,
+        "width": 231,
+        "height": 281,
+        "area": 37893
+      },
+      "normalized": "assets/design-exports/full-v3/characters/sheep/desk-body.png",
+      "normalizedSha256": "084aba18ee1172a031f3acfc6345a0aa1aa7fd231d1d6202303bd576fda8a550",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/sheep/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "bdfb6f6ba98563f906826bf450cc7eabd90ea8644956a740280bb89f27d0fc44"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/sheep/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "cb51358f73d6ebbf0ada44be5279c2c0f3a89a899563b79c81606f31ef529fa1"
+        }
+      ]
+    },
+    {
+      "key": "characters/penguin/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "penguin",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 188,
+        "top": 168,
+        "width": 162,
+        "height": 215
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          294.7628865979381,
+          293.1958762886598
+        ],
+        "far": [
+          227.95876288659792,
+          296.1958762886598
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          324.7628865979381,
+          313.1958762886598
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 104,
+        "top": 664,
+        "width": 197,
+        "height": 261,
+        "area": 33021
+      },
+      "normalized": "assets/design-exports/full-v3/characters/penguin/desk-body.png",
+      "normalizedSha256": "5420c157298e44521fc6dc87e4e329b53cd0a84b9c6073e99b9c9ed979aef3bf",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/penguin/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "55716df9a2e930f80cdfb0b5922a5788c3f7ba2cdf56ee229bf30ada84964674"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/penguin/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "b314cf9cfe5850a202972875a5ec9ee78dabf073cce21ca0060cf6cd25619cd5"
+        }
+      ]
+    },
+    {
+      "key": "characters/wolf/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "wolf",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 154,
+        "top": 126,
+        "width": 199,
+        "height": 252
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          296.4301075268817,
+          284.3010752688172
+        ],
+        "far": [
+          226.752688172043,
+          287.3010752688172
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          326.4301075268817,
+          304.3010752688172
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 382,
+        "top": 633,
+        "width": 231,
+        "height": 293,
+        "area": 42978
+      },
+      "normalized": "assets/design-exports/full-v3/characters/wolf/desk-body.png",
+      "normalizedSha256": "a379c4c780508bdd07b68337134175dc2eafca7cf207376a960231b7ba9f4099",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/wolf/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "c266a935aacdcc1c5f72e90543e08b523a4fda2d73c32628ab32c7c3bf695ac5"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/wolf/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "e7c3ac7b652f57f2dcd0e9966386f4f6893e5dcd5a34764465841d2aa31b18f2"
+        }
+      ]
+    },
+    {
+      "key": "characters/tiger/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "tiger",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 146,
+        "top": 139,
+        "width": 189,
+        "height": 237
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          284.0412371134021,
+          287.42268041237116
+        ],
+        "far": [
+          227.95876288659792,
+          290.42268041237116
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          314.0412371134021,
+          307.42268041237116
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 681,
+        "top": 639,
+        "width": 229,
+        "height": 287,
+        "area": 42170
+      },
+      "normalized": "assets/design-exports/full-v3/characters/tiger/desk-body.png",
+      "normalizedSha256": "5e0d790841062cbb7e995608a942b6cc920dc54d668fed06aba4e2faf860a226",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/tiger/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "fbc6b3b179b70ee3cb728cb825172aabc1b1d7f1a7fbfa34ae9fa856a5f9777f"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/tiger/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "46a7ba58c689e5679575bcb0c21bc9f8c0c8d34a8850f279567e6110da483697"
+        }
+      ]
+    },
+    {
+      "key": "characters/hamster/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "hamster",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 169,
+        "top": 156,
+        "width": 162,
+        "height": 220
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          280.48979591836735,
+          289.7959183673469
+        ],
+        "far": [
+          228.24489795918367,
+          292.7959183673469
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          310.48979591836735,
+          309.7959183673469
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 1020,
+        "top": 656,
+        "width": 198,
+        "height": 270,
+        "area": 34971
+      },
+      "normalized": "assets/design-exports/full-v3/characters/hamster/desk-body.png",
+      "normalizedSha256": "698db1f7ace5327e2a92febec2ef2a06c5939fd9e8e3d73822539d77990e1183",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/hamster/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "658fbc9cda7058a3190f1b61bf9201dba401c25fc007aaf4e81e0bae00d5f87a"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/hamster/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "54a9cb5610d341ba7f0371f5248d5c1b0d9e43d5fe9cfe1146340eae879d25bd"
+        }
+      ]
+    },
+    {
+      "key": "characters/pig/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "pig",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 188,
+        "top": 149,
+        "width": 172,
+        "height": 212
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          307.2621359223301,
+          269.90291262135923
+        ],
+        "far": [
+          229.59223300970874,
+          272.90291262135923
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          337.2621359223301,
+          289.90291262135923
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 100,
+        "top": 948,
+        "width": 221,
+        "height": 273,
+        "area": 38784
+      },
+      "normalized": "assets/design-exports/full-v3/characters/pig/desk-body.png",
+      "normalizedSha256": "c83554c009bc0e0a597b78488dc6166c5937b3134f3185cf0b1ea0ac688bd026",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/pig/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "c54fc510600429bc154aed7571467378dc09146a6e551fadc93cbe8e221ab2b6"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/pig/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "7d04139c0afa3e0d4e42435ff8eaf2fa50df850735d4910b203140f3f86014f8"
+        }
+      ]
+    },
+    {
+      "key": "characters/hedgehog/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "hedgehog",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 158,
+        "top": 111,
+        "width": 191,
+        "height": 251
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          301.5913978494624,
+          260.2150537634409
+        ],
+        "far": [
+          226.752688172043,
+          263.2150537634409
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          331.5913978494624,
+          280.2150537634409
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 387,
+        "top": 930,
+        "width": 222,
+        "height": 292,
+        "area": 42827
+      },
+      "normalized": "assets/design-exports/full-v3/characters/hedgehog/desk-body.png",
+      "normalizedSha256": "e74d8666ffc0d83c3e8f7762cd1c45dad7bee7dc235b9adb2cdf5ada657c2075",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/hedgehog/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "d7271058fae978887568cddf69eec6acac34a75c29ebbcd7eab05e08ba33669e"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/hedgehog/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "03d8143aa1e526da19086cdcd6bd027d5e864c44355c2a150926319ede091cff"
+        }
+      ]
+    },
+    {
+      "key": "characters/otter/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "otter",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 142,
+        "top": 146,
+        "width": 185,
+        "height": 214
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          279.3009708737864,
+          266.79611650485435
+        ],
+        "far": [
+          229.59223300970874,
+          269.79611650485435
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          309.3009708737864,
+          286.79611650485435
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 670,
+        "top": 945,
+        "width": 238,
+        "height": 276,
+        "area": 39617
+      },
+      "normalized": "assets/design-exports/full-v3/characters/otter/desk-body.png",
+      "normalizedSha256": "0cc6d4686c1b3515101bcec1cd16767dc58b1eaf9f953571449ca96be03a6b31",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/otter/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "827e7e39a05861d808642a7dbc8d3db5d77c246b421e81c87f5976b6ad4e770b"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/otter/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "aeea0270d58abefd4932686a12bcc67de931d0b21e06f991c343e35dcc1033d5"
+        }
+      ]
+    },
+    {
+      "key": "characters/raccoon-dog/desk-body-v3",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "character",
+      "species": "raccoon-dog",
+      "pose": "desk-body",
+      "nativeFacing": "ne",
+      "pivot": [
+        256,
+        360
+      ],
+      "bounds": {
+        "left": 144,
+        "top": 121,
+        "width": 197,
+        "height": 242
+      },
+      "landmarks": {
+        "pelvis": [
+          256,
+          360
+        ],
+        "near": [
+          272.49484536082474,
+          264.3298969072165
+        ],
+        "far": [
+          227.95876288659792,
+          267.3298969072165
+        ],
+        "neck": [
+          256,
+          280
+        ],
+        "hand": [
+          302.49484536082474,
+          284.3298969072165
+        ]
+      },
+      "source": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "sourceSha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "sourceComponent": {
+        "left": 992,
+        "top": 930,
+        "width": 239,
+        "height": 294,
+        "area": 45639
+      },
+      "normalized": "assets/design-exports/full-v3/characters/raccoon-dog/desk-body.png",
+      "normalizedSha256": "b7944737b21aad1d4c2f898102d4ae2af5d4996878e65b76aa95ec30890e1066",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/characters/raccoon-dog/desk-body@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            90
+          ],
+          "sha256": "999d938723afef80c629f5c551e772adab7aa17c2f2bf6c6a6554246701b396a"
+        },
+        {
+          "file": "public/office-assets/full-v3/characters/raccoon-dog/desk-body@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            180
+          ],
+          "sha256": "5d8e1c2044a263ea764067425fefa9aa92478da7ca6539ada5c214d1acdbe73e"
+        }
+      ]
+    },
+    {
       "key": "rooms/input/assembly-v3",
       "kind": "room",
       "room": "input",
@@ -22863,6 +24079,2799 @@
             448
           ],
           "sha256": "b6f31d7fbba5e90ba97382770f8b1646eee35c68315579d9f9674cc1b22f3420"
+        }
+      ]
+    },
+    {
+      "key": "parts/sleeve-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 104,
+        "width": 472,
+        "height": 305
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 110,
+        "top": 114,
+        "width": 416,
+        "height": 269,
+        "area": 83533
+      },
+      "normalized": "assets/design-exports/full-v3/parts/sleeve.png",
+      "normalizedSha256": "bc452399aa58bd0c56afa6ca1103fa9ed4d62ea64e02775f7f4269fbe38a080f",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/sleeve@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "f7824465ca863ac4fe79eb1785b67f15e9f783875d88d5f52fb3313ace452f21"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/sleeve@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "d0c0fba459f2a7d2c108bdb1276a1e73111ab6ae6b7268a8ce4f5857851af205"
+        }
+      ]
+    },
+    {
+      "key": "parts/cat-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "e6ac59",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/cat-flat.png",
+      "normalizedSha256": "ccf69a349a2e9b363382a663a5141afe041b4e96d8434729dc77e1e111c41741",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/cat-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "811741b59ffd9c6e6ff510561c0da415169bc8ee355610f3de127ba04f75178b"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/cat-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "cb8476711e0ec4f524151d416785f8e08f9c8a0d8fc5a142b95252ec55849087"
+        }
+      ]
+    },
+    {
+      "key": "parts/dog-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "c39160",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/dog-flat.png",
+      "normalizedSha256": "a42176424e0d785b707b562a02ad8fdb231f3913c202ebb2fbf378b1f8cc161a",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/dog-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "356c2d2ab347a96cefd6429d4f47d42fb76eb2cf5d503215b95866ae4d2f3cc4"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/dog-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "3fbb6f22dfc4c51d2184d1d7d659f1594b598a5299a5a24e00f0b2cb5576afae"
+        }
+      ]
+    },
+    {
+      "key": "parts/bear-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "916647",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/bear-flat.png",
+      "normalizedSha256": "96ea017122b7efa35ab40965e707a9571001be129e9bc6c4261a6ec67cd0c683",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/bear-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "1ba9b2406d45b046562c3dc034fc572b9b212f14ad32abd54a8f4f57ca73025c"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/bear-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "9c568656b07461e6433cffd47e357937b953d6ffba7d368cf384b2a837678f42"
+        }
+      ]
+    },
+    {
+      "key": "parts/rabbit-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "efe2c6",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/rabbit-flat.png",
+      "normalizedSha256": "67fa16cdc8959433dee5c8d670e4a5dd023425428da87b02ba17f1a44bbcfaa8",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/rabbit-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "384315168ba14d2003190c2c0a135db15e141dc8f334d56905901875c14c7662"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/rabbit-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "0a9fd60100f2d2a56042ed9276ea9509bd10138c9ccf46e83435571795fdbab7"
+        }
+      ]
+    },
+    {
+      "key": "parts/fox-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "db8e41",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/fox-flat.png",
+      "normalizedSha256": "d23112a83866bbe836eb8b8a54d1d71cdc1daf3ef7496e7551ebe58f4fe998bc",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/fox-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "b5f8b1029643768398fa5543eade0d435bfa0afb4ba34cc6080cf26f9a5131e1"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/fox-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "cce4075451793344bd8fb935892611498d1f8d5bcc6b3c6ec6986db8118c4e99"
+        }
+      ]
+    },
+    {
+      "key": "parts/red-panda-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "ac6c48",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/red-panda-flat.png",
+      "normalizedSha256": "a48b7a0b03eba86da89d0fe28a1aeaeb60a18f599ed801376e738667afb2c8cd",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/red-panda-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "9556cd582c11003c0718cffdaa72eb27be57e43c7936afd0c609d05bd6ed49cf"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/red-panda-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "95d8e3d8a1603705b6c289649310dfd144988d2ca17afeb741728fc1108b3286"
+        }
+      ]
+    },
+    {
+      "key": "parts/deer-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "c39760",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/deer-flat.png",
+      "normalizedSha256": "6a887aea87751a1abab8dc14ef00df0757814136983b654ecc892e64ba9fc1c4",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/deer-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "17fa27899a08133bae27c2adaa6ee3abe2ccf041ab65b905913c55eac222fc6a"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/deer-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "6dfcc9fea1730fa3b94798d44de3bad1753ca7c3f6a68315a9c635b8d16c48f4"
+        }
+      ]
+    },
+    {
+      "key": "parts/sheep-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "eee3ce",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/sheep-flat.png",
+      "normalizedSha256": "5bc88ffa65e90491489c7221a816ced3dae01a756c9536fd8a35dc7c0e742f20",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/sheep-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "d7cffa17e16c5992a5782c66aa3413de1a1713b3bf9bea38a9614a4eb51127a0"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/sheep-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "fbf046eb1fceb34f7535428756bd53894a409c8962b5d79bfceef2fd5b9a770b"
+        }
+      ]
+    },
+    {
+      "key": "parts/penguin-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "45454a",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/penguin-flat.png",
+      "normalizedSha256": "cd7a08d3c6e8e6f8fb69c6460ddc0c91f4dff9313f49da84c795ff75e2a0ddd7",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/penguin-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "159e20a84252d02f167bc46dd66f4a21dc30648c0d369515840c10ff2e1bc589"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/penguin-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "2e9474d5cbbdcd2fcc47614303dabb7602f6ad15a53210b724e8ccd6e564c034"
+        }
+      ]
+    },
+    {
+      "key": "parts/wolf-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "95908c",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/wolf-flat.png",
+      "normalizedSha256": "527c207f9cf612d53370173b9892eaa4921a97253bae091adaf8d866823065fe",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/wolf-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "c6e978b0745f4cd82801138ca016cb539d2d7f26f74669e4eaac1ba21259e453"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/wolf-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "09caac00f42cfa77f41888e6e8a6ee5cfa0ad66d8d4218fed734699c8d7bf3ea"
+        }
+      ]
+    },
+    {
+      "key": "parts/tiger-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "db913f",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/tiger-flat.png",
+      "normalizedSha256": "25bcd3f362192cd72b61f348e566e2c79d012203f530aa95f03db1b9bca0c686",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/tiger-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "be1630adb1e96638b280fea4a8d5ad4b5021fd7de8b659488e0b48c86ca4f735"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/tiger-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "0697563ebeee8d652b6c21b5f219fd9072f2c27859b9116f52a78b232fc90260"
+        }
+      ]
+    },
+    {
+      "key": "parts/hamster-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "c79155",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/hamster-flat.png",
+      "normalizedSha256": "cbe889a1b61131fee46e62d162505f12dba11d0b40b91a4879192521bcbd80fc",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/hamster-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "f09c892ef7bb91f6c627a1515893cca0c4cced7eba451874eb530a702d0e5693"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/hamster-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "6678e845afc0e0fbf6c01da367f6503d038fece1a366b23d8ce7d1ccbd4aa65c"
+        }
+      ]
+    },
+    {
+      "key": "parts/pig-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "ecb7a8",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/pig-flat.png",
+      "normalizedSha256": "4d6a8d58d79af624afe0cf53d4a0b88918e0c3dfa368215375156dd0456d01b7",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/pig-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "c5cbb24400f420319962007ad2ee7db2f17f824cdcf5864da35b0a5a2a6df817"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/pig-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "f296be4f792dcc322d873b38ccda43b43e225d66581e0b0caee0944120fc5c4f"
+        }
+      ]
+    },
+    {
+      "key": "parts/hedgehog-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "bc9770",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/hedgehog-flat.png",
+      "normalizedSha256": "66a0d87004d4d36c7f8d315f5711eee99e9624d798cd27ddcabb401b9ba1be53",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/hedgehog-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "9de44ca80aa1188ab772fb095fe044d7754a61ced2b9b03b498f8a04f6998e7b"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/hedgehog-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "30ec001ad22deaf949c9fdeecd4f1c6970fa3807ccfc4a54ce9d47df3393a6f0"
+        }
+      ]
+    },
+    {
+      "key": "parts/otter-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "99735b",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/otter-flat.png",
+      "normalizedSha256": "fae998de0f8960901e10dbdb08338c73a5e0ac1c0fe383e2c0c85fdbe7024af4",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/otter-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "f4c7ea66c784c48aebd5cddd1fd2683972bb3bf800a460f956cb16e08800b6cb"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/otter-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "84a6a96ab4eb00707764108fdcbb23b02e88bf6e96f32abf9a0346e4aacd997d"
+        }
+      ]
+    },
+    {
+      "key": "parts/raccoon-dog-flat-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 136,
+        "width": 472,
+        "height": 240
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 718,
+        "top": 172,
+        "width": 425,
+        "height": 216,
+        "area": 71523
+      },
+      "derived": {
+        "furTint": "a88a61",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/raccoon-dog-flat.png",
+      "normalizedSha256": "524818e68ae540c591c02cea97ffab3f0a852b9cc5aeb1d63538f37b19cfaf8d",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/raccoon-dog-flat@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "3e124c11e862d8adacd7d2b84c644f6b7d8a22cfbae36c8c4b3f4b1f75f03f73"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/raccoon-dog-flat@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "93accb3ec52e390bba1f677f9cc70d507d772343eba63bd80d4916b40589969e"
+        }
+      ]
+    },
+    {
+      "key": "parts/cat-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "e6ac59",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/cat-grip.png",
+      "normalizedSha256": "5468146541999601fe3637b4ff949df9a49f4ecb1d37b24b939bf1808dd15acd",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/cat-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "abbbcd5203e5ada7e5795cc0b18f9e027bff5eff80b6903ee46377ca54a80cbc"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/cat-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "d5dd363650e0ad1fb1f0bb2b84a14c288e7b0ad6646d078992402ac79323f3fe"
+        }
+      ]
+    },
+    {
+      "key": "parts/dog-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "c39160",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/dog-grip.png",
+      "normalizedSha256": "904b2756193085f23bdf8d15907ea6f3fd9df656c1382280ea50a1dc4a417901",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/dog-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "6b6b58c0575817f03ea9f6c8d948eab4c0c94920de432bddbc5e55f6dae2582e"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/dog-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "582db5ab926dc6308c3e1d53c043d2a3393bae5a4f7bcf6776ca845f95e1987c"
+        }
+      ]
+    },
+    {
+      "key": "parts/bear-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "916647",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/bear-grip.png",
+      "normalizedSha256": "7e670d426807184074c72141bbbca57c063943aa84f9860360ad78d810a0e5d4",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/bear-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "cad79d790f1ba70b85e51ecf15f95617771ea29af0fad07744b63726fe2a42b9"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/bear-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "a24da4a47b186112c9f9effe8aefb83f607f3ac54203a9aa9cff4f28b5285c14"
+        }
+      ]
+    },
+    {
+      "key": "parts/rabbit-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "efe2c6",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/rabbit-grip.png",
+      "normalizedSha256": "2ebf451b592f1297d3bc45339ff66e781ed96717f3388338e5393b6d27420a5f",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/rabbit-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "183e735360a98b32c0887b50df1fe42faddf4c85d99110cc48d777b62d4a8b12"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/rabbit-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "743dc9c54e08167e94fe056934e9a82c2fb13f460a10864e4021b2716eb639e7"
+        }
+      ]
+    },
+    {
+      "key": "parts/fox-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "db8e41",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/fox-grip.png",
+      "normalizedSha256": "aec508b6af77574153bae27631c32e85e0f34c8d0ab249c1b26ca30a62630e52",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/fox-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "6c25e2d8778c76bd6ccc7dc0d5ab8b6fd616e02b65f0582f951a93f1c6fad3fb"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/fox-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "be0d1818d3cdfa9abd58a5e3460c672d90609e174b5a963ccebb3e876491aa3f"
+        }
+      ]
+    },
+    {
+      "key": "parts/red-panda-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "ac6c48",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/red-panda-grip.png",
+      "normalizedSha256": "d364f6666b42877e20b3475baad28441bc0f5e95c4d69b856ee2c81b52545d30",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/red-panda-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "9d8d69b7f14d04676fc4329cecc4e4054a1cfc2ae078d564ebbb5fc5d5f20d71"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/red-panda-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "f130305b6af7c21843ad287f9f6d4f9ec7c88ad24f67d62f2e12c0bcda7a9754"
+        }
+      ]
+    },
+    {
+      "key": "parts/deer-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "c39760",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/deer-grip.png",
+      "normalizedSha256": "492e792f09a1096027366c0d18e4c931ebdff102261abb842c1e389cfc259912",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/deer-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "be6f337e7a34135868ef4bb9b856ec264fa93a7cc0cfed8f56321a948f34f6ac"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/deer-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "9606244a619440576d635f8cdfe1aac5080bd53ef95edfc796f23a183974e556"
+        }
+      ]
+    },
+    {
+      "key": "parts/sheep-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "eee3ce",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/sheep-grip.png",
+      "normalizedSha256": "cf7c38f30f1f6efa2977e883bd0a75581cf36b614c8ddfbe2ea2537d6ae1d8ad",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/sheep-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "a4c325606e07a0741c0415fba8e28ab92cb56f51fea28146a24fcd00739c47e7"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/sheep-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "9483e48b3d62fa6ba04440fe79b91ff4a40f1e3349acf8937aaab40c9c7676de"
+        }
+      ]
+    },
+    {
+      "key": "parts/penguin-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "45454a",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/penguin-grip.png",
+      "normalizedSha256": "11a963e7d5293450da0ef29e6ede478375a64b33d6dc3cc312dc47f784115f6d",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/penguin-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "16fddb8333af476fd88362ba56eb2d2abf652a055ee41277b0d134fdaa8a530b"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/penguin-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "46358a81453935ce76f6f4c7ed930c5824f4ffd34a2513ce9f37bf18823eacc8"
+        }
+      ]
+    },
+    {
+      "key": "parts/wolf-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "95908c",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/wolf-grip.png",
+      "normalizedSha256": "568d0965a2ba08c9cc537f84833042bc492b9fd2f36bb3bdb938a86679f0167e",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/wolf-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "01b105e37039ee956f002f6037cf854c07fbafbb5f7f7908ce4a6830798244ff"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/wolf-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "f9e311af774d650c9fcee16d1114e2475873fa0b7595104ff034e01910b426c3"
+        }
+      ]
+    },
+    {
+      "key": "parts/tiger-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "db913f",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/tiger-grip.png",
+      "normalizedSha256": "28f49dfbc35cac55c623a679e5a0f6965b8c3cf4ba7e88863aa2cd87c23056a4",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/tiger-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "73af7d5ee4c2648f17c121dc8e490aed2b5746a5c375907d4290a86aa1b9b0fc"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/tiger-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "4bbf5a71488c26f14db2985b22e5ab6284adf775f52cc75ce755f1a6ee2a964a"
+        }
+      ]
+    },
+    {
+      "key": "parts/hamster-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "c79155",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/hamster-grip.png",
+      "normalizedSha256": "01637b1251f96f3463079bac2cf3459e8f75b21ffdef6b5b9e6f8e96a7259f5e",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/hamster-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "23931ca02479425d1ca5d5c933a1ab83ec574481a8880ab9520f65681ffb1c63"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/hamster-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "ba05bb1f4e1c4b178f773078464574d6ce6cc55a6a999a123ba13ff43b2ad543"
+        }
+      ]
+    },
+    {
+      "key": "parts/pig-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "ecb7a8",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/pig-grip.png",
+      "normalizedSha256": "318528eff526cd7190d982c0f70971a49096948f1eff3d0d326a1eff4cfcbd4f",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/pig-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "9d071ec19e1d85600792fefe25a7d7ceb17a2452910b1fa68ee73bb485761f52"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/pig-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "f6f638b3753be5320afc4d128db5ea61ad208f6f888614f776dfa262661afd2d"
+        }
+      ]
+    },
+    {
+      "key": "parts/hedgehog-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "bc9770",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/hedgehog-grip.png",
+      "normalizedSha256": "deb38782d310efcf7a17c82b29e83579b256d8081929a90fe957929240db6059",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/hedgehog-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "aaab4a86094b0cabc6c2f0f494d24e0fe497f332ea7e5137a1030a072dd1f1dc"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/hedgehog-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "616f2d6a13a9bdbc1973fa7d55c07e3c66cc32aff48aa0905c6c064292820bf6"
+        }
+      ]
+    },
+    {
+      "key": "parts/otter-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "99735b",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/otter-grip.png",
+      "normalizedSha256": "af5edbcc538ffc744c87126742ea8763347fc9d797a7fabd43b61e64e80fa6c6",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/otter-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "1e309f19eba123c8e42ac789542ea53a7bbeb34b4f55356d69e3ba17d3119dca"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/otter-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "2e72324cb49ffaf8d183dfa798d8b3d97ac824fcc38aba30c520e747cac2966f"
+        }
+      ]
+    },
+    {
+      "key": "parts/raccoon-dog-grip-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        410,
+        268.4
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 101,
+        "width": 472,
+        "height": 310
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 107,
+        "top": 513,
+        "width": 398,
+        "height": 261,
+        "area": 73430
+      },
+      "derived": {
+        "furTint": "a88a61",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/raccoon-dog-grip.png",
+      "normalizedSha256": "9193aba7bc3eba73a2c450c27563b157155c64c14db2274a6b1090d8ead128cb",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/raccoon-dog-grip@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            102.5,
+            67.1
+          ],
+          "sha256": "06eca17e674f0c12caa0d4cc8153e7589d4102863b1222ec04ede1cda984b6df"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/raccoon-dog-grip@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            205,
+            134.2
+          ],
+          "sha256": "d924a884937158587079ceb6954bd40adad988a037ef0e80a8f139caedc29c1e"
+        }
+      ]
+    },
+    {
+      "key": "parts/cat-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "e6ac59",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/cat-tool.png",
+      "normalizedSha256": "d779ede123c58a98a379a97511baa57abc8968517d0cd313f010c46f4ac1dc3d",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/cat-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "b1ee787d2460fd6be5a1061a58159d4ea03d2499e8eacc74bb4d1244fe8ae146"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/cat-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "db3e99b94b1f3eba64c15ef680a302e9d258aa27bad50e7174c50e27f33da2a7"
+        }
+      ]
+    },
+    {
+      "key": "parts/dog-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "c39160",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/dog-tool.png",
+      "normalizedSha256": "1c378499804acb3969fcb9d51a23915d2dc26a46e10b1eb73e160925660c714e",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/dog-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "1d12466de1f970e499a703e3d7bbc98c59c94c8c91319d66c66a9b15ac068900"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/dog-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "25affee7dd4195ba3b87ffffd5660a314b0ee4f10ba0446711bb0344118e0845"
+        }
+      ]
+    },
+    {
+      "key": "parts/bear-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "916647",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/bear-tool.png",
+      "normalizedSha256": "7f6a5fba011debd126aa4eea40343baaa4a17d96db99ebb094bb85c874394ce9",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/bear-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "f98a4ea515537ea17944d5afaf788d38ac9a7a08e40749e12cd6440d28889741"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/bear-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "3950fdfb5897003130a16062922b731561950f65a93cfe208cad7268142d2e73"
+        }
+      ]
+    },
+    {
+      "key": "parts/rabbit-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "efe2c6",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/rabbit-tool.png",
+      "normalizedSha256": "cd89571d27d90adfbd64f7a143ddb9812963e285f8d94e37f5092ccc1031e7d9",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/rabbit-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "2c045c55cac3825c6149ca6d9afaf56829b6ad21dc27c9b82fb9e4ba2ebeaf29"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/rabbit-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "6dff4d98fc58a50663dced0a2de5347c212eaa2b852bf43a37dba659796174a8"
+        }
+      ]
+    },
+    {
+      "key": "parts/fox-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "db8e41",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/fox-tool.png",
+      "normalizedSha256": "c12283a3760f56a972bdf76a2d5ab69cf56b3236dc4c8783fc67c0faf8cfe0ff",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/fox-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "94941e7d3d46d31508f00919121fd02df071688e63edacd250403f136e1f4cb8"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/fox-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "088b212a79e71a735bb7bbc8dd1ac0ec652d88733605f66bff9e63f88358ba59"
+        }
+      ]
+    },
+    {
+      "key": "parts/red-panda-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "ac6c48",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/red-panda-tool.png",
+      "normalizedSha256": "005b37c7428bc06fc6c01f816a2e1feca53e4c3b313fa8f00db60ce86b956c71",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/red-panda-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "39090ef06c8a42430ca636f66f68c0eee3263d1144a603a95f95a6d9926b7f0a"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/red-panda-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "f7b0728f1f4c31f60fecb2e4fb7bd3428d85273df5a6293f0fd494dcb08dbc08"
+        }
+      ]
+    },
+    {
+      "key": "parts/deer-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "c39760",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/deer-tool.png",
+      "normalizedSha256": "fc2db56447a448db989e4be3e656348764221410e1fc7bc509aa9b6cfe751402",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/deer-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "b11214da0d7be6762183a9f59b83dddc9153e18a503adb4759671b6f230f84e9"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/deer-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "119af776a69b877c73ccd58f56ed8a4939ff8ebc9dfe55f470644067d89e1295"
+        }
+      ]
+    },
+    {
+      "key": "parts/sheep-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "eee3ce",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/sheep-tool.png",
+      "normalizedSha256": "211e6c9b8fd113df855ba60587016902bc32f6baabde0f079c4668c265e7c8f7",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/sheep-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "cc0357e55f0bb1629a69530f8727d349bf789120d00d4c872b382d228f6ef6d7"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/sheep-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "1878377d07b20d75b03f8a2542aae21893b2cbe65a2361a5a8329a8c16cff89b"
+        }
+      ]
+    },
+    {
+      "key": "parts/penguin-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "45454a",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/penguin-tool.png",
+      "normalizedSha256": "349c0f087bbb6c14c3f476df4a72108e39329686bcb49d38f2c135717195a50d",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/penguin-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "66f2db076c25f8a689e370f72c3785e97ba3c60782dc81c59061bac41099aa3a"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/penguin-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "37c18f1426c6cbb9b968a071af34e4a1b8157dbb67020218ac7d861bbf2bf3fb"
+        }
+      ]
+    },
+    {
+      "key": "parts/wolf-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "95908c",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/wolf-tool.png",
+      "normalizedSha256": "00d5d2b5d97e54cf9ed6283c4dc300d97b2d476a1b996169175c574ad257e7c0",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/wolf-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "d8a3e2e641755e4f0cd6b7d8816c10e89a4e45f0195fb47bde7e34932727880d"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/wolf-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "453b2ee3ac30dbe2c415a49b14eb5036c1840cfd16dc1b8bdac94978b017cf00"
+        }
+      ]
+    },
+    {
+      "key": "parts/tiger-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "db913f",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/tiger-tool.png",
+      "normalizedSha256": "9db9471e566dbc791cb6f10a9a6a89305ad0445dcdd2fd3d321c013d9888a002",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/tiger-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "b70f14d165f6baca3242067ee67a5bc034990902d38e11f53d4b3334246ae8a3"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/tiger-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "5e94e1918b8122bf390752969f1fe2bcf44f2a1f3aa5bf04ec1d970a5b16f416"
+        }
+      ]
+    },
+    {
+      "key": "parts/hamster-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "c79155",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/hamster-tool.png",
+      "normalizedSha256": "f2eb44b38daddb4092d53908920c42ceac009db7daf1120c68b3a2c1017e8d9e",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/hamster-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "c08a5dc3ac165e0251300d0181cd9709a9ed1fe3a17e22c358fbbf3852be8af7"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/hamster-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "00106624459c100ae4d76cb97afa2de4579a4c6b8753ed00b7f7c60fc3c8ccaa"
+        }
+      ]
+    },
+    {
+      "key": "parts/pig-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "ecb7a8",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/pig-tool.png",
+      "normalizedSha256": "5abdc107cf9d7e87fb800150b55ab86f26f9cda5464b6db7c9538bfd643657ae",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/pig-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "a8a798986363f7a8f60dace4d797777c71e13f48f8242ae67d411bd798cc9ecc"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/pig-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "0d9b94c53e92a727d31f165b0b373fb00283cdfb0e59a2ec721e5bb0c4c1f138"
+        }
+      ]
+    },
+    {
+      "key": "parts/hedgehog-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "bc9770",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/hedgehog-tool.png",
+      "normalizedSha256": "cf74e125de04fed8020c89e11d15b32b316ab7ffb3f91444d7918963f11d5194",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/hedgehog-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "d902914e0758f5535cae0fad86f5a4fe5d49d8296207368b0e9dd07a29fb3efc"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/hedgehog-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "e82b36433ed34879b689bcc8f622fb7c563a50fd7ced5274f1bc2800ae6b7c5b"
+        }
+      ]
+    },
+    {
+      "key": "parts/otter-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "99735b",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/otter-tool.png",
+      "normalizedSha256": "f25b5cd56d91fb269298ef26f1b8ef3373b0341077be54bb0ddd5cc66c777679",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/otter-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "bd23df99aa44e6ce160d0a0a942713fb332c327dc00a18d8a84c6df64049e6dd"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/otter-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "2763ba6bec62b32051d073c5e59bb2d5abbb8ee7f1b412999fc07c060930cb1b"
+        }
+      ]
+    },
+    {
+      "key": "parts/raccoon-dog-tool-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        484,
+        242.28
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 158,
+        "width": 472,
+        "height": 196
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 679,
+        "top": 540,
+        "width": 517,
+        "height": 215,
+        "area": 66440
+      },
+      "derived": {
+        "furTint": "a88a61",
+        "preserve": "cuff and green tool"
+      },
+      "normalized": "assets/design-exports/full-v3/parts/raccoon-dog-tool.png",
+      "normalizedSha256": "5515cb0d1ed56254be6bc28d68f064a8d82be1f1153c9b030085a5fba593abec",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/raccoon-dog-tool@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            121,
+            60.57
+          ],
+          "sha256": "65c6115a591fe0eab7e2c9a614a564c2384dccc7b72de3a48cdf70084ecbdc8b"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/raccoon-dog-tool@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            242,
+            121.14
+          ],
+          "sha256": "0e993e90ca97f6cc3ff1aa7c6a4862fa4b873d5f0c28625dc05936d1a0445bf1"
+        }
+      ]
+    },
+    {
+      "key": "parts/closed-book-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        256,
+        256
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 97,
+        "width": 472,
+        "height": 319
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 113,
+        "top": 863,
+        "width": 468,
+        "height": 316,
+        "area": 87570
+      },
+      "normalized": "assets/design-exports/full-v3/parts/closed-book.png",
+      "normalizedSha256": "7be35fb8bc8a1ebf01982c3b2386c1405b8294a779e35aded2885fd2195d0551",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/closed-book@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            64,
+            64
+          ],
+          "sha256": "2166bf03c7d72379addac4c64acd0af5c2e082dbd7c7d21ad607857a7761779d"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/closed-book@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            128,
+            128
+          ],
+          "sha256": "b54a0ff28722cfb4d45d4d4853f851ff45154531257e3b4261d45f0684636494"
+        }
+      ]
+    },
+    {
+      "key": "parts/cup-v1",
+      "frame": [
+        512,
+        512
+      ],
+      "kind": "material",
+      "pivot": [
+        450,
+        276.05
+      ],
+      "bounds": {
+        "left": 20,
+        "top": 61,
+        "width": 472,
+        "height": 391
+      },
+      "source": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "sourceSha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "sourceComponent": {
+        "left": 761,
+        "top": 852,
+        "width": 386,
+        "height": 320,
+        "area": 89173
+      },
+      "normalized": "assets/design-exports/full-v3/parts/cup.png",
+      "normalizedSha256": "eb0e83c7c735293872ab43c87b4cd9e79901a627568e04cfe4fadc52c3e9aa54",
+      "files": [
+        {
+          "file": "public/office-assets/full-v3/parts/cup@1x.png",
+          "width": 128,
+          "height": 128,
+          "pivot": [
+            112.5,
+            69.0125
+          ],
+          "sha256": "9616f9e376e21aa3cf240b6201f6750524d74eec6c563e86148719288760b1e2"
+        },
+        {
+          "file": "public/office-assets/full-v3/parts/cup@2x.png",
+          "width": 256,
+          "height": 256,
+          "pivot": [
+            225,
+            138.025
+          ],
+          "sha256": "cb01e98338bb13cbcb1d7a4a074a5587890efb7f8ed8c4a3f4b13dd7e042645a"
         }
       ]
     }
