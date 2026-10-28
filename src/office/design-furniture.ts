@@ -1,8 +1,8 @@
 import type {AssetBatch,Sprite} from './assets.ts';
 import {drawSprite,type FurnitureJob} from './sprites.ts';
 import type {Point} from './geometry.ts';
-import {studies} from '../../scripts/room-studies-v2-layout.ts';
-export const designFor=(id:string)=>studies.find(r=>r.id===id);
+import {activeStudies} from './room-design.ts';
+export const designFor=(id:string)=>activeStudies().find(r=>r.id===id);
 export function registeredSprite(sprite:Sprite,pivot?:[number,number]):Sprite{
  const factor=sprite.resolution==='1x'?4:2;
  return pivot?{...sprite,asset:{...sprite.asset,pivot},pivot:[pivot[0]/factor,pivot[1]/factor]}:sprite;

@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-29",
+  "issue": 137,
+  "baselineMain": "d73dd97",
+  "canonicalMigration": {
+    "deepEqualToOldBuilder": true,
+    "rooms": 12,
+    "sha256": "2832ceccb164f7c52b03ef9f404f170372873387456540db68234e578cdd079b"
+  },
+  "tests": {"command": "yarn test", "passed": 268, "failed": 0, "newEditorTests": 7},
+  "build": {"command": "yarn build", "typecheckAndVite": "passed"},
+  "cliCheck": {"valid": true, "changed": false, "paths": 40, "contacts": 24, "armSamples": 24960},
+  "browser": {
+    "script": "scripts/verify-layout-editor.js",
+    "port": 4362,
+    "fixtureDatabase": ":memory:",
+    "sharedRendererRooms": 12,
+    "desktop": {"width": 1440, "height": 1000},
+    "mobile": {"width": 390, "height": 844, "hasTouch": true},
+    "landscape": {"width": 740, "height": 390, "hasTouch": true},
+    "validatedGroupMove": true,
+    "mirroredGroup": true,
+    "unreachableContactBlocksExportAndApply": true,
+    "invalidFilePreservesDraft": true,
+    "previousPreviewPreserved": true,
+    "undo": true,
+    "byteExactDefaultRoundTrip": true,
+    "observationApiRequests": 0,
+    "horizontalOverflow": false,
+    "pageErrors": []
+  },
+  "productionChanged": false,
+  "limits": ["Native flip/facing only, no arbitrary sprite rotation", "Finite contact sampling, not exhaustive pixel occlusion validation", "Synthetic desktop/mobile browser contexts, not physical devices"]
+}
