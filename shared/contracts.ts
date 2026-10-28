@@ -19,7 +19,7 @@ export type TaskState='pending'|'active'|'blocked'|'completed';
 export const taskStateLabels:Record<TaskState,string>={pending:'예정',active:'진행 지정',blocked:'차단',completed:'완료 기록'};
 export type StudioSeat='document'|'slides'|'design'|'analysis';
 export const studioSeatLabels:Record<StudioSeat,string>={document:'문서 편집석',slides:'발표 제작석',design:'디자인석',analysis:'분석석'};
-export interface OfficeTask { id:string; projectId:string; title:string; parentTaskId?:string; dependsOn:string[]; ownerSessionId?:string; stage:WorkStage; state:TaskState; acceptanceCriteria:string[]; completionNote:string; artifact?:{id:string;name:string;version:string}; studioSeat:StudioSeat; updatedAt:string; source:'manual'; revision:number }
+export interface OfficeTask { id:string; projectId:string; title:string; parentTaskId?:string; dependsOn:string[]; ownerSessionId?:string; stage:WorkStage; state:TaskState; acceptanceCriteria:string[]; completionNote:string; artifact?:{id:string;name:string;version:string}; pullRequestUrl?:string; studioSeat:StudioSeat; updatedAt:string; source:'manual'; revision:number }
 export type HandoffState='prepared'|'delivered'|'reviewing'|'returned'|'incorporated'|'recheck'|'closed';
 export const handoffLabels:Record<HandoffState,string>={prepared:'검토 의뢰 준비',delivered:'전달 확인 기록',reviewing:'검토 진행 기록',returned:'결과 반환 기록',incorporated:'수정 반영 기록',recheck:'재검토 요청 기록',closed:'종료 기록'};
 export interface Collaboration { id:string;projectId:string;taskId:string;kind:'review-handoff'|'meeting';requesterSessionId:string;reviewerSessionId:string;artifactId:string;artifactVersion:string;state:HandoffState;note:string;updatedAt:string;source:'manual';revision:number;historyOmitted?:number;history:{state:HandoffState;note:string;occurredAt:string}[] }

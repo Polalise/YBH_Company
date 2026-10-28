@@ -6,7 +6,7 @@ import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
-import { createBoardEditor,BOARD_BYTE_LIMIT } from '../server/board.ts';
+import { createBoardEditor,BOARD_BYTE_LIMIT,BoardError } from '../server/board.ts';
 import { linkUpdatePayload } from '../src/board-api.ts';
 import { Store } from '../server/store.ts';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
@@ -15,6 +15,27 @@ type Reply={status?:number;headers:http.IncomingHttpHeaders;body:string;complete
 const fixture:Snapshot={workspaceRoot:'/workspace',projects:[],sessions:[],events:[],lastSeq:7,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'fixture'}};
 const observation={key:'k',sessionId:'s',projectId:'p',occurredAt:'2026-10-20T00:00:00.000Z',observedAt:'2026-10-20T00:00:00.000Z',kind:'turn.started',activity:'neutral',summary:'요청 처리 시작',evidence:{source:'rollout',file:'f',lineOffset:0,historical:true},seq:1} satisfies Observation&{seq:number};
 const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+
+test('GitHub reads preserve host/origin/method boundaries; HEAD and malformed IDs never query remotely',async t=>{
+  let calls=0;const {port}=await serve(t,{github:async(id,force)=>{calls++;assert.equal(id,'task');assert.equal(force,true);return {url:'https://github.com/example/project/pull/1',state:'ready',stale:false,attemptedAt:'2026-10-28T00:00:00Z',refreshAfter:'2026-10-28T00:01:00Z'};}});
+  const refusals:Parameters<typeof request>[2][]=[{headers:{host:'evil.example'}},{headers:{origin:'https://evil.example'}},{method:'POST'}];
+  for(const options of refusals)assert.ok([403,405].includes((await request(port,'/api/github?taskId=task&refresh=1',options)).status!));
+  assert.equal((await request(port,'/api/github?taskId=task',{method:'HEAD'})).status,200);
+  assert.equal((await request(port,'/api/github')).status,400);assert.equal(calls,0);
+  const response=await request(port,'/api/github?taskId=task&refresh=1');assert.equal(response.status,200);assert.equal(response.headers['cache-control'],'no-store');assert.equal(calls,1);
+});
+test('async PR validation rejects before board editing, and valid writes use the existing origin contract',async t=>{
+  const order:string[]=[];let reject=true;
+  const {port}=await serve(t,{validateBoard:async()=>{await delay(5);order.push('validate');if(reject)throw new BoardError('PR 대상 저장소 불일치');},editBoard:()=>{order.push('save');return {revision:1};}});
+  const options={method:'POST',headers:{origin:`http://127.0.0.1:${port}`,'content-type':'application/json','x-office-intent':'manual'},body:JSON.stringify({type:'task.save',data:{}})};
+  const refused=await request(port,'/api/board',options);assert.equal(refused.status,400);assert.deepEqual(order,['validate']);
+  reject=false;assert.equal((await request(port,'/api/board',options)).status,200);assert.deepEqual(order,['validate','validate','save']);
+});
+test('unlinked GitHub reads return explicit errors; unexpected failures never expose raw output',async t=>{
+  let missing=true;const {port}=await serve(t,{github:async()=>{if(missing)throw new BoardError('PR 연결 없음',404);throw Error('TOP_SECRET gh token');}});
+  const absent=await request(port,'/api/github?taskId=missing');assert.equal(absent.status,404);assert.equal(JSON.parse(absent.body).error,'PR 연결 없음');
+  missing=false;const failed=await request(port,'/api/github?taskId=task');assert.equal(failed.status,500);assert.ok(!failed.body.includes('TOP_SECRET'));
+});
 
 function request(port:number,pathname:string,options:{method?:string;headers?:Record<string,string>;body?:string|Buffer;agent?:http.Agent;timeoutMs?:number}={}):Promise<Reply>{
   return new Promise(resolve=>{let replied=false;

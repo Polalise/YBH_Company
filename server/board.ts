@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Collaboration,OfficeBoard,OfficeConfig,OfficeTask,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
+import {parsePullRequest} from '../shared/github.ts';
 import type { Store } from './store.ts';
 
 export class BoardError extends Error { constructor(message:string,public status=400){super(message);} }
@@ -35,9 +36,11 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     const id=previous?.id||randomUUID();
     for(const target of [...dependsOn,...(parentTaskId?[parentTaskId]:[])])if(target===id||!board.tasks.some(t=>t.id===target&&t.projectId===projectId))throw new BoardError('같은 프로젝트의 다른 작업만 연결할 수 있습니다.');
     const artifact=data.artifact?{id:required(data.artifact.id),name:text(data.artifact.name),version:required(data.artifact.version)}:undefined;
+    let pullRequestUrl=previous?.pullRequestUrl;
+    if(data.pullRequestUrl!==undefined){try{pullRequestUrl=data.pullRequestUrl===''?undefined:parsePullRequest(data.pullRequestUrl).url;}catch(e){throw new BoardError((e as Error).message);}}
     const task:OfficeTask={id,projectId,title:text(data.title),parentTaskId:parentTaskId||undefined,dependsOn,ownerSessionId:ownerSessionId||undefined,
       stage:member(data.stage,stageLabels),state:member(data.state,taskStateLabels),acceptanceCriteria:list(data.acceptanceCriteria,20,true),completionNote:optionalText(data.completionNote,3000),
-      artifact,studioSeat:member(data.studioSeat,studioSeatLabels),updatedAt:at,source:'manual',revision:(previous?.revision||0)+1};
+      artifact,pullRequestUrl,studioSeat:member(data.studioSeat,studioSeatLabels),updatedAt:at,source:'manual',revision:(previous?.revision||0)+1};
     if(task.state==='completed'&&(!task.acceptanceCriteria.length||!task.completionNote))throw new BoardError('완료 기준과 완료 근거를 기록해 주세요.');
     if(['active','completed'].includes(task.state)&&dependsOn.some(id=>board.tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('선행 작업이 완료되지 않았습니다. 예정 또는 차단으로 기록해 주세요.');
     if(task.ownerSessionId&&['active','blocked'].includes(task.state)&&board.tasks.some(t=>t.id!==id&&t.ownerSessionId===task.ownerSessionId&&['active','blocked'].includes(t.state)))throw new BoardError('이 세션에는 이미 현재 단계로 지정한 작업이 있습니다. 기존 작업을 예정/완료로 바꿔 주세요.');

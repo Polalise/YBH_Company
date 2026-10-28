@@ -6,6 +6,8 @@
 
 [방 배치 편집과 접점 검증](design/LAYOUT_EDITOR.md): 6순위 개발 도구. 공통 Study JSON·묶음 이동/반전·경로와 고정 팔 검증·파일 왕복·개발 worktree 적용 절차와 한계.
 
+[작업 카드의 GitHub PR·검사·리뷰 관측](design/GITHUB_STATUS.md): 도입 제안 2순위의 구현. 등록 origin과 명시적인 PR URL의 대조, 검증 SHA·리뷰·머지 구분, 오류·캐시·조회 예산·검증 경계를 설명한다.
+
 [입력 요청·실패 사건 목록과 선택 알림](design/ATTENTION.md): 도입 제안 1순위의 구현. 전체 프로젝트 사건·확인 처리·전경 선택 알림과 과거/중복 억제, 브라우저별 보관·실패 대체·검증 범위를 설명한다.
 
 모바일 12개 방의 가구·상호작용·종별 검증과 기존 간략 작업석의 문제는 [모바일 방 점검·반영](design/mobile-room-interactions/README.md)을 따른다.

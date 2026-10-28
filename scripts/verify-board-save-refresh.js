@@ -12,7 +12,7 @@ async page=>{
     try{
       await p.request.get(base+'/__mobile/scenario?name=reset');await p.goto(base);
       const surface=p.locator(name==='desktop'?'.app':'.mobile-office');
-      if(name==='mobile'){await surface.locator('.mo-connection').filter({hasText:'관찰기 연결됨'}).waitFor();await surface.getByRole('combobox',{name:'프로젝트 선택'}).selectOption('mobile-fixture');await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();}
+      if(name==='mobile'){await surface.locator('.mo-connection').filter({hasText:'연결됨'}).waitFor();await surface.getByRole('combobox',{name:'프로젝트 선택'}).selectOption('mobile-fixture');await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();}
       else await surface.locator('.connection.connected').waitFor();
       const board=surface.locator('.task-board'),warning=board.locator(':scope > .error-banner');
       await p.route('**/api/snapshot',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic refresh failure'})}));

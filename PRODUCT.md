@@ -22,6 +22,8 @@ The first release observes activity, session relationships, evidence, and connec
 
 The approved attention feature collects observed input requests, explicit tool failures, and local observer connection transitions. Acknowledgements and opt-in foreground notifications are browser-local and never answer, execute, or change session state. Initial/replayed history remains quiet.
 
+The approved GitHub observation feature links explicit PR URLs to registered project origins and reads head/check/review/merge evidence using server-local GitHub CLI authentication. Remote evidence never completes manual tasks or infers deployment. Polling is opt-in and bounded; credentials stay on the server.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
