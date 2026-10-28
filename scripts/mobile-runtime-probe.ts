@@ -6,6 +6,7 @@ import {createBroadcast,createRequestHandler} from '../server/http.ts';
 import {Store} from '../server/store.ts';
 import {createBoardEditor,projectStages} from '../server/board.ts';
 import {runtimeSpecies,speciesForSession} from '../src/office/runtime.ts';
+import {normalize,reduce} from '../server/normalize.ts';
 const port=Number(process.env.OFFICE_PORT||4334);
 if(!Number.isInteger(port)||port===4310)throw Error('Use an isolated verification port.');
 const stamp=()=>new Date().toISOString();
@@ -32,6 +33,17 @@ const server=http.createServer(async(req,res)=>{
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  else if(action?.startsWith('usage-')){
+   const s=state.sessions[0],now=Date.now(),at=new Date(now-(action==='usage-old'?600000:0)).toISOString();
+   const payload=action==='usage-missing'?{type:'token_count',info:null,rate_limits:null}:{type:'token_count',info:{total_token_usage:{input_tokens:1000,cached_input_tokens:800,output_tokens:200,total_tokens:1200}},rate_limits:{limit_id:'codex',primary:{used_percent:action==='usage-expired'?100:25,window_minutes:10080,resets_at:Math.floor(now/1000)+(action==='usage-expired'?-30:3600)},secondary:null}};
+   const e=normalize({timestamp:at,type:'event_msg',payload},{session:s,key:`usage-${++seq}`,file:'synthetic-usage.jsonl',offset:123,historical:false})!;
+   let updated=reduce(s,e);
+   if(action==='usage-error'||action==='usage-resumed'){
+    const error=normalize({timestamp:stamp(),type:'event_msg',payload:{type:'error',codex_error_info:'usage_limit_exceeded',turn_id:'fixture-turn'}},{session:s,key:`quota-${++seq}`,file:'synthetic-usage.jsonl',offset:456,historical:false})!;
+    updated=reduce({...updated,turnId:action==='usage-resumed'?'later-turn':'fixture-turn',lastEventAt:at},error);
+   }
+   state.sessions[0]=updated;
+  }
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
   else if(action==='attention-input'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='input';s.activeTools={ask:'input'};s.lastEventAt=stamp();state.events.push(event(s,'합성 입력 요청','tool.started'));}

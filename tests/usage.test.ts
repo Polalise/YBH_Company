@@ -1,0 +1,73 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,appendFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import type {Session,OfficeConfig} from '../shared/contracts.ts';
+import {normalize,reduce} from '../server/normalize.ts';
+import {usageSample} from '../server/usage.ts';
+import {usageFresh} from '../shared/usage.ts';
+import {quotaAssessment} from '../src/usage-state.ts';
+import {roomId} from '../src/rooms.ts';
+import {Collector} from '../server/collector.ts';
+import {Store} from '../server/store.ts';
+const at='2026-10-29T00:00:00.000Z',now=Date.parse(at);
+const session:Session={id:'s',provider:'codex',projectId:'p',checkout:'fixture',version:'fixture',phase:'returned',activity:'neutral',activeTools:{},summary:'응답 반환',lastEventAt:at,lastObservedAt:at,lastOutcome:'failed',turnId:'turn'};
+const context={session,key:'usage-key',file:'rollout-fixture.jsonl',offset:10,historical:true};
+const payload={type:'token_count',info:{total_token_usage:{input_tokens:100,cached_input_tokens:80,output_tokens:20,reasoning_output_tokens:4,total_tokens:120},last_token_usage:{total_tokens:10}},rate_limits:{limit_id:'codex',primary:{used_percent:25,window_minutes:10080,resets_at:now/1000+3600},secondary:null,credits:{balance:'secret'},account_id:'secret',normal_model_slug:'untrusted'}};
+const record=(p:unknown,t=at)=>({timestamp:t,type:'event_msg',payload:p});
+test('native usage copies only supported numeric metadata without totals or billing inference',()=>{
+  const e=normalize(record(payload),context)!;assert.equal(e.kind,'usage.observed');
+  assert.deepEqual(e.usage?.tokens,{input:100,cachedInput:80,output:20,reasoningOutput:4,total:120});assert.equal(e.usage?.limits?.primary?.usedPercent,25);
+  assert.equal(e.usage?.limits?.secondary,undefined);assert.equal(e.usage?.accountScope,'unknown');assert.equal(e.usage?.modelScope,'unknown');assert.equal(JSON.stringify(e).includes('secret'),false);
+  const next=reduce(session,e);assert.deepEqual({...next,usage:undefined},{...session,usage:undefined});assert.equal(roomId(next),'neutral');
+  assert.strictEqual(reduce(next,e),next);assert.equal(reduce(next,{...e,occurredAt:'2025-01-01T00:00:00Z'}).usage,next.usage);
+  const sameTime={...e,usage:{...e.usage!,lineOffset:11,tokens:{total:130}}};assert.equal(reduce(next,sameTime).usage?.tokens?.total,130);
+});
+test('missing, null, malformed, extreme values and unknown windows stay unavailable rather than zero',()=>{
+  const base={occurredAt:at,observedAt:at,file:'f',lineOffset:0};
+  assert.equal(usageSample({info:null,rate_limits:null},base).status,'unavailable');
+  const sample=usageSample({info:{total_token_usage:{input_tokens:-1,output_tokens:Infinity,total_tokens:'42'}},rate_limits:{limit_id:'bad<script>',primary:{used_percent:101,window_minutes:1e9,resets_at:1e17}}},base);
+  assert.equal(sample.tokens,undefined);assert.equal(sample.limits?.primary,undefined);assert.equal(sample.limits?.bucket,undefined);
+  const zero=usageSample({info:{total_token_usage:{total_tokens:0}},rate_limits:{primary:{used_percent:0}}},base);assert.equal(zero.tokens?.total,0);assert.equal(zero.limits?.primary?.usedPercent,0);
+  assert.equal(normalize(record(payload,'invalid'),context),undefined);
+});
+test('metadata freshness follows provider time, not rereads; missing windows and passed resets never prove recovery',()=>{
+  const sample=normalize(record(payload),context)!.usage!;
+  assert.equal(usageFresh(sample,now,true),true);assert.equal(usageFresh(sample,now+300001,true),false);assert.equal(usageFresh(sample,now-1,true),false);assert.equal(usageFresh(sample,now,false),false);
+  const full=structuredClone(payload);full.rate_limits.primary.used_percent=100;full.rate_limits.primary.resets_at=now/1000-1;
+  const next=reduce(session,normalize(record(full),context)!);assert.equal(roomId(next),'neutral');assert.match(quotaAssessment(next,true,now),/오류 근거 없음/);
+});
+test('only native typed usage-limit errors are evidence; quoted errors, tool results and 429-like errors are excluded',()=>{
+  for(const code of ['RateLimitExceeded','rate_limit_exceeded','ContextWindowExceeded','Other',null])assert.equal(normalize(record({type:'error',codex_error_info:code,message:'UsageLimitExceeded'}),context),undefined);
+  assert.equal(normalize({type:'response_item',timestamp:at,payload:{type:'message',role:'user',content:[{text:'UsageLimitExceeded'}]}},context),undefined);
+  for(const code of ['UsageLimitExceeded','usage_limit_exceeded']){
+    const e=normalize(record({type:'error',codex_error_info:code,message:'secret error body',turn_id:'turn'}),context)!;
+    assert.equal(e.kind,'quota.exceeded');assert.equal(JSON.stringify(e).includes('secret'),false);const s=reduce(session,e);assert.equal(s.phase,session.phase);assert.equal(s.lastOutcome,'failed');assert.match(quotaAssessment(s,true,now),/범위 미확인/);assert.equal(roomId(s),'neutral');
+  }
+});
+test('unlinked, stale, resumed, other-turn errors and unknown account/model scope cannot put an employee in charging',()=>{
+  const error=normalize(record({type:'error',codex_error_info:'usage_limit_exceeded',turn_id:'turn'}),context)!;
+  const s=reduce({...session,lastEventAt:new Date(now-1000).toISOString()},error);
+  assert.match(quotaAssessment(s,true,now),/범위 미확인/);assert.match(quotaAssessment({...s,turnId:'other'},true,now),/연결 미확인/);
+  assert.match(quotaAssessment({...s,quotaError:{...s.quotaError!,turnId:undefined}},true,now),/연결 미확인/);
+  assert.match(quotaAssessment(s,false,now),/수집 미확인/);assert.match(quotaAssessment(s,true,now+300001),/과거/);
+  const resumed=reduce(s,normalize(record({type:'task_started',turn_id:'new'},new Date(now+1000).toISOString()),context)!);assert.match(quotaAssessment(resumed,true,now+1000),/연결 미확인/);
+  const sameTurn=reduce(s,normalize(record({type:'task_started',turn_id:'turn'},new Date(now+1000).toISOString()),context)!);assert.match(quotaAssessment(sameTurn,true,now+1000),/이후 실행/);
+});
+test('collector stores usage without activity changes, snapshot growth, duplicate accumulation or restart loss',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-usage-')),home=path.join(root,'home'),checkout=path.join(root,'project');await mkdir(path.join(home,'sessions'),{recursive:true});await mkdir(checkout);
+  const store=new Store(':memory:');t.after(async()=>{store.close();await rm(root,{recursive:true,force:true});});
+  const config:OfficeConfig={workspaceRoot:root,projects:[{id:'p',name:'fixture',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
+  const file=path.join(home,'sessions','rollout-usage.jsonl'),line=(r:unknown)=>JSON.stringify(r)+'\n';
+  const initial=line({type:'session_meta',payload:{id:'s',cwd:checkout,timestamp:at}})+line(record({type:'task_started',turn_id:'turn'}))+line(record(payload));await writeFile(file,initial);
+  let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();
+  const before=collector.sessions.get('s')!;assert.equal(before.usage?.tokens?.total,120);assert.equal(before.lastEventAt,at);assert.equal(collector.snapshot().events.length,1);const seq=store.seq;assert.equal(seq,1);
+  await collector.poll();assert.equal(store.seq,seq);assert.equal(collector.sessions.get('s')!.usage?.tokens?.total,120);
+  await collector.stop();collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();assert.equal(store.seq,seq);assert.equal(collector.sessions.get('s')!.usage?.tokens?.total,120);
+  await appendFile(file,line(record({...payload,info:{total_token_usage:{total_tokens:150}}},new Date(now+1000).toISOString())));await collector.poll();assert.equal(collector.sessions.get('s')!.usage?.tokens?.total,150);assert.equal(collector.sessions.get('s')!.lastEventAt,at);assert.equal(collector.snapshot().events.length,1);assert.equal(store.seq,1);
+  const originalSave=store.save.bind(store);let failed=false;
+  t.mock.method(store,'save',(value:Session)=>{if(value.usage?.tokens?.total===200&&!failed){failed=true;throw new Error('synthetic storage failure');}return originalSave(value);});
+  await appendFile(file,line(record({...payload,info:{total_token_usage:{total_tokens:200}}},new Date(now+2000).toISOString())));await collector.poll();assert.equal(collector.sessions.get('s')!.usage?.tokens?.total,150);assert.equal(collector.observer.status,'error');await collector.poll();assert.equal(collector.sessions.get('s')!.usage?.tokens?.total,200);assert.equal(store.seq,1);
+  await writeFile(file,line({type:'session_meta',payload:{id:'s',cwd:checkout,timestamp:at}}));await collector.poll();assert.equal(collector.sessions.get('s')!.usage,undefined);await collector.stop();
+});

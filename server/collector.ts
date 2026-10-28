@@ -20,6 +20,7 @@ const canonicalTime=(value:unknown)=>{if(typeof value!=='string')return;const at
 // Unknown metadata has a display hint, not an observed activity clock. A real
 // event may predate file mtime or an incorrect creation-time hint.
 const metadataOnly=(s:Session)=>s.phase==='unknown'&&!s.turnId&&!s.turnStartedAt&&s.lastOutcome===undefined&&!s.stage&&!Object.keys(s.activeTools).length&&(!s.projectionRecovery||s.projectionRecovery.source===METADATA_RECOVERY);
+const changesActivity=(e:Observation)=>!['agent.progress','usage.observed','quota.exceeded'].includes(e.kind);
 const isWorkSession=(id:string)=>id.startsWith('work:');
 export const RECORD_FAILURE_LIMIT=5;
 // Log failure categories and positions, never record bodies or exception messages that may contain them.
@@ -111,7 +112,7 @@ export class Collector {
           // waited for a storage retry. Rebase on that state instead of regressing it.
           if(live!==replay.published){
             const changed=live.activeTools!==replay.published.activeTools||live.phase!==replay.published.phase||live.lastEventAt!==replay.published.lastEventAt;
-            replay.state=changed?live:{...replay.state,projectId:live.projectId,checkout:live.checkout,provider:live.provider};if(changed)replay.hasActivity=true;replay.published=live;
+            replay.state=changed?live:{...replay.state,projectId:live.projectId,checkout:live.checkout,provider:live.provider,usage:live.usage,quotaError:live.quotaError};if(changed)replay.hasActivity=true;replay.published=live;
           }
         }
         // Normalizing and reducing are deterministic: a record they reject would fail on every retry, so it is a parse error and is skipped.
@@ -120,7 +121,7 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
-        if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>e.kind!=='agent.progress')){
+        if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
           // consumed. Resumed files must all rebuild cached duplicate evidence.
           const marked={...live,projectionRecovery:{source:METADATA_RECOVERY,untilOffset:0,untilAt:live.lastEventAt}};
@@ -133,13 +134,13 @@ export class Collector {
         if(performance.now()-eventSliceAt>=12){await yieldToIO();this.notify();eventSliceAt=performance.now();}
         if(replay?.keys.has(event.key))continue;
         // Progress text never advances a transient replay clock or work state.
-        const current=replay&&event.kind!=='agent.progress'?replay.state:this.sessions.get(id)!;
+        const current=replay&&changesActivity(event)?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        const activityClock=event.kind!=='agent.progress'&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
+        const activityClock=changesActivity(event)&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
         let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
+        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){replay.state={...replay.state,usage:next.usage,quotaError:next.quotaError};if(changesActivity(event)){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
           if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
           const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
@@ -163,7 +164,7 @@ export class Collector {
         // session's other sources. Its replays still obey the current clock.
         const previous=s.projectionRecovery?.source===sourceKey?s.projectionRecovery:undefined;
         const recovery={source:sourceKey,untilOffset:Math.max(previous?.untilOffset||0,this.tailers.get(source.file)!.offset),untilAt:previous?.untilAt||s.lastEventAt};
-        const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery};this.store.save(next);this.sessions.set(id,next);
+        const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery,usage:undefined,quotaError:undefined};this.store.save(next);this.sessions.set(id,next);
         // An empty, incomplete or malformed header cannot authorize more work
         // for the previous owner. Keep recovery durable, then rediscover it.
         if(unconfirmed)throw new SourceRoutingChanged();

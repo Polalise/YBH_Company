@@ -57,6 +57,10 @@ export class Store {
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
   append(event:Observation,session:Session,restoreProjection=false):number|undefined{
+    // Usage is a bounded latest sample, not an activity stream. Persist only
+    // the session projection, so frequent token_count records cannot displace
+    // activity history or grow the event table. A failed save still rewinds.
+    if(event.kind==='usage.observed'||event.kind==='quota.exceeded'){this.save(session);return this.seq;}
     // INSERT OR IGNORE still writes sqlite_sequence for a duplicate. Ordinary
     // unchanged evidence needs no write; explicit projection replay still does.
     const find=()=>{const row=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;return row?JSON.parse(row.data) as Observation:undefined;};let previous=find();
@@ -77,7 +81,7 @@ export class Store {
       this.db.exec('COMMIT');return;
     }this.save(session);this.db.exec('COMMIT');return Number(r.lastInsertRowid);}catch(e){this.db.exec('ROLLBACK');throw e;}}
   recent(limit=160):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events ORDER BY seq DESC LIMIT ?').all(limit) as {seq:number;data:string}[]).reverse().map(r=>({...JSON.parse(r.data),seq:r.seq}));}
-  forSessions(ids:string[],limit=35):(Observation&{seq:number})[]{const query=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind')!='agent.progress' ORDER BY seq DESC LIMIT ?");const progress=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind')='agent.progress' ORDER BY seq DESC LIMIT 10");return ids.flatMap(id=>([...query.all(id,limit),...progress.all(id)] as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}))).sort((a,b)=>a.seq-b.seq);}
+  forSessions(ids:string[],limit=35):(Observation&{seq:number})[]{const query=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind') NOT IN ('agent.progress','usage.observed','quota.exceeded') ORDER BY seq DESC LIMIT ?");const progress=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind')='agent.progress' ORDER BY seq DESC LIMIT 10");return ids.flatMap(id=>([...query.all(id,limit),...progress.all(id)] as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}))).sort((a,b)=>a.seq-b.seq);}
   after(seq:number,limit=1000):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(seq,limit) as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}));}
   get seq(){return Number(this.db.prepare('SELECT coalesce(max(seq),0) AS seq FROM events').get()?.seq||0);}
   board():OfficeBoard{
