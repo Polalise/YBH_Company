@@ -6,6 +6,9 @@ import {createBroadcast,createRequestHandler} from '../server/http.ts';
 import {Store} from '../server/store.ts';
 import {createBoardEditor,projectStages} from '../server/board.ts';
 import {runtimeSpecies,speciesForSession} from '../src/office/runtime.ts';
+import {randomUUID} from 'node:crypto';
+import {ExecutionManager} from '../server/execution.ts';
+import type {DriverFactory} from '../server/codex-driver.ts';
 const port=Number(process.env.OFFICE_PORT||4334);
 if(!Number.isInteger(port)||port===4310)throw Error('Use an isolated verification port.');
 const stamp=()=>new Date().toISOString();
@@ -24,14 +27,26 @@ function initial():Snapshot{
 let state=initial(),offline=false;
 const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
 const config:OfficeConfig={workspaceRoot:state.workspaceRoot,projects:state.projects,observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152}};
+const fakeDriver:DriverFactory=(_bin,cwd,event)=>{const threadId='fixture-'+randomUUID(),turnId='turn-'+randomUUID();let timer:NodeJS.Timeout|undefined,closed=false;
+ return {pid:process.pid,ready:Promise.resolve(),notify(){},async request(method,params:any){
+  if(method==='config/read')return {config:{mcp_servers:{},hooks:{}}};
+  if(method==='thread/start')return {thread:{id:threadId},model:'합성 검증 · 모델 호출 없음',cwd,sandbox:{type:'readOnly',networkAccess:false},approvalPolicy:'never'};
+  if(method==='mcpServerStatus/list')return {data:[],nextCursor:null};
+  if(method==='turn/start'){const text=params.input[0].text;timer=setTimeout(()=>{if(closed)return;event({method:'turn/started',params:{threadId,turn:{id:turnId}}});if(text.includes('합성 중단 검증'))return;const failed=text.includes('합성 실패 검증');event({method:'item/completed',params:{threadId,turnId,item:{id:'command',type:'commandExecution',exitCode:failed?1:0}}});event({method:'item/completed',params:{threadId,turnId,item:{id:'answer',type:'agentMessage',text:'합성 검증 답변 · 실제 모델 호출 없음'}}});event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:failed?'failed':'completed'}}});},200);return {turn:{id:turnId}};}
+  if(method==='turn/interrupt')timer=setTimeout(()=>{if(!closed)event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:'interrupted'}}});},200);
+  return {};
+ },async close(){closed=true;clearTimeout(timer);return true;}};
+};
+const execution=new ExecutionManager(store,{...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:process.cwd()}:p)},{enabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:process.cwd()}]},()=>{},fakeDriver);
 const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
-const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard});
+const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution});
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
  if(url.pathname==='/__mobile/scenario'){
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  else if(action==='execution-seed'){store.saveBoard({tasks:['합성 실행 결과 확인','합성 중단 검증','합성 실패 검증'].map((title,i)=>({id:'run-task-'+i,projectId:'mobile-fixture',title,dependsOn:[],stage:'research' as const,state:'pending' as const,acceptanceCriteria:['합성 실행 결과를 구분한다.'],completionNote:'',studioSeat:'document' as const,updatedAt:stamp(),source:'manual' as const,revision:1})),collaborations:[],revision:1});state.board=store.board();}
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
   else if(action==='attention-input'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='input';s.activeTools={ask:'input'};s.lastEventAt=stamp();state.events.push(event(s,'합성 입력 요청','tool.started'));}
@@ -58,5 +73,5 @@ const server=http.createServer(async(req,res)=>{
 });
 await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
 console.log(`Isolated real HTTP/SSE mobile fixture: http://127.0.0.1:${port}`);
-const stop=()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();};
+const stop=()=>{void execution.stop().then(()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();});};
 process.on('SIGINT',stop);process.on('SIGTERM',stop);

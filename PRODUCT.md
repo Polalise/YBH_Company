@@ -18,9 +18,11 @@ Use F:/DevSpace as the top-level control workspace. Connect Project_Nest first a
 Independent application at F:/DevSpace/YBH_Company. Observe existing local Codex sessions without dispatching tasks into other chats or changing monitored repositories. Resolve Git worktrees to a registered repository, including checkouts outside DevSpace.
 
 ## Capabilities and Constraints
-The first release observes activity, session relationships, evidence, and connection quality. No task dispatch, approval response, automatic worktree creation, or application-runtime instrumentation. Missing evidence remains unknown. App UI movement does not invoke a model. The approved space expansion adds local manual task cards, version-scoped handoff records, and studio seat assignments; these records never dispatch work or assert observed execution/attendance.
+The first release observes activity, session relationships, evidence, and connection quality. The observer does not dispatch tasks or answer approvals. Automatic worktree creation and application-runtime instrumentation remain outside scope. Missing evidence remains unknown. App UI movement does not invoke a model. The approved space expansion adds local manual task cards, version-scoped handoff records, and studio seat assignments; these records never dispatch work or assert observed execution/attendance.
 
 The approved attention feature collects observed input requests, explicit tool failures, and local observer connection transitions. Acknowledgements and opt-in foreground notifications are browser-local and never answer, execute, or change session state. Initial/replayed history remains quiet.
+
+The user-authorized eighth priority adds a separate, opt-in Windows Codex executor: one explicit read-only run at a time in a registered linked worktree, with review before start, durable IDs, cancellation and restart quarantine. It owns only newly created threads, never controls observed sessions, and does not complete manual cards. Runtime read-only access is not restricted to the chosen folder; the review states this limit. It is disabled by default and uses no automatic retries or scheduling.
 
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.

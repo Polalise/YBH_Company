@@ -335,6 +335,10 @@ Between tools, a recent active turn uses a small head tilt, hand at the chin and
 
 The inspector places a plain-text thought/progress section after identity. Distinguish provider reasoning summaries from public progress commentary, include timestamp/provider/evidence and restored or previous-turn labels, and keep older entries in a native disclosure. Missing summaries and unsupported Work records have explicit empty states. A disconnected observer retains the last received text with a notice. Never infer runtime or completion from a summary. Keep new summary text at 13px, metadata at 12px, natural line breaks and arbitrary-word wrapping, with a bounded scroll area for long content. Bubble clicks and the keyboard detail button focus this section. Private analysis, encrypted content, final answers and tool outputs stay excluded; no generated thought narration.
 
+### Owned Single Execution
+
+A native disclosure inside the manual board separates explicit owned execution from observation and manual records. Use incumbent fonts, buttons and lines; reveal settings, the immutable task/worktree review, cost and read-access limits before the start action. Distinguish requesting cancellation, native interruption, process-only stop and unknown closure in text. Keep returned answers plain, bounded and opt-in; source IDs remain in technical disclosures. The mobile flow uses stacked full-width fields and 44px controls.
+
 ### Evidence Inspector
 
 Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.
