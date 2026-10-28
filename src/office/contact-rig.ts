@@ -15,10 +15,10 @@ export function contactBinding(room:string,station:Station):Binding|undefined{
   if(station.use==='draw')return{item:station.id+'-display',point:[790,1110],action:'draw'};
   return;
  }
- if(station.id==='board-check')return{item:'board',point:[690,970],action:'board'};
+ if(station.id==='board-check')return{item:'board',point:[700,1040],action:'board'};
  if(station.id==='shelf')return{item:'shelf-2',point:[570,790],action:'shelf'};
- if(station.id==='search')return{item:'kiosk',point:[500,740],action:'search'};
- if(station.id==='coffee')return{item:'coffee-station',point:[473,735],action:'coffee'};
+ if(station.id==='search')return{item:'kiosk',point:[495,755],action:'search'};
+ if(station.id==='coffee')return{item:'coffee-station',point:[480,755],action:'coffee'};
  if(station.id==='bench')return{item:'bench-prop',point:[530,830],action:'type'};
  if(station.id==='console')return{item:'console-prop',point:[512,760],action:'monitor'};
  if(station.id.startsWith('rack'))return{item:station.id==='rack-check'?'test-rack':station.id,point:[580,820],action:'rack'};
