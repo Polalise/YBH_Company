@@ -420,3 +420,8 @@ Agent review retained these existing functional colors after checking their actu
 | room-legend-ink | `#435566` | Canvas room labels |
 
 The 4px room marker, 6px icon/detail corners and 13px identity avatar are intentional component radii. Minimum metadata size was corrected to 11px rather than exempting the old 8–10px values.
+
+
+## Bounded review meeting surface
+
+TaskBoard may expose the separately opt-in two-role experiment through a native disclosure and stacked controls. Preview the complete text version and criteria, require explicit transfer confirmation, distinguish returned speech, disagreement, partial failure and manual conclusion. Preserve observed staff identity, desktop/mobile tokens and Canvas assets; no 3D conversion. Contract: docs/design/REVIEW_MEETINGS.md.

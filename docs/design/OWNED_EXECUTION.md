@@ -61,3 +61,6 @@ GET `/api/execution`은 설정·실행 목록, result 쿼리는 메모리 답변
 최소 읽기: [공통 계약](../../shared/execution.ts) → [로컬 설정·경로 검사](../../server/execution-config.ts) → [관리·저장 상태](../../server/execution.ts) → [stdio 어댑터](../../server/codex-driver.ts)·[Windows 소유 트리](../../scripts/codex-job.ps1) → [HTTP](../../server/http.ts)·[작업 보드 화면](../../src/ExecutionPanel.tsx) → [단위/경계 테스트](../../tests/execution.test.ts)·[브라우저 검증](../../scripts/verify-execution.js).
 
 작업 기준은 main 0c44b76이며 다른 우선순위의 별도 PR을 합치지 않았다. 다음 읽기는 쓰기·승인 응답·다른 제공자·플랫폼·자동화로 범위를 바꿀 때 해당 공식 프로토콜과 이 소유권/복구 계약이다. 개발 채팅의 한도 재개 예약은 모델별 적용 한도 식별이 불명확해 등록하지 않았고 실제 한도 중단 오류는 없었다.
+
+
+10순위 확장에서는 [두 역할 회의](REVIEW_MEETINGS.md)가 발언 사이에도 같은 실행 슬롯을 예약한다. 이 예약 중 일반 단일 실행을 시작하지 않는다. 원격 중계기는 회의 원문/응답과 단일 실행 응답의 보호를 위해 `/api/meetings`·`/api/execution`을 GET까지 차단하며 로컬 화면에서만 확인한다.

@@ -26,3 +26,5 @@ test('SSE delivers current full snapshots on a bounded cadence and closes on ups
   await nextFrame();assert.match(text,/"lastSeq":1/);const before=f.calls();f.change();await nextFrame();assert.match(text,/"lastSeq":2/);assert.ok(f.calls()-before<=2);f.fail();await new Promise((resolve,reject)=>{const deadline=setTimeout(()=>reject(Error('Stale stream remained open')),2500);res.once('close',()=>{clearTimeout(deadline);resolve();});});req.destroy();
   assert.equal((await request(f.port,'/api/snapshot')).status,503);f.recover();const recovered=await request(f.port,'/api/snapshot');assert.equal(recovered.status,200);assert.equal(JSON.parse(recovered.body).lastSeq,2);
 });
+
+test('local meeting previews, responses and owned execution bodies never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id'])assert.equal((await request(f.port,route)).status,403);assert.equal(f.calls(),0);});

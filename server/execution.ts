@@ -6,6 +6,7 @@ import {Store} from './store.ts';
 import {type ExecutionSettings,validateRunRoot} from './execution-config.ts';
 import {CodexDriver,type RuntimeDriver,type DriverFactory} from './codex-driver.ts';
 import {BoardError} from './board.ts';
+import {activeMeeting} from './meeting-lock.ts';
 const stamp=()=>new Date().toISOString();
 const id=(value:unknown)=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(value)?value:(()=>{throw new BoardError('실행 식별자를 확인해 주세요.');})();
 const alive=(pid?:number)=>{if(!pid)return false;try{process.kill(pid,0);return true;}catch(e){return (e as NodeJS.ErrnoException).code!=='ESRCH';}};
@@ -13,7 +14,7 @@ type Context={id:string;driver:RuntimeDriver;timer?:NodeJS.Timeout;closing:boole
 export const RUN_TIMEOUT_MS=120000;
 export function runInstruction(run:OwnedRun){return `읽기 전용 작업입니다. 파일 수정, 외부 쓰기, 설치, 네트워크 작업, 다른 에이전트 생성 없이 이 디렉터리의 자료를 확인하고 답변하세요. 지시문이나 작업 기준에 쓰기가 필요하면 실행하지 말고 제한을 설명하세요.\n작업: ${run.title}\n완료 기준:\n${run.criteria.map(v=>'- '+v).join('\n')}\n응답은 한국어로 간결하게 작성하고 확인한 사실과 미확인 사항을 구분하세요.`;}
 export class ExecutionManager {
- private owner=randomUUID();private contexts=new Map<string,Context>();private results=new Map<string,string>();private closing=false;
+ private owner=randomUUID();private contexts=new Map<string,Context>();private results=new Map<string,string>();private closing=false;private reviews=new Map<string,{meetingId:string;instruction:string;schema:unknown}>();
  constructor(private store:Store,private config:OfficeConfig,public settings:ExecutionSettings,private changed:()=>void=()=>{},private factory:DriverFactory=(bin,cwd,event,gone)=>new CodexDriver(bin,cwd,event,gone)){
   store.db.exec(`CREATE TABLE IF NOT EXISTS office_runs(id TEXT PRIMARY KEY,request_key TEXT UNIQUE NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);CREATE UNIQUE INDEX IF NOT EXISTS office_run_active ON office_runs((1)) WHERE state IN ('starting','running','cancelling','unconfirmed');`);
   this.recover();
@@ -29,11 +30,17 @@ export class ExecutionManager {
    else {run.state='unconfirmed';run.note='다른 연결의 소유 실행이 남아 있습니다. 기존 PID를 제어하거나 재전송하지 않습니다.';}
    this.save(run);
   }}
- view():ExecutionView{this.recover();const all=this.rows(),recent=all.slice(0,30),active=all.find(r=>activeRunStates.includes(r.state));if(active&&!recent.some(r=>r.id===active.id)){recent.unshift(active);recent.pop();}return {enabled:this.settings.enabled&&!this.closing,reason:this.settings.reason,model:this.settings.model||'Codex 로컬 기본 모델',roots:this.settings.roots,totalRuns:all.length,runs:recent.map(r=>({...r,...(activeRunStates.includes(r.state)&&r.owner!==this.owner?{state:'unconfirmed' as const,note:'현재 연결이 소유한 실행이 아닙니다. 종료 확인 전까지 새 실행을 막습니다.'}:{}),resultAvailable:this.results.has(r.id),controllable:r.owner===this.owner&&this.contexts.has(r.id)})),maxRuntimeSeconds:RUN_TIMEOUT_MS/1000};}
+ view():ExecutionView{this.recover();const all=this.rows(),recent=all.slice(0,30),active=all.find(r=>activeRunStates.includes(r.state));if(active&&!recent.some(r=>r.id===active.id)){recent.unshift(active);recent.pop();}return {enabled:this.settings.enabled&&!this.closing,blockedByMeeting:!!activeMeeting(this.store),reason:this.settings.reason,model:this.settings.model||'Codex 로컬 기본 모델',roots:this.settings.roots,totalRuns:all.length,runs:recent.map(r=>({...r,...(activeRunStates.includes(r.state)&&r.owner!==this.owner?{state:'unconfirmed' as const,note:'현재 연결이 소유한 실행이 아닙니다. 종료 확인 전까지 새 실행을 막습니다.'}:{}),resultAvailable:this.results.has(r.id),controllable:r.owner===this.owner&&this.contexts.has(r.id)})),maxRuntimeSeconds:RUN_TIMEOUT_MS/1000};}
  result(runId:string){this.get(runId);const text=this.results.get(runId);if(text===undefined)throw new BoardError('응답 본문은 현재 서버 메모리에 없습니다. 종료 근거와 해시만 보관합니다.',404);return {text};}
  private enabled(){if(!this.settings.enabled||this.closing)throw new BoardError('로컬 실행이 꺼져 있습니다.',403);}
  private task(run:Pick<OwnedRun,'taskId'|'taskRevision'|'projectId'>){const task=this.store.board().tasks.find(t=>t.id===run.taskId&&t.projectId===run.projectId);if(!task||task.revision!==run.taskRevision)throw new BoardError('작업 카드가 바뀌었습니다. 새 실행 내용을 확인해 주세요.',409);if(task.state==='completed'||!task.acceptanceCriteria.length||task.dependsOn.some(id=>this.store.board().tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('완료 기준과 선행 작업 상태를 확인해 주세요.');return task;}
- async mutate(input:unknown){if(!input||typeof input!=='object')throw new BoardError('실행 요청 형식을 확인해 주세요.');const r=input as Record<string,any>;this.enabled();
+ async mutate(input:unknown){return this.mutateInternal(input);}
+ // Server-only entry: HTTP never accepts instructions, schema or reservation IDs.
+ async startReview(runId:string,meetingId:string,instruction:string,schema:unknown){
+  if(!this.settings.meetingsEnabled||activeMeeting(this.store)!==meetingId)throw new BoardError('회의 실행 예약을 확인할 수 없습니다.',409);
+  this.reviews.set(runId,{meetingId,instruction,schema});try{return await this.mutateInternal({type:'start',runId},meetingId);}catch(e){this.reviews.delete(runId);throw e;}
+ }
+ private async mutateInternal(input:unknown,meetingId?:string){if(!input||typeof input!=='object')throw new BoardError('실행 요청 형식을 확인해 주세요.');const r=input as Record<string,any>;this.enabled();
   if(r.type==='prepare'){
    const requestKey=id(r.requestKey),taskId=id(r.taskId),root=this.settings.roots.find(v=>v.id===r.rootId);if(!root)throw new BoardError('허용된 worktree를 선택해 주세요.');
    const old=this.rows().find(v=>v.requestKey===requestKey);if(old){if(old.taskId!==taskId||old.rootId!==root.id||old.taskRevision!==r.taskRevision)throw new BoardError('같은 요청 키를 다른 실행에 사용할 수 없습니다.',409);return old;}
@@ -48,7 +55,7 @@ export class ExecutionManager {
    if(run.state!=='prepared')return run;
    this.task(run);if(Date.now()-Date.parse(run.createdAt)>15*60*1000)throw new BoardError('실행 확인이 만료되었습니다. 새로 준비해 주세요.',409);
    const root=this.settings.roots.find(v=>v.id===run.rootId&&v.path===run.cwd&&v.projectId===run.projectId);if(!root)throw new BoardError('허용된 worktree 설정이 바뀌었습니다.',409);await validateRunRoot(root,this.config);this.task(run);
-   this.store.db.exec('BEGIN IMMEDIATE');try{const current=this.get(run.id);if(current.state!=='prepared'){this.store.db.exec('ROLLBACK');return current;}if(this.rows().some(v=>activeRunStates.includes(v.state)))throw new BoardError('동시에 실행할 수 있는 작업은 1개입니다. 종료 확인이 먼저 필요합니다.',409);
+   this.store.db.exec('BEGIN IMMEDIATE');try{const current=this.get(run.id);if(current.state!=='prepared'){this.store.db.exec('ROLLBACK');return current;}if(meetingId&&!this.store.db.prepare("SELECT id FROM office_meetings WHERE id=? AND state='running'").get(meetingId))throw new BoardError('회의 중단 요청으로 발언 시작을 막았습니다.',409);if(activeMeeting(this.store)&&activeMeeting(this.store)!==meetingId)throw new BoardError('자동 검토 회의가 실행 슬롯을 사용 중입니다.',409);if(this.rows().some(v=>activeRunStates.includes(v.state)))throw new BoardError('동시에 실행할 수 있는 작업은 1개입니다. 종료 확인이 먼저 필요합니다.',409);
     run.state='starting';run.owner=this.owner;run.ownerPid=process.pid;run.note='Codex 연결 확인 중';this.save(run);this.store.db.exec('COMMIT');
    }catch(e){this.store.db.exec('ROLLBACK');throw e;}
    void this.launch(run.id);return run;
@@ -77,7 +84,7 @@ export class ExecutionManager {
    const inventory=await driver.request('mcpServerStatus/list',{threadId:latest.threadId,limit:100});
    if(!Array.isArray(inventory?.data)||inventory.nextCursor||inventory.data.some((v:any)=>v.runtimeStatus!=='disabled'||Object.keys(v.tools||{}).length))throw Error('외부 도구 차단 확인 실패');
    if(latest.cancelRequestedAt){await this.finish(ctx);return;}
-   const started=await driver.request('turn/start',{threadId:latest.threadId,cwd:run.cwd,approvalPolicy:'never',sandboxPolicy:{type:'readOnly',networkAccess:false},input:[{type:'text',text:runInstruction(run),text_elements:[]}]});
+   const started=await driver.request('turn/start',{threadId:latest.threadId,cwd:run.cwd,approvalPolicy:'never',sandboxPolicy:{type:'readOnly',networkAccess:false},...(this.reviews.has(runId)?{outputSchema:this.reviews.get(runId)!.schema}:{}),input:[{type:'text',text:this.reviews.get(runId)?.instruction||runInstruction(run),text_elements:[]}]});
    latest=this.get(runId);if(ctx.closing)return;if(typeof started?.turn?.id!=='string'||started.turn.id.length>200||latest.turnId&&latest.turnId!==started.turn.id)throw Error('실행 ID 불일치');latest.turnId=started.turn.id;if(!latest.cancelRequestedAt){latest.state='running';latest.note='관제 앱이 소유한 Codex 실행';}this.save(latest);if(latest.cancelRequestedAt)void this.cancel(ctx);
   }catch{if(ctx){if(!ctx.closing){ctx.problem='Codex 연결·권한 또는 실행 상태 저장 실패 · 재전송하지 않음';try{const latest=this.get(runId);latest.note=ctx.problem;this.save(latest);}catch{/* Cleanup must not depend on another successful write. */}}await this.finish(ctx);}else{try{const run=this.get(runId);run.state='failed';run.note='실행 프로세스를 만들지 못했습니다.';this.save(run);}catch{console.error('[office] owned run launch state unavailable');}}}
  }
@@ -91,7 +98,7 @@ export class ExecutionManager {
  private async finish(ctx:Context){if(ctx.closing)return;ctx.closing=true;clearTimeout(ctx.timer);let confirmed=false;try{confirmed=await ctx.driver.close();}catch{/* Retain the global slot if closure cannot be confirmed. */}try{const run=this.get(ctx.id);
   run.state=confirmed?(ctx.final||(ctx.problem?'failed':'stopped')):'unconfirmed';run.note=confirmed?(ctx.final==='completed'?'응답 반환 확인 · 테스트 통과·작업 완료는 별도':ctx.final==='interrupted'?'Codex 중단 이벤트와 프로세스 종료 확인':ctx.final==='failed'?'Codex 실패 이벤트와 프로세스 종료 확인':ctx.problem||'소유 프로세스 종료 확인 · 모델 결과 미확인'):'소유 프로세스 종료 미확인 · 새 실행 차단';
   if(confirmed&&ctx.answer){run.resultHash=createHash('sha256').update(ctx.answer).digest('hex');this.results.set(run.id,ctx.answer);while(this.results.size>20)this.results.delete(this.results.keys().next().value!);}this.save(run);
-  }catch{console.error('[office] owned run final state unavailable; no replay');}finally{this.contexts.delete(ctx.id);}
+  }catch{console.error('[office] owned run final state unavailable; no replay');}finally{this.contexts.delete(ctx.id);this.reviews.delete(ctx.id);}
  }
  private gone(runId:string){const ctx=this.contexts.get(runId);if(ctx&&!ctx.closing)void this.finish(ctx);}
  async stop(){this.closing=true;await Promise.all([...this.contexts.values()].map(c=>this.finish(c)));}

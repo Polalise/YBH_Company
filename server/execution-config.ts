@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import type {OfficeConfig} from '../shared/contracts.ts';
 import type {RunRoot} from '../shared/execution.ts';
 import {commonGitDir} from './registry.ts';
-export interface ExecutionSettings {enabled:boolean;reason:string;bin:string;model?:string;roots:RunRoot[]}
+export interface ExecutionSettings {enabled:boolean;meetingsEnabled?:boolean;reason:string;bin:string;model?:string;roots:RunRoot[]}
 export async function validateRunRoot(root:RunRoot,config:OfficeConfig){
  const project=config.projects.find(p=>p.enabled&&p.id===root.projectId);if(!project)throw Error('등록된 프로젝트가 아닙니다.');
  const canonical=await realpath(root.path);if(canonical!==root.path||!(await stat(path.join(canonical,'.git'))).isFile())throw Error('별도 linked worktree 루트만 실행할 수 있습니다.');
@@ -21,6 +21,6 @@ export async function loadExecutionSettings(repoRoot:string,config:OfficeConfig)
   if(!Array.isArray(raw.roots)||!raw.roots.length||raw.roots.length>20)throw Error();
   const roots:RunRoot[]=[];
   for(const entry of raw.roots){if(typeof entry.projectId!=='string'||typeof entry.path!=='string'||!path.isAbsolute(entry.path))throw Error();const canonical=await realpath(entry.path);const root={id:createHash('sha256').update(JSON.stringify([entry.projectId,canonical])).digest('hex').slice(0,20),projectId:entry.projectId,path:canonical};await validateRunRoot(root,config);if(!roots.some(r=>r.id===root.id))roots.push(root);}
-  return {enabled:true,reason:'읽기 전용 · 동시에 1개 · 2분 뒤 중단 요청',bin:await realpath(bin),model:raw.model,roots};
+  return {enabled:true,meetingsEnabled:raw.meetingsEnabled===true,reason:'읽기 전용 · 동시에 1개 · 2분 뒤 중단 요청',bin:await realpath(bin),model:raw.model,roots};
  }catch{return off('Codex 실행 파일과 등록된 별도 worktree 설정을 확인해야 합니다.');}
 }

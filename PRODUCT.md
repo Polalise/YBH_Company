@@ -24,6 +24,8 @@ The approved attention feature collects observed input requests, explicit tool f
 
 The user-authorized eighth priority adds a separate, opt-in Windows Codex executor: one explicit read-only run at a time in a registered linked worktree, with review before start, durable IDs, cancellation and restart quarantine. It owns only newly created threads, never controls observed sessions, and does not complete manual cards. Runtime read-only access is not restricted to the chosen folder; the review states this limit. It is disabled by default and uses no automatic retries or scheduling.
 
+The tenth-priority experiment adds separately opt-in review meetings: one versioned text file, two sequential owned AI roles, at most two turns, shared execution reservation and explicit termination. Source preview and transfer confirmation precede start. Self-reported agreement, partial failure and manual conclusions remain distinct from task completion; observed sessions are never messaged. Full 3D and automatic assignment remain deferred. See docs/design/REVIEW_MEETINGS.md.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
