@@ -1,4 +1,7 @@
 import {useRef,useState} from 'react';
+import {AttentionPanel,AttentionEvidence} from '../AttentionPanel.tsx';
+import type {AttentionController} from '../use-attention.ts';
+import type {AttentionIncident} from '../attention-state.ts';
 import {Home,Users,ClipboardList,Clock3,MapPin,FileText,ChevronRight,Wifi,WifiOff,RefreshCw,Search} from 'lucide-react';
 import type {Observation,Session,Snapshot,WorkDetail} from '../../shared/contracts.ts';
 import {stageLabels} from '../../shared/contracts.ts';
@@ -12,13 +15,13 @@ import './style.css';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
 
-type Props={data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+type Props={attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident)=>void;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
 function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
 
-export default function MobileOffice({data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+export default function MobileOffice({attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
  const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
  const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
  const filtersExpanded=!landscape||filtersOpen;
@@ -48,6 +51,7 @@ export default function MobileOffice({data,sessions,connection,refreshState,obse
 
   <main>
    <div className="mo-title"><h1>{tab==='tasks'?'수동 작업 보드':tab==='history'?'오피스 기록':tab==='employees'?(observing&&active>0?'함께 일하는 중':'최근 관측한 직원'):headline}</h1><p>{project?.name||'전체 프로젝트'} · {sessions.length}개 세션</p></div>
+   <AttentionPanel controller={attention} onOpen={onAttentionOpen} mobile/>
    <section className="mo-panel" hidden={tab!=='office'} aria-label="간략 보기">
     {data?<><MobileScene sessions={sessions} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">방은 작업 목적의 표현입니다. 가구 동작은 연출이며 작업 성공이나 실제 참석을 뜻하지 않습니다.</p></>:<div className="mo-empty"><Users size={28}/><h2>로컬 기록을 확인하고 있습니다</h2><p>첫 연결에는 잠시 시간이 걸릴 수 있습니다.</p></div>}
     {data&&waiting.length>0&&<section className="mo-waiting" aria-label="생각·대기 자리"><div className="mo-section-title"><h2>생각·대기 자리</h2><span>{waiting.length}명</span></div><p className="mo-note">작업 위치 미확인 · 상태를 표현하는 자리예요.</p><div className="mo-waiting-list">{waiting.slice(0,3).map(s=>{const state=mobileState(s,observing,now);return <button type="button" className="mo-waiting-person" key={s.id} data-session-id={s.id} onClick={()=>choose(s.id)}><WaitingPortrait animal={species(s.id)} animate={state.kind==='processing'&&!imageError} reduced={reduced} retry={imageRetry} onError={()=>setImageError(true)}/><span className="mo-waiting-copy"><strong>{sessionLabel(s)}</strong><State session={s} observing={observing} now={now}/><small>{locationLabel(s,observing,now)}</small></span><ChevronRight size={16}/></button>;})}</div>{waiting.length>3&&<button type="button" className="mo-more" onClick={()=>changeTab('employees')}>외 {waiting.length-3}명 · 상세 보기</button>}</section>}
@@ -66,6 +70,7 @@ export default function MobileOffice({data,sessions,connection,refreshState,obse
       <p className="mo-note">마지막 기록 <time dateTime={selectedSession.lastEventAt}>{date(selectedSession.lastEventAt,true)}</time></p>
       {selectedSession.stage&&<p className="mo-note">{stageLabels[selectedSession.stage.stage]} · {selectedSession.stage.source==='manual'?'수동 지정 · 실제 실행과 별도':'명령 근거 · 마지막 관측'}</p>}
       <label className="mo-appearance">직원 외형<select aria-label="직원 외형" value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · 이 브라우저에 저장{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
+      {attentionFocus?.sessionId===selectedSession.id&&<AttentionEvidence incident={attentionFocus}/>}
       <ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
       <details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
      </section>}
