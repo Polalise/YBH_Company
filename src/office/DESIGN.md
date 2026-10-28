@@ -128,6 +128,9 @@ Preserve the source assets' soft silhouettes and material texture. Character ear
 
 ### Runtime Actors
 
+2026-10-28 #114: 기물에 더 가까운 작업 위치와 고정 길이 상완·전완/팔꿈치, 어깨를 통과하지 않는 원호 경로는 `docs/design/close-reach/README.md` → `src/office/arm-rig.ts`·`action-drawing.ts` → `tests/arm-rig.test.ts`를 따른다. 기존 몸통·신체 비율과 착석 등록을 유지한다.
+
+
 The #111 interaction revision is recorded in `docs/design/action-cycles/README.md`. Standing workstations use registered native body layers, independently composed near/far arms and a small head turn at the authored neck anchor. Idle arms hang down; viewing scans and occasionally points without touching; operating reaches, contacts, withdraws and checks. Keep feet fixed. Props react only within their measured surfaces; the open book and cup have explicit return phases and single-instance ownership. The empty coffee fixture receives one separate cup even without employees. Eligible observed activity gates every effect, and cycle completion never establishes tool success. Reduced motion retains a static viewing/operating pose and concrete verb. Existing selected-record text and native hover convey the verb without adding labels over every actor.
 
 The cast comprises cat, dog, bear, rabbit, fox, red panda, deer, sheep, penguin, wolf, tiger, hamster, pig, hedgehog, otter, and raccoon dog. Appearance remains independent of list position, tool, provider, room, and runtime state. Reordering and selecting records must not change a registered appearance.
