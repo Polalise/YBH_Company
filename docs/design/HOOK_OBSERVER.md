@@ -1,0 +1,72 @@
+# 선택적 로컬 Hooks 관찰
+
+2026-10-28 · 4순위 첫 범위 · 이슈 #131. 기능 구현과 사용자 런타임 등록은 별도다. 기본값은 꺼짐이며 이번 작업은 실제 사용자 설정·운영 서버·운영 DB를 변경하지 않았다.
+
+## 도입 범위와 근거
+
+현재 `normalizeClaude`는 tool_use/result와 턴 기록을 읽지만 `PermissionRequest`, `SessionEnd`를 사건으로 남기지 않는다. [회귀 테스트](../../tests/hooks.test.ts)는 이 payload가 기존 파서에서는 근거를 만들지 않고 선택형 수신함에서는 별도 사건이 되는 것을 재현한다. 실제 업무에서 누락된 요청을 발견했다는 주장이나 모든 런타임 이벤트 지원 선언은 아니다.
+
+| 제공자 | 첫 지원 | 제외 |
+| --- | --- | --- |
+| Claude Code | `PermissionRequest` → `permission.requested`, `SessionEnd` → `session.ended` | 도구 시작/결과·Stop·프롬프트·하위 에이전트 전용 이벤트 |
+| Codex | 메인 세션 `SessionEnd` → `session.ended` | `PermissionRequest` 포함 나머지 hook. 하위 에이전트 hook의 부모 session_id 오연결을 피하기 위해 범위를 제한 |
+| Work Cloud·웹 대화 | 없음 | 로컬 hook 경로로 활동을 관측한다고 가정하지 않음 |
+
+설치 상태는 Codex CLI **0.159.0**의 `hooks stable true`, Claude Code **2.1.306**을 확인했다. [공식 OpenAI Hooks](https://learn.chatgpt.com/docs/hooks)는 stdin JSON, 설정 계층별 hooks.json, 사용자 hook 검토·신뢰 절차와 메인 스레드 SessionEnd를 설명한다. [Claude Hooks reference](https://code.claude.com/docs/en/hooks)는 권한 요청과 세션 종료 command hook을 명세한다. 이번 검증은 명세 형태의 합성 payload와 로컬 명령 실행이며, 두 런타임에 실제 등록해 발생시킨 이벤트의 실사용 검증은 아니다.
+
+도구 활동은 기존 JSONL을 유일한 원본으로 유지한다. PreToolUse/PostToolUse를 이 수신함으로 보내도 버리므로 hook/transcript 양쪽의 같은 도구 사건이 중복되지 않는다. 호출 ID로 두 출처를 병합하는 기능은 구현하지 않았다. 향후 도구 hook을 허용하려면 안정된 호출 ID와 정정·순서 계약부터 추가해야 한다.
+
+## 데이터 흐름과 판정
+
+`런타임 command hook → office-hook.mjs → 정제된 원자적 파일 → Collector의 선택적 수신함 → SQLite/SSE → 기존 활동 근거`
+
+원문 stdin은 메모리에서만 읽는다. 허용된 제공자·이벤트·세션 ID·cwd·transcript 경로·수신 시각과 제한된 도구 식별자만 수신함에 남긴다. prompt, command, tool_input/response, 승인 제안, 마지막 답변과 종료 사유 원문은 저장하지 않는다. cwd/transcript 경로는 로컬 라우팅에 필요한 메타데이터이며 DB/화면의 새 hook 사건에는 복제하지 않는다.
+
+등록·활성 프로젝트의 현재 선택 세션 중 **제공자 + 원본 세션 ID + 정확한 transcript 경로 + checkout**이 모두 맞아야 연결한다. Git common directory로 이미 판별한 세션을 사용하며 비슷한 경로나 파일명만으로 연결하지 않는다. 모르는 세션은 대기하며 새 직원·프로젝트를 자동 생성하지 않는다. 경로 별칭·symlink 표기가 달라 정확히 대응하지 않으면 임의로 병합하지 않는다.
+
+권한 요청은 승인·거절·도구 시작·현재 승인 대기의 확정 상태가 아니다. 세션 종료는 응답 반환·업무 검증 완료가 아니다. 두 사건 모두 `reduce`에서 실행 상태·활동 시각·활성 도구·결과·수동 보드를 바꾸지 않는다. 화면은 수신 시각을 사건 시각으로 표시하며 원래 동작의 정확한 발생 시각을 복구했다고 해석하지 않는다. 기존 주의 사건의 입력 요청 알림으로도 자동 변환하지 않는다.
+
+## 활성화와 해제
+
+Node가 PATH에 있는 로컬 환경에서 사용한다. 아래 명령은 저장소 루트에서 실행한다. `plan`은 새 fragment만 출력하며 기존 설정을 출력하거나 쓰지 않는다. 설치 명령은 실행할 때만 해당 설정 파일을 변경한다. 이 문서 작성 과정에서는 임시 설정 파일로만 검증했다.
+
+```powershell
+$hookSettings = Join-Path $env:USERPROFILE '.claude/settings.json'
+$hookInbox = Join-Path $env:LOCALAPPDATA 'DevSpaceOffice/hooks'
+node ./scripts/manage-office-hooks.mjs plan --provider claude --settings "$hookSettings" --inbox "$hookInbox"
+```
+
+출력을 검토한 뒤 선택적으로 `plan`을 `install`로 바꿔 실행한다. Codex는 제공자를 `codex`, 파일을 `$env:USERPROFILE/.codex/hooks.json`으로 지정한다. Codex의 `/hooks`에서 해당 정의의 신뢰 여부를 사용자가 확인해야 하며 이 도구는 신뢰 기록·기능 플래그·관리자 정책을 바꾸지 않는다. 사용자 런타임의 전체 hook 비활성화 설정도 유지한다.
+
+관찰 서버를 시작할 프로세스에 같은 절대 경로의 `OFFICE_HOOK_INBOX`를 설정해야 수신한다. 환경 변수를 설정하지 않으면 기존 JSONL 관찰만 동작한다. 데스크톱 상단과 모바일 **기록**에서 이번 기동의 처리·제외·연결 대기 수와 수신함 오류를 확인한다. “로컬 수신 대기”는 폴더 확인 상태이고 런타임 등록·연결 성공의 증거가 아니다.
+
+설치기는 기존 훅·다른 설정을 유지하며 중복 설치를 추가하지 않는다. 설정 옆 `*.office-hook-backup`에 원본과 설치 정보를 로컬 보관한다. 이 파일은 기존 설정 내용을 포함할 수 있어 저장소 ignore 대상으로 둔다. 해제는 같은 제공자·설정·수신함 인수로 `remove`를 실행한다. 설치 후 다른 수정이 없으면 원본 바이트를 복구하고, 다른 수정이 있으면 이번에 추가한 항목만 제거한다. 원래 있던 동일 command는 보존한다. 원래 설정 파일이 없었다면 다른 수정이 없는 해제에서 새 파일도 제거한다.
+
+설치 경로가 바뀌거나 작업 worktree를 지우기 전에는 기존 경로에서 `remove`하고 유지할 체크아웃에서 다시 설치한다. 설치 정의에는 스크립트 절대 경로가 들어간다. `OFFICE_HOOK_INBOX`를 해제하면 수신만 중지하고 기존 runtime hook 등록은 지우지 않는다. 수신함의 정제된 파일과 이미 저장된 근거를 자동 삭제하는 해제 작업도 아니다.
+
+## 제한과 실패 처리
+
+| 경계 | 값·동작 |
+| --- | --- |
+| hook 자체 | 정상적으로 Node가 시작된 뒤 750ms 종료 타이머, stdin 최대 1 MiB, stdout/stderr·승인 결정 없음, 오류 exit 0 |
+| runtime 설정 | command timeout 2초. Node 시작 실패·OS 중단·런타임 자체 정책까지 무중단을 보장하지 않음 |
+| 저장 | 파일 권한 0600, 폴더 0700 요청, `.tmp` → `.json` rename. Windows 접근 권한은 사용자 ACL 정책을 따름 |
+| 큐 | 발신 시 디렉터리 항목 2,000개 이상이면 새 기록 생략. 동시 발신에 대한 엄격한 전역 잠금·총량 보장은 없음 |
+| 소비 | 폴링당 100개, 파일당 8 KiB, 24시간 이상 오래되었거나 ±24시간 밖 수신 시각·손상·초과 파일 제외. 미연결 세션은 회전 검사하여 후속 패킷을 막지 않음 |
+| 실패 | DB 쓰기 실패는 같은 파일·이벤트 키를 남겨 다음 poll에서 재처리. 수신함 오류가 JSONL 관찰 오류가 되지 않음 |
+| 중복 | 같은 패킷 ID의 재처리는 SQLite key로 멱등. 개별 runtime 호출마다 새 UUID를 부여하므로 안정된 원본 ID가 없는 서로 다른 callback을 같은 사건으로 추측 병합하지 않음 |
+| 정리 | 소비·제외한 `.json`만 제거. 서버가 꺼져 있으면 소비·만료 정리도 멈춤. 중단 때 남은 `.tmp`는 자동 소비하지 않으며 큐 상한 계산에는 포함 |
+
+로컬 수신함은 같은 사용자 권한의 파일 입력이다. 네트워크 POST 수신기를 열지 않으며 외부 조회 중계기에 쓰기 API를 추가하지 않는다. 같은 계정의 다른 프로그램이 만든 위조 파일까지 신뢰성 있게 구별하는 보안 경계는 아니다. 설정 설치기는 자체 잠금과 쓰기 전 재확인으로 감지한 동시 수정을 거부하지만, 다른 편집기의 원자적 잠금을 보장하지 않는다.
+
+## 검증과 인계
+
+읽기 경로: [발신기](../../scripts/office-hook.mjs) → [수신기](../../server/hooks.ts)·[Collector](../../server/collector.ts) → [판정](../../server/normalize.ts) → [테스트](../../tests/hooks.test.ts)·[브라우저 확인](../../scripts/verify-hooks.js). 복구는 같은 ID의 패킷과 기존 SQLite 고유 키를 사용한다. 일반 snapshot의 근거 상한과 SSE 전송 형식은 유지하며 hook 상태·카운터·오류가 바뀔 때만 추가 갱신한다.
+
+`yarn test` 272개와 `yarn build`의 타입 검사·Vite 빌드가 통과했다. [검증 기록](hook-observer-proof.json)에 환경과 실제 확인·미확인 항목을 남겼다.
+
+단위·통합 테스트는 원문 제외, 미지원 이벤트 무시, 정확한 소유 세션, 상태 불변, 실패 후 재처리·중복, 만료·크기·손상·비활성화, 750ms stdin 중단, 임시 설정 설치·해제·기존 훅 보존·후속 수정 보존·원본 복구와 collector 재시작을 확인한다. 브라우저는 포트 4359와 메모리 DB에서 합성 사건을 넣은 실제 App/HTTP/SSE를 사용한다. 데스크톱·터치 모바일·가로 전환에서 근거 표시, 실행 상태 불변, 별도 수신함 오류와 가로 넘침을 확인한다. 운영 데이터·실제 휴대폰·실제 runtime dispatch 검증은 포함하지 않는다.
+
+2순위 [PR #128](https://github.com/Polalise/YBH_Company/pull/128), 3순위 [PR #130](https://github.com/Polalise/YBH_Company/pull/130)과 독립적인 main 기반 변경이다. 2→3→4 순서로 합칠 때 shared/contracts, server/http, App·모바일·문서의 양쪽 변경을 보존해야 한다. 특히 3순위의 이력 DTO·source/kind 허용 목록에 hook 두 종류와 정확한 문구를 연결해야 과거 인계에 포함된다. 이 브랜치만으로 아직 머지하지 않은 3순위 구현을 변경했다고 주장하지 않는다.
+
+예약 인계: 현재 한도 조회는 일반 사용 가능으로 나왔으나 모델별 적용 한도 식별자가 없어 자동 재개 heartbeat의 안전한 초기화 근거를 정하지 못했다. 예약하지 않았으며 실제 한도 중단 오류도 없었다.

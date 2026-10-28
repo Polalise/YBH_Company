@@ -166,6 +166,15 @@ test('projection changes broadcast even when event seq and activity time are unc
   broadcast();assert.equal(chunks.length,3);
 });
 
+test('hook errors and queue changes broadcast without refreshing unchanged poll timestamps',()=>{
+  let current:Snapshot={...fixture,observer:{...fixture.observer,hooks:{status:'watching',accepted:0,rejected:0,pending:0}}};const chunks:string[]=[];
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,lastPollAt:'2026-10-28T01:00:00Z'}}};broadcast();assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,pending:1}}};broadcast();assert.equal(chunks.length,2);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,status:'error',error:'수신함 오류'}}};broadcast();assert.equal(chunks.length,3);assert.match(chunks[2],/수신함 오류/);assert.equal(current.observer.status,fixture.observer.status);
+});
+
 test('broadcast avoids snapshot queries when no subscribers are present',()=>{
   let snapshots=0;const clients=new Set<http.ServerResponse>(),chunks:string[]=[];
   const broadcast=createBroadcast(()=>{snapshots++;return fixture;},clients);broadcast();assert.equal(snapshots,0);

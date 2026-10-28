@@ -67,7 +67,7 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
 }
 export function reduce(session:Session,event:Observation):Session {
   // Display content never starts work or refreshes the activity/animation clock.
-  if(event.kind==='agent.progress')return session;
+  if(event.kind==='agent.progress'||event.kind==='permission.requested'||event.kind==='session.ended')return session;
   if(Date.parse(event.occurredAt)<Date.parse(session.lastEventAt))return session;
   // A late result or termination from another turn cannot resolve known active work.
   // A start boundary or pending tools confirms that identity; an unlinked wrapper

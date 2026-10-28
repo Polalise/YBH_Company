@@ -1,0 +1,7 @@
+export interface HookHandler {type:'command';command:string;timeout:number}
+export interface HookGroup {hooks:HookHandler[];matcher?:string}
+export interface HookFragment {hooks:Record<string,HookGroup[]>}
+export function hookFragment(provider:string,inbox:string,script?:string):HookFragment;
+export function mergeHooks<T extends Record<string,unknown>>(settings:T,fragment:HookFragment,remove?:boolean):T;
+export function manageHooks(mode:'plan',settingsFile:string,provider:string,inbox:string):Promise<HookFragment>;
+export function manageHooks(mode:'install'|'remove',settingsFile:string,provider:string,inbox:string):Promise<{changed:boolean;backup?:string}>;

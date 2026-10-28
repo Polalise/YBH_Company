@@ -1,5 +1,7 @@
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
+
+import {HookStatus} from '../HookStatus.tsx';
 import {useRef,useState} from 'react';
 import {AttentionPanel,AttentionEvidence} from '../AttentionPanel.tsx';
 import type {AttentionController} from '../use-attention.ts';
@@ -80,7 +82,7 @@ export default function MobileOffice({historyHandoff,attention,attentionFocus,on
    </section>
 
    <section className="mo-panel mo-task-panel" hidden={tab!=='tasks'} aria-label="수동 작업 관리">{data&&boardVisited?<TaskBoard idPrefix="mobile-" board={data.board} projects={projects} sessions={data.sessions} projectId={floor} onChange={onBoardChange} onSelect={choose}/>:<p className="mo-note">관찰기에 연결하면 작업 보드를 표시합니다.</p>}</section>
-   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><HistoryHandoff controller={historyHandoff} projects={data?.projects||[]} sessions={data?.sessions||[]} mobile/><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
+   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><HookStatus state={data?.observer.hooks}/><HistoryHandoff controller={historyHandoff} projects={data?.projects||[]} sessions={data?.sessions||[]} mobile/><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
   </main>
   <label className="mo-motion"><input type="checkbox" checked={reduced} onChange={e=>onReduced(e.target.checked)}/>움직임 줄이기</label>
   <footer className="mo-observation-note"><p>마지막 수집 확인 {date(data?.observer.lastPollAt,true)}</p><p>방은 관측된 작업 목적의 표현입니다. 최근 2분 기록을 기준으로 하며 프로세스 생존이나 업무 완료를 보증하지 않습니다.</p><p>화면 표시를 위한 추가 모델 호출 없음</p></footer>
