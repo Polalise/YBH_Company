@@ -7,7 +7,8 @@ import type { Observation,Snapshot } from '../shared/contracts.ts';
 import type {HistoryPage} from '../shared/history.ts';
 import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
-export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+import type {ExecutionManager} from './execution.ts';
+export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
@@ -59,17 +60,26 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
   req.on('data',count);req.on('end',finish);req.on('error',finish);req.on('close',finish);req.resume();
 }
 
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
+export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
-    const boardRequest=isBoardPath(req.url);
-    const refuse=(status:number,text:string,message:string)=>{if(boardRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
+    const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution';
+    const refuse=(status:number,text:string,message:string)=>{if(boardRequest||executionRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
     try{
     // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons), MIME sniffing and referrers.
     res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+    if(executionRequest&&execution){
+      try{
+        if(req.method==='GET'){const result=url.searchParams.get('result');sendJson(res,200,result?execution.result(result):execution.view());return;}
+        if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+        sendJson(res,200,await execution.mutate(input));return;
+      }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'실행 상태를 처리하지 못했습니다. 같은 시작 요청을 다시 만들지 말고 상태를 새로고침해 주세요.'});return;}
+    }
     const edit=url.pathname==='/api/board'?editBoard:url.pathname==='/api/directory'?editDirectory:undefined;
     if(boardRequest&&req.method==='POST'&&edit){
       if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}

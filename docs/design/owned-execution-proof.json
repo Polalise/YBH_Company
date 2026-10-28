@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-29",
+  "issue": 143,
+  "baselineMain": "0c44b7662f29335f36a31db28cf134749bf4f3eb",
+  "runtime": {
+    "codexCli": "0.159.0",
+    "platform": "win32",
+    "sandbox": "readOnly",
+    "networkAccess": false,
+    "approvalPolicy": "never",
+    "mcpServersVerifiedDisabled": 4
+  },
+  "live": {
+    "modelTurns": 1,
+    "state": "completed",
+    "model": "gpt-6.1-sol",
+    "originalThreadAndTurnConfirmed": true,
+    "resultHash": "c2ea7f24b5b66f6b3c87f526598d46f662b3f7338c05c3ea1a62277cc7d829a2",
+    "commands": 0,
+    "manualTaskState": "pending",
+    "database": ":memory:"
+  },
+  "sandboxProbe": {"readExit": 0, "readMatches": true, "writeExit": 1, "fileCreated": false},
+  "tests": {"passed": 279, "newTests": 11, "remoteGatewayPassed": 5},
+  "build": "TypeScript and Vite passed",
+  "browser": {
+    "port": 4364,
+    "database": ":memory:",
+    "modelCalls": 0,
+    "desktop": [1440, 1000],
+    "touchMobile": [390, 844],
+    "prepareReloadWithoutDispatch": true,
+    "duplicateStartRetainsOriginalId": true,
+    "responseInMemory": true,
+    "cancellationRequestAndConfirmation": true,
+    "failedCommandAndTurn": true,
+    "manualTaskUnchanged": true,
+    "reloadDoesNotRestart": true,
+    "cardLinkHeight": 44,
+    "horizontalOverflow": false,
+    "pageErrors": []
+  },
+  "productionModified": false,
+  "limits": ["Windows only", "Read-only does not confine reads to the selected folder", "120 seconds triggers cancellation, not a fixed monetary cap", "No real-device or production verification", "Live completion tested once; failure/cancellation/restart use controlled runtimes"]
+}
