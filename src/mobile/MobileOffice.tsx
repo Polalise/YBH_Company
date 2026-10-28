@@ -7,7 +7,7 @@ import {ThoughtDetails} from '../ThoughtDetails.tsx';
 import {TaskBoard} from '../TaskBoard.tsx';
 import {MobileScene} from './MobileScene.tsx';
 import {useObservationClock,useSmallLandscape,type SceneRecovery} from './use-mobile.ts';
-import {usesWaitingPlace,waitingSessions,backgroundRoom,eventLocation,latestWork,locationLabel,mobileState,portraitUrl,providerLabel,safeTargetUrl,sceneCast,sessionLabel,workLabel,type MobileTab} from './state.ts';
+import {usesWaitingPlace,waitingSessions,backgroundRoom,eventLocation,latestWork,locationLabel,mobileState,portraitUrl,providerLabel,safeTargetUrl,sessionLabel,workLabel,type MobileTab} from './state.ts';
 import './style.css';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
@@ -26,7 +26,7 @@ export default function MobileOffice({data,sessions,connection,refreshState,obse
  const selectedSession=sessions.find(s=>s.id===selected)||sessions[0],work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
  const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
  const waiting=waitingSessions(sessions,selectedSession?.id||null,now);
- const cast=sceneCast(sessions,selectedSession?.id||null,observing,now),visibleIds=new Set(sessions.map(s=>s.id));
+ const visibleIds=new Set(sessions.map(s=>s.id));
  const history=(data?.events||[]).filter(e=>e.kind!=='agent.progress'&&visibleIds.has(e.sessionId)).toSorted((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||b.seq-a.seq).slice(0,35);
  const sessionById=new Map(sessions.map(s=>[s.id,s]));
  const cards=sessions.slice(0,limit);if(selectedSession&&!cards.some(s=>s.id===selectedSession.id)&&cards.length)cards[cards.length-1]=selectedSession;
@@ -49,7 +49,7 @@ export default function MobileOffice({data,sessions,connection,refreshState,obse
   <main>
    <div className="mo-title"><h1>{tab==='tasks'?'수동 작업 보드':tab==='history'?'오피스 기록':tab==='employees'?(observing&&active>0?'함께 일하는 중':'최근 관측한 직원'):headline}</h1><p>{project?.name||'전체 프로젝트'} · {sessions.length}개 세션</p></div>
    <section className="mo-panel" hidden={tab!=='office'} aria-label="간략 보기">
-    {data&&cast.length>0?<><MobileScene sessions={cast} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">선택 직원과 최근 작업을 우선 표시합니다. 나머지는 상세 보기에서 확인하세요.</p></>:waiting.length?null:<div className="mo-empty"><Users size={28}/><h2>{data?'표시할 최근 작업이 없습니다':'로컬 기록을 확인하고 있습니다'}</h2><p>{sessions.some(s=>s.provider==='work')?'Work 대화 목록에는 실제 도구 활동이 제공되지 않습니다.':data?'직원은 실제 관측 기록이 있을 때 나타납니다.':'첫 연결에는 잠시 시간이 걸릴 수 있습니다.'}</p></div>}
+    {data?<><MobileScene sessions={sessions} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">방은 작업 목적의 표현입니다. 가구 동작은 연출이며 작업 성공이나 실제 참석을 뜻하지 않습니다.</p></>:<div className="mo-empty"><Users size={28}/><h2>로컬 기록을 확인하고 있습니다</h2><p>첫 연결에는 잠시 시간이 걸릴 수 있습니다.</p></div>}
     {data&&waiting.length>0&&<section className="mo-waiting" aria-label="생각·대기 자리"><div className="mo-section-title"><h2>생각·대기 자리</h2><span>{waiting.length}명</span></div><p className="mo-note">작업 위치 미확인 · 상태를 표현하는 자리예요.</p><div className="mo-waiting-list">{waiting.slice(0,3).map(s=>{const state=mobileState(s,observing,now);return <button type="button" className="mo-waiting-person" key={s.id} data-session-id={s.id} onClick={()=>choose(s.id)}><WaitingPortrait animal={species(s.id)} animate={state.kind==='processing'&&!imageError} reduced={reduced} retry={imageRetry} onError={()=>setImageError(true)}/><span className="mo-waiting-copy"><strong>{sessionLabel(s)}</strong><State session={s} observing={observing} now={now}/><small>{locationLabel(s,observing,now)}</small></span><ChevronRight size={16}/></button>;})}</div>{waiting.length>3&&<button type="button" className="mo-more" onClick={()=>changeTab('employees')}>외 {waiting.length-3}명 · 상세 보기</button>}</section>}
     {data&&<dl className="mo-counts"><div><dt><i className="mo-dot mo-active"/>작업 관측</dt><dd>{active}</dd></div><div><dt><i className="mo-dot mo-history"/>대기·기록</dt><dd>{sessions.length-active-failed}</dd></div><div><dt><i className="mo-dot mo-failed"/>최근 실패</dt><dd>{failed}</dd></div></dl>}
     <div className="mo-section-title"><h2>최근 활동</h2><button type="button" onClick={()=>changeTab('history')}>모두 보기<ChevronRight size={16}/></button></div>

@@ -13,7 +13,7 @@ const ids=runtimeSpecies.map(species=>{for(let i=0;i<100;i++){const id=`fixture-
 function make(id:string,activity:Session['activity']='reading',projectId='probe'):Session{return{id,provider:'codex',projectId,checkout:'F:/example-only',version:'fixture',phase:'active',activity,summary:'검증 예시',lastEventAt:now(),lastObservedAt:now(),activeTools:activity==='neutral'?{}:{[activity]:activity},title:`검증 예시 ${speciesForSession(id)}`};}
 const initial=()=>({workspaceRoot:'F:/example-only',projects:[{id:'probe',name:'검증 예시 · 실제 세션 아님',root:'F:/example-only',floor:1,enabled:true,color:'#336ab1',exists:true,sessionCount:4},{id:'other',name:'다른 예시 프로젝트',root:'F:/other-example',floor:2,enabled:true,color:'#4b896c',exists:true,sessionCount:0}],sessions:ids.map(id=>make(id)),events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',lastPollAt:now(),files:4,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'isolated fixture'},board:{tasks:[],collaborations:[],revision:0}} as Snapshot);
 let state=initial();const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
-const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:()=>[],clients});
+const handler=createRequestHandler({port,distRoot:path.resolve(process.env.OFFICE_DIST_ROOT||'dist'),snapshot:()=>state,after:()=>[],clients});
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
   if(url.pathname==='/__probe/scenario'){

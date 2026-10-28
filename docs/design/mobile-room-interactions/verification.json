@@ -1,0 +1,7307 @@
+{
+  "synthetic": true,
+  "scope": "Built mobile App at390x844, touch/DPR3; no physical-phone claim",
+  "tests": 244,
+  "rooms": [
+    {
+      "room": "reading",
+      "actors": [
+        {
+          "station": "shelf",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "read-1",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        },
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "read-2",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "editing",
+      "actors": [
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "dev-1",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        },
+        {
+          "station": "standing-wait-2",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "dev-2",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "input",
+      "actors": [
+        {
+          "station": "board-check",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "standing-wait-2",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "briefing",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "planning",
+      "actors": [
+        {
+          "station": "round-seat-1",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "round-seat-2",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "round-seat-3",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true
+        },
+        {
+          "station": "round-seat-4",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "searching",
+      "actors": [
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "search",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "standing-wait-2",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "reference-read",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "executing",
+      "actors": [
+        {
+          "station": "rack-1",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "rack-2",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "bench",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "console",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "computer-1",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        },
+        {
+          "station": "computer-2",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "review",
+      "actors": [
+        {
+          "station": "standing-wait-2",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "board-check",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "review-desk",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "testing",
+      "actors": [
+        {
+          "station": "reproduce",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        },
+        {
+          "station": "rack-check",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "board-check",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "run",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "meeting",
+      "actors": [
+        {
+          "station": "round-seat-1",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "round-seat-2",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "round-seat-3",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true
+        },
+        {
+          "station": "round-seat-4",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "production",
+      "actors": [
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "standing-wait-2",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "board-check",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        },
+        {
+          "station": "design-desk",
+          "species": "cat",
+          "pose": "desk-back",
+          "seated": true
+        }
+      ]
+    },
+    {
+      "room": "lounge",
+      "actors": [
+        {
+          "station": "lounge-1",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "lounge-2",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "standing-wait-3",
+          "species": "cat",
+          "pose": "idle-front",
+          "seated": false
+        },
+        {
+          "station": "coffee",
+          "species": "cat",
+          "pose": "work-body",
+          "seated": false
+        }
+      ]
+    },
+    {
+      "room": "quota",
+      "actors": [
+        {
+          "station": "round-seat-1",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "round-seat-2",
+          "species": "cat",
+          "pose": "sit",
+          "seated": true
+        },
+        {
+          "station": "round-seat-3",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true
+        },
+        {
+          "station": "round-seat-4",
+          "species": "cat",
+          "pose": "sit-back",
+          "seated": true
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "room": "reading",
+      "species": "cat",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "cat",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "cat",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "cat",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "cat",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "cat",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "cat",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "cat",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "cat",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "cat",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "cat",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "cat",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "cat",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "cat",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "cat",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "cat",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "cat",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "cat",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "cat",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "cat",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "cat",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "cat",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "cat",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "cat",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "cat",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "cat",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "cat",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "cat",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "cat",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "cat",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "cat",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "cat",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "cat",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "cat",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "cat",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "cat",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "cat",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "cat",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "cat",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "cat",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "cat",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "cat",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "cat",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "cat",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "dog",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "dog",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "dog",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "dog",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "dog",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "dog",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "dog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "dog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "dog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "dog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "dog",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "dog",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "dog",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "dog",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "dog",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "dog",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "dog",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "dog",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "dog",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "dog",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "dog",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "dog",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "dog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "dog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "dog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "dog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "dog",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "dog",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "dog",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "dog",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "dog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "dog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "dog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "dog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "bear",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "bear",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "bear",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "bear",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "bear",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "bear",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "bear",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "bear",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "bear",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "bear",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "bear",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "bear",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "bear",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "bear",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "bear",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "bear",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "bear",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "bear",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "bear",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "bear",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "bear",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "bear",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "bear",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "bear",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "bear",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "bear",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "bear",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "bear",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "bear",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "bear",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "bear",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "bear",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "bear",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "bear",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "bear",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "bear",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "bear",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "bear",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "bear",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "bear",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "bear",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "bear",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "bear",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "bear",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "rabbit",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "rabbit",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "rabbit",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "rabbit",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "rabbit",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "rabbit",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "rabbit",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "rabbit",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "rabbit",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "rabbit",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "rabbit",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "rabbit",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "rabbit",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "rabbit",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "rabbit",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "rabbit",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "rabbit",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "rabbit",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "rabbit",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "rabbit",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "rabbit",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "rabbit",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "rabbit",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "rabbit",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "rabbit",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "rabbit",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "rabbit",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "rabbit",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "rabbit",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "rabbit",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "rabbit",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "rabbit",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "rabbit",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "rabbit",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "rabbit",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "rabbit",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "rabbit",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "rabbit",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "rabbit",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "rabbit",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "rabbit",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "rabbit",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "rabbit",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "rabbit",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "fox",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "fox",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "fox",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "fox",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "fox",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "fox",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "fox",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "fox",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "fox",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "fox",
+      "station": "round-seat-1",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "fox",
+      "station": "round-seat-2",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "fox",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "fox",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "fox",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "fox",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "fox",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "fox",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "fox",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "fox",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "fox",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "fox",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "fox",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "fox",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "fox",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "fox",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "fox",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "fox",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "fox",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "fox",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "fox",
+      "station": "round-seat-1",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "fox",
+      "station": "round-seat-2",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "fox",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "fox",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "fox",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "fox",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "fox",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "fox",
+      "station": "lounge-1",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "fox",
+      "station": "lounge-2",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "fox",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "fox",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "fox",
+      "station": "round-seat-1",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "fox",
+      "station": "round-seat-2",
+      "pose": "type-0",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "fox",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "fox",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "red-panda",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "red-panda",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "red-panda",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "red-panda",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "red-panda",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "red-panda",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "red-panda",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "red-panda",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "red-panda",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "red-panda",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "red-panda",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "red-panda",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "red-panda",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "red-panda",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "red-panda",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "red-panda",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "red-panda",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "red-panda",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "red-panda",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "red-panda",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "red-panda",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "red-panda",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "red-panda",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "red-panda",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "red-panda",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "red-panda",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "red-panda",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "red-panda",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "red-panda",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "red-panda",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "red-panda",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "red-panda",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "red-panda",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "red-panda",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "red-panda",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "red-panda",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "red-panda",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "red-panda",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "red-panda",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "red-panda",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "red-panda",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "red-panda",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "red-panda",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "red-panda",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "deer",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "deer",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "deer",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "deer",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "deer",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "deer",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "deer",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "deer",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "deer",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "deer",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "deer",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "deer",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "deer",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "deer",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "deer",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "deer",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "deer",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "deer",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "deer",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "deer",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "deer",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "deer",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "deer",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "deer",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "deer",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "deer",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "deer",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "deer",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "deer",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "deer",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "deer",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "deer",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "deer",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "deer",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "deer",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "deer",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "deer",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "deer",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "deer",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "deer",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "deer",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "deer",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "deer",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "deer",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "sheep",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "sheep",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "sheep",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "sheep",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "sheep",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "sheep",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "sheep",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "sheep",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "sheep",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "sheep",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "sheep",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "sheep",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "sheep",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "sheep",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "sheep",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "sheep",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "sheep",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "sheep",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "sheep",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "sheep",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "sheep",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "sheep",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "sheep",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "sheep",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "sheep",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "sheep",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "sheep",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "sheep",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "sheep",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "sheep",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "sheep",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "sheep",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "sheep",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "sheep",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "sheep",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "sheep",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "sheep",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "sheep",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "sheep",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "sheep",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "sheep",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "sheep",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "sheep",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "sheep",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "penguin",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "penguin",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "penguin",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "penguin",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "penguin",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "penguin",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "penguin",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "penguin",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "penguin",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "penguin",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "penguin",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "penguin",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "penguin",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "penguin",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "penguin",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "penguin",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "penguin",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "penguin",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "penguin",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "penguin",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "penguin",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "penguin",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "penguin",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "penguin",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "penguin",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "penguin",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "penguin",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "penguin",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "penguin",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "penguin",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "penguin",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "penguin",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "penguin",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "penguin",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "penguin",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "penguin",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "penguin",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "penguin",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "penguin",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "penguin",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "penguin",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "penguin",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "penguin",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "penguin",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "wolf",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "wolf",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "wolf",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "wolf",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "wolf",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "wolf",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "wolf",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "wolf",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "wolf",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "wolf",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "wolf",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "wolf",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "wolf",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "wolf",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "wolf",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "wolf",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "wolf",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "wolf",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "wolf",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "wolf",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "wolf",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "wolf",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "wolf",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "wolf",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "wolf",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "wolf",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "wolf",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "wolf",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "wolf",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "wolf",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "wolf",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "wolf",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "wolf",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "wolf",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "wolf",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "wolf",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "wolf",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "wolf",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "wolf",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "wolf",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "wolf",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "wolf",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "wolf",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "wolf",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "tiger",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "tiger",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "tiger",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "tiger",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "tiger",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "tiger",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "tiger",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "tiger",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "tiger",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "tiger",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "tiger",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "tiger",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "tiger",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "tiger",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "tiger",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "tiger",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "tiger",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "tiger",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "tiger",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "tiger",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "tiger",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "tiger",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "tiger",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "tiger",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "tiger",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "tiger",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "tiger",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "tiger",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "tiger",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "tiger",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "tiger",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "tiger",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "tiger",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "tiger",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "tiger",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "tiger",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "tiger",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "tiger",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "tiger",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "tiger",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "tiger",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "tiger",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "tiger",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "tiger",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "hamster",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "hamster",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "hamster",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "hamster",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "hamster",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "hamster",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "hamster",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "hamster",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "hamster",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hamster",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hamster",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hamster",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hamster",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "hamster",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "hamster",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "hamster",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "hamster",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hamster",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hamster",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hamster",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hamster",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "hamster",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "hamster",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "hamster",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "hamster",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "hamster",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "hamster",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "hamster",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "hamster",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "hamster",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "hamster",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "hamster",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "hamster",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "hamster",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "hamster",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "hamster",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "hamster",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "hamster",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "hamster",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "hamster",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "hamster",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "hamster",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "hamster",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "hamster",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "pig",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "pig",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "pig",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "pig",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "pig",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "pig",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "pig",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "pig",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "pig",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "pig",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "pig",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "pig",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "pig",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "pig",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "pig",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "pig",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "pig",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "pig",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "pig",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "pig",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "pig",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "pig",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "pig",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "pig",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "pig",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "pig",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "pig",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "pig",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "pig",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "pig",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "pig",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "pig",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "pig",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "pig",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "pig",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "pig",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "pig",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "pig",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "pig",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "pig",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "pig",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "pig",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "pig",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "pig",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "hedgehog",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "hedgehog",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "hedgehog",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "hedgehog",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "hedgehog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "hedgehog",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "hedgehog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "hedgehog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "hedgehog",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hedgehog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hedgehog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hedgehog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "hedgehog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "hedgehog",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "hedgehog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "hedgehog",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "hedgehog",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hedgehog",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hedgehog",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hedgehog",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "hedgehog",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "hedgehog",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "hedgehog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "hedgehog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "hedgehog",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "hedgehog",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "hedgehog",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "hedgehog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "hedgehog",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "hedgehog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "hedgehog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "hedgehog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "hedgehog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "hedgehog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "hedgehog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "hedgehog",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "hedgehog",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "hedgehog",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "hedgehog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "hedgehog",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "hedgehog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "hedgehog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "hedgehog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "hedgehog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "otter",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "otter",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "otter",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "otter",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "otter",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "otter",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "otter",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "otter",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "otter",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "otter",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "otter",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "otter",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "otter",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "otter",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "otter",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "otter",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "otter",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "otter",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "otter",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "otter",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "otter",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "otter",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "otter",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "otter",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "otter",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "otter",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "otter",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "otter",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "otter",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "otter",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "otter",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "otter",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "otter",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "otter",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "otter",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "otter",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "otter",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "otter",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "otter",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "otter",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "otter",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "otter",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "otter",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "otter",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "reading",
+      "species": "raccoon-dog",
+      "station": "shelf",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "reading",
+      "species": "raccoon-dog",
+      "station": "read-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "reading",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "reading",
+      "species": "raccoon-dog",
+      "station": "read-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "raccoon-dog",
+      "station": "dev-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "editing",
+      "species": "raccoon-dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "editing",
+      "species": "raccoon-dog",
+      "station": "dev-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "input",
+      "species": "raccoon-dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "input",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "raccoon-dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "input",
+      "species": "raccoon-dog",
+      "station": "briefing",
+      "pose": "desk-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "raccoon-dog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "raccoon-dog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "raccoon-dog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "planning",
+      "species": "raccoon-dog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "searching",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "raccoon-dog",
+      "station": "search",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "searching",
+      "species": "raccoon-dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "searching",
+      "species": "raccoon-dog",
+      "station": "reference-read",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "raccoon-dog",
+      "station": "rack-1",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "raccoon-dog",
+      "station": "rack-2",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "raccoon-dog",
+      "station": "bench",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "raccoon-dog",
+      "station": "console",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "executing",
+      "species": "raccoon-dog",
+      "station": "computer-1",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "executing",
+      "species": "raccoon-dog",
+      "station": "computer-2",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "review",
+      "species": "raccoon-dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "review",
+      "species": "raccoon-dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "review",
+      "species": "raccoon-dog",
+      "station": "review-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "raccoon-dog",
+      "station": "reproduce",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "testing",
+      "species": "raccoon-dog",
+      "station": "rack-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "raccoon-dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "testing",
+      "species": "raccoon-dog",
+      "station": "run",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "meeting",
+      "species": "raccoon-dog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "raccoon-dog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "raccoon-dog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "meeting",
+      "species": "raccoon-dog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "production",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "raccoon-dog",
+      "station": "standing-wait-2",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "production",
+      "species": "raccoon-dog",
+      "station": "board-check",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "production",
+      "species": "raccoon-dog",
+      "station": "design-desk",
+      "pose": "desk-back",
+      "seated": true,
+      "contactPainted": true
+    },
+    {
+      "room": "lounge",
+      "species": "raccoon-dog",
+      "station": "lounge-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "raccoon-dog",
+      "station": "lounge-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "lounge",
+      "species": "raccoon-dog",
+      "station": "standing-wait-3",
+      "pose": "idle-front",
+      "seated": false
+    },
+    {
+      "room": "lounge",
+      "species": "raccoon-dog",
+      "station": "coffee",
+      "pose": "work-body",
+      "seated": false,
+      "contactPainted": true,
+      "armClamped": false,
+      "armFolded": false
+    },
+    {
+      "room": "quota",
+      "species": "raccoon-dog",
+      "station": "round-seat-1",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "raccoon-dog",
+      "station": "round-seat-2",
+      "pose": "sit",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "raccoon-dog",
+      "station": "round-seat-3",
+      "pose": "sit-back",
+      "seated": true
+    },
+    {
+      "room": "quota",
+      "species": "raccoon-dog",
+      "station": "round-seat-4",
+      "pose": "sit-back",
+      "seated": true
+    }
+  ],
+  "cycles": [
+    {
+      "key": "shelf",
+      "room": "reading",
+      "frames": 233,
+      "phases": [
+        "reach",
+        "contact",
+        "check",
+        "return",
+        "release"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        -1
+      ],
+      "hands": 154,
+      "cups": [
+        0
+      ],
+      "books": [
+        0,
+        1
+      ]
+    },
+    {
+      "key": "rack",
+      "room": "executing",
+      "frames": 236,
+      "phases": [
+        "reach",
+        "contact",
+        "release",
+        "check"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        -1
+      ],
+      "hands": 144,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "search",
+      "room": "searching",
+      "frames": 198,
+      "phases": [
+        "reach",
+        "contact",
+        "release",
+        "check"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        1
+      ],
+      "hands": 135,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "board",
+      "room": "testing",
+      "frames": 199,
+      "phases": [
+        "reach",
+        "contact",
+        "release",
+        "check"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        1
+      ],
+      "hands": 126,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "bench",
+      "room": "executing",
+      "frames": 230,
+      "phases": [
+        "reach",
+        "contact",
+        "release",
+        "check"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        -1
+      ],
+      "hands": 142,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "monitor",
+      "room": "executing",
+      "frames": 225,
+      "phases": [
+        "scan"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        -1
+      ],
+      "hands": 84,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "coffee",
+      "room": "lounge",
+      "frames": 230,
+      "phases": [
+        "reach",
+        "contact",
+        "brew",
+        "take",
+        "hold",
+        "return",
+        "release"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [
+        -1
+      ],
+      "hands": 128,
+      "cups": [
+        1
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "typing",
+      "room": "editing",
+      "frames": 239,
+      "phases": [
+        "reach",
+        "contact",
+        "release",
+        "check"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [],
+      "hands": 76,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "read",
+      "room": "reading",
+      "frames": 205,
+      "phases": [
+        "scan"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [],
+      "hands": 46,
+      "cups": [
+        0
+      ],
+      "books": [
+        0,
+        1
+      ]
+    },
+    {
+      "key": "draw",
+      "room": "production",
+      "frames": 239,
+      "phases": [
+        "reach",
+        "contact",
+        "release",
+        "check"
+      ],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [],
+      "hands": 170,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "meeting",
+      "room": "meeting",
+      "frames": 234,
+      "phases": [],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [],
+      "hands": 0,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "lounge-seat",
+      "room": "lounge",
+      "frames": 241,
+      "phases": [],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [],
+      "hands": 0,
+      "cups": [
+        1
+      ],
+      "books": [
+        0
+      ]
+    },
+    {
+      "key": "quota-seat",
+      "room": "quota",
+      "frames": 229,
+      "phases": [],
+      "anchors": 1,
+      "armErrors": 0,
+      "elbowBendSides": [],
+      "hands": 0,
+      "cups": [
+        0
+      ],
+      "books": [
+        0
+      ]
+    }
+  ],
+  "states": [
+    "reduced motion fixed, roster and canvas count agree",
+    "tool-gap seat/feet fixed",
+    "observer disconnected stops props",
+    "activity moves room, browsing does not reclassify",
+    "SSE reorder preserves reserved station and ground",
+    "offscreen canvas stops drawing",
+    "all twelve empty rooms have no fake people",
+    "320/430 portrait, 740/568 landscape, keyboard-height no overflow",
+    "latched image error, explicit retry recovers",
+    "responsive retained trees have unique IDs"
+  ],
+  "regressions": {
+    "waiting": {
+      "checks": [
+        "Connection-only refresh preserves document, project/search/tab/selection/Korean draft/scroll; rapid taps cause one GET and one SSE",
+        "Refresh503 retains existing screen and draft; explicit retry recovers",
+        "Manual refresh pending has 10s deadline and recovers without navigation",
+        "Three missing-place seats plus overflow link; no neutral rooms; authored blink; reduced motion and offscreen stop",
+        "Four new species compose in detail; other species retain own static art; 320/390/430px no overflow",
+        "Future records remain static and only selected; Work metadata never enters waiting seats"
+      ],
+      "errors": [],
+      "failures": [],
+      "scope": "Built App with actual snapshot/SSE handlers and explicitly synthetic records; read-only state transitions and unsaved board draft, no production DB"
+    },
+    "layout": {
+      "checks": [
+        "Uneven Korean title/task lengths keep image and title top aligned at320/360px",
+        "740x360 first employee name fully above fixed nav; filters collapsed;44px refresh/filter/navigation targets",
+        "Disclosure opens project/search; applied marker, project/query/selected session/detail tab survive rotation",
+        "Portrait keyboard-height340px keeps search visible; rotation preserves text and compact568x320 content",
+        "Empty filter state and keyboard Enter disclosure work",
+        "Desktop→mobile landscape reactivation resynchronizes disclosure media state"
+      ],
+      "geometry": {
+        "navTop": 306,
+        "firstNameTop": 208.390625,
+        "firstNameBottom": 258.765625,
+        "headingTop": 145.5
+      },
+      "errors": [],
+      "scope": "Chromium real touch/DPR3 emulation on built App + synthetic actual HTTP/SSE fixture; not a physical-phone claim"
+    }
+  },
+  "decoding": {
+    "decoder": "Native FFmpeg, actual encoded WebM frames; browser paused seek output was stale and is not evidence",
+    "clips": [
+      {
+        "key": "shelf",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "52bcf0a9fabfdf2b20feac95bf8eaae71df77ac45c5ee15454c95e17d8fab5dc",
+          "c8732dd5f9ed1668dc7400e6536bff4f10b58924f4657abc0fbb09eca8dd8826",
+          "f5e2f26b336d6f35725ff18ed09808dd3f6d21fff22b75cc6f81f51baf25e903",
+          "fca869d32bfd6b300dbb845b0273a03f1564a44bf97a20a8232c205f0d276019",
+          "9251a756773bbad5c08134e598f6f6d5dda70bbd6ebaf6e11bd35769775411fc",
+          "9f9a6370572275114e8cac8efeb8014e76d9071feb88df9022fd5ccbc5bab86c"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "rack",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "8b35681b08b7be38d58b92e75eff4ce81a54dd07afe7ccce24545356b71d0584",
+          "1051bf51f39894dfb53382551b31d1fd95d69eec7e873a7d39d59a02b9bfb537",
+          "bc058a750c75d2252e2918fa39bc11cf0d4c0b02418181b38fe7c8694baeba64",
+          "c1eb57036de33248ae91abd9c652f35da7f214f770bb131e57eaa6d161e66a24",
+          "c65dcf7fd73a892aa3ffcc3ec7bdbf713b439ecd45b1bb1f0f0ef388be0eef83",
+          "654db8986b79e76cb8d4399a3629c4b97d8cac911ec60db3fa0c56704e6ae918"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "search",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "bb8520363771ce749f2d09e9c7471001da3c5d6797d5bc5cd5b9c5c68a244ad4",
+          "2e35b2c70b60b9f027e750c196f753651c78d72b32937fa1fae77ff5b78990e8",
+          "f0e27e2dfe3e1a3a3bd3e5ac9961322f7e5d0e1b37ea1c969c41883ee8b2eec8",
+          "3e6c0726edf0b8580d30fbc2710588591a672a0127881492a13641211a92a3d8",
+          "999679404b4af7bba3d0f5dba97471f4f95614ac3931f6d7a872d3c0de0ff197",
+          "ae921a73d99eb65c252c7df02e8f400d22f46c96938c57c742f3bca32ca9d914"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "board",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "38f6ca42844f7bbae99eca9e2538fa6f2a21b084a5672a2c940b08318dec8d1e",
+          "2d44d7a20046f409426bc15d888319b5a944c93086accea7f1f921adae06b0b2",
+          "34d840396c373548ab834da6f2b9bb5bd0bda5fb684b00489705624d2b31f630",
+          "55b7b2dbc6a2c059b30b77fb4e13f7bcf3b72dd3cd0b2b40a231675317ecd26e",
+          "24ba03f0a8145caa43af0e270493c2d5018e31aa17f1a450426200aee6573b89",
+          "6aadd37e790fcd5a7c96394d7959ffe595ea53682853c67c090dcd4242895ce5"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "bench",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "9e9ffa5acb11d9552b5635ad35f25f52d3fc2b23b618b232c2b51097ac7dde1d",
+          "ebfd69b8e43f9a82121e3cf8e2e5fd65be08e9f951f20c9b8d339be461696afe",
+          "bc11f9ff41fef6f39ca92131ee2dcd51e15248860a03906428754a0805f2b650",
+          "a1bfec3a8d8df3131db5525f628194c2f6e37a00dd324e3f41ea98eef04a9492",
+          "32465d1e0d5418b85ff66c06855708083d9c892167cd895d1a979b27126d92ab",
+          "ae5672d43a7290842c81c155159c3482fd3139b7c4a8ba433174cbb5c273ff57"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "monitor",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "c1833407e6980819023e476d158e41974db4fbf3678651dc4da487abd8fdf3e8",
+          "1c65fb2faf6db3c016f692fa688d30916e0b79a167010c80efdb54dbb879f648",
+          "e2ff0ebf7bafb1fc985556c3cb7ea73d8c8588233c18de7137852e51673fd133",
+          "81b5864a7c88bab45013c2ca1dec4fffbab6a96b2e8111587a491f8937968015",
+          "263186edf85d286a070140574603716cbaac434a84c5e09284ad806febd9dd0e",
+          "bdd3fbbfa33ef3472aa4f711550db7735263594e278a2d9365bdc979977eca74"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "coffee",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "a36e6938a5aa81b5bd05a2f4d71cfebd437bc38d68a61754918f2c3e28d535ca",
+          "09660f3276c000faacff60e56fa2c5d4d42f60d8e46f87e7ca49b597b349f0a3",
+          "73738dff6bcd793d36596f88754e84920049ba881ec0ea905d80c8fdc17c3b1c",
+          "955ce9360638407705a774bb04ee7fb039731f7390e9964a669e40380464efdd",
+          "3a257ad01af726dec77ee7190ea4d2819445078be54e9c1f2277f2ff8e70024c",
+          "4262c96a6ecb1d190f885256594f8714c1a676a46773fbafa7b1094be62661b3"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "typing",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "484c1fdef04b71a4c5552e9a6551886898be6dbfd033b3454b4652c95c9ad94e",
+          "642f2749bcc1ebbff3bbc229773b72b1ce90a77b68ab30ef9e7ebeeade563e91",
+          "8b66ed08fab2a0e60bf145b19e0cad40301e0cb01b02bedfc9f5c453eed5f76f",
+          "bcbbc651f7825894fb10c79ad178b9aa7c34ecb8591ccb5407ab94ebaade3c44",
+          "676ee2ef6395085db5962231435fe8aa18a0d3afc3c87d3f9b1e594ddafd28b5",
+          "bfb78e896031e8f660f107e5f6002258ac9f1111ac947ade4852dfc97ff70e36"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "read",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "f99b17f1a1b8e25ce818c58703a1aad8db56d2087e0dc0f317c768d111bf0fa0",
+          "799833c3fc27bdcc7e4ab854d3e96fdb5a323ee7bf48e27fd390f45ccebbaca4",
+          "493e091cb5b94165e4ae53f099687949fe5f39623a1d659d9fefe5bc616c54fa",
+          "bcd3926bfa170a8543bd363eee82f7f2f6c73d96d3bc82983fc0b579c9744ed9",
+          "ef3957c08b72ff814f3db4fa5beffc473864243476a334abd558d596886cf59a",
+          "513e54af8aabe7ed3fe25adc940bba6f4ff3d9782c1bbe49a016ff0c211273c6"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "draw",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "194cd969b2efd34c9db6cea0cc2044aa13d0d3f7dda164639ca4e3b4fd6e7340",
+          "376d5b83086a6575b73155ee162a8c572027a036366e3154fac9a7ab0a6f5455",
+          "68317312aae8b32484dd07e3e6188d0df3668d08b20d9db7024e97779f283347",
+          "a4a298313771ad043ce60d4d618f6fd10f5f0b1ecb5a09b10fb2a33a2571ea06",
+          "1b38dc7771f842bee1ae56a133b61f3c055ffc8c530fc5c8fd0eb23d4b3fa018",
+          "11cc71737ae068689437fea3d9c3c70e7329f62d29f25efc8f4ddfe147a06815"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "meeting",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "b010449b760d7454bdbbd82e61ba9f27bc6448f40294320a8d79a39b5c860dc2",
+          "5fa65b36662743ae38406cac47782d938db52cfe4e6aa7d3f79cae85cd493a21",
+          "902ff6998435d7ed7dd4d3ff9d66a91da7206ad79c5a5c011532931851794386",
+          "c1ed5160475f69a914d9c6040f2c47f3e9f5d7cccc0d756b6532deec5651cacb",
+          "dae6433fddf2c098e5be2ef3dadd986d19f7faccbf28a99f801ba36259308696",
+          "95286659ba525b0cf2cd04c454f5ca5b23a8a13fc75aa2980c4ee51ff35da212"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "lounge-seat",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "8bdde006ba0f0bf390b8ebc52d36e1b2bd2344b361f78a16b94495c5d9f85a77",
+          "6a7a6d19699c261d769e6f0b5a995c0409dc6187c676be27f41e9f85d68befbe",
+          "b0306c34ef0d2de2e12be23b4bffee8f9f4ce4cb7c994d6d51e7d1af3df299a2",
+          "adf16252270661faeff24bfc0043c869081e41b5b16362a088697ec8dbf92b4b",
+          "9db70d56d4116a43946be173c379acab6d2e9a48c76bee870f96a74bc8b8dad2",
+          "9da39dc3ea33447793acc34989cee8dd0fcd84958e32f326182f620e3c804116"
+        ],
+        "distinctFrames": 6
+      },
+      {
+        "key": "quota-seat",
+        "sampledSeconds": [
+          0.5,
+          1.7,
+          3.3,
+          5.1,
+          7.1,
+          9.1
+        ],
+        "hashes": [
+          "e08d67fe7b9ed323d1a72e87eaa698fdf558644fd2bd87fac008495c455e8a37",
+          "fb66ff9e0bfd61f22c2bb5f17f98cf702c8c48e8ece256efe5f0d69ad36e8b16",
+          "7c8bd310ce80d35f3a7dbf5b7d8ee3cccec75bea2fe9a2d8e31ba2bbda0cc997",
+          "d144bd121629b09548c38b0cf342602bb29e471a793bcafca8c05009baa1f0c0",
+          "8439ca5c031eb7205a69cdffe124561eb24f10f38e3521f9125a710ceb329bb7",
+          "292d6ffe0eb8e13fc72e8ff2089cf4cfd77491c42cec323d8f9c46771e036ac3"
+        ],
+        "distinctFrames": 6
+      }
+    ],
+    "errors": []
+  },
+  "errors": []
+}
