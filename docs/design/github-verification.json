@@ -1,0 +1,87 @@
+{
+  "checkedOn": "2026-10-28",
+  "scope": "Isolated synthetic fixture on 4357 with in-memory SQLite; production untouched",
+  "unitTests": {
+    "passed": 281,
+    "failed": 0,
+    "githubCases": 17,
+    "newHttpCases": 3
+  },
+  "build": {
+    "typecheck": true,
+    "vite": true
+  },
+  "browser": {
+    "results": [
+      {
+        "mobile": false,
+        "urlValidation": true,
+        "headReplacement": true,
+        "staleRecovery": true,
+        "reviewReapproval": true,
+        "reviewSha": true,
+        "closedVsMerged": true,
+        "manualStateUnchanged": true,
+        "foregroundPolling": true
+      },
+      {
+        "mobile": true,
+        "urlValidation": true,
+        "headReplacement": true,
+        "staleRecovery": true,
+        "reviewReapproval": true,
+        "reviewSha": true,
+        "closedVsMerged": true,
+        "manualStateUnchanged": true,
+        "foregroundPolling": true
+      }
+    ],
+    "errors": [],
+    "scope": "Real built App/HTTP/SSE/board, synthetic GitHub query boundary and advanced cache clock; foreground/interval callbacks controlled in browser"
+  },
+  "boardRegression": {
+    "fixtureOnly": true,
+    "operatingWrites": false,
+    "checks": 10,
+    "results": [
+      {
+        "name": "desktop",
+        "checks": 5,
+        "acknowledgedCreate": 1,
+        "acknowledgedEdit": 1,
+        "linkCreate": 1,
+        "linkUpdate": 1,
+        "rejectedDraftPreserved": true,
+        "posts": 5,
+        "taskCount": 1,
+        "linkCount": 1
+      },
+      {
+        "name": "mobile",
+        "checks": 5,
+        "acknowledgedCreate": 1,
+        "acknowledgedEdit": 1,
+        "linkCreate": 1,
+        "linkUpdate": 1,
+        "rejectedDraftPreserved": true,
+        "posts": 5,
+        "taskCount": 1,
+        "linkCount": 1
+      }
+    ],
+    "errors": []
+  },
+  "liveRead": {
+    "readOnly": true,
+    "repository": "Polalise/YBH_Company",
+    "pr": 124,
+    "state": "MERGED",
+    "headSha": "e85180a2a190f12954d38711bc10cfe50be4816b",
+    "checks": "none",
+    "reviewRequests": 0
+  },
+  "limits": [
+    "Remote CI runs, real approvals and deployments were not created for testing.",
+    "Browser integration uses synthetic GitHub data, an advanced cache clock and controlled foreground/timer callbacks."
+  ]
+}

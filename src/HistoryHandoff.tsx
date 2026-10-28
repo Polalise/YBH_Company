@@ -1,0 +1,35 @@
+import {useState} from 'react';
+import type {Project,Session} from '../shared/contracts.ts';
+import {HISTORY_PAGE_LIMIT,historyResult} from '../shared/history.ts';
+import type {HistoryController} from './use-history-handoff.ts';
+import './history-handoff.css';
+
+const time=(at:string)=>new Date(at).toLocaleString('ko-KR');
+export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{controller:HistoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
+  const [open,setOpen]=useState(mobile),listId=mobile?'mobile-history-sessions':'desktop-history-sessions',page=c.page;
+  const change=(field:keyof typeof c.form,value:string|boolean)=>c.setForm(current=>({...current,[field]:value}));
+  return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계"><details open={open} onToggle={event=>setOpen(event.currentTarget.open)}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
+    <p className="history-caption">사무실 필터와 별도인 조회입니다. 최근 30일 · 페이지당 최대 50건 · 최대 10페이지 · 선택 최대 100건. 추가 모델 호출이나 자동 전송은 없습니다.</p>
+    <form onSubmit={e=>{e.preventDefault();void c.load();}}><fieldset disabled={c.busy}><div className="history-filters">
+      <label>조회 프로젝트<select aria-label="조회 프로젝트" value={c.form.projectId} onChange={e=>change('projectId',e.target.value)}><option value="all">전체 등록 프로젝트</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label>조회 세션 ID<input aria-label="조회 세션 ID" list={listId} value={c.form.sessionId} maxLength={200} placeholder="비우면 전체 · 이전 세션 ID도 입력 가능" onChange={e=>change('sessionId',e.target.value)}/><datalist id={listId}>{sessions.filter(s=>s.provider!=='work'&&(c.form.projectId==='all'||s.projectId===c.form.projectId)).map(s=><option key={s.id} value={s.id}>{s.title||s.id}</option>)}</datalist></label>
+      <label>조회 시작<input type="datetime-local" aria-label="조회 시작" required value={c.form.from} onChange={e=>change('from',e.target.value)}/></label><label>조회 종료<input type="datetime-local" aria-label="조회 종료" required value={c.form.to} onChange={e=>change('to',e.target.value)}/></label>
+    </div><div className="history-actions"><label><input type="checkbox" checked={c.form.failuresOnly} onChange={e=>change('failuresOnly',e.target.checked)}/>실패 기록만</label><button type="submit">{c.busy?'조회 중…':'조회 적용'}</button></div></fieldset></form>
+    {c.error&&<p className="history-warning" role="alert">{c.error}</p>}{c.changed&&<p className="history-warning" role="status">조건이 바뀌었습니다. 조회를 적용하거나 이전 조건으로 되돌려야 선택·인계·내보내기를 사용할 수 있습니다.</p>}
+    {page&&<>
+      <p className="history-scope" role="status">적용 프로젝트 {page.filters.projectId} · 세션 {page.filters.sessionId||'전체'} · {page.filters.failuresOnly?'실패만':'전체 결과'}<br/>실제 조회 기간 {time(page.filters.from)} ~ {time(page.filters.to)} · 불러온 {page.records.length}건 · 선택 {c.selected.length}건</p>
+      <p className="history-caption">저장된 제한 메타데이터만 조회합니다. 수집 전·초기 구간 밖·조회 가능 기간 밖의 누락이나 삭제 여부는 확인하지 못합니다. Work 도구 이력은 포함하지 않습니다.</p>
+      {(page.coverage.periodClamped||page.coverage.partialSession||page.coverage.skipped>0||page.coverage.byteLimited)&&<p className="history-warning">{page.coverage.periodClamped?'조회 기간을 최근 30일과 현재 시각 안으로 제한했습니다. ':''}{page.coverage.partialSession?'일부만 수집된 세션이 포함됩니다. ':''}{page.coverage.skipped?`형식이 불완전한 기록 ${page.coverage.skipped}건을 제외했습니다. `:''}{page.coverage.byteLimited?'응답 크기 제한으로 일부 근거는 다음 페이지에 표시됩니다.':''}</p>}
+      <ol className="history-records">{page.records.map(e=>{const id=`${e.seq}:${e.key}`;return <li key={id}><label className="history-select"><input type="checkbox" aria-label={`근거 ${e.seq} 선택`} checked={c.selected.includes(id)} disabled={c.changed||c.busy} onChange={()=>c.toggle(id)}/><span><strong>{historyResult(e)}</strong><time dateTime={e.occurredAt}>{time(e.occurredAt)}</time><span>{e.projectName} · {e.sessionName}</span><code>세션 {e.sessionId}</code></span></label>{e.targets.length>0&&<ul className="history-targets">{e.targets.map((t,i)=><li key={i}>{t.kind==='file'?'파일':'웹'} · {t.name}{t.url&&<span>{t.url}</span>}</li>)}</ul>}<details><summary>근거 식별자와 출처</summary><code>{e.seq}:{e.key}</code><code>{e.source.kind} · {e.source.file} · byte {e.source.byteOffset}</code><p className="history-caption">{e.source.historical?'복원 기록':'수신 기록'} · 수신 {time(e.observedAt)} · {e.kind}{e.tool?` · ${e.tool}`:''}{e.partialSession?' · 세션 이력 일부':''}</p></details></li>;})}</ol>
+      {!page.records.length&&<p>이번 구간에 조건과 일치하는 저장 근거가 없습니다. 전체 과거 기록이 없다는 뜻은 아닙니다.</p>}
+      {page.nextCursor&&<><button type="button" disabled={c.busy||c.changed||c.pages>=HISTORY_PAGE_LIMIT} onClick={()=>void c.load(true)}>다음 구간 조회</button><p className="history-caption">더 오래된 조회 구간이 남아 있습니다. 조건에 맞는 근거가 없을 수도 있습니다. {c.pages}/{HISTORY_PAGE_LIMIT}페이지 · 페이지당 후보 최대 5,000건 검사{c.pages>=HISTORY_PAGE_LIMIT?' · 조회 상한에 도달했습니다. 기간을 좁혀 새로 조회하세요.':''}</p></>}
+      <div className="history-actions"><button type="button" disabled={!c.selected.length||c.changed||c.busy} onClick={c.createDraft}>선택 근거로 인계 초안 만들기</button></div>
+    </>}
+    {c.draft&&<section className="handoff-compose" aria-label="인계 초안 편집"><h3>인계 초안 · 사용자 작성과 관측 근거 분리</h3><p className="history-caption">수동 메모와 다른 결과가 있어도 근거를 바꾸지 않습니다. 서로 대조해 작성하세요. 초안은 현재 화면 메모리에만 있고 새로고침하면 사라집니다.</p>
+      {([['purpose','작업 목적'],['notes','수동 메모'],['unknowns','미확인 사항'],['nextSteps','다음 확인 항목']] as const).map(([field,label])=><label key={field}>{label}<textarea aria-label={label} value={c.draft!.manual[field]} rows={2} maxLength={5000} onChange={e=>c.edit(field,e.target.value)}/></label>)}
+      <label>인계 묶음 미리보기<textarea aria-label="인계 묶음 미리보기" className="handoff-preview" readOnly rows={12} value={c.changed?'조회 조건이 바뀌어 내보내기를 중단했습니다. 이전 조건으로 되돌리거나 새 조회를 적용하세요.':c.text}/></label>
+      <div className="history-actions"><button type="button" disabled={!c.bundle||c.changed} onClick={()=>void c.copy()}>인계 복사</button><button type="button" disabled={!c.bundle||c.changed} onClick={()=>c.download('text')}>텍스트 내보내기</button><button type="button" disabled={!c.bundle||c.changed} onClick={()=>c.download('json')}>JSON 내보내기</button></div>
+    </section>}
+    {c.feedback&&<p className="history-caption" role="status">{c.feedback}</p>}
+  </div></details></section>;
+}

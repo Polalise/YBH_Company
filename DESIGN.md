@@ -335,6 +335,14 @@ Between tools, a recent active turn uses a small head tilt, hand at the chin and
 
 The inspector places a plain-text thought/progress section after identity. Distinguish provider reasoning summaries from public progress commentary, include timestamp/provider/evidence and restored or previous-turn labels, and keep older entries in a native disclosure. Missing summaries and unsupported Work records have explicit empty states. A disconnected observer retains the last received text with a notice. Never infer runtime or completion from a summary. Keep new summary text at 13px, metadata at 12px, natural line breaks and arbitrary-word wrapping, with a bounded scroll area for long content. Bubble clicks and the keyboard detail button focus this section. Private analysis, encrypted content, final answers and tool outputs stay excluded; no generated thought narration.
 
+### Owned Single Execution
+
+A native disclosure inside the manual board separates explicit owned execution from observation and manual records. Use incumbent fonts, buttons and lines; reveal settings, the immutable task/worktree review, cost and read-access limits before the start action. Distinguish requesting cancellation, native interruption, process-only stop and unknown closure in text. Keep returned answers plain, bounded and opt-in; source IDs remain in technical disclosures. The mobile flow uses stacked full-width fields and 44px controls.
+
+### Project Memory Retrieval
+
+Extend StaffPanel with a native disclosure, explicit project selection, employee-ID classification, literal query and bounded source list. Keep provenance, modification time and old/unknown-time labels visible. Use inherited fields/buttons, mobile stacked controls and 44px checkbox labels. Review proposals use controlled templates and plain read-only JSON after a fresh directory version check; remove them when sources change. No confidence scores, autonomous motion or model narration.
+
 ### Evidence Inspector
 
 Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.
@@ -416,3 +424,8 @@ Agent review retained these existing functional colors after checking their actu
 | room-legend-ink | `#435566` | Canvas room labels |
 
 The 4px room marker, 6px icon/detail corners and 13px identity avatar are intentional component radii. Minimum metadata size was corrected to 11px rather than exempting the old 8–10px values.
+
+
+## Bounded review meeting surface
+
+TaskBoard may expose the separately opt-in two-role experiment through a native disclosure and stacked controls. Preview the complete text version and criteria, require explicit transfer confirmation, distinguish returned speech, disagreement, partial failure and manual conclusion. Preserve observed staff identity, desktop/mobile tokens and Canvas assets; no 3D conversion. Contract: docs/design/REVIEW_MEETINGS.md.

@@ -6,15 +6,37 @@ import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { BOARD_BODY_LIMIT,createBroadcast,createRequestHandler,type RequestHandlerOptions } from '../server/http.ts';
-import { createBoardEditor,BOARD_BYTE_LIMIT } from '../server/board.ts';
+import { createBoardEditor,BOARD_BYTE_LIMIT,BoardError } from '../server/board.ts';
 import { linkUpdatePayload } from '../src/board-api.ts';
 import { Store } from '../server/store.ts';
+import {createDirectoryEditor} from '../server/directory.ts';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 
 type Reply={status?:number;headers:http.IncomingHttpHeaders;body:string;complete:boolean;error?:string};
 const fixture:Snapshot={workspaceRoot:'/workspace',projects:[],sessions:[],events:[],lastSeq:7,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'fixture'}};
 const observation={key:'k',sessionId:'s',projectId:'p',occurredAt:'2026-10-20T00:00:00.000Z',observedAt:'2026-10-20T00:00:00.000Z',kind:'turn.started',activity:'neutral',summary:'요청 처리 시작',evidence:{source:'rollout',file:'f',lineOffset:0,historical:true},seq:1} satisfies Observation&{seq:number};
 const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
+
+test('GitHub reads preserve host/origin/method boundaries; HEAD and malformed IDs never query remotely',async t=>{
+  let calls=0;const {port}=await serve(t,{github:async(id,force)=>{calls++;assert.equal(id,'task');assert.equal(force,true);return {url:'https://github.com/example/project/pull/1',state:'ready',stale:false,attemptedAt:'2026-10-28T00:00:00Z',refreshAfter:'2026-10-28T00:01:00Z'};}});
+  const refusals:Parameters<typeof request>[2][]=[{headers:{host:'evil.example'}},{headers:{origin:'https://evil.example'}},{method:'POST'}];
+  for(const options of refusals)assert.ok([403,405].includes((await request(port,'/api/github?taskId=task&refresh=1',options)).status!));
+  assert.equal((await request(port,'/api/github?taskId=task',{method:'HEAD'})).status,200);
+  assert.equal((await request(port,'/api/github')).status,400);assert.equal(calls,0);
+  const response=await request(port,'/api/github?taskId=task&refresh=1');assert.equal(response.status,200);assert.equal(response.headers['cache-control'],'no-store');assert.equal(calls,1);
+});
+test('async PR validation rejects before board editing, and valid writes use the existing origin contract',async t=>{
+  const order:string[]=[];let reject=true;
+  const {port}=await serve(t,{validateBoard:async()=>{await delay(5);order.push('validate');if(reject)throw new BoardError('PR 대상 저장소 불일치');},editBoard:()=>{order.push('save');return {revision:1};}});
+  const options={method:'POST',headers:{origin:`http://127.0.0.1:${port}`,'content-type':'application/json','x-office-intent':'manual'},body:JSON.stringify({type:'task.save',data:{}})};
+  const refused=await request(port,'/api/board',options);assert.equal(refused.status,400);assert.deepEqual(order,['validate']);
+  reject=false;assert.equal((await request(port,'/api/board',options)).status,200);assert.deepEqual(order,['validate','validate','save']);
+});
+test('unlinked GitHub reads return explicit errors; unexpected failures never expose raw output',async t=>{
+  let missing=true;const {port}=await serve(t,{github:async()=>{if(missing)throw new BoardError('PR 연결 없음',404);throw Error('TOP_SECRET gh token');}});
+  const absent=await request(port,'/api/github?taskId=missing');assert.equal(absent.status,404);assert.equal(JSON.parse(absent.body).error,'PR 연결 없음');
+  missing=false;const failed=await request(port,'/api/github?taskId=task');assert.equal(failed.status,500);assert.ok(!failed.body.includes('TOP_SECRET'));
+});
 
 function request(port:number,pathname:string,options:{method?:string;headers?:Record<string,string>;body?:string|Buffer;agent?:http.Agent;timeoutMs?:number}={}):Promise<Reply>{
   return new Promise(resolve=>{let replied=false;
@@ -143,6 +165,21 @@ test('projection changes broadcast even when event seq and activity time are unc
   assert.match(chunks[1],/"phase":"unknown"/);assert.match(chunks[1],/^id: 7\n/);
   current={...current,sessions:[{...actor,phase:'active',activity:'reading',activeTools:{a:'reading'}}]};broadcast();assert.equal(chunks.length,3);
   broadcast();assert.equal(chunks.length,3);
+});
+
+test('hook errors and queue changes broadcast without refreshing unchanged poll timestamps',()=>{
+  let current:Snapshot={...fixture,observer:{...fixture.observer,hooks:{status:'watching',accepted:0,rejected:0,pending:0}}};const chunks:string[]=[];
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,lastPollAt:'2026-10-28T01:00:00Z'}}};broadcast();assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,pending:1}}};broadcast();assert.equal(chunks.length,2);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,status:'error',error:'수신함 오류'}}};broadcast();assert.equal(chunks.length,3);assert.match(chunks[2],/수신함 오류/);assert.equal(current.observer.status,fixture.observer.status);
+});
+
+test('directory revision changes broadcast without a new observation sequence',()=>{
+  let current:Snapshot={...fixture,directory:{generation:'fixture',revision:0,employees:[],links:[],notes:[]}};const chunks:string[]=[];
+  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();current={...current,directory:{...current.directory!,revision:1}};broadcast();assert.equal(chunks.length,2);assert.equal(current.lastSeq,fixture.lastSeq);broadcast();assert.equal(chunks.length,2);
 });
 
 test('broadcast avoids snapshot queries when no subscribers are present',()=>{
@@ -296,4 +333,23 @@ test('over HTTP, a link with 3000-character notes is updated more than 20 times 
   const closed=await send('collaboration.save',linkUpdatePayload(link,'closed',note(26)));sizes.push(closed.size);
   assert.equal(closed.board.collaborations[0].state,'closed');assert.equal(closed.board.collaborations[0].history.length,27);
   assert.ok(Math.max(...sizes)<BOARD_BODY_LIMIT,`largest body ${Math.max(...sizes)}`);
+});
+
+test('history is a bounded no-store read behind the existing host, origin and method checks',async t=>{
+ let calls=0;const {port}=await serve(t,{history:params=>{calls++;if(params.has('bad'))throw new BoardError('기간을 확인해 주세요.');return {filters:{projectId:'all',sessionId:'',from:'2026-10-28T00:00:00Z',to:'2026-10-28T01:00:00Z',failuresOnly:false},records:[],anchor:0,fetchedAt:'2026-10-28T01:00:00Z',coverage:{days:30,pageSize:50,scanned:0,scanLimit:5000,periodClamped:false,partialSession:false,skipped:0,byteLimited:false}};}});
+ const good=await request(port,'/api/history');assert.equal(good.status,200);assert.match(String(good.headers['cache-control']),/no-store/);assert.deepEqual(JSON.parse(good.body).records,[]);
+ assert.equal((await request(port,'/api/history',{method:'HEAD'})).body,'');assert.equal(calls,1);
+ assert.equal((await request(port,'/api/history',{headers:{host:'evil.example'}})).status,403);assert.equal((await request(port,'/api/history',{headers:{origin:'https://evil.example'}})).status,403);assert.equal((await request(port,'/api/history',{method:'POST'})).status,405);assert.equal(calls,1);
+ assert.equal((await request(port,'/api/history?bad=1')).status,400);assert.equal(calls,2);
+});
+
+test('directory writes share strict loopback/origin/intent/body protections and HEAD performs no read',async t=>{
+ const store=new Store(':memory:');t.after(async()=>store.close());const config:OfficeConfig={workspaceRoot:'/fixture',projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:1000,maxSessionsPerProject:1,maxInitialBytes:1000}};let reads=0,changes=0;
+ const {port}=await serve(t,{directory:()=>{reads++;return store.directory();},editDirectory:createDirectoryEditor(store,config,()=>[],()=>changes++)});
+ const get=await request(port,'/api/directory');assert.equal(get.status,200);assert.equal(get.headers['cache-control'],'no-store');assert.equal((await request(port,'/api/directory',{method:'HEAD'})).body,'');assert.equal(reads,1);
+ const body=JSON.stringify({...store.directory(),type:'employee.save',data:{name:'manual',role:'role',species:'cat'}}),headers={origin:'http://127.0.0.1:'+port,'x-office-intent':'manual','content-type':'application/json'};
+ assert.equal((await request(port,'/api/directory',{method:'POST',body})).status,403);assert.equal((await request(port,'/api/directory',{method:'POST',headers:{...headers,origin:'https://evil.example'},body})).status,403);assert.equal((await request(port,'/api/directory',{method:'POST',headers:{...headers,host:'evil.example'},body})).status,403);
+ assert.equal((await request(port,'/api/directory',{method:'POST',headers,body:'{'})).status,400);assert.equal((await request(port,'/api/directory',{method:'PUT',headers,body})).status,405);
+ const saved=await request(port,'/api/directory',{method:'POST',headers,body});assert.equal(saved.status,200);assert.equal(JSON.parse(saved.body).employees[0].source,'manual');assert.equal(changes,1);assert.equal((await request(port,'/api/directory',{method:'POST',headers,body})).status,409);assert.equal(changes,1);
+ assert.equal((await request(port,'/api/directory',{method:'POST',headers,body:'x'.repeat(BOARD_BODY_LIMIT+1)})).status,413);assert.equal(changes,1);
 });

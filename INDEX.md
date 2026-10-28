@@ -1,10 +1,27 @@
 # Agent 자료 Index
 
+2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
+
+사용량·한도 근거 표시는 [지원 범위·검증](docs/design/USAGE_EVIDENCE.md) → shared/usage.ts·server/usage.ts → server/normalize.ts·collector.ts·store.ts → src/UsageDetails.tsx·usage-state.ts → tests/usage.test.ts·scripts/verify-usage.js 순서다. 계정·모델 범위 미확인으로 충전실 이동은 보류한다.
+
+자동 검토 회의는 [두 역할 제한 실험](docs/design/REVIEW_MEETINGS.md) → shared/meetings.ts·server/meeting-source.ts·meetings.ts → server/execution.ts·meeting-lock.ts → src/MeetingPanel.tsx → tests/meetings.test.ts 순서다. 8순위 소유 실행 기반의 opt-in 두 발언이며 전면 3D는 계속 보류한다.
+
+사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
+
+프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. 5순위 수동 원문에 의존하며 모델 주입·자동 실행은 없다.
+
 에이전트 세션 가상 사무실의 외부 구현·공식 수집 경로를 비교할 때는 [광범위 웹 조사와 통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md) §1~4 → 공급자별 §5~6 → 현재 코드 대응·단계별 완료 조건 §11~12 순으로 확인한다. 2026-10-28에 선별한 공개 저장소 28개와 핵심 소스 6개의 고정 커밋을 포함하며, 외부 문서 확인과 실제 실행 검증·후속 제안을 구분한다.
 
 프로젝트를 만들며 참고한 외부 저장소·게시물·공식 문서·디자인·연구 자료는 [참조 저장소·자료 출처 목록](docs/참조저장소_자료_출처목록.md)에서 찾는다. 핵심 출처는 §1, 비교 저장소는 §2, 연결 계약은 §3, 시각/제작 자료는 §4~5, 후속 직원 연구는 §6을 읽는다. 조사 참고와 실제 코드·자산 도입은 구분한다.
 
 방 배치 편집·접점 검증은 [개발 도구 계약](docs/design/LAYOUT_EDITOR.md) → src/office/room-designs.json·room-design.ts·station-model.ts → src/layout-editor/validation.ts·transforms.ts → tests/layout-editor.test.ts·scripts/verify-layout-editor.js 순서다. scripts/room-studies-v2-layout.ts는 공통 계약의 호환 진입점이다.
+
+과거 활동 조회·인계는 [사용법과 조회 한계](docs/design/HISTORY_HANDOFF.md) → `shared/history.ts`·`server/history.ts` → `src/use-history-handoff.ts`·`src/HistoryHandoff.tsx` → `tests/history.test.ts`·`scripts/verify-history.js` 순서로 확인한다. 원본 전체 이력이나 업무 완료 자동 판정과 구분한다.
+
+선택적 Hooks 관찰은 [지원·등록·복구와 한계](docs/design/HOOK_OBSERVER.md) → `scripts/office-hook.mjs`·`server/hooks.ts` → `server/collector.ts`·`server/normalize.ts` → `tests/hooks.test.ts`·`scripts/verify-hooks.js` 순서로 확인한다. 기본 꺼짐이며 런타임 등록은 별도다.
+
+
+직원 프로필·수동 프로젝트 노트는 [저장·연결·충돌·검증 계약](docs/design/STAFF_PROFILES.md) → shared/directory.ts·server/directory.ts → src/use-directory.ts·src/StaffPanel.tsx → tests/directory.test.ts·scripts/verify-staff.js 순서로 확인한다. 서버 수동 기록과 원본 관측 상태·브라우저 외형 설정을 구분한다.
 
 2026-10-28 #119: 실제 표면 접촉·키오스크 측면 접근·서가/컵 가림·팔 없는 착석 몸통과 재질 손의 최신 기준은 `docs/design/contact-surfaces/README.md` → `material-hands.ts`·`desk-drawing.ts`·`action-drawing.ts` → `tests/surface-contact.test.ts`를 따른다. #114의 고정 팔 길이와 관측 경계는 유지한다.
 
@@ -50,6 +67,7 @@
 
 | 작업·질문 | 먼저 읽을 범위 | 이어서 확인할 코드·테스트 | 추가로 읽을 조건 |
 | --- | --- | --- | --- |
+| 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 |
 | 입력 요청·실패 사건 목록과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
 | 미도입 기능의 추천·우선순위 | [도입 제안](docs/미도입기능_우선순위_도입제안.md) §1~3 | 현재 기능은 `shared/contracts.ts`, `server/collector.ts`, `server/board.ts`, `src/App.tsx`와 대조 | Hooks·직원 프로필·한도·실행·AI 기억은 해당 §4~6만 추가. 제안을 구현 승인으로 쓰지 않음 |
 | 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |

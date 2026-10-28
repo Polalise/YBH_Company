@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-28",
+  "issue": 131,
+  "installedRuntimeChecks": {"codexCli": "0.159.0", "codexHooksFeature": "stable true", "claudeCode": "2.1.306", "actualHookRegistrationChanged": false, "actualRuntimeDispatchTested": false},
+  "unitTests": {"command": "yarn test", "passed": 272, "failed": 0},
+  "build": {"command": "yarn build", "typecheckAndVite": "passed"},
+  "hookCommand": {"syntheticStdin": true, "generatedShellCommandWithSpaces": "passed", "malformedOversizedBlockedAndOpenStdin": "exit 0, no stdout/stderr", "deadlineMs": 750},
+  "configuration": {"temporarySettingsOnly": true, "existingHooksPreserved": true, "originalBytesRestored": true, "laterEditsPreserved": true, "partiallyExistingOwnCommandsPreserved": true},
+  "browser": {
+    "script": "scripts/verify-hooks.js",
+    "fixture": "scripts/mobile-runtime-probe.ts",
+    "port": 4359,
+    "database": ":memory:",
+    "productionUsed": false,
+    "desktop": {"width": 1360, "height": 950, "passed": true},
+    "mobile": {"width": 390, "height": 844, "hasTouch": true, "passed": true},
+    "landscape": {"width": 740, "height": 390, "hasTouch": true, "passed": true},
+    "permissionAndSessionEndEvidence": true,
+    "executionProjectionUnchanged": true,
+    "hookErrorDoesNotFailTranscriptObserver": true,
+    "noExtraToolEvidence": true,
+    "horizontalOverflow": false,
+    "pageErrors": []
+  },
+  "limits": ["Synthetic payload and Chromium verification, not physical-phone or runtime-dispatch validation", "Only supplemental permission/session-end events; no tool-event source merge", "No operational deployment"]
+}

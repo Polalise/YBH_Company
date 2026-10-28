@@ -8,3 +8,6 @@ output/
 .impeccable/hook.cache.json
 .impeccable/review/
 config/*.local.json
+*.office-hook-backup
+*.office-hook-lock
+*.office-hook-*.tmp

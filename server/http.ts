@@ -1,15 +1,20 @@
+import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import type { Observation,Snapshot } from '../shared/contracts.ts';
+import type {HistoryPage} from '../shared/history.ts';
+import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
-export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown};
+import type {MeetingManager} from './meetings.ts';
+import type {ExecutionManager} from './execution.ts';
+export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
     // Projection recovery can change phase/tools without inserting an event.
-    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.sessions,current.observer.work,current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
+    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
     const body=JSON.stringify(current);
     for(const res of clients){try{if(res.writableLength>1024*1024){clients.delete(res);res.destroy();continue;}res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
       catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
@@ -27,7 +32,7 @@ const boardMessages={
   failed:'저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
 };
 // Cannot throw, so even the host and origin refusals that run before URL parsing know to answer /api/board in JSON.
-const isBoardPath=(raw:string|undefined)=>{try{return new URL(raw||'/','http://127.0.0.1').pathname==='/api/board';}catch{return false;}};
+const isBoardPath=(raw:string|undefined)=>{try{return new URL(raw||'/','http://127.0.0.1').pathname==='/api/board'||new URL(raw||'/','http://127.0.0.1').pathname==='/api/directory';}catch{return false;}};
 const sendJson=(res:ServerResponse,status:number,body:unknown,headers:Record<string,string>={})=>{res.writeHead(status,{...JSON_HEADERS,...headers}).end(JSON.stringify(body));};
 // Resolves with the body, or with undefined as soon as it exceeds the limit; the request is then paused with the rest unread.
 function readBody(req:IncomingMessage,limit:number):Promise<Buffer|undefined>{
@@ -56,26 +61,55 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
   req.on('data',count);req.on('end',finish);req.on('error',finish);req.on('close',finish);req.resume();
 }
 
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard}:RequestHandlerOptions){
+export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
-    const boardRequest=isBoardPath(req.url);
-    const refuse=(status:number,text:string,message:string)=>{if(boardRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
+    const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings';
+    const refuse=(status:number,text:string,message:string)=>{if(boardRequest||executionRequest||meetingRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
     try{
     // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons), MIME sniffing and referrers.
     res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
-    if(boardRequest&&req.method==='POST'&&editBoard){
+    if(meetingRequest&&meetings){
+      try{
+        if(req.method==='GET'){const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');sendJson(res,200,preview?await meetings.preview(preview):result?meetings.result(result):meetings.view());return;}
+        if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+        sendJson(res,200,await meetings.mutate(input));return;
+      }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'회의 상태 확인 실패 · 시작 요청을 자동 재전송하지 않습니다. 목록을 새로고침해 주세요.'});return;}
+    }
+    if(executionRequest&&execution){
+      try{
+        if(req.method==='GET'){const result=url.searchParams.get('result');sendJson(res,200,result?execution.result(result):execution.view());return;}
+        if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+        sendJson(res,200,await execution.mutate(input));return;
+      }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'실행 상태를 처리하지 못했습니다. 같은 시작 요청을 다시 만들지 말고 상태를 새로고침해 주세요.'});return;}
+    }
+    const edit=url.pathname==='/api/board'?editBoard:url.pathname==='/api/directory'?editDirectory:undefined;
+    if(boardRequest&&req.method==='POST'&&edit){
       if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,BOARD_BODY_LIMIT);
       if(!body){rejectTooLarge(req,res);return;}
       try{let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
-        sendJson(res,200,editBoard(input));
+        if(url.pathname==='/api/board')await validateBoard?.(input);sendJson(res,200,edit(input));
       }catch(e){if(e instanceof BoardError){sendJson(res,e.status,{error:e.message});}else throw e;}return;
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
+    if(url.pathname==='/api/github'&&github){
+      if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
+      const taskId=url.searchParams.get('taskId');if(!taskId||taskId.length>300){sendJson(res,400,{error:'작업 ID를 확인해 주세요.'});return;}
+      try{sendJson(res,200,await github(taskId,url.searchParams.get('refresh')==='1'));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'GitHub 관측 결과를 읽지 못했습니다.'});}return;
+    }
+    if(url.pathname==='/api/history'&&history){
+      if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
+      try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.'});}return;
+    }
+    if(url.pathname==='/api/directory'&&directory){if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}sendJson(res,200,directory());return;}
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshot());res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
     if(url.pathname==='/api/events'){
       res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});

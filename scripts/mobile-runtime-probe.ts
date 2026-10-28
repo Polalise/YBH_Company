@@ -1,11 +1,25 @@
+import {createDirectoryEditor} from '../server/directory.ts';
+import {memoryFixture} from './memory-fixture.ts';
+
+import {mkdir,writeFile} from 'node:fs/promises';
+import {MeetingManager} from '../server/meetings.ts';
 // Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
 import http from 'node:http';
 import path from 'node:path';
 import type {Activity,Observation,Session,Snapshot,OfficeConfig} from '../shared/contracts.ts';
 import {createBroadcast,createRequestHandler} from '../server/http.ts';
 import {Store} from '../server/store.ts';
+import {HistoryReader} from '../server/history.ts';
 import {createBoardEditor,projectStages} from '../server/board.ts';
 import {runtimeSpecies,speciesForSession} from '../src/office/runtime.ts';
+import {GitHubObserver,validateGitHubBoardInput} from '../server/github.ts';
+import {githubFixture} from './github-fixture.ts';
+
+import {normalize,reduce} from '../server/normalize.ts';
+
+import {randomUUID} from 'node:crypto';
+import {ExecutionManager} from '../server/execution.ts';
+import type {DriverFactory} from '../server/codex-driver.ts';
 const port=Number(process.env.OFFICE_PORT||4334);
 if(!Number.isInteger(port)||port===4310)throw Error('Use an isolated verification port.');
 const stamp=()=>new Date().toISOString();
@@ -21,17 +35,61 @@ function initial():Snapshot{
  const events=sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary,s.phase==='returned'?'tool.completed':'tool.started'));
  return {workspaceRoot:'F:/synthetic-mobile-fixture',projects:[{id:'mobile-fixture',name:'검증 데이터 · 실제 세션 아님',floor:1,root:'F:/synthetic-mobile-fixture',enabled:true,exists:true,color:'#336ab1',sessionCount:7},{id:'other',name:'다른 검증 프로젝트',floor:2,root:'F:/synthetic-other',enabled:true,exists:true,color:'#4b896c',sessionCount:1},{id:'empty',name:'빈 검증 프로젝트',floor:3,root:'F:/synthetic-empty',enabled:true,exists:true,color:'#526358',sessionCount:0}],sessions,events,lastSeq:seq,observer:{mode:'rollout',status:'watching',lastPollAt:stamp(),files:7,parseErrors:0,unsupported:0,codexHome:'synthetic-fixture',scope:'Synthetic HTTP/SSE mobile integration'},board:{tasks:[],collaborations:[],revision:0}};
 }
-let state=initial(),offline=false;
+let state=initial(),offline=false;state.directory=store.directory();
 const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
 const config:OfficeConfig={workspaceRoot:state.workspaceRoot,projects:state.projects,observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152}};
+const fakeDriver:DriverFactory=(_bin,cwd,event)=>{const threadId='fixture-'+randomUUID(),turnId='turn-'+randomUUID();let timer:NodeJS.Timeout|undefined,closed=false;
+ return {pid:process.pid,ready:Promise.resolve(),notify(){},async request(method,params:any){
+  if(method==='config/read')return {config:{mcp_servers:{},hooks:{}}};
+  if(method==='thread/start')return {thread:{id:threadId},model:'합성 검증 · 모델 호출 없음',cwd,sandbox:{type:'readOnly',networkAccess:false},approvalPolicy:'never'};
+  if(method==='mcpServerStatus/list')return {data:[],nextCursor:null};
+  if(method==='turn/start'){const text=params.input[0].text;timer=setTimeout(()=>{if(closed)return;event({method:'turn/started',params:{threadId,turn:{id:turnId}}});if(text.includes('합성 중단 검증'))return;const failed=text.includes('합성 실패 검증');if(!params.outputSchema)event({method:'item/completed',params:{threadId,turnId,item:{id:'command',type:'commandExecution',exitCode:failed?1:0}}});const second=text.includes('\"peerResponse\":\"not_applicable\"');const answer=params.outputSchema?JSON.stringify({position:second?'needs_changes':'no_blocker_found',peerResponse:second?'disagrees':'not_applicable',findings:[{line:1,note:second?'합성 반례: 추가 기준을 확인해 주세요.':'합성 검토: 문서의 두 역할 제한을 확인했습니다.'}]}):'합성 검증 답변 · 실제 모델 호출 없음';event({method:'item/completed',params:{threadId,turnId,item:{id:'answer',type:'agentMessage',text:answer}}});event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:failed?'failed':'completed'}}});},200);return {turn:{id:turnId}};}
+  if(method==='turn/interrupt')timer=setTimeout(()=>{if(!closed)event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:'interrupted'}}});},200);
+  return {};
+ },async close(){closed=true;clearTimeout(timer);return true;}};
+};
+const runConfig={...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:process.cwd()}:p)};
+await mkdir('output/meeting',{recursive:true});await writeFile('output/meeting/ui-fixture.md','Two sequential review roles; returned speech is not task completion.\n');
+const execution=new ExecutionManager(store,runConfig,{enabled:true,meetingsEnabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:process.cwd()}]},()=>{},fakeDriver);
+const meetings=new MeetingManager(store,runConfig,execution);
 const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
-const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard});
+const editDirectory=createDirectoryEditor(store,config,()=>state.sessions,()=>{state.directory=store.directory();broadcast();});
+const history=new HistoryReader(store,config);
+const githubMock=githubFixture(),github=new GitHubObserver(config,()=>store.board(),githubMock);
+const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
  if(url.pathname==='/__mobile/scenario'){
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
-  if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  if(action?.startsWith('github-')){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(githubMock.scenario(action)));return;}
+  if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();githubMock.scenario('reset');state.directory=store.directory();}
+  else if(action==='history-seed'){
+   store.db.exec('DELETE FROM events');
+   for(let i=0;i<120;i++){const s={...state.sessions[i%2?0:2],historyLimited:true};const e=event(s,'EXCLUDED synthetic raw summary',i%3===0?'turn.returned':i%3===1?'tool.started':'tool.completed','same.ts');e.occurredAt=new Date(Date.now()-3600000-i*1000).toISOString();e.outcome=i%3===2?'failed':undefined;store.append(e,s);}
+  }
+  else if(action==='hook-permission'||action==='hook-ended'){
+   const s=state.sessions.find(s=>s.id===ids.rabbit)!,permission=action==='hook-permission';
+   state.events.push({...event(s,permission?'권한 요청 hook 관측 · 승인·실행 여부 미확인':'세션 종료 hook 관측 · 업무 완료와 별도',permission?'permission.requested':'session.ended'),activity:'neutral',detail:undefined,outcome:undefined,evidence:{source:'hook',file:'synthetic-hook.json',lineOffset:0,historical:false}});
+   state.observer.hooks={status:'watching',accepted:(state.observer.hooks?.accepted||0)+1,rejected:0,pending:0};
+  }
+  else if(action==='hook-error')state.observer.hooks={status:'error',accepted:2,rejected:1,pending:1,error:'Hooks 수신함 확인 실패 · 기존 JSONL 관찰은 계속됩니다.'};
+  else if(action==='directory-reset'){store.saveDirectory({generation:randomUUID(),revision:0,employees:[],links:[],notes:[]});state.directory=store.directory();}
+  else if(action==='memory-seed'){store.saveDirectory(memoryFixture(Date.now(),randomUUID()));state.directory=store.directory();}
+  else if(action==='staff-new-session'){if(!state.sessions.some(s=>s.id==='mobile-new-link'))state.sessions.push(session('mobile-new-link','새 검증 세션','reading'));}
+  else if(action?.startsWith('usage-')){
+   const s=state.sessions[0],now=Date.now(),at=new Date(now-(action==='usage-old'?600000:0)).toISOString();
+   const payload=action==='usage-missing'?{type:'token_count',info:null,rate_limits:null}:{type:'token_count',info:{total_token_usage:{input_tokens:1000,cached_input_tokens:800,output_tokens:200,total_tokens:1200}},rate_limits:{limit_id:'codex',primary:{used_percent:action==='usage-expired'?100:25,window_minutes:10080,resets_at:Math.floor(now/1000)+(action==='usage-expired'?-30:3600)},secondary:null}};
+   const e=normalize({timestamp:at,type:'event_msg',payload},{session:s,key:`usage-${++seq}`,file:'synthetic-usage.jsonl',offset:123,historical:false})!;
+   let updated=reduce(s,e);
+   if(action==='usage-error'||action==='usage-resumed'){
+    const error=normalize({timestamp:stamp(),type:'event_msg',payload:{type:'error',codex_error_info:'usage_limit_exceeded',turn_id:'fixture-turn'}},{session:s,key:`quota-${++seq}`,file:'synthetic-usage.jsonl',offset:456,historical:false})!;
+    updated=reduce({...updated,turnId:action==='usage-resumed'?'later-turn':'fixture-turn',lastEventAt:at},error);
+   }
+   state.sessions[0]=updated;
+  }
+  else if(action==='meeting-seed'){store.saveBoard({tasks:[{id:'meeting-task',projectId:'mobile-fixture',title:'합성 문서 자동 검토',artifact:{id:'fixture-artifact',name:'검토 문서',version:'v1'},dependsOn:[],stage:'research',state:'pending',acceptanceCriteria:['검토와 카드 완료를 구분한다.'],completionNote:'',studioSeat:'document',updatedAt:stamp(),source:'manual',revision:1}],collaborations:[],revision:1});state.board=store.board();}
+  else if(action==='execution-seed'){store.saveBoard({tasks:['합성 실행 결과 확인','합성 중단 검증','합성 실패 검증'].map((title,i)=>({id:'run-task-'+i,projectId:'mobile-fixture',title,dependsOn:[],stage:'research' as const,state:'pending' as const,acceptanceCriteria:['합성 실행 결과를 구분한다.'],completionNote:'',studioSeat:'document' as const,updatedAt:stamp(),source:'manual' as const,revision:1})),collaborations:[],revision:1});state.board=store.board();}
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
   else if(action==='attention-input'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='input';s.activeTools={ask:'input'};s.lastEventAt=stamp();state.events.push(event(s,'합성 입력 요청','tool.started'));}
@@ -58,5 +116,5 @@ const server=http.createServer(async(req,res)=>{
 });
 await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
 console.log(`Isolated real HTTP/SSE mobile fixture: http://127.0.0.1:${port}`);
-const stop=()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();};
+const stop=()=>{void meetings.stop().finally(()=>execution.stop()).then(()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();});};
 process.on('SIGINT',stop);process.on('SIGTERM',stop);

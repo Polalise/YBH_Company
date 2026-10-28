@@ -55,3 +55,6 @@ Store 실행 별칭은 짧게 실행되는 런처 PID를 반환할 수 있으므
 ## 검증
 
 `node --test scripts/remote-gateway.test.mjs`는 격리된 가짜 upstream/중계 서버로 Host·쓰기 차단, 캐시 재검증·변경 감지, 연속 압축 flush와 사전 재사용, SSE 주기·upstream 실패 처리를 검증한다. 운영 DB를 변경하지 않는다. 기존 `yarn test` 241개와 `yarn build`도 통과했다. 실제 Android LTE/5G 및 다른 Google 계정 로그인은 별도 미검증이다.
+
+
+자동 검토 회의와 소유 실행의 로컬 원문·응답은 원격 관찰 범위에서 제외한다. 중계기는 `/api/meetings`와 `/api/execution`을 GET/HEAD에도 403으로 차단하며 upstream에 전달하지 않는다. [회의 계약](design/REVIEW_MEETINGS.md)을 참고한다.

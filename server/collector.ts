@@ -12,6 +12,7 @@ import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
+import {HookInbox} from './hooks.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
@@ -20,6 +21,7 @@ const canonicalTime=(value:unknown)=>{if(typeof value!=='string')return;const at
 // Unknown metadata has a display hint, not an observed activity clock. A real
 // event may predate file mtime or an incorrect creation-time hint.
 const metadataOnly=(s:Session)=>s.phase==='unknown'&&!s.turnId&&!s.turnStartedAt&&s.lastOutcome===undefined&&!s.stage&&!Object.keys(s.activeTools).length&&(!s.projectionRecovery||s.projectionRecovery.source===METADATA_RECOVERY);
+const changesActivity=(e:Observation)=>!['agent.progress','usage.observed','quota.exceeded'].includes(e.kind);
 const isWorkSession=(id:string)=>id.startsWith('work:');
 export const RECORD_FAILURE_LIMIT=5;
 // Log failure categories and positions, never record bodies or exception messages that may contain them.
@@ -33,6 +35,7 @@ export class Collector {
   observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;header:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
+  private hooks:HookInbox;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
   private discoveryError?:string;private retryError?:string;
   // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
@@ -48,7 +51,8 @@ export class Collector {
   private metadataRecoveryLogged=false;
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
-  constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
+  constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude'),hookInbox=process.env.OFFICE_HOOK_INBOX){
+    this.hooks=new HookInbox(hookInbox);
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
     // Optional legacy maintenance must not prevent observation. An unfinished step stays unmarked for next start.
@@ -111,7 +115,7 @@ export class Collector {
           // waited for a storage retry. Rebase on that state instead of regressing it.
           if(live!==replay.published){
             const changed=live.activeTools!==replay.published.activeTools||live.phase!==replay.published.phase||live.lastEventAt!==replay.published.lastEventAt;
-            replay.state=changed?live:{...replay.state,projectId:live.projectId,checkout:live.checkout,provider:live.provider};if(changed)replay.hasActivity=true;replay.published=live;
+            replay.state=changed?live:{...replay.state,projectId:live.projectId,checkout:live.checkout,provider:live.provider,usage:live.usage,quotaError:live.quotaError};if(changed)replay.hasActivity=true;replay.published=live;
           }
         }
         // Normalizing and reducing are deterministic: a record they reject would fail on every retry, so it is a parse error and is skipped.
@@ -120,7 +124,7 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
-        if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>e.kind!=='agent.progress')){
+        if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
           // consumed. Resumed files must all rebuild cached duplicate evidence.
           const marked={...live,projectionRecovery:{source:METADATA_RECOVERY,untilOffset:0,untilAt:live.lastEventAt}};
@@ -133,13 +137,13 @@ export class Collector {
         if(performance.now()-eventSliceAt>=12){await yieldToIO();this.notify();eventSliceAt=performance.now();}
         if(replay?.keys.has(event.key))continue;
         // Progress text never advances a transient replay clock or work state.
-        const current=replay&&event.kind!=='agent.progress'?replay.state:this.sessions.get(id)!;
+        const current=replay&&changesActivity(event)?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
-        const activityClock=event.kind!=='agent.progress'&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
+        const activityClock=changesActivity(event)&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
         let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){if(event.kind!=='agent.progress'){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
+        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){replay.state={...replay.state,usage:next.usage,quotaError:next.quotaError};if(changesActivity(event)){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
           if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
           const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
@@ -163,7 +167,7 @@ export class Collector {
         // session's other sources. Its replays still obey the current clock.
         const previous=s.projectionRecovery?.source===sourceKey?s.projectionRecovery:undefined;
         const recovery={source:sourceKey,untilOffset:Math.max(previous?.untilOffset||0,this.tailers.get(source.file)!.offset),untilAt:previous?.untilAt||s.lastEventAt};
-        const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery};this.store.save(next);this.sessions.set(id,next);
+        const next=shared?s:{...s,phase:'unknown' as const,activeTools:{},activity:'neutral' as const,summary:'기록 파일 교체 · 상태 재확인',stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,projectionRecovery:recovery,usage:undefined,quotaError:undefined};this.store.save(next);this.sessions.set(id,next);
         // An empty, incomplete or malformed header cannot authorize more work
         // for the previous owner. Keep recovery durable, then rediscover it.
         if(unconfirmed)throw new SourceRoutingChanged();
@@ -224,11 +228,16 @@ export class Collector {
         }
         if(!failed)this.metadataRecoveryLogged=false;
       }
+      await this.hooks.poll(packet=>{
+        for(const [file,owner]of this.sourceOwners){const [id]=JSON.parse(owner) as [string,string],session=this.sessions.get(id);
+          if(session&&this.selected.has(id)&&this.config.projects.some(p=>p.enabled&&p.id===session.projectId)&&HookInbox.matches(packet,session,file))return session;
+        }
+      },(event,session)=>{this.store.append(event,session);});
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
     }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.notify(true);}}
   async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
   // Resolves once any in-flight poll is done, so the caller can close the store safely.
   async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
-  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {board,workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer}};}
+  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {board,directory:this.store.directory(),workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer,hooks:{...this.hooks.state}}};}
 }

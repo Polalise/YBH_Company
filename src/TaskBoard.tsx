@@ -1,4 +1,7 @@
+import {MeetingPanel} from './MeetingPanel.tsx';
+import {ExecutionPanel} from './ExecutionPanel.tsx';
 import { useState } from 'react';
+import {PullRequestStatus} from './PullRequestStatus.tsx';
 import type { FormEvent } from 'react';
 import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
@@ -43,7 +46,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
   async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=new FormData(event.currentTarget),value=(key:string)=>String(form.get(key)||'').trim();
     if(editConflict){setError('다른 창에서 이 작업을 변경하거나 삭제했습니다. 입력은 유지됩니다. 최신 내용을 확인해 주세요.');return;}
     const artifactId=value('artifactId'),artifactName=value('artifactName'),artifactVersion=value('artifactVersion');
-    if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined})){setEditor(null);setCreating(false);}}
+    if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),pullRequestUrl:value('pullRequestUrl'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined})){setEditor(null);setCreating(false);}}
   async function saveLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const element=event.currentTarget,form=new FormData(element),value=(key:string)=>String(form.get(key)||'');
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
@@ -63,12 +66,12 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <label>스튜디오 좌석<select name="studioSeat" defaultValue={editing?.studioSeat||'document'}>{Object.entries(studioSeatLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
         <label className="wide-field">완료 기준 <small>한 줄에 하나씩</small><textarea name="acceptanceCriteria" maxLength={10000} rows={3} defaultValue={editing?.acceptanceCriteria.join('\n')}/></label>
         <label className="wide-field">완료 근거 · 차단 사유<textarea name="completionNote" maxLength={3000} rows={2} defaultValue={editing?.completionNote}/></label>
-        <label>산출물 ID<input name="artifactId" maxLength={300} defaultValue={editing?.artifact?.id}/></label><label>산출물 이름<input name="artifactName" maxLength={300} defaultValue={editing?.artifact?.name}/></label><label>산출물 버전<input name="artifactVersion" maxLength={300} placeholder="commit 또는 문서 버전" defaultValue={editing?.artifact?.version}/></label></div>
+        <label className="wide-field">GitHub PR URL <small>등록 프로젝트의 origin 저장소만 연결</small><input type="url" name="pullRequestUrl" maxLength={500} placeholder="https://github.com/owner/repo/pull/123" defaultValue={editing?.pullRequestUrl}/></label><label>산출물 ID<input name="artifactId" maxLength={300} defaultValue={editing?.artifact?.id}/></label><label>산출물 이름<input name="artifactName" maxLength={300} defaultValue={editing?.artifact?.name}/></label><label>산출물 버전<input name="artifactVersion" maxLength={300} placeholder="commit 또는 문서 버전" defaultValue={editing?.artifact?.version}/></label></div>
         <fieldset className="dependencies"><legend>선행 작업</legend>{peers.length?peers.map(t=><label key={t.id}><input type="checkbox" name="dependsOn" value={t.id} defaultChecked={editing?.dependsOn.includes(t.id)}/>{t.title} · {taskStateLabels[t.state]}</label>):<p>같은 프로젝트의 다른 작업이 없습니다.</p>}</fieldset>
         <p className="board-caption">현재 위치 지정은 ‘진행 지정’ 또는 ‘차단’ 작업에만 적용됩니다. 예정·완료로 바꾸거나 담당을 해제하면 수동 지정도 해제됩니다.</p>
         <div className="form-actions"><button className="board-button" type="submit" disabled={editConflict}>{busy?'저장 중…':'작업 저장'}</button><button className="board-link" type="button" onClick={()=>{setCreating(false);setEditor(null);}}>취소</button></div>
       </fieldset></form>}
-    <div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId),waiting=task.dependsOn.map(id=>board.tasks.find(t=>t.id===id)).filter(t=>t?.state!=='completed');return <article key={task.id} className="task-row">
+    <MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId),waiting=task.dependsOn.map(id=>board.tasks.find(t=>t.id===id)).filter(t=>t?.state!=='completed');return <article key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
       <div className="task-title"><h3>{task.title}</h3><span className="state-pill">{taskStateLabels[task.state]} · 수동</span></div>
       <p className="task-meta">{projects.find(p=>p.id===task.projectId)?.name} · {stageLabels[task.stage]}{task.stage==='production'?` · ${studioSeatLabels[task.studioSeat]}`:''}</p>
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
@@ -77,6 +80,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
       {!!waiting.length&&<p className="waiting-note">선행 대기: {waiting.map(t=>t?.title||'연결 미확인').join(', ')}</p>}
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
+      {task.pullRequestUrl&&<PullRequestStatus key={`${task.id}:${task.pullRequestUrl}`} taskId={task.id} url={task.pullRequestUrl}/>}
       <div className="task-actions"><time dateTime={task.updatedAt}>수동 지정 {new Date(task.updatedAt).toLocaleString('ko-KR')}</time><button className="board-link" onClick={()=>{setEditor(task);setCreating(false);setError('');}}>수정</button><button className="board-link" disabled={busy} onClick={()=>{if(window.confirm(TASK_DELETE_CONFIRM))void mutate('task.delete',{id:task.id});}}>삭제</button></div>
     </article>;})}{!tasks.length&&<p className="board-empty">작업 카드를 추가하면 담당·단계·완료 기준을 함께 볼 수 있습니다. 도구 호출에서 임의의 하위 작업을 만들지 않습니다.</p>}</div>
     <section className="studio-summary" aria-labelledby={`${idPrefix}studio-title`}><h2 id={`${idPrefix}studio-title`}>제작 스튜디오</h2><p className="board-caption">카드에서 지정한 산출물 제작 좌석입니다. Work 대화 제목이나 목록 갱신으로 작업을 추측하지 않습니다.</p><dl>{Object.entries(studioSeatLabels).map(([seat,label])=>{const assigned=tasks.filter(t=>t.stage==='production'&&t.studioSeat===seat&&['active','blocked'].includes(t.state));return <div key={seat}><dt>{label}</dt><dd>{assigned.length?assigned.map(t=>`${t.title} · 수동 지정${t.ownerSessionId?'':' · 미배정'}`).join(', '):'지정된 작업 없음'}</dd></div>;})}</dl></section>

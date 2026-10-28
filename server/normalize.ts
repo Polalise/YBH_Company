@@ -2,6 +2,7 @@ import type { Activity, Observation, Session } from '../shared/contracts.ts';
 import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from './work-detail.ts';
 import { wrapperActivity } from './codex-wrapper.ts';
 import { progressText } from './progress.ts';
+import {usageSample} from './usage.ts';
 type Json=Record<string,any>;
 export function classify(name:string,command=''):Activity {
   // Tool names come from logs; bound them so the backtracking patterns below stay linear.
@@ -36,6 +37,9 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
   const observedAt=new Date().toISOString();const rawTime=Date.parse(r.timestamp);const occurredAt=Number.isFinite(rawTime)?new Date(rawTime).toISOString():observedAt;
   const base={key:context.key,sessionId:context.session.id,projectId:context.session.projectId,occurredAt,observedAt,turnId:typeof p.turn_id==='string'?p.turn_id:undefined,evidence:{source:'rollout' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
   if(r.type==='event_msg'){
+    // Metadata has its own clock. It must not revive work, animate actors or erase failures.
+    if(p.type==='token_count'&&Number.isFinite(rawTime))return {...base,kind:'usage.observed',activity:'neutral',summary:'제공자 사용량 기록',usage:usageSample(p,{occurredAt,observedAt,file:context.file,lineOffset:context.offset})};
+    if(p.type==='error'&&['UsageLimitExceeded','usage_limit_exceeded'].includes(p.codex_error_info)&&Number.isFinite(rawTime))return {...base,kind:'quota.exceeded',activity:'neutral',summary:'제공자가 보고한 사용 한도 오류 · 적용 범위 확인 필요',quotaError:{occurredAt,observedAt,file:context.file,lineOffset:context.offset,key:context.key,code:'usage_limit_exceeded',turnId:base.turnId}};
     if(p.type==='task_started')return {...base,kind:'turn.started',activity:'neutral',summary:'요청 처리 시작'};
     if(p.type==='task_complete')return {...base,kind:'turn.returned',activity:'neutral',summary:'응답 반환 · 업무 검증 여부는 별도'};
     if(p.type==='turn_aborted')return {...base,kind:'turn.interrupted',activity:'neutral',summary:'턴 중단 기록'};
@@ -66,8 +70,10 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
   }
 }
 export function reduce(session:Session,event:Observation):Session {
+  if(event.kind==='usage.observed')return event.usage&&(!session.usage||event.occurredAt>session.usage.occurredAt||event.occurredAt===session.usage.occurredAt&&event.usage.file===session.usage.file&&event.usage.lineOffset>session.usage.lineOffset)?{...session,usage:event.usage}:session;
+  if(event.kind==='quota.exceeded')return event.quotaError&&(!session.quotaError||event.occurredAt>session.quotaError.occurredAt)?{...session,quotaError:event.quotaError}:session;
   // Display content never starts work or refreshes the activity/animation clock.
-  if(event.kind==='agent.progress')return session;
+  if(event.kind==='agent.progress'||event.kind==='permission.requested'||event.kind==='session.ended')return session;
   if(Date.parse(event.occurredAt)<Date.parse(session.lastEventAt))return session;
   // A late result or termination from another turn cannot resolve known active work.
   // A start boundary or pending tools confirms that identity; an unlinked wrapper

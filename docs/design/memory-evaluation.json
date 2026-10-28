@@ -1,0 +1,109 @@
+{
+  "date": "2026-10-28T17:27:47.767Z",
+  "method": "NFKC literal AND search, controlled review templates",
+  "fixtureCases": [
+    {
+      "query": "배포 검증",
+      "expected": [
+        "deploy-current"
+      ],
+      "actual": [
+        "deploy-current"
+      ],
+      "passed": true
+    },
+    {
+      "query": "api",
+      "expected": [
+        "api-common"
+      ],
+      "actual": [
+        "api-common"
+      ],
+      "passed": true
+    },
+    {
+      "query": "ADR-42",
+      "expected": [
+        "source-only"
+      ],
+      "actual": [
+        "source-only"
+      ],
+      "passed": true
+    },
+    {
+      "query": "배포 검증",
+      "expected": [
+        "deploy-current"
+      ],
+      "actual": [
+        "deploy-current"
+      ],
+      "passed": true
+    },
+    {
+      "query": "서버 포트",
+      "expected": [
+        "deploy-current"
+      ],
+      "actual": [
+        "deploy-current"
+      ],
+      "passed": true
+    },
+    {
+      "query": "배포",
+      "expected": [
+        "deploy-other-project"
+      ],
+      "actual": [
+        "deploy-other-project"
+      ],
+      "passed": true
+    },
+    {
+      "query": "결정",
+      "expected": [
+        "employee-two-note"
+      ],
+      "actual": [
+        "employee-two-note"
+      ],
+      "passed": true
+    },
+    {
+      "query": "api",
+      "expected": [
+        "api-common"
+      ],
+      "actual": [
+        "api-common"
+      ],
+      "passed": true
+    },
+    {
+      "query": ".*",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "benchmark": {
+    "notes": 200,
+    "bytes": 392051,
+    "iterations": 120,
+    "p50Ms": 3.1254000000000133,
+    "p95Ms": 4.3322,
+    "node": "v24.16.0",
+    "platform": "win32"
+  },
+  "modelCalls": 0,
+  "vectorIndex": false,
+  "limits": [
+    "Synthetic exact-match fixtures, not semantic search quality",
+    "No local-model latency/RAM/VRAM or real-user retrieval evaluation"
+  ]
+}

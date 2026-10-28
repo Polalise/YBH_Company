@@ -1,0 +1,11 @@
+import {performance} from 'node:perf_hooks';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {memoryFixture} from './memory-fixture.ts';
+import {searchMemory,type MemoryScope} from '../shared/memory.ts';
+const now=Date.parse('2026-10-29T00:00:00Z'),d=memoryFixture(now),base:MemoryScope={projectId:'mobile-fixture',employeeId:'all',query:'',includeOld:true};
+const cases=[{query:'배포 검증',ids:['deploy-current']},{query:'api',ids:['api-common']},{query:'ADR-42',ids:['source-only']},{query:'배포 검증'.normalize('NFD'),ids:['deploy-current']},{query:'서버 포트',includeOld:false,ids:['deploy-current']},{query:'배포',projectId:'other',ids:['deploy-other-project']},{query:'결정',employeeId:'employee-two',ids:['employee-two-note']},{query:'api',employeeId:'common',ids:['api-common']},{query:'.*',ids:[]}];
+const accuracy=cases.map(({ids,...scope})=>{const actual=searchMemory(d,{...base,...scope},now).hits.map(h=>h.note.id);return {query:scope.query,expected:ids,actual,passed:JSON.stringify(actual)===JSON.stringify(ids)};});
+const large=memoryFixture(now);large.notes=Array.from({length:200},(_,i)=>({...large.notes[0],id:'note-'+i,text:'프로젝트 배포 검증 자료를 직접 확인한다. '.repeat(30)}));const bytes=Buffer.byteLength(JSON.stringify(large));if(bytes>512*1024)throw Error('Fixture exceeds actual directory limit');
+const timings:number[]=[];for(let i=0;i<120;i++){const start=performance.now();searchMemory(large,{...base,query:'프로젝트 배포 검증 자료'},now);timings.push(performance.now()-start);}timings.sort((a,b)=>a-b);
+const proof={date:new Date().toISOString(),method:'NFKC literal AND search, controlled review templates',fixtureCases:accuracy,passed:accuracy.filter(c=>c.passed).length,total:accuracy.length,benchmark:{notes:200,bytes,iterations:120,p50Ms:timings[60],p95Ms:timings[114],node:process.version,platform:process.platform},modelCalls:0,vectorIndex:false,limits:['Synthetic exact-match fixtures, not semantic search quality','No local-model latency/RAM/VRAM or real-user retrieval evaluation']};
+await mkdir('output/memory',{recursive:true});await writeFile('output/memory/evaluation.json',JSON.stringify(proof,null,2));console.log(JSON.stringify(proof));if(proof.passed!==proof.total)process.exitCode=1;

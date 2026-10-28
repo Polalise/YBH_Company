@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-29",
+  "issue": 134,
+  "unitTests": {"command": "yarn test", "passed": 272, "failed": 0},
+  "remoteTests": {"command": "yarn test:remote", "passed": 6, "failed": 0},
+  "build": {"command": "yarn build", "typecheckAndVite": "passed"},
+  "browser": {
+    "script": "scripts/verify-staff.js",
+    "fixture": "scripts/mobile-runtime-probe.ts",
+    "port": 4360,
+    "database": ":memory:",
+    "desktop": {"width": 1360, "height": 950},
+    "mobile": {"width": 390, "height": 844, "hasTouch": true},
+    "landscape": {"width": 740, "height": 390, "hasTouch": true},
+    "sharedProfileAndAppearance": true,
+    "deviceAppearanceRestoredAfterUnlink": true,
+    "sameNamesRemainDistinct": true,
+    "newSessionNotAutomaticallyLinked": true,
+    "wrongReassignmentRefused": true,
+    "noteEditAndDeleteShared": true,
+    "conflictPreservesInput": true,
+    "notesRenderAsPlainText": true,
+    "httpsMappedOriginReadOnly": true,
+    "ambiguousSavedResponseDoesNotDuplicate": true,
+    "observedSessionUnchanged": true,
+    "horizontalOverflow": false,
+    "pageErrors": []
+  },
+  "storage": {"restartPersistence": true, "separateConnectionConflict": true, "lockedLegacyStartupAndRetry": true},
+  "productionChanged": false,
+  "limits": ["Synthetic browser contexts, not a physical phone or ngrok authentication test", "Work session links excluded", "No operational deployment"]
+}

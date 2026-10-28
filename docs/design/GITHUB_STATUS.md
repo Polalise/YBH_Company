@@ -1,0 +1,69 @@
+# 작업 카드의 GitHub PR 검사와 리뷰 관측
+
+2026-10-28 · #127 · 도입 우선순위 2
+
+작업 카드에 명시적으로 연결한 GitHub PR의 head SHA·검사·리뷰·머지 여부를 읽는다. 외부 관측 결과는 수동 완료 기록·산출물 버전·세션 활동과 독립적이며 자동 댓글·승인·머지·실행을 수행하지 않는다.
+
+## 사용 방법
+
+1. 작업 추가·수정에서 **GitHub PR URL**을 입력한다. `https://github.com/owner/repo/pull/번호` 형식을 지원하며 쿼리와 fragment는 제거한다. 비우고 저장하면 연결을 해제한다.
+2. 서버는 해당 프로젝트의 등록된 root에서 `origin`을 읽고 PR의 대상 저장소와 대조한다. fork PR도 대상 저장소가 등록 origin과 같으면 연결할 수 있다. 브랜치명·제목·세션 이름으로 PR을 자동 연결하지 않는다.
+3. 카드의 **GitHub 상태 새로고침**으로 조회한다. 아직 조회하지 않은 카드는 결과를 만들어 표시하지 않는다. 필요하면 **화면이 보일 때 60초마다 조회**를 켠다. 선택은 현재 화면에서 유지하며 기본 꺼짐이다.
+4. **검사별 결론과 검증 SHA**에서 head와 가상 merge commit의 검사·원문 링크를 구분해 확인한다. 리뷰의 GitHub 판정과 현재/이전 커밋의 개별 승인 기록을 함께 본다.
+
+GitHub 연결 URL만 보드에 저장한다. 조회 결과는 서버 메모리 캐시에 보관하며 서버 재시작 후에는 다시 읽어야 한다. 조회·새 커밋·검사 통과·리뷰 승인·머지로 수동 작업 상태나 완료 근거를 덮어쓰지 않는다. 배포는 항상 **연동 없음 · 머지와 별도**로 표시한다.
+
+## 서버 인증과 접근 범위
+
+서버의 기존 GitHub CLI(`gh`) 인증을 사용한다. 서버는 `gh api graphql --hostname github.com --input -`로 고정된 읽기 query만 실행하고 owner/repository/PR 번호를 JSON 변수로 보낸다. 토큰을 출력·복사하거나 브라우저에 전달하지 않는다. 기존 자격 증명 자체의 권한을 변경하지 않는다.
+
+현재 지원 범위는 GitHub.com이다. GitHub Enterprise·GitLab, 새 로그인 UI, 인증 토큰 발급·공유, 웹훅과 자동 PR 검색은 포함하지 않는다. CLI 미설치·인증/권한 부족·조회 시간 초과·API 제한은 정제한 오류로 표시하고 원문 CLI stderr나 GraphQL 오류 본문을 반환하지 않는다.
+
+등록 프로젝트의 origin이 확인되지 않거나 대상 저장소가 다르면 연결 저장을 거절한다. 이미 연결한 뒤 origin이 바뀌어도 조회 때 다시 대조하고 해당 연결의 캐시를 숨긴다. 다른 프로젝트·URL의 이전 결과를 대신 보여주지 않는다.
+
+## 관측 계약
+
+| 정보 | 표시 근거 | 미확인 처리 |
+| --- | --- | --- |
+| PR 상태 | `state`, `isDraft`, `merged`, `mergedAt`, `mergeCommit.oid` | 닫힘만으로 머지를 추정하지 않음 |
+| head/base | `headRefOid`, `baseRefOid`, 브랜치 이름 | 확인 시각 기준 SHA이며 현재 시점과 차이 날 수 있음 |
+| head 검사 | PR 마지막 commit의 rollup과 commit OID | PR head와 OID가 다르면 검사 미확인 |
+| 가상 merge 검사 | `potentialMergeCommit`과 부모 두 SHA | 현재 head와 base의 부모 관계가 확인되지 않으면 검사 미확인 |
+| 검사 결론 | CheckRun status/conclusion 또는 legacy StatusContext state | completed와 성공을 구분. skipped·neutral은 실행 통과로 합치지 않음 |
+| 리뷰 판정 | GitHub `reviewDecision` | null이면 필수 승인 충족을 추정하지 않음 |
+| 개별 리뷰 | 사용자별 최신 의견 리뷰와 대상 commit OID, 요청 수 | 현재 head 승인과 이전 커밋 승인을 구분. 재승인 시 최신 의견을 사용 |
+| 조회 시각 | 마지막 성공 시각과 마지막 시도 시각 | 오류 때 성공 시각을 새 시각으로 바꾸지 않음 |
+
+한 번의 조회에서 head 검사 최대 100개, 가상 merge 검사 최대 100개, 최신 의견 리뷰 최대 100개를 읽는다. 부분 응답·알 수 없는 상태·검증 SHA 관계 불명확은 전체 통과로 표시하지 않는다. 이는 수집한 검사 결과이며 필수 검사 전체의 충족이나 merge queue 통과를 증명하지 않는다. merge queue·실행 attempt별 로그·배포 상태는 후속 범위다.
+
+새 head를 확인하면 새 SHA와 그 조회의 검사 결과로 교체한다. 예전 성공 결과를 새 head의 성공으로 재사용하지 않는다. API 조회 실패 시 마지막 성공 결과가 있으면 **마지막 확인 결과 · 최신 상태 미확인**, 검사·리뷰에는 **이전 조회**를 붙인다. 조회 중에도 기존 결과는 이전 조회로 표시하며 성공 시각이 60초 이상 지났으면 오래된 결과로 표시한다.
+
+## 조회 간격과 HTTP 경계
+
+- 초기 연결만으로 원격 조회하지 않는다. 수동 조회 또는 자동 조회 선택으로 시작한다.
+- 정상 결과 캐시 60초, 같은 PR의 수동 강제 조회도 최소 10초 간격이다. 동시 같은 URL 조회는 하나로 합친다.
+- 전체 서버에서 새 query 시작 간격 최소 2초, 동시 query 최대 2개다. 한도에 걸린 요청은 이전 결과·대기 안내를 반환하며 무제한 큐에 쌓지 않는다. API 한도 오류는 최소 5분 기다린다. GitHub의 실제 제한이 더 길면 다음 조회도 계속 실패할 수 있다.
+- 캐시 최대 100개, CLI 출력 최대 1 MiB·시간 10초, origin 조회 최대 3초다. 서버는 상시 polling 작업을 만들지 않는다. 보이는 화면에서 선택한 PR만 60초 간격으로 요청한다.
+- `GET /api/github?taskId=<저장된 작업 ID>&refresh=1`은 연결된 작업만 조회한다. 임의 URL·저장소·명령을 받지 않는다. HEAD는 원격 query를 실행하지 않는다. 기존 Host·Origin·GET/HEAD 제한과 no-store 정책을 유지한다.
+- 보드 저장의 비동기 origin 검증 이후에도 기존 revision 검사를 수행한다. 조회 중 PR 연결이 바뀌거나 삭제되면 늦게 도착한 결과를 해당 작업의 새 결과로 반환하지 않는다.
+
+개인 휴대폰 중계기는 기존 GET 전달 경로를 사용한다. 연결 URL의 보드 저장은 기존 로컬 수동 쓰기 정책을 따르며 외부 중계기를 쓰기 가능하게 바꾸지 않는다.
+
+## 코드와 검증
+
+| 책임 | 코드 |
+| --- | --- |
+| URL·관측 타입 | [shared/github.ts](../../shared/github.ts) |
+| origin 대조·고정 query·정규화·캐시·예산 | [server/github.ts](../../server/github.ts) |
+| URL 보관·비동기 저장 검증·읽기 API | [board.ts](../../server/board.ts), [http.ts](../../server/http.ts), [index.ts](../../server/index.ts) |
+| 수동 카드와 별도 관측 UI | [TaskBoard.tsx](../../src/TaskBoard.tsx), [PullRequestStatus.tsx](../../src/PullRequestStatus.tsx) |
+| 회귀 사례 | [github.test.ts](../../tests/github.test.ts), [http.test.ts](../../tests/http.test.ts) |
+| 합성 GitHub 경계와 실제 앱 검증 | [github-fixture.ts](../../scripts/github-fixture.ts), [verify-github.js](../../scripts/verify-github.js) |
+
+브라우저 검증은 `OFFICE_PORT=4357`과 별도 `OFFICE_STATE_FILE`을 지정한 `scripts/mobile-runtime-probe.ts`의 메모리 DB를 사용한다. 해당 주소를 Playwright CLI로 연 뒤 `run-code --filename scripts/verify-github.js`를 실행하고 서버를 종료한다. 합성 GitHub query 경계·진행시킨 캐시 시계·제어한 화면 가시성/주기 콜백을 사용하므로 원격 CI를 실제 실행한 결과로 해석하지 않는다. 실제 GitHub 읽기는 기존 PR #124를 읽어 별도로 확인하며 외부 쓰기는 하지 않는다.
+
+[검증 결과](github-verification.json): 전체 테스트 **281개**(GitHub 판정·캐시 17개와 새 HTTP 경계 3개 포함), 타입 검사·Vite 빌드, 실제 빌드 앱의 데스크톱·휴대폰 세로·가로 기능 검사, 기존 보드 저장/목록 갱신 회귀 **10항목**을 통과했다. 보드 회귀 스크립트의 오래된 모바일 연결 문구 선택자는 현재 `연결됨`에 맞췄다. 실제 기존 PR #124의 머지 여부·head·검사 없음·리뷰 요청 수 0을 읽었으며 원격 쓰기는 하지 않았다.
+
+운영 서버·운영 DB·기존 카드의 PR 연결은 이 구현 작업에서 변경하지 않았다.
+
+공식 계약: [GitHub PR GraphQL 필드](https://docs.github.com/en/graphql/reference/pulls), [GitHub CLI API와 표준 입력](https://cli.github.com/manual/gh_api).
