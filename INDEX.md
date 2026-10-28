@@ -44,6 +44,7 @@
 
 | 작업·질문 | 먼저 읽을 범위 | 이어서 확인할 코드·테스트 | 추가로 읽을 조건 |
 | --- | --- | --- | --- |
+| 입력 요청·실패 사건 목록과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
 | 미도입 기능의 추천·우선순위 | [도입 제안](docs/미도입기능_우선순위_도입제안.md) §1~3 | 현재 기능은 `shared/contracts.ts`, `server/collector.ts`, `server/board.ts`, `src/App.tsx`와 대조 | Hooks·직원 프로필·한도·실행·AI 기억은 해당 §4~6만 추가. 제안을 구현 승인으로 쓰지 않음 |
 | 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |
 | 현재 되는 것·안 되는 것 | [README](README.md) `현재 범위`, `Claude Code 함께 관찰하기`, `Codex 로컬 작업과 Work 구분` | [구현 현황](docs/구현_검증이력_관찰한계.md)의 해당 기능 절 | 검증 근거가 필요하면 그 절에서 가리키는 `output/` 결과만 확인 |

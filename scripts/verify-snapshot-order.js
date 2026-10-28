@@ -22,7 +22,7 @@ async page=>{
    });
    const reset=await p.request.get(base+'/__mobile/scenario?name=reset').then(r=>r.json()),id=reset.ids.cat;
    await p.goto(base);let surface=p.locator(mobile?'.mobile-office':'.app');
-   const openMobile=async()=>{surface=p.locator('.mobile-office');await surface.locator('.mo-connection').filter({hasText:'관찰기 연결됨'}).waitFor();await surface.getByRole('combobox',{name:'프로젝트 선택'}).selectOption('mobile-fixture');await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();};
+   const openMobile=async()=>{surface=p.locator('.mobile-office');await surface.locator('.mo-connection').filter({hasText:'연결됨'}).waitFor();await surface.getByRole('combobox',{name:'프로젝트 선택'}).selectOption('mobile-fixture');await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();};
    if(mobile){await openMobile();await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'직원',exact:true}).click();await surface.locator(`.mo-employee[data-session-id="${id}"]`).click();await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();}
    else{await surface.locator('.connection.connected').waitFor();await surface.locator('.session-row').filter({hasText:'검증 고양이 · 자료 확인'}).click();}
    await p.route('**/api/snapshot',async route=>{

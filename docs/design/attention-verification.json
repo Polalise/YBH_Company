@@ -1,0 +1,133 @@
+{
+  "checkedOn": "2026-10-28",
+  "scope": "Isolated synthetic HTTP/SSE fixture, real built App, memory SQLite, port 4356",
+  "unitTests": {
+    "passed": 261,
+    "failed": 0,
+    "attentionCases": 13
+  },
+  "build": {
+    "typecheck": true,
+    "vite": true
+  },
+  "browser": {
+    "results": [
+      {
+        "mode": "desktop",
+        "selection": true,
+        "replayQuiet": true,
+        "confirmation": true,
+        "backgroundQuiet": true,
+        "connection": true,
+        "reloadQuiet": true
+      },
+      {
+        "mode": "mobile",
+        "selection": true,
+        "replayQuiet": true,
+        "confirmation": true,
+        "backgroundQuiet": true,
+        "connection": true,
+        "reloadQuiet": true
+      },
+      {
+        "mode": "denied",
+        "fallback": true
+      },
+      {
+        "mode": "unsupported",
+        "fallback": true
+      },
+      {
+        "mode": "blocked-storage",
+        "selection": true,
+        "replayQuiet": true,
+        "confirmation": true,
+        "backgroundQuiet": true,
+        "connection": true,
+        "reloadQuiet": true
+      },
+      {
+        "mode": "delivery-failure",
+        "selection": true,
+        "replayQuiet": true,
+        "confirmation": true,
+        "backgroundQuiet": true,
+        "connection": true,
+        "reloadQuiet": true
+      }
+    ],
+    "errors": []
+  },
+  "snapshotOrdering": {
+    "fixtureOnly": true,
+    "results": [
+      {
+        "name": "desktop-activity",
+        "heldSeq": 231,
+        "sseSeq": 232,
+        "oldGetRejected": true,
+        "selectionPreserved": true
+      },
+      {
+        "name": "mobile-activity",
+        "heldSeq": 239,
+        "sseSeq": 240,
+        "oldGetRejected": true,
+        "selectionPreserved": true
+      },
+      {
+        "name": "same-seq-error",
+        "heldSeq": 247,
+        "sseSeq": 247,
+        "oldGetRejected": true,
+        "selectionPreserved": true
+      },
+      {
+        "name": "work-only-update",
+        "heldSeq": 254,
+        "sseSeq": 254,
+        "oldGetRejected": true,
+        "selectionPreserved": true
+      },
+      {
+        "name": "projection-only-update",
+        "heldSeq": 261,
+        "sseSeq": 261,
+        "oldGetRejected": true,
+        "selectionPreserved": true
+      },
+      {
+        "name": "normal-get",
+        "normalGetApplied": true
+      },
+      {
+        "name": "reverse-get",
+        "newerRequestWins": true,
+        "secondEditor409DraftPreserved": true
+      },
+      {
+        "name": "reconnect-lower-seq",
+        "bootstrapSeq": 1,
+        "newSseSeq": 0,
+        "oldGetRejected": true,
+        "sources": {
+          "created": 2,
+          "active": 1
+        },
+        "scope": "Real replacement connection; lower counters injected at bootstrap GET and native EventSource dispatch boundary"
+      },
+      {
+        "name": "bootstrap-refresh-order",
+        "newerRefreshWinsOverBootstrap": true,
+        "oldConnectionGetRejected": true
+      }
+    ],
+    "errors": [],
+    "scope": "Real built App/manual POST/HTTP snapshot/SSE. Normal and reverse GET mute SSE to isolate HTTP request ordering; lower-seq payloads are injected at client ingress. No operating DB/collector/model."
+  },
+  "limits": [
+    "Notification, AudioContext and visibility use controlled browser test doubles; OS display and physical sound were not verified.",
+    "No production server or database was changed."
+  ]
+}

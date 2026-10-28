@@ -20,6 +20,8 @@ Independent application at F:/DevSpace/YBH_Company. Observe existing local Codex
 ## Capabilities and Constraints
 The first release observes activity, session relationships, evidence, and connection quality. No task dispatch, approval response, automatic worktree creation, or application-runtime instrumentation. Missing evidence remains unknown. App UI movement does not invoke a model. The approved space expansion adds local manual task cards, version-scoped handoff records, and studio seat assignments; these records never dispatch work or assert observed execution/attendance.
 
+The approved attention feature collects observed input requests, explicit tool failures, and local observer connection transitions. Acknowledgements and opt-in foreground notifications are browser-local and never answer, execute, or change session state. Initial/replayed history remains quiet.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
