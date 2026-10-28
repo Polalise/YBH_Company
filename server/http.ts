@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import type { Observation,Snapshot } from '../shared/contracts.ts';
+import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
-export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown};
+export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;validateBoard?:(input:unknown)=>Promise<void>;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
@@ -56,7 +57,7 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
   req.on('data',count);req.on('end',finish);req.on('error',finish);req.on('close',finish);req.resume();
 }
 
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard}:RequestHandlerOptions){
+export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,validateBoard,github}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
     const boardRequest=isBoardPath(req.url);
@@ -72,10 +73,15 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       const body=await readBody(req,BOARD_BODY_LIMIT);
       if(!body){rejectTooLarge(req,res);return;}
       try{let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
-        sendJson(res,200,editBoard(input));
+        await validateBoard?.(input);sendJson(res,200,editBoard(input));
       }catch(e){if(e instanceof BoardError){sendJson(res,e.status,{error:e.message});}else throw e;}return;
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
+    if(url.pathname==='/api/github'&&github){
+      if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
+      const taskId=url.searchParams.get('taskId');if(!taskId||taskId.length>300){sendJson(res,400,{error:'작업 ID를 확인해 주세요.'});return;}
+      try{sendJson(res,200,await github(taskId,url.searchParams.get('refresh')==='1'));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'GitHub 관측 결과를 읽지 못했습니다.'});}return;
+    }
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshot());res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
     if(url.pathname==='/api/events'){
       res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
