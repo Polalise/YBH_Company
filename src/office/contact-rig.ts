@@ -38,12 +38,16 @@ const fur:Record<Species,string>={cat:'#e6ac59',dog:'#c39160',bear:'#916647',rab
 export function contactPhase(time:number,animate:boolean){return animate?Math.sin(time/180):0;}
 // Only the wrist/forearm moves; pelvis, head, seat and feet never bob during
 // typing. The authored paw is covered by the cuff before painting the new paw.
-export function drawContact(ctx:CanvasRenderingContext2D,species:Species,hand:Point,contact:{target:Point;action:ContactAction},unit:number,time:number,animate:boolean){
+export function drawContact(ctx:CanvasRenderingContext2D,species:Species,hand:Point,contact:{target:Point;action:ContactAction},unit:number,time:number,animate:boolean,engagement=1){
  const phase=contactPhase(time,animate),{action}=contact,target={...contact.target};
  if(action==='type')target.y+=phase*unit*.012;
  if(action==='read')target.x+=phase*unit*.035;
  if(action==='draw'||action==='board'){target.x+=phase*unit*.045;target.y+=Math.cos(time/230)*(animate?unit*.02:0);}
- const tool=action==='draw'||action==='board',paw=action==='board'?{x:target.x-unit*.03,y:target.y+unit*.06}:tool?{x:target.x-unit*.08,y:target.y-unit*.12}:target;
+ const tool=action==='draw'||action==='board',operatingPaw=action==='board'?{x:target.x-unit*.03,y:target.y+unit*.06}:tool?{x:target.x-unit*.08,y:target.y-unit*.12}:target;
+ // Only the short wrist contact changes; the authored upper arm, torso and
+ // seated pelvis keep their original geometry. The pen translates with the paw.
+ const amount=Math.max(0,Math.min(1,engagement)),paw=amount===1?operatingPaw:{x:hand.x+(operatingPaw.x-hand.x)*amount,y:hand.y+(operatingPaw.y-hand.y)*amount};
+ const tip=amount===1?target:{x:target.x+paw.x-operatingPaw.x,y:target.y+paw.y-operatingPaw.y};
  const distance=Math.hypot(hand.x-paw.x,hand.y-paw.y)/unit;
  // A wrong registration must be visible to the audit, never hidden by a long arm.
  if(distance>.8)return{hand,target,distance,painted:false,action};
@@ -53,7 +57,7 @@ export function drawContact(ctx:CanvasRenderingContext2D,species:Species,hand:Po
  ctx.strokeStyle='#bba88e';ctx.lineWidth=unit*.125;ctx.stroke();
  const shade=ctx.createLinearGradient(hand.x,hand.y-unit*.06,paw.x,paw.y+unit*.06);shade.addColorStop(0,'#fff4df');shade.addColorStop(1,'#dfccb1');ctx.strokeStyle=shade;ctx.lineWidth=unit*.105;ctx.stroke();
  ctx.fillStyle=fur[species];ctx.beginPath();ctx.ellipse(paw.x,paw.y,unit*.065,unit*.045,-.45,0,Math.PI*2);ctx.fill();
- if(tool){ctx.strokeStyle=action==='draw'?'#465365':'#507d68';ctx.lineWidth=unit*.025;ctx.beginPath();ctx.moveTo(paw.x-unit*.035,paw.y-unit*.045);ctx.lineTo(target.x,target.y);ctx.stroke();}
- if(action==='draw'&&animate){ctx.strokeStyle='#609083';ctx.lineWidth=unit*.012;ctx.beginPath();ctx.moveTo(target.x-unit*.06,target.y+unit*.015);ctx.lineTo(target.x,target.y);ctx.stroke();}
- ctx.restore();return{hand:paw,target,distance:Math.hypot(paw.x-target.x,paw.y-target.y)/unit,painted:true,action};
+ if(tool){ctx.strokeStyle=action==='draw'?'#465365':'#507d68';ctx.lineWidth=unit*.025;ctx.beginPath();ctx.moveTo(paw.x-unit*.035,paw.y-unit*.045);ctx.lineTo(tip.x,tip.y);ctx.stroke();}
+ if(action==='draw'&&animate&&amount>.95){ctx.strokeStyle='#609083';ctx.lineWidth=unit*.012;ctx.beginPath();ctx.moveTo(target.x-unit*.06,target.y+unit*.015);ctx.lineTo(target.x,target.y);ctx.stroke();}
+ ctx.restore();return{hand:paw,target,distance:Math.hypot(paw.x-target.x,paw.y-target.y)/unit,painted:true,action,engagement:amount,tip:tool?tip:undefined};
 }

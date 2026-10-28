@@ -20,5 +20,7 @@ export function useMobileViewport(){
 export function useObservationClock(){
  const [now,setNow]=useState(Date.now);
  useEffect(()=>{const tick=()=>{if(!document.hidden)setNow(Date.now());};const timer=setInterval(tick,5000);document.addEventListener('visibilitychange',tick);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',tick);};},[]);
- return now;
+ // The timer requests periodic renders; a fresh SSE render must use its own
+ // wall clock rather than treating new records as future-dated for five seconds.
+ return Math.max(now,Date.now());
 }
