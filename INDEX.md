@@ -4,6 +4,8 @@
 
 사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
 
+프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. 5순위 수동 원문에 의존하며 모델 주입·자동 실행은 없다.
+
 에이전트 세션 가상 사무실의 외부 구현·공식 수집 경로를 비교할 때는 [광범위 웹 조사와 통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md) §1~4 → 공급자별 §5~6 → 현재 코드 대응·단계별 완료 조건 §11~12 순으로 확인한다. 2026-10-28에 선별한 공개 저장소 28개와 핵심 소스 6개의 고정 커밋을 포함하며, 외부 문서 확인과 실제 실행 검증·후속 제안을 구분한다.
 
 프로젝트를 만들며 참고한 외부 저장소·게시물·공식 문서·디자인·연구 자료는 [참조 저장소·자료 출처 목록](docs/참조저장소_자료_출처목록.md)에서 찾는다. 핵심 출처는 §1, 비교 저장소는 §2, 연결 계약은 §3, 시각/제작 자료는 §4~5, 후속 직원 연구는 §6을 읽는다. 조사 참고와 실제 코드·자산 도입은 구분한다.
@@ -13,6 +15,7 @@
 과거 활동 조회·인계는 [사용법과 조회 한계](docs/design/HISTORY_HANDOFF.md) → `shared/history.ts`·`server/history.ts` → `src/use-history-handoff.ts`·`src/HistoryHandoff.tsx` → `tests/history.test.ts`·`scripts/verify-history.js` 순서로 확인한다. 원본 전체 이력이나 업무 완료 자동 판정과 구분한다.
 
 선택적 Hooks 관찰은 [지원·등록·복구와 한계](docs/design/HOOK_OBSERVER.md) → `scripts/office-hook.mjs`·`server/hooks.ts` → `server/collector.ts`·`server/normalize.ts` → `tests/hooks.test.ts`·`scripts/verify-hooks.js` 순서로 확인한다. 기본 꺼짐이며 런타임 등록은 별도다.
+
 
 직원 프로필·수동 프로젝트 노트는 [저장·연결·충돌·검증 계약](docs/design/STAFF_PROFILES.md) → shared/directory.ts·server/directory.ts → src/use-directory.ts·src/StaffPanel.tsx → tests/directory.test.ts·scripts/verify-staff.js 순서로 확인한다. 서버 수동 기록과 원본 관측 상태·브라우저 외형 설정을 구분한다.
 

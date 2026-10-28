@@ -339,6 +339,10 @@ The inspector places a plain-text thought/progress section after identity. Disti
 
 A native disclosure inside the manual board separates explicit owned execution from observation and manual records. Use incumbent fonts, buttons and lines; reveal settings, the immutable task/worktree review, cost and read-access limits before the start action. Distinguish requesting cancellation, native interruption, process-only stop and unknown closure in text. Keep returned answers plain, bounded and opt-in; source IDs remain in technical disclosures. The mobile flow uses stacked full-width fields and 44px controls.
 
+### Project Memory Retrieval
+
+Extend StaffPanel with a native disclosure, explicit project selection, employee-ID classification, literal query and bounded source list. Keep provenance, modification time and old/unknown-time labels visible. Use inherited fields/buttons, mobile stacked controls and 44px checkbox labels. Review proposals use controlled templates and plain read-only JSON after a fresh directory version check; remove them when sources change. No confidence scores, autonomous motion or model narration.
+
 ### Evidence Inspector
 
 Show identity, last activity, time, observed version, source, and expandable identifiers. Timeline entries distinguish restored from newly received records and expose evidence positions. The history-limit note explains truncated history. Connection failure preserves the last view and offers retry; silence never becomes verified completion.

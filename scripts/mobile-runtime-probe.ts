@@ -1,4 +1,5 @@
 import {createDirectoryEditor} from '../server/directory.ts';
+import {memoryFixture} from './memory-fixture.ts';
 // Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
 import http from 'node:http';
 import path from 'node:path';
@@ -68,6 +69,7 @@ const server=http.createServer(async(req,res)=>{
   }
   else if(action==='hook-error')state.observer.hooks={status:'error',accepted:2,rejected:1,pending:1,error:'Hooks 수신함 확인 실패 · 기존 JSONL 관찰은 계속됩니다.'};
   else if(action==='directory-reset'){store.saveDirectory({generation:randomUUID(),revision:0,employees:[],links:[],notes:[]});state.directory=store.directory();}
+  else if(action==='memory-seed'){store.saveDirectory(memoryFixture(Date.now(),randomUUID()));state.directory=store.directory();}
   else if(action==='staff-new-session'){if(!state.sessions.some(s=>s.id==='mobile-new-link'))state.sessions.push(session('mobile-new-link','새 검증 세션','reading'));}
   else if(action?.startsWith('usage-')){
    const s=state.sessions[0],now=Date.now(),at=new Date(now-(action==='usage-old'?600000:0)).toISOString();

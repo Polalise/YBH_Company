@@ -30,6 +30,8 @@ The approved GitHub observation feature links explicit PR URLs to registered pro
 
 The user-authorized eighth priority adds a separate, opt-in Windows Codex executor: one explicit read-only run at a time in a registered linked worktree, with review before start, durable IDs, cancellation and restart quarantine. It owns only newly created threads, never controls observed sessions, and does not complete manual cards. Runtime read-only access is not restricted to the chosen folder; the review states this limit. It is disabled by default and uses no automatic retries or scheduling.
 
+The ninth-priority first stage retrieves manual project notes with explicit project/employee filters and source/version checks. Controlled review templates remain suggestions, not inferred truth or automatic actions. No model calls, vector store, automatic prompt context, or task dispatch is added. Changes and deletion revoke derived proposals.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
