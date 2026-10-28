@@ -12,6 +12,7 @@ import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
+import {HookInbox} from './hooks.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
@@ -33,6 +34,7 @@ export class Collector {
   observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;header:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
+  private hooks:HookInbox;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
   private discoveryError?:string;private retryError?:string;
   // Byte offset whose retry cause was already logged, per file, so a stuck line is logged once rather than on every poll.
@@ -48,7 +50,8 @@ export class Collector {
   private metadataRecoveryLogged=false;
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
-  constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude')){
+  constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude'),hookInbox=process.env.OFFICE_HOOK_INBOX){
+    this.hooks=new HookInbox(hookInbox);
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
     // Optional legacy maintenance must not prevent observation. An unfinished step stays unmarked for next start.
@@ -224,11 +227,16 @@ export class Collector {
         }
         if(!failed)this.metadataRecoveryLogged=false;
       }
+      await this.hooks.poll(packet=>{
+        for(const [file,owner]of this.sourceOwners){const [id]=JSON.parse(owner) as [string,string],session=this.sessions.get(id);
+          if(session&&this.selected.has(id)&&this.config.projects.some(p=>p.enabled&&p.id===session.projectId)&&HookInbox.matches(packet,session,file))return session;
+        }
+      },(event,session)=>{this.store.append(event,session);});
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();
     }catch{this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.notify(true);}}
   async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
   // Resolves once any in-flight poll is done, so the caller can close the store safely.
   async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
-  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {board,workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer}};}
+  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {board,workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer,hooks:{...this.hooks.state}}};}
 }

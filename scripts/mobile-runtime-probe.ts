@@ -32,6 +32,12 @@ const server=http.createServer(async(req,res)=>{
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();}
+  else if(action==='hook-permission'||action==='hook-ended'){
+   const s=state.sessions.find(s=>s.id===ids.rabbit)!,permission=action==='hook-permission';
+   state.events.push({...event(s,permission?'권한 요청 hook 관측 · 승인·실행 여부 미확인':'세션 종료 hook 관측 · 업무 완료와 별도',permission?'permission.requested':'session.ended'),activity:'neutral',detail:undefined,outcome:undefined,evidence:{source:'hook',file:'synthetic-hook.json',lineOffset:0,historical:false}});
+   state.observer.hooks={status:'watching',accepted:(state.observer.hooks?.accepted||0)+1,rejected:0,pending:0};
+  }
+  else if(action==='hook-error')state.observer.hooks={status:'error',accepted:2,rejected:1,pending:1,error:'Hooks 수신함 확인 실패 · 기존 JSONL 관찰은 계속됩니다.'};
   else if(action==='waiting'){state.sessions=state.sessions.filter(s=>s.projectId==='mobile-fixture');state.sessions=state.sessions.map((s,i)=>i<4?{...s,activity:'neutral' as const,stage:undefined,activeTools:{},phase:i===3?'returned' as const:'active' as const,lastOutcome:undefined,lastEventAt:stamp()}:s);state.sessions[3].phase='active';state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'위치 미확인 · 합성 검증'));}
   else if(action==='layout'){state.sessions=state.sessions.map((s,i)=>({...s,title:i%2?'짧은 이름':('긴 한국어 직원 이름과 경로를 표시하는 검증 '+i+' /src/mobile/example.tsx'),summary:i%2?'짧은 작업':'긴 한국어 작업 요약을 여러 줄로 표시합니다. '.repeat(5)}));state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary));state.observer.parseErrors=1;}
   else if(action==='attention-input'){const s=state.sessions.find(s=>s.id===ids.cat)!;s.activity='input';s.activeTools={ask:'input'};s.lastEventAt=stamp();state.events.push(event(s,'합성 입력 요청','tool.started'));}
