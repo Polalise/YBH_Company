@@ -66,4 +66,3 @@ test('selection is capped at 100 even when multiple history pages are loaded',t=
  const {store,reader}=fixture(t);for(let i=0;i<101;i++)store.append(event(i),session());let page=reader.read(params()),records=[...page.records];while(page.nextCursor){page=reader.read(new URLSearchParams({cursor:page.nextCursor}));records.push(...page.records);}
  const ids=records.map(e=>`${e.seq}:${e.key}`);assert.throws(()=>makeHandoff(page,records,ids,emptyHandoffNotes()));assert.equal(makeHandoff(page,records,ids.slice(0,100),emptyHandoffNotes()).selectedCount,100);
 });
-

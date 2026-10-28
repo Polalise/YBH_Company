@@ -33,4 +33,3 @@ async page=>{
  }
  assert(!errors.length,errors.join('\n'));return {passed:true,results,errors};
 }
-
