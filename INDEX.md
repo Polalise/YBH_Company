@@ -1,6 +1,12 @@
 # Agent 자료 Index
 
+개선 실행의 체크 상태·작업 메모는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)에 기록한다. 각 항목은 통합 대장의 ID·선행·완료 기준을 유지하며, 대장 재생성은 체크 상태를 덮어쓰지 않는다.
+
+지금까지의 개선 제안과 적용 순서는 [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)을 우선한다. 감사·18개 후보·73개 참고자료·통합 연구·기존 로드맵을 88개 적용 항목으로 중복 통합했으며, [JSON](docs/IMPROVEMENT_BACKLOG.json)에 원본 항목 대응·선행 조건·완료 기준을 보존한다. `node scripts/improvement-backlog.mjs --check`로 대응 누락·의존성·출처 변경·생성 문서를 검사한다. 과거 조사와 제한된 첫 구현을 보존하며 우선순위는 구현 승인과 구분한다.
+
 탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
+
+[본문·코드 대조 조사와 정리 계획](docs/DOCS_AUDIT_PLAN.md)은 main f2c15a8의852개 자료를 기준으로 오래된 설명·기능 간 경계·중복, Markdown83개별 갱신/보존 계획과 근거를 기록한다. 실제 본문 정리·Hooks 이력 보완은 후속 작업이다.
 
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
 
@@ -72,7 +78,7 @@
 | docs 전체 문서·첨부 조사·분류·정비 | [전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)의 범위·구분·적용 한계 → [문서 안내](docs/README.md) | `scripts/docs-register.mjs`, 대상 원문·관련 안내 | 파일·역할 변경 후 대장 재생성 및 `node scripts/docs-register.mjs --check`. 연구·제안을 현재 구현으로 승격하지 않음 |
 | 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 |
 | 입력 요청·실패 사건 목록과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
-| 미도입 기능의 추천·우선순위 | [도입 제안](docs/미도입기능_우선순위_도입제안.md) §1~3 | 현재 기능은 `shared/contracts.ts`, `server/collector.ts`, `server/board.ts`, `src/App.tsx`와 대조 | Hooks·직원 프로필·한도·실행·AI 기억은 해당 §4~6만 추가. 제안을 구현 승인으로 쓰지 않음 |
+| 미도입 기능의 추천·우선순위 | [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4와 선행 조건 | `docs/IMPROVEMENT_BACKLOG.json`, `scripts/improvement-backlog.mjs`, 현재 기능은 해당 계약·코드와 대조 | 과거 [10순위 제안](docs/미도입기능_우선순위_도입제안.md)은 첫 구현/당시 순위의 이력. source 대응을 확인하고 제안을 구현 승인으로 쓰지 않음 |
 | 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |
 | 현재 되는 것·안 되는 것 | [README](README.md) `현재 범위`, `Claude Code 함께 관찰하기`, `Codex 로컬 작업과 Work 구분` | [구현 현황](docs/구현_검증이력_관찰한계.md)의 해당 기능 절 | 검증 근거가 필요하면 그 절에서 가리키는 `output/` 결과만 확인 |
 | 제품 범위·새 기능 판단 | [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) `확정한 범위`~`후속 범위`, [PRODUCT](PRODUCT.md) `Capabilities and Constraints`, `Product Principles` | 해당 기능의 실제 코드 | Claude·휴대폰·실행형 제안은 계획의 해당 로드맵만 추가. 제안 자체를 구현 승인으로 쓰지 않음 |
