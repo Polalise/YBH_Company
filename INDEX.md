@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
+
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
 
 사용량·한도 근거 표시는 [지원 범위·검증](docs/design/USAGE_EVIDENCE.md) → shared/usage.ts·server/usage.ts → server/normalize.ts·collector.ts·store.ts → src/UsageDetails.tsx·usage-state.ts → tests/usage.test.ts·scripts/verify-usage.js 순서다. 계정·모델 범위 미확인으로 충전실 이동은 보류한다.
@@ -45,7 +47,7 @@
 
 시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](docs/design/layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
 
-확인일: 2026-10-21. 목적은 작업에 필요한 문서의 **절과 코드 경로를 선택**하는 것이다. 이 파일은 기존 문서의 본문·결정·구현 계약을 대체하지 않는다.
+이 인덱스의 목적은 작업에 필요한 문서의 **절과 코드 경로를 선택**하는 것이다. 이 파일은 기존 문서의 본문·결정·구현 계약을 대체하지 않는다. 개별 연구·검증의 시점은 각 원문을 따른다.
 
 `docs` 파일명은 내용 중심으로 정리했으며, 페르소나 보고서 2개와 공간 확장 보고서 3개는 각각 하나로 통합했다. 전체 자료와 통합 기준은 [문서 안내](docs/README.md)를 참조한다.
 
@@ -67,6 +69,7 @@
 
 | 작업·질문 | 먼저 읽을 범위 | 이어서 확인할 코드·테스트 | 추가로 읽을 조건 |
 | --- | --- | --- | --- |
+| docs 전체 문서·첨부 조사·분류·정비 | [전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)의 범위·구분·적용 한계 → [문서 안내](docs/README.md) | `scripts/docs-register.mjs`, 대상 원문·관련 안내 | 파일·역할 변경 후 대장 재생성 및 `node scripts/docs-register.mjs --check`. 연구·제안을 현재 구현으로 승격하지 않음 |
 | 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 |
 | 입력 요청·실패 사건 목록과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
 | 미도입 기능의 추천·우선순위 | [도입 제안](docs/미도입기능_우선순위_도입제안.md) §1~3 | 현재 기능은 `shared/contracts.ts`, `server/collector.ts`, `server/board.ts`, `src/App.tsx`와 대조 | Hooks·직원 프로필·한도·실행·AI 기억은 해당 §4~6만 추가. 제안을 구현 승인으로 쓰지 않음 |
@@ -185,6 +188,7 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 - 위 검색은 후보 위치를 고르는 용도다. 실제 판단 전에는 해당 절·함수의 조건과 예외까지 읽는다.
 - 외부 링크는 조사 당시 출처다. 현재 버전·가격·정책·호환성 판단이 필요할 때만 공식 원문을 새로 확인한다.
 - 새 문서·모듈 추가, 문서 제목·절 변경, 제안의 승인·구현 전환 시 해당 작업 행과 자료 역할을 함께 갱신한다.
+- docs 파일 추가·이동·삭제 또는 역할 변경 시 [관리 대장](docs/DOCUMENT_REGISTER.md)과 `scripts/docs-register.mjs`의 분류를 함께 갱신하고 `node scripts/docs-register.mjs --check`로 누락을 검사한다. 전체 파일 목록은 대장에 유지하고 이 인덱스에는 읽기 경로를 유지한다.
 - 파일명이나 섹션이 없으면 추측하지 말고 `rg --files`와 제목 검색으로 위치를 확인한다.
 - 인계 예: `작업: Work 표시 수정 / 읽음: README의 Work 구분, server/work.ts, tests/work.test.ts / 확인: 목록 메타데이터만 제공 / 미확인: 실제 실행 이벤트 / 확장 조건: 실행 이벤트 연결 요청 시 별도 계약 검토`.
 
