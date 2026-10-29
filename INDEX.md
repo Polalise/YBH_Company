@@ -2,6 +2,8 @@
 
 탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
 
+외부 참조에서 다음 기능을 고를 때는 [기능 도입 후보·적용 가능성](docs/FEATURE_ADOPTION_RESEARCH.md) §2~4 → [근거·URL 후보](docs/FEATURE_RESEARCH_SOURCES.json)를 따른다. 현재 첫 구현과 신규 확장을 구분하며, 18개 후보의 최소 범위·선행 조건·검증 게이트·보류 이유를 제공한다. 기능 구현 승인이 아니다.
+
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
 
 사용량·한도 근거 표시는 [지원 범위·검증](docs/design/USAGE_EVIDENCE.md) → shared/usage.ts·server/usage.ts → server/normalize.ts·collector.ts·store.ts → src/UsageDetails.tsx·usage-state.ts → tests/usage.test.ts·scripts/verify-usage.js 순서다. 계정·모델 범위 미확인으로 충전실 이동은 보류한다.
@@ -69,6 +71,7 @@
 
 | 작업·질문 | 먼저 읽을 범위 | 이어서 확인할 코드·테스트 | 추가로 읽을 조건 |
 | --- | --- | --- | --- |
+| 참조 저장소·공식 사이트 기반 후속 기능 조사 | [도입 후보·적용성](docs/FEATURE_ADOPTION_RESEARCH.md) §2~6 | [근거 목록](docs/FEATURE_RESEARCH_SOURCES.json), 현재 기능 코드·전용 계약 | 외부 README/명세·코드 확인·실행 검증을 구분. 적용 전 최신 main·설치버전·계정권한·필요성 평가 |
 | docs 전체 문서·첨부 조사·분류·정비 | [전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)의 범위·구분·적용 한계 → [문서 안내](docs/README.md) | `scripts/docs-register.mjs`, 대상 원문·관련 안내 | 파일·역할 변경 후 대장 재생성 및 `node scripts/docs-register.mjs --check`. 연구·제안을 현재 구현으로 승격하지 않음 |
 | 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 |
 | 입력 요청·실패 사건 목록과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |

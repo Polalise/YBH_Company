@@ -1,0 +1,2878 @@
+{
+  "baseline": "f2c15a8be76507e1a46115e0fcf85a022ccb10ba",
+  "checkedAt": "2026-10-29",
+  "method": {
+    "searchTool": "Exa",
+    "searchCalls": 6,
+    "requestedResults": 30,
+    "fullPageUrls": 27,
+    "githubFiles": 4,
+    "scope": "내부참조 URL 후보 전체에서 주제별 핵심1차자료를 선별. 모든 외부링크·103저장소를 전수 재검증한 결과는 아님. README·명세 설명과 코드확인·실행성공을 구분."
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "url": "https://github.com/pixel-agents-hq/pixel-agents",
+      "checkedAt": "2026-10-29",
+      "level": "README 및 파일 코드 확인",
+      "observation": "HookProvider·Hooks 우선/기록 보완·부모/하위 에이전트·레이아웃을 참고. 다른 공급자 지원은 로드맵과 구분.",
+      "executed": false
+    },
+    {
+      "id": "S02",
+      "url": "https://github.com/Kundara/AgentsOfficeTower/blob/master/docs/spec.md",
+      "checkedAt": "2026-10-29",
+      "level": "제품 명세 및 Codex 어댑터 확인",
+      "observation": "providerHealth/provenance·부모/자식·Needs You·Possible overlap. 관찰 세션과 소유 실행의 제어를 분리.",
+      "executed": false
+    },
+    {
+      "id": "S03",
+      "url": "https://github.com/BloopAI/vibe-kanban",
+      "checkedAt": "2026-10-29",
+      "level": "README 및 README blob 재확인",
+      "observation": "worktree·diff·preview·검토 UX 참고. README의 sunsetting 공지를 확인했으므로 신규 기반 의존성으로 추천하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S04",
+      "url": "https://github.com/openai/symphony/blob/main/SPEC.md",
+      "checkedAt": "2026-10-29",
+      "level": "설계 SPEC 확인",
+      "observation": "이슈 자격·단일 orchestrator 상태·격리 workspace·reconciliation을 참고. 자동 재시도/삭제 정책은 현재 앱에 그대로 이식하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S05",
+      "url": "https://github.com/paperclipai/paperclip",
+      "checkedAt": "2026-10-29",
+      "level": "README 확인",
+      "observation": "목표-이슈-담당자·atomic checkout·정책/검토/예산. 보고된 지출 기반 hard-stop은 진행중 비용/보고지연까지 정확히 차단하는 뜻이 아님.",
+      "executed": false
+    },
+    {
+      "id": "S06",
+      "url": "https://github.com/OrchestratorInc/agent-orchestrator",
+      "checkedAt": "2026-10-29",
+      "level": "README 확인",
+      "observation": "task마다 agent/branch/worktree와 CI·검토 흐름. 현재 관찰기 전체를 실행 오케스트레이터로 교체할 필요는 없음.",
+      "executed": false
+    },
+    {
+      "id": "S07",
+      "url": "https://github.com/basriayaz/pixel-office",
+      "checkedAt": "2026-10-29",
+      "level": "README 확인",
+      "observation": "편집 가능한 직원 Markdown 기억·needs-review gate·회의 후속 작업을 보드에 남기는 흐름. 기억 영구정확성은 검증하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S08",
+      "url": "https://opencode.ai/docs/server/",
+      "checkedAt": "2026-10-29",
+      "level": "공식 서버 API 확인",
+      "observation": "/session/status·/session/:id/children·/event·/global/event·OpenAPI 및 HTTP basic auth. 쓰기 API와 관찰 allowlist는 분리해야 함.",
+      "executed": false
+    },
+    {
+      "id": "S09",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "checkedAt": "2026-10-29",
+      "level": "공식 Hooks 계약 확인",
+      "observation": "세션·도구·권한·하위 에이전트 이벤트. 설치 버전/표면/정책의 실제 발생 여부는 별도 검증.",
+      "executed": false
+    },
+    {
+      "id": "S10",
+      "url": "https://code.claude.com/docs/en/monitoring-usage",
+      "checkedAt": "2026-10-29",
+      "level": "공식 OTel 문서 확인",
+      "observation": "metrics/logs/선택적 traces 및 설정 출처. 원문 사용자 prompt·본문 수집은 현재 최소화 정책과 별도.",
+      "executed": false
+    },
+    {
+      "id": "S11",
+      "url": "https://developers.openai.com/codex/app-server/",
+      "checkedAt": "2026-10-29",
+      "level": "공식 App Server 계약 확인",
+      "observation": "thread 읽기/상태·turn/item·schema 생성·실험 capability. 현재 소유 실행 외의 다른 Desktop 프로세스에 자동 부착된다고 보장하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S12",
+      "url": "https://www.sqlite.org/fts5.html",
+      "checkedAt": "2026-10-29",
+      "level": "공식 FTS5·trigram 절 확인 및 로컬 최소 실험",
+      "observation": "BM25/검색결과 추출·trigram 부분일치. FTS trigram은 3문자 미만 substring을 매치하지 않으므로 한글 짧은 검색 fallback 필요.",
+      "executed": false
+    },
+    {
+      "id": "S13",
+      "url": "https://docs.ollama.com/capabilities/structured-outputs",
+      "checkedAt": "2026-10-29",
+      "level": "공식 출력 schema 확인",
+      "observation": "format에 JSON schema를 전달해 출력 형식을 제한. 형식 통과는 판단 정확성/사실성의 보장이 아님.",
+      "executed": false
+    },
+    {
+      "id": "S14",
+      "url": "https://docs.ollama.com/capabilities/embeddings",
+      "checkedAt": "2026-10-29",
+      "level": "공식 임베딩 API 확인",
+      "observation": "local 임베딩·batch·index/query 동일 모델. 모델 품질·한국어 검색·자원은 현장 평가 필요.",
+      "executed": false
+    },
+    {
+      "id": "S15",
+      "url": "https://github.com/joonspk-research/generative_agents",
+      "checkedAt": "2026-10-29",
+      "level": "연구 구현 README 확인",
+      "observation": "기억·회고·계획 실험의 참고. 실행·모델 비용·게임 세계를 현재 관측 사실과 혼합하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S16",
+      "url": "https://docs.mapeditor.org/en/stable/manual/custom-properties/",
+      "checkedAt": "2026-10-29",
+      "level": "공식 데이터 속성 문서 확인",
+      "observation": "객체·레이어·타일 custom properties/classes. 현재 Study 스키마로 제한된 import/export 후보.",
+      "executed": false
+    },
+    {
+      "id": "S17",
+      "url": "https://docs.workadventu.re/map-building/tiled-editor/",
+      "checkedAt": "2026-10-29",
+      "level": "공식 지도 제작 안내 확인",
+      "observation": "Tiled와 별도 지도 starter 구조. 실시간 사람용 세계/네트워크 스택 전체 이식은 별도.",
+      "executed": false
+    },
+    {
+      "id": "S18",
+      "url": "https://pixijs.com/8.x/guides/components/accessibility",
+      "checkedAt": "2026-10-29",
+      "level": "공식 접근성 문서 확인",
+      "observation": "렌더러의 DOM overlay 접근성은 opt-in. 현재 Canvas/HTML 선택 체계를 유지한 비교 실험만 후보.",
+      "executed": false
+    },
+    {
+      "id": "S19",
+      "url": "https://playwright.dev/docs/test-snapshots",
+      "checkedAt": "2026-10-29",
+      "level": "공식 screenshot 비교 문서 확인",
+      "observation": "toHaveScreenshot baseline 비교. OS/브라우저/환경 차이를 고정해야 함.",
+      "executed": false
+    },
+    {
+      "id": "S20",
+      "url": "https://github.com/a16z-infra/ai-town",
+      "checkedAt": "2026-10-29",
+      "level": "시뮬레이션 README 확인",
+      "observation": "지속 세계·배경/캐릭터 변경·LLM과 기억. Convex/모델/임베딩 등 현재 스택과 다른 전제.",
+      "executed": false
+    },
+    {
+      "id": "S21",
+      "url": "https://github.com/google-deepmind/concordia",
+      "checkedAt": "2026-10-29",
+      "level": "시뮬레이션 라이브러리 README 확인",
+      "observation": "환경을 판정하는 Game Master와 player action/observation 분리. 실제 업무 상태와 별도인 시뮬레이션 후보.",
+      "executed": false
+    },
+    {
+      "id": "S22",
+      "url": "https://aclanthology.org/2024.acl-long.102/",
+      "checkedAt": "2026-10-29",
+      "level": "원논문 초록·평가 범위 확인",
+      "observation": "InCharacter는 면접 기반 성격 충실도 평가. 본 프로젝트 직원의 성격 일관성 평가 문항 설계에 참고.",
+      "executed": false
+    },
+    {
+      "id": "S23",
+      "url": "https://aclanthology.org/2025.findings-emnlp.368/",
+      "checkedAt": "2026-10-29",
+      "level": "원논문 초록·평가 범위 확인",
+      "observation": "PersonaGym의 다양한 상황·일관성 평가를 참고. 모델 크기만으로 페르소나 품질을 가정하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S24",
+      "url": "https://docs.sillytavern.app/usage/core-concepts/worldinfo/",
+      "checkedAt": "2026-10-29",
+      "level": "공식 context 관리 문서 확인",
+      "observation": "조건부 배경정보 삽입·순서·context budget. 명시적으로 선택한 짧은 노트 패킷과 적용 미리보기에 참고.",
+      "executed": false
+    },
+    {
+      "id": "S25",
+      "url": "https://arxiv.org/abs/2304.03442",
+      "checkedAt": "2026-10-29",
+      "level": "원논문 초록·구조 확인",
+      "observation": "Generative Agents의 관찰-기억-회고-계획 구조. 게임의 개연성과 실제 코딩/업무 성공을 동일시하지 않음.",
+      "executed": false
+    },
+    {
+      "id": "S26",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md",
+      "checkedAt": "2026-10-29",
+      "level": "공식 semantic convention 확인",
+      "observation": "GenAI agent span convention은 Development 상태. 버전 고정·내부 ID 연결과 민감 본문 제외 필요.",
+      "executed": false
+    },
+    {
+      "id": "S27",
+      "url": "https://docs.typesafe.ai/concepts/system-one",
+      "checkedAt": "2026-10-29",
+      "level": "제작자 계약 확인",
+      "observation": "typed decision/probability와 자유 생성의 역할 분리. 개별 확률이 정답 보증이 아니며 로컬 실행 가능 모델로 단정하지 않음.",
+      "executed": false
+    }
+  ],
+  "githubFiles": [
+    {
+      "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/core/src/provider.ts",
+      "blobSha": "cbee421020c466ca85323b39c248bbf54461e954",
+      "encoding": "utf-8",
+      "level": "공개 파일 원문 읽기; 실행 검증 아님"
+    },
+    {
+      "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/server/src/fileWatcher.ts",
+      "blobSha": "6c1269cf17dc28a80e4f8aecf5568c475645d913",
+      "encoding": "utf-8",
+      "level": "공개 파일 원문 읽기; 실행 검증 아님"
+    },
+    {
+      "url": "https://github.com/Kundara/AgentsOfficeTower/blob/master/packages/core/src/adapters/codex-local.ts",
+      "blobSha": "b07a86796be549361f63d5aae6ad05b490177944",
+      "encoding": "utf-8",
+      "level": "공개 파일 원문 읽기; 실행 검증 아님"
+    },
+    {
+      "url": "https://github.com/BloopAI/vibe-kanban/blob/main/README.md",
+      "blobSha": "32c6ed4ccd4649a9c78058a694dbbc1297c421a8",
+      "encoding": "utf-8",
+      "level": "공개 파일 원문 읽기; 실행 검증 아님"
+    }
+  ],
+  "localProbe": {
+    "sqliteVersion": "3.53.0",
+    "unicode61": {
+      "하자검사": 1,
+      "하자": 0,
+      "검사 결과": 0
+    },
+    "trigram": {
+      "하자검사": 1,
+      "하자": 0,
+      "검사 결과": 1
+    },
+    "fixture": "하자검사 결과를 보관한다",
+    "database": ":memory:",
+    "modelCalls": 0
+  },
+  "localEnvironment": {
+    "ramGiB": 31.9,
+    "cpu": "Intel Core i7-8700",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "vramMiB": 6144,
+    "ollamaCommandInPath": false,
+    "note": "읽기 전용 하드웨어/명령 탐색. 모델 다운로드·설치·추론·자원부하 비교는 수행하지 않음."
+  },
+  "quotaResume": {
+    "registered": false,
+    "reason": "secondary 및 적용 모델 범위가 null이어서 모든 초기화 조건 확인 불가. 실제 한도 오류 관측 없음."
+  },
+  "referenceInventory": {
+    "seedDocuments": [
+      "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+      "docs/AI직원_성격_관계_기억_연구설계.md",
+      "docs/REMOTE_ACCESS.md",
+      "docs/YBH_Company_AI_Agent_Office_Research.md",
+      "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+      "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+      "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+      "docs/공개구현_비교_초기설계_조사.md",
+      "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md",
+      "docs/구현_검증이력_관찰한계.md",
+      "docs/동물직원_미니어처사무실_디자인제안.md",
+      "docs/렌더링_실행관리_협업_구조조사.md",
+      "docs/미도입기능_우선순위_도입제안.md",
+      "docs/아이소메트릭_화면_공간_행동_기준.md",
+      "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+      "docs/이벤트_복구_실행관리_설계제안.md",
+      "docs/참조저장소_자료_출처목록.md"
+    ],
+    "urlCandidates": 374,
+    "repositoryCandidates": 103,
+    "links": [
+      {
+        "url": "https://docs.typesafe.ai/concepts/system-one",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.typesafe.ai/introduction/coding-agents",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.typesafe.ai/models",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/amithgc/local-jev",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamupd/oh-my-jev",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/a16z-infra/ai-town",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.typesafe.ai/confidence",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.ollama.com/faq",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2304.03442",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://docs.ollama.com/capabilities/embeddings",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/dragonkue/multilingual-e5-small-ko-v2",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/sdk/typescript/README.md",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/app-server",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/hooks",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.ollama.com/capabilities/structured-outputs",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.ollama.com/capabilities/thinking",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/daseinlabs/open-jev",
+        "documents": [
+          "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://yozm.wishket.com/magazine/detail/3750/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://yozm.wishket.com/magazine/detail/3766/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/html/2305.02547",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/html/2304.03442v2",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/google-deepmind/concordia",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://aclanthology.org/2024.acl-long.102/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/html/2407.18416v5",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://aclanthology.org/2024.emnlp-industry.19/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://aclanthology.org/2023.emnlp-main.814/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.sillytavern.app/usage/core-concepts/characterdesign/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.sillytavern.app/usage/core-concepts/worldinfo/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/tree/main/sdk/typescript",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/codex/app-server/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/joonspk-research/generative_agents",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/choosewhatulike/trainable-agents/",
+        "documents": [
+          "docs/AI직원_성격_관계_기억_연구설계.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://ngrok.com/download/windows",
+        "documents": [
+          "docs/REMOTE_ACCESS.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/bignutchanon/pixel-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/paulrobello/claude-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/cernadasjuan/agents-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/JoelHutchinson/agent-visualiser",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/juinwei7/Pixel-Crew",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/bas3line/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/AgentSystemLabs/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/esteban-dcp/AgentOffice",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/KalebKE/PixelOffice",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/percheniy/office-for-claude-agents",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/josephndex/pixel-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/leex5818-sketch/pixel-agents",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/kareemodev777/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/alminisl/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/mshadmanrahman/agent-arcade",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Neolio42/pixel-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/fakeou/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/awangdev/claude-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/gukosowa/agents-in-the-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/t-soda/claude-code-park",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Glsme/agent-monitor",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Kostakurta8/roundtable",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/einfachstarten/pixel-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/acost1a/vibeoffice",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/fedevgonzalez/pixel-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Sunwood-ai-labs/pixel-agents-hub",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/shenyuanv/pixel-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Doc-Code/agent-office",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://marketplace.visualstudio.com/items?itemName=pablodelucca.pixel-agents",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://marketplace.visualstudio.com/items?itemName=paulerbrt.agent-desk",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://marketplace.visualstudio.com/items?itemName=bulletproof-sh.ctrl",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://www.bulletproof.sh/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/camtrik/agent-trail",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/cuteribs/agent-session-viewer",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/afk-agents/afk-viewer",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/anaypaul/claude-session-visualizer",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/QJ-Chen/agentlen",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/RichSteini/CodexMonitor",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/jedarden/ccdash",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/florianbruniaux/ccboard",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/physcom/claude-usage-dashboard",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/KillrBee/sessions-viewer",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/szaher/claude-monitor",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://szaher.github.io/claude-monitor/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/a16z-infra/ai-town/blob/main/ARCHITECTURE.md",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://pixijs.com/guides/concepts/architecture/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://pixijs.com/8.x/guides/concepts/render-loop",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.phaser.io/phaser/concepts/scenes",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://docs.phaser.io/phaser-editor/scene-editor/game-objects/tilemap-object",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://docs.phaser.io/phaser/concepts/animations",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/assets/furniture-kit",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/동물직원_미니어처사무실_디자인제안.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/assets/building-kit",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/assets/roguelike-rpg-pack",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://claude.com/resources/articles/how-to-configure-hooks",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/hooks",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/agent-teams",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/blog/codex-as-a-platform",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/src/protocol/v2/thread_data.rs",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://dev.opencode.ai/docs/plugins/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://opencode.ai/v2/docs/build/plugins/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/rest/pulls/pulls",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/rest/checks/runs",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/미도입기능_우선순위_도입제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/webhooks/webhook-events-and-payloads",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md",
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/tree/main/codex-rs/app-server",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://pixijs.com/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://docs.phaser.io/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://kostakurta8.github.io/roundtable/",
+        "documents": [
+          "docs/YBH_Company_AI_Agent_Office_Research.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://doi.org/10.1145/3805760.3814931",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2610.32285",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixijs/pixijs",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixijs/pixi-react",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://phaser.io/oss/docs",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2308.08155",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2307.07924",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/OpenBMB/ChatDev",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/langchain-ai/langgraph",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/microsoft/agent-framework",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/temporalio/samples-typescript",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/guides/agents/orchestration",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://a2a-protocol.org/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/a2aproject/A2A",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/a2aproject/a2a-js",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://proceedings.mlr.press/v235/smit24a.html",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/32e07a110c6c6acf1afbf2bf82b614ad-Abstract-Conference.html",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://mlanthology.org/tmlr/2024/sumers2024tmlr-cognitive/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/jason-lang/jason",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://aclanthology.org/2025.findings-emnlp.368/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2310.08560",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/letta-ai/letta-code",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/mem0ai/mem0",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://aclanthology.org/2024.acl-long.747/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/snap-research/locomo",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2507.05257",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/getzep/graphiti",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2501.13956",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://doi.org/10.1016/j.cogsys.2024.101281",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://doi.org/10.1016/j.cogsys.2026.101442",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://doi.org/10.1016/j.cogsys.2004.02.002",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2310.11667",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2403.08715",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://doi.org/10.1145/3586183.3606763",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://arxiv.org/abs/2502.08691",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/camel-ai/oasis",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://mesa.readthedocs.io/latest/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://doi.org/10.18564/jasss.4259",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/Qwen/Qwen3.5-2B",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/Qwen/Qwen3-4B",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://huggingface.co/gguf/Qwen3.5-4B-GGUF/tree/main",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ggml-org/llama.cpp",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ollama/ollama",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://playwright.dev/docs/trace-viewer",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://fast-check.dev/docs/introduction/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://www.martinfowler.com/eaaDev/EventSourcing.html",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/sotopia-lab/sotopia",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12627210/",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://github.com/mem0ai/memory-benchmarks",
+        "documents": [
+          "docs/YBH_Company_Integrated_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqgY7wiJYa",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/KbWen/agent-virtual-office",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/basriayaz/pixel-office",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/actions",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://chatgpt.com/share/6ad768e0-52cc-83e8-827c-742bbb9ff91f",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://chatgpt.com/share/6ad74ee4-7834-83e8-99c7-8547d42d36ba",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md"
+        ]
+      },
+      {
+        "url": "https://www.anthropic.com/engineering/building-effective-agents",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.langchain.com/oss/python/langgraph/workflows-agents",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ringhyacinth/Star-Office-UI",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan/",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/pricing#what-are-the-usage-limits-for-my-plan",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://www.nngroup.com/articles/visibility-system-status/",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/pull-requests/reference/pull-requests",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/pull-requests/reference/status-checks",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/pull-requests/concepts/deploying-code",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request-with-a-merge-queue",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows",
+        "documents": [
+          "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Kundara/AgentsOfficeTower",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Kundara/AgentsOfficeTower/blob/master/docs/architecture.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Kundara/AgentsOfficeTower/blob/master/packages/core/src/adapters/codex-local.ts",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/Kundara/AgentsOfficeTower/master/docs/images/tower-preview.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/eliautobot/my-virtual-office",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/eliautobot/my-virtual-office/blob/main/app/providers/codex.py",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/eliautobot/my-virtual-office/blob/main/docs/PROVIDER-SDK.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/eliautobot/my-virtual-office/main/screenshot.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/GreenSheep01201/claw-empire",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/GreenSheep01201/claw-empire/blob/main/src/components/office-view/useOfficePixiRuntime.ts",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/GreenSheep01201/claw-empire/blob/main/server/modules/workflow/core/cli-tools.ts",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/GreenSheep01201/claw-empire/main/Sample_Img/Office.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/GreenSheep01201/claw-empire/main/Sample_Img/Kanban.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/webview-ui/src/office/engine/renderer.ts",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/core/src/provider.ts",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/pixel-agents-hq/pixel-agents/main/webview-ui/public/office.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/AgentSystemLabs/agent-office/blob/main/docs/how-it-works.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/AgentSystemLabs/agent-office/blob/main/docs/code-layout.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/AgentSystemLabs/agent-office/blob/main/src/server/providers/codex.ts",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/KbWen/agent-virtual-office/blob/main/docs/INTEGRATIONS.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/office-hero.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/liuyixin-louis/agentroom",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/liuyixin-louis/agentroom/main/docs/screenshots/hero-office-tagged.png",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/ringhyacinth/Star-Office-UI/master/docs/screenshots/readme-cover-1.jpg",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ringhyacinth/Star-Office-UI/blob/master/LICENSE",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/symphony",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/paperclipai/paperclip",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/BloopAI/vibe-kanban",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/clawprowl/clawprowl",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ajsahni/agents-office",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://limezu.itch.io/modernoffice",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://2dpig.itch.io/pixel-office",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.mapeditor.org/",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://ldtk.io/docs/",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Kundara/AgentsOfficeTower/blob/master/docs/references.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/eliautobot/my-virtual-office/blob/main/LICENSE",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/AgentSystemLabs/agent-office/blob/main/docs/agents.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/symphony/blob/main/SPEC.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/미도입기능_우선순위_도입제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/paperclipai/paperclip/blob/master/docs/start/architecture.md",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://www.vibekanban.com/blog/shutdown",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ajsahni/agents-office/blob/main/LICENSE",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/codex-sdk",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/mcp-server",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/developer-commands",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md"
+        ]
+      },
+      {
+        "url": "https://docs.phaser.io/phaser/getting-started/what-is-phaser",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pmndrs/react-three-fiber",
+        "documents": [
+          "docs/공개구현_비교_초기설계_조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/headless",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/monitoring-usage",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://tailscale.com/docs/features/tailscale-serve",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://capacitorjs.com/docs",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://capacitorjs.com/docs/getting-started/environment-setup",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://web.dev/articles/install-criteria",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://developer.chrome.com/docs/web-platform/page-lifecycle-api",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://webkit.org/blog/13878/",
+        "documents": [
+          "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+        ]
+      },
+      {
+        "url": "https://www.nintendo.com/us/whatsnew/animal-crossing-new-horizons-happy-home-paradise-dlc-available-now/",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://corporate.sanrio.co.jp/en/business-info/brands/aggressive_retsuko/",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.unpackinggame.com/",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/assets/mini-characters",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/assets/cube-pets",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/Animal-Crossing-New-Horizons-1438623.html",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md"
+        ]
+      },
+      {
+        "url": "https://www.nintendo.com/eu/media/images/08_content_images/games_6/nintendo_switch_7/nswitch_animalcrossingnewhorizons/NSwitch_AnimalCrossingNewHorizons_HHP_Office_Img.png",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/media/pages/assets/cube-pets/c97e02d815-1774520248/preview.png",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/media/pages/assets/mini-characters/357d1a9452-1721210569/preview.png",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md"
+        ]
+      },
+      {
+        "url": "https://unpackinggame.com/wp-content/uploads/2021/09/Screenshot02.png",
+        "documents": [
+          "docs/동물직원_미니어처사무실_디자인제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamlukethedev/Claw3D",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office/blob/main/pixel-office/docs/DEVELOPMENT.md",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/docs/runtime-observers.md",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/basriayaz/pixel-office/blob/main/src/server/codex.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/frankshane/pixel-office/main/pixel-office/docs/preview.png",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/basriayaz/pixel-office/main/docs/hire.jpg",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/basriayaz/pixel-office/main/docs/themes.jpg",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/ringhyacinth/Star-Office-UI/tree/master/docs/screenshots",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/NosytLabs/agent-office/main/docs/screenshots/studio-office.png",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamlukethedev/Claw3D/blob/main/home-screen.png",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://pixijs.com/8.x/guides/getting-started/intro",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/phaserjs/template-react-ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://r3f.docs.pmnd.rs/getting-started/introduction",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://doc.mapeditor.org/en/stable/manual/custom-properties/",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://r3f.docs.pmnd.rs/advanced/scaling-performance",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/sdk/typescript/src/events.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/sdk/typescript/src/items.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/src/protocol/v2/turn.rs",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/auth",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/siwc/quickstart",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://limezu.itch.io/moderninteriors",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office/blob/main/pixel-office/server/server.mjs",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office/blob/main/pixel-office/public/js/actors.js",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/codex/hook.py",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/codex/stream.py",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/GreenSheep01201/claw-empire/blob/main/src/components/office-view/buildScene.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/GreenSheep01201/claw-empire/blob/main/src/components/office-view/officeTicker.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/server/src/agentRuntime.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/webview-ui/src/office/engine/characters.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/main/webview-ui/src/office/layout/layoutSerializer.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/basriayaz/pixel-office/blob/main/src/server/office-tools.ts",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamlukethedev/Claw3D/blob/main/CODE_DOCUMENTATION.md",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md"
+        ]
+      },
+      {
+        "url": "https://github.com/OrchestratorInc/agent-orchestrator",
+        "documents": [
+          "docs/렌더링_실행관리_협업_구조조사.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office#activity-usage-and-room-controls",
+        "documents": [
+          "docs/미도입기능_우선순위_도입제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/basriayaz/pixel-office#chat-permissions-memory",
+        "documents": [
+          "docs/미도입기능_우선순위_도입제안.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqgY7wiJYa/media",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqglIWmcZS",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqgmRwGRry",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqgnZJGfsl",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqgoAJGUb-",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqjaoqmVto",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.threads.com/@cowboy76/post/DeqrSlNGRwO",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/hooks#tool-coverage",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/hooks#subagentstop",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office#architecture",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office#current-limitations",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office/blob/main/pixel-office/LICENSE",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/tree/main/codex",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/state_model.py",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/event_store.py",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/task_runner.py",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/LICENSE",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/NosytLabs/agent-office/blob/main/web/assets/sprites/ATTRIBUTION.md",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamlukethedev/Claw3D#tech-stack",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamlukethedev/Claw3D#runtime-profiles",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iamlukethedev/Claw3D/blob/main/LICENSE",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/basriayaz/pixel-office/blob/main/LICENSE",
+        "documents": [
+          "docs/아이소메트릭_화면_공간_행동_기준.md"
+        ]
+      },
+      {
+        "url": "https://github.com/WangJin991016/pixel-office-win",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/honorstudio/claude-ville",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/iagomussel/pixel-agents-standalone",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/W17ant/Claude-Office",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/disler/claude-code-hooks-multi-agent-observability",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/simple10/agents-observe",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/glglak/agent-mission-control",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/zep-ia/pixel-agent-desk",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/sreyas-endor/observatory",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/kbwo/ccmanager",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/coollabsio/jean",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/horang-labs/tessera",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/harishkotra/agent-office",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/codeshitmeshit/my-virtual-office",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/langfuse/langfuse",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openlit/openlit",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/AgentOps-AI/agentops",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/workadventure/workadventure",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/codex/sdk/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/agent-sdk/observability",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://opencode.ai/docs/server/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://opencode.ai/docs/acp/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://geminicli.com/docs/hooks/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://geminicli.com/docs/cli/telemetry/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://agentclientprotocol.com/protocol/v2/initialization",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://agentclientprotocol.com/protocol/v2/tool-calls",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/get-started-with-work",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/enterprise/compliance-api.md",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/guides/agents-api/sessions/webhooks",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/WangJin991016/pixel-office-win/blob/aa45aa5989653dc9ae61f054e44d78a1f254918b/pixel-office/server/jsonl-tail.mjs",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://nodejs.org/api/fs.html#fswatchfilename-options-listener",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/disler/claude-code-hooks-multi-agent-observability/blob/8a6e5cf795df50767cea7123703751282a819697/.claude/hooks/send_event.py",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://docs.workadventu.re/map-building/tiled-editor/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://docs.mapeditor.org/en/latest/manual/layers/",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://docs.phaser.io/api-documentation/namespace/tilemaps-components",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://pixijs.com/8.x/guides/components/accessibility",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://kenney.nl/assets/tiny-town",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/blob/b1bafd02896d90d83457266575a1e8e5011ce997/server/src/fileWatcher.ts",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office/blob/38366bea3a63bd1243a9b99ccacafd17b7e790f2/pixel-office/LICENSE",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/pixel-agents-hq/pixel-agents/issues/355",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Polalise/YBH_Company/issues/127",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Polalise/YBH_Company/issues/129",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Polalise/YBH_Company/issues/131",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/frankshane/pixel-office/blob/38366bea3a63bd1243a9b99ccacafd17b7e790f2/pixel-office/server/server.mjs",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/honorstudio/claude-ville/blob/1906dc67ebde3d52a98d2934e7af3a91abfcb280/claudeville/adapters/codex.js",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://github.com/Kundara/AgentsOfficeTower/blob/9510401723521664062fff8928e67d4ad45255da/packages/core/src/adapters/codex-local.ts",
+        "documents": [
+          "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md"
+        ]
+      },
+      {
+        "url": "https://learn.chatgpt.com/docs/windows/windows-app",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/sdk/python/docs/api-reference.md",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/sdk/python/docs/faq.md",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/typescript/v2/ThreadStartParams.ts",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/typescript/v2/SandboxMode.ts",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/typescript/v2/ThreadItem.ts",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/typescript/v2/UserInput.ts",
+        "documents": [
+          "docs/이벤트_복구_실행관리_설계제안.md"
+        ]
+      },
+      {
+        "url": "https://code.claude.com/docs/en/sessions",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://krita.org/en/download/",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://www.blender.org/releases/4-5/",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://sharp.pixelplumbing.com/api-output/",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://pixijs.io/assetpack/docs/guide/pipes/texture-packer/",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://playwright.dev/docs/intro",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "url": "https://playwright.dev/docs/test-snapshots",
+        "documents": [
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      }
+    ],
+    "repositories": [
+      "AgentOps-AI/agentops",
+      "AgentSystemLabs/agent-office",
+      "BloopAI/vibe-kanban",
+      "Doc-Code/agent-office",
+      "Glsme/agent-monitor",
+      "GreenSheep01201/claw-empire",
+      "JoelHutchinson/agent-visualiser",
+      "KalebKE/PixelOffice",
+      "KbWen/agent-virtual-office",
+      "KillrBee/sessions-viewer",
+      "Kostakurta8/roundtable",
+      "Kundara/AgentsOfficeTower",
+      "Neolio42/pixel-office",
+      "NosytLabs/agent-office",
+      "OpenBMB/ChatDev",
+      "OrchestratorInc/agent-orchestrator",
+      "QJ-Chen/agentlen",
+      "RichSteini/CodexMonitor",
+      "Sunwood-ai-labs/pixel-agents-hub",
+      "W17ant/Claude-Office",
+      "WangJin991016/pixel-office-win",
+      "a16z-infra/ai-town",
+      "a2aproject/A2A",
+      "a2aproject/a2a-js",
+      "acost1a/vibeoffice",
+      "afk-agents/afk-viewer",
+      "ajsahni/agents-office",
+      "alminisl/agent-office",
+      "amithgc/local-jev",
+      "anaypaul/claude-session-visualizer",
+      "awangdev/claude-office",
+      "bas3line/agent-office",
+      "basriayaz/pixel-office",
+      "bignutchanon/pixel-office",
+      "camel-ai/oasis",
+      "camtrik/agent-trail",
+      "cernadasjuan/agents-office",
+      "choosewhatulike/trainable-agents",
+      "clawprowl/clawprowl",
+      "codeshitmeshit/my-virtual-office",
+      "coollabsio/jean",
+      "cuteribs/agent-session-viewer",
+      "daseinlabs/open-jev",
+      "disler/claude-code-hooks-multi-agent-observability",
+      "einfachstarten/pixel-office",
+      "eliautobot/my-virtual-office",
+      "esteban-dcp/AgentOffice",
+      "fakeou/agent-office",
+      "fedevgonzalez/pixel-office",
+      "florianbruniaux/ccboard",
+      "frankshane/pixel-office",
+      "getzep/graphiti",
+      "ggml-org/llama.cpp",
+      "glglak/agent-mission-control",
+      "google-deepmind/concordia",
+      "gukosowa/agents-in-the-office",
+      "harishkotra/agent-office",
+      "honorstudio/claude-ville",
+      "horang-labs/tessera",
+      "iagomussel/pixel-agents-standalone",
+      "iamlukethedev/Claw3D",
+      "iamupd/oh-my-jev",
+      "jason-lang/jason",
+      "jedarden/ccdash",
+      "joonspk-research/generative_agents",
+      "josephndex/pixel-office",
+      "juinwei7/Pixel-Crew",
+      "kareemodev777/agent-office",
+      "kbwo/ccmanager",
+      "langchain-ai/langgraph",
+      "langfuse/langfuse",
+      "leex5818-sketch/pixel-agents",
+      "letta-ai/letta-code",
+      "liuyixin-louis/agentroom",
+      "mem0ai/mem0",
+      "mem0ai/memory-benchmarks",
+      "microsoft/agent-framework",
+      "mshadmanrahman/agent-arcade",
+      "ollama/ollama",
+      "open-telemetry/semantic-conventions-genai",
+      "openai/codex",
+      "openai/symphony",
+      "openlit/openlit",
+      "paperclipai/paperclip",
+      "paulrobello/claude-office",
+      "percheniy/office-for-claude-agents",
+      "phaserjs/template-react-ts",
+      "physcom/claude-usage-dashboard",
+      "pixel-agents-hq/pixel-agents",
+      "pixijs/pixi-react",
+      "pixijs/pixijs",
+      "pmndrs/react-three-fiber",
+      "ringhyacinth/Star-Office-UI",
+      "shenyuanv/pixel-office",
+      "simple10/agents-observe",
+      "snap-research/locomo",
+      "sotopia-lab/sotopia",
+      "sreyas-endor/observatory",
+      "szaher/claude-monitor",
+      "t-soda/claude-code-park",
+      "temporalio/samples-typescript",
+      "workadventure/workadventure",
+      "zep-ia/pixel-agent-desk"
+    ],
+    "note": "문서에서 기계 추출한 원시 URL 후보. 예시·중복 표면·구버전 링크를 포함하며 전부 유효성 확인한 목록이 아님."
+  },
+  "repositoryMetadata": [
+    {
+      "repository": "pixel-agents-hq/pixel-agents",
+      "defaultBranch": "main",
+      "archived": false,
+      "checkedAt": "2026-10-29"
+    },
+    {
+      "repository": "Kundara/AgentsOfficeTower",
+      "defaultBranch": "master",
+      "archived": false,
+      "checkedAt": "2026-10-29"
+    },
+    {
+      "repository": "openai/symphony",
+      "defaultBranch": "main",
+      "archived": false,
+      "checkedAt": "2026-10-29"
+    },
+    {
+      "repository": "paperclipai/paperclip",
+      "defaultBranch": "master",
+      "archived": false,
+      "checkedAt": "2026-10-29"
+    },
+    {
+      "repository": "BloopAI/vibe-kanban",
+      "defaultBranch": "main",
+      "archived": false,
+      "checkedAt": "2026-10-29"
+    },
+    {
+      "repository": "basriayaz/pixel-office",
+      "defaultBranch": "main",
+      "archived": false,
+      "checkedAt": "2026-10-29"
+    }
+  ]
+}
