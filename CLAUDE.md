@@ -9,6 +9,8 @@ Claude Code는 이 프로젝트에서 자료를 찾거나 작업 맥락을 확�
 
 이 안내와 Index는 현재 사용자 지시, 상위 지침의 필수 읽기 요구, 실제 코드 계약을 대체하지 않는다. [AGENTS.md](AGENTS.md)의 공통 자료 탐색 안내도 적용한다.
 
+docs 전체 파일과 문서 성격은 [문서 관리 대장](docs/DOCUMENT_REGISTER.md)을 따른다. 파일 추가·이동·삭제·역할 변경 시 `scripts/docs-register.mjs`의 분류와 대장을 함께 갱신하고 `node scripts/docs-register.mjs --check`를 실행한다. 주요 진입점·역할 변경은 INDEX.md와 docs/README.md에도 반영한다. 현재 기준·검증 이력·연구·제안을 구분하며 목록 확인을 본문 최신성 검증으로 표현하지 않는다.
+
 # 작업 방식: 워크트리 필수
 
 여러 세션(Codex·Claude)이 한 작업 트리를 동시에 수정하면 파일이 섞이고 서로의 테스트 결과를 깨뜨린다. 그래서 모든 수정은 **세션마다 별도 Git 워크트리**에서 한다. 이 절은 [AGENTS.md](AGENTS.md)와 같은 내용이며 한쪽을 고치면 다른 쪽도 함께 고친다.
