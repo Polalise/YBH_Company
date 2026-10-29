@@ -17,6 +17,8 @@ const runtime = '기록된 구현 범위만 적용. 운영 가동·배포 성공
 const visual = '시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님';
 define('README.md', '관리 안내', '주요 문서의 역할·우선순위와 통합 원칙', '전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조');
 define('DOCUMENT_REGISTER.md', '관리 안내', 'docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사', '목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님');
+define('AI_OFFICE_REFERENCE_CENSUS.md', research, 'AI Agent Office 원문의 73개 URL 전수 활용점·코드 대응·제약', '2026-10-29 원문 확인. 포크·제품별 중복과 공식 대체 경로를 구분하며 외부 실행 검증은 아님');
+define('AI_OFFICE_REFERENCE_CENSUS.json', '연구·검증 이력', '98회 링크의 원문 위치·73개 URL 평가·확인 방법과 가능한 blob SHA', '전수 목록 대조의 근거. README·제품 설명을 코드 전체·성능·실행 검증으로 승격하지 않음');
 define('REMOTE_ACCESS.md', '현재 기준', '개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차', '로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인');
 define('관찰기_확정범위_Claude_휴대폰_로드맵.md', '현재 기준·제안', '제품 확정 범위와 Claude·휴대폰 후속 로드맵', '확정 범위가 제품 판단의 기준. 과거 미구현 설명은 최신 코드·전용 문서와 대조');
 define('아이소메트릭_화면_공간_행동_기준.md', '현재 기준·연구·제안', '화면·방·활동 표현 원칙과 시각 레퍼런스', '후속 배치·접점 문서가 세부 좌표와 가림을 대체할 수 있음');
@@ -115,6 +117,7 @@ const proofOwners = {
   'full-working-set.json':'FULL_OFFICE.md',
 };
 function ownerFor(file) {
+  if (file === 'docs/AI_OFFICE_REFERENCE_CENSUS.json') return 'docs/AI_OFFICE_REFERENCE_CENSUS.md';
   if (file === register) return 'docs/README.md';
   if (proofOwners[path.posix.basename(file)] && path.posix.dirname(file) === 'docs/design') return `docs/design/${proofOwners[path.posix.basename(file)]}`;
   const sub = file.split('/')[2];

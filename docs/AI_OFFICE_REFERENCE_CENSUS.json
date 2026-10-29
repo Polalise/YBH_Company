@@ -1,0 +1,2567 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-29",
+  "baseCommit": "f2c15a8be76507e1a46115e0fcf85a022ccb10ba",
+  "issue": 157,
+  "source": "docs/YBH_Company_AI_Agent_Office_Research.md",
+  "scope": "원문에 직접 명시된 모든 외부 URL. 외부 페이지가 다시 링크한 전체 웹을 재귀 조사하는 범위는 아님.",
+  "uniqueUrls": 73,
+  "occurrences": 98,
+  "coverage": {
+    "assessed": 73,
+    "useful": 73,
+    "originalConfirmed": 72,
+    "alternateConfirmed": 1,
+    "runtimeVerified": 0
+  },
+  "references": [
+    {
+      "id": "R01",
+      "url": "https://github.com/pixel-agents-hq/pixel-agents",
+      "labels": [
+        "Pixel Agents",
+        "pixel-agents-hq/pixel-agents"
+      ],
+      "occurrences": [
+        {
+          "line": 9,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 23,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "영역별 자리 배정",
+        "Hooks 공급자 인터페이스",
+        "레이아웃·외부 에셋 가져오기/내보내기",
+        "팀원과 일회성 자식의 별도 수명"
+      ],
+      "application": "수집기 확장·프로젝트 구역·편집기 왕복 개선",
+      "caveat": "일부 공급자는 로드맵. 코드와 외부 타일셋의 권리는 별개",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R02",
+      "url": "https://github.com/bignutchanon/pixel-office",
+      "labels": [
+        "Pixel Office (bignutchanon)",
+        "bignutchanon/pixel-office"
+      ],
+      "occurrences": [
+        {
+          "line": 9,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 25,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "Claude/Codex 병렬 표시",
+        "cwd별 프로젝트 묶음",
+        "공급자 색·컨텍스트 HUD",
+        "Windows 시작 경로"
+      ],
+      "application": "프로젝트/공급자 필터와 사용량 상세 보완",
+      "caveat": "같은 폴더의 연결선은 협업 증거가 아니며 비용은 추정",
+      "codeAreas": [
+        "shared/usage.ts",
+        "server/usage.ts",
+        "src/UsageDetails.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "c1a612a913cd51d34dd4aaa3b607443d5de79b96",
+        "fetchedUrl": "https://github.com/bignutchanon/pixel-office/blob/main/README.md",
+        "note": "원 URL의 Exa 수집 실패 뒤 GitHub README API로 확인",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R03",
+      "url": "https://github.com/paulrobello/claude-office",
+      "labels": [
+        "Claude Office",
+        "paulrobello/claude-office"
+      ],
+      "occurrences": [
+        {
+          "line": 10,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 24,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        },
+        {
+          "line": 332,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "모든 터미널을 모으는 Command Center",
+        "서버보다 먼저 열린 세션 복구",
+        "이벤트 분배 통합",
+        "조회 페이지화·유휴 퇴거"
+      ],
+      "application": "중앙 관제·재시작 복구·장기 이벤트 보관 설계",
+      "caveat": "README 변경 이력 기준. 다른 버전의 기능·시험 수를 현재 실행 성과로 전용하지 않음",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R04",
+      "url": "https://github.com/cernadasjuan/agents-office",
+      "labels": [
+        "Agents Office 3D",
+        "cernadasjuan/agents-office"
+      ],
+      "occurrences": [
+        {
+          "line": 10,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 29,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "도구별 책상/책장/칠판 이동",
+        "부모·자식 표시",
+        "PID 확인",
+        "등각 시점"
+      ],
+      "application": "기존 방별 활동 매핑의 설명과 부모 관계 시각화",
+      "caveat": "도구로 추정한 활동과 실제 사용자 업무 단계를 구분. Three.js 전환은 별도 판단",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "e8442ce06842b2facad092805987c87a2fa586ec",
+        "fetchedUrl": "https://github.com/cernadasjuan/agents-office/blob/main/README.md",
+        "note": "원 URL의 Exa 수집 실패 뒤 GitHub README API로 확인",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R05",
+      "url": "https://github.com/JoelHutchinson/agent-visualiser",
+      "labels": [
+        "Agent Visualiser",
+        "JoelHutchinson/agent-visualiser"
+      ],
+      "occurrences": [
+        {
+          "line": 10,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 27,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "JSONL/OTel/재생의 공통 메시지",
+        "tool-call ID 중복 제거",
+        "어댑터에서 원문 명령·내용 제거",
+        "부모 트리"
+      ],
+      "application": "통합 입력·이력 재생·최소 정보 전송",
+      "caveat": "침묵 시간 기반 대기를 확정 상태로 가져오지 않음. 유료 에셋 별도",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "2df82874c6bda48661e69ec6bd2f7a48908e12e6",
+        "fetchedUrl": "https://github.com/JoelHutchinson/agent-visualiser/blob/main/README.md",
+        "note": "원 URL의 Exa 수집 실패 뒤 GitHub README API로 확인",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R06",
+      "url": "https://github.com/juinwei7/Pixel-Crew",
+      "labels": [
+        "Pixel Crew",
+        "juinwei7/Pixel-Crew"
+      ],
+      "occurrences": [
+        {
+          "line": 11,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 31,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "가상 오피스와 전문 다중 패널 작업대 병행",
+        "실제 데몬 터미널",
+        "다중 탭 배치 충돌 처리"
+      ],
+      "application": "관제/상세 작업대 전환과 배치 동기화",
+      "caveat": "실행·승인 UI는 앱 소유 세션에 한정하는 별도 계약 필요",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "e6bbf17eab38e2578b0a7a3f1551ee13e3a14923",
+        "fetchedUrl": "https://github.com/juinwei7/Pixel-Crew/blob/main/README.md",
+        "note": "원 URL의 Exa 수집 실패 뒤 GitHub README API로 확인",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R07",
+      "url": "https://github.com/bas3line/agent-office",
+      "labels": [
+        "The Agent Office",
+        "bas3line/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 11,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 30,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "기존 세션 관찰과 새 에이전트 고용 분리",
+        "로컬·샌드박스·SSH 실행 위치",
+        "내장 터미널"
+      ],
+      "application": "세션 소유권·실행 호스트 표시",
+      "caveat": "테이블 뒤집기 같은 실패 연출은 업무 전체 실패의 증거가 아님",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "0b123c20542e2c4ea94bd43bc1f7b541671ad677",
+        "fetchedUrl": "https://github.com/bas3line/agent-office/blob/main/README.md",
+        "note": "원 URL의 Exa 수집 실패 뒤 GitHub README API로 확인",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R08",
+      "url": "https://github.com/AgentSystemLabs/agent-office",
+      "labels": [
+        "AgentSystemLabs Agent Office",
+        "AgentSystemLabs/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 11,
+          "section": "## 0. 한눈에 보는 결론"
+        },
+        {
+          "line": 26,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "저장소별 층",
+        "입력 요청 빨간 신호와 N 키 이동",
+        "저성능/휴대폰용 /lite"
+      ],
+      "application": "프로젝트 계층·다음 주의 사건 이동·가벼운 관제 화면",
+      "caveat": "진행 중 프로젝트라는 설명. 자동 clone·실행·공유는 별도 도입",
+      "codeAreas": [
+        "src/attention-state.ts",
+        "src/AttentionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R09",
+      "url": "https://github.com/NosytLabs/agent-office",
+      "labels": [
+        "NosytLabs/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 28,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "데모 데이터와 실제 세션 분리",
+        "설정 변경 없는 연결 안내",
+        "Ctrl+K 탐색",
+        "다음 입력 요청 이동"
+      ],
+      "application": "연결 진단·최초 사용 안내·명령 팔레트",
+      "caveat": "Native Windows 동작 미검증 안내. reported 사용량과 estimate 구분",
+      "codeAreas": [
+        "src/attention-state.ts",
+        "src/AttentionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "2e2d0f6ee6c1016b82f47f959ab2682e04e12c9b",
+        "fetchedUrl": "https://github.com/NosytLabs/agent-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R10",
+      "url": "https://github.com/esteban-dcp/AgentOffice",
+      "labels": [
+        "esteban-dcp/AgentOffice"
+      ],
+      "occurrences": [
+        {
+          "line": 32,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "MCP 상태 푸시 인터페이스",
+        "GitHub PR/이슈/브랜치 보드",
+        "독립 데스크톱 포장"
+      ],
+      "application": "범용 관찰 입력·업무 카드의 외부 근거 연결",
+      "caveat": "MCP를 연결한 도구만 이벤트 발생. 모든 CLI 자동 지원으로 해석 금지",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "fa394926205fad7eefb6424d071fb6a8ea14a607",
+        "fetchedUrl": "https://github.com/esteban-dcp/AgentOffice/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R11",
+      "url": "https://github.com/KalebKE/PixelOffice",
+      "labels": [
+        "KalebKE/PixelOffice"
+      ],
+      "occurrences": [
+        {
+          "line": 33,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "작은 정규 이벤트 upsert/touch/end",
+        "안정 식별자와 occurredAt으로 늦은 갱신 거절",
+        "실패해도 본업을 막지 않는 Hook",
+        "설치 병합·제거"
+      ],
+      "application": "지연·역순·재전송 처리와 Hook 등록 복구",
+      "caveat": "Java 엔진 이식보다 이벤트 계약 참고. Hook 등록은 사용자 설정 변경",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "0f85cc0ce635f8cf072a4acc05da05940c070c41",
+        "fetchedUrl": "https://github.com/KalebKE/PixelOffice/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R12",
+      "url": "https://github.com/percheniy/office-for-claude-agents",
+      "labels": [
+        "percheniy/office-for-claude-agents"
+      ],
+      "occurrences": [
+        {
+          "line": 34,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "부모 ID 기반 팀 클러스터",
+        "원격 서버별 ID",
+        "10/60분 만료 읽기 전용 공유"
+      ],
+      "application": "계보·호스트 구분·기간 제한 관측 공유",
+      "caveat": "Codex basic 안내. 원격 제어 권한과 보기 링크를 분리",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "065bc51756d8ff854be1189055d1b479f59ba30f",
+        "fetchedUrl": "https://github.com/percheniy/office-for-claude-agents/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R13",
+      "url": "https://github.com/josephndex/pixel-office",
+      "labels": [
+        "josephndex/pixel-office"
+      ],
+      "occurrences": [
+        {
+          "line": 35,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "단일 상태 저장소",
+        "공급자별 Hook 처리기",
+        "Claude/Hermes/Codex 입력을 동일 ingress로 정규화"
+      ],
+      "application": "현재 수집기의 공급자 등록·정규화 모듈 개선",
+      "caveat": "Codex에 Hooks가 없다는 README 버전 설명은 현재 버전 일반 사실로 사용하지 않음",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "4fff42c5fc6a99116f16bcfebbd1e743d1644e2b",
+        "fetchedUrl": "https://github.com/josephndex/pixel-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R14",
+      "url": "https://github.com/leex5818-sketch/pixel-agents",
+      "labels": [
+        "leex5818-sketch/pixel-agents"
+      ],
+      "occurrences": [
+        {
+          "line": 36,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "한국어 한 줄 요약 캐시",
+        "도구·파일/명령 툴팁",
+        "일반/자식별 방 배치",
+        "API 키 없이 시각화"
+      ],
+      "application": "한국어 상세 UX와 선택적 요약",
+      "caveat": "3초 idle 이동은 실제 휴식 증거가 아님. 모델 요약은 비용·외부 전송을 별도 동의",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "4c2b90b44eda52b1c23d51cd45fb6ee65f46d73b",
+        "fetchedUrl": "https://github.com/leex5818-sketch/pixel-agents/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R15",
+      "url": "https://github.com/kareemodev777/agent-office",
+      "labels": [
+        "kareemodev777/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 37,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "작업 설명 기반 역할 추론",
+        "부모 선",
+        "미니맵",
+        "작은 위젯 보기",
+        "세션 검색"
+      ],
+      "application": "직원 역할 표시·큰 사무실 탐색·상시 작은 관제",
+      "caveat": "추론 역할을 수동 프로필과 구분. 토큰·비용 추정과 kill 권한 별도",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "6712ec437cfab55bcfcacd8d7199cfdf2ff31220",
+        "fetchedUrl": "https://github.com/kareemodev777/agent-office/blob/dev/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R16",
+      "url": "https://github.com/alminisl/agent-office",
+      "labels": [
+        "alminisl/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 38,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "프로젝트별 개인 칸막이",
+        "영속 이름",
+        "세션으로 돌아가기",
+        "선택 테마·낮밤"
+      ],
+      "application": "프로젝트 구역·직원 라벨·시각 선호",
+      "caveat": "성격·경력·휴식 장식은 실제 행동이나 성과가 아님",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "04ece15694f5a1d32fa879ecdb14080dbe417c88",
+        "fetchedUrl": "https://github.com/alminisl/agent-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R17",
+      "url": "https://github.com/mshadmanrahman/agent-arcade",
+      "labels": [
+        "mshadmanrahman/agent-arcade"
+      ],
+      "occurrences": [
+        {
+          "line": 39,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "캐릭터 클릭 모델/브랜치/작업/시간/자식 상세",
+        "점선 계보",
+        "세션별 색",
+        "출입 애니메이션"
+      ],
+      "application": "직원 인스펙터·동일 세션 색상·수명 표현",
+      "caveat": "퇴장과 작업 완료의 의미를 공급자 이벤트에 맞게 분리",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "0145187bda700789e523c64e8ec382c8b802fae8",
+        "fetchedUrl": "https://github.com/mshadmanrahman/agent-arcade/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R18",
+      "url": "https://github.com/Neolio42/pixel-office",
+      "labels": [
+        "Neolio42/pixel-office"
+      ],
+      "occurrences": [
+        {
+          "line": 40,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "shfmt 기반 Bash 구문 분석",
+        "복합 명령 위험 분류",
+        "승인 요청 시각화"
+      ],
+      "application": "명령 설명·위험 사유 표시의 연구",
+      "caveat": "기본 자동 승인 정책은 가져오지 않음. 관찰 기능과 승인 실행 분리",
+      "codeAreas": [
+        "src/attention-state.ts",
+        "src/AttentionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "885d83a08c3272aea16fb40ff726fd8451db5ee9",
+        "fetchedUrl": "https://github.com/Neolio42/pixel-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R19",
+      "url": "https://github.com/fakeou/agent-office",
+      "labels": [
+        "fakeou/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 41,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "tmux 세션 지속",
+        "xterm WebSocket 재연결",
+        "원격 릴레이",
+        "모바일 단말 UI"
+      ],
+      "application": "연결 상태와 프로세스 생존의 분리·소유 터미널 복구",
+      "caveat": "tmux 기반으로 Windows 직접 적용 제한. 원격 인증 별도",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "7722bdbe0dca972add5efdafca8ab47ca4e48fb1",
+        "fetchedUrl": "https://github.com/fakeou/agent-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R20",
+      "url": "https://github.com/awangdev/claude-office",
+      "labels": [
+        "awangdev/claude-office"
+      ],
+      "occurrences": [
+        {
+          "line": 42,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "절차적 CanvasTexture 스프라이트",
+        "단순 등각 공간",
+        "호버 정보",
+        "적은 프레임의 관찰 연출"
+      ],
+      "application": "가벼운 시안·정보 툴팁·렌더 비용 비교",
+      "caveat": "30초 무활동을 idle로 단정하는 규칙은 배제",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "9252ca6708980df5f1be4e38c627f5e8e18de203",
+        "fetchedUrl": "https://github.com/awangdev/claude-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R21",
+      "url": "https://github.com/gukosowa/agents-in-the-office",
+      "labels": [
+        "gukosowa/agents-in-the-office"
+      ],
+      "occurrences": [
+        {
+          "line": 43,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "Rust watcher→타입 이벤트→상태 저장소→NPC 분리",
+        "IndexedDB 이력",
+        "자식 배지",
+        "주의 상태 카메라 강조"
+      ],
+      "application": "관측/투영 분리·로컬 이력 캐시·선택적 포커스",
+      "caveat": "Codex는 계획 단계. 강제 카메라 이동은 사용자 선택 필요",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "e3d9c880818d7897d7de8f36a6f1f8e00ecd5976",
+        "fetchedUrl": "https://github.com/gukosowa/agents-in-the-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R22",
+      "url": "https://github.com/t-soda/claude-code-park",
+      "labels": [
+        "t-soda/claude-code-park",
+        "t-soda Claude Code Park"
+      ],
+      "occurrences": [
+        {
+          "line": 44,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        },
+        {
+          "line": 337,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "실제 적용 Hooks/Skills/Agents 설정 표시",
+        "Hook 발생 타임라인",
+        "기간별 도구/실패/사용량"
+      ],
+      "application": "어떤 설정이 적용됐는지와 Hook 수신 진단",
+      "caveat": "macOS 전용 경로·터미널 복귀 방식은 Windows에 그대로 적용 불가",
+      "codeAreas": [
+        "src/attention-state.ts",
+        "src/AttentionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "7117318aea4697bf51cb38180ccfb0edb6ecfa48",
+        "fetchedUrl": "https://github.com/t-soda/claude-code-park/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R23",
+      "url": "https://github.com/Glsme/agent-monitor",
+      "labels": [
+        "Glsme/agent-monitor"
+      ],
+      "occurrences": [
+        {
+          "line": 45,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "Agent Teams의 팀·태스크 파일",
+        "담당자/메시지 수/타임라인",
+        "대시보드와 6개 방",
+        "뷰 간 일관 색상"
+      ],
+      "application": "팀과 자식 구분·공유 작업 담당·색상 일관성",
+      "caveat": "일반 자식 세션과 팀원을 혼동하지 않음. 파일 스키마 버전 확인",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "3a3fc9bd23eeeafd2945c9fe1c57265b4a24877c",
+        "fetchedUrl": "https://github.com/Glsme/agent-monitor/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R24",
+      "url": "https://github.com/Kostakurta8/roundtable",
+      "labels": [
+        "Kostakurta8/roundtable"
+      ],
+      "occurrences": [
+        {
+          "line": 46,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "원문 읽기 전용 결정적 재생·되감기",
+        "GIF/PNG 공유",
+        "자식별 사용량·최대 동시성",
+        "명시적 시연"
+      ],
+      "application": "회고 재생·관측 화면 내보내기·병렬도 분석",
+      "caveat": "Windows 실사용 검증과 Linux CI 구분. 내보내기 전 민감 정보 제거",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "c12b2944e074ce2fb4871e4663baece9aa20ff37",
+        "fetchedUrl": "https://github.com/Kostakurta8/roundtable/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R25",
+      "url": "https://github.com/einfachstarten/pixel-office",
+      "labels": [
+        "einfachstarten/pixel-office"
+      ],
+      "occurrences": [
+        {
+          "line": 47,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "역할 있는 자식의 출입",
+        "구체적 도구 말풍선",
+        "세션 색 선택",
+        "제거 절차"
+      ],
+      "application": "위임·복귀 연출·도구 표시·등록 해제 안내",
+      "caveat": "JRPG 스타일·Phaser 엔진 전체 이식은 필수 아님",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "604c793e9e42ba8b2d4ba9edb9d73520112daf67",
+        "fetchedUrl": "https://github.com/einfachstarten/pixel-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R26",
+      "url": "https://github.com/acost1a/vibeoffice",
+      "labels": [
+        "acost1a/vibeoffice"
+      ],
+      "occurrences": [
+        {
+          "line": 48,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "외부 JSONL 조회와 SDK로 고용한 세션 제어 분리",
+        "역할별 직원",
+        "직원 상세"
+      ],
+      "application": "외부/소유 세션 배지와 제어 가능 범위",
+      "caveat": "넘어짐·커피·배포 카운터 장식을 실제 실패/승인/배포 성공으로 사용하지 않음",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "aa01724e9c3697dbb503304469e7a9d4e2f116c0",
+        "fetchedUrl": "https://github.com/acost1a/vibeoffice/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R27",
+      "url": "https://github.com/fedevgonzalez/pixel-office",
+      "labels": [
+        "fedevgonzalez/pixel-office"
+      ],
+      "occurrences": [
+        {
+          "line": 49,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "독립 서버·다중 머신·레이아웃 보존·테마/반려동물·원작 출처 표시"
+      ],
+      "application": "호스트 계층·배치 공유·에셋 출처 관리",
+      "caveat": "Pixel Agents 파생. 동일 기능을 새 독립 검증 사례로 중복 계산하지 않음",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "bd65d98612d75587c7bafd261fe127125b00707a",
+        "fetchedUrl": "https://github.com/fedevgonzalez/pixel-office/blob/master/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R28",
+      "url": "https://github.com/Sunwood-ai-labs/pixel-agents-hub",
+      "labels": [
+        "Sunwood-ai-labs/pixel-agents-hub"
+      ],
+      "occurrences": [
+        {
+          "line": 50,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "공급자 정규화·공용 런타임·독립 웹 UI·레이아웃 왕복이라는 상위 프로젝트 구조"
+      ],
+      "application": "중앙 허브 설계의 비교 기준으로 활용",
+      "caveat": "현 README는 상위 Pixel Agents 설명. 자체 Codex/원격 중앙 허브 구현은 확인 못함",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "77e75ef1d096e7d8bb196c1133c2d1100bb76646",
+        "fetchedUrl": "https://github.com/Sunwood-ai-labs/pixel-agents-hub/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R29",
+      "url": "https://github.com/shenyuanv/pixel-office",
+      "labels": [
+        "shenyuanv/pixel-office"
+      ],
+      "occurrences": [
+        {
+          "line": 51,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "상위 Pixel Agents의 캐릭터·자식 연결·배치 저장/교환 구조"
+      ],
+      "application": "포크 변경점·상위 버전 추적 기준",
+      "caveat": "독자 기능은 README로 확인 못함. 별도 구현 증거로 계산하지 않음",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "b669860177ae37ce521368d7263ec8fa913d75f8",
+        "fetchedUrl": "https://github.com/shenyuanv/pixel-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R30",
+      "url": "https://github.com/Doc-Code/agent-office",
+      "labels": [
+        "Doc-Code/agent-office"
+      ],
+      "occurrences": [
+        {
+          "line": 52,
+          "section": "## 1. 직접적인 가상 사무실 구현체: 우선 조사 목록"
+        }
+      ],
+      "useful": [
+        "여러 화이트보드 모드",
+        "세션 자동 추적 설정",
+        "배경 작업자 표시",
+        "선택적 이름/업무 요약",
+        "키보드 전환"
+      ],
+      "application": "중앙 업무 보드·백그라운드 작업 상세·설정 보존",
+      "caveat": "이전 Claude Office 계열 버전. 최신 R03과 중복·시점 차이를 구분",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "5265ce39ed3f5c5930c0c7914703a7dbe223abd9",
+        "fetchedUrl": "https://github.com/Doc-Code/agent-office/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R31",
+      "url": "https://marketplace.visualstudio.com/items?itemName=pablodelucca.pixel-agents",
+      "labels": [
+        "확장 페이지",
+        "Pixel Agents Marketplace"
+      ],
+      "occurrences": [
+        {
+          "line": 58,
+          "section": "### 제품/확장 프로그램 자료 (소스 접근·라이선스 여부 별도 확인)"
+        },
+        {
+          "line": 331,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "작업 폴더별 Areas",
+        "레이아웃 undo/redo",
+        "공유 에셋 팩",
+        "Hooks/추정 모드",
+        "Debug View 연결 진단"
+      ],
+      "application": "편집 UX·공급자 수집 상태 안내",
+      "caveat": "R01과 같은 제품의 배포 안내. 두 개의 독립 기능으로 세지 않음",
+      "codeAreas": [
+        "src/layout-editor/validation.ts",
+        "src/office/room-designs.json"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R32",
+      "url": "https://marketplace.visualstudio.com/items?itemName=paulerbrt.agent-desk",
+      "labels": [
+        "VS Code Marketplace",
+        "agent-sessions 간 시각화: Agent Desk",
+        "Agent Desk Marketplace"
+      ],
+      "occurrences": [
+        {
+          "line": 59,
+          "section": "### 제품/확장 프로그램 자료 (소스 접근·라이선스 여부 별도 확인)"
+        },
+        {
+          "line": 79,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        },
+        {
+          "line": 334,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "프로젝트/머신 범위 전환",
+        "최소 필드 이벤트",
+        "기존 Hooks 보존/자체 항목만 제거",
+        "올바른 작업 공간에서만 재개 링크"
+      ],
+      "application": "관측 범위·데이터 최소화·세션 복귀 가능 여부",
+      "caveat": "다른 프로젝트의 입력 배지는 유지하되 재개 불가 사유를 보여주는 UX 참고",
+      "codeAreas": [
+        "src/attention-state.ts",
+        "src/AttentionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "web.open fallback",
+        "note": "Exa timeout 뒤 동일 원문을 web.open으로 확인",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R33",
+      "url": "https://marketplace.visualstudio.com/items?itemName=bulletproof-sh.ctrl",
+      "labels": [
+        "VS Code Marketplace",
+        "Ctrl/Cubicles Marketplace"
+      ],
+      "occurrences": [
+        {
+          "line": 60,
+          "section": "### 제품/확장 프로그램 자료 (소스 접근·라이선스 여부 별도 확인)"
+        },
+        {
+          "line": 335,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "여러 데몬 통합 /observe",
+        "세션 인스펙터",
+        "읽기 공유 QR",
+        "배치 프리셋",
+        "선택 알림"
+      ],
+      "application": "다중 호스트 관제·보기 공유·설정 프리셋",
+      "caveat": "제품 설명 확인이며 소스·라이선스 검증 아님. tmux/제어 별도",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R34",
+      "url": "https://www.bulletproof.sh/",
+      "labels": [
+        "공식 사이트"
+      ],
+      "occurrences": [
+        {
+          "line": 60,
+          "section": "### 제품/확장 프로그램 자료 (소스 접근·라이선스 여부 별도 확인)"
+        }
+      ],
+      "useful": [
+        "암호화 릴레이 공유 안내",
+        "턴별 도구·시간·사용량 상세",
+        "다중 데몬",
+        "테마·글꼴"
+      ],
+      "application": "인스펙터·원격 관측·사용자 시각 선호",
+      "caveat": "사이트와 확장 페이지의 테마 수·공급자 수가 다름. 암호화 구현·비교 우위 주장 미검증",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R35",
+      "url": "https://github.com/camtrik/agent-trail",
+      "labels": [
+        "camtrik/agent-trail"
+      ],
+      "occurrences": [
+        {
+          "line": 68,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "다중 공급자 JSONL/SQLite 통합",
+        "턴별 도구/자식 재생",
+        "과거 본문 검색 API와 검색 스킬",
+        "사용량 집계"
+      ],
+      "application": "과거 근거 검색·세션 재생·공급자 확장",
+      "caveat": "기록된 도구를 재실행하지 않는 replay. 원문 입력/출력 공개 범위 제한",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "51d2cbd80e468430e0d650d2e2e0ab8dd6a3533e",
+        "fetchedUrl": "https://github.com/camtrik/agent-trail/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R36",
+      "url": "https://github.com/cuteribs/agent-session-viewer",
+      "labels": [
+        "cuteribs/agent-session-viewer"
+      ],
+      "occurrences": [
+        {
+          "line": 69,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "Claude/Codex/Copilot/OpenCode/VS Code 로그 어댑터",
+        "JSON/Markdown 내보내기",
+        "OpenCode SQLite/구형 JSON 호환",
+        "감시 opt-in"
+      ],
+      "application": "직원 상세와 원문 탐색·공급자별 버전 호환",
+      "caveat": "가격표를 현행 요금으로 복제하지 않음. 새 공급자 실제 파일 fixture 필요",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "f290294404812fb474b75fc82d5c99a326c6ddf9",
+        "fetchedUrl": "https://github.com/cuteribs/agent-session-viewer/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R37",
+      "url": "https://github.com/afk-agents/afk-viewer",
+      "labels": [
+        "afk-agents/afk-viewer"
+      ],
+      "occurrences": [
+        {
+          "line": 70,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "늦게 온 도구 결과와 호출 결합",
+        "생각/응답의 턴 재조립",
+        "자식 그래프",
+        "프로젝트 고정",
+        "제거된 정보로 공유 내보내기"
+      ],
+      "application": "호출-결과 연결·부모 탐색·관측 내보내기",
+      "caveat": "비공개 추론을 새 수집 목표로 삼지 않음. 다중 루트 그래프 known gap도 회귀 사례",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "79502ad24650215857e510002cc467bb8e85467c",
+        "fetchedUrl": "https://github.com/afk-agents/afk-viewer/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R38",
+      "url": "https://github.com/anaypaul/claude-session-visualizer",
+      "labels": [
+        "anaypaul/claude-session-visualizer"
+      ],
+      "occurrences": [
+        {
+          "line": 71,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "오류 밀도·이후 재시도/다른 접근 복기",
+        "의존성 태스크 보드",
+        "확장 가능한 실행 트리",
+        "턴별 비용"
+      ],
+      "application": "실패 이후 복구 과정·계보·비교 회고",
+      "caveat": "실패 도구 횟수와 업무 실패를 구분. 사고 원문 노출을 도입 요건으로 사용하지 않음",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "29169d6461e2826ce528277145a1970771e749da",
+        "fetchedUrl": "https://github.com/anaypaul/claude-session-visualizer/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R39",
+      "url": "https://github.com/QJ-Chen/agentlen",
+      "labels": [
+        "QJ-Chen/agentlen"
+      ],
+      "occurrences": [
+        {
+          "line": 72,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "프로젝트 범위 즐겨찾기",
+        "지연 로딩 계층",
+        "요약/프롬프트 스레드",
+        "출처 파일",
+        "불완전 제어 메시지 배지",
+        "누적 사용량 정규화"
+      ],
+      "application": "세션 북마크·긴 이력 성능·불완전 데이터 설명",
+      "caveat": "수집 한도로 잘린 자료를 없는 결과로 해석하지 않음. 자동 요약 정확성 별도",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "a078ad2b2ba4bbe974835f44bb7090334819e604",
+        "fetchedUrl": "https://github.com/QJ-Chen/agentlen/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R40",
+      "url": "https://github.com/RichSteini/CodexMonitor",
+      "labels": [
+        "RichSteini/CodexMonitor"
+      ],
+      "occurrences": [
+        {
+          "line": 73,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "Codex 누적 토큰의 마지막 기록 사용",
+        "캐시 입력 분리",
+        "reasoning 출력 중복 가산 방지",
+        "편집 가능한 요율"
+      ],
+      "application": "현재 사용량 계약 유지·비용 계산 회귀 기준",
+      "caveat": "API 환산 비용은 구독 결제액과 다름. 현행 코드는 이미 누적/증분 필드를 분리",
+      "codeAreas": [
+        "shared/usage.ts",
+        "server/usage.ts",
+        "src/UsageDetails.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "6a54873fb68ad8d73bb25e84598ff1167db1d2fa",
+        "fetchedUrl": "https://github.com/RichSteini/CodexMonitor/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R41",
+      "url": "https://github.com/jedarden/ccdash",
+      "labels": [
+        "jedarden/ccdash"
+      ],
+      "occurrences": [
+        {
+          "line": 74,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "ASKING/WAITING/RESUMABLE/COMPLETE/PAUSED 구분",
+        "근거 있는 완료",
+        "--doctor 진단",
+        "일회 JSON/주의 요청 CLI"
+      ],
+      "application": "명시적 상태·진단 보고·기계 판독 관제",
+      "caveat": "재개 가능과 재개 승인은 다름. 시스템 자원과 모델 한도를 별도 표시",
+      "codeAreas": [
+        "src/attention-state.ts",
+        "src/AttentionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "6b46cf77ef07fff6c28cf7d45071d063080bbe09",
+        "fetchedUrl": "https://github.com/jedarden/ccdash/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R42",
+      "url": "https://github.com/florianbruniaux/ccboard",
+      "labels": [
+        "florianbruniaux/ccboard"
+      ],
+      "occurrences": [
+        {
+          "line": 75,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "기본/전역/프로젝트/로컬 설정 차이",
+        "FTS5 검색",
+        "실제 Skill 호출 통계",
+        "모델 변경 이력",
+        "예산 알림",
+        "근거형 기억"
+      ],
+      "application": "설정 우선순위·기억 검색·스킬 사용 현황",
+      "caveat": "Windows experimental. 성능 배수·요약/문맥 주입은 미재현이며 자동 적용하지 않음",
+      "codeAreas": [
+        "shared/memory.ts",
+        "src/MemoryPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "ee6aa12ac464eca39c7666d12e3c613c0907dd07",
+        "fetchedUrl": "https://github.com/FlorianBruniaux/ccboard/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R43",
+      "url": "https://github.com/physcom/claude-usage-dashboard",
+      "labels": [
+        "physcom/claude-usage-dashboard"
+      ],
+      "occurrences": [
+        {
+          "line": 76,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "일별 SQLite 집계 창고",
+        "기간별 비용·캐시 적중 추이",
+        "캐시된 무거운 수집",
+        "프로젝트/세션 트리"
+      ],
+      "application": "보관 정책·기간 분석·수집 비용 절감",
+      "caveat": "과거 최대 블록·플랜 추정치를 실제 계정 한도로 쓰지 않음",
+      "codeAreas": [
+        "shared/usage.ts",
+        "server/usage.ts",
+        "src/UsageDetails.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "67c97fa542171cf61274c2b81d94cc23b648b01f",
+        "fetchedUrl": "https://github.com/physcom/claude-usage-dashboard/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R44",
+      "url": "https://github.com/KillrBee/sessions-viewer",
+      "labels": [
+        "KillrBee/sessions-viewer"
+      ],
+      "occurrences": [
+        {
+          "line": 77,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "두 세션 그래프 나란히 비교",
+        "긴 대화 접기·지연 로딩",
+        "FTS5+퍼지 검색",
+        "같은 도구의 유사 사용"
+      ],
+      "application": "전후 실패 비교·대규모 이력 탐색",
+      "caveat": "기본 HOST가 0.0.0.0인 예시를 로컬 기본값으로 복제하지 않음",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "fa76c096496af8ed57fbe81a7838c1252a96ddd4",
+        "fetchedUrl": "https://github.com/KillrBee/sessions-viewer/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R45",
+      "url": "https://github.com/szaher/claude-monitor",
+      "labels": [
+        "szaher/claude-monitor"
+      ],
+      "occurrences": [
+        {
+          "line": 78,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "Hook+로그+과거 일괄 import",
+        "배치·중복 제거",
+        "SQLite FTS5",
+        "도구 성공률",
+        "JSON/CSV/HTML export"
+      ],
+      "application": "수집 보강·전체 이력 검색·운영 보고서",
+      "caveat": "Unix socket·설정 overwrite 경로는 Windows 및 기존 Hooks 보존에 맞춰 변경",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "2d9bc1c0fd54a1b4e3e7215f844409e770e6a86c",
+        "fetchedUrl": "https://github.com/szaher/claude-monitor/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R46",
+      "url": "https://szaher.github.io/claude-monitor/",
+      "labels": [
+        "문서 사이트"
+      ],
+      "occurrences": [
+        {
+          "line": 78,
+          "section": "## 2. 전문 관제·이력·비용·시각 분석 보조 프로젝트"
+        }
+      ],
+      "useful": [
+        "파일 읽기/쓰기 heatmap",
+        "오류 추이",
+        "세션 노트/태그",
+        "Git commit 연결",
+        "기간 예산 경고"
+      ],
+      "application": "프로젝트 변경 집중도·세션 분류·커밋 근거 연결",
+      "caveat": "문서 사이트 설명. R45 README보다 넓은 기능은 코드·실행 확인 후 확정",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R47",
+      "url": "https://github.com/a16z-infra/ai-town",
+      "labels": [
+        "a16z-infra/ai-town",
+        "AI Town Demo 및 README"
+      ],
+      "occurrences": [
+        {
+          "line": 85,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        },
+        {
+          "line": 336,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "공유 세계 상태·트랜잭션",
+        "사용자/에이전트 입력",
+        "캐릭터 대화·사회화",
+        "모델 선택"
+      ],
+      "application": "별도 가상 생활 실험의 구조 참고",
+      "caveat": "실제 작업 관제 도구가 아님. LLM 실행·임베딩·인증·비용 추가",
+      "codeAreas": [
+        "shared/memory.ts",
+        "src/MemoryPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "b1d2df38de9800daaa555905bb33b63b78b0ac97",
+        "fetchedUrl": "https://github.com/a16z-infra/ai-town/blob/main/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R48",
+      "url": "https://github.com/a16z-infra/ai-town/blob/main/ARCHITECTURE.md",
+      "labels": [
+        "AI Town ARCHITECTURE.md"
+      ],
+      "occurrences": [
+        {
+          "line": 86,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "서버 상태/게임 UI/의사결정 분리",
+        "입력 큐·tick/step",
+        "위치 이력 버퍼 보간",
+        "기억·임베딩 해시 캐시"
+      ],
+      "application": "관측 이벤트와 렌더 보간 분리·후속 기억 실험",
+      "caveat": "세계 메모리·입력 지연 한계를 함께 참고. 가상 대화를 실제 업무로 기록하지 않음",
+      "codeAreas": [
+        "shared/memory.ts",
+        "src/MemoryPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "4c39ed9e7fef79d3c2435d94f804a0bf09b690ef",
+        "fetchedUrl": "https://github.com/a16z-infra/ai-town/blob/main/ARCHITECTURE.md",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R49",
+      "url": "https://pixijs.com/guides/concepts/architecture/",
+      "labels": [
+        "PixiJS 공식 문서"
+      ],
+      "occurrences": [
+        {
+          "line": 87,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "Renderer/Container/Assets/Ticker/이벤트/접근성 분리",
+        "모듈형 확장"
+      ],
+      "application": "렌더 모듈 책임 분리·입력/접근성·자산 로더 비교",
+      "caveat": "원래 버전 없는 URL 본문 수집 실패. 별도 8.x 공식 경로로 확인; 엔진 교체 제안은 아님",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "alternate-confirmed",
+        "method": "Exa versioned official fallback",
+        "note": "원 URL은 Exa empty content, web.open cache miss. 아래 버전 명시 공식 경로의 본문만 확인",
+        "resolvedUrl": "https://pixijs.com/8.x/guides/concepts/architecture",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R50",
+      "url": "https://pixijs.com/8.x/guides/concepts/render-loop",
+      "labels": [
+        "PixiJS 8 Render Loop"
+      ],
+      "occurrences": [
+        {
+          "line": 88,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "Ticker→장면 그래프→GPU draw의 프레임 순서",
+        "렌더/업데이트 분리"
+      ],
+      "application": "프레임 갱신과 서버 상태 전이·성능 측정 분리",
+      "caveat": "PixiJS 8 개념을 현 Canvas 구조의 검토 기준으로 사용",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R51",
+      "url": "https://docs.phaser.io/phaser/concepts/scenes",
+      "labels": [
+        "Phaser Scene 문서"
+      ],
+      "occurrences": [
+        {
+          "line": 89,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "장면 수명 init/preload/create/update",
+        "여러 장면·오버레이",
+        "pause/resume/stop"
+      ],
+      "application": "레이아웃 편집·오피스·오버레이 수명 관리",
+      "caveat": "현재 React 화면을 Phaser로 전면 재작성할 근거는 아님",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R52",
+      "url": "https://docs.phaser.io/phaser-editor/scene-editor/game-objects/tilemap-object",
+      "labels": [
+        "Phaser Tilemap 가이드"
+      ],
+      "occurrences": [
+        {
+          "line": 90,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "Tiled JSON 맵",
+        "데이터인 Tilemap과 표시용 TilemapLayer 분리",
+        "충돌/레이어 편집"
+      ],
+      "application": "배치 JSON·충돌·작업석/경로 분리와 파일 호환",
+      "caveat": "Phaser Editor 문서이며 현 방 JSON과 바로 호환되지 않음",
+      "codeAreas": [
+        "src/layout-editor/validation.ts",
+        "src/office/room-designs.json"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R53",
+      "url": "https://docs.phaser.io/phaser/concepts/animations",
+      "labels": [
+        "Phaser Animation"
+      ],
+      "occurrences": [
+        {
+          "line": 91,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "프레임/아틀라스 애니메이션",
+        "타이밍·지연·이벤트",
+        "pause/resume",
+        "export/load"
+      ],
+      "application": "걷기·읽기·작업 동작 데이터와 전이 분리",
+      "caveat": "애니메이션 완료가 작업 완료라는 뜻은 아님",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R54",
+      "url": "https://kenney.nl/assets/furniture-kit",
+      "labels": [
+        "Kenney Furniture Kit"
+      ],
+      "occurrences": [
+        {
+          "line": 92,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "CC0 3D 가구 140개: 책상·의자 등 실내 시안 자원"
+      ],
+      "application": "새 가구 형태·기물 크기·3D 시험 시안",
+      "caveat": "현재 2D 자산에 바로 합성 불가. 사용 시 출처·원본 파일별 manifest",
+      "codeAreas": [
+        "src/layout-editor/validation.ts",
+        "src/office/room-designs.json"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "web.open fuller extraction",
+        "note": "Exa는 제목/버전만 추출; web.open으로 3D/140개/CC0 확인",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R55",
+      "url": "https://kenney.nl/assets/building-kit",
+      "labels": [
+        "Kenney Building Kit"
+      ],
+      "occurrences": [
+        {
+          "line": 93,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "CC0 3D 건축 80개 및 애니메이션 표기"
+      ],
+      "application": "건물/다층 오피스 형태와 저비용 프로토타입",
+      "caveat": "전면 3D 채택과 별개. 스타일·투영·용량 평가 필요",
+      "codeAreas": [
+        "src/layout-editor/validation.ts",
+        "src/office/room-designs.json"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "web.open fuller extraction",
+        "note": "Exa는 제목/버전만 추출; web.open으로 3D/80개/CC0 확인",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R56",
+      "url": "https://kenney.nl/assets/roguelike-rpg-pack",
+      "labels": [
+        "Kenney Roguelike/RPG Pack"
+      ],
+      "occurrences": [
+        {
+          "line": 94,
+          "section": "## 3. 인접 영역: 가상세계·캐릭터·에이전트 생활 표현"
+        }
+      ],
+      "useful": [
+        "CC0 16×16 2D 타일·가구·마을/UI 요소 1,700개"
+      ],
+      "application": "맵 편집 테스트·임시 타일·장식과 UI 시안",
+      "caveat": "기존 고해상도 동물/가구와 해상도·스타일을 섞기 전 검토",
+      "codeAreas": [
+        "src/layout-editor/validation.ts",
+        "src/office/room-designs.json"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "web.open fuller extraction",
+        "note": "Exa는 제목/버전만 추출; web.open으로 2D/16×16/1700개/CC0 확인",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R57",
+      "url": "https://claude.com/resources/articles/how-to-configure-hooks",
+      "labels": [
+        "Anthropic — How to configure hooks",
+        "Anthropic Hooks 설정 가이드"
+      ],
+      "occurrences": [
+        {
+          "line": 100,
+          "section": "### 4.1 Claude Code: Hooks + Transcript 이중 수집"
+        },
+        {
+          "line": 316,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "Hook 설정 위치·matcher·입출력·종료 코드",
+        "디버깅·최소 자동화 예시"
+      ],
+      "application": "등록 안내·관찰 Hook 진단·fixture 만들기",
+      "caveat": "소개 글 기준일과 최신 R58 스키마를 구분. 예시 자동 승인은 별도 권한",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R58",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "labels": [
+        "Claude Code — Hooks reference",
+        "Claude Code Hooks"
+      ],
+      "occurrences": [
+        {
+          "line": 101,
+          "section": "### 4.1 Claude Code: Hooks + Transcript 이중 수집"
+        },
+        {
+          "line": 315,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "명시적 세션/도구/권한/자식 생명주기",
+        "HTTP·비동기 등 Hook 스키마"
+      ],
+      "application": "실제 permission/session-end의 이력·주의 목록 연결 보완",
+      "caveat": "CLI 버전별 지원 확인. 관찰 알림을 실제 승인 응답과 분리",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R59",
+      "url": "https://code.claude.com/docs/en/agent-teams",
+      "labels": [
+        "Claude Code — Agent Teams",
+        "Claude Code Agent Teams"
+      ],
+      "occurrences": [
+        {
+          "line": 102,
+          "section": "### 4.1 Claude Code: Hooks + Transcript 이중 수집"
+        },
+        {
+          "line": 317,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "리드/독립 팀원·공유 태스크·메시지",
+        "자식과 팀원 비교",
+        "정리·제한"
+      ],
+      "application": "부모-자식과 동료 팀 관계의 별도 데이터 모델",
+      "caveat": "실험 기능·활성화 조건을 버전별 확인. 팀 자동 실행은 이번 조사 범위 밖",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R60",
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "labels": [
+        "OpenAI — Codex App Server 개요",
+        "Codex app-server"
+      ],
+      "occurrences": [
+        {
+          "line": 108,
+          "section": "### 4.2 OpenAI Codex CLI: 공식 app-server 우선"
+        },
+        {
+          "line": 318,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "초기화·기능 협상",
+        "thread/turn/item",
+        "이력·승인·실시간 스트림",
+        "원격 연결"
+      ],
+      "application": "앱이 소유한 Codex 통합의 공식 전송 계약",
+      "caveat": "기존 모든 외부 Work/CLI 세션 자동 제어·감지 보장 아님",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R61",
+      "url": "https://developers.openai.com/blog/codex-as-a-platform",
+      "labels": [
+        "OpenAI — Codex as a platform",
+        "OpenAI Codex 제품 통합 가이드"
+      ],
+      "occurrences": [
+        {
+          "line": 109,
+          "section": "### 4.2 OpenAI Codex CLI: 공식 app-server 우선"
+        },
+        {
+          "line": 319,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "SDK·app-server 등 통합 층의 용도 구분",
+        "제품 업무 흐름에 맞는 harness 구성"
+      ],
+      "application": "관찰 수집기/제품 클라이언트/배치 실행의 경계 결정",
+      "caveat": "소개 사례의 성능·효과를 YBH 검증으로 쓰지 않음",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R62",
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+      "labels": [
+        "openai/codex app-server README"
+      ],
+      "occurrences": [
+        {
+          "line": 110,
+          "section": "### 4.2 OpenAI Codex CLI: 공식 app-server 우선"
+        }
+      ],
+      "useful": [
+        "재연결 승인 재생",
+        "사람 확인 체크포인트",
+        "프로젝트 신뢰",
+        "thread 목록 제외·read-state",
+        "오류 종류"
+      ],
+      "application": "소유 실행의 승인·재연결·이력 UX",
+      "caveat": "확인 시 README는 실험·세부 확장 중심. 일반 프로토콜은 R60과 함께 읽고 설치 버전 고정",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "aade06a99279991dff32b45a203e94e3ecd1f73f",
+        "fetchedUrl": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R63",
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/src/protocol/v2/thread_data.rs",
+      "labels": [
+        "openai/codex protocol v2 Turn 타입"
+      ],
+      "occurrences": [
+        {
+          "line": 111,
+          "section": "### 4.2 OpenAI Codex CLI: 공식 app-server 우선"
+        }
+      ],
+      "useful": [
+        "SessionSource·ThreadSource·Thread/Turn 상태·GitInfo 등 실제 Rust 타입과 serde 매핑"
+      ],
+      "application": "출처/하위 에이전트/상태의 파서 계약 fixture",
+      "caveat": "생성 TS/JSON schema와 CLI 버전을 맞춤. 파일 경로·형식은 main 변경 가능",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "dd7c0d854a62f34d60c130154f86570bf1770e0f",
+        "fetchedUrl": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/src/protocol/v2/thread_data.rs",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R64",
+      "url": "https://dev.opencode.ai/docs/plugins/",
+      "labels": [
+        "OpenCode Plugin 공식 문서",
+        "OpenCode Plugins"
+      ],
+      "occurrences": [
+        {
+          "line": 117,
+          "section": "### 4.3 OpenCode: Plugin event bus"
+        },
+        {
+          "line": 321,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "v1 plugin 이벤트·세션/도구/권한 Hook",
+        "로컬/전역 플러그인",
+        "로그·compaction 예시"
+      ],
+      "application": "OpenCode 관찰 어댑터의 이벤트 입력 후보",
+      "caveat": "v1과 v2를 혼합하지 않음. 공개 예시가 모두 현재 설치형식과 같지는 않음",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R65",
+      "url": "https://opencode.ai/v2/docs/build/plugins/",
+      "labels": [
+        "OpenCode 새로운 플러그인 가이드"
+      ],
+      "occurrences": [
+        {
+          "line": 118,
+          "section": "### 4.3 OpenCode: Plugin event bus"
+        }
+      ],
+      "useful": [
+        "v2 Plugin.define",
+        "server/TUI/GUI/RPC 분리",
+        "플러그인 저장소·패키지 로딩",
+        "v1 이행"
+      ],
+      "application": "OpenCode 버전별 연결·서버 전용 관찰 플러그인",
+      "caveat": "실제 설치 버전 fixture 필요. GUI 실험 API 등 안정성 구분",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R66",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md",
+      "labels": [
+        "OpenTelemetry GenAI agent semantic conventions",
+        "OpenTelemetry GenAI Agent spans"
+      ],
+      "occurrences": [
+        {
+          "line": 122,
+          "section": "### 4.4 공통 프로토콜: OpenTelemetry"
+        },
+        {
+          "line": 322,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "create/invoke agent·workflow/plan·execute tool·skill span",
+        "부모/자식 trace"
+      ],
+      "application": "공급자 공통 추적·도구 지연/실패·계보 상관관계",
+      "caveat": "Development 상태 규약. 버전 고정·민감 payload 제외·기존 이벤트 ID 중복 제거",
+      "codeAreas": [
+        "shared/contracts.ts",
+        "server/collector.ts",
+        "server/normalize.ts",
+        "server/hooks.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "be8e122ac4af25292552c9b82c85508441391e11",
+        "fetchedUrl": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R67",
+      "url": "https://docs.github.com/en/rest/pulls/pulls",
+      "labels": [
+        "GitHub REST — Pull requests",
+        "GitHub Pull Request API"
+      ],
+      "occurrences": [
+        {
+          "line": 127,
+          "section": "### 4.5 GitHub 실제 상태 연동"
+        },
+        {
+          "line": 323,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "PR 상태·head/merge SHA·관련 diff/commits",
+        "issue API와 PR API 경계"
+      ],
+      "application": "기존 PR 카드의 정확한 버전 근거·상세 조회",
+      "caveat": "머지 가능 여부·리뷰·CI를 동일 완료 상태로 합치지 않음",
+      "codeAreas": [
+        "server/github.ts",
+        "shared/github.ts",
+        "src/PullRequestStatus.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R68",
+      "url": "https://docs.github.com/en/rest/checks/runs",
+      "labels": [
+        "GitHub REST — Check runs",
+        "GitHub Check Runs API"
+      ],
+      "occurrences": [
+        {
+          "line": 128,
+          "section": "### 4.5 GitHub 실제 상태 연동"
+        },
+        {
+          "line": 324,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "검사 결과/결론·head SHA·annotations·다시 요청 상태",
+        "권한 구분"
+      ],
+      "application": "검사 실패의 행별 진단과 현재 head 연결",
+      "caveat": "조회와 GitHub App 검사 쓰기 권한 구분. 머지·배포 성공으로 확대하지 않음",
+      "codeAreas": [
+        "server/github.ts",
+        "shared/github.ts",
+        "src/PullRequestStatus.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R69",
+      "url": "https://docs.github.com/en/webhooks/webhook-events-and-payloads",
+      "labels": [
+        "GitHub Webhooks",
+        "GitHub Webhook event descriptions"
+      ],
+      "occurrences": [
+        {
+          "line": 129,
+          "section": "### 4.5 GitHub 실제 상태 연동"
+        },
+        {
+          "line": 325,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "check_run/check_suite/pull_request 등 사건 payload",
+        "action별 구분",
+        "delivery headers·payload 제한"
+      ],
+      "application": "선택 Webhook 갱신·중복/순서·재수집 설계",
+      "caveat": "서명 검증·이벤트 ID·재전달·주기적 정합성 조회 설계가 추가로 필요",
+      "codeAreas": [
+        "server/github.ts",
+        "shared/github.ts",
+        "src/PullRequestStatus.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R70",
+      "url": "https://github.com/openai/codex/tree/main/codex-rs/app-server",
+      "labels": [
+        "OpenAI Codex app-server GitHub"
+      ],
+      "occurrences": [
+        {
+          "line": 320,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "app-server 폴더 진입점에서 R62 README와 구현 위치를 연결"
+      ],
+      "application": "프로토콜 설명과 서버 구현의 추적 경로",
+      "caveat": "R62와 동일 본문을 폴더 README로 확인. 독립 기능·검증 사례가 아님",
+      "codeAreas": [
+        "server/execution.ts",
+        "server/codex-driver.ts",
+        "src/ExecutionPanel.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "GitHub fetch_file",
+        "blobSha": "aade06a99279991dff32b45a203e94e3ecd1f73f",
+        "fetchedUrl": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+        "readmeOnly": true,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R71",
+      "url": "https://pixijs.com/",
+      "labels": [
+        "PixiJS documentation"
+      ],
+      "occurrences": [
+        {
+          "line": 326,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "2D WebGPU/WebGL 렌더링 엔진과 공식 문서의 진입점"
+      ],
+      "application": "Canvas 부하가 실제 병목일 때 GPU 대안 비교",
+      "caveat": "홈페이지 성능 표현은 현재 YBH 벤치마크가 아님",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R72",
+      "url": "https://docs.phaser.io/",
+      "labels": [
+        "Phaser documentation"
+      ],
+      "occurrences": [
+        {
+          "line": 327,
+          "section": "### 공식 개발 문서"
+        }
+      ],
+      "useful": [
+        "Phaser 문서의 장면·자산·입력·모바일 프레임워크 안내와 부적합 용도"
+      ],
+      "application": "새 실험 엔진 선택·수명/에셋 설계 탐색",
+      "caveat": "현 2D Canvas를 유지한 채 개념만 차용 가능",
+      "codeAreas": [
+        "src/Office.tsx",
+        "src/mobile/MobileScene.tsx",
+        "src/office/room-design.ts"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "R73",
+      "url": "https://kostakurta8.github.io/roundtable/",
+      "labels": [
+        "Roundtable 데모"
+      ],
+      "occurrences": [
+        {
+          "line": 333,
+          "section": "### 디자인 및 데모 참고"
+        }
+      ],
+      "useful": [
+        "STAGED REPLAY 표시",
+        "시간 압축·세션 brief",
+        "자식 발언/토큰을 연결한 시연"
+      ],
+      "application": "민감 로그 없는 공개 데모·재생 UX·요약 카드",
+      "caveat": "실제 사용자 세션이 아니라는 원문 표시를 유지. 데모로 실세션 품질 보증 불가",
+      "codeAreas": [
+        "server/history.ts",
+        "server/store.ts",
+        "src/HistoryHandoff.tsx"
+      ],
+      "evidence": {
+        "status": "original-confirmed",
+        "method": "Exa web_fetch",
+        "readmeOnly": false,
+        "runtimeVerified": false
+      }
+    }
+  ],
+  "sourceSha256": "4ca4a7ba72f1bc7a814ab7c0dc5a19f6f45fbb5066b8130c0d027a84e6ff2b2f",
+  "validation": {
+    "date": "2026-10-29",
+    "uniqueUrls": 73,
+    "occurrences": 98,
+    "markdownRows": 73,
+    "missing": 0,
+    "extra": 0,
+    "duplicateRows": 0,
+    "sourcePositions": "passed",
+    "codePaths": "passed",
+    "checks": {
+      "docsRegister": {
+        "files": 854,
+        "passed": true
+      },
+      "build": {
+        "includesTypecheck": true,
+        "passed": true
+      },
+      "remoteTests": {
+        "passed": 7,
+        "failed": 0
+      },
+      "fullTests": {
+        "passed": 355,
+        "failed": 1,
+        "failure": "tests/hooks.test.ts: command hook fails open, elapsed < 2500ms"
+      },
+      "singleRecheck": {
+        "attempts": 1,
+        "passed": 1,
+        "failed": 0,
+        "bodyDurationMs": 1256
+      },
+      "runtimeChanged": false
+    }
+  }
+}

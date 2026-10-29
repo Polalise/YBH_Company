@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+AI Agent Office 원문의 모든 참고 자료별 활용점은 [73개 URL 전수 목록](docs/AI_OFFICE_REFERENCE_CENSUS.md) → [출현 위치·확인 방법 JSON](docs/AI_OFFICE_REFERENCE_CENSUS.json) 순으로 확인한다. 2026-10-29 기준 98회 링크를 중복 URL별로 묶었으며, 선별 후보·도입 순위나 외부 실행 검증과 구분한다.
+
 탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
 
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
