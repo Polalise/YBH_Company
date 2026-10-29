@@ -1,8 +1,10 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **852개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **854개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
+
+[본문·코드 대조 조사와 정리 계획](DOCS_AUDIT_PLAN.md)은 기준852개 자료의 주요 코드 관련 주장·불일치·중복과 문서별 처분을 기록한다. 대장의 목록 분류와 본문 조사 결과는 별도 범위로 확인한다.
 
 ## 범위와 읽는 방법
 
@@ -50,14 +52,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 171 |
-| .md | 83 |
+| .json | 172 |
+| .md | 84 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 852 |
+| 전체 | 854 |
 
 ## 전체 파일 목록
 
@@ -70,6 +72,8 @@ node scripts/docs-register.mjs --check
 | [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](<AI직원_로컬LLM_Codex_분담설계_조사.md>) | 연구·제안 | 로컬 직원 상태·기억과 Codex 실행·자원 분담 | 모델 설치·성능 측정·유료 실행 완료 기록이 아님 | [docs/README.md](<README.md>) |
 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) | 연구·제안 | 성격·감정·관계·기억·성장·저장·평가 설계 | 연구 확인·설계 제안·가상 예시를 본문 표기로 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_회사_조직_인물_설정집_v1.0.pdf](<AI직원_회사_조직_인물_설정집_v1.0.pdf>) | 제안 | AI 직원 회사·조직·가상 인물·관계·생활 설정집 v1.0 | 가상 설정 예시. 실제 구현·모델 성능·실행 권한의 근거가 아님 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) |
+| [docs/DOCS_AUDIT_EVIDENCE.json](<DOCS_AUDIT_EVIDENCE.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (baseline, scope, hashPolicy, summary, historyHookProbe) | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) |
+| [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) | 검증 이력·제안 | 기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획 | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/README.md](<README.md>) |
 | [docs/DOCUMENT_REGISTER.md](<DOCUMENT_REGISTER.md>) | 관리 안내 | docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사 | 목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
