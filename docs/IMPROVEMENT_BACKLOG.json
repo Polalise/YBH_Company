@@ -1,0 +1,6383 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-29",
+  "baseCommit": "f2c15a8be76507e1a46115e0fcf85a022ccb10ba",
+  "issue": 161,
+  "scope": "이 채팅에서 만든 감사/후보/참고자료/통합연구 목록과 기존 10순위·모바일·공간 로드맵의 제안을 하나의 적용 대장으로 통합. 시안·가상 인물의 모든 창작 문장을 신규 기술 기능으로 세지 않음.",
+  "priorityPolicy": {
+    "P0": "먼저: 현재 관측 근거·지원 공백·문서 모순·기본 회귀와 보안 경계",
+    "P1": "다음: 기존 데이터로 관제·결과 검토·검색 효용 개선",
+    "P2": "조건부: 실제 수요·지원 표면·평가 조건을 갖춘 운영 확장",
+    "P3": "제품 범위 확장: 명시적 결정과 새 소유권/비용/권한 계약 뒤 AI 회사·모델 운영",
+    "P4": "장기 실험·보류: 인지/사회 효과 또는 엔진·미술·패키징 필요성이 입증될 때"
+  },
+  "estimation": "S/M/L/XL은 상대적 영향 범위이며 일정·비용·효과 측정치가 아님. P0/P1의 번호는 적용 의존 순서이며 사고 심각도 등급이 아님.",
+  "scopeRules": [
+    "기존 제한된 첫 구현은 재구축하지 않고 현재Status에 남김",
+    "같은 제안은 한 행으로 통합하고 모든 원본 항목을 대응",
+    "문서·평가 레인은 기능 개발과 병행 가능; 관련 단계에 필요한 게이트만 적용",
+    "P2는 조건 충족 때 활성화; P3/P4는 이번 목록 요청만으로 실행 승인되지 않음",
+    "과거 4개 조사 PR은 이 브랜치에 문서 사본을 보존하되 자동 머지/닫기하지 않음"
+  ],
+  "corpora": {
+    "audit": {
+      "label": "문서 감사 지적",
+      "count": 12,
+      "path": "docs/DOCS_AUDIT_PLAN.md",
+      "detail": "A01~A12; A12는 오탐 제외"
+    },
+    "auditDocument": {
+      "label": "문서별 갱신·보존 판단",
+      "count": 83,
+      "path": "docs/DOCS_AUDIT_EVIDENCE.json"
+    },
+    "feature": {
+      "label": "선별 기능 후보",
+      "count": 18,
+      "path": "docs/FEATURE_ADOPTION_RESEARCH.md"
+    },
+    "reference": {
+      "label": "73개 참고 URL의 개별 활용점",
+      "count": 243,
+      "path": "docs/AI_OFFICE_REFERENCE_CENSUS.json",
+      "detail": "R번호.활용점순서; 여러 기능이 한 활용점에 묶이면 복수 대상 연결"
+    },
+    "integrated": {
+      "label": "통합 연구 구현·정책·검증·실험",
+      "count": 138,
+      "path": "docs/INTEGRATED_IMPLEMENTATION_REGISTER.json"
+    },
+    "legacy": {
+      "label": "기존 10순위 첫 구현·잔여",
+      "count": 10,
+      "path": "docs/미도입기능_우선순위_도입제안.md"
+    },
+    "mobile": {
+      "label": "기존 모바일 로드맵",
+      "count": 6,
+      "path": "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+    },
+    "space": {
+      "label": "공간·협업·GitHub 설계 절",
+      "count": 14,
+      "path": "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md"
+    },
+    "approvedScope": {
+      "label": "기존 확정 범위의 별도 후속 계측",
+      "count": 1,
+      "path": "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md"
+    }
+  },
+  "items": [
+    {
+      "key": "SUPPORT",
+      "priority": "P0",
+      "title": "공급자·실행 표면의 지원/출처 표시",
+      "scope": "CLI·앱·Work·Hook·로그별 지원 신호, 마지막 확인, 명시/추정/메타데이터를 표시",
+      "currentStatus": "부분 구현",
+      "priorityReason": "미관측을 완료·대기로 오판하는 위험부터 줄임",
+      "acceptance": "지원표와 화면이 일치하고 unknown·부분 자료·과거 복원을 구분",
+      "dependsOn": [],
+      "size": "M",
+      "rank": 1,
+      "id": "U001",
+      "sourceRefs": [
+        "integrated:OBS-09",
+        "integrated:OBS-10",
+        "feature:F01",
+        "reference:R02.01",
+        "reference:R31.04",
+        "reference:R41.01",
+        "mobile:M05",
+        "space:SPACE-02",
+        "space:SPACE-07",
+        "space:SPACE-09"
+      ]
+    },
+    {
+      "key": "HOOK_HISTORY",
+      "priority": "P0",
+      "title": "Hooks 이력·인계 누락 보완",
+      "scope": "hook source와 permission.requested/session.ended를 History DTO·필터·문구·내보내기에 연결",
+      "currentStatus": "확인된 통합 공백",
+      "priorityReason": "저장된 근거가 조회에서 빠지는 재현 사례가 있음",
+      "acceptance": "두 Hook의 저장→snapshot→과거조회→인계와 재시작·중복 회귀 통과",
+      "dependsOn": [
+        "U001"
+      ],
+      "size": "M",
+      "rank": 2,
+      "id": "U002",
+      "sourceRefs": [
+        "feature:F02",
+        "audit:A01",
+        "legacy:L03",
+        "legacy:L04",
+        "auditDocument:docs/design/HISTORY_HANDOFF.md",
+        "auditDocument:docs/design/HOOK_OBSERVER.md",
+        "auditDocument:docs/design/PRIORITY_RELEASE.md"
+      ]
+    },
+    {
+      "key": "HOOK_ATTENTION",
+      "priority": "P0",
+      "title": "권한 요청의 주의 목록·알림 지원 결정/연결",
+      "scope": "현재 tool input 사건과 permission Hook의 차이를 명시하고 선택적으로 목록·알림 연결",
+      "currentStatus": "지원 결정 후 확장",
+      "priorityReason": "권한 요청 저장을 알림 지원으로 오해하기 쉬움",
+      "acceptance": "과거/replay는 조용하고 새 요청만 중복 없이 안내; 승인 응답은 발생하지 않음",
+      "dependsOn": [
+        "U002"
+      ],
+      "size": "M",
+      "rank": 3,
+      "id": "U003",
+      "sourceRefs": [
+        "feature:F02",
+        "audit:A08",
+        "reference:R18.03",
+        "reference:R33.05",
+        "legacy:L01",
+        "auditDocument:docs/design/ATTENTION.md",
+        "auditDocument:docs/design/HOOK_OBSERVER.md"
+      ]
+    },
+    {
+      "key": "HEALTH",
+      "priority": "P0",
+      "title": "수집 건강도·doctor·JSON 진단",
+      "scope": "최근 수신·지연·시계차·parse/unsupported·Hook queue·PID/연결 상태·복구 범위 진단",
+      "currentStatus": "부분 구현",
+      "priorityReason": "화면 정지와 수집 장애를 구분할 수 있어야 함",
+      "acceptance": "오류·원인·마지막 성공·미지원이 노출되며 no-data를 정상/0ms로 표시하지 않음",
+      "dependsOn": [
+        "U001"
+      ],
+      "size": "M",
+      "rank": 4,
+      "id": "U004",
+      "sourceRefs": [
+        "integrated:OBS-07",
+        "feature:F06",
+        "reference:R04.03",
+        "reference:R31.05",
+        "reference:R41.03",
+        "reference:R41.04",
+        "reference:R62.05"
+      ]
+    },
+    {
+      "key": "DOC_CURRENT",
+      "priority": "P0",
+      "title": "현재 제품·로컬/원격 계약 정비",
+      "scope": "확정 범위·프로젝트 등록·현재 로컬 쓰기/원격 읽기·각 기능 설정을 한 지원표로 정리",
+      "currentStatus": "문서 정비",
+      "priorityReason": "오래된 초기 설명이 구현 판단을 흔듦",
+      "acceptance": "현재 코드와 핵심 표가 일치하고 과거 승인·시점은 보존",
+      "dependsOn": [],
+      "size": "S",
+      "rank": 5,
+      "id": "U005",
+      "sourceRefs": [
+        "integrated:DATA-04",
+        "audit:A01",
+        "audit:A02",
+        "audit:A07",
+        "space:SPACE-02",
+        "auditDocument:docs/DOCUMENT_REGISTER.md",
+        "auditDocument:docs/README.md",
+        "auditDocument:docs/REMOTE_ACCESS.md",
+        "auditDocument:docs/관찰기_확정범위_Claude_휴대폰_로드맵.md",
+        "auditDocument:docs/미도입기능_우선순위_도입제안.md",
+        "auditDocument:docs/design/CONNECTED_FLOOR.md",
+        "auditDocument:docs/design/GITHUB_STATUS.md",
+        "auditDocument:docs/design/HISTORY_HANDOFF.md",
+        "auditDocument:docs/design/HOOK_OBSERVER.md",
+        "auditDocument:docs/design/LAYOUT_EDITOR.md",
+        "auditDocument:docs/design/OWNED_EXECUTION.md",
+        "auditDocument:docs/design/PRIORITY_RELEASE.md",
+        "auditDocument:docs/design/REVIEW_MEETINGS.md",
+        "auditDocument:docs/design/STAFF_PROFILES.md",
+        "auditDocument:docs/design/THOUGHT_PROGRESS.md",
+        "auditDocument:docs/design/USAGE_EVIDENCE.md"
+      ]
+    },
+    {
+      "key": "DOC_LAYOUT",
+      "priority": "P0",
+      "title": "공유 공간·모바일의 현행 기준 통합",
+      "scope": "방 크기·정원·40 작업석·공통 원본·상태점·접점·12방 모바일의 기준 연결",
+      "currentStatus": "문서 정비",
+      "priorityReason": "옛 좌표·대표 좌석·3방 설명의 충돌 해소",
+      "acceptance": "현재 원본과 문서/INDEX가 같은 계약을 가리킴",
+      "dependsOn": [
+        "U005"
+      ],
+      "size": "S",
+      "rank": 6,
+      "id": "U006",
+      "sourceRefs": [
+        "audit:A03",
+        "audit:A04",
+        "audit:A05",
+        "audit:A06",
+        "auditDocument:docs/README.md",
+        "auditDocument:docs/아이소메트릭_화면_공간_행동_기준.md",
+        "auditDocument:docs/design/CONNECTED_FLOOR.md",
+        "auditDocument:docs/design/FULL_IMPLEMENTATION.md",
+        "auditDocument:docs/design/FULL_OFFICE.md",
+        "auditDocument:docs/design/LAYOUT_EDITOR.md",
+        "auditDocument:docs/design/LIBRARY_RUNTIME.md",
+        "auditDocument:docs/design/MOBILE_ASSETS.md",
+        "auditDocument:docs/design/NAVIGATION.md",
+        "auditDocument:docs/design/VERIFICATION_LAYOUT.md",
+        "auditDocument:docs/design/action-cycles/README.md",
+        "auditDocument:docs/design/contact-poses/README.md",
+        "auditDocument:docs/design/contact-surfaces/README.md",
+        "auditDocument:docs/design/details/COMMON.md",
+        "auditDocument:docs/design/interactions/README.md",
+        "auditDocument:docs/design/layout-phase1/README.md",
+        "auditDocument:docs/design/mobile-room-interactions/README.md",
+        "auditDocument:docs/design/mobile-runtime/README.md",
+        "auditDocument:docs/design/mobile-v1/review.md",
+        "auditDocument:docs/design/office-proposal/README.md",
+        "auditDocument:docs/design/room-ergonomics/README.md",
+        "auditDocument:docs/design/room-studies-v2/README.md",
+        "auditDocument:docs/design/room-studies/README.md"
+      ]
+    },
+    {
+      "key": "DOC_HISTORY",
+      "priority": "P0",
+      "title": "연구·검증 이력과 현재 사용법 분리",
+      "scope": "과거 SHA·수치·fix/ship·배포 주장·단독 브랜치 인계와 현재 계약을 분리",
+      "currentStatus": "문서 정비",
+      "priorityReason": "이력의 통과·가상 설계를 현재 성과로 오해하지 않게 함",
+      "acceptance": "감사 A07/A09/A10의 파일별 처분을 적용하고 연구·승인 원문 유지",
+      "dependsOn": [
+        "U005"
+      ],
+      "size": "S",
+      "rank": 7,
+      "id": "U007",
+      "sourceRefs": [
+        "audit:A04",
+        "audit:A07",
+        "audit:A09",
+        "audit:A10",
+        "auditDocument:docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+        "auditDocument:docs/AI직원_성격_관계_기억_연구설계.md",
+        "auditDocument:docs/README.md",
+        "auditDocument:docs/YBH_Company_AI_Agent_Office_Research.md",
+        "auditDocument:docs/YBH_Company_Integrated_Research_2026-10-28.md",
+        "auditDocument:docs/YBH_Company_Pre10_Research_2026-10-28.md",
+        "auditDocument:docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+        "auditDocument:docs/공개구현_비교_초기설계_조사.md",
+        "auditDocument:docs/구현_검증이력_관찰한계.md",
+        "auditDocument:docs/동물직원_미니어처사무실_디자인제안.md",
+        "auditDocument:docs/렌더링_실행관리_협업_구조조사.md",
+        "auditDocument:docs/미도입기능_우선순위_도입제안.md",
+        "auditDocument:docs/아이소메트릭_화면_공간_행동_기준.md",
+        "auditDocument:docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+        "auditDocument:docs/이벤트_복구_실행관리_설계제안.md",
+        "auditDocument:docs/참조저장소_자료_출처목록.md",
+        "auditDocument:docs/design/2026-10-23-room-concepts/README.md",
+        "auditDocument:docs/design/CONNECTED_FLOOR.md",
+        "auditDocument:docs/design/FLOOR_ASSETS.md",
+        "auditDocument:docs/design/FULL_IMPLEMENTATION.md",
+        "auditDocument:docs/design/FULL_OFFICE.md",
+        "auditDocument:docs/design/GITHUB_STATUS.md",
+        "auditDocument:docs/design/HOOK_OBSERVER.md",
+        "auditDocument:docs/design/LAYOUT_EDITOR.md",
+        "auditDocument:docs/design/LIBRARY_RUNTIME.md",
+        "auditDocument:docs/design/MEMORY_RETRIEVAL.md",
+        "auditDocument:docs/design/OWNED_EXECUTION.md",
+        "auditDocument:docs/design/PRIORITY_RELEASE.md",
+        "auditDocument:docs/design/README.md",
+        "auditDocument:docs/design/REVIEW_MEETINGS.md",
+        "auditDocument:docs/design/STAFF_PROFILES.md",
+        "auditDocument:docs/design/THOUGHT_PROGRESS.md",
+        "auditDocument:docs/design/USAGE_EVIDENCE.md",
+        "auditDocument:docs/design/details/README.md",
+        "auditDocument:docs/design/details/VERIFICATION.md",
+        "auditDocument:docs/design/interactions/README.md",
+        "auditDocument:docs/design/interactions/REVIEW.md",
+        "auditDocument:docs/design/layout-phase1/REVIEW.md",
+        "auditDocument:docs/design/mobile-layout-fix/README.md",
+        "auditDocument:docs/design/mobile-layout-fix/finish-review.md",
+        "auditDocument:docs/design/mobile-runtime/code-review.md",
+        "auditDocument:docs/design/mobile-runtime/ui-review.md",
+        "auditDocument:docs/design/mobile-v1/review.md",
+        "auditDocument:docs/design/mobile-waiting/README.md",
+        "auditDocument:docs/design/mobile-waiting/finish-review.md",
+        "auditDocument:docs/design/office-proposal/REVIEW.md",
+        "auditDocument:docs/design/room-ergonomics/README.md",
+        "auditDocument:docs/design/details/01-library/README.md",
+        "auditDocument:docs/design/details/02-development/README.md",
+        "auditDocument:docs/design/details/03-user-briefing/README.md",
+        "auditDocument:docs/design/details/04-planning-room/README.md",
+        "auditDocument:docs/design/details/05-information-search/README.md",
+        "auditDocument:docs/design/details/06-server-room/README.md",
+        "auditDocument:docs/design/details/07-inspection-room/README.md",
+        "auditDocument:docs/design/details/08-testing-room/README.md",
+        "auditDocument:docs/design/details/09-shared-review/README.md",
+        "auditDocument:docs/design/details/10-production-studio/README.md",
+        "auditDocument:docs/design/details/11-break-lounge/README.md",
+        "auditDocument:docs/design/details/12-quota-waiting/README.md",
+        "auditDocument:docs/design/details/13-floor-layout/README.md"
+      ]
+    },
+    {
+      "key": "ASSET_PROOF",
+      "priority": "P0",
+      "title": "캡처·생성 원본·에셋 출처/검증 manifest",
+      "scope": "run/commit/시각/명령/환경/fixture/hash·공통 sidecar·재생성 덮어쓰기·원작/라이선스 연결",
+      "currentStatus": "부분 구현",
+      "priorityReason": "중복 캡처를 독립 실행으로 세거나 최신 자산을 덮어쓰는 위험 방지",
+      "acceptance": "동일 결과 재사용과 새 실행을 구분하고 모든 반입/재생성의 원본·버전 추적",
+      "dependsOn": [
+        "U007"
+      ],
+      "size": "M",
+      "rank": 8,
+      "id": "U008",
+      "sourceRefs": [
+        "integrated:EVAL-04",
+        "feature:F08",
+        "audit:A06",
+        "audit:A10",
+        "audit:A11",
+        "auditDocument:docs/README.md",
+        "auditDocument:docs/공개구현_비교_초기설계_조사.md",
+        "auditDocument:docs/구현_검증이력_관찰한계.md",
+        "auditDocument:docs/동물직원_미니어처사무실_디자인제안.md",
+        "auditDocument:docs/참조저장소_자료_출처목록.md",
+        "auditDocument:docs/design/2026-10-23-room-concepts/README.md",
+        "auditDocument:docs/design/ASSETS.md",
+        "auditDocument:docs/design/ASSET_LAB.md",
+        "auditDocument:docs/design/FLOOR_ASSETS.md",
+        "auditDocument:docs/design/IMPLEMENTATION_PLAN.md",
+        "auditDocument:docs/design/LAYOUT_EDITOR.md",
+        "auditDocument:docs/design/README.md",
+        "auditDocument:docs/design/THOUGHT_PROGRESS.md",
+        "auditDocument:docs/design/TOOLCHAIN.md",
+        "auditDocument:docs/design/action-cycles/README.md",
+        "auditDocument:docs/design/close-reach/README.md",
+        "auditDocument:docs/design/contact-surfaces/README.md",
+        "auditDocument:docs/design/details/COMMON.md",
+        "auditDocument:docs/design/details/README.md",
+        "auditDocument:docs/design/details/VERIFICATION.md",
+        "auditDocument:docs/design/interactions/REVIEW.md",
+        "auditDocument:docs/design/layout-phase1/README.md",
+        "auditDocument:docs/design/layout-phase1/REVIEW.md",
+        "auditDocument:docs/design/mobile-layout-fix/README.md",
+        "auditDocument:docs/design/mobile-layout-fix/finish-review.md",
+        "auditDocument:docs/design/mobile-runtime/code-review.md",
+        "auditDocument:docs/design/mobile-runtime/ui-review.md",
+        "auditDocument:docs/design/mobile-v1/review.md",
+        "auditDocument:docs/design/mobile-waiting/README.md",
+        "auditDocument:docs/design/mobile-waiting/finish-review.md",
+        "auditDocument:docs/design/office-proposal/README.md",
+        "auditDocument:docs/design/office-proposal/REVIEW.md",
+        "auditDocument:docs/design/room-studies-v2/README.md",
+        "auditDocument:docs/design/room-studies/README.md",
+        "auditDocument:docs/design/details/01-library/README.md",
+        "auditDocument:docs/design/details/02-development/README.md",
+        "auditDocument:docs/design/details/03-user-briefing/README.md",
+        "auditDocument:docs/design/details/04-planning-room/README.md",
+        "auditDocument:docs/design/details/05-information-search/README.md",
+        "auditDocument:docs/design/details/06-server-room/README.md",
+        "auditDocument:docs/design/details/07-inspection-room/README.md",
+        "auditDocument:docs/design/details/08-testing-room/README.md",
+        "auditDocument:docs/design/details/09-shared-review/README.md",
+        "auditDocument:docs/design/details/10-production-studio/README.md",
+        "auditDocument:docs/design/details/11-break-lounge/README.md",
+        "auditDocument:docs/design/details/12-quota-waiting/README.md",
+        "auditDocument:docs/design/details/13-floor-layout/README.md"
+      ]
+    },
+    {
+      "key": "ROBUSTNESS",
+      "priority": "P0",
+      "title": "중복·역순·복구·불변 조건과 지속 시험",
+      "scope": "일반 상태/공간 참조·재시작·부분 JSONL·응답 유실·DB/망/모델 실패·10/30명·8~24시간·속성 검사",
+      "currentStatus": "회귀 기반 있음",
+      "priorityReason": "새 수집/실행 기능의 신뢰를 뒷받침",
+      "acceptance": "관련 단계만 격리 fixture로 측정; 실제 지표와 가상 F1/FPS/지연 목표를 구분",
+      "dependsOn": [
+        "U001",
+        "U008"
+      ],
+      "size": "M",
+      "rank": 9,
+      "id": "U009",
+      "sourceRefs": [
+        "integrated:CORE-07",
+        "integrated:OBS-12",
+        "integrated:VIZ-12",
+        "integrated:EVAL-05",
+        "integrated:EVAL-06",
+        "integrated:EVAL-08",
+        "integrated:EVAL-10",
+        "reference:R03.02",
+        "mobile:M01"
+      ]
+    },
+    {
+      "key": "SECURITY",
+      "priority": "P0",
+      "title": "정보 최소화·인증·정책·감사 경계 유지",
+      "scope": "비신뢰 로그/메시지/기억·비밀 저장 분리(필요 시 Secret Manager)·허용 경로·localhost·원격 인증/암호화·보존/삭제",
+      "currentStatus": "기반 있음·범위별 강화",
+      "priorityReason": "모든 후속 데이터·공유·실행의 공통 조건",
+      "acceptance": "prompt/비공개 추론/비밀 기본 수집 금지·외부 쓰기 경계·정보 삭제·권한 우회 회귀",
+      "dependsOn": [],
+      "size": "M",
+      "rank": 10,
+      "id": "U010",
+      "sourceRefs": [
+        "integrated:CORE-08",
+        "integrated:OBS-08",
+        "integrated:EVAL-12",
+        "integrated:EVAL-13",
+        "reference:R05.03",
+        "reference:R32.02",
+        "mobile:M02"
+      ]
+    },
+    {
+      "key": "VISUAL_QA",
+      "priority": "P1",
+      "title": "고정 환경 시각 회귀와 의미 검사 결합",
+      "scope": "OS·브라우저·폰트·DPR·시각을 고정한 screenshot diff와 접점/경로 회귀",
+      "currentStatus": "기반 있음·보강",
+      "priorityReason": "현 Canvas 품질을 지키며 후속 UI 변경을 싸게 검증",
+      "acceptance": "차이 이미지 수동 판정·fixture 고정; baseline 자동 덮어쓰기로 실패를 숨기지 않음",
+      "dependsOn": [
+        "U008"
+      ],
+      "size": "M",
+      "rank": 11,
+      "id": "U011",
+      "sourceRefs": [
+        "integrated:EVAL-07",
+        "feature:F08"
+      ]
+    },
+    {
+      "key": "HIERARCHY",
+      "priority": "P1",
+      "title": "부모·자식·팀 관계 탐색",
+      "scope": "parent ID 트리/선/클러스터·자식 수명·일회 자식과 팀원·동일 색·누락 부모 표시",
+      "currentStatus": "기반 있음·확장",
+      "priorityReason": "이미 있는 관계 정보를 바로 관제 효용으로 전환",
+      "acceptance": "동명이인·역순·목록 밖 부모·팀/자식 차이가 정확; 자식 성공을 부모 완료로 승격하지 않음",
+      "dependsOn": [
+        "U001"
+      ],
+      "size": "M",
+      "rank": 12,
+      "id": "U012",
+      "sourceRefs": [
+        "feature:F03",
+        "reference:R01.04",
+        "reference:R04.02",
+        "reference:R05.04",
+        "reference:R12.01",
+        "reference:R15.02",
+        "reference:R17.02",
+        "reference:R21.03",
+        "reference:R23.01",
+        "reference:R29.01",
+        "reference:R37.03",
+        "reference:R38.03",
+        "reference:R59.02"
+      ]
+    },
+    {
+      "key": "ARTIFACT",
+      "priority": "P1",
+      "title": "작업–파일–버전–검증–PR 근거 연결",
+      "scope": "정규 경로·checkout/common Git directory·artifact/hash/commit·현재 PR head·CI annotations와 diff 왕복",
+      "currentStatus": "부분 구현",
+      "priorityReason": "새 기능보다 결과 검토의 신뢰도를 높임",
+      "acceptance": "새 commit 뒤 옛 CI를 최신 성공으로 쓰지 않고 수동 완료와 외부 근거 분리",
+      "dependsOn": [
+        "U001",
+        "U008"
+      ],
+      "size": "M",
+      "rank": 13,
+      "id": "U013",
+      "sourceRefs": [
+        "integrated:ORCH-05",
+        "feature:F04",
+        "reference:R10.02",
+        "reference:R46.04",
+        "reference:R67.01",
+        "reference:R67.02",
+        "reference:R68.01",
+        "legacy:L02",
+        "space:SPACE-01",
+        "space:SPACE-03",
+        "space:SPACE-04",
+        "space:SPACE-08",
+        "space:SPACE-14"
+      ]
+    },
+    {
+      "key": "OVERLAP",
+      "priority": "P1",
+      "title": "동일 파일 작업 겹침 안내",
+      "scope": "정규 파일 ID와 최근 작업 구간으로 가능한 충돌을 안내",
+      "currentStatus": "신규 확장",
+      "priorityReason": "여러 세션의 변경 충돌을 미리 파악",
+      "acceptance": "같은 파일명/다른 checkout을 구분하고 advisory를 잠금·소유권·자동 중단으로 쓰지 않음",
+      "dependsOn": [
+        "U013"
+      ],
+      "size": "M",
+      "rank": 14,
+      "id": "U014",
+      "sourceRefs": [
+        "feature:F05"
+      ]
+    },
+    {
+      "key": "INSPECTOR",
+      "priority": "P1",
+      "title": "세션 인스펙터·통합 작업대·화이트보드",
+      "scope": "모델/브랜치/작업/파일/시간/도구/자식·부분자료·공개 진행을 상세와 중앙 보드에 연결",
+      "currentStatus": "부분 구현",
+      "priorityReason": "사무실에서 실제 근거까지 이동하는 비용 감소",
+      "acceptance": "PC·모바일이 같은 세션/근거를 열고 불완전·미관측 값을 명시",
+      "dependsOn": [
+        "U001",
+        "U012"
+      ],
+      "size": "M",
+      "rank": 15,
+      "id": "U015",
+      "sourceRefs": [
+        "integrated:VIZ-07",
+        "reference:R03.01",
+        "reference:R06.01",
+        "reference:R14.02",
+        "reference:R16.03",
+        "reference:R17.01",
+        "reference:R20.03",
+        "reference:R23.02",
+        "reference:R25.02",
+        "reference:R26.03",
+        "reference:R28.01",
+        "reference:R30.01",
+        "reference:R30.02",
+        "reference:R30.03",
+        "reference:R32.04",
+        "reference:R33.02",
+        "reference:R39.04"
+      ]
+    },
+    {
+      "key": "ATTENTION_NAV",
+      "priority": "P1",
+      "title": "다음 주의 사건 이동·선택 포커스",
+      "scope": "입력 요청·오류 신호에서 N/P·목록 이동·선택 카메라/알림·최근 사건 요약",
+      "currentStatus": "부분 구현",
+      "priorityReason": "여러 프로젝트에서 사용자가 필요한 순간을 찾기 쉽게 함",
+      "acceptance": "키보드·터치로 같은 사건 이동, 과거 알림 억제·사용자 포커스 보존",
+      "dependsOn": [
+        "U003",
+        "U015"
+      ],
+      "size": "M",
+      "rank": 16,
+      "id": "U016",
+      "sourceRefs": [
+        "reference:R08.02",
+        "reference:R09.04",
+        "reference:R21.04",
+        "legacy:L01"
+      ]
+    },
+    {
+      "key": "PALETTE",
+      "priority": "P1",
+      "title": "명령 팔레트·키보드·접근성",
+      "scope": "프로젝트/세션 검색·단축키 도움·초점·레이블·reduced motion·화면 정보 접근",
+      "currentStatus": "부분 구현",
+      "priorityReason": "큰 장면을 계속 탐색하는 수고를 줄임",
+      "acceptance": "주요 관제 동작을 키보드/터치로 수행하고 장면만 보지 않아도 상태 확인",
+      "dependsOn": [
+        "U015"
+      ],
+      "size": "M",
+      "rank": 17,
+      "id": "U017",
+      "sourceRefs": [
+        "reference:R09.03",
+        "reference:R15.05",
+        "reference:R30.05"
+      ]
+    },
+    {
+      "key": "PROJECT_VIEW",
+      "priority": "P1",
+      "title": "프로젝트/머신 범위·구역·즐겨찾기",
+      "scope": "저장소별 층·cwd 구역·프로젝트 칸막이·개인 자리·핀·북마크·지속 이름/색",
+      "currentStatus": "부분 구현",
+      "priorityReason": "이미 있는 프로젝트/직원 정체성을 탐색에 활용",
+      "acceptance": "worktree는 같은 프로젝트로 묶고 다른 호스트/프로젝트는 이름만으로 합치지 않음",
+      "dependsOn": [
+        "U012"
+      ],
+      "size": "M",
+      "rank": 18,
+      "id": "U018",
+      "sourceRefs": [
+        "reference:R01.01",
+        "reference:R02.02",
+        "reference:R08.01",
+        "reference:R14.03",
+        "reference:R16.01",
+        "reference:R17.03",
+        "reference:R23.04",
+        "reference:R25.03",
+        "reference:R31.01",
+        "reference:R32.01",
+        "reference:R37.04",
+        "reference:R39.01",
+        "reference:R43.04",
+        "reference:R46.03"
+      ]
+    },
+    {
+      "key": "DOC_SEARCH",
+      "priority": "P1",
+      "title": "docs·노트·허용 이력의 출처 검색",
+      "scope": "대장 태그/제목/절/본문·발췌·원문·프로젝트 필터와 검색 API",
+      "currentStatus": "노트 검색만 있음",
+      "priorityReason": "자료를 다시 찾는 반복 비용이 큼; 모델 없이 시작 가능",
+      "acceptance": "파일 추가/수정/삭제·현재/연구 구분·짧은 한글·근거 경로·허용 범위 평가",
+      "dependsOn": [
+        "U005",
+        "U007"
+      ],
+      "size": "M",
+      "rank": 19,
+      "id": "U019",
+      "sourceRefs": [
+        "feature:F07",
+        "reference:R35.03",
+        "reference:R42.02",
+        "reference:R45.03",
+        "legacy:L09"
+      ]
+    },
+    {
+      "key": "TURN_MODEL",
+      "priority": "P1",
+      "title": "도구 호출·결과·턴·부분 자료 정합성",
+      "scope": "늦은 결과 결합·공개 응답/진행 묶기·호출 ID·불완전/잘림 배지·출처 보존",
+      "currentStatus": "기반 있음·보강",
+      "priorityReason": "재생·분석 전에 사건 연결 정확성이 필요",
+      "acceptance": "중복·누락·순서 역전·프로세스 생존/연결 차이를 설명하고 비공개 추론 새 수집 없음",
+      "dependsOn": [
+        "U001",
+        "U002"
+      ],
+      "size": "M",
+      "rank": 20,
+      "id": "U020",
+      "sourceRefs": [
+        "integrated:OBS-02",
+        "integrated:OBS-06",
+        "reference:R05.02",
+        "reference:R11.02",
+        "reference:R37.01",
+        "reference:R37.02",
+        "reference:R39.05",
+        "reference:R45.02"
+      ]
+    },
+    {
+      "key": "REPLAY",
+      "priority": "P1",
+      "title": "읽기 전용 사건 재생·되감기·내보내기",
+      "scope": "같은 투영 계약으로 타임라인 재생·시간 압축·PNG/GIF/JSON/Markdown/CSV/HTML 범위별 export",
+      "currentStatus": "이력 조회만 있음",
+      "priorityReason": "사후 검토·재현·인계에 재사용 가능",
+      "acceptance": "도구 재실행 없이 동일 논리 상태 재현; 민감 정보 제거·부분 이력·기간/버전 명시",
+      "dependsOn": [
+        "U020",
+        "U008"
+      ],
+      "size": "M",
+      "rank": 21,
+      "id": "U021",
+      "sourceRefs": [
+        "integrated:EVAL-02",
+        "reference:R05.01",
+        "reference:R24.01",
+        "reference:R24.02",
+        "reference:R35.02",
+        "reference:R36.02",
+        "reference:R37.05",
+        "reference:R45.05",
+        "legacy:L03",
+        "space:SPACE-05"
+      ]
+    },
+    {
+      "key": "FAILURE_ANALYSIS",
+      "priority": "P1",
+      "title": "오류 복구·세션 비교·변경 집중도 분석",
+      "scope": "오류 밀도·재시도/다른 접근·도구 성공률·동시성·두 세션 비교·파일 heatmap",
+      "currentStatus": "신규 확장",
+      "priorityReason": "실패 개수보다 해결 과정과 병목을 파악",
+      "acceptance": "특정 도구 실패와 업무 실패를 구분하고 같은 fixture/버전/기간으로 비교",
+      "dependsOn": [
+        "U021",
+        "U013"
+      ],
+      "size": "M",
+      "rank": 22,
+      "id": "U022",
+      "sourceRefs": [
+        "reference:R24.03",
+        "reference:R38.01",
+        "reference:R44.01",
+        "reference:R44.04",
+        "reference:R45.04",
+        "reference:R46.01",
+        "reference:R46.02"
+      ]
+    },
+    {
+      "key": "HISTORY_SCALE",
+      "priority": "P1",
+      "title": "이력 저장·지연 로딩·보관·캐시",
+      "scope": "대량 import·색인/페이지·긴 대화 접기·IndexedDB 선택 캐시·배치·유휴 퇴거·일별 집계",
+      "currentStatus": "부분 구현",
+      "priorityReason": "장기 사용과 검색/재생의 비용을 제한",
+      "acceptance": "보관/삭제/수정이 모든 캐시·검색에 반영되고 제한/불완전 범위 표시",
+      "dependsOn": [
+        "U020",
+        "U019"
+      ],
+      "size": "M",
+      "rank": 23,
+      "id": "U023",
+      "sourceRefs": [
+        "reference:R03.04",
+        "reference:R21.02",
+        "reference:R39.02",
+        "reference:R43.01",
+        "reference:R43.03",
+        "reference:R44.02",
+        "reference:R45.01",
+        "legacy:L03"
+      ]
+    },
+    {
+      "key": "USAGE",
+      "priority": "P1",
+      "title": "기간별 토큰·캐시·비용 추정 분석",
+      "scope": "공급자/모델/프로젝트/턴/자식별 집계·요율 버전·cache/input/output/reasoning 중복 방지·예산 경고",
+      "currentStatus": "reported 표본만 있음",
+      "priorityReason": "비용을 보기 전에 합산·범위 오류를 예방",
+      "acceptance": "누적 샘플을 합산하지 않고 API 환산/실결제/실한도와 미확인 범위를 구분",
+      "dependsOn": [
+        "U001",
+        "U023"
+      ],
+      "size": "M",
+      "rank": 24,
+      "id": "U024",
+      "sourceRefs": [
+        "reference:R02.03",
+        "reference:R24.03",
+        "reference:R34.02",
+        "reference:R35.04",
+        "reference:R38.04",
+        "reference:R39.06",
+        "reference:R40.01",
+        "reference:R40.02",
+        "reference:R40.03",
+        "reference:R40.04",
+        "reference:R43.02",
+        "legacy:L07"
+      ]
+    },
+    {
+      "key": "CONFIG",
+      "priority": "P1",
+      "title": "적용 설정·Hook/Skill/Agent 출처와 동작 확인",
+      "scope": "기본/전역/프로젝트/로컬 설정 차이·실효 설정·Hook 발생·모델 변경·실제 Skill 호출 통계",
+      "currentStatus": "신규 확장",
+      "priorityReason": "설정이 존재하는 것과 동작하는 것을 구분",
+      "acceptance": "본문 언급을 호출로 세지 않고 비밀 마스킹·설정 출처·해제 동작 설명",
+      "dependsOn": [
+        "U004",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 25,
+      "id": "U025",
+      "sourceRefs": [
+        "reference:R09.02",
+        "reference:R22.01",
+        "reference:R22.02",
+        "reference:R42.01",
+        "reference:R42.04",
+        "reference:R57.01"
+      ]
+    },
+    {
+      "key": "TASK_PREVIEW",
+      "priority": "P1",
+      "title": "의존 작업 미리보기·검토 게이트",
+      "scope": "현재 수동 dependsOn/기준/revision/slot으로 실행 가능한 다음 작업·차단 사유 dry-run",
+      "currentStatus": "기반 있음·확장",
+      "priorityReason": "자동 실행 없이 보드와 실행의 연결 효용 확인",
+      "acceptance": "미완료 의존·바뀐 카드/산출물·검토 미확인을 구분하고 사용자가 시작",
+      "dependsOn": [
+        "U013"
+      ],
+      "size": "M",
+      "rank": 26,
+      "id": "U026",
+      "sourceRefs": [
+        "feature:F16",
+        "reference:R10.02",
+        "reference:R38.02",
+        "legacy:L08",
+        "space:SPACE-06"
+      ]
+    },
+    {
+      "key": "PHASE_GATES",
+      "priority": "P1",
+      "title": "관찰→업무→인지→사회 단계 합격표",
+      "scope": "원문 4단계·3개 POC와 15개 지표·버전/시드/아티팩트·기능/품질/비용 합격 관리",
+      "currentStatus": "기반 일부·통합 필요",
+      "priorityReason": "장기 제안 전체를 첫 구현 완료로 처리하지 않게 함",
+      "acceptance": "각 단계의 입력/선행/실측/남은 조건을 연결하고 허가·구현·배포·성능을 분리",
+      "dependsOn": [
+        "U001",
+        "U013",
+        "U009"
+      ],
+      "size": "M",
+      "rank": 27,
+      "id": "U027",
+      "sourceRefs": [
+        "integrated:EVAL-01",
+        "integrated:EVAL-14",
+        "integrated:POC-01",
+        "integrated:POC-02",
+        "audit:A09",
+        "space:SPACE-12",
+        "space:SPACE-13",
+        "auditDocument:docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+        "auditDocument:docs/AI직원_성격_관계_기억_연구설계.md",
+        "auditDocument:docs/YBH_Company_AI_Agent_Office_Research.md",
+        "auditDocument:docs/YBH_Company_Integrated_Research_2026-10-28.md",
+        "auditDocument:docs/YBH_Company_Pre10_Research_2026-10-28.md",
+        "auditDocument:docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+        "auditDocument:docs/동물직원_미니어처사무실_디자인제안.md",
+        "auditDocument:docs/렌더링_실행관리_협업_구조조사.md",
+        "auditDocument:docs/미도입기능_우선순위_도입제안.md",
+        "auditDocument:docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+        "auditDocument:docs/이벤트_복구_실행관리_설계제안.md",
+        "auditDocument:docs/design/MEMORY_RETRIEVAL.md",
+        "auditDocument:docs/design/REVIEW_MEETINGS.md",
+        "auditDocument:docs/design/STAFF_PROFILES.md"
+      ]
+    },
+    {
+      "key": "CONTEXT",
+      "priority": "P2",
+      "title": "명시적으로 선택한 맥락 패킷",
+      "scope": "문서/노트·출처/hash·직원별 허용 맥락·전송 미리보기·상한·만료",
+      "currentStatus": "신규 확장",
+      "priorityReason": "검색 품질을 입증한 뒤 소유 실행에 한정해 재사용",
+      "acceptance": "수정/삭제 뒤 재확인하고 기존 관찰 세션 자동 주입 없음",
+      "dependsOn": [
+        "U019",
+        "U026",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 28,
+      "id": "U028",
+      "sourceRefs": [
+        "feature:F12",
+        "legacy:L09"
+      ]
+    },
+    {
+      "key": "LAYOUT_DEBUG",
+      "priority": "P2",
+      "title": "배치·충돌·접점 검사의 시각 설명",
+      "scope": "실패 item/station·이동 경로·도달 면·충돌 레이어를 편집 미리보기에 표시",
+      "currentStatus": "검사 기반 있음",
+      "priorityReason": "반복 가구 조정의 디버깅 부담 감소",
+      "acceptance": "기존 검사와 같은 좌표·원본·실패 결과를 설명",
+      "dependsOn": [
+        "U006",
+        "U011"
+      ],
+      "size": "M",
+      "rank": 29,
+      "id": "U029",
+      "sourceRefs": [
+        "integrated:VIZ-03",
+        "integrated:VIZ-06",
+        "feature:F09",
+        "reference:R52.03",
+        "legacy:L06"
+      ]
+    },
+    {
+      "key": "LAYOUT_IO",
+      "priority": "P2",
+      "title": "배치 undo/redo·프리셋·왕복·탭 충돌",
+      "scope": "영역/가구 배치 JSON·선택 Tiled 변환·diff·버전 충돌·import/export",
+      "currentStatus": "일부 왕복 있음",
+      "priorityReason": "안전한 배치 실험과 공유가 필요할 때 적용",
+      "acceptance": "고정 자산·flip/좌석 제약을 보존하고 잘못된 import/동시 저장은 적용 전 거부",
+      "dependsOn": [
+        "U029"
+      ],
+      "size": "M",
+      "rank": 30,
+      "id": "U030",
+      "sourceRefs": [
+        "feature:F09",
+        "reference:R01.03",
+        "reference:R06.03",
+        "reference:R27.01",
+        "reference:R28.01",
+        "reference:R29.01",
+        "reference:R31.02",
+        "reference:R33.04",
+        "reference:R52.01",
+        "reference:R52.02",
+        "reference:R53.04",
+        "legacy:L06"
+      ]
+    },
+    {
+      "key": "COMPACT_VIEW",
+      "priority": "P2",
+      "title": "가벼운 보기·위젯·미니맵",
+      "scope": "상시 작은 관제와 큰 사무실 지도·저성능/휴대폰용 간결 보기",
+      "currentStatus": "모바일 기반 있음",
+      "priorityReason": "많은 방/세션에서 정보 밀도와 렌더 비용 개선",
+      "acceptance": "같은 사건/선택을 공유하고 작은 화면에서 핵심 상태·근거 접근",
+      "dependsOn": [
+        "U017",
+        "U018"
+      ],
+      "size": "M",
+      "rank": 31,
+      "id": "U031",
+      "sourceRefs": [
+        "reference:R08.03",
+        "reference:R15.03",
+        "reference:R15.04"
+      ]
+    },
+    {
+      "key": "RENDER_LIFE",
+      "priority": "P2",
+      "title": "렌더 상태 분리·통합 루프·절전·자원 정리",
+      "scope": "정적/동적 레이어·텍스처/아틀라스·tick/위치 보간·장면 수명·애니메이션 데이터·비활성 pause",
+      "currentStatus": "기반 있음·계측 보강",
+      "priorityReason": "엔진 교체 전에 장시간 성능을 보존",
+      "acceptance": "이벤트 1건이 프레임마다 재발생하지 않고 누수·숨긴 화면 부하 측정",
+      "dependsOn": [
+        "U011"
+      ],
+      "size": "M",
+      "rank": 32,
+      "id": "U032",
+      "sourceRefs": [
+        "integrated:CORE-02",
+        "integrated:VIZ-04",
+        "integrated:VIZ-05",
+        "integrated:VIZ-09",
+        "integrated:VIZ-10",
+        "integrated:VIZ-11",
+        "integrated:OPS-02",
+        "reference:R14.04",
+        "reference:R20.04",
+        "reference:R48.03",
+        "reference:R49.01",
+        "reference:R50.01",
+        "reference:R50.02",
+        "reference:R51.01",
+        "reference:R51.02",
+        "reference:R51.03",
+        "reference:R53.01",
+        "reference:R53.02",
+        "reference:R53.03"
+      ]
+    },
+    {
+      "key": "HOOK_ADAPTER",
+      "priority": "P2",
+      "title": "버전 있는 Hook/공통 입력 어댑터",
+      "scope": "타입 공급자 경계·단일 저장소/분배·Hook+로그 공존·fail-open·설정 병합/원본 복구",
+      "currentStatus": "제한 Hook 있음",
+      "priorityReason": "소비 공백부터 해결한 뒤 신호 확장",
+      "acceptance": "설치 버전 fixture·중복/역순·사전 세션 복구·기존 Hook 보존·제거·기본 opt-in",
+      "dependsOn": [
+        "U002",
+        "U025"
+      ],
+      "size": "M",
+      "rank": 33,
+      "id": "U033",
+      "sourceRefs": [
+        "integrated:CORE-06",
+        "integrated:OBS-03",
+        "integrated:OBS-05",
+        "reference:R01.02",
+        "reference:R03.03",
+        "reference:R05.01",
+        "reference:R11.01",
+        "reference:R11.03",
+        "reference:R11.04",
+        "reference:R13.01",
+        "reference:R13.02",
+        "reference:R21.01",
+        "reference:R25.04",
+        "reference:R28.01",
+        "reference:R32.03",
+        "reference:R36.04",
+        "reference:R57.02",
+        "reference:R58.01",
+        "reference:R58.02",
+        "legacy:L04"
+      ]
+    },
+    {
+      "key": "CODEX_ADAPTER",
+      "priority": "P2",
+      "title": "공식 Codex 읽기 관찰 POC",
+      "scope": "설치 버전 schema·초기화/capability·thread 목록/이력·상태·source/GitInfo·연결 범위 확인",
+      "currentStatus": "소유 실행만 사용",
+      "priorityReason": "공개 계약이 실제 관찰 범위를 제공할 때만 채택",
+      "acceptance": "격리 실험·지원표 통과; 외부 앱 세션 부착/turn 실행을 관찰로 자동 수행하지 않음",
+      "dependsOn": [
+        "U001",
+        "U004",
+        "U009"
+      ],
+      "size": "M",
+      "rank": 34,
+      "id": "U034",
+      "sourceRefs": [
+        "integrated:OBS-01",
+        "feature:F10",
+        "reference:R60.01",
+        "reference:R60.02",
+        "reference:R60.03",
+        "reference:R61.01",
+        "reference:R62.04",
+        "reference:R63.01",
+        "reference:R70.01"
+      ]
+    },
+    {
+      "key": "OTHER_PROVIDER",
+      "priority": "P2",
+      "title": "수요 기반 OpenCode·기타 공급자 입력",
+      "scope": "v1/v2 plugin·로그/SQLite/SSE 호환·MCP 상태 push·Copilot/Hermes 등 공통 ingress",
+      "currentStatus": "신규 공급자 조건부",
+      "priorityReason": "실제 사용 수요와 권한이 있어야 유지 비용을 정당화",
+      "acceptance": "공급자별 fixture·초기 목록/재연결·인증·method/path allowlist·미지원 표시",
+      "dependsOn": [
+        "U001",
+        "U033"
+      ],
+      "size": "M",
+      "rank": 35,
+      "id": "U035",
+      "sourceRefs": [
+        "integrated:OBS-04",
+        "feature:F11",
+        "reference:R10.01",
+        "reference:R13.03",
+        "reference:R35.01",
+        "reference:R36.01",
+        "reference:R36.03",
+        "reference:R64.01",
+        "reference:R64.02",
+        "reference:R64.03",
+        "reference:R65.01",
+        "reference:R65.02",
+        "reference:R65.03",
+        "reference:R65.04",
+        "mobile:M05"
+      ]
+    },
+    {
+      "key": "OTEL",
+      "priority": "P2",
+      "title": "선택 로컬 OpenTelemetry",
+      "scope": "agent/workflow/plan/tool/skill span·부모 trace·지연/실패 상관관계",
+      "currentStatus": "신규 조건부",
+      "priorityReason": "로컬 진단으로 부족한 지표가 있을 때",
+      "acceptance": "Development 규약 버전 고정·중복 제거·보관 정책·본문 제외·외부 전송 기본 없음",
+      "dependsOn": [
+        "U004",
+        "U020",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 36,
+      "id": "U036",
+      "sourceRefs": [
+        "feature:F18",
+        "reference:R05.01",
+        "reference:R66.01",
+        "reference:R66.02"
+      ]
+    },
+    {
+      "key": "MULTI_HOST",
+      "priority": "P2",
+      "title": "다중 호스트·데몬 관제",
+      "scope": "host+provider+session 네임스페이스·프로젝트/머신 범위·원격 상태·재연결",
+      "currentStatus": "로컬 다프로젝트만 있음",
+      "priorityReason": "원격 PC 수요가 있을 때 확장",
+      "acceptance": "동일 UUID/경로 충돌·단절·인증·버전 불일치가 올바르게 분리",
+      "dependsOn": [
+        "U001",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 37,
+      "id": "U037",
+      "sourceRefs": [
+        "reference:R07.02",
+        "reference:R12.02",
+        "reference:R19.03",
+        "reference:R27.01",
+        "reference:R33.01",
+        "reference:R34.03",
+        "reference:R60.04",
+        "mobile:M02"
+      ]
+    },
+    {
+      "key": "READ_SHARE",
+      "priority": "P2",
+      "title": "만료되는 읽기 전용 공유·QR",
+      "scope": "기간 제한 관측 링크·익명화된 내보내기·선택 릴레이",
+      "currentStatus": "개인 원격 조회만 있음",
+      "priorityReason": "공유 수요가 생겼을 때 최소 권한으로 확장",
+      "acceptance": "만료/철회/수신 권한/정보 최소화·인증·암호화와 쓰기 거부를 검증",
+      "dependsOn": [
+        "U010",
+        "U037"
+      ],
+      "size": "M",
+      "rank": 38,
+      "id": "U038",
+      "sourceRefs": [
+        "reference:R12.03",
+        "reference:R33.03",
+        "reference:R34.01",
+        "mobile:M02"
+      ]
+    },
+    {
+      "key": "MOBILE_PWA",
+      "priority": "P2",
+      "title": "모바일 설치·잠금/통신망 복귀",
+      "scope": "manifest·아이콘·정적 shell 선택 캐시·snapshot/SSE 재동기화·상시 서버 재시작 복구",
+      "currentStatus": "모바일/개인 중계 있음",
+      "priorityReason": "휴대폰 실제 사용의 연결 안정성 개선",
+      "acceptance": "실기 Wi-Fi/LTE·잠금/앱 전환/재부팅·접근 거부·오래된 상태 표시 검증",
+      "dependsOn": [
+        "U004",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 39,
+      "id": "U039",
+      "sourceRefs": [
+        "mobile:M01",
+        "mobile:M03"
+      ]
+    },
+    {
+      "key": "PUSH",
+      "priority": "P2",
+      "title": "백그라운드 중요 알림",
+      "scope": "동의·해지·기기별 최소 메시지·중복 방지·탭 후 최신 조회",
+      "currentStatus": "전경 알림만 있음",
+      "priorityReason": "실제 휴대폰 사용 수요가 있을 때",
+      "acceptance": "잠금 화면/해지/재연결 시험; 응답 반환을 업무 성공 알림으로 승격하지 않음",
+      "dependsOn": [
+        "U039",
+        "U003"
+      ],
+      "size": "M",
+      "rank": 40,
+      "id": "U040",
+      "sourceRefs": [
+        "mobile:M04"
+      ]
+    },
+    {
+      "key": "RUN_BUDGET",
+      "priority": "P2",
+      "title": "소유 실행의 정책·예산·비용 보고",
+      "scope": "허용 경로/권한·실행/회의 횟수·시간·report·준비/시작 시 범위 검사",
+      "currentStatus": "제한 실행 있음",
+      "priorityReason": "자율 큐보다 먼저 소유권과 비용 경계 확인",
+      "acceptance": "새 소유 실행만 적용·취소와 종료 분리·금액 상한은 제공자 enforcement 없이 보장하지 않음",
+      "dependsOn": [
+        "U024",
+        "U026",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 41,
+      "id": "U041",
+      "sourceRefs": [
+        "feature:F17",
+        "reference:R07.01",
+        "reference:R26.01",
+        "reference:R42.05",
+        "reference:R46.05",
+        "reference:R60.03",
+        "reference:R62.01",
+        "legacy:L08",
+        "mobile:M06"
+      ]
+    },
+    {
+      "key": "EMPLOYEE",
+      "priority": "P2",
+      "title": "버전 있는 직원 프로필·역할·약속",
+      "scope": "영속 employee와 runtime/session ID·업무 원칙·수동 확인 경험·지속 이름/외형",
+      "currentStatus": "수동 프로필 있음",
+      "priorityReason": "자동 인지 전에 직원 정체성·출처를 안정화",
+      "acceptance": "재연결/모델 변경에도 명시적 ID 유지; 가상 설정/수동 사실/관측을 별도 표시",
+      "dependsOn": [
+        "U018",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 42,
+      "id": "U042",
+      "sourceRefs": [
+        "integrated:CORE-01",
+        "integrated:DATA-01",
+        "feature:F14",
+        "reference:R16.02",
+        "reference:R26.02",
+        "legacy:L05"
+      ]
+    },
+    {
+      "key": "MEMORY_FACT",
+      "priority": "P2",
+      "title": "기억 유형·출처·시간·정정 상태",
+      "scope": "working/episodic/semantic/procedural/shared/social·사건/관찰/해석/관계 분리·reported/verified·시간/대체",
+      "currentStatus": "수동 노트만 있음",
+      "priorityReason": "자동 추출·인지가 신뢰할 저장 계약을 필요로 함",
+      "acceptance": "소문 자동 사실 승격 금지·occurred/learned·validity/supersession·정정 원천 추적",
+      "dependsOn": [
+        "U042",
+        "U013"
+      ],
+      "size": "M",
+      "rank": 43,
+      "id": "U043",
+      "sourceRefs": [
+        "integrated:CORE-04",
+        "integrated:MEM-01",
+        "integrated:MEM-02",
+        "integrated:MEM-05",
+        "integrated:MEM-06",
+        "integrated:DATA-02",
+        "feature:F14",
+        "reference:R42.06",
+        "legacy:L05",
+        "space:SPACE-10"
+      ]
+    },
+    {
+      "key": "MEMORY_ACL",
+      "priority": "P2",
+      "title": "직원 기억의 접근·삭제·보존 정책",
+      "scope": "private/team/public·프로젝트/직원별 강제 접근·삭제·선택 망각·캐시 취소",
+      "currentStatus": "직원 분류는 필터뿐",
+      "priorityReason": "개인 기억을 만들기 전에 정보 누출을 막음",
+      "acceptance": "불허 기억 검색/맥락 주입 차단·원문 삭제가 색인/요약/캐시까지 전파",
+      "dependsOn": [
+        "U043",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 44,
+      "id": "U044",
+      "sourceRefs": [
+        "integrated:MEM-07",
+        "integrated:MEM-11",
+        "integrated:MEM-13",
+        "integrated:OPS-05"
+      ]
+    },
+    {
+      "key": "SUMMARY",
+      "priority": "P2",
+      "title": "선택적 한국어 요약·세션 brief",
+      "scope": "공개 내용 기반 요약·이름/업무 라벨·캐시·원문/부분성·사용자 opt-in",
+      "currentStatus": "규칙 진행 표시 있음",
+      "priorityReason": "원문 탐색·정확성 기준 뒤에 읽기 부담 감소",
+      "acceptance": "외부 전송/비용 미리보기·수정/삭제 반영·해제 가능·요약을 완료/사실 근거로 쓰지 않음",
+      "dependsOn": [
+        "U015",
+        "U028",
+        "U041"
+      ],
+      "size": "M",
+      "rank": 45,
+      "id": "U045",
+      "sourceRefs": [
+        "reference:R14.01",
+        "reference:R30.04",
+        "reference:R39.03"
+      ]
+    },
+    {
+      "key": "CAPABILITY_ANALYTICS",
+      "priority": "P2",
+      "title": "모델·도구·Skill 사용과 효율 분석",
+      "scope": "실제 호출/모델 변경·기간 성공률·cache·능력 사용·퇴역 스킬/설정 차이",
+      "currentStatus": "신규 확장",
+      "priorityReason": "설정/usage의 근거가 갖춰진 뒤",
+      "acceptance": "실제 호출만 집계·추정 비용/성공률의 범위 표시·단어 언급은 제외",
+      "dependsOn": [
+        "U025",
+        "U024",
+        "U022"
+      ],
+      "size": "M",
+      "rank": 46,
+      "id": "U046",
+      "sourceRefs": [
+        "reference:R22.03",
+        "reference:R42.03"
+      ]
+    },
+    {
+      "key": "ADOPTION_CHECK",
+      "priority": "P2",
+      "title": "도구·모델·자산 도입 전 버전/권리 확인",
+      "scope": "공개 자료/포크 고유 기능·라이선스·설치/해제·하드웨어·원본 에셋 권리 재검증",
+      "currentStatus": "절차 보강",
+      "priorityReason": "실제 반입 대상만 확인해 비용과 유지 부담 제한",
+      "acceptance": "채택 파일/버전/권리/플랫폼/실행 결과 기록; 읽은 README를 실행 성공으로 세지 않음",
+      "dependsOn": [
+        "U008"
+      ],
+      "size": "M",
+      "rank": 47,
+      "id": "U047",
+      "sourceRefs": [
+        "integrated:OPS-07",
+        "audit:A11",
+        "reference:R01.03",
+        "reference:R02.04",
+        "reference:R27.01",
+        "auditDocument:docs/동물직원_미니어처사무실_디자인제안.md",
+        "auditDocument:docs/design/ASSETS.md",
+        "auditDocument:docs/design/ASSET_LAB.md",
+        "auditDocument:docs/design/IMPLEMENTATION_PLAN.md",
+        "auditDocument:docs/design/TOOLCHAIN.md",
+        "auditDocument:docs/design/action-cycles/README.md",
+        "auditDocument:docs/design/close-reach/README.md",
+        "auditDocument:docs/design/contact-surfaces/README.md"
+      ]
+    },
+    {
+      "key": "STAGE_ROOM",
+      "priority": "P2",
+      "title": "업무 단계·가용성과 공간 투영",
+      "scope": "stage/activity/lifecycle/collaboration/availability를 분리하고 검사/실험/미팅/스튜디오·인계함·통합/장애 작업대·소식/결과 카드를 같은 근거에 연결",
+      "currentStatus": "12방·수동 단계 기반 있음",
+      "priorityReason": "기존 공간의 의미를 정확히 보여준 뒤 방을 더 늘림",
+      "acceptance": "사람/작업/도구 수 구분·한 캐릭터 중복 출현 금지·불명확 Work 제목으로 자리 추정 없음·시각 이동과 실제 업무 단계 분리",
+      "dependsOn": [
+        "U001",
+        "U013",
+        "U032"
+      ],
+      "size": "M",
+      "rank": 48,
+      "id": "U048",
+      "sourceRefs": [
+        "integrated:OBS-11",
+        "integrated:VIZ-02",
+        "integrated:VIZ-08",
+        "reference:R04.01",
+        "reference:R17.04",
+        "reference:R23.03",
+        "reference:R25.01",
+        "reference:R29.01",
+        "space:SPACE-01",
+        "space:SPACE-04",
+        "space:SPACE-05",
+        "space:SPACE-06",
+        "space:SPACE-07",
+        "space:SPACE-09",
+        "space:SPACE-11",
+        "space:SPACE-13"
+      ]
+    },
+    {
+      "key": "GH_WEBHOOK",
+      "priority": "P2",
+      "title": "선택 GitHub Webhook·정합성 갱신",
+      "scope": "필요한 pull_request/check_run/check_suite action만 수신하고 head/annotation·delivery ID를 읽기 관측에 연결",
+      "currentStatus": "제한 polling만 있음",
+      "priorityReason": "현재 조회로 부족한 지연·호출량이 측정되면 전환",
+      "acceptance": "서명·중복/역순·재전달·payload 제한·누락 정기 재조회·등록 저장소 경계 검증",
+      "dependsOn": [
+        "U013",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 49,
+      "id": "U049",
+      "sourceRefs": [
+        "reference:R69.01",
+        "reference:R69.02",
+        "reference:R69.03",
+        "legacy:L02",
+        "space:SPACE-14"
+      ]
+    },
+    {
+      "key": "DEMO",
+      "priority": "P2",
+      "title": "명시적인 시연·샘플·공유 카드",
+      "scope": "민감 로그 없는 synthetic/staged 데이터·시간 압축·session brief·자식 발언/토큰 카드·실제 화면과 구분",
+      "currentStatus": "검증 fixture 기반 있음",
+      "priorityReason": "공유/온보딩을 위해 실제 사용자 원문을 쓰지 않음",
+      "acceptance": "시연임을 항상 표시하고 실제 품질/세션의 증거로 쓰지 않음; 모델 없는 재생·민감 정보 검사",
+      "dependsOn": [
+        "U021",
+        "U010"
+      ],
+      "size": "M",
+      "rank": 50,
+      "id": "U050",
+      "sourceRefs": [
+        "reference:R09.01",
+        "reference:R24.04",
+        "reference:R73.01",
+        "reference:R73.02",
+        "reference:R73.03"
+      ]
+    },
+    {
+      "key": "POLICY",
+      "priority": "P3",
+      "title": "검증·승인·병합·배포 정책 엔진",
+      "scope": "인증→schema/capability→범위/예산→현실 부작용 승인→실행/거부 감사",
+      "currentStatus": "제한 실행 정책만 있음",
+      "priorityReason": "자동 실행 범위 확대의 선행 조건",
+      "acceptance": "감정/메시지/모델 제안이 권한을 바꾸지 않고 실제 테스트/CI/사람 결정을 게이트로 사용",
+      "dependsOn": [
+        "U010",
+        "U013",
+        "U041"
+      ],
+      "size": "L",
+      "rank": 51,
+      "id": "U051",
+      "sourceRefs": [
+        "integrated:ORCH-04",
+        "integrated:ORCH-12",
+        "integrated:EVAL-11",
+        "integrated:OPS-04",
+        "reference:R41.02",
+        "reference:R62.02",
+        "reference:R62.03",
+        "reference:R68.02"
+      ]
+    },
+    {
+      "key": "TASK_ENGINE",
+      "priority": "P3",
+      "title": "목표 분해·DAG 배정·작업 상태 엔진",
+      "scope": "objective/acceptance/capability·직원 배정·검증 단계·자동 완료의 근거",
+      "currentStatus": "수동 보드만 있음",
+      "priorityReason": "실행형 회사로 확대할 때의 핵심 계약",
+      "acceptance": "계획 오류·의존성·차단·허용 상태 전이·검증 완료를 자동 발언과 구분",
+      "dependsOn": [
+        "U026",
+        "U042",
+        "U051"
+      ],
+      "size": "XL",
+      "rank": 52,
+      "id": "U052",
+      "sourceRefs": [
+        "integrated:ORCH-01",
+        "integrated:ORCH-02",
+        "integrated:ORCH-03",
+        "feature:F16",
+        "legacy:L10"
+      ]
+    },
+    {
+      "key": "SCHEDULER",
+      "priority": "P3",
+      "title": "소유 작업 큐·시도·재시도·체크포인트",
+      "scope": "독립/의존 작업 스케줄·중단/재개·attempt·반환/실패/한도·중복 방지·워크플로 엔진 비교",
+      "currentStatus": "단일 수동 시작만 있음",
+      "priorityReason": "실행 정책·검증 게이트 뒤에 자동화",
+      "acceptance": "응답 유실·재시작·취소·한도에서 중복 외부 변경 없음; 동시성 증가는 별도 검증",
+      "dependsOn": [
+        "U052",
+        "U041",
+        "U009"
+      ],
+      "size": "XL",
+      "rank": 53,
+      "id": "U053",
+      "sourceRefs": [
+        "integrated:ORCH-06",
+        "integrated:ORCH-10",
+        "integrated:ORCH-11",
+        "integrated:ORCH-13",
+        "reference:R61.02",
+        "legacy:L08",
+        "approvedScope:SCOPE-01"
+      ]
+    },
+    {
+      "key": "WORKTREE",
+      "priority": "P3",
+      "title": "자동 작업 격리·파일 직렬화·병합 정책",
+      "scope": "앱 소유 작업별 linked worktree·동일 파일 잠금/직렬·변경 검토·정리",
+      "currentStatus": "작업 방식으로만 사용",
+      "priorityReason": "큐의 실제 변경을 격리해야 함",
+      "acceptance": "작업/checkout/산출물 버전 검증·충돌·실패 복구·보존 후 정리; 원래 세션 checkout 미변경",
+      "dependsOn": [
+        "U013",
+        "U052",
+        "U041"
+      ],
+      "size": "L",
+      "rank": 54,
+      "id": "U054",
+      "sourceRefs": [
+        "integrated:ORCH-07",
+        "approvedScope:SCOPE-01"
+      ]
+    },
+    {
+      "key": "EXTERNAL_WRITE",
+      "priority": "P3",
+      "title": "PR/Issue 생성 등 외부 부작용 멱등성",
+      "scope": "새 소유 실행의 외부 요청 키·실제 결과 재조회·중복 생성 방지",
+      "currentStatus": "읽기 PR 관측만 있음",
+      "priorityReason": "실제 외부 쓰기를 허용할 때 필요한 안전 계약",
+      "acceptance": "생성 응답 유실 후 외부 ID로 복구·권한/저장소/사용자 의도 일치",
+      "dependsOn": [
+        "U051",
+        "U013",
+        "U053"
+      ],
+      "size": "L",
+      "rank": 55,
+      "id": "U055",
+      "sourceRefs": [
+        "integrated:ORCH-09"
+      ]
+    },
+    {
+      "key": "BUS",
+      "priority": "P3",
+      "title": "내구 Message Bus·직원 Inbox",
+      "scope": "task/review/question/proposal/objection/decision/handoff/social·corr/reply/artifact·만료·수신·오프라인 큐",
+      "currentStatus": "수동 인계만 있음",
+      "priorityReason": "직접 런타임 호출을 줄이고 협업을 추적",
+      "acceptance": "발신자 인증/공개 범위/민감도·순서/중복/재시도·오프라인/사칭 회귀",
+      "dependsOn": [
+        "U042",
+        "U051",
+        "U044"
+      ],
+      "size": "L",
+      "rank": 56,
+      "id": "U056",
+      "sourceRefs": [
+        "integrated:COM-01",
+        "integrated:COM-02",
+        "integrated:COM-03",
+        "integrated:COM-04",
+        "integrated:COM-05",
+        "integrated:COM-10",
+        "reference:R23.02",
+        "reference:R59.01",
+        "reference:R59.03",
+        "space:SPACE-03"
+      ]
+    },
+    {
+      "key": "MEETING",
+      "priority": "P3",
+      "title": "독립 검토·다자 회의·결정 후속 연결",
+      "scope": "의제/권한·독립 의견·증거·반론·책임자 결정·후속 작업·턴/예산/종료",
+      "currentStatus": "두 역할 순차 실험 있음",
+      "priorityReason": "기존 실험 효용을 확인한 뒤 확대",
+      "acceptance": "같은 산출물 버전·미합의/부분 실패·종료·단일 AI 대비 품질/비용 개선 검증",
+      "dependsOn": [
+        "U013",
+        "U056",
+        "U041"
+      ],
+      "size": "L",
+      "rank": 57,
+      "id": "U057",
+      "sourceRefs": [
+        "integrated:ORCH-08",
+        "integrated:COM-07",
+        "integrated:COM-08",
+        "integrated:COM-09",
+        "integrated:COM-11",
+        "legacy:L10",
+        "space:SPACE-04",
+        "space:SPACE-08"
+      ]
+    },
+    {
+      "key": "A2A",
+      "priority": "P3",
+      "title": "외부 A2A·MCP·내부 버스 연결",
+      "scope": "이기종 Agent Card/Task/Message/Artifact와 도구/리소스 어댑터 경계",
+      "currentStatus": "신규 조건부",
+      "priorityReason": "실제 외부 상호운용 필요가 있을 때",
+      "acceptance": "메시지 인증/스키마/범위 매핑·GUI 임의 세션 제어로 확대하지 않음",
+      "dependsOn": [
+        "U056",
+        "U051"
+      ],
+      "size": "L",
+      "rank": 58,
+      "id": "U058",
+      "sourceRefs": [
+        "integrated:COM-06"
+      ]
+    },
+    {
+      "key": "TERMINAL",
+      "priority": "P3",
+      "title": "소유 터미널·tmux/SSH/샌드박스 복구",
+      "scope": "실행 위치·데몬 PTY/xterm·연결 재개·Windows 대안·모바일 단말",
+      "currentStatus": "소유 read-only 실행만 있음",
+      "priorityReason": "터미널 제어 수요가 확정된 뒤",
+      "acceptance": "연결/프로세스/작업 상태 분리·인증/취소·소유권·재연결 중복·플랫폼 차이 검증",
+      "dependsOn": [
+        "U051",
+        "U041",
+        "U037"
+      ],
+      "size": "L",
+      "rank": 59,
+      "id": "U059",
+      "sourceRefs": [
+        "reference:R06.02",
+        "reference:R07.02",
+        "reference:R07.03",
+        "reference:R19.01",
+        "reference:R19.02",
+        "reference:R19.04",
+        "mobile:M06"
+      ]
+    },
+    {
+      "key": "LOCAL_BENCH",
+      "priority": "P3",
+      "title": "로컬 모델·하드웨어·한국어/JSON 평가",
+      "scope": "실제 CUDA/RAM/VRAM/KV cache·소형 후보/양자화·TTFT/p95/tok/s·1/2/4동시·지속 운용",
+      "currentStatus": "환경 정보만 있음",
+      "priorityReason": "실행 비용·품질을 모르고 모델을 선택하지 않음",
+      "acceptance": "정확 모델/해시/프롬프트·기억/한국어 품질·기존 작업 자원 영향 보고",
+      "dependsOn": [
+        "U019",
+        "U010"
+      ],
+      "size": "L",
+      "rank": 60,
+      "id": "U060",
+      "sourceRefs": [
+        "integrated:LOCAL-01",
+        "integrated:LOCAL-02",
+        "integrated:LOCAL-03",
+        "integrated:LOCAL-10"
+      ]
+    },
+    {
+      "key": "SEMANTIC",
+      "priority": "P3",
+      "title": "평가 후 선택 의미 검색·퍼지 검색",
+      "scope": "한국어 정답/출처 세트·lexical/FTS 기준선 대비 임베딩·동일 모델·fallback·캐시",
+      "currentStatus": "신규 실험",
+      "priorityReason": "기준 검색이 놓친 사례가 입증되어야 함",
+      "acceptance": "Recall/잘못된 상위 결과·삭제 반영·지연/RAM/VRAM 개선 없으면 도입 중단",
+      "dependsOn": [
+        "U019",
+        "U044",
+        "U060"
+      ],
+      "size": "L",
+      "rank": 61,
+      "id": "U061",
+      "sourceRefs": [
+        "integrated:MEM-08",
+        "feature:F13",
+        "reference:R44.03",
+        "reference:R48.04"
+      ]
+    },
+    {
+      "key": "MEMORY_EXTRACT",
+      "priority": "P3",
+      "title": "자동 기억 후보·성찰·검토 제안",
+      "scope": "사건→후보→출처/접근 검증→분류/저장 제안·중요 사건/모순/완료의 reflection",
+      "currentStatus": "규칙 제안만 있음",
+      "priorityReason": "사실/권한/품질 기준 뒤에 자동화",
+      "acceptance": "허위 출처·인젝션·요약 손실·오염을 평가하고 공식 정책 채택은 별도 승인",
+      "dependsOn": [
+        "U043",
+        "U044",
+        "U060"
+      ],
+      "size": "L",
+      "rank": 62,
+      "id": "U062",
+      "sourceRefs": [
+        "integrated:MEM-03",
+        "integrated:MEM-04",
+        "integrated:MEM-10",
+        "legacy:L09"
+      ]
+    },
+    {
+      "key": "LOCAL_SERVER",
+      "priority": "P3",
+      "title": "공유 모델 서버·직원별 격리·역할 분담",
+      "scope": "llama.cpp/Ollama 후보·공유 가중치·개인 컨텍스트·규칙/소형/전문 모델 분담",
+      "currentStatus": "신규 실험",
+      "priorityReason": "파일럿 합격 모델만 운영 대상으로 검토",
+      "acceptance": "컨텍스트/기억 누출 없음·자원 상한·대체/중지 경로·읽기 관제는 모델 없이 동작",
+      "dependsOn": [
+        "U060",
+        "U044"
+      ],
+      "size": "L",
+      "rank": 63,
+      "id": "U063",
+      "sourceRefs": [
+        "integrated:LOCAL-04",
+        "integrated:LOCAL-05",
+        "integrated:LOCAL-06",
+        "integrated:OPS-03",
+        "reference:R47.04"
+      ]
+    },
+    {
+      "key": "COGNITIVE_CONTEXT",
+      "priority": "P3",
+      "title": "직원별 인지 맥락·모델 경계",
+      "scope": "기억/목표/상태를 직원 컨텍스트로 구성하고 모델을 교체 가능한 추론 도구로 사용",
+      "currentStatus": "신규 연구 확장",
+      "priorityReason": "모델과 인격을 분리해야 지속성이 가능",
+      "acceptance": "세션/모델 교체·접근 경계·입력 버전 재현; 컨텍스트를 사실 보증으로 쓰지 않음",
+      "dependsOn": [
+        "U028",
+        "U043",
+        "U063"
+      ],
+      "size": "L",
+      "rank": 64,
+      "id": "U064",
+      "sourceRefs": [
+        "integrated:MEM-09",
+        "integrated:LOCAL-08"
+      ]
+    },
+    {
+      "key": "CALL_QUEUE",
+      "priority": "P3",
+      "title": "P0~P4 호출 큐·토큰/대화 비용 제어",
+      "scope": "사용자→업무→협업→기억→잡담 우선·일/월 예산·최대 턴·반복 감지",
+      "currentStatus": "신규 실험",
+      "priorityReason": "상시 인지/사회 호출 전에 비용 폭주 방지",
+      "acceptance": "업무 우선·잡담 생략·동시성/취소·과거 오류로 자동 재개하지 않음",
+      "dependsOn": [
+        "U063",
+        "U041"
+      ],
+      "size": "L",
+      "rank": 65,
+      "id": "U065",
+      "sourceRefs": [
+        "integrated:LOCAL-07",
+        "integrated:OPS-01"
+      ]
+    },
+    {
+      "key": "ROLE_INFERENCE",
+      "priority": "P3",
+      "title": "추론 역할·업무 분류 제안",
+      "scope": "작업 설명/명령 AST·복합 명령의 역할/위험 후보·근거/불확실성 표시",
+      "currentStatus": "수동 역할/일부 분류 있음",
+      "priorityReason": "규칙으로 못 푼 실제 사례에 한정",
+      "acceptance": "추론/수동 역할 구분·JSON/출처 검증·자동 승인/차단/기억 확정 없음",
+      "dependsOn": [
+        "U025",
+        "U060",
+        "U051"
+      ],
+      "size": "L",
+      "rank": 66,
+      "id": "U066",
+      "sourceRefs": [
+        "feature:F15",
+        "reference:R15.01",
+        "reference:R18.01",
+        "reference:R18.02"
+      ]
+    },
+    {
+      "key": "APP_INSTRUMENT",
+      "priority": "P3",
+      "title": "등록 서비스/Android 앱의 실행 계측",
+      "scope": "공식·허용 인터페이스가 있는 애플리케이션의 실제 런타임 상태를 별도 어댑터로 수집",
+      "currentStatus": "별도 범위",
+      "priorityReason": "코딩 세션 활동을 앱 작동으로 오해하지 않음",
+      "acceptance": "관측 대상/인증/이벤트 범위를 정의하고 실제 앱 상태로 검증",
+      "dependsOn": [
+        "U001",
+        "U033"
+      ],
+      "size": "L",
+      "rank": 67,
+      "id": "U067",
+      "sourceRefs": [
+        "approvedScope:SCOPE-01"
+      ]
+    },
+    {
+      "key": "QUOTA_ROOM",
+      "priority": "P3",
+      "title": "확인된 한도 오류의 충전실·복구 판단",
+      "scope": "계정/모델·한도 종류·오류/실행·초기화가 증명될 때만 대기 표시; 재개 정책은 별도 결정",
+      "currentStatus": "범위 unknown으로 보류",
+      "priorityReason": "토큰 사용량만으로 잔여/복구를 추정하면 오동작",
+      "acceptance": "지난 오류·수동 재개·범위 불명확·대기 중복에서 자동 처리 없음; 실제 가용성/권한 확인",
+      "dependsOn": [
+        "U024",
+        "U041",
+        "U053"
+      ],
+      "size": "L",
+      "rank": 68,
+      "id": "U068",
+      "sourceRefs": [
+        "legacy:L07",
+        "space:SPACE-05",
+        "space:SPACE-10"
+      ]
+    },
+    {
+      "key": "COGNITION",
+      "priority": "P4",
+      "title": "지속 인지 상태·BDI·성격/신념/목표",
+      "scope": "Big Five·학습 선호·일시 상태·근거 있는 신념·goal/intention·ID/버전",
+      "currentStatus": "장기 연구",
+      "priorityReason": "현재 관제보다 제품 범위·평가 부담이 큼",
+      "acceptance": "경험/성향/목표별 차이·믿음 정정·모델/세션 교체 후 유지",
+      "dependsOn": [
+        "U064",
+        "U062",
+        "U065"
+      ],
+      "size": "L",
+      "rank": 69,
+      "id": "U069",
+      "sourceRefs": [
+        "integrated:COG-01",
+        "integrated:COG-02",
+        "integrated:COG-03",
+        "integrated:COG-04",
+        "integrated:DATA-03"
+      ]
+    },
+    {
+      "key": "DECISION",
+      "priority": "P4",
+      "title": "인지 평가·행동 후보·효용·정책 기록",
+      "scope": "지각/회수/Appraisal/목표/후보→정책 필터→선택·실제 입력/점수/근거 로그",
+      "currentStatus": "장기 연구",
+      "priorityReason": "인지 저장과 권한 경계가 먼저 필요",
+      "acceptance": "허용 후보만 선택·가중치는 실험 가설·사후 합리화 대신 당시 근거로 설명",
+      "dependsOn": [
+        "U069",
+        "U051"
+      ],
+      "size": "L",
+      "rank": 70,
+      "id": "U070",
+      "sourceRefs": [
+        "integrated:CORE-05",
+        "integrated:COG-05",
+        "integrated:COG-06",
+        "integrated:COG-07",
+        "integrated:COG-09"
+      ]
+    },
+    {
+      "key": "LEARNING",
+      "priority": "P4",
+      "title": "관찰–학습–성찰 피드백",
+      "scope": "실행 결과와 개인 해석을 다음 기억·신념·선호·계획에 반영",
+      "currentStatus": "장기 연구",
+      "priorityReason": "잘못된 학습/기억 누적을 먼저 통제",
+      "acceptance": "오류 믿음 정정·모순 보존·근거 없는 자동 정책 승격 없음",
+      "dependsOn": [
+        "U070",
+        "U062"
+      ],
+      "size": "L",
+      "rank": 71,
+      "id": "U071",
+      "sourceRefs": [
+        "integrated:COG-08"
+      ]
+    },
+    {
+      "key": "PERSONA_EVAL",
+      "priority": "P4",
+      "title": "인지·페르소나 인과 효과 평가",
+      "scope": "성격만의 통제군·모델/시드/세션 반복·모듈 ablation·행동 일관성",
+      "currentStatus": "연구 검증",
+      "priorityReason": "그럴듯한 말투와 기능적 개선을 분리",
+      "acceptance": "정보 부족/반례/약속 충돌/권한 밖 요청·모델 교체에서 개선 분포 확인",
+      "dependsOn": [
+        "U069",
+        "U070"
+      ],
+      "size": "L",
+      "rank": 72,
+      "id": "U072",
+      "sourceRefs": [
+        "integrated:COG-10",
+        "integrated:EMO-08",
+        "integrated:EVAL-03",
+        "integrated:POC-03",
+        "feature:F14"
+      ]
+    },
+    {
+      "key": "EMOTION",
+      "priority": "P4",
+      "title": "OCC 사건 평가·PAD 감정·감쇠",
+      "scope": "성향/경험/관계의 반응 입력·중요도/시간·안정점·범위·행동/기억 영향",
+      "currentStatus": "장기 연구",
+      "priorityReason": "인지·행동 선택이 먼저 있어야 효과 평가 가능",
+      "acceptance": "실험식임을 표시하고 시간/성격별 반응·실제 행동 효과를 ablation으로 확인",
+      "dependsOn": [
+        "U070",
+        "U072"
+      ],
+      "size": "L",
+      "rank": 73,
+      "id": "U073",
+      "sourceRefs": [
+        "integrated:EMO-01",
+        "integrated:EMO-02",
+        "integrated:EMO-03",
+        "integrated:EMO-04",
+        "integrated:OPS-08"
+      ]
+    },
+    {
+      "key": "RELATIONSHIP",
+      "priority": "P4",
+      "title": "6차원 방향성 관계와 사건 이력",
+      "scope": "신뢰/호감/존경/친숙/갈등/호혜·비대칭·버전/시간·비판/갈등 복합 효과",
+      "currentStatus": "장기 연구",
+      "priorityReason": "증거 없는 호감 수치부터 추가하지 않음",
+      "acceptance": "변화가 사건 경로로 설명되고 권한/테스트 우회 없음·행동 영향/재시작 검증",
+      "dependsOn": [
+        "U073",
+        "U043"
+      ],
+      "size": "L",
+      "rank": 74,
+      "id": "U074",
+      "sourceRefs": [
+        "integrated:EMO-05",
+        "integrated:EMO-06",
+        "integrated:EMO-07"
+      ]
+    },
+    {
+      "key": "WORLD",
+      "priority": "P4",
+      "title": "업무와 분리한 ABM World Engine",
+      "scope": "agents/environment/actions/interactions/institutions/history·권위 상태·행동 제안/규칙/트랜잭션",
+      "currentStatus": "장기 연구",
+      "priorityReason": "실제 관제와 가상 생활의 데이터/권한 분리 필요",
+      "acceptance": "회사 엔진과 별도 권한·상태·world event log·simulation ID·부작용 mock",
+      "dependsOn": [
+        "U051",
+        "U070"
+      ],
+      "size": "XL",
+      "rank": 75,
+      "id": "U075",
+      "sourceRefs": [
+        "integrated:CORE-03",
+        "integrated:SOC-01",
+        "integrated:SOC-02",
+        "integrated:SOC-10",
+        "reference:R47.01",
+        "reference:R47.02",
+        "reference:R48.01"
+      ]
+    },
+    {
+      "key": "WORLD_TIME",
+      "priority": "P4",
+      "title": "실제/가상 시간·직원 일정·정지/가속",
+      "scope": "tick/step·일정·앱 종료/절전 정책·일시정지 후 새 행동 금지",
+      "currentStatus": "장기 연구",
+      "priorityReason": "세계 엔진의 재현 가능한 시간 계약 필요",
+      "acceptance": "실시간/가속/정지 전이·중단 복원·재생 상태가 동일",
+      "dependsOn": [
+        "U075"
+      ],
+      "size": "L",
+      "rank": 76,
+      "id": "U076",
+      "sourceRefs": [
+        "integrated:SOC-03",
+        "integrated:SOC-04",
+        "integrated:OPS-06",
+        "reference:R48.02"
+      ]
+    },
+    {
+      "key": "PERCEPTION",
+      "priority": "P4",
+      "title": "지각 라우터·직원별 정보 비대칭",
+      "scope": "직접 관찰·공식 문서·정당한 메시지로만 사건 전달",
+      "currentStatus": "장기 연구",
+      "priorityReason": "사회 기억의 사생활·사실 경계를 강제해야 함",
+      "acceptance": "허가되지 않은 정보를 자동으로 알지 못하고 관찰/해석/객관 사건 분리",
+      "dependsOn": [
+        "U075",
+        "U044",
+        "U056"
+      ],
+      "size": "L",
+      "rank": 77,
+      "id": "U077",
+      "sourceRefs": [
+        "integrated:SOC-06"
+      ]
+    },
+    {
+      "key": "RUMOR",
+      "priority": "P4",
+      "title": "정보 전파·소문·변형·정정",
+      "scope": "최초 출처·전달/수신자·시각·내용 변형·승인/사실 상태와 전파 그래프",
+      "currentStatus": "장기 연구",
+      "priorityReason": "전달 경로가 있어야 사회 변화 설명 가능",
+      "acceptance": "전파 없이 기억 공유되지 않고 소문은 검증 없이 공식 사실이 되지 않음",
+      "dependsOn": [
+        "U077",
+        "U043"
+      ],
+      "size": "L",
+      "rank": 78,
+      "id": "U078",
+      "sourceRefs": [
+        "integrated:SOC-07"
+      ]
+    },
+    {
+      "key": "AUTONOMY",
+      "priority": "P4",
+      "title": "자발 이동·대화·도움·협력",
+      "scope": "일정·직접 메시지·중요 사건에만 인지 활성; 규칙 이동·제안 행동·예산/종료",
+      "currentStatus": "장기 연구",
+      "priorityReason": "세계/메시징/예산을 갖춘 뒤 최소 범위 시험",
+      "acceptance": "무한 대화·매프레임 호출 없음·가속 세계에서 현실 도구 차단",
+      "dependsOn": [
+        "U076",
+        "U077",
+        "U065",
+        "U074"
+      ],
+      "size": "XL",
+      "rank": 79,
+      "id": "U079",
+      "sourceRefs": [
+        "integrated:SOC-05",
+        "integrated:SOC-08",
+        "reference:R47.03"
+      ]
+    },
+    {
+      "key": "SOCIAL_METRICS",
+      "priority": "P4",
+      "title": "집단·규범·전문가·병목 네트워크",
+      "scope": "중심성·상호작용 다양성·도움/갈등·소집단·정보 병목·비공식 관행 분석",
+      "currentStatus": "연구 검증",
+      "priorityReason": "패턴이 생겼다는 주장보다 인과 평가 필요",
+      "acceptance": "프롬프트/난수/버그와 구분; 공식 회사 정책은 별도 승인",
+      "dependsOn": [
+        "U078",
+        "U079"
+      ],
+      "size": "L",
+      "rank": 80,
+      "id": "U080",
+      "sourceRefs": [
+        "integrated:SOC-09"
+      ]
+    },
+    {
+      "key": "SOCIAL_EXPERIMENT",
+      "priority": "P4",
+      "title": "ODD·5명/30일·24시간 사회 파일럿",
+      "scope": "성격만/+기억/+감정관계/+자율 세계 대조·시드/모델 반복·15개 지표·원로그",
+      "currentStatus": "연구 검증",
+      "priorityReason": "장기 사회 효과/비용을 검증할 최종 단계",
+      "acceptance": "기능 불변·품질 개선·비용 수용·사회 인과성 모두 보고; 가상 목표를 실측으로 표시하지 않음",
+      "dependsOn": [
+        "U080",
+        "U072",
+        "U009"
+      ],
+      "size": "XL",
+      "rank": 81,
+      "id": "U081",
+      "sourceRefs": [
+        "integrated:SOC-11",
+        "integrated:EVAL-09",
+        "integrated:POC-04"
+      ]
+    },
+    {
+      "key": "MEMORY_GRAPH",
+      "priority": "P4",
+      "title": "시간·관계 질의용 지식 그래프",
+      "scope": "관계형+검색을 기본으로 Graphiti/Zep 계열 선택 비교",
+      "currentStatus": "조건부 보류",
+      "priorityReason": "현재 작은 노트에 그래프 DB 강제할 이유 부족",
+      "acceptance": "복잡 질의의 누락/시간 오답을 기준선 대비 줄이고 삭제/추출/운영 비용 평가",
+      "dependsOn": [
+        "U061",
+        "U062"
+      ],
+      "size": "L",
+      "rank": 82,
+      "id": "U082",
+      "sourceRefs": [
+        "integrated:MEM-12"
+      ]
+    },
+    {
+      "key": "COSMETICS",
+      "priority": "P4",
+      "title": "테마·글꼴·반려동물·낮밤 선택",
+      "scope": "구역/레이아웃·공유 에셋팩·사용자 미술 선호와 장식 행동",
+      "currentStatus": "일부 외형 선택 있음",
+      "priorityReason": "관제 신뢰도보다 낮은 우선순위",
+      "acceptance": "원작/라이선스·성능·접근성·정보 의미를 보존하며 장식을 실제 업무로 표시하지 않음",
+      "dependsOn": [
+        "U030",
+        "U047",
+        "U011"
+      ],
+      "size": "L",
+      "rank": 83,
+      "id": "U083",
+      "sourceRefs": [
+        "reference:R01.03",
+        "reference:R16.04",
+        "reference:R27.01",
+        "reference:R31.03",
+        "reference:R34.04",
+        "space:SPACE-11"
+      ]
+    },
+    {
+      "key": "NATIVE_PACKAGE",
+      "priority": "P4",
+      "title": "독립 데스크톱·Android/iOS 포장",
+      "scope": "현재 웹과 조회 계약 재사용·플랫폼별 서명/배포/업데이트/복귀 시험",
+      "currentStatus": "조건부 보류",
+      "priorityReason": "PWA/웹으로 충족되지 않는 요구가 있어야 함",
+      "acceptance": "플랫폼 빌드 환경·유지 비용·권한·실기 복귀 검증; PC만으로 iOS 빌드 가능하다고 가정하지 않음",
+      "dependsOn": [
+        "U039",
+        "U047"
+      ],
+      "size": "L",
+      "rank": 84,
+      "id": "U084",
+      "sourceRefs": [
+        "reference:R10.03"
+      ]
+    },
+    {
+      "key": "PROCEDURAL_ASSET",
+      "priority": "P4",
+      "title": "절차적 스프라이트·저비용 공간 시안",
+      "scope": "CanvasTexture 등으로 프로토타입을 만들고 기존 시각과 비교",
+      "currentStatus": "조건부 보류",
+      "priorityReason": "새 미술/시안이 실제로 필요한 때",
+      "acceptance": "개별 라이선스·규격·알파·가림·접점·가독성·메모리 비교; 기존 원본 보존",
+      "dependsOn": [
+        "U047",
+        "U011"
+      ],
+      "size": "L",
+      "rank": 85,
+      "id": "U085",
+      "sourceRefs": [
+        "reference:R20.01"
+      ]
+    },
+    {
+      "key": "ENGINE_CHANGE",
+      "priority": "P4",
+      "title": "PixiJS/Phaser/3D·새 3D 에셋 비교",
+      "scope": "Canvas로 해결 못한 요구/병목일 때만 scene graph/GPU/게임 기능·Kenney 후보를 별도 시제품 평가",
+      "currentStatus": "명시적 보류",
+      "priorityReason": "접점·모바일·자산·회귀 재검증 비용이 큼",
+      "acceptance": "동일 fixture 비교에서 필요한 개선과 이전 비용 입증 전 전면 교체하지 않음",
+      "dependsOn": [
+        "U032",
+        "U009",
+        "U047"
+      ],
+      "size": "XL",
+      "rank": 86,
+      "id": "U086",
+      "sourceRefs": [
+        "integrated:VIZ-01",
+        "reference:R49.02",
+        "reference:R54.01",
+        "reference:R55.01",
+        "reference:R71.01",
+        "reference:R72.01",
+        "legacy:L10"
+      ]
+    },
+    {
+      "key": "ART_DIRECTION",
+      "priority": "P4",
+      "title": "캐릭터·가구·방 시안의 선택적 확장",
+      "scope": "동물 후보·회사 가상 설정·기물/공간 시안은 창작 제안으로 유지하고 필요 항목만 제작",
+      "currentStatus": "기존 16종/12방 있음",
+      "priorityReason": "기존 동작·관측 의미를 깨뜨리지 않는 선택 미술 과제",
+      "acceptance": "원문/프롬프트/선택본 보존·종별 접점/애니메이션/모바일 시험·가상 경력과 실경험 분리",
+      "dependsOn": [
+        "U047",
+        "U006",
+        "U011"
+      ],
+      "size": "L",
+      "rank": 87,
+      "id": "U087",
+      "sourceRefs": [
+        "reference:R04.04",
+        "reference:R20.02",
+        "reference:R56.01"
+      ]
+    },
+    {
+      "key": "FINETUNE",
+      "priority": "P4",
+      "title": "필요성 입증 후 LoRA·파인튜닝",
+      "scope": "기본 모델·컨텍스트·검색·프롬프트 개선 뒤 남는 실패에 한정해 학습 실험",
+      "currentStatus": "명시적 조건부 보류",
+      "priorityReason": "현재 자원과 검증되지 않은 품질 가설로 학습부터 시작하지 않음",
+      "acceptance": "같은 평가셋의 개선·자원/학습데이터 권리·퇴행·원복을 확인한 경우에만 채택",
+      "dependsOn": [
+        "U060",
+        "U064",
+        "U072"
+      ],
+      "size": "XL",
+      "rank": 88,
+      "id": "U088",
+      "sourceRefs": [
+        "integrated:LOCAL-09"
+      ]
+    }
+  ],
+  "crosswalk": [
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-01",
+      "targets": [
+        "U042"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-02",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-03",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-04",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-05",
+      "targets": [
+        "U070"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-06",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-07",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "CORE-08",
+      "targets": [
+        "U010"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-01",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-02",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-03",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-04",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-05",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-06",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-07",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-08",
+      "targets": [
+        "U010"
+      ],
+      "disposition": "수정 채택",
+      "reason": "원본 보존은 허용된 메타데이터/명시적 수집 범위에 한정. 프롬프트·비공개 추론·비밀 원문 기본 저장은 채택하지 않음"
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-09",
+      "targets": [
+        "U001"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-10",
+      "targets": [
+        "U001"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-11",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OBS-12",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-01",
+      "targets": [
+        "U086"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-02",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-03",
+      "targets": [
+        "U029"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-04",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-05",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-06",
+      "targets": [
+        "U029"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-07",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-08",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-09",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-10",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-11",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "VIZ-12",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-01",
+      "targets": [
+        "U052"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-02",
+      "targets": [
+        "U052"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-03",
+      "targets": [
+        "U052"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-04",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-05",
+      "targets": [
+        "U013"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-06",
+      "targets": [
+        "U053"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-07",
+      "targets": [
+        "U054"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-08",
+      "targets": [
+        "U057"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-09",
+      "targets": [
+        "U055"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-10",
+      "targets": [
+        "U053"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-11",
+      "targets": [
+        "U053"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-12",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "ORCH-13",
+      "targets": [
+        "U053"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-01",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-02",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-03",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-04",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-05",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-06",
+      "targets": [
+        "U058"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-07",
+      "targets": [
+        "U057"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-08",
+      "targets": [
+        "U057"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-09",
+      "targets": [
+        "U057"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-10",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COM-11",
+      "targets": [
+        "U057"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-01",
+      "targets": [
+        "U069"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-02",
+      "targets": [
+        "U069"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-03",
+      "targets": [
+        "U069"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-04",
+      "targets": [
+        "U069"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-05",
+      "targets": [
+        "U070"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-06",
+      "targets": [
+        "U070"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-07",
+      "targets": [
+        "U070"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-08",
+      "targets": [
+        "U071"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-09",
+      "targets": [
+        "U070"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "COG-10",
+      "targets": [
+        "U072"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-01",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-02",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-03",
+      "targets": [
+        "U062"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-04",
+      "targets": [
+        "U062"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-05",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-06",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-07",
+      "targets": [
+        "U044"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-08",
+      "targets": [
+        "U061"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-09",
+      "targets": [
+        "U064"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-10",
+      "targets": [
+        "U062"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-11",
+      "targets": [
+        "U044"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-12",
+      "targets": [
+        "U082"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "MEM-13",
+      "targets": [
+        "U044"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-01",
+      "targets": [
+        "U073"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-02",
+      "targets": [
+        "U073"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-03",
+      "targets": [
+        "U073"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-04",
+      "targets": [
+        "U073"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-05",
+      "targets": [
+        "U074"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-06",
+      "targets": [
+        "U074"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-07",
+      "targets": [
+        "U074"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EMO-08",
+      "targets": [
+        "U072"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-01",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-02",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-03",
+      "targets": [
+        "U076"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-04",
+      "targets": [
+        "U076"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-05",
+      "targets": [
+        "U079"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-06",
+      "targets": [
+        "U077"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-07",
+      "targets": [
+        "U078"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-08",
+      "targets": [
+        "U079"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-09",
+      "targets": [
+        "U080"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-10",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "SOC-11",
+      "targets": [
+        "U081"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-01",
+      "targets": [
+        "U060"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-02",
+      "targets": [
+        "U060"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-03",
+      "targets": [
+        "U060"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-04",
+      "targets": [
+        "U063"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-05",
+      "targets": [
+        "U063"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-06",
+      "targets": [
+        "U063"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-07",
+      "targets": [
+        "U065"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-08",
+      "targets": [
+        "U064"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-09",
+      "targets": [
+        "U088"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "LOCAL-10",
+      "targets": [
+        "U060"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-01",
+      "targets": [
+        "U027"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-02",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-03",
+      "targets": [
+        "U072"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-04",
+      "targets": [
+        "U008"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-05",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-06",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-07",
+      "targets": [
+        "U011"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-08",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-09",
+      "targets": [
+        "U081"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-10",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-11",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-12",
+      "targets": [
+        "U010"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-13",
+      "targets": [
+        "U010"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "EVAL-14",
+      "targets": [
+        "U027"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "DATA-01",
+      "targets": [
+        "U042"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "DATA-02",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "DATA-03",
+      "targets": [
+        "U069"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "DATA-04",
+      "targets": [
+        "U005"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-01",
+      "targets": [
+        "U065"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-02",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-03",
+      "targets": [
+        "U063"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-04",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-05",
+      "targets": [
+        "U044"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-06",
+      "targets": [
+        "U076"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-07",
+      "targets": [
+        "U047"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "OPS-08",
+      "targets": [
+        "U073"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "POC-01",
+      "targets": [
+        "U027"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "POC-02",
+      "targets": [
+        "U027"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "POC-03",
+      "targets": [
+        "U072"
+      ]
+    },
+    {
+      "corpus": "integrated",
+      "sourceId": "POC-04",
+      "targets": [
+        "U081"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F01",
+      "targets": [
+        "U001"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F02",
+      "targets": [
+        "U002",
+        "U003"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F03",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F04",
+      "targets": [
+        "U013"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F05",
+      "targets": [
+        "U014"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F06",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F07",
+      "targets": [
+        "U019"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F08",
+      "targets": [
+        "U008",
+        "U011"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F09",
+      "targets": [
+        "U029",
+        "U030"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F10",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F11",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F12",
+      "targets": [
+        "U028"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F13",
+      "targets": [
+        "U061"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F14",
+      "targets": [
+        "U042",
+        "U043",
+        "U072"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F15",
+      "targets": [
+        "U066"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F16",
+      "targets": [
+        "U026",
+        "U052"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F17",
+      "targets": [
+        "U041"
+      ]
+    },
+    {
+      "corpus": "feature",
+      "sourceId": "F18",
+      "targets": [
+        "U036"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A01",
+      "targets": [
+        "U002",
+        "U005"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A02",
+      "targets": [
+        "U005"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A03",
+      "targets": [
+        "U006"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A04",
+      "targets": [
+        "U006",
+        "U007"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A05",
+      "targets": [
+        "U006"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A06",
+      "targets": [
+        "U006",
+        "U008"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A07",
+      "targets": [
+        "U007",
+        "U005"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A08",
+      "targets": [
+        "U003"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A09",
+      "targets": [
+        "U007",
+        "U027"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A10",
+      "targets": [
+        "U007",
+        "U008"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A11",
+      "targets": [
+        "U008",
+        "U047"
+      ]
+    },
+    {
+      "corpus": "audit",
+      "sourceId": "A12",
+      "targets": [],
+      "disposition": "오탐 제외·현행 유지",
+      "reason": "로컬 제외 설정과 외부 저장소 경로는 깨진 내부 참조가 아님"
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R01.01",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R01.02",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R01.03",
+      "targets": [
+        "U030",
+        "U083",
+        "U047"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R01.04",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R02.01",
+      "targets": [
+        "U001"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R02.02",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R02.03",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R02.04",
+      "targets": [
+        "U047"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R03.01",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R03.02",
+      "targets": [
+        "U009"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R03.03",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R03.04",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R04.01",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R04.02",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R04.03",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R04.04",
+      "targets": [
+        "U087"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R05.01",
+      "targets": [
+        "U033",
+        "U036",
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R05.02",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R05.03",
+      "targets": [
+        "U010"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R05.04",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R06.01",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R06.02",
+      "targets": [
+        "U059"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R06.03",
+      "targets": [
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R07.01",
+      "targets": [
+        "U041"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R07.02",
+      "targets": [
+        "U059",
+        "U037"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R07.03",
+      "targets": [
+        "U059"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R08.01",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R08.02",
+      "targets": [
+        "U016"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R08.03",
+      "targets": [
+        "U031"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R09.01",
+      "targets": [
+        "U050"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R09.02",
+      "targets": [
+        "U025"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R09.03",
+      "targets": [
+        "U017"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R09.04",
+      "targets": [
+        "U016"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R10.01",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R10.02",
+      "targets": [
+        "U013",
+        "U026"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R10.03",
+      "targets": [
+        "U084"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R11.01",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R11.02",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R11.03",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R11.04",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R12.01",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R12.02",
+      "targets": [
+        "U037"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R12.03",
+      "targets": [
+        "U038"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R13.01",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R13.02",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R13.03",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R14.01",
+      "targets": [
+        "U045"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R14.02",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R14.03",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R14.04",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R15.01",
+      "targets": [
+        "U066"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R15.02",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R15.03",
+      "targets": [
+        "U031"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R15.04",
+      "targets": [
+        "U031"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R15.05",
+      "targets": [
+        "U017"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R16.01",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R16.02",
+      "targets": [
+        "U042"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R16.03",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R16.04",
+      "targets": [
+        "U083"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R17.01",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R17.02",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R17.03",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R17.04",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R18.01",
+      "targets": [
+        "U066"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R18.02",
+      "targets": [
+        "U066"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R18.03",
+      "targets": [
+        "U003"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R19.01",
+      "targets": [
+        "U059"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R19.02",
+      "targets": [
+        "U059"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R19.03",
+      "targets": [
+        "U037"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R19.04",
+      "targets": [
+        "U059"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R20.01",
+      "targets": [
+        "U085"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R20.02",
+      "targets": [
+        "U087"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R20.03",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R20.04",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R21.01",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R21.02",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R21.03",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R21.04",
+      "targets": [
+        "U016"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R22.01",
+      "targets": [
+        "U025"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R22.02",
+      "targets": [
+        "U025"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R22.03",
+      "targets": [
+        "U046"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R23.01",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R23.02",
+      "targets": [
+        "U056",
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R23.03",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R23.04",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R24.01",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R24.02",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R24.03",
+      "targets": [
+        "U024",
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R24.04",
+      "targets": [
+        "U050"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R25.01",
+      "targets": [
+        "U048"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R25.02",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R25.03",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R25.04",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R26.01",
+      "targets": [
+        "U041"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R26.02",
+      "targets": [
+        "U042"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R26.03",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R27.01",
+      "targets": [
+        "U037",
+        "U030",
+        "U083",
+        "U047"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R28.01",
+      "targets": [
+        "U033",
+        "U015",
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R29.01",
+      "targets": [
+        "U048",
+        "U012",
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R30.01",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R30.02",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R30.03",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R30.04",
+      "targets": [
+        "U045"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R30.05",
+      "targets": [
+        "U017"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R31.01",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R31.02",
+      "targets": [
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R31.03",
+      "targets": [
+        "U083"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R31.04",
+      "targets": [
+        "U001"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R31.05",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R32.01",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R32.02",
+      "targets": [
+        "U010"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R32.03",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R32.04",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R33.01",
+      "targets": [
+        "U037"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R33.02",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R33.03",
+      "targets": [
+        "U038"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R33.04",
+      "targets": [
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R33.05",
+      "targets": [
+        "U003"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R34.01",
+      "targets": [
+        "U038"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R34.02",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R34.03",
+      "targets": [
+        "U037"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R34.04",
+      "targets": [
+        "U083"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R35.01",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R35.02",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R35.03",
+      "targets": [
+        "U019"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R35.04",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R36.01",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R36.02",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R36.03",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R36.04",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R37.01",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R37.02",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R37.03",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R37.04",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R37.05",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R38.01",
+      "targets": [
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R38.02",
+      "targets": [
+        "U026"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R38.03",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R38.04",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R39.01",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R39.02",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R39.03",
+      "targets": [
+        "U045"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R39.04",
+      "targets": [
+        "U015"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R39.05",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R39.06",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R40.01",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R40.02",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R40.03",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R40.04",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R41.01",
+      "targets": [
+        "U001"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R41.02",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R41.03",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R41.04",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R42.01",
+      "targets": [
+        "U025"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R42.02",
+      "targets": [
+        "U019"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R42.03",
+      "targets": [
+        "U046"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R42.04",
+      "targets": [
+        "U025"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R42.05",
+      "targets": [
+        "U041"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R42.06",
+      "targets": [
+        "U043"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R43.01",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R43.02",
+      "targets": [
+        "U024"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R43.03",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R43.04",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R44.01",
+      "targets": [
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R44.02",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R44.03",
+      "targets": [
+        "U061"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R44.04",
+      "targets": [
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R45.01",
+      "targets": [
+        "U023"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R45.02",
+      "targets": [
+        "U020"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R45.03",
+      "targets": [
+        "U019"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R45.04",
+      "targets": [
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R45.05",
+      "targets": [
+        "U021"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R46.01",
+      "targets": [
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R46.02",
+      "targets": [
+        "U022"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R46.03",
+      "targets": [
+        "U018"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R46.04",
+      "targets": [
+        "U013"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R46.05",
+      "targets": [
+        "U041"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R47.01",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R47.02",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R47.03",
+      "targets": [
+        "U079"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R47.04",
+      "targets": [
+        "U063"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R48.01",
+      "targets": [
+        "U075"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R48.02",
+      "targets": [
+        "U076"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R48.03",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R48.04",
+      "targets": [
+        "U061"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R49.01",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R49.02",
+      "targets": [
+        "U086"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R50.01",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R50.02",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R51.01",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R51.02",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R51.03",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R52.01",
+      "targets": [
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R52.02",
+      "targets": [
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R52.03",
+      "targets": [
+        "U029"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R53.01",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R53.02",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R53.03",
+      "targets": [
+        "U032"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R53.04",
+      "targets": [
+        "U030"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R54.01",
+      "targets": [
+        "U086"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R55.01",
+      "targets": [
+        "U086"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R56.01",
+      "targets": [
+        "U087"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R57.01",
+      "targets": [
+        "U025"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R57.02",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R58.01",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R58.02",
+      "targets": [
+        "U033"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R59.01",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R59.02",
+      "targets": [
+        "U012"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R59.03",
+      "targets": [
+        "U056"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R60.01",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R60.02",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R60.03",
+      "targets": [
+        "U034",
+        "U041"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R60.04",
+      "targets": [
+        "U037"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R61.01",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R61.02",
+      "targets": [
+        "U053"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R62.01",
+      "targets": [
+        "U041"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R62.02",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R62.03",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R62.04",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R62.05",
+      "targets": [
+        "U004"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R63.01",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R64.01",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R64.02",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R64.03",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R65.01",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R65.02",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R65.03",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R65.04",
+      "targets": [
+        "U035"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R66.01",
+      "targets": [
+        "U036"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R66.02",
+      "targets": [
+        "U036"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R67.01",
+      "targets": [
+        "U013"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R67.02",
+      "targets": [
+        "U013"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R68.01",
+      "targets": [
+        "U013"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R68.02",
+      "targets": [
+        "U051"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R69.01",
+      "targets": [
+        "U049"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R69.02",
+      "targets": [
+        "U049"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R69.03",
+      "targets": [
+        "U049"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R70.01",
+      "targets": [
+        "U034"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R71.01",
+      "targets": [
+        "U086"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R72.01",
+      "targets": [
+        "U086"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R73.01",
+      "targets": [
+        "U050"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R73.02",
+      "targets": [
+        "U050"
+      ]
+    },
+    {
+      "corpus": "reference",
+      "sourceId": "R73.03",
+      "targets": [
+        "U050"
+      ]
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L01",
+      "targets": [
+        "U003",
+        "U016"
+      ],
+      "baseline": "전경 사건/확인/알림의 첫 구현 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L02",
+      "targets": [
+        "U013",
+        "U049"
+      ],
+      "baseline": "명시 PR 읽기 첫 구현 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L03",
+      "targets": [
+        "U002",
+        "U021",
+        "U023"
+      ],
+      "baseline": "기간 제한 조회·수동 인계 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L04",
+      "targets": [
+        "U033",
+        "U002"
+      ],
+      "baseline": "제한된 권한/종료 관찰 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L05",
+      "targets": [
+        "U042",
+        "U043"
+      ],
+      "baseline": "수동 프로필·노트 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L06",
+      "targets": [
+        "U029",
+        "U030"
+      ],
+      "baseline": "개발자 편집·검증 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L07",
+      "targets": [
+        "U024",
+        "U068"
+      ],
+      "baseline": "reported 표본·범위 unknown; 충전실 보류"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L08",
+      "targets": [
+        "U041",
+        "U026",
+        "U053"
+      ],
+      "baseline": "새 소유 read-only 동시 1개 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L09",
+      "targets": [
+        "U019",
+        "U028",
+        "U062"
+      ],
+      "baseline": "수동 노트 키워드·규칙 제안 있음"
+    },
+    {
+      "corpus": "legacy",
+      "sourceId": "L10",
+      "targets": [
+        "U057",
+        "U052",
+        "U086"
+      ],
+      "baseline": "한 파일·두 순차 발언·수동 결론 있음"
+    },
+    {
+      "corpus": "mobile",
+      "sourceId": "M01",
+      "targets": [
+        "U039",
+        "U009"
+      ]
+    },
+    {
+      "corpus": "mobile",
+      "sourceId": "M02",
+      "targets": [
+        "U010",
+        "U037",
+        "U038"
+      ]
+    },
+    {
+      "corpus": "mobile",
+      "sourceId": "M03",
+      "targets": [
+        "U039"
+      ]
+    },
+    {
+      "corpus": "mobile",
+      "sourceId": "M04",
+      "targets": [
+        "U040"
+      ]
+    },
+    {
+      "corpus": "mobile",
+      "sourceId": "M05",
+      "targets": [
+        "U035",
+        "U001"
+      ]
+    },
+    {
+      "corpus": "mobile",
+      "sourceId": "M06",
+      "targets": [
+        "U041",
+        "U059"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-01",
+      "targets": [
+        "U048",
+        "U013"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-02",
+      "targets": [
+        "U005",
+        "U001"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-03",
+      "targets": [
+        "U013",
+        "U056"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-04",
+      "targets": [
+        "U048",
+        "U013",
+        "U057"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-05",
+      "targets": [
+        "U048",
+        "U068",
+        "U021"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-06",
+      "targets": [
+        "U048",
+        "U026"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-07",
+      "targets": [
+        "U048",
+        "U001"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-08",
+      "targets": [
+        "U013",
+        "U057"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-09",
+      "targets": [
+        "U001",
+        "U048"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-10",
+      "targets": [
+        "U043",
+        "U068"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-11",
+      "targets": [
+        "U048",
+        "U083"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-12",
+      "targets": [
+        "U027"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-13",
+      "targets": [
+        "U048",
+        "U027"
+      ]
+    },
+    {
+      "corpus": "space",
+      "sourceId": "SPACE-14",
+      "targets": [
+        "U013",
+        "U049"
+      ]
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/AI직원_로컬LLM_Codex_분담설계_조사.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/AI직원_성격_관계_기억_연구설계.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/DOCUMENT_REGISTER.md",
+      "targets": [
+        "U005"
+      ]
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/README.md",
+      "targets": [
+        "U005",
+        "U007",
+        "U006",
+        "U008"
+      ]
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/REMOTE_ACCESS.md",
+      "targets": [
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/YBH_Company_AI_Agent_Office_Research.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/공개구현_비교_초기설계_조사.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md",
+      "targets": [
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/구현_검증이력_관찰한계.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/동물직원_미니어처사무실_디자인제안.md",
+      "targets": [
+        "U007",
+        "U027",
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/렌더링_실행관리_협업_구조조사.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/미도입기능_우선순위_도입제안.md",
+      "targets": [
+        "U007",
+        "U005",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/아이소메트릭_화면_공간_행동_기준.md",
+      "targets": [
+        "U006",
+        "U007"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/에이전트세션_가상사무실_웹조사_통합로드맵.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/이벤트_복구_실행관리_설계제안.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/참조저장소_자료_출처목록.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/2026-10-23-room-concepts/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/ASSETS.md",
+      "targets": [
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/ASSET_LAB.md",
+      "targets": [
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/ATTENTION.md",
+      "targets": [
+        "U003"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/CONNECTED_FLOOR.md",
+      "targets": [
+        "U006",
+        "U007",
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/FLOOR_ASSETS.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/FULL_IMPLEMENTATION.md",
+      "targets": [
+        "U006",
+        "U007"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/FULL_OFFICE.md",
+      "targets": [
+        "U006",
+        "U007"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/GITHUB_STATUS.md",
+      "targets": [
+        "U007",
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/HISTORY_HANDOFF.md",
+      "targets": [
+        "U002",
+        "U005"
+      ]
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/HOOK_OBSERVER.md",
+      "targets": [
+        "U002",
+        "U005",
+        "U007",
+        "U003"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/IMPLEMENTATION_PLAN.md",
+      "targets": [
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/LAYOUT_EDITOR.md",
+      "targets": [
+        "U006",
+        "U008",
+        "U007",
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/LIBRARY_RUNTIME.md",
+      "targets": [
+        "U006",
+        "U007"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/MEMORY_RETRIEVAL.md",
+      "targets": [
+        "U007",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/MOBILE_ASSETS.md",
+      "targets": [
+        "U006"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/NAVIGATION.md",
+      "targets": [
+        "U006"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/OWNED_EXECUTION.md",
+      "targets": [
+        "U007",
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/PRIORITY_RELEASE.md",
+      "targets": [
+        "U002",
+        "U005",
+        "U007"
+      ]
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/REVIEW_MEETINGS.md",
+      "targets": [
+        "U007",
+        "U005",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/STAFF_PROFILES.md",
+      "targets": [
+        "U007",
+        "U005",
+        "U027"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/THOUGHT_PROGRESS.md",
+      "targets": [
+        "U007",
+        "U005",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/TOOLCHAIN.md",
+      "targets": [
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/USAGE_EVIDENCE.md",
+      "targets": [
+        "U007",
+        "U005"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/VERIFICATION_LAYOUT.md",
+      "targets": [
+        "U006"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/action-cycles/README.md",
+      "targets": [
+        "U006",
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/close-reach/README.md",
+      "targets": [
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/contact-poses/README.md",
+      "targets": [
+        "U006"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/contact-surfaces/README.md",
+      "targets": [
+        "U006",
+        "U008",
+        "U047"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/COMMON.md",
+      "targets": [
+        "U006",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/VERIFICATION.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/interactions/README.md",
+      "targets": [
+        "U006",
+        "U007"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/interactions/REVIEW.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/layout-phase1/README.md",
+      "targets": [
+        "U006",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/layout-phase1/REVIEW.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-layout-fix/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-layout-fix/finish-review.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-room-interactions/README.md",
+      "targets": [
+        "U006"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-runtime/README.md",
+      "targets": [
+        "U006"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-runtime/code-review.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-runtime/ui-review.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-v1/review.md",
+      "targets": [
+        "U006",
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-waiting/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/mobile-waiting/finish-review.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/office-proposal/README.md",
+      "targets": [
+        "U006",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/office-proposal/REVIEW.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/room-ergonomics/README.md",
+      "targets": [
+        "U006",
+        "U007"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/room-studies-v2/README.md",
+      "targets": [
+        "U006",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/room-studies/README.md",
+      "targets": [
+        "U006",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/01-library/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/02-development/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/03-user-briefing/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/04-planning-room/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/05-information-search/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/06-server-room/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/07-inspection-room/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/08-testing-room/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/09-shared-review/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/10-production-studio/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/11-break-lounge/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/12-quota-waiting/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "auditDocument",
+      "sourceId": "docs/design/details/13-floor-layout/README.md",
+      "targets": [
+        "U007",
+        "U008"
+      ],
+      "disposition": "원문 보존·현행 범위 유지"
+    },
+    {
+      "corpus": "approvedScope",
+      "sourceId": "SCOPE-01",
+      "targets": [
+        "U067",
+        "U054",
+        "U053"
+      ]
+    }
+  ],
+  "deferredOrExcluded": [
+    {
+      "topic": "A12 경로 오탐",
+      "reason": "로컬 제외 설정/외부 저장소 경로를 실제 깨진 참조로 수정하지 않음"
+    },
+    {
+      "topic": "증거 없는 idle/완료/한도·허위 협업/경력",
+      "reason": "침묵·같은 cwd·요약·장식은 실제 상태 증거가 아님"
+    },
+    {
+      "topic": "자동 승인·임의 외부 세션 제어",
+      "reason": "관찰과 승인/소유 실행을 분리하며 권한 확대를 자동 도입하지 않음"
+    },
+    {
+      "topic": "비공개 웹 채팅·추론·캐시·원문 일괄 수집",
+      "reason": "공식 지원/실제 허용 범위와 데이터 최소화 없는 수집은 채택하지 않음"
+    },
+    {
+      "topic": "즉시 엔진/벡터/그래프/전체 프레임워크 교체",
+      "reason": "현 코드의 측정된 부족과 비교 평가 없이 대체 도입하지 않음"
+    }
+  ],
+  "externalRechecks": [
+    {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "purpose": "명시적 lifecycle과 승인 이벤트의 구별"
+    },
+    {
+      "url": "https://www.sqlite.org/fts5.html#the_trigram_tokenizer",
+      "purpose": "FTS 후보는 한국어 기준선·짧은 검색어 대안 평가 후"
+    },
+    {
+      "url": "https://playwright.dev/docs/test-snapshots",
+      "purpose": "시각 회귀는 고정 환경과 검증 출처를 먼저"
+    }
+  ],
+  "quotaResume": "모델별 적용 한도/모든 초기화 범위를 식별하지 못해 not-before 예약 미등록. 실제 사용량 한도 오류 없음.",
+  "runtimeChanged": false,
+  "sourceManifest": [
+    {
+      "file": "docs/DOCS_AUDIT_PLAN.md",
+      "sha256LF": "49c771c679497c18d99d4b205ecf98acfc807708c1196a17ae6f94602926d9cb",
+      "originCommit": "95d32df9301ed8127b1dc34b59c4c0b7e568268d"
+    },
+    {
+      "file": "docs/DOCS_AUDIT_EVIDENCE.json",
+      "sha256LF": "ab18b2a64f4bfc16e02f4b2b972f5589c9317d2298210ec0902d52a2fb25648b",
+      "originCommit": "95d32df9301ed8127b1dc34b59c4c0b7e568268d"
+    },
+    {
+      "file": "docs/FEATURE_ADOPTION_RESEARCH.md",
+      "sha256LF": "616147671e515626d6a760afd08cfb3c61104ef3e01653b00276e02e3f2a33b2",
+      "originCommit": "921235f67a1e0b31efd0aa6085055db5eb01cd99"
+    },
+    {
+      "file": "docs/FEATURE_RESEARCH_SOURCES.json",
+      "sha256LF": "5c9caf81c8119ce8307e83fc22b3adab92e9338b985fa5e85d52e3609ee14717",
+      "originCommit": "921235f67a1e0b31efd0aa6085055db5eb01cd99"
+    },
+    {
+      "file": "docs/AI_OFFICE_REFERENCE_CENSUS.md",
+      "sha256LF": "084b279b3932321461d94c6ad3617008a127e81a4e4421fdae68bc7e6ab4d06f",
+      "originCommit": "5d187ed117c645daa730bb6166d251056b9a6af8"
+    },
+    {
+      "file": "docs/AI_OFFICE_REFERENCE_CENSUS.json",
+      "sha256LF": "c99d57570a402e2dc4230e504b1ca18c51d2440b20d798c235a5bbdf7b5f2fcd",
+      "originCommit": "5d187ed117c645daa730bb6166d251056b9a6af8"
+    },
+    {
+      "file": "docs/INTEGRATED_IMPLEMENTATION_REGISTER.md",
+      "sha256LF": "152e197ace4624c28f1ba8cd26f05a540213e49dbaff457edf4d0733eb7c1bcb",
+      "originCommit": "e2f37a1c86558e9b057baf347d0f764c27769794"
+    },
+    {
+      "file": "docs/INTEGRATED_IMPLEMENTATION_REGISTER.json",
+      "sha256LF": "fe419d65d4e664830d2fef9cafe6faae6912d1fc8fe586c866eb166a03fef21e",
+      "originCommit": "e2f37a1c86558e9b057baf347d0f764c27769794"
+    },
+    {
+      "file": "docs/미도입기능_우선순위_도입제안.md",
+      "sha256LF": "c06ccb901f42f264e223b7f5c30210c9e4e62ae0a5280f5509aec70c81562808"
+    },
+    {
+      "file": "docs/관찰기_확정범위_Claude_휴대폰_로드맵.md",
+      "sha256LF": "393fc4d644ac184d50a3487eae722cfb07d91968f71b4a3a98a3eb9353c9087b"
+    },
+    {
+      "file": "docs/공간확장_작업분해_공동검토_GitHub_설계제안.md",
+      "sha256LF": "bd4c916cc1572a233d4097952419d8aa1182e847b6f67c7eb36a9aab538c767a"
+    },
+    {
+      "file": "docs/YBH_Company_AI_Agent_Office_Research.md",
+      "sha256LF": "17b0b27ef531f9018af6ee75250354cf9115aed95f0633bc4788ad6a114c626c"
+    },
+    {
+      "file": "docs/YBH_Company_Integrated_Research_2026-10-28.md",
+      "sha256LF": "30e136dd8f4fcbc078d4f6423faf8e0d4e80020e9998e260135d57b137aef398"
+    }
+  ],
+  "summary": {
+    "items": 88,
+    "sourceUnits": 525,
+    "mappedUnits": 524,
+    "explicitlyExcluded": 1,
+    "priorities": {
+      "P0": 10,
+      "P1": 17,
+      "P2": 23,
+      "P3": 18,
+      "P4": 20
+    },
+    "referenceUrls": 73
+  },
+  "validation": {
+    "sourceComparison": "기존 조사와 현 코드 경계의 수동 의미 통합; 스크립트 검사는 구조/ID/의존성/출처 hash만 보증",
+    "runtimeChanged": false,
+    "checks": "88개 항목·525개 원본 대응(524 연결/1 오탐 제외)·13개 입력 hash·의존성/생성 문서 검사 통과. 문서 대장 862개/로컬 링크 2043개, 전체 테스트 356/356(파일 병렬4), 원격 테스트 7/7, 타입 검사 포함 빌드 통과. staged diff 검사의 원본 보존 문서 2개 EOF 빈줄 경고는 기록하고 유지; blank-at-eof 제외 검사는 통과. 외부 기능·사회 실험·모델 성능 검증과 구분."
+  }
+}

@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **852개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **862개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 171 |
-| .md | 83 |
+| .json | 176 |
+| .md | 88 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 852 |
+| 전체 | 862 |
 
 ## 전체 파일 목록
 
@@ -67,10 +67,20 @@ node scripts/docs-register.mjs --check
 
 | 파일 | 구분 | 역할 | 적용 한계 | 관련 안내 |
 | --- | --- | --- | --- | --- |
+| [docs/AI_OFFICE_REFERENCE_CENSUS.json](<AI_OFFICE_REFERENCE_CENSUS.json>) | 연구·검증 이력 | 98회 링크·73개 URL·243개 활용점·확인 방법과 가능한 blob SHA | 전수 목록 대조의 근거. README/제품 설명을 코드 전체·성능·실행 검증으로 승격하지 않음 | [docs/AI_OFFICE_REFERENCE_CENSUS.md](<AI_OFFICE_REFERENCE_CENSUS.md>) |
+| [docs/AI_OFFICE_REFERENCE_CENSUS.md](<AI_OFFICE_REFERENCE_CENSUS.md>) | 연구·제안 | AI Office 원문 73개 URL의 활용점·코드 대응·제약 | 원 URL 72개/공식 대체1개 확인. 포크·제품 중복과 설명/실행을 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](<AI직원_로컬LLM_Codex_분담설계_조사.md>) | 연구·제안 | 로컬 직원 상태·기억과 Codex 실행·자원 분담 | 모델 설치·성능 측정·유료 실행 완료 기록이 아님 | [docs/README.md](<README.md>) |
 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) | 연구·제안 | 성격·감정·관계·기억·성장·저장·평가 설계 | 연구 확인·설계 제안·가상 예시를 본문 표기로 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_회사_조직_인물_설정집_v1.0.pdf](<AI직원_회사_조직_인물_설정집_v1.0.pdf>) | 제안 | AI 직원 회사·조직·가상 인물·관계·생활 설정집 v1.0 | 가상 설정 예시. 실제 구현·모델 성능·실행 권한의 근거가 아님 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) |
+| [docs/DOCS_AUDIT_EVIDENCE.json](<DOCS_AUDIT_EVIDENCE.json>) | 검증 이력 | 기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷 | 자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) |
+| [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) | 검증 이력·제안 | 기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획 | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/README.md](<README.md>) |
 | [docs/DOCUMENT_REGISTER.md](<DOCUMENT_REGISTER.md>) | 관리 안내 | docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사 | 목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님 | [docs/README.md](<README.md>) |
+| [docs/FEATURE_ADOPTION_RESEARCH.md](<FEATURE_ADOPTION_RESEARCH.md>) | 연구·제안 | 선별1차자료 기반 기능18개 도입 후보와 적용 조건 | 조사 당시 README/명세·일부 코드·소규모 실험. 전체 구현·외부 실행 검증이 아님 | [docs/README.md](<README.md>) |
+| [docs/FEATURE_RESEARCH_SOURCES.json](<FEATURE_RESEARCH_SOURCES.json>) | 연구·검증 이력 | 18개 후보의 외부 원문·blob·로컬 소실험·참조 후보 목록 | 선별 조사 스냅샷이며 후보 URL 전체의 내용·권리·실행 검증이 아님 | [docs/FEATURE_ADOPTION_RESEARCH.md](<FEATURE_ADOPTION_RESEARCH.md>) |
+| [docs/IMPROVEMENT_BACKLOG.json](<IMPROVEMENT_BACKLOG.json>) | 제안·관리 안내 | 통합 개선의 기준 데이터·525개 원본 대응·의존성·출처 hash | 구조 검사는 의미 통합/우선순위의 객관적 진실성을 보증하지 않음. A12 오탐 제외 유지 | [docs/IMPROVEMENT_BACKLOG.md](<IMPROVEMENT_BACKLOG.md>) |
+| [docs/IMPROVEMENT_BACKLOG.md](<IMPROVEMENT_BACKLOG.md>) | 제안·관리 안내 | 전체 개선 88개 통합 적용 항목의 P0~P4·현행 범위·선행·완료 기준 | 기존 첫 구현·원본 조사를 보존한 적용 판단. 구현 승인·성능/배포 성공의 증거가 아님 | [docs/README.md](<README.md>) |
+| [docs/INTEGRATED_IMPLEMENTATION_REGISTER.json](<INTEGRATED_IMPLEMENTATION_REGISTER.json>) | 연구·검증 이력 | 138개 항목의 원문 절/행·코드 출발점·절별 대응·평가 지표 | 절 단위 연결은 자연어 의미의 자동 완전성·현재 기능 실행 검증과 구분 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) |
+| [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) | 연구·제안 | 통합 연구서 구현·기반·정책·검증·실험138개 항목과 코드 출발점 | 독립 신규 기능 수·외부 자료 재검증·장기 설계 구현 완료와 구분 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_AI_Agent_Office_Research.md](<YBH_Company_AI_Agent_Office_Research.md>) | 연구 | 보존 원문: 공개 가상 사무실·수집 기술 참고자료 | 2026-10-28 조사 원문. 현재 프로젝트 대응은 웹 조사·통합 로드맵 우선 | [docs/README.md](<README.md>) |
