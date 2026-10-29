@@ -6378,6 +6378,32 @@
   "validation": {
     "sourceComparison": "기존 조사와 현 코드 경계의 수동 의미 통합; 스크립트 검사는 구조/ID/의존성/출처 hash만 보증",
     "runtimeChanged": false,
-    "checks": "통합 대장/체크리스트 88개 ID·내용·우선순위·선행·완료 기준 일치, 체크리스트를 재생성 시 덮어쓰지 않는 hash 검사 통과. 원본 525개 대응·13개 입력 hash 검사, 문서 대장 863개/로컬 링크 2047개, 전체 테스트 356/356(파일 병렬4), 타입 검사 포함 빌드 통과. 보존 원문 2개 EOF 빈줄은 유지하며 제안 기능 구현 검증과 구분."
+    "checks": "통합 원본 4개 PR head의 이력 포함·조사 문서 hash·감사 재현 도구/83개 처분 일치 확인. 대장/체크리스트 88개·525개 원본 대응·13개 입력 hash·863개 문서/로컬 링크 2050개 검사 통과. 기준852개 감사/합성 Hook 재현 일치. 전체 테스트 356/356(파일 병렬4), 원격 7/7, 타입 검사 포함 빌드 통과. 보존 원문2개 EOF 빈줄 유지; 제안 기능 구현 검증과 구분.",
+    "integratedPullRequests": [
+      {
+        "number": 154,
+        "originalHead": "95d32df9301ed8127b1dc34b59c4c0b7e568268d",
+        "integrationMerge": "c587d9351ed0d451a4a1d8a9cfc97be172b78cf0"
+      },
+      {
+        "number": 156,
+        "originalHead": "921235f67a1e0b31efd0aa6085055db5eb01cd99",
+        "integrationMerge": "20dbf646010cc900e3286a89be635b2d680ba800"
+      },
+      {
+        "number": 158,
+        "originalHead": "5d187ed117c645daa730bb6166d251056b9a6af8",
+        "integrationMerge": "83cb088a75cfe313a5ae1d05fd43fd12c0b08957"
+      },
+      {
+        "number": 160,
+        "originalHead": "e2f37a1c86558e9b057baf347d0f764c27769794",
+        "integrationMerge": "64dc5171e87687796c2680753ee790fecbf86985"
+      }
+    ],
+    "auditTools": [
+      "scripts/audit-docs.mjs",
+      "scripts/docs-audit-decisions.json"
+    ]
   }
 }

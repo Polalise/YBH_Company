@@ -190,7 +190,7 @@ S/M/L/XL은 상대적 영향 범위이며 일정·비용·효과 측정치가 �
 | A11 | [U008](#u008) · [U047](#u047) |
 | A12 | 오탐 제외 · 로컬 제외 설정과 외부 저장소 경로는 깨진 내부 참조가 아님 |
 
-기존 조사 PR [#154](https://github.com/Polalise/YBH_Company/pull/154)·[#156](https://github.com/Polalise/YBH_Company/pull/156)·[#158](https://github.com/Polalise/YBH_Company/pull/158)·[#160](https://github.com/Polalise/YBH_Company/pull/160)의 문서 8개를 원래 commit에서 보존해 이 브랜치에 포함했다. 이 작업은 그 PR들을 자동 머지/닫기하지 않는다. 후속 통합 PR이 중복 문서를 포함하므로 먼저 머지되는 변경을 기준으로 나머지 PR의 대장/인덱스 충돌과 중복을 정리해야 한다.
+기존 조사 PR [#154](https://github.com/Polalise/YBH_Company/pull/154)·[#156](https://github.com/Polalise/YBH_Company/pull/156)·[#158](https://github.com/Polalise/YBH_Company/pull/158)·[#160](https://github.com/Polalise/YBH_Company/pull/160)의 문서 8개와 원본 커밋 이력을 통합했다. 각 원본 head를 실제 merge commit으로 연결하고 #154의 감사 재현 스크립트·처분 데이터도 보존했다. 겹치는 인덱스·안내·분류는 최신 통합 대장을 기준으로 정리했다. [통합 PR #162](https://github.com/Polalise/YBH_Company/pull/162)의 반영 이력에서 네 연구 PR의 원본 커밋까지 추적할 수 있다.
 
 ## 우선순위의 근거와 한계
 
@@ -222,7 +222,7 @@ node scripts/docs-register.mjs --check
 
 검사는 원본 ID 전수 대응·중복·선행 순서/우선 등급·역방향 출처·13개 입력 hash·생성 문서 일치를 확인한다. 의미 통합·우선순위는 사람이 검토한 판단이며 기계 검사가 자연어의 진실성을 인증하지 않는다.
 
-이번 변경 검증: 통합 대장/체크리스트 88개 ID·내용·우선순위·선행·완료 기준 일치, 체크리스트를 재생성 시 덮어쓰지 않는 hash 검사 통과. 원본 525개 대응·13개 입력 hash 검사, 문서 대장 863개/로컬 링크 2047개, 전체 테스트 356/356(파일 병렬4), 타입 검사 포함 빌드 통과. 보존 원문 2개 EOF 빈줄은 유지하며 제안 기능 구현 검증과 구분.
+이번 변경 검증: 통합 원본 4개 PR head의 이력 포함·조사 문서 hash·감사 재현 도구/83개 처분 일치 확인. 대장/체크리스트 88개·525개 원본 대응·13개 입력 hash·863개 문서/로컬 링크 2050개 검사 통과. 기준852개 감사/합성 Hook 재현 일치. 전체 테스트 356/356(파일 병렬4), 원격 7/7, 타입 검사 포함 빌드 통과. 보존 원문2개 EOF 빈줄 유지; 제안 기능 구현 검증과 구분.
 
 다음 실제 코드 작업은 U001/U002와 관련된 작은 이슈부터 별도 worktree/PR로 진행한다. 이 목록 요청은 88개 항목의 일괄 구현·모델 설치·공유·권한 확대·기존 PR 머지를 승인하는 요청으로 사용하지 않는다.
 
