@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+통합 기술 연구서의 구현 제안은 [전체 구현·정책·검증 목록](docs/INTEGRATED_IMPLEMENTATION_REGISTER.md) → [원문 절·행과 항목 대응 JSON](docs/INTEGRATED_IMPLEMENTATION_REGISTER.json)을 확인한다. 10개 기술 분야와 공통 구조·DB·운영·POC를 14개 묶음/138개 정리 단위로 연결했다. 신규 기능 수·도입 순위·구현 완료 판정과 구분한다.
+
 탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
 
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.

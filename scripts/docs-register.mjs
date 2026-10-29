@@ -17,6 +17,8 @@ const runtime = '기록된 구현 범위만 적용. 운영 가동·배포 성공
 const visual = '시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님';
 define('README.md', '관리 안내', '주요 문서의 역할·우선순위와 통합 원칙', '전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조');
 define('DOCUMENT_REGISTER.md', '관리 안내', 'docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사', '목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님');
+define('INTEGRATED_IMPLEMENTATION_REGISTER.md', research, '통합 연구서의 구현·기반·정책·검증·실험 138개 항목과 코드 출발점', '2026-10-29 원문 전수 목록. 독립 신규 기능 수·외부 자료 검증·장기 설계 구현 완료와 구분');
+define('INTEGRATED_IMPLEMENTATION_REGISTER.json', '연구·검증 이력', '구현 제안의 원문 절·행·분류·대응 코드와 절별 누락 검사 근거', '절 단위 연결 검사는 자연어 의미의 자동 완전성 검사나 현재 기능의 실행 검증이 아님');
 define('REMOTE_ACCESS.md', '현재 기준', '개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차', '로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인');
 define('관찰기_확정범위_Claude_휴대폰_로드맵.md', '현재 기준·제안', '제품 확정 범위와 Claude·휴대폰 후속 로드맵', '확정 범위가 제품 판단의 기준. 과거 미구현 설명은 최신 코드·전용 문서와 대조');
 define('아이소메트릭_화면_공간_행동_기준.md', '현재 기준·연구·제안', '화면·방·활동 표현 원칙과 시각 레퍼런스', '후속 배치·접점 문서가 세부 좌표와 가림을 대체할 수 있음');
@@ -115,6 +117,7 @@ const proofOwners = {
   'full-working-set.json':'FULL_OFFICE.md',
 };
 function ownerFor(file) {
+  if (file === 'docs/INTEGRATED_IMPLEMENTATION_REGISTER.json') return 'docs/INTEGRATED_IMPLEMENTATION_REGISTER.md';
   if (file === register) return 'docs/README.md';
   if (proofOwners[path.posix.basename(file)] && path.posix.dirname(file) === 'docs/design') return `docs/design/${proofOwners[path.posix.basename(file)]}`;
   const sub = file.split('/')[2];
