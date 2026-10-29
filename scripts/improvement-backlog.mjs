@@ -63,11 +63,29 @@ for(const s of data.sourceManifest){
  assert.equal(hash,s.sha256LF,s.file+' 출처가 변경되었습니다. 의미 대응을 다시 검토하고 hash를 갱신하세요.');
 }
 const esc=s=>String(s).replaceAll('|','\\|').replaceAll('\n',' ');
+let checklistChecked;
+if(mode[0]==='--check'){
+ const text=read('docs/IMPROVEMENT_CHECKLIST.md');
+ const rows=[...text.matchAll(/^- \[([ xX])\] \*\*(U\d{3}) — (.+)\*\*$/gm)];
+ assert.deepEqual(rows.map(r=>r[2]),items.map(i=>i.id),'체크리스트 ID 누락/추가/중복/순서');
+ for(const [n,r]of rows.entries()){
+  const i=items[n],before=text.slice(0,r.index),block=text.slice(r.index,rows[n+1]?.index??text.length);
+  const headings=[...before.matchAll(/^## (P[0-4]) · /gm)];
+  assert.equal(headings.at(-1)?.[1],i.priority,i.id+' 체크리스트 우선순위');
+  assert.equal(r[3],i.title,i.id+' 체크리스트 제목');
+  const fields=['현재 범위: '+i.currentStatus+' · 상대 규모 '+i.size,'적용 내용: '+i.scope,'우선 이유: '+i.priorityReason,'완료 기준: '+i.acceptance];
+  const deps=i.dependsOn.length?i.dependsOn.map(id=>'['+id+'](IMPROVEMENT_BACKLOG.md#'+id.toLowerCase()+')').join(' · '):'없음';
+  fields.push('선행 조건: '+deps);
+  for(const field of fields)assert(block.includes('  - '+field+'\n'),i.id+' 체크리스트 내용 불일치: '+field);
+ }
+ checklistChecked=rows.filter(r=>r[1].toLowerCase()==='x').length;
+}
 const targetLinks=ids=>ids.length?ids.map(id=>'['+id+'](#'+id.toLowerCase()+')').join(' · '):'오탐 제외';
 const shortPath=file=>file.replace(/^docs\//,'');
 let md='# 전체 개선 통합 대장과 프로젝트 적용 우선순위\n\n';
 md+='2026-10-29 · **제안·관리 안내** · 코드 기준 main `'+data.baseCommit.slice(0,7)+'` · 이슈 #'+data.issue+'\n\n';
 md+='[기준 데이터·전체 출처 대응](IMPROVEMENT_BACKLOG.json) · [문서 관리 대장](DOCUMENT_REGISTER.md) · [문서 안내](README.md)\n\n';
+md+='실행 진행 기록은 [88개 항목 체크리스트](IMPROVEMENT_CHECKLIST.md)를 사용한다. 체크 상태·작업 메모는 직접 관리하며 이 대장 재생성은 체크리스트를 덮어쓰지 않는다.\n\n';
 md+='## 적용 판단\n\n';
 md+='**먼저 실제 근거의 누락과 문서 모순을 해소하고, 그다음 관계·산출물·검색으로 관제 효용을 높인다.** 실행형 회사와 인지·사회는 그 기반·권한·품질·비용을 입증한 뒤 확장한다.\n\n';
 md+='전체 제안을 **'+items.length+'개 적용 항목**으로 중복 통합했다. 기능뿐 아니라 문서 정비·정책·평가·보류 실험을 포함하므로 신규 기능 '+items.length+'개라는 뜻은 아니다. 표는 유일한 적용 목록이며 원본 보고서는 조사 당시의 근거다.\n\n';
@@ -107,4 +125,4 @@ md+='다음 실제 코드 작업은 U001/U002와 관련된 작은 이슈부터 �
 md+='한도 재개 기록: '+data.quotaResume+'\n';
 if(mode[0]==='--write')writeFileSync(path.join(root,output),md);
 else assert.equal(read(output),md,'통합 대장을 --write로 재생성하세요.');
-console.log(JSON.stringify({items:items.length,sourceUnits:data.crosswalk.length,excluded:data.summary.explicitlyExcluded,priorities:data.summary.priorities,sourceHashes:data.sourceManifest.length,mode:mode[0]}));
+console.log(JSON.stringify({items:items.length,sourceUnits:data.crosswalk.length,excluded:data.summary.explicitlyExcluded,priorities:data.summary.priorities,sourceHashes:data.sourceManifest.length,...(checklistChecked!==undefined?{checklistItems:items.length,checklistChecked}:{}),mode:mode[0]}));

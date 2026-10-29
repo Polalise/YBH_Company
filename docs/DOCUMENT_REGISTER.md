@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **862개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **863개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 176 |
-| .md | 88 |
+| .md | 89 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 862 |
+| 전체 | 863 |
 
 ## 전체 파일 목록
 
@@ -79,6 +79,7 @@ node scripts/docs-register.mjs --check
 | [docs/FEATURE_RESEARCH_SOURCES.json](<FEATURE_RESEARCH_SOURCES.json>) | 연구·검증 이력 | 18개 후보의 외부 원문·blob·로컬 소실험·참조 후보 목록 | 선별 조사 스냅샷이며 후보 URL 전체의 내용·권리·실행 검증이 아님 | [docs/FEATURE_ADOPTION_RESEARCH.md](<FEATURE_ADOPTION_RESEARCH.md>) |
 | [docs/IMPROVEMENT_BACKLOG.json](<IMPROVEMENT_BACKLOG.json>) | 제안·관리 안내 | 통합 개선의 기준 데이터·525개 원본 대응·의존성·출처 hash | 구조 검사는 의미 통합/우선순위의 객관적 진실성을 보증하지 않음. A12 오탐 제외 유지 | [docs/IMPROVEMENT_BACKLOG.md](<IMPROVEMENT_BACKLOG.md>) |
 | [docs/IMPROVEMENT_BACKLOG.md](<IMPROVEMENT_BACKLOG.md>) | 제안·관리 안내 | 전체 개선 88개 통합 적용 항목의 P0~P4·현행 범위·선행·완료 기준 | 기존 첫 구현·원본 조사를 보존한 적용 판단. 구현 승인·성능/배포 성공의 증거가 아님 | [docs/README.md](<README.md>) |
+| [docs/IMPROVEMENT_CHECKLIST.md](<IMPROVEMENT_CHECKLIST.md>) | 제안·관리 안내 | 통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록 | 체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음 | [docs/README.md](<README.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.json](<INTEGRATED_IMPLEMENTATION_REGISTER.json>) | 연구·검증 이력 | 138개 항목의 원문 절/행·코드 출발점·절별 대응·평가 지표 | 절 단위 연결은 자연어 의미의 자동 완전성·현재 기능 실행 검증과 구분 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) | 연구·제안 | 통합 연구서 구현·기반·정책·검증·실험138개 항목과 코드 출발점 | 독립 신규 기능 수·외부 자료 재검증·장기 설계 구현 완료와 구분 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |

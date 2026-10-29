@@ -1,5 +1,7 @@
 # DevSpace Office 문서 안내: 기준·검증 이력·연구·설계 제안
 
+[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 체크박스로 관리한다. 현재 범위·이유·선행·완료 기준·상세 출처를 연결하고 체크 상태/메모는 수동 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다.
+
 **개선 적용 순서의 현재 진입점:** [통합 개선 대장](IMPROVEMENT_BACKLOG.md). 문서 감사·18개 기능 후보·73개 URL의 활용점·통합 연구·기존 로드맵을 88개 적용 항목으로 통합하고 P0~P4·현행 범위·선행 조건·완료 기준을 정리했다. [JSON](IMPROVEMENT_BACKLOG.json)이 기준 데이터이며 `node scripts/improvement-backlog.mjs --check`로 출처/대응/생성 문서를 검사한다. 신규 기능 수나 구현 승인으로 사용하지 않는다.
 
 통합에 사용한 원문은 [문서 감사](DOCS_AUDIT_PLAN.md), [기능 후보 18개](FEATURE_ADOPTION_RESEARCH.md), [참고자료 73개](AI_OFFICE_REFERENCE_CENSUS.md), [통합 연구 138개 정리 단위](INTEGRATED_IMPLEMENTATION_REGISTER.md)다. 각 조사 당시 범위·검증 이력은 보존하며 최신 적용 판단은 통합 대장을 우선한다.
