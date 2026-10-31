@@ -63,6 +63,8 @@ export function sessionObservation(session:Session, events:readonly Observation[
   const groups=new Map<string,SessionObservation>();
   for(const event of events){
     if(!event||event.sessionId!==session.id||event.projectId!==session.projectId)continue;
+    // Keep late foreign-turn records in events/history, not the current session projection.
+    if(session.turnId&&event.turnId&&session.turnId!==event.turnId)continue;
     const source=event.evidence?.source;
     if(source!==expected&&source!=='hook')continue;
     const signal=signalFor(event.kind);

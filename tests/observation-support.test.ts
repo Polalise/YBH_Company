@@ -64,3 +64,13 @@ test('missing or malformed historical flags do not establish a live receipt',()=
  assert.equal(work[0].basis,'metadata');assert.equal(work[0].lastObservedAt,later);
  assert.equal(work[0].lastOccurredAt,undefined);assert.equal(work[0].lastLiveObservedAt,undefined);
 });
+test('late foreign-turn evidence cannot change current session metadata; legacy IDs still work',()=>{
+ const current={...session,turnId:'current'};
+ const active={...event('tool.started','claude'),turnId:'current'};
+ const previous={...event('tool.completed','claude',false),turnId:'previous',occurredAt:later};
+ const evidence=[active,previous],before=structuredClone(evidence);
+ assert.deepEqual(sessionObservation(current,evidence),sessionObservation(current,[active]));
+ assert.deepEqual(evidence,before);
+ const legacy={...previous,turnId:undefined};
+ assert(sessionObservation(current,[legacy])[0].lastLiveObservedAt);
+});

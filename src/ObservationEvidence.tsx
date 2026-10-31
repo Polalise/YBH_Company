@@ -9,7 +9,7 @@ const time=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Date(v
 export function ObservationEvidence({session,support}:{session:Session;support?:ObservationSupport[]}){
   const rows=support?.filter(row=>row.provider===session.provider);
   return <details className="observation-evidence"><summary>입력 경로별 지원과 실제 관측</summary>
-    <p>어댑터 구현 기준입니다. 지원은 활성화·연결 성공이나 현재 실행을 뜻하지 않습니다.</p>
+    <p>어댑터 구현 기준입니다. 지원은 활성화·연결 성공이나 현재 실행을 뜻하지 않습니다.</p><p>다른 턴으로 확인된 사건은 현재 세션 요약에서 제외하고 활동 근거·과거 조회에 보존합니다.</p>
     {rows?.length?<ul>{rows.map(row=><li key={row.surface+':'+row.signal}>
       {surfaces[row.surface]} · {signals[row.signal]}: {statuses[row.status]}
       {row.verifiedAt?<> · 계약 확인 {time(row.verifiedAt)}</>:<> · 버전별 검증 시각 미제공</>}
