@@ -1,13 +1,13 @@
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import type {OfficeConfig,Activity,Observation} from '../shared/contracts.ts';
-import {HISTORY_DAYS,HISTORY_PAGE_SIZE,HISTORY_SCAN_LIMIT,type HistoryFilters,type HistoryEvidence,type HistoryPage} from '../shared/history.ts';
+import {isHistoryKindSource,HISTORY_DAYS,HISTORY_PAGE_SIZE,HISTORY_SCAN_LIMIT,type HistoryFilters,type HistoryEvidence,type HistoryPage} from '../shared/history.ts';
 import type {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import {progressText} from './progress.ts';
 import {fileTarget,webTarget} from './work-detail.ts';
 
 const DAY=86400000,TTL=10*60000,BYTE_LIMIT=512*1024;
-const kinds=new Set(['session.observed','turn.started','turn.returned','turn.interrupted','tool.started','tool.completed']);
+
 const activities=new Set<Activity>(['reading','editing','executing','searching','planning','input','neutral']);
 const clean=(v:unknown,max=200)=>typeof v==='string'?(progressText('commentary',[v])?.text||'').replace(/\s+/g,' ').slice(0,max):'';
 const id=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=1000&&clean(v,1000)===v;
@@ -46,12 +46,12 @@ export class HistoryReader{
     const sessionQuery=this.store.db.prepare('SELECT data FROM sessions WHERE id=?');
     for(const row of scanned){processed++;let e:any;try{e=JSON.parse(row.data);}catch{skipped++;continue;}
       if(!allowed.has(e.projectId)||(f.projectId!=='all'&&e.projectId!==f.projectId)||(f.sessionId&&e.sessionId!==f.sessionId)||e.kind==='agent.progress'||row.session_id.startsWith('work:')||(f.failuresOnly&&e.outcome!=='failed'))continue;
-      if(e.sessionId!==row.session_id||!id(e.sessionId)||!id(e.key)||!kinds.has(e.kind)||!activities.has(e.activity)||!Number.isFinite(Date.parse(e.occurredAt))||!Number.isFinite(Date.parse(e.observedAt))||!['rollout','claude'].includes(e.evidence?.source)||!Number.isSafeInteger(e.evidence?.lineOffset)||e.evidence.lineOffset<0){skipped++;continue;}
+      if(e.sessionId!==row.session_id||!id(e.sessionId)||!id(e.key)||!isHistoryKindSource(e.kind,e.evidence?.source)||!activities.has(e.activity)||!Number.isFinite(Date.parse(e.occurredAt))||!Number.isFinite(Date.parse(e.observedAt))||!Number.isSafeInteger(e.evidence?.lineOffset)||e.evidence.lineOffset<0){skipped++;continue;}
       let session:any;try{const saved=sessionQuery.get(e.sessionId) as {data:string}|undefined;session=saved&&JSON.parse(saved.data);}catch{}
       if(session?.provider==='work')continue;
       const targets=(Array.isArray(e.detail?.targets)?e.detail.targets.slice(0,3):[]).flatMap((t:any)=>{const name=typeof t?.name==='string'&&(/^[a-z]:[\\/]|^\/|^\\\\/i.test(t.name))?t.name.split(/[\\/]/).at(-1):t?.name;const target=t?.kind==='file'?fileTarget(name,'/'):t?.kind==='web'?webTarget(t.url,clean(t.name)):undefined;if(!target)return [];const url=target.url&&progressText('commentary',[target.url])?.text===target.url?target.url:undefined;return [{kind:target.kind,name:clean(target.name),...(url?{url}:{})}];});
       const file=typeof e.evidence.file==='string'?e.evidence.file.split(/[\\/]/).at(-1):undefined;
-      matches.push({at:e.occurredAt,event:{seq:row.seq,key:e.key,projectId:e.projectId,projectName:clean(allowed.get(e.projectId)),sessionId:e.sessionId,sessionName:session?.projectId===e.projectId?clean(session.title)||e.sessionId:e.sessionId,occurredAt:e.occurredAt,observedAt:e.observedAt,kind:e.kind as Exclude<Observation['kind'],'agent.progress'>,activity:e.activity,outcome:['succeeded','failed','unknown'].includes(e.outcome)?e.outcome:undefined,tool:clean(e.tool,100)||undefined,toolId:id(e.toolId)?e.toolId:undefined,targets,source:{kind:e.evidence.source,file:clean(file)||'출처 파일 미확인',byteOffset:e.evidence.lineOffset,historical:e.evidence.historical===true},partialSession:session?.projectId!==e.projectId||session.historyLimited===true}});
+      matches.push({at:e.occurredAt,event:{seq:row.seq,key:e.key,projectId:e.projectId,projectName:clean(allowed.get(e.projectId)),sessionId:e.sessionId,sessionName:session?.projectId===e.projectId?clean(session.title)||e.sessionId:e.sessionId,occurredAt:e.occurredAt,observedAt:e.observedAt,kind:e.kind as HistoryEvidence['kind'],activity:e.activity,outcome:['succeeded','failed','unknown'].includes(e.outcome)?e.outcome:undefined,tool:clean(e.tool,100)||undefined,toolId:id(e.toolId)?e.toolId:undefined,targets,source:{kind:e.evidence.source,file:clean(file)||'출처 파일 미확인',byteOffset:e.evidence.lineOffset,historical:e.evidence.historical===true},partialSession:session?.projectId!==e.projectId||session.historyLimited===true}});
       if(matches.length===HISTORY_PAGE_SIZE)break;
     }
     const page=matches.slice(0,HISTORY_PAGE_SIZE);let byteLimited=false;
