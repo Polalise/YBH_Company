@@ -36,8 +36,31 @@ test('foreign, malformed and unsupported signals do not manufacture evidence',()
 });
 test('Work is catalog metadata and missing clocks never become now or zero',()=>{
  const rows=sessionObservation({...session,provider:'work',lastObservedAt:'invalid'},[]);
- assert.deepEqual(rows,[{surface:'desktop-catalog',signal:'session-list',basis:'metadata',coverage:'unknown',restoredOnly:false}]);
+ assert.deepEqual(rows,[]);
  assert.deepEqual(sessionObservation(session,[]),[]);
  const future={...event('tool.started','claude'),occurredAt:'2099-01-01T00:00:00.000Z'};
  assert.equal(sessionObservation(session,[future])[0].lastOccurredAt,future.occurredAt);
+});
+
+test('unknown event kinds and ambiguous timestamps cannot break snapshot projection or create signals',()=>{
+ const malformedKinds=[undefined,null,{},'tool.future','turn.future','__proto__'];
+ for(const kind of malformedKinds){
+   const malformed={...event('tool.started','claude'),kind} as unknown as Observation;
+   assert.doesNotThrow(()=>sessionObservation(session,[malformed]));
+   assert.deepEqual(sessionObservation(session,[malformed]),[]);
+ }
+ for(const occurredAt of ['2026-10-28','123','yesterday']){
+   assert.deepEqual(sessionObservation(session,[{...event('tool.started','claude'),occurredAt}]),[]);
+ }
+});
+test('missing or malformed historical flags do not establish a live receipt',()=>{
+ for(const historical of [undefined,null,'false',0]){
+   const unknown={...event('tool.started','claude'),evidence:{...event('tool.started','claude').evidence,historical}} as unknown as Observation;
+   const rows=sessionObservation(session,[unknown]);
+   assert.equal(rows.length,1);assert.equal(rows[0].lastLiveObservedAt,undefined);
+   assert.equal(rows[0].restoredOnly,false);
+ }
+ const work=sessionObservation({...session,provider:'work'},[]);
+ assert.equal(work[0].basis,'metadata');assert.equal(work[0].lastObservedAt,later);
+ assert.equal(work[0].lastOccurredAt,undefined);assert.equal(work[0].lastLiveObservedAt,undefined);
 });
