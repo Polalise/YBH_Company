@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **863개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **864개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 176 |
-| .md | 89 |
+| .md | 90 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 863 |
+| 전체 | 864 |
 
 ## 전체 파일 목록
 
@@ -139,6 +139,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/MEMORY_RETRIEVAL.md](<design/MEMORY_RETRIEVAL.md>) | 현재 기준·검증 이력 | 수동 기억 검색·출처 기반 규칙 제안 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MOBILE_ASSETS.md](<design/MOBILE_ASSETS.md>) | 제안·검증 이력 | 모바일 초상·프레임·작업석 에셋과 초기 조합 검사 | 실제 모바일 UI는 mobile-runtime 이후 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION.md](<design/NAVIGATION.md>) | 현재 기준·검증 이력 | 착석·가림·자산 안정성·복도·카메라·합성 성능 보완 | 측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | U001 신규 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계 | 기존 전체 snapshot 무누출·실제 런타임·운영 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OWNED_EXECUTION.md](<design/OWNED_EXECUTION.md>) | 현재 기준·검증 이력 | 사용자 시작형 읽기 전용 단일 실행 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 2~10순위 통합·검증과 운영 갱신 절차 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/README.md](<design/README.md>) | 관리 안내·제안 | 콘셉트 시안·프롬프트·출처 manifest의 통합 목록 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/README.md](<README.md>) |

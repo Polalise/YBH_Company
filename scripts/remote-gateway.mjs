@@ -1,3 +1,4 @@
+import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 // Loopback-only, read-only bandwidth adapter. Authentication remains at ngrok.
 import http from 'node:http';
 import {createHash} from 'node:crypto';
@@ -43,13 +44,13 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
           try{
             const {reply,body}=await load('/api/snapshot');
             if(!reply.ok)throw Error('Upstream unavailable');
-            const snapshot=JSON.parse(body.toString('utf8'));
+            const snapshot=snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
             if(!Array.isArray(snapshot.sessions)||!Number.isSafeInteger(snapshot.lastSeq))throw Error('Unsupported snapshot');
             if(closed)return;
             if(!res.headersSent){onStream(encoding??'identity');res.writeHead(200,{...headers,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no',...(encoding?{'Content-Encoding':encoding}:{})});
               if(encoding){stream=compressor(encoding);stream.on('error',()=>res.destroy());stream.pipe(res);}}
             if(res.writableLength>limit||(stream?.writableLength??0)>limit)throw Error('Slow client');
-            const frame=`id: ${snapshot.lastSeq}\nevent: snapshot\ndata: ${body.toString('utf8')}\n\n`;
+            const frame=`id: ${snapshot.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`;
             (stream??res).write(frame);
             if(stream)await flushStream(stream,encoding);
             if(!closed)timer=setTimeout(sample,intervalMs);
@@ -57,7 +58,8 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
         }
         void sample();return;
       }
-      const {reply,body}=await load(url.pathname+url.search);
+      let {reply,body}=await load(url.pathname+url.search);
+      if(url.pathname==='/api/snapshot'&&reply.ok)body=Buffer.from(JSON.stringify(snapshotObservationBoundary(JSON.parse(body.toString('utf8')))));
       const type=reply.headers.get('content-type')??'application/octet-stream';
       const api=url.pathname.startsWith('/api/');
       const html=type.includes('text/html');

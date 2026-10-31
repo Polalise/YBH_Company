@@ -33,3 +33,15 @@ test('remote snapshots expose manual notes and SSE updates directory revisions w
 });
 
 test('local meeting previews, responses and owned execution bodies never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id'])assert.equal((await request(f.port,route)).status,403);assert.equal(f.calls(),0);});
+
+test('U001 metadata is independently filtered for remote JSON and SSE without raw errors',async t=>{
+ const privateFields={prompt:'REMOTE_CANARY',reasoning:'REMOTE_CANARY',token:'REMOTE_CANARY',rawToolOutput:'REMOTE_CANARY',config:{secret:'REMOTE_CANARY'},error:'REMOTE_CANARY',runtimeVersion:'REMOTE_CANARY'};
+ const state={lastSeq:5,observer:{support:[{provider:'claude',surface:'local-hook',signal:'session-end',status:'supported',reasonCode:'implementation-supported',scope:'adapter-implementation',...privateFields}]},sessions:[{provider:'claude',observation:[{surface:'local-hook',signal:'session-end',basis:'explicit',coverage:'partial',restoredOnly:true,lastObservedAt:'2026-10-31T00:00:00Z',...privateFields}]}]};
+ const before=JSON.stringify(state);
+ const upstream=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(state));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');
+ t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ const get=await request(gateway.address().port,'/api/snapshot');assert.equal(get.status,200);assert.doesNotMatch(get.body.toString(),/REMOTE_CANARY/);assert.equal(JSON.parse(get.body).observer.support.length,1);
+ await new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{let text='';res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(text.includes('\n\n')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/REMOTE_CANARY/);assert.match(text,/session-end/);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('snapshot timeout'));},2500);req.on('error',reject);});
+ assert.equal(JSON.stringify(state),before);
+});

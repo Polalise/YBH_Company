@@ -353,3 +353,16 @@ test('directory writes share strict loopback/origin/intent/body protections and 
  const saved=await request(port,'/api/directory',{method:'POST',headers,body});assert.equal(saved.status,200);assert.equal(JSON.parse(saved.body).employees[0].source,'manual');assert.equal(changes,1);assert.equal((await request(port,'/api/directory',{method:'POST',headers,body})).status,409);assert.equal(changes,1);
  assert.equal((await request(port,'/api/directory',{method:'POST',headers,body:'x'.repeat(BOARD_BODY_LIMIT+1)})).status,413);assert.equal(changes,1);
 });
+
+test('U001 canaries never reach snapshot JSON, initial SSE or broadcast; reads do not mutate state',async t=>{
+ const canary={prompt:'BOUNDARY_SECRET',reasoning:'BOUNDARY_SECRET',token:'BOUNDARY_SECRET',rawToolOutput:'BOUNDARY_SECRET',config:{value:'BOUNDARY_SECRET'},error:'BOUNDARY_SECRET',runtimeVersion:'BOUNDARY_SECRET'};
+ const support={provider:'claude',surface:'local-hook',signal:'session-end',status:'supported',reasonCode:'implementation-supported',scope:'adapter-implementation',...canary};
+ const row={surface:'local-hook',signal:'session-end',basis:'explicit',coverage:'partial',restoredOnly:true,lastObservedAt:'2026-10-31T00:00:00Z',...canary};
+ const state={...fixture,observer:{...fixture.observer,support:[support]},sessions:[{id:'s',provider:'claude',observation:[row]}]} as unknown as Snapshot;
+ const before=structuredClone(state);const {port}=await serve(t,{snapshot:()=>state});
+ const response=await request(port,'/api/snapshot');assert.equal(response.status,200);assert.doesNotMatch(response.body,/BOUNDARY_SECRET/);assert.equal(JSON.parse(response.body).observer.support.length,1);
+ const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/BOUNDARY_SECRET/);assert.match(stream.first,/session-end/);}finally{stream.close();}
+ const chunks:string[]=[];const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+ createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/BOUNDARY_SECRET/);
+ assert.deepEqual(state,before);
+});

@@ -9,6 +9,7 @@ const records = new Map();
 function define(file, tags, role, boundary) {
   records.set(`docs/${file}`, { tags, role, boundary });
 }
+define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', 'U001 신규 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '기존 전체 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
 const proposal = '제안';
