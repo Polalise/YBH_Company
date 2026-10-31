@@ -77,3 +77,46 @@ test('reuse preserves a reported runId without recording another execution', () 
   assert.equal(reuse.execution.runId, record.execution.runId);
   assert.throws(() => validate({ ...reuse, runtimeReady: true }, root), /unknown record field/);
 });
+test('nested claims, malformed identifiers and impossible dates are rejected', () => {
+  const { root, record } = fixture();
+  for (const patch of [
+    { rights: { status: 'unknown', licensed: true } },
+    { files: [{ ...record.files[0], runtimeReady: true }] },
+    { recordId: '-'.repeat(36) },
+    { recordedAt: '2026-02-30T00:00:00Z' },
+    { recordedAt: '2026-10-31T00:00:00' },
+  ]) assert.throws(() => validate({ ...record, ...patch }, root));
+});
+test('Windows aliases and duplicate physical paths are rejected', () => {
+  const { root, record } = fixture();
+  for (const name of ['docs/sub./input.txt', 'docs/input.txt ', 'docs/input.txt.', 'docs/NUL', 'docs/CON.txt', 'docs/a?b']) {
+    assert.throws(() => validate({ ...record, files: [{ ...record.files[0], path: name }] }, root), /ambiguous Windows path/);
+  }
+  if (process.platform === 'win32') assert.throws(() => validate({ ...record, files: [...record.files, { ...record.files[0], path: 'docs/INPUT.txt' }] }, root), /duplicate file/);
+});
+test('writer rejects destinations outside the root and through a junction', () => {
+  const { root, record } = fixture(); const other = fixture();
+  assert.throws(() => writeExclusive(path.join(other.root, 'docs/new.json'), record, root));
+  symlinkSync(path.join(other.root, 'docs'), path.join(root, 'docs/link'), 'junction');
+  assert.throws(() => writeExclusive(path.join(root, 'docs/link/new.json'), record, root), /linked paths/);
+});
+test('reuse compares execution fields independently of JSON property order', () => {
+  const { root, record } = fixture();
+  record.kind = 'execution-record'; record.files[0].role = 'execution-evidence';
+  record.execution = { runId: randomUUID(), startedAt: '2026-10-31T00:00:00Z', endedAt: '2026-10-31T00:00:01Z', command: 'synthetic', reportedResult: 'unknown' };
+  writeExclusive(path.join(root, 'docs/run.json'), record, root);
+  const execution = Object.fromEntries(Object.entries(record.execution).reverse());
+  const reuse = { ...record, recordId: randomUUID(), kind: 'reuse', execution, parent: fileRecord(root, 'docs/run.json', 'reference') };
+  assert.equal(validate(reuse, root).status, 'valid');
+  assert.throws(() => validate({ ...reuse, execution: { ...execution, independentVerification: true } }, root), /change execution/);
+});
+test('reuse chains beyond the declared depth fail', () => {
+  const { root, record } = fixture();
+  let current = record;
+  for (let index = 0; index < 17; index++) {
+    const name = `docs/parent-${index}.json`;
+    writeExclusive(path.join(root, name), current, root);
+    current = { ...record, kind: 'reuse', recordId: randomUUID(), parent: fileRecord(root, name, 'reference') };
+  }
+  assert.throws(() => validate(current, root), /depth limit/);
+});
