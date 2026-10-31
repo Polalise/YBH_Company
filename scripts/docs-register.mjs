@@ -11,6 +11,8 @@ function define(file, tags, role, boundary) {
 }
 define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', 'main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
+define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar 형식과 파일 동일성 검사·첫 반입', '실행 성공·권리 인증 아님. 전체 이관·자동 기록은 미완료');
+define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
 const proposal = '제안';

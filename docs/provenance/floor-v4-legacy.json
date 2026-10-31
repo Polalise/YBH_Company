@@ -1,0 +1,154 @@
+{
+  "schema": "ybh-artifact-provenance/v1",
+  "recordId": "5fd7aa2c-f08e-457a-8326-318ac67850ea",
+  "recordedAt": "2026-10-31T08:18:04.239Z",
+  "kind": "legacy-import",
+  "assurance": "file-integrity-only",
+  "rights": {
+    "status": "unknown"
+  },
+  "execution": null,
+  "parent": null,
+  "files": [
+    {
+      "path": "assets/design-source/floor-v4/manifest.json",
+      "role": "source-manifest",
+      "sha256": "00bb1d78d9de4758d58781a118ac2a03a3f77fef4c518595b5f97d962a21f3d5"
+    },
+    {
+      "path": "docs/design/details/13-floor-layout/c-interaction-v2.png",
+      "role": "reference",
+      "sha256": "325732ba7da632f6150cd82ba5e3c148035439e80b5737534c2b0d4f71d5d0d5"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1.png",
+      "role": "output",
+      "sha256": "a2a9ff313ff247b06b152d98c9fde1d859e2de8a1cfb1ed3fd08abca6cff711a"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/wall-axis-ne-v1-prompt.txt",
+      "role": "input",
+      "sha256": "5b2847bdd58f30b7bb4b1cd39f2a838b1a2a58ae15dcd19052255e0f98db2200"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1.png",
+      "role": "output",
+      "sha256": "346aab80e61611e387ee0df8ffc62ef266148a8c22b2e404706b2cb142590b6a"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/wall-axis-nw-v1-prompt.txt",
+      "role": "input",
+      "sha256": "e143539571c1fa2193da1d0e23d6a41d9907807b7ae5540413856af73f3b903a"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1.png",
+      "role": "output",
+      "sha256": "69fcafb926cbb2222c55196a0ec8f24c3d2a6273e06985fbfb3fee7df4400231"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/doorway-axis-ne-v1-prompt.txt",
+      "role": "input",
+      "sha256": "d376f48b514b3022b9ab0e5e29b8540dbc4a6a6df9067483f3252cfde612a1d4"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1.png",
+      "role": "output",
+      "sha256": "221884ec5fdc0d030dec6206328ed87f543f320c19dae16a6b12d99458c99002"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/doorway-axis-nw-v1-prompt.txt",
+      "role": "input",
+      "sha256": "35794b99bb0bd57af3ff1ceb9d5d9fbf2bd4e1a7f6986df54c2f639e40726293"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/corner-wall-v1.png",
+      "role": "output",
+      "sha256": "cbacae7ed13cf748cc174ccbf047fc1759e40aa04cf2e8153e452ec8957ae308"
+    },
+    {
+      "path": "assets/design-source/floor-v4/architecture/corner-wall-v1-prompt.txt",
+      "role": "input",
+      "sha256": "65e1fbd37ef95067c86485a550e5201776b44ebec6cf10a932b9469bccf84f4e"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1.png",
+      "role": "output",
+      "sha256": "6d224b092683e65fdb50a5fd6ad3027b2a0f2b2768e83947dc6b1c87baf86919"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/cream-corridor-tile-v1-prompt.txt",
+      "role": "input",
+      "sha256": "13b1d81d19e379bcb47c3443aef9baf3512986c7eb8a3435317b9b5d8876ae1c"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/oak-room-floor-v1.png",
+      "role": "output",
+      "sha256": "b179227a34d1b58d2a9085f1406b0731ae9e26c2556115797c08b6717ce24964"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/oak-room-floor-v1-prompt.txt",
+      "role": "input",
+      "sha256": "72f9248e927dcb8c258c423cdf5c3be08170d895bce2bbed8056666dd866f11f"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1.png",
+      "role": "output",
+      "sha256": "a3b191a4e7ed35c4d76268d4d7be1bf479e6f0ac5050428dcaa0ab21d6cb81e3"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/outer-plinth-corner-v1-prompt.txt",
+      "role": "input",
+      "sha256": "cb6abc562a04285961eab4c68c8e7395d99ac63087acb247eafb009a5dcd5ac1"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/elevator-entry-v1.png",
+      "role": "output",
+      "sha256": "cc50cc5bb0f5c3505946ba95f0378e7c8fa1aa5d8a20975f28fefc294bf51a92"
+    },
+    {
+      "path": "assets/design-source/floor-v4/entrance/elevator-entry-v1-prompt.txt",
+      "role": "input",
+      "sha256": "efa051188595cb4a91863a296d5ba8cf0a9bcc24c63d2160d8d1ae532193ed7b"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/central-round-table-v1.png",
+      "role": "output",
+      "sha256": "f6808540a8fe3729580d380c842de1636081b5c1359f397369f3f9d871e91bf1"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/central-round-table-v1-prompt.txt",
+      "role": "input",
+      "sha256": "656195222bf58350f368b125b46fb9abee8f25df305bb405e34f32632f15439c"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+      "role": "output",
+      "sha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1-prompt.txt",
+      "role": "input",
+      "sha256": "25d84998bb2a09d88df15115045e15714465557ce8febc3bdd47ccb8dc177cf9"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1.png",
+      "role": "output",
+      "sha256": "7a132e635a48e6d5474114e5c335d678abf7dc3f54f58c0e45b08974d9935919"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/meeting-chair-back-v1-prompt.txt",
+      "role": "input",
+      "sha256": "151617a2b6b3253e3fe0ab332c630fdf82a12b4ef3aa10806b6876f033c8360f"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/long-workbench-v1.png",
+      "role": "output",
+      "sha256": "63b1e040f48e140b1ade50b8b6bed010c621d3f20dba41b871498f0adcd9a17e"
+    },
+    {
+      "path": "assets/design-source/floor-v4/furniture/long-workbench-v1-prompt.txt",
+      "role": "input",
+      "sha256": "27c43406739e51bacd635ab5a25ca4d453cf75b56f77c33a984839db63a1ef26"
+    }
+  ]
+}

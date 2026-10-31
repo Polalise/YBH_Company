@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
+
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
 개선 실행의 체크 상태·작업 메모는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)에 기록한다. 각 항목은 통합 대장의 ID·선행·완료 기준을 유지하며, 대장 재생성은 체크 상태를 덮어쓰지 않는다.
