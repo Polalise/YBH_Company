@@ -45,3 +45,23 @@ test('U001 metadata is independently filtered for remote JSON and SSE without ra
  await new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{let text='';res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(text.includes('\n\n')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/REMOTE_CANARY/);assert.match(text,/session-end/);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('snapshot timeout'));},2500);req.on('error',reject);});
  assert.equal(JSON.stringify(state),before);
 });
+
+test('snapshot failures never relay raw upstream bodies and the next valid legacy read recovers',async t=>{
+ let mode='error';
+ const upstream=http.createServer((req,res)=>{
+   res.setHeader('Content-Type','application/json');
+   if(mode==='error'){res.writeHead(500).end('{"error":"RAW_FAILURE_CANARY"}');return;}
+   if(mode==='invalid-json'){res.end('RAW_FAILURE_CANARY {');return;}
+   if(mode==='invalid-envelope'){res.end(JSON.stringify({sessions:'RAW_FAILURE_CANARY',lastSeq:1}));return;}
+   if(mode==='oversize'){res.setHeader('Content-Length',16*1024*1024+1);res.end('RAW_FAILURE_CANARY');return;}
+   res.end(JSON.stringify({sessions:[{id:'legacy'}],lastSeq:0}));
+ });
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60,upstreamTimeoutMs:500});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');
+ t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ for(const invalid of ['error','invalid-json','invalid-envelope','oversize']){
+   mode=invalid;
+   for(const route of ['/api/snapshot','/api/events']){const response=await request(gateway.address().port,route);assert.equal(response.status,503);assert.doesNotMatch(response.body.toString(),/RAW_FAILURE_CANARY/);assert.equal(response.headers['cache-control'],'no-store');}
+ }
+ mode='legacy';const recovered=await request(gateway.address().port,'/api/snapshot');assert.equal(recovered.status,200);assert.deepEqual(JSON.parse(recovered.body),{sessions:[{id:'legacy'}],lastSeq:0});
+});

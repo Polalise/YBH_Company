@@ -366,3 +366,15 @@ test('U001 canaries never reach snapshot JSON, initial SSE or broadcast; reads d
  createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/BOUNDARY_SECRET/);
  assert.deepEqual(state,before);
 });
+
+test('malformed U001 metadata is stripped locally and invalid envelopes fail without raw bodies',async t=>{
+ t.mock.method(console,'error',()=>{});
+ let invalid=false;
+ const good={...fixture,observer:{...fixture.observer,support:'LOCAL_RAW_CANARY'},sessions:[{id:'legacy',observation:{prompt:'LOCAL_RAW_CANARY'}}]} as unknown as Snapshot;
+ const before=structuredClone(good);
+ const {port}=await serve(t,{snapshot:()=>invalid?{sessions:'LOCAL_RAW_CANARY',lastSeq:1} as unknown as Snapshot:good});
+ const clean=await request(port,'/api/snapshot');assert.equal(clean.status,200);assert.doesNotMatch(clean.body,/LOCAL_RAW_CANARY/);assert.deepEqual(JSON.parse(clean.body).observer.support,[]);
+ const replay=await openStream(port,'/api/events?after=999');try{assert.doesNotMatch(replay.first,/LOCAL_RAW_CANARY/);assert.match(replay.first,/legacy/);}finally{replay.close();}
+ invalid=true;const failed=await request(port,'/api/snapshot');assert.equal(failed.status,500);assert.doesNotMatch(failed.body,/LOCAL_RAW_CANARY/);
+ invalid=false;assert.equal((await request(port,'/api/snapshot')).status,200);assert.deepEqual(good,before);
+});

@@ -38,3 +38,9 @@ test('object coercion cannot leak metadata and incomplete clocks cannot invent l
  const work=publicSessionObservation([{...row,surface:'desktop-catalog',signal:'session-list'}],'work')[0];
  assert.equal(work.basis,'metadata');assert.equal(work.coverage,'unknown');assert.equal(work.lastOccurredAt,undefined);assert.equal(work.lastLiveObservedAt,undefined);
 });
+test('malformed snapshot envelopes fail closed while valid legacy envelopes remain readable',()=>{
+ for(const snapshot of [null,[],{}, {sessions:'CANARY',lastSeq:1},{sessions:[null],lastSeq:1},{sessions:[['CANARY']],lastSeq:1},{sessions:[],lastSeq:-1},{sessions:[],lastSeq:1.5},{sessions:[],lastSeq:1,observer:'CANARY'}])assert.throws(()=>snapshotObservationBoundary(snapshot),/Unsupported snapshot/);
+ const legacy={sessions:[{id:'old'}],lastSeq:0};assert.deepEqual(snapshotObservationBoundary(legacy),legacy);
+ const malformed={sessions:[{provider:'claude',observation:{secret:'CANARY'}}],lastSeq:1,observer:{support:'CANARY'}};
+ assert.deepEqual(snapshotObservationBoundary(malformed),{sessions:[{provider:'claude',observation:[]}],lastSeq:1,observer:{support:[]}});
+});

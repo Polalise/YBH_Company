@@ -59,7 +59,11 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
         void sample();return;
       }
       let {reply,body}=await load(url.pathname+url.search);
-      if(url.pathname==='/api/snapshot'&&reply.ok)body=Buffer.from(JSON.stringify(snapshotObservationBoundary(JSON.parse(body.toString('utf8')))));
+      if(url.pathname==='/api/snapshot'){
+        // Never forward an upstream snapshot error body (it can contain raw diagnostic data).
+        if(!reply.ok)throw Error('Upstream unavailable');
+        body=Buffer.from(JSON.stringify(snapshotObservationBoundary(JSON.parse(body.toString('utf8')))));
+      }
       const type=reply.headers.get('content-type')??'application/octet-stream';
       const api=url.pathname.startsWith('/api/');
       const html=type.includes('text/html');

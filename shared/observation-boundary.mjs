@@ -53,7 +53,7 @@ export function publicSessionObservation(value, provider) {
   return rows;
 }
 export function snapshotObservationBoundary(snapshot) {
-  if (!object(snapshot)) throw new Error('Unsupported snapshot');
+  if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
   return {
     ...snapshot,
     ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}) } } : {}),
