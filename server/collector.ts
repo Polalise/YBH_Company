@@ -1,3 +1,4 @@
+import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
 import { readdir,open,stat } from 'node:fs/promises';
 import { basename,join } from 'node:path';
 import { homedir } from 'node:os';
@@ -239,5 +240,5 @@ export class Collector {
   async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
   // Resolves once any in-flight poll is done, so the caller can close the store safely.
   async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
-  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));return {board,directory:this.store.directory(),workspaceRoot:this.config.workspaceRoot,projects,sessions,events:this.store.forSessions(sessions.map(s=>s.id)),lastSeq:this.store.seq,observer:{...this.observer,hooks:{...this.hooks.state}}};}
+  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));const events=this.store.forSessions(sessions.map(s=>s.id));const eventGroups=new Map<string,Observation[]>();for(const event of events){const group=eventGroups.get(event.sessionId)||[];group.push(event);eventGroups.set(event.sessionId,group);}return {board,directory:this.store.directory(),workspaceRoot:this.config.workspaceRoot,projects,sessions:sessions.map(s=>({...s,observation:sessionObservation(s,eventGroups.get(s.id)||[])})),events,lastSeq:this.store.seq,observer:{...this.observer,support:observationSupport(),hooks:{...this.hooks.state}}};}
 }

@@ -1,0 +1,75 @@
+import type {Observation, Session} from './contracts.ts';
+
+export type ObservationSurface = 'local-log' | 'local-hook' | 'desktop-catalog';
+export type ObservationSignal = 'session-list' | 'turn' | 'tool' | 'permission-request' | 'session-end';
+export interface ObservationSupport {
+  provider: 'codex' | 'claude' | 'work';
+  surface: ObservationSurface;
+  signal: ObservationSignal;
+  status: 'supported' | 'unsupported' | 'unknown';
+  reasonCode: 'implementation-supported' | 'not-supported-by-adapter' | 'unverified-path';
+  scope: 'adapter-implementation';
+  verifiedAt?: string;
+  runtimeVersion?: string;
+}
+export interface SessionObservation {
+  surface: ObservationSurface;
+  signal: ObservationSignal;
+  basis: 'explicit' | 'inferred' | 'metadata' | 'unknown';
+  coverage: 'partial' | 'unknown';
+  restoredOnly: boolean;
+  lastOccurredAt?: string;
+  lastObservedAt?: string;
+  lastLiveObservedAt?: string;
+}
+const signals: ObservationSignal[] = ['session-list','turn','tool','permission-request','session-end'];
+// This describes this adapter, not every provider version or a successful connection.
+export function observationSupport(): ObservationSupport[] {
+  const paths: [ObservationSupport['provider'], ObservationSurface, ObservationSignal[]][] = [
+    ['codex','local-log',['session-list','turn','tool']],
+    ['claude','local-log',['session-list','turn','tool']],
+    ['work','desktop-catalog',['session-list']],
+    ['codex','local-hook',['session-end']],
+    ['claude','local-hook',['permission-request','session-end']],
+  ];
+  return paths.flatMap(([provider,surface,supported])=>signals.map(signal=>({
+    provider,surface,signal,status:supported.includes(signal)?'supported' as const:'unsupported' as const,
+    reasonCode:supported.includes(signal)?'implementation-supported' as const:'not-supported-by-adapter' as const,
+    scope:'adapter-implementation' as const,
+  })));
+}
+const canonical=(value:unknown)=>typeof value==='string'&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined;
+const latest=(a:string|undefined,b:string|undefined)=>!a?b:!b?a:a>b?a:b;
+export function sessionObservation(session:Session, events:readonly Observation[]):SessionObservation[] {
+  if(session.provider==='work')return [{
+    surface:'desktop-catalog',signal:'session-list',basis:'metadata',coverage:'unknown',restoredOnly:false,
+    ...(canonical(session.lastObservedAt)?{lastObservedAt:canonical(session.lastObservedAt)}:{}),
+  }];
+  const expected=session.provider==='codex'?'rollout':session.provider==='claude'?'claude':undefined;
+  if(!expected)return [];
+  const groups=new Map<string,SessionObservation>();
+  for(const event of events){
+    if(event.sessionId!==session.id||event.projectId!==session.projectId)continue;
+    const source=event.evidence?.source;
+    if(source!==expected&&source!=='hook')continue;
+    const signal:ObservationSignal|undefined=event.kind==='session.observed'?'session-list':
+      event.kind.startsWith('turn.')?'turn':event.kind.startsWith('tool.')?'tool':
+      event.kind==='permission.requested'?'permission-request':event.kind==='session.ended'?'session-end':undefined;
+    if(!signal)continue;
+    if(source==='hook'&&!['permission-request','session-end'].includes(signal))continue;
+    if(source!=='hook'&&['permission-request','session-end'].includes(signal))continue;
+    if(source==='hook'&&session.provider==='codex'&&signal==='permission-request')continue;
+    const occurred=canonical(event.occurredAt),observed=canonical(event.observedAt);
+    if(!occurred||!observed)continue;
+    const surface:ObservationSurface=source==='hook'?'local-hook':'local-log',key=surface+':'+signal;
+    const historical=event.evidence.historical===true;
+    const value:SessionObservation=groups.get(key)||{surface,signal,basis:signal==='session-list'?'metadata' as const:'explicit' as const,
+      coverage:'partial' as const,restoredOnly:true};
+    value.lastOccurredAt=latest(value.lastOccurredAt,occurred);
+    value.lastObservedAt=latest(value.lastObservedAt,observed);
+    if(!historical)value.lastLiveObservedAt=latest(value.lastLiveObservedAt,observed);
+    value.restoredOnly=value.restoredOnly&&historical;
+    groups.set(key,value);
+  }
+  return [...groups.values()].sort((a,b)=>(a.surface+':'+a.signal).localeCompare(b.surface+':'+b.signal));
+}
