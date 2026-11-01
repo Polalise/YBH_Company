@@ -34,11 +34,12 @@ test('launch errors and termination signals cannot be reported as success', asyn
 
 test('baseline-only excludes dependency-backed tests and build; full plan caps file concurrency', () => {
   const baseline = stagesFor('fixture-root', ['tests/fixture.test.ts'], true);
-  assert.deepEqual(baseline.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'provenance-inventory-unit', 'provenance-mobile-integrity', 'provenance-source-inventory', 'remote']);
+  assert.deepEqual(baseline.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'provenance-inventory-unit', 'provenance-mobile-integrity', 'provenance-runtime-integrity', 'provenance-source-inventory', 'capture-export-unit', 'remote']);
   const selected = ['tests/p0-observation-invariants.test.ts', 'tests/p0-owned-process-recovery.test.ts', 'tests/p0-mutation-recovery.test.ts'];
   const full = stagesFor('fixture-root', ['tests/fixture.test.ts', ...selected]);
-  assert.deepEqual(full.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'provenance-inventory-unit', 'provenance-mobile-integrity', 'provenance-source-inventory', 'remote', 'invariants', 'unit', 'types', 'build']);
+  assert.deepEqual(full.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'provenance-inventory-unit', 'provenance-mobile-integrity', 'provenance-runtime-integrity', 'provenance-source-inventory', 'capture-export-unit', 'remote', 'invariants', 'unit', 'types', 'build']);
   assert(full.find(stage => stage.name === 'unit').args.includes('--test-concurrency=2'));
+  assert(full.find(stage => stage.name === 'capture-export-unit').args.includes('--test-concurrency=1'));
   for(const file of selected){assert(full.find(stage => stage.name === 'invariants').args.includes(file));assert(!full.find(stage => stage.name === 'unit').args.includes(file));}
   assert(full.every(stage => !stage.args.some(arg => /--live|server\/index|install/.test(arg))));
 });

@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {localFile,validate,legacyRecord,writeExclusive} from './artifact-provenance.mjs';
 export const sourceManifests=['assets/design-source/manifest.json','assets/design-source/full-v3/manifest.json','assets/design-source/mobile-v1/manifest.json','assets/design-source/runtime-v1/manifest.json','assets/design-source/floor-v4/manifest.json'];
-export const knownSidecars=['docs/provenance/floor-v4-legacy.json','docs/provenance/mobile-v1-legacy.json'];
+export const knownSidecars=['docs/provenance/floor-v4-legacy.json','docs/provenance/mobile-v1-legacy.json','docs/provenance/runtime-v1-legacy.json'];
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pathFields=new Set(['file','source','prompt','promptFile','reference','catalog']);
 const unresolvedFields=new Set(['native','sourceFile','proof']);

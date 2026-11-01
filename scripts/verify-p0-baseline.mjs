@@ -22,7 +22,9 @@ export function stagesFor(root, testFiles, baselineOnly = false) {
     stage('provenance-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/floor-v4-legacy.json']),
     stage('provenance-inventory-unit', ['--test', 'scripts/provenance-inventory.test.mjs']),
     stage('provenance-mobile-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/mobile-v1-legacy.json']),
+    stage('provenance-runtime-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/runtime-v1-legacy.json']),
     stage('provenance-source-inventory', ['scripts/provenance-inventory.mjs', '--check']),
+    stage('capture-export-unit', ['--test', '--test-concurrency=1', 'scripts/capture-staging.test.mjs', 'scripts/contact-capture.test.mjs', 'scripts/icon-export-staging.test.mjs']),
     stage('remote', ['--test', 'scripts/remote-gateway.test.mjs']),
   ];
   if (!baselineOnly) stages.push(

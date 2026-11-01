@@ -1,27 +1,37 @@
 // Isolated browser fixture server: real production HTTP/SSE handler and built UI.
 // Never starts a collector, opens an Office DB, or adds fixtures to production code.
 import http from 'node:http';
+import type {AddressInfo} from 'node:net';
+import {fileURLToPath} from 'node:url';
+import {randomUUID} from 'node:crypto';
+import {roomDefinitions} from '../src/rooms.ts';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import type {Session,Snapshot} from '../shared/contracts.ts';
 import {createRequestHandler,createBroadcast} from '../server/http.ts';
 import {speciesForSession,runtimeSpecies} from '../src/office/runtime.ts';
-const port=Number(process.env.OFFICE_PORT||4316);
-if(port===4310)throw Error('Do not use the operation port');
+export const contactFixtureRoomIds=roomDefinitions.map(room=>room.id);
+export async function createLibraryRuntimeFixture(options:{port?:number;distRoot?:string;fixtureId?:string}={}){
+let port=options.port??0;
+if(!Number.isInteger(port)||port<0||port>65535||[4310,4311].includes(port)||port>0&&port<1024)throw Error('Use an isolated verification port');
+const fixtureId=options.fixtureId??'office-'+randomUUID();if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(fixtureId))throw Error('Invalid fixture identity');
+const distRoot=path.resolve(options.distRoot??'dist');if(!(await fs.stat(path.join(distRoot,'index.html'))).isFile())throw Error('Explicit built UI required');
 const now=()=>new Date().toISOString();
 const ids=runtimeSpecies.map(species=>{for(let i=0;i<100;i++){const id=`fixture-${species}-${i}`;if(speciesForSession(id)===species)return id;}throw Error('No fixture ID');});
 function make(id:string,activity:Session['activity']='reading',projectId='probe'):Session{return{id,provider:'codex',projectId,checkout:'F:/example-only',version:'fixture',phase:'active',activity,summary:'검증 예시',lastEventAt:now(),lastObservedAt:now(),activeTools:activity==='neutral'?{}:{[activity]:activity},title:`검증 예시 ${speciesForSession(id)}`};}
 const initial=()=>({workspaceRoot:'F:/example-only',projects:[{id:'probe',name:'검증 예시 · 실제 세션 아님',root:'F:/example-only',floor:1,enabled:true,color:'#336ab1',exists:true,sessionCount:4},{id:'other',name:'다른 예시 프로젝트',root:'F:/other-example',floor:2,enabled:true,color:'#4b896c',exists:true,sessionCount:0}],sessions:ids.map(id=>make(id)),events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',lastPollAt:now(),files:4,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'isolated fixture'},board:{tasks:[],collaborations:[],revision:0}} as Snapshot);
 let state=initial();const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
-const handler=createRequestHandler({port,distRoot:path.resolve(process.env.OFFICE_DIST_ROOT||'dist'),snapshot:()=>state,after:()=>[],clients});
+let handler:ReturnType<typeof createRequestHandler>;
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+  if(url.pathname.startsWith('/__probe/')){const origin='http://127.0.0.1:'+port;if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.method!=='GET'||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403).end();return;}}
+  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id:fixtureId,surface:'office-built-ui',scenarioProtocol:'contact-room/v1',rooms:contactFixtureRoomIds}));return;}
   if(url.pathname==='/__probe/scenario'){
     const action=url.searchParams.get('name');
     if(action==='reset')state=initial();
     else if(action==='contact-room'){
+      const room=url.searchParams.get('room');if(!room||!contactFixtureRoomIds.includes(room)){res.writeHead(400,{'Content-Type':'application/json'}).end('{"error":"Unknown synthetic contact room"}');return;}
       state.observer.status='watching';delete state.observer.error;
-      const room=url.searchParams.get('room')||'editing';
       const activity=(['reading','editing','input','planning','searching','executing'].includes(room)?room:'executing') as Session['activity'];
       state.sessions=Array.from({length:room==='executing'?6:4},(_,i)=>({...make('contact-'+i,activity),...(['testing','review','production'].includes(room)?{stage:{stage:room as 'testing'|'review'|'production',source:'command' as const,occurredAt:now()}}:{})}));
       // Lounge/quota/meeting are presentation fixtures only; real classification
@@ -55,8 +65,13 @@ const server=http.createServer(async(req,res)=>{
   }
   await handler(req,res);
 });
-await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
-await fs.mkdir('output/library-runtime',{recursive:true});await fs.writeFile('output/library-runtime/fixture.json',JSON.stringify({port,ids,species:runtimeSpecies},null,2));
-console.log(`Isolated built-app fixture at http://127.0.0.1:${port}`);
-const stop=()=>{for(const res of clients)res.end();server.close();server.closeAllConnections();};
-process.on('SIGINT',stop);process.on('SIGTERM',stop);
+await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+port=(server.address() as AddressInfo).port;handler=createRequestHandler({port,distRoot,snapshot:()=>state,after:()=>[],clients});
+let closing:Promise<void>|undefined;const close=()=>closing??=new Promise<void>(resolve=>{for(const client of clients)client.end();clients.clear();server.close(()=>resolve());server.closeAllConnections();});
+return {id:fixtureId,base:'http://127.0.0.1:'+port,port,rooms:[...contactFixtureRoomIds],snapshot:()=>structuredClone(state),close};
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const fixture=await createLibraryRuntimeFixture({port:Number(process.env.OFFICE_PORT||4316),distRoot:process.env.OFFICE_DIST_ROOT});
+ console.log(JSON.stringify({synthetic:true,id:fixture.id,base:fixture.base,rooms:fixture.rooms,metadataFileWritten:false}));
+ process.on('SIGINT',()=>void fixture.close());process.on('SIGTERM',()=>void fixture.close());
+}

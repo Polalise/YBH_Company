@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **872개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **875개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 179 |
-| .md | 95 |
+| .json | 181 |
+| .md | 96 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 872 |
+| 전체 | 875 |
 
 ## 전체 파일 목록
 
@@ -72,7 +72,7 @@ node scripts/docs-register.mjs --check
 | [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](<AI직원_로컬LLM_Codex_분담설계_조사.md>) | 연구·제안 | 로컬 직원 상태·기억과 Codex 실행·자원 분담 | 모델 설치·성능 측정·유료 실행 완료 기록이 아님 | [docs/README.md](<README.md>) |
 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) | 연구·제안 | 성격·감정·관계·기억·성장·저장·평가 설계 | 연구 확인·설계 제안·가상 예시를 본문 표기로 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_회사_조직_인물_설정집_v1.0.pdf](<AI직원_회사_조직_인물_설정집_v1.0.pdf>) | 제안 | AI 직원 회사·조직·가상 인물·관계·생활 설정집 v1.0 | 가상 설정 예시. 실제 구현·모델 성능·실행 권한의 근거가 아님 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) |
-| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar·파일 동일성·첫 반입과 닫힌 실행 보고서 자동 연결 | 실행 성공·권리 인증 아님. 전체 이관·자동 기록은 미완료 | [docs/README.md](<README.md>) |
+| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar·자료 반입·실행 보고서·캡처/아이콘 staging | 합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료 | [docs/README.md](<README.md>) |
 | [docs/CURRENT_CONTRACT.md](<CURRENT_CONTRACT.md>) | 현재 기준 | 제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응 | main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분 | [docs/README.md](<README.md>) |
 | [docs/DOCS_AUDIT_EVIDENCE.json](<DOCS_AUDIT_EVIDENCE.json>) | 검증 이력 | 기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷 | 자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) |
 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) | 검증 이력·제안 | 기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획 | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/README.md](<README.md>) |
@@ -88,6 +88,7 @@ node scripts/docs-register.mjs --check
 | [docs/READING_CURRENT_AND_HISTORY.md](<READING_CURRENT_AND_HISTORY.md>) | 관리 안내 | A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분 | 원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
+| [docs/U011_VISUAL_REVIEW_2026-11-01.md](<U011_VISUAL_REVIEW_2026-11-01.md>) | 검증 이력 | 합성 데스크톱 12방 자동 검사와 직접 이미지 검토 | 정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_AI_Agent_Office_Research.md](<YBH_Company_AI_Agent_Office_Research.md>) | 연구 | 보존 원문: 공개 가상 사무실·수집 기술 참고자료 | 2026-10-28 조사 원문. 현재 프로젝트 대응은 웹 조사·통합 로드맵 우선 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_Integrated_Research_2026-10-28.md](<YBH_Company_Integrated_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 관측·협업·인지·관계·자율 사회의 장기 기술 설계 | 실제 저장소 검사·모델 벤치마크·구현 검증 결과가 아님 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_Pre10_Research_2026-10-28.md](<YBH_Company_Pre10_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 초기 기획·조사·레퍼런스의 이력 | 2026-10-20~21 전후 구상. 현재 구현 상태를 재검사한 결과가 아님 | [docs/README.md](<README.md>) |
@@ -1213,4 +1214,6 @@ node scripts/docs-register.mjs --check
 | --- | --- | --- | --- | --- |
 | [docs/provenance/floor-v4-legacy.json](<provenance/floor-v4-legacy.json>) | 검증 이력 | 기존 floor-v4 후보 파일의 해시·출처 반입 기록 | 과거 실행 정보·권리 미확인. runtimeReady 검증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-legacy.json](<provenance/mobile-v1-legacy.json>) | 검증 이력 | 기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입 | 과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증 | [docs/README.md](<README.md>) |
+| [docs/provenance/runtime-v1-legacy.json](<provenance/runtime-v1-legacy.json>) | 검증 이력 | runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입 | sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/source-inventory-main-sync.json](<provenance/source-inventory-main-sync.json>) | 관리 안내·검증 이력 | main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록 | 원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/source-inventory.json](<provenance/source-inventory.json>) | 관리 안내·검증 이력 | design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계 | 전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수 | [docs/README.md](<README.md>) |

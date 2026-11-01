@@ -48,10 +48,81 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 ## 한정된 자료 목록과 mobile-v1 추가 반입
 
-[목록 검사기](../scripts/provenance-inventory.mjs)는 design-source manifest 5개의 명시적 파일 참조만 읽는다. 전체 디렉터리 검색, catalog 내부 확장, 과거 output 캡처 이관은 포함하지 않는다. [목록 스냅샷](provenance/source-inventory.json)은 present 466건과 unresolved-reference 89건을 기록하며 숫자는 중복을 포함한 참조 건수다. 확인 가능한 경로의 누락·선언 해시 불일치는 없었다. 반입 후 유효 sidecar에 포함되지 않은 present 참조는 376건이며 고유 파일 수가 아니다.
+[목록 검사기](../scripts/provenance-inventory.mjs)는 design-source manifest 5개의 명시적 파일 참조만 읽는다. 전체 디렉터리 검색, catalog 내부 확장, 과거 output 캡처 이관은 포함하지 않는다. [목록 스냅샷](provenance/source-inventory.json)은 present 466건과 unresolved-reference 89건을 기록하며 숫자는 중복을 포함한 참조 건수다. 확인 가능한 경로의 누락·선언 해시 불일치는 없었다. 이전 mobile-v1 반입 직후 snapshot에서 유효 sidecar에 포함되지 않은 present 참조는 376건이며 고유 파일 수가 아니다. runtime-v1을 포함한 현재 값은 별도 main-sync snapshot과 아래 통합 절을 따른다.
 
 명령: node scripts/provenance-inventory.mjs --check. 종료 0은 선택 범위의 확인 가능한 경로·선언 해시와 존재하는 sidecar 검사가 통과했다는 뜻이다. absent sidecar·미이관·unresolved-reference는 완료로 간주하지 않는다. 기존 sourceFile/native의 외부 파일명이나 루트 proof 경로는 허용 경로로 추정하지 않으며 미확인으로 남긴다. 목록에는 현재 SHA-256이 있으나 과거 생성 출처·권리·실행 인증은 없다. 원본에 없는 필드는 보충하지 않는다.
 
 [mobile-v1 반입 기록](provenance/mobile-v1-legacy.json)은 기존 manifest·원본 23개·프롬프트 23개·참조 2개·catalog 1개, 총 50개 일반 파일을 묶는다. 선언된 원본 해시를 대조했고 원본·기존 floor-v4 sidecar는 변경하지 않았다. manifest의 proof 항목은 저장소 루트 HTML이므로 v1 허용 경로 밖이며 이번 묶음에 포함하지 않았다. catalog의 내부 파일과 runtimeIntegrated 표기는 재검증하지 않았다. execution: null, rights: unknown, assurance: file-integrity-only를 유지한다. 기존 생성 도구 표기를 새 실행 근거로 취급하지 않는다.
 
 importLegacyGroup은 누락·잘못된 경로·해시 불일치가 있으면 반입하지 않고 새 목적지만 배타적으로 쓴다. 해결되지 않은 외부 원본 식별자는 반환 목록으로 남긴다. 동시에 다른 작성자가 자료를 교체하는 환경의 보안 경계는 아니며 단일 소유 워크트리에서 사용한다. node --test scripts/provenance-inventory.test.mjs의 합성 fixture는 실제 생성·캡처를 실행한 근거가 아니다. U008 전체 이관·자동 기록·권리 조사는 여전히 미완료다.
+
+## 실행별 캡처 staging API의 첫 구현
+
+[캡처 staging API](../scripts/capture-staging.mjs)의 captureToStaging(root, metadata, producer, {runId, signal})는 승인된 워크트리의 output/capture-staging/run-UUID에만 새 실행을 할당한다. 같은 UUID는 배타적 mkdir로 거부하며, 기존 output/playwright/contact-surfaces와 원본·공개 에셋을 이동·교체·삭제하지 않는다. 이 API는 브라우저·명령·모델·업로드를 스스로 실행하지 않는다. 신뢰한 producer가 writeOutput(상대 이름, Buffer/Uint8Array)로 출력하고 true를 반환해야 완료 후보가 된다.
+
+metadata는 fixtureId, synthetic, sourceCommit(미확인이면 unknown), invocation 배열, browser{name,version}, viewport{width,height,deviceScaleFactor}, inputs(허용된 저장소 상대 파일 경로)다. Node/platform/arch는 API가 수집하고 commit·browser·viewport·명령은 호출자 보고 값이다. 명령 문자열은 실행하지 않는다. 실행 전 입력 바이트를 inputs/에 복사하고 출력은 outputs/ 아래에 wx로 쓴다. 입력 파일당 16 MiB/합계 64 MiB, 출력 파일당 32 MiB/최대 256개·합계 256 MiB를 제한한다. 원본 위치·해시와 보관본 위치를 기록하되 sidecar는 보관본을 참조하므로 이후 checkout이 바뀌어도 과거 실행을 현재 입력으로 오인하지 않는다.
+
+새 파일명도 중복·대소문자 별칭·상위 이동·Windows 예약명·링크 경로이면 거부한다. producer가 쓰기 예외를 잡아도 해당 실행은 실패한다. producer 종료 후에는 writeOutput이 닫히며, true·출력 1개 이상·입력 원본/보관본/출력/요청 기록의 해시 불변을 확인한 뒤 닫힌 capture-report.json을 배타적으로 쓴다. 그 뒤에만 공통 v1 execution-record sidecar를 배타적으로 생성하고 status: recorded를 반환한다. 권리는 unknown, 보장은 file-integrity-only, 의미/픽셀 검증은 항상 not-evaluated다. synthetic 파일을 실제 이미지/브라우저 시험으로 계산하지 않는다.
+
+예외·불완전 반환·빈 결과·취소·파일 변경이면 실패/취소 보고서와 부분 파일을 보존하고 성공 sidecar는 만들지 않는다. signal 취소는 협조적이며 임의 프로세스를 종료하지 않는다. report나 sidecar 생성 실패/충돌은 예외로 반환하고 기존 파일을 덮어쓰지 않는다. 보고서의 captureStatus가 completed여도 sidecar 생성 실패일 수 있으므로 API 성공과 유효 sidecar를 함께 확인한다. 새 실행을 자동 정리·자동 재시도하지 않는다.
+
+이것은 trusted callback용 파일 기록 API이며 JS sandbox·비밀값 자동 제거기가 아니다. 직접 fs를 쓰는 callback이나 동시 비신뢰 파일 교체는 보호 범위 밖이다. 입력·명령·메타데이터의 비밀값은 호출 전에 검토한다. 기존 capture-contact-surfaces.js는 고정 파일 쓰기를 제거하고 staged writer를 요구한다. 인자 없는 직접 run-code 호출은 파일/브라우저 접근 전에 명시적으로 거부된다. 호스트 연결과 기존 Playwright CLI 경유는 아래 절을 따른다. 전체 생성/내보내기 자동 기록·실제 Office 장면 수용·권리 조사는 미완료다.
+
+합성 임시 파일 검사: node --test scripts/capture-staging.test.mjs scripts/artifact-provenance.test.mjs. 기존 고정 출력 sentinel·원본 보존, 완료 후 sidecar·새 실행 구분, 손상/경로 경계·미완료·취소·최종화 충돌을 검사하며 실제 캡처·공개 에셋 교체·외부 모델 호출은 하지 않는다.
+
+## 기존 contact 캡처의 staging 연결
+
+[캡처 함수](../scripts/capture-contact-surfaces.js) → [호스트 연결](../scripts/contact-capture.mjs) → [CLI 진입점](../scripts/run-contact-capture.mjs)으로 실행한다. 함수는 screenshot에 path를 넘기지 않고 PNG 바이트만 반환받아 writeOutput으로 전달한다. 기존 output/playwright/contact-surfaces 자료를 덮어쓰지 않는다. 방·작업점 식별자는 경로용 토큰으로 제한하고 보고서는 허용된 actor/geometry/phase 필드와 고정 오류 코드만 기록한다. 원문 오류·추가 필드·임시 쓰기 capability는 보고서에 복사하지 않는다. 이는 전체 자동 비밀값 제거를 보장하지 않는다.
+
+호스트는 명시적 http://127.0.0.1:port fixture만 받으며 4310/4311·외부 주소를 거부한다. GET /__probe/capture-identity가 kind:ybh-contact-capture-fixture/v1, synthetic:true, 요청한 id를 반환해야 CLI 실행을 허용한다. 식별 요청은 redirect를 따르지 않는다. 캡처 context는 service worker와 다른 origin의 요청을 차단하고 scenario 요청의 redirect도 따르지 않는다. 기존 합성 서버가 이 식별 계약을 제공하지 않으면 안전하게 실패하며 운영 서버에 endpoint를 추가하지 않는다.
+
+CLI VM에는 파일 모듈을 직접 불러올 수 있다고 가정하지 않는다. 호스트가 새 임시 loopback 수신기를 열고, 토큰·Host·Origin·메서드·PNG 헤더/크기·허용 파일명 검사를 거쳐 실행별 staging에만 쓴다. 쓰기와 참조된 방/직원/단계 이미지가 일치해야 완료한다. producer가 끝나면 이 수신기는 닫는다. CLI의 exit 0만으로 성공을 판단하지 않고 구조화된 결과·report·유효 sidecar를 함께 확인한다.
+
+CLI 예: node scripts/run-contact-capture.mjs --root <승인된-linked-worktree> --base http://127.0.0.1:<fixture-port> --fixture <fixture-id> --cli <기존-playwright-cli.js> [--commit <SHA>]. root/base/id/CLI는 명시해야 하며 설치나 다운로드는 하지 않는다. sourceCommit은 호출자가 보고한 값이며 없으면 unknown이다. 실행기는 매번 새 UUID CLI 세션을 만들고 open/snapshot/run-code/close를 같은 세션에만 보낸다. 취소된 signal은 정리 close에 재사용하지 않는다. open 응답 유실도 자기 세션만 정리하고, close 실패는 cleanup:unconfirmed와 자기 세션 ID를 보고한다. 기존 세션·프로세스 목록을 검색/종료하거나 실패를 숨겨 재시도하지 않는다. 세션 ID는 보존된 request의 invocation에도 남긴다.
+
+실패·취소·중복 이름·잘못된 경로·page/context 오류는 부분 PNG와 실패 보고서를 보존한다. 재개는 새 run으로 수행하며 이전 실행을 덮어쓰지 않는다. [최소 HTML fixture](../scripts/fixtures/contact-capture-fixture.mjs)는 이 연결만 검사하는 별도 loopback 표면이며 실제 Office 기하·가구·이미지 품질 기준이 아니다. 이 fixture에서 기존 CLI/실제 Chromium을 거친 PNG 5개와 상세 보고서·sidecar 연결 및 기존 출력 sentinel 보존을 확인했다. 방/직원/단계 조합과 실패·경로·인증·취소·정리 실패는 합성 페이지/실행기로 별도 검사한다. 기존 이력의 12방·50작업/대기 위치·35추가 단계 재현과 현재 제품 시각 수용, 다른 플랫폼·권리·전체 경로 이관은 미완료다.
+
+관련 전체 검사: node --test scripts/contact-capture.test.mjs scripts/capture-staging.test.mjs scripts/artifact-provenance.test.mjs. 테스트의 고의적 예외·실패는 실제 저장장애/실제 CLI 장애와 구분하고 임시 파일을 보존한다.
+
+최소 HTML fixture의 unsafeStation 옵션은 시험용 잘못된 작업점 경로를 공급한다. 정상 경로와 이 음수 경로는 실제 CLI의 성공·부분 기록·실패 후 새 run 복구를 검증하는 용도이며 실제 Office 장애를 재현한 것으로 계산하지 않는다.
+
+## 실제 Office 합성 fixture 식별 연결
+
+[library-runtime fixture](../scripts/library-runtime-probe.ts)의 createLibraryRuntimeFixture({port,distRoot})는 실제 빌드 UI·HTTP/SSE 처리기를 사용하지만 수집기·Office DB·사용자 세션 파일을 열지 않는다. 기본 생성 함수는 임시 포트 0을 사용하고 4310/4311·특권/잘못된 포트를 거부한다. import만으로 서버가 시작되지 않으며 close는 자기 서버/클라이언트에만 적용된다. 기존 고정 output/library-runtime/fixture.json은 쓰지 않고 CLI stdout과 식별 endpoint로 id/base를 제공한다. 기존 파일 소비자는 새 출력 계약으로 명시적으로 전환해야 한다.
+
+GET /__probe/capture-identity는 surface:office-built-ui, scenarioProtocol:contact-room/v1, synthetic:true, id와 src/rooms.ts의 공식 12개 방 ID를 선언한다. control endpoint는 올바른 loopback Host·Origin·GET을 확인하고, 알 수 없는 contact-room은 상태를 바꾸지 않고 거부한다. 이는 공개 운영 API가 아니며 운영 서버에 식별 경로를 추가하지 않았다. fixture의 표면 선언은 빌드/권리의 독립 인증이 아니다.
+
+캡처 CLI는 --surface office-built-ui, --rooms JSON배열, --phases on/off, --fixture-inputs JSON배열을 추가로 받는다. 예: --rooms '["reading"]' --phases off --fixture-inputs '["scripts/library-runtime-probe.ts"]'. 쉘에서는 JSON 값을 한 인자로 인용한다. 요청한 방/단계 범위는 요청 invocation과 상세 보고서에 남고, 식별 응답은 허용 필드만 fixture-identity.json으로 해시 보존한다. fixture 입력 파일은 공통 경로·원본 복사 검사에 포함되며 private 경로·중복·누락은 허용하지 않는다. 표면/시나리오/선언 방이 맞지 않으면 브라우저를 실행하지 않는다.
+
+실제 기존 Playwright CLI와 이 합성 Office fixture에서 자료실 4위치·단계 제외의 연결을 확인했다. 방 이미지 1개와 위치 이미지 4개, 식별/상세 보고서를 새 staging에 기록하고, sidecar 해시와 기존 출력 sentinel 보존·소유 세션/서버 종료를 확인했다. 전용 HTML 모형 검증과 구분되는 실제 Office renderer 연결 시험이지만 전체 시각 수용은 아니다. 기존 dist를 읽었으며 현재 빌드와 sourceCommit의 동일성을 자동 인증하지 않는다. 전체 12방·모든 동작 단계·다른 플랫폼·변경 전후 시각 비교·전체 생성/자료 이관·권리는 미완료다.
+
+관련 계약 시험: node node_modules/tsx/dist/cli.mjs --test tests/office-contact-fixture.test.ts. 캡처 연결/출처 관련 mjs 시험과 함께 실행한다. Host 시험은 Fetch가 헤더를 정규화할 수 있어 실제 node:http 요청을 사용한다. 모든 자료는 합성이고 기존 원본·고정 출력은 보존한다.
+## 모바일 아이콘의 독립 staging 내보내기
+
+`node node_modules/tsx/dist/cli.mjs scripts/export-mobile-icons.tsx --staging --root <기존-격리-출력-root> [--source-commit <보고된-SHA>]`만 지원한다. 인자 없는 과거 명령과 임의 출력 인자는 실패하며, 고정 `public/office-assets/mobile-v1/icons` 쓰기는 비활성화했다. import만으로 파일을 만들지 않는다. sourceCommit 기본값은 unknown이며 호출자가 보고한 값이지 실행·빌드 동일성 인증이 아니다.
+
+각 실행은 지정한 root의 `output/icon-staging/run-UUID`를 배타적으로 만들고 `inputs`, `outputs`, request, export-report와 완료 시 provenance를 보존한다. SVG 16개는 24×24·stroke 1.8·aria-hidden 설정의 고정 이름으로만 생성한다. 출력은 모두 wx 쓰기이며 기존 실행·공개 파일·라이선스·sidecar를 교체하거나 삭제하지 않는다. SVG 검사는 고정된 신뢰 렌더러의 구조 계약 검사이며 임의 SVG를 안전하게 수입하는 sanitizer가 아니다. 실제 아이콘 시각·접근성 수용은 별도다.
+
+설치된 Lucide/React/React DOM/tsx의 package.json·LICENSE와 선택한 코드 파일, 내보내기 코드, 원본 package.json·yarn.lock의 바이트를 검사·해시한 뒤 새 입력 경로에 보존한다. root 파일과 node_modules 경로는 공통 localFile의 입력 허용 범위 밖이므로 아이콘 전용 고정 목록으로만 읽고, 보존된 사본은 기존 허용된 output 경로에서 v1 검사한다. 공통 경로 허용 목록이나 캡처 API를 확장하지 않는다. 선택한 설치 파일의 증거이며 전체 전이 의존성·패키지 배포본의 진위·완전한 재현성 인증이 아니다. 설치 버전은 request에 기록하고 원본 lockfile도 함께 보존하되 lockfile에 맞춰 재설치하거나 자동 변경하지 않는다.
+
+라이선스 원문은 줄바꿈까지 그대로 출력·보존한다. 현재 설치본과 기존 공개 LICENSE는 LF 정규화 내용은 같으나 바이트는 다르므로 각각의 해시를 구분한다. package의 라이선스 표기는 근거이며 권리 판정이 아니다. 모든 v1 sidecar와 manifest의 rights는 unknown이다. 생성기는 Lucide/React 내보내기로 기록하며 기존 혼합 catalog의 built-in image_gen 표기를 아이콘 생성 근거로 복사하지 않는다. 기존 공개 catalog는 변경하지 않는다.
+
+정상 실행은 16 SVG, LICENSE, icon-manifest와 입력·request·report 해시가 모두 확인된 뒤에만 execution-record sidecar를 만들고 status:recorded를 반환한다. 실패·취소는 부분 출력과 고정 실패 코드를 남기고 성공 sidecar를 만들지 않는다. 입력·보존본 변조도 실패한다. report의 completed는 렌더/파일 검사의 완료이며 API의 recorded와 유효 sidecar가 확인돼야 전체 기록 완료다. 보고서/sidecar 충돌·기록 실패는 덮어쓰지 않고 오류와 안전한 run 식별자를 반환한다. 입력 누락·잘못된 메타데이터·사전 취소는 생성 전 거부된다. 아카이브 도중 저장 실패 등은 기록 자체가 불가능할 수 있으므로 남은 폴더를 보존·조사하고 자동 정리/재시도하지 않는다. renderer는 신뢰 코드이며 같은 사용자 권한의 임의 파일 쓰기를 격리하는 sandbox가 아니다.
+
+합성 회귀는 임시 루트에서 기존 SVG/LICENSE/sidecar sentinel, 실패·취소·과대/활성 SVG·입력/보존본 변조·run/출력/최종화 충돌·경로 이탈을 검사한다. 실제 설치 렌더러 연결 테스트도 임시 출력 루트만 사용하고 공개 파일은 전후 해시로 보존을 확인한다. `node --test scripts/icon-export-staging.test.mjs scripts/artifact-provenance.test.mjs` 및 `node node_modules/tsx/dist/cli.mjs --test tests/icon-export.test.ts`로 실행한다. 공개 에셋 반영·기존 자료 전체 이관·권리 인증·모든 export 경로 연결은 미완료다. prepare-mobile-assets/document-mobile-assets/verify-mobile-pack는 기존 공개/문서 파일 쓰기와 일부 삭제가 있으므로 이 격리 시험에 연쇄 실행하지 않는다.
+## runtime-v1 원본 묶음의 제한적 legacy 반입
+
+[legacy 기록](provenance/runtime-v1-legacy.json)은 `assets/design-source/runtime-v1/manifest.json`의 명시적 참조 한 묶음만 대상으로 한다. manifest 1개, 고양이·개 idle-se 원본 PNG 2개, 프롬프트 2개, 공유 참조 PNG 2개의 현재 바이트 해시를 기록한다. 선언된 원본/참조 SHA256과 실제 파일을 대조했고 두 원본의 PNG 크기 1254×1254 및 alpha 메타데이터도 현재 파일에서 확인했다. 새 sidecar만 배타적으로 추가했으며 원본·기존 sidecar·공개 catalog/에셋은 수정하지 않았다.
+
+기록은 legacy-import / file-integrity-only / execution:null / parent:null / rights:unknown이다. recordedAt은 이번 반입 시각이며 이미지 생성·과거 실행 시각이 아니다. 프롬프트 파일과 manifest의 내용은 보존된 자료이지 실제 모델 실행이나 권리 인증이 아니다. `/artifacts/0/sourceFile`, `/artifacts/1/sourceFile`의 exec-*.png 이름은 검증된 저장소 상대 원본 경로가 아니어서 unknown으로 남겼다. 이 이름을 추정해 사용자 폴더·Temp·외부 저장소에서 찾지 않았다.
+
+동일 참조가 두 artifact에 반복되므로 파일 경로별로 중복 제거해 7개를 기록한다. 이 묶음은 기존 floor-v4 반입 및 미병합 #167의 mobile-v1 반입과 겹치는 파일이 없음을 확인했다. 참조된 rabbit 원본의 전체 상위 계보나 다른 manifest를 확장 조사하지 않았다. 기존 파일 경계·배타적 쓰기·해시/변조 검증은 공통 artifact-provenance 검사와 합성 회귀를 사용한다. 원본을 바꾸면 검사는 실패해야 하며 기존 sidecar를 자동 재생성해서 통과시키지 않는다.
+
+전체 자료 이관·sourceFile 원본 두 개의 위치/과거 실행·권리·시각/실제 런타임 수용은 미완료다. runtime-v1 반입 당시 #167에 보존된 과거 inventory snapshot은 이 후속 sidecar를 반영하지 않았다. 이번 main 합성에서는 이전 snapshot을 보존하고 knownSidecars 3개와 별도 main-sync snapshot으로 갱신했다. 이 반입은 #167의 통합 수용 gate를 충족시키거나 이슈 전체를 닫는 근거가 아니다.
+
+
+## 최신 main 합성의 목록과 순차 검증
+
+main `5aea1da36eb570a51cb962f33da3da1c0bf9cf97`과 기존 #167 `9516dffc09c712789debf26eca12acfc3a693461`을 합친 후보는 위 실행 보고서·mobile-v1 반입과 main의 캡처/아이콘/runtime-v1 계약을 모두 유지한다. [이전 목록](provenance/source-inventory.json)의 원본을 덮어쓰지 않고 [main-sync 목록](provenance/source-inventory-main-sync.json)을 별도로 기록했다. 선택 manifest 5개·명시 참조 555건 중 present 466건, unresolved-reference 89건이며 floor/mobile/runtime sidecar 3개가 모두 유효하다. 미포함 present 참조는 318건이다. 376→318의 차이는 새 runtime sidecar가 공유 참조까지 인식된 참조 건수이며, 고유 원본 58개를 새로 이관했다는 뜻이 아니다.
+
+통합 실행기는 세 legacy sidecar 무결성과 캡처·contact·아이콘 MJS 회귀를 순차 단계에 포함한다. 이 변경은 baseline 계획의 누락을 보완하며 실제 브라우저 실행·golden 승인·장시간·전체 U008/U009 수용을 추가로 수행한 것이 아니다. 관련 gate와 unknown 권리/과거 실행은 유지한다.

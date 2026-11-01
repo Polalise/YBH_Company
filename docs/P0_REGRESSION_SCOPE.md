@@ -5,7 +5,7 @@
 ## 순차 실행
 
 - `node scripts/verify-p0-baseline.mjs --plan`: 실행 계획만 표시한다.
-- `node scripts/verify-p0-baseline.mjs --run --baseline-only`: 실행기·백로그·문서·현재 계약·출처 및 실행 보고서 연결 테스트·floor-v4 해시·원격 합성 검사를 순차 실행한다. TypeScript fixture·단위 시험·타입·빌드는 생략한다.
+- `node scripts/verify-p0-baseline.mjs --run --baseline-only`: 실행기·백로그·문서·현재 계약·출처 및 실행 보고서 연결 테스트·floor/mobile/runtime legacy 해시·목록·캡처/contact/아이콘의 Node 합성 회귀·원격 합성 검사를 순차 실행한다. TypeScript fixture·단위 시험·타입·빌드는 생략한다.
 - `node scripts/verify-p0-baseline.mjs --run`: 위 단계 뒤 선택된 U009 invariants, 나머지 TypeScript 시험(파일 동시성 2), 타입 검사·빌드를 순차 실행한다. 선택 fixture는 일반 unit 목록에서 제외하여 중복 실행하지 않는다.
 
 설치나 서버 시작·모델 호출은 실행 단계에 포함하지 않는다. linked worktree·main이 아닌 브랜치·배타 잠금을 요구하고, 첫 실패 후 후속 단계는 실행하지 않는다. 실행 SHA·명령·단계별 결과·생략·sourceStable을 Git 제외 output/p0의 고유 보고서에 보존한다. 기존 보고서를 덮어쓰지 않는다.
@@ -19,7 +19,7 @@
 | 영역 | 현재 검사 | 남은 수용 범위 |
 | --- | --- | --- |
 | U001/U002 관찰·Hooks | 동일 사건 중복·역순에서 메타데이터와 실행 상태 불변, Hook History·v2 인계의 의미 | 실제 provider 등록·기기·전체 버전 검증 |
-| U008 출처 | 공통 형식·손상/경로 경계 테스트와 기존 floor-v4 28개·mobile-v1 50개 파일 동일성, 제한된 5개 manifest 목록 및 실행기 report→companion 자동 연결 | 모든 반입/재생성 경로의 원본·버전 자동 추적·권리 근거 |
+| U008 출처 | 공통 형식·손상/경로 경계 테스트와 기존 floor-v4 28개·mobile-v1 50개·runtime-v1 7개 파일 동일성, 제한된 5개 manifest 목록 및 실행기 report→companion 자동 연결 | 모든 반입/재생성 경로의 원본·버전 자동 추적·권리 근거 |
 | U009 선택 불변 | 중복·역순·SQLite 재시작 후 중복 방지, History/handoff와 원본 session 불변, canary 제외 | 전체 관련 단계의 오류·취소·복구/삭제 조합과 지속 시험, 수용 경계의 완결 |
 | U004 진단 | 건강도 상태·시도/완료/성공 시각·고정 오류, PC/모바일 합성 QA | 실환경 doctor·정밀 원인/오류 이력·stale 시간 정책 |
 | U010 정보 경계 | #172로 병합된 U001/U004 허용 필드와 로컬/원격 JSON·SSE 합성 회귀 | 실제 인증·터널·광범위 정보 보존/삭제 수용 |
@@ -56,3 +56,12 @@
 둘째·셋째는 이전 인스턴스의 cancelling 의도 기록과 연결된 수동 작업 카드 삭제를 결합한다. 이 기록의 liveness 확인은 테스트 자신의 PID에만 적용하며 실제 RPC·외부 모델·런타임 생성은 없다. 저장 전 실패와 단일 SQL commit 후 응답 유실을 각각 주입한다. 후자는 요청이 실패해도 삭제가 이미 저장됐을 수 있으므로 재개 후 최신 revision을 읽고 중복 요청을 거부하는지 확인한다. 카드 삭제가 기록을 취소 완료·실행 성공으로 바꾸거나 자동 재전송하지 않으며, 이전 취소는 계속 unconfirmed/제어 불가로 남는다. 이 시험은 실제 취소 요청 전송·확인 완료를 인증하지 않는다.
 
 각 조합은 재개 뒤 SQLite integrity_check와 관측 session/events·History/handoff 불변을 확인한다. 알림은 저장 성공 뒤에만 발생하며, 삭제된 노트의 본문이 현재 snapshot에 다시 나타나지 않는지 확인한다. 이 문장의 알림은 수동 편집 changed callback이며 OS 알림 시험이 아니다. 임시 폴더는 모두 보존하고 예상 밖 파일/링크는 삭제하지 않는다. 논리 삭제이며 DB/WAL·백업의 물리적 바이트 완전 삭제는 미평가다. 전체 취소/삭제 상태 조합·실제 저장장애·전원 차단·장시간·시각 수용은 미완료이고 U009 not-evaluated 및 #167 gate를 유지한다.
+
+
+## main 5aea1da 합성 후보와 증거 경계
+
+기존 #167 9516dff와 main 5aea1da를 일반 merge하며 문서 충돌 세 곳의 양쪽 내용을 보존했다. #174~177의 캡처 staging·Office fixture·아이콘 내보내기·runtime legacy를 다시 새 구현으로 계산하지 않는다. 이전 inventory JSON과 모든 원본/sidecar는 보존하고 source-inventory-main-sync.json에 세 sidecar 인식 결과를 따로 기록했다.
+
+실행 계획은 17개 순차 단계이며 baseline-only는 13개다. 새 runtime legacy 무결성과 capture/contact/icon MJS 묶음을 포함한다. 그 묶음의 파일 동시성은 1, 일반 TypeScript는 2, 선택 종료/복구 fixture는 1이다. 설치·운영 서버·외부 모델 호출은 없다. 최종 합성 SHA를 커밋한 뒤 새 고유 보고서에서 전체 계획을 실행하며, 그 결과를 이전 SHA의 결과와 혼용하지 않는다.
+
+별도 U011 실험은 cd3aada에서 고정 시계의 12방 정적 두 컨텍스트 일치, 모바일 에뮬레이션·5개 동작 표본, 306초의 지속 활동/자연 stale 탐색까지다. 이들은 ignored output에 보존된 이전 실험이고 이번 실행기의 browser:not-run을 passed로 바꾸지 않는다. 사용자 golden 승인·모든 조합·실기기·8/24시간 수용·전체 브라우저/GPU 메모리·실제 장애 수용은 미완료다. 이번 합성/실행은 #167 gate 재정의나 이슈 범위 분리 결정이 아니므로 U009:not-evaluated와 Draft를 유지한다.

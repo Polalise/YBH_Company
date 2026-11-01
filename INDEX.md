@@ -1,5 +1,13 @@
 # Agent 자료 Index
 
+runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](docs/ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
+
+U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
+
+U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](docs/U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
+
+U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
+
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 P0 실행기의 기준 검사·선택 불변/종료/삭제 복구 fixture·전체 수용 gate는 [P0 회귀 범위](docs/P0_REGRESSION_SCOPE.md)를 따른다.
