@@ -174,3 +174,5 @@ U008 full-v3 legacy records: [bounded import and limitations](ARTIFACT_PROVENANC
 U008 root design-source legacy import: [scope and unresolved originals](ARTIFACT_PROVENANCE.md#root-design-source-bounded-legacy-import).
 
 U008 floor-v4 review export supplement: [bounded inventory and incomplete migration](ARTIFACT_PROVENANCE.md#floor-v4-existing-review-export-supplement).
+
+U008 independent mobile-v1 legacy extraction: [exact history and incomplete acceptance](ARTIFACT_PROVENANCE.md#independent-mobile-v1-legacy-extraction).
