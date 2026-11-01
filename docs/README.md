@@ -1,6 +1,6 @@
 # DevSpace Office 문서 안내: 기준·검증 이력·연구·설계 제안
 
-U008 실행별 캡처 staging API와 기존 캡처 미연결 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
+U008 실행별 캡처 staging API·기존 CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
 U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보 최소화 계약은 [주의 사건·선택 알림](design/ATTENTION.md)을 따른다.
 

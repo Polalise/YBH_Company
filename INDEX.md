@@ -1,6 +1,6 @@
 # Agent 자료 Index
 
-U008 실행별 캡처 staging API와 기존 캡처 미연결 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
+U008 실행별 캡처 staging API·기존 CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 

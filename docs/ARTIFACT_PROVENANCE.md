@@ -46,6 +46,22 @@ metadata는 fixtureId, synthetic, sourceCommit(미확인이면 unknown), invocat
 
 예외·불완전 반환·빈 결과·취소·파일 변경이면 실패/취소 보고서와 부분 파일을 보존하고 성공 sidecar는 만들지 않는다. signal 취소는 협조적이며 임의 프로세스를 종료하지 않는다. report나 sidecar 생성 실패/충돌은 예외로 반환하고 기존 파일을 덮어쓰지 않는다. 보고서의 captureStatus가 completed여도 sidecar 생성 실패일 수 있으므로 API 성공과 유효 sidecar를 함께 확인한다. 새 실행을 자동 정리·자동 재시도하지 않는다.
 
-이것은 trusted callback용 파일 기록 API이며 JS sandbox·비밀값 자동 제거기가 아니다. 직접 fs를 쓰는 callback이나 동시 비신뢰 파일 교체는 보호 범위 밖이다. 입력·명령·메타데이터의 비밀값은 호출 전에 검토한다. 기존 capture-contact-surfaces.js는 변경하지 않았고 아직 이 API를 호출하지 않는다. 따라서 기존 고정 경로의 직접 캡처 명령에 보호가 자동 적용된다고 하지 않는다. 실제 브라우저 어댑터 연결·실제 캡처 실행·전체 생성/내보내기 자동 기록·권리 조사는 미완료다.
+이것은 trusted callback용 파일 기록 API이며 JS sandbox·비밀값 자동 제거기가 아니다. 직접 fs를 쓰는 callback이나 동시 비신뢰 파일 교체는 보호 범위 밖이다. 입력·명령·메타데이터의 비밀값은 호출 전에 검토한다. 기존 capture-contact-surfaces.js는 고정 파일 쓰기를 제거하고 staged writer를 요구한다. 인자 없는 직접 run-code 호출은 파일/브라우저 접근 전에 명시적으로 거부된다. 호스트 연결과 기존 Playwright CLI 경유는 아래 절을 따른다. 전체 생성/내보내기 자동 기록·실제 Office 장면 수용·권리 조사는 미완료다.
 
 합성 임시 파일 검사: node --test scripts/capture-staging.test.mjs scripts/artifact-provenance.test.mjs. 기존 고정 출력 sentinel·원본 보존, 완료 후 sidecar·새 실행 구분, 손상/경로 경계·미완료·취소·최종화 충돌을 검사하며 실제 캡처·공개 에셋 교체·외부 모델 호출은 하지 않는다.
+
+## 기존 contact 캡처의 staging 연결
+
+[캡처 함수](../scripts/capture-contact-surfaces.js) → [호스트 연결](../scripts/contact-capture.mjs) → [CLI 진입점](../scripts/run-contact-capture.mjs)으로 실행한다. 함수는 screenshot에 path를 넘기지 않고 PNG 바이트만 반환받아 writeOutput으로 전달한다. 기존 output/playwright/contact-surfaces 자료를 덮어쓰지 않는다. 방·작업점 식별자는 경로용 토큰으로 제한하고 보고서는 허용된 actor/geometry/phase 필드와 고정 오류 코드만 기록한다. 원문 오류·추가 필드·임시 쓰기 capability는 보고서에 복사하지 않는다. 이는 전체 자동 비밀값 제거를 보장하지 않는다.
+
+호스트는 명시적 http://127.0.0.1:port fixture만 받으며 4310/4311·외부 주소를 거부한다. GET /__probe/capture-identity가 kind:ybh-contact-capture-fixture/v1, synthetic:true, 요청한 id를 반환해야 CLI 실행을 허용한다. 식별 요청은 redirect를 따르지 않는다. 캡처 context는 service worker와 다른 origin의 요청을 차단하고 scenario 요청의 redirect도 따르지 않는다. 기존 합성 서버가 이 식별 계약을 제공하지 않으면 안전하게 실패하며 운영 서버에 endpoint를 추가하지 않는다.
+
+CLI VM에는 파일 모듈을 직접 불러올 수 있다고 가정하지 않는다. 호스트가 새 임시 loopback 수신기를 열고, 토큰·Host·Origin·메서드·PNG 헤더/크기·허용 파일명 검사를 거쳐 실행별 staging에만 쓴다. 쓰기와 참조된 방/직원/단계 이미지가 일치해야 완료한다. producer가 끝나면 이 수신기는 닫는다. CLI의 exit 0만으로 성공을 판단하지 않고 구조화된 결과·report·유효 sidecar를 함께 확인한다.
+
+CLI 예: node scripts/run-contact-capture.mjs --root <승인된-linked-worktree> --base http://127.0.0.1:<fixture-port> --fixture <fixture-id> --cli <기존-playwright-cli.js> [--commit <SHA>]. root/base/id/CLI는 명시해야 하며 설치나 다운로드는 하지 않는다. sourceCommit은 호출자가 보고한 값이며 없으면 unknown이다. 실행기는 매번 새 UUID CLI 세션을 만들고 open/snapshot/run-code/close를 같은 세션에만 보낸다. 취소된 signal은 정리 close에 재사용하지 않는다. open 응답 유실도 자기 세션만 정리하고, close 실패는 cleanup:unconfirmed와 자기 세션 ID를 보고한다. 기존 세션·프로세스 목록을 검색/종료하거나 실패를 숨겨 재시도하지 않는다. 세션 ID는 보존된 request의 invocation에도 남긴다.
+
+실패·취소·중복 이름·잘못된 경로·page/context 오류는 부분 PNG와 실패 보고서를 보존한다. 재개는 새 run으로 수행하며 이전 실행을 덮어쓰지 않는다. [최소 HTML fixture](../scripts/fixtures/contact-capture-fixture.mjs)는 이 연결만 검사하는 별도 loopback 표면이며 실제 Office 기하·가구·이미지 품질 기준이 아니다. 이 fixture에서 기존 CLI/실제 Chromium을 거친 PNG 5개와 상세 보고서·sidecar 연결 및 기존 출력 sentinel 보존을 확인했다. 방/직원/단계 조합과 실패·경로·인증·취소·정리 실패는 합성 페이지/실행기로 별도 검사한다. 기존 이력의 12방·50작업/대기 위치·35추가 단계 재현과 현재 제품 시각 수용, 다른 플랫폼·권리·전체 경로 이관은 미완료다.
+
+관련 전체 검사: node --test scripts/contact-capture.test.mjs scripts/capture-staging.test.mjs scripts/artifact-provenance.test.mjs. 테스트의 고의적 예외·실패는 실제 저장장애/실제 CLI 장애와 구분하고 임시 파일을 보존한다.
+
+최소 HTML fixture의 unsafeStation 옵션은 시험용 잘못된 작업점 경로를 공급한다. 정상 경로와 이 음수 경로는 실제 CLI의 성공·부분 기록·실패 후 새 run 복구를 검증하는 용도이며 실제 Office 장애를 재현한 것으로 계산하지 않는다.
