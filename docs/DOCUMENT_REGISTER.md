@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **863개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **867개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 176 |
-| .md | 89 |
+| .json | 177 |
+| .md | 92 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 863 |
+| 전체 | 867 |
 
 ## 전체 파일 목록
 
@@ -72,6 +72,8 @@ node scripts/docs-register.mjs --check
 | [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](<AI직원_로컬LLM_Codex_분담설계_조사.md>) | 연구·제안 | 로컬 직원 상태·기억과 Codex 실행·자원 분담 | 모델 설치·성능 측정·유료 실행 완료 기록이 아님 | [docs/README.md](<README.md>) |
 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) | 연구·제안 | 성격·감정·관계·기억·성장·저장·평가 설계 | 연구 확인·설계 제안·가상 예시를 본문 표기로 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_회사_조직_인물_설정집_v1.0.pdf](<AI직원_회사_조직_인물_설정집_v1.0.pdf>) | 제안 | AI 직원 회사·조직·가상 인물·관계·생활 설정집 v1.0 | 가상 설정 예시. 실제 구현·모델 성능·실행 권한의 근거가 아님 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) |
+| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar 형식과 파일 동일성 검사·첫 반입 | 실행 성공·권리 인증 아님. 전체 이관·자동 기록은 미완료 | [docs/README.md](<README.md>) |
+| [docs/CURRENT_CONTRACT.md](<CURRENT_CONTRACT.md>) | 현재 기준 | 제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응 | main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분 | [docs/README.md](<README.md>) |
 | [docs/DOCS_AUDIT_EVIDENCE.json](<DOCS_AUDIT_EVIDENCE.json>) | 검증 이력 | 기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷 | 자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) |
 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) | 검증 이력·제안 | 기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획 | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/README.md](<README.md>) |
 | [docs/DOCUMENT_REGISTER.md](<DOCUMENT_REGISTER.md>) | 관리 안내 | docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사 | 목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님 | [docs/README.md](<README.md>) |
@@ -82,6 +84,7 @@ node scripts/docs-register.mjs --check
 | [docs/IMPROVEMENT_CHECKLIST.md](<IMPROVEMENT_CHECKLIST.md>) | 제안·관리 안내 | 통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록 | 체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음 | [docs/README.md](<README.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.json](<INTEGRATED_IMPLEMENTATION_REGISTER.json>) | 연구·검증 이력 | 138개 항목의 원문 절/행·코드 출발점·절별 대응·평가 지표 | 절 단위 연결은 자연어 의미의 자동 완전성·현재 기능 실행 검증과 구분 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) | 연구·제안 | 통합 연구서 구현·기반·정책·검증·실험138개 항목과 코드 출발점 | 독립 신규 기능 수·외부 자료 재검증·장기 설계 구현 완료와 구분 | [docs/README.md](<README.md>) |
+| [docs/READING_CURRENT_AND_HISTORY.md](<READING_CURRENT_AND_HISTORY.md>) | 관리 안내 | A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분 | 원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_AI_Agent_Office_Research.md](<YBH_Company_AI_Agent_Office_Research.md>) | 연구 | 보존 원문: 공개 가상 사무실·수집 기술 참고자료 | 2026-10-28 조사 원문. 현재 프로젝트 대응은 웹 조사·통합 로드맵 우선 | [docs/README.md](<README.md>) |
@@ -89,7 +92,7 @@ node scripts/docs-register.mjs --check
 | [docs/YBH_Company_Pre10_Research_2026-10-28.md](<YBH_Company_Pre10_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 초기 기획·조사·레퍼런스의 이력 | 2026-10-20~21 전후 구상. 현재 구현 상태를 재검사한 결과가 아님 | [docs/README.md](<README.md>) |
 | [docs/공간확장_작업분해_공동검토_GitHub_설계제안.md](<공간확장_작업분해_공동검토_GitHub_설계제안.md>) | 제안 | 공간 확장·작업 분해·공동 검토·GitHub 연동 제안 | 후속 첫 구현과 장기 자동화 제안을 분리. 전용 계약 우선 | [docs/README.md](<README.md>) |
 | [docs/공개구현_비교_초기설계_조사.md](<공개구현_비교_초기설계_조사.md>) | 연구·제안 | 공개 구현 비교와 초기 제품·시각 설계 | 조사 당시 설명. 외부 실행·벤치마크 결과와 구분 | [docs/README.md](<README.md>) |
-| [docs/관찰기_확정범위_Claude_휴대폰_로드맵.md](<관찰기_확정범위_Claude_휴대폰_로드맵.md>) | 현재 기준·제안 | 제품 확정 범위와 Claude·휴대폰 후속 로드맵 | 확정 범위가 제품 판단의 기준. 과거 미구현 설명은 최신 코드·전용 문서와 대조 | [docs/README.md](<README.md>) |
+| [docs/관찰기_확정범위_Claude_휴대폰_로드맵.md](<관찰기_확정범위_Claude_휴대폰_로드맵.md>) | 현재 기준·검증 이력·제안 | 현행 계약 진입점과 초기 승인·Claude/휴대폰 제안 보존 | 초기 본문의 미구현·범위 설명은 당시 기록. 현재 계약은 CURRENT_CONTRACT와 코드로 구분 | [docs/README.md](<README.md>) |
 | [docs/구현_검증이력_관찰한계.md](<구현_검증이력_관찰한계.md>) | 검증 이력 | 기능별 구현·회귀 검증·관측 한계의 누적 이력 | 과거 통과 기록은 현재 테스트·운영 상태의 증거가 아님 | [docs/README.md](<README.md>) |
 | [docs/동물직원_미니어처사무실_디자인제안.md](<동물직원_미니어처사무실_디자인제안.md>) | 연구·제안 | 동물 캐릭터·가구·제작 순서의 개선 방향 | 당시 화면 진단이며 현재 DESIGN을 바꾸는 확정안이 아님 | [docs/README.md](<README.md>) |
 | [docs/렌더링_실행관리_협업_구조조사.md](<렌더링_실행관리_협업_구조조사.md>) | 연구·제안 | 렌더러·맵·실행·worktree·협업의 초기 조사 | 제안 타입·일정·성능 예시를 현재 계약으로 사용하지 않음 | [docs/README.md](<README.md>) |
@@ -1200,3 +1203,9 @@ node scripts/docs-register.mjs --check
 | [docs/design/verification-layout/server-mobile.png](<design/verification-layout/server-mobile.png>) | 검증 이력 | server-mobile.png: 구현·회귀 비교 캡처 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) |
 | [docs/design/verification-layout/verification-desktop.png](<design/verification-layout/verification-desktop.png>) | 검증 이력 | verification-desktop.png: 구현·회귀 비교 캡처 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) |
 | [docs/design/verification-layout/verification-mobile.png](<design/verification-layout/verification-mobile.png>) | 검증 이력 | verification-mobile.png: 구현·회귀 비교 캡처 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) |
+
+### docs/provenance
+
+| 파일 | 구분 | 역할 | 적용 한계 | 관련 안내 |
+| --- | --- | --- | --- | --- |
+| [docs/provenance/floor-v4-legacy.json](<provenance/floor-v4-legacy.json>) | 검증 이력 | 기존 floor-v4 후보 파일의 해시·출처 반입 기록 | 과거 실행 정보·권리 미확인. runtimeReady 검증 아님 | [docs/README.md](<README.md>) |

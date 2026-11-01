@@ -9,6 +9,10 @@ const records = new Map();
 function define(file, tags, role, boundary) {
   records.set(`docs/${file}`, { tags, role, boundary });
 }
+define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', 'main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분');
+define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
+define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar 형식과 파일 동일성 검사·첫 반입', '실행 성공·권리 인증 아님. 전체 이관·자동 기록은 미완료');
+define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
 const proposal = '제안';
@@ -29,7 +33,7 @@ define('AI_OFFICE_REFERENCE_CENSUS.json', '연구·검증 이력', '98회 링크
 define('INTEGRATED_IMPLEMENTATION_REGISTER.md', research, '통합 연구서 구현·기반·정책·검증·실험138개 항목과 코드 출발점', '독립 신규 기능 수·외부 자료 재검증·장기 설계 구현 완료와 구분');
 define('INTEGRATED_IMPLEMENTATION_REGISTER.json', '연구·검증 이력', '138개 항목의 원문 절/행·코드 출발점·절별 대응·평가 지표', '절 단위 연결은 자연어 의미의 자동 완전성·현재 기능 실행 검증과 구분');
 define('REMOTE_ACCESS.md', '현재 기준', '개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차', '로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인');
-define('관찰기_확정범위_Claude_휴대폰_로드맵.md', '현재 기준·제안', '제품 확정 범위와 Claude·휴대폰 후속 로드맵', '확정 범위가 제품 판단의 기준. 과거 미구현 설명은 최신 코드·전용 문서와 대조');
+define('관찰기_확정범위_Claude_휴대폰_로드맵.md', '현재 기준·검증 이력·제안', '현행 계약 진입점과 초기 승인·Claude/휴대폰 제안 보존', '초기 본문의 미구현·범위 설명은 당시 기록. 현재 계약은 CURRENT_CONTRACT와 코드로 구분');
 define('아이소메트릭_화면_공간_행동_기준.md', '현재 기준·연구·제안', '화면·방·활동 표현 원칙과 시각 레퍼런스', '후속 배치·접점 문서가 세부 좌표와 가림을 대체할 수 있음');
 define('구현_검증이력_관찰한계.md', history, '기능별 구현·회귀 검증·관측 한계의 누적 이력', '과거 통과 기록은 현재 테스트·운영 상태의 증거가 아님');
 define('이벤트_복구_실행관리_설계제안.md', research, '이벤트·복구·실행 관리의 초기 설계', '전체 Task/Run/Approval/Scheduler가 현재 구현됐다는 뜻이 아님');
