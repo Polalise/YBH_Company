@@ -11,6 +11,7 @@ function define(file, tags, role, boundary) {
 }
 define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 허용5문서 제목·분류의 로컬 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');
+define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U017 비모달 탐색 도움과 기존 프로젝트/세션 검색 제어 초점 이동', '자동 선택·실행·전체 팔레트 아님. 실제 IME·NVDA·기기·전체 U017 미완료');
 define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동', '지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료');
 define('design/SESSION_TASK_LINKS.md', '현재 기준·검증 안내', 'U015 선택 세션의 명시적 수동 담당 카드와 버전 확인 이동', '실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료');
 define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 선택 세션 파일 대상의 식별/구간 미확인 설명', '실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료');
