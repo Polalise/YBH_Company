@@ -16,7 +16,7 @@ health는 schema=ybh-observer-health/v1, scope=bounded-observation-metadata 및 
 
 원래 health 객체는 복사하지 않고 [건강도 생성기](../../shared/observer-health.mjs)로 다시 구성한다. 상태·카운터는 snapshot의 제한된 원본 메타데이터에서 계산한다. 입력 health의 임의 state·records 등 수치를 신뢰하지 않는다. local의 issues는 입력 앞 16개만 정해진 코드로 필터링하고 출력은 최대 7개, hooks 최대 2개, catalog 최대 1개, limitations는 고정 4개다. 날짜는 해당 생성기의 UTC 형식·길이 검사를 거친다. 카운터는 0 이상의 안전한 정수 또는 null이며 모르는 값을 0으로 바꾸지 않는다.
 
-local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseErrors/unsupported와 lastPollAttemptAt/lastPollCompletedAt/lastSuccessfulCheckAt/lastEventObservedAt 및 선택 lastCompletedPollParseErrors/lastCompletedPollUnsupported/lastCompletedPollDurationMs만 공개한다. 완료 poll 증가분은 완료 UTC 시각과 누적 카운터가 함께 유효하고 증가분이 누적 값 이하인 안전한 정수인 경우만 공개하며, 잘못된 값은 null·구형 부재는 부재로 유지한다. hooks는 state/issues/accepted/rejected/pending/lastPollAttemptAt, catalog는 state/issues/sessions/lastSuccessfulCheckAt만 공개한다. raw 오류·prompt·설정·인증값·임의 필드 및 임의 권한은 전달하지 않는다. 시도·완료·마지막 로컬 성공·사건 수신 의미는 [건강도 계약](OBSERVER_HEALTH.md)을 유지한다.
+local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseErrors/unsupported와 lastPollAttemptAt/lastPollCompletedAt/lastSuccessfulCheckAt/lastEventObservedAt/lastLiveEventObservedAt 및 선택 lastCompletedPollParseErrors/lastCompletedPollUnsupported/lastCompletedPollDurationMs만 공개한다. 완료 poll 증가분은 완료 UTC 시각과 누적 카운터가 함께 유효하고 증가분이 누적 값 이하인 안전한 정수인 경우만 공개하며, 잘못된 값은 null·구형 부재는 부재로 유지한다. hooks는 state/issues/accepted/rejected/pending/lastPollAttemptAt, catalog는 state/issues/sessions/lastSuccessfulCheckAt만 공개한다. raw 오류·prompt·설정·인증값·임의 필드 및 임의 권한은 전달하지 않는다. 시도·완료·마지막 로컬 성공·사건 수신 의미는 [건강도 계약](OBSERVER_HEALTH.md)을 유지한다.
 
 ## 표면별 행렬
 
@@ -36,3 +36,5 @@ local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseEr
 이 후속은 U001 신규 필드와 U004 건강도의 직렬화 경계다. 기존 snapshot의 다른 모든 필드를 새 allowlist로 바꾸거나 전체 비밀 탐지를 보장하지 않는다. 기존 자유 텍스트 마스킹, History·인계의 정제는 해당 기존 계약의 범위이며 이번 canary 성공을 전체 데이터 무누출 인증으로 확대하지 않는다. 실제 기기·공급자 Hook 런타임·운영 인증/터널 설정은 미검증이다. Work 정리를 전체 데이터 삭제 완료로 표현하지 않는다. U010 전체 완료는 후속 독립 검토와 통합 평가가 필요하다.
 
 U004 선택 `lastCompletedPollDurationMs`는 유효한 완료 시각과 함께 0 이상의 안전한 정수 또는 null만 재구성한다. 원본 단조시계 값·시작 시각·설정·오류를 복사하지 않는다. 부재는 측정 없음이며 0으로 채우지 않는다. 이는 처리 구간 소요로서 사건 수신 지연·벽시계 차·건강함 인증이 아니다.
+
+U004 선택 `local.lastLiveEventObservedAt`는 health 입력값을 전달하지 않고 선택된 codex/claude 소유 세션과 같은 project/source를 가진 명시적 historical:false 사건에서만 재계산한다. 안전한 양수 seq와 유효 lastSeq 범위·UTC 수신 시각을 검사하고 저장 순서 중복/수신 시각 역전은 미확인으로 둔다. raw 사건 본문·경로·발생 시각은 공개 진단에 복사하지 않는다. Hook/Work/복원/플래그 부재는 새 수신 근거로 삼지 않는다. 기존 lastEventObservedAt·상태·카운터의 의미는 바꾸지 않는다.
