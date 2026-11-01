@@ -24,7 +24,7 @@ define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본�
 define('provenance/floor-v4-reviews-legacy.json', '검증 이력', '기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록', '과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님');
 define('provenance/floor-v4-reviews-import-audit.json', '검증 이력', '리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계', '89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
-define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 같은 공급자/프로젝트의 기록상 직접 부모·자식 조회와 선택', '모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료');
+define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록', '모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
 define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
