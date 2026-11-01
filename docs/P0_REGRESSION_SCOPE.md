@@ -65,3 +65,9 @@
 실행 계획은 17개 순차 단계이며 baseline-only는 13개다. 새 runtime legacy 무결성과 capture/contact/icon MJS 묶음을 포함한다. 그 묶음의 파일 동시성은 1, 일반 TypeScript는 2, 선택 종료/복구 fixture는 1이다. 설치·운영 서버·외부 모델 호출은 없다. 최종 합성 SHA를 커밋한 뒤 새 고유 보고서에서 전체 계획을 실행하며, 그 결과를 이전 SHA의 결과와 혼용하지 않는다.
 
 별도 U011 실험은 cd3aada에서 고정 시계의 12방 정적 두 컨텍스트 일치, 모바일 에뮬레이션·5개 동작 표본, 306초의 지속 활동/자연 stale 탐색까지다. 이들은 ignored output에 보존된 이전 실험이고 이번 실행기의 browser:not-run을 passed로 바꾸지 않는다. 사용자 golden 승인·모든 조합·실기기·8/24시간 수용·전체 브라우저/GPU 메모리·실제 장애 수용은 미완료다. 이번 합성/실행은 #167 gate 재정의나 이슈 범위 분리 결정이 아니므로 U009:not-evaluated와 Draft를 유지한다.
+
+## main a5631d4 provenance synchronization
+
+The candidate merges main a5631d4 with PR #167 head 986a73a, retaining all original records/reports and the byte-identical mobile sidecar. Root/full-v3/floor review imports and unresolved-reference classification from main are preserved alongside U009 recovery fixtures. The document register is regenerated from the union of classifications. A new provenance-sync inventory snapshot recognizes six valid sidecars and zero uncovered present occurrences within the five selected manifests; unresolved89, native origin, rights and execution evidence remain unproven. Earlier inventory snapshots are preserved as history.
+
+The current plan has 20 sequential stages (16 baseline-only), adding explicit root/full/review integrity checks. Capture MJS concurrency remains1, selected recovery fixtures1 and other TypeScript files2. The final committed SHA must run the whole plan, TypeScript and build before remote fast-forward. Previous SHA results are separate. U009:not-evaluated, browser:not-run and all remaining actual storage failure/long-duration/physical-device/golden/full-combination gates remain unchanged; #167 stays Draft.

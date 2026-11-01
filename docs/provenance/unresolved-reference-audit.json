@@ -1,0 +1,2072 @@
+{
+  "schema": "ybh-unresolved-reference-audit/v1",
+  "base": "1a4304840a026b5ff6645088f4a646c7a3226ccc",
+  "scope": "Five selected manifests, Git-tracked file basenames and bounded existing tracked text mentions only; no user directories, attachments, external caches or services",
+  "manifests": [
+    {
+      "path": "assets/design-source/manifest.json",
+      "sha256": "ea60c1bf2692844fc117f2b245a48ed7b763a99eb1f4f7e37fd2e77eff2c5959"
+    },
+    {
+      "path": "assets/design-source/full-v3/manifest.json",
+      "sha256": "01847aee38d20d0828429d646c4bf8b7fd8ff56ba65e71568bca51d86764cea9"
+    },
+    {
+      "path": "assets/design-source/mobile-v1/manifest.json",
+      "sha256": "a90a43e31b2e027a5394140f0687b3847cbe7ad6275fb0b8c96a352ae473f83e"
+    },
+    {
+      "path": "assets/design-source/runtime-v1/manifest.json",
+      "sha256": "d1068ce8a704997c03697d0feccf3d837b2120ff4051d57209abb75d26b33c6d"
+    },
+    {
+      "path": "assets/design-source/floor-v4/manifest.json",
+      "sha256": "00bb1d78d9de4758d58781a118ac2a03a3f77fef4c518595b5f97d962a21f3d5"
+    }
+  ],
+  "summary": {
+    "references": 89,
+    "uniqueBasenames": 89,
+    "duplicateBasenames": 0,
+    "types": {
+      "sourceFile": 60,
+      "native": 28,
+      "proof": 1
+    },
+    "missingTrackedNativeBasenames": 88,
+    "preservedDeclaredSourceHashChecks": 88,
+    "existingExcludedRootProof": 1,
+    "ingestionUnresolvedStill": 89,
+    "trackedFiles": 3502,
+    "textFilesSearched": 1213,
+    "textFilesSkipped": 0
+  },
+  "rows": [
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/0/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-441f55f8-b54d-4e86-a743-2e46aa804acc.png",
+      "declaredSha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "relatedSource": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+        "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/1/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-235066a9-63e0-468a-ac6b-6ceade7bae39.png",
+      "declaredSha256": "9fd0afab2601044fdc592fb041d211cc916227a5196e6712c6127138b36e1528",
+      "relatedSource": "assets/design-source/characters/rabbit/idle-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/idle-sw-v1.png",
+        "sha256": "9fd0afab2601044fdc592fb041d211cc916227a5196e6712c6127138b36e1528",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/2/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-8f065602-bfd1-4da4-b11c-a4efe858c9c9.png",
+      "declaredSha256": "561fc8ef5f50ee8ce6b9c1d4af53aefe0f3c2f5ffdbe97d60b5789c23df025f6",
+      "relatedSource": "assets/design-source/characters/rabbit/idle-ne-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/idle-ne-v1.png",
+        "sha256": "561fc8ef5f50ee8ce6b9c1d4af53aefe0f3c2f5ffdbe97d60b5789c23df025f6",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/3/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-4b6db44d-d738-474e-b7e4-12656e362ae7.png",
+      "declaredSha256": "550de41cfe4156091a23f22c8f03253558c1e97075b501c9a50ad6b6808014b3",
+      "relatedSource": "assets/design-source/characters/rabbit/idle-nw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/idle-nw-v1.png",
+        "sha256": "550de41cfe4156091a23f22c8f03253558c1e97075b501c9a50ad6b6808014b3",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/4/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-2fa224d5-efed-4271-ada8-41658dd92310.png",
+      "declaredSha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af",
+      "relatedSource": "assets/design-source/characters/bear/idle-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/idle-se-v1.png",
+        "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/5/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-80781d15-5e48-4683-b0b4-96d359bd058d.png",
+      "declaredSha256": "9c9ddd4dfa43c5ef74d13513ca59f30620636b9dd4e19a00fee94fba6844d5ca",
+      "relatedSource": "assets/design-source/characters/bear/idle-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/idle-sw-v1.png",
+        "sha256": "9c9ddd4dfa43c5ef74d13513ca59f30620636b9dd4e19a00fee94fba6844d5ca",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/6/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-bc4a1ee4-16b5-468d-83a0-c2c070d09b92.png",
+      "declaredSha256": "3d48ea7ee695c72c2e0728c566158bb73c5fbb95c2b25bd171534573ca92e666",
+      "relatedSource": "assets/design-source/characters/bear/idle-ne-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/idle-ne-v1.png",
+        "sha256": "3d48ea7ee695c72c2e0728c566158bb73c5fbb95c2b25bd171534573ca92e666",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/7/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-a8567c7f-9b39-4883-b54a-a70e47c12a86.png",
+      "declaredSha256": "b1b2e99aa18e943ae29e1e9ca6478e067386f24119a768f80577738d006a1bd9",
+      "relatedSource": "assets/design-source/characters/bear/idle-nw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/idle-nw-v1.png",
+        "sha256": "b1b2e99aa18e943ae29e1e9ca6478e067386f24119a768f80577738d006a1bd9",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/8/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-0d7a9a0d-6217-4ba2-a467-4555ba33ca19.png",
+      "declaredSha256": "bf8334bede6ce8916868e5e05444d427621f40e01168d3da2aebf429bd8dcadd",
+      "relatedSource": "assets/design-source/characters/rabbit/wait-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/wait-se-v1.png",
+        "sha256": "bf8334bede6ce8916868e5e05444d427621f40e01168d3da2aebf429bd8dcadd",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/9/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-cb98692e-1c77-4bd6-a4f7-9cbc0e147d99.png",
+      "declaredSha256": "65310020d90b5bbce0f614a459be96a84fcfe494dd91b3725c96d1be3324f406",
+      "relatedSource": "assets/design-source/characters/rabbit/wait-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/wait-sw-v1.png",
+        "sha256": "65310020d90b5bbce0f614a459be96a84fcfe494dd91b3725c96d1be3324f406",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/10/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-20652205-10ae-423d-a169-b24c51a23276.png",
+      "declaredSha256": "6b65bf48986c710203edf997503fed10bff993eb3d873286536ca5fce2527ba6",
+      "relatedSource": "assets/design-source/characters/rabbit/wait-ne-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/wait-ne-v1.png",
+        "sha256": "6b65bf48986c710203edf997503fed10bff993eb3d873286536ca5fce2527ba6",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/11/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-eb810866-9b98-4d2d-8220-42f63f9096cc.png",
+      "declaredSha256": "1fdfb186168a8de8b7c5a20ab787733ac7f12ebd0d18ea1759058b4fd70fab37",
+      "relatedSource": "assets/design-source/characters/rabbit/wait-nw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/wait-nw-v1.png",
+        "sha256": "1fdfb186168a8de8b7c5a20ab787733ac7f12ebd0d18ea1759058b4fd70fab37",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/12/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-8d0eb55a-3fc9-458c-ab03-3bab4ccf14af.png",
+      "declaredSha256": "81a54e0ea8e67ddeb8bd83ae13577dfbe03ac16df7b4d60f60fd6c8488e236f2",
+      "relatedSource": "assets/design-source/characters/bear/wait-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/wait-se-v1.png",
+        "sha256": "81a54e0ea8e67ddeb8bd83ae13577dfbe03ac16df7b4d60f60fd6c8488e236f2",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/13/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-39e4d6a5-0bf1-4ff9-b013-942044e2ceb1.png",
+      "declaredSha256": "f3befa63108b34495ae098a6b4e0cb5c4e250de1085b0adfeda5085439a6dfe9",
+      "relatedSource": "assets/design-source/characters/bear/wait-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/wait-sw-v1.png",
+        "sha256": "f3befa63108b34495ae098a6b4e0cb5c4e250de1085b0adfeda5085439a6dfe9",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/14/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-2c2714c3-a6e2-4f50-90eb-fa74e41dfdcd.png",
+      "declaredSha256": "fb4d0cede7d43d189bd9b6e61b19313e227794a8ab355916c87c6fc2e432dad5",
+      "relatedSource": "assets/design-source/characters/bear/wait-ne-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/wait-ne-v1.png",
+        "sha256": "fb4d0cede7d43d189bd9b6e61b19313e227794a8ab355916c87c6fc2e432dad5",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/15/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-69f2c25a-b50d-4318-b97b-5046f25ca0e3.png",
+      "declaredSha256": "471e9a3415f81fa4e1d545c0432b94eb063bb30ceb3242681662b33e3b8615c0",
+      "relatedSource": "assets/design-source/characters/bear/wait-nw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/wait-nw-v1.png",
+        "sha256": "471e9a3415f81fa4e1d545c0432b94eb063bb30ceb3242681662b33e3b8615c0",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/16/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-a6127008-bd28-4cb7-b12a-c2ae0fa645d1.png",
+      "declaredSha256": "3d685e0091aff7cc8a433f16d336ebd04c8ca6d9121bd3294d5e035eaeddee6d",
+      "relatedSource": "assets/design-source/characters/rabbit/read-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/read-se-v1.png",
+        "sha256": "3d685e0091aff7cc8a433f16d336ebd04c8ca6d9121bd3294d5e035eaeddee6d",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/17/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-6f314dd2-0239-4e54-9e80-d2b4d4a68e87.png",
+      "declaredSha256": "df89120a5ae60d48c0d058e5a77c8d16df7f7205958477bbb2a52c1baa9cc971",
+      "relatedSource": "assets/design-source/characters/rabbit/read-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/read-sw-v1.png",
+        "sha256": "df89120a5ae60d48c0d058e5a77c8d16df7f7205958477bbb2a52c1baa9cc971",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/18/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-a6d3cee6-e7cd-4302-8815-528ea4b336ad.png",
+      "declaredSha256": "857223adcf1c15a8485971d37324c451e4efec6dd055f214c591d69f0d4a50e1",
+      "relatedSource": "assets/design-source/characters/rabbit/type-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/type-se-v1.png",
+        "sha256": "857223adcf1c15a8485971d37324c451e4efec6dd055f214c591d69f0d4a50e1",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/19/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-01adf732-6f45-492a-9d75-71f1a26a1dd3.png",
+      "declaredSha256": "52a56834e750f6f94083340bb5beb3774d0c9b3b56254a90f940bf7f96a6e5a3",
+      "relatedSource": "assets/design-source/characters/rabbit/type-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/type-sw-v1.png",
+        "sha256": "52a56834e750f6f94083340bb5beb3774d0c9b3b56254a90f940bf7f96a6e5a3",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/20/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-5b4bb5be-7730-4e97-bfde-e0bb6d3642ee.png",
+      "declaredSha256": "68b7aa34838c4a46be623cde62e53c71c2aeb5ef33ad854d28dd689e628ce33a",
+      "relatedSource": "assets/design-source/characters/bear/read-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/read-se-v1.png",
+        "sha256": "68b7aa34838c4a46be623cde62e53c71c2aeb5ef33ad854d28dd689e628ce33a",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/21/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-4f7fdaba-8156-431d-a4a5-a56d1d4e77fa.png",
+      "declaredSha256": "363841be45513a8be9a4a4ceb3e99689f049cb506e4e2c85ee4b30c35ac2e647",
+      "relatedSource": "assets/design-source/characters/bear/read-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/read-sw-v1.png",
+        "sha256": "363841be45513a8be9a4a4ceb3e99689f049cb506e4e2c85ee4b30c35ac2e647",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/22/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-ce6a68a5-df38-4557-b32d-14dae4f5c6d7.png",
+      "declaredSha256": "172f01a5edee451fd09b38d9e3674ac7eab73ac8c928a3d4241c0841a5122af1",
+      "relatedSource": "assets/design-source/characters/bear/type-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/type-se-v1.png",
+        "sha256": "172f01a5edee451fd09b38d9e3674ac7eab73ac8c928a3d4241c0841a5122af1",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/23/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-b0d4ab25-7f90-4b42-ae6b-4b577ba76029.png",
+      "declaredSha256": "36189c026135e4dc32775a66a14876a6f6f43482ca605e2b28ec15de6f5583ac",
+      "relatedSource": "assets/design-source/characters/bear/type-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/type-sw-v1.png",
+        "sha256": "36189c026135e4dc32775a66a14876a6f6f43482ca605e2b28ec15de6f5583ac",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/24/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-7d3f6c0e-13ee-4065-8f4e-055415136588.png",
+      "declaredSha256": "a2a0cc6da213e7d106be6b84c03edcef1448538286085b371aae9d893a86bd7f",
+      "relatedSource": "assets/design-source/characters/rabbit/reach-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/reach-se-v1.png",
+        "sha256": "a2a0cc6da213e7d106be6b84c03edcef1448538286085b371aae9d893a86bd7f",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/25/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-19c7b2af-2ad7-41b7-a4c2-34672a65fed0.png",
+      "declaredSha256": "3c78329be3946d36b587aa8f2f99b767f1150b1f7fc3eb68cf04df19339425e1",
+      "relatedSource": "assets/design-source/characters/rabbit/reach-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/reach-sw-v1.png",
+        "sha256": "3c78329be3946d36b587aa8f2f99b767f1150b1f7fc3eb68cf04df19339425e1",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/26/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-9f62b4aa-1fd5-4cd9-aad9-682344d63bb6.png",
+      "declaredSha256": "f59ae033ed1a430e019bc0a73f7723275f723b92051392703b5fc8d4720249cb",
+      "relatedSource": "assets/design-source/characters/rabbit/note-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/note-se-v1.png",
+        "sha256": "f59ae033ed1a430e019bc0a73f7723275f723b92051392703b5fc8d4720249cb",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/27/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-e3cc0bf2-1c1a-42a6-ae86-4498f93b7d01.png",
+      "declaredSha256": "abdc1d2cf4de00de35628b976b39bee7381ad43802facc76dd9a48b6cd29b248",
+      "relatedSource": "assets/design-source/characters/rabbit/note-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/note-sw-v1.png",
+        "sha256": "abdc1d2cf4de00de35628b976b39bee7381ad43802facc76dd9a48b6cd29b248",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/28/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-85d95717-215a-4b83-9a61-d033ae201c83.png",
+      "declaredSha256": "0d5925ff709667be92acdb4e6e2c758f746fc4e5b6a66304d8e21b396aca8f6a",
+      "relatedSource": "assets/design-source/characters/rabbit/input-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/input-se-v1.png",
+        "sha256": "0d5925ff709667be92acdb4e6e2c758f746fc4e5b6a66304d8e21b396aca8f6a",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/29/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-0202839b-3ae7-4661-9c0a-d0938180ced9.png",
+      "declaredSha256": "80c8fd8375b7ef1d6068ba9d529586968dca3a7b824db3b242171258089b1d69",
+      "relatedSource": "assets/design-source/characters/rabbit/input-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/rabbit/input-sw-v1.png",
+        "sha256": "80c8fd8375b7ef1d6068ba9d529586968dca3a7b824db3b242171258089b1d69",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/30/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-bed7e58a-6e8f-46cb-8991-a138cc714111.png",
+      "declaredSha256": "8ec1f4fec4b48baacd4a0b4529212e49f1310fa025e3895b1bea9feef16fe0d7",
+      "relatedSource": "assets/design-source/characters/bear/reach-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/reach-se-v1.png",
+        "sha256": "8ec1f4fec4b48baacd4a0b4529212e49f1310fa025e3895b1bea9feef16fe0d7",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/31/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-b71719e9-3cdc-4870-9ecd-1ac804a6dbb5.png",
+      "declaredSha256": "d254f68143e1fee150a0832ec98ef584908ef4e056fdd51ad2c582cce2913109",
+      "relatedSource": "assets/design-source/characters/bear/reach-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/reach-sw-v1.png",
+        "sha256": "d254f68143e1fee150a0832ec98ef584908ef4e056fdd51ad2c582cce2913109",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/32/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-d6e8ab1d-f60c-460c-aba1-973f736bacf8.png",
+      "declaredSha256": "39dcd11108f5f838b2701c7ba8bc02a7c90862ab2faf142883aae3429d5e7e61",
+      "relatedSource": "assets/design-source/characters/bear/note-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/note-se-v1.png",
+        "sha256": "39dcd11108f5f838b2701c7ba8bc02a7c90862ab2faf142883aae3429d5e7e61",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/33/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-3d0e69ca-7aa0-42d3-bd91-1002a8c71f9f.png",
+      "declaredSha256": "c7243975f6a3384a82d685e39198e6eb1e2e1170d9a1ed92b6bdef32c6e9f3cd",
+      "relatedSource": "assets/design-source/characters/bear/note-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/note-sw-v1.png",
+        "sha256": "c7243975f6a3384a82d685e39198e6eb1e2e1170d9a1ed92b6bdef32c6e9f3cd",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/34/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-f4d9aaaf-6ede-4cfa-9965-d62a2bb30ea5.png",
+      "declaredSha256": "1237259a828aedc439be8fc71b59dc6b2e9700570f739ca7b1edcc4ac8876268",
+      "relatedSource": "assets/design-source/characters/bear/input-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/input-se-v1.png",
+        "sha256": "1237259a828aedc439be8fc71b59dc6b2e9700570f739ca7b1edcc4ac8876268",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/35/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-106e1c98-68f2-47c0-a94b-3dda572e073e.png",
+      "declaredSha256": "7ec639fab4b10f9240d35fe43c13b5c743c1bd0b3b855550a54a4b8d18691202",
+      "relatedSource": "assets/design-source/characters/bear/input-sw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/characters/bear/input-sw-v1.png",
+        "sha256": "7ec639fab4b10f9240d35fe43c13b5c743c1bd0b3b855550a54a4b8d18691202",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/36/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-4a362a42-4f86-449f-ba0a-fd34bc08f548.png",
+      "declaredSha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22",
+      "relatedSource": "assets/design-source/furniture/reading-desk-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/reading-desk-v1.png",
+        "sha256": "25bb98b3b1d5e95e085eb211bc713e4d49e876cd5a2920db68aaafc99f2bef22",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/37/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-7d04715b-96dc-4728-b9ce-cadae2b613ab.png",
+      "declaredSha256": "ca44447e079936c4051afceb55b17e34b77e3c700fe61e43fef5fa3b4a19bf3f",
+      "relatedSource": "assets/design-source/furniture/developer-desk-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/developer-desk-v1.png",
+        "sha256": "ca44447e079936c4051afceb55b17e34b77e3c700fe61e43fef5fa3b4a19bf3f",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/38/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-9bd4f362-6ca3-41c9-b2ee-7e60496a9f21.png",
+      "declaredSha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946",
+      "relatedSource": "assets/design-source/furniture/reading-chair-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/reading-chair-se-v1.png",
+        "sha256": "dccfdc9e019d7a83258dc386ad7c547fc3d65b1008d496240b50f2400d371946",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/39/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-5a6dc654-8c32-464f-a1c5-e034c3e92bff.png",
+      "declaredSha256": "9c84b6c041e8804c459d4eab4dc7b9908399359c13f4fac431e84417dece85a1",
+      "relatedSource": "assets/design-source/furniture/reading-chair-nw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/reading-chair-nw-v1.png",
+        "sha256": "9c84b6c041e8804c459d4eab4dc7b9908399359c13f4fac431e84417dece85a1",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/40/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-c43b27e8-7fba-49de-a70a-9dab56392755.png",
+      "declaredSha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf",
+      "relatedSource": "assets/design-source/furniture/task-chair-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/task-chair-se-v1.png",
+        "sha256": "922e444c446ed1fbff4eca362beb51fd72495fd1857f39fe459f1696672263bf",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/41/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-3f7207b1-ef00-4d5a-9ed7-ecda45a314fb.png",
+      "declaredSha256": "5db64df7c7b20358d58ba1ac38efd6695d61075c425207b540f26590b9be4805",
+      "relatedSource": "assets/design-source/furniture/task-chair-nw-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/task-chair-nw-v1.png",
+        "sha256": "5db64df7c7b20358d58ba1ac38efd6695d61075c425207b540f26590b9be4805",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/42/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-0ae2f93f-ba2d-465f-ba76-395f9a4bf7bd.png",
+      "declaredSha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843",
+      "relatedSource": "assets/design-source/furniture/low-bookcase-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/low-bookcase-v1.png",
+        "sha256": "45e873c12267a7f83f5778acf8532d7b429f56670e329c1a5bdc0c5d8dc85843",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/43/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-e46599aa-b8f4-4888-81ce-ac8c1e4bc992.png",
+      "declaredSha256": "6d34e9995ee026b81f73fdbdd53f6896a6fcc9337a89f73953ef8eb7f97310b2",
+      "relatedSource": "assets/design-source/furniture/low-cabinet-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/low-cabinet-v1.png",
+        "sha256": "6d34e9995ee026b81f73fdbdd53f6896a6fcc9337a89f73953ef8eb7f97310b2",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/44/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-108e0b37-de36-4826-8ada-023a320ccf43.png",
+      "declaredSha256": "2bae09eb76a80bc987dfa523ebc8b4f6b966019bbe7bcd76f4b4e0a18ff3af0b",
+      "relatedSource": "assets/design-source/furniture/monitor-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/monitor-v1.png",
+        "sha256": "2bae09eb76a80bc987dfa523ebc8b4f6b966019bbe7bcd76f4b4e0a18ff3af0b",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/45/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-1c8c03e3-1e3e-42ad-8f1d-898d61d92d8f.png",
+      "declaredSha256": "805aba022b9c5aa0d7fe73e15f80f4f2c10553762da015a6045dcad35d44e652",
+      "relatedSource": "assets/design-source/furniture/keyboard-mouse-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/keyboard-mouse-v1.png",
+        "sha256": "805aba022b9c5aa0d7fe73e15f80f4f2c10553762da015a6045dcad35d44e652",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/46/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-02d89bfc-7a92-4fb3-a9af-0ec4d9024281.png",
+      "declaredSha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55",
+      "relatedSource": "assets/design-source/furniture/desk-lamp-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/desk-lamp-v1.png",
+        "sha256": "49ba081a34047464f31f8d247715a184b0be6bbccad05badcac062bbff1a2b55",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/47/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-28cef0cb-6a95-4ef7-8064-9615e58abc4d.png",
+      "declaredSha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a",
+      "relatedSource": "assets/design-source/furniture/plant-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/plant-v1.png",
+        "sha256": "9c06f161bf6d1eb40811cbe2dbd275907ffa07108a2b48c1d98720511c0d741a",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/48/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-cba20cc0-8340-4e80-9aa1-95f39a84de67.png",
+      "declaredSha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+      "relatedSource": "assets/design-source/furniture/open-book-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/open-book-v1.png",
+        "sha256": "81ce1adbb0b13c8609fe10803582384ec451efe3655eb8fd10c4859aba0983eb",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/49/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-c9ac26cb-2be3-4f88-ba0d-58f2c8242218.png",
+      "declaredSha256": "736be4570188569f957676ae21d53d5b0e79ba66685415f2c31fca401d728ad3",
+      "relatedSource": "assets/design-source/furniture/book-stack-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/book-stack-v1.png",
+        "sha256": "736be4570188569f957676ae21d53d5b0e79ba66685415f2c31fca401d728ad3",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/50/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-8b3feb7d-be56-47d7-a901-5bcc909c397f.png",
+      "declaredSha256": "323eb28e3604c2378aab443a13543e0d0f51d34e9bd485bfb19e4c0775cf1ded",
+      "relatedSource": "assets/design-source/furniture/file-folder-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/file-folder-v1.png",
+        "sha256": "323eb28e3604c2378aab443a13543e0d0f51d34e9bd485bfb19e4c0775cf1ded",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/51/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-c753f91f-c17b-4dfc-82ee-8b365be56006.png",
+      "declaredSha256": "ca760ab5e95edefe2109554487d59f2d707edcb2cba39829a9a9af1965e2d058",
+      "relatedSource": "assets/design-source/furniture/ivory-rug-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/furniture/ivory-rug-v1.png",
+        "sha256": "ca760ab5e95edefe2109554487d59f2d707edcb2cba39829a9a9af1965e2d058",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/52/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-0c22032b-a258-4c94-88b6-9d467e144a4f.png",
+      "declaredSha256": "b34b23cb5ae69b9643e8c817af03e19b00d4c174c48e593301771e8cf1a48eac",
+      "relatedSource": "assets/design-source/architecture/oak-floor-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/architecture/oak-floor-v1.png",
+        "sha256": "b34b23cb5ae69b9643e8c817af03e19b00d4c174c48e593301771e8cf1a48eac",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/53/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-54d86f7d-3563-404b-9c58-ad95decfa31a.png",
+      "declaredSha256": "092c8985abb965ced3687e1b50c14953d4a5abbbf0e86617cf104e01cfd6b3c4",
+      "relatedSource": "assets/design-source/architecture/cream-wall-left-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/architecture/cream-wall-left-v1.png",
+        "sha256": "092c8985abb965ced3687e1b50c14953d4a5abbbf0e86617cf104e01cfd6b3c4",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/54/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-a9f3a0e6-b767-4187-9e27-2ff7f71e04a9.png",
+      "declaredSha256": "4abdbf11739958fe4f1f6cfb3552735a49467a2076e6aeba08bd4fb327433177",
+      "relatedSource": "assets/design-source/architecture/cream-wall-right-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/architecture/cream-wall-right-v1.png",
+        "sha256": "4abdbf11739958fe4f1f6cfb3552735a49467a2076e6aeba08bd4fb327433177",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/55/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-cfccc172-b5f8-4537-a673-89b8a2d63770.png",
+      "declaredSha256": "73fdc47f4f6448c6603b96979cdb60c22ec1701566c63a87f6833aca851f6d53",
+      "relatedSource": "assets/design-source/architecture/oak-doorframe-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/architecture/oak-doorframe-v1.png",
+        "sha256": "73fdc47f4f6448c6603b96979cdb60c22ec1701566c63a87f6833aca851f6d53",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/56/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-3a2f3cf1-27e7-4ce1-9cda-5a555ea43e2f.png",
+      "declaredSha256": "4cc262132fe7b45ed1939ef8d828abeb0af359825be8b4abcee805004d3ef4da",
+      "relatedSource": "assets/design-source/architecture/cream-wall-left-v2.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/architecture/cream-wall-left-v2.png",
+        "sha256": "4cc262132fe7b45ed1939ef8d828abeb0af359825be8b4abcee805004d3ef4da",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/manifest.json",
+      "pointer": "/artifacts/57/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-3bb6b7f9-80fa-48a7-a2f3-32c1585c0b32.png",
+      "declaredSha256": "8a34b5766fac3eed1c1b09a6a535864e5f8e3e835da3828c80944c61ed9e1f25",
+      "relatedSource": "assets/design-source/architecture/cream-wall-right-v2.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/architecture/cream-wall-right-v2.png",
+        "sha256": "8a34b5766fac3eed1c1b09a6a535864e5f8e3e835da3828c80944c61ed9e1f25",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/0/native",
+      "type": "native",
+      "value": "exec-5913a7a4-a9df-46fd-bbaa-ad9c640c90d5.png",
+      "declaredSha256": "6165125d739c2ba5168d2a2680275eda1a5ba62043d4ba1965514065b616050c",
+      "relatedSource": "assets/design-source/full-v3/characters/bear/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/bear/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/bear/source.png",
+        "sha256": "6165125d739c2ba5168d2a2680275eda1a5ba62043d4ba1965514065b616050c",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/1/native",
+      "type": "native",
+      "value": "exec-e4dbe73e-ef23-44e6-a682-937dfaf270d4.png",
+      "declaredSha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c",
+      "relatedSource": "assets/design-source/full-v3/characters/cat/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/cat/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/cat/source.png",
+        "sha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/2/native",
+      "type": "native",
+      "value": "exec-91589d4e-e2cf-44af-aa57-aac746700a78.png",
+      "declaredSha256": "1448af078553edccbc6bb44ac16ac83568ad77374d7ed6c28114277000e3f747",
+      "relatedSource": "assets/design-source/full-v3/characters/deer/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/deer/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/deer/source.png",
+        "sha256": "1448af078553edccbc6bb44ac16ac83568ad77374d7ed6c28114277000e3f747",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/3/native",
+      "type": "native",
+      "value": "exec-c59fe385-d082-4918-9ce4-13df99366a4b.png",
+      "declaredSha256": "b0adfc23ac766ce826d5ffd8702df12d9a19392d1e07410631042a031745de13",
+      "relatedSource": "assets/design-source/full-v3/characters/dog/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/dog/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/dog/source.png",
+        "sha256": "b0adfc23ac766ce826d5ffd8702df12d9a19392d1e07410631042a031745de13",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/4/native",
+      "type": "native",
+      "value": "exec-89153594-6ab6-49c5-8eaa-31098b6750d0.png",
+      "declaredSha256": "7b08c0c85e6936af499a75c4dd5db89fdde171b884dfbad87bd5540daad925ca",
+      "relatedSource": "assets/design-source/full-v3/characters/fox/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/fox/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/fox/source.png",
+        "sha256": "7b08c0c85e6936af499a75c4dd5db89fdde171b884dfbad87bd5540daad925ca",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/5/native",
+      "type": "native",
+      "value": "exec-fcd79202-62ba-490d-8063-802d0b67921f.png",
+      "declaredSha256": "814e330e35f294aba514ae56fbad189c1714cee30d2109afeb4a20eab7c0f266",
+      "relatedSource": "assets/design-source/full-v3/characters/hamster/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/hamster/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/hamster/source.png",
+        "sha256": "814e330e35f294aba514ae56fbad189c1714cee30d2109afeb4a20eab7c0f266",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/6/native",
+      "type": "native",
+      "value": "exec-88e8daaf-4665-44b8-922f-ef39db4dd3be.png",
+      "declaredSha256": "472f3a693372f6017989edbbb4faf661e056242cac89e5d298dc3edd827a232c",
+      "relatedSource": "assets/design-source/full-v3/characters/hedgehog/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/hedgehog/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/hedgehog/source.png",
+        "sha256": "472f3a693372f6017989edbbb4faf661e056242cac89e5d298dc3edd827a232c",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/7/native",
+      "type": "native",
+      "value": "exec-9e669162-3dc4-4f9a-9753-1d419328c4f1.png",
+      "declaredSha256": "6d5376ca53f4f844db43ad2b7f3c0b53c251f9f8aecae8c030ea4a1067f2620f",
+      "relatedSource": "assets/design-source/full-v3/characters/otter/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/otter/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/otter/source.png",
+        "sha256": "6d5376ca53f4f844db43ad2b7f3c0b53c251f9f8aecae8c030ea4a1067f2620f",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/8/native",
+      "type": "native",
+      "value": "exec-1622e44b-65ee-43fb-81b5-d0190459f0f8.png",
+      "declaredSha256": "aec2212265a73cef78d5b12a55e90569ef658a62c9670ec8c971a995b9382010",
+      "relatedSource": "assets/design-source/full-v3/characters/penguin/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/penguin/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/penguin/source.png",
+        "sha256": "aec2212265a73cef78d5b12a55e90569ef658a62c9670ec8c971a995b9382010",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/9/native",
+      "type": "native",
+      "value": "exec-fee2d15b-be82-499d-9b14-785f2de12b22.png",
+      "declaredSha256": "ce268a40e7d1c94a3834253528001db88aedae71f4aa137a7e670e375a6fe9f7",
+      "relatedSource": "assets/design-source/full-v3/characters/pig/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/pig/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/pig/source.png",
+        "sha256": "ce268a40e7d1c94a3834253528001db88aedae71f4aa137a7e670e375a6fe9f7",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/10/native",
+      "type": "native",
+      "value": "exec-b031985a-127c-49d0-aed3-2597941e3c12.png",
+      "declaredSha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647",
+      "relatedSource": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/rabbit/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/rabbit/source.png",
+        "sha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/11/native",
+      "type": "native",
+      "value": "exec-17eb5b9b-d489-48fa-8c44-46d755115d8a.png",
+      "declaredSha256": "a81d739201f82fe63af0ccfbe56f5e3c52c059a1921b956e6c0392f398cd5295",
+      "relatedSource": "assets/design-source/full-v3/characters/raccoon-dog/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/raccoon-dog/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/raccoon-dog/source.png",
+        "sha256": "a81d739201f82fe63af0ccfbe56f5e3c52c059a1921b956e6c0392f398cd5295",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/12/native",
+      "type": "native",
+      "value": "exec-ef30b889-853d-4202-b0b0-3ddfc5cf73cc.png",
+      "declaredSha256": "7d4cf420537c9fc858dde4052ee81595af78eb54599eaed97ab4d99d9d8cb629",
+      "relatedSource": "assets/design-source/full-v3/characters/red-panda/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/red-panda/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/red-panda/source.png",
+        "sha256": "7d4cf420537c9fc858dde4052ee81595af78eb54599eaed97ab4d99d9d8cb629",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/13/native",
+      "type": "native",
+      "value": "exec-667b3aa6-0f61-4d35-b8d0-116807e76efa.png",
+      "declaredSha256": "d5b14770a36c024b627b93523d328d90aa0e596de161436eb6ce88e25b666ccf",
+      "relatedSource": "assets/design-source/full-v3/characters/sheep/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/sheep/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/sheep/source.png",
+        "sha256": "d5b14770a36c024b627b93523d328d90aa0e596de161436eb6ce88e25b666ccf",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/14/native",
+      "type": "native",
+      "value": "exec-1dfe0463-0119-411f-a114-5045e238e732.png",
+      "declaredSha256": "91d3961c22489d2db3ef4b21fa54e9422ce7d27c4ec8d4a8d1f30078ad6fc019",
+      "relatedSource": "assets/design-source/full-v3/characters/tiger/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/tiger/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/tiger/source.png",
+        "sha256": "91d3961c22489d2db3ef4b21fa54e9422ce7d27c4ec8d4a8d1f30078ad6fc019",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/15/native",
+      "type": "native",
+      "value": "exec-5de9e6b5-f7f1-42f0-bb1f-8da6cc3e100d.png",
+      "declaredSha256": "235cef7727166a17d56b729f2e5920d8b90f004704b07e864bae01e2877d1beb",
+      "relatedSource": "assets/design-source/full-v3/characters/wolf/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/characters/wolf/source.json",
+        "assets/design-source/full-v3/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/characters/wolf/source.png",
+        "sha256": "235cef7727166a17d56b729f2e5920d8b90f004704b07e864bae01e2877d1beb",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/16/native",
+      "type": "native",
+      "value": "exec-493234b9-3b41-46a5-8e65-da03f6c479f8.png",
+      "declaredSha256": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5",
+      "relatedSource": "assets/design-source/full-v3/rooms/executing/source-v2.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/executing/source-v2.json",
+        "assets/design-source/full-v3/rooms/executing/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/executing/source-v2.png",
+        "sha256": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/17/native",
+      "type": "native",
+      "value": "exec-7699e7b0-afbb-4d48-8ce2-d80a229ca1c2.png",
+      "declaredSha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9",
+      "relatedSource": "assets/design-source/full-v3/rooms/executing/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/executing/source-v1.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/executing/source.png",
+        "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/18/native",
+      "type": "native",
+      "value": "exec-0e94f57a-ba45-4620-b826-3bebfb014d20.png",
+      "declaredSha256": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df",
+      "relatedSource": "assets/design-source/full-v3/rooms/input/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/input/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/input/source.png",
+        "sha256": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/19/native",
+      "type": "native",
+      "value": "exec-80d47b38-cf90-41f0-a13b-cbed5b88818e.png",
+      "declaredSha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2",
+      "relatedSource": "assets/design-source/full-v3/rooms/lounge/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/lounge/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/lounge/source.png",
+        "sha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/20/native",
+      "type": "native",
+      "value": "exec-ca2a4778-fa88-4489-ae7c-3d8c0472d797.png",
+      "declaredSha256": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb",
+      "relatedSource": "assets/design-source/full-v3/rooms/meeting/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/meeting/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/meeting/source.png",
+        "sha256": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/21/native",
+      "type": "native",
+      "value": "exec-6c0139cb-6bd7-4207-ae10-7a98fc3a192a.png",
+      "declaredSha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764",
+      "relatedSource": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/planning/source-v2.json",
+        "assets/design-source/full-v3/rooms/planning/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+        "sha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/22/native",
+      "type": "native",
+      "value": "exec-9dcda1dd-0ec8-4aab-8fa4-7e2f497ee912.png",
+      "declaredSha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159",
+      "relatedSource": "assets/design-source/full-v3/rooms/planning/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/planning/source-v1.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/planning/source.png",
+        "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/23/native",
+      "type": "native",
+      "value": "exec-1cc90dd6-3639-4fab-8ca9-76006d0a1eb3.png",
+      "declaredSha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86",
+      "relatedSource": "assets/design-source/full-v3/rooms/production/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/production/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/production/source.png",
+        "sha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/24/native",
+      "type": "native",
+      "value": "exec-165e2e38-b890-4c32-8a96-fd046fdff0b7.png",
+      "declaredSha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d",
+      "relatedSource": "assets/design-source/full-v3/rooms/quota/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/quota/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/quota/source.png",
+        "sha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/25/native",
+      "type": "native",
+      "value": "exec-3d42eb1e-6473-46c0-a1b3-b5dbd42173bd.png",
+      "declaredSha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a",
+      "relatedSource": "assets/design-source/full-v3/rooms/review/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/review/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/review/source.png",
+        "sha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/26/native",
+      "type": "native",
+      "value": "exec-42b3573a-e49c-48d4-a54d-e07f2af81e7f.png",
+      "declaredSha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27",
+      "relatedSource": "assets/design-source/full-v3/rooms/searching/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/searching/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/searching/source.png",
+        "sha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/full-v3/manifest.json",
+      "pointer": "/records/27/native",
+      "type": "native",
+      "value": "exec-b621ced7-33c7-4ae6-9b68-7c1e0caf573c.png",
+      "declaredSha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+      "relatedSource": "assets/design-source/full-v3/rooms/testing/source.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/full-v3/manifest.json",
+        "assets/design-source/full-v3/rooms/testing/source.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/full-v3/rooms/testing/source.png",
+        "sha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/mobile-v1/manifest.json",
+      "pointer": "/proof",
+      "type": "proof",
+      "value": "mobile-proof.html",
+      "declaredSha256": null,
+      "relatedSource": null,
+      "matches": [
+        "mobile-proof.html"
+      ],
+      "repositoryMentions": [
+        "assets/design-source/mobile-v1/manifest.json",
+        "docs/design/MOBILE_ASSETS.md",
+        "docs/design/mobile-runtime/README.md",
+        "docs/design/mobile-runtime/ui-review.md",
+        "scripts/document-mobile-assets.mjs",
+        "scripts/verify-mobile-assets.js",
+        "src/mobile-proof/.impeccable/design.json",
+        "src/mobile-proof/DESIGN.md",
+        "vite.config.ts"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "resolution": "existing-root-proof-outside-sidecar-allowlist",
+      "existingFile": {
+        "path": "mobile-proof.html",
+        "sha256": "a27949127d828bc60b50b25e3fcffa690f9eac3de07935655be83911ff830122",
+        "bytes": 387,
+        "gitBlobSha256": "d9f81d38e06c7f8ef9f48fe3bfa15269a1b300fc3591e96da69caa33567679d5",
+        "byteEqualGitBlob": false,
+        "historicalProofIdentity": "unknown; no declared proof hash or execution evidence",
+        "executed": false,
+        "lineEndingComparison": {
+          "worktreeCRLF": true,
+          "gitBlobCRLF": false,
+          "equalAfterCRLFNormalization": true,
+          "note": "Raw byte hashes differ; normalization comparison is separate and does not replace either original hash"
+        }
+      }
+    },
+    {
+      "manifest": "assets/design-source/runtime-v1/manifest.json",
+      "pointer": "/artifacts/0/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-5314acef-3ead-4c0a-8668-63fd5dc2444e.png",
+      "declaredSha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42",
+      "relatedSource": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/runtime-v1/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+        "sha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    },
+    {
+      "manifest": "assets/design-source/runtime-v1/manifest.json",
+      "pointer": "/artifacts/1/sourceFile",
+      "type": "sourceFile",
+      "value": "exec-da3001c9-2979-4678-8d3a-e146afe7abe4.png",
+      "declaredSha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5",
+      "relatedSource": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+      "matches": [],
+      "repositoryMentions": [
+        "assets/design-source/runtime-v1/manifest.json"
+      ],
+      "originDirectory": "unknown; manifest declares a basename only",
+      "execution": "unknown",
+      "rights": "unknown",
+      "preservedSource": {
+        "path": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+        "sha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5",
+        "declaredHashMatches": true,
+        "identityWithNative": "not-proven; native bytes unavailable"
+      },
+      "resolution": "no-tracked-basename-match"
+    }
+  ],
+  "limits": [
+    "No filename match does not prove absence outside this bounded tracked repository search.",
+    "Existing source hashes do not prove identity with unavailable native files.",
+    "Root proof exists but lacks declared historical proof hash and is outside the current sidecar allowlist; no allowlist expansion or execution performed.",
+    "Existing text mentions are claims, not native bytes, rights or execution evidence."
+  ],
+  "userDecisionNeeded": [
+    "Provide or explicitly authorize a concrete location for the 88 original exec PNG files if recovery is desired; no broad user-folder/Temp search inferred.",
+    "Decide whether root HTML proof should be brought under a separately designed provenance contract; this audit does not move/copy/execute it.",
+    "Rights and historical execution need independent evidence, not new inferred metadata."
+  ],
+  "execution": "unknown",
+  "rights": "unknown",
+  "skippedTextFiles": [],
+  "largeTextSearch": {
+    "path": "docs/design/office-proposal/preview.html",
+    "method": "read-only UTF8 streaming with 160-character overlap",
+    "matches": 0
+  }
+}

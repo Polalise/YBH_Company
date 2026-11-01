@@ -238,3 +238,13 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 - 공개 가상 사무실·관제 도구 비교: [AI 에이전트 사무실 참고자료 원문](docs/YBH_Company_AI_Agent_Office_Research.md) §1~4. 현재 코드 대응과 검증한 외부 근거는 기존 [웹 조사·통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md)을 먼저 읽는다.
 - 장기 기술 설계: [통합 기술 연구 원문](docs/YBH_Company_Integrated_Research_2026-10-28.md) §1~2로 범위를 확인한 뒤 관측·렌더링·협업·인지·기억·관계·사회·로컬 모델·평가 중 필요한 절만 읽는다. 전체 로드맵을 구현 승인으로 취급하지 않는다.
 - 초기 기획 이력: [초기 조사·기획 통합 원문](docs/YBH_Company_Pre10_Research_2026-10-28.md) §1~2에서 시점·역할을 확인하고 관련 주제만 읽는다. 과거 문서명은 현재 경로의 존재를 보장하지 않는다.
+
+U008 full-v3 bounded legacy import: [scope and unknowns](docs/ARTIFACT_PROVENANCE.md#full-v3-bounded-legacy-import), with 108 preserved files and 28 unresolved native names.
+
+U008 root design-source legacy import: [bounded scope and unknown originals](docs/ARTIFACT_PROVENANCE.md#root-design-source-bounded-legacy-import).
+
+U008 floor-v4 historical review exports and current bounded inventory: [scope and remaining unknowns](docs/ARTIFACT_PROVENANCE.md#floor-v4-existing-review-export-supplement).
+
+U008 mobile-v1 record extracted independently from Draft #167: [preserved history, bounded coverage and remaining unknowns](docs/ARTIFACT_PROVENANCE.md#independent-mobile-v1-legacy-extraction).
+
+U008 unresolved originals/proof: [bounded classification and user decisions](docs/ARTIFACT_PROVENANCE.md#unresolved-reference-classification).

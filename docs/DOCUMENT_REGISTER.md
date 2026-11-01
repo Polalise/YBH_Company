@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **875개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **884개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 181 |
+| .json | 190 |
 | .md | 96 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 875 |
+| 전체 | 884 |
 
 ## 전체 파일 목록
 
@@ -1213,7 +1213,16 @@ node scripts/docs-register.mjs --check
 | 파일 | 구분 | 역할 | 적용 한계 | 관련 안내 |
 | --- | --- | --- | --- | --- |
 | [docs/provenance/floor-v4-legacy.json](<provenance/floor-v4-legacy.json>) | 검증 이력 | 기존 floor-v4 후보 파일의 해시·출처 반입 기록 | 과거 실행 정보·권리 미확인. runtimeReady 검증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/floor-v4-reviews-import-audit.json](<provenance/floor-v4-reviews-import-audit.json>) | 검증 이력 | 리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계 | 89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/floor-v4-reviews-legacy.json](<provenance/floor-v4-reviews-legacy.json>) | 검증 이력 | 기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록 | 과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/full-v3-import-audit.json](<provenance/full-v3-import-audit.json>) | 검증 이력 | full-v3 39레코드의 명시적 경로·선언 해시·누락 감사 | 176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/full-v3-legacy.json](<provenance/full-v3-legacy.json>) | 검증 이력 | full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입 | native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mobile-v1-import-audit.json](<provenance/mobile-v1-import-audit.json>) | 검증 이력 | 기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계 | proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-legacy.json](<provenance/mobile-v1-legacy.json>) | 검증 이력 | 기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입 | 과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증 | [docs/README.md](<README.md>) |
+| [docs/provenance/root-design-source-import-audit.json](<provenance/root-design-source-import-audit.json>) | 검증 이력 | root manifest의 253참조·선언 해시·누락 감사 | 58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/root-design-source-legacy.json](<provenance/root-design-source-legacy.json>) | 검증 이력 | root design-source 58레코드의 원본·프롬프트·참조 120파일 해시 | sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/runtime-v1-legacy.json](<provenance/runtime-v1-legacy.json>) | 검증 이력 | runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입 | sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/source-inventory-main-sync.json](<provenance/source-inventory-main-sync.json>) | 관리 안내·검증 이력 | main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록 | 원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/source-inventory-provenance-sync.json](<provenance/source-inventory-provenance-sync.json>) | 관리 안내·검증 이력 | 최신 main의 6 sidecar를 반영한 5 manifest 명시 참조 목록 | present466 포함·89 미확인 유지. 전체 저장소·원본·권리·실행 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/source-inventory.json](<provenance/source-inventory.json>) | 관리 안내·검증 이력 | design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계 | 전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수 | [docs/README.md](<README.md>) |
+| [docs/provenance/unresolved-reference-audit.json](<provenance/unresolved-reference-audit.json>) | 검증 이력 | 미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시 | 88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지 | [docs/README.md](<README.md>) |
