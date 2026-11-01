@@ -65,3 +65,14 @@ test('snapshot failures never relay raw upstream bodies and the next valid legac
  }
  mode='legacy';const recovered=await request(gateway.address().port,'/api/snapshot');assert.equal(recovered.status,200);assert.deepEqual(JSON.parse(recovered.body),{sessions:[{id:'legacy'}],lastSeq:0});
 });
+
+test('U004 health is independently rebuilt on remote JSON and SSE; invalid versions do not leak',async t=>{
+ let invalid=false;
+ const state={projects:[],sessions:[],events:[],lastSeq:1,observer:{status:'watching',files:0,parseErrors:0,unsupported:0,health:{schema:'ybh-observer-health/v1',scope:'bounded-observation-metadata',local:{issues:['HEALTH_REMOTE_SECRET'],error:'HEALTH_REMOTE_SECRET',lastSuccessfulCheckAt:'HEALTH_REMOTE_SECRET'},hooks:{raw:'HEALTH_REMOTE_SECRET'},catalog:{token:'HEALTH_REMOTE_SECRET'},config:{secret:'HEALTH_REMOTE_SECRET'}}}};
+ const original=JSON.stringify(state);
+ const upstream=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(invalid?{...state,observer:{...state.observer,health:{schema:'v999',raw:'HEALTH_REMOTE_SECRET'}}}:state));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ const reply=await request(gateway.address().port,'/api/snapshot');assert.equal(reply.status,200);assert.doesNotMatch(reply.body.toString(),/HEALTH_REMOTE_SECRET/);assert.equal(JSON.parse(reply.body).observer.health.local.records,0);
+ await new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{let text='';res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(text.includes('\n\n')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/HEALTH_REMOTE_SECRET/);assert.match(text,/ybh-observer-health/);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('health snapshot timeout'));},2500);req.on('error',reject);});
+ invalid=true;const legacy=await request(gateway.address().port,'/api/snapshot');assert.equal(legacy.status,200);assert.equal(Object.hasOwn(JSON.parse(legacy.body).observer,'health'),false);assert.doesNotMatch(legacy.body.toString(),/HEALTH_REMOTE_SECRET|v999/);assert.equal(JSON.stringify(state),original);
+});

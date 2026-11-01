@@ -1,4 +1,5 @@
-// Public boundary for the U001 additions only. Existing snapshot fields keep their existing contracts.
+import {observerHealth} from './observer-health.mjs';
+// Public boundary for U001 observation and U004 health additions. Other snapshot fields retain their existing contracts.
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const signals = ['session-list','turn','tool','permission-request','session-end'];
 const supported = {
@@ -12,6 +13,18 @@ function clock(value) {
   if (typeof value !== 'string' || value.length > 35 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value) || !Number.isFinite(Date.parse(value))) return undefined;
   const canonical = new Date(value).toISOString();
   return canonical.slice(0, 19) === value.slice(0, 19) ? canonical : undefined;
+}
+export function publicObserverHealth(snapshot) {
+  if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) return undefined;
+  const health = snapshot.observer.health;
+  if (!object(health) || health.schema !== 'ybh-observer-health/v1' || health.scope !== 'bounded-observation-metadata' || !object(health.local) || !object(health.hooks) || !object(health.catalog)) return undefined;
+  // Rebuild counters/states from the existing bounded snapshot; never trust arbitrary health properties.
+  return observerHealth(snapshot, {
+    issues: Array.isArray(health.local.issues) ? health.local.issues.slice(0, 16) : [],
+    lastPollAttemptAt: health.local.lastPollAttemptAt,
+    lastPollCompletedAt: health.local.lastPollCompletedAt,
+    lastSuccessfulCheckAt: health.local.lastSuccessfulCheckAt,
+  });
 }
 export function publicSupport(value) {
   if (!Array.isArray(value)) return [];
@@ -56,7 +69,7 @@ export function snapshotObservationBoundary(snapshot) {
   if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
   return {
     ...snapshot,
-    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}) } } : {}),
+    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
     ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => object(session) && Object.hasOwn(session, 'observation') ? { ...session, observation: publicSessionObservation(session.observation, session.provider) } : session) } : {}),
   };
 }

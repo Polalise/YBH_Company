@@ -44,3 +44,26 @@ test('malformed snapshot envelopes fail closed while valid legacy envelopes rema
  const malformed={sessions:[{provider:'claude',observation:{secret:'CANARY'}}],lastSeq:1,observer:{support:'CANARY'}};
  assert.deepEqual(snapshotObservationBoundary(malformed),{sessions:[{provider:'claude',observation:[]}],lastSeq:1,observer:{support:[]}});
 });
+test('U004 public health is rebuilt, bounded and idempotent without raw values or invented counters',()=>{
+ const raw={schema:'ybh-observer-health/v1',scope:'bounded-observation-metadata',local:{state:'completed',records:999999,issues:['storage-retry',...Array(1000).fill('HEALTH_SECRET')],lastSuccessfulCheckAt:'HEALTH_SECRET',error:'HEALTH_SECRET'},hooks:{prompt:'HEALTH_SECRET'},catalog:{config:{secret:'HEALTH_SECRET'}},raw:'HEALTH_SECRET'};
+ const input:any={projects:[],sessions:[],events:[],lastSeq:0,observer:{status:'watching',files:0,parseErrors:0,unsupported:0,health:raw}};
+ const before=structuredClone(input),clean=snapshotObservationBoundary(input);
+ assert.equal(clean.observer.health.local.state,'no-data');assert.equal(clean.observer.health.local.records,0);assert.deepEqual(clean.observer.health.local.issues,['storage-retry']);assert.equal(clean.observer.health.local.lastSuccessfulCheckAt,undefined);assert.equal(clean.observer.health.limitations.length,4);
+ assert.doesNotMatch(JSON.stringify(clean),/HEALTH_SECRET|completed|999999/);assert.deepEqual(input,before);assert.deepEqual(snapshotObservationBoundary(clean),clean);
+});
+test('unknown or damaged health schemas are omitted and absent legacy health stays absent',()=>{
+ const base:any={sessions:[],events:[],lastSeq:0,observer:{status:'watching'}};
+ assert.equal(Object.hasOwn(snapshotObservationBoundary(base).observer,'health'),false);
+ for(const health of [null,'HEALTH_SECRET',[],{schema:'v999',raw:'HEALTH_SECRET'},{schema:'ybh-observer-health/v1',scope:'bounded-observation-metadata',local:null,hooks:{},catalog:{}}]){
+  const value=snapshotObservationBoundary({...base,observer:{...base.observer,health}});assert.equal(value.observer.health,undefined);assert.doesNotMatch(JSON.stringify(value),/HEALTH_SECRET|v999/);
+ }
+});
+test('valid U004 clocks and status semantics survive transport while issue inspection stays bounded',async()=>{
+ const {observerHealth}=await import('../shared/observer-health.mjs');
+ const source:any={projects:[{enabled:true,workProjectIds:['fixture']}],sessions:[],events:[],lastSeq:0,observer:{status:'error',files:0,parseErrors:1,unsupported:2,hooks:{status:'error',accepted:1,rejected:2,pending:3,lastPollAt:at},work:{status:'unavailable',stale:true,sessions:1,lastSuccessAt:at}}};
+ const health=observerHealth(source,{issues:['storage-retry'],lastPollAttemptAt:at,lastPollCompletedAt:at,lastSuccessfulCheckAt:'2026-10-30T00:00:00Z'});source.observer.health=health;
+ assert.deepEqual(snapshotObservationBoundary(source).observer.health,health);
+ const bounded:any={projects:[],sessions:[],events:[],lastSeq:0,observer:{status:'watching',files:0,parseErrors:0,unsupported:0,health:{schema:'ybh-observer-health/v1',scope:'bounded-observation-metadata',local:{issues:[...Array(16).fill('ignored'),'storage-retry']},hooks:{},catalog:{}}}};
+ assert.deepEqual(snapshotObservationBoundary(bounded).observer.health.local.issues,[]);
+ const missingArrays={...bounded,events:undefined};assert.doesNotThrow(()=>snapshotObservationBoundary(missingArrays));assert.equal(snapshotObservationBoundary(missingArrays).observer.health,undefined);
+});
