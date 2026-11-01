@@ -37,6 +37,9 @@ export function observerHealth(snapshot, telemetry) {
     const delta=count(input[key]);
     local[key]=clock(input.lastPollCompletedAt)&&delta!==null&&total!==null&&delta<=total?delta:null;
   }
+  if(input.lastCompletedPollDurationMs!==undefined) {
+    local.lastCompletedPollDurationMs=clock(input.lastPollCompletedAt)?count(input.lastCompletedPollDurationMs):null;
+  }
   const hooks = observer.hooks;
   const hookState = !object(hooks) ? 'unknown' : hooks.status === 'disabled' ? 'disabled' : hooks.status === 'error' ? 'error' : hooks.status === 'watching' ? count(hooks.accepted) > 0 ? 'records-present' : 'no-data' : 'unknown';
   const hook = { state: hookState, issues: hookState === 'error' ? ['hook-inbox-failed'] : [], accepted: count(hooks?.accepted), rejected: count(hooks?.rejected), pending: count(hooks?.pending) };

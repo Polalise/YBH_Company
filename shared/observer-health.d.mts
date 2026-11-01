@@ -2,7 +2,7 @@ export type LocalHealthState='starting'|'unknown'|'error'|'no-data'|'metadata-on
 export type LocalHealthIssue='discovery-failed'|'source-changed'|'source-unreadable'|'storage-retry'|'poll-failed'|'parse-errors'|'unsupported-records';
 export interface ObserverHealth {
  schema: 'ybh-observer-health/v1'; scope: 'bounded-observation-metadata';
- local: {state:LocalHealthState;issues:LocalHealthIssue[];files:number|null;sessions:number;records:number;restoredRecords:number;liveRecords:number;lastEventObservedAt?:string;parseErrors:number|null;unsupported:number|null;lastPollAttemptAt?:string;lastPollCompletedAt?:string;lastSuccessfulCheckAt?:string;lastCompletedPollParseErrors?:number|null;lastCompletedPollUnsupported?:number|null};
+ local: {state:LocalHealthState;issues:LocalHealthIssue[];files:number|null;sessions:number;records:number;restoredRecords:number;liveRecords:number;lastEventObservedAt?:string;parseErrors:number|null;unsupported:number|null;lastPollAttemptAt?:string;lastPollCompletedAt?:string;lastSuccessfulCheckAt?:string;lastCompletedPollParseErrors?:number|null;lastCompletedPollUnsupported?:number|null;lastCompletedPollDurationMs?:number|null};
  hooks: {state:'unknown'|'disabled'|'error'|'records-present'|'no-data';issues:('hook-inbox-failed'|'rejected-packets')[];accepted:number|null;rejected:number|null;pending:number|null;lastPollAttemptAt?:string};
  catalog: {state:'unknown'|'not-configured'|'stale'|'metadata-only'|'no-data'|'unavailable'|'error';issues:('catalog-failed'|'catalog-unavailable'|'retained-stale-catalog')[];sessions:number|null;lastSuccessfulCheckAt?:string};
  limitations: ('not-process-liveness'|'not-task-completion'|'not-full-history'|'not-runtime-registration-verification')[];

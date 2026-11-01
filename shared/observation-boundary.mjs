@@ -26,6 +26,7 @@ export function publicObserverHealth(snapshot) {
     lastSuccessfulCheckAt: health.local.lastSuccessfulCheckAt,
     lastCompletedPollParseErrors: health.local.lastCompletedPollParseErrors,
     lastCompletedPollUnsupported: health.local.lastCompletedPollUnsupported,
+    lastCompletedPollDurationMs: health.local.lastCompletedPollDurationMs,
   });
 }
 export function publicSupport(value) {

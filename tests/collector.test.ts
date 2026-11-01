@@ -553,3 +553,19 @@ test('U004 health preserves last success through failure and does not mutate sto
    assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await collector.stop();const restarted=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{assert.equal(restarted.snapshot().observer.health!.local.lastCompletedPollParseErrors,undefined);assert.equal(restarted.snapshot().observer.health!.local.lastCompletedPollUnsupported,undefined);}finally{await restarted.stop();}
   }finally{release?.();await collector.stop();}
  });
+
+ test('completed poll duration uses monotonic elapsed time despite wall-clock jumps and preserves previous measurements on partial or aborted polls',async t=>{
+  const {collector,config,store,home,root}=await stabilityFixture(t);const internal=collector as any;let mono=100,wall=Date.now(),finish=125.25,calls=0,hold=true,abort=false,release:(()=>void)|undefined,entered:(()=>void)|undefined;
+  const ready=new Promise<void>(resolve=>{entered=resolve;});config.observer.discoveryMs=Number.MAX_SAFE_INTEGER;internal.discovery=wall;
+  t.mock.method(performance,'now',()=>mono);t.mock.method(Date,'now',()=>wall);const tailer=[...internal.tailers.values()][0];assert(tailer);
+  t.mock.method(tailer,'poll',async()=>{calls++;if(hold){entered!();await new Promise<void>(resolve=>{release=resolve;});}mono=finish;});
+  t.mock.method(internal.hooks,'poll',async()=>{if(abort)throw Error('DURATION_CANARY');});
+  const before=collector.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();
+  try{const run=collector.poll();await ready;assert.equal(collector.snapshot().observer.health!.local.lastCompletedPollDurationMs,before.local.lastCompletedPollDurationMs);await collector.poll();assert.equal(calls,1);wall+=86400000;release!();await run;hold=false;
+   const done=collector.snapshot().observer.health!;assert.equal(done.local.lastCompletedPollDurationMs,26);const completedAt=done.local.lastPollCompletedAt;
+   mono=200;finish=210;wall-=2*86400000;await collector.poll();assert.equal(collector.snapshot().observer.health!.local.lastCompletedPollDurationMs,10);
+   abort=true;mono=300;finish=900;const last=collector.snapshot().observer.health!.local;await collector.poll();const failed=collector.snapshot().observer.health!.local;assert.equal(failed.lastCompletedPollDurationMs,10);assert.equal(failed.lastPollCompletedAt,last.lastPollCompletedAt);assert.doesNotMatch(JSON.stringify(failed),/DURATION_CANARY/);abort=false;
+   for(const [start,end,expected]of [[0,0,0],[100,100.1,1],[20,10,null],[-1,10,null],[NaN,30,null],[100,Infinity,null],[Number.MAX_SAFE_INTEGER+1,Number.MAX_SAFE_INTEGER+2,null]] as const){mono=start;finish=end;await collector.poll();assert.equal(collector.snapshot().observer.health!.local.lastCompletedPollDurationMs,expected);}
+   assert.ok(completedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await collector.stop();const fresh=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{assert.equal(fresh.snapshot().observer.health!.local.lastCompletedPollDurationMs,undefined);}finally{await fresh.stop();}
+  }finally{release?.();await collector.stop();}
+ });
