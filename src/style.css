@@ -45,3 +45,4 @@
 .navigation-help{margin:12px 0;padding:12px;border:1px solid var(--line,#d8ded1);border-radius:6px;overflow-wrap:anywhere}.navigation-help summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}.navigation-help p,.navigation-help li{font-size:12px;line-height:1.5}.navigation-help-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}.navigation-help button{min-height:44px;padding:8px 12px;cursor:pointer}.navigation-help button:focus-visible,.navigation-help summary:focus-visible,[data-navigation-target]:focus-visible{outline:3px solid var(--accent,#28704b);outline-offset:3px}.mobile-office>.navigation-help{margin:12px 18px}
 
 .task-dependency-items{padding-inline-start:1.4rem;margin:.5rem 0}.task-dependency-items li{margin:.35rem 0;overflow-wrap:anywhere}
+.task-board .dependencies label{overflow-wrap:anywhere}
