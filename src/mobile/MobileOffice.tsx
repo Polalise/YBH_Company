@@ -1,4 +1,6 @@
 import '../observer-health.css';
+import '../session-relations.css';
+import {SessionRelations} from '../SessionRelations.tsx';
 import {ObserverHealthPanel} from '../ObserverHealthPanel.tsx';
 import {ObservationEvidence} from '../ObservationEvidence.tsx';
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
@@ -84,7 +86,7 @@ export default function MobileOffice({staff,historyHandoff,attention,attentionFo
       {selectedSession.stage&&<p className="mo-note">{stageLabels[selectedSession.stage.stage]} · {selectedSession.stage.source==='manual'?'수동 지정 · 실제 실행과 별도':'명령 근거 · 마지막 관측'}</p>}
       <label className="mo-appearance">직원 외형<select aria-label="직원 외형" disabled={!!selectedSession.manualProfile} value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · {selectedSession.manualProfile?'공유 직원 외형 · 프로필에서 수정':'이 브라우저에 저장'}{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
       {attentionFocus?.sessionId===selectedSession.id&&<AttentionEvidence incident={attentionFocus}/>}
-      <UsageDetails session={selectedSession} observing={observing}/><ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
+      <SessionRelations sessionId={selectedSession.id} sessions={data?.sessions||[]} visibleSessions={sessions} onSelect={choose}/><UsageDetails session={selectedSession} observing={observing}/><ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
       <ObservationEvidence session={selectedSession} support={data?.observer.support}/><details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
      </section>}
     </>}
