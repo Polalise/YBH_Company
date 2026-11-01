@@ -178,3 +178,5 @@ U008 floor-v4 review export supplement: [bounded inventory and incomplete migrat
 U008 independent mobile-v1 legacy extraction: [exact history and incomplete acceptance](ARTIFACT_PROVENANCE.md#independent-mobile-v1-legacy-extraction).
 
 U008 unresolved references: [existing proof, absent tracked basenames and limits](ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
+
+U012 직접 관계 조회·선택: [기록상 관계와 미관측/보기 밖의 경계](design/SESSION_RELATIONS.md). 실제 위임·팀·수명·완료 인증은 아니다.

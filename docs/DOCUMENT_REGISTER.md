@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **880개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **881개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 187 |
-| .md | 95 |
+| .md | 96 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 880 |
+| 전체 | 881 |
 
 ## 전체 파일 목록
 
@@ -149,6 +149,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 2~10순위 통합·검증과 운영 갱신 절차 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/README.md](<design/README.md>) | 관리 안내·제안 | 콘셉트 시안·프롬프트·출처 manifest의 통합 목록 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/README.md](<README.md>) |
 | [docs/design/REVIEW_MEETINGS.md](<design/REVIEW_MEETINGS.md>) | 현재 기준·검증 이력 | 두 역할·한 파일 버전의 자동 검토 실험 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_RELATIONS.md](<design/SESSION_RELATIONS.md>) | 현재 기준·검증 안내 | U012 같은 공급자/프로젝트의 기록상 직접 부모·자식 조회와 선택 | 모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/STAFF_PROFILES.md](<design/STAFF_PROFILES.md>) | 현재 기준·검증 이력 | 직원 프로필·수동 프로젝트 노트 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/THOUGHT_PROGRESS.md](<design/THOUGHT_PROGRESS.md>) | 현재 기준·검증 이력·제안 | 공개 생각·진행 요약의 허용 범위·구현 계획과 검증 | 비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 검증 이력 | 2026-10-25 도구 설치·실행 검사와 재현 절차 | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/README.md](<design/README.md>) |
