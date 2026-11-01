@@ -37,3 +37,26 @@ export function directSessionRelations(subjectId:string,sessions:readonly Sessio
  children.sort((a,b)=>(a.id||'')<(b.id||'')?-1:(a.id||'')>(b.id||'')?1:0);
  return {state:'available',parent:relation(subject),children};
 }
+
+export const RELATION_OUTLINE_DEPTH=2,RELATION_OUTLINE_ITEMS=50;
+export type RelationStop='outside-view'|'unknown'|'depth-limit'|'node-limit';
+export interface RelationOutlineNode {entry:RelationEntry;depth:number;children:RelationOutlineNode[];stop?:RelationStop}
+export interface RelationOutline {state:'available'|'unknown';reason?:RelationReason;nodes:RelationOutlineNode[];count:number;rootStop?:RelationStop;limited:boolean}
+/** Breadth-first admission keeps direct links ahead of deeper rows. The anchor counts toward50. */
+export function boundedSessionRelations(subjectId:string,sessions:readonly Session[],visibleIds:ReadonlySet<string>):RelationOutline {
+ const cache=new Map<string,DirectRelations>();const lookup=(id:string)=>{let model=cache.get(id);if(!model){model=directSessionRelations(id,sessions,visibleIds);cache.set(id,model);}return model;};
+ const first=lookup(subjectId);if(first.state==='unknown')return {state:'unknown',reason:first.reason,nodes:[],count:0,rootStop:'unknown',limited:false};
+ const result:RelationOutline={state:'available',nodes:[],count:1,limited:false};if(!visibleIds.has(subjectId)){result.rootStop='outside-view';return result;}
+ const visited=new Set([subjectId]);const queue:{id:string;depth:number;list:RelationOutlineNode[];node?:RelationOutlineNode}[]=[{id:subjectId,depth:0,list:result.nodes}];
+ for(let position=0;position<queue.length;position++){
+  const current=queue[position],model=lookup(current.id);if(model.state==='unknown'){if(current.node)current.node.stop='unknown';else result.rootStop='unknown';continue;}
+  if(current.depth===RELATION_OUTLINE_DEPTH){if(model.children.length){current.node!.stop='depth-limit';result.limited=true;}continue;}
+  for(const entry of model.children){
+   if(result.count===RELATION_OUTLINE_ITEMS){if(current.node)current.node.stop='node-limit';else result.rootStop='node-limit';result.limited=true;break;}
+   const node:RelationOutlineNode={entry:{...entry},depth:current.depth+1,children:[]};current.list.push(node);result.count++;
+   if(entry.state!=='visible'||!entry.id){node.stop=entry.state==='outside-view'?'outside-view':'unknown';continue;}
+   if(visited.has(entry.id)){node.entry={...entry,state:'unknown',reason:'cycle'};node.stop='unknown';continue;}visited.add(entry.id);queue.push({id:entry.id,depth:node.depth,list:node.children,node});
+  }
+ }
+ return result;
+}
