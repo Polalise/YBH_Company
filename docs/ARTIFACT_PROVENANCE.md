@@ -35,3 +35,13 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 이 적용은 U008의 첫 형식·검사기·기존 자료 한 묶음이다. 전체 과거 캡처 이관, 각 생성/내보내기 경로의 자동 기록, 권리 근거 조사, 실제 생성 실행의 환경·버전 수집은 남아 있다. U008 전체 완료로 표시하지 않는다.
 
 검사기 테스트: `node --test scripts/artifact-provenance.test.mjs`. 합성 execution-record는 형식 검사 테스트이며 실제 도구 실행 결과가 아니다.
+
+## 한정된 자료 목록과 mobile-v1 추가 반입
+
+[목록 검사기](../scripts/provenance-inventory.mjs)는 design-source manifest 5개의 명시적 파일 참조만 읽는다. 전체 디렉터리 검색, catalog 내부 확장, 과거 output 캡처 이관은 포함하지 않는다. [목록 스냅샷](provenance/source-inventory.json)은 present 466건과 unresolved-reference 89건을 기록하며 숫자는 중복을 포함한 참조 건수다. 확인 가능한 경로의 누락·선언 해시 불일치는 없었다. 반입 후 유효 sidecar에 포함되지 않은 present 참조는 376건이며 고유 파일 수가 아니다.
+
+명령: node scripts/provenance-inventory.mjs --check. 종료 0은 선택 범위의 확인 가능한 경로·선언 해시와 존재하는 sidecar 검사가 통과했다는 뜻이다. absent sidecar·미이관·unresolved-reference는 완료로 간주하지 않는다. 기존 sourceFile/native의 외부 파일명이나 루트 proof 경로는 허용 경로로 추정하지 않으며 미확인으로 남긴다. 목록에는 현재 SHA-256이 있으나 과거 생성 출처·권리·실행 인증은 없다. 원본에 없는 필드는 보충하지 않는다.
+
+[mobile-v1 반입 기록](provenance/mobile-v1-legacy.json)은 기존 manifest·원본 23개·프롬프트 23개·참조 2개·catalog 1개, 총 50개 일반 파일을 묶는다. 선언된 원본 해시를 대조했고 원본·기존 floor-v4 sidecar는 변경하지 않았다. manifest의 proof 항목은 저장소 루트 HTML이므로 v1 허용 경로 밖이며 이번 묶음에 포함하지 않았다. catalog의 내부 파일과 runtimeIntegrated 표기는 재검증하지 않았다. execution: null, rights: unknown, assurance: file-integrity-only를 유지한다. 기존 생성 도구 표기를 새 실행 근거로 취급하지 않는다.
+
+importLegacyGroup은 누락·잘못된 경로·해시 불일치가 있으면 반입하지 않고 새 목적지만 배타적으로 쓴다. 해결되지 않은 외부 원본 식별자는 반환 목록으로 남긴다. 동시에 다른 작성자가 자료를 교체하는 환경의 보안 경계는 아니며 단일 소유 워크트리에서 사용한다. node --test scripts/provenance-inventory.test.mjs의 합성 fixture는 실제 생성·캡처를 실행한 근거가 아니다. U008 전체 이관·자동 기록·권리 조사는 여전히 미완료다.

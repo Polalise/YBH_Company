@@ -13,6 +13,8 @@ define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar 형식과 파일 동일성 검사·첫 반입', '실행 성공·권리 인증 아님. 전체 이관·자동 기록은 미완료');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
+define('provenance/mobile-v1-legacy.json', '검증 이력', '기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입', '과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증');
+define('provenance/source-inventory.json', '관리 안내·검증 이력', 'design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계', '전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';

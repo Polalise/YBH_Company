@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+U008의 명시적 참조 목록·mobile-v1 추가 반입과 미확인 경계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 추가 반입 절을 따른다.
+
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
