@@ -1,3 +1,4 @@
+import {permissionNotification} from './permission-attention.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {Snapshot} from '../shared/contracts.ts';
 import {alertable,AttentionLedger,attentionLabels,attentionStorageKey,parseAttention,type AttentionIncident,type AttentionKind} from './attention-state.ts';
@@ -15,7 +16,8 @@ export function useAttention(){
     for(const incident of incidents){if(!alertable(incident,!document.hidden))continue;
       const pref=ledger.current!.saved.preferences[incident.kind];play ||= pref.sound;
       if(pref.browser&&typeof Notification!=='undefined'&&Notification.permission==='granted')try{
-        const notification=new Notification(`DevSpace · ${attentionLabels[incident.kind]}`,{body:`${incident.projectName}${incident.sessionName?` · ${incident.sessionName}`:''}`,tag:incident.id,silent:true});
+        const message=permissionNotification(incident)||{title:`DevSpace · ${attentionLabels[incident.kind]}`,body:`${incident.projectName}${incident.sessionName?` · ${incident.sessionName}`:''}`,tag:incident.id};
+        const notification=new Notification(message.title,{body:message.body,tag:message.tag,silent:true});
         notification.onclick=()=>{notification.close();window.focus();open.current(incident);};setTimeout(()=>notification.close(),8000);
       }catch{setDeliveryError('이 브라우저에서 알림을 표시하지 못했습니다. 사건 목록에서 확인하세요.');}
     }
