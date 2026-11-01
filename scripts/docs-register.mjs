@@ -13,6 +13,8 @@ define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('U011_VISUAL_REVIEW_2026-11-01.md', '검증 이력', '합성 데스크톱 12방 자동 검사와 직접 이미지 검토', '정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료');
 define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·과거 자료 반입·캡처/아이콘 staging', '합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료');
+define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입', 'native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님');
+define('provenance/full-v3-import-audit.json', '검증 이력', 'full-v3 39레코드의 명시적 경로·선언 해시·누락 감사', '176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님');
 define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입', 'sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');

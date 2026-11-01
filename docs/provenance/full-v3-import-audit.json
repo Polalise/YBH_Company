@@ -1,0 +1,1345 @@
+{
+  "schema": "ybh-legacy-import-audit/v1",
+  "manifest": "assets/design-source/full-v3/manifest.json",
+  "manifestSha256": "01847aee38d20d0828429d646c4bf8b7fd8ff56ba65e71568bca51d86764cea9",
+  "sidecar": "docs/provenance/full-v3-legacy.json",
+  "recordId": "17f1d949-74e3-4b2a-a37d-5b55db51d996",
+  "scope": "Only explicit source, prompt and reference paths in this manifest; no directory crawl, generation or rights certification",
+  "records": 39,
+  "selectedRecords": 37,
+  "referenceOccurrences": 176,
+  "uniqueFiles": 108,
+  "declaredHashChecks": 109,
+  "missing": [],
+  "unresolved": [
+    {
+      "pointer": "/records/0/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/1/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/2/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/3/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/4/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/5/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/6/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/7/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/8/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/9/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/10/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/11/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/12/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/13/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/14/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/15/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/16/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/17/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/18/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/19/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/20/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/21/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/22/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/23/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/24/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/25/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/26/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    },
+    {
+      "pointer": "/records/27/native",
+      "status": "unresolved-reference",
+      "reason": "Unverified native filename; no repository path inferred or external search performed"
+    }
+  ],
+  "references": [
+    {
+      "pointer": "/records/0/source",
+      "path": "assets/design-source/full-v3/characters/bear/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "6165125d739c2ba5168d2a2680275eda1a5ba62043d4ba1965514065b616050c",
+      "declaredHash": "6165125d739c2ba5168d2a2680275eda1a5ba62043d4ba1965514065b616050c"
+    },
+    {
+      "pointer": "/records/0/prompt",
+      "path": "assets/design-source/full-v3/characters/bear/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "193f5515848824fd12feb9a7f6b7a1e9dbda10022cacb7ec68fbbc24fbf4baa2",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/0/references/0/file",
+      "path": "assets/design-source/characters/bear/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af",
+      "declaredHash": "29b2858d28ee69e05e32bbf935711230ad447defb677ec4e2c01bf18265561af"
+    },
+    {
+      "pointer": "/records/0/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/1/source",
+      "path": "assets/design-source/full-v3/characters/cat/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c",
+      "declaredHash": "a0bbec9535a4d7dbc25c0b1653758ef0f6b4203749c849709f7157caecd8d08c"
+    },
+    {
+      "pointer": "/records/1/prompt",
+      "path": "assets/design-source/full-v3/characters/cat/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "31379580b085a24fffac9f7e61a2290ac6cc821e6ed6eba4a283dcb1087732d1",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/1/references/0/file",
+      "path": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42",
+      "declaredHash": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42"
+    },
+    {
+      "pointer": "/records/1/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/2/source",
+      "path": "assets/design-source/full-v3/characters/deer/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "1448af078553edccbc6bb44ac16ac83568ad77374d7ed6c28114277000e3f747",
+      "declaredHash": "1448af078553edccbc6bb44ac16ac83568ad77374d7ed6c28114277000e3f747"
+    },
+    {
+      "pointer": "/records/2/prompt",
+      "path": "assets/design-source/full-v3/characters/deer/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "934e178e2a1bb49c93326959cc33a33195c8b4a19eb7e06f9739af73dc116ba8",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/2/references/0/file",
+      "path": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f",
+      "declaredHash": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+    },
+    {
+      "pointer": "/records/2/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/3/source",
+      "path": "assets/design-source/full-v3/characters/dog/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "b0adfc23ac766ce826d5ffd8702df12d9a19392d1e07410631042a031745de13",
+      "declaredHash": "b0adfc23ac766ce826d5ffd8702df12d9a19392d1e07410631042a031745de13"
+    },
+    {
+      "pointer": "/records/3/prompt",
+      "path": "assets/design-source/full-v3/characters/dog/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "93b971d363c287de196a82ec4fc0d789187ed4f76f0a59c86c5e80b79f2d0118",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/3/references/0/file",
+      "path": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5",
+      "declaredHash": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5"
+    },
+    {
+      "pointer": "/records/3/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/4/source",
+      "path": "assets/design-source/full-v3/characters/fox/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "7b08c0c85e6936af499a75c4dd5db89fdde171b884dfbad87bd5540daad925ca",
+      "declaredHash": "7b08c0c85e6936af499a75c4dd5db89fdde171b884dfbad87bd5540daad925ca"
+    },
+    {
+      "pointer": "/records/4/prompt",
+      "path": "assets/design-source/full-v3/characters/fox/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "995663ddbd26ca523f7efeeee44db4726b7e2b0f60a01f765d796c09a196c76c",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/4/references/0/file",
+      "path": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798",
+      "declaredHash": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+    },
+    {
+      "pointer": "/records/4/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/5/source",
+      "path": "assets/design-source/full-v3/characters/hamster/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "814e330e35f294aba514ae56fbad189c1714cee30d2109afeb4a20eab7c0f266",
+      "declaredHash": "814e330e35f294aba514ae56fbad189c1714cee30d2109afeb4a20eab7c0f266"
+    },
+    {
+      "pointer": "/records/5/prompt",
+      "path": "assets/design-source/full-v3/characters/hamster/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "e2b3cfe54cecfbe4e1664d041224ecc26b9cd8506d5fb736fec71061755ff4b3",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/5/references/0/file",
+      "path": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f",
+      "declaredHash": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+    },
+    {
+      "pointer": "/records/5/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/6/source",
+      "path": "assets/design-source/full-v3/characters/hedgehog/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "472f3a693372f6017989edbbb4faf661e056242cac89e5d298dc3edd827a232c",
+      "declaredHash": "472f3a693372f6017989edbbb4faf661e056242cac89e5d298dc3edd827a232c"
+    },
+    {
+      "pointer": "/records/6/prompt",
+      "path": "assets/design-source/full-v3/characters/hedgehog/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "3517d90d289cc84bf8ed217df941a4c00f71e9d90b2111255135e1b872c2ec8e",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/6/references/0/file",
+      "path": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169",
+      "declaredHash": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+    },
+    {
+      "pointer": "/records/6/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/7/source",
+      "path": "assets/design-source/full-v3/characters/otter/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "6d5376ca53f4f844db43ad2b7f3c0b53c251f9f8aecae8c030ea4a1067f2620f",
+      "declaredHash": "6d5376ca53f4f844db43ad2b7f3c0b53c251f9f8aecae8c030ea4a1067f2620f"
+    },
+    {
+      "pointer": "/records/7/prompt",
+      "path": "assets/design-source/full-v3/characters/otter/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "72e2088be1ade95f1e7a6a1169aa79b69471b9cef7ec1b1f48255cf559c14f07",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/7/references/0/file",
+      "path": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169",
+      "declaredHash": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+    },
+    {
+      "pointer": "/records/7/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/8/source",
+      "path": "assets/design-source/full-v3/characters/penguin/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "aec2212265a73cef78d5b12a55e90569ef658a62c9670ec8c971a995b9382010",
+      "declaredHash": "aec2212265a73cef78d5b12a55e90569ef658a62c9670ec8c971a995b9382010"
+    },
+    {
+      "pointer": "/records/8/prompt",
+      "path": "assets/design-source/full-v3/characters/penguin/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "a4b70be0a4970f2ee69bc222c1590a76a5dbf93e3492a874ebd4124468b22fce",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/8/references/0/file",
+      "path": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798",
+      "declaredHash": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+    },
+    {
+      "pointer": "/records/8/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/9/source",
+      "path": "assets/design-source/full-v3/characters/pig/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "ce268a40e7d1c94a3834253528001db88aedae71f4aa137a7e670e375a6fe9f7",
+      "declaredHash": "ce268a40e7d1c94a3834253528001db88aedae71f4aa137a7e670e375a6fe9f7"
+    },
+    {
+      "pointer": "/records/9/prompt",
+      "path": "assets/design-source/full-v3/characters/pig/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "fdd916c10317d9bbf23c13aaee92c46972a0bac613dc233114208bb966472dd3",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/9/references/0/file",
+      "path": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169",
+      "declaredHash": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+    },
+    {
+      "pointer": "/records/9/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/10/source",
+      "path": "assets/design-source/full-v3/characters/rabbit/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647",
+      "declaredHash": "5119443f645a9f8519a2dd26f6e23a164bd26f01ed866bc749e9014b2831d647"
+    },
+    {
+      "pointer": "/records/10/prompt",
+      "path": "assets/design-source/full-v3/characters/rabbit/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "30f385e46c59afe5535ecd7e30adbec6124f272b4c657311e3f8162ec905854b",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/10/references/0/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/10/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/11/source",
+      "path": "assets/design-source/full-v3/characters/raccoon-dog/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "a81d739201f82fe63af0ccfbe56f5e3c52c059a1921b956e6c0392f398cd5295",
+      "declaredHash": "a81d739201f82fe63af0ccfbe56f5e3c52c059a1921b956e6c0392f398cd5295"
+    },
+    {
+      "pointer": "/records/11/prompt",
+      "path": "assets/design-source/full-v3/characters/raccoon-dog/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "f7a88172b111ed7eda3cab22ece623dd83f672b54ac503226e3751fc62c975df",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/11/references/0/file",
+      "path": "docs/design/animal-employees-pig-hedgehog-otter-raccoon-dog-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169",
+      "declaredHash": "1d622f033bb07d26f6929bf9f301e5d18e88a3b934a367c9f40b5417ac1e2169"
+    },
+    {
+      "pointer": "/records/11/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/12/source",
+      "path": "assets/design-source/full-v3/characters/red-panda/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "7d4cf420537c9fc858dde4052ee81595af78eb54599eaed97ab4d99d9d8cb629",
+      "declaredHash": "7d4cf420537c9fc858dde4052ee81595af78eb54599eaed97ab4d99d9d8cb629"
+    },
+    {
+      "pointer": "/records/12/prompt",
+      "path": "assets/design-source/full-v3/characters/red-panda/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "4e6a86699fe0d2929075e9af2949edb81e408aaab98a5fdf65f9605bd852bfe3",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/12/references/0/file",
+      "path": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f",
+      "declaredHash": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+    },
+    {
+      "pointer": "/records/12/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/13/source",
+      "path": "assets/design-source/full-v3/characters/sheep/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "d5b14770a36c024b627b93523d328d90aa0e596de161436eb6ce88e25b666ccf",
+      "declaredHash": "d5b14770a36c024b627b93523d328d90aa0e596de161436eb6ce88e25b666ccf"
+    },
+    {
+      "pointer": "/records/13/prompt",
+      "path": "assets/design-source/full-v3/characters/sheep/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "ad5b4be3a2297d7c415b598963ecac66e4727cf230a3e14f42736235ce9d9256",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/13/references/0/file",
+      "path": "docs/design/animal-employees-red-panda-hamster-deer-sheep-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f",
+      "declaredHash": "69cb19f168bc3c859bb55eaea491a62bb6dc2b324e841c25641fe3f965c13f8f"
+    },
+    {
+      "pointer": "/records/13/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/14/source",
+      "path": "assets/design-source/full-v3/characters/tiger/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "91d3961c22489d2db3ef4b21fa54e9422ce7d27c4ec8d4a8d1f30078ad6fc019",
+      "declaredHash": "91d3961c22489d2db3ef4b21fa54e9422ce7d27c4ec8d4a8d1f30078ad6fc019"
+    },
+    {
+      "pointer": "/records/14/prompt",
+      "path": "assets/design-source/full-v3/characters/tiger/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "6e8c12e956db01a08f1b8cd5f4a2b3c0ea3f169a910cf16b1c2c78d6ebc2e113",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/14/references/0/file",
+      "path": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798",
+      "declaredHash": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+    },
+    {
+      "pointer": "/records/14/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/15/source",
+      "path": "assets/design-source/full-v3/characters/wolf/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "235cef7727166a17d56b729f2e5920d8b90f004704b07e864bae01e2877d1beb",
+      "declaredHash": "235cef7727166a17d56b729f2e5920d8b90f004704b07e864bae01e2877d1beb"
+    },
+    {
+      "pointer": "/records/15/prompt",
+      "path": "assets/design-source/full-v3/characters/wolf/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "dd8d110a9cf06b85d05dccc7e923c77d87655515b45d54e458519407ef009e8d",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/15/references/0/file",
+      "path": "docs/design/animal-employees-penguin-fox-wolf-tiger-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798",
+      "declaredHash": "669b764560aa5055229e1d8c67f60e4a1d04b22ef57aa05fd2cc16746f0db798"
+    },
+    {
+      "pointer": "/records/15/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/16/source",
+      "path": "assets/design-source/full-v3/rooms/executing/source-v2.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5",
+      "declaredHash": "edbfcf0c0c90665ebeae63d597ccb9a6ce7ab460c110f11568a876ec79550cc5"
+    },
+    {
+      "pointer": "/records/16/prompt",
+      "path": "assets/design-source/full-v3/rooms/executing/prompt-v2.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "22b9134d09bf8a156bc63f2672a78f9a563654e5d322cd3eab228dfb6fe76681",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/16/references/0/file",
+      "path": "assets/design-source/full-v3/rooms/executing/source.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9",
+      "declaredHash": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9"
+    },
+    {
+      "pointer": "/records/17/source",
+      "path": "assets/design-source/full-v3/rooms/executing/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9",
+      "declaredHash": "ed5b8d6e413812d7ce4439107cf6adae1cafd62c406434e84ed574356543f4d9"
+    },
+    {
+      "pointer": "/records/17/prompt",
+      "path": "assets/design-source/full-v3/rooms/executing/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "b19fafed1680ee43b7c1cd8895fb49006f1443e1ee8830fa4d175b8983543796",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/17/references/0/file",
+      "path": "docs/design/details/06-server-room/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b",
+      "declaredHash": "b1cd7f5d6fff39cf2faf3bb1f5ac676f1992bf23a19c817e22ad3f1e9f52346b"
+    },
+    {
+      "pointer": "/records/17/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/18/source",
+      "path": "assets/design-source/full-v3/rooms/input/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df",
+      "declaredHash": "7770f5b21e4129a07da8631d670e358d5d2a890ac7a2c3d2f67f7684bdb647df"
+    },
+    {
+      "pointer": "/records/18/prompt",
+      "path": "assets/design-source/full-v3/rooms/input/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "d6a6280b9f86da57312925ca6946eb462817006f3e66f9f3e9095e13675933d4",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/18/references/0/file",
+      "path": "docs/design/details/03-user-briefing/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7",
+      "declaredHash": "618273272bbe43a5ee7fdf864d7ae94d28a9f182b8483089e581ce3dc4f1e3e7"
+    },
+    {
+      "pointer": "/records/18/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/19/source",
+      "path": "assets/design-source/full-v3/rooms/lounge/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2",
+      "declaredHash": "8347056c7d1bf850e5fdc9b3cf49e5136366ee44c10c0ad33ca873094b56e6b2"
+    },
+    {
+      "pointer": "/records/19/prompt",
+      "path": "assets/design-source/full-v3/rooms/lounge/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "48cb757faf214c62239e5932b9cee1478a8fb969141f3c1e4233b2f59e3013b6",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/19/references/0/file",
+      "path": "docs/design/details/11-break-lounge/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501",
+      "declaredHash": "cdf218d0479b1a1bc014a8aa6ae1438b8975ed7466dc68c5e58fffc37d6a0501"
+    },
+    {
+      "pointer": "/records/19/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/20/source",
+      "path": "assets/design-source/full-v3/rooms/meeting/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb",
+      "declaredHash": "9cc743d6419a3d89d666c099cb25a02e78c70ca595a4244abbc173a94f255ceb"
+    },
+    {
+      "pointer": "/records/20/prompt",
+      "path": "assets/design-source/full-v3/rooms/meeting/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "adb69313d72d62c01bc50698b2d91d15dc2c768502e330bcd95b81927c19b8af",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/20/references/0/file",
+      "path": "docs/design/details/09-shared-review/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4",
+      "declaredHash": "0f5177d96faa0862628488bcfcc64db486c2e8cb124422c3ffb72f318e8f31f4"
+    },
+    {
+      "pointer": "/records/20/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/21/source",
+      "path": "assets/design-source/full-v3/rooms/planning/source-v2.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764",
+      "declaredHash": "61b1290a10d778884a81111f834afa755b39935433357986a8d5867b60e6b764"
+    },
+    {
+      "pointer": "/records/21/prompt",
+      "path": "assets/design-source/full-v3/rooms/planning/prompt-v2.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "10782ba23511addd581c3f234480fd14168153a40ecb8738d5793a3e55b2b61d",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/21/references/0/file",
+      "path": "assets/design-source/full-v3/rooms/planning/source.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159",
+      "declaredHash": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159"
+    },
+    {
+      "pointer": "/records/22/source",
+      "path": "assets/design-source/full-v3/rooms/planning/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159",
+      "declaredHash": "da92b36e537513b10466621f815bb999cd6e06d9cd55dfc301ba36d2f4d16159"
+    },
+    {
+      "pointer": "/records/22/prompt",
+      "path": "assets/design-source/full-v3/rooms/planning/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "a601668d017b2b20852082ed08540057e2f704f35664ab2370276f938b997756",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/22/references/0/file",
+      "path": "docs/design/details/04-planning-room/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf",
+      "declaredHash": "4023a55f5da18332ba6d1d14691c300ddd53813003ddb65db724516928bb9dcf"
+    },
+    {
+      "pointer": "/records/22/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/23/source",
+      "path": "assets/design-source/full-v3/rooms/production/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86",
+      "declaredHash": "750c96a22d3712a7f754e6d405c308666b185cfb04d35291581e23f5ef174b86"
+    },
+    {
+      "pointer": "/records/23/prompt",
+      "path": "assets/design-source/full-v3/rooms/production/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "d7f14dc9938373e7b0e522ccbe0271d96f6e362a052f2edb1d59e0460bbde417",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/23/references/0/file",
+      "path": "docs/design/details/10-production-studio/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b",
+      "declaredHash": "3815be70c31ad43f27533686e5439a9d584efcb49621574f1d87fcd26b45208b"
+    },
+    {
+      "pointer": "/records/23/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/24/source",
+      "path": "assets/design-source/full-v3/rooms/quota/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d",
+      "declaredHash": "7602900d1550cac88885ddd7ad7b3a670b3bbdf779a6c00d30c258b08b3bb18d"
+    },
+    {
+      "pointer": "/records/24/prompt",
+      "path": "assets/design-source/full-v3/rooms/quota/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "d6a14ac56799d994c75ff4dfdd9111da4aa27928c78fe45cc8fef21f5ff857c2",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/24/references/0/file",
+      "path": "docs/design/details/12-quota-waiting/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211",
+      "declaredHash": "c956f024fe1e41cd45975659ebe83b33cc77c2219f35ec5d8cd82074f1da5211"
+    },
+    {
+      "pointer": "/records/24/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/25/source",
+      "path": "assets/design-source/full-v3/rooms/review/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a",
+      "declaredHash": "75626690ed6fb89b79830ee5e8b11369add69ea17518e8679c7680f85588b12a"
+    },
+    {
+      "pointer": "/records/25/prompt",
+      "path": "assets/design-source/full-v3/rooms/review/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "8280c592382112fdbd96e34ff4a5e44b1bf4b22e912842c0d03498dc407b2659",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/25/references/0/file",
+      "path": "docs/design/details/07-inspection-room/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db",
+      "declaredHash": "622b8f09de2985261fd0fc5b6c3e623d781940aa5522d33934f1dafc5009e5db"
+    },
+    {
+      "pointer": "/records/25/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/26/source",
+      "path": "assets/design-source/full-v3/rooms/searching/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27",
+      "declaredHash": "899d1f2f3ba63164bd7b0091830563671a9097ea0d80c31c3ccb3bf73be70e27"
+    },
+    {
+      "pointer": "/records/26/prompt",
+      "path": "assets/design-source/full-v3/rooms/searching/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "7ba32c98d50d1587dc9985ea11e2a3f62b1d62ce80f52a07194aeac6e9dd9517",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/26/references/0/file",
+      "path": "docs/design/details/05-information-search/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37",
+      "declaredHash": "82886e63619cfd5aa895bac6610b7f7c5fb79563b39e114ad9324448429c6a37"
+    },
+    {
+      "pointer": "/records/26/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/27/source",
+      "path": "assets/design-source/full-v3/rooms/testing/source.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13",
+      "declaredHash": "f95a922dde2bdfc10d70a964af826d6fbb2aa2b4c591eca3ddf381efe366dc13"
+    },
+    {
+      "pointer": "/records/27/prompt",
+      "path": "assets/design-source/full-v3/rooms/testing/prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "5ced56d80a32afdfd39cf7c022587fbb1b25e1ae777f4aab50058fd1d550fb7e",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/27/references/0/file",
+      "path": "docs/design/details/08-testing-room/a-empty-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95",
+      "declaredHash": "cbddc2e47a1ca5df969b44d6809b5fa12b799c79c643abad6cc240fd42daed95"
+    },
+    {
+      "pointer": "/records/27/references/1/file",
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3",
+      "declaredHash": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "pointer": "/records/28/source",
+      "path": "assets/design-source/server-rack-v1.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b",
+      "declaredHash": "1ddf8c8db5ed8ee7dc0ff828a4253b094d444579a4d66a80b582fafca14d4f2b"
+    },
+    {
+      "pointer": "/records/28/prompt",
+      "path": "assets/design-source/server-rack-v1.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "91736c342c98d9a2643a3777d4edc321bfdc87582ea142f4b32448add9c05a64",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/28/references/0/file",
+      "path": "public/office-assets/full-v3/rooms/executing@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1d07a9ee14a6bb19893fa6d1af45221727aef469a30d6dfdb3cd3467ebe473f5",
+      "declaredHash": "1d07a9ee14a6bb19893fa6d1af45221727aef469a30d6dfdb3cd3467ebe473f5"
+    },
+    {
+      "pointer": "/records/29/source",
+      "path": "assets/design-source/action-cycles/body-atlas.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899",
+      "declaredHash": "4c5792047251a7c76b3061e5adafb9ba9435f4f2ba566f2ce7c84f4b83378899"
+    },
+    {
+      "pointer": "/records/29/prompt",
+      "path": "assets/design-source/action-cycles/body-atlas.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "373f9f0efd22d2d93bfbdc848d56bf4115f80955c08e50f5bfbb2b824e0c4184",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/29/references/0/file",
+      "path": "assets/design-source/contact-poses/reach-atlas.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "declaredHash": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5"
+    },
+    {
+      "pointer": "/records/30/source",
+      "path": "assets/design-source/action-cycles/coffee-empty.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "425650a885ec99b05c415c604e9d2d4d75b3e1808a1ce824e8828b87adb7dffe",
+      "declaredHash": "425650a885ec99b05c415c604e9d2d4d75b3e1808a1ce824e8828b87adb7dffe"
+    },
+    {
+      "pointer": "/records/30/prompt",
+      "path": "assets/design-source/action-cycles/coffee-empty.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "4175dd5f1c22b1b6fb6303ce6a5eb20c935a17864024ce834244deb0877cb801",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/30/references/0/file",
+      "path": "assets/design-exports/full-v3/contact-coffee.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "9f76f9eb5de89ca140624a352d78f5254837de25d2ee5f1aa76b096225702ba7",
+      "declaredHash": "9f76f9eb5de89ca140624a352d78f5254837de25d2ee5f1aa76b096225702ba7"
+    },
+    {
+      "pointer": "/records/31/source",
+      "path": "assets/design-source/contact-surfaces/desk-body-atlas.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456",
+      "declaredHash": "9638ea3fd92d391b6e53efe6cbba731afb25e66249925b96e2109e9f96f1b456"
+    },
+    {
+      "pointer": "/records/31/prompt",
+      "path": "assets/design-source/contact-surfaces/desk-body-atlas.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "4b8948e5fad864bd5a08fa892b6d64c43c9baf6fbefe9ed5c8f0e9aef6038c74",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/31/references/0/file",
+      "path": "assets/design-source/contact-poses/desk-atlas.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "declaredHash": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26"
+    },
+    {
+      "pointer": "/records/32/source",
+      "path": "assets/design-source/contact-surfaces/parts-atlas.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662",
+      "declaredHash": "68743d1265a5a04517c72d69622a6c52b6c26e321c6a347c79bd545de0843662"
+    },
+    {
+      "pointer": "/records/32/prompt",
+      "path": "assets/design-source/contact-surfaces/parts-atlas.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "3ba36de88544a3d24ce36ff1fd1d198ed270d84721c9726b400224b02f3e251e",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/32/references/0/file",
+      "path": "assets/design-exports/full-v3/characters/cat/desk-back.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "ebcd6dda3025050c97332f48c9996f750649cd3a298241c52a21e4b4f9087825",
+      "declaredHash": "ebcd6dda3025050c97332f48c9996f750649cd3a298241c52a21e4b4f9087825"
+    },
+    {
+      "pointer": "/records/33/source",
+      "path": "assets/design-source/contact-poses/desk-atlas.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26",
+      "declaredHash": "6bb2bf0417c26502bd7319d9c3a0a8058bc20ed0668ce8cd8a6149a3b9717c26"
+    },
+    {
+      "pointer": "/records/33/prompt",
+      "path": "assets/design-source/contact-poses/desk-atlas.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "9326e38f6b45956abbfe7a01fc55160f599adc33a58a596d9dab78bf89bd2772",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/33/references/0/file",
+      "path": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+      "declaredHash": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221"
+    },
+    {
+      "pointer": "/records/34/source",
+      "path": "assets/design-source/contact-poses/reach-atlas.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5",
+      "declaredHash": "44a987b8d49c54d605ff3edc768ba1068c0fd94ff3356e0721f6b3b8e76c3bc5"
+    },
+    {
+      "pointer": "/records/34/prompt",
+      "path": "assets/design-source/contact-poses/reach-atlas.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "3cef69b08cc9b0e99e1b54ded2d4f66869d18b1047f55977a1853e00f7cda9f2",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/34/references/0/file",
+      "path": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+      "declaredHash": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221"
+    },
+    {
+      "pointer": "/records/35/source",
+      "path": "assets/design-source/contact-poses/chairs.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e",
+      "declaredHash": "474bc46666fd7cbc7804fdeb6b913d4920bd46b56b4d783b67b233cfd475f06e"
+    },
+    {
+      "pointer": "/records/35/prompt",
+      "path": "assets/design-source/contact-poses/chairs.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "19bc7562ef3d936be6fc933ba93d1a48e5c62d159118bddba5781486f33dfa54",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/35/references/0/file",
+      "path": "assets/design-exports/furniture/reading-chair-nw-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "cc317cdddb005c39d9315f16240289b6f470b50e9a58eea6a2c175021d0bf50f",
+      "declaredHash": "cc317cdddb005c39d9315f16240289b6f470b50e9a58eea6a2c175021d0bf50f"
+    },
+    {
+      "pointer": "/records/35/references/1/file",
+      "path": "assets/design-exports/furniture/task-chair-nw-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "e14c8dcac5835d474a730be69d17258df5ff995faa3cd11734679294344e5cfa",
+      "declaredHash": "e14c8dcac5835d474a730be69d17258df5ff995faa3cd11734679294344e5cfa"
+    },
+    {
+      "pointer": "/records/36/source",
+      "path": "assets/design-source/contact-poses/utilities.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515",
+      "declaredHash": "4cd84620c136fcfb7ded3d437ac4435291bac4127ac527cd6141e19d68180515"
+    },
+    {
+      "pointer": "/records/36/prompt",
+      "path": "assets/design-source/contact-poses/utilities.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "203493a9109e6f886ed6c909bd94365962f0ce9924bfa4290be7809876fe77ef",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/36/references/0/file",
+      "path": "public/office-assets/room-studies-v2/search-kiosk@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "88defeb9058214e7e7de494110dfaad74f17ea37eb060b81608a87b7d5db1aab",
+      "declaredHash": "88defeb9058214e7e7de494110dfaad74f17ea37eb060b81608a87b7d5db1aab"
+    },
+    {
+      "pointer": "/records/36/references/1/file",
+      "path": "public/office-assets/room-studies-v2/coffee-machine@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "47ffdb2600a03190ef299587100c16784947f07a73ab93f3cae0ff8f8a24c02a",
+      "declaredHash": "47ffdb2600a03190ef299587100c16784947f07a73ab93f3cae0ff8f8a24c02a"
+    },
+    {
+      "pointer": "/records/37/source",
+      "path": "assets/design-source/contact-poses/meeting-stool.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "e62840af7678dc49481cb808cd1f520353ea84c98582371ee4e09829fc3f9895",
+      "declaredHash": "e62840af7678dc49481cb808cd1f520353ea84c98582371ee4e09829fc3f9895"
+    },
+    {
+      "pointer": "/records/37/prompt",
+      "path": "assets/design-source/contact-poses/meeting-stool.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "294166523bbfc0ce3e6064e855b4317b2b1bf9c419d26739bde97a9ceffdba31",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/37/references/0/file",
+      "path": "assets/design-source/floor-v4/furniture/meeting-chair-front-v1.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8",
+      "declaredHash": "476c1ecbd9a761ba96a56b0ab64052bd3ee64eedf569a90701acbd00ee75c4b8"
+    },
+    {
+      "pointer": "/records/38/source",
+      "path": "assets/design-source/room-ergonomics/seated-back-atlas.png",
+      "role": "input",
+      "status": "present",
+      "sha256": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221",
+      "declaredHash": "1b10c48b2d88ff310cab6a6e1e1dfe6586a54f6de1a46c4c41bbb09356b24221"
+    },
+    {
+      "pointer": "/records/38/prompt",
+      "path": "assets/design-source/room-ergonomics/seated-back-atlas.prompt.txt",
+      "role": "input",
+      "status": "present",
+      "sha256": "ab454cc4c91cf7acc75dd30480c4fb3aae1e4cdc07dac0966ebb99bb0ddd9856",
+      "declaredHash": null
+    },
+    {
+      "pointer": "/records/38/references/0/file",
+      "path": "public/office-assets/full-v3/characters/cat/idle-back@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "34bf1fc4091426c6d96520854e3442c55d2234c15fade30b5d88a40c8f019810",
+      "declaredHash": "34bf1fc4091426c6d96520854e3442c55d2234c15fade30b5d88a40c8f019810"
+    },
+    {
+      "pointer": "/records/38/references/1/file",
+      "path": "public/office-assets/full-v3/characters/cat/sit@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "46033efb18eeed29ddf8f67916b63ecd38e1caffc38078a878541f0825103461",
+      "declaredHash": "46033efb18eeed29ddf8f67916b63ecd38e1caffc38078a878541f0825103461"
+    },
+    {
+      "pointer": "/records/38/references/2/file",
+      "path": "public/office-assets/full-v3/characters/rabbit/idle-back@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "ff6b6a7d33451bc9065dd0114d74d67f85043b23178a0e7b3b7ff439402c1c85",
+      "declaredHash": "ff6b6a7d33451bc9065dd0114d74d67f85043b23178a0e7b3b7ff439402c1c85"
+    },
+    {
+      "pointer": "/records/38/references/3/file",
+      "path": "public/office-assets/full-v3/characters/rabbit/sit@2x.png",
+      "role": "reference",
+      "status": "present",
+      "sha256": "fe49312502895a1c6ac47157a10e76e7a75629b5cf618f96a6926208028a5c30",
+      "declaredHash": "fe49312502895a1c6ac47157a10e76e7a75629b5cf618f96a6926208028a5c30"
+    }
+  ],
+  "execution": "unknown",
+  "rights": "unknown",
+  "licenseEvidence": "No explicit license path is declared by this manifest; none inferred"
+}
