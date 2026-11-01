@@ -1,3 +1,4 @@
+import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
 import {MeetingPanel} from './MeetingPanel.tsx';
 import {ExecutionPanel} from './ExecutionPanel.tsx';
 import { useState } from 'react';
@@ -71,13 +72,13 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <p className="board-caption">현재 위치 지정은 ‘진행 지정’ 또는 ‘차단’ 작업에만 적용됩니다. 예정·완료로 바꾸거나 담당을 해제하면 수동 지정도 해제됩니다.</p>
         <div className="form-actions"><button className="board-button" type="submit" disabled={editConflict}>{busy?'저장 중…':'작업 저장'}</button><button className="board-link" type="button" onClick={()=>{setCreating(false);setEditor(null);}}>취소</button></div>
       </fieldset></form>}
-    <MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId),waiting=task.dependsOn.map(id=>board.tasks.find(t=>t.id===id)).filter(t=>t?.state!=='completed');return <article key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
+    <MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId);return <article key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
       <div className="task-title"><h3>{task.title}</h3><span className="state-pill">{taskStateLabels[task.state]} · 수동</span></div>
       <p className="task-meta">{projects.find(p=>p.id===task.projectId)?.name} · {stageLabels[task.stage]}{task.stage==='production'?` · ${studioSeatLabels[task.studioSeat]}`:''}</p>
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
       <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?'현재 목록에 없음 · 참석 미확인':'미배정 · 캐릭터 생성 없음'}</p>
       {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
-      {!!waiting.length&&<p className="waiting-note">선행 대기: {waiting.map(t=>t?.title||'연결 미확인').join(', ')}</p>}
+      <TaskDependencyPreview board={board} taskId={task.id}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
       {task.pullRequestUrl&&<PullRequestStatus key={`${task.id}:${task.pullRequestUrl}`} taskId={task.id} url={task.pullRequestUrl} artifactVersion={task.artifact?.version}/>}
