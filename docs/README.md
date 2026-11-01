@@ -170,3 +170,5 @@ docs 파일 추가·이동·삭제·역할 변경 시 [관리 대장](DOCUMENT_R
 세 원문의 주제 중복은 보존을 위해 유지했다. 보존 자체는 후속 기능 도입·외부 프로그램 설치·운영 변경 승인이 아니다.
 
 U008 full-v3 legacy records: [bounded import and limitations](ARTIFACT_PROVENANCE.md#full-v3-bounded-legacy-import).
+
+U008 root design-source legacy import: [scope and unresolved originals](ARTIFACT_PROVENANCE.md#root-design-source-bounded-legacy-import).

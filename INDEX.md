@@ -236,3 +236,5 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 - 초기 기획 이력: [초기 조사·기획 통합 원문](docs/YBH_Company_Pre10_Research_2026-10-28.md) §1~2에서 시점·역할을 확인하고 관련 주제만 읽는다. 과거 문서명은 현재 경로의 존재를 보장하지 않는다.
 
 U008 full-v3 bounded legacy import: [scope and unknowns](docs/ARTIFACT_PROVENANCE.md#full-v3-bounded-legacy-import), with 108 preserved files and 28 unresolved native names.
+
+U008 root design-source legacy import: [bounded scope and unknown originals](docs/ARTIFACT_PROVENANCE.md#root-design-source-bounded-legacy-import).
