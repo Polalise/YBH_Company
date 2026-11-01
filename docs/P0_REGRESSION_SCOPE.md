@@ -78,7 +78,7 @@ This candidate merges main fc2178063301e00857743a8acb0813f96b5c59bc into the pre
 
 Run all 20 stages at the final committed synthesis SHA. Earlier test reports remain historical evidence. U008 whole trace/origins/rights, U009 full acceptance and real storage failure/long duration, and U011 approved golden/physical-device/full-combination acceptance remain incomplete. U009:not-evaluated and Draft status are unchanged. Browser tests from the pending shortcut branch are not tests of this synthesis.
 
-## main 6ccc759 U192-U201 synchronization
+## main 6ccc759 PR #192-201 synchronization
 
 This synthesis merges main 6ccc759ac21a13743520c0ea2b8d7d4f507f21ac into preserved PR #167 head 30ff4b357d344e03083b62e039d75b68b9acb5de. PRs #192-201 are retained, including scoped attention keys and summary, manual dependency/card navigation, file identity limits, local document metadata search, tab pins, navigation help, selected evidence review and retained turn-ID labels. No new execution or activity inference is introduced.
 
