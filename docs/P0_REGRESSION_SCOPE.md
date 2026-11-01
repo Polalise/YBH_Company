@@ -33,8 +33,18 @@
 
 로컬 후속 후보는 #172 보안과 #173 U003이 병합된 main 871c448 및 별도 U008 목록/모바일 반입 후보 32a6090을 정상 merge했다. 기존 통합·보안·U008 브랜치와 보고서는 보존한다. 이 문서는 원격 #167 갱신이나 U009 완료 결정을 뜻하지 않는다.
 
-선택 불변 fixture 4개 중 추가 2개는 실제 Collector·JsonlTailer·임시 SQLite와 HookInbox를 연결한다. UTF-8 코드포인트 중간에서 끊긴 tool_result JSONL은 완료 전 실행 완료로 처리되지 않는다. Hook 저장 전 예외와 실제 SQLite commit 후 ACK 유실을 각각 합성 주입하고, 제어된 stop/close 후 reopen하여 동일 패킷 재전달이 중복 이벤트나 알림을 만들지 않는지 검사한다. 이후 나머지 JSONL 바이트와 잘못된 완성 행을 공급해 정상 완료·parseErrors 분리·재시작 후 상태/이력 보존을 확인한다. public snapshot·v2 handoff·재접속 attention에서 canary 제외와 승인/실행 상태 불변도 검사한다.
+관찰 조합 fixture 4개 중 추가 2개는 실제 Collector·JsonlTailer·임시 SQLite와 HookInbox를 연결한다. UTF-8 코드포인트 중간에서 끊긴 tool_result JSONL은 완료 전 실행 완료로 처리되지 않는다. Hook 저장 전 예외와 실제 SQLite commit 후 ACK 유실을 각각 합성 주입하고, 제어된 stop/close 후 reopen하여 동일 패킷 재전달이 중복 이벤트나 알림을 만들지 않는지 검사한다. 이후 나머지 JSONL 바이트와 잘못된 완성 행을 공급해 정상 완료·parseErrors 분리·재시작 후 상태/이력 보존을 확인한다. public snapshot·v2 handoff·재접속 attention에서 canary 제외와 승인/실행 상태 불변도 검사한다.
 
-이 시험의 저장 오류·ACK 유실은 합성 주입이다. 실제 SQLite 손상·disk-full·OS 강제 종료·망/모델 장애 수용, 전체 취소/삭제 조합, 10/30명 및 8~24시간 지속 시험은 수행하지 않았다. 기존 두 fixture의 중복·역순 검사와 추가 두 조합을 전체 수용으로 확대 해석하지 않는다. U003 물리 기기·실제 provider 등록, U008 전체 경로 추적·권리 및 U011 고정 환경 시각 수용도 남는다. coverage.U009는 not-evaluated, #167의 Draft gate는 유지한다.
+이 두 시험의 저장 오류·ACK 유실은 합성 주입이다. 이 두 fixture 자체는 OS 강제 종료를 다루지 않으며 별도 소유 프로세스 시험은 아래와 구분한다. 실제 SQLite 손상·disk-full·망/모델 장애 수용, 전체 취소/삭제 조합, 10/30명 및 8~24시간 지속 시험은 수행하지 않았다. 기존 두 fixture의 중복·역순 검사와 추가 두 조합을 전체 수용으로 확대 해석하지 않는다. U003 물리 기기·실제 provider 등록, U008 전체 경로 추적·권리 및 U011 고정 환경 시각 수용도 남는다. coverage.U009는 not-evaluated, #167의 Draft gate는 유지한다.
 
 기준 실행기는 모바일 sidecar 50개 해시·목록 전용 합성 시험·제한된 manifest 목록 검사를 별도 순차 단계로 포함한다. unresolved-reference/미이관 건수가 있는 목록 검사의 종료 0은 경로·해시 검사 통과이지 U008 전체 완료가 아니다. 이 목록 단계와 선택 불변 fixture는 각각 한 번만 실행한다.
+
+## 소유 자식 프로세스의 실제 종료·재개
+
+선택 단계는 p0-owned-process-recovery.test.ts의 두 시험을 포함해 총 6개다. 부모가 이번 시험에서 만든 임시 경로·owner nonce·자식 PID·부모 PID를 IPC ready/재확인 응답과 owner 파일로 대조한다. shell이나 CLI 래퍼 없이 직접 시작한 Node ChildProcess 핸들에만 SIGKILL을 전달한다. Windows에서 이 API가 강제 종료한 자식의 exit signal/code를 확인하며, 기존 서버·사용자/에이전트 프로세스를 검색하거나 종료하지 않는다.
+
+첫 시험은 커밋된 이벤트/세션을 둔 연결을 종료한다. 둘째는 그 커밋 이후 BEGIN IMMEDIATE 트랜잭션에 가짜 성공 상태를 미커밋으로 두고 종료한다. 둘째의 실제 SQLite 쓰기 잠금과 미커밋 행의 비가시성을 별도 연결로 종료 전에 확인한다. 종료 후 Store 재개·integrity_check=ok·커밋 유지·미커밋 상태 소실, 중복 Hook 재전달과 부분 UTF-8 JSONL 완성, snapshot/handoff canary 제외·재접속 알림 억제를 검사한다.
+
+모든 시험 디렉터리는 성공해도 보존하고 PID·플랫폼·Node·종료 결과·종료 직후 SQLite 파일 크기를 테스트 로그에 남긴다. 예상 밖 경로/링크/파일은 재귀 검사해 실패시키며 삭제하지 않는다. WAL/SHM은 이번 SQLite 연결이 만든 예상 저널이며 정상 재개/close에 따른 SQLite 자체 정리는 수동 파일 삭제와 구분한다. 강제 종료 후 복구 실패나 예상 밖 잠금이 있으면 파일을 제거해 재시도하지 않는다.
+
+두 시험은 이 임시 DB와 Windows Node 프로세스의 검증이다. 전원 차단·실제 disk-full/손상·전체 프로세스 트리·provider/운영 재시작·장시간·시각 수용을 인증하지 않는다. U009는 계속 not-evaluated이며 #167 gate는 유지한다.

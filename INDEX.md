@@ -2,7 +2,7 @@
 
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
-P0 실행기의 기준 검사·선택 불변 fixture·전체 수용 gate는 [P0 회귀 범위](docs/P0_REGRESSION_SCOPE.md)를 따른다.
+P0 실행기의 기준 검사·선택 불변/소유 자식 종료 fixture·전체 수용 gate는 [P0 회귀 범위](docs/P0_REGRESSION_SCOPE.md)를 따른다.
 
 U008의 명시적 참조 목록·mobile-v1 추가 반입과 미확인 경계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 추가 반입 절을 따른다.
 

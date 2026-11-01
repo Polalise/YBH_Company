@@ -26,9 +26,9 @@ export function stagesFor(root, testFiles, baselineOnly = false) {
     stage('remote', ['--test', 'scripts/remote-gateway.test.mjs']),
   ];
   if (!baselineOnly) stages.push(
-    stage('invariants', [path.join(root, 'node_modules/tsx/dist/cli.mjs'), '--test', '--test-concurrency=1', 'tests/p0-observation-invariants.test.ts']),
+    stage('invariants', [path.join(root, 'node_modules/tsx/dist/cli.mjs'), '--test', '--test-concurrency=1', 'tests/p0-observation-invariants.test.ts', 'tests/p0-owned-process-recovery.test.ts']),
     stage('unit', [path.join(root, 'node_modules/tsx/dist/cli.mjs'),
-      '--test', '--test-concurrency=2', ...testFiles.filter(file => file !== 'tests/p0-observation-invariants.test.ts')]),
+      '--test', '--test-concurrency=2', ...testFiles.filter(file => !['tests/p0-observation-invariants.test.ts', 'tests/p0-owned-process-recovery.test.ts'].includes(file))]),
     stage('types', [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit']),
     stage('build', [path.join(root, 'node_modules/vite/bin/vite.js'), 'build']),
   );

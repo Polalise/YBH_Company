@@ -16,7 +16,7 @@ define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후�
 define('provenance/mobile-v1-legacy.json', '검증 이력', '기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입', '과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증');
 define('provenance/source-inventory.json', '관리 안내·검증 이력', 'design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계', '전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
-define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', '기준 검사와 선택 U009 불변 fixture·실제 실행 기록의 경계', 'U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지');
+define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', '기준 검사와 선택 U009 불변·소유 프로세스 종료 fixture·실제 기록 경계', 'U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지');
 define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';

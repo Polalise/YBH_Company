@@ -4,7 +4,7 @@ U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보
 
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
-P0 실행기의 기준 검사·선택 불변 fixture·전체 수용 gate는 [P0 회귀 범위](P0_REGRESSION_SCOPE.md)를 따른다.
+P0 실행기의 기준 검사·선택 불변/소유 자식 종료 fixture·전체 수용 gate는 [P0 회귀 범위](P0_REGRESSION_SCOPE.md)를 따른다.
 
 U008 자료 목록·mobile-v1 50개 파일의 추가 legacy 반입 및 미확인 경계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다. 전체 이관 완료가 아니다.
 
