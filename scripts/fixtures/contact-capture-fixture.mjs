@@ -7,7 +7,7 @@ export async function createContactCaptureFixture({unsafeStation=false}={}){
  const server=http.createServer((req,res)=>{
   if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||!['GET','HEAD'].includes(req.method)){res.writeHead(403).end();return;}
   const url=new URL(req.url,'http://127.0.0.1:'+port);
-  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id}));return;}
+  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id,surface:'minimal-html',scenarioProtocol:'contact-room/v1',rooms:['reading']}));return;}
   if(url.pathname==='/__probe/scenario'&&url.searchParams.get('name')==='contact-room'&&url.searchParams.get('room')==='reading'){res.writeHead(200,{'Content-Type':'application/json'}).end('{"synthetic":true}');return;}
   if(url.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(html);return;}
   res.writeHead(404).end();

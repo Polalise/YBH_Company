@@ -65,3 +65,15 @@ CLI 예: node scripts/run-contact-capture.mjs --root <승인된-linked-worktree>
 관련 전체 검사: node --test scripts/contact-capture.test.mjs scripts/capture-staging.test.mjs scripts/artifact-provenance.test.mjs. 테스트의 고의적 예외·실패는 실제 저장장애/실제 CLI 장애와 구분하고 임시 파일을 보존한다.
 
 최소 HTML fixture의 unsafeStation 옵션은 시험용 잘못된 작업점 경로를 공급한다. 정상 경로와 이 음수 경로는 실제 CLI의 성공·부분 기록·실패 후 새 run 복구를 검증하는 용도이며 실제 Office 장애를 재현한 것으로 계산하지 않는다.
+
+## 실제 Office 합성 fixture 식별 연결
+
+[library-runtime fixture](../scripts/library-runtime-probe.ts)의 createLibraryRuntimeFixture({port,distRoot})는 실제 빌드 UI·HTTP/SSE 처리기를 사용하지만 수집기·Office DB·사용자 세션 파일을 열지 않는다. 기본 생성 함수는 임시 포트 0을 사용하고 4310/4311·특권/잘못된 포트를 거부한다. import만으로 서버가 시작되지 않으며 close는 자기 서버/클라이언트에만 적용된다. 기존 고정 output/library-runtime/fixture.json은 쓰지 않고 CLI stdout과 식별 endpoint로 id/base를 제공한다. 기존 파일 소비자는 새 출력 계약으로 명시적으로 전환해야 한다.
+
+GET /__probe/capture-identity는 surface:office-built-ui, scenarioProtocol:contact-room/v1, synthetic:true, id와 src/rooms.ts의 공식 12개 방 ID를 선언한다. control endpoint는 올바른 loopback Host·Origin·GET을 확인하고, 알 수 없는 contact-room은 상태를 바꾸지 않고 거부한다. 이는 공개 운영 API가 아니며 운영 서버에 식별 경로를 추가하지 않았다. fixture의 표면 선언은 빌드/권리의 독립 인증이 아니다.
+
+캡처 CLI는 --surface office-built-ui, --rooms JSON배열, --phases on/off, --fixture-inputs JSON배열을 추가로 받는다. 예: --rooms '["reading"]' --phases off --fixture-inputs '["scripts/library-runtime-probe.ts"]'. 쉘에서는 JSON 값을 한 인자로 인용한다. 요청한 방/단계 범위는 요청 invocation과 상세 보고서에 남고, 식별 응답은 허용 필드만 fixture-identity.json으로 해시 보존한다. fixture 입력 파일은 공통 경로·원본 복사 검사에 포함되며 private 경로·중복·누락은 허용하지 않는다. 표면/시나리오/선언 방이 맞지 않으면 브라우저를 실행하지 않는다.
+
+실제 기존 Playwright CLI와 이 합성 Office fixture에서 자료실 4위치·단계 제외의 연결을 확인했다. 방 이미지 1개와 위치 이미지 4개, 식별/상세 보고서를 새 staging에 기록하고, sidecar 해시와 기존 출력 sentinel 보존·소유 세션/서버 종료를 확인했다. 전용 HTML 모형 검증과 구분되는 실제 Office renderer 연결 시험이지만 전체 시각 수용은 아니다. 기존 dist를 읽었으며 현재 빌드와 sourceCommit의 동일성을 자동 인증하지 않는다. 전체 12방·모든 동작 단계·다른 플랫폼·변경 전후 시각 비교·전체 생성/자료 이관·권리는 미완료다.
+
+관련 계약 시험: node node_modules/tsx/dist/cli.mjs --test tests/office-contact-fixture.test.ts. 캡처 연결/출처 관련 mjs 시험과 함께 실행한다. Host 시험은 Fetch가 헤더를 정규화할 수 있어 실제 node:http 요청을 사용한다. 모든 자료는 합성이고 기존 원본·고정 출력은 보존한다.
