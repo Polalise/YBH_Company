@@ -38,3 +38,22 @@ test('doctor accepts explicit bounded stdin without inspecting environment',asyn
 test('doctor failures expose fixed JSON only, never raw input, file paths or exception strings',()=>{
  const run=spawnSync(process.execPath,['scripts/observer-doctor.mjs','--stdin'],{input:'DOCTOR_CANARY broken {',encoding:'utf8',timeout:5000});assert.equal(run.status,1);assert.equal(run.stdout,'');assert.equal(JSON.parse(run.stderr).error,'diagnostic-input-invalid');assert.doesNotMatch(run.stderr,/DOCTOR_CANARY|SyntaxError|file:\/\//);
 });
+
+ test('completed-poll deltas are optional, bounded and distinct from cumulative counters',()=>{
+  const input:any=base();input.observer.parseErrors=7;input.observer.unsupported=9;
+  const legacy=observerHealth(input);assert.equal(Object.hasOwn(legacy.local,'lastCompletedPollParseErrors'),false);
+  const health=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollParseErrors:2,lastCompletedPollUnsupported:0});
+  assert.equal(health.local.lastCompletedPollParseErrors,2);assert.equal(health.local.lastCompletedPollUnsupported,0);assert.equal(health.local.parseErrors,7);assert.equal(health.local.unsupported,9);assert.equal(health.local.state,legacy.local.state);assert.deepEqual(health.local.issues,legacy.local.issues);assert.equal(health.local.lastSuccessfulCheckAt,undefined);
+  input.observer.health=health;assert.deepEqual(observerHealth(input),health);
+ });
+ test('invalid or unpaired completed-poll counts remain unknown rather than healthy zero',()=>{
+  const input:any=base();input.observer.parseErrors=3;input.observer.unsupported=3;
+  for(const value of [-1,0.5,4,NaN,Infinity,Number.MAX_SAFE_INTEGER+1,'DOCTOR_CANARY',{secret:'DOCTOR_CANARY'},null]){
+   const h=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollParseErrors:value,lastCompletedPollUnsupported:value});assert.equal(h.local.lastCompletedPollParseErrors,null);assert.equal(h.local.lastCompletedPollUnsupported,null);assert.doesNotMatch(JSON.stringify(h),/DOCTOR_CANARY/);
+  }
+  assert.equal(observerHealth(input,{lastCompletedPollParseErrors:0}).local.lastCompletedPollParseErrors,null);
+ });
+ test('doctor preserves only valid completed-poll diagnostics and never mutates explicit input',async()=>{
+  const input:any=base();input.observer.parseErrors=3;input.observer.health=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollParseErrors:1,lastCompletedPollUnsupported:0});input.observer.health.local.path='DOCTOR_CANARY';const before=structuredClone(input);
+  const report=await diagnose(['--stdin'],Readable.from([JSON.stringify(input)]));assert.equal(report.local.lastCompletedPollParseErrors,1);assert.equal(report.local.lastCompletedPollUnsupported,0);assert.doesNotMatch(JSON.stringify(report),/DOCTOR_CANARY/);assert.deepEqual(input,before);
+ });

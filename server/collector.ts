@@ -19,6 +19,7 @@ type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
 const METADATA_RECOVERY='metadata';
+const pollDelta=(before:number,after:number):number|null=>Number.isSafeInteger(before)&&before>=0&&Number.isSafeInteger(after)&&after>=before?after-before:null;
 const canonicalTime=(value:unknown)=>{if(typeof value!=='string')return;const at=Date.parse(value);return Number.isFinite(at)?new Date(at).toISOString():undefined;};
 // Unknown metadata has a display hint, not an observed activity clock. A real
 // event may predate file mtime or an incorrect creation-time hint.
@@ -51,7 +52,7 @@ export class Collector {
   private lastNotificationAt=0;
   private partialNotification=false;
   private metadataRecoveryLogged=false;
-  private healthDiscoveryIssue?:string;private lastHealthAttemptAt?:string;private lastHealthCompletedAt?:string;private lastHealthyCheckAt?:string;
+  private healthDiscoveryIssue?:string;private lastHealthAttemptAt?:string;private lastHealthCompletedAt?:string;private lastHealthyCheckAt?:string;private lastCompletedPollParseErrors?:number|null;private lastCompletedPollUnsupported?:number|null;
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
   private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
   constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude'),hookInbox=process.env.OFFICE_HOOK_INBOX){
@@ -210,7 +211,7 @@ export class Collector {
     try{this.changed(completeProgress);}catch(error){console.error('[office] change listener failed',error);}finally{if(force)this.partialNotification=false;}}
   // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
   async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
-  private async cycle(){this.lastHealthAttemptAt=new Date().toISOString();const parseErrorsBefore=this.observer.parseErrors;this.lastNotificationAt=performance.now();this.retryError=undefined;this.syncError();try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
+  private async cycle(){this.lastHealthAttemptAt=new Date().toISOString();const parseErrorsBefore=this.observer.parseErrors,unsupportedBefore=this.observer.unsupported;this.lastNotificationAt=performance.now();this.retryError=undefined;this.syncError();try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){await this.discover();this.discovery=Date.now();}
       let retry:string|undefined;
       for(const [file,tailer]of this.tailers){try{await tailer.poll();this.retryLogged.delete(file);}catch(error){
         if(error instanceof RecordHandlerError&&error.cause instanceof SourceRoutingChanged){this.forgetSource(file);this.discovery=0;this.healthDiscoveryIssue='source-changed';this.discoveryError='기록 파일의 세션 연결이 바뀌었습니다. 다음 탐색에서 다시 연결합니다.';this.syncError();this.observer.status='error';continue;}
@@ -238,10 +239,11 @@ export class Collector {
       },(event,session)=>{this.store.append(event,session);});
       this.retryError=retry;this.syncError();
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();this.lastHealthCompletedAt=this.observer.lastPollAt;
+      this.lastCompletedPollParseErrors=pollDelta(parseErrorsBefore,this.observer.parseErrors);this.lastCompletedPollUnsupported=pollDelta(unsupportedBefore,this.observer.unsupported);
       if(!this.observer.error&&this.observer.parseErrors===parseErrorsBefore&&[...this.tailers.values()].every(t=>t.initialReadComplete))this.lastHealthyCheckAt=this.lastHealthCompletedAt;
     }catch{this.healthDiscoveryIssue='poll-failed';this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.notify(true);}}
   async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
   // Resolves once any in-flight poll is done, so the caller can close the store safely.
   async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
-  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));const events=this.store.forSessions(sessions.map(s=>s.id));const eventGroups=new Map<string,Observation[]>();for(const event of events){const group=eventGroups.get(event.sessionId)||[];group.push(event);eventGroups.set(event.sessionId,group);}const snapshot:Snapshot={board,directory:this.store.directory(),workspaceRoot:this.config.workspaceRoot,projects,sessions:sessions.map(s=>({...s,observation:sessionObservation(s,eventGroups.get(s.id)||[])})),events,lastSeq:this.store.seq,observer:{...this.observer,support:observationSupport(),hooks:{...this.hooks.state}}};snapshot.observer.health=observerHealth(snapshot,{lastPollAttemptAt:this.lastHealthAttemptAt,lastPollCompletedAt:this.lastHealthCompletedAt,lastSuccessfulCheckAt:this.lastHealthyCheckAt,issues:[this.healthDiscoveryIssue,...(this.retryError?['storage-retry']:[])].filter(Boolean)});return snapshot;}
+  snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));const events=this.store.forSessions(sessions.map(s=>s.id));const eventGroups=new Map<string,Observation[]>();for(const event of events){const group=eventGroups.get(event.sessionId)||[];group.push(event);eventGroups.set(event.sessionId,group);}const snapshot:Snapshot={board,directory:this.store.directory(),workspaceRoot:this.config.workspaceRoot,projects,sessions:sessions.map(s=>({...s,observation:sessionObservation(s,eventGroups.get(s.id)||[])})),events,lastSeq:this.store.seq,observer:{...this.observer,support:observationSupport(),hooks:{...this.hooks.state}}};snapshot.observer.health=observerHealth(snapshot,{lastPollAttemptAt:this.lastHealthAttemptAt,lastPollCompletedAt:this.lastHealthCompletedAt,lastSuccessfulCheckAt:this.lastHealthyCheckAt,lastCompletedPollParseErrors:this.lastCompletedPollParseErrors,lastCompletedPollUnsupported:this.lastCompletedPollUnsupported,issues:[this.healthDiscoveryIssue,...(this.retryError?['storage-retry']:[])].filter(Boolean)});return snapshot;}
 }
