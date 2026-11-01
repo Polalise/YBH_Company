@@ -18,7 +18,7 @@ export function publicObserverHealth(snapshot) {
   if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) return undefined;
   const health = snapshot.observer.health;
   if (!object(health) || health.schema !== 'ybh-observer-health/v1' || health.scope !== 'bounded-observation-metadata' || !object(health.local) || !object(health.hooks) || !object(health.catalog)) return undefined;
-  // Rebuild counters/states from the existing bounded snapshot; never trust arbitrary health properties.
+  // Rebuild counters/states and live receipts from the bounded snapshot; never trust health-provided receipt clocks.
   return observerHealth(snapshot, {
     issues: Array.isArray(health.local.issues) ? health.local.issues.slice(0, 16) : [],
     lastPollAttemptAt: health.local.lastPollAttemptAt,

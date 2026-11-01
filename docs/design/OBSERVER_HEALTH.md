@@ -59,3 +59,13 @@ local의 선택 숫자 필드 `lastCompletedPollParseErrors`, `lastCompletedPoll
 건강도 생성기·명시적 snapshot doctor·로컬/원격 JSON/SSE는 유효 완료 UTC 시각과 함께 안전한 비음수 정수만 보존한다. 완료 시각이 없거나 손상된 값은 null, 구형 부재는 부재다. PC/모바일 공통 패널과 JSON 저장은 처리 소요/미확인을 표시한다. 새 API·DB·환경/시각 서비스 조회는 없다.
 
 고정 단조시계와 Date.now 점프 fixture로 올림·0·음수/역전/NaN/Infinity/범위 초과·부분/중복/중단/재시작과 Store 불변을 확인한다. doctor/UI·로컬 JSON/초기 SSE/broadcast·원격 JSON/SSE canary도 별도 검사한다. 실제 기기·운영 성능·사건 수신 지연·시계차·stale 정책·장시간 수용 및 U004 전체 완료는 여전히 미평가다.
+
+## 보관 범위의 비복원 기록 수신 (U004 후속)
+
+선택 시각 `local.lastLiveEventObservedAt`는 현재 snapshot에 포함된 명시적 provider codex/claude 세션의 동일 project/source 로컬 로그 사건 중 `evidence.historical===false`인 자료에 한정한다. Hook·Work·복원 true·구형/손상 플래그·선택되지 않은 세션과 다른 project/provider 자료는 제외한다. 사건이 새로 발생했다는 뜻이 아니라 초기 읽기 경계 이후 자료로 기록됐다는 의미다.
+
+대상 사건은 안전한 양수 seq, snapshot의 안전한 lastSeq 이하, 유효 UTC observedAt이 모두 필요하다. 배열 순서가 달라도 seq로 정렬하며 중복 seq·손상·저장 순서 미확인·수신 시각 역전·모호한 로컬 세션 소유권이면 새 필드는 부재/미확인이다. 정상 대상 중 마지막 저장 순서의 수신 시각만 제공한다. 사건 occurredAt·현재 시각·mtime·브라우저 시각으로 보충하지 않으며 지연이나 시계차를 계산하지 않는다.
+
+화면은 비복원 기록 수신 · 보관 범위로 표시하며 현재 활동·프로세스 생존·전체 이력의 최종 수신을 뜻하지 않는다. Store.forSessions의 제한된 보관 자료(종류별 제한 포함)를 넘는 이력·빈 구간을 탐색하지 않는다. 기록이 없거나 역전이 있으면 현재 시각/0/정상으로 바꾸지 않는다. 벽시계의 절대 정확성은 인증하지 않는다. 기존 lastEventObservedAt은 복원 자료도 포함하는 종전 의미를 유지하고 상태·카운터·오류 증분·처리 소요·마지막 성공 판정은 그대로다.
+
+공통 생성기·공개 경계·doctor·건강도 JSON 저장은 사건에서 같은 값을 재계산하며 health에 주입된 임의 시각·본문·경로는 복사하지 않는다. 임시 디스크 SQLite 재시작·중복 poll이 원래 observedAt/historical을 유지하는지, UTC/seq 손상·역전·플래그 부재·범위 제외·doctor/UI·로컬/원격 JSON/SSE canary를 검사한다. DB·collector·새 API·실환경/사용자 자료 탐색은 추가하지 않는다. 실제 수신 지연·시계차·실기기·실제 provider 등록 및 전체 U004/U009/U011 수용은 미완료다.

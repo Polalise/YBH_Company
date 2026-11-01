@@ -569,3 +569,9 @@ test('U004 health preserves last success through failure and does not mutate sto
    assert.ok(completedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await collector.stop();const fresh=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{assert.equal(fresh.snapshot().observer.health!.local.lastCompletedPollDurationMs,undefined);}finally{await fresh.stop();}
   }finally{release?.();await collector.stop();}
  });
+
+ test('bounded live receipt survives duplicate polls and disk-backed restart without mutating original evidence',async t=>{
+  const {collector:previous,root,home,config,file,row}=await stabilityFixture(t);await previous.stop();let store:Store|undefined,current:Collector|undefined;
+  try{const database=path.join(root,'live-receipt.sqlite');store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,undefined);await appendFile(file,row('task_complete',2));await current.poll();const report=current.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();const live=events.filter(e=>e.evidence.historical===false);assert.equal(live.length,1);assert.equal(report.local.lastLiveEventObservedAt,live[0].observedAt);const seq=store.seq;await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await current.stop();store.close();store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.equal(store.seq,seq);assert.deepEqual(store.after(0),events);
+  }finally{await current?.stop();store?.close();}
+ });
