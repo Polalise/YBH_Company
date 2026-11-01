@@ -12,3 +12,15 @@ export function compareArtifactPR({artifactVersion,url,observation,busy=false,no
  if(!fullSha(artifactVersion))return unknown('version');if(!fullSha(observation.data.headSha))return unknown('head');
  return {state:artifactVersion.toLowerCase()===observation.data.headSha.toLowerCase()?'match':'different',previous};
 }
+
+export type ArtifactCheckComparison={state:'match'|'different'|'unknown'|'merge';previous:boolean};
+/** Target correspondence only; limited/empty/skipped checks never become artifact verification. */
+export function compareArtifactCheckTarget(input:Parameters<typeof compareArtifactPR>[0]&{targetIndex:number}):ArtifactCheckComparison{
+ const comparison=compareArtifactPR(input),unknown:ArtifactCheckComparison={state:'unknown',previous:comparison.previous};
+ if(comparison.state==='unknown')return unknown;
+ const targets=input.observation?.data?.checks;if(!Array.isArray(targets)||!Number.isSafeInteger(input.targetIndex)||input.targetIndex<0)return unknown;
+ const target=targets[input.targetIndex];if(!target)return unknown;
+ if(target.kind==='merge')return {state:'merge',previous:comparison.previous};
+ if(target.kind!=='head'||targets.filter(t=>t?.kind==='head').length!==1||target.verified!==true||!fullSha(target.sha)||target.sha.toLowerCase()!==input.observation!.data!.headSha.toLowerCase())return unknown;
+ return {state:comparison.state,previous:comparison.previous};
+}
