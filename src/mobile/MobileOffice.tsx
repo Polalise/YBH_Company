@@ -13,6 +13,7 @@ import type {DirectoryController} from '../use-directory.ts';
 
 import {UsageDetails} from '../UsageDetails.tsx';
 import {useRef,useState} from 'react';
+import {canOpenAttention} from '../attention-navigation.ts';
 import {AttentionPanel,AttentionEvidence} from '../AttentionPanel.tsx';
 import type {AttentionController} from '../use-attention.ts';
 import type {AttentionIncident} from '../attention-state.ts';
@@ -40,7 +41,8 @@ export default function MobileOffice({staff,historyHandoff,attention,attentionFo
  const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
  const filtersExpanded=!landscape||filtersOpen;
  const now=useObservationClock(),detailRef=useRef<HTMLElement>(null);
- const selectedSession=sessions.find(s=>s.id===selected)||sessions[0],work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
+ const attentionPinned=!!attentionFocus&&attentionFocus.sessionId===selected;
+ const selectedSession=attentionPinned&&!canOpenAttention(attentionFocus,data?.sessions||[])?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]),work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
  const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
  const waiting=waitingSessions(sessions,selectedSession?.id||null,now);
  const visibleIds=new Set(sessions.map(s=>s.id));
@@ -66,7 +68,7 @@ export default function MobileOffice({staff,historyHandoff,attention,attentionFo
 
   <main>
    <div className="mo-title"><h1>{tab==='tasks'?'수동 작업 보드':tab==='history'?'오피스 기록':tab==='employees'?(observing&&active>0?'함께 일하는 중':'최근 관측한 직원'):headline}</h1><p>{project?.name||'전체 프로젝트'} · {sessions.length}개 세션</p></div>
-   <AttentionPanel controller={attention} onOpen={onAttentionOpen} mobile/>
+   <AttentionPanel controller={attention} onOpen={onAttentionOpen} sessions={data?.sessions||[]} selectedIncidentId={attentionFocus?.id} mobile/>
    <section className="mo-panel" hidden={tab!=='office'} aria-label="간략 보기">
     {data?<><MobileScene sessions={sessions} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">방은 작업 목적의 표현입니다. 가구 동작은 연출이며 작업 성공이나 실제 참석을 뜻하지 않습니다.</p></>:<div className="mo-empty"><Users size={28}/><h2>로컬 기록을 확인하고 있습니다</h2><p>첫 연결에는 잠시 시간이 걸릴 수 있습니다.</p></div>}
     {data&&waiting.length>0&&<section className="mo-waiting" aria-label="생각·대기 자리"><div className="mo-section-title"><h2>생각·대기 자리</h2><span>{waiting.length}명</span></div><p className="mo-note">작업 위치 미확인 · 상태를 표현하는 자리예요.</p><div className="mo-waiting-list">{waiting.slice(0,3).map(s=>{const state=mobileState(s,observing,now);return <button type="button" className="mo-waiting-person" key={s.id} data-session-id={s.id} onClick={()=>choose(s.id)}><WaitingPortrait animal={species(s.id)} animate={state.kind==='processing'&&!imageError} reduced={reduced} retry={imageRetry} onError={()=>setImageError(true)}/><span className="mo-waiting-copy"><strong>{sessionLabel(s)}</strong><State session={s} observing={observing} now={now}/><small>{locationLabel(s,observing,now)}</small></span><ChevronRight size={16}/></button>;})}</div>{waiting.length>3&&<button type="button" className="mo-more" onClick={()=>changeTab('employees')}>외 {waiting.length-3}명 · 상세 보기</button>}</section>}
