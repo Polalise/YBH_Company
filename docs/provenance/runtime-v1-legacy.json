@@ -1,0 +1,49 @@
+{
+  "schema": "ybh-artifact-provenance/v1",
+  "recordId": "7994426f-90dd-483c-add0-8d9e46b6dd2c",
+  "recordedAt": "2026-11-01T09:48:05.458Z",
+  "kind": "legacy-import",
+  "assurance": "file-integrity-only",
+  "rights": {
+    "status": "unknown"
+  },
+  "execution": null,
+  "parent": null,
+  "files": [
+    {
+      "path": "assets/design-source/runtime-v1/manifest.json",
+      "role": "source-manifest",
+      "sha256": "d1068ce8a704997c03697d0feccf3d837b2120ff4051d57209abb75d26b33c6d"
+    },
+    {
+      "path": "assets/design-source/runtime-v1/cat-idle-se-v1.png",
+      "role": "input",
+      "sha256": "fb04a2fb88fc714d36ee65855a55c7acb7f0866842bc491a351ef28d7cce1f42"
+    },
+    {
+      "path": "assets/design-source/runtime-v1/cat-idle-se-v1-prompt.txt",
+      "role": "input",
+      "sha256": "1dad822aecc3614c508a7e22a21ab17d02685525ebaee1bdbd79f904c1200800"
+    },
+    {
+      "path": "docs/design/animal-employees-comparison-v1.png",
+      "role": "reference",
+      "sha256": "b18975a6dec1b84df9039f10f5842ef78c0037d40b6e79c981cc2f7854899380"
+    },
+    {
+      "path": "assets/design-source/characters/rabbit/idle-se-v1.png",
+      "role": "reference",
+      "sha256": "f2325188b34a8a69387bd7b53d99c1e9af32bf95a0f088981a6ddd63abb1c7f3"
+    },
+    {
+      "path": "assets/design-source/runtime-v1/dog-idle-se-v1.png",
+      "role": "input",
+      "sha256": "26ae99348d89e435ab8578d114cec90974911fec6362c236a5e98dae0e2021d5"
+    },
+    {
+      "path": "assets/design-source/runtime-v1/dog-idle-se-v1-prompt.txt",
+      "role": "input",
+      "sha256": "54cb7a7f16f7125bef0691a9fb7dd3f32b08df8799a4d80bbc9117775d6a42fc"
+    }
+  ]
+}
