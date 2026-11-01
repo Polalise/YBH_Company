@@ -1,8 +1,9 @@
+import {permissionIncident,restorePermissionIncident} from './permission-attention.ts';
 import type {Observation,Snapshot} from '../shared/contracts.ts';
 
-export const attentionKinds=['input','failure','disconnected','recovered'] as const;
+export const attentionKinds=['input','permission','failure','disconnected','recovered'] as const;
 export type AttentionKind=typeof attentionKinds[number];
-export const attentionLabels:Record<AttentionKind,string>={input:'입력 요청',failure:'도구 실패',disconnected:'연결 단절',recovered:'연결 복구'};
+export const attentionLabels:Record<AttentionKind,string>={input:'입력 요청',permission:'권한 요청 관측',failure:'도구 실패',disconnected:'연결 단절',recovered:'연결 복구'};
 export type AttentionPreferences=Record<AttentionKind,{browser:boolean;sound:boolean}>;
 export interface AttentionIncident{
   id:string;kind:AttentionKind;at:string;projectId?:string;projectName:string;sessionId?:string;sessionName?:string;
@@ -21,13 +22,14 @@ export function parseAttention(raw:string|null):AttentionSaved{
   const empty:AttentionSaved={version:1,incidents:[],seen:[],preferences:defaultPreferences()};
   if(!raw)return empty;
   try{const value=JSON.parse(raw);if(value.version!==1)return empty;
-    empty.incidents=Array.isArray(value.incidents)?value.incidents.filter(validIncident).slice(-ATTENTION_LIMIT):[];
+    empty.incidents=Array.isArray(value.incidents)?value.incidents.filter(validIncident).flatMap((item:AttentionIncident)=>{if(item.kind!=='permission')return [item];const clean=restorePermissionIncident(item);return clean?[clean]:[];}).slice(-ATTENTION_LIMIT):[];
     empty.seen=Array.isArray(value.seen)?value.seen.filter((v:unknown)=>short(v,1500)).slice(-SEEN_LIMIT):[];
     for(const kind of attentionKinds)if(value.preferences?.[kind])empty.preferences[kind]={browser:value.preferences[kind].browser===true,sound:value.preferences[kind].sound===true};
   }catch{/* A blocked or corrupt preference never prevents observation. */}
   return empty;
 }
 function eventKind(e:Observation):AttentionKind|undefined{
+  if(e.kind==='permission.requested'&&e.evidence?.source==='hook')return 'permission';
   if(e.kind==='tool.completed'&&e.outcome==='failed')return 'failure';
   // Only an observed request counts: a manual stage assignment or session summary does not.
   if(e.kind==='tool.started'&&e.activity==='input')return 'input';
@@ -47,7 +49,13 @@ export class AttentionLedger{
     const alerts:AttentionIncident[]=[],previous=this.frontier;
     const reset=previous!==undefined&&snapshot.lastSeq<previous;
     const sessions=new Map(snapshot.sessions.map(s=>[s.id,s]));
+    const permissions=new Map<string,AttentionIncident>();
     for(const e of snapshot.events){const kind=eventKind(e);if(!kind)continue;
+      if(kind==='permission'){
+        const next=permissionIncident(snapshot,e,sessions.get(e.sessionId),{live,previous,reset,now,freshMs:FRESH_MS});
+        if(next){const previousCopy=permissions.get(next.id);if(previousCopy){const earliest=previousCopy.at<=next.at?previousCopy:next;permissions.set(next.id,{...earliest,past:previousCopy.past||next.past});}else permissions.set(next.id,next);}
+        continue;
+      }
       const session=sessions.get(e.sessionId);if(session?.provider==='work')continue;
       const fresh=[e.occurredAt,e.observedAt].every(at=>{const age=now-Date.parse(at);return Number.isFinite(age)&&age>=-5000&&age<=FRESH_MS;});
       const incident:AttentionIncident={id:`${kind}:${e.sessionId}:${e.key}`,kind,at:e.occurredAt,projectId:e.projectId,
@@ -56,6 +64,8 @@ export class AttentionLedger{
         evidence:{key:e.key,seq:e.seq,source:e.evidence.source,file:e.evidence.file,lineOffset:e.evidence.lineOffset,summary:e.summary}};
       if(this.add(incident)&&!incident.past)alerts.push(incident);
     }
+    // A replay copy of the same call keeps the entire batch quiet, independently of event order.
+    for(const incident of permissions.values())if(this.add(incident)&&!incident.past)alerts.push(incident);
     this.frontier=snapshot.lastSeq;
     return alerts;
   }
