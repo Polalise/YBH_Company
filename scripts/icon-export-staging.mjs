@@ -9,8 +9,9 @@ export const iconInputPaths=Object.freeze([
  'scripts/export-mobile-icons.tsx','scripts/icon-export-staging.mjs','package.json','yarn.lock',
  ...['lucide-react','react','react-dom','tsx'].flatMap(name=>['package.json','LICENSE'].map(file=>'node_modules/'+name+'/'+file)),
  'node_modules/lucide-react/dist/cjs/lucide-react.js','node_modules/react/index.js','node_modules/react/cjs/react.development.js','node_modules/react/cjs/react.production.js','node_modules/react-dom/server.node.js',
- ...['legacy.node.development','legacy.node.production','node.development','node.production'].map(name=>'node_modules/react-dom/cjs/react-dom-server-'+name+'.js')
+ ...['legacy.node.development','legacy.node.production','node.development','node.production'].map(name=>'node_modules/react-dom/cjs/react-dom-server'+(name.startsWith('legacy.')?'-':'.')+name+'.js')
 ]);
+function finalizationError(runId,runDirectory){const error=Error('Icon export finalization failed; preserve the run');error.runId=runId;error.runDirectory=runDirectory;return error;}
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const requireValue=(ok,message)=>{if(!ok)throw Error(message);};
 function sourceFile(root,relative){
@@ -20,8 +21,8 @@ function sourceFile(root,relative){
 }
 function directory(root,parts){let current=root;for(const part of parts){current=path.join(current,part);try{mkdirSync(current);}catch(error){if(error.code!=='EEXIST')throw error;}requireValue(lstatSync(current).isDirectory()&&!lstatSync(current).isSymbolicLink(),'Linked or non-directory output');requireValue(realpathSync(current).toLowerCase().startsWith((root+path.sep).toLowerCase()),'Output outside root');}return current;}
 function svgBytes(value){
- requireValue(typeof value==='string'||Buffer.isBuffer(value),'SVG bytes required');const bytes=Buffer.from(value);requireValue(bytes.length>0&&bytes.length<=256*1024,'SVG size limit');const text=bytes.toString('utf8');
- requireValue(/^<svg\s[^>]*>[\s\S]*<\/svg>\n?$/.test(text)&&/\bwidth="24"/.test(text)&&/\bheight="24"/.test(text)&&/\bviewBox="0 0 24 24"/.test(text)&&/\bstroke-width="1.8"/.test(text),'SVG export contract');
+ requireValue(typeof value==='string'||Buffer.isBuffer(value),'SVG bytes required');const bytes=Buffer.from(value);requireValue(bytes.length>0&&bytes.length<=256*1024,'SVG size limit');const text=bytes.toString('utf8'),opening=text.slice(0,text.indexOf('>')+1);
+ requireValue(/^<svg\s[^>]*>[\s\S]*<\/svg>\n?$/.test(text)&&/\bwidth="24"/.test(opening)&&/\bheight="24"/.test(opening)&&/\bviewBox="0 0 24 24"/.test(opening)&&/\bstroke-width="1.8"/.test(opening)&&/\baria-hidden="true"/.test(opening),'SVG export contract');
  requireValue(!/<[!?]|\son[a-z]+\s*=|\b(?:href|style)\s*=|url\s*\(/i.test(text),'Active/external SVG content');
  for(const tag of text.matchAll(/<\/?([A-Za-z][\w:-]*)\b/g))requireValue(['svg','path','line','circle','rect','polyline','polygon','ellipse','g'].includes(tag[1]),'Unsupported SVG element');return bytes;
 }
@@ -47,8 +48,8 @@ export async function exportIconsToStaging({root,sourceRoot=root,renderIcon,prod
  if(!reason)try{for(const f of originals)requireValue(sha(readFileSync(sourceFile(sourceBase,f.original)))===f.sha256,'Source changed');}catch{reason='source-changed';}
  if(!reason)try{for(const f of [request,...inputs,...outputs])requireValue(fileRecord(base,f.path,'output').sha256===f.sha256,'Staged bytes changed');}catch{reason='staged-bytes-changed';}
  const reportPath=relative+'/export-report.json',endedAt=new Date().toISOString(),status=reason==='cancelled'?'cancelled':reason?'failed':'completed';
- writeFileSync(localFile(base,reportPath,true),JSON.stringify({schema:'ybh-icon-export-report/v1',runId,startedAt,endedAt,status,reasonCode:reason??null,request,inputs,outputs,svgContract:reason?'incomplete':'validated',visualAcceptance:'not-evaluated'},null,2)+'\n',{flag:'wx'});
+ try{writeFileSync(localFile(base,reportPath,true),JSON.stringify({schema:'ybh-icon-export-report/v1',runId,startedAt,endedAt,status,reasonCode:reason??null,request,inputs,outputs,svgContract:reason?'incomplete':'validated',visualAcceptance:'not-evaluated'},null,2)+'\n',{flag:'wx'});}catch{throw finalizationError(runId,relative);}
  if(reason)return {status,runId,reportPath,reasonCode:reason};
  const record={schema,recordId:randomUUID(),recordedAt:new Date().toISOString(),kind:'execution-record',assurance:'file-integrity-only',rights:{status:'unknown'},execution:{runId,startedAt,endedAt,command:JSON.stringify(invocation),reportedResult:'passed'},parent:null,files:[request,fileRecord(base,reportPath,'execution-evidence'),...inputs.map(f=>({path:f.path,role:'input',sha256:f.sha256})),...outputs]};
- const sidecarPath=relative+'/export.provenance.json';writeExclusive(path.join(base,sidecarPath),record,base);return {status:'recorded',runId,reportPath,sidecarPath,recordId:record.recordId};
+ const sidecarPath=relative+'/export.provenance.json';try{writeExclusive(path.join(base,sidecarPath),record,base);}catch{throw finalizationError(runId,relative);}return {status:'recorded',runId,reportPath,sidecarPath,recordId:record.recordId};
 }
