@@ -2,13 +2,14 @@ import {useEffect,useRef,useState} from 'react';
 import {ExternalLink,RefreshCw} from 'lucide-react';
 import {checkLabels,parsePullRequest,type GitHubObservation,type PullRequestEvidence} from '../shared/github.ts';
 import './pull-request.css';
+import {ArtifactPullRequestComparison} from './ArtifactPullRequestComparison.tsx';
 
 const date=(at?:string)=>at&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'확인 이력 없음';
 function reviewLabel(review:PullRequestEvidence['review']){
   if(review.decision==='APPROVED')return 'GitHub 승인 판정';if(review.decision==='CHANGES_REQUESTED')return 'GitHub 변경 요청';if(review.decision==='REVIEW_REQUIRED')return 'GitHub 리뷰 대기';
   if(review.changesRequested||review.previousChangesRequested)return '변경 요청 기록';if(review.requested)return '리뷰 요청 대기';if(review.currentApprovals)return '현재 head 승인 기록';if(review.previousApprovals)return '이전 커밋 승인 기록';return review.limited?'리뷰 미확인':'리뷰 기록 없음';
 }
-export function PullRequestStatus({taskId,url}:{taskId:string;url:string}){
+export function PullRequestStatus({taskId,url,artifactVersion}:{taskId:string;url:string;artifactVersion?:string}){
   const [observation,setObservation]=useState<GitHubObservation|null>(null),[busy,setBusy]=useState(false),[auto,setAuto]=useState(false),[now,setNow]=useState(Date.now());
   const request=useRef<AbortController|null>(null),loading=useRef(false);
   const load=async(force:boolean)=>{if(loading.current)return;loading.current=true;setBusy(true);const controller=new AbortController();request.current=controller;
@@ -30,6 +31,7 @@ export function PullRequestStatus({taskId,url}:{taskId:string;url:string}){
     <div className="pr-controls"><button type="button" className="board-link" disabled={busy} aria-busy={busy} onClick={()=>void load(true)}><RefreshCw size={15}/>{busy?'GitHub 조회 중…':'GitHub 상태 새로고침'}</button><label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/>화면이 보일 때 60초마다 조회</label></div>
     <p className="pr-caption" role="status">{busy?'조회 중 · 기존 결과는 이전 조회입니다.':!observation?'아직 조회하지 않았습니다.':previous?'마지막 확인 결과 · 최신 상태 미확인':'확인 시각 기준 결과'} · {date(observation?.checkedAt)}</p>
     {observation?.error&&<p className="pr-error" role="status">{observation.error.message} · 다음 원격 조회 가능 시각 {date(observation.refreshAfter)}</p>}
+    <ArtifactPullRequestComparison artifactVersion={artifactVersion} url={url} observation={observation} busy={busy} now={now}/>
     {data&&<>
       <dl className="pr-facts"><div><dt>PR</dt><dd>{data.repository} #{data.number} · {data.state==='MERGED'?'머지됨':data.state==='CLOSED'?'닫힘':data.draft?'초안':'열림'}</dd></div><div><dt>확인한 head</dt><dd><code>{data.headSha}</code><small>{data.headBranch} → {data.baseBranch}</small></dd></div>
         <div><dt>검사</dt><dd>{previous?'이전 조회 · ':''}{checkLabels[data.checksState]}</dd></div><div><dt>리뷰</dt><dd>{previous?'이전 조회 · ':''}{reviewLabel(data.review)}</dd></div><div><dt>머지</dt><dd>{data.merged?`머지됨 · ${date(data.mergedAt)}`:data.state==='CLOSED'?'머지 없이 닫힘':'미머지'}{data.mergeSha&&<code>{data.mergeSha}</code>}</dd></div><div><dt>배포</dt><dd>연동 없음 · 머지와 별도</dd></div></dl>
