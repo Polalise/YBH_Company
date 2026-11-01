@@ -11,3 +11,5 @@
 공통 TaskBoard에 일반 section과 native details/summary로 표시한다. 새 자동 초점·선택·aria-live·상태 변경·실행·조회·외부 호출은 없다. 미확인 사유는 고정 문구이며 다른 프로젝트 제목·파일 경로·메모·원문을 추가 표시하지 않는다.
 
 [순수 판별](../../src/task-dependencies.ts), [공통 표시](../../src/TaskDependencyPreview.tsx), [단위 회귀](../../tests/task-dependencies.test.ts), [SSR 회귀](../../tests/task-dependencies-view.test.ts)를 따른다. 합성 PC/모바일 검증과 실제 기기·스크린리더·장시간 수용은 구분한다. 산출물 진위·CI/검토 완료·slot/실행 가능 전체 dry-run과 U026 전체 수용은 후속이다.
+
+보드 revision·기준 카드가 미확인이면 선행 건수도 미확인으로 표시한다. 이 경우 0건으로 채우지 않는다. 기준 카드가 유효하고 dependsOn이 빈 배열일 때만 연결 없음/0건이다.

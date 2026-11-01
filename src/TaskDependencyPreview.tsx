@@ -4,5 +4,5 @@ const reasons:Record<DependencyReason,string>={revision:'보드 revision 미확�
 const labels={complete:'선행 수동 완료',incomplete:'선행 수동 미완료',unknown:'연결 미확인',none:'선행 작업 연결 없음'};
 export function TaskDependencyPreview({board,taskId}:{board:Pick<OfficeBoard,'tasks'|'revision'>;taskId:string}){
  const model=taskDependencyPreview(board,taskId);
- return <section className="task-dependency-preview" aria-label="수동 선행 작업 상태"><p><strong>{labels[model.state]}</strong> · 보드 revision {model.boardRevision??'미확인'}</p><details><summary>수동 선행 상태 설명</summary><p>직접 선행 {model.total}건 · 수동 완료 {model.completed}건 · 수동 미완료 {model.incomplete}건 · 연결 미확인 {model.unknown}건</p>{model.reason&&<p>{reasons[model.reason]} · 연결된 하위 선행까지 검사한 결과입니다.</p>}<p>현재 보드의 수동 기록만 읽습니다. 실제 작업 완료·산출물 검증·검토 승인·실행 허가를 판정하지 않으며 작업을 시작하거나 상태를 바꾸지 않습니다.</p></details></section>;
+ return <section className="task-dependency-preview" aria-label="수동 선행 작업 상태"><p><strong>{labels[model.state]}</strong> · 보드 revision {model.boardRevision??'미확인'}</p><details><summary>수동 선행 상태 설명</summary>{model.total===null?<p>선행 건수 미확인</p>:<p>직접 선행 {model.total}건 · 수동 완료 {model.completed}건 · 수동 미완료 {model.incomplete}건 · 연결 미확인 {model.unknown}건</p>}{model.reason&&<p>{reasons[model.reason]} · 연결된 하위 선행까지 검사한 결과입니다.</p>}<p>현재 보드의 수동 기록만 읽습니다. 실제 작업 완료·산출물 검증·검토 승인·실행 허가를 판정하지 않으며 작업을 시작하거나 상태를 바꾸지 않습니다.</p></details></section>;
 }
