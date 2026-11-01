@@ -1,6 +1,6 @@
 # 현재 안내·연구·검증 이력의 읽기 경계
 
-2026-10-31 · 관리 안내 · 이슈 #164 · 코드 기준 main `b541145`
+2026-11-01 · 병합 후 관리 안내 · 이슈 #164 · 코드 기준 main `becd25b`
 
 현재 사용법은 [제품·접근·공간 계약](CURRENT_CONTRACT.md) → 기능별 설정·제한 절 → 실제 코드 순서로 확인한다. 이 문서는 감사 [A07·A09·A10](DOCS_AUDIT_PLAN.md)의 처분을 적용하기 위한 읽기 경계다. 연구 원문·승인 기록·과거 SHA/수치/fix·ship 판정을 최신 상태로 개작하지 않는다.
 
@@ -8,7 +8,7 @@
 
 | 문서 | 현재 계약으로 읽는 부분 | 이력으로 읽는 부분 |
 | --- | --- | --- |
-| [History](design/HISTORY_HANDOFF.md) | 사용법·조회/보관 제한 | 구현 당시 시험 수·단독 PR 인계. main의 Hook 제외는 현재 잔여이며 PR #168과 구분 |
+| [History](design/HISTORY_HANDOFF.md) | 사용법·조회/보관 제한 | 구현 당시 시험 수·단독 PR 인계는 이력으로 보존. 현재 main은 PR #168의 Hook 조회·v2 인계 포함 |
 | [Hooks](design/HOOK_OBSERVER.md) | 지원 신호·opt-in·정확한 식별·정보 최소화·해제 | 당시 설치 버전·합성 시험·통합 인계 |
 | [직원](design/STAFF_PROFILES.md) | 수동 프로필/노트·연결·revision | 당시 검증·독립 구현 시점의 main SHA |
 | [배치](design/LAYOUT_EDITOR.md) | 공통 Study 입력/출력·검증·미리보기 | 도구 첫 구현·당시 시각 결과 |
@@ -34,7 +34,7 @@
 - [구현·검증 누적 이력](구현_검증이력_관찰한계.md#validation-history)에는 여러 시점의 추가 기록이 있다. 과거 9/111/173/248/356 같은 수치는 해당 시험의 수이며 현재 전체 테스트 수로 치환하지 않는다.
 - [모바일 UI 검토](design/mobile-runtime/ui-review.md#validation-history)의 fix와 후속 수정/브라우저 판정은 시간 순 이력이다. 앞의 판정을 삭제하거나 뒤의 판정을 모든 버전의 ship 승인으로 확대하지 않는다.
 - 실제 검증을 새로 수행했다면 별도 run·commit·환경·명령·fixture·산출물·생략 범위를 기록한다. 같은 결과를 다시 링크한 것은 독립 실행 1회가 아니다.
-- 새 PR이 main에 없으면 현재 main 계약과 분리한다. [PR #168](https://github.com/Polalise/YBH_Company/pull/168)의 로컬 366개 시험·v2 인계 결과를 현재 main의 시험 결과나 운영 배포로 적지 않는다.
+- 새 PR이 main에 없으면 현재 main 계약과 분리한다. [PR #168](https://github.com/Polalise/YBH_Company/pull/168)은 2026-11-01 main에 병합됐다. 해당 HEAD의 로컬 366개 시험·합성 브라우저 결과는 그 검증 시점의 근거다. PR #169를 합친 tree도 전체 366개·출처 14개·타입/빌드·원격 7개를 별도 검증했으나 실제 기기·운영 배포·원격 CI 성공은 아니다.
 
 ## 이번 처분과 남은 일
 

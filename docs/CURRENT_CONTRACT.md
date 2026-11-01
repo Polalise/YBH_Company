@@ -1,6 +1,6 @@
 # 현재 제품·접근·공간 계약
 
-2026-10-31 · 현재 코드 대조 · 기준 main `b541145` · 이슈 #164
+2026-11-01 · 병합 후 코드 대조 · 기준 main `becd25b` · 이슈 #164
 
 이 문서는 해당 기준의 지원·설정·제한을 설명한다. 기능 구현, 기본 활성화, 실제 운영 성공은 서로 다른 판단이다. 과거 승인과 당시 실행 결과는 [현재 안내와 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md)에 따라 보존한다. 이 문서 작성은 서버 실행·배포·외부 인증 성공의 증거가 아니다.
 
@@ -13,7 +13,7 @@
 | Codex 로컬 기록 | rollout의 지원되는 세션·턴·도구 사건과 제한된 메타데이터. CLI/앱 전체 버전의 완전 지원은 보장하지 않음 | 관찰 대상 프로젝트 수정 없이 기록 읽기. 실제 원본 버전과 부분/과거 기록을 구분 | [collector](../server/collector.ts), [normalize](../server/normalize.ts) |
 | Claude Code 기록 | JSONL 도구 요청·결과·턴과 부모/하위 세션 연결 | 제공자별 정확한 출처와 등록 checkout으로 연결 | [Claude 어댑터](../server/claude.ts) |
 | 선택 Hooks | Claude 권한 요청·세션 종료, Codex 메인 세션 종료 | 기본 꺼짐. 도구 활동은 기존 JSONL을 유지. 요청은 승인·실행 증거가 아니고 종료는 업무 완료가 아님 | [Hooks 계약](design/HOOK_OBSERVER.md), [수신함](../server/hooks.ts) |
-| Hooks 과거 조회 | 기준 main에서는 저장·snapshot은 지원하지만 History source/kind가 제외 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168)의 조회·v2 인계 연결은 미병합 후속. 배포/실사용 등록 완료로 표시하지 않음 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |
+| Hooks 과거 조회 | permission.requested·session.ended를 저장→snapshot→History→TXT/JSON v2 인계에 연결. 기존 프로젝트·기간·커서·크기 제한 유지 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168) 병합 반영. v1 텍스트 읽기 호환을 유지하나 외부 JSON 소비자는 별도 확인. 배포/실사용 등록 완료가 아님 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |
 | ChatGPT Work | 로컬 동기화 목록 메타데이터와 명시적 연결 | 본문·도구 이력·실행 상태를 관찰한다고 해석하지 않음. 마지막 성공과 stale을 구분 | [Work 어댑터](../server/work.ts) |
 | 사용량·한도 | 실제 제공되는 로컬 기록의 수치와 적용 범위 | 계정·모델 범위나 잔여량이 없으면 미확인. 비용·구독 잔여량을 임의 환산하지 않음 | [사용량 계약](design/USAGE_EVIDENCE.md) |
 
