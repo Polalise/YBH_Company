@@ -180,3 +180,5 @@ U008 independent mobile-v1 legacy extraction: [exact history and incomplete acce
 U008 unresolved references: [existing proof, absent tracked basenames and limits](ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
 
 U012 직접 관계 조회·선택: [기록상 관계와 미관측/보기 밖의 경계](design/SESSION_RELATIONS.md). 실제 위임·팀·수명·완료 인증은 아니다.
+
+U026의 제한된 수동 선행 상태 미리보기는 [계약과 미완료 범위](design/TASK_DEPENDENCIES.md)를 따른다.

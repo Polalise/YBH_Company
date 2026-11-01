@@ -246,3 +246,5 @@ U008 mobile-v1 record extracted independently from Draft #167: [preserved histor
 U008 unresolved originals/proof: [bounded classification and user decisions](docs/ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
 
 U012 기록상 직접 부모·자식 관계의 범위와 PC/모바일 선택은 [관계 조회 계약](docs/design/SESSION_RELATIONS.md) → src/session-relations.ts·SessionRelations.tsx → tests/session-relations.test.ts·session-relations-view.test.ts 순서로 확인한다.
+
+U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다.

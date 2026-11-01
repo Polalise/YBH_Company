@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {TaskDependencyPreview} from '../src/TaskDependencyPreview.tsx';import type {OfficeTask} from '../shared/contracts.ts';
+const task=(id:string,dependsOn:string[]=[],state='pending'):OfficeTask=>({id,projectId:'p',dependsOn,state,source:'manual',revision:1,title:'<script>PRIVATE</script>'} as OfficeTask);
+const render=(tasks:OfficeTask[],revision=12)=>renderToStaticMarkup(createElement(TaskDependencyPreview,{board:{tasks,revision},taskId:'root'}));
+test('fixed manual wording and native disclosure expose scope without new actions, live announcements or metadata',()=>{const html=render([task('root',['a']),task('a',[],'completed')]);assert.match(html,/선행 수동 완료/);assert.match(html,/보드 revision 12/);assert.match(html,/<details><summary>수동 선행 상태 설명/);assert.match(html,/실제 작업 완료·산출물 검증·검토 승인·실행 허가를 판정하지 않으며/);assert.doesNotMatch(html,/PRIVATE|<script|aria-live|role="status"|role="alert"|<button|<input|tabindex|<a /i);});
+test('incomplete, missing connection, invalid revision and no edges have distinct fixed labels',()=>{assert.match(render([task('root',['a']),task('a')]),/선행 수동 미완료/);assert.match(render([task('root',['gone'])]),/연결 미확인/);assert.match(render([task('root',['gone'])]),/선행 연결 누락/);assert.match(render([task('root')],NaN),/보드 revision 미확인/);assert.match(render([task('root')]),/선행 작업 연결 없음/);});
+
+test('invalid board/root count is explicitly unknown rather than zero dependencies',()=>{for(const html of [render([],12),render([task('root')],NaN),render([task('root'),task('root')])]){assert.match(html,/선행 건수 미확인/);assert.doesNotMatch(html,/직접 선행 0건/);}});
+
+test('invalid revision reason does not claim a dependency traversal was performed',()=>{const html=render([task('root')],NaN);assert.match(html,/미확인 사유: 보드 revision 미확인/);assert.doesNotMatch(html,/검사한 결과/);});
