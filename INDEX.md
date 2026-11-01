@@ -254,3 +254,5 @@ U019의 허용5문서 제목·분류 로컬 CLI와 공개/미완료 경계는 [�
 U014의 파일 대상 표시/사건 checkout/구간 미확인과 겹침 미평가 경계는 [파일 식별 한계](docs/design/FILE_IDENTITY_LIMITS.md) → src/file-identity-diagnostic.ts·FileIdentityDiagnostic.tsx를 따른다.
 
 U015 선택 세션→명시적 수동 카드 연결과 한계는 [수동 카드 연결](docs/design/SESSION_TASK_LINKS.md)을 따른다.
+
+U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](docs/design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다.
