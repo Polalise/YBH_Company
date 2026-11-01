@@ -168,3 +168,5 @@ docs 파일 추가·이동·삭제·역할 변경 시 [관리 대장](DOCUMENT_R
 | [초기 조사·기획·레퍼런스 통합 문서](YBH_Company_Pre10_Research_2026-10-28.md) | 2026-10-20~21 전후 구상의 이력·결론. §1~2에서 시점을 확인하고 관련 절만 읽는다. |
 
 세 원문의 주제 중복은 보존을 위해 유지했다. 보존 자체는 후속 기능 도입·외부 프로그램 설치·운영 변경 승인이 아니다.
+
+U008 full-v3 legacy records: [bounded import and limitations](ARTIFACT_PROVENANCE.md#full-v3-bounded-legacy-import).

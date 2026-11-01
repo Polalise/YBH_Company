@@ -99,3 +99,11 @@ GET /__probe/capture-identity는 surface:office-built-ui, scenarioProtocol:conta
 동일 참조가 두 artifact에 반복되므로 파일 경로별로 중복 제거해 7개를 기록한다. 이 묶음은 기존 floor-v4 반입 및 미병합 #167의 mobile-v1 반입과 겹치는 파일이 없음을 확인했다. 참조된 rabbit 원본의 전체 상위 계보나 다른 manifest를 확장 조사하지 않았다. 기존 파일 경계·배타적 쓰기·해시/변조 검증은 공통 artifact-provenance 검사와 합성 회귀를 사용한다. 원본을 바꾸면 검사는 실패해야 하며 기존 sidecar를 자동 재생성해서 통과시키지 않는다.
 
 전체 자료 이관·sourceFile 원본 두 개의 위치/과거 실행·권리·시각/실제 런타임 수용은 미완료다. #167에 보존된 과거 inventory snapshot은 이 후속 sidecar를 반영하지 않으므로 해당 inventory를 다음에 갱신할 때 knownSidecars와 목록을 함께 재검토해야 한다. 이 반입은 #167의 통합 수용 gate를 충족시키거나 이슈 전체를 닫는 근거가 아니다.
+
+## full-v3 bounded legacy import
+
+[The legacy sidecar](provenance/full-v3-legacy.json) records 108 unique existing files from `assets/design-source/full-v3/manifest.json`: the manifest, sources, prompts and explicit references. [The import audit](provenance/full-v3-import-audit.json) preserves all 176 reference occurrences (148 present and 28 unresolved native filenames), with 109 declared SHA256 checks and zero missing repository paths. All 39 records were inspected, including two not selected by the manifest; selected does not certify visual acceptance. Original bytes and existing sidecars were preserved.
+
+This is legacy-import / file-integrity-only with execution:null, parent:null and rights:unknown. recordedAt is import time. Manifest tool labels, prompt text and normalization claims are historical statements, not verified execution or rights evidence. No explicit license path is declared; no license or native file location was inferred. Public reference files are hashed only, not replaced. The 28 native basenames remain unresolved; no user folders, Temp locations or external services were searched.
+
+The audit is a bounded report, not a new provenance schema or proof of whole-repository migration. Existing inventory snapshots remain unchanged and do not yet include this sidecar. Full migration, licensing, historical execution, all capture/export coverage and U009/U011 acceptance remain incomplete. Validate with `node scripts/artifact-provenance.mjs --check docs/provenance/full-v3-legacy.json` and the existing provenance fixture tests.
