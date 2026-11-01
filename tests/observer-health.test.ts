@@ -57,3 +57,13 @@ test('doctor failures expose fixed JSON only, never raw input, file paths or exc
   const input:any=base();input.observer.parseErrors=3;input.observer.health=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollParseErrors:1,lastCompletedPollUnsupported:0});input.observer.health.local.path='DOCTOR_CANARY';const before=structuredClone(input);
   const report=await diagnose(['--stdin'],Readable.from([JSON.stringify(input)]));assert.equal(report.local.lastCompletedPollParseErrors,1);assert.equal(report.local.lastCompletedPollUnsupported,0);assert.doesNotMatch(JSON.stringify(report),/DOCTOR_CANARY/);assert.deepEqual(input,before);
  });
+
+ test('duration is optional and requires a valid completion clock without changing existing health semantics',()=>{
+  const input:any=base(),before=observerHealth(input);assert.equal(Object.hasOwn(before.local,'lastCompletedPollDurationMs'),false);
+  for(const value of [0,1,123,Number.MAX_SAFE_INTEGER]){const report=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollDurationMs:value});assert.equal(report.local.lastCompletedPollDurationMs,value);assert.equal(report.local.state,before.local.state);assert.deepEqual(report.local.issues,before.local.issues);assert.equal(report.local.lastSuccessfulCheckAt,undefined);}
+  for(const value of [-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1,null,'DURATION_CANARY',{error:'DURATION_CANARY'}]){const report=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollDurationMs:value});assert.equal(report.local.lastCompletedPollDurationMs,null);assert.doesNotMatch(JSON.stringify(report),/DURATION_CANARY/);}
+  assert.equal(observerHealth(input,{lastCompletedPollDurationMs:0}).local.lastCompletedPollDurationMs,null);
+ });
+ test('explicit doctor round-trips duration without wall-clock inference or private data',async()=>{
+  const input:any=base();input.observer.health=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollDurationMs:37});input.observer.health.local.durationSource='DURATION_CANARY';const before=structuredClone(input);const report=await diagnose(['--stdin'],Readable.from([JSON.stringify(input)]));assert.equal(report.local.lastCompletedPollDurationMs,37);assert.deepEqual(input,before);assert.doesNotMatch(JSON.stringify(report),/DURATION_CANARY/);
+ });

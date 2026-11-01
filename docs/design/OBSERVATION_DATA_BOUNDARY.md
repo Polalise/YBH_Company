@@ -16,7 +16,7 @@ health는 schema=ybh-observer-health/v1, scope=bounded-observation-metadata 및 
 
 원래 health 객체는 복사하지 않고 [건강도 생성기](../../shared/observer-health.mjs)로 다시 구성한다. 상태·카운터는 snapshot의 제한된 원본 메타데이터에서 계산한다. 입력 health의 임의 state·records 등 수치를 신뢰하지 않는다. local의 issues는 입력 앞 16개만 정해진 코드로 필터링하고 출력은 최대 7개, hooks 최대 2개, catalog 최대 1개, limitations는 고정 4개다. 날짜는 해당 생성기의 UTC 형식·길이 검사를 거친다. 카운터는 0 이상의 안전한 정수 또는 null이며 모르는 값을 0으로 바꾸지 않는다.
 
-local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseErrors/unsupported와 lastPollAttemptAt/lastPollCompletedAt/lastSuccessfulCheckAt/lastEventObservedAt 및 선택 lastCompletedPollParseErrors/lastCompletedPollUnsupported만 공개한다. 완료 poll 증가분은 완료 UTC 시각과 누적 카운터가 함께 유효하고 증가분이 누적 값 이하인 안전한 정수인 경우만 공개하며, 잘못된 값은 null·구형 부재는 부재로 유지한다. hooks는 state/issues/accepted/rejected/pending/lastPollAttemptAt, catalog는 state/issues/sessions/lastSuccessfulCheckAt만 공개한다. raw 오류·prompt·설정·인증값·임의 필드 및 임의 권한은 전달하지 않는다. 시도·완료·마지막 로컬 성공·사건 수신 의미는 [건강도 계약](OBSERVER_HEALTH.md)을 유지한다.
+local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseErrors/unsupported와 lastPollAttemptAt/lastPollCompletedAt/lastSuccessfulCheckAt/lastEventObservedAt 및 선택 lastCompletedPollParseErrors/lastCompletedPollUnsupported/lastCompletedPollDurationMs만 공개한다. 완료 poll 증가분은 완료 UTC 시각과 누적 카운터가 함께 유효하고 증가분이 누적 값 이하인 안전한 정수인 경우만 공개하며, 잘못된 값은 null·구형 부재는 부재로 유지한다. hooks는 state/issues/accepted/rejected/pending/lastPollAttemptAt, catalog는 state/issues/sessions/lastSuccessfulCheckAt만 공개한다. raw 오류·prompt·설정·인증값·임의 필드 및 임의 권한은 전달하지 않는다. 시도·완료·마지막 로컬 성공·사건 수신 의미는 [건강도 계약](OBSERVER_HEALTH.md)을 유지한다.
 
 ## 표면별 행렬
 
@@ -34,3 +34,5 @@ local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseEr
 합성 canary로 허용되지 않은 필드 유출을 검사한다. 건강도 중첩 객체·잘못된 버전·과장된 카운터·긴 issues·잘못된 시각과 원본 불변/멱등성도 검사한다. 격리된 임시 loopback 서버에서 로컬 JSON·초기 SSE·broadcast 및 원격 JSON·SSE를 검사하며 기존 Host/Origin/manual intent·본문 제한·원격 메서드·execution/meetings 차단 회귀를 함께 실행한다. snapshot 오류 응답의 raw canary, 잘못된 JSON·외곽 형식·16MiB 초과 응답 및 다음 구형 정상 응답의 회복도 검사한다. 원격 `/api/snapshot`의 upstream 오류는 원문 대신 고정된 503으로 전달한다. SSE는 시작 전 고정 503, 시작 후 실패는 연결 종료로 처리한다. 이 정책을 다른 모든 upstream 경로의 새 정제 보장으로 확대하지 않는다. 실제 운영 설정·데이터·외부 모델을 사용하지 않는다.
 
 이 후속은 U001 신규 필드와 U004 건강도의 직렬화 경계다. 기존 snapshot의 다른 모든 필드를 새 allowlist로 바꾸거나 전체 비밀 탐지를 보장하지 않는다. 기존 자유 텍스트 마스킹, History·인계의 정제는 해당 기존 계약의 범위이며 이번 canary 성공을 전체 데이터 무누출 인증으로 확대하지 않는다. 실제 기기·공급자 Hook 런타임·운영 인증/터널 설정은 미검증이다. Work 정리를 전체 데이터 삭제 완료로 표현하지 않는다. U010 전체 완료는 후속 독립 검토와 통합 평가가 필요하다.
+
+U004 선택 `lastCompletedPollDurationMs`는 유효한 완료 시각과 함께 0 이상의 안전한 정수 또는 null만 재구성한다. 원본 단조시계 값·시작 시각·설정·오류를 복사하지 않는다. 부재는 측정 없음이며 0으로 채우지 않는다. 이는 처리 구간 소요로서 사건 수신 지연·벽시계 차·건강함 인증이 아니다.
