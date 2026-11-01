@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **879개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **880개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 186 |
+| .json | 187 |
 | .md | 95 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 879 |
+| 전체 | 880 |
 
 ## 전체 파일 목록
 
@@ -1221,3 +1221,4 @@ node scripts/docs-register.mjs --check
 | [docs/provenance/root-design-source-import-audit.json](<provenance/root-design-source-import-audit.json>) | 검증 이력 | root manifest의 253참조·선언 해시·누락 감사 | 58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-legacy.json](<provenance/root-design-source-legacy.json>) | 검증 이력 | root design-source 58레코드의 원본·프롬프트·참조 120파일 해시 | sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/runtime-v1-legacy.json](<provenance/runtime-v1-legacy.json>) | 검증 이력 | runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입 | sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/unresolved-reference-audit.json](<provenance/unresolved-reference-audit.json>) | 검증 이력 | 미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시 | 88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지 | [docs/README.md](<README.md>) |
