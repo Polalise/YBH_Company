@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **869개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **870개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 177 |
-| .md | 94 |
+| .md | 95 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 869 |
+| 전체 | 870 |
 
 ## 전체 파일 목록
 
@@ -87,6 +87,7 @@ node scripts/docs-register.mjs --check
 | [docs/READING_CURRENT_AND_HISTORY.md](<READING_CURRENT_AND_HISTORY.md>) | 관리 안내 | A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분 | 원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
+| [docs/U011_VISUAL_REVIEW_2026-11-01.md](<U011_VISUAL_REVIEW_2026-11-01.md>) | 검증 이력 | 합성 데스크톱 12방 자동 검사와 직접 이미지 검토 | 정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_AI_Agent_Office_Research.md](<YBH_Company_AI_Agent_Office_Research.md>) | 연구 | 보존 원문: 공개 가상 사무실·수집 기술 참고자료 | 2026-10-28 조사 원문. 현재 프로젝트 대응은 웹 조사·통합 로드맵 우선 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_Integrated_Research_2026-10-28.md](<YBH_Company_Integrated_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 관측·협업·인지·관계·자율 사회의 장기 기술 설계 | 실제 저장소 검사·모델 벤치마크·구현 검증 결과가 아님 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_Pre10_Research_2026-10-28.md](<YBH_Company_Pre10_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 초기 기획·조사·레퍼런스의 이력 | 2026-10-20~21 전후 구상. 현재 구현 상태를 재검사한 결과가 아님 | [docs/README.md](<README.md>) |
