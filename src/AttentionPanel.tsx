@@ -1,3 +1,5 @@
+import {attentionNavigation,canOpenAttention} from './attention-navigation.ts';
+import type {Session} from '../shared/contracts.ts';
 import {PERMISSION_SUMMARY} from './permission-attention.ts';
 import {useState} from 'react';
 import {Bell,ChevronRight,Check,WifiOff} from 'lucide-react';
@@ -6,11 +8,11 @@ import type {AttentionController} from './use-attention.ts';
 import './attention.css';
 
 const time=(at:string)=>new Date(at).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-export function AttentionPanel({controller,onOpen,mobile=false}:{controller:AttentionController;onOpen:(incident:AttentionIncident)=>void;mobile?:boolean}){
+export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mobile=false}:{controller:AttentionController;onOpen:(incident:AttentionIncident)=>void;sessions:readonly Session[];selectedIncidentId?:string;mobile?:boolean}){
   const [kind,setKind]=useState<AttentionKind|'all'>('all'),[showConfirmed,setShowConfirmed]=useState(false),[expanded,setExpanded]=useState(false),[listOpen,setListOpen]=useState(false);
   const listId=mobile?'mobile-attention-list':'desktop-attention-list';
   const saved=controller.saved,items=saved?.incidents||[],unread=items.filter(i=>!i.acknowledged).length;
-  const filtered=items.filter(i=>(showConfirmed||!i.acknowledged)&&(kind==='all'||i.kind===kind)).toReversed();
+  const navigation=attentionNavigation(items,sessions,kind,showConfirmed,selectedIncidentId),filtered=navigation.filtered;
   const rows=expanded?filtered:filtered.slice(0,5);
   return <section className={`attention-panel${mobile?' attention-mobile':''}`} aria-label="주의 사건 목록">
     <div className="attention-heading"><div><Bell size={18} aria-hidden="true"/><h2>확인이 필요한 사건 <span>{unread}</span></h2></div><button type="button" aria-expanded={listOpen} aria-controls={listId} onClick={()=>setListOpen(!listOpen)}>{listOpen?'사건 목록 접기':'사건 목록 열기'}</button><details><summary>알림 설정</summary><div className="attention-settings">
@@ -27,11 +29,12 @@ export function AttentionPanel({controller,onOpen,mobile=false}:{controller:Atte
     <div id={listId} hidden={!listOpen}>
     <div className="attention-filters"><label>사건 종류<select aria-label="사건 종류" value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">전체</option>{attentionKinds.map(value=><option key={value} value={value}>{attentionLabels[value]}</option>)}</select></label><label><input type="checkbox" checked={showConfirmed} onChange={e=>setShowConfirmed(e.target.checked)}/>확인한 사건 포함</label></div>
     <p className="attention-count" role="status">미확인 {unread}건 · 현재 조건 {filtered.length}건</p>
-    {rows.length?<ol className="attention-list">{rows.map(incident=><li key={incident.id} data-incident-kind={incident.kind} data-acknowledged={incident.acknowledged}>
+    <div className="attention-navigation" role="group" aria-label="현재 조건의 주의 사건 이동"><button type="button" aria-disabled={!navigation.previous} onClick={()=>{if(navigation.previous)onOpen(navigation.previous);}}>이전 사건</button><button type="button" aria-disabled={!navigation.next} onClick={()=>{if(navigation.next)onOpen(navigation.next);}}>다음 사건</button><p role="status">이동 가능 {navigation.eligible.length}건 · {navigation.position>=0?`현재 ${navigation.position+1}/${navigation.eligible.length}`:selectedIncidentId?'선택한 사건은 현재 이동 범위 밖입니다.':'미선택'}</p><small>현재 조건의 보관 목록 순서로 순환합니다. 최근5건 밖도 포함하며 연결 상태·모호한 참조는 이동하지 않습니다.</small></div>
+    {rows.length?<ol className="attention-list">{rows.map(incident=><li key={incident.id} data-incident-kind={incident.kind} data-acknowledged={incident.acknowledged} aria-current={incident.id===selectedIncidentId?'true':undefined}>
       <div className="attention-item-main"><strong>{attentionLabels[incident.kind]}</strong><time dateTime={incident.at}>{time(incident.at)}</time><p>{incident.projectName}{incident.sessionName?` · ${incident.sessionName}`:''}</p>
       {incident.past&&<small>{incident.kind==='permission'?'초기·재생·과거 또는 수신 상태 미확인 · 알림 제외':'과거 기록 · 알림 제외'}</small>}{incident.kind==='permission'&&<small>{PERMISSION_SUMMARY} · 원래 에이전트에서 확인하세요.</small>}{incident.kind==='input'&&<small>입력 요청 관측 · 승인/질문 종류 구분 불가 · 원래 에이전트에서 응답하세요.</small>}
       {incident.evidence?<details><summary>사건 근거</summary><p>{incident.evidence.summary}</p><code>{incident.evidence.source} · {incident.evidence.file} · byte {incident.evidence.lineOffset}</code></details>:<small><WifiOff size={13} aria-hidden="true"/> 이 화면에서 관측한 관찰기 연결 변경 · 실행 상태와 별도</small>}</div>
-      <div className="attention-actions">{incident.sessionId&&(controller.sessionAvailable(incident.sessionId)?<button type="button" onClick={()=>onOpen(incident)}>세션·근거 보기<ChevronRight size={14}/></button>:<small>현재 세션 목록에 없음 · 사건 근거에서 확인</small>)}<button type="button" aria-pressed={incident.acknowledged} onClick={()=>controller.acknowledge(incident.id,!incident.acknowledged)}><Check size={14}/>{incident.acknowledged?'미확인으로 되돌리기':'확인 처리'}</button></div>
+      <div className="attention-actions">{incident.sessionId&&(navigation.eligible.some(i=>i.id===incident.id)&&canOpenAttention(incident,sessions)?<button type="button" onClick={()=>onOpen(incident)}>세션·근거 보기<ChevronRight size={14}/></button>:<small>현재 세션 참조 미확인 · 사건 근거에서 확인</small>)}<button type="button" aria-pressed={incident.acknowledged} onClick={()=>controller.acknowledge(incident.id,!incident.acknowledged)}><Check size={14}/>{incident.acknowledged?'미확인으로 되돌리기':'확인 처리'}</button></div>
     </li>)}</ol>:<p className="attention-empty">{saved?'현재 조건에 해당하는 사건이 없습니다.':'관찰기에 연결하면 확인 가능한 사건을 모아 표시합니다.'}</p>}
     {filtered.length>5&&<button className="attention-more" type="button" onClick={()=>setExpanded(!expanded)}>{expanded?'최근 5건만 보기':`목록 펼치기 · ${filtered.length}건`}</button>}
     <p className="attention-caption">초기·재연결 기록은 알림을 울리지 않습니다. 확인 처리는 실제 실패·입력 대기·권한 요청에 답하거나 실행하지 않습니다. 수집 범위 밖 기록은 포함되지 않을 수 있습니다.</p>
