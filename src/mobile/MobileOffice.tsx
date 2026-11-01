@@ -1,3 +1,5 @@
+import {SessionTaskLinks} from '../SessionTaskLinks.tsx';
+import type {SessionTaskTarget} from '../session-task-links.ts';
 import {FileIdentityDiagnostic} from '../FileIdentityDiagnostic.tsx';
 import '../observer-health.css';
 import '../session-relations.css';
@@ -32,13 +34,13 @@ import './style.css';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
 
-type Props={staff:DirectoryController;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+type Props={onTaskOpen:(target:SessionTaskTarget,trigger:HTMLButtonElement)=>boolean;staff:DirectoryController;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
 function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
 
-export default function MobileOffice({staff,historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+export default function MobileOffice({onTaskOpen,staff,historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selected,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
  const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
  const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
  const filtersExpanded=!landscape||filtersOpen;
@@ -53,6 +55,7 @@ export default function MobileOffice({staff,historyHandoff,attention,attentionFo
  const cards=sessions.slice(0,limit);if(selectedSession&&!cards.some(s=>s.id===selectedSession.id)&&cards.length)cards[cards.length-1]=selectedSession;
  const headline=!data?(connection==='error'?'관찰기에 연결하지 못했어요':'관찰 기록을 불러오는 중'):!observing?'활동 확인을 기다리는 중':!sessions.length?(query?'검색 결과가 없어요':'아직 관측된 직원이 없어요'):active?`지금 ${active}명이 작업 중`:sessions.every(s=>s.provider==='work')?'대화 목록을 확인했어요':'최근 관측한 직원';
  const choose=(id:string)=>{onSelect(id);onTab('employees');requestAnimationFrame(()=>{detailRef.current?.focus({preventScroll:true});detailRef.current?.scrollIntoView({block:'start',behavior:'instant'});});};
+ const openTask=(target:SessionTaskTarget,trigger:HTMLButtonElement)=>{const accepted=onTaskOpen(target,trigger);if(accepted)setBoardVisited(true);return accepted;};
  const changeTab=(next:MobileTab)=>{if(next==='tasks')setBoardVisited(true);onTab(next);window.scrollTo({top:0,behavior:'instant'});};
  const retryPictures=()=>{setImageError(false);setImageRetry(n=>n+1);};
  const badge=connection==='connecting'?'연결 중':observing?'관찰기 연결됨':'활동 확인 대기';
@@ -91,7 +94,7 @@ export default function MobileOffice({staff,historyHandoff,attention,attentionFo
       <label className="mo-appearance">직원 외형<select aria-label="직원 외형" disabled={!!selectedSession.manualProfile} value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · {selectedSession.manualProfile?'공유 직원 외형 · 프로필에서 수정':'이 브라우저에 저장'}{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
       {attentionFocus?.sessionId===selectedSession.id&&<AttentionEvidence incident={attentionFocus}/>}
       <SessionRelations sessionId={selectedSession.id} sessions={data?.sessions||[]} visibleSessions={sessions} onSelect={choose}/><UsageDetails session={selectedSession} observing={observing}/><ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
-      <FileIdentityDiagnostic sessionId={selectedSession.id} sessions={data?.sessions||[]} events={data?.events||[]} observing={observing}/><ObservationEvidence session={selectedSession} support={data?.observer.support}/><details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
+      <SessionTaskLinks sessionId={selectedSession.id} sessions={data?.sessions||[]} board={data?.board} onOpen={openTask}/><FileIdentityDiagnostic sessionId={selectedSession.id} sessions={data?.sessions||[]} events={data?.events||[]} observing={observing}/><ObservationEvidence session={selectedSession} support={data?.observer.support}/><details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
      </section>}
     </>}
    </section>
