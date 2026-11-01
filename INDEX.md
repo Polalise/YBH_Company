@@ -238,3 +238,5 @@ rg -n 'readWorkCatalog|normalizeClaude|wrapperActivity' server tests
 U008 full-v3 bounded legacy import: [scope and unknowns](docs/ARTIFACT_PROVENANCE.md#full-v3-bounded-legacy-import), with 108 preserved files and 28 unresolved native names.
 
 U008 root design-source legacy import: [bounded scope and unknown originals](docs/ARTIFACT_PROVENANCE.md#root-design-source-bounded-legacy-import).
+
+U008 floor-v4 historical review exports and current bounded inventory: [scope and remaining unknowns](docs/ARTIFACT_PROVENANCE.md#floor-v4-existing-review-export-supplement).
