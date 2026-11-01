@@ -1,3 +1,4 @@
+import {freezeHistoryReview,reviewStep,type FrozenHistoryReview} from './history-review.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {HISTORY_PAGE_LIMIT,HANDOFF_SELECTION_LIMIT,emptyHandoffNotes,makeHandoff,handoffText,type HistoryPage,type HandoffNotes} from '../shared/history.ts';
 
@@ -6,16 +7,24 @@ export const localDate=(date:Date)=>new Date(date.getTime()-date.getTimezoneOffs
 const initialForm=():HistoryForm=>({projectId:'all',sessionId:'',from:localDate(new Date(Date.now()-86400000)),to:localDate(new Date()),failuresOnly:false});
 const key=(record:HistoryPage['records'][number])=>`${record.seq}:${record.key}`;
 export function useHistoryHandoff(){
-  const [form,setForm]=useState(initialForm),[page,setPage]=useState<HistoryPage|null>(null),[applied,setApplied]=useState(''),[pages,setPages]=useState(0),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState<{at:string;manual:HandoffNotes;edited:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState('');
+  const [form,setFormState]=useState(initialForm),[page,setPage]=useState<HistoryPage|null>(null),[applied,setApplied]=useState(''),[pages,setPages]=useState(0),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState<{at:string;manual:HandoffNotes;edited:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState('');
   const pending=useRef<AbortController|null>(null),generation=useRef(0);
   useEffect(()=>()=>{generation.current++;pending.current?.abort();},[]);
   const changed=!!page&&JSON.stringify(form)!==applied;
+  const [review,setReview]=useState<FrozenHistoryReview|null>(null),[reviewIndex,setReviewIndex]=useState(0),[reviewError,setReviewError]=useState('');
+  const reviewToken=useRef(0),reviewAllowed=useRef(false),formValue=useRef(form);
+  useEffect(()=>{reviewAllowed.current=!!page&&!changed&&!busy&&!error;},[page,changed,busy,error,selected,form]);
+  const stopReview=()=>{reviewToken.current++;setReview(null);setReviewIndex(0);setReviewError('');};
+  const invalidateReview=()=>{stopReview();reviewAllowed.current=false;};
+  const setForm:(update:HistoryForm|((value:HistoryForm)=>HistoryForm))=>void=update=>{const value=typeof update==='function'?update(formValue.current):update;if(JSON.stringify(value)!==JSON.stringify(formValue.current))invalidateReview();formValue.current=value;setFormState(value);};
+  const startReview=()=>{if(!reviewAllowed.current||!page||changed||busy||error)return;try{setReview(freezeHistoryReview(page,selected,reviewToken.current));setReviewIndex(0);setReviewError('');}catch{stopReview();setReviewError('현재 조건의 선택 근거를 확인할 수 없어 검토를 시작하지 않았습니다.');}};
+  const stepReview=(direction:-1|1)=>setReviewIndex(index=>reviewStep(review,index,direction,reviewToken.current,reviewAllowed.current)??index);
   const discard=()=>!draft?.edited||window.confirm('조회나 근거 선택을 바꾸면 작성한 인계 초안이 초기화됩니다. 계속할까요?');
   const load=async(next=false)=>{
     if(busy||next&&(!page?.nextCursor||pages>=HISTORY_PAGE_LIMIT)||!next&&!discard())return;
     const input={...form},signature=JSON.stringify(input);let params:URLSearchParams;
     try{params=next?new URLSearchParams({cursor:page!.nextCursor!}):new URLSearchParams({projectId:input.projectId,sessionId:input.sessionId.trim(),from:new Date(input.from).toISOString(),to:new Date(input.to).toISOString(),failuresOnly:String(input.failuresOnly)});}catch{setError('시작과 종료 시각을 확인해 주세요.');return;}
-    pending.current?.abort();const controller=new AbortController();pending.current=controller;const receipt=++generation.current;setBusy(true);setError('');setFeedback('');
+    invalidateReview();pending.current?.abort();const controller=new AbortController();pending.current=controller;const receipt=++generation.current;setBusy(true);setError('');setFeedback('');
     try{const response=await fetch(`/api/history?${params}`,{signal:controller.signal});const value=await response.json();if(!response.ok)throw Error(typeof value.error==='string'?value.error:'과거 활동을 읽지 못했습니다.');
       if(!Array.isArray(value.records)||!value.coverage||!value.filters)throw Error('과거 활동 응답을 확인하지 못했습니다.');
       if(controller.signal.aborted||generation.current!==receipt)return;const result=value as HistoryPage;
@@ -26,7 +35,7 @@ export function useHistoryHandoff(){
     }catch(e){if(!controller.signal.aborted&&generation.current===receipt)setError(e instanceof Error?e.message:'조회에 실패했습니다.');}
     finally{if(generation.current===receipt)setBusy(false);}
   };
-  const toggle=(id:string)=>{if(changed||!page||!page.records.some(r=>key(r)===id)||!discard())return;if(!selected.includes(id)&&selected.length>=HANDOFF_SELECTION_LIMIT){setError('근거는 최대 100건 선택할 수 있습니다.');return;}setSelected(ids=>ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]);setDraft(null);setFeedback('');};
+  const toggle=(id:string)=>{if(changed||!page||!page.records.some(r=>key(r)===id)||!discard())return;if(!selected.includes(id)&&selected.length>=HANDOFF_SELECTION_LIMIT){setError('근거는 최대 100건 선택할 수 있습니다.');return;}invalidateReview();setSelected(ids=>ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]);setDraft(null);setFeedback('');};
   const {bundle,text,draftError}=useMemo(()=>{
     try{if(page&&draft&&!changed){const bundle=makeHandoff(page,page.records,selected,draft.manual,draft.at);return {bundle,text:handoffText(bundle),draftError:''};}}
     catch(e){return {bundle:undefined,text:'',draftError:e instanceof Error?e.message:'인계 근거를 확인해 주세요.'};}
@@ -35,7 +44,7 @@ export function useHistoryHandoff(){
   const content=(format:'text'|'json')=>{if(!bundle||changed)throw Error('현재 조건의 근거로 인계 초안을 먼저 만드세요.');const value=format==='json'?JSON.stringify(bundle,null,2):text;if(new TextEncoder().encode(value).length>1024*1024)throw Error('내보내기는 1 MiB 이내로 제한합니다. 선택이나 수동 입력을 줄여 주세요.');return value;};
   const copy=async()=>{try{const value=content('text');await navigator.clipboard.writeText(value);setFeedback('인계 묶음을 복사했습니다.');}catch(e){setFeedback('자동 복사를 사용할 수 없습니다. 미리보기의 텍스트를 선택해 복사하세요.');}};
   const download=(format:'text'|'json')=>{try{const value=content(format),blob=new Blob([value],{type:format==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`devspace-handoff-${bundle!.generatedAt.slice(0,10)}.${format==='json'?'json':'txt'}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),0);setFeedback('선택한 근거의 인계 파일을 내보냈습니다.');}catch(e){setError((e as Error).message);}};
-  return {form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
+  return {review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
     createDraft:()=>{if(!page||changed||!selected.length||!discard())return;setDraft({at:new Date().toISOString(),manual:emptyHandoffNotes(),edited:false});setError('');setFeedback('');},
     edit:(field:keyof HandoffNotes,value:string)=>setDraft(current=>current?{...current,edited:true,manual:{...current.manual,[field]:value}}:null)};
 }
