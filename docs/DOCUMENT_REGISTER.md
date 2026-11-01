@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **882개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **883개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 187 |
-| .md | 97 |
+| .md | 98 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 882 |
+| 전체 | 883 |
 
 ## 전체 파일 목록
 
@@ -140,6 +140,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/IMPLEMENTATION_PLAN.md](<design/IMPLEMENTATION_PLAN.md>) | 제안 | 디자인 반영·제작·도구 준비 계획 | 미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LAYOUT_EDITOR.md](<design/LAYOUT_EDITOR.md>) | 현재 기준·검증 이력 | 공통 방 배치 편집·접점 검증 도구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LIBRARY_RUNTIME.md](<design/LIBRARY_RUNTIME.md>) | 검증 이력 | 자료실·직원 4종의 첫 실제 화면 연결 결과 | 초기 단계 이력. 전체 공간·종별 후속 구현과 구분 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/LOCAL_DOC_SEARCH.md](<design/LOCAL_DOC_SEARCH.md>) | 현재 기준·검증 안내 | U019 허용5문서 제목·분류의 로컬 CLI 검색 | 본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MEMORY_RETRIEVAL.md](<design/MEMORY_RETRIEVAL.md>) | 현재 기준·검증 이력 | 수동 기억 검색·출처 기반 규칙 제안 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MOBILE_ASSETS.md](<design/MOBILE_ASSETS.md>) | 제안·검증 이력 | 모바일 초상·프레임·작업석 에셋과 초기 조합 검사 | 실제 모바일 UI는 mobile-runtime 이후 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION.md](<design/NAVIGATION.md>) | 현재 기준·검증 이력 | 착석·가림·자산 안정성·복도·카메라·합성 성능 보완 | 측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
