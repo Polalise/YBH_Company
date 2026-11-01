@@ -12,6 +12,7 @@ function reviewLabel(review:PullRequestEvidence['review']){
 export function PullRequestStatus({taskId,url,artifactVersion}:{taskId:string;url:string;artifactVersion?:string}){
   const [observation,setObservation]=useState<GitHubObservation|null>(null),[busy,setBusy]=useState(false),[auto,setAuto]=useState(false),[now,setNow]=useState(Date.now());
   const request=useRef<AbortController|null>(null),loading=useRef(false);
+  // aria-disabled preserves native button focus; the synchronous ref blocks every activation while busy.
   const load=async(force:boolean)=>{if(loading.current)return;loading.current=true;setBusy(true);const controller=new AbortController();request.current=controller;
     try{const response=await fetch(`/api/github?taskId=${encodeURIComponent(taskId)}${force?'&refresh=1':''}`,{signal:controller.signal});
       if(!response.ok){let message='GitHub 상태를 읽지 못했습니다.';try{const body=await response.json();if(typeof body.error==='string')message=body.error;}catch{}throw Error(message);}
@@ -28,7 +29,7 @@ export function PullRequestStatus({taskId,url,artifactVersion}:{taskId:string;ur
   let safeUrl:string|undefined;try{safeUrl=parsePullRequest(url).url;}catch{}
   return <section className="pr-status" aria-label="GitHub PR 관측">
     <div className="pr-heading"><h4>GitHub PR · 관측 결과</h4>{safeUrl?<a href={safeUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">PR 원문<ExternalLink size={14}/></a>:<span>PR URL 확인 필요</span>}</div>
-    <div className="pr-controls"><button type="button" className="board-link" disabled={busy} aria-busy={busy} onClick={()=>void load(true)}><RefreshCw size={15}/>{busy?'GitHub 조회 중…':'GitHub 상태 새로고침'}</button><label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/>화면이 보일 때 60초마다 조회</label></div>
+    <div className="pr-controls"><button type="button" className="board-link" aria-disabled={busy} aria-busy={busy} onClick={()=>void load(true)}><RefreshCw size={15}/>{busy?'GitHub 조회 중…':'GitHub 상태 새로고침'}</button><label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/>화면이 보일 때 60초마다 조회</label></div>
     <p className="pr-caption" role="status">{busy?'조회 중 · 기존 결과는 이전 조회입니다.':!observation?'아직 조회하지 않았습니다.':previous?'마지막 확인 결과 · 최신 상태 미확인':'확인 시각 기준 결과'} · {date(observation?.checkedAt)}</p>
     {observation?.error&&<p className="pr-error" role="status">{observation.error.message} · 다음 원격 조회 가능 시각 {date(observation.refreshAfter)}</p>}
     <ArtifactPullRequestComparison artifactVersion={artifactVersion} url={url} observation={observation} busy={busy} now={now}/>
