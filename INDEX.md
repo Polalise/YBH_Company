@@ -250,3 +250,19 @@ U008 mobile-v1 record extracted independently from Draft #167: [preserved histor
 U008 unresolved originals/proof: [bounded classification and user decisions](docs/ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
 
 U012 기록상 직접 부모·자식 관계의 범위와 PC/모바일 선택은 [관계 조회 계약](docs/design/SESSION_RELATIONS.md) → src/session-relations.ts·SessionRelations.tsx → tests/session-relations.test.ts·session-relations-view.test.ts 순서로 확인한다.
+
+U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다.
+
+U019의 허용5문서 제목·분류 로컬 CLI와 공개/미완료 경계는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md) → scripts/doc-search.mjs·doc-search.test.mjs를 따른다. 노트/API/UI/원격 공개는 확장하지 않는다.
+
+U014의 파일 대상 표시/사건 checkout/구간 미확인과 겹침 미평가 경계는 [파일 식별 한계](docs/design/FILE_IDENTITY_LIMITS.md) → src/file-identity-diagnostic.ts·FileIdentityDiagnostic.tsx를 따른다.
+
+U015 선택 세션→명시적 수동 카드 연결과 한계는 [수동 카드 연결](docs/design/SESSION_TASK_LINKS.md)을 따른다.
+
+U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](docs/design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다.
+
+U017 기존 프로젝트/세션 검색 제어의 비모달 진입점은 [탐색·키보드 도움](docs/design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
+
+U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](docs/design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다.
+
+U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](docs/design/THOUGHT_PROGRESS.md)의 일치/다름/미확인을 따른다. 시각으로 귀속·현재 상태를 추정하지 않는다.

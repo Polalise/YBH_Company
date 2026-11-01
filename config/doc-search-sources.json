@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "current-contract",
+      "projectId": "office",
+      "path": "docs/CURRENT_CONTRACT.md",
+      "title": "현재 제품·접근·공간 계약",
+      "tags": [
+        "현재 기준"
+      ]
+    },
+    {
+      "id": "reading-boundary",
+      "projectId": "office",
+      "path": "docs/READING_CURRENT_AND_HISTORY.md",
+      "title": "현재 안내·연구·검증 이력의 읽기 경계",
+      "tags": [
+        "관리 안내"
+      ]
+    },
+    {
+      "id": "observation-boundary",
+      "projectId": "office",
+      "path": "docs/design/OBSERVATION_DATA_BOUNDARY.md",
+      "title": "관찰 메타데이터·건강도의 공개 경계 (#165)",
+      "tags": [
+        "현재 기준",
+        "검증 안내"
+      ]
+    },
+    {
+      "id": "attention",
+      "projectId": "office",
+      "path": "docs/design/ATTENTION.md",
+      "title": "입력·권한 요청 관측과 실패 사건 목록 및 선택 알림",
+      "tags": [
+        "현재 기준",
+        "검증 안내"
+      ]
+    },
+    {
+      "id": "task-dependencies",
+      "projectId": "office",
+      "path": "docs/design/TASK_DEPENDENCIES.md",
+      "title": "수동 선행 작업 상태 미리보기 (U026 첫 단위)",
+      "tags": [
+        "현재 기준",
+        "검증 안내"
+      ]
+    }
+  ]
+}

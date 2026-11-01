@@ -74,9 +74,9 @@ test('quoted credential assignments and ASCII format obfuscation are redacted be
 test('summary events never alter state, pending tools, outcomes, motion freshness or turn boundaries',()=>{
   const event=summary();for(const phase of ['unknown','active','returned','interrupted'] as const){const input={...session,phase};assert.deepEqual(reduce(input,event),input);}
   const started=reduce(session,{...event,kind:'turn.started',turnId:'next'});assert.equal(started.turnStartedAt,event.occurredAt);
-  assert.equal(progressTurn(started,{...event,turnId:'current'}),'이전 턴 기록');assert.equal(progressTurn(started,{...event,turnId:'next'}),'현재 턴 기록');
-  assert.equal(progressTurn({...started,turnId:undefined},{...event,turnId:undefined,occurredAt:session.lastEventAt}),'이전 턴 기록');
-  assert.equal(progressTurn({...session,turnId:undefined},{...event,turnId:undefined}),'턴 연결 미확인');
+  assert.equal(progressTurn(started,{...event,turnId:'current'}),'보관된 세션 턴 ID와 다름');assert.equal(progressTurn(started,{...event,turnId:'next'}),'보관된 세션 턴 ID와 일치');
+  assert.equal(progressTurn({...started,turnId:undefined},{...event,turnId:undefined,occurredAt:session.lastEventAt}),'턴 ID 대응 미확인');
+  assert.equal(progressTurn({...session,turnId:undefined},{...event,turnId:undefined}),'턴 ID 대응 미확인');
   assert.deepEqual(progressHistory({...session,provider:'work'},[event]),[]);
   assert.deepEqual(progressHistory({...session,id:'other'},[event]),[]);
 });

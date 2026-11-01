@@ -184,3 +184,19 @@ U008 independent mobile-v1 legacy extraction: [exact history and incomplete acce
 U008 unresolved references: [existing proof, absent tracked basenames and limits](ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
 
 U012 직접 관계 조회·선택: [기록상 관계와 미관측/보기 밖의 경계](design/SESSION_RELATIONS.md). 실제 위임·팀·수명·완료 인증은 아니다.
+
+U026의 제한된 수동 선행 상태 미리보기는 [계약과 미완료 범위](design/TASK_DEPENDENCIES.md)를 따른다.
+
+U019 첫 단위의 제목·분류 로컬 검색은 [허용 범위와 실행](design/LOCAL_DOC_SEARCH.md)을 따른다. 전체 본문 검색이 아니다.
+
+U014의 실제 충돌 탐지 전 [선택 세션 파일 식별 한계](design/FILE_IDENTITY_LIMITS.md)는 기존 표시 자료만 설명한다.
+
+U015 선택 세션→명시적 수동 카드 연결과 한계는 [수동 카드 연결](design/SESSION_TASK_LINKS.md)을 따른다.
+
+U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다.
+
+U017 기존 프로젝트/세션 검색 제어의 비모달 진입점은 [탐색·키보드 도움](design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
+
+U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다.
+
+U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](design/THOUGHT_PROGRESS.md)의 일치/다름/미확인을 따른다. 시각으로 귀속·현재 상태를 추정하지 않는다.

@@ -1,3 +1,4 @@
+import {HistoryReviewPanel} from './HistoryReviewPanel.tsx';
 import {useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
 import {HISTORY_PAGE_LIMIT,historyResult} from '../shared/history.ts';
@@ -16,6 +17,7 @@ export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{co
       <label>조회 시작<input type="datetime-local" aria-label="조회 시작" required value={c.form.from} onChange={e=>change('from',e.target.value)}/></label><label>조회 종료<input type="datetime-local" aria-label="조회 종료" required value={c.form.to} onChange={e=>change('to',e.target.value)}/></label>
     </div><div className="history-actions"><label><input type="checkbox" checked={c.form.failuresOnly} onChange={e=>change('failuresOnly',e.target.checked)}/>실패 기록만</label><button type="submit">{c.busy?'조회 중…':'조회 적용'}</button></div></fieldset></form>
     {c.error&&<p className="history-warning" role="alert">{c.error}</p>}{c.changed&&<p className="history-warning" role="status">조건이 바뀌었습니다. 조회를 적용하거나 이전 조건으로 되돌려야 선택·인계·내보내기를 사용할 수 있습니다.</p>}
+    <HistoryReviewPanel controller={c}/>
     {page&&<>
       <p className="history-scope" role="status">적용 프로젝트 {page.filters.projectId} · 세션 {page.filters.sessionId||'전체'} · {page.filters.failuresOnly?'실패만':'전체 결과'}<br/>실제 조회 기간 {time(page.filters.from)} ~ {time(page.filters.to)} · 불러온 {page.records.length}건 · 선택 {c.selected.length}건</p>
       <p className="history-caption">저장된 제한 메타데이터만 조회합니다. 수집 전·초기 구간 밖·조회 가능 기간 밖의 누락이나 삭제 여부는 확인하지 못합니다. Work 도구 이력은 포함하지 않습니다.</p>

@@ -1,19 +1,28 @@
+import {AttentionSummary} from './AttentionSummary.tsx';
 import {attentionNavigation,canOpenAttention} from './attention-navigation.ts';
 import type {Session} from '../shared/contracts.ts';
 import {PERMISSION_SUMMARY} from './permission-attention.ts';
-import {useState} from 'react';
+import {useState,useRef,type KeyboardEvent} from 'react';
+import {attentionShortcutDirection,type AttentionOpenOptions} from './attention-shortcuts.ts';
 import {Bell,ChevronRight,Check,WifiOff} from 'lucide-react';
 import {attentionKinds,attentionLabels,type AttentionIncident,type AttentionKind} from './attention-state.ts';
 import type {AttentionController} from './use-attention.ts';
 import './attention.css';
 
 const time=(at:string)=>new Date(at).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mobile=false}:{controller:AttentionController;onOpen:(incident:AttentionIncident)=>void;sessions:readonly Session[];selectedIncidentId?:string;mobile?:boolean}){
+export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mobile=false}:{controller:AttentionController;onOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;sessions:readonly Session[];selectedIncidentId?:string;mobile?:boolean}){
   const [kind,setKind]=useState<AttentionKind|'all'>('all'),[showConfirmed,setShowConfirmed]=useState(false),[expanded,setExpanded]=useState(false),[listOpen,setListOpen]=useState(false);
   const listId=mobile?'mobile-attention-list':'desktop-attention-list';
   const saved=controller.saved,items=saved?.incidents||[],unread=items.filter(i=>!i.acknowledged).length;
   const navigation=attentionNavigation(items,sessions,kind,showConfirmed,selectedIncidentId),filtered=navigation.filtered;
-  const rows=expanded?filtered:filtered.slice(0,5);
+  const rows=expanded?filtered:filtered.slice(0,5),composing=useRef(false),shortcutHelp=listId+'-shortcuts';
+  const handleShortcut=(event:KeyboardEvent<HTMLButtonElement>)=>{
+    const button=event.currentTarget,blocked=!!button.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="searchbox"],[role="combobox"],[role="spinbutton"],dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"],[inert]')||[...document.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"]')].some(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
+    const direction=attentionShortcutDirection({key:event.key,ctrlKey:event.ctrlKey,altKey:event.altKey,metaKey:event.metaKey,shiftKey:event.shiftKey,altGraph:event.getModifierState('AltGraph'),isComposing:event.nativeEvent.isComposing,legacyKeyCode:event.nativeEvent.keyCode,repeat:event.repeat,defaultPrevented:event.defaultPrevented},{focusedButton:event.target===button&&document.activeElement===button&&button.isConnected&&button.getClientRects().length>0&&!document.hidden,blockedSurface:blocked,composing:composing.current,listOpen,hasTargets:navigation.eligible.length>0});
+    const incident=direction==='next'?navigation.next:direction==='previous'?navigation.previous:undefined;
+    if(incident&&onOpen(incident,{focus:'navigation'}))event.preventDefault();
+  };
+  const shortcutProps={'aria-keyshortcuts':'n p','aria-describedby':shortcutHelp,onKeyDown:handleShortcut,onCompositionStart:()=>{composing.current=true;},onCompositionEnd:()=>{composing.current=false;},onBlur:()=>{composing.current=false;}};
   return <section className={`attention-panel${mobile?' attention-mobile':''}`} aria-label="주의 사건 목록">
     <div className="attention-heading"><div><Bell size={18} aria-hidden="true"/><h2>확인이 필요한 사건 <span>{unread}</span></h2></div><button type="button" aria-expanded={listOpen} aria-controls={listId} onClick={()=>setListOpen(!listOpen)}>{listOpen?'사건 목록 접기':'사건 목록 열기'}</button><details><summary>알림 설정</summary><div className="attention-settings">
       <p>선택한 종류만 화면이 보이는 동안 알립니다. 기본값은 모두 꺼짐입니다. 브라우저 알림 권한은 에이전트 실행 승인과 별개입니다.</p>
@@ -24,12 +33,13 @@ export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mo
       <p>원격 push는 제공하지 않습니다. 알림은 에이전트에 답변하거나 작업을 실행하지 않습니다.</p>
     </div></details></div>
     <p className="attention-caption">전체 프로젝트 · 최근 200건 · 확인 여부와 설정은 이 브라우저에 저장됩니다.</p>
+    <AttentionSummary items={saved?.incidents}/>
     {controller.storageError&&<p className="attention-warning" role="status">브라우저에 저장할 수 없어 이번 화면에서만 유지됩니다.</p>}
     {controller.deliveryError&&<p className="attention-warning" role="status">{controller.deliveryError}</p>}
     <div id={listId} hidden={!listOpen}>
     <div className="attention-filters"><label>사건 종류<select aria-label="사건 종류" value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">전체</option>{attentionKinds.map(value=><option key={value} value={value}>{attentionLabels[value]}</option>)}</select></label><label><input type="checkbox" checked={showConfirmed} onChange={e=>setShowConfirmed(e.target.checked)}/>확인한 사건 포함</label></div>
     <p className="attention-count" role="status">미확인 {unread}건 · 현재 조건 {filtered.length}건</p>
-    <div className="attention-navigation" role="group" aria-label="현재 조건의 주의 사건 이동"><button type="button" aria-disabled={!navigation.previous} onClick={()=>{if(navigation.previous)onOpen(navigation.previous);}}>이전 사건</button><button type="button" aria-disabled={!navigation.next} onClick={()=>{if(navigation.next)onOpen(navigation.next);}}>다음 사건</button><p role="status">이동 가능 {navigation.eligible.length}건 · {navigation.position>=0?`현재 ${navigation.position+1}/${navigation.eligible.length}`:selectedIncidentId?'선택한 사건은 현재 이동 범위 밖입니다.':'미선택'}</p><small>현재 조건의 보관 목록 순서로 순환합니다. 최근5건 밖도 포함하며 연결 상태·모호한 참조는 이동하지 않습니다.</small></div>
+    <div className="attention-navigation" role="group" aria-label="현재 조건의 주의 사건 이동"><button type="button" {...shortcutProps} aria-disabled={!navigation.previous} onClick={()=>{if(navigation.previous)onOpen(navigation.previous);}}>이전 사건</button><button type="button" {...shortcutProps} aria-disabled={!navigation.next} onClick={()=>{if(navigation.next)onOpen(navigation.next);}}>다음 사건</button><p role="status">이동 가능 {navigation.eligible.length}건 · {navigation.position>=0?`현재 ${navigation.position+1}/${navigation.eligible.length}`:selectedIncidentId?'선택한 사건은 현재 이동 범위 밖입니다.':'미선택'}</p><small id={shortcutHelp}>이전/다음 버튼에 초점이 있을 때만 N 다음 · P 이전. N/P는 버튼 초점을 유지하고 Enter/Space는 근거를 엽니다. 입력·IME·수정 키 중에는 작동하지 않습니다.</small><small>현재 조건의 보관 목록 순서로 순환합니다. 최근5건 밖도 포함하며 연결 상태·모호한 참조는 이동하지 않습니다.</small></div>
     {rows.length?<ol className="attention-list">{rows.map(incident=><li key={incident.id} data-incident-kind={incident.kind} data-acknowledged={incident.acknowledged} aria-current={incident.id===selectedIncidentId?'true':undefined}>
       <div className="attention-item-main"><strong>{attentionLabels[incident.kind]}</strong><time dateTime={incident.at}>{time(incident.at)}</time><p>{incident.projectName}{incident.sessionName?` · ${incident.sessionName}`:''}</p>
       {incident.past&&<small>{incident.kind==='permission'?'초기·재생·과거 또는 수신 상태 미확인 · 알림 제외':'과거 기록 · 알림 제외'}</small>}{incident.kind==='permission'&&<small>{PERMISSION_SUMMARY} · 원래 에이전트에서 확인하세요.</small>}{incident.kind==='input'&&<small>입력 요청 관측 · 승인/질문 종류 구분 불가 · 원래 에이전트에서 응답하세요.</small>}

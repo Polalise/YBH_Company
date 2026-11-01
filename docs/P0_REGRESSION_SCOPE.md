@@ -77,3 +77,11 @@ The current plan has 20 sequential stages (16 baseline-only), adding explicit ro
 This candidate merges main fc2178063301e00857743a8acb0813f96b5c59bc into the preserved PR #167 head 795a23479920ff4ebf1f672117f022f0f8c2806a. Both provenance inventory classifications and the main U012 document classification are retained; the document register is regenerated from their union. Main U004 health fields, U012 relationships, U013 limited SHA correspondence and U016 explicit previous/next navigation are retained without adding the pending local N/P shortcut commit. Existing provenance records and U009 recovery fixtures remain byte-identical.
 
 Run all 20 stages at the final committed synthesis SHA. Earlier test reports remain historical evidence. U008 whole trace/origins/rights, U009 full acceptance and real storage failure/long duration, and U011 approved golden/physical-device/full-combination acceptance remain incomplete. U009:not-evaluated and Draft status are unchanged. Browser tests from the pending shortcut branch are not tests of this synthesis.
+
+## main 6ccc759 U192-U201 synchronization
+
+This synthesis merges main 6ccc759ac21a13743520c0ea2b8d7d4f507f21ac into preserved PR #167 head 30ff4b357d344e03083b62e039d75b68b9acb5de. PRs #192-201 are retained, including scoped attention keys and summary, manual dependency/card navigation, file identity limits, local document metadata search, tab pins, navigation help, selected evidence review and retained turn-ID labels. No new execution or activity inference is introduced.
+
+The document register is regenerated from both classifications. Before this scope note, all 16 integration-only files and all 55 main-only changed files match their source blobs. Existing evidence and inventories remain historical records. Run the complete 20-stage baseline plus the separate doc-search MJS tests at the final committed SHA; the runner does not include that new MJS suite. Record new isolated desktop/mobile samples separately from earlier branch results.
+
+U008 whole trace/native origins/rights and unresolved89, U009 full acceptance/actual storage failures/whole history/long duration, and U011 approved golden/physical-device/full-combination acceptance remain incomplete. Keep coverage.U009:not-evaluated and PR #167 Draft; no issue auto-closure, approval review or deployment.
