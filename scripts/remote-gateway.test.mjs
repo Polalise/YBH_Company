@@ -33,3 +33,46 @@ test('remote snapshots expose manual notes and SSE updates directory revisions w
 });
 
 test('local meeting previews, responses and owned execution bodies never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id'])assert.equal((await request(f.port,route)).status,403);assert.equal(f.calls(),0);});
+
+test('U001 metadata is independently filtered for remote JSON and SSE without raw errors',async t=>{
+ const privateFields={prompt:'REMOTE_CANARY',reasoning:'REMOTE_CANARY',token:'REMOTE_CANARY',rawToolOutput:'REMOTE_CANARY',config:{secret:'REMOTE_CANARY'},error:'REMOTE_CANARY',runtimeVersion:'REMOTE_CANARY'};
+ const state={lastSeq:5,observer:{support:[{provider:'claude',surface:'local-hook',signal:'session-end',status:'supported',reasonCode:'implementation-supported',scope:'adapter-implementation',...privateFields}]},sessions:[{provider:'claude',observation:[{surface:'local-hook',signal:'session-end',basis:'explicit',coverage:'partial',restoredOnly:true,lastObservedAt:'2026-10-31T00:00:00Z',...privateFields}]}]};
+ const before=JSON.stringify(state);
+ const upstream=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(state));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');
+ t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ const get=await request(gateway.address().port,'/api/snapshot');assert.equal(get.status,200);assert.doesNotMatch(get.body.toString(),/REMOTE_CANARY/);assert.equal(JSON.parse(get.body).observer.support.length,1);
+ await new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{let text='';res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(text.includes('\n\n')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/REMOTE_CANARY/);assert.match(text,/session-end/);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('snapshot timeout'));},2500);req.on('error',reject);});
+ assert.equal(JSON.stringify(state),before);
+});
+
+test('snapshot failures never relay raw upstream bodies and the next valid legacy read recovers',async t=>{
+ let mode='error';
+ const upstream=http.createServer((req,res)=>{
+   res.setHeader('Content-Type','application/json');
+   if(mode==='error'){res.writeHead(500).end('{"error":"RAW_FAILURE_CANARY"}');return;}
+   if(mode==='invalid-json'){res.end('RAW_FAILURE_CANARY {');return;}
+   if(mode==='invalid-envelope'){res.end(JSON.stringify({sessions:'RAW_FAILURE_CANARY',lastSeq:1}));return;}
+   if(mode==='oversize'){res.setHeader('Content-Length',16*1024*1024+1);res.end('RAW_FAILURE_CANARY');return;}
+   res.end(JSON.stringify({sessions:[{id:'legacy'}],lastSeq:0}));
+ });
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60,upstreamTimeoutMs:500});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');
+ t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ for(const invalid of ['error','invalid-json','invalid-envelope','oversize']){
+   mode=invalid;
+   for(const route of ['/api/snapshot','/api/events']){const response=await request(gateway.address().port,route);assert.equal(response.status,503);assert.doesNotMatch(response.body.toString(),/RAW_FAILURE_CANARY/);assert.equal(response.headers['cache-control'],'no-store');}
+ }
+ mode='legacy';const recovered=await request(gateway.address().port,'/api/snapshot');assert.equal(recovered.status,200);assert.deepEqual(JSON.parse(recovered.body),{sessions:[{id:'legacy'}],lastSeq:0});
+});
+
+test('U004 health is independently rebuilt on remote JSON and SSE; invalid versions do not leak',async t=>{
+ let invalid=false;
+ const state={projects:[],sessions:[],events:[],lastSeq:1,observer:{status:'watching',files:0,parseErrors:0,unsupported:0,health:{schema:'ybh-observer-health/v1',scope:'bounded-observation-metadata',local:{issues:['HEALTH_REMOTE_SECRET'],error:'HEALTH_REMOTE_SECRET',lastSuccessfulCheckAt:'HEALTH_REMOTE_SECRET'},hooks:{raw:'HEALTH_REMOTE_SECRET'},catalog:{token:'HEALTH_REMOTE_SECRET'},config:{secret:'HEALTH_REMOTE_SECRET'}}}};
+ const original=JSON.stringify(state);
+ const upstream=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(invalid?{...state,observer:{...state.observer,health:{schema:'v999',raw:'HEALTH_REMOTE_SECRET'}}}:state));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ const reply=await request(gateway.address().port,'/api/snapshot');assert.equal(reply.status,200);assert.doesNotMatch(reply.body.toString(),/HEALTH_REMOTE_SECRET/);assert.equal(JSON.parse(reply.body).observer.health.local.records,0);
+ await new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{let text='';res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(text.includes('\n\n')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/HEALTH_REMOTE_SECRET/);assert.match(text,/ybh-observer-health/);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('health snapshot timeout'));},2500);req.on('error',reject);});
+ invalid=true;const legacy=await request(gateway.address().port,'/api/snapshot');assert.equal(legacy.status,200);assert.equal(Object.hasOwn(JSON.parse(legacy.body).observer,'health'),false);assert.doesNotMatch(legacy.body.toString(),/HEALTH_REMOTE_SECRET|v999/);assert.equal(JSON.stringify(state),original);
+});

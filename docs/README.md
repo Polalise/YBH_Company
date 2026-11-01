@@ -2,6 +2,8 @@
 
 U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보 최소화 계약은 [주의 사건·선택 알림](design/ATTENTION.md)을 따른다.
 
+U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
+
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](design/OBSERVER_HEALTH.md)를 따른다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다.

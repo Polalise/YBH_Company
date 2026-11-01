@@ -32,7 +32,7 @@ Work 성공 시각은 기존 lastSuccessAt만 사용한다. Hook의 lastPollAt�
 
 ## 표면·검증과 후속
 
-snapshot의 건강도는 기존 로컬 JSON/SSE 및 원격 snapshot 전달 표면에 함께 포함된다. 새 엔드포인트나 변경 권한은 없다. [건강도 생성기](../../shared/observer-health.mjs)에서 명시적으로 재구성한다. #165 통합 시 이 신규 필드도 독립된 원격 allowlist 검토 대상으로 추가해야 하며, 그 브랜치가 이 필드까지 이미 검증했다고 표시하지 않는다.
+snapshot의 건강도는 기존 로컬 JSON/SSE 및 원격 snapshot 전달 표면에 함께 포함된다. 새 엔드포인트나 변경 권한은 없다. [건강도 생성기](../../shared/observer-health.mjs)에서 명시적으로 재구성한다. 최신 #165 후속은 [관찰·건강도 경계](OBSERVATION_DATA_BOUNDARY.md)에서 이 필드를 로컬·원격 JSON/SSE 모두 재구성한다. 이는 해당 후속 코드의 계약이며, 그 PR이 반영되지 않은 main이나 과거 #165 HEAD까지 같은 검증이 적용됐다고 표시하지 않는다.
 
 합성 snapshot·임시 파일·메모리 Store로 자료 없음/메타데이터/복원/새 수신, 오류 뒤 성공 시각 보존·복구, 상태 불변, canary, doctor 상한·고정 오류와 로컬 JSON/SSE를 검사한다. `scripts/inspect-runtime.mjs`는 별도의 실제 로컬 로그 조사 도구이며 이번 검증에서 실행하지 않는다.
 
