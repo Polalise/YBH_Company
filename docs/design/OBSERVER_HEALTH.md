@@ -39,3 +39,13 @@ snapshot의 건강도는 기존 로컬 JSON/SSE 및 원격 snapshot 전달 표�
 PC·모바일은 공통 접이식 건강도 패널로 같은 상태·시각·오류 분류를 표시하며 정제된 건강도 보고서 JSON을 저장한다. 구형 자료의 건강도 부재는 미제공으로 표시한다. 보고서 JSON은 건강도만 포함하며 doctor의 전체 snapshot 입력과 구분한다.
 
 남은 범위: 실환경 doctor 점검, 실제 provider Hook 등록·기기 검증, 정밀한 원인/최근 오류 이력, stale 시간 정책과 단계별 성능 측정은 미완료다. U004 전체 완료나 실제 운영 성공으로 표시하지 않는다.
+
+## 마지막 완료 poll의 오류 증가분 (U004 후속)
+
+local의 선택 숫자 필드 `lastCompletedPollParseErrors`, `lastCompletedPollUnsupported`는 마지막으로 정상 흐름 끝까지 도달한 poll의 시작/종료 누적 카운터 차이다. 대응 시각은 기존 `lastPollCompletedAt`이다. 이는 정상/성공 인증이 아니며 오류를 처리한 poll도 완료할 수 있다. 기존 누적 parseErrors/unsupported, 상태·issues와 lastSuccessfulCheckAt 판정은 바꾸지 않는다. 특히 누적 오류가 남아 있으면 기존 오류 표시는 그대로 유지된다.
+
+완료 측정 전과 구형 snapshot은 필드가 없으며 UI/doctor에서 미확인이다. 시작/종료 카운터가 안전한 비음수 정수가 아니거나 역전되면 null이다. 완료된 실제 구간에서 증가가 없을 때만 0을 기록한다. 부분 snapshot과 중복 poll은 마지막 완료 값을 유지하고, 전체 poll이 중단되면 새 완료 시각/증분을 게시하지 않는다. 중단 중 늘어난 카운터는 누적에는 남지만 이후 정상 poll의 시작 전 오류를 그 다음 구간의 새 오류로 합산하지 않는다. 재시작 후 첫 완료 전에는 과거 프로세스의 증분을 복원하지 않는다.
+
+공통 생성기·로컬/원격 JSON/SSE 경계는 선택 필드를 재구성하고 완료 시각·누적 값과 모순되는 수는 null로 제한한다. 원문 오류·경로·본문·설정은 복사하지 않는다. PC/모바일의 공통 패널은 누적과 최근 완료 구간을 구분하고 JSON 저장·명시적 snapshot doctor도 같은 값을 사용한다. 새 API·DB 필드·환경 탐색은 없다.
+
+격리 fixture는 완료 오류→중단→다음 완료, 진행 중 snapshot·동시 poll 억제, 카운터 역전·재시작 전 unknown, 구형 자료, 잘못된 카운터·canary, doctor/화면/JSON/SSE/원격 일치를 검사한다. 전체 U004의 지연·시계차·실환경 원인 진단·실제 등록·기기 수용은 여전히 미완료다.

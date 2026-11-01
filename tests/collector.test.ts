@@ -538,3 +538,18 @@ test('U004 health preserves last success through failure and does not mutate sto
    fail=false;(collector as unknown as {discovery:number}).discovery=0;await collector.poll();assert.notEqual(collector.snapshot().observer.health!.local.state,'error');assert.deepEqual(collector.snapshot().observer.health!.local.issues,[]);
  }finally{await collector.stop();}
 });
+
+ test('completed poll error increments publish atomically, ignore overlapping polls and retain unknown after restart/reset',async t=>{
+  const {collector,config,store,home,root}=await stabilityFixture(t);const internal=collector as any;let release:(()=>void)|undefined,entered:(()=>void)|undefined;let calls=0,mode='increase',abort=false;
+  const tailer=[...internal.tailers.values()][0];assert(tailer);const wait=new Promise<void>(resolve=>{entered=resolve;});
+  t.mock.method(tailer,'poll',async()=>{calls++;if(mode==='increase'){collector.observer.parseErrors+=2;collector.observer.unsupported+=3;entered!();await new Promise<void>(resolve=>{release=resolve;});}else if(mode==='reset'){collector.observer.parseErrors=0;collector.observer.unsupported=0;}else if(mode==='abort'){collector.observer.parseErrors++;}});
+  t.mock.method(internal.hooks,'poll',async()=>{if(abort)throw Error('POLL_DELTA_CANARY');});
+  const before=collector.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();assert.equal(before.local.lastCompletedPollParseErrors,0);
+  try{const running=collector.poll();await wait;const partial=collector.snapshot().observer.health!;assert.equal(partial.local.lastCompletedPollParseErrors,0);assert.equal(partial.local.lastPollCompletedAt,before.local.lastPollCompletedAt);await collector.poll();assert.equal(calls,1);release!();await running;
+   const done=collector.snapshot().observer.health!;assert.equal(done.local.lastCompletedPollParseErrors,2);assert.equal(done.local.lastCompletedPollUnsupported,3);assert.equal(done.local.lastSuccessfulCheckAt,before.local.lastSuccessfulCheckAt);
+   mode='abort';abort=true;await collector.poll();const failed=collector.snapshot().observer.health!;assert.equal(failed.local.lastCompletedPollParseErrors,2);assert.equal(failed.local.lastCompletedPollUnsupported,3);assert.equal(failed.local.lastPollCompletedAt,done.local.lastPollCompletedAt);assert.doesNotMatch(JSON.stringify(failed),/POLL_DELTA_CANARY/);
+   mode='clean';abort=false;await collector.poll();const clean=collector.snapshot().observer.health!;assert.equal(clean.local.lastCompletedPollParseErrors,0);assert.equal(clean.local.parseErrors,3);assert.equal(clean.local.unsupported,3);
+   mode='reset';await collector.poll();const reset=collector.snapshot().observer.health!;assert.equal(reset.local.lastCompletedPollParseErrors,null);assert.equal(reset.local.lastCompletedPollUnsupported,null);
+   assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await collector.stop();const restarted=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{assert.equal(restarted.snapshot().observer.health!.local.lastCompletedPollParseErrors,undefined);assert.equal(restarted.snapshot().observer.health!.local.lastCompletedPollUnsupported,undefined);}finally{await restarted.stop();}
+  }finally{release?.();await collector.stop();}
+ });

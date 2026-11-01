@@ -31,6 +31,12 @@ export function observerHealth(snapshot, telemetry) {
   withClock(local, 'lastPollAttemptAt', input.lastPollAttemptAt);
   withClock(local, 'lastPollCompletedAt', input.lastPollCompletedAt ?? observer.lastPollAt);
   withClock(local, 'lastSuccessfulCheckAt', input.lastSuccessfulCheckAt);
+  // Absent legacy measurements stay absent. A count requires a completed poll and a coherent cumulative total.
+  for (const [key,total] of [['lastCompletedPollParseErrors',parseErrors],['lastCompletedPollUnsupported',unsupported]]) {
+    if (input[key] === undefined) continue;
+    const delta=count(input[key]);
+    local[key]=clock(input.lastPollCompletedAt)&&delta!==null&&total!==null&&delta<=total?delta:null;
+  }
   const hooks = observer.hooks;
   const hookState = !object(hooks) ? 'unknown' : hooks.status === 'disabled' ? 'disabled' : hooks.status === 'error' ? 'error' : hooks.status === 'watching' ? count(hooks.accepted) > 0 ? 'records-present' : 'no-data' : 'unknown';
   const hook = { state: hookState, issues: hookState === 'error' ? ['hook-inbox-failed'] : [], accepted: count(hooks?.accepted), rejected: count(hooks?.rejected), pending: count(hooks?.pending) };

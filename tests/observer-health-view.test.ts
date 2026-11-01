@@ -16,3 +16,9 @@ test('legacy null or missing health never renders fabricated healthy clocks or a
   const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/진단 정보 미제공/);assert.doesNotMatch(html,/건강도 보고서 JSON 저장|0ms/);
  }
 });
+
+ test('shared health panel and JSON distinguish completed increments from missing legacy measurements',()=>{
+  const input=snapshot();Object.assign(input.observer,{parseErrors:7,unsupported:4});Object.assign(input.observer.health!.local,{lastPollCompletedAt:'2026-11-01T00:00:00Z',lastCompletedPollParseErrors:2,lastCompletedPollUnsupported:0});
+  const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/마지막 완료 확인의 추가 형식 오류/);assert.match(html,/2.*0/);const report=JSON.parse(healthReportJson(input)!);assert.equal(report.local.parseErrors,7);assert.equal(report.local.lastCompletedPollParseErrors,2);assert.equal(report.local.lastCompletedPollUnsupported,0);
+  delete input.observer.health!.local.lastCompletedPollParseErrors;delete input.observer.health!.local.lastCompletedPollUnsupported;const legacy=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(legacy,/미확인.*미확인/);assert.equal(JSON.parse(healthReportJson(input)!).local.lastCompletedPollParseErrors,undefined);
+ });
