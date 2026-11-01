@@ -242,3 +242,5 @@ U008 root design-source legacy import: [bounded scope and unknown originals](doc
 U008 floor-v4 historical review exports and current bounded inventory: [scope and remaining unknowns](docs/ARTIFACT_PROVENANCE.md#floor-v4-existing-review-export-supplement).
 
 U008 mobile-v1 record extracted independently from Draft #167: [preserved history, bounded coverage and remaining unknowns](docs/ARTIFACT_PROVENANCE.md#independent-mobile-v1-legacy-extraction).
+
+U008 unresolved originals/proof: [bounded classification and user decisions](docs/ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
