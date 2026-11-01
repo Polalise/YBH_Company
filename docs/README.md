@@ -184,3 +184,5 @@ U012 직접 관계 조회·선택: [기록상 관계와 미관측/보기 밖의 
 U026의 제한된 수동 선행 상태 미리보기는 [계약과 미완료 범위](design/TASK_DEPENDENCIES.md)를 따른다.
 
 U019 첫 단위의 제목·분류 로컬 검색은 [허용 범위와 실행](design/LOCAL_DOC_SEARCH.md)을 따른다. 전체 본문 검색이 아니다.
+
+U014의 실제 충돌 탐지 전 [선택 세션 파일 식별 한계](design/FILE_IDENTITY_LIMITS.md)는 기존 표시 자료만 설명한다.

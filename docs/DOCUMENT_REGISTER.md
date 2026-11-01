@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **883개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **884개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 187 |
-| .md | 98 |
+| .md | 99 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 883 |
+| 전체 | 884 |
 
 ## 전체 파일 목록
 
@@ -130,6 +130,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/ASSET_LAB.md](<design/ASSET_LAB.md>) | 검증 이력 | 고정 예시를 쓰는 소규모 Canvas 검증실 결과 | 관제 API·운영 데이터 연결 결과가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/ATTENTION.md](<design/ATTENTION.md>) | 현재 기준·검증 이력 | 입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/CONNECTED_FLOOR.md](<design/CONNECTED_FLOOR.md>) | 현재 기준·검증 이력 | 중앙 공동 공간·방·복도 연결과 조율·검증 기록 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/FILE_IDENTITY_LIMITS.md](<design/FILE_IDENTITY_LIMITS.md>) | 현재 기준·검증 안내 | U014 선택 세션 파일 대상의 식별/구간 미확인 설명 | 실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FLOOR_ASSETS.md](<design/FLOOR_ASSETS.md>) | 제안·검증 이력 | 연결형 플로어의 추가 원본 에셋 후보 13종 | 알파·이음매·배치 보정 전 후보. 앱 반영 완료와 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FLOOR_ASSET_GALLERY.html](<design/FLOOR_ASSET_GALLERY.html>) | 제안 | 시안·에셋 비교 갤러리 또는 모의 화면 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FULL_IMPLEMENTATION.md](<design/FULL_IMPLEMENTATION.md>) | 검증 이력 | 전체 디자인 구현 진행표와 결과 문서 연결 | 2026-10-25 진행 이력. FULL_OFFICE 이후 보완 문서 우선 | [docs/design/README.md](<design/README.md>) |

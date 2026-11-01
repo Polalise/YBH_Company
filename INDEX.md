@@ -250,3 +250,5 @@ U012 기록상 직접 부모·자식 관계의 범위와 PC/모바일 선택은 
 U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다.
 
 U019의 허용5문서 제목·분류 로컬 CLI와 공개/미완료 경계는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md) → scripts/doc-search.mjs·doc-search.test.mjs를 따른다. 노트/API/UI/원격 공개는 확장하지 않는다.
+
+U014의 파일 대상 표시/사건 checkout/구간 미확인과 겹침 미평가 경계는 [파일 식별 한계](docs/design/FILE_IDENTITY_LIMITS.md) → src/file-identity-diagnostic.ts·FileIdentityDiagnostic.tsx를 따른다.

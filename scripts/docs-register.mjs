@@ -11,6 +11,7 @@ function define(file, tags, role, boundary) {
 }
 define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 허용5문서 제목·분류의 로컬 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');
+define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 선택 세션 파일 대상의 식별/구간 미확인 설명', '실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료');
 define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', 'main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('U011_VISUAL_REVIEW_2026-11-01.md', '검증 이력', '합성 데스크톱 12방 자동 검사와 직접 이미지 검토', '정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료');
