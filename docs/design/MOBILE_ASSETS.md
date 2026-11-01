@@ -38,6 +38,8 @@
 
 의존성은 해당 worktree에서 `yarn install --frozen-lockfile`로 설치한다. 다른 checkout의 node_modules를 링크하지 않는다.
 
+현재 아이콘 내보내기는 [U008 staging 절차](../ARTIFACT_PROVENANCE.md)의 명시적 격리 출력 명령만 사용한다. 아래는 과거 제작 이력이며 현재 실행 절차가 아니다. 고정 공개 경로의 무인자 아이콘 명령은 차단됐고, 후속 준비·문서화·검사 명령은 기존 공개 파일/sidecar 쓰기와 삭제가 있으므로 이번 격리 시험에서 실행하지 않는다.
+
 ```powershell
 yarn tsx scripts/export-mobile-icons.tsx
 node scripts/prepare-mobile-assets.mjs

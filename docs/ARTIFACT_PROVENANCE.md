@@ -77,3 +77,16 @@ GET /__probe/capture-identity는 surface:office-built-ui, scenarioProtocol:conta
 실제 기존 Playwright CLI와 이 합성 Office fixture에서 자료실 4위치·단계 제외의 연결을 확인했다. 방 이미지 1개와 위치 이미지 4개, 식별/상세 보고서를 새 staging에 기록하고, sidecar 해시와 기존 출력 sentinel 보존·소유 세션/서버 종료를 확인했다. 전용 HTML 모형 검증과 구분되는 실제 Office renderer 연결 시험이지만 전체 시각 수용은 아니다. 기존 dist를 읽었으며 현재 빌드와 sourceCommit의 동일성을 자동 인증하지 않는다. 전체 12방·모든 동작 단계·다른 플랫폼·변경 전후 시각 비교·전체 생성/자료 이관·권리는 미완료다.
 
 관련 계약 시험: node node_modules/tsx/dist/cli.mjs --test tests/office-contact-fixture.test.ts. 캡처 연결/출처 관련 mjs 시험과 함께 실행한다. Host 시험은 Fetch가 헤더를 정규화할 수 있어 실제 node:http 요청을 사용한다. 모든 자료는 합성이고 기존 원본·고정 출력은 보존한다.
+## 모바일 아이콘의 독립 staging 내보내기
+
+`node node_modules/tsx/dist/cli.mjs scripts/export-mobile-icons.tsx --staging --root <기존-격리-출력-root> [--source-commit <보고된-SHA>]`만 지원한다. 인자 없는 과거 명령과 임의 출력 인자는 실패하며, 고정 `public/office-assets/mobile-v1/icons` 쓰기는 비활성화했다. import만으로 파일을 만들지 않는다. sourceCommit 기본값은 unknown이며 호출자가 보고한 값이지 실행·빌드 동일성 인증이 아니다.
+
+각 실행은 지정한 root의 `output/icon-staging/run-UUID`를 배타적으로 만들고 `inputs`, `outputs`, request, export-report와 완료 시 provenance를 보존한다. SVG 16개는 24×24·stroke 1.8·aria-hidden 설정의 고정 이름으로만 생성한다. 출력은 모두 wx 쓰기이며 기존 실행·공개 파일·라이선스·sidecar를 교체하거나 삭제하지 않는다. SVG 검사는 고정된 신뢰 렌더러의 구조 계약 검사이며 임의 SVG를 안전하게 수입하는 sanitizer가 아니다. 실제 아이콘 시각·접근성 수용은 별도다.
+
+설치된 Lucide/React/React DOM/tsx의 package.json·LICENSE와 선택한 코드 파일, 내보내기 코드, 원본 package.json·yarn.lock의 바이트를 검사·해시한 뒤 새 입력 경로에 보존한다. root 파일과 node_modules 경로는 공통 localFile의 입력 허용 범위 밖이므로 아이콘 전용 고정 목록으로만 읽고, 보존된 사본은 기존 허용된 output 경로에서 v1 검사한다. 공통 경로 허용 목록이나 캡처 API를 확장하지 않는다. 선택한 설치 파일의 증거이며 전체 전이 의존성·패키지 배포본의 진위·완전한 재현성 인증이 아니다. 설치 버전은 request에 기록하고 원본 lockfile도 함께 보존하되 lockfile에 맞춰 재설치하거나 자동 변경하지 않는다.
+
+라이선스 원문은 줄바꿈까지 그대로 출력·보존한다. 현재 설치본과 기존 공개 LICENSE는 LF 정규화 내용은 같으나 바이트는 다르므로 각각의 해시를 구분한다. package의 라이선스 표기는 근거이며 권리 판정이 아니다. 모든 v1 sidecar와 manifest의 rights는 unknown이다. 생성기는 Lucide/React 내보내기로 기록하며 기존 혼합 catalog의 built-in image_gen 표기를 아이콘 생성 근거로 복사하지 않는다. 기존 공개 catalog는 변경하지 않는다.
+
+정상 실행은 16 SVG, LICENSE, icon-manifest와 입력·request·report 해시가 모두 확인된 뒤에만 execution-record sidecar를 만들고 status:recorded를 반환한다. 실패·취소는 부분 출력과 고정 실패 코드를 남기고 성공 sidecar를 만들지 않는다. 입력·보존본 변조도 실패한다. report의 completed는 렌더/파일 검사의 완료이며 API의 recorded와 유효 sidecar가 확인돼야 전체 기록 완료다. 보고서/sidecar 충돌·기록 실패는 덮어쓰지 않고 오류와 안전한 run 식별자를 반환한다. 입력 누락·잘못된 메타데이터·사전 취소는 생성 전 거부된다. 아카이브 도중 저장 실패 등은 기록 자체가 불가능할 수 있으므로 남은 폴더를 보존·조사하고 자동 정리/재시도하지 않는다. renderer는 신뢰 코드이며 같은 사용자 권한의 임의 파일 쓰기를 격리하는 sandbox가 아니다.
+
+합성 회귀는 임시 루트에서 기존 SVG/LICENSE/sidecar sentinel, 실패·취소·과대/활성 SVG·입력/보존본 변조·run/출력/최종화 충돌·경로 이탈을 검사한다. 실제 설치 렌더러 연결 테스트도 임시 출력 루트만 사용하고 공개 파일은 전후 해시로 보존을 확인한다. `node --test scripts/icon-export-staging.test.mjs scripts/artifact-provenance.test.mjs` 및 `node node_modules/tsx/dist/cli.mjs --test tests/icon-export.test.ts`로 실행한다. 공개 에셋 반영·기존 자료 전체 이관·권리 인증·모든 export 경로 연결은 미완료다. prepare-mobile-assets/document-mobile-assets/verify-mobile-pack는 기존 공개/문서 파일 쓰기와 일부 삭제가 있으므로 이 격리 시험에 연쇄 실행하지 않는다.
