@@ -525,3 +525,16 @@ test('latest explicit folder maps resumed segments once and settings changes do 
     await collector.discover();assert.equal(collector.snapshot().sessions.length,1);assert.equal(collector.snapshot().sessions[0].id,'next');
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
+
+test('U004 health preserves last success through failure and does not mutate stored state on inspection',async t=>{
+ t.mock.method(console,'error',()=>{});
+ const {collector,config,store}=await stabilityFixture(t);config.observer.discoveryMs=0;
+ const success=collector.snapshot().observer.health!;assert.ok(success.local.lastSuccessfulCheckAt);assert.ok(success.local.lastPollCompletedAt);assert.equal(success.local.lastPollAttemptAt!==undefined,true);
+ const rows=store.after(0),sessions=store.sessions(),seq=store.seq;const original=collector.discover.bind(collector);let fail=true;
+ t.mock.method(collector,'discover',async()=>{if(fail)throw Error('PRIVATE_RAW_CANARY');await original();});
+ (collector as unknown as {discovery:number}).discovery=0;
+ try{await collector.poll();const failed=collector.snapshot().observer.health!;assert.equal(failed.local.state,'error');assert.deepEqual(failed.local.issues,['poll-failed']);assert.equal(failed.local.lastSuccessfulCheckAt,success.local.lastSuccessfulCheckAt);assert.equal(failed.local.lastPollCompletedAt,success.local.lastPollCompletedAt);assert.doesNotMatch(JSON.stringify(failed),/PRIVATE_RAW_CANARY/);
+   assert.deepEqual(store.after(0),rows);assert.deepEqual(store.sessions(),sessions);assert.equal(store.seq,seq);
+   fail=false;(collector as unknown as {discovery:number}).discovery=0;await collector.poll();assert.notEqual(collector.snapshot().observer.health!.local.state,'error');assert.deepEqual(collector.snapshot().observer.health!.local.issues,[]);
+ }finally{await collector.stop();}
+});

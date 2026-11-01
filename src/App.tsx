@@ -1,3 +1,5 @@
+import './observer-health.css';
+import {ObserverHealthPanel} from './ObserverHealthPanel.tsx';
 import {ObservationEvidence} from './ObservationEvidence.tsx';
 import {HookStatus} from './HookStatus.tsx';
 
@@ -103,6 +105,7 @@ export function App(){
 
       <StaffPanel controller={staff} projects={projects} sessions={observedSessions}/>
       {connection==='error'&&<div className="error-banner" role="alert"><WifiOff size={18}/><span>관찰기 연결을 확인하고 있습니다. 마지막 수신 화면을 유지합니다.</span><button onClick={()=>setRetry(n=>n+1)}>다시 연결</button></div>}
+      <ObserverHealthPanel snapshot={data}/>
       {!!data?.observer.parseErrors&&<p className="scope-note" role="status">기록 처리 오류 {data.observer.parseErrors}건으로 일부 기록을 건너뛰었습니다. 활동 근거가 누락될 수 있습니다.</p>}
       {data?.observer.work?.status==='error'&&<div className="error-banner" role="alert">{data.observer.work.error}</div>}
       {data?.observer.work?.stale?<p className="scope-note" role="status">Work 목록을 갱신하지 못해 마지막 정상 목록을 표시합니다. 마지막 확인: {date(data.observer.work.lastSuccessAt!)} · 현재 목록과 다를 수 있습니다.</p>:data?.observer.work?.status==='unavailable'&&<p className="scope-note">Work 대화 목록이 아직 이 PC에 저장되지 않았습니다.</p>}

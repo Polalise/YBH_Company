@@ -1,0 +1,26 @@
+import type {Snapshot} from '../shared/contracts.ts';
+import {healthForDisplay,healthStates,healthIssues,healthCount,healthTime,healthReportJson} from './observer-health-view.ts';
+export function ObserverHealthPanel({snapshot}:{snapshot:Snapshot|null|undefined}){
+ const report=healthForDisplay(snapshot);
+ const download=()=>{const text=healthReportJson(snapshot);if(!text)return;const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='observer-health.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),0);};
+ return <details className="observer-health"><summary>관찰 상태·진단 · {report?healthStates[report.local.state]||'미확인':'진단 정보 미제공'}</summary>
+  {!report?<p>이 자료에는 건강도 정보가 없습니다. 정상·미지원으로 추정하지 않습니다.</p>:<>
+   <p>최근 보관 자료와 확인 단계의 상태입니다. 프로세스 생존·업무 완료·실제 Hook 등록 성공과 구분합니다.</p>
+   <div className="observer-health-grid">
+    <section aria-label="로컬 기록 건강도"><h3>로컬 기록 · {healthStates[report.local.state]||'미확인'}</h3><dl>
+     <dt>파일 / 세션</dt><dd>{healthCount(report.local.files)} / {healthCount(report.local.sessions)}</dd>
+     <dt>보관 / 복원 / 새 수신</dt><dd>{healthCount(report.local.records)} / {healthCount(report.local.restoredRecords)} / {healthCount(report.local.liveRecords)}</dd>
+     <dt>마지막 확인 시도</dt><dd>{healthTime(report.local.lastPollAttemptAt)}</dd>
+     <dt>마지막 확인 완료</dt><dd>{healthTime(report.local.lastPollCompletedAt)}</dd>
+     <dt>마지막 정상 확인</dt><dd>{healthTime(report.local.lastSuccessfulCheckAt)}</dd>
+     <dt>마지막 사건 수신</dt><dd>{healthTime(report.local.lastEventObservedAt)}</dd>
+    </dl></section>
+    <section aria-label="Hooks 건강도"><h3>선택 Hooks · {healthStates[report.hooks.state]||'미확인'}</h3><dl><dt>수신 / 거부 / 대기</dt><dd>{healthCount(report.hooks.accepted)} / {healthCount(report.hooks.rejected)} / {healthCount(report.hooks.pending)}</dd><dt>마지막 확인 시도</dt><dd>{healthTime(report.hooks.lastPollAttemptAt)}</dd></dl></section>
+    <section aria-label="대화 목록 건강도"><h3>Work 목록 · {healthStates[report.catalog.state]||'미확인'}</h3><dl><dt>목록 세션</dt><dd>{healthCount(report.catalog.sessions)}</dd><dt>마지막 정상 확인</dt><dd>{healthTime(report.catalog.lastSuccessfulCheckAt)}</dd></dl></section>
+   </div>
+   {[...report.local.issues,...report.hooks.issues,...report.catalog.issues].length>0?<ul>{[...new Set([...report.local.issues,...report.hooks.issues,...report.catalog.issues])].map(code=><li key={code}>{healthIssues[code]||'오류 분류 미확인'}</li>)}</ul>:null}
+   <p>형식 오류 {healthCount(report.local.parseErrors)}건 · 미지원 형식 {healthCount(report.local.unsupported)}건은 프로세스 누적 값입니다. 자료 부재는 정상 지연 0ms가 아닙니다.</p>
+   <button type="button" onClick={download}>건강도 보고서 JSON 저장</button>
+  </>}
+ </details>;
+}

@@ -1,3 +1,5 @@
+import '../observer-health.css';
+import {ObserverHealthPanel} from '../ObserverHealthPanel.tsx';
 import {ObservationEvidence} from '../ObservationEvidence.tsx';
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
@@ -56,6 +58,7 @@ export default function MobileOffice({staff,historyHandoff,attention,attentionFo
   <div className="mo-switch" role="group" aria-label="보기 방식"><button type="button" aria-pressed={tab==='office'} onClick={()=>changeTab('office')}>간략 보기</button><button type="button" aria-pressed={tab==='employees'} onClick={()=>changeTab('employees')}>상세 보기</button></div>
   {(connection==='error'||data?.observer.status==='error')&&<div className="mo-notice mo-error" role="alert"><p>{data?.observer.error||'관찰기 연결을 확인하고 있습니다. 마지막 수신 기록을 유지합니다.'}</p><button type="button" onClick={onRetry}><RefreshCw size={16}/>다시 연결</button></div>}
   {observerWork?.status==='error'&&<p className="mo-notice" role="status">{observerWork.error||'Work 목록을 갱신하지 못했습니다.'}{observerWork.stale?` 마지막 정상 목록 · ${date(observerWork.lastSuccessAt,true)}`:''} · 실행 상태는 미확인입니다.</p>}
+  <ObserverHealthPanel snapshot={data}/>
   {!!data?.observer.parseErrors&&<p className="mo-notice" role="status">기록 처리 오류 {data.observer.parseErrors}건 · 일부 활동 근거가 누락될 수 있습니다.</p>}
   {imageError&&<div className="mo-notice mo-error" role="alert"><p>일부 직원 그림을 불러오지 못했습니다. 작업 정보는 계속 확인할 수 있습니다.</p><button type="button" onClick={retryPictures}>직원 그림 다시 불러오기</button></div>}
 

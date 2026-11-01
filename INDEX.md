@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
+
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
 
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.

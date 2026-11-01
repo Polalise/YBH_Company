@@ -353,3 +353,12 @@ test('directory writes share strict loopback/origin/intent/body protections and 
  const saved=await request(port,'/api/directory',{method:'POST',headers,body});assert.equal(saved.status,200);assert.equal(JSON.parse(saved.body).employees[0].source,'manual');assert.equal(changes,1);assert.equal((await request(port,'/api/directory',{method:'POST',headers,body})).status,409);assert.equal(changes,1);
  assert.equal((await request(port,'/api/directory',{method:'POST',headers,body:'x'.repeat(BOARD_BODY_LIMIT+1)})).status,413);assert.equal(changes,1);
 });
+
+test('U004 snapshot health is a bounded public diagnostic in JSON and SSE, never source diagnostics',async t=>{
+ const {observerHealth}=await import('../shared/observer-health.mjs');
+ const health=observerHealth({...fixture,observer:{...fixture.observer,error:'HEALTH_PRIVATE_CANARY'}},{issues:['poll-failed','HEALTH_PRIVATE_CANARY'],lastSuccessfulCheckAt:'HEALTH_PRIVATE_CANARY'});
+ const state={...fixture,observer:{...fixture.observer,health}};
+ const {port}=await serve(t,{snapshot:()=>state});
+ const json=await request(port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body,/HEALTH_PRIVATE_CANARY/);assert.deepEqual(JSON.parse(json.body).observer.health,health);
+ const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/HEALTH_PRIVATE_CANARY/);assert.match(stream.first,/ybh-observer-health\/v1/);}finally{stream.close();}
+});

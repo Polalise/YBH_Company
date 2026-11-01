@@ -1,0 +1,41 @@
+# U004 관찰 건강도와 snapshot doctor (첫 단위)
+
+#163의 U004 후속이며 #168 HEAD `1bbd977`에 의존한다. 초기 구현은 `codex/163-p0-observer-health`에 보존했다. 후속 구현은 main의 #168·#169 및 병합 후 문서 정리를 포함하며, 미게시 #165는 별도다. 기존 원문·설정·운영 서버·DB를 탐색하거나 변경하지 않는다.
+
+## 건강도의 의미
+
+`Snapshot.observer.health`는 선택 필드다. 기존 클라이언트와 필드가 없는 과거 snapshot은 기존 동작을 유지한다. 새 필드는 정해진 코드·0 이상의 안전한 정수 또는 null·검증된 UTC 시각만 생성하며 원문 오류·경로·prompt·추론·인증값·도구 입출력을 복사하지 않는다.
+
+| 경로 | 상태와 한계 |
+| --- | --- |
+| local | starting/unknown/error/no-data/metadata-only/restored-only/records-present/degraded. 세션·최근 보관 이벤트의 관측 범위이며 실행 생존·업무 완료가 아니다. |
+| hooks | disabled/unknown/error/no-data/records-present. accepted/rejected는 수신함의 누적 처리 건수다. 등록 성공·실제 도구 승인·실행을 보장하지 않는다. |
+| catalog | not-configured/unknown/unavailable/error/no-data/metadata-only/stale. stale은 이전 성공의 메모리 자료이며 Work 도구 본문은 없다. |
+
+local의 고정 issue 코드는 discovery-failed/source-changed/source-unreadable/storage-retry/poll-failed/parse-errors/unsupported-records다. 예외 본문을 파싱해 구체적인 OS 원인이라고 주장하지 않는다. `poll-failed`는 실패 단계의 범주이며 정확한 파일·오류 원인은 별도 허용된 진단이 필요하다. parseErrors·unsupported는 기존 프로세스 누적 값이며 현재 새 오류 수와 구분한다. unsupported-records는 인식하지 못한 기록 건수로, 지원표의 미지원 신호 개수가 아니다.
+
+- `lastPollAttemptAt`: 이번 로컬 poll 시작. 부분 프레임에도 반영된다.
+- `lastPollCompletedAt`: 정상 흐름의 poll 처리가 끝난 시각. 일부 처리 오류가 있어도 완료할 수 있다.
+- `lastSuccessfulCheckAt`: 해당 로컬 poll에서 discovery/저장 오류·새 parse 오류가 없고 초기 읽기가 완료된 경우만 갱신한다. 이전 성공은 실패 후 유지한다. Hooks·Work 성공을 합친 전체 성공 시각이 아니다.
+- `lastEventObservedAt`: 최근 보관된 local-log 이벤트의 실제 수신 시각. poll·snapshot 생성 시각으로 대체하지 않는다. 사건 발생 시각이나 새 활동이라는 뜻이 아니다.
+- restoredRecords/liveRecords는 명시적인 historical=true/false만 센다. 부재는 둘 중 하나로 추정하지 않는다. 모든 최근 기록이 historical이면 restored-only다.
+
+Work 성공 시각은 기존 lastSuccessAt만 사용한다. Hook의 lastPollAt는 시도 시각이며 성공 시각으로 옮기지 않는다. 자료 없음·알 수 없는 카운터·시각 부재를 건강함이나 지연 0ms로 채우지 않는다. 이 첫 단위는 지연 수치를 만들지 않는다.
+
+## 명시적 입력 doctor
+
+`node scripts/observer-doctor.mjs --file output/p0/selected-snapshot.json`
+
+또는 `node scripts/observer-doctor.mjs --stdin`으로 snapshot JSON을 제공한다. 기본 파일·CODEX_HOME·CLAUDE_CONFIG_DIR·설정·실행 중인 서버를 자동 탐색하지 않는다. 네트워크 요청·DB 연결·파일 쓰기가 없다. `--file`은 작업자가 명시적으로 고른 일반 파일만 읽으며 최대 2MiB다. 경로가 링크인 경우에도 명시적으로 선택한 파일을 읽을 수 있으므로 승인된 snapshot 파일을 선택해야 한다. stdin에도 같은 상한을 적용한다.
+
+성공 시 제공된 snapshot의 건강도 JSON을 stdout에 출력한다. 이는 입력 자료의 정리이며 현재 실환경을 독립 검사한 성공 인증이 아니다. 입력 오류·크기 초과·읽기 실패는 종료 코드 1과 고정된 diagnostic-input-invalid JSON만 stderr에 출력한다. 원문 JSON 오류·사용자 경로를 노출하지 않는다. 필드가 없는 과거 자료에서 마지막 성공을 추정하지 않는다.
+
+## 표면·검증과 후속
+
+snapshot의 건강도는 기존 로컬 JSON/SSE 및 원격 snapshot 전달 표면에 함께 포함된다. 새 엔드포인트나 변경 권한은 없다. [건강도 생성기](../../shared/observer-health.mjs)에서 명시적으로 재구성한다. #165 통합 시 이 신규 필드도 독립된 원격 allowlist 검토 대상으로 추가해야 하며, 그 브랜치가 이 필드까지 이미 검증했다고 표시하지 않는다.
+
+합성 snapshot·임시 파일·메모리 Store로 자료 없음/메타데이터/복원/새 수신, 오류 뒤 성공 시각 보존·복구, 상태 불변, canary, doctor 상한·고정 오류와 로컬 JSON/SSE를 검사한다. `scripts/inspect-runtime.mjs`는 별도의 실제 로컬 로그 조사 도구이며 이번 검증에서 실행하지 않는다.
+
+PC·모바일은 공통 접이식 건강도 패널로 같은 상태·시각·오류 분류를 표시하며 정제된 건강도 보고서 JSON을 저장한다. 구형 자료의 건강도 부재는 미제공으로 표시한다. 보고서 JSON은 건강도만 포함하며 doctor의 전체 snapshot 입력과 구분한다.
+
+남은 범위: 실환경 doctor 점검, 실제 provider Hook 등록·기기 검증, 정밀한 원인/최근 오류 이력, stale 시간 정책과 단계별 성능 측정은 미완료다. U004 전체 완료나 실제 운영 성공으로 표시하지 않는다.
