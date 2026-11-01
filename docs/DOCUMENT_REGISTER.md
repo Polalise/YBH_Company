@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **886개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **887개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 187 |
-| .md | 101 |
+| .md | 102 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 886 |
+| 전체 | 887 |
 
 ## 전체 파일 목록
 
@@ -145,6 +145,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/MEMORY_RETRIEVAL.md](<design/MEMORY_RETRIEVAL.md>) | 현재 기준·검증 이력 | 수동 기억 검색·출처 기반 규칙 제안 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MOBILE_ASSETS.md](<design/MOBILE_ASSETS.md>) | 제안·검증 이력 | 모바일 초상·프레임·작업석 에셋과 초기 조합 검사 | 실제 모바일 UI는 mobile-runtime 이후 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION.md](<design/NAVIGATION.md>) | 현재 기준·검증 이력 | 착석·가림·자산 안정성·복도·카메라·합성 성능 보완 | 측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/NAVIGATION_HELP.md](<design/NAVIGATION_HELP.md>) | 현재 기준·검증 안내 | U017 비모달 탐색 도움과 기존 프로젝트/세션 검색 제어 초점 이동 | 자동 선택·실행·전체 팔레트 아님. 실제 IME·NVDA·기기·전체 U017 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | 관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계 | 전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OBSERVER_HEALTH.md](<design/OBSERVER_HEALTH.md>) | 현재 기준·검증 안내 | U004 고정 건강도 코드·시각과 명시적 snapshot doctor | 실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OWNED_EXECUTION.md](<design/OWNED_EXECUTION.md>) | 현재 기준·검증 이력 | 사용자 시작형 읽기 전용 단일 실행 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
