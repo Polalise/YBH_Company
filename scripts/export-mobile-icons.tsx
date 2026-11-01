@@ -1,9 +1,12 @@
-import fs from 'node:fs/promises';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Home,Users,ClipboardList,Clock3,MapPin,FileText,Wifi,WifiOff,Pause,Play,ZoomIn,ZoomOut,RotateCcw,ChevronRight,Check,TriangleAlert} from 'lucide-react';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {exportIconsToStaging} from './icon-export-staging.mjs';
 const icons={home:Home,employees:Users,tasks:ClipboardList,history:Clock3,location:MapPin,file:FileText,connected:Wifi,disconnected:WifiOff,pause:Pause,play:Play,'zoom-in':ZoomIn,'zoom-out':ZoomOut,reset:RotateCcw,next:ChevronRight,check:Check,warning:TriangleAlert};
-const folder='public/office-assets/mobile-v1/icons';await fs.mkdir(folder,{recursive:true});
-for(const [name,Icon]of Object.entries(icons))await fs.writeFile(`${folder}/${name}.svg`,renderToStaticMarkup(<Icon size={24} strokeWidth={1.8} aria-hidden="true"/>)+'\n');
-await fs.copyFile('node_modules/lucide-react/LICENSE',`${folder}/LICENSE.txt`);
-console.log(`Exported ${Object.keys(icons).length} icons and license.`);
+export function renderMobileIcon(name:keyof typeof icons){const Icon=icons[name];if(!Icon)throw Error('Unknown fixed icon');return Buffer.from(renderToStaticMarkup(React.createElement(Icon,{size:24,strokeWidth:1.8,'aria-hidden':true}))+'\n');}
+export async function exportMobileIcons({root,sourceCommit='unknown'}:{root:string;sourceCommit?:string}){return exportIconsToStaging({root,sourceRoot:path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),renderIcon:(name:keyof typeof icons)=>renderMobileIcon(name),producer:'lucide-react',sourceCommit});}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ try{const args=process.argv.slice(2);if(args[0]!=='--staging'||args[1]!=='--root'||!args[2]||![3,5].includes(args.length)||args.length===5&&args[3]!=='--source-commit')throw Error('Use --staging --root <existing-isolated-root> [--source-commit <SHA>]; fixed public output is disabled');const result=await exportMobileIcons({root:args[2],sourceCommit:args[4]});console.log(JSON.stringify(result));if(result.status!=='recorded')process.exitCode=1;}catch{console.error('Icon export failed. Fixed public output is disabled. Use explicit staging; preserve any partial run and inspect its report.');process.exitCode=1;}
+}
