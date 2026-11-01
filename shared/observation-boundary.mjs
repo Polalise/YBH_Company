@@ -1,0 +1,62 @@
+// Public boundary for the U001 additions only. Existing snapshot fields keep their existing contracts.
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const signals = ['session-list','turn','tool','permission-request','session-end'];
+const supported = {
+  'codex:local-log': ['session-list','turn','tool'],
+  'claude:local-log': ['session-list','turn','tool'],
+  'work:desktop-catalog': ['session-list'],
+  'codex:local-hook': ['session-end'],
+  'claude:local-hook': ['permission-request','session-end'],
+};
+function clock(value) {
+  if (typeof value !== 'string' || value.length > 35 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value) || !Number.isFinite(Date.parse(value))) return undefined;
+  const canonical = new Date(value).toISOString();
+  return canonical.slice(0, 19) === value.slice(0, 19) ? canonical : undefined;
+}
+export function publicSupport(value) {
+  if (!Array.isArray(value)) return [];
+  const rows = [], seen = new Set();
+  for (const row of value.slice(0, 100)) {
+    if (!object(row) || typeof row.provider !== 'string' || typeof row.surface !== 'string' || typeof row.signal !== 'string') continue;
+    const allowed = supported[`${row.provider}:${row.surface}`];
+    if (!allowed || !signals.includes(row.signal) || row.scope !== 'adapter-implementation') continue;
+    const expected = allowed.includes(row.signal) ? 'supported' : 'unsupported';
+    const reason = expected === 'supported' ? 'implementation-supported' : 'not-supported-by-adapter';
+    if (row.status !== expected && row.status !== 'unknown') continue;
+    if (row.reasonCode !== (row.status === 'unknown' ? 'unverified-path' : reason)) continue;
+    const key = `${row.provider}:${row.surface}:${row.signal}`;
+    if (seen.has(key)) continue; seen.add(key);
+    // No runtime verification/version exists in the implementation catalog yet.
+    rows.push({ provider: row.provider, surface: row.surface, signal: row.signal, status: row.status, reasonCode: row.reasonCode, scope: 'adapter-implementation' });
+    if (rows.length === 25) break;
+  }
+  return rows;
+}
+export function publicSessionObservation(value, provider) {
+  if (!Array.isArray(value)) return [];
+  const rows = [], seen = new Set();
+  for (const row of value.slice(0, 100)) {
+    if (!object(row) || typeof provider !== 'string' || typeof row.surface !== 'string' || typeof row.signal !== 'string' || !supported[`${provider}:${row.surface}`]?.includes(row.signal)) continue;
+    if (!['explicit','inferred','metadata','unknown'].includes(row.basis) || !['partial','unknown'].includes(row.coverage) || typeof row.restoredOnly !== 'boolean') continue;
+    const key = `${row.surface}:${row.signal}`;
+    if (seen.has(key)) continue; seen.add(key);
+    const clean = { surface: row.surface, signal: row.signal, basis: row.basis, coverage: row.coverage, restoredOnly: row.restoredOnly };
+    for (const field of ['lastOccurredAt','lastObservedAt','lastLiveObservedAt']) {
+      const at = clock(row[field]); if (at !== undefined) clean[field] = at;
+    }
+    // Invalid historical/catalog combinations cannot manufacture a live observation.
+    if (clean.restoredOnly || provider === 'work' || !clean.lastObservedAt || clean.lastLiveObservedAt > clean.lastObservedAt) delete clean.lastLiveObservedAt;
+    if (provider === 'work') { clean.basis = 'metadata'; clean.coverage = 'unknown'; clean.restoredOnly = false; delete clean.lastOccurredAt; }
+    rows.push(clean);
+    if (rows.length === 5) break;
+  }
+  return rows;
+}
+export function snapshotObservationBoundary(snapshot) {
+  if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
+  return {
+    ...snapshot,
+    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}) } } : {}),
+    ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => object(session) && Object.hasOwn(session, 'observation') ? { ...session, observation: publicSessionObservation(session.observation, session.provider) } : session) } : {}),
+  };
+}

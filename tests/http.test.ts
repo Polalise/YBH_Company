@@ -362,3 +362,28 @@ test('U004 snapshot health is a bounded public diagnostic in JSON and SSE, never
  const json=await request(port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body,/HEALTH_PRIVATE_CANARY/);assert.deepEqual(JSON.parse(json.body).observer.health,health);
  const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/HEALTH_PRIVATE_CANARY/);assert.match(stream.first,/ybh-observer-health\/v1/);}finally{stream.close();}
 });
+
+test('U001 canaries never reach snapshot JSON, initial SSE or broadcast; reads do not mutate state',async t=>{
+ const canary={prompt:'BOUNDARY_SECRET',reasoning:'BOUNDARY_SECRET',token:'BOUNDARY_SECRET',rawToolOutput:'BOUNDARY_SECRET',config:{value:'BOUNDARY_SECRET'},error:'BOUNDARY_SECRET',runtimeVersion:'BOUNDARY_SECRET'};
+ const support={provider:'claude',surface:'local-hook',signal:'session-end',status:'supported',reasonCode:'implementation-supported',scope:'adapter-implementation',...canary};
+ const row={surface:'local-hook',signal:'session-end',basis:'explicit',coverage:'partial',restoredOnly:true,lastObservedAt:'2026-10-31T00:00:00Z',...canary};
+ const state={...fixture,observer:{...fixture.observer,support:[support]},sessions:[{id:'s',provider:'claude',observation:[row]}]} as unknown as Snapshot;
+ const before=structuredClone(state);const {port}=await serve(t,{snapshot:()=>state});
+ const response=await request(port,'/api/snapshot');assert.equal(response.status,200);assert.doesNotMatch(response.body,/BOUNDARY_SECRET/);assert.equal(JSON.parse(response.body).observer.support.length,1);
+ const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/BOUNDARY_SECRET/);assert.match(stream.first,/session-end/);}finally{stream.close();}
+ const chunks:string[]=[];const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+ createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/BOUNDARY_SECRET/);
+ assert.deepEqual(state,before);
+});
+
+test('malformed U001 metadata is stripped locally and invalid envelopes fail without raw bodies',async t=>{
+ t.mock.method(console,'error',()=>{});
+ let invalid=false;
+ const good={...fixture,observer:{...fixture.observer,support:'LOCAL_RAW_CANARY'},sessions:[{id:'legacy',observation:{prompt:'LOCAL_RAW_CANARY'}}]} as unknown as Snapshot;
+ const before=structuredClone(good);
+ const {port}=await serve(t,{snapshot:()=>invalid?{sessions:'LOCAL_RAW_CANARY',lastSeq:1} as unknown as Snapshot:good});
+ const clean=await request(port,'/api/snapshot');assert.equal(clean.status,200);assert.doesNotMatch(clean.body,/LOCAL_RAW_CANARY/);assert.deepEqual(JSON.parse(clean.body).observer.support,[]);
+ const replay=await openStream(port,'/api/events?after=999');try{assert.doesNotMatch(replay.first,/LOCAL_RAW_CANARY/);assert.match(replay.first,/legacy/);}finally{replay.close();}
+ invalid=true;const failed=await request(port,'/api/snapshot');assert.equal(failed.status,500);assert.doesNotMatch(failed.body,/LOCAL_RAW_CANARY/);
+ invalid=false;assert.equal((await request(port,'/api/snapshot')).status,200);assert.deepEqual(good,before);
+});
