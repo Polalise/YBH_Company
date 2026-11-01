@@ -13,6 +13,7 @@ import type {DirectoryController} from '../use-directory.ts';
 
 import {UsageDetails} from '../UsageDetails.tsx';
 import {useRef,useState} from 'react';
+import type {AttentionOpenOptions} from '../attention-shortcuts.ts';
 import {canOpenAttention} from '../attention-navigation.ts';
 import {AttentionPanel,AttentionEvidence} from '../AttentionPanel.tsx';
 import type {AttentionController} from '../use-attention.ts';
@@ -30,7 +31,7 @@ import './style.css';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
 
-type Props={staff:DirectoryController;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident)=>void;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+type Props={staff:DirectoryController;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selected:string|null;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function State({session,observing,now}:{session:Session;observing:boolean;now:number}){const state=mobileState(session,observing,now);return <span className={`mo-state mo-${state.kind}`}><i className={`mo-dot mo-${state.kind}`}/>{state.label}</span>;}
