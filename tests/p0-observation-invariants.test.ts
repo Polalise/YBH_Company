@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {Store} from '../server/store.ts';
+import {HistoryReader} from '../server/history.ts';
+import {sessionObservation} from '../shared/observation-support.ts';
+import {emptyHandoffNotes,makeHandoff,handoffText} from '../shared/history.ts';
+import {reduce} from '../server/normalize.ts';
+import type {Observation,Session,OfficeConfig} from '../shared/contracts.ts';
+const now=Date.parse('2026-11-01T04:00:00.000Z'),at=new Date(now-120000).toISOString();
+const session:Session={id:'s',provider:'claude',projectId:'p',checkout:'F:/synthetic-only',version:'fixture',phase:'active',activity:'executing',summary:'unchanged projection',lastEventAt:at,lastObservedAt:at,activeTools:{existing:'executing'},turnId:'current'};
+const event=(key:string,kind:Observation['kind'],offset:number,historical:boolean):Observation=>({key,sessionId:'s',projectId:'p',occurredAt:new Date(now-120000+offset).toISOString(),observedAt:at,kind,activity:'neutral',summary:'U009_PRIVATE_CANARY',turnId:'current',evidence:{source:'hook',file:'F:/U009_PRIVATE_CANARY/hook.json',lineOffset:0,historical}});
+const config:OfficeConfig={workspaceRoot:'F:/synthetic-only',projects:[{id:'p',name:'Fixture',root:'F:/synthetic-only',enabled:true,floor:1,color:'#123456'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:10000}};
+test('selected U009 fixture: duplicate and reversed Hook receipts preserve metadata and execution state',()=>{
+ const events=[event('a','permission.requested',0,true),event('b','session.ended',1000,false)];const before=structuredClone(session),original=structuredClone(events);
+ const ordered=sessionObservation(session,events),reversed=sessionObservation(session,[...events].reverse());
+ assert.deepEqual(ordered,reversed);assert.deepEqual(sessionObservation(session,[...events,...events]),ordered);
+ for(const e of events)assert.strictEqual(reduce(session,e),session);
+ assert.deepEqual(session,before);assert.deepEqual(events,original);assert.doesNotMatch(JSON.stringify(ordered),/U009_PRIVATE_CANARY/);
+});
+test('selected U009 fixture: reversed durable intake and restart keep History/handoff semantics and deduplication',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'office-u009-')),db=path.join(root,'fixture.sqlite');let store:Store|undefined;
+ t.after(async()=>{store?.close();assert.ok(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});});
+ const events=[event('a','permission.requested',0,true),event('b','session.ended',1000,true)];store=new Store(db);
+ for(const e of [...events].reverse())store.append(e,reduce(session,e));for(const e of events)store.append(e,reduce(session,e));
+ assert.equal(store.seq,2);assert.deepEqual(store.sessions()[0],session);const before=store.after(0);store.close();store=undefined;store=new Store(db);
+ for(const e of events)store.append(e,reduce(session,e));assert.equal(store.seq,2);assert.deepEqual(store.after(0),before);
+ const reader=new HistoryReader(store,config,()=>now),page=reader.read(new URLSearchParams({projectId:'p',from:new Date(now-3600000).toISOString(),to:new Date(now).toISOString()}));
+ assert.deepEqual(page.records.map(e=>e.kind),['session.ended','permission.requested']);
+ const bundle=makeHandoff(page,page.records,page.records.map(e=>e.seq+':'+e.key),emptyHandoffNotes(),new Date(now).toISOString());
+ assert.equal(bundle.version,2);assert.equal(bundle.selectedCount,2);assert.match(handoffText(bundle),/승인·실행 여부 미확인/);assert.match(handoffText(bundle),/업무 완료와 별도/);assert.doesNotMatch(JSON.stringify(bundle),/U009_PRIVATE_CANARY/);assert.deepEqual(store.sessions()[0],session);
+});

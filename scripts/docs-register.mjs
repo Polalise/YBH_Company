@@ -14,6 +14,7 @@ define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약
 define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar 형식과 파일 동일성 검사·첫 반입', '실행 성공·권리 인증 아님. 전체 이관·자동 기록은 미완료');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
+define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', '기준 검사와 선택 U009 불변 fixture·실제 실행 기록의 경계', 'U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
 const proposal = '제안';

@@ -15,11 +15,15 @@ export function stagesFor(root, testFiles, baselineOnly = false) {
     stage('runner', ['--test', 'scripts/verify-p0-baseline.test.mjs']),
     stage('backlog', ['scripts/improvement-backlog.mjs', '--check']),
     stage('documents', ['scripts/docs-register.mjs', '--check']),
+    stage('current-contracts', ['scripts/check-current-contracts.mjs']),
+    stage('provenance-unit', ['--test', 'scripts/artifact-provenance.test.mjs']),
+    stage('provenance-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/floor-v4-legacy.json']),
     stage('remote', ['--test', 'scripts/remote-gateway.test.mjs']),
   ];
   if (!baselineOnly) stages.push(
+    stage('invariants', [path.join(root, 'node_modules/tsx/dist/cli.mjs'), '--test', '--test-concurrency=1', 'tests/p0-observation-invariants.test.ts']),
     stage('unit', [path.join(root, 'node_modules/tsx/dist/cli.mjs'),
-      '--test', '--test-concurrency=2', ...testFiles]),
+      '--test', '--test-concurrency=2', ...testFiles.filter(file => file !== 'tests/p0-observation-invariants.test.ts')]),
     stage('types', [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit']),
     stage('build', [path.join(root, 'node_modules/vite/bin/vite.js'), 'build']),
   );
@@ -94,7 +98,9 @@ async function main(argv) {
     U009: 'not-evaluated',
     dependencies: ['U001', 'U008'],
     browser: 'not-run',
-    omitted: baselineOnly ? ['TypeScript unit tests', 'typecheck', 'production build'] : [],
+    invariantFixtures: 'not-run',
+    acceptanceGate: 'U008 whole trace and remaining U009 scopes are incomplete; baseline success is not acceptance',
+    omitted: baselineOnly ? ['U009 selected invariant fixtures', 'TypeScript unit tests', 'typecheck', 'production build'] : [],
   };
   if (!argv.includes('--run')) {
     console.log(JSON.stringify({mode: 'plan', root, ...context, stages, coverage}, null, 2));
@@ -143,6 +149,7 @@ async function main(argv) {
       });
       await executeStages(stages, execute, async result => {
         report.results.push(result);
+        if (result.name === 'invariants') report.coverage.invariantFixtures = result.exitCode === 0 && !result.signal && !result.launchFailed ? 'passed-selected-fixtures' : 'failed-selected-fixtures';
         await save();
       });
       report.sourceAfter = await sourceState();
