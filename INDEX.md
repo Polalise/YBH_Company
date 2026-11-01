@@ -83,7 +83,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 | --- | --- | --- | --- |
 | docs 전체 문서·첨부 조사·분류·정비 | [전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)의 범위·구분·적용 한계 → [문서 안내](docs/README.md) | `scripts/docs-register.mjs`, 대상 원문·관련 안내 | 파일·역할 변경 후 대장 재생성 및 `node scripts/docs-register.mjs --check`. 연구·제안을 현재 구현으로 승격하지 않음 |
 | 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 |
-| 입력 요청·실패 사건 목록과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
+| 입력·권한 요청 Hook·실패 사건과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/permission-attention.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts`, `tests/permission-attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
 | 미도입 기능의 추천·우선순위 | [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4와 선행 조건 | `docs/IMPROVEMENT_BACKLOG.json`, `scripts/improvement-backlog.mjs`, 현재 기능은 해당 계약·코드와 대조 | 과거 [10순위 제안](docs/미도입기능_우선순위_도입제안.md)은 첫 구현/당시 순위의 이력. source 대응을 확인하고 제안을 구현 승인으로 쓰지 않음 |
 | 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |
 | 현재 되는 것·안 되는 것 | [README](README.md) `현재 범위`, `Claude Code 함께 관찰하기`, `Codex 로컬 작업과 Work 구분` | [구현 현황](docs/구현_검증이력_관찰한계.md)의 해당 기능 절 | 검증 근거가 필요하면 그 절에서 가리키는 `output/` 결과만 확인 |

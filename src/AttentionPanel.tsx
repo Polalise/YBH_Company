@@ -1,3 +1,4 @@
+import {PERMISSION_SUMMARY} from './permission-attention.ts';
 import {useState} from 'react';
 import {Bell,ChevronRight,Check,WifiOff} from 'lucide-react';
 import {attentionKinds,attentionLabels,type AttentionIncident,type AttentionKind} from './attention-state.ts';
@@ -13,7 +14,7 @@ export function AttentionPanel({controller,onOpen,mobile=false}:{controller:Atte
   const rows=expanded?filtered:filtered.slice(0,5);
   return <section className={`attention-panel${mobile?' attention-mobile':''}`} aria-label="주의 사건 목록">
     <div className="attention-heading"><div><Bell size={18} aria-hidden="true"/><h2>확인이 필요한 사건 <span>{unread}</span></h2></div><button type="button" aria-expanded={listOpen} aria-controls={listId} onClick={()=>setListOpen(!listOpen)}>{listOpen?'사건 목록 접기':'사건 목록 열기'}</button><details><summary>알림 설정</summary><div className="attention-settings">
-      <p>선택한 종류만 화면이 보이는 동안 알립니다. 기본값은 모두 꺼짐입니다.</p>
+      <p>선택한 종류만 화면이 보이는 동안 알립니다. 기본값은 모두 꺼짐입니다. 브라우저 알림 권한은 에이전트 실행 승인과 별개입니다.</p>
       <p role="status">{controller.permission==='granted'?'브라우저 알림 허용됨':controller.permission==='denied'?'알림 권한이 거절되었습니다. 브라우저 사이트 설정에서 바꿀 수 있습니다.':controller.permission==='unsupported'?'브라우저 알림 미지원 · 목록은 사용할 수 있습니다.':'브라우저 알림을 사용하려면 권한을 허용하세요.'}</p>
       {controller.permission==='default'&&<button type="button" onClick={()=>void controller.requestPermission()}>브라우저 알림 허용</button>}
       {saved?<fieldset><legend>사건별 알림 선택</legend><div className="attention-setting-row attention-setting-head"><span>종류</span><span>브라우저</span><span>소리</span></div>{attentionKinds.map(value=><div className="attention-setting-row" key={value}><span>{attentionLabels[value]}</span><label><input type="checkbox" aria-label={`${attentionLabels[value]} 브라우저 알림`} checked={saved.preferences[value].browser} disabled={controller.permission!=='granted'&&!saved.preferences[value].browser} onChange={e=>void controller.setPreference(value,'browser',e.target.checked)}/><span className="attention-sr">브라우저</span></label><label><input type="checkbox" aria-label={`${attentionLabels[value]} 소리`} checked={saved.preferences[value].sound} onChange={e=>void controller.setPreference(value,'sound',e.target.checked)}/><span className="attention-sr">소리</span></label></div>)}</fieldset>:<p>관찰기에 연결하면 종류별 알림을 선택할 수 있습니다.</p>}
@@ -28,15 +29,15 @@ export function AttentionPanel({controller,onOpen,mobile=false}:{controller:Atte
     <p className="attention-count" role="status">미확인 {unread}건 · 현재 조건 {filtered.length}건</p>
     {rows.length?<ol className="attention-list">{rows.map(incident=><li key={incident.id} data-incident-kind={incident.kind} data-acknowledged={incident.acknowledged}>
       <div className="attention-item-main"><strong>{attentionLabels[incident.kind]}</strong><time dateTime={incident.at}>{time(incident.at)}</time><p>{incident.projectName}{incident.sessionName?` · ${incident.sessionName}`:''}</p>
-      {incident.past&&<small>과거 기록 · 알림 제외</small>}{incident.kind==='input'&&<small>입력 요청 관측 · 승인/질문 종류 구분 불가 · 원래 에이전트에서 응답하세요.</small>}
+      {incident.past&&<small>{incident.kind==='permission'?'초기·재생·과거 또는 수신 상태 미확인 · 알림 제외':'과거 기록 · 알림 제외'}</small>}{incident.kind==='permission'&&<small>{PERMISSION_SUMMARY} · 원래 에이전트에서 확인하세요.</small>}{incident.kind==='input'&&<small>입력 요청 관측 · 승인/질문 종류 구분 불가 · 원래 에이전트에서 응답하세요.</small>}
       {incident.evidence?<details><summary>사건 근거</summary><p>{incident.evidence.summary}</p><code>{incident.evidence.source} · {incident.evidence.file} · byte {incident.evidence.lineOffset}</code></details>:<small><WifiOff size={13} aria-hidden="true"/> 이 화면에서 관측한 관찰기 연결 변경 · 실행 상태와 별도</small>}</div>
       <div className="attention-actions">{incident.sessionId&&(controller.sessionAvailable(incident.sessionId)?<button type="button" onClick={()=>onOpen(incident)}>세션·근거 보기<ChevronRight size={14}/></button>:<small>현재 세션 목록에 없음 · 사건 근거에서 확인</small>)}<button type="button" aria-pressed={incident.acknowledged} onClick={()=>controller.acknowledge(incident.id,!incident.acknowledged)}><Check size={14}/>{incident.acknowledged?'미확인으로 되돌리기':'확인 처리'}</button></div>
     </li>)}</ol>:<p className="attention-empty">{saved?'현재 조건에 해당하는 사건이 없습니다.':'관찰기에 연결하면 확인 가능한 사건을 모아 표시합니다.'}</p>}
     {filtered.length>5&&<button className="attention-more" type="button" onClick={()=>setExpanded(!expanded)}>{expanded?'최근 5건만 보기':`목록 펼치기 · ${filtered.length}건`}</button>}
-    <p className="attention-caption">초기·재연결 기록은 알림을 울리지 않습니다. 확인 처리는 실제 실패나 입력 대기를 해제하지 않습니다. 수집 범위 밖 기록은 포함되지 않을 수 있습니다.</p>
+    <p className="attention-caption">초기·재연결 기록은 알림을 울리지 않습니다. 확인 처리는 실제 실패·입력 대기·권한 요청에 답하거나 실행하지 않습니다. 수집 범위 밖 기록은 포함되지 않을 수 있습니다.</p>
     </div>
   </section>;
 }
 export function AttentionEvidence({incident}:{incident:AttentionIncident}){
-  return <section className="attention-evidence" aria-label="선택한 사건 근거" tabIndex={-1}><h3>{attentionLabels[incident.kind]} · 선택한 사건 근거</h3><p>{time(incident.at)} · {incident.past?'과거 기록':'화면 수신 중 관측'}</p>{incident.evidence&&<><p>{incident.evidence.summary}</p><code>{incident.evidence.source} · {incident.evidence.file} · byte {incident.evidence.lineOffset}</code></>}<p>확인 처리는 실행 상태와 별도입니다.</p></section>;
+  return <section className="attention-evidence" aria-label="선택한 사건 근거" tabIndex={-1}><h3>{attentionLabels[incident.kind]} · 선택한 사건 근거</h3><p>{time(incident.at)} · {incident.past?'과거 기록':'화면 수신 중 관측'}</p>{incident.evidence&&<><p>{incident.evidence.summary}</p><code>{incident.evidence.source} · {incident.evidence.file} · byte {incident.evidence.lineOffset}</code></>}<p>{incident.kind==='permission'?PERMISSION_SUMMARY+' · 확인 처리는 요청에 응답하지 않습니다.':'확인 처리는 실행 상태와 별도입니다.'}</p></section>;
 }
