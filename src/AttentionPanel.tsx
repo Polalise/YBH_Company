@@ -1,3 +1,4 @@
+import {AttentionSummary} from './AttentionSummary.tsx';
 import {attentionNavigation,canOpenAttention} from './attention-navigation.ts';
 import type {Session} from '../shared/contracts.ts';
 import {PERMISSION_SUMMARY} from './permission-attention.ts';
@@ -32,6 +33,7 @@ export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mo
       <p>원격 push는 제공하지 않습니다. 알림은 에이전트에 답변하거나 작업을 실행하지 않습니다.</p>
     </div></details></div>
     <p className="attention-caption">전체 프로젝트 · 최근 200건 · 확인 여부와 설정은 이 브라우저에 저장됩니다.</p>
+    <AttentionSummary items={saved?.incidents}/>
     {controller.storageError&&<p className="attention-warning" role="status">브라우저에 저장할 수 없어 이번 화면에서만 유지됩니다.</p>}
     {controller.deliveryError&&<p className="attention-warning" role="status">{controller.deliveryError}</p>}
     <div id={listId} hidden={!listOpen}>
