@@ -538,3 +538,40 @@ test('U004 health preserves last success through failure and does not mutate sto
    fail=false;(collector as unknown as {discovery:number}).discovery=0;await collector.poll();assert.notEqual(collector.snapshot().observer.health!.local.state,'error');assert.deepEqual(collector.snapshot().observer.health!.local.issues,[]);
  }finally{await collector.stop();}
 });
+
+ test('completed poll error increments publish atomically, ignore overlapping polls and retain unknown after restart/reset',async t=>{
+  const {collector,config,store,home,root}=await stabilityFixture(t);const internal=collector as any;let release:(()=>void)|undefined,entered:(()=>void)|undefined;let calls=0,mode='increase',abort=false;
+  const tailer=[...internal.tailers.values()][0];assert(tailer);const wait=new Promise<void>(resolve=>{entered=resolve;});
+  t.mock.method(tailer,'poll',async()=>{calls++;if(mode==='increase'){collector.observer.parseErrors+=2;collector.observer.unsupported+=3;entered!();await new Promise<void>(resolve=>{release=resolve;});}else if(mode==='reset'){collector.observer.parseErrors=0;collector.observer.unsupported=0;}else if(mode==='abort'){collector.observer.parseErrors++;}});
+  t.mock.method(internal.hooks,'poll',async()=>{if(abort)throw Error('POLL_DELTA_CANARY');});
+  const before=collector.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();assert.equal(before.local.lastCompletedPollParseErrors,0);
+  try{const running=collector.poll();await wait;const partial=collector.snapshot().observer.health!;assert.equal(partial.local.lastCompletedPollParseErrors,0);assert.equal(partial.local.lastPollCompletedAt,before.local.lastPollCompletedAt);await collector.poll();assert.equal(calls,1);release!();await running;
+   const done=collector.snapshot().observer.health!;assert.equal(done.local.lastCompletedPollParseErrors,2);assert.equal(done.local.lastCompletedPollUnsupported,3);assert.equal(done.local.lastSuccessfulCheckAt,before.local.lastSuccessfulCheckAt);
+   mode='abort';abort=true;await collector.poll();const failed=collector.snapshot().observer.health!;assert.equal(failed.local.lastCompletedPollParseErrors,2);assert.equal(failed.local.lastCompletedPollUnsupported,3);assert.equal(failed.local.lastPollCompletedAt,done.local.lastPollCompletedAt);assert.doesNotMatch(JSON.stringify(failed),/POLL_DELTA_CANARY/);
+   mode='clean';abort=false;await collector.poll();const clean=collector.snapshot().observer.health!;assert.equal(clean.local.lastCompletedPollParseErrors,0);assert.equal(clean.local.parseErrors,3);assert.equal(clean.local.unsupported,3);
+   mode='reset';await collector.poll();const reset=collector.snapshot().observer.health!;assert.equal(reset.local.lastCompletedPollParseErrors,null);assert.equal(reset.local.lastCompletedPollUnsupported,null);
+   assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await collector.stop();const restarted=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{assert.equal(restarted.snapshot().observer.health!.local.lastCompletedPollParseErrors,undefined);assert.equal(restarted.snapshot().observer.health!.local.lastCompletedPollUnsupported,undefined);}finally{await restarted.stop();}
+  }finally{release?.();await collector.stop();}
+ });
+
+ test('completed poll duration uses monotonic elapsed time despite wall-clock jumps and preserves previous measurements on partial or aborted polls',async t=>{
+  const {collector,config,store,home,root}=await stabilityFixture(t);const internal=collector as any;let mono=100,wall=Date.now(),finish=125.25,calls=0,hold=true,abort=false,release:(()=>void)|undefined,entered:(()=>void)|undefined;
+  const ready=new Promise<void>(resolve=>{entered=resolve;});config.observer.discoveryMs=Number.MAX_SAFE_INTEGER;internal.discovery=wall;
+  t.mock.method(performance,'now',()=>mono);t.mock.method(Date,'now',()=>wall);const tailer=[...internal.tailers.values()][0];assert(tailer);
+  t.mock.method(tailer,'poll',async()=>{calls++;if(hold){entered!();await new Promise<void>(resolve=>{release=resolve;});}mono=finish;});
+  t.mock.method(internal.hooks,'poll',async()=>{if(abort)throw Error('DURATION_CANARY');});
+  const before=collector.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();
+  try{const run=collector.poll();await ready;assert.equal(collector.snapshot().observer.health!.local.lastCompletedPollDurationMs,before.local.lastCompletedPollDurationMs);await collector.poll();assert.equal(calls,1);wall+=86400000;release!();await run;hold=false;
+   const done=collector.snapshot().observer.health!;assert.equal(done.local.lastCompletedPollDurationMs,26);const completedAt=done.local.lastPollCompletedAt;
+   mono=200;finish=210;wall-=2*86400000;await collector.poll();assert.equal(collector.snapshot().observer.health!.local.lastCompletedPollDurationMs,10);
+   abort=true;mono=300;finish=900;const last=collector.snapshot().observer.health!.local;await collector.poll();const failed=collector.snapshot().observer.health!.local;assert.equal(failed.lastCompletedPollDurationMs,10);assert.equal(failed.lastPollCompletedAt,last.lastPollCompletedAt);assert.doesNotMatch(JSON.stringify(failed),/DURATION_CANARY/);abort=false;
+   for(const [start,end,expected]of [[0,0,0],[100,100.1,1],[20,10,null],[-1,10,null],[NaN,30,null],[100,Infinity,null],[Number.MAX_SAFE_INTEGER+1,Number.MAX_SAFE_INTEGER+2,null]] as const){mono=start;finish=end;await collector.poll();assert.equal(collector.snapshot().observer.health!.local.lastCompletedPollDurationMs,expected);}
+   assert.ok(completedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await collector.stop();const fresh=new Collector(config,store,()=>{},home,path.join(root,'claude'));try{assert.equal(fresh.snapshot().observer.health!.local.lastCompletedPollDurationMs,undefined);}finally{await fresh.stop();}
+  }finally{release?.();await collector.stop();}
+ });
+
+ test('bounded live receipt survives duplicate polls and disk-backed restart without mutating original evidence',async t=>{
+  const {collector:previous,root,home,config,file,row}=await stabilityFixture(t);await previous.stop();let store:Store|undefined,current:Collector|undefined;
+  try{const database=path.join(root,'live-receipt.sqlite');store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,undefined);await appendFile(file,row('task_complete',2));await current.poll();const report=current.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();const live=events.filter(e=>e.evidence.historical===false);assert.equal(live.length,1);assert.equal(report.local.lastLiveEventObservedAt,live[0].observedAt);const seq=store.seq;await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await current.stop();store.close();store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.equal(store.seq,seq);assert.deepEqual(store.after(0),events);
+  }finally{await current?.stop();store?.close();}
+ });

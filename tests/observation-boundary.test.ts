@@ -67,3 +67,17 @@ test('valid U004 clocks and status semantics survive transport while issue inspe
  assert.deepEqual(snapshotObservationBoundary(bounded).observer.health.local.issues,[]);
  const missingArrays={...bounded,events:undefined};assert.doesNotThrow(()=>snapshotObservationBoundary(missingArrays));assert.equal(snapshotObservationBoundary(missingArrays).observer.health,undefined);
 });
+
+ test('completed-poll diagnostics are whitelisted, coherent and idempotent at the public boundary',async()=>{
+  const {observerHealth}=await import('../shared/observer-health.mjs');const input:any={projects:[],sessions:[],events:[],lastSeq:0,observer:{status:'watching',files:0,parseErrors:4,unsupported:2}};
+  input.observer.health=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollParseErrors:1,lastCompletedPollUnsupported:0});Object.assign(input.observer.health.local,{raw:'POLL_CANARY',config:{path:'POLL_CANARY'}});const before=structuredClone(input),clean=snapshotObservationBoundary(input);assert.equal(clean.observer.health.local.lastCompletedPollParseErrors,1);assert.equal(clean.observer.health.local.lastCompletedPollUnsupported,0);assert.doesNotMatch(JSON.stringify(clean),/POLL_CANARY/);assert.deepEqual(snapshotObservationBoundary(clean),clean);assert.deepEqual(input,before);
+  input.observer.health.local.lastCompletedPollParseErrors='POLL_CANARY';assert.equal(snapshotObservationBoundary(input).observer.health.local.lastCompletedPollParseErrors,null);
+ });
+
+ test('duration numeric whitelist is idempotent and never infers a measurement for legacy data',async()=>{
+  const {observerHealth}=await import('../shared/observer-health.mjs');const input:any={projects:[],sessions:[],events:[],lastSeq:0,observer:{status:'watching',files:0,parseErrors:0,unsupported:0}};input.observer.health=observerHealth(input,{lastPollCompletedAt:at,lastCompletedPollDurationMs:12});input.observer.health.local.rawDuration='DURATION_CANARY';const before=structuredClone(input),clean=snapshotObservationBoundary(input);assert.equal(clean.observer.health.local.lastCompletedPollDurationMs,12);assert.deepEqual(snapshotObservationBoundary(clean),clean);assert.deepEqual(input,before);assert.doesNotMatch(JSON.stringify(clean),/DURATION_CANARY/);input.observer.health.local.lastCompletedPollDurationMs='DURATION_CANARY';assert.equal(snapshotObservationBoundary(input).observer.health.local.lastCompletedPollDurationMs,null);
+ });
+
+ test('public health derives live receipts instead of forwarding arbitrary health clocks',async()=>{
+  const {observerHealth}=await import('../shared/observer-health.mjs');const input:any={projects:[],sessions:[{id:'s',projectId:'p',provider:'claude'}],events:[{sessionId:'s',projectId:'p',seq:1,observedAt:at,evidence:{source:'claude',historical:false}}],lastSeq:1,observer:{status:'watching',files:1,parseErrors:0,unsupported:0}};input.observer.health=observerHealth(input);input.observer.health.local.lastLiveEventObservedAt='LIVE_BOUNDARY_CANARY';const before=structuredClone(input),clean=snapshotObservationBoundary(input);assert.equal(clean.observer.health.local.lastLiveEventObservedAt,at);assert.doesNotMatch(JSON.stringify(clean.observer.health),/LIVE_BOUNDARY_CANARY/);assert.deepEqual(snapshotObservationBoundary(clean),clean);assert.deepEqual(input,before);input.events=[];assert.equal(snapshotObservationBoundary(input).observer.health.local.lastLiveEventObservedAt,undefined);
+ });

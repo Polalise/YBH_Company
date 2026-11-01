@@ -7,6 +7,28 @@ function clock(v) {
   const at = new Date(v).toISOString();
   return at.slice(0,19) === v.slice(0,19) ? at : undefined;
 }
+// Only a bounded retained subset is inspected; neither event occurrence time nor now establishes freshness.
+function lastLiveReceipt(snapshot) {
+  if(count(snapshot.lastSeq)===null)return;
+  const owners=new Map();
+  for(const session of snapshot.sessions) {
+    if(!object(session)||!['codex','claude'].includes(session.provider)||typeof session.id!=='string'||!session.id||typeof session.projectId!=='string'||!session.projectId)continue;
+    if(owners.has(session.id))return;
+    owners.set(session.id,session);
+  }
+  const receipts=[];
+  for(const event of snapshot.events) {
+    if(!object(event)||event.evidence?.historical!==false)continue;
+    const owner=owners.get(event.sessionId);
+    if(!owner||event.projectId!==owner.projectId||event.evidence.source!==(owner.provider==='codex'?'rollout':'claude'))continue;
+    const seq=count(event.seq),at=clock(event.observedAt);
+    if(seq===null||seq===0||seq>snapshot.lastSeq||!at)return;
+    receipts.push({seq,at});
+  }
+  receipts.sort((a,b)=>a.seq-b.seq);
+  for(let i=1;i<receipts.length;i++)if(receipts[i].seq===receipts[i-1].seq||receipts[i].at<receipts[i-1].at)return;
+  return receipts.at(-1)?.at;
+}
 const withClock = (target, name, value) => { const at = clock(value); if(at) target[name] = at; };
 export function observerHealth(snapshot, telemetry) {
   if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) throw new Error('Unsupported diagnostic snapshot');
@@ -28,9 +50,19 @@ export function observerHealth(snapshot, telemetry) {
   const local = { state, issues, files, sessions: locals.length, records: records.length, restoredRecords, liveRecords, parseErrors, unsupported };
   const eventClocks=records.map(e=>clock(e.observedAt)).filter(Boolean).sort();
   if(eventClocks.length)local.lastEventObservedAt=eventClocks.at(-1);
+  withClock(local, 'lastLiveEventObservedAt', lastLiveReceipt(snapshot));
   withClock(local, 'lastPollAttemptAt', input.lastPollAttemptAt);
   withClock(local, 'lastPollCompletedAt', input.lastPollCompletedAt ?? observer.lastPollAt);
   withClock(local, 'lastSuccessfulCheckAt', input.lastSuccessfulCheckAt);
+  // Absent legacy measurements stay absent. A count requires a completed poll and a coherent cumulative total.
+  for (const [key,total] of [['lastCompletedPollParseErrors',parseErrors],['lastCompletedPollUnsupported',unsupported]]) {
+    if (input[key] === undefined) continue;
+    const delta=count(input[key]);
+    local[key]=clock(input.lastPollCompletedAt)&&delta!==null&&total!==null&&delta<=total?delta:null;
+  }
+  if(input.lastCompletedPollDurationMs!==undefined) {
+    local.lastCompletedPollDurationMs=clock(input.lastPollCompletedAt)?count(input.lastCompletedPollDurationMs):null;
+  }
   const hooks = observer.hooks;
   const hookState = !object(hooks) ? 'unknown' : hooks.status === 'disabled' ? 'disabled' : hooks.status === 'error' ? 'error' : hooks.status === 'watching' ? count(hooks.accepted) > 0 ? 'records-present' : 'no-data' : 'unknown';
   const hook = { state: hookState, issues: hookState === 'error' ? ['hook-inbox-failed'] : [], accepted: count(hooks?.accepted), rejected: count(hooks?.rejected), pending: count(hooks?.pending) };

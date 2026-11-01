@@ -16,3 +16,19 @@ test('legacy null or missing health never renders fabricated healthy clocks or a
   const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/진단 정보 미제공/);assert.doesNotMatch(html,/건강도 보고서 JSON 저장|0ms/);
  }
 });
+
+ test('shared health panel and JSON distinguish completed increments from missing legacy measurements',()=>{
+  const input=snapshot();Object.assign(input.observer,{parseErrors:7,unsupported:4});Object.assign(input.observer.health!.local,{lastPollCompletedAt:'2026-11-01T00:00:00Z',lastCompletedPollParseErrors:2,lastCompletedPollUnsupported:0});
+  const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/마지막 완료 확인의 추가 형식 오류/);assert.match(html,/2.*0/);const report=JSON.parse(healthReportJson(input)!);assert.equal(report.local.parseErrors,7);assert.equal(report.local.lastCompletedPollParseErrors,2);assert.equal(report.local.lastCompletedPollUnsupported,0);
+  delete input.observer.health!.local.lastCompletedPollParseErrors;delete input.observer.health!.local.lastCompletedPollUnsupported;const legacy=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(legacy,/미확인.*미확인/);assert.equal(JSON.parse(healthReportJson(input)!).local.lastCompletedPollParseErrors,undefined);
+ });
+
+ test('shared duration display and exported report keep unknown distinct from measured zero',async()=>{
+  const {healthDuration}=await import('../src/observer-health-view.ts');for(const v of [undefined,null,-1,0.5,'DURATION_CANARY'])assert.equal(healthDuration(v),'미확인');assert.equal(healthDuration(0),'0ms');assert.equal(healthDuration(26),'26ms');
+  const input=snapshot();Object.assign(input.observer.health!.local,{lastPollCompletedAt:'2026-11-01T00:00:00Z',lastCompletedPollDurationMs:26});const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/26ms/);assert.match(html,/사건 수신 지연·시계차가 아닙니다/);assert.equal(JSON.parse(healthReportJson(input)!).local.lastCompletedPollDurationMs,26);
+  delete input.observer.health!.local.lastCompletedPollDurationMs;assert.equal(JSON.parse(healthReportJson(input)!).local.lastCompletedPollDurationMs,undefined);
+ });
+
+ test('live receipt panel/export names only the retained non-restored scope and leaves missing evidence unknown',()=>{
+  const input:any=snapshot();input.lastSeq=1;input.sessions=[{id:'s',projectId:'p',provider:'codex'}];input.events=[{sessionId:'s',projectId:'p',seq:1,observedAt:'2026-11-01T00:00:00Z',evidence:{source:'rollout',historical:false}}];const text=healthReportJson(input)!;assert.equal(JSON.parse(text).local.lastLiveEventObservedAt,'2026-11-01T00:00:00.000Z');const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/비복원 기록 수신 · 보관 범위/);assert.match(html,/현재 활동·프로세스 생존·전체 이력의 최종 수신을 뜻하지 않습니다/);input.events[0].evidence.historical=true;assert.equal(JSON.parse(healthReportJson(input)!).local.lastLiveEventObservedAt,undefined);
+ });

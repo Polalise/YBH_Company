@@ -28,6 +28,7 @@ define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후�
 define('provenance/source-inventory-provenance-sync.json', '관리 안내·검증 이력', '최신 main의 6 sidecar를 반영한 5 manifest 명시 참조 목록', 'present466 포함·89 미확인 유지. 전체 저장소·원본·권리·실행 인증 아님');
 define('provenance/source-inventory-main-sync.json', '관리 안내·검증 이력', 'main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록', '원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님');
 define('provenance/source-inventory.json', '관리 안내·검증 이력', 'design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계', '전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수');
+define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록', '모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
 define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', '기준 검사와 선택 U009 불변·종료·삭제/취소 복구 fixture의 기록 경계', 'U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지');
 define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
