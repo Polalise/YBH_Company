@@ -41,10 +41,18 @@
 
 ## 소유 자식 프로세스의 실제 종료·재개
 
-선택 단계는 p0-owned-process-recovery.test.ts의 두 시험을 포함해 총 6개다. 부모가 이번 시험에서 만든 임시 경로·owner nonce·자식 PID·부모 PID를 IPC ready/재확인 응답과 owner 파일로 대조한다. shell이나 CLI 래퍼 없이 직접 시작한 Node ChildProcess 핸들에만 SIGKILL을 전달한다. Windows에서 이 API가 강제 종료한 자식의 exit signal/code를 확인하며, 기존 서버·사용자/에이전트 프로세스를 검색하거나 종료하지 않는다.
+소유 프로세스 fixture는 p0-owned-process-recovery.test.ts의 두 시험이다. 관찰 조합 4개·삭제/취소 복구 3개와 합친 선택 단계는 총 9개다. 부모가 이번 시험에서 만든 임시 경로·owner nonce·자식 PID·부모 PID를 IPC ready/재확인 응답과 owner 파일로 대조한다. shell이나 CLI 래퍼 없이 직접 시작한 Node ChildProcess 핸들에만 SIGKILL을 전달한다. Windows에서 이 API가 강제 종료한 자식의 exit signal/code를 확인하며, 기존 서버·사용자/에이전트 프로세스를 검색하거나 종료하지 않는다.
 
 첫 시험은 커밋된 이벤트/세션을 둔 연결을 종료한다. 둘째는 그 커밋 이후 BEGIN IMMEDIATE 트랜잭션에 가짜 성공 상태를 미커밋으로 두고 종료한다. 둘째의 실제 SQLite 쓰기 잠금과 미커밋 행의 비가시성을 별도 연결로 종료 전에 확인한다. 종료 후 Store 재개·integrity_check=ok·커밋 유지·미커밋 상태 소실, 중복 Hook 재전달과 부분 UTF-8 JSONL 완성, snapshot/handoff canary 제외·재접속 알림 억제를 검사한다.
 
 모든 시험 디렉터리는 성공해도 보존하고 PID·플랫폼·Node·종료 결과·종료 직후 SQLite 파일 크기를 테스트 로그에 남긴다. 예상 밖 경로/링크/파일은 재귀 검사해 실패시키며 삭제하지 않는다. WAL/SHM은 이번 SQLite 연결이 만든 예상 저널이며 정상 재개/close에 따른 SQLite 자체 정리는 수동 파일 삭제와 구분한다. 강제 종료 후 복구 실패나 예상 밖 잠금이 있으면 파일을 제거해 재시도하지 않는다.
 
 두 시험은 이 임시 DB와 Windows Node 프로세스의 검증이다. 전원 차단·실제 disk-full/손상·전체 프로세스 트리·provider/운영 재시작·장시간·시각 수용을 인증하지 않는다. U009는 계속 not-evaluated이며 #167 gate는 유지한다.
+
+## 임시 자료의 오류·취소 의도·삭제 복구 조합
+
+선택 단계의 p0-mutation-recovery.test.ts는 세 가지 조합을 검사한다. 첫째는 수동 노트 DELETE의 SQL UPDATE 후 COMMIT 전 예외를 주입해 rollback과 재개 후 원본 보존을 확인한다. 같은 임시 DB의 별도 연결에 쓰기 잠금을 의도적으로 잡아 SQLITE_BUSY를 관측하고, 시험이 소유한 잠금만 정상 rollback/close한 뒤 명시적 삭제를 재시도한다. 실제 디스크 저장장애·disk-full 시험은 아니다. 삭제 성공 후 stale revision 재전달은 충돌로 거부되며 재개 뒤 노트가 다시 나타나지 않는다.
+
+둘째·셋째는 이전 인스턴스의 cancelling 의도 기록과 연결된 수동 작업 카드 삭제를 결합한다. 이 기록의 liveness 확인은 테스트 자신의 PID에만 적용하며 실제 RPC·외부 모델·런타임 생성은 없다. 저장 전 실패와 단일 SQL commit 후 응답 유실을 각각 주입한다. 후자는 요청이 실패해도 삭제가 이미 저장됐을 수 있으므로 재개 후 최신 revision을 읽고 중복 요청을 거부하는지 확인한다. 카드 삭제가 기록을 취소 완료·실행 성공으로 바꾸거나 자동 재전송하지 않으며, 이전 취소는 계속 unconfirmed/제어 불가로 남는다. 이 시험은 실제 취소 요청 전송·확인 완료를 인증하지 않는다.
+
+각 조합은 재개 뒤 SQLite integrity_check와 관측 session/events·History/handoff 불변을 확인한다. 알림은 저장 성공 뒤에만 발생하며, 삭제된 노트의 본문이 현재 snapshot에 다시 나타나지 않는지 확인한다. 이 문장의 알림은 수동 편집 changed callback이며 OS 알림 시험이 아니다. 임시 폴더는 모두 보존하고 예상 밖 파일/링크는 삭제하지 않는다. 논리 삭제이며 DB/WAL·백업의 물리적 바이트 완전 삭제는 미평가다. 전체 취소/삭제 상태 조합·실제 저장장애·전원 차단·장시간·시각 수용은 미완료이고 U009 not-evaluated 및 #167 gate를 유지한다.
