@@ -1,0 +1,149 @@
+{
+  "schema": "ybh-artifact-provenance/v1",
+  "recordId": "1925f076-9dee-4f01-8dc9-39a9e40e1c47",
+  "recordedAt": "2026-11-01T10:28:09.898Z",
+  "kind": "legacy-import",
+  "assurance": "file-integrity-only",
+  "rights": {
+    "status": "unknown"
+  },
+  "execution": null,
+  "parent": null,
+  "files": [
+    {
+      "path": "assets/design-source/floor-v4/manifest.json",
+      "role": "source-manifest",
+      "sha256": "00bb1d78d9de4758d58781a118ac2a03a3f77fef4c518595b5f97d962a21f3d5"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/wall-axis-ne-v1-review-384.png",
+      "role": "output",
+      "sha256": "0c06dbecac86b9208dfa69d5a8eabcc322d9274dae116a2a0225175a0bd3faea"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/wall-axis-ne-v1-review-768.png",
+      "role": "output",
+      "sha256": "58f5abdaa03bff1acbbf38cbebce4a77b1c9929700ece997e0957a63b36e2886"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/wall-axis-nw-v1-review-384.png",
+      "role": "output",
+      "sha256": "ea64acef541127688af5a1b134937213866287f884539dad81cbe364a8e34de4"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/wall-axis-nw-v1-review-768.png",
+      "role": "output",
+      "sha256": "c4f88d6709b352a20f50d4065162dc5bfc835ccf2e663707fcb804cb14dfb1e5"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/doorway-axis-ne-v1-review-384.png",
+      "role": "output",
+      "sha256": "82116a6f7f469ee62db6123c84d43a9de0ac3ea0ba7ce86d7d11f622a60e1035"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/doorway-axis-ne-v1-review-768.png",
+      "role": "output",
+      "sha256": "fccc79a9d336795c8586fc03144aecacb5f5c849ce408d0398315d01caa351bd"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/doorway-axis-nw-v1-review-384.png",
+      "role": "output",
+      "sha256": "493d25c5721c7edd1026de255d39e59dfe260d261bf8efa9c75f91e5262209df"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/doorway-axis-nw-v1-review-768.png",
+      "role": "output",
+      "sha256": "51fefebc8b68f9c3876a95157d538e9133db133f6457f0060d87f55fce4254b9"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/corner-wall-v1-review-384.png",
+      "role": "output",
+      "sha256": "92c970ef3ba6bd838ec0010c074c7cda3972809582e3ff095cfb8a87c5732f08"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/corner-wall-v1-review-768.png",
+      "role": "output",
+      "sha256": "8a8d9bf23ae1b40916e8fb68fe4f63b6bf74ae1778feae59be36d0c2d47c0d01"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/cream-corridor-tile-v1-review-384.png",
+      "role": "output",
+      "sha256": "f9d37b6fa7f3e532409387349f92f7ef5c04515aca012e053518e0f2148027c3"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/cream-corridor-tile-v1-review-768.png",
+      "role": "output",
+      "sha256": "d13a33259291136e834ed5b5005e7550bfba5c686585e7754b2a7c2fe79095cc"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/oak-room-floor-v1-review-384.png",
+      "role": "output",
+      "sha256": "fe715779962cea02b411972d2a639922dc9fb05aa9967d1551ea1ee2e935b8d8"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/oak-room-floor-v1-review-768.png",
+      "role": "output",
+      "sha256": "e7822af95b3156c92dc2e7be0ce777162605fcf8cddafd46aba23f348949b03f"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/outer-plinth-corner-v1-review-384.png",
+      "role": "output",
+      "sha256": "8eef51d7ae040f65b5a7bbe1aef04ee9672d4d3c2e0bd1d2ee0465a4c04e38e0"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/outer-plinth-corner-v1-review-768.png",
+      "role": "output",
+      "sha256": "4b052cccc0b273b679a7f1d991d81cf634b683c56639c384419cc9a98c0adf50"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/elevator-entry-v1-review-384.png",
+      "role": "output",
+      "sha256": "92da3b120a559c93c28a8d756dfc08ed4980760b3c0a31d62d2807efa6ee7e63"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/elevator-entry-v1-review-768.png",
+      "role": "output",
+      "sha256": "2535d4df22c9951572c96deb81267f1d2aa23fc2e8d2b5511fd971c341ac3178"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/central-round-table-v1-review-384.png",
+      "role": "output",
+      "sha256": "4d46f1f16ace6cc0c93da1660e587ad9e915b8e125ec18508ee5d7e8001a94b0"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/central-round-table-v1-review-768.png",
+      "role": "output",
+      "sha256": "941cd510968ad4583a6e284adb111e256dd16f5804e95e469e62a88a48eaf57a"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/meeting-chair-front-v1-review-384.png",
+      "role": "output",
+      "sha256": "155d18478b3523f96bcde832dc16a26652c8aa3fd5d01efb2191fb2b43300b93"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/meeting-chair-front-v1-review-768.png",
+      "role": "output",
+      "sha256": "ab6a0648be20fee6bc5c43402f26d017037ff78d110dbcda76742007f093f4b9"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/meeting-chair-back-v1-review-384.png",
+      "role": "output",
+      "sha256": "bea9c3726e6944f0ab36308bab10e3a458ce1f46b959e8423516cb60b59ec421"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/meeting-chair-back-v1-review-768.png",
+      "role": "output",
+      "sha256": "3c291384491473e29eb43a6ce061e21a0e4c74e06dc4b10f5e409cf0ec4bc0b9"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/long-workbench-v1-review-384.png",
+      "role": "output",
+      "sha256": "97527d7e2291af37468076ee1144c862f55a174998d505f9583e831e5e059c79"
+    },
+    {
+      "path": "assets/design-exports/floor-v4/long-workbench-v1-review-768.png",
+      "role": "output",
+      "sha256": "8ab9d41b37513b6910868e1ea72ef4030489168994aedf8f5e64ed67b9e7954f"
+    }
+  ]
+}

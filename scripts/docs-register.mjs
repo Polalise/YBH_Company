@@ -18,6 +18,8 @@ define('provenance/root-design-source-import-audit.json', '검증 이력', 'root
 define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입', 'native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님');
 define('provenance/full-v3-import-audit.json', '검증 이력', 'full-v3 39레코드의 명시적 경로·선언 해시·누락 감사', '176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님');
 define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입', 'sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님');
+define('provenance/floor-v4-reviews-legacy.json', '검증 이력', '기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록', '과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님');
+define('provenance/floor-v4-reviews-import-audit.json', '검증 이력', '리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계', '89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
 define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');

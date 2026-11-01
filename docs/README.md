@@ -172,3 +172,5 @@ docs 파일 추가·이동·삭제·역할 변경 시 [관리 대장](DOCUMENT_R
 U008 full-v3 legacy records: [bounded import and limitations](ARTIFACT_PROVENANCE.md#full-v3-bounded-legacy-import).
 
 U008 root design-source legacy import: [scope and unresolved originals](ARTIFACT_PROVENANCE.md#root-design-source-bounded-legacy-import).
+
+U008 floor-v4 review export supplement: [bounded inventory and incomplete migration](ARTIFACT_PROVENANCE.md#floor-v4-existing-review-export-supplement).

@@ -1,0 +1,383 @@
+{
+  "schema": "ybh-legacy-import-audit/v1",
+  "manifest": "assets/design-source/floor-v4/manifest.json",
+  "manifestSha256": "00bb1d78d9de4758d58781a118ac2a03a3f77fef4c518595b5f97d962a21f3d5",
+  "sidecar": "docs/provenance/floor-v4-reviews-legacy.json",
+  "recordId": "1925f076-9dee-4f01-8dc9-39a9e40e1c47",
+  "scope": "Only the 26 declared floor-v4 review exports supplementing the byte-preserved earlier legacy record; not newly generated images",
+  "files": [
+    {
+      "pointer": "/assets/0/files/0/file",
+      "path": "assets/design-exports/floor-v4/wall-axis-ne-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "0c06dbecac86b9208dfa69d5a8eabcc322d9274dae116a2a0225175a0bd3faea",
+      "declaredHash": "0c06dbecac86b9208dfa69d5a8eabcc322d9274dae116a2a0225175a0bd3faea"
+    },
+    {
+      "pointer": "/assets/0/files/1/file",
+      "path": "assets/design-exports/floor-v4/wall-axis-ne-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "58f5abdaa03bff1acbbf38cbebce4a77b1c9929700ece997e0957a63b36e2886",
+      "declaredHash": "58f5abdaa03bff1acbbf38cbebce4a77b1c9929700ece997e0957a63b36e2886"
+    },
+    {
+      "pointer": "/assets/1/files/0/file",
+      "path": "assets/design-exports/floor-v4/wall-axis-nw-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "ea64acef541127688af5a1b134937213866287f884539dad81cbe364a8e34de4",
+      "declaredHash": "ea64acef541127688af5a1b134937213866287f884539dad81cbe364a8e34de4"
+    },
+    {
+      "pointer": "/assets/1/files/1/file",
+      "path": "assets/design-exports/floor-v4/wall-axis-nw-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "c4f88d6709b352a20f50d4065162dc5bfc835ccf2e663707fcb804cb14dfb1e5",
+      "declaredHash": "c4f88d6709b352a20f50d4065162dc5bfc835ccf2e663707fcb804cb14dfb1e5"
+    },
+    {
+      "pointer": "/assets/2/files/0/file",
+      "path": "assets/design-exports/floor-v4/doorway-axis-ne-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "82116a6f7f469ee62db6123c84d43a9de0ac3ea0ba7ce86d7d11f622a60e1035",
+      "declaredHash": "82116a6f7f469ee62db6123c84d43a9de0ac3ea0ba7ce86d7d11f622a60e1035"
+    },
+    {
+      "pointer": "/assets/2/files/1/file",
+      "path": "assets/design-exports/floor-v4/doorway-axis-ne-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "fccc79a9d336795c8586fc03144aecacb5f5c849ce408d0398315d01caa351bd",
+      "declaredHash": "fccc79a9d336795c8586fc03144aecacb5f5c849ce408d0398315d01caa351bd"
+    },
+    {
+      "pointer": "/assets/3/files/0/file",
+      "path": "assets/design-exports/floor-v4/doorway-axis-nw-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "493d25c5721c7edd1026de255d39e59dfe260d261bf8efa9c75f91e5262209df",
+      "declaredHash": "493d25c5721c7edd1026de255d39e59dfe260d261bf8efa9c75f91e5262209df"
+    },
+    {
+      "pointer": "/assets/3/files/1/file",
+      "path": "assets/design-exports/floor-v4/doorway-axis-nw-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "51fefebc8b68f9c3876a95157d538e9133db133f6457f0060d87f55fce4254b9",
+      "declaredHash": "51fefebc8b68f9c3876a95157d538e9133db133f6457f0060d87f55fce4254b9"
+    },
+    {
+      "pointer": "/assets/4/files/0/file",
+      "path": "assets/design-exports/floor-v4/corner-wall-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "92c970ef3ba6bd838ec0010c074c7cda3972809582e3ff095cfb8a87c5732f08",
+      "declaredHash": "92c970ef3ba6bd838ec0010c074c7cda3972809582e3ff095cfb8a87c5732f08"
+    },
+    {
+      "pointer": "/assets/4/files/1/file",
+      "path": "assets/design-exports/floor-v4/corner-wall-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "8a8d9bf23ae1b40916e8fb68fe4f63b6bf74ae1778feae59be36d0c2d47c0d01",
+      "declaredHash": "8a8d9bf23ae1b40916e8fb68fe4f63b6bf74ae1778feae59be36d0c2d47c0d01"
+    },
+    {
+      "pointer": "/assets/5/files/0/file",
+      "path": "assets/design-exports/floor-v4/cream-corridor-tile-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "f9d37b6fa7f3e532409387349f92f7ef5c04515aca012e053518e0f2148027c3",
+      "declaredHash": "f9d37b6fa7f3e532409387349f92f7ef5c04515aca012e053518e0f2148027c3"
+    },
+    {
+      "pointer": "/assets/5/files/1/file",
+      "path": "assets/design-exports/floor-v4/cream-corridor-tile-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "d13a33259291136e834ed5b5005e7550bfba5c686585e7754b2a7c2fe79095cc",
+      "declaredHash": "d13a33259291136e834ed5b5005e7550bfba5c686585e7754b2a7c2fe79095cc"
+    },
+    {
+      "pointer": "/assets/6/files/0/file",
+      "path": "assets/design-exports/floor-v4/oak-room-floor-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "fe715779962cea02b411972d2a639922dc9fb05aa9967d1551ea1ee2e935b8d8",
+      "declaredHash": "fe715779962cea02b411972d2a639922dc9fb05aa9967d1551ea1ee2e935b8d8"
+    },
+    {
+      "pointer": "/assets/6/files/1/file",
+      "path": "assets/design-exports/floor-v4/oak-room-floor-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "e7822af95b3156c92dc2e7be0ce777162605fcf8cddafd46aba23f348949b03f",
+      "declaredHash": "e7822af95b3156c92dc2e7be0ce777162605fcf8cddafd46aba23f348949b03f"
+    },
+    {
+      "pointer": "/assets/7/files/0/file",
+      "path": "assets/design-exports/floor-v4/outer-plinth-corner-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "8eef51d7ae040f65b5a7bbe1aef04ee9672d4d3c2e0bd1d2ee0465a4c04e38e0",
+      "declaredHash": "8eef51d7ae040f65b5a7bbe1aef04ee9672d4d3c2e0bd1d2ee0465a4c04e38e0"
+    },
+    {
+      "pointer": "/assets/7/files/1/file",
+      "path": "assets/design-exports/floor-v4/outer-plinth-corner-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "4b052cccc0b273b679a7f1d991d81cf634b683c56639c384419cc9a98c0adf50",
+      "declaredHash": "4b052cccc0b273b679a7f1d991d81cf634b683c56639c384419cc9a98c0adf50"
+    },
+    {
+      "pointer": "/assets/8/files/0/file",
+      "path": "assets/design-exports/floor-v4/elevator-entry-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "92da3b120a559c93c28a8d756dfc08ed4980760b3c0a31d62d2807efa6ee7e63",
+      "declaredHash": "92da3b120a559c93c28a8d756dfc08ed4980760b3c0a31d62d2807efa6ee7e63"
+    },
+    {
+      "pointer": "/assets/8/files/1/file",
+      "path": "assets/design-exports/floor-v4/elevator-entry-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "2535d4df22c9951572c96deb81267f1d2aa23fc2e8d2b5511fd971c341ac3178",
+      "declaredHash": "2535d4df22c9951572c96deb81267f1d2aa23fc2e8d2b5511fd971c341ac3178"
+    },
+    {
+      "pointer": "/assets/9/files/0/file",
+      "path": "assets/design-exports/floor-v4/central-round-table-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "4d46f1f16ace6cc0c93da1660e587ad9e915b8e125ec18508ee5d7e8001a94b0",
+      "declaredHash": "4d46f1f16ace6cc0c93da1660e587ad9e915b8e125ec18508ee5d7e8001a94b0"
+    },
+    {
+      "pointer": "/assets/9/files/1/file",
+      "path": "assets/design-exports/floor-v4/central-round-table-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "941cd510968ad4583a6e284adb111e256dd16f5804e95e469e62a88a48eaf57a",
+      "declaredHash": "941cd510968ad4583a6e284adb111e256dd16f5804e95e469e62a88a48eaf57a"
+    },
+    {
+      "pointer": "/assets/10/files/0/file",
+      "path": "assets/design-exports/floor-v4/meeting-chair-front-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "155d18478b3523f96bcde832dc16a26652c8aa3fd5d01efb2191fb2b43300b93",
+      "declaredHash": "155d18478b3523f96bcde832dc16a26652c8aa3fd5d01efb2191fb2b43300b93"
+    },
+    {
+      "pointer": "/assets/10/files/1/file",
+      "path": "assets/design-exports/floor-v4/meeting-chair-front-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "ab6a0648be20fee6bc5c43402f26d017037ff78d110dbcda76742007f093f4b9",
+      "declaredHash": "ab6a0648be20fee6bc5c43402f26d017037ff78d110dbcda76742007f093f4b9"
+    },
+    {
+      "pointer": "/assets/11/files/0/file",
+      "path": "assets/design-exports/floor-v4/meeting-chair-back-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "bea9c3726e6944f0ab36308bab10e3a458ce1f46b959e8423516cb60b59ec421",
+      "declaredHash": "bea9c3726e6944f0ab36308bab10e3a458ce1f46b959e8423516cb60b59ec421"
+    },
+    {
+      "pointer": "/assets/11/files/1/file",
+      "path": "assets/design-exports/floor-v4/meeting-chair-back-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "3c291384491473e29eb43a6ce061e21a0e4c74e06dc4b10f5e409cf0ec4bc0b9",
+      "declaredHash": "3c291384491473e29eb43a6ce061e21a0e4c74e06dc4b10f5e409cf0ec4bc0b9"
+    },
+    {
+      "pointer": "/assets/12/files/0/file",
+      "path": "assets/design-exports/floor-v4/long-workbench-v1-review-384.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "97527d7e2291af37468076ee1144c862f55a174998d505f9583e831e5e059c79",
+      "declaredHash": "97527d7e2291af37468076ee1144c862f55a174998d505f9583e831e5e059c79"
+    },
+    {
+      "pointer": "/assets/12/files/1/file",
+      "path": "assets/design-exports/floor-v4/long-workbench-v1-review-768.png",
+      "role": "output",
+      "status": "present",
+      "sha256": "8ab9d41b37513b6910868e1ea72ef4030489168994aedf8f5e64ed67b9e7954f",
+      "declaredHash": "8ab9d41b37513b6910868e1ea72ef4030489168994aedf8f5e64ed67b9e7954f"
+    }
+  ],
+  "missing": [],
+  "unresolved": [],
+  "execution": "unknown",
+  "rights": "unknown",
+  "licenseEvidence": "No explicit license path is declared by the selected manifest; none inferred",
+  "visualAcceptance": "not-evaluated",
+  "runtimeReady": "not-certified",
+  "inventoryScope": "Only five selected manifests and their explicit references; repeated occurrences, not distinct files or full repository discovery",
+  "before": {
+    "summary": {
+      "manifests": 5,
+      "references": 555,
+      "counts": {
+        "present": 466,
+        "unresolved-reference": 89
+      },
+      "uncoveredPresent": 75
+    },
+    "sidecars": [
+      {
+        "path": "docs/provenance/floor-v4-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/full-v3-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/root-design-source-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/runtime-v1-legacy.json",
+        "status": "valid"
+      }
+    ],
+    "manifests": [
+      {
+        "manifest": "assets/design-source/manifest.json",
+        "manifestSha256": "ea60c1bf2692844fc117f2b245a48ed7b763a99eb1f4f7e37fd2e77eff2c5959",
+        "status": "valid",
+        "references": 253,
+        "present": 195,
+        "unresolved": 58,
+        "uncoveredPresent": 0
+      },
+      {
+        "manifest": "assets/design-source/full-v3/manifest.json",
+        "manifestSha256": "01847aee38d20d0828429d646c4bf8b7fd8ff56ba65e71568bca51d86764cea9",
+        "status": "valid",
+        "references": 176,
+        "present": 148,
+        "unresolved": 28,
+        "uncoveredPresent": 0
+      },
+      {
+        "manifest": "assets/design-source/mobile-v1/manifest.json",
+        "manifestSha256": "a90a43e31b2e027a5394140f0687b3847cbe7ad6275fb0b8c96a352ae473f83e",
+        "status": "valid",
+        "references": 50,
+        "present": 49,
+        "unresolved": 1,
+        "uncoveredPresent": 49
+      },
+      {
+        "manifest": "assets/design-source/runtime-v1/manifest.json",
+        "manifestSha256": "d1068ce8a704997c03697d0feccf3d837b2120ff4051d57209abb75d26b33c6d",
+        "status": "valid",
+        "references": 10,
+        "present": 8,
+        "unresolved": 2,
+        "uncoveredPresent": 0
+      },
+      {
+        "manifest": "assets/design-source/floor-v4/manifest.json",
+        "manifestSha256": "00bb1d78d9de4758d58781a118ac2a03a3f77fef4c518595b5f97d962a21f3d5",
+        "status": "valid",
+        "references": 66,
+        "present": 66,
+        "unresolved": 0,
+        "uncoveredPresent": 26
+      }
+    ]
+  },
+  "after": {
+    "summary": {
+      "manifests": 5,
+      "references": 555,
+      "counts": {
+        "present": 466,
+        "unresolved-reference": 89
+      },
+      "uncoveredPresent": 49
+    },
+    "sidecars": [
+      {
+        "path": "docs/provenance/floor-v4-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/full-v3-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/root-design-source-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/runtime-v1-legacy.json",
+        "status": "valid"
+      },
+      {
+        "path": "docs/provenance/floor-v4-reviews-legacy.json",
+        "status": "valid"
+      }
+    ],
+    "manifests": [
+      {
+        "manifest": "assets/design-source/manifest.json",
+        "manifestSha256": "ea60c1bf2692844fc117f2b245a48ed7b763a99eb1f4f7e37fd2e77eff2c5959",
+        "status": "valid",
+        "references": 253,
+        "present": 195,
+        "unresolved": 58,
+        "uncoveredPresent": 0
+      },
+      {
+        "manifest": "assets/design-source/full-v3/manifest.json",
+        "manifestSha256": "01847aee38d20d0828429d646c4bf8b7fd8ff56ba65e71568bca51d86764cea9",
+        "status": "valid",
+        "references": 176,
+        "present": 148,
+        "unresolved": 28,
+        "uncoveredPresent": 0
+      },
+      {
+        "manifest": "assets/design-source/mobile-v1/manifest.json",
+        "manifestSha256": "a90a43e31b2e027a5394140f0687b3847cbe7ad6275fb0b8c96a352ae473f83e",
+        "status": "valid",
+        "references": 50,
+        "present": 49,
+        "unresolved": 1,
+        "uncoveredPresent": 49
+      },
+      {
+        "manifest": "assets/design-source/runtime-v1/manifest.json",
+        "manifestSha256": "d1068ce8a704997c03697d0feccf3d837b2120ff4051d57209abb75d26b33c6d",
+        "status": "valid",
+        "references": 10,
+        "present": 8,
+        "unresolved": 2,
+        "uncoveredPresent": 0
+      },
+      {
+        "manifest": "assets/design-source/floor-v4/manifest.json",
+        "manifestSha256": "00bb1d78d9de4758d58781a118ac2a03a3f77fef4c518595b5f97d962a21f3d5",
+        "status": "valid",
+        "references": 66,
+        "present": 66,
+        "unresolved": 0,
+        "uncoveredPresent": 0
+      }
+    ]
+  },
+  "remaining": "49 uncovered mobile-v1 reference occurrences on main have a preserved candidate in Draft PR #167; do not duplicate or claim merged. 89 unresolved original/proof references remain unresolved."
+}
