@@ -90,3 +90,12 @@ GET /__probe/capture-identity는 surface:office-built-ui, scenarioProtocol:conta
 정상 실행은 16 SVG, LICENSE, icon-manifest와 입력·request·report 해시가 모두 확인된 뒤에만 execution-record sidecar를 만들고 status:recorded를 반환한다. 실패·취소는 부분 출력과 고정 실패 코드를 남기고 성공 sidecar를 만들지 않는다. 입력·보존본 변조도 실패한다. report의 completed는 렌더/파일 검사의 완료이며 API의 recorded와 유효 sidecar가 확인돼야 전체 기록 완료다. 보고서/sidecar 충돌·기록 실패는 덮어쓰지 않고 오류와 안전한 run 식별자를 반환한다. 입력 누락·잘못된 메타데이터·사전 취소는 생성 전 거부된다. 아카이브 도중 저장 실패 등은 기록 자체가 불가능할 수 있으므로 남은 폴더를 보존·조사하고 자동 정리/재시도하지 않는다. renderer는 신뢰 코드이며 같은 사용자 권한의 임의 파일 쓰기를 격리하는 sandbox가 아니다.
 
 합성 회귀는 임시 루트에서 기존 SVG/LICENSE/sidecar sentinel, 실패·취소·과대/활성 SVG·입력/보존본 변조·run/출력/최종화 충돌·경로 이탈을 검사한다. 실제 설치 렌더러 연결 테스트도 임시 출력 루트만 사용하고 공개 파일은 전후 해시로 보존을 확인한다. `node --test scripts/icon-export-staging.test.mjs scripts/artifact-provenance.test.mjs` 및 `node node_modules/tsx/dist/cli.mjs --test tests/icon-export.test.ts`로 실행한다. 공개 에셋 반영·기존 자료 전체 이관·권리 인증·모든 export 경로 연결은 미완료다. prepare-mobile-assets/document-mobile-assets/verify-mobile-pack는 기존 공개/문서 파일 쓰기와 일부 삭제가 있으므로 이 격리 시험에 연쇄 실행하지 않는다.
+## runtime-v1 원본 묶음의 제한적 legacy 반입
+
+[legacy 기록](provenance/runtime-v1-legacy.json)은 `assets/design-source/runtime-v1/manifest.json`의 명시적 참조 한 묶음만 대상으로 한다. manifest 1개, 고양이·개 idle-se 원본 PNG 2개, 프롬프트 2개, 공유 참조 PNG 2개의 현재 바이트 해시를 기록한다. 선언된 원본/참조 SHA256과 실제 파일을 대조했고 두 원본의 PNG 크기 1254×1254 및 alpha 메타데이터도 현재 파일에서 확인했다. 새 sidecar만 배타적으로 추가했으며 원본·기존 sidecar·공개 catalog/에셋은 수정하지 않았다.
+
+기록은 legacy-import / file-integrity-only / execution:null / parent:null / rights:unknown이다. recordedAt은 이번 반입 시각이며 이미지 생성·과거 실행 시각이 아니다. 프롬프트 파일과 manifest의 내용은 보존된 자료이지 실제 모델 실행이나 권리 인증이 아니다. `/artifacts/0/sourceFile`, `/artifacts/1/sourceFile`의 exec-*.png 이름은 검증된 저장소 상대 원본 경로가 아니어서 unknown으로 남겼다. 이 이름을 추정해 사용자 폴더·Temp·외부 저장소에서 찾지 않았다.
+
+동일 참조가 두 artifact에 반복되므로 파일 경로별로 중복 제거해 7개를 기록한다. 이 묶음은 기존 floor-v4 반입 및 미병합 #167의 mobile-v1 반입과 겹치는 파일이 없음을 확인했다. 참조된 rabbit 원본의 전체 상위 계보나 다른 manifest를 확장 조사하지 않았다. 기존 파일 경계·배타적 쓰기·해시/변조 검증은 공통 artifact-provenance 검사와 합성 회귀를 사용한다. 원본을 바꾸면 검사는 실패해야 하며 기존 sidecar를 자동 재생성해서 통과시키지 않는다.
+
+전체 자료 이관·sourceFile 원본 두 개의 위치/과거 실행·권리·시각/실제 런타임 수용은 미완료다. #167에 보존된 과거 inventory snapshot은 이 후속 sidecar를 반영하지 않으므로 해당 inventory를 다음에 갱신할 때 knownSidecars와 목록을 함께 재검토해야 한다. 이 반입은 #167의 통합 수용 gate를 충족시키거나 이슈 전체를 닫는 근거가 아니다.
