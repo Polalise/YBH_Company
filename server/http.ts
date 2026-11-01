@@ -1,3 +1,4 @@
+import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -14,7 +15,7 @@ export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServ
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
     // Projection recovery can change phase/tools without inserting an event.
-    const current=snapshot();const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
+    const current=snapshotObservationBoundary(snapshot());const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
     const body=JSON.stringify(current);
     for(const res of clients){try{if(res.writableLength>1024*1024){clients.delete(res);res.destroy();continue;}res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
       catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
@@ -110,12 +111,12 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.'});}return;
     }
     if(url.pathname==='/api/directory'&&directory){if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}sendJson(res,200,directory());return;}
-    if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshot());res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
+    if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshotObservationBoundary(snapshot()));res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
     if(url.pathname==='/api/events'){
       res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
       // HEAD describes the stream; it must not create a live subscription or timer.
       if(req.method==='HEAD'){res.end();return;}
-      const current=snapshot();const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);
+      const current=snapshotObservationBoundary(snapshot());const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);
       // Reconnect always receives authoritative state, never animation instructions or task starts.
       if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(event)}\n\n`);}
       res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(current)}\n\n`);
