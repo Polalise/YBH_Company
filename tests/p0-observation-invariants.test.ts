@@ -32,3 +32,41 @@ test('selected U009 fixture: reversed durable intake and restart keep History/ha
  const bundle=makeHandoff(page,page.records,page.records.map(e=>e.seq+':'+e.key),emptyHandoffNotes(),new Date(now).toISOString());
  assert.equal(bundle.version,2);assert.equal(bundle.selectedCount,2);assert.match(handoffText(bundle),/승인·실행 여부 미확인/);assert.match(handoffText(bundle),/업무 완료와 별도/);assert.doesNotMatch(JSON.stringify(bundle),/U009_PRIVATE_CANARY/);assert.deepEqual(store.sessions()[0],session);
 });
+import {Collector} from '../server/collector.ts';
+import {AttentionLedger} from '../src/attention-state.ts';
+import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
+import {hookEnvelope,enqueueHook} from '../scripts/office-hook.mjs';
+import {mkdir,writeFile,appendFile} from 'node:fs/promises';
+
+for(const failureAt of ['before-commit','after-commit-before-ack'] as const)test(`selected U009 composition: partial UTF-8 JSONL, ${failureAt}, controlled restart and replay preserve authority and privacy`,async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'office-u009-composed-')),cwd=path.join(root,'project'),claude=path.join(root,'claude'),codex=path.join(root,'codex'),inbox=path.join(root,'inbox'),transcript=path.join(claude,'projects','fixture','s.jsonl'),db=path.join(root,'state.sqlite');
+ await mkdir(cwd);await mkdir(path.dirname(transcript),{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});
+ const configuration:OfficeConfig={workspaceRoot:root,projects:[{id:'p',name:'Fixture',root:cwd,floor:1,enabled:true,color:'#123456'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:0,maxSessionsPerProject:4,maxInitialBytes:200000}};
+ let store:Store|undefined=new Store(db),collector:Collector|undefined;
+ const startCollector=()=>{const c=new Collector(configuration,store!,()=>{},codex,claude,inbox);c.workCatalog=async()=>({sessions:[],state:{status:'watching',sessions:0}});collector=c;return c;};
+ t.after(async()=>{await collector?.stop();store?.close();assert.ok(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});});
+ const started=new Date(Date.now()-10000).toISOString(),finished=new Date(Date.now()-5000).toISOString();
+ const row=(type:string,content:unknown,timestamp:string)=>({type,cwd,sessionId:'s',timestamp,version:'fixture',message:{content}});
+ await writeFile(transcript,JSON.stringify(row('assistant',[{type:'tool_use',name:'Bash',id:'call_1',input:{command:'U009_PRIVATE_CANARY'}}],started))+'\n');
+ let current=startCollector();await current.poll();assert.equal(store.seq,1);const original=current.snapshot().sessions[0];assert.equal(original.activeTools.call_1,'executing');
+ const ledger=new AttentionLedger();ledger.snapshot(snapshotObservationBoundary(current.snapshot()),false);
+ const result=Buffer.from(JSON.stringify(row('user',[{type:'tool_result',tool_use_id:'call_1',is_error:true,content:'U009_PRIVATE_CANARY 민감 출력'}],finished))+'\n'),split=result.indexOf(Buffer.from('민'))+1;assert(split>1);
+ await appendFile(transcript,result.subarray(0,split));
+ const packet=hookEnvelope({session_id:'s',hook_event_name:'PermissionRequest',cwd,transcript_path:transcript,tool_name:'Bash',tool_use_id:'call_retry',tool_input:{command:'U009_PRIVATE_CANARY'}},'claude')!;assert(packet);await enqueueHook(inbox,packet);
+ const append=store.append.bind(store);let failed=false;
+ t.mock.method(store,'append',(...args:Parameters<Store['append']>)=>{if(!failed&&args[0].kind==='permission.requested'){failed=true;if(failureAt==='after-commit-before-ack')append(...args);throw Error('U009_PRIVATE_CANARY synthetic storage failure');}return append(...args);});
+ await current.poll();assert(failed);const partial=current.snapshot();assert.equal(partial.observer.hooks?.status,'error');assert.equal(partial.observer.parseErrors,0);assert.equal(partial.sessions[0].phase,original.phase);assert.equal(partial.sessions[0].activeTools.call_1,'executing');assert.equal(partial.sessions[0].lastOutcome,original.lastOutcome);
+ assert.equal(partial.events.filter(e=>e.kind==='tool.completed').length,0);assert.doesNotMatch(JSON.stringify(snapshotObservationBoundary(partial)),/U009_PRIVATE_CANARY/);
+ const committedAtFailure=store.after(0);assert.equal(committedAtFailure.filter(e=>e.kind==='permission.requested').length,failureAt==='before-commit'?0:1);
+ // Deliberate clean stop/reopen, not an OS force-termination acceptance claim.
+ await current.stop();collector=undefined;store.close();store=undefined;store=new Store(db);current=startCollector();await current.poll();
+ assert.equal(current.snapshot().observer.hooks?.status,'watching');assert.equal(store.after(0).filter(e=>e.kind==='permission.requested').length,1);
+ const restoredLedger=new AttentionLedger();assert.equal(restoredLedger.snapshot(snapshotObservationBoundary(current.snapshot()),false).length,0);
+ await enqueueHook(inbox,packet);await current.poll();assert.equal(store.after(0).filter(e=>e.kind==='permission.requested').length,1);assert.equal(restoredLedger.snapshot(snapshotObservationBoundary(current.snapshot()),true).length,0);
+ await appendFile(transcript,result.subarray(split));await current.poll();const complete=current.snapshot();assert.equal(complete.observer.parseErrors,0);assert.deepEqual(complete.sessions[0].activeTools,{});assert.equal(complete.sessions[0].lastOutcome,'failed');assert.equal(complete.sessions[0].phase,'active');
+ assert.equal(complete.events.filter(e=>e.kind==='tool.started').length,1);assert.equal(complete.events.filter(e=>e.kind==='tool.completed').length,1);
+ await appendFile(transcript,'{U009_PRIVATE_CANARY malformed}\n');await current.poll();assert.equal(current.snapshot().observer.parseErrors,1);assert.equal(store.seq,3);assert.doesNotMatch(JSON.stringify(snapshotObservationBoundary(current.snapshot())),/U009_PRIVATE_CANARY/);
+ const history=new HistoryReader(store,configuration),page=history.read(new URLSearchParams({projectId:'p',from:new Date(Date.now()-3600000).toISOString(),to:new Date(Date.now()+1000).toISOString()}));
+ const bundle=makeHandoff(page,page.records,page.records.map(e=>e.seq+':'+e.key),emptyHandoffNotes(),new Date().toISOString());assert.equal(bundle.version,2);assert.doesNotMatch(JSON.stringify(bundle),/U009_PRIVATE_CANARY/);assert.match(handoffText(bundle),/승인·실행 여부 미확인/);
+ const durable=store.after(0);await current.stop();collector=undefined;store.close();store=undefined;store=new Store(db);current=startCollector();await current.poll();assert.deepEqual(store.after(0),durable);assert.equal(current.snapshot().sessions[0].lastOutcome,'failed');assert.deepEqual(current.snapshot().sessions[0].activeTools,{});
+});
