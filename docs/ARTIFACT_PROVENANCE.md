@@ -35,3 +35,17 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 이 적용은 U008의 첫 형식·검사기·기존 자료 한 묶음이다. 전체 과거 캡처 이관, 각 생성/내보내기 경로의 자동 기록, 권리 근거 조사, 실제 생성 실행의 환경·버전 수집은 남아 있다. U008 전체 완료로 표시하지 않는다.
 
 검사기 테스트: `node --test scripts/artifact-provenance.test.mjs`. 합성 execution-record는 형식 검사 테스트이며 실제 도구 실행 결과가 아니다.
+
+## 실행별 캡처 staging API의 첫 구현
+
+[캡처 staging API](../scripts/capture-staging.mjs)의 captureToStaging(root, metadata, producer, {runId, signal})는 승인된 워크트리의 output/capture-staging/run-UUID에만 새 실행을 할당한다. 같은 UUID는 배타적 mkdir로 거부하며, 기존 output/playwright/contact-surfaces와 원본·공개 에셋을 이동·교체·삭제하지 않는다. 이 API는 브라우저·명령·모델·업로드를 스스로 실행하지 않는다. 신뢰한 producer가 writeOutput(상대 이름, Buffer/Uint8Array)로 출력하고 true를 반환해야 완료 후보가 된다.
+
+metadata는 fixtureId, synthetic, sourceCommit(미확인이면 unknown), invocation 배열, browser{name,version}, viewport{width,height,deviceScaleFactor}, inputs(허용된 저장소 상대 파일 경로)다. Node/platform/arch는 API가 수집하고 commit·browser·viewport·명령은 호출자 보고 값이다. 명령 문자열은 실행하지 않는다. 실행 전 입력 바이트를 inputs/에 복사하고 출력은 outputs/ 아래에 wx로 쓴다. 입력 파일당 16 MiB/합계 64 MiB, 출력 파일당 32 MiB/최대 256개·합계 256 MiB를 제한한다. 원본 위치·해시와 보관본 위치를 기록하되 sidecar는 보관본을 참조하므로 이후 checkout이 바뀌어도 과거 실행을 현재 입력으로 오인하지 않는다.
+
+새 파일명도 중복·대소문자 별칭·상위 이동·Windows 예약명·링크 경로이면 거부한다. producer가 쓰기 예외를 잡아도 해당 실행은 실패한다. producer 종료 후에는 writeOutput이 닫히며, true·출력 1개 이상·입력 원본/보관본/출력/요청 기록의 해시 불변을 확인한 뒤 닫힌 capture-report.json을 배타적으로 쓴다. 그 뒤에만 공통 v1 execution-record sidecar를 배타적으로 생성하고 status: recorded를 반환한다. 권리는 unknown, 보장은 file-integrity-only, 의미/픽셀 검증은 항상 not-evaluated다. synthetic 파일을 실제 이미지/브라우저 시험으로 계산하지 않는다.
+
+예외·불완전 반환·빈 결과·취소·파일 변경이면 실패/취소 보고서와 부분 파일을 보존하고 성공 sidecar는 만들지 않는다. signal 취소는 협조적이며 임의 프로세스를 종료하지 않는다. report나 sidecar 생성 실패/충돌은 예외로 반환하고 기존 파일을 덮어쓰지 않는다. 보고서의 captureStatus가 completed여도 sidecar 생성 실패일 수 있으므로 API 성공과 유효 sidecar를 함께 확인한다. 새 실행을 자동 정리·자동 재시도하지 않는다.
+
+이것은 trusted callback용 파일 기록 API이며 JS sandbox·비밀값 자동 제거기가 아니다. 직접 fs를 쓰는 callback이나 동시 비신뢰 파일 교체는 보호 범위 밖이다. 입력·명령·메타데이터의 비밀값은 호출 전에 검토한다. 기존 capture-contact-surfaces.js는 변경하지 않았고 아직 이 API를 호출하지 않는다. 따라서 기존 고정 경로의 직접 캡처 명령에 보호가 자동 적용된다고 하지 않는다. 실제 브라우저 어댑터 연결·실제 캡처 실행·전체 생성/내보내기 자동 기록·권리 조사는 미완료다.
+
+합성 임시 파일 검사: node --test scripts/capture-staging.test.mjs scripts/artifact-provenance.test.mjs. 기존 고정 출력 sentinel·원본 보존, 완료 후 sidecar·새 실행 구분, 손상/경로 경계·미완료·취소·최종화 충돌을 검사하며 실제 캡처·공개 에셋 교체·외부 모델 호출은 하지 않는다.
