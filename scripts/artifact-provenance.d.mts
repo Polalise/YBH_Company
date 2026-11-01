@@ -1,0 +1,10 @@
+export type ArtifactRole='input'|'output'|'reference'|'source-manifest'|'execution-evidence';
+export type ArtifactFile={path:string;role:ArtifactRole;sha256:string};
+export type ArtifactExecution={runId:string;startedAt:string;endedAt:string;command:string;reportedResult:'passed'|'failed'|'unknown'};
+export type ArtifactRecord={schema:'ybh-artifact-provenance/v1';recordId:string;recordedAt:string;kind:'legacy-import'|'execution-record'|'reuse';assurance:'file-integrity-only';rights:{status:'unknown'};execution:ArtifactExecution|null;parent:ArtifactFile|null;files:ArtifactFile[]};
+export const schema:'ybh-artifact-provenance/v1';
+export function localFile(root:string,relative:string,allowMissingLeaf?:boolean):string;
+export function fileRecord(root:string,relative:string,role:ArtifactRole):ArtifactFile;
+export function validate(record:unknown,root:string,ancestors?:Set<string>):{status:'valid';assurance:'file-integrity-only';files:number;execution:string;rights:'unknown'};
+export function legacyRecord(root:string,files:Array<{path:string;role:ArtifactRole}>):ArtifactRecord;
+export function writeExclusive(destination:string,record:ArtifactRecord,root:string):void;
