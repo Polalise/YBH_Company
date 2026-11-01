@@ -1,3 +1,4 @@
+import {finalizeRunProvenance} from './run-provenance.mjs';
 // P0 baseline orchestration only; U001/U008 acceptance and browser QA remain separate.
 // Preview: node scripts/verify-p0-baseline.mjs --plan
 // Without dependencies: node scripts/verify-p0-baseline.mjs --run --baseline-only
@@ -17,6 +18,7 @@ export function stagesFor(root, testFiles, baselineOnly = false) {
     stage('documents', ['scripts/docs-register.mjs', '--check']),
     stage('current-contracts', ['scripts/check-current-contracts.mjs']),
     stage('provenance-unit', ['--test', 'scripts/artifact-provenance.test.mjs']),
+    stage('run-provenance-unit', ['--test', 'scripts/run-provenance.test.mjs']),
     stage('provenance-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/floor-v4-legacy.json']),
     stage('remote', ['--test', 'scripts/remote-gateway.test.mjs']),
   ];
@@ -129,10 +131,13 @@ async function main(argv) {
   const sourceBefore = await sourceState();
   const report = {
     schemaVersion: 2, runId: id, startedAt: new Date().toISOString(),
-    root, ...context, node: process.version, platform: process.platform,
+    root, ...context, invocation: [process.execPath, 'scripts/verify-p0-baseline.mjs', ...argv],
+    provenanceSidecar: 'output/p0/baseline-' + id + '.provenance.json',
+    node: process.version, platform: process.platform,
     arch: process.arch, coverage, sourceBefore, results: [], baselineStatus: 'running',
   };
-  await withRunFiles(output, reportPath, async reportFile => {
+  let orchestrationFailure;
+  try { await withRunFiles(output, reportPath, async reportFile => {
     const save = async () => {
       await reportFile.truncate(0);
       await reportFile.write(JSON.stringify(report, null, 2), 0, 'utf8');
@@ -167,7 +172,18 @@ async function main(argv) {
       await save();
       throw error;
     }
-  });
+  }); } catch(error) { orchestrationFailure = error; }
+  // A closed report is hashed only after its handle/lock cleanup. Never certify a successful run if cleanup failed.
+  if (report.finishedAt && (!orchestrationFailure || report.baselineStatus === 'failed')) {
+    try {
+      const relative = path.relative(root, reportPath).split(path.sep).join('/');
+      console.log(JSON.stringify({provenance: finalizeRunProvenance(root, relative)}));
+    } catch {
+      console.error('Run report is saved, but its provenance companion was not finalized.');
+      if (!orchestrationFailure) throw Error('Provenance finalization failed; inspect the closed report.');
+    }
+  }
+  if (orchestrationFailure) throw orchestrationFailure;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)

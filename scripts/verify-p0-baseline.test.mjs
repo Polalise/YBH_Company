@@ -34,9 +34,9 @@ test('launch errors and termination signals cannot be reported as success', asyn
 
 test('baseline-only excludes dependency-backed tests and build; full plan caps file concurrency', () => {
   const baseline = stagesFor('fixture-root', ['tests/fixture.test.ts'], true);
-  assert.deepEqual(baseline.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'provenance-integrity', 'remote']);
+  assert.deepEqual(baseline.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'remote']);
   const full = stagesFor('fixture-root', ['tests/fixture.test.ts']);
-  assert.deepEqual(full.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'provenance-integrity', 'remote', 'invariants', 'unit', 'types', 'build']);
+  assert.deepEqual(full.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'remote', 'invariants', 'unit', 'types', 'build']);
   assert(full.find(stage => stage.name === 'unit').args.includes('--test-concurrency=2'));
   assert(full.every(stage => !stage.args.some(arg => /--live|server\/index|install/.test(arg))));
 });

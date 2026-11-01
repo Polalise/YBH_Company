@@ -35,3 +35,13 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 이 적용은 U008의 첫 형식·검사기·기존 자료 한 묶음이다. 전체 과거 캡처 이관, 각 생성/내보내기 경로의 자동 기록, 권리 근거 조사, 실제 생성 실행의 환경·버전 수집은 남아 있다. U008 전체 완료로 표시하지 않는다.
 
 검사기 테스트: `node --test scripts/artifact-provenance.test.mjs`. 합성 execution-record는 형식 검사 테스트이며 실제 도구 실행 결과가 아니다.
+
+## P0 실행 보고서의 첫 자동 연결
+
+[실행 보고서 연결기](../scripts/run-provenance.mjs)는 닫힌 output/p0/baseline-<runId>.json에 같은 이름의 .provenance.json을 생성한다. invocation 배열·Node/platform/arch·HEAD와 sourceBefore/After·단계 결과는 해시로 고정된 원본 보고서에 남는다. 현재 checkout의 코드 파일을 과거 입력인 것처럼 추가하지 않으므로 이후 브랜치 전환으로 과거 보고서의 파일 해시가 바뀌지 않는다. Git SHA/소스 해시 추적이며 모든 입력 파일의 별도 원본 아카이브가 완성됐다는 뜻은 아니다.
+
+실행기는 report handle과 배타 잠금 정리 뒤 companion을 만든다. report에는 companion의 상대 이름만 두고, companion만 report의 SHA-256을 참조하므로 자기 해시를 갱신하는 순환을 만들지 않는다. report의 passed는 모든 기록된 단계 성공·생략 없음·sourceStable과 일치해야 한다. 중단/실패는 failed로 남기며 running·불일치·환경 누락은 거부한다. 정리 실패 후 성공 보고서를 인증하지 않는다. companion 생성 실패는 비정상 종료이며, baselineStatus 단독으로 출처 연결 완료를 판단하지 않는다.
+
+같은 닫힌 보고서의 재확인은 기존 recordId/runId와 바이트를 그대로 재사용한다. 변경된 보고서나 손상/다른 내용의 companion은 거부하고 덮어쓰지 않는다. 새 --run은 별도 runId·보고서·companion이다. 생성된 명령 문자열은 기록일 뿐 실행하지 않는다. 권리는 unknown이며 이 자동 연결도 file-integrity-only다. 보고서에는 로컬 경로가 있을 수 있어 외부 반출은 별도 검토하며 자동 업로드하지 않는다.
+
+이 연결은 U008의 검증 실행기 한 경로에 대한 첫 적용이다. 기존 캡처·모델 생성·내보내기 전체의 버전/원본 추적과 권리 조사는 여전히 미완료다. 테스트: node --test scripts/run-provenance.test.mjs. 실패/중단 보고서 사례는 합성 fixture이며 실제 OS 강제 종료 수용 시험과 구분한다.
