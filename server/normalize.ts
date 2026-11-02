@@ -97,9 +97,10 @@ export function reduce(session:Session,event:Observation):Session {
     const newTurn=event.turnId?event.turnId!==session.turnId:event.kind==='tool.started'&&Date.parse(event.occurredAt)>Date.parse(session.lastEventAt);
     if(next.phase==='unknown'||newTurn){next.phase='active';next.turnId=event.turnId;delete next.turnStartedAt;next.activeTools={};next.lastOutcome=undefined;}
   }
-  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')next.activeTools[event.toolId]=event.activity;next.activity=event.activity;}
+  // Opaque tool IDs are own data keys, including '__proto__', never inherited object members.
+  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')Object.defineProperty(next.activeTools,event.toolId,{value:event.activity,enumerable:true,configurable:true,writable:true});next.activity=event.activity;}
   if(event.kind==='tool.completed'){
-    const previous=event.toolId?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
+    const previous=event.toolId&&Object.hasOwn(next.activeTools,event.toolId)?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
     next.lastOutcome=event.outcome;next.activity=Object.values(next.activeTools).at(-1)||previous||event.activity;
   }
   if(next.phase!=='active')delete next.stage;
