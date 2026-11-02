@@ -344,3 +344,5 @@ U009 독립 노트 writer 프로세스의 같은 revision 경쟁·명시적 재�
 U002/U009 Hook commit 후 큐 ACK 전 시험 소유 collector 종료·재시작 검증과 제한은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 해당 절을 따른다.
 
 U009/U020/U023 History의 손상·누락 historical 플래그 제외와 원본 보존·페이지 검증은 [History·인계 계약](docs/design/HISTORY_HANDOFF.md)의 저장 출처 플래그 절을 따른다.
+
+U009/U023 손상된 저장 사건 시각의 행 단위 제외·구형 바이트 보존·페이지 수신 회귀는 [History·인계 계약](docs/design/HISTORY_HANDOFF.md)의 사건 시각 형태 절을 따른다.
