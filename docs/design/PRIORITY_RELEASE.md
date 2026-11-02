@@ -353,3 +353,12 @@ tests/tool-own-keys.test.ts는8개 상속 이름의 문자 그대로 저장·JSO
 tests/item-outcome-evidence.test.ts는4개 지원 native item 종류의 부분/손상 status·정수 경계·시작/결과 분리·정상 case/명시적 MCP 오류·기존 숫자 exit code 우선순위를 확인한다. 고유 합성 Codex 로그→실제 collector/SQLite→History 실패 필터·v2 인계·공개 snapshot JSON·순수 주의 원장→재시작에서 unknown6건과 알려진 성공/실패를 구분한다. 문자열 명령·실제 도구/공급자 호출·브라우저/OS 알림은 실행하지 않으며 원본 로그·DB·trace는 보존한다.
 
 실행: node --import tsx --test --test-concurrency=1 tests/item-outcome-evidence.test.ts. 이 변경은 알려진 필드의 타입/토큰 해석이며 실제 실행·파일/산출물 진위·전체 업무 완료를 인증하지 않는다. 숫자 코드와 다른 표식이 상충하는 기존 우선순위는 재정의하지 않는다. 이미 저장된 구형 outcome 자동 정정·모든 공급자/설치 버전·실기기/IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. response_item 출력의 unknown 정책·Claude 처리·reducer/collector/DTO/DB/API는 변경하지 않는다. 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+### U009 독립 노트 writer 프로세스의 같은 revision 경쟁
+
+대장 U009의 중복·복구·불변 조건 중, tests/directory-multiprocess.test.ts와 전용 directory-writer.worker.ts는 임시 SQLite 하나에 실제 자식 두 개를 연결한다. 두 자식은 동일 generation/revision의 목록을 먼저 캐시하고, 트랜잭션 밖에서 준비를 알린 뒤 부모의 원자적 release 파일을 확인해 기존 createDirectoryEditor를 실행한다. 제품 함수·SQL을 가로채거나 결과를 주입하지 않는다. 생성·수정·삭제 3개 표본에서 승자는 정하지 않으며, 같은 revision의 한 저장과 한 409, 실패 요청의 알림 없음·트랜잭션 종료·원본 보존을 확인한다. 이는 동시에 실행 가능한 준비 상태를 맞춘 시험이며 두 CPU 명령의 동시 실행이나 공정한 스케줄링을 증명하지 않는다.
+
+409 뒤에는 부모가 최신 generation/revision을 읽고 패자에게 명시적 재시도 한 번만 지시한다. 두 의도 보존·정확한 revision 두 번 증가·캐시 갱신·검색/이전 선택 무효화·다른 프로젝트 노트·직원/세션 연결·보드·세션·사건/seq 불변과 모든 연결 종료 후 재열기/integrity_check를 확인한다. PID·부모 PID·nonce·실행 파일·worktree·worker 경로를 검증하며 이 시험이 만든 자식만 정지한다. 임시 DB·준비/응답/trace·실패 자료는 삭제하지 않는다.
+
+검증: node --import tsx --test --test-concurrency=1 tests/directory-multiprocess.test.ts. 기존 단일 프로세스의 두 연결 잠금/commit/rollback 시험 및 소유 자식 종료 회복과 별도 범위다. 실제 병렬 부하·공격자 경로 교체·망/전원/디스크 장애·장시간·실기기·전체 U009/#167 수용은 미완료다. 제품 코드·API/DB schema·브라우저 기능·외부 호출은 추가하지 않으며 브라우저/CI 수용을 대신하지 않는다. 검토는 동일 에이전트의 별도 관점 점검으로 외부 독립 승인과 구분한다.
