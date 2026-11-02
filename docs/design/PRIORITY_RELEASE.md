@@ -170,3 +170,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 다른 프로젝트 카드·후속 카드·Directory·관측 원장/seq·세션 phase/activeTools/outcome을 보존한다. 자동 시작·이벤트·알림 재발송을 추가하지 않는다. 시험은 이벤트 원장 불변과 board callback 수를 확인하며 실제 OS 알림 수용을 주장하지 않는다. 초기 사본·응답 조각·성공/실패 DB·cleanup을 고유 임시 폴더에 보존하고 소유 서버/연결만 정리한다. 제품·DTO·API·DB schema·권한·의존성은 변경하지 않는다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/board-response-recovery.test.ts`. 실제 망/인증·디스크/전원 장애·모든 유실 구간/병렬 부하·보드 generation reset/ABA·실제 기기/IME/NVDA/OS 알림·8/24시간·전체 U009/U026 수용은 미완료다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+## U009/U013/U026 수동 검토 저장과 산출물 표기 경쟁
+
+`tests/review-version-race.test.ts`는 실제 두 SQLite Store·Board editor·HTTP 경로에서 검토 전달의 의미 검사가 끝난 뒤 SQL 조건부 저장 직전에 동료가 산출물 버전/ID를 변경하거나 표기를 제거하는3개 조합을 검사한다. 동료는 실제 editor로 commit하며 보드7→8·카드1→2가 된다. 결정적 교차 실행이며 실제 병렬 부하·외부 검토·파일/Git 진위 검증은 아니다.
+
+패한 전달 POST는409·callback0이고 동료 변경과 원래 준비 이력1개를 보존한다. 별도 Store/raw JSON·controlled reopen·snapshot 재조회에서 같은 상태를 확인한다. 수동 문자열 대조는 변경에서 다름, 제거에서 산출물 미확인이다. 현재 revision으로 재전송해도 오래된 연결의 전달 및 동일 준비 상태/메모 재저장은400으로 거절되어 no-op이 버전 검사를 우회하지 않는다.
+
+명시적 종료만 원래 artifact ID/version을 보존하며 이력을 준비→종료로 추가한다. 오래된 link 사본은 현 snapshot 대응 미확인이다. 표기가 남아 있으면 명시적 새 연결만 현재 ID/version의 준비로 생성되고, 제거된 경우 새 연결도400으로 거절된다. 다른 프로젝트 카드·Directory·관측 원장/seq·세션을 보존하며 실제 실행·검토 성공으로 승격하지 않는다. 원본·성공/실패 DB·상태·cleanup을 고유 임시 폴더에 보존하고 소유 연결/서버만 정리한다. 제품·UI·DTO·API·schema·권한·의존성은 변경하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/review-version-race.test.ts`. 실제 파일/checkout/commit·외부 검토·모든 협업 상태/경쟁·generation reset/ABA·실제 장애·병렬 부하·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U013/U026 수용은 미완료다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. 브라우저 검증은 별도다.
