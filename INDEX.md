@@ -360,3 +360,5 @@ U002/U009 Hook 수신 시각의 문자열 타입·기존 거절 정책·합성 �
 U009 Hook 큐의 파일 I/O 오류 보존·Windows 시험 소유 공유 잠금·JSONL 지속/재시작 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 파일 읽기 오류 절을 따른다.
 
 U009 실제 Windows Hook ACK 삭제 거절의 commit/재개/중복 불변 시험은 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 ACK 삭제 거절 절을 따른다.
+
+U009 같은 Hook packet을 읽은 독립 두 수신기의 저장·ACK 경쟁과 재개 근거는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 두 수신기 경쟁 절을 따른다.

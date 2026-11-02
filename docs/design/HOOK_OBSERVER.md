@@ -103,3 +103,14 @@ Claude PermissionRequest/SessionEnd·Codex SessionEnd의 3개 표본은 읽기 �
 원본 packet 사본·합성 JSONL 바이트·세션/보드/직원 투영·복원 주의 상태와 원문 canary 비노출을 확인하고 commit-before-ACK JSON 근거 및 최종 DB/trace를 고유 경로에 보존한다. 대상7건은 새 ACK3+기존 읽기/형식4를 구분한다. 제품 코드·API/DTO/DB schema·등록/알림/권한·자동 조회/실행은 추가하지 않는다.
 
 이는 실제 파일 공유 삭제 거절의 제한된 관측이며 실제 디스크/전원/망 장애·모든 ACK/I/O/경로 교체 경쟁·대규모/장시간·실제 Hook runtime/공급자·브라우저/기기·IME/NVDA·전체 U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점으로 외부 독립 승인/CI와 구분한다.
+
+
+## U009 독립 두 Hook 수신기의 같은 packet 경쟁 표본
+
+검증 전용 tests/hook-competing-receivers.test.ts·tests/fixtures/hook-receiver.worker.ts는 같은 Temp 큐/SQLite를 여는 독립 Node 프로세스 두 개를 사용한다. PID·부모 PID·nonce·실행 파일·worktree·worker 경로를 확인하고, 두 수신기가 같은 packet을 읽어 명시적 세션/출처 확인을 마친 후 append 직전(트랜잭션 없음)에 준비한 marker를 검증한다. 하나의 소유 release 파일로 함께 진행시키며 특정 승자나 임의 사건 순서의 교환 가능성을 가정하지 않는다. 입력은 지원 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 합성 packet/세션이며 실제 공급자나 collector discovery/runtime 전체를 실행하는 시험은 아니다.
+
+독립 기대 원장은 해당 packet key의 DB 근거 한 건과 유일한 신규 append를 요구하고, 저장된 최초 observedAt을 실제 승자 callback의 관측 값과 대조한다. 성공 ACK는 하나이며 후행 수신기의 경쟁 오류/pending은 다음 명시적 poll에서 watching/pending0으로 회복된다. 반복 poll·두 Store 종료 후 재개에서도 원본 사건·seq·세션/보드/직원 자료가 유지된다. History/인계에는 한 건만 남고 원문 canary가 노출되지 않는다. 원본 packet·합성 source·준비/결과/정상 종료 marker·DB/trace는 고유 경로에 보존한다.
+
+worker는 직접 소유 Temp office-hook-receivers-* root·정해진 DB/inbox/source 경로와 parent identity만 허용하며, barrier/worker 수명이 제한된다. 정상 stop·Store close·IPC disconnect로 끝내고 다른 프로세스 종료·운영 파일/보안 설정은 건드리지 않는다. 최초 3건은 통과했으며 종료 후 남는 시험 timeout만 정리한 뒤 재검증했다. 제품 코드·API/DTO/DB schema·등록/알림·접근권 변경은 없다.
+
+이 표본은 두 수신기의 한 packet 제한 경쟁이며 10/30명 부하·다중 source/프로젝트의 모든 순서·실제 OS/전원/디스크/망 장애·실제 Hook runtime/공급자/기기·장시간·전체 U009/#167 수용은 미완료다. 후행 ACK의 원시 오류 코드는 공개 state에 없으므로 고정 오류 상태와 다음 poll 회복만 대조하며 특정 오류 코드를 인증하지 않는다. 별도 검토는 동일 에이전트 관점으로 외부 독립 승인/CI와 구분한다.
