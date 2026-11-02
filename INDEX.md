@@ -358,3 +358,5 @@ U020 native parsed_cmd 손상 목록의 명령 대체·호출/결과 보존과 �
 U002/U009 Hook 수신 시각의 문자열 타입·기존 거절 정책·합성 재시작/인계 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 수신 시각 절을 따른다.
 
 U009 Hook 큐의 파일 I/O 오류 보존·Windows 시험 소유 공유 잠금·JSONL 지속/재시작 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 파일 읽기 오류 절을 따른다.
+
+U009 실제 Windows Hook ACK 삭제 거절의 commit/재개/중복 불변 시험은 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 ACK 삭제 거절 절을 따른다.

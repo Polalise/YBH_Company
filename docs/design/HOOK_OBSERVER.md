@@ -92,3 +92,14 @@ packet 파일의 lstat/open/read/close 등에서 code가 있는 파일 I/O 오�
 검증: tests/hook-read-recovery.test.ts와 시험 helper tests/fixtures/hook-read-lock.ts. 시험에서 만든 Temp root의 UUID packet만 숨김 PowerShell 자식이 FileShare.Delete로 보유한다. PID·nonce·절대 경로를 확인하고 종료/설정 변경 대신 명시적 release로 handle을 닫는다. 수정 전 실제 Windows EBUSY 읽기 거절이 rejected1/pending0과 packet 유실로 이어짐을 기록하고 원본을 큐 밖에 보존했다. 수정 후 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 3개 표본에서 읽기 실패 중 packet·seq·투영을 유지하고, 잠금 중 새 JSONL 결과를 계속 수집하며, release 뒤 Hook 한 번 저장·정상 ACK·History/인계·공개 경계·원본/canary·재시작/재전달의 최초 근거를 검증한다. 형식 손상 거절과 정상 packet 호환은 별도 시험이다.
 
 처음 helper는 callback 닫기 구문 오류로 자식 시작 전에 변환 실패했다. 원본 helper·오류·빈 출력 파일을 보존하고 고친 뒤 실제 공유 잠금 baseline을 새 경로에 기록했다. 실제 공유 잠금은 합성 파일을 사용한 Windows 한정 시험이며 실제 디스크/전원/망 장애·타 OS·경로 교체 경쟁·모든 I/O/ACK 실패·실제 Hook 등록/공급자/OS 알림·브라우저/실기기·장시간·전체 U009/#167 수용을 대신하지 않는다. 이력 DB 복구·자동 격리·보안/접근권 변경은 없으며 별도 검토는 동일 에이전트 관점으로 외부 승인/CI와 구분한다.
+
+
+## U009 실제 Windows ACK 삭제 거절 뒤 정합성 표본
+
+검증 전용 tests/hook-ack-sharing.test.ts는 기존 commit 후 ACK 전 합성 오류·소유 자식 종료 시험과 별도로, packet을 읽을 수 있지만 unlink는 거절되는 실제 Windows FileShare.Read lease를 사용한다. 기존 소유 Temp/UUID/PID/nonce 제한 helper에 명시적인 delete-block 모드를 추가하고, 기본 read-block 모드는 그대로 유지한다. 정상 release를 기다리며 프로세스 강제 종료·실행 정책/보안 설정·운영 파일은 변경하지 않는다. 다른 OS에서는 Windows 한정 3건을 건너뛰며 수용했다고 주장하지 않는다.
+
+Claude PermissionRequest/SessionEnd·Codex SessionEnd의 3개 표본은 읽기 성공과 실제 unlink 거절을 먼저 확인한다. 첫 poll은 Hook 한 건을 DB에 commit하지만 ACK 삭제가 거절되어 status:error·accepted0/pending1/rejected0으로 남는다. 같은 lease 아래 반복 poll·collector/Store 재개도 동일 key·최초 observedAt·seq를 보존한다. History/인계에는 이미 commit된 근거 한 건이 존재하므로 pending을 미저장·미실행/완료로 단정하지 않는다. release 뒤에는 seq 증가 없이 정상 ACK·watching·pending0이 되고, 같은 ID를 다시 전달해도 DB 근거는 늘지 않는다. accepted 처리 카운터를 유일 DB commit 건수나 업무 성공으로 해석하지 않는다.
+
+원본 packet 사본·합성 JSONL 바이트·세션/보드/직원 투영·복원 주의 상태와 원문 canary 비노출을 확인하고 commit-before-ACK JSON 근거 및 최종 DB/trace를 고유 경로에 보존한다. 대상7건은 새 ACK3+기존 읽기/형식4를 구분한다. 제품 코드·API/DTO/DB schema·등록/알림/권한·자동 조회/실행은 추가하지 않는다.
+
+이는 실제 파일 공유 삭제 거절의 제한된 관측이며 실제 디스크/전원/망 장애·모든 ACK/I/O/경로 교체 경쟁·대규모/장시간·실제 Hook runtime/공급자·브라우저/기기·IME/NVDA·전체 U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점으로 외부 독립 승인/CI와 구분한다.
