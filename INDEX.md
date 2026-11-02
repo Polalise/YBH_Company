@@ -340,3 +340,5 @@ U020 상속 이름 도구 ID의 자체 key 저장·대응과 잘못된 activity 
 U020 native item의 정확한 status/exit_code 결과와 미확인 구분은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 native item 결과 절 및 server/normalize.ts · tests/item-outcome-evidence.test.ts를 참조한다.
 
 U009 독립 노트 writer 프로세스의 같은 revision 경쟁·명시적 재시도와 제한은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 해당 절을 따른다.
+
+U002/U009 Hook commit 후 큐 ACK 전 시험 소유 collector 종료·재시작 검증과 제한은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 해당 절을 따른다.

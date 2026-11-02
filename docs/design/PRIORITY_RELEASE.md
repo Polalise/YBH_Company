@@ -362,3 +362,12 @@ tests/item-outcome-evidence.test.ts는4개 지원 native item 종류의 부분/�
 409 뒤에는 부모가 최신 generation/revision을 읽고 패자에게 명시적 재시도 한 번만 지시한다. 두 의도 보존·정확한 revision 두 번 증가·캐시 갱신·검색/이전 선택 무효화·다른 프로젝트 노트·직원/세션 연결·보드·세션·사건/seq 불변과 모든 연결 종료 후 재열기/integrity_check를 확인한다. PID·부모 PID·nonce·실행 파일·worktree·worker 경로를 검증하며 이 시험이 만든 자식만 정지한다. 임시 DB·준비/응답/trace·실패 자료는 삭제하지 않는다.
 
 검증: node --import tsx --test --test-concurrency=1 tests/directory-multiprocess.test.ts. 기존 단일 프로세스의 두 연결 잠금/commit/rollback 시험 및 소유 자식 종료 회복과 별도 범위다. 실제 병렬 부하·공격자 경로 교체·망/전원/디스크 장애·장시간·실기기·전체 U009/#167 수용은 미완료다. 제품 코드·API/DB schema·브라우저 기능·외부 호출은 추가하지 않으며 브라우저/CI 수용을 대신하지 않는다. 검토는 동일 에이전트의 별도 관점 점검으로 외부 독립 승인과 구분한다.
+
+
+### U002/U009 Hook commit 후 큐 ACK 전 실제 소유 수집기 종료
+
+tests/hook-owned-ack-recovery.test.ts와 전용 hook-owned-ack.worker.ts는 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 합성 로컬 기록과 임시 큐/SQLite를 사용한다. 기존 합성 예외(collector-hook-ack-recovery) 및 Hook 사건을 직접 저장한 소유 프로세스 시험과 달리, 실제 collector가 큐 패킷을 읽고 원래 Store.append를 commit한 직후에만 시험용 일시 정지를 둔다. 부모는 PID·부모 PID·nonce·실행 파일·worktree·worker 경로·패킷 ID와 transaction=false, 저장 사건·큐 존재를 확인한 뒤 그 fork 핸들 하나만 SIGKILL한다. 기존 서버·에이전트·사용자 프로세스는 찾거나 종료하지 않는다.
+
+종료 후 DB 재열기 전에 존재하는 DB/WAL/SHM의 정확한 바이트를 별도 폴더에 배타 복사하고 없는 파일은 부재로 기록한다. 이는 일관된 백업이나 물리 저장장애를 인증하지 않는다. integrity_check·저장 사건 확인 뒤 새 collector가 기존 큐를 ACK하고, 같은 패킷 재전달·두 번째 재열기에서도 seq/키·최초 수신 시각·historical/source·세션/다른 프로젝트·수동 보드/직원 자료가 유지되는지 검사한다. ACK 횟수 2와 유일 사건 1은 구분한다. History·v2 인계·공개 경계 canary 제외와 순수 주의 원장의 과거 replay 무알림도 검사하며 OS 알림은 실행하지 않는다.
+
+검증: node --import tsx --test --test-concurrency=1 tests/hook-owned-ack-recovery.test.ts. 실제 종료는 시험 소유 자식에 한정하고 공급자 기록은 합성이다. 실제 Hook 등록·공급자 실행·전원/디스크/망 장애·장시간·실기기·전체 U002/U009/#167 수용은 미완료다. 브라우저/CI 미실행은 통과로 간주하지 않는다. 제품 코드·API/DTO/DB schema·운영 설정은 바꾸지 않으며 원본 큐 사본·종료 직후 DB 사본·trace와 실패 자료를 보존한다. 동일 에이전트의 별도 검토를 외부 독립 승인과 구분한다.
