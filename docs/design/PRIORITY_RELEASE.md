@@ -104,3 +104,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 한도 오류는 불량 행으로 건너뛰지 않고 RECORD_FAILURE_LIMIT를 넘는 6회 재시도해야 한다. 원래 근거·마지막 성공·투영·다른 프로젝트 세션·수동 보드·parse 오류 분류를 보존한다. 한도 해제 후 전체74건/도구 결과24건/대상 History49건, 원래 수신/복원 표식·실패/성공 의미·canary 제외·초기 주의 알림 억제를 검사한다. 마지막 도구 성공은 턴 반환/업무 완료가 아니다. 초기 실패 DB와 성공 DB·원본 로그·단계 기록은 모두 보존한다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/collector-sqlite-capacity.test.ts`. native SQLite의 인위적인 페이지 한도이며 실제 disk-full/저장장치/전원/망 장애·전체 이력/오류/취소/삭제 조합·10/30명·8/24시간·실기기·IME/NVDA·승인 golden 및 전체 U009 수용은 증명하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 승인·CI 통과가 아니다.
+
+
+## U002/U009 Hook 큐의 native 저장 잠금 회복
+
+`tests/collector-hook-storage.test.ts`는 지원되는 Claude PermissionRequest/SessionEnd 및 Codex SessionEnd 세 조합을 실제 Collector·임시 SQLite·HookInbox→History/선택 인계로 연결한다. 실제 공급자나 Hook 설치·등록·사용자 설정을 사용하지 않는다. 두 번째 시험 소유 DatabaseSync 연결이 writer 잠금을 보유하며 제품 기본 busy timeout1000ms를 그대로 사용해6회 native SQLITE_BUSY(5)를 관측한다. throw로 대체한 저장 오류가 아니다.
+
+실패 중 큐 파일 바이트·pending1/accepted0/rejected0·기존 근거/실행 투영·수동 보드·parse0을 보존해야 한다. 로컬 JSONL은 watching이고 Hook 건강도는 error인 독립 계약을 확인한다. 잠금 해제 후 정상 ack만 큐를 소비하며 원래 큐 바이트는 queued-original.json으로 별도 보존한다. 같은 패킷 재전달·DB/Collector 재시작·재전달 뒤 저장 key/최초 수신은1건이어야 한다. accepted는 처리 횟수이며 고유 근거 수가 아니다. Hook은 승인·실행·업무 완료나 phase 변경 근거가 아니다.
+
+기존 프로젝트/세션 History3건 중 Hook1건을 명시 선택해 인계하며 새 서버 source 필터를 추가하지 않는다. 과거 packet의 historical 표식·다른 프로젝트 격리·민감 canary 제외·초기/복원 주의 알림 억제를 확인한다. packet 복사본·실패/성공 DB·단계 기록은 보존하고 시험 소유 locker/Collector/Store만 종료한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-hook-storage.test.ts`. 세 번의 기본 timeout 반복 때문에 다른 무거운 검증과 순차 실행한다. 실제 SQLite writer 잠금과 합성 Hook이며 실제 공급자/Hook 등록·OS 알림/승인·queue batch/TTL/공격 전체 조합·망/디스크/전원 장애·10/30명·8/24시간·실기기/IME/NVDA 및 전체 U002/U009/U010 수용을 증명하지 않는다. 제품 코드·API·schema·보안/운영 설정 변경은 없다. 별도 검토는 같은 에이전트가 수행하며 외부 승인·CI 통과가 아니다.
