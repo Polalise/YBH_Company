@@ -161,3 +161,37 @@ test('guarded board writes preserve native storage errors and the cache until su
         store.close();
     }
 });
+test('manual board endpoint refuses missing and unsafe revisions without initializing legacy data', async (t) => {
+    const root = await mkdtemp(path.join(tmpdir(), 'office-board-interleave-legacy-')), store = new Store(path.join(root, 'fixture.sqlite')), clients = new Set<http.ServerResponse>();
+    let server: http.Server | undefined, notified = 0;
+    const trace: unknown[] = [];
+    t.diagnostic(JSON.stringify({ root, synthetic: true, preserved: true, case: 'legacy-revision' }));
+    try {
+        await mkdir(path.join(root, 'p'));
+        const config: OfficeConfig = { workspaceRoot: root, projects: [{ id: 'p', name: 'p', root: path.join(root, 'p'), floor: 1, enabled: true, color: '#123456' }], observer: { mode: 'rollout', pollMs: 1000, discoveryMs: 15000, maxSessionsPerProject: 12, maxInitialBytes: 200000 } };
+        server = http.createServer();
+        await new Promise<void>(r => server!.listen(0, '127.0.0.1', r));
+        const port = (server.address() as AddressInfo).port, snapshot = (): Snapshot => ({ workspaceRoot: root, projects: [], sessions: [], events: [], lastSeq: 0, board: store.board(), observer: { mode: 'rollout', status: 'watching', files: 0, parseErrors: 0, unsupported: 0, codexHome: root, scope: 'fixture' } });
+        server.on('request', createRequestHandler({ port, distRoot: path.join(root, 'unused-dist'), snapshot, after: () => [], clients, editBoard: createBoardEditor(store, config, () => [], () => notified++) }));
+        for (const revision of [undefined, null, -1, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER + 1]) {
+            store.saveBoard({ tasks: [], collaborations: [], revision } as unknown as OfficeBoard);
+            const before = store.board();
+            const reply = await request(port, { type: 'task.save', revision, data: { title: 'manual', projectId: 'p', stage: 'implementation', state: 'pending', dependsOn: [], acceptanceCriteria: [], completionNote: '', studioSeat: 'document' } });
+            trace.push({ revision: revision ?? 'missing-or-null', before, reply, after: store.board() });
+            assert.equal(reply.status, 409);
+            assert.deepEqual(store.board(), before);
+            assert.equal(notified, 0);
+        }
+        await writeFile(path.join(root, 'passed.json'), JSON.stringify({ invalidRevisionCases: 5, noWrites: true, noNotifications: true, trace }, null, 2), { flag: 'wx' });
+    }
+    catch (error) {
+        await writeFile(path.join(root, 'failure.json'), JSON.stringify({ error: String(error), trace, board: store.board() }, null, 2), { flag: 'wx' });
+        throw error;
+    }
+    finally {
+        server?.closeAllConnections();
+        if (server)
+            await new Promise<void>(r => server!.close(() => r()));
+        store.close();
+    }
+});

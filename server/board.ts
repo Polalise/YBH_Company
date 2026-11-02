@@ -23,7 +23,7 @@ function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
 }
 export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):OfficeBoard{
   if(!input||typeof input!=='object')throw new BoardError('변경 내용을 확인해 주세요.');
-  const request=input as Record<string,any>,board=store.board();if(request.revision!==board.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);
+  const request=input as Record<string,any>,board=store.board();if(!Number.isSafeInteger(request.revision)||request.revision<0||request.revision!==board.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);
   const previousBytes=Buffer.byteLength(JSON.stringify(board));
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
   const at=new Date().toISOString();
