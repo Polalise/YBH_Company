@@ -85,7 +85,10 @@ export class Store {
       // already stored. Keep the original row, seq and observation provenance.
       if(restoreProjection){this.save(session);this.db.exec('COMMIT');return old.seq;}
       this.db.exec('COMMIT');return;
-    }this.save(session);this.db.exec('COMMIT');return Number(r.lastInsertRowid);}catch(e){this.db.exec('ROLLBACK');throw e;}}
+    }this.save(session);this.db.exec('COMMIT');return Number(r.lastInsertRowid);}catch(e){
+      // SQLITE_FULL can automatically roll back the transaction. A second ROLLBACK
+      // would mask the original storage error and its retry classification.
+      if(this.db.isTransaction)this.db.exec('ROLLBACK');throw e;}}
   recent(limit=160):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events ORDER BY seq DESC LIMIT ?').all(limit) as {seq:number;data:string}[]).reverse().map(r=>({...JSON.parse(r.data),seq:r.seq}));}
   forSessions(ids:string[],limit=35):(Observation&{seq:number})[]{const query=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind') NOT IN ('agent.progress','usage.observed','quota.exceeded') ORDER BY seq DESC LIMIT ?");const progress=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind')='agent.progress' ORDER BY seq DESC LIMIT 10");return ids.flatMap(id=>([...query.all(id,limit),...progress.all(id)] as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}))).sort((a,b)=>a.seq-b.seq);}
   after(seq:number,limit=1000):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(seq,limit) as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}));}
