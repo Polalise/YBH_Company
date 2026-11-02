@@ -54,7 +54,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
   const [linkTask,setLinkTask]=useState('');const linkTaskObject=board.tasks.find(t=>t.id===linkTask),linkOwners=sessions.filter(s=>s.projectId===linkTaskObject?.projectId);
-  return <section className="task-board" aria-labelledby={`${idPrefix}task-board-title`}>
+  return <section className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
     <div className="section-heading"><div><h2 id={`${idPrefix}task-board-title`}>기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
     {error&&<p className="error-banner" role="alert">{error}</p>}
     {(creating||editing)&&<form key={`${editing?.id||'new'}:${editing?.revision||0}:${projectId}`} className="board-form" onSubmit={saveTask}>
