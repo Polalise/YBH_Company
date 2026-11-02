@@ -44,3 +44,15 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 실행 enabled/meetingsEnabled와 Hooks, 브라우저 알림, GitHub 주기 조회는 기존 opt-in 계약을 유지한다. 배포만으로 새 모델 실행·회의·메시지·Hooks 설치를 자동 시작하지 않는다. 실행은 유효한 별도 worktree 설정과 사용자 시작 전 확인이 필요하다. 사용자 요청은 배포 승인이지 무제한 실행·쓰기 권한 확대가 아니다.
 
 운영 갱신 결과는 로컬 `output/release-20261029/deployment-proof.json` 및 이슈 #149의 완료 기록에 실제 확인 후 남긴다. 이 문서의 배포 절차 자체를 운영 성공 근거로 사용하지 않는다. 개발 채팅의 적용 모델별 한도 식별이 불명확해 한도 재개 heartbeat는 등록하지 않았으며 실제 한도 중단 오류는 관측하지 않았다.
+
+## U009 고정 seed 회복 시험의 독립 범위 (2026-11-02)
+
+이 절은 위 2026-10-29 통합·운영 기록과 별개의 제한된 시험 설명이다. 최신 main에서 `tests/p0-seeded-recovery.test.ts`만 독립 반입하며, 미병합 PR #167의 baseline runner·출처 inventory·기존 회복 fixture는 포함하지 않는다. #167 및 U008/U009/U011 전체 수용 gate를 해제하거나 운영 반영을 허용하지 않는다.
+
+고정 seed16개와 저장 전 실패/저장 후 응답 유실 두 합성 모드의32개 조합, 계획 결정성과 비가환 턴 전이의 보조 시험2개를 사용한다. 시험 전용 공통 입력 adapter가 실제 JsonlTailer·Store·reduce·HistoryReader·인계·AttentionLedger를 연결한다. 실제 공급자 파싱/Hook 등록 검증은 아니다. 세션 내부의 인과 골격은 보존하고 교차 세션 배치·중복·metadata 배치만 seed로 바꾼다. 모든 사건이 교환 가능하다고 가정하지 않는다.
+
+독립 기대 원장은 실제 poll 전에 계획된 바이트 길이·첫 key·실패 위치로 저장 결과와 최초 수신 시각/복원 표식을 예측하며 Store에서 정답을 읽지 않는다. UTF-8 내부와 마지막 개행을 나누고 불완전 기록 중2회·완료 후1회 SQLite/tailer를 재개한다. 순번·출처·늦은 다른 턴 결과의 권위 불변, History 순서·인계의 민감값 제외, 수동 보드·과거 주의 원장/확인 보존을 비교한다. 실제 저장된 합성 private detail이 인계에 나오지 않는지도 확인한다.
+
+전용 직렬 실행: `node --import tsx --test --test-concurrency=1 tests/p0-seeded-recovery.test.ts`. 단일 재현: `node --import tsx --test --test-concurrency=1 --test-name-pattern="recovery 42 before-commit$" tests/p0-seeded-recovery.test.ts`. 기존 `yarn test`의 파일 glob에도 포함되지만 이 무거운 시험과 빌드/다른 회복 시험을 동시에 실행하지 않는다. 각 실행의 OS 임시 폴더에 seed·계획·작업열·성공/실패 기록·DB·JSONL을 보존하며 자동 삭제·프로세스 종료는 하지 않는다.
+
+실제 저장장애/disk-full·전원/망 장애·공급자 cancellation RPC·전체 이력/모든 실패 조합·10/30명·8/24시간·실기기·IME/NVDA·승인 golden은 이 시험의 성공으로 완료되지 않는다. 고정32개 합성 조합이며 무제한 속성 검사나 현재 업무 완료 인증이 아니다. 동일 에이전트의 별도 검토와 외부 독립 승인·정식 GitHub 승인 리뷰, 로컬 통과와 CI 실행도 구분한다.
