@@ -318,3 +318,5 @@ U009 수동 직원·노트 응답의 표시 안전성 확인·불확실 저장 �
 U009 저장 응답의 generation/revision 대응과 기존 연결 no-op 호환은 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 응답 버전 절, `src/directory-state.ts`·`src/use-directory.ts`·`tests/directory-version-receipt.test.ts`를 따른다.
 
 U009/U023 History 수신 페이지의 숫자·부분성 합산 경계는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 coverage 절, `src/history-page.ts`·`src/use-history-handoff.ts`·`tests/history-coverage-receipt.test.ts`를 따른다.
+
+U009 History 수신 표시 형태·헤더/근거 식별자 검사와 손상 응답 보존은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 표시 수신 경계 절, `src/history-page.ts`·`tests/history-display-receipt.test.ts`를 따른다.
