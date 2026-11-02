@@ -46,3 +46,5 @@
 
 .task-dependency-items{padding-inline-start:1.4rem;margin:.5rem 0}.task-dependency-items li{margin:.35rem 0;overflow-wrap:anywhere}
 .task-board .dependencies label{overflow-wrap:anywhere}
+
+.project-pin-search{display:flex;flex-direction:column;gap:6px;margin-block:12px}.project-pins input[type=search]{box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel,#fff);border:1px solid var(--line,#d8ded1);border-radius:5px}.project-pins input[type=search]:focus-visible{outline:3px solid var(--accent,#28704b);outline-offset:3px}.project-pin-picker>button[aria-disabled=true]{opacity:.65;cursor:default}

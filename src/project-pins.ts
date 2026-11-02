@@ -11,3 +11,11 @@ export function pinnableProjects(snapshot:ProjectPinSnapshot|undefined):Project[
 export function reconcileProjectPins(state:ProjectPinsState,snapshot:ProjectPinSnapshot|undefined):ProjectPinsState{const scope=scopeOf(snapshot),available=pinnableProjects(snapshot).map(p=>p.id);return {scope,available,ids:scope!==null&&scope===state.scope?state.ids.filter((id,i,a)=>available.includes(id)&&a.indexOf(id)===i).slice(0,projectPinLimit):[]};}
 export function toggleProjectPin(state:ProjectPinsState,id:string,snapshot:ProjectPinSnapshot|undefined):ProjectPinsState{const current=reconcileProjectPins(state,snapshot);if(state.scope===null||current.scope!==state.scope)return state;if(!current.available.includes(id)||!state.available.includes(id))return state;return {...state,ids:state.ids.includes(id)?state.ids.filter(v=>v!==id):state.ids.length<projectPinLimit?[...state.ids,id]:state.ids};}
 export function canOpenProjectPin(state:ProjectPinsState,id:string,snapshot:ProjectPinSnapshot|undefined){const current=reconcileProjectPins(state,snapshot);return current.scope!==null&&current.scope===state.scope&&state.available.includes(id)&&current.ids.includes(id);}
+
+export type ProjectPinSearch={available:false}|{available:true;ids:string[];eligible:number};
+/** Local candidate-list search only; hidden project fields and pin state are never matched. */
+export function searchProjectPins(snapshot:ProjectPinSnapshot|undefined,query:string):ProjectPinSearch{
+ if(scopeOf(snapshot)===null||!Array.isArray(snapshot?.projects)||snapshot.projects.length>200||typeof query!=='string'||query.length>200||/[\p{Cc}\p{Cf}]/u.test(query))return {available:false};
+ const projects=pinnableProjects(snapshot),normalized=query.normalize('NFKC').toLowerCase().trim(),tokens=normalized?normalized.split(/\s+/u):[];
+ return {available:true,eligible:projects.length,ids:projects.filter(p=>{const name=p.name.normalize('NFKC').toLowerCase(),id=p.id.normalize('NFKC').toLowerCase();return tokens.every(t=>name.includes(t)||id.includes(t));}).map(p=>p.id)};
+}
