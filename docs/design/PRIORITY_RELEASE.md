@@ -302,3 +302,14 @@ scripts/board-link-retry-fixture.ts와 scripts/verify-link-create-retry.js는 �
 이것은 한 form의 보수적 재시도 기준이며 전역 중복 방지·idempotency·다른 창/form/기기/새로고침 간 보호가 아니다. 최초 제출 뒤 다른 보드 변경도409가 될 수 있어 목록/입력 대조 뒤 명시적 새 초안이 필요하다. 같은 내용의 의도적 별도 연결은 계속 가능하다. 실제 망/OS/저장 장애·실기기/IME/NVDA·장시간·전체 U009/U013/U026 및 #167 gate는 미완료다. 동일 에이전트의 별도 코드 검토이며 외부 독립 승인/CI 통과가 아니다.
 
 명시적 초기화 버튼은 교체되는 form 밖에서 busy 동안 비활성화되며, 키보드로 초기화해도 버튼 초점을 유지한다. 다른 곳으로 초점을 강제로 이동하지 않는다.
+
+
+### U009 소유 두 프로세스의 수동 보드 저장 경쟁
+
+기존 한 프로세스·두 SQLite 연결의 결정적 교차 실행과 별도로 tests/board-multiprocess.test.ts는 매 시험의 새 임시 SQLite와 시험이 생성한 자식 두 개만 사용한다. tests/fixtures/board-writer.worker.ts가 부모 PID·실제 fork PID·임의 token·전용 임시 경로를 확인하고, 양쪽이 같은 revision의 후보를 만든 지점에서 준비 원장을 남긴 뒤 부모의 barrier 해제로 저장을 경쟁한다. 특정 승자나 OS의 정확한 동시 실행을 가정하지 않는다.
+
+생성·서로 다른 카드 편집·서로 다른 카드 삭제 3건에서 정확히 한200/한409, 실패 쪽 무알림, 첫 승자의 내용과 무관 프로젝트 원본 보존을 검사한다. 부모가 확인한 최신 revision으로 충돌한 동일 의도를 명시적으로 재제출한 뒤 두 의도와 독립 기대값을 대조한다. 작업/연결 수·record revision·수동 내용·직원/노트·세션·사건 seq 불변도 확인한다. 자동 재시도나 제품 코드는 추가하지 않는다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/board-multiprocess.test.ts. 임시 DB·job·양쪽 준비 후보·release·첫 결과·최종 결과·PID/종료 trace·stdout/stderr를 보존한다. 정상 stop은 소유 IPC만 사용하며 deadline 이후에도 남은 이번 ChildProcess에만 종료를 요청하고 잔여 상태는 보존/실패로 보고한다. 다른 프로세스·서버·운영 DB는 다루지 않는다.
+
+실제 별도 Node 프로세스·임시 SQLite CAS의 제한된 barrier 시험이며 HTTP/SSE·UI/브라우저·실제 사용자 데이터·10/30명 부하·모든 명령/경쟁/삭제 조합·실제 OS/망/디스크/전원 장애·실기기/IME/NVDA·8/24시간·전체 U009/U026 및 #167 gate를 증명하지 않는다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
