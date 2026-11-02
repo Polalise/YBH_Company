@@ -7,3 +7,5 @@
 .history-session-summary{margin-block:16px;overflow-wrap:anywhere}.history-session-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}.history-session-groups article{padding:12px;border:1px solid var(--line,#d8ded1);border-radius:6px;min-width:0}.history-session-groups h5{margin:0;font:inherit}.history-session-groups dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:13px}.history-session-groups dd{margin:0;font-variant-numeric:tabular-nums}
 
 .history-review-position{display:flex;flex-direction:column;gap:6px;margin-block:16px}
+
+.history-kind-filter{display:flex;flex-direction:column;gap:6px;margin-block:12px}.history-kind-filter select:disabled{opacity:.65}
