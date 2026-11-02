@@ -402,3 +402,5 @@ arguments의 직접 값 또는 JSON 해석 결과가 null·배열·문자열·�
 검증: tests/argument-shapes.test.ts. 일반/custom/exec와 native MCP에서 직접/직렬화 null·primitive·배열·부분 JSON 및 정상 객체를 대조한다. 임시 Codex 형식 로그→실제 collector→SQLite→History·인계·공개 snapshot 경계에서 일반/custom/MCP 시작3·결과3 및 해석 불가 exec 시작1을 확인한다. 해석 불가 래퍼 결과의 기존 pending 대응 정책은 유지하며, 래퍼 시작 보존과 결과 미채택을 구분한다. 중복 poll·재시작은 사건 수를 늘리지 않고 관측 phase는 active이며 전체 업무 성공으로 승격하지 않는다. canary 원문/인자/결과는 공개 투영·인계에 추가 노출하지 않는다.
 
 최초 시험은 잘못된 History/공개 경계 import로 파일 실행 전에 실패했다. 이후 fixture의 래퍼 시작/결과 기대값과 남은 하드코딩 수를 바로잡았으며 실패 로그·임시 DB를 보존한다. 기존 비객체 인자의 실제 제공자 의미를 입증하지 않으며 실제 공급자·구형 DB 복구·전체 인자 스키마/호출 인과·실제 브라우저/기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 승인/CI와 구분한다.
+
+전체 회귀에서 기존 collector poison-record 시험이 이번에 고친 null 인자 예외를 필수 전제로 사용한 점을 확인했다. 해당 시험은 여전히 거절되는 native parsed_cmd의 null 항목으로 fixture만 교체하여 거절 이후 진행·재시작 시 재시도 없음이라는 원래 목적을 유지한다. parsed_cmd 전체 손상 정제는 이번 범위가 아니다. 첫 전체 실행의 나머지 TS 묶음 877/878 및 기존 실패 로그는 보존하고 최종 SHA에서 전체 검증을 다시 수행한다.
