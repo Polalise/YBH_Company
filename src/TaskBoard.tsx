@@ -4,7 +4,7 @@ import {ManualReviewArtifactStatus} from './ManualReviewArtifactStatus.tsx';
 import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
 import {MeetingPanel} from './MeetingPanel.tsx';
 import {ExecutionPanel} from './ExecutionPanel.tsx';
-import { useState } from 'react';
+import { useRef,useState } from 'react';
 import {PullRequestStatus} from './PullRequestStatus.tsx';
 import type { FormEvent } from 'react';
 import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
@@ -29,15 +29,16 @@ function LinkEditor({link,latest,busy,onSave,onPin,onDiscard,onDelete}:{link:Col
 export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSelect,idPrefix=''}:{board?:OfficeBoard;projects:Project[];sessions:Session[];projectId:string;idPrefix?:string;onChange:()=>Promise<void>;onSelect:(id:string)=>void}){
   // Keep the version opened by this user separate from live SSE updates.
   const [editing,setEditor]=useState<OfficeTask|null>(null),[creating,setCreating]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[project,setProject]=useState(projects[0]?.id||'');
+  const creationRevisions=useRef(new WeakMap<HTMLFormElement,number>());
   const tasks=board.tasks.filter(t=>projectId==='all'||t.projectId===projectId),latestEditing=board.tasks.find(t=>t.id===editing?.id);
   const editConflict=!!editing&&latestEditing?.revision!==editing.revision;
   const formProject=editing?.projectId||(projectId==='all'?project||projects[0]?.id:projectId),owners=sessions.filter(s=>s.projectId===formProject),peers=board.tasks.filter(t=>t.projectId===formProject&&t.id!==editing?.id);
   const [linkDrafts,setLinkDrafts]=useState<Record<string,Collaboration>>({});
   const links=[...board.collaborations,...Object.values(linkDrafts).filter(c=>!board.collaborations.some(latest=>latest.id===c.id))].filter(c=>projectId==='all'||c.projectId===projectId);
   const discardLink=(id:string)=>setLinkDrafts(current=>{const next={...current};delete next[id];return next;});
-  async function mutate(type:string,data:unknown):Promise<OfficeBoard|false>{setBusy(true);setError('');try{
+  async function mutate(type:string,data:unknown,revision=board.revision):Promise<OfficeBoard|false>{setBusy(true);setError('');try{
     let response:Response;
-    try{response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:boardMutationBody(type,data,board.revision)});}
+    try{response=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:boardMutationBody(type,data,revision)});}
     catch{throw new Error(BOARD_NETWORK_ERROR);}
     // Error replies may not be JSON (a proxy, an old server), so read text and let boardErrorMessage decide.
     if(!response.ok){const body=await response.text().catch(()=>'');if(response.status===409)await onChange();throw new Error(boardErrorMessage(response.status,response.headers.get('content-type'),body));}
@@ -47,10 +48,13 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     try{await onChange();}catch{setError('변경사항은 저장됐습니다. 최신 목록을 불러오지 못해 마지막 수신 화면을 표시합니다.');}
     return saved;
   }catch(e){setError(e instanceof Error?e.message:BOARD_NETWORK_ERROR);return false;}finally{setBusy(false);}}
-  async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=new FormData(event.currentTarget),value=(key:string)=>String(form.get(key)||'').trim();
+  async function saveTask(event:FormEvent<HTMLFormElement>){event.preventDefault();const element=event.currentTarget,form=new FormData(element),value=(key:string)=>String(form.get(key)||'').trim();
     if(editConflict){setError('다른 창에서 이 작업을 변경하거나 삭제했습니다. 입력은 유지됩니다. 최신 내용을 확인해 주세요.');return;}
+    // Repeated attempts of this exact new form must not adopt an SSE-advanced base.
+    if(!editing&&!creationRevisions.current.has(element))creationRevisions.current.set(element,board.revision);
+    const revision=editing?board.revision:creationRevisions.current.get(element)!;
     const artifactId=value('artifactId'),artifactName=value('artifactName'),artifactVersion=value('artifactVersion');
-    if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),pullRequestUrl:value('pullRequestUrl'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined})){setEditor(null);setCreating(false);}}
+    if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),pullRequestUrl:value('pullRequestUrl'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined},revision)){if(!element.isConnected)return;setEditor(null);setCreating(false);}}
   async function saveLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const element=event.currentTarget,form=new FormData(element),value=(key:string)=>String(form.get(key)||'');
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
@@ -60,7 +64,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     {error&&<p className="error-banner" role="alert">{error}</p>}
     {(creating||editing)&&<form key={`${editing?.id||'new'}:${editing?.revision||0}:${projectId}`} className="board-form" onSubmit={saveTask}>
       {editConflict&&<div className="error-banner" role="alert"><span>{latestEditing?'다른 창에서 이 작업을 변경했습니다. 작성 중인 입력은 유지됩니다.':'다른 창에서 이 작업을 삭제했습니다. 작성 중인 입력은 유지됩니다.'}</span>{latestEditing&&<button type="button" disabled={busy} onClick={()=>{setEditor(latestEditing);setError('');}}>내 입력을 버리고 최신 내용 열기</button>}</div>}
-      <h3>{editing?'작업 수정':'새 작업 카드'}</h3><fieldset disabled={busy}>
+      <h3>{editing?'작업 수정':'새 작업 카드'}</h3>{!editing&&<p className="board-caption">같은 새 카드 초안은 최초 저장 시도의 목록 버전으로 재시도합니다. 저장 여부가 불분명하면 최신 카드와 대조하고, 필요할 때만 초안을 닫고 새로 작성하세요.</p>}<fieldset disabled={busy}>
         <div className="form-grid"><label>프로젝트<select value={formProject} disabled={!!editing||projectId!=='all'} onChange={e=>setProject(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label className="wide-field">작업 제목<input name="title" required maxLength={300} defaultValue={editing?.title}/></label>
         <label>작업 단계<select name="stage" defaultValue={editing?.stage||'planning'}>{Object.entries(stageLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
