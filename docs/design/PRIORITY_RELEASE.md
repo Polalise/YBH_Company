@@ -315,3 +315,14 @@ scripts/board-link-retry-fixture.ts와 scripts/verify-link-create-retry.js는 �
 실제 별도 Node 프로세스·임시 SQLite CAS의 제한된 barrier 시험이며 HTTP/SSE·UI/브라우저·실제 사용자 데이터·10/30명 부하·모든 명령/경쟁/삭제 조합·실제 OS/망/디스크/전원 장애·실기기/IME/NVDA·8/24시간·전체 U009/U026 및 #167 gate를 증명하지 않는다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
 
 준비 후보와 release 제어 파일은 같은 전용 임시 폴더의 pending 파일에 완전히 쓴 뒤 고정된 새 이름으로 원자적으로 rename하여 공개한다. 다른 프로세스가 작성 중의 부분 JSON을 읽는 시험 자체의 경합을 피하며 공개된 원장은 보존한다.
+
+
+### U009 노트 writer 소유 자식 종료와 commit 경계 회복
+
+기존 관측 사건 SQLite 자식 종료 및 노트 HTTP 합성 응답 유실과 구분해 tests/directory-owned-recovery.test.ts는 노트 생성/수정×commit 직전/직후4건을 검증한다. tests/fixtures/directory-owned-worker.ts를 고유 임시 DB로 fork하고 실제 PID·부모 PID·nonce·execPath·작업 트리·worker 경로를 확인한다. saveDirectory SQL 뒤 열린 transaction 또는 createDirectoryEditor commit 반환 뒤를 완전히 쓴 checkpoint의 원자적 공개로 확인한 다음, 해당 소유 ChildProcess 하나에만 SIGKILL을 요청한다. worker는 사용자·운영 프로세스를 탐색하거나 종료하지 않는다.
+
+commit 전 중단은 저장된 이전 directory와 정확히 같고, commit 후 중단은 증가한 revision과 요청한 수동 내용이 남아야 한다. 원본 노트·직원·프로젝트 q 자료·기존 수동 보드·관측 세션/사건/seq 불변, SQLite integrity_check, 명시적 재조회와 구형 요청409, 전단계 미저장 의도의 명시적1회 저장, 두 번째 재개 후 같은 최종 목록을 독립 기대값과 대조한다. 자동 제품 재시도·API/DB/권한·실제 공급자 호출은 추가하지 않는다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/directory-owned-recovery.test.ts. 시험별 owner·기준/체크포인트·종료 trace·원본 DB·재개 전 사본·회복/최종 결과·worker 출력을 보존한다. 실행 중 SQLite -shm 사본이 Windows EBUSY이면 우회나 다른 읽기 경로 없이 미확보를 기록한다. 소유 자식 종료 후 별도 회복 전 사본을 기록하며, raw DB/WAL/SHM 사본을 transaction-consistent backup이나 복구 인증으로 간주하지 않는다. 기존 실패4건의 DB/로그와 잘못된 optional undefined 비교는 별도 보존하고 수정 후 결과와 구분한다.
+
+실제 종료한 시험 소유 자식의 제한된 process crash 검증이며 실제 전원/디스크/망 장애·HTTP/SSE/브라우저·모든 CRUD/동시성/손상 조합·사용자 자료 복구·실기기/IME/NVDA·8/24시간·전체 U009/U019 및 #167 gate를 증명하지 않는다. 제품 코드는 변경하지 않는다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인이나 CI 통과가 아니다.
