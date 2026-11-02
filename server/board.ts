@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Collaboration,OfficeBoard,OfficeConfig,OfficeTask,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
 import {parsePullRequest} from '../shared/github.ts';
-import type { Store } from './store.ts';
+import {BoardRevisionConflict,type Store} from './store.ts';
 
 export class BoardError extends Error { constructor(message:string,public status=400){super(message);} }
 // Each link keeps only its latest manual history entries, so a long-lived link cannot outgrow the board or a request.
@@ -23,7 +23,7 @@ function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
 }
 export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):OfficeBoard{
   if(!input||typeof input!=='object')throw new BoardError('변경 내용을 확인해 주세요.');
-  const request=input as Record<string,any>,board=store.board();if(request.revision!==board.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);
+  const request=input as Record<string,any>,board=store.board();if(!Number.isSafeInteger(request.revision)||request.revision<0||request.revision!==board.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);
   const previousBytes=Buffer.byteLength(JSON.stringify(board));
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
   const at=new Date().toISOString();
@@ -79,7 +79,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
   const bytes=Buffer.byteLength(JSON.stringify(board));
   // Existing oversized boards can shrink without an all-or-nothing deletion requirement.
   if(bytes>BOARD_BYTE_LIMIT&&bytes>=previousBytes)throw new BoardError('작업 보드는 최대 4 MiB까지 저장할 수 있습니다. 오래된 작업·검토 연결을 삭제하거나 메모를 줄여 주세요.',413);
-  store.saveBoard(board);return board;
+  try{store.saveBoard(board,request.revision);}catch(error){if(error instanceof BoardRevisionConflict)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);throw error;}return board;
 }
 
 // The edit entry point the HTTP server uses: a saved change is announced to open views, a refused one is not.

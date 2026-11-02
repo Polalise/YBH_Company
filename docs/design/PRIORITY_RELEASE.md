@@ -115,3 +115,16 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 기존 프로젝트/세션 History3건 중 Hook1건을 명시 선택해 인계하며 새 서버 source 필터를 추가하지 않는다. 과거 packet의 historical 표식·다른 프로젝트 격리·민감 canary 제외·초기/복원 주의 알림 억제를 확인한다. packet 복사본·실패/성공 DB·단계 기록은 보존하고 시험 소유 locker/Collector/Store만 종료한다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/collector-hook-storage.test.ts`. 세 번의 기본 timeout 반복 때문에 다른 무거운 검증과 순차 실행한다. 실제 SQLite writer 잠금과 합성 Hook이며 실제 공급자/Hook 등록·OS 알림/승인·queue batch/TTL/공격 전체 조합·망/디스크/전원 장애·10/30명·8/24시간·실기기/IME/NVDA 및 전체 U002/U009/U010 수용을 증명하지 않는다. 제품 코드·API·schema·보안/운영 설정 변경은 없다. 별도 검토는 같은 에이전트가 수행하며 외부 승인·CI 통과가 아니다.
+
+
+## U009 수동 보드 revision의 원자적 저장
+
+`tests/board-write-interleaving.test.ts`는 같은 임시 DB의 두 Store 연결과 소유 loopback HTTP를 사용해 revision 검사 후 peer 저장을 결정적으로 개입시킨다. 기존 행·최초 생성·검사 뒤 행 삭제 세 경우에서 늦은 저장이 먼저 반영된 내용을 덮거나 삭제 행을 되살리고200을 반환하는 결함을 재현했다. 실제 DB 연결/HTTP를 쓰지만 동시 OS 스레드/프로세스 부하 시험은 아니며 save 호출 직전의 협조적 스케줄링이다.
+
+수정은 Store.saveBoard의 선택적 expectedRevision을 이용한 단일 조건부 INSERT/UPDATE와 Board 경계의 기존409 변환이다. 저장된 JSON revision이 검사 시점과 같을 때만 기록하며, 누락 행은 expected0인 최초 생성만 허용한다. 안전한 정수/1회 증분도 확인한다. 거절 후 캐시를 무효화하고 peer 내용을 GET에 표시한다. 수동 API의 기존 요청/상태/권한·외부 endpoint·DB schema는 바꾸지 않으며 내부 초기화용 무조건 저장 경로는 유지한다. 유일한 제품 수동 편집 경로는 기대 revision을 전달한다.
+
+충돌 요청은 알림 callback을 호출하지 않는다. 같은 stale 요청의 재전송은409이고 새 조회를 바탕으로 사용자가 명시적으로 다시 저장할 때만 합치지 않은 자기 변경을 저장한다. 자동 재시도/병합·실행·세션/관측 변경은 없다. native BUSY/제약 오류를 revision 충돌로 바꾸지 않고 기존 오류/캐시/다음 저장 회복을 검증한다. 행 삭제 fixture는 시험 DB의 native SQL만 사용하며 Store를 우회한 같은 연결 캐시를 진실로 간주하지 않는다. 초기 유실 재현 DB·trace·성공 DB는 보존하고 소유 서버/연결만 종료한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-write-interleaving.test.ts`. raw SQL/초기화 경로로 강제 덮어쓰는 writer·revision ABA/reset·모든 오류·자동 복구/과거 유실 복원·실제 장애·다중 프로세스 부하·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U026 수용은 별개다. 이 변경은 수동 보드의 기록 정합성이며 실제 작업/검증 완료를 인증하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 승인·CI 통과가 아니다.
+
+같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
