@@ -1,4 +1,4 @@
-import {freezeHistoryReview,reviewStep,type FrozenHistoryReview} from './history-review.ts';
+import {freezeHistoryReview,reviewStep,type ReviewDirection,type FrozenHistoryReview} from './history-review.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {HISTORY_PAGE_LIMIT,HANDOFF_SELECTION_LIMIT,emptyHandoffNotes,makeHandoff,handoffText,type HistoryPage,type HandoffNotes} from '../shared/history.ts';
 
@@ -18,7 +18,7 @@ export function useHistoryHandoff(){
   const invalidateReview=()=>{stopReview();reviewAllowed.current=false;};
   const setForm:(update:HistoryForm|((value:HistoryForm)=>HistoryForm))=>void=update=>{const value=typeof update==='function'?update(formValue.current):update;if(JSON.stringify(value)!==JSON.stringify(formValue.current))invalidateReview();formValue.current=value;setFormState(value);};
   const startReview=()=>{if(!reviewAllowed.current||!page||changed||busy||error)return;try{setReview(freezeHistoryReview(page,selected,reviewToken.current));setReviewIndex(0);setReviewError('');}catch{stopReview();setReviewError('현재 조건의 선택 근거를 확인할 수 없어 검토를 시작하지 않았습니다.');}};
-  const stepReview=(direction:-1|1)=>setReviewIndex(index=>reviewStep(review,index,direction,reviewToken.current,reviewAllowed.current)??index);
+  const stepReview=(direction:ReviewDirection)=>setReviewIndex(index=>reviewStep(review,index,direction,reviewToken.current,reviewAllowed.current)??index);
   const discard=()=>!draft?.edited||window.confirm('조회나 근거 선택을 바꾸면 작성한 인계 초안이 초기화됩니다. 계속할까요?');
   const load=async(next=false)=>{
     if(busy||next&&(!page?.nextCursor||pages>=HISTORY_PAGE_LIMIT)||!next&&!discard())return;
