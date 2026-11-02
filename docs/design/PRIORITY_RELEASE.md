@@ -181,3 +181,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 명시적 종료만 원래 artifact ID/version을 보존하며 이력을 준비→종료로 추가한다. 오래된 link 사본은 현 snapshot 대응 미확인이다. 표기가 남아 있으면 명시적 새 연결만 현재 ID/version의 준비로 생성되고, 제거된 경우 새 연결도400으로 거절된다. 다른 프로젝트 카드·Directory·관측 원장/seq·세션을 보존하며 실제 실행·검토 성공으로 승격하지 않는다. 원본·성공/실패 DB·상태·cleanup을 고유 임시 폴더에 보존하고 소유 연결/서버만 정리한다. 제품·UI·DTO·API·schema·권한·의존성은 변경하지 않는다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/review-version-race.test.ts`. 실제 파일/checkout/commit·외부 검토·모든 협업 상태/경쟁·generation reset/ABA·실제 장애·병렬 부하·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U013/U026 수용은 미완료다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. 브라우저 검증은 별도다.
+
+
+## U009/U026 개별 수동 카드·검토 revision 무결성
+
+전역 보드 revision 검사는 개별 task/collaboration revision의 안전성을 보장하지 않았다. 격리 HTTP 재현에서 누락된 개별 값은 `(previous.revision || 0)+1`로1에 재초기화됐고 마지막 안전 정수의 다음 증분도200으로 저장됐다. `server/board.ts`는 이제 편집 대상 기존 기록에 양의 안전 정수 revision을 요구하고 다음 증분이 불안전하면 원본을 보존하며 기존409로 거절한다. 새 기록은1부터 시작하며 클라이언트가 data 안에 넣은 revision은 계속 사용하지 않는다.
+
+검토 연결의 유효한 동일 상태/메모 no-op은 최대 안전 정수에서도 버전·이력·보드·callback을 바꾸지 않는다. 손상된 기존 값의 no-op은 성공으로 가장하지 않는다. 명시적 삭제와 새 등록은 유지한다. 자동 복구·마이그레이션이나 다른 구형 기록 전체 검사는 추가하지 않는다. 기존 산출물·참가자·상태 전이·전역 CAS·이력 상한 규칙도 유지한다.
+
+`tests/board-record-revisions.test.ts`의4개 시험은 task/link별 누락·null·0·음수·문자열·소수·최대값 증분·안전 범위 초과8경계를 실제 editor·HTTP·두 Store에서 검사한다. 거절 때 raw 보드 JSON·구형 추가 필드·전역/개별 revision·이력·callback0·다른 프로젝트·Directory·관측 원장/seq·세션을 보존한다. 명시 삭제/새 UUID·revision1 등록, 마지막 안전 증분과 최대값 no-op, 새 Store 재열기도 확인한다. 초기 실패 DB·원본·각 경계 사본·성공/실패·cleanup은 보존한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-record-revisions.test.ts`. 편집 대상 revision만 다루는 좁은 수정이며 중복 ID·손상 배열/이력·generation reset/ABA·전체 구형 자료 복구·모든 CRUD/동시성·실제 장애·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U026 수용은 미완료다. 제품 변경은 board.ts 한 파일이며 API/schema/DTO/권한·외부 호출은 추가하지 않는다. 별도 검토는 동일 에이전트 수행으로 외부 독립 승인·CI 통과가 아니다. 브라우저 검증은 별도다.
