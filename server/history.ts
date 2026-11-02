@@ -11,6 +11,8 @@ const DAY=86400000,TTL=10*60000,BYTE_LIMIT=512*1024;
 const activities=new Set<Activity>(['reading','editing','executing','searching','planning','input','neutral']);
 const clean=(v:unknown,max=200)=>typeof v==='string'?(progressText('commentary',[v])?.text||'').replace(/\s+/g,' ').slice(0,max):'';
 const id=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=1000&&clean(v,1000)===v;
+// Match the existing client timestamp shape without normalizing stored values.
+const eventTime=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=40&&Number.isFinite(Date.parse(v));
 const iso=(value:string|null)=>{if(!value||value.length>40||!/^\d{4}-\d{2}-\d{2}T/.test(value)||!/(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!Number.isFinite(Date.parse(value)))throw new BoardError('기간을 시각과 시간대가 포함된 형식으로 지정해 주세요.');return new Date(value).toISOString();};
 type Cursor={filters:HistoryFilters;anchor:number;at:string;seq:number;expires:number;scope:string;clamped:boolean};
 export class HistoryReader{
@@ -46,7 +48,7 @@ export class HistoryReader{
     const sessionQuery=this.store.db.prepare('SELECT data FROM sessions WHERE id=?');
     for(const row of scanned){processed++;let e:any;try{e=JSON.parse(row.data);}catch{skipped++;continue;}
       if(!allowed.has(e.projectId)||(f.projectId!=='all'&&e.projectId!==f.projectId)||(f.sessionId&&e.sessionId!==f.sessionId)||e.kind==='agent.progress'||row.session_id.startsWith('work:')||(f.failuresOnly&&e.outcome!=='failed'))continue;
-      if(e.sessionId!==row.session_id||!id(e.sessionId)||!id(e.key)||!isHistoryKindSource(e.kind,e.evidence?.source)||!activities.has(e.activity)||!Number.isFinite(Date.parse(e.occurredAt))||!Number.isFinite(Date.parse(e.observedAt))||!Number.isSafeInteger(e.evidence?.lineOffset)||e.evidence.lineOffset<0||typeof e.evidence.historical!=='boolean'){skipped++;continue;}
+      if(e.sessionId!==row.session_id||!id(e.sessionId)||!id(e.key)||!isHistoryKindSource(e.kind,e.evidence?.source)||!activities.has(e.activity)||!eventTime(e.occurredAt)||!eventTime(e.observedAt)||!Number.isSafeInteger(e.evidence?.lineOffset)||e.evidence.lineOffset<0||typeof e.evidence.historical!=='boolean'){skipped++;continue;}
       let session:any;try{const saved=sessionQuery.get(e.sessionId) as {data:string}|undefined;session=saved&&JSON.parse(saved.data);}catch{}
       if(session?.provider==='work')continue;
       const targets=(Array.isArray(e.detail?.targets)?e.detail.targets.slice(0,3):[]).flatMap((t:any)=>{const name=typeof t?.name==='string'&&(/^[a-z]:[\\/]|^\/|^\\\\/i.test(t.name))?t.name.split(/[\\/]/).at(-1):t?.name;const target=t?.kind==='file'?fileTarget(name,'/'):t?.kind==='web'?webTarget(t.url,clean(t.name)):undefined;if(!target)return [];const url=target.url&&progressText('commentary',[target.url])?.text===target.url?target.url:undefined;return [{kind:target.kind,name:clean(target.name),...(url?{url}:{})}];});
