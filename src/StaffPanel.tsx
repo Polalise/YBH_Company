@@ -1,16 +1,20 @@
+import {directoryViewIssue} from '../shared/directory-view.ts';
+import {EMPTY_DIRECTORY} from '../shared/directory.ts';
 import {MemoryPanel} from './MemoryPanel.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
 import {allSpecies,appearanceNames} from '../shared/appearance.ts';
 import type {DirectoryController} from './use-directory.ts';
 import './staff-panel.css';
-const date=(at:string)=>new Date(at).toLocaleString('ko-KR');
+const date=(at:unknown)=>typeof at==='string'&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'시각 미확인';
 export function StaffPanel({controller:c,projects,sessions,mobile=false}:{controller:DirectoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
  const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[sessionId,setSession]=useState('');
- const {directory:d,draft}=c,locked=c.busy||!c.canEdit||c.uncertain,notes=d.notes.filter(n=>projectId==='all'||n.projectId===projectId),linkable=sessions.filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
+ const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>projectId==='all'||n.projectId===projectId),linkable=sessions.filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
  const editor=useRef<HTMLFormElement>(null);useEffect(()=>{if(!draft)return;const frame=requestAnimationFrame(()=>{const node=editor.current;if(!node||node.offsetParent===null)return;node.querySelector<HTMLElement>('input:enabled,select:enabled,textarea:enabled')?.focus({preventScroll:true});node.scrollIntoView({block:'nearest',behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[draft?.kind,draft?.value.id]);
  const remove=async(type:string,data:unknown,message:string)=>{if(confirm(message))await c.mutate(type,data);};
  return <section className={'staff-panel'+(mobile?' staff-mobile':'')} aria-label="직원 프로필과 수동 프로젝트 노트"><details open={open} onToggle={event=>setOpen(event.currentTarget.open)}><summary>직원 프로필 · 프로젝트 노트</summary>
+  {sourceIssue&&<div className="staff-source-warning"><p className="staff-warning" role="alert">{sourceIssue}</p><button type="button" disabled={c.busy} onClick={()=>void c.refresh()}>최신 저장 목록 확인</button></div>}
+  <div hidden={!!sourceIssue}>
   <p className="staff-caption">직원 ID와 세션 연결은 직접 지정합니다. 수동 이름·역할·외형·노트는 서버에 저장하며 관측 사실·실행 상태·모델 기억을 바꾸지 않습니다.</p>
   {!c.canEdit&&<p className="staff-warning">{d.generation?'외부 관제는 조회 전용입니다. 수정은 로컬 화면에서 할 수 있습니다.':'직원 저장소 연결·준비 전입니다. 아직 저장할 수 없습니다.'}</p>}
   {c.error&&<p className="staff-warning" role="alert">{c.error}</p>}{c.feedback&&<p className="staff-caption" role="status">{c.feedback}</p>}
@@ -26,5 +30,5 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
    {c.conflict&&<p className="staff-warning" role="alert">다른 창에서 저장 목록이 바뀌었습니다. 내 입력은 유지되지만 저장은 중단했습니다. 위 최신 목록과 비교해 주세요.<button type="button" disabled={c.busy} onClick={c.reopen}>내 입력 버리고 최신 항목 열기</button></p>}
    <fieldset disabled={locked}>{draft.kind==='employee'?<><label>직원 이름<input aria-label="직원 이름" maxLength={80} required value={draft.value.name} onChange={e=>c.change('name',e.target.value)}/></label><label>수동 역할<input aria-label="수동 역할" maxLength={200} value={draft.value.role} onChange={e=>c.change('role',e.target.value)}/></label><label>공유 직원 외형<select aria-label="공유 직원 외형" value={draft.value.species} onChange={e=>c.change('species',e.target.value)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label></>:<><label>노트 프로젝트<select aria-label="노트 프로젝트" value={draft.value.projectId} disabled={!!draft.value.id} required onChange={e=>c.change('projectId',e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>관련 직원 · 선택 사항<select aria-label="관련 직원" value={draft.value.employeeId} onChange={e=>c.change('employeeId',e.target.value)}><option value="">프로젝트 공통</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label><label>노트 제목<input aria-label="노트 제목" maxLength={120} required value={draft.value.title} onChange={e=>c.change('title',e.target.value)}/></label><label>수동 노트 내용<textarea aria-label="수동 노트 내용" maxLength={4000} rows={4} required value={draft.value.text} onChange={e=>c.change('text',e.target.value)}/></label><label>직접 확인한 출처<input aria-label="직접 확인한 출처" maxLength={300} required placeholder="예: 직접 확인한 파일·회의·결정 문서" value={draft.value.provenance} onChange={e=>c.change('provenance',e.target.value)}/></label></>}
    <div className="staff-actions"><button type="submit" disabled={c.conflict}>{c.busy?'저장 중…':'수동 기록 저장'}</button><button type="button" onClick={c.cancel}>편집 닫기</button></div></fieldset></form>}
- </details></section>;
+ </div></details></section>;
 }
