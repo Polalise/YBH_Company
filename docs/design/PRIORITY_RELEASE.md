@@ -93,3 +93,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 클라이언트 분리 중 실패·반환 근거를 수집하고, gateway upstream에 명시적으로 503을 주입해 연결 종료와 원문 오류 비노출을 확인한다. 이 상태에서도 수집한 새 명시적 턴 시작을 저장한 뒤 Collector/Store만 controlled reopen한다. 로컬 SSE의 after 커서 근거 재전송과 원격의 전체 snapshot 재접속은 서로 다른 계약이다. 최신 투영·최초 수신/복원 표식·과거 실패 근거·수동 카드·다른 프로젝트 세션, JSON/SSE·프로젝트 격리 History/인계 canary 제외 및 초기 주의 원장 알림 억제를 확인한다. 반환은 전체 업무 완료를 뜻하지 않으며 새 활동은 명시적 사건에만 따른다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/collector-http-reconnect.test.ts`. 503은 합성 오류 주입이며 실제 네트워크/OS/저장장치 장애나 실제 공급자 재연결이 아니다. 인증·TLS/ngrok·느린/악성 클라이언트·전체 이력/순서·물리 삭제·부하·10/30명·8/24시간·실기기/IME/NVDA·승인 golden·전체 U009/U010/U011 수용은 별개로 미평가다. 제품 코드·API·schema·보안 설정은 변경하지 않는다. 검토는 동일 에이전트가 별도로 수행하며 외부 독립 승인·CI 통과로 표현하지 않는다.
+
+
+## U009 임시 SQLite 페이지 한도와 원래 저장 오류 보존
+
+`tests/collector-sqlite-capacity.test.ts`는 Codex/Claude 합성 로그 × 같은 연결/controlled reopen 4조합에서 시험 소유 DB의 max_page_count만 제한해 native SQLITE_FULL(13)을 발생시킨다. 실제 디스크를 채우지 않으며 호스트/운영 저장소·권한·보안 설정은 변경하지 않는다. 제한/해제 후 논리 DB 상한은 2MiB 미만, DB/WAL/SHM 관측 합계는 8MiB 미만으로 검사하며 입력 건수·filler 반복도 고정 상한이다. fixture 전용 table과 trigger는 제품 schema 변경이 아니다.
+
+첫 시험은 원래 오류가 errcode1의 활성 transaction 없음 오류로 가려지는 결함을 재현했다. SQLite가 FULL에서 transaction을 자동 취소한 뒤 Store.append가 다시 ROLLBACK한 것이 원인이다. 제품 수정은 `db.isTransaction`일 때만 rollback하는 한 곳이다. README의 기존 Node24 이상 요구 및 해당 native API 범위에 맞으며 런타임/의존성을 추가하지 않는다. 별도 native 제약 trigger 시험은 event insert 후 projection save 거절 시 활성 transaction이 실제 rollback되고 다음 append가 가능한지 확인한다.
+
+한도 오류는 불량 행으로 건너뛰지 않고 RECORD_FAILURE_LIMIT를 넘는 6회 재시도해야 한다. 원래 근거·마지막 성공·투영·다른 프로젝트 세션·수동 보드·parse 오류 분류를 보존한다. 한도 해제 후 전체74건/도구 결과24건/대상 History49건, 원래 수신/복원 표식·실패/성공 의미·canary 제외·초기 주의 알림 억제를 검사한다. 마지막 도구 성공은 턴 반환/업무 완료가 아니다. 초기 실패 DB와 성공 DB·원본 로그·단계 기록은 모두 보존한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-sqlite-capacity.test.ts`. native SQLite의 인위적인 페이지 한도이며 실제 disk-full/저장장치/전원/망 장애·전체 이력/오류/취소/삭제 조합·10/30명·8/24시간·실기기·IME/NVDA·승인 golden 및 전체 U009 수용은 증명하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 승인·CI 통과가 아니다.

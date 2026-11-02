@@ -276,3 +276,5 @@ U009 시험 소유 Node 자식의 committed/열린 transaction 강제 종료·SQ
 U009 Codex/Claude 합성 소스 축소·동일 inode/head/크기 재작성 후 투영/최초 근거·History/인계 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 소스 회복 절과 tests/collector-source-rewrite.test.ts를 따른다. 실제 rotation·장애·전체 수용은 별개다.
 
 U009/U010 실제 Collector·임시 DB→격리 loopback HTTP/gateway의 identity/gzip/Brotli 재접속·503 주입·History/인계 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 HTTP/SSE 회복 절과 tests/collector-http-reconnect.test.ts를 따른다. 외부 인증·실제 망 장애·전체 수용은 별개다.
+
+U009 임시 SQLite page quota의 native SQLITE_FULL 재시도·한도 해제 복구와 자동 rollback 뒤 원래 오류 보존 수정은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 용량 한도 절, tests/collector-sqlite-capacity.test.ts 및 server/store.ts를 따른다. 실제 디스크 장애·전체 수용은 별개다.
