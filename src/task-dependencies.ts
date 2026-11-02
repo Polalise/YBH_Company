@@ -9,7 +9,7 @@ const id=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=300
 const title=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=300&&v.trim()===v&&!/[\p{Cc}\p{Cf}]/u.test(v);
 const revision=(v:unknown,min=0):v is number=>Number.isSafeInteger(v)&&Number(v)>=min;
 /** Snapshot manual records only: never execution authorization or work certification. */
-function analyze(board:Pick<OfficeBoard,'tasks'|'revision'>,taskId:string,details:boolean):DependencyDetails{
+function analyze(board:Pick<OfficeBoard,'tasks'|'revision'>,taskId:string,details:boolean,issuesOnly=false):DependencyDetails{
  const base:DependencyDetails={state:'unknown',boardRevision:revision(board?.revision)?board.revision:null,completed:0,incomplete:0,unknown:0,total:null,items:[],omitted:null};
  if(base.boardRevision===null)return {...base,reason:'revision'};
  if(!id(taskId)||!Array.isArray(board.tasks)||board.tasks.length>500)return {...base,reason:'record'};
@@ -22,15 +22,21 @@ function analyze(board:Pick<OfficeBoard,'tasks'|'revision'>,taskId:string,detail
   if(path.has(key))return 'cycle';if(memo.has(key))return memo.get(key);const matches=index.get(key);if(!matches)return 'missing';if(matches.length!==1)return 'duplicate';const task=matches[0];if(task.projectId!==root.projectId)return 'project';if(!valid(task))return 'record';
   const next=new Set(path);next.add(key);for(const child of task.dependsOn){const problem=inspect(child,next);if(problem){memo.set(key,problem);return problem;}}memo.set(key,undefined);
  };
- const model={...base,total:root.dependsOn.length,omitted:details?Math.max(0,root.dependsOn.length-dependencyDetailLimit):0};
+ const model={...base,total:root.dependsOn.length,omitted:details&&!issuesOnly?Math.max(0,root.dependsOn.length-dependencyDetailLimit):0};
+ let matching=0;
  for(const [position,key] of root.dependsOn.entries()){
   const problem=inspect(key,new Set([root.id]));
   if(problem){model.unknown++;model.reason??=problem;}else if(index.get(key)![0].state==='completed')model.completed++;else model.incomplete++;
-  if(details&&position<dependencyDetailLimit){const task=problem?undefined:index.get(key)![0];model.items.push(problem?{position,state:'unknown',reason:problem}:{position,state:task!.state,title:task!.title,taskRevision:task!.revision});}
+  const task=problem?undefined:index.get(key)![0];
+  if(!issuesOnly||problem||task!.state!=='completed'){matching++;if(details&&model.items.length<dependencyDetailLimit)model.items.push(problem?{position,state:'unknown',reason:problem}:{position,state:task!.state,title:task!.title,taskRevision:task!.revision});}
  }
+ if(details&&issuesOnly)model.omitted=Math.max(0,matching-model.items.length);
  model.state=model.unknown?'unknown':!model.total?'none':model.incomplete?'incomplete':'complete';return model;
 }
 export function taskDependencyPreview(board:Pick<OfficeBoard,'tasks'|'revision'>,taskId:string):DependencyPreview{
  const {items:_,omitted:__,...preview}=analyze(board,taskId,false);return preview;
 }
 export function taskDependencyDetails(board:Pick<OfficeBoard,'tasks'|'revision'>,taskId:string):DependencyDetails{return analyze(board,taskId,true);}
+
+/** Original direct ordinals and full summary; only unresolved manual records enter the bounded list. */
+export function taskDependencyIssues(board:Pick<OfficeBoard,'tasks'|'revision'>,taskId:string):DependencyDetails{return analyze(board,taskId,true,true);}
