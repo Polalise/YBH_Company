@@ -247,7 +247,7 @@ U008 unresolved originals/proof: [bounded classification and user decisions](doc
 
 U012 기록상 직접 부모·자식 관계의 범위·제한 하위 목록 펼침/접기와 PC/모바일 선택은 [관계 조회 계약](docs/design/SESSION_RELATIONS.md) → src/session-relations.ts·SessionRelations.tsx → tests/session-relations.test.ts·session-relations-view.test.ts 순서로 확인한다.
 
-U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다.
+U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다. 수동 미완료·미확인 직접 선행만 최대20개 표시하는 보기 또한 이 계약을 따른다.
 
 U019의 허용5문서 제목·분류 로컬 CLI와 공개/미완료 경계는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md) → scripts/doc-search.mjs·doc-search.test.mjs를 따른다. 노트/API/UI/원격 공개는 확장하지 않는다.
 
