@@ -9,7 +9,7 @@ import {PullRequestStatus} from './PullRequestStatus.tsx';
 import type { FormEvent } from 'react';
 import type { Collaboration,OfficeBoard,OfficeTask,Project,Session } from '../shared/contracts.ts';
 import { handoffLabels,stageLabels,studioSeatLabels,taskStateLabels } from '../shared/contracts.ts';
-import { BOARD_NETWORK_ERROR,boardErrorMessage,boardMutationBody,linkUpdatePayload } from './board-api.ts';
+import { BOARD_NETWORK_ERROR,receiveBoardMutation,boardErrorMessage,boardMutationBody,linkUpdatePayload } from './board-api.ts';
 
 const empty:OfficeBoard={tasks:[],collaborations:[],revision:0};
 // Deletes cannot be undone, so each one asks first; cancelling sends nothing.
@@ -42,7 +42,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     catch{throw new Error(BOARD_NETWORK_ERROR);}
     // Error replies may not be JSON (a proxy, an old server), so read text and let boardErrorMessage decide.
     if(!response.ok){const body=await response.text().catch(()=>'');if(response.status===409)await onChange();throw new Error(boardErrorMessage(response.status,response.headers.get('content-type'),body));}
-    const saved=await response.json() as OfficeBoard;
+    const saved=receiveBoardMutation(await response.json(),{type,data,revision});
     // The mutation is already acknowledged. A failed refresh must not leave a
     // successful creation open for a retry that would create another record.
     try{await onChange();}catch{setError('변경사항은 저장됐습니다. 최신 목록을 불러오지 못해 마지막 수신 화면을 표시합니다.');}
