@@ -282,3 +282,5 @@ U009 임시 SQLite page quota의 native SQLITE_FULL 재시도·한도 해제 복
 U002/U009 지원 Hook3조합의 native SQLite writer 잠금 중 큐 바이트/ack/최초 근거 보존과 재전달·재시작·선택 인계는 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 Hook 저장 회복 절 및 tests/collector-hook-storage.test.ts를 따른다. 실제 등록·알림·전체 수용은 별개다.
 
 U009 수동 보드의 revision 검사/저장 사이 peer 변경 유실 방지와 기존409·캐시 불변은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 원자 저장 절, tests/board-write-interleaving.test.ts 및 server/board.ts·store.ts를 따른다. 협조적 교차 실행 표본이며 실제 병렬 부하·전체 수용은 별개다.
+
+U009 디렉터리 native 페이지 한도/rollback·손상 revision 거절과 기존 수동 노트의 저장 실패/수정/논리 삭제·검색/선택 불변은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 디렉터리 회복 절, tests/directory-storage-recovery.test.ts 및 server/directory.ts를 따른다. 실제 장애·문서 공개·전체 수용은 별개다.

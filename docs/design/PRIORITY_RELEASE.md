@@ -128,3 +128,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 실행: `node --import tsx --test --test-concurrency=1 tests/board-write-interleaving.test.ts`. raw SQL/초기화 경로로 강제 덮어쓰는 writer·revision ABA/reset·모든 오류·자동 복구/과거 유실 복원·실제 장애·다중 프로세스 부하·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U026 수용은 별개다. 이 변경은 수동 보드의 기록 정합성이며 실제 작업/검증 완료를 인증하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 승인·CI 통과가 아니다.
 
 같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
+
+
+## U009 디렉터리 transaction 오류·수동 노트 검색 정합성
+
+`tests/directory-storage-recovery.test.ts`는 임시 SQLite의 제한된 페이지 한도로 노트 생성/수정의 native SQLITE_FULL을 재현한다. transaction이 자동 취소된 뒤 중복 ROLLBACK이 원래 오류13을 오류1로 가리던 경로를 활성 transaction 검사로 수정한다. 누락·null·음수·문자열·소수·안전 범위 초과·다음 증분이 불안전한 최대 revision도 원본을 덮지 않도록 기존409로 거절한다. generation과 revision을 자동 초기화/복구하지 않는다. 제품 수정은 server/directory.ts의 검사/정리 경로이며 외부 endpoint·schema·권한·의존성을 추가하지 않는다.
+
+두 native Store 연결로 실패 때 원래 Directory JSON 바이트·generation/revision·다른 프로젝트 노트·보드·관측 세션/seq·기존 검색/선택 근거·알림 callback0을 확인한다. 한도 해제·controlled reopen 후 저장은1회 반영되고 오래된 선택은 거절된다. 논리 삭제와 재시작 뒤 같은 한글 검색어가 사라짐을 기존 searchMemory 계약에서 확인한다. 문서 검색의 공개/API/UI 결정이나 물리 파일 삭제·캐시 정책 전체 수용은 별도다. 내부 반환값의 undefined 선택 필드는 JSON 형태로 정규화해 재조회 결과와 비교한다.
+
+별도 native 제약 실패와 COMMIT 직전 합성 예외는 활성 transaction rollback·원래 오류·캐시/노트·다음 저장 회복을 확인한다. COMMIT 예외는 실제 I/O 장애가 아니다. 논리 DB 제한/해제는2MiB 미만, 관측 DB/WAL/SHM은8MiB 미만이며 filler 반복과 입력 크기도 제한한다. 실제 디스크를 채우지 않는다. 초기 실패/성공 DB·원본 상태·단계 기록을 보존하고 시험 소유 연결만 닫는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/directory-storage-recovery.test.ts`. native 한도 생성/수정2개·활성 rollback2개·손상 revision7경계 묶음1개로 총5개 시험이다. 실제 디스크/전원/망 장애·모든 동시성/오류/삭제 조합·실제 노트 검색 품질·사용자 자료 복구·8/24시간·실기기/IME/NVDA·전체 U009/U019 수용은 미완료다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인·CI 통과로 표현하지 않는다.
