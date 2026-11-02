@@ -270,3 +270,5 @@ U009/U023의 UTF-8 크기 제한 페이지·동시 수신 anchor·새 조회의 
 U009/U020 공급자 형식 로그의 호출 ID 격리·부분 기록/저장 실패·재시작·History/인계 검증은 [공개 진행/턴 계약](docs/design/THOUGHT_PROGRESS.md)의 공급자 회복 검증 절 → tests/provider-history-recovery.test.ts를 따른다. 고정 합성 schema이며 실제 공급자 호출·전체 수용과 구분한다.
 
 U009 합성 로그 수집 중 임시 SQLite의 실제 writer lock·6회 대기·동일 수집기/controlled 재시작 복구는 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 SQLite 경합 절 → tests/collector-sqlite-contention.test.ts를 따른다. 합성 예외·실제 물리 장애·전체 수용을 구분한다.
+
+U009 시험 소유 Node 자식의 committed/열린 transaction 강제 종료·SQLite 복구와 crash-copy 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 독립 종료 시험 절 및 tests/owned-process-recovery.test.ts·tests/fixtures/owned-sqlite-worker.ts를 따른다. #167 전체 gate·실제 장치 장애·장시간 수용은 별개다.
