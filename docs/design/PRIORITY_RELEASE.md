@@ -139,3 +139,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 별도 native 제약 실패와 COMMIT 직전 합성 예외는 활성 transaction rollback·원래 오류·캐시/노트·다음 저장 회복을 확인한다. COMMIT 예외는 실제 I/O 장애가 아니다. 논리 DB 제한/해제는2MiB 미만, 관측 DB/WAL/SHM은8MiB 미만이며 filler 반복과 입력 크기도 제한한다. 실제 디스크를 채우지 않는다. 초기 실패/성공 DB·원본 상태·단계 기록을 보존하고 시험 소유 연결만 닫는다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/directory-storage-recovery.test.ts`. native 한도 생성/수정2개·활성 rollback2개·손상 revision7경계 묶음1개로 총5개 시험이다. 실제 디스크/전원/망 장애·모든 동시성/오류/삭제 조합·실제 노트 검색 품질·사용자 자료 복구·8/24시간·실기기/IME/NVDA·전체 U009/U019 수용은 미완료다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인·CI 통과로 표현하지 않는다.
+
+
+## U009 수동 노트 저장 완료 뒤 HTTP 응답 유실
+
+`tests/directory-response-recovery.test.ts`는 실제 `createDirectoryEditor`·임시 SQLite·HTTP handler를 사용한다. 노트 생성/수정 × 응답 reset/부분 본문4개 조합에서 commit 이후 시험 소유 응답만 끊는다. 200 헤더만 받은 부분 응답은 성공으로 취급하지 않고 HTTP complete=false와 불완전 JSON을 확인한다. 외부 망 장애나 실제 OS 종료 시험이 아닌 합성 transport 주입이다.
+
+독립 Store 연결과 raw 저장 바이트·generation/revision·callback을 비교해 유실된 응답에도 저장1회가 남음을 확인한다. 같은 예전 revision을 명시적으로 재전송하면 controlled reopen 전후 모두 기존409이며 추가 저장/알림이 없다. 이후 명시적 GET으로 저장된 ID를 확인하고 그 ID에 새 revision으로 수정할 때만 다음1회 저장한다. 새 revision의 ID 없는 생성 요청까지 서버가 의미적으로 중복 제거한다는 주장이 아니다.
+
+기존 한글 노트 검색/선택의 무효화와 다른 프로젝트 노트·보드·관측 세션/seq·HTTP 요청 수·소유 서버/DB 정리를 검사한다. 원본 상태·응답 조각·실패/성공 DB·cleanup 기록을 임시 고유 폴더에 보존한다. 새 API·DB schema·제품 로직·UI·권한·의존성은 변경하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/directory-response-recovery.test.ts`. 실제 외부 망/인증·전원/디스크 장애·모든 응답 유실 구간·전체 동시성·8/24시간·실기기/IME/NVDA 및 전체 U009 수용은 미완료다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. 이전 #228의 PC/모바일 합성 브라우저 표본은 생성/수정·409·native SQLite 페이지 한도500·초안/검색 보존·명시 재시도를 검증했으며 실제 기기 수용이 아니다.
