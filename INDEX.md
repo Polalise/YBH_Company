@@ -268,3 +268,5 @@ U009 고정 seed 회복 시험의 main 독립 범위·직렬 명령·실패 seed
 U009/U023의 UTF-8 크기 제한 페이지·동시 수신 anchor·새 조회의 정정/논리 삭제 검증은 [이력 조회 경계](docs/design/HISTORY_HANDOFF.md)의 핵심 불변 검증 절 → tests/history-page-invariants.test.ts를 따른다. 실제 보관 정책·물리 삭제·전체 수용과 구분한다.
 
 U009/U020 공급자 형식 로그의 호출 ID 격리·부분 기록/저장 실패·재시작·History/인계 검증은 [공개 진행/턴 계약](docs/design/THOUGHT_PROGRESS.md)의 공급자 회복 검증 절 → tests/provider-history-recovery.test.ts를 따른다. 고정 합성 schema이며 실제 공급자 호출·전체 수용과 구분한다.
+
+U009 합성 로그 수집 중 임시 SQLite의 실제 writer lock·6회 대기·동일 수집기/controlled 재시작 복구는 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 SQLite 경합 절 → tests/collector-sqlite-contention.test.ts를 따른다. 합성 예외·실제 물리 장애·전체 수용을 구분한다.
