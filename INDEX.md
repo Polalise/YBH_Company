@@ -356,3 +356,5 @@ U020 Codex 비객체 인자의 호출 누락 방지·명시 호출 보존과 합
 U020 native parsed_cmd 손상 목록의 명령 대체·호출/결과 보존과 합성 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 native parsed_cmd 절을 따른다.
 
 U002/U009 Hook 수신 시각의 문자열 타입·기존 거절 정책·합성 재시작/인계 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 수신 시각 절을 따른다.
+
+U009 Hook 큐의 파일 I/O 오류 보존·Windows 시험 소유 공유 잠금·JSONL 지속/재시작 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 파일 읽기 오류 절을 따른다.

@@ -83,3 +83,12 @@ node ./scripts/manage-office-hooks.mjs plan --provider claude --settings "$hookS
 기존 거절 처리 정책에 따라 잘못된 큐 packet은 삭제된다. 이번 시험은 소유한 임시 큐에만 입력하고 원본 바이트를 큐 밖 별도 파일로 먼저 보존했다. 운영 수신함·사용자 파일은 사용하지 않았다. 자동 격리 보관·이미 저장된 잘못된 시각의 DB 복구는 이번 범위가 아니다. 최초 시험은 History 출처를 문자열로 비교한 fixture 오류로 통합 3건이 실패했으며 실제 source.kind 계약으로 고쳐 재검증하고 실패 DB·로그를 보존했다.
 
 실제 Hook 등록/runtime dispatch·OS 알림·공급자/설치 버전·브라우저/실기기·IME/NVDA·실제 장애·장시간·전체 U002/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인·CI가 아니다.
+
+
+## U009 Hook 큐 파일 읽기 오류의 재시도와 보존
+
+packet 파일의 lstat/open/read/close 등에서 code가 있는 파일 I/O 오류가 나면 내용을 손상으로 확정하지 않는다. 기존 바깥 오류 경로로 돌려 status:error·고정 문구·pending을 유지하고 packet을 지우거나 rejected로 집계하지 않는다. 다음 poll에서 같은 ID를 다시 확인하며 실제 정상 읽기·DB commit 뒤에만 기존 ACK 삭제를 수행한다. 다른 JSONL 관찰은 기존처럼 계속된다. JSON 구문/허용 형식·시각/크기 등 확인된 손상 packet은 기존 거절·삭제 정책을 유지하며 새 자동 격리 보관은 추가하지 않는다. 영구 I/O 오류는 해제 전까지 재시도 상태로 남고 유효 packet으로 인증하지 않는다.
+
+검증: tests/hook-read-recovery.test.ts와 시험 helper tests/fixtures/hook-read-lock.ts. 시험에서 만든 Temp root의 UUID packet만 숨김 PowerShell 자식이 FileShare.Delete로 보유한다. PID·nonce·절대 경로를 확인하고 종료/설정 변경 대신 명시적 release로 handle을 닫는다. 수정 전 실제 Windows EBUSY 읽기 거절이 rejected1/pending0과 packet 유실로 이어짐을 기록하고 원본을 큐 밖에 보존했다. 수정 후 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 3개 표본에서 읽기 실패 중 packet·seq·투영을 유지하고, 잠금 중 새 JSONL 결과를 계속 수집하며, release 뒤 Hook 한 번 저장·정상 ACK·History/인계·공개 경계·원본/canary·재시작/재전달의 최초 근거를 검증한다. 형식 손상 거절과 정상 packet 호환은 별도 시험이다.
+
+처음 helper는 callback 닫기 구문 오류로 자식 시작 전에 변환 실패했다. 원본 helper·오류·빈 출력 파일을 보존하고 고친 뒤 실제 공유 잠금 baseline을 새 경로에 기록했다. 실제 공유 잠금은 합성 파일을 사용한 Windows 한정 시험이며 실제 디스크/전원/망 장애·타 OS·경로 교체 경쟁·모든 I/O/ACK 실패·실제 Hook 등록/공급자/OS 알림·브라우저/실기기·장시간·전체 U009/#167 수용을 대신하지 않는다. 이력 DB 복구·자동 격리·보안/접근권 변경은 없으며 별도 검토는 동일 에이전트 관점으로 외부 승인/CI와 구분한다.
