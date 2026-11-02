@@ -192,3 +192,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 `tests/board-record-revisions.test.ts`의4개 시험은 task/link별 누락·null·0·음수·문자열·소수·최대값 증분·안전 범위 초과8경계를 실제 editor·HTTP·두 Store에서 검사한다. 거절 때 raw 보드 JSON·구형 추가 필드·전역/개별 revision·이력·callback0·다른 프로젝트·Directory·관측 원장/seq·세션을 보존한다. 명시 삭제/새 UUID·revision1 등록, 마지막 안전 증분과 최대값 no-op, 새 Store 재열기도 확인한다. 초기 실패 DB·원본·각 경계 사본·성공/실패·cleanup은 보존한다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/board-record-revisions.test.ts`. 편집 대상 revision만 다루는 좁은 수정이며 중복 ID·손상 배열/이력·generation reset/ABA·전체 구형 자료 복구·모든 CRUD/동시성·실제 장애·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U026 수용은 미완료다. 제품 변경은 board.ts 한 파일이며 API/schema/DTO/권한·외부 호출은 추가하지 않는다. 별도 검토는 동일 에이전트 수행으로 외부 독립 승인·CI 통과가 아니다. 브라우저 검증은 별도다.
+
+
+## U009/U023 수동 인계 이력 누락 수 무결성
+
+기존 보관 계산은 저장된 historyOmitted에 무조건 dropped를 더했다. 문자열은 자르지 않는 저장의 +0에서도 연결됐고, null은 누락 필드처럼 처리되어 이력을 자르며 새 숫자로 정규화됐다. `server/board.ts`는 자르지 않는 제공 메타데이터를 그대로 보존하고, 실제로 잘라야 할 때만 비음수 안전 정수와 합산 범위를 확인한다. 미확인·손상·증분 초과면 raw 보드/이력을 보존하며409로 거절한다.
+
+필드가 없을 때의 기존 revision-history.length 추론은 두 값으로 안전하게 산출 가능한 경우만 유지한다. 자르지 않아도 되는 미확인 값은 복구/초기화하지 않는다. 정상 기존61회/60건에서11개 누락과 최근50건, 명시적 카운터의 정확한 합산 및 MAX_SAFE까지를 유지한다. 실제 trim을 계산할 수 없는 링크는 명시적 삭제 후 새 준비 연결을 만들 수 있다. 자동 복구·새 DTO/API/DB schema/권한은 추가하지 않는다.
+
+`tests/board-history-omission.test.ts`의3개 HTTP/native Store 시험은 무자름 미확인7개, trim 필요 미확인/overflow8개, 정상 카운터/기존 추론5개를 검사한다. unrelated 카드 수정이 미확인 이력을 변환하지 않으며 거절 때 다른 카드·이력 전체·전역/개별 revision·callback0·Directory·관측 원장/seq·세션을 보존한다. 새 Store 재열기·명시 삭제/새 등록, 소유 서버/연결 정리와 초기 실패 DB/원본 보존도 확인한다. 초기 main은2실패/1통과였으며 처음 실패한 문자열/미확인 정규화 외의 모든 경계를 각각 baseline 재현했다고 주장하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-history-omission.test.ts`. 전체 손상 배열/이력·구형 자료 복구·모든 CRUD/동시성·실제 장애·10/30명/8~24시간·실기기/IME/NVDA·전체 U009/U023 수용은 미완료다. 미확인 메타데이터는 보존할 뿐 새로 인증하거나 UI를 추가하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.

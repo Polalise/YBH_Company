@@ -22,6 +22,19 @@ function recordRevision(previous?:{revision:number},increment=true){
   if(!Number.isSafeInteger(value)||value<1||increment&&value===Number.MAX_SAFE_INTEGER)throw new BoardError('수동 기록 버전을 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.',409);
   return increment?value+1:value;
 }
+// Do not coerce unknown legacy counts or discard history without a safe count.
+function trimHistory(c:Collaboration){
+  const dropped=Math.max(0,c.history.length-COLLABORATION_HISTORY_LIMIT);
+  if(!dropped&&c.historyOmitted!==undefined)return c;
+  const invalid=()=>{throw new BoardError('수동 인계 보관 수를 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.',409);};
+  let omitted=c.historyOmitted;
+  if(omitted===undefined){
+    if(!Number.isSafeInteger(c.revision)||c.revision<c.history.length){if(!dropped)return c;return invalid();}
+    omitted=c.revision-c.history.length;
+  }
+  if(!Number.isSafeInteger(omitted)||omitted<0||omitted>Number.MAX_SAFE_INTEGER-dropped)return invalid();
+  return dropped||omitted?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT),historyOmitted:omitted+dropped}:c;
+}
 function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
   const visiting=new Set<string>(),done=new Set<string>();
   const visit=(id:string)=>{if(visiting.has(id))throw new BoardError('작업 관계에 순환이 있습니다.');if(done.has(id))return;visiting.add(id);const t=tasks.find(t=>t.id===id);for(const next of t?(field==='dependsOn'?t.dependsOn:t.parentTaskId?[t.parentTaskId]:[]):[])visit(next);visiting.delete(id);done.add(id);};
@@ -81,7 +94,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
   }else throw new BoardError('지원하지 않는 변경입니다.');
   // Every save trims every link, including ones written before the limit existed or closed and never updated again, so no history outgrows it.
-  board.collaborations=board.collaborations.map(c=>{const dropped=Math.max(0,c.history.length-COLLABORATION_HISTORY_LIMIT),omitted=c.historyOmitted??Math.max(0,c.revision-c.history.length);return dropped||omitted?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT),historyOmitted:omitted+dropped}:c;});
+  board.collaborations=board.collaborations.map(trimHistory);
   board.revision++;
   const bytes=Buffer.byteLength(JSON.stringify(board));
   // Existing oversized boards can shrink without an all-or-nothing deletion requirement.
