@@ -37,7 +37,8 @@ function args(value:unknown):Json{
   return parsed!==null&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed as Json:{};
 }
 export function commandText(item:Json):string {
-  if(Array.isArray(item.parsed_cmd)&&item.parsed_cmd.length&&item.parsed_cmd.every((c:Json)=>typeof c.cmd==='string'))return item.parsed_cmd.map((c:Json)=>c.cmd).join('; ');
+  // Parsed commands are all-or-nothing; a damaged list falls back without dropping the native record.
+  if(Array.isArray(item.parsed_cmd)&&item.parsed_cmd.length&&item.parsed_cmd.every((c:unknown)=>c!==null&&typeof c==='object'&&!Array.isArray(c)&&typeof (c as Json).cmd==='string'))return item.parsed_cmd.map((c:Json)=>c.cmd).join('; ');
   if(typeof item.command==='string')return item.command;
   if(Array.isArray(item.command)&&item.command.every((v:unknown)=>typeof v==='string')){
     const argv=item.command as string[];const executable=argv[0]?.split(/[\\/]/).at(-1)?.toLowerCase();
