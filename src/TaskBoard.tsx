@@ -1,3 +1,4 @@
+import {HandoffHistory} from './HandoffHistory.tsx';
 import {manualReviewArtifact} from './manual-review-artifact.ts';
 import {ManualReviewArtifactStatus} from './ManualReviewArtifactStatus.tsx';
 import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
@@ -98,7 +99,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <p className="task-meta">{link.kind==='meeting'?'회의 연결':'검토 의뢰'} · <code>{link.artifactId} @ {link.artifactVersion}</code></p>
         <div className="participant-names">{[link.requesterSessionId,link.reviewerSessionId].map((id,i)=><span key={id}><strong>{i?'검토':'요청'} 명패</strong>{owner(id)?sessionName(owner(id)!):`세션 ${id.slice(-4)} · 목록에 없음`}<small>실시간 참석 미확인</small></span>)}</div>
         <ManualReviewArtifactStatus model={relation}/>
-        <details className="handoff-history"><summary>수동 인계 이력 · {link.history?.length||0}개</summary>{!!(link.historyOmitted??Math.max(0,link.revision-(link.history?.length||0)))&&<p className="board-caption">보관 한도로 이전 이력 {link.historyOmitted??Math.max(0,link.revision-link.history.length)}개가 제외되었습니다. 최근 이력만 표시합니다.</p>}<ol>{link.history?.map((entry,index)=><li key={index}><strong>{handoffLabels[entry.state]}</strong><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString('ko-KR')}</time><p>{entry.note||'의뢰 준비'}</p></li>)}</ol></details>
+        <HandoffHistory value={link}/>
         <LinkEditor link={link} latest={board.collaborations.find(c=>c.id===link.id)} busy={busy} onSave={data=>mutate('collaboration.save',data)} onPin={opened=>setLinkDrafts(current=>current[opened.id]?current:{...current,[opened.id]:opened})} onDiscard={()=>discardLink(link.id)} onDelete={()=>{if(window.confirm(LINK_DELETE_CONFIRM))void mutate('collaboration.delete',{id:link.id}).then(saved=>{if(saved)discardLink(link.id);});}}/>
       </article>;})}
       {!links.length&&<p className="board-empty">아직 연결된 검토가 없습니다. 같은 프로젝트에서 활동한다는 이유로 회의를 만들지 않습니다.</p>}
