@@ -324,3 +324,5 @@ U009 History 수신 표시 형태·헤더/근거 식별자 검사와 손상 응�
 U010/U021 인계 v2 JSON의 명시적 출력 필드와 추가 필드 제외는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 인계 출력 allowlist 절, `shared/history.ts`·`tests/handoff-export-allowlist.test.ts`를 따른다.
 
 U009 새 카드 초안의 응답 유실 뒤 중복 재시도 방지는 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 새 카드 재시도 절, `src/TaskBoard.tsx`·`scripts/board-create-retry-fixture.ts`·`scripts/verify-board-create-retry.js`를 따른다.
+
+U009 보드 저장 응답의 revision 대응과 초안 보존은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 수동 보드 저장 응답 절 및 src/board-api.ts · tests/board-receipt.test.ts · scripts/verify-board-receipt.js를 참조한다.

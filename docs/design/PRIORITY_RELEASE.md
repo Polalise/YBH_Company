@@ -282,3 +282,12 @@ StaffPanel의 편집 초안과 MemoryPanel의 검색 범위·펼침 상태는 �
 이 정책은 특정 새 카드 form의 재시도 기준 보존이며 서버 idempotency key나 전역 중복 판별이 아니다. 첫 제출 후 다른 보드 변경이 있으면 이전 실패가 확인된 경우도409가 날 수 있어 입력/목록을 대조하고 명시적 새 초안이 필요하다. 초안은 자동 폐기하지 않는다. 검토 연결 생성·전역/다중 창·서로 다른 새 form·전체 성공 응답 스키마 검증은 별도다. 실제 망/OS 장애·장시간·실기기·IME/NVDA·전체 U009/U026/#167 수용은 미완료다.
 
 재현용 `node --import tsx scripts/board-create-retry-fixture.ts`는 실행별 임시 DB/루프백 임의 포트/토큰/출력 경로를 만들고 각 표본 DB를 별도 보존한다. 출력 base에 `?__fixtureToken=<출력 token>`을 붙여 소유 Playwright CLI로 연 뒤 `scripts/verify-board-create-retry.js`를 실행한다. fixture는600초 뒤 소유 서버만 닫으며 token/Host가 맞는 `/__fixture/stop`으로도 정상 종료할 수 있다. 운영4310/4311·사용자 기록·외부 모델은 사용하지 않는다. baseline의 `__expectDuplicate=1`은 기존 결함 관측 전용이며 수정 성공으로 해석하지 않는다.
+
+
+### U009 수동 보드 저장 응답의 버전 대응
+
+보드 성공 응답은 이제 객체·tasks/collaborations 배열 및 안전한 비음수 정수 revision을 확인하고 제출한 revision의 정확한 다음 값일 때만 저장 확인으로 처리한다. 기존 ID를 명시한 collaboration.save의 동일 revision 응답만 기존 무변경 no-op 계약으로 허용한다. 누락·문자열·과거·건너뛴·안전 정수 초과 응답은 고정 오류로 처리해 새 카드 초안을 닫지 않는다. 기존 새 form의 최초 revision과 늦은 응답 가드는 유지하며 자동 재전송·새 API·DB·저장을 추가하지 않는다.
+
+이는 요청/응답 버전의 대응이며 실제 commit·내용 동일성·전체 중첩 스키마·ID/참조 진위 인증은 아니다. 동일 revision no-op의 진위도 새로 인증하지 않는다. 새 카드의 명시적 재시도는 이전 base로409를 받을 수 있어 목록/입력 대조 뒤 필요할 때만 새 form을 연다. 서버 원본·수동 초안·선택·관측 상태는 변경하지 않는다.
+
+검증: node --import tsx --test tests/board-receipt.test.ts 와 기존 보드 회귀. scripts/verify-board-receipt.js는 scripts/board-create-retry-fixture.ts의 토큰이 있는 소유 loopback URL에서 PC/모바일의 실제 임시 SQLite commit 후 revision 응답을 합성 변조한다. 기준의 잘못된 응답 수용과 수정 후 초안/409 보존 및 정상 생성을 구분한다. 실제 망/OS/저장 장애·전역 중복 방지·실기기/IME/NVDA·장시간·전체 U009/U026 및 #167 gate는 미완료다. 검토는 동일 에이전트의 별도 코드 검토이며 외부 승인이나 CI 통과가 아니다.
