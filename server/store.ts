@@ -11,6 +11,8 @@ import { runMaintenance } from './maintenance.ts';
 // a later step must use a higher number and run only below it.
 export const WORK_PURGE_VERSION=1;
 export const SQLITE_BUSY_TIMEOUT_MS=1000;
+// Storage-level optimistic conflict; the board boundary maps this to its existing 409.
+export class BoardRevisionConflict extends Error {}
 const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress]);
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
@@ -99,7 +101,18 @@ export class Store {
     // Editors mutate their copy; refused writes cannot corrupt the shared snapshot cache.
     return structuredClone(this.boardCache!);
   }
-  saveBoard(board:OfficeBoard){this.db.prepare('INSERT INTO office_board(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(JSON.stringify(board));this.boardCache=undefined;this.boardDataVersion=undefined;}
+  saveBoard(board:OfficeBoard,expectedRevision?:number){
+    const data=JSON.stringify(board);
+    if(expectedRevision===undefined){this.db.prepare('INSERT INTO office_board(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(data);}
+    else{
+      if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0||!Number.isSafeInteger(board.revision)||board.revision!==expectedRevision+1)throw new BoardRevisionConflict();
+      // Check the stored revision in the same SQLite write. A missing row can
+      // initialize only revision zero; an obsolete editor cannot resurrect it.
+      const result=this.db.prepare("INSERT INTO office_board(id,data) SELECT 1,? WHERE ?=0 OR EXISTS(SELECT 1 FROM office_board WHERE id=1) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE json_extract(office_board.data,'$.revision')=?").run(data,expectedRevision,expectedRevision);
+      if(!result.changes){this.boardCache=undefined;this.boardDataVersion=undefined;throw new BoardRevisionConflict();}
+    }
+    this.boardCache=undefined;this.boardDataVersion=undefined;
+  }
   private prepareDirectory(){if(this.directoryReady)return true;if(Date.now()<this.directoryRetryAt)return false;try{
     this.db.exec('CREATE TABLE IF NOT EXISTS office_directory(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL)');
     if(!this.db.prepare('SELECT 1 FROM office_directory WHERE id=1').get())this.db.prepare('INSERT OR IGNORE INTO office_directory(id,data) VALUES(1,?)').run(JSON.stringify({generation:randomUUID(),revision:0,employees:[],links:[],notes:[]}));

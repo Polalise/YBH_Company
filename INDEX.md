@@ -280,3 +280,5 @@ U009/U010 실제 Collector·임시 DB→격리 loopback HTTP/gateway의 identity
 U009 임시 SQLite page quota의 native SQLITE_FULL 재시도·한도 해제 복구와 자동 rollback 뒤 원래 오류 보존 수정은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 용량 한도 절, tests/collector-sqlite-capacity.test.ts 및 server/store.ts를 따른다. 실제 디스크 장애·전체 수용은 별개다.
 
 U002/U009 지원 Hook3조합의 native SQLite writer 잠금 중 큐 바이트/ack/최초 근거 보존과 재전달·재시작·선택 인계는 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 Hook 저장 회복 절 및 tests/collector-hook-storage.test.ts를 따른다. 실제 등록·알림·전체 수용은 별개다.
+
+U009 수동 보드의 revision 검사/저장 사이 peer 변경 유실 방지와 기존409·캐시 불변은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 원자 저장 절, tests/board-write-interleaving.test.ts 및 server/board.ts·store.ts를 따른다. 협조적 교차 실행 표본이며 실제 병렬 부하·전체 수용은 별개다.
