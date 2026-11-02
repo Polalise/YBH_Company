@@ -72,3 +72,45 @@ node ./scripts/manage-office-hooks.mjs plan --provider claude --settings "$hookS
 2순위 [PR #128](https://github.com/Polalise/YBH_Company/pull/128), 3순위 [PR #130](https://github.com/Polalise/YBH_Company/pull/130)과 독립적인 main 기반 변경이다. 2→3→4 순서로 합칠 때 shared/contracts, server/http, App·모바일·문서의 양쪽 변경을 보존해야 한다. 특히 3순위의 이력 DTO·source/kind 허용 목록에 hook 두 종류와 정확한 문구를 연결해야 과거 인계에 포함된다. 이 브랜치만으로 아직 머지하지 않은 3순위 구현을 변경했다고 주장하지 않는다.
 
 예약 인계: 현재 한도 조회는 일반 사용 가능으로 나왔으나 모델별 적용 한도 식별자가 없어 자동 재개 heartbeat의 안전한 초기화 근거를 정하지 못했다. 예약하지 않았으며 실제 한도 중단 오류도 없었다.
+
+
+## U002/U009 수신 시각의 명시적 문자열 형식
+
+수신기는 packet.receivedAt이 문자열일 때만 기존 Date.parse 유효성·TTL 검사를 수행하고 UTC ISO로 정규화한다. 이전에는 ISO 문자열을 담은 배열도 Date 강제 변환으로 채택돼 Hook 시각 근거가 됐다. 배열·숫자·불리언·객체·null·누락은 이제 거절하며 resolve/append로 넘기지 않는다. 정상 ISO·offset·기존 RFC 문자열과 ±TTL 경계·60초 historical 경계는 기존대로 유지한다. 이 확인은 타입 경계이며 시계 정확성·실제 runtime 송신·사건/권한/실행 진위를 인증하지 않는다. 별도 DTO/API/DB/설정·등록·권한 변경은 없다.
+
+검증: tests/hook-time-types.test.ts. 지원 Claude PermissionRequest/SessionEnd·Codex SessionEnd에서 수정 전 배열 시각 3건 채택을 기록하고, 수정 후 비문자열 거절27건과 정상/구형 문자열·만료 경계를 검사한다. 실제 collector·임시 SQLite·합성 로그/큐의 3개 표본은 잘못된 packet이 사건/세션/보드/직원/주의 원장을 변경하지 않으며 정상 packet 한 건만 History/인계·공개 투영에 남는지 확인한다. 같은 valid ID 재전달·재시작에서도 최초 수신 근거·seq를 유지하고 복원 Hook을 현재 승인/실행으로 승격하거나 자동 알림으로 재생하지 않는다. 원문 canary는 추가 노출하지 않는다.
+
+기존 거절 처리 정책에 따라 잘못된 큐 packet은 삭제된다. 이번 시험은 소유한 임시 큐에만 입력하고 원본 바이트를 큐 밖 별도 파일로 먼저 보존했다. 운영 수신함·사용자 파일은 사용하지 않았다. 자동 격리 보관·이미 저장된 잘못된 시각의 DB 복구는 이번 범위가 아니다. 최초 시험은 History 출처를 문자열로 비교한 fixture 오류로 통합 3건이 실패했으며 실제 source.kind 계약으로 고쳐 재검증하고 실패 DB·로그를 보존했다.
+
+실제 Hook 등록/runtime dispatch·OS 알림·공급자/설치 버전·브라우저/실기기·IME/NVDA·실제 장애·장시간·전체 U002/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인·CI가 아니다.
+
+
+## U009 Hook 큐 파일 읽기 오류의 재시도와 보존
+
+packet 파일의 lstat/open/read/close 등에서 code가 있는 파일 I/O 오류가 나면 내용을 손상으로 확정하지 않는다. 기존 바깥 오류 경로로 돌려 status:error·고정 문구·pending을 유지하고 packet을 지우거나 rejected로 집계하지 않는다. 다음 poll에서 같은 ID를 다시 확인하며 실제 정상 읽기·DB commit 뒤에만 기존 ACK 삭제를 수행한다. 다른 JSONL 관찰은 기존처럼 계속된다. JSON 구문/허용 형식·시각/크기 등 확인된 손상 packet은 기존 거절·삭제 정책을 유지하며 새 자동 격리 보관은 추가하지 않는다. 영구 I/O 오류는 해제 전까지 재시도 상태로 남고 유효 packet으로 인증하지 않는다.
+
+검증: tests/hook-read-recovery.test.ts와 시험 helper tests/fixtures/hook-read-lock.ts. 시험에서 만든 Temp root의 UUID packet만 숨김 PowerShell 자식이 FileShare.Delete로 보유한다. PID·nonce·절대 경로를 확인하고 종료/설정 변경 대신 명시적 release로 handle을 닫는다. 수정 전 실제 Windows EBUSY 읽기 거절이 rejected1/pending0과 packet 유실로 이어짐을 기록하고 원본을 큐 밖에 보존했다. 수정 후 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 3개 표본에서 읽기 실패 중 packet·seq·투영을 유지하고, 잠금 중 새 JSONL 결과를 계속 수집하며, release 뒤 Hook 한 번 저장·정상 ACK·History/인계·공개 경계·원본/canary·재시작/재전달의 최초 근거를 검증한다. 형식 손상 거절과 정상 packet 호환은 별도 시험이다.
+
+처음 helper는 callback 닫기 구문 오류로 자식 시작 전에 변환 실패했다. 원본 helper·오류·빈 출력 파일을 보존하고 고친 뒤 실제 공유 잠금 baseline을 새 경로에 기록했다. 실제 공유 잠금은 합성 파일을 사용한 Windows 한정 시험이며 실제 디스크/전원/망 장애·타 OS·경로 교체 경쟁·모든 I/O/ACK 실패·실제 Hook 등록/공급자/OS 알림·브라우저/실기기·장시간·전체 U009/#167 수용을 대신하지 않는다. 이력 DB 복구·자동 격리·보안/접근권 변경은 없으며 별도 검토는 동일 에이전트 관점으로 외부 승인/CI와 구분한다.
+
+
+## U009 실제 Windows ACK 삭제 거절 뒤 정합성 표본
+
+검증 전용 tests/hook-ack-sharing.test.ts는 기존 commit 후 ACK 전 합성 오류·소유 자식 종료 시험과 별도로, packet을 읽을 수 있지만 unlink는 거절되는 실제 Windows FileShare.Read lease를 사용한다. 기존 소유 Temp/UUID/PID/nonce 제한 helper에 명시적인 delete-block 모드를 추가하고, 기본 read-block 모드는 그대로 유지한다. 정상 release를 기다리며 프로세스 강제 종료·실행 정책/보안 설정·운영 파일은 변경하지 않는다. 다른 OS에서는 Windows 한정 3건을 건너뛰며 수용했다고 주장하지 않는다.
+
+Claude PermissionRequest/SessionEnd·Codex SessionEnd의 3개 표본은 읽기 성공과 실제 unlink 거절을 먼저 확인한다. 첫 poll은 Hook 한 건을 DB에 commit하지만 ACK 삭제가 거절되어 status:error·accepted0/pending1/rejected0으로 남는다. 같은 lease 아래 반복 poll·collector/Store 재개도 동일 key·최초 observedAt·seq를 보존한다. History/인계에는 이미 commit된 근거 한 건이 존재하므로 pending을 미저장·미실행/완료로 단정하지 않는다. release 뒤에는 seq 증가 없이 정상 ACK·watching·pending0이 되고, 같은 ID를 다시 전달해도 DB 근거는 늘지 않는다. accepted 처리 카운터를 유일 DB commit 건수나 업무 성공으로 해석하지 않는다.
+
+원본 packet 사본·합성 JSONL 바이트·세션/보드/직원 투영·복원 주의 상태와 원문 canary 비노출을 확인하고 commit-before-ACK JSON 근거 및 최종 DB/trace를 고유 경로에 보존한다. 대상7건은 새 ACK3+기존 읽기/형식4를 구분한다. 제품 코드·API/DTO/DB schema·등록/알림/권한·자동 조회/실행은 추가하지 않는다.
+
+이는 실제 파일 공유 삭제 거절의 제한된 관측이며 실제 디스크/전원/망 장애·모든 ACK/I/O/경로 교체 경쟁·대규모/장시간·실제 Hook runtime/공급자·브라우저/기기·IME/NVDA·전체 U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점으로 외부 독립 승인/CI와 구분한다.
+
+
+## U009 독립 두 Hook 수신기의 같은 packet 경쟁 표본
+
+검증 전용 tests/hook-competing-receivers.test.ts·tests/fixtures/hook-receiver.worker.ts는 같은 Temp 큐/SQLite를 여는 독립 Node 프로세스 두 개를 사용한다. PID·부모 PID·nonce·실행 파일·worktree·worker 경로를 확인하고, 두 수신기가 같은 packet을 읽어 명시적 세션/출처 확인을 마친 후 append 직전(트랜잭션 없음)에 준비한 marker를 검증한다. 하나의 소유 release 파일로 함께 진행시키며 특정 승자나 임의 사건 순서의 교환 가능성을 가정하지 않는다. 입력은 지원 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 합성 packet/세션이며 실제 공급자나 collector discovery/runtime 전체를 실행하는 시험은 아니다.
+
+독립 기대 원장은 해당 packet key의 DB 근거 한 건과 유일한 신규 append를 요구하고, 저장된 최초 observedAt을 실제 승자 callback의 관측 값과 대조한다. 성공 ACK는 하나이며 후행 수신기의 경쟁 오류/pending은 다음 명시적 poll에서 watching/pending0으로 회복된다. 반복 poll·두 Store 종료 후 재개에서도 원본 사건·seq·세션/보드/직원 자료가 유지된다. History/인계에는 한 건만 남고 원문 canary가 노출되지 않는다. 원본 packet·합성 source·준비/결과/정상 종료 marker·DB/trace는 고유 경로에 보존한다.
+
+worker는 직접 소유 Temp office-hook-receivers-* root·정해진 DB/inbox/source 경로와 parent identity만 허용하며, barrier/worker 수명이 제한된다. 정상 stop·Store close·IPC disconnect로 끝내고 다른 프로세스 종료·운영 파일/보안 설정은 건드리지 않는다. 최초 3건은 통과했으며 종료 후 남는 시험 timeout만 정리한 뒤 재검증했다. 제품 코드·API/DTO/DB schema·등록/알림·접근권 변경은 없다.
+
+이 표본은 두 수신기의 한 packet 제한 경쟁이며 10/30명 부하·다중 source/프로젝트의 모든 순서·실제 OS/전원/디스크/망 장애·실제 Hook runtime/공급자/기기·장시간·전체 U009/#167 수용은 미완료다. 후행 ACK의 원시 오류 코드는 공개 state에 없으므로 고정 오류 상태와 다음 poll 회복만 대조하며 특정 오류 코드를 인증하지 않는다. 별도 검토는 동일 에이전트 관점으로 외부 독립 승인/CI와 구분한다.

@@ -266,3 +266,103 @@ U017 기존 프로젝트/세션 검색 제어·표시된 작업 보드/보관 �
 U021 선택 과거 근거의 수동 단계 검토·처음/마지막·숫자 위치·선택 사본 실패 표식 명시 이동은 [고정 사본·무효화 계약](docs/design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다. U022의 같은 고정 사본 두 세션 ID 묶음별 결과 건수도 이 계약을 따르며 실제 세션 동일성·공정한 비교·성공률을 인증하지 않는다.
 
 U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](docs/design/THOUGHT_PROGRESS.md)의 일치/다름/미확인을 따른다. 시각으로 귀속·현재 상태를 추정하지 않는다.
+
+U009 고정 seed 회복 시험의 main 독립 범위·직렬 명령·실패 seed/DB 보존은 [통합 기준](docs/design/PRIORITY_RELEASE.md)의 2026-11-02 독립 범위 절 → tests/p0-seeded-recovery.test.ts를 따른다. 미병합 #167 runner·전체 수용/운영 반영은 포함하지 않는다.
+
+U009/U023의 UTF-8 크기 제한 페이지·동시 수신 anchor·새 조회의 정정/논리 삭제 검증은 [이력 조회 경계](docs/design/HISTORY_HANDOFF.md)의 핵심 불변 검증 절 → tests/history-page-invariants.test.ts를 따른다. 실제 보관 정책·물리 삭제·전체 수용과 구분한다.
+
+U009/U020 공급자 형식 로그의 호출 ID 격리·부분 기록/저장 실패·재시작·History/인계 검증은 [공개 진행/턴 계약](docs/design/THOUGHT_PROGRESS.md)의 공급자 회복 검증 절 → tests/provider-history-recovery.test.ts를 따른다. 고정 합성 schema이며 실제 공급자 호출·전체 수용과 구분한다.
+
+U009 합성 로그 수집 중 임시 SQLite의 실제 writer lock·6회 대기·동일 수집기/controlled 재시작 복구는 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 SQLite 경합 절 → tests/collector-sqlite-contention.test.ts를 따른다. 합성 예외·실제 물리 장애·전체 수용을 구분한다.
+
+U009 시험 소유 Node 자식의 committed/열린 transaction 강제 종료·SQLite 복구와 crash-copy 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 독립 종료 시험 절 및 tests/owned-process-recovery.test.ts·tests/fixtures/owned-sqlite-worker.ts를 따른다. #167 전체 gate·실제 장치 장애·장시간 수용은 별개다.
+
+U009 Codex/Claude 합성 소스 축소·동일 inode/head/크기 재작성 후 투영/최초 근거·History/인계 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 소스 회복 절과 tests/collector-source-rewrite.test.ts를 따른다. 실제 rotation·장애·전체 수용은 별개다.
+
+U009/U010 실제 Collector·임시 DB→격리 loopback HTTP/gateway의 identity/gzip/Brotli 재접속·503 주입·History/인계 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 HTTP/SSE 회복 절과 tests/collector-http-reconnect.test.ts를 따른다. 외부 인증·실제 망 장애·전체 수용은 별개다.
+
+U009 임시 SQLite page quota의 native SQLITE_FULL 재시도·한도 해제 복구와 자동 rollback 뒤 원래 오류 보존 수정은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 용량 한도 절, tests/collector-sqlite-capacity.test.ts 및 server/store.ts를 따른다. 실제 디스크 장애·전체 수용은 별개다.
+
+U002/U009 지원 Hook3조합의 native SQLite writer 잠금 중 큐 바이트/ack/최초 근거 보존과 재전달·재시작·선택 인계는 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 Hook 저장 회복 절 및 tests/collector-hook-storage.test.ts를 따른다. 실제 등록·알림·전체 수용은 별개다.
+
+U009 수동 보드의 revision 검사/저장 사이 peer 변경 유실 방지와 기존409·캐시 불변은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 원자 저장 절, tests/board-write-interleaving.test.ts 및 server/board.ts·store.ts를 따른다. 협조적 교차 실행 표본이며 실제 병렬 부하·전체 수용은 별개다.
+
+U009 디렉터리 native 페이지 한도/rollback·손상 revision 거절과 기존 수동 노트의 저장 실패/수정/논리 삭제·검색/선택 불변은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 디렉터리 회복 절, tests/directory-storage-recovery.test.ts 및 server/directory.ts를 따른다. 실제 장애·문서 공개·전체 수용은 별개다.
+
+U009 수동 노트 저장 완료 뒤 응답 reset/부분 유실·명시적 재조회 회복 검증은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 HTTP 응답 유실 절과 tests/directory-response-recovery.test.ts를 따른다.
+
+U009 수동 노트 writer 잠금·동료 commit/rollback 뒤 HTTP 수정/논리 삭제 회복 검증은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 writer 잠금 절과 tests/directory-contention-recovery.test.ts를 따른다.
+
+U009/U026 수동 선행 완료/되돌림 commit 뒤 응답 reset/부분 유실과 명시적 snapshot 재조회 회복은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 수동 선행 응답 유실 절과 tests/board-response-recovery.test.ts를 따른다.
+
+U009/U013/U026 검토 전달 저장 직전 동료의 수동 산출물 ID/버전 변경·제거와 오래된 이력 거절은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 수동 검토 표기 경쟁 절과 tests/review-version-race.test.ts를 따른다.
+
+U009/U026 개별 수동 카드·검토 revision의 누락/손상/증분 초과 거절과 원본 보존은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 개별 기록 revision 절과 server/board.ts·tests/board-record-revisions.test.ts를 따른다.
+
+U009/U023 수동 인계 이력의 문자열 연결·미확인 누락 수 정규화·안전 합산 초과 방지는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 누락 수 무결성 절과 server/board.ts·tests/board-history-omission.test.ts를 따른다.
+
+- 수동 인계 보관 수의 유효 숫자·미확인 표시 경계: [우선순위 릴리스 범위](docs/design/PRIORITY_RELEASE.md#u023-수동-인계-보관-수-표시-경계).
+
+- Hook commit 뒤 큐 확인 전 합성 실패와 재시도·재시작 6조합: [제한 회복 시험](docs/design/PRIORITY_RELEASE.md#u002u009-hook-commit-뒤-큐-확인-전-실패의-제한-회복-시험).
+
+- 모호한 수동 보드 ID로 인한 교체·삭제 방지: [U009/U026 원본 보존](docs/design/PRIORITY_RELEASE.md#u009u026-모호한-수동-보드-id의-원본-보존).
+
+- 직원·노트·세션 연결의 중복 식별자 변경 거절과 원본 보존: [U009/U019 범위](docs/design/PRIORITY_RELEASE.md#u009u019-직원노트-저장소-식별자-원본-보존).
+
+- 기존 수동 검토 연결의 프로젝트·산출물 표기 자동 대체 방지: [U009/U013/U026 근거 보존](docs/design/PRIORITY_RELEASE.md#u009u013u026-기존-수동-검토-근거의-자동-대체-방지).
+
+- 중복·손상 직원 연결의 첫 프로필 선택과 stale 표시 방지: [U009 읽기 근거](docs/design/PRIORITY_RELEASE.md#u009-수동-프로필-읽기-근거의-모호성-차단).
+
+- 노트 검색·선택 확인의 중복 식별자/손상 버전 차단: [U009/U019 검색 근거 보호](docs/design/PRIORITY_RELEASE.md#u009u019-노트-검색선택-근거-식별자-보호).
+
+- 손상된 직원·노트 수신 자료의 관리 화면 중단 방지와 초안/검색 범위 보존: [U009 표시 보호](docs/design/PRIORITY_RELEASE.md#u009-직원노트-수신-자료의-렌더링-보호).
+
+U009 수동 직원·노트 응답의 표시 안전성 확인·불확실 저장 보존은 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 수신 응답 절과 `src/directory-state.ts`·`src/use-directory.ts`·`tests/directory-receipt.test.ts`를 따른다.
+
+U009 저장 응답의 generation/revision 대응과 기존 연결 no-op 호환은 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 응답 버전 절, `src/directory-state.ts`·`src/use-directory.ts`·`tests/directory-version-receipt.test.ts`를 따른다.
+
+U009/U023 History 수신 페이지의 숫자·부분성 합산 경계는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 coverage 절, `src/history-page.ts`·`src/use-history-handoff.ts`·`tests/history-coverage-receipt.test.ts`를 따른다.
+
+U009 History 수신 표시 형태·헤더/근거 식별자 검사와 손상 응답 보존은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 표시 수신 경계 절, `src/history-page.ts`·`tests/history-display-receipt.test.ts`를 따른다.
+
+U010/U021 인계 v2 JSON의 명시적 출력 필드와 추가 필드 제외는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 인계 출력 allowlist 절, `shared/history.ts`·`tests/handoff-export-allowlist.test.ts`를 따른다.
+
+U009 새 카드 초안의 응답 유실 뒤 중복 재시도 방지는 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 새 카드 재시도 절, `src/TaskBoard.tsx`·`scripts/board-create-retry-fixture.ts`·`scripts/verify-board-create-retry.js`를 따른다.
+
+U009 보드 저장 응답의 revision 대응과 초안 보존은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 수동 보드 저장 응답 절 및 src/board-api.ts · tests/board-receipt.test.ts · scripts/verify-board-receipt.js를 참조한다.
+
+U009 검토 연결 생성의 응답 유실 뒤 재시도·새 초안 정책은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 검토 연결 생성 절 및 src/TaskBoard.tsx · scripts/board-link-retry-fixture.ts · scripts/verify-link-create-retry.js를 참조한다.
+
+U009 별도 소유 writer 두 프로세스의 보드 CAS·명시적 재시도 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 소유 두 프로세스 절 및 tests/board-multiprocess.test.ts · tests/fixtures/board-writer.worker.ts를 참조한다.
+
+U009 노트 생성/수정 commit 경계의 소유 자식 종료·재개 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 노트 writer 소유 자식 절 및 tests/directory-owned-recovery.test.ts · tests/fixtures/directory-owned-worker.ts를 참조한다.
+
+U020 Codex 호출 ID의 비문자열 문자열화·충돌 방지는 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 Codex 호출 ID 절 및 server/normalize.ts · tests/codex-tool-identity.test.ts를 참조한다.
+
+U020 상속 이름 도구 ID의 자체 key 저장·대응과 잘못된 activity 방지는 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 pending 도구 ID 절 및 server/normalize.ts · server/collector.ts · tests/tool-own-keys.test.ts를 참조한다.
+
+U020 native item의 정확한 status/exit_code 결과와 미확인 구분은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 native item 결과 절 및 server/normalize.ts · tests/item-outcome-evidence.test.ts를 참조한다.
+
+U009 독립 노트 writer 프로세스의 같은 revision 경쟁·명시적 재시도와 제한은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 해당 절을 따른다.
+
+U002/U009 Hook commit 후 큐 ACK 전 시험 소유 collector 종료·재시작 검증과 제한은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 해당 절을 따른다.
+
+U009/U020/U023 History의 손상·누락 historical 플래그 제외와 원본 보존·페이지 검증은 [History·인계 계약](docs/design/HISTORY_HANDOFF.md)의 저장 출처 플래그 절을 따른다.
+
+U009/U023 손상된 저장 사건 시각의 행 단위 제외·구형 바이트 보존·페이지 수신 회귀는 [History·인계 계약](docs/design/HISTORY_HANDOFF.md)의 사건 시각 형태 절을 따른다.
+
+U009/U015/U026 수동 담당 카드의 정체성·revision·단계 투영과 관측 상태 불변은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 유일한 담당 근거 절을 따른다.
+
+U009 보드 저장 성공 응답의 중첩 표시 형태·초안 보존·PC/모바일 합성 응답 검증은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 보드 저장 응답 절을 따른다.
+
+U020 Codex 비객체 인자의 호출 누락 방지·명시 호출 보존과 합성 수집기 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 인자 컨테이너 절을 따른다.
+
+U020 native parsed_cmd 손상 목록의 명령 대체·호출/결과 보존과 합성 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 native parsed_cmd 절을 따른다.
+
+U002/U009 Hook 수신 시각의 문자열 타입·기존 거절 정책·합성 재시작/인계 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 수신 시각 절을 따른다.
+
+U009 Hook 큐의 파일 I/O 오류 보존·Windows 시험 소유 공유 잠금·JSONL 지속/재시작 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 파일 읽기 오류 절을 따른다.
+
+U009 실제 Windows Hook ACK 삭제 거절의 commit/재개/중복 불변 시험은 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 ACK 삭제 거절 절을 따른다.
+
+U009 같은 Hook packet을 읽은 독립 두 수신기의 저장·ACK 경쟁과 재개 근거는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 두 수신기 경쟁 절을 따른다.

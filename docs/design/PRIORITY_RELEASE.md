@@ -44,3 +44,372 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 실행 enabled/meetingsEnabled와 Hooks, 브라우저 알림, GitHub 주기 조회는 기존 opt-in 계약을 유지한다. 배포만으로 새 모델 실행·회의·메시지·Hooks 설치를 자동 시작하지 않는다. 실행은 유효한 별도 worktree 설정과 사용자 시작 전 확인이 필요하다. 사용자 요청은 배포 승인이지 무제한 실행·쓰기 권한 확대가 아니다.
 
 운영 갱신 결과는 로컬 `output/release-20261029/deployment-proof.json` 및 이슈 #149의 완료 기록에 실제 확인 후 남긴다. 이 문서의 배포 절차 자체를 운영 성공 근거로 사용하지 않는다. 개발 채팅의 적용 모델별 한도 식별이 불명확해 한도 재개 heartbeat는 등록하지 않았으며 실제 한도 중단 오류는 관측하지 않았다.
+
+## U009 고정 seed 회복 시험의 독립 범위 (2026-11-02)
+
+이 절은 위 2026-10-29 통합·운영 기록과 별개의 제한된 시험 설명이다. 최신 main에서 `tests/p0-seeded-recovery.test.ts`만 독립 반입하며, 미병합 PR #167의 baseline runner·출처 inventory·기존 회복 fixture는 포함하지 않는다. #167 및 U008/U009/U011 전체 수용 gate를 해제하거나 운영 반영을 허용하지 않는다.
+
+고정 seed16개와 저장 전 실패/저장 후 응답 유실 두 합성 모드의32개 조합, 계획 결정성과 비가환 턴 전이의 보조 시험2개를 사용한다. 시험 전용 공통 입력 adapter가 실제 JsonlTailer·Store·reduce·HistoryReader·인계·AttentionLedger를 연결한다. 실제 공급자 파싱/Hook 등록 검증은 아니다. 세션 내부의 인과 골격은 보존하고 교차 세션 배치·중복·metadata 배치만 seed로 바꾼다. 모든 사건이 교환 가능하다고 가정하지 않는다.
+
+독립 기대 원장은 실제 poll 전에 계획된 바이트 길이·첫 key·실패 위치로 저장 결과와 최초 수신 시각/복원 표식을 예측하며 Store에서 정답을 읽지 않는다. UTF-8 내부와 마지막 개행을 나누고 불완전 기록 중2회·완료 후1회 SQLite/tailer를 재개한다. 순번·출처·늦은 다른 턴 결과의 권위 불변, History 순서·인계의 민감값 제외, 수동 보드·과거 주의 원장/확인 보존을 비교한다. 실제 저장된 합성 private detail이 인계에 나오지 않는지도 확인한다.
+
+전용 직렬 실행: `node --import tsx --test --test-concurrency=1 tests/p0-seeded-recovery.test.ts`. 단일 재현: `node --import tsx --test --test-concurrency=1 --test-name-pattern="recovery 42 before-commit$" tests/p0-seeded-recovery.test.ts`. 기존 `yarn test`의 파일 glob에도 포함되지만 이 무거운 시험과 빌드/다른 회복 시험을 동시에 실행하지 않는다. 각 실행의 OS 임시 폴더에 seed·계획·작업열·성공/실패 기록·DB·JSONL을 보존하며 자동 삭제·프로세스 종료는 하지 않는다.
+
+실제 저장장애/disk-full·전원/망 장애·공급자 cancellation RPC·전체 이력/모든 실패 조합·10/30명·8/24시간·실기기·IME/NVDA·승인 golden은 이 시험의 성공으로 완료되지 않는다. 고정32개 합성 조합이며 무제한 속성 검사나 현재 업무 완료 인증이 아니다. 동일 에이전트의 별도 검토와 외부 독립 승인·정식 GitHub 승인 리뷰, 로컬 통과와 CI 실행도 구분한다.
+
+## U009 임시 SQLite 실제 writer 경합 검증
+
+`tests/collector-sqlite-contention.test.ts`는 합성 오류 throw 대신 두 번째 native DatabaseSync 연결이 시험 DB에서 `BEGIN IMMEDIATE`를 유지하도록 한다. Codex/Claude 형식의 합성 파일과 실제 Collector/Store를 사용하며 운영 DB·서버·사용자 기록을 읽거나 잠그지 않는다. Work catalog는 빈 시험 공급으로 교체하고 codex/claude/inbox 경로도 시험 전용 임시 폴더로 지정한다.
+
+공급자2 × 잠금 해제 뒤 같은 수집기 재시도/controlled DB·수집기 재개2의4개 조합이다. 제품 기본 busy timeout을 바꾸지 않고 읽어 확인하며, 각각 실제 SQLITE_BUSY를 RECORD_FAILURE_LIMIT+1회(현재6회) 관측한다. append wrapper는 실제 저장 호출을 그대로 전달하고 오류 코드만 관찰하며 예외를 주입하지 않는다. 잠금 중 사건4건·원래 세션/도구·수동 보드·History·마지막 성공 시각이 보존되고 parse 오류나 결과/반환 승격이 없으며 같은 byte offset에서 기다리는지 확인한다. 같은 위치의 재시도 로그는 한 번만 발생해야 한다. WAL의 기존 내구 자료 조회가 잠금 중에도 유지되는 것도 확인한다.
+
+시험 소유 연결의 ROLLBACK으로 잠금을 해제한 뒤 미저장 결과와 반환이 각1회 저장되어6건이 되고 첫 수신 출처와 control 세션이 유지되어야 한다. 같은 수집기의 새 기록과 재시작 시 복원 기록의 구분, History/인계의 명시적 실패·반환 의미, 과거 주의 replay 억제·canary 제외도 비교한다. 도구 실패는 합성 공급자 결과의 명시적 신호이며 DB 잠금을 업무 실패로 승격하지 않는다.
+
+재현: `node --import tsx --test --test-concurrency=1 tests/collector-sqlite-contention.test.ts`. 실제 timeout 대기 때문에 이 파일·다른 회복 시험·빌드는 순차 실행한다. 성공/실패 DB·입력·작업열을 보존하고 자동 삭제하지 않으며 시험 소유 연결/수집기만 종료한다. 제품 코드·schema/API·설정·보안 권한은 변경하지 않는다. 실제 SQLite writer 경합이며 실제 disk-full/저장장치/전원/운영 망 장애·물리 삭제·다중 프로세스/머신 부하·8/24시간·실기기 및 전체 U009 수용을 증명하지 않는다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인이 아니다.
+
+
+## U009 시험 소유 자식 프로세스 종료·복구의 main 독립 검증
+
+`tests/owned-process-recovery.test.ts`와 전용 `tests/fixtures/owned-sqlite-worker.ts`는 #167의 선택된 두 시험을 main에 독립 반입한다. runner·전체 inventory·나머지 통합 변경은 포함하지 않으며, 후속 #167 동기화 때 중복 시험을 조정해야 한다. 전체 U008/U009/U011 gate는 유지한다.
+
+직접 생성한 Node 자식의 PID·부모 PID·nonce·임시 root·실행 파일·작업 경로를 IPC로 두 번 확인한 뒤 해당 ChildProcess만 SIGKILL한다. committed 상태와 실제 열린 SQLite transaction 상태를 각각 검사한다. 복구 전에 DB/WAL/SHM을 덮어쓰지 않는 crash-copy에 보존하고 바이트 동일성과 SHA-256을 기록한다. 재개 후 integrity_check, 미커밋 rollback, 이미 보관된 Hook 중복 억제, 부분 UTF-8 결과 완성, History/인계 canary 제외와 과거 알림 억제를 확인한다. 실패 자료도 삭제하지 않는다. 확인되지 않은 자식은 강제 종료하지 않고 IPC 단절 시 자가 종료하도록 한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/owned-process-recovery.test.ts`. 다른 무거운 시험·빌드와 순차 실행한다. 시험이 생성한 임시 파일과 자식만 사용하며 운영 DB·기존 프로세스·실제 공급자를 사용하지 않는다. Windows에서의 선택된 자식 강제 종료 시험이며 OS/전원/디스크/망 장애·다중 프로세스 부하·전체 이력/순서·8/24시간·실기기·승인 golden 수용을 증명하지 않는다. 같은 에이전트의 별도 코드 검토이며 외부 독립 승인이나 CI 통과를 뜻하지 않는다.
+
+
+## U009 선택 소스 축소·같은 크기 재작성 회복
+
+`tests/collector-source-rewrite.test.ts`는 Codex/Claude 형식 합성 로그 각각의 축소 후 중복 catch-up 및 같은 inode·birthtime·256바이트 head·전체 크기를 유지한 재작성을 검사한다. 기존 tailer 단위/일부 Codex 축소 시험을 대체하지 않고 Collector→Store→History/인계와 주의 원장의 연결을 검증한다. 실제 공급자 로그 교체 정책을 보증하지 않는다.
+
+시험 소유 임시 로그만 재작성하고 원래 바이트는 original.jsonl로 별도 보존한다. 축소 뒤 남은 명시적 턴 시작은 active로 유지되지만 제거된 도구는 남지 않아야 한다. 재작성 시 새 도구만 투영하되 옛 도구 관측 근거는 보관한다. 기존 key의 seq·최초 관측/과거 표식, 다른 프로젝트 세션·수동 보드·고정 인계 사본은 보존한다. SQLite seq의 연속성을 행수로 오인하지 않는다. 부분 UTF-8 도구 결과 중 재시작 후 완성·한 번 보관·failed 의미와 active 유지·History/인계 canary 제외·과거 알림 억제를 확인한다. 반복 poll/최종 재시작은 추가 근거를 만들지 않아야 한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-source-rewrite.test.ts`. 임시 성공/실패 DB·로그·원본·단계 기록은 삭제하지 않는다. product/schema/API·운영 파일·실제 공급자·외부 모델 호출은 변경/사용하지 않는다. 파일이 교체된 모든 경우·실제 rotation/rename·OS/저장장치/망 장애·동시 공격·전체 이력/순서·10/30명·8/24시간·실기기·IME/NVDA·승인 golden 및 전체 U009/U011 수용은 별개로 미평가다. 검토는 동일 에이전트의 별도 검토이며 CI/외부 독립 승인이 아니다.
+
+
+## U009/U010 격리 HTTP/SSE 재접속과 저장 근거 연결
+
+`tests/collector-http-reconnect.test.ts`는 실제 Collector·임시 SQLite·HistoryReader·로컬 request handler·읽기 전용 gateway를 연결해 Codex/Claude 형식 합성 로그 × identity/gzip/Brotli 6조합을 검사한다. 기존 HTTP/gateway 단위 시험을 보완하며 운영 서버나 사용자 로그·설정·외부 인증·실제 공급자를 사용하지 않는다. 각 서버는 시험 프로세스가 생성한 127.0.0.1 임의 포트이며 모든 스트림·서버·Collector·DB 정리 결과를 cleanup.json에 기록하고 임시 입력/DB/결과는 보존한다.
+
+클라이언트 분리 중 실패·반환 근거를 수집하고, gateway upstream에 명시적으로 503을 주입해 연결 종료와 원문 오류 비노출을 확인한다. 이 상태에서도 수집한 새 명시적 턴 시작을 저장한 뒤 Collector/Store만 controlled reopen한다. 로컬 SSE의 after 커서 근거 재전송과 원격의 전체 snapshot 재접속은 서로 다른 계약이다. 최신 투영·최초 수신/복원 표식·과거 실패 근거·수동 카드·다른 프로젝트 세션, JSON/SSE·프로젝트 격리 History/인계 canary 제외 및 초기 주의 원장 알림 억제를 확인한다. 반환은 전체 업무 완료를 뜻하지 않으며 새 활동은 명시적 사건에만 따른다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-http-reconnect.test.ts`. 503은 합성 오류 주입이며 실제 네트워크/OS/저장장치 장애나 실제 공급자 재연결이 아니다. 인증·TLS/ngrok·느린/악성 클라이언트·전체 이력/순서·물리 삭제·부하·10/30명·8/24시간·실기기/IME/NVDA·승인 golden·전체 U009/U010/U011 수용은 별개로 미평가다. 제품 코드·API·schema·보안 설정은 변경하지 않는다. 검토는 동일 에이전트가 별도로 수행하며 외부 독립 승인·CI 통과로 표현하지 않는다.
+
+
+## U009 임시 SQLite 페이지 한도와 원래 저장 오류 보존
+
+`tests/collector-sqlite-capacity.test.ts`는 Codex/Claude 합성 로그 × 같은 연결/controlled reopen 4조합에서 시험 소유 DB의 max_page_count만 제한해 native SQLITE_FULL(13)을 발생시킨다. 실제 디스크를 채우지 않으며 호스트/운영 저장소·권한·보안 설정은 변경하지 않는다. 제한/해제 후 논리 DB 상한은 2MiB 미만, DB/WAL/SHM 관측 합계는 8MiB 미만으로 검사하며 입력 건수·filler 반복도 고정 상한이다. fixture 전용 table과 trigger는 제품 schema 변경이 아니다.
+
+첫 시험은 원래 오류가 errcode1의 활성 transaction 없음 오류로 가려지는 결함을 재현했다. SQLite가 FULL에서 transaction을 자동 취소한 뒤 Store.append가 다시 ROLLBACK한 것이 원인이다. 제품 수정은 `db.isTransaction`일 때만 rollback하는 한 곳이다. README의 기존 Node24 이상 요구 및 해당 native API 범위에 맞으며 런타임/의존성을 추가하지 않는다. 별도 native 제약 trigger 시험은 event insert 후 projection save 거절 시 활성 transaction이 실제 rollback되고 다음 append가 가능한지 확인한다.
+
+한도 오류는 불량 행으로 건너뛰지 않고 RECORD_FAILURE_LIMIT를 넘는 6회 재시도해야 한다. 원래 근거·마지막 성공·투영·다른 프로젝트 세션·수동 보드·parse 오류 분류를 보존한다. 한도 해제 후 전체74건/도구 결과24건/대상 History49건, 원래 수신/복원 표식·실패/성공 의미·canary 제외·초기 주의 알림 억제를 검사한다. 마지막 도구 성공은 턴 반환/업무 완료가 아니다. 초기 실패 DB와 성공 DB·원본 로그·단계 기록은 모두 보존한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-sqlite-capacity.test.ts`. native SQLite의 인위적인 페이지 한도이며 실제 disk-full/저장장치/전원/망 장애·전체 이력/오류/취소/삭제 조합·10/30명·8/24시간·실기기·IME/NVDA·승인 golden 및 전체 U009 수용은 증명하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 승인·CI 통과가 아니다.
+
+
+## U002/U009 Hook 큐의 native 저장 잠금 회복
+
+`tests/collector-hook-storage.test.ts`는 지원되는 Claude PermissionRequest/SessionEnd 및 Codex SessionEnd 세 조합을 실제 Collector·임시 SQLite·HookInbox→History/선택 인계로 연결한다. 실제 공급자나 Hook 설치·등록·사용자 설정을 사용하지 않는다. 두 번째 시험 소유 DatabaseSync 연결이 writer 잠금을 보유하며 제품 기본 busy timeout1000ms를 그대로 사용해6회 native SQLITE_BUSY(5)를 관측한다. throw로 대체한 저장 오류가 아니다.
+
+실패 중 큐 파일 바이트·pending1/accepted0/rejected0·기존 근거/실행 투영·수동 보드·parse0을 보존해야 한다. 로컬 JSONL은 watching이고 Hook 건강도는 error인 독립 계약을 확인한다. 잠금 해제 후 정상 ack만 큐를 소비하며 원래 큐 바이트는 queued-original.json으로 별도 보존한다. 같은 패킷 재전달·DB/Collector 재시작·재전달 뒤 저장 key/최초 수신은1건이어야 한다. accepted는 처리 횟수이며 고유 근거 수가 아니다. Hook은 승인·실행·업무 완료나 phase 변경 근거가 아니다.
+
+기존 프로젝트/세션 History3건 중 Hook1건을 명시 선택해 인계하며 새 서버 source 필터를 추가하지 않는다. 과거 packet의 historical 표식·다른 프로젝트 격리·민감 canary 제외·초기/복원 주의 알림 억제를 확인한다. packet 복사본·실패/성공 DB·단계 기록은 보존하고 시험 소유 locker/Collector/Store만 종료한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-hook-storage.test.ts`. 세 번의 기본 timeout 반복 때문에 다른 무거운 검증과 순차 실행한다. 실제 SQLite writer 잠금과 합성 Hook이며 실제 공급자/Hook 등록·OS 알림/승인·queue batch/TTL/공격 전체 조합·망/디스크/전원 장애·10/30명·8/24시간·실기기/IME/NVDA 및 전체 U002/U009/U010 수용을 증명하지 않는다. 제품 코드·API·schema·보안/운영 설정 변경은 없다. 별도 검토는 같은 에이전트가 수행하며 외부 승인·CI 통과가 아니다.
+
+
+## U009 수동 보드 revision의 원자적 저장
+
+`tests/board-write-interleaving.test.ts`는 같은 임시 DB의 두 Store 연결과 소유 loopback HTTP를 사용해 revision 검사 후 peer 저장을 결정적으로 개입시킨다. 기존 행·최초 생성·검사 뒤 행 삭제 세 경우에서 늦은 저장이 먼저 반영된 내용을 덮거나 삭제 행을 되살리고200을 반환하는 결함을 재현했다. 실제 DB 연결/HTTP를 쓰지만 동시 OS 스레드/프로세스 부하 시험은 아니며 save 호출 직전의 협조적 스케줄링이다.
+
+수정은 Store.saveBoard의 선택적 expectedRevision을 이용한 단일 조건부 INSERT/UPDATE와 Board 경계의 기존409 변환이다. 저장된 JSON revision이 검사 시점과 같을 때만 기록하며, 누락 행은 expected0인 최초 생성만 허용한다. 안전한 정수/1회 증분도 확인한다. 거절 후 캐시를 무효화하고 peer 내용을 GET에 표시한다. 수동 API의 기존 요청/상태/권한·외부 endpoint·DB schema는 바꾸지 않으며 내부 초기화용 무조건 저장 경로는 유지한다. 유일한 제품 수동 편집 경로는 기대 revision을 전달한다.
+
+충돌 요청은 알림 callback을 호출하지 않는다. 같은 stale 요청의 재전송은409이고 새 조회를 바탕으로 사용자가 명시적으로 다시 저장할 때만 합치지 않은 자기 변경을 저장한다. 자동 재시도/병합·실행·세션/관측 변경은 없다. native BUSY/제약 오류를 revision 충돌로 바꾸지 않고 기존 오류/캐시/다음 저장 회복을 검증한다. 행 삭제 fixture는 시험 DB의 native SQL만 사용하며 Store를 우회한 같은 연결 캐시를 진실로 간주하지 않는다. 초기 유실 재현 DB·trace·성공 DB는 보존하고 소유 서버/연결만 종료한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-write-interleaving.test.ts`. raw SQL/초기화 경로로 강제 덮어쓰는 writer·revision ABA/reset·모든 오류·자동 복구/과거 유실 복원·실제 장애·다중 프로세스 부하·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U026 수용은 별개다. 이 변경은 수동 보드의 기록 정합성이며 실제 작업/검증 완료를 인증하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 승인·CI 통과가 아니다.
+
+같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
+
+
+## U009 디렉터리 transaction 오류·수동 노트 검색 정합성
+
+`tests/directory-storage-recovery.test.ts`는 임시 SQLite의 제한된 페이지 한도로 노트 생성/수정의 native SQLITE_FULL을 재현한다. transaction이 자동 취소된 뒤 중복 ROLLBACK이 원래 오류13을 오류1로 가리던 경로를 활성 transaction 검사로 수정한다. 누락·null·음수·문자열·소수·안전 범위 초과·다음 증분이 불안전한 최대 revision도 원본을 덮지 않도록 기존409로 거절한다. generation과 revision을 자동 초기화/복구하지 않는다. 제품 수정은 server/directory.ts의 검사/정리 경로이며 외부 endpoint·schema·권한·의존성을 추가하지 않는다.
+
+두 native Store 연결로 실패 때 원래 Directory JSON 바이트·generation/revision·다른 프로젝트 노트·보드·관측 세션/seq·기존 검색/선택 근거·알림 callback0을 확인한다. 한도 해제·controlled reopen 후 저장은1회 반영되고 오래된 선택은 거절된다. 논리 삭제와 재시작 뒤 같은 한글 검색어가 사라짐을 기존 searchMemory 계약에서 확인한다. 문서 검색의 공개/API/UI 결정이나 물리 파일 삭제·캐시 정책 전체 수용은 별도다. 내부 반환값의 undefined 선택 필드는 JSON 형태로 정규화해 재조회 결과와 비교한다.
+
+별도 native 제약 실패와 COMMIT 직전 합성 예외는 활성 transaction rollback·원래 오류·캐시/노트·다음 저장 회복을 확인한다. COMMIT 예외는 실제 I/O 장애가 아니다. 논리 DB 제한/해제는2MiB 미만, 관측 DB/WAL/SHM은8MiB 미만이며 filler 반복과 입력 크기도 제한한다. 실제 디스크를 채우지 않는다. 초기 실패/성공 DB·원본 상태·단계 기록을 보존하고 시험 소유 연결만 닫는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/directory-storage-recovery.test.ts`. native 한도 생성/수정2개·활성 rollback2개·손상 revision7경계 묶음1개로 총5개 시험이다. 실제 디스크/전원/망 장애·모든 동시성/오류/삭제 조합·실제 노트 검색 품질·사용자 자료 복구·8/24시간·실기기/IME/NVDA·전체 U009/U019 수용은 미완료다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인·CI 통과로 표현하지 않는다.
+
+
+## U009 수동 노트 저장 완료 뒤 HTTP 응답 유실
+
+`tests/directory-response-recovery.test.ts`는 실제 `createDirectoryEditor`·임시 SQLite·HTTP handler를 사용한다. 노트 생성/수정 × 응답 reset/부분 본문4개 조합에서 commit 이후 시험 소유 응답만 끊는다. 200 헤더만 받은 부분 응답은 성공으로 취급하지 않고 HTTP complete=false와 불완전 JSON을 확인한다. 외부 망 장애나 실제 OS 종료 시험이 아닌 합성 transport 주입이다.
+
+독립 Store 연결과 raw 저장 바이트·generation/revision·callback을 비교해 유실된 응답에도 저장1회가 남음을 확인한다. 같은 예전 revision을 명시적으로 재전송하면 controlled reopen 전후 모두 기존409이며 추가 저장/알림이 없다. 이후 명시적 GET으로 저장된 ID를 확인하고 그 ID에 새 revision으로 수정할 때만 다음1회 저장한다. 새 revision의 ID 없는 생성 요청까지 서버가 의미적으로 중복 제거한다는 주장이 아니다.
+
+기존 한글 노트 검색/선택의 무효화와 다른 프로젝트 노트·보드·관측 세션/seq·HTTP 요청 수·소유 서버/DB 정리를 검사한다. 원본 상태·응답 조각·실패/성공 DB·cleanup 기록을 임시 고유 폴더에 보존한다. 새 API·DB schema·제품 로직·UI·권한·의존성은 변경하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/directory-response-recovery.test.ts`. 실제 외부 망/인증·전원/디스크 장애·모든 응답 유실 구간·전체 동시성·8/24시간·실기기/IME/NVDA 및 전체 U009 수용은 미완료다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. 이전 #228의 PC/모바일 합성 브라우저 표본은 생성/수정·409·native SQLite 페이지 한도500·초안/검색 보존·명시 재시도를 검증했으며 실제 기기 수용이 아니다.
+
+
+## U009 수동 노트 writer 잠금과 동료 commit/rollback 회복
+
+`tests/directory-contention-recovery.test.ts`는 노트 수정/논리 삭제 × 별도 SQLite 연결의 commit/rollback4개 조합을 실제 editor·HTTP handler로 검사한다. 합성 peer는 같은 임시 DB에서 BEGIN IMMEDIATE와 유효한 다음 revision의 Directory 저장을 진행하고 잠금을 유지한다. 제품 기본 busy_timeout1000ms를 바꾸지 않는다. 실제 peer UI/API 동시 부하·다중 프로세스 성능 시험은 아니다.
+
+잠금 중 두 번의 명시적 POST는 native SQLITE_BUSY5와 HTTP500이며 primary transaction은 없고 원본 JSON·기존 노트 검색/선택·callback0·보드·관측 세션/seq를 보존한다. GET은 uncommitted peer 변경을 보여주지 않는다. HTTP 오류 본문은 DB 경로/원래 잠금 오류를 노출하지 않는다. peer commit 뒤에는 최신 목록과 동료 변경을 보존하고 예전 revision의 POST는409로 거절한다. peer rollback 뒤에는 원래 revision·원문과 선택 근거가 유지된다. 현재 버전 GET 후 명시적 요청만1회 반영하며 수정/삭제가 검색·선택에 반영되고 별도 Store reopen에서도 확인된다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/directory-contention-recovery.test.ts`. 임시 고유 DB·초기 상태·peer uncommitted 사본·단계/오류·cleanup을 보존하고 소유 서버/연결만 정리한다. 제품·API·schema·권한·외부 연결·자동 재전송은 추가하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. backend 회복 시험이며 새 UI/브라우저 수용은 아니다. 실제 OS/전원/디스크/망 장애·모든 동시성/CRUD/캐시/보관·8/24시간·실기기/IME/NVDA·전체 U009/U023 수용은 미완료다.
+
+
+## U009/U026 수동 선행 완료·되돌림 저장 뒤 응답 유실
+
+`tests/board-response-recovery.test.ts`는 실제 Board editor·임시 SQLite·HTTP handler로 수동 선행 카드 완료/되돌림 × 응답 reset/부분 본문4개 조합을 검사한다. 저장 commit 뒤 시험 소유 응답만 끊으며 200 헤더를 받더라도 complete=false·불완전 JSON을 성공으로 처리하지 않는다. 외부 망·전원 장애나 UI 수용 시험이 아니다.
+
+보드7→8·카드1→2·callback1의 독립 기대값과 별도 Store/raw JSON을 확인한다. 같은 옛 revision의 명시적 재전송은 controlled Store reopen 전후409이며 중복 저장하지 않는다. 명시적 snapshot GET으로 현재 수동 상태를 확인한 뒤 반대 수동 상태를 지정할 때만 보드9·카드3·callback2로 바뀐다. 원래 선행 조회/상세가 받은 보드 revision에 맞춰 완료/미완료로 바뀌지만 후속 카드는 계속 예정이며 실제 실행 허가나 작업/검증 완료를 인증하지 않는다.
+
+다른 프로젝트 카드·후속 카드·Directory·관측 원장/seq·세션 phase/activeTools/outcome을 보존한다. 자동 시작·이벤트·알림 재발송을 추가하지 않는다. 시험은 이벤트 원장 불변과 board callback 수를 확인하며 실제 OS 알림 수용을 주장하지 않는다. 초기 사본·응답 조각·성공/실패 DB·cleanup을 고유 임시 폴더에 보존하고 소유 서버/연결만 정리한다. 제품·DTO·API·DB schema·권한·의존성은 변경하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-response-recovery.test.ts`. 실제 망/인증·디스크/전원 장애·모든 유실 구간/병렬 부하·보드 generation reset/ABA·실제 기기/IME/NVDA/OS 알림·8/24시간·전체 U009/U026 수용은 미완료다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+## U009/U013/U026 수동 검토 저장과 산출물 표기 경쟁
+
+`tests/review-version-race.test.ts`는 실제 두 SQLite Store·Board editor·HTTP 경로에서 검토 전달의 의미 검사가 끝난 뒤 SQL 조건부 저장 직전에 동료가 산출물 버전/ID를 변경하거나 표기를 제거하는3개 조합을 검사한다. 동료는 실제 editor로 commit하며 보드7→8·카드1→2가 된다. 결정적 교차 실행이며 실제 병렬 부하·외부 검토·파일/Git 진위 검증은 아니다.
+
+패한 전달 POST는409·callback0이고 동료 변경과 원래 준비 이력1개를 보존한다. 별도 Store/raw JSON·controlled reopen·snapshot 재조회에서 같은 상태를 확인한다. 수동 문자열 대조는 변경에서 다름, 제거에서 산출물 미확인이다. 현재 revision으로 재전송해도 오래된 연결의 전달 및 동일 준비 상태/메모 재저장은400으로 거절되어 no-op이 버전 검사를 우회하지 않는다.
+
+명시적 종료만 원래 artifact ID/version을 보존하며 이력을 준비→종료로 추가한다. 오래된 link 사본은 현 snapshot 대응 미확인이다. 표기가 남아 있으면 명시적 새 연결만 현재 ID/version의 준비로 생성되고, 제거된 경우 새 연결도400으로 거절된다. 다른 프로젝트 카드·Directory·관측 원장/seq·세션을 보존하며 실제 실행·검토 성공으로 승격하지 않는다. 원본·성공/실패 DB·상태·cleanup을 고유 임시 폴더에 보존하고 소유 연결/서버만 정리한다. 제품·UI·DTO·API·schema·권한·의존성은 변경하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/review-version-race.test.ts`. 실제 파일/checkout/commit·외부 검토·모든 협업 상태/경쟁·generation reset/ABA·실제 장애·병렬 부하·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U013/U026 수용은 미완료다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. 브라우저 검증은 별도다.
+
+
+## U009/U026 개별 수동 카드·검토 revision 무결성
+
+전역 보드 revision 검사는 개별 task/collaboration revision의 안전성을 보장하지 않았다. 격리 HTTP 재현에서 누락된 개별 값은 `(previous.revision || 0)+1`로1에 재초기화됐고 마지막 안전 정수의 다음 증분도200으로 저장됐다. `server/board.ts`는 이제 편집 대상 기존 기록에 양의 안전 정수 revision을 요구하고 다음 증분이 불안전하면 원본을 보존하며 기존409로 거절한다. 새 기록은1부터 시작하며 클라이언트가 data 안에 넣은 revision은 계속 사용하지 않는다.
+
+검토 연결의 유효한 동일 상태/메모 no-op은 최대 안전 정수에서도 버전·이력·보드·callback을 바꾸지 않는다. 손상된 기존 값의 no-op은 성공으로 가장하지 않는다. 명시적 삭제와 새 등록은 유지한다. 자동 복구·마이그레이션이나 다른 구형 기록 전체 검사는 추가하지 않는다. 기존 산출물·참가자·상태 전이·전역 CAS·이력 상한 규칙도 유지한다.
+
+`tests/board-record-revisions.test.ts`의4개 시험은 task/link별 누락·null·0·음수·문자열·소수·최대값 증분·안전 범위 초과8경계를 실제 editor·HTTP·두 Store에서 검사한다. 거절 때 raw 보드 JSON·구형 추가 필드·전역/개별 revision·이력·callback0·다른 프로젝트·Directory·관측 원장/seq·세션을 보존한다. 명시 삭제/새 UUID·revision1 등록, 마지막 안전 증분과 최대값 no-op, 새 Store 재열기도 확인한다. 초기 실패 DB·원본·각 경계 사본·성공/실패·cleanup은 보존한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-record-revisions.test.ts`. 편집 대상 revision만 다루는 좁은 수정이며 중복 ID·손상 배열/이력·generation reset/ABA·전체 구형 자료 복구·모든 CRUD/동시성·실제 장애·10/30명·8/24시간·실기기/IME/NVDA·전체 U009/U026 수용은 미완료다. 제품 변경은 board.ts 한 파일이며 API/schema/DTO/권한·외부 호출은 추가하지 않는다. 별도 검토는 동일 에이전트 수행으로 외부 독립 승인·CI 통과가 아니다. 브라우저 검증은 별도다.
+
+
+## U009/U023 수동 인계 이력 누락 수 무결성
+
+기존 보관 계산은 저장된 historyOmitted에 무조건 dropped를 더했다. 문자열은 자르지 않는 저장의 +0에서도 연결됐고, null은 누락 필드처럼 처리되어 이력을 자르며 새 숫자로 정규화됐다. `server/board.ts`는 자르지 않는 제공 메타데이터를 그대로 보존하고, 실제로 잘라야 할 때만 비음수 안전 정수와 합산 범위를 확인한다. 미확인·손상·증분 초과면 raw 보드/이력을 보존하며409로 거절한다.
+
+필드가 없을 때의 기존 revision-history.length 추론은 두 값으로 안전하게 산출 가능한 경우만 유지한다. 자르지 않아도 되는 미확인 값은 복구/초기화하지 않는다. 정상 기존61회/60건에서11개 누락과 최근50건, 명시적 카운터의 정확한 합산 및 MAX_SAFE까지를 유지한다. 실제 trim을 계산할 수 없는 링크는 명시적 삭제 후 새 준비 연결을 만들 수 있다. 자동 복구·새 DTO/API/DB schema/권한은 추가하지 않는다.
+
+`tests/board-history-omission.test.ts`의3개 HTTP/native Store 시험은 무자름 미확인7개, trim 필요 미확인/overflow8개, 정상 카운터/기존 추론5개를 검사한다. unrelated 카드 수정이 미확인 이력을 변환하지 않으며 거절 때 다른 카드·이력 전체·전역/개별 revision·callback0·Directory·관측 원장/seq·세션을 보존한다. 새 Store 재열기·명시 삭제/새 등록, 소유 서버/연결 정리와 초기 실패 DB/원본 보존도 확인한다. 초기 main은2실패/1통과였으며 처음 실패한 문자열/미확인 정규화 외의 모든 경계를 각각 baseline 재현했다고 주장하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-history-omission.test.ts`. 전체 손상 배열/이력·구형 자료 복구·모든 CRUD/동시성·실제 장애·10/30명/8~24시간·실기기/IME/NVDA·전체 U009/U023 수용은 미완료다. 미확인 메타데이터는 보존할 뿐 새로 인증하거나 UI를 추가하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+### U023 수동 인계 보관 수 표시 경계
+
+받은 배열 항목 수와 이전 이력 제외 수를 분리한다. 제외 수는 0을 포함한 안전한 비음수 정수만 표기하며 손상·문자열·합산 범위 초과는 미확인이다. 명시된 손상 값을 revision으로 대체하지 않는다. 제외 수가 없을 때만 읽을 수 있는 배열과 유효한 연결 revision에서 계산하며 출처를 구분한다. 배열 부재는 0건이 아니다. 받은 수동 메타데이터는 전체 이력, 실제 삭제 또는 작업·검토 완료를 인증하지 않는다. 원본과 편집 상태를 변경하지 않으며 실제 기기·보조기술·장시간 수용은 별도다.
+
+
+### U002/U009 Hook commit 뒤 큐 확인 전 실패의 제한 회복 시험
+
+`tests/collector-hook-ack-recovery.test.ts`는 Claude PermissionRequest·SessionEnd와 Codex SessionEnd 세 종류에 대해 실제 임시 SQLite append가 commit된 직후 합성 예외를 주입한다. 큐 바이트가 남은 상태에서 같은 Collector로 재시도하거나 Collector/Store를 닫아 다시 여는 두 방식, 총 6개 조합을 검사한다. 최초 수신 사건의 key·seq·시각·historical과 한 번뿐인 History/인계 근거, 세션 투영·수동 보드·노트 저장소 불변, 과거 주의 사건의 재알림 억제 및 민감값 제외를 대조한다. 처리 수는 재전달 횟수일 수 있으며 새 사건 수가 아니다.
+
+기존 잠금 시험의 저장 전 실패와 달리 commit 뒤 ACK 전 간격을 재현한다. 합성 로그와 주입 예외, 명시적 객체 종료·재생성이며 실제 Hook 등록·프로세스 crash·unlink/파일시스템 장애·전원/디스크 장애·OS 알림·장시간·실기기 또는 전체 U002/U009 수용의 증거가 아니다. 제품 코드는 변경하지 않는다. 임시 DB·큐 원본·성공/실패 기록은 보존한다.
+
+
+### U009/U026 모호한 수동 보드 ID의 원본 보존
+
+저장된 작업·검토 연결 ID의 중복 또는 비문자/빈/누락 ID와 배열 형태 손상은 변경 전에 409로 거절한다. 같은 ID가 서로 다른 프로젝트에 있더라도 첫 항목을 선택하거나 같은 ID 항목을 모두 교체·삭제하지 않는다. 작업과 검토 연결은 별도 ID 공간이므로 두 종류 사이의 같은 ID는 허용한다. 모호한 보드는 관련 없는 카드 편집과 no-op도 거절하며, 원본을 자동 정리하거나 ID를 발급해 복구하지 않는다. 별도의 자료 검토·복구가 필요하다. 정상 빈 보드와 유일한 ID의 기존 저장·삭제 규칙은 유지한다. 이 가드는 전체 보드 스키마 손상을 검증하는 기능이 아니다.
+
+합성 임시 SQLite·loopback HTTP 시험으로 저장/삭제 4종의 같은·다른 프로젝트 중복, 정상 별도 ID 공간과 손상 ID/배열을 검증한다. 최초 헤더 누락 403 시험과 정상 수동 헤더를 적용해 기존 200을 재현한 시험을 구분한다. 실패 DB·원본 사본은 보존한다. 실제 사용자 자료 복구·병렬 부하·전체 손상 조합·실기기·보조기술·장시간 수용은 별도다.
+
+
+### U009/U019 직원·노트 저장소 식별자 원본 보존
+
+직원 ID, 노트 ID, 연결 sessionId를 각각 별도 공간에서 검사하며 중복·누락·빈/비문자 식별자와 목록 형태 손상은 기존 SQLite 변경 트랜잭션 안에서 409로 거절한다. 직원과 노트 사이의 같은 ID 및 이름이 같은 서로 다른 ID는 합치지 않는다. 연결의 sessionId는 기존 정책대로 전역에서 유일해야 하며 다른 프로젝트/제공자의 같은 sessionId도 모호하다. 자동 ID 발급·병합·삭제·복구를 하지 않는다. 모호한 저장소는 관련 없는 변경과 동일 연결 no-op도 거절하므로 별도의 원본 검토·복구가 필요하다. 전체 스키마/참조 무결성 검증기나 기존 읽기 화면의 모호성 해결은 아니다.
+
+기존 코드의 직원·노트 편집/삭제 및 연결/해제 6종 HTTP200을 합성 임시 DB에서 재현했다. 수정 후 같은·다른 프로젝트/제공자 중복, 정상 별도 ID 공간/같은 이름·편집·삭제와 10개 손상 목록/ID 조합에서 원본·검색 결과·보드·관측 및 트랜잭션 종료를 검사한다. 실제 사용자 자료 복구·전체 손상 조합·병렬 부하·실기기·IME/NVDA·장시간 및 전체 U009/U019 수용은 별도다. 실패 DB·사본은 보존한다.
+
+
+### U009/U013/U026 기존 수동 검토 근거의 자동 대체 방지
+
+기존 검토 연결의 프로젝트가 대상 작업과 다르거나 프로젝트·산출물 ID·버전이 누락/빈/비문자이면 저장 전에 고정 메시지 409로 거절한다. 잘못된 프로젝트를 작업의 프로젝트로 옮기거나 빈 과거 산출물 표기를 현재 산출물로 채우지 않는다. 원본과 수동 이력은 유지하며 no-op·종료도 모호한 근거를 성공 처리하지 않는다. 정상 프로젝트와 비어 있지 않은 문자열 근거를 가진 연결은 기존 no-op과 현재 산출물 변경/제거 뒤의 명시적 종료를 유지한다. ID가 유일한 연결의 명시적 삭제는 기존 정책대로 유지하며 자동 삭제·복구는 하지 않는다.
+
+임시 DB·loopback HTTP에서 기준 코드의 프로젝트 이동 및 빈 산출물 ID/버전 대체 3종 HTTP200을 재현했다. 수정 후 프로젝트 4값×진행/종료/no-op과 산출물 ID·버전 각 5값 종료의 22개 거절 조합, 정상 no-op·변경/제거 후 종료·명시적 삭제를 검사한다. 이는 기존 수동 문자열의 보존이며 파일 진위·검토 성공·완료를 인증하지 않는다. 전체 스키마/참조 검증, 읽기 화면 모호성 해결·자료 복구·실기기·IME/NVDA·장시간·전체 U009/U013/U026 수용은 별도다. 실패 DB·원본 사본은 보존한다.
+
+
+### U009 수동 프로필 읽기 근거의 모호성 차단
+
+직원 표시·외형의 공통 조회는 저장소 generation/revision·목록 형태/한도와 대상 sessionId의 전역 유일 연결, 정확한 프로젝트/제공자, 유일한 직원 ID 및 수동 출처·이름/역할/외형을 확인한다. 대상 연결 또는 직원이 중복이면 첫 항목을 고르지 않는다. Work와 work: 식별자는 로컬 프로필 근거로 쓰지 않으며 기존 제공자 부재의 구형 Codex 기본값만 유지한다. 이름이나 경로로 연결하지 않는다. 선택 경로와 무관한 모든 참조/전체 스키마를 인증하는 검사는 아니다.
+
+근거가 없거나 모호하면 표시 사본에 남아 있던 manualProfile만 제거한다. 원본 세션·저장소와 관측 제목/상태/도구/시각/결과는 바꾸지 않으며 수동 연결 복구·DB 변경·API·알림·자동 선택을 추가하지 않는다. 유효 연결은 기존 수동 이름/역할과 공유 외형을 유지한다. 프로필 부재는 실제 직원 부재나 활동/완료를 뜻하지 않는다. 원본의 중복·손상 자료 자체를 고치거나 직원/노트 관리 목록 전체를 정제하는 기능은 아니다. 실제 기기·보조기술·장시간·전체 손상 조합 수용은 별도다.
+
+
+### U009/U019 노트 검색·선택 근거 식별자 보호
+
+기존 수동 노트 검색·선택·확인 제안은 저장소 generation과 안전한 비음수 revision, 노트/직원 분류 목록의 한도·형태와 각 공간의 유일한 문자열 ID를 공통 검사한다. 다른 프로젝트나 현재 검색어 밖에 있는 같은 노트 ID도 전체 저장소에서 모호하므로 고정 오류로 검색/선택 확인을 중단한다. 직원과 노트는 별도 ID 공간이며 같은 이름/제목의 서로 다른 ID는 합치지 않는다. 모호한 자료를 첫 결과로 고르거나 손상 버전을 확인 제안에 올리지 않으며, 검색 오류는 정상 결과 0건과 구분한다. 원본·검색 조건을 고치거나 새 ID를 발급하지 않는다.
+
+정상 NFKC literal AND·짧은 한글·빈 질의 탐색·결과20개·선택5개·unknown-time 및 수정/삭제 반영은 기존 정책을 유지한다. 이 검사는 전체 노트 내용/시각/참조 스키마나 직원·노트 관리 목록 전체 정제·원본 복구가 아니며, 모호한 목록은 별도 자료 검토가 필요하다. 실제 사용자 자료·전체 손상 조합·실기기·IME/NVDA·장시간 및 전체 U019 수용은 별도다. 기준 실패 로그·최종 합성 근거는 보존한다.
+
+
+### U009 직원·노트 수신 자료의 렌더링 보호
+
+공통 순수 표시 가드는 받은 직원/연결/노트의 목록 형태·한도·ID와 화면에서 사용하는 수동 문자열·외형·메타데이터 형식을 확인한다. 확인 불가이면 관리 영역에 고정 경고와 명시적 최신 목록 확인만 표시하고 원본을 수정하지 않는다. 빈 목록0건으로 확정하지 않으며 숨긴 편집 표면은 비활성화한다. 유효한 세대의 실제 빈 목록은 기존 등록/작성 동작을 유지한다. 누락/무효 시각 문자열은 기존 unknown-time과 시각 미확인으로 구분한다. 전체 참조/시각 진위/데이터 복구 검사는 아니다.
+
+StaffPanel의 편집 초안과 MemoryPanel의 검색 범위·펼침 상태는 유지한다. 손상 자료에서는 선택 근거와 확인 제안을 철회하고 기존 타이머를 쉬며, 정상 복귀 후 자동 재확인하지 않는다. 관측 세션·보드·서버 원본·권한·저장 API는 바꾸지 않는다. 관리 목록 전체의 렌더링을 보수적으로 막으므로 별도 자료 검토·복구가 필요할 수 있다. 확인/복구는 사용자 명시 행동이며 새 자동 조회/실행/알림을 추가하지 않는다.
+
+기준 SSR은 실제 React 컴포넌트를 기존 esbuild로 번들하고 CSS import만 중립화하여 노트 객체·목록 형태·직원 이름 객체의 렌더링 실패3종을 재현했다. 번들과 로그는 보존한다. 정상 escaping·원본/초안 불변·시각 미확인/빈 목록 및 격리 브라우저 표본을 구분하며 실기기·NVDA/IME·장시간·전체 손상 조합·원본 복구 수용은 별도다.
+
+
+### U009 직원·노트 수신 응답 확인
+
+명시적 GET과 저장 POST의 JSON 응답은 HTTP 성공·배열 외형만으로 성공 확정하지 않고 기존 표시 안전성 판별을 통과해야 한다. 내부 객체형 표시값·중복 식별자·손상 버전/목록 등은 고정 응답 오류로 거절한다. POST 응답을 확인하지 못하면 기존 저장 불확실 상태와 편집 초안을 보존하고 자동 재시도하지 않는다. 실패한 GET은 기존 목록을 교체하거나 불확실 상태를 해제하지 않으며 정상 목록의 명시적 재조회 후 기존 충돌 정책으로 대조한다. 서버 commit 여부를 추측하거나 성공·실패로 단정하지 않는다.
+
+이 판별은 원본 복구·정규화·전체 의미/참조/시각 진위 검증이나 요청 내용과 저장 결과의 동일성 인증이 아니다. 기존 unknown-time 문자열은 유지하며 새 API·DB·자동 통신·저장·권한을 추가하지 않는다. 실제 망/전원 장애·실기기·IME/NVDA·장시간과 전체 U009/#167 gate는 별도 수용이다.
+
+
+### U009 저장 응답 버전 대응
+
+수동 직원·노트 POST는 전송 직전 generation/revision/type을 한 번 고정하고 응답의 generation이 같으며 revision이 정확히 1 증가한 경우에만 기존 성공 처리를 따른다. 서버의 기존 session.link 동일 연결 no-op은 같은 revision도 허용한다. 다른 세대·과거·증가 없음·건너뛴 revision 응답은 고정 오류와 기존 저장 불확실 상태로 처리해 초안을 닫지 않고 자동 재시도하지 않는다. 정상 GET의 세대 변경·명시적 재조회 정책은 유지한다.
+
+이 대조는 요청 버전과 서버 계약의 대응일 뿐 내용 동일성·실제 commit·파일 진위나 전체 자료를 인증하지 않는다. 변경 내용 전체 비교·원본 복구·전체 응답 손상 조합·실제 망/전원 장애·실기기·IME/NVDA·장시간 및 전체 U009/#167 gate는 별도다. 새 API/DB/저장/통신이나 서버 변경을 추가하지 않는다.
+
+
+### U009 새 카드 초안의 재시도 기준
+
+새 수동 카드의 같은 form 생애에서 첫 제출의 board revision을 WeakMap으로 기억한다. 응답 유실/깨진 JSON 뒤 SSE나 조회가 최신 보드를 알려줘도 같은 form 재시도는 처음 revision으로 보내므로 기존 서버 CAS가 이미 반영된 생성을409로 거절한다. 자동 성공/실패·제목 기반 동일성·추가 저장소/API·자동 조회/재시도는 추가하지 않는다. 새 초안은 사용자가 기존 form을 명시적으로 닫고 새로 열 때 현재 기준을 사용한다. 이미 분리된 form의 늦은 성공 응답은 새로 열린 form을 닫지 않는다. 정상 ack 뒤 목록 갱신 실패에서도 이미 성공한 생성 form은 기존처럼 닫는다.
+
+이 정책은 특정 새 카드 form의 재시도 기준 보존이며 서버 idempotency key나 전역 중복 판별이 아니다. 첫 제출 후 다른 보드 변경이 있으면 이전 실패가 확인된 경우도409가 날 수 있어 입력/목록을 대조하고 명시적 새 초안이 필요하다. 초안은 자동 폐기하지 않는다. 검토 연결 생성·전역/다중 창·서로 다른 새 form·전체 성공 응답 스키마 검증은 별도다. 실제 망/OS 장애·장시간·실기기·IME/NVDA·전체 U009/U026/#167 수용은 미완료다.
+
+재현용 `node --import tsx scripts/board-create-retry-fixture.ts`는 실행별 임시 DB/루프백 임의 포트/토큰/출력 경로를 만들고 각 표본 DB를 별도 보존한다. 출력 base에 `?__fixtureToken=<출력 token>`을 붙여 소유 Playwright CLI로 연 뒤 `scripts/verify-board-create-retry.js`를 실행한다. fixture는600초 뒤 소유 서버만 닫으며 token/Host가 맞는 `/__fixture/stop`으로도 정상 종료할 수 있다. 운영4310/4311·사용자 기록·외부 모델은 사용하지 않는다. baseline의 `__expectDuplicate=1`은 기존 결함 관측 전용이며 수정 성공으로 해석하지 않는다.
+
+
+### U009 수동 보드 저장 응답의 버전 대응
+
+보드 성공 응답은 이제 객체·tasks/collaborations 배열 및 안전한 비음수 정수 revision을 확인하고 제출한 revision의 정확한 다음 값일 때만 저장 확인으로 처리한다. 기존 ID를 명시한 collaboration.save의 동일 revision 응답만 기존 무변경 no-op 계약으로 허용한다. 누락·문자열·과거·건너뛴·안전 정수 초과 응답은 고정 오류로 처리해 새 카드 초안을 닫지 않는다. 기존 새 form의 최초 revision과 늦은 응답 가드는 유지하며 자동 재전송·새 API·DB·저장을 추가하지 않는다.
+
+이는 요청/응답 버전의 대응이며 실제 commit·내용 동일성·전체 중첩 스키마·ID/참조 진위 인증은 아니다. 동일 revision no-op의 진위도 새로 인증하지 않는다. 새 카드의 명시적 재시도는 이전 base로409를 받을 수 있어 목록/입력 대조 뒤 필요할 때만 새 form을 연다. 서버 원본·수동 초안·선택·관측 상태는 변경하지 않는다.
+
+검증: node --import tsx --test tests/board-receipt.test.ts 와 기존 보드 회귀. scripts/verify-board-receipt.js는 scripts/board-create-retry-fixture.ts의 토큰이 있는 소유 loopback URL에서 PC/모바일의 실제 임시 SQLite commit 후 revision 응답을 합성 변조한다. 기준의 잘못된 응답 수용과 수정 후 초안/409 보존 및 정상 생성을 구분한다. 실제 망/OS/저장 장애·전역 중복 방지·실기기/IME/NVDA·장시간·전체 U009/U026 및 #167 gate는 미완료다. 검토는 동일 에이전트의 별도 코드 검토이며 외부 승인이나 CI 통과가 아니다.
+
+
+### U009 검토 연결 생성 초안의 재시도 기준
+
+새 검토 연결 form도 최초 제출한 보드 revision을 유지한다. 실제 저장 뒤 응답만 유실되거나 손상되면 같은 form의 명시적 재시도는 기존 서버 CAS에서409로 거절되며 입력은 유지된다. SSE나409 뒤 조회가 초안의 제출 기준을 조용히 올리지 않는다. 저장 여부가 불분명하면 목록/입력을 비교하고 '입력 버리고 새 연결 작성'을 명시적으로 눌러 새 form을 열 수 있다. 이 동작은 저장·선택·관측 상태를 바꾸지 않고 해당 작성 입력만 버린다. 정상 ack는 form을 초기화하고 제출 기준을 해제해 다음 의도적 연결을 현재 보드 기준으로 작성할 수 있다. 이미 제거된 form의 늦은 ack는 새 form을 초기화하지 않는다.
+
+scripts/board-link-retry-fixture.ts와 scripts/verify-link-create-retry.js는 소유 loopback 서버·매 표본 별 임시 SQLite·합성 프로젝트/세션/산출물 표기를 사용한다. 실제 임시 commit 뒤 전송 abort/손상 JSON 주입, 같은 초안 반복409와 입력 보존, 명시적 새 form, 연속 정상 생성, 정상 ack 뒤 조회 실패를 PC/모바일에서 구분한다. 실제 Hook·회의·도구·외부 모델을 실행하지 않는다. 원본 DB와 표본 원장은 보존한다.
+
+이것은 한 form의 보수적 재시도 기준이며 전역 중복 방지·idempotency·다른 창/form/기기/새로고침 간 보호가 아니다. 최초 제출 뒤 다른 보드 변경도409가 될 수 있어 목록/입력 대조 뒤 명시적 새 초안이 필요하다. 같은 내용의 의도적 별도 연결은 계속 가능하다. 실제 망/OS/저장 장애·실기기/IME/NVDA·장시간·전체 U009/U013/U026 및 #167 gate는 미완료다. 동일 에이전트의 별도 코드 검토이며 외부 독립 승인/CI 통과가 아니다.
+
+명시적 초기화 버튼은 교체되는 form 밖에서 busy 동안 비활성화되며, 키보드로 초기화해도 버튼 초점을 유지한다. 다른 곳으로 초점을 강제로 이동하지 않는다.
+
+
+### U009 소유 두 프로세스의 수동 보드 저장 경쟁
+
+기존 한 프로세스·두 SQLite 연결의 결정적 교차 실행과 별도로 tests/board-multiprocess.test.ts는 매 시험의 새 임시 SQLite와 시험이 생성한 자식 두 개만 사용한다. tests/fixtures/board-writer.worker.ts가 부모 PID·실제 fork PID·임의 token·전용 임시 경로를 확인하고, 양쪽이 같은 revision의 후보를 만든 지점에서 준비 원장을 남긴 뒤 부모의 barrier 해제로 저장을 경쟁한다. 특정 승자나 OS의 정확한 동시 실행을 가정하지 않는다.
+
+생성·서로 다른 카드 편집·서로 다른 카드 삭제 3건에서 정확히 한200/한409, 실패 쪽 무알림, 첫 승자의 내용과 무관 프로젝트 원본 보존을 검사한다. 부모가 확인한 최신 revision으로 충돌한 동일 의도를 명시적으로 재제출한 뒤 두 의도와 독립 기대값을 대조한다. 작업/연결 수·record revision·수동 내용·직원/노트·세션·사건 seq 불변도 확인한다. 자동 재시도나 제품 코드는 추가하지 않는다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/board-multiprocess.test.ts. 임시 DB·job·양쪽 준비 후보·release·첫 결과·최종 결과·PID/종료 trace·stdout/stderr를 보존한다. 정상 stop은 소유 IPC만 사용하며 deadline 이후에도 남은 이번 ChildProcess에만 종료를 요청하고 잔여 상태는 보존/실패로 보고한다. 다른 프로세스·서버·운영 DB는 다루지 않는다.
+
+실제 별도 Node 프로세스·임시 SQLite CAS의 제한된 barrier 시험이며 HTTP/SSE·UI/브라우저·실제 사용자 데이터·10/30명 부하·모든 명령/경쟁/삭제 조합·실제 OS/망/디스크/전원 장애·실기기/IME/NVDA·8/24시간·전체 U009/U026 및 #167 gate를 증명하지 않는다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+준비 후보와 release 제어 파일은 같은 전용 임시 폴더의 pending 파일에 완전히 쓴 뒤 고정된 새 이름으로 원자적으로 rename하여 공개한다. 다른 프로세스가 작성 중의 부분 JSON을 읽는 시험 자체의 경합을 피하며 공개된 원장은 보존한다.
+
+
+### U009 노트 writer 소유 자식 종료와 commit 경계 회복
+
+기존 관측 사건 SQLite 자식 종료 및 노트 HTTP 합성 응답 유실과 구분해 tests/directory-owned-recovery.test.ts는 노트 생성/수정×commit 직전/직후4건을 검증한다. tests/fixtures/directory-owned-worker.ts를 고유 임시 DB로 fork하고 실제 PID·부모 PID·nonce·execPath·작업 트리·worker 경로를 확인한다. saveDirectory SQL 뒤 열린 transaction 또는 createDirectoryEditor commit 반환 뒤를 완전히 쓴 checkpoint의 원자적 공개로 확인한 다음, 해당 소유 ChildProcess 하나에만 SIGKILL을 요청한다. worker는 사용자·운영 프로세스를 탐색하거나 종료하지 않는다.
+
+commit 전 중단은 저장된 이전 directory와 정확히 같고, commit 후 중단은 증가한 revision과 요청한 수동 내용이 남아야 한다. 원본 노트·직원·프로젝트 q 자료·기존 수동 보드·관측 세션/사건/seq 불변, SQLite integrity_check, 명시적 재조회와 구형 요청409, 전단계 미저장 의도의 명시적1회 저장, 두 번째 재개 후 같은 최종 목록을 독립 기대값과 대조한다. 자동 제품 재시도·API/DB/권한·실제 공급자 호출은 추가하지 않는다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/directory-owned-recovery.test.ts. 시험별 owner·기준/체크포인트·종료 trace·원본 DB·재개 전 사본·회복/최종 결과·worker 출력을 보존한다. 실행 중 SQLite -shm 사본이 Windows EBUSY이면 우회나 다른 읽기 경로 없이 미확보를 기록한다. 소유 자식 종료 후 별도 회복 전 사본을 기록하며, raw DB/WAL/SHM 사본을 transaction-consistent backup이나 복구 인증으로 간주하지 않는다. 기존 실패4건의 DB/로그와 잘못된 optional undefined 비교는 별도 보존하고 수정 후 결과와 구분한다.
+
+실제 종료한 시험 소유 자식의 제한된 process crash 검증이며 실제 전원/디스크/망 장애·HTTP/SSE/브라우저·모든 CRUD/동시성/손상 조합·사용자 자료 복구·실기기/IME/NVDA·8/24시간·전체 U009/U019 및 #167 gate를 증명하지 않는다. 제품 코드는 변경하지 않는다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인이나 CI 통과가 아니다.
+
+
+### U020 Codex 호출 ID의 비문자열 강제 변환 방지
+
+normalizer가 선택한 tool ID를 String으로 강제 변환하면 서로 다른 객체가 같은 '[object Object]'가 되고 배열 내용이 임의 ID 문자열로 전파될 수 있었다. server/normalize.ts는 기존 필드 우선순위와 falsey/부재 record-key fallback을 그대로 유지하면서 선택 값이 문자열인 경우만 toolId로 보존한다. truthy 객체·배열·숫자·boolean ID는 미제공으로 남기며 다른 ID로 추정 대체하지 않는다. 정상 문자열 내용은 정규화·축약하지 않는다. 공급자 record·출처·명시적 결과와 기존 unmatched wrapper output 정책은 유지한다. 새 DTO/API/DB/공개 필드나 원문 수집·실제 공급자 호출은 없다.
+
+tests/codex-tool-identity.test.ts는 native item 시작/결과·function/custom 요청·exec wrapper·function/custom 출력7형태의 손상 값, 문자열/alias 우선순위·구형 fallback·정상 pending map 보존을 확인한다. 고유 임시 Codex 합성 로그→실제 collector/SQLite→History·v2 인계·공개 snapshot 경계→재시작에서 객체/배열 canary가 새 ID나 pending key로 전파되지 않고 정상 요청/결과는 계속 대응함을 확인한다. 문자열로 쓰인 명령은 실행하지 않으며 원본 합성 로그/DB/trace는 보존한다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/codex-tool-identity.test.ts. 이것은 선택된 값의 타입 보존이며 문자열 ID의 진위·전역 고유성·턴/순서/실행/전체 업무 완료를 인증하지 않는다. falsey/부재의 기존 record-key fallback, 이미 잘못 저장된 구형 DB ID의 자동 정정·이력 복구, 다른 공급자의 모든 손상 스키마, 실제 설치 버전/공급자·기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. 검토는 동일 에이전트 수행이며 외부 독립 승인/CI 통과가 아니다.
+
+
+### U020 pending 도구 ID의 자체 속성 대응
+
+일반 객체의 상속 속성을 pending 요청으로 읽으면 요청이 없던 constructor/toString 등의 결과를 채택하고 activity에 함수/객체가 들어갈 수 있었다. 또한 __proto__ 문자열 요청은 단순 대입으로 자체 key가 만들어지지 않았다. reducer는 복사한 activeTools에 opaque ID를 명시적 enumerable/writable/configurable data property로 기록하고 자체 속성만 이전 활동으로 읽는다. collector의 기존 unmatched wrapper output 가드도 자체 key와 기존 truthy 값을 함께 요구한다. 정상 문자열 ID를 blacklist하거나 바꾸지 않으며 input map/Object.prototype을 변경하지 않는다.
+
+tests/tool-own-keys.test.ts는8개 상속 이름의 문자 그대로 저장·JSON 왕복·정확한 삭제·다른 도구/원본 보존과 미대응 완료의 문자열 activity를 검증한다. 고유 합성 Codex 로그→실제 collector/SQLite에서 live 요청 전/해결 뒤 반복 결과가 현재 pending으로 오인되지 않음을 확인한다. pending을 보존한 재시작은 이전 미대응 원문 결과를 historical·unknown 보관 근거로 추가할 수 있으며 업무 상태 projection과 마지막 live 관측 시각은 그대로여야 하며, 별도 수신 관측 메타데이터는 보관 근거 추가에 따라 갱신될 수 있다. 같은 ID의 앞/뒤 결과를 일대일 인과 대응으로 인증하지 않는다. pending/완료 상태 각각의 재시작, History·v2 인계·공개 snapshot JSON 경계와 원문 canary 미전파를 검사한다. 도구 명령·실제 공급자 호출은 실행하지 않고 원본 fixture/DB/trace는 보존한다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/tool-own-keys.test.ts. 이것은 자체 map key 대응이며 문자열 ID의 진위·전역 고유성·턴/시각 순서·실제 실행/업무 완료를 인증하지 않는다. 기존 잘못된 activity/pending 자료의 자동 복구·전체 손상 값/공급자 schema·실제 설치 버전/기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. 새 DTO/API/DB/공개 필드·알림/자동 실행은 추가하지 않는다. 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+### U020 native item 결과의 타입·정확한 상태 토큰
+
+기존 부분 문자열 정규식과 String(status)는 unsuccessful/not_completed/배열 status를 성공으로, no_error를 실패로 오인할 수 있었다. 문자열 exit_code '0'이나 분수도 실패로 확정했다. server/normalize.ts는 native item_completed에 한해 안전한 정수 exit_code의0/비0을 기존 우선순위대로 성공/실패로 사용한다. 명시된 non-null exit_code가 손상 타입·분수·비유한/안전 정수 초과이면 다른 필드로 추정 대체하지 않고 unknown이다. exit_code 부재/null에서는 case-insensitive 정확한 completed/success와 failed/error 토큰, 명시적 result.isError===true 오류 표식만 기존 의미로 사용한다. 다른 문자열·배열·객체는 unknown이며 시작 기록에는 결과를 만들지 않는다.
+
+tests/item-outcome-evidence.test.ts는4개 지원 native item 종류의 부분/손상 status·정수 경계·시작/결과 분리·정상 case/명시적 MCP 오류·기존 숫자 exit code 우선순위를 확인한다. 고유 합성 Codex 로그→실제 collector/SQLite→History 실패 필터·v2 인계·공개 snapshot JSON·순수 주의 원장→재시작에서 unknown6건과 알려진 성공/실패를 구분한다. 문자열 명령·실제 도구/공급자 호출·브라우저/OS 알림은 실행하지 않으며 원본 로그·DB·trace는 보존한다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/item-outcome-evidence.test.ts. 이 변경은 알려진 필드의 타입/토큰 해석이며 실제 실행·파일/산출물 진위·전체 업무 완료를 인증하지 않는다. 숫자 코드와 다른 표식이 상충하는 기존 우선순위는 재정의하지 않는다. 이미 저장된 구형 outcome 자동 정정·모든 공급자/설치 버전·실기기/IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. response_item 출력의 unknown 정책·Claude 처리·reducer/collector/DTO/DB/API는 변경하지 않는다. 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+### U009 독립 노트 writer 프로세스의 같은 revision 경쟁
+
+대장 U009의 중복·복구·불변 조건 중, tests/directory-multiprocess.test.ts와 전용 directory-writer.worker.ts는 임시 SQLite 하나에 실제 자식 두 개를 연결한다. 두 자식은 동일 generation/revision의 목록을 먼저 캐시하고, 트랜잭션 밖에서 준비를 알린 뒤 부모의 원자적 release 파일을 확인해 기존 createDirectoryEditor를 실행한다. 제품 함수·SQL을 가로채거나 결과를 주입하지 않는다. 생성·수정·삭제 3개 표본에서 승자는 정하지 않으며, 같은 revision의 한 저장과 한 409, 실패 요청의 알림 없음·트랜잭션 종료·원본 보존을 확인한다. 이는 동시에 실행 가능한 준비 상태를 맞춘 시험이며 두 CPU 명령의 동시 실행이나 공정한 스케줄링을 증명하지 않는다.
+
+409 뒤에는 부모가 최신 generation/revision을 읽고 패자에게 명시적 재시도 한 번만 지시한다. 두 의도 보존·정확한 revision 두 번 증가·캐시 갱신·검색/이전 선택 무효화·다른 프로젝트 노트·직원/세션 연결·보드·세션·사건/seq 불변과 모든 연결 종료 후 재열기/integrity_check를 확인한다. PID·부모 PID·nonce·실행 파일·worktree·worker 경로를 검증하며 이 시험이 만든 자식만 정지한다. 임시 DB·준비/응답/trace·실패 자료는 삭제하지 않는다.
+
+검증: node --import tsx --test --test-concurrency=1 tests/directory-multiprocess.test.ts. 기존 단일 프로세스의 두 연결 잠금/commit/rollback 시험 및 소유 자식 종료 회복과 별도 범위다. 실제 병렬 부하·공격자 경로 교체·망/전원/디스크 장애·장시간·실기기·전체 U009/#167 수용은 미완료다. 제품 코드·API/DB schema·브라우저 기능·외부 호출은 추가하지 않으며 브라우저/CI 수용을 대신하지 않는다. 검토는 동일 에이전트의 별도 관점 점검으로 외부 독립 승인과 구분한다.
+
+
+### U002/U009 Hook commit 후 큐 ACK 전 실제 소유 수집기 종료
+
+tests/hook-owned-ack-recovery.test.ts와 전용 hook-owned-ack.worker.ts는 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 합성 로컬 기록과 임시 큐/SQLite를 사용한다. 기존 합성 예외(collector-hook-ack-recovery) 및 Hook 사건을 직접 저장한 소유 프로세스 시험과 달리, 실제 collector가 큐 패킷을 읽고 원래 Store.append를 commit한 직후에만 시험용 일시 정지를 둔다. 부모는 PID·부모 PID·nonce·실행 파일·worktree·worker 경로·패킷 ID와 transaction=false, 저장 사건·큐 존재를 확인한 뒤 그 fork 핸들 하나만 SIGKILL한다. 기존 서버·에이전트·사용자 프로세스는 찾거나 종료하지 않는다.
+
+종료 후 DB 재열기 전에 존재하는 DB/WAL/SHM의 정확한 바이트를 별도 폴더에 배타 복사하고 없는 파일은 부재로 기록한다. 이는 일관된 백업이나 물리 저장장애를 인증하지 않는다. integrity_check·저장 사건 확인 뒤 새 collector가 기존 큐를 ACK하고, 같은 패킷 재전달·두 번째 재열기에서도 seq/키·최초 수신 시각·historical/source·세션/다른 프로젝트·수동 보드/직원 자료가 유지되는지 검사한다. ACK 횟수 2와 유일 사건 1은 구분한다. History·v2 인계·공개 경계 canary 제외와 순수 주의 원장의 과거 replay 무알림도 검사하며 OS 알림은 실행하지 않는다.
+
+검증: node --import tsx --test --test-concurrency=1 tests/hook-owned-ack-recovery.test.ts. 실제 종료는 시험 소유 자식에 한정하고 공급자 기록은 합성이다. 실제 Hook 등록·공급자 실행·전원/디스크/망 장애·장시간·실기기·전체 U002/U009/#167 수용은 미완료다. 브라우저/CI 미실행은 통과로 간주하지 않는다. 제품 코드·API/DTO/DB schema·운영 설정은 바꾸지 않으며 원본 큐 사본·종료 직후 DB 사본·trace와 실패 자료를 보존한다. 동일 에이전트의 별도 검토를 외부 독립 승인과 구분한다.
+
+
+### U009/U015/U026 수동 단계 투영의 유일한 담당 근거
+
+projectStages는 관측 세션/보드를 저장하지 않는 표시 투영이다. 유효한 보드 revision·500개 이하 작업 목록에서 유일한 세션 ID와 명시적 ownerSessionId·같은 프로젝트를 확인한다. 해당 세션에 지정된 카드 ID/프로젝트/source=manual/revision/수동 state가 미확인하거나 같은 카드 ID가 전체 목록에서 중복되면 수동 단계를 선택하지 않는다. 진행/차단 카드가 정확히 하나일 때만 알려진 stage와 40자 이하 parse 가능한 updatedAt으로 stage/source/manual/taskId를 표시 사본에 덧씌운다. 이름·제목·summary·stage.taskId로 담당을 연결하지 않고 제목을 단계 투영으로 전달하지 않는다. 제목의 내용·모양을 새 수용 조건으로 만들지 않아 기존 수동 저장 호환성을 유지한다.
+
+불명확한 수동 담당이 관측 command 단계를 덮지 않게 한다. 입력 자체가 과거 manual 표시 투영이면 새 담당 근거가 없을 때 그 사본의 manual stage만 걷어낸다. 이미 덮인 원래 command 단계를 임의 복구하지 않으며 실제 collector의 원래 관측 세션은 저장소에 그대로 남는다. Codex/Claude/Work의 기존 명시적 수동 지정 지원·입력 활동 우선 방 표시·phase/activity/activeTools/outcome/시각과 알림 상태를 유지한다. pending/completed는 현재 수동 단계가 아니며 수동 카드가 실제 업무·실행·완료·참석의 인증이 되지 않는다.
+
+검증: node --import tsx --test tests/manual-stage-identity.test.ts. 수정 전 다중 담당·중복 ID·보드/카드 revision 부재·비수동 source의 첫 카드 임의 선택과 null 행 오류를 기록했다. 순수 회귀는 정체성/손상/유효 경계와 입력 불변·과거 표시 철회를 확인한다. 별도 임시 Codex 형식 기록→실제 collector→소유 localhost JSON/SSE에서 관측 testing 단계·원본 보드/직원/세션/사건/seq를 보존하고 공통 방 선택·세션→카드 SSR는 모호한 연결을 미확인으로 표시한다. 실제 모델/명령/알림은 실행하지 않는다. 최초 SSE fixture의 모드 누락/초기 observation 프레임 처리는 고쳐 실패 DB/로그를 보존한다.
+
+범위는 투영에 필요한 근거 판별이며 수동 보드 전체 중첩 자료·보드 편집 화면의 손상 내성·원본 복구·전체 참조/의존 검증을 인증하지 않는다. JSON/SSE 표본과 공통 SSR는 실제 브라우저/기기/IME/NVDA·3D 시각·장시간·전체 U009/U015/U026/#167 수용을 대신하지 않는다. 새 DTO/API/DB schema·외부 조회·알림·상태/선택/초안 자동 변경을 추가하지 않으며 별도 검토는 동일 에이전트 관점으로 외부 독립 승인과 구분한다.
+
+
+### U009 보드 저장 응답의 중첩 표시 형태와 초안 보존
+
+receiveBoardMutation은 기존 요청→응답 revision 대응 뒤, 카드/검토 연결의 표시·편집에 쓰이는 필수 형태도 확인한다. 두 배열의 항목은 객체이며 같은 종류 안의 ID가 유일해야 한다. 카드의 문자열/문자열 목록·명시적 열거 값·수동 출처/안전한 개별 revision·산출물 문자열 필드, 연결의 참여자/산출물/상태/메모 등 표시 필드를 확인한다. 손상된 성공 응답은 고정된 저장 응답 목록·버전 미확인 오류로 거절하며 원래 응답 값을 오류에 넣지 않는다. 기존 TaskBoard가 불확실 상태로 초안을 유지하고 같은 새 초안의 최초 revision으로 재시도하게 하므로, 서버가 이미 commit했으면 명시적 재시도는 기존 409 경로로 대조한다. 자동 재전송·새 저장/조회/실행을 추가하지 않는다.
+
+정상 다음 revision과 기존 연결의 같은 revision no-op은 유지한다. 판별은 응답 사본을 수정하지 않으며 추가 필드·정상 구형 문자열·각 ID 공간·안전한 최대 revision·기존 대형 목록을 임의 정제/절단하지 않는다. 인계 이력/historyOmitted는 기존 컴포넌트가 미확인으로 표시하는 손상/누락 형태를 그대로 허용한다. 이 검사는 렌더링 필수 형태만 다루며 수신 시각 진위·전체 JSON schema·참조/프로젝트 일치·요청 내용/실제 commit·파일/검토/완료를 인증하지 않는다. snapshot 전체 손상 자료 정제·보드 편집 화면의 원본 복구는 별도 미완료다.
+
+검증: tests/board-nested-receipt.test.ts와 기존 board-receipt.test.ts. null/객체형 표시 값·잘못된 배열/산출물/참여자·중복 ID와 정상 저장/no-op·미확인 이력 SSR·원본 불변을 검사한다. scripts/verify-board-nested-receipt.js는 기존 board-create-retry-fixture의 소유 localhost/임시 DB를 사용해 실제 commit한 응답만 합성 변형한다. PC/모바일 에뮬레이션에서 카드 null·객체 제목·null 완료 기준·객체 연결 메모 8건과 정상2건을 구분한다. 수정 전8건의 초안 닫힘과 수정 후 초안 유지·명시적409·한 번만 저장·관측 상태 불변을 비교하며 외부 통신은 차단한다. 각 실행은 고유 화면 폴더를 사용하고 원본 DB/화면/로그를 보존한다.
+
+최초 순수 시험은 전체 TaskBoard SSR의 CSS loader 문제로 새 파일 실행 전에 실패했고, 실제 UI는 브라우저로 검증하도록 분리해 원래 실패 로그를 보존했다. 모바일은 실제 휴대폰이 아닌 브라우저 에뮬레이션이다. 실제 망/저장 장애·전체 손상 조합·실제 OS 클립보드/IME/NVDA·실기기·장시간·전체 U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인·CI와 구분한다.
+
+
+### U020 Codex 인자 컨테이너 손상과 명시 호출 보존
+
+arguments의 직접 값 또는 JSON 해석 결과가 null·배열·문자열·숫자·불리언이면 인자 필드를 읽는 근거로 사용하지 않는다. JSON 객체만 기존 도구/래퍼 세부 분류에 전달하고, 나머지는 기존 빈 인자와 같은 표시로 처리한다. 특히 문자열 null은 이전에 path/code를 읽는 TypeError로 호출 사건 자체가 수집기에서 제외됐다. 수정 후 명시된 호출 ID·도구 요청을 보존하되 인자로부터 파일·명령·성공·완료를 추정하지 않는다. 정상 객체/직렬화 객체·기존 ID 우선순위·결과 분류·원문 비공개 정책은 유지한다. 입력 객체·원본 로그·DB 자료는 수정/복구하지 않는다.
+
+검증: tests/argument-shapes.test.ts. 일반/custom/exec와 native MCP에서 직접/직렬화 null·primitive·배열·부분 JSON 및 정상 객체를 대조한다. 임시 Codex 형식 로그→실제 collector→SQLite→History·인계·공개 snapshot 경계에서 일반/custom/MCP 시작3·결과3 및 해석 불가 exec 시작1을 확인한다. 해석 불가 래퍼 결과의 기존 pending 대응 정책은 유지하며, 래퍼 시작 보존과 결과 미채택을 구분한다. 중복 poll·재시작은 사건 수를 늘리지 않고 관측 phase는 active이며 전체 업무 성공으로 승격하지 않는다. canary 원문/인자/결과는 공개 투영·인계에 추가 노출하지 않는다.
+
+최초 시험은 잘못된 History/공개 경계 import로 파일 실행 전에 실패했다. 이후 fixture의 래퍼 시작/결과 기대값과 남은 하드코딩 수를 바로잡았으며 실패 로그·임시 DB를 보존한다. 기존 비객체 인자의 실제 제공자 의미를 입증하지 않으며 실제 공급자·구형 DB 복구·전체 인자 스키마/호출 인과·실제 브라우저/기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 승인/CI와 구분한다.
+
+전체 회귀에서 기존 collector poison-record 시험이 이번에 고친 null 인자 예외를 필수 전제로 사용한 점을 확인했다. 해당 시험은 여전히 거절되는 native parsed_cmd의 null 항목으로 fixture만 교체하여 거절 이후 진행·재시작 시 재시도 없음이라는 원래 목적을 유지한다. parsed_cmd 전체 손상 정제는 이번 범위가 아니다. 첫 전체 실행의 나머지 TS 묶음 877/878 및 기존 실패 로그는 보존하고 최종 SHA에서 전체 검증을 다시 수행한다.
+
+
+### U020 native parsed_cmd 손상 목록과 명령 대체 근거
+
+CommandExecution의 parsed_cmd는 비어 있지 않은 객체 목록이며 모든 cmd가 문자열일 때만 기존 순서대로 사용한다. null·배열·비객체 항목이나 문자열 아닌 cmd가 하나라도 있으면 목록 전체를 사용하지 않고 기존 command 문자열/문자열 argv 대체 경로로 넘긴다. 유효한 일부 parsed 항목만 골라 명령을 재구성하지 않는다. 사용할 command도 없으면 기존 빈 명령 표시를 사용하며 명시된 호출 ID·시작/결과 사건을 지우지 않는다. 결과 성공/실패/미확인은 기존 명시 상태·종료 코드 정책을 유지하고 사건 수신을 실제 실행·업무 완료·현재 프로세스 생존으로 승격하지 않는다. command는 분류만 하며 실행·파일 열람을 하지 않는다.
+
+검증: tests/parsed-command-shapes.test.ts. 수정 전 null parsed 항목은 시작/결과 모두 cmd 접근 TypeError로 누락됨을 기록했다. 손상 목록/혼합 목록·대체 근거 부재·정상 우선순위·빈 문자열·기존 shell argv·원본 불변·다른 pending 도구 보존·숫자/문자열 종료 코드 회귀를 검사한다. 임시 Codex 형식 로그→실제 collector/SQLite→History/인계·공개 snapshot에서 시작3/결과3과 성공·실패·미확인 순서를 보존하고 parseErrors0·중복 poll/재시작의 사건 수 불변·복원 표식·원문/부분 명령 canary 비노출을 확인한다. 기존 collector poison 시험은 이번에 고친 parsed null을 필수 예외로 쓰므로 아직 거절되는 비변환 시각 객체로 fixture만 바꿔, 거절 이후 수집 계속·재시작/무한 재시도 방지라는 목적을 유지한다.
+
+원본 로그·구형 DB 복구·시각/전체 스키마 정제·문자열 명령의 진위/실제 실행·실제 공급자/설치 버전·브라우저/실기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인이나 CI가 아니다. API/DTO/DB schema·새 통신/저장·원격 공개·수집 권한은 추가하지 않는다.

@@ -44,3 +44,13 @@
 기존 공개 텍스트·최근10개 목록·복원/잘림·연결 실패·빈/Work 표시는 유지한다. 목록의 기존 수집·필터 범위를 바꾸지 않으며 범위가 다른 기존 항목의 턴 대응만 미확인이다. raw ID·추가 본문/경로/명령을 출력하지 않는다. normalizer·collector·reducer·Store·DTO·DB·API·기존 비밀 정제·초점/알림은 변경하지 않는다.
 
 [순수 판별](../../src/progress-state.ts)·[공통 PC/모바일 표시](../../src/ThoughtDetails.tsx)·[ID/SSR 회귀](../../tests/progress-turn-evidence.test.ts)와 기존 progress/Codex 복구/Claude 회귀를 구분한다. 구형 verify-thought-progress.js는 최초 화면 배치 가정의 검증 도구이며 전체 현재 브라우저 검증을 대신하지 않는다. 실제 공급자·실제 IME/NVDA·실기기·장시간·호출/결과 결합·전체 U020/U021 재생은 미완료다.
+
+## U009/U020 공급자 형식 → History 회복 검증
+
+`tests/provider-history-recovery.test.ts`는 실제 설치본 호출 대신 고정 Codex event_msg와 Claude user/assistant tool_use/tool_result 형식의 합성 파일을 사용한다. 두 프로젝트의 raw ID alpha/beta를 공급자마다 반복하여4개 세션으로 관찰하고 모든 세션에서 shared-call/second-call 도구 ID를 재사용한다. 한 세션의 결과가 다른 세션·프로젝트·공급자의 도구나 상태를 해제하지 않아야 한다. 동일 공급자의 같은 UUID를 서로 다른 호스트에서 분리하는 U037 검증은 아니다.
+
+공급자2 × 저장 전 실패/저장 후 응답 유실2 × 명시적 실패/결과 미확인2의8개 조합이다. 실제 Collector·공급자 normalizer·Store·HistoryReader·인계·AttentionLedger를 연결한다. 결과의 UTF-8 내부에서 파일을 끊고 재시작한 뒤, 두 번째 결과 저장의 전/후에 합성 예외를 한 번 넣고 다시 재개한다. 먼저 내구 저장된 key/순번·관측 시각·복원 표식이 그대로이며 다중 결과의 저장된 앞부분이 중복되지 않는지 확인한다. tool 결과만으로 turn 반환을 만들지 않고 명시적 task_complete/end_turn 뒤에만 반환 상태를 기대한다.
+
+원문 사용자 입력·thinking/redacted_thinking·도구 결과 본문·최종 답변 및 오류 원문의 canary가 snapshot/저장 사건/History/인계/진단 로그에 새로 노출되지 않는지 확인한다. 결과 미확인은 실패/성공으로 보정하지 않으며 마지막 도구 성공은 전체 업무 완료가 아니다. 과거 baseline/replay는 주의 알림을 발송하지 않는다. Work catalog는 시험에서 빈 합성 공급으로 교체하고 Codex/Claude/inbox/DB는 모두 시험 전용 임시 경로만 사용한다. 원본·성공/실패 DB·작업열은 보존하며 자동 삭제·실제 도구/모델/공급자 프로세스 호출·운영 변경은 없다.
+
+재현: `node --import tsx --test --test-concurrency=1 tests/provider-history-recovery.test.ts`. 제품 파서/수집기·DTO/API/DB schema·UI는 변경하지 않는다. 설치 버전/공급자 전체 schema 호환·실제 Hook 등록·실제 저장/망/전원 장애·cancellation RPC·전체 이력/모든 순서·장시간·실기기·IME/NVDA·전체 U009/U020/U021 수용은 미완료다. 동일 에이전트의 별도 검토를 외부 독립 승인으로 표현하지 않는다.

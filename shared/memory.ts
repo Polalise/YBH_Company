@@ -1,4 +1,4 @@
-import type {Directory,ProjectNote} from './directory.ts';
+import {DIRECTORY_LIMITS,type Directory,type ProjectNote} from './directory.ts';
 export const MEMORY_LIMITS={query:200,terms:8,results:20,selected:5,oldDays:90} as const;
 export interface MemoryScope {projectId:string;employeeId:string;query:string;includeOld:boolean}
 export type MemoryAge='current'|'old'|'unknown-time';
@@ -6,9 +6,18 @@ export interface MemoryHit {note:ProjectNote;fields:('title'|'text'|'provenance'
 export interface MemorySelection {generation:string;revision:number;scope:MemoryScope;ids:string[]}
 export const memoryFold=(s:string)=>s.normalize('NFKC').toLowerCase();
 export function memoryAge(note:ProjectNote,now=Date.now()):MemoryAge{const age=now-Date.parse(note.updatedAt);return !Number.isFinite(age)||age< -300000?'unknown-time':age>=MEMORY_LIMITS.oldDays*86400000?'old':'current';}
+const memoryIdentity=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=500&&!/[\s\p{Cc}\p{Cf}]/u.test(v);
+function memorySourceIssue(directory:Directory){
+ const issue='저장 목록의 버전·근거 식별자를 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.';
+ if(!directory||!memoryIdentity(directory.generation)||!Number.isSafeInteger(directory.revision)||directory.revision<0)return issue;
+ for(const [records,limit]of [[directory.notes,DIRECTORY_LIMITS.notes],[directory.employees,DIRECTORY_LIMITS.employees]]as const){
+  if(!Array.isArray(records)||records.length>limit)return issue;const ids=new Set<string>();
+  for(const record of records){if(!record||typeof record!=='object'||Array.isArray(record)||!memoryIdentity(record.id)||ids.has(record.id))return issue;ids.add(record.id);}
+ }
+}
 export function searchMemory(directory:Directory,scope:MemoryScope,now=Date.now()):{hits:MemoryHit[];total:number;error?:string}{
  const fail=(error:string)=>({hits:[],total:0,error});
- if(!directory.generation)return fail('저장 목록을 먼저 확인해 주세요.');
+ const issue=memorySourceIssue(directory);if(issue)return fail(issue);
  if(!scope.projectId||scope.projectId==='all')return fail('기억을 찾을 프로젝트를 먼저 선택하세요.');
  if(scope.query.length>MEMORY_LIMITS.query||/[\p{Cc}\p{Cf}]/u.test(scope.query))return fail('검색어는 제어 문자 없이 200자 이내로 입력하세요.');
  const terms=[...new Set(memoryFold(scope.query).trim().split(/\s+/u).filter(Boolean))];if(terms.length>MEMORY_LIMITS.terms)return fail('검색어는 최대 8개 단어로 좁혀 주세요.');
@@ -23,9 +32,11 @@ export function searchMemory(directory:Directory,scope:MemoryScope,now=Date.now(
  return {hits:matches.slice(0,MEMORY_LIMITS.results).map(({score,...hit})=>hit),total:matches.length};
 }
 export function selectMemory(directory:Directory,scope:MemoryScope,ids:string[],now=Date.now()):MemorySelection{
+ const issue=memorySourceIssue(directory);if(issue)throw Error(issue);
  const selection={generation:directory.generation,revision:directory.revision,scope:{...scope},ids:[...ids]};validateMemory(directory,selection,now);return selection;
 }
 export function validateMemory(directory:Directory,selection:MemorySelection,now=Date.now()){
+ const issue=memorySourceIssue(directory);if(issue)throw Error(issue);
  if(!directory.generation||directory.generation!==selection.generation||directory.revision!==selection.revision)throw Error('저장 목록이 바뀌었습니다. 현재 원문을 다시 선택해 주세요.');
  if(!selection.ids.length||selection.ids.length>MEMORY_LIMITS.selected||new Set(selection.ids).size!==selection.ids.length)throw Error('서로 다른 근거를 1~5개 선택하세요.');
  const result=searchMemory(directory,selection.scope,now);if(result.error)throw Error(result.error);

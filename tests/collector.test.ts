@@ -396,19 +396,19 @@ test('a Codex record the normalizer rejects is a parse error and never blocks th
   try{
     const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
     const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
-    const nullArguments={type:'response_item',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'function_call',name:'shell',arguments:'null',call_id:'x'}};
-    const nullParsedCommand={type:'event_msg',timestamp:'2026-10-20T00:00:04.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',parsed_cmd:[null],exit_code:0}}};
-    // Precondition: today's normalizer throws on both. If normalize.ts gains null guards, choose another record it rejects.
+    const invalidTimeStart={type:'event_msg',timestamp:{toString:null},payload:{type:'item_started',item:{type:'CommandExecution',id:'x',parsed_cmd:[null]}}};
+    const invalidTimeResult={type:'event_msg',timestamp:{toString:null},payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',parsed_cmd:[null],exit_code:0}}};
+    // Argument/parsed-command null guards now preserve calls; keep rejection-continuity coverage on a non-coercible timestamp.
     const probe:Session={id:'nest',projectId:'nest',checkout,version:'fixture',phase:'active',activity:'neutral',summary:'',lastEventAt:'2026-10-20T00:00:00.000Z',lastObservedAt:'2026-10-20T00:00:00.000Z',activeTools:{}};
-    for(const record of [nullArguments,nullParsedCommand])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
+    for(const record of [invalidTimeStart,invalidTimeResult])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
     const file=path.join(dir,'rollout-nest.jsonl'),lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
-    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},nullArguments,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
+    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},invalidTimeStart,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
     store=new Store(path.join(root,'state.sqlite'));
     let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
     await collector.poll();let snapshot=collector.snapshot();
     assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);
     assert.equal(snapshot.sessions[0].phase,'returned');assert.deepEqual(store.after(0).map(e=>e.kind),['turn.started','turn.returned']);
-    await appendFile(file,lines([nullParsedCommand,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
+    await appendFile(file,lines([invalidTimeResult,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
     await collector.poll();snapshot=collector.snapshot();
     assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.sessions[0].phase,'active');const seq=snapshot.lastSeq;
     // Replaying the same window after a restart skips them again instead of parking on them.

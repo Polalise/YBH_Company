@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {receiveDirectory} from '../src/directory-state.ts';
+import type {Directory} from '../shared/directory.ts';
+const fixture=():Directory=>({generation:'fixture',revision:3,employees:[],links:[],notes:[{id:'note',projectId:'p',title:'synthetic',text:'<PRIVATE_BODY>',provenance:'fixture',source:'manual',updatedAt:'unknown'}]});
+test('U009 directory receipt accepts normal and empty source without copying or mutation',()=>{for(const d of [fixture(),{...fixture(),notes:[]}]){const before=structuredClone(d);assert.equal(receiveDirectory(d),d);assert.deepEqual(d,before);}});
+test('U009 directory receipt rejects malformed inner fields with fixed error and preserves input',()=>{for(const patch of [{title:{PRIVATE_CANARY:1}},{text:[]},{provenance:null},{updatedAt:{PRIVATE_DATE:1}}]){const d=fixture();Object.assign(d.notes[0],patch);const before=structuredClone(d);assert.throws(()=>receiveDirectory(d),{message:'저장 응답을 확인하지 못했습니다.'});assert.deepEqual(d,before);}});
+test('U009 directory receipt rejects ambiguous identities and invalid metadata',()=>{const good=fixture();for(const d of [null,{}, {...good,generation:''},{...good,revision:-1},{...good,revision:'3'},{...good,revision:NaN},{...good,revision:Infinity},{...good,notes:[good.notes[0],good.notes[0]]},{...good,employees:[{id:'e',name:{PRIVATE_EMPLOYEE:1}}]},{...good,links:[null]}])assert.throws(()=>receiveDirectory(d),{message:'저장 응답을 확인하지 못했습니다.'});});
+test('U009 directory receipt allows only display-safe unknown-time strings without authenticating dates',()=>{for(const updatedAt of [undefined,null,'','not-a-date','2026-11-02T00:00:00Z']){const d=fixture();(d.notes[0] as any).updatedAt=updatedAt;assert.equal(receiveDirectory(d),d);}});
+test('U009 directory receipt does not repair, merge or revise the source',()=>{const d=fixture();Object.freeze(d.notes[0]);Object.freeze(d.notes);Object.freeze(d);assert.equal(receiveDirectory(d),d);assert.equal(d.revision,3);assert.equal(d.notes[0].text,'<PRIVATE_BODY>');});

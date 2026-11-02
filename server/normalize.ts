@@ -1,4 +1,4 @@
-import type { Activity, Observation, Session } from '../shared/contracts.ts';
+import type { Activity, Observation, Session, Outcome } from '../shared/contracts.ts';
 import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from './work-detail.ts';
 import { wrapperActivity } from './codex-wrapper.ts';
 import { progressText } from './progress.ts';
@@ -19,10 +19,26 @@ export function classify(name:string,command=''):Activity {
   }
   return 'neutral';
 }
+// Preserve existing field precedence/fallback, but never invent an ID by coercion.
+const toolIdentity=(value:unknown):string|undefined=>typeof value==='string'?value:undefined;
+// Exact typed evidence only; preserve the existing numeric-code precedence.
+function itemOutcome(item:Json):Outcome{
+  const code=item.exit_code;
+  if(code!==undefined&&code!==null)return Number.isSafeInteger(code)?code===0?'succeeded':'failed':'unknown';
+  const status=typeof item.status==='string'?item.status.toLowerCase():undefined;
+  if(status==='failed'||status==='error'||item.result?.isError===true)return 'failed';
+  if(status==='completed'||status==='success')return 'succeeded';
+  return 'unknown';
+}
 const safeTool=(v:unknown)=>typeof v==='string'?v.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100):'unknown';
-function args(value:unknown):Json{if(value&&typeof value==='object')return value as Json;try{return JSON.parse(typeof value==='string'?value:'{}');}catch{return {};}}
+// Only object-shaped arguments supply fields; malformed containers do not erase an explicit call.
+function args(value:unknown):Json{
+  let parsed:unknown=value;if(typeof value==='string'){try{parsed=JSON.parse(value);}catch{return {};}}
+  return parsed!==null&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed as Json:{};
+}
 export function commandText(item:Json):string {
-  if(Array.isArray(item.parsed_cmd)&&item.parsed_cmd.length&&item.parsed_cmd.every((c:Json)=>typeof c.cmd==='string'))return item.parsed_cmd.map((c:Json)=>c.cmd).join('; ');
+  // Parsed commands are all-or-nothing; a damaged list falls back without dropping the native record.
+  if(Array.isArray(item.parsed_cmd)&&item.parsed_cmd.length&&item.parsed_cmd.every((c:unknown)=>c!==null&&typeof c==='object'&&!Array.isArray(c)&&typeof (c as Json).cmd==='string'))return item.parsed_cmd.map((c:Json)=>c.cmd).join('; ');
   if(typeof item.command==='string')return item.command;
   if(Array.isArray(item.command)&&item.command.every((v:unknown)=>typeof v==='string')){
     const argv=item.command as string[];const executable=argv[0]?.split(/[\\/]/).at(-1)?.toLowerCase();
@@ -50,8 +66,8 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     else if(i.type==='McpToolCall'){tool=safeTool(i.tool);const name=`${safeTool(i.server)}__${tool}`;activity=classify(name);detail=toolDetail(name,args(i.arguments),context.session.checkout);}
     else if(i.type==='Extension'&&/web|search/i.test(i.kind||'')){tool='web_search';activity='searching';detail=webDetail(i);}
     else return;
-    const completed=p.type==='item_completed';const failed=i.exit_code!==undefined&&i.exit_code!==null?i.exit_code!==0:/failed|error/i.test(String(i.status))||i.result?.isError===true;
-    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:String(i.id||context.key),activity,detail,outcome:completed?(failed?'failed':(i.exit_code===0||/completed|success/i.test(String(i.status)))?'succeeded':'unknown'):undefined,summary:`${tool} ${completed?(failed?'실패 기록':'결과 수신'):'시작'}`};
+    const completed=p.type==='item_completed',outcome=completed?itemOutcome(i):undefined;
+    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:toolIdentity(i.id||context.key),activity,detail,outcome,summary:`${tool} ${completed?(outcome==='failed'?'실패 기록':'결과 수신'):'시작'}`};
   }
   if(r.type==='response_item'){
     const progress=p.type==='reasoning'&&Array.isArray(p.summary)
@@ -62,11 +78,11 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     if(p.type==='function_call'||p.type==='custom_tool_call'){
       if(p.name==='exec'&&(p.namespace===undefined||p.namespace==='functions')){
         const requested=wrapperActivity(p.input||args(p.arguments).code,context.session.checkout);
-        return {...base,kind:'tool.started',tool:'exec',toolId:String(p.call_id||p.id||context.key),...requested,summary:'도구 실행 요청'};
+        return {...base,kind:'tool.started',tool:'exec',toolId:toolIdentity(p.call_id||p.id||context.key),...requested,summary:'도구 실행 요청'};
       }
-      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:String(p.call_id||p.id||context.key),activity:classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
+      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:toolIdentity(p.call_id||p.id||context.key),activity:classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
     }
-    if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:String(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
+    if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:toolIdentity(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
   }
 }
 export function reduce(session:Session,event:Observation):Session {
@@ -95,9 +111,10 @@ export function reduce(session:Session,event:Observation):Session {
     const newTurn=event.turnId?event.turnId!==session.turnId:event.kind==='tool.started'&&Date.parse(event.occurredAt)>Date.parse(session.lastEventAt);
     if(next.phase==='unknown'||newTurn){next.phase='active';next.turnId=event.turnId;delete next.turnStartedAt;next.activeTools={};next.lastOutcome=undefined;}
   }
-  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')next.activeTools[event.toolId]=event.activity;next.activity=event.activity;}
+  // Opaque tool IDs are own data keys, including '__proto__', never inherited object members.
+  if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')Object.defineProperty(next.activeTools,event.toolId,{value:event.activity,enumerable:true,configurable:true,writable:true});next.activity=event.activity;}
   if(event.kind==='tool.completed'){
-    const previous=event.toolId?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
+    const previous=event.toolId&&Object.hasOwn(next.activeTools,event.toolId)?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
     next.lastOutcome=event.outcome;next.activity=Object.values(next.activeTools).at(-1)||previous||event.activity;
   }
   if(next.phase!=='active')delete next.stage;
