@@ -335,3 +335,12 @@ normalizer가 선택한 tool ID를 String으로 강제 변환하면 서로 다�
 tests/codex-tool-identity.test.ts는 native item 시작/결과·function/custom 요청·exec wrapper·function/custom 출력7형태의 손상 값, 문자열/alias 우선순위·구형 fallback·정상 pending map 보존을 확인한다. 고유 임시 Codex 합성 로그→실제 collector/SQLite→History·v2 인계·공개 snapshot 경계→재시작에서 객체/배열 canary가 새 ID나 pending key로 전파되지 않고 정상 요청/결과는 계속 대응함을 확인한다. 문자열로 쓰인 명령은 실행하지 않으며 원본 합성 로그/DB/trace는 보존한다.
 
 실행: node --import tsx --test --test-concurrency=1 tests/codex-tool-identity.test.ts. 이것은 선택된 값의 타입 보존이며 문자열 ID의 진위·전역 고유성·턴/순서/실행/전체 업무 완료를 인증하지 않는다. falsey/부재의 기존 record-key fallback, 이미 잘못 저장된 구형 DB ID의 자동 정정·이력 복구, 다른 공급자의 모든 손상 스키마, 실제 설치 버전/공급자·기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. 검토는 동일 에이전트 수행이며 외부 독립 승인/CI 통과가 아니다.
+
+
+### U020 pending 도구 ID의 자체 속성 대응
+
+일반 객체의 상속 속성을 pending 요청으로 읽으면 요청이 없던 constructor/toString 등의 결과를 채택하고 activity에 함수/객체가 들어갈 수 있었다. 또한 __proto__ 문자열 요청은 단순 대입으로 자체 key가 만들어지지 않았다. reducer는 복사한 activeTools에 opaque ID를 명시적 enumerable/writable/configurable data property로 기록하고 자체 속성만 이전 활동으로 읽는다. collector의 기존 unmatched wrapper output 가드도 자체 key와 기존 truthy 값을 함께 요구한다. 정상 문자열 ID를 blacklist하거나 바꾸지 않으며 input map/Object.prototype을 변경하지 않는다.
+
+tests/tool-own-keys.test.ts는8개 상속 이름의 문자 그대로 저장·JSON 왕복·정확한 삭제·다른 도구/원본 보존과 미대응 완료의 문자열 activity를 검증한다. 고유 합성 Codex 로그→실제 collector/SQLite에서 live 요청 전/해결 뒤 반복 결과가 현재 pending으로 오인되지 않음을 확인한다. pending을 보존한 재시작은 이전 미대응 원문 결과를 historical·unknown 보관 근거로 추가할 수 있으며 업무 상태 projection과 마지막 live 관측 시각은 그대로여야 하며, 별도 수신 관측 메타데이터는 보관 근거 추가에 따라 갱신될 수 있다. 같은 ID의 앞/뒤 결과를 일대일 인과 대응으로 인증하지 않는다. pending/완료 상태 각각의 재시작, History·v2 인계·공개 snapshot JSON 경계와 원문 canary 미전파를 검사한다. 도구 명령·실제 공급자 호출은 실행하지 않고 원본 fixture/DB/trace는 보존한다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/tool-own-keys.test.ts. 이것은 자체 map key 대응이며 문자열 ID의 진위·전역 고유성·턴/시각 순서·실제 실행/업무 완료를 인증하지 않는다. 기존 잘못된 activity/pending 자료의 자동 복구·전체 손상 값/공급자 schema·실제 설치 버전/기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. 새 DTO/API/DB/공개 필드·알림/자동 실행은 추가하지 않는다. 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.

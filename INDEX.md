@@ -334,3 +334,5 @@ U009 별도 소유 writer 두 프로세스의 보드 CAS·명시적 재시도 �
 U009 노트 생성/수정 commit 경계의 소유 자식 종료·재개 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 노트 writer 소유 자식 절 및 tests/directory-owned-recovery.test.ts · tests/fixtures/directory-owned-worker.ts를 참조한다.
 
 U020 Codex 호출 ID의 비문자열 문자열화·충돌 방지는 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 Codex 호출 ID 절 및 server/normalize.ts · tests/codex-tool-identity.test.ts를 참조한다.
+
+U020 상속 이름 도구 ID의 자체 key 저장·대응과 잘못된 activity 방지는 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 pending 도구 ID 절 및 server/normalize.ts · server/collector.ts · tests/tool-own-keys.test.ts를 참조한다.

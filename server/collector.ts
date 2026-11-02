@@ -144,7 +144,7 @@ export class Collector {
         // Progress text never advances a transient replay clock or work state.
         const current=replay&&changesActivity(event)?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
-        if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!current.activeTools[event.toolId]))continue;
+        if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!Object.hasOwn(current.activeTools,event.toolId)||!current.activeTools[event.toolId]))continue;
         const activityClock=changesActivity(event)&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
         let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
