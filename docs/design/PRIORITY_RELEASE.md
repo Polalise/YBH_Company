@@ -66,3 +66,12 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 시험 소유 연결의 ROLLBACK으로 잠금을 해제한 뒤 미저장 결과와 반환이 각1회 저장되어6건이 되고 첫 수신 출처와 control 세션이 유지되어야 한다. 같은 수집기의 새 기록과 재시작 시 복원 기록의 구분, History/인계의 명시적 실패·반환 의미, 과거 주의 replay 억제·canary 제외도 비교한다. 도구 실패는 합성 공급자 결과의 명시적 신호이며 DB 잠금을 업무 실패로 승격하지 않는다.
 
 재현: `node --import tsx --test --test-concurrency=1 tests/collector-sqlite-contention.test.ts`. 실제 timeout 대기 때문에 이 파일·다른 회복 시험·빌드는 순차 실행한다. 성공/실패 DB·입력·작업열을 보존하고 자동 삭제하지 않으며 시험 소유 연결/수집기만 종료한다. 제품 코드·schema/API·설정·보안 권한은 변경하지 않는다. 실제 SQLite writer 경합이며 실제 disk-full/저장장치/전원/운영 망 장애·물리 삭제·다중 프로세스/머신 부하·8/24시간·실기기 및 전체 U009 수용을 증명하지 않는다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인이 아니다.
+
+
+## U009 시험 소유 자식 프로세스 종료·복구의 main 독립 검증
+
+`tests/owned-process-recovery.test.ts`와 전용 `tests/fixtures/owned-sqlite-worker.ts`는 #167의 선택된 두 시험을 main에 독립 반입한다. runner·전체 inventory·나머지 통합 변경은 포함하지 않으며, 후속 #167 동기화 때 중복 시험을 조정해야 한다. 전체 U008/U009/U011 gate는 유지한다.
+
+직접 생성한 Node 자식의 PID·부모 PID·nonce·임시 root·실행 파일·작업 경로를 IPC로 두 번 확인한 뒤 해당 ChildProcess만 SIGKILL한다. committed 상태와 실제 열린 SQLite transaction 상태를 각각 검사한다. 복구 전에 DB/WAL/SHM을 덮어쓰지 않는 crash-copy에 보존하고 바이트 동일성과 SHA-256을 기록한다. 재개 후 integrity_check, 미커밋 rollback, 이미 보관된 Hook 중복 억제, 부분 UTF-8 결과 완성, History/인계 canary 제외와 과거 알림 억제를 확인한다. 실패 자료도 삭제하지 않는다. 확인되지 않은 자식은 강제 종료하지 않고 IPC 단절 시 자가 종료하도록 한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/owned-process-recovery.test.ts`. 다른 무거운 시험·빌드와 순차 실행한다. 시험이 생성한 임시 파일과 자식만 사용하며 운영 DB·기존 프로세스·실제 공급자를 사용하지 않는다. Windows에서의 선택된 자식 강제 종료 시험이며 OS/전원/디스크/망 장애·다중 프로세스 부하·전체 이력/순서·8/24시간·실기기·승인 golden 수용을 증명하지 않는다. 같은 에이전트의 별도 코드 검토이며 외부 독립 승인이나 CI 통과를 뜻하지 않는다.
