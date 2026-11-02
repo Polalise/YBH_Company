@@ -298,3 +298,5 @@ U009/U026 개별 수동 카드·검토 revision의 누락/손상/증분 초과 �
 U009/U023 수동 인계 이력의 문자열 연결·미확인 누락 수 정규화·안전 합산 초과 방지는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 누락 수 무결성 절과 server/board.ts·tests/board-history-omission.test.ts를 따른다.
 
 - 수동 인계 보관 수의 유효 숫자·미확인 표시 경계: [우선순위 릴리스 범위](docs/design/PRIORITY_RELEASE.md#u023-수동-인계-보관-수-표시-경계).
+
+- Hook commit 뒤 큐 확인 전 합성 실패와 재시도·재시작 6조합: [제한 회복 시험](docs/design/PRIORITY_RELEASE.md#u002u009-hook-commit-뒤-큐-확인-전-실패의-제한-회복-시험).
