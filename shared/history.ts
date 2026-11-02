@@ -28,12 +28,16 @@ interface HandoffFields{generatedAt:string;filters:HistoryFilters;anchor:number;
 export interface HandoffBundleV1 extends HandoffFields{version:1;evidence:(Omit<HistoryEvidence,'kind'|'source'>&{kind:LegacyHistoryKind;source:Omit<HistoryEvidence['source'],'kind'>&{kind:'rollout'|'claude'}})[]}
 export interface HandoffBundleV2 extends HandoffFields{version:2;evidence:HistoryEvidence[]}
 export type HandoffBundle=HandoffBundleV1|HandoffBundleV2;
+// Outbound v2 projection: extra received fields are not export permission.
+const handoffEvidence=(e:HistoryEvidence):HistoryEvidence=>({seq:e.seq,key:e.key,projectId:e.projectId,projectName:e.projectName,sessionId:e.sessionId,sessionName:e.sessionName,occurredAt:e.occurredAt,observedAt:e.observedAt,kind:e.kind,activity:e.activity,...(e.outcome!==undefined?{outcome:e.outcome}:{}),...(e.tool!==undefined?{tool:e.tool}:{}),...(e.toolId!==undefined?{toolId:e.toolId}:{}),targets:e.targets.map(target=>({kind:target.kind,name:target.name,...(target.url!==undefined?{url:target.url}:{})})),source:{kind:e.source.kind,file:e.source.file,byteOffset:e.source.byteOffset,historical:e.source.historical},partialSession:e.partialSession});
 export function makeHandoff(page:HistoryPage,records:HistoryEvidence[],selected:string[],manual:HandoffNotes,at=new Date().toISOString()):HandoffBundleV2{
   const ids=new Set(selected);if(!ids.size||ids.size>HANDOFF_SELECTION_LIMIT)throw Error('근거를 1~100건 선택해 주세요.');
   const evidence=records.filter(e=>ids.has(`${e.seq}:${e.key}`));if(evidence.length!==ids.size)throw Error('현재 조회에 없는 근거가 포함되었습니다.');
   for(const e of evidence)if(e.seq>page.anchor||(page.filters.projectId!=='all'&&e.projectId!==page.filters.projectId)||(page.filters.sessionId&&e.sessionId!==page.filters.sessionId)||e.occurredAt<page.filters.from||e.occurredAt>page.filters.to||(page.filters.failuresOnly&&e.outcome!=='failed'))throw Error('현재 필터와 다른 근거는 내보낼 수 없습니다.');
-  if(Object.values(manual).some(v=>typeof v!=='string'||v.length>5000))throw Error('수동 입력은 항목마다 5,000자 이내로 작성해 주세요.');
-  return {version:2,generatedAt:at,filters:{...page.filters},anchor:page.anchor,loadedCount:records.length,selectedCount:evidence.length,evidence:structuredClone(evidence.toSorted((a,b)=>a.occurredAt.localeCompare(b.occurredAt)||a.seq-b.seq)),manual:{...manual},limitations:[
+  if(!manual||typeof manual!=='object'||Array.isArray(manual))throw Error('수동 입력은 항목마다 5,000자 이내로 작성해 주세요.');
+  const manualFields={purpose:manual.purpose,notes:manual.notes,unknowns:manual.unknowns,nextSteps:manual.nextSteps};
+  if(Object.values(manualFields).some(v=>typeof v!=='string'||v.length>5000))throw Error('수동 입력은 항목마다 5,000자 이내로 작성해 주세요.');
+  return {version:2,generatedAt:at,filters:{projectId:page.filters.projectId,sessionId:page.filters.sessionId,from:page.filters.from,to:page.filters.to,failuresOnly:page.filters.failuresOnly},anchor:page.anchor,loadedCount:records.length,selectedCount:evidence.length,evidence:structuredClone(evidence.toSorted((a,b)=>a.occurredAt.localeCompare(b.occurredAt)||a.seq-b.seq).map(handoffEvidence)),manual:manualFields,limitations:[
     `저장된 메타데이터 중 최근 ${HISTORY_DAYS}일 조회 범위의 선택 근거만 포함합니다. 원본 전체 이력은 아닙니다.`,
     '수집 시작 전·초기 읽기 범위 밖·보관 또는 조회 범위 밖의 기록은 복구하거나 존재 여부를 확인하지 못합니다.',
     '요청은 성공의 증거가 아니며 응답 반환은 전체 업무 완료의 증거가 아닙니다.',
