@@ -330,3 +330,5 @@ U009 보드 저장 응답의 revision 대응과 초안 보존은 [우선 출시 
 U009 검토 연결 생성의 응답 유실 뒤 재시도·새 초안 정책은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 검토 연결 생성 절 및 src/TaskBoard.tsx · scripts/board-link-retry-fixture.ts · scripts/verify-link-create-retry.js를 참조한다.
 
 U009 별도 소유 writer 두 프로세스의 보드 CAS·명시적 재시도 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 소유 두 프로세스 절 및 tests/board-multiprocess.test.ts · tests/fixtures/board-writer.worker.ts를 참조한다.
+
+U009 노트 생성/수정 commit 경계의 소유 자식 종료·재개 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 노트 writer 소유 자식 절 및 tests/directory-owned-recovery.test.ts · tests/fixtures/directory-owned-worker.ts를 참조한다.
