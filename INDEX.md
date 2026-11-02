@@ -314,3 +314,5 @@ U009/U023 수동 인계 이력의 문자열 연결·미확인 누락 수 정규�
 - 손상된 직원·노트 수신 자료의 관리 화면 중단 방지와 초안/검색 범위 보존: [U009 표시 보호](docs/design/PRIORITY_RELEASE.md#u009-직원노트-수신-자료의-렌더링-보호).
 
 U009 수동 직원·노트 응답의 표시 안전성 확인·불확실 저장 보존은 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 수신 응답 절과 `src/directory-state.ts`·`src/use-directory.ts`·`tests/directory-receipt.test.ts`를 따른다.
+
+U009 저장 응답의 generation/revision 대응과 기존 연결 no-op 호환은 [통합 검증 계약](docs/design/PRIORITY_RELEASE.md)의 응답 버전 절, `src/directory-state.ts`·`src/use-directory.ts`·`tests/directory-version-receipt.test.ts`를 따른다.

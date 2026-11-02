@@ -13,3 +13,11 @@ export function receiveDirectory(value:unknown):Directory{
  if(directoryViewIssue(value as Directory))throw Error('저장 응답을 확인하지 못했습니다.');
  return value as Directory;
 }
+
+// Correspondence to the request version, not authentication of saved contents.
+export function receiveDirectoryMutation(value:unknown,request:{generation:string;revision:number;type:string}):Directory{
+ const saved=receiveDirectory(value);
+ if(saved.generation!==request.generation||!Number.isSafeInteger(request.revision)||request.revision<0||
+  saved.revision!==request.revision+1&&!(request.type==='session.link'&&saved.revision===request.revision))throw Error('저장 응답을 확인하지 못했습니다.');
+ return saved;
+}
