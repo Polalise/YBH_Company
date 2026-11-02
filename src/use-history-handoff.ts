@@ -1,3 +1,4 @@
+import {receiveHistoryPage,appendHistoryPage} from './history-page.ts';
 import {freezeHistoryReview,reviewStep,type ReviewDirection,type FrozenHistoryReview} from './history-review.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {HISTORY_PAGE_LIMIT,HANDOFF_SELECTION_LIMIT,emptyHandoffNotes,makeHandoff,handoffText,type HistoryPage,type HandoffNotes} from '../shared/history.ts';
@@ -26,11 +27,9 @@ export function useHistoryHandoff(){
     try{params=next?new URLSearchParams({cursor:page!.nextCursor!}):new URLSearchParams({projectId:input.projectId,sessionId:input.sessionId.trim(),from:new Date(input.from).toISOString(),to:new Date(input.to).toISOString(),failuresOnly:String(input.failuresOnly)});}catch{setError('시작과 종료 시각을 확인해 주세요.');return;}
     invalidateReview();pending.current?.abort();const controller=new AbortController();pending.current=controller;const receipt=++generation.current;setBusy(true);setError('');setFeedback('');
     try{const response=await fetch(`/api/history?${params}`,{signal:controller.signal});const value=await response.json();if(!response.ok)throw Error(typeof value.error==='string'?value.error:'과거 활동을 읽지 못했습니다.');
-      if(!Array.isArray(value.records)||!value.coverage||!value.filters)throw Error('과거 활동 응답을 확인하지 못했습니다.');
-      if(controller.signal.aborted||generation.current!==receipt)return;const result=value as HistoryPage;
-      if(next&&page){if(result.anchor!==page.anchor||JSON.stringify(result.filters)!==JSON.stringify(page.filters))throw Error('조회 조건이 바뀌었습니다. 새 조회를 적용해 주세요.');
-        const records=[...new Map([...page.records,...result.records].map(r=>[key(r),r])).values()];
-        setPage({...result,records,coverage:{...result.coverage,scanned:page.coverage.scanned+result.coverage.scanned,skipped:page.coverage.skipped+result.coverage.skipped,partialSession:page.coverage.partialSession||result.coverage.partialSession,byteLimited:page.coverage.byteLimited||result.coverage.byteLimited}});setPages(n=>n+1);
+      const result=receiveHistoryPage(value);
+      if(controller.signal.aborted||generation.current!==receipt)return;
+      if(next&&page){setPage(appendHistoryPage(page,result,pages));setPages(n=>n+1);
       }else{setPage(result);setApplied(signature);setPages(1);setSelected([]);setDraft(null);}
     }catch(e){if(!controller.signal.aborted&&generation.current===receipt)setError(e instanceof Error?e.message:'조회에 실패했습니다.');}
     finally{if(generation.current===receipt)setBusy(false);}
