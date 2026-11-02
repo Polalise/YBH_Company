@@ -292,3 +292,5 @@ U009 수동 노트 writer 잠금·동료 commit/rollback 뒤 HTTP 수정/논리 
 U009/U026 수동 선행 완료/되돌림 commit 뒤 응답 reset/부분 유실과 명시적 snapshot 재조회 회복은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 수동 선행 응답 유실 절과 tests/board-response-recovery.test.ts를 따른다.
 
 U009/U013/U026 검토 전달 저장 직전 동료의 수동 산출물 ID/버전 변경·제거와 오래된 이력 거절은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 수동 검토 표기 경쟁 절과 tests/review-version-race.test.ts를 따른다.
+
+U009/U026 개별 수동 카드·검토 revision의 누락/손상/증분 초과 거절과 원본 보존은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 개별 기록 revision 절과 server/board.ts·tests/board-record-revisions.test.ts를 따른다.

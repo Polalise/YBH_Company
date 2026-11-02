@@ -16,6 +16,12 @@ const text=(value:unknown,max=300)=>required(cleanText(value),max);
 const optionalText=(value:unknown,max=1000)=>{const cleaned=cleanText(value);return cleaned===undefined||cleaned===''?'':text(cleaned,max);};
 const list=(value:unknown,max=20,display=false)=>{if(!Array.isArray(value)||value.length>max)throw new BoardError('목록 항목 수를 확인해 주세요.');return [...new Set(value.map(v=>display?text(v,500):required(v,500)))];};
 const member=<T extends string>(v:unknown,labels:Record<T,string>):T=>{if(typeof v!=='string'||!Object.hasOwn(labels,v))throw new BoardError('지원하지 않는 상태입니다.');return v as T;};
+// Per-record versions are manual provenance, not values to coerce or reset.
+function recordRevision(previous?:{revision:number},increment=true){
+  if(!previous)return 1;const value=previous.revision;
+  if(!Number.isSafeInteger(value)||value<1||increment&&value===Number.MAX_SAFE_INTEGER)throw new BoardError('수동 기록 버전을 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.',409);
+  return increment?value+1:value;
+}
 function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
   const visiting=new Set<string>(),done=new Set<string>();
   const visit=(id:string)=>{if(visiting.has(id))throw new BoardError('작업 관계에 순환이 있습니다.');if(done.has(id))return;visiting.add(id);const t=tasks.find(t=>t.id===id);for(const next of t?(field==='dependsOn'?t.dependsOn:t.parentTaskId?[t.parentTaskId]:[]):[])visit(next);visiting.delete(id);done.add(id);};
@@ -40,7 +46,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     if(data.pullRequestUrl!==undefined){try{pullRequestUrl=data.pullRequestUrl===''?undefined:parsePullRequest(data.pullRequestUrl).url;}catch(e){throw new BoardError((e as Error).message);}}
     const task:OfficeTask={id,projectId,title:text(data.title),parentTaskId:parentTaskId||undefined,dependsOn,ownerSessionId:ownerSessionId||undefined,
       stage:member(data.stage,stageLabels),state:member(data.state,taskStateLabels),acceptanceCriteria:list(data.acceptanceCriteria,20,true),completionNote:optionalText(data.completionNote,3000),
-      artifact,pullRequestUrl,studioSeat:member(data.studioSeat,studioSeatLabels),updatedAt:at,source:'manual',revision:(previous?.revision||0)+1};
+      artifact,pullRequestUrl,studioSeat:member(data.studioSeat,studioSeatLabels),updatedAt:at,source:'manual',revision:recordRevision(previous)};
     if(task.state==='completed'&&(!task.acceptanceCriteria.length||!task.completionNote))throw new BoardError('완료 기준과 완료 근거를 기록해 주세요.');
     if(['active','completed'].includes(task.state)&&dependsOn.some(id=>board.tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('선행 작업이 완료되지 않았습니다. 예정 또는 차단으로 기록해 주세요.');
     if(task.ownerSessionId&&['active','blocked'].includes(task.state)&&board.tasks.some(t=>t.id!==id&&t.ownerSessionId===task.ownerSessionId&&['active','blocked'].includes(t.state)))throw new BoardError('이 세션에는 이미 현재 단계로 지정한 작업이 있습니다. 기존 작업을 예정/완료로 바꿔 주세요.');
@@ -66,9 +72,10 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
       if((task.artifact?.id!==previous.artifactId||task.artifact?.version!==previous.artifactVersion)&&state!=='closed')throw new BoardError('산출물 버전이 바뀌었습니다. 기존 연결을 종료하고 새 버전으로 등록해 주세요.');
     }
     const note=optionalText(data.note,3000);if(state!=='prepared'&&!note)throw new BoardError('직접 확인한 전달·검토 결과를 메모해 주세요.');
+    if(previous)recordRevision(previous,false);
     // Saving the same state and note again records nothing: no history entry, timestamp or revision.
     if(previous&&previous.state===state&&previous.note===note)return board;
-    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:(previous?.revision||0)+1,historyOmitted:previous?.historyOmitted,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
+    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:recordRevision(previous),historyOmitted:previous?.historyOmitted,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
     board.collaborations=[...board.collaborations.filter(c=>c.id!==link.id),link];if(board.collaborations.length>500)throw new BoardError('검토 연결은 최대 500개까지 보관합니다.');
   }else if(request.type==='collaboration.delete'){
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
