@@ -354,3 +354,5 @@ U009 보드 저장 성공 응답의 중첩 표시 형태·초안 보존·PC/모�
 U020 Codex 비객체 인자의 호출 누락 방지·명시 호출 보존과 합성 수집기 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 인자 컨테이너 절을 따른다.
 
 U020 native parsed_cmd 손상 목록의 명령 대체·호출/결과 보존과 합성 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 native parsed_cmd 절을 따른다.
+
+U002/U009 Hook 수신 시각의 문자열 타입·기존 거절 정책·합성 재시작/인계 회귀는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 수신 시각 절을 따른다.

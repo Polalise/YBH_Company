@@ -72,3 +72,14 @@ node ./scripts/manage-office-hooks.mjs plan --provider claude --settings "$hookS
 2순위 [PR #128](https://github.com/Polalise/YBH_Company/pull/128), 3순위 [PR #130](https://github.com/Polalise/YBH_Company/pull/130)과 독립적인 main 기반 변경이다. 2→3→4 순서로 합칠 때 shared/contracts, server/http, App·모바일·문서의 양쪽 변경을 보존해야 한다. 특히 3순위의 이력 DTO·source/kind 허용 목록에 hook 두 종류와 정확한 문구를 연결해야 과거 인계에 포함된다. 이 브랜치만으로 아직 머지하지 않은 3순위 구현을 변경했다고 주장하지 않는다.
 
 예약 인계: 현재 한도 조회는 일반 사용 가능으로 나왔으나 모델별 적용 한도 식별자가 없어 자동 재개 heartbeat의 안전한 초기화 근거를 정하지 못했다. 예약하지 않았으며 실제 한도 중단 오류도 없었다.
+
+
+## U002/U009 수신 시각의 명시적 문자열 형식
+
+수신기는 packet.receivedAt이 문자열일 때만 기존 Date.parse 유효성·TTL 검사를 수행하고 UTC ISO로 정규화한다. 이전에는 ISO 문자열을 담은 배열도 Date 강제 변환으로 채택돼 Hook 시각 근거가 됐다. 배열·숫자·불리언·객체·null·누락은 이제 거절하며 resolve/append로 넘기지 않는다. 정상 ISO·offset·기존 RFC 문자열과 ±TTL 경계·60초 historical 경계는 기존대로 유지한다. 이 확인은 타입 경계이며 시계 정확성·실제 runtime 송신·사건/권한/실행 진위를 인증하지 않는다. 별도 DTO/API/DB/설정·등록·권한 변경은 없다.
+
+검증: tests/hook-time-types.test.ts. 지원 Claude PermissionRequest/SessionEnd·Codex SessionEnd에서 수정 전 배열 시각 3건 채택을 기록하고, 수정 후 비문자열 거절27건과 정상/구형 문자열·만료 경계를 검사한다. 실제 collector·임시 SQLite·합성 로그/큐의 3개 표본은 잘못된 packet이 사건/세션/보드/직원/주의 원장을 변경하지 않으며 정상 packet 한 건만 History/인계·공개 투영에 남는지 확인한다. 같은 valid ID 재전달·재시작에서도 최초 수신 근거·seq를 유지하고 복원 Hook을 현재 승인/실행으로 승격하거나 자동 알림으로 재생하지 않는다. 원문 canary는 추가 노출하지 않는다.
+
+기존 거절 처리 정책에 따라 잘못된 큐 packet은 삭제된다. 이번 시험은 소유한 임시 큐에만 입력하고 원본 바이트를 큐 밖 별도 파일로 먼저 보존했다. 운영 수신함·사용자 파일은 사용하지 않았다. 자동 격리 보관·이미 저장된 잘못된 시각의 DB 복구는 이번 범위가 아니다. 최초 시험은 History 출처를 문자열로 비교한 fixture 오류로 통합 3건이 실패했으며 실제 source.kind 계약으로 고쳐 재검증하고 실패 DB·로그를 보존했다.
+
+실제 Hook 등록/runtime dispatch·OS 알림·공급자/설치 버전·브라우저/실기기·IME/NVDA·실제 장애·장시간·전체 U002/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인·CI가 아니다.
