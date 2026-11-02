@@ -7,6 +7,8 @@ import { progressText } from './progress.ts';
 import { readJsonlWindow } from './tailer.ts';
 
 type Json=Record<string,any>;
+// Only an explicit string is transcript time evidence; Date.parse otherwise coerces arrays/numbers.
+const transcriptTime=(value:unknown):number=>typeof value==='string'?Date.parse(value):NaN;
 export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number};
 
 // Transcripts are private, version-dependent files. Keep only routing metadata.
@@ -39,7 +41,7 @@ export class ClaudeSource {
       let meta:Json|undefined,cwdAt=0,startAt=Infinity;
       const scan=async(offset:number,length:number)=>{const {text}=await readJsonlWindow(f,offset,length);
         for(const line of text.split('\n')){try{
-          const row=JSON.parse(line),at=Date.parse(row.timestamp);
+          const row=JSON.parse(line),at=transcriptTime(row.timestamp);
           if(typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
           startAt=Math.min(startAt,at);
           if(!meta||at>=cwdAt){meta={id:parent?`claude:${parent}:${basename(file,'.jsonl')}`:`claude:${row.sessionId}`,cwd:row.cwd,cli_version:typeof row.version==='string'?row.version:'unknown',timestamp:row.timestamp,provider:'claude',parent_thread_id:parent?`claude:${parent}`:undefined};cwdAt=at;}
@@ -81,7 +83,7 @@ function userText(r:Json):string{
 
 export function normalizeClaude(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation[]{
   if(!record||typeof record!=='object')return [];const r=record as Json;
-  const at=Date.parse(r.timestamp);if(!Number.isFinite(at))return [];
+  const at=transcriptTime(r.timestamp);if(!Number.isFinite(at))return [];
   const base={sessionId:context.session.id,projectId:context.session.projectId,occurredAt:new Date(at).toISOString(),observedAt:new Date().toISOString(),evidence:{source:'claude' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
   const events:Observation[]=[];
   const add=(suffix:string,event:Omit<Observation,'key'|'sessionId'|'projectId'|'occurredAt'|'observedAt'|'evidence'>)=>events.push({...base,key:`${context.key}:${suffix}`,...event});

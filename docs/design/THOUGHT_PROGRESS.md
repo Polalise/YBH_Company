@@ -54,3 +54,12 @@
 원문 사용자 입력·thinking/redacted_thinking·도구 결과 본문·최종 답변 및 오류 원문의 canary가 snapshot/저장 사건/History/인계/진단 로그에 새로 노출되지 않는지 확인한다. 결과 미확인은 실패/성공으로 보정하지 않으며 마지막 도구 성공은 전체 업무 완료가 아니다. 과거 baseline/replay는 주의 알림을 발송하지 않는다. Work catalog는 시험에서 빈 합성 공급으로 교체하고 Codex/Claude/inbox/DB는 모두 시험 전용 임시 경로만 사용한다. 원본·성공/실패 DB·작업열은 보존하며 자동 삭제·실제 도구/모델/공급자 프로세스 호출·운영 변경은 없다.
 
 재현: `node --import tsx --test --test-concurrency=1 tests/provider-history-recovery.test.ts`. 제품 파서/수집기·DTO/API/DB schema·UI는 변경하지 않는다. 설치 버전/공급자 전체 schema 호환·실제 Hook 등록·실제 저장/망/전원 장애·cancellation RPC·전체 이력/모든 순서·장시간·실기기·IME/NVDA·전체 U009/U020/U021 수용은 미완료다. 동일 에이전트의 별도 검토를 외부 독립 승인으로 표현하지 않는다.
+
+
+## U020 Claude transcript timestamp type evidence
+
+Claude routing metadata and observation normalization accept a timestamp only when it is a string with a finite Date.parse result. Non-string values (including a one-element date array, numeric dates and coercible objects) supply no event-time or checkout-routing evidence. Missing/invalid values remain unobserved; no arrival-time fallback or invented request/result/turn return is added. Existing valid string date formats and UTC canonicalization remain unchanged. This does not validate date truth, current activity, actual execution, task completion or all transcript schemas.
+
+Regression: tests/claude-time-types.test.ts. Before the fix, an array timestamp could select a different project checkout, clear a pending tool, record a failure and return the turn. The isolated fixture checks that malformed rows leave selected routing, session/tools, manual board, stored events and attention unchanged; later valid strings still record explicit results and returns. Actual Collector, temporary SQLite, HistoryReader, handoff, public boundary, restart and replay silence are checked using synthetic Claude-format logs and an empty Work test source. Private text/path canaries are not newly exposed. Original logs, failed/successful DBs and traces are retained.
+
+No DTO/API/DB schema, extra communication, log scope, operational settings, external provider call or UI behavior is added. Existing databases are not repaired. Actual provider/installed-version compatibility, all invalid schemas, physical failures, browsers/devices/IME/NVDA, long duration and full U009/U020/#167 acceptance remain incomplete. Same-agent source review and local tests are separate from external approval and CI.
