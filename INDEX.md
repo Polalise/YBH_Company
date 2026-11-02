@@ -266,3 +266,5 @@ U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](docs/design/THOUGH
 U009 고정 seed 회복 시험의 main 독립 범위·직렬 명령·실패 seed/DB 보존은 [통합 기준](docs/design/PRIORITY_RELEASE.md)의 2026-11-02 독립 범위 절 → tests/p0-seeded-recovery.test.ts를 따른다. 미병합 #167 runner·전체 수용/운영 반영은 포함하지 않는다.
 
 U009/U023의 UTF-8 크기 제한 페이지·동시 수신 anchor·새 조회의 정정/논리 삭제 검증은 [이력 조회 경계](docs/design/HISTORY_HANDOFF.md)의 핵심 불변 검증 절 → tests/history-page-invariants.test.ts를 따른다. 실제 보관 정책·물리 삭제·전체 수용과 구분한다.
+
+U009/U020 공급자 형식 로그의 호출 ID 격리·부분 기록/저장 실패·재시작·History/인계 검증은 [공개 진행/턴 계약](docs/design/THOUGHT_PROGRESS.md)의 공급자 회복 검증 절 → tests/provider-history-recovery.test.ts를 따른다. 고정 합성 schema이며 실제 공급자 호출·전체 수용과 구분한다.
