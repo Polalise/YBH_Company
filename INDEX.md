@@ -346,3 +346,5 @@ U002/U009 Hook commit 후 큐 ACK 전 시험 소유 collector 종료·재시작 
 U009/U020/U023 History의 손상·누락 historical 플래그 제외와 원본 보존·페이지 검증은 [History·인계 계약](docs/design/HISTORY_HANDOFF.md)의 저장 출처 플래그 절을 따른다.
 
 U009/U023 손상된 저장 사건 시각의 행 단위 제외·구형 바이트 보존·페이지 수신 회귀는 [History·인계 계약](docs/design/HISTORY_HANDOFF.md)의 사건 시각 형태 절을 따른다.
+
+U009/U015/U026 수동 담당 카드의 정체성·revision·단계 투영과 관측 상태 불변은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 유일한 담당 근거 절을 따른다.

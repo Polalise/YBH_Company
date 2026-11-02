@@ -371,3 +371,14 @@ tests/hook-owned-ack-recovery.test.ts와 전용 hook-owned-ack.worker.ts는 Clau
 종료 후 DB 재열기 전에 존재하는 DB/WAL/SHM의 정확한 바이트를 별도 폴더에 배타 복사하고 없는 파일은 부재로 기록한다. 이는 일관된 백업이나 물리 저장장애를 인증하지 않는다. integrity_check·저장 사건 확인 뒤 새 collector가 기존 큐를 ACK하고, 같은 패킷 재전달·두 번째 재열기에서도 seq/키·최초 수신 시각·historical/source·세션/다른 프로젝트·수동 보드/직원 자료가 유지되는지 검사한다. ACK 횟수 2와 유일 사건 1은 구분한다. History·v2 인계·공개 경계 canary 제외와 순수 주의 원장의 과거 replay 무알림도 검사하며 OS 알림은 실행하지 않는다.
 
 검증: node --import tsx --test --test-concurrency=1 tests/hook-owned-ack-recovery.test.ts. 실제 종료는 시험 소유 자식에 한정하고 공급자 기록은 합성이다. 실제 Hook 등록·공급자 실행·전원/디스크/망 장애·장시간·실기기·전체 U002/U009/#167 수용은 미완료다. 브라우저/CI 미실행은 통과로 간주하지 않는다. 제품 코드·API/DTO/DB schema·운영 설정은 바꾸지 않으며 원본 큐 사본·종료 직후 DB 사본·trace와 실패 자료를 보존한다. 동일 에이전트의 별도 검토를 외부 독립 승인과 구분한다.
+
+
+### U009/U015/U026 수동 단계 투영의 유일한 담당 근거
+
+projectStages는 관측 세션/보드를 저장하지 않는 표시 투영이다. 유효한 보드 revision·500개 이하 작업 목록에서 유일한 세션 ID와 명시적 ownerSessionId·같은 프로젝트를 확인한다. 해당 세션에 지정된 카드 ID/프로젝트/source=manual/revision/수동 state가 미확인하거나 같은 카드 ID가 전체 목록에서 중복되면 수동 단계를 선택하지 않는다. 진행/차단 카드가 정확히 하나일 때만 알려진 stage와 40자 이하 parse 가능한 updatedAt으로 stage/source/manual/taskId를 표시 사본에 덧씌운다. 이름·제목·summary·stage.taskId로 담당을 연결하지 않고 제목을 단계 투영으로 전달하지 않는다. 제목의 내용·모양을 새 수용 조건으로 만들지 않아 기존 수동 저장 호환성을 유지한다.
+
+불명확한 수동 담당이 관측 command 단계를 덮지 않게 한다. 입력 자체가 과거 manual 표시 투영이면 새 담당 근거가 없을 때 그 사본의 manual stage만 걷어낸다. 이미 덮인 원래 command 단계를 임의 복구하지 않으며 실제 collector의 원래 관측 세션은 저장소에 그대로 남는다. Codex/Claude/Work의 기존 명시적 수동 지정 지원·입력 활동 우선 방 표시·phase/activity/activeTools/outcome/시각과 알림 상태를 유지한다. pending/completed는 현재 수동 단계가 아니며 수동 카드가 실제 업무·실행·완료·참석의 인증이 되지 않는다.
+
+검증: node --import tsx --test tests/manual-stage-identity.test.ts. 수정 전 다중 담당·중복 ID·보드/카드 revision 부재·비수동 source의 첫 카드 임의 선택과 null 행 오류를 기록했다. 순수 회귀는 정체성/손상/유효 경계와 입력 불변·과거 표시 철회를 확인한다. 별도 임시 Codex 형식 기록→실제 collector→소유 localhost JSON/SSE에서 관측 testing 단계·원본 보드/직원/세션/사건/seq를 보존하고 공통 방 선택·세션→카드 SSR는 모호한 연결을 미확인으로 표시한다. 실제 모델/명령/알림은 실행하지 않는다. 최초 SSE fixture의 모드 누락/초기 observation 프레임 처리는 고쳐 실패 DB/로그를 보존한다.
+
+범위는 투영에 필요한 근거 판별이며 수동 보드 전체 중첩 자료·보드 편집 화면의 손상 내성·원본 복구·전체 참조/의존 검증을 인증하지 않는다. JSON/SSE 표본과 공통 SSR는 실제 브라우저/기기/IME/NVDA·3D 시각·장시간·전체 U009/U015/U026/#167 수용을 대신하지 않는다. 새 DTO/API/DB schema·외부 조회·알림·상태/선택/초안 자동 변경을 추가하지 않으며 별도 검토는 동일 에이전트 관점으로 외부 독립 승인과 구분한다.

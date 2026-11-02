@@ -122,5 +122,21 @@ export function createBoardEditor(store:Store,config:OfficeConfig,sessions:()=>S
 }
 
 export function projectStages(sessions:Session[],board:OfficeBoard):Session[]{
-  return sessions.map(s=>{const task=board.tasks.find(t=>t.ownerSessionId===s.id&&t.projectId===s.projectId&&['active','blocked'].includes(t.state));return task?{...s,stage:{stage:task.stage,source:'manual',occurredAt:task.updatedAt,taskId:task.id}}:s;});
+  const identity=(v:unknown,max=300):v is string=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!/[\p{Cc}\p{Cf}]/u.test(v);
+  const revision=(v:unknown,min=0)=>Number.isSafeInteger(v)&&Number(v)>=min;
+  const tasks=revision(board?.revision)&&Array.isArray(board?.tasks)&&board.tasks.length<=500?board.tasks:undefined;
+  const sessionCounts=new Map<string,number>(),taskCounts=new Map<string,number>();
+  for(const s of sessions)if(identity(s.id,1000))sessionCounts.set(s.id,(sessionCounts.get(s.id)||0)+1);
+  for(const t of tasks||[])if(t&&identity(t.id))taskCounts.set(t.id,(taskCounts.get(t.id)||0)+1);
+  return sessions.map(s=>{
+    // A previous display projection is not fresh manual ownership evidence.
+    let observed=s;if(s.stage?.source==='manual'){observed={...s};delete observed.stage;}
+    if(!tasks||!identity(s.id,1000)||!identity(s.projectId)||sessionCounts.get(s.id)!==1)return observed;
+    const assigned=tasks.filter(t=>t&&typeof t==='object'&&!Array.isArray(t)&&t.ownerSessionId===s.id);
+    if(assigned.some(t=>!identity(t.id)||!identity(t.projectId)||t.projectId!==s.projectId||t.source!=='manual'||!revision(t.revision,1)||!['pending','active','blocked','completed'].includes(t.state)||taskCounts.get(t.id)!==1))return observed;
+    const current=assigned.filter(t=>t.state==='active'||t.state==='blocked');if(current.length!==1)return observed;
+    const task=current[0];
+    if(typeof task.stage!=='string'||!Object.hasOwn(stageLabels,task.stage)||typeof task.updatedAt!=='string'||!task.updatedAt||task.updatedAt.length>40||!Number.isFinite(Date.parse(task.updatedAt)))return observed;
+    return {...observed,stage:{stage:task.stage,source:'manual',occurredAt:task.updatedAt,taskId:task.id}};
+  });
 }
