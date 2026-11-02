@@ -84,3 +84,12 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 시험 소유 임시 로그만 재작성하고 원래 바이트는 original.jsonl로 별도 보존한다. 축소 뒤 남은 명시적 턴 시작은 active로 유지되지만 제거된 도구는 남지 않아야 한다. 재작성 시 새 도구만 투영하되 옛 도구 관측 근거는 보관한다. 기존 key의 seq·최초 관측/과거 표식, 다른 프로젝트 세션·수동 보드·고정 인계 사본은 보존한다. SQLite seq의 연속성을 행수로 오인하지 않는다. 부분 UTF-8 도구 결과 중 재시작 후 완성·한 번 보관·failed 의미와 active 유지·History/인계 canary 제외·과거 알림 억제를 확인한다. 반복 poll/최종 재시작은 추가 근거를 만들지 않아야 한다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/collector-source-rewrite.test.ts`. 임시 성공/실패 DB·로그·원본·단계 기록은 삭제하지 않는다. product/schema/API·운영 파일·실제 공급자·외부 모델 호출은 변경/사용하지 않는다. 파일이 교체된 모든 경우·실제 rotation/rename·OS/저장장치/망 장애·동시 공격·전체 이력/순서·10/30명·8/24시간·실기기·IME/NVDA·승인 golden 및 전체 U009/U011 수용은 별개로 미평가다. 검토는 동일 에이전트의 별도 검토이며 CI/외부 독립 승인이 아니다.
+
+
+## U009/U010 격리 HTTP/SSE 재접속과 저장 근거 연결
+
+`tests/collector-http-reconnect.test.ts`는 실제 Collector·임시 SQLite·HistoryReader·로컬 request handler·읽기 전용 gateway를 연결해 Codex/Claude 형식 합성 로그 × identity/gzip/Brotli 6조합을 검사한다. 기존 HTTP/gateway 단위 시험을 보완하며 운영 서버나 사용자 로그·설정·외부 인증·실제 공급자를 사용하지 않는다. 각 서버는 시험 프로세스가 생성한 127.0.0.1 임의 포트이며 모든 스트림·서버·Collector·DB 정리 결과를 cleanup.json에 기록하고 임시 입력/DB/결과는 보존한다.
+
+클라이언트 분리 중 실패·반환 근거를 수집하고, gateway upstream에 명시적으로 503을 주입해 연결 종료와 원문 오류 비노출을 확인한다. 이 상태에서도 수집한 새 명시적 턴 시작을 저장한 뒤 Collector/Store만 controlled reopen한다. 로컬 SSE의 after 커서 근거 재전송과 원격의 전체 snapshot 재접속은 서로 다른 계약이다. 최신 투영·최초 수신/복원 표식·과거 실패 근거·수동 카드·다른 프로젝트 세션, JSON/SSE·프로젝트 격리 History/인계 canary 제외 및 초기 주의 원장 알림 억제를 확인한다. 반환은 전체 업무 완료를 뜻하지 않으며 새 활동은 명시적 사건에만 따른다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-http-reconnect.test.ts`. 503은 합성 오류 주입이며 실제 네트워크/OS/저장장치 장애나 실제 공급자 재연결이 아니다. 인증·TLS/ngrok·느린/악성 클라이언트·전체 이력/순서·물리 삭제·부하·10/30명·8/24시간·실기기/IME/NVDA·승인 golden·전체 U009/U010/U011 수용은 별개로 미평가다. 제품 코드·API·schema·보안 설정은 변경하지 않는다. 검토는 동일 에이전트가 별도로 수행하며 외부 독립 승인·CI 통과로 표현하지 않는다.

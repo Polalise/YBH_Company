@@ -274,3 +274,5 @@ U009 합성 로그 수집 중 임시 SQLite의 실제 writer lock·6회 대기·
 U009 시험 소유 Node 자식의 committed/열린 transaction 강제 종료·SQLite 복구와 crash-copy 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 독립 종료 시험 절 및 tests/owned-process-recovery.test.ts·tests/fixtures/owned-sqlite-worker.ts를 따른다. #167 전체 gate·실제 장치 장애·장시간 수용은 별개다.
 
 U009 Codex/Claude 합성 소스 축소·동일 inode/head/크기 재작성 후 투영/최초 근거·History/인계 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 소스 회복 절과 tests/collector-source-rewrite.test.ts를 따른다. 실제 rotation·장애·전체 수용은 별개다.
+
+U009/U010 실제 Collector·임시 DB→격리 loopback HTTP/gateway의 identity/gzip/Brotli 재접속·503 주입·History/인계 보존은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 HTTP/SSE 회복 절과 tests/collector-http-reconnect.test.ts를 따른다. 외부 인증·실제 망 장애·전체 수용은 별개다.
