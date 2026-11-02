@@ -35,6 +35,17 @@ function trimHistory(c:Collaboration){
   if(!Number.isSafeInteger(omitted)||omitted<0||omitted>Number.MAX_SAFE_INTEGER-dropped)return invalid();
   return dropped||omitted?{...c,history:c.history.slice(-COLLABORATION_HISTORY_LIMIT),historyOmitted:omitted+dropped}:c;
 }
+// Ambiguous stored identities must never select a first row or collapse duplicates.
+function assertBoardIdentities(board:OfficeBoard){
+  for(const records of [board.tasks,board.collaborations]){
+    const ids=new Set<string>();
+    if(!Array.isArray(records))throw new BoardError('수동 보드 식별자를 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.',409);
+    for(const record of records){
+      if(!record||typeof record!=='object'||Array.isArray(record)||typeof record.id!=='string'||!record.id||ids.has(record.id))throw new BoardError('수동 보드 식별자를 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.',409);
+      ids.add(record.id);
+    }
+  }
+}
 function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
   const visiting=new Set<string>(),done=new Set<string>();
   const visit=(id:string)=>{if(visiting.has(id))throw new BoardError('작업 관계에 순환이 있습니다.');if(done.has(id))return;visiting.add(id);const t=tasks.find(t=>t.id===id);for(const next of t?(field==='dependsOn'?t.dependsOn:t.parentTaskId?[t.parentTaskId]:[]):[])visit(next);visiting.delete(id);done.add(id);};
@@ -43,6 +54,7 @@ function acyclic(tasks:OfficeTask[],field:'dependsOn'|'parentTaskId'){
 export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):OfficeBoard{
   if(!input||typeof input!=='object')throw new BoardError('변경 내용을 확인해 주세요.');
   const request=input as Record<string,any>,board=store.board();if(!Number.isSafeInteger(request.revision)||request.revision<0||request.revision!==board.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 최신 목록을 확인한 뒤 다시 저장해 주세요.',409);
+  assertBoardIdentities(board);
   const previousBytes=Buffer.byteLength(JSON.stringify(board));
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
   const at=new Date().toISOString();
