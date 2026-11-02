@@ -75,3 +75,12 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 직접 생성한 Node 자식의 PID·부모 PID·nonce·임시 root·실행 파일·작업 경로를 IPC로 두 번 확인한 뒤 해당 ChildProcess만 SIGKILL한다. committed 상태와 실제 열린 SQLite transaction 상태를 각각 검사한다. 복구 전에 DB/WAL/SHM을 덮어쓰지 않는 crash-copy에 보존하고 바이트 동일성과 SHA-256을 기록한다. 재개 후 integrity_check, 미커밋 rollback, 이미 보관된 Hook 중복 억제, 부분 UTF-8 결과 완성, History/인계 canary 제외와 과거 알림 억제를 확인한다. 실패 자료도 삭제하지 않는다. 확인되지 않은 자식은 강제 종료하지 않고 IPC 단절 시 자가 종료하도록 한다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/owned-process-recovery.test.ts`. 다른 무거운 시험·빌드와 순차 실행한다. 시험이 생성한 임시 파일과 자식만 사용하며 운영 DB·기존 프로세스·실제 공급자를 사용하지 않는다. Windows에서의 선택된 자식 강제 종료 시험이며 OS/전원/디스크/망 장애·다중 프로세스 부하·전체 이력/순서·8/24시간·실기기·승인 golden 수용을 증명하지 않는다. 같은 에이전트의 별도 코드 검토이며 외부 독립 승인이나 CI 통과를 뜻하지 않는다.
+
+
+## U009 선택 소스 축소·같은 크기 재작성 회복
+
+`tests/collector-source-rewrite.test.ts`는 Codex/Claude 형식 합성 로그 각각의 축소 후 중복 catch-up 및 같은 inode·birthtime·256바이트 head·전체 크기를 유지한 재작성을 검사한다. 기존 tailer 단위/일부 Codex 축소 시험을 대체하지 않고 Collector→Store→History/인계와 주의 원장의 연결을 검증한다. 실제 공급자 로그 교체 정책을 보증하지 않는다.
+
+시험 소유 임시 로그만 재작성하고 원래 바이트는 original.jsonl로 별도 보존한다. 축소 뒤 남은 명시적 턴 시작은 active로 유지되지만 제거된 도구는 남지 않아야 한다. 재작성 시 새 도구만 투영하되 옛 도구 관측 근거는 보관한다. 기존 key의 seq·최초 관측/과거 표식, 다른 프로젝트 세션·수동 보드·고정 인계 사본은 보존한다. SQLite seq의 연속성을 행수로 오인하지 않는다. 부분 UTF-8 도구 결과 중 재시작 후 완성·한 번 보관·failed 의미와 active 유지·History/인계 canary 제외·과거 알림 억제를 확인한다. 반복 poll/최종 재시작은 추가 근거를 만들지 않아야 한다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/collector-source-rewrite.test.ts`. 임시 성공/실패 DB·로그·원본·단계 기록은 삭제하지 않는다. product/schema/API·운영 파일·실제 공급자·외부 모델 호출은 변경/사용하지 않는다. 파일이 교체된 모든 경우·실제 rotation/rename·OS/저장장치/망 장애·동시 공격·전체 이력/순서·10/30명·8/24시간·실기기·IME/NVDA·승인 golden 및 전체 U009/U011 수용은 별개로 미평가다. 검토는 동일 에이전트의 별도 검토이며 CI/외부 독립 승인이 아니다.
