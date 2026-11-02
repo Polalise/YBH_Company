@@ -352,3 +352,5 @@ U009/U015/U026 수동 담당 카드의 정체성·revision·단계 투영과 관
 U009 보드 저장 성공 응답의 중첩 표시 형태·초안 보존·PC/모바일 합성 응답 검증은 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 보드 저장 응답 절을 따른다.
 
 U020 Codex 비객체 인자의 호출 누락 방지·명시 호출 보존과 합성 수집기 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 인자 컨테이너 절을 따른다.
+
+U020 native parsed_cmd 손상 목록의 명령 대체·호출/결과 보존과 합성 회귀는 [우선 도입 설계](docs/design/PRIORITY_RELEASE.md)의 native parsed_cmd 절을 따른다.
