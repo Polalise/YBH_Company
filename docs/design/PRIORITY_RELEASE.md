@@ -150,3 +150,12 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 기존 한글 노트 검색/선택의 무효화와 다른 프로젝트 노트·보드·관측 세션/seq·HTTP 요청 수·소유 서버/DB 정리를 검사한다. 원본 상태·응답 조각·실패/성공 DB·cleanup 기록을 임시 고유 폴더에 보존한다. 새 API·DB schema·제품 로직·UI·권한·의존성은 변경하지 않는다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/directory-response-recovery.test.ts`. 실제 외부 망/인증·전원/디스크 장애·모든 응답 유실 구간·전체 동시성·8/24시간·실기기/IME/NVDA 및 전체 U009 수용은 미완료다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. 이전 #228의 PC/모바일 합성 브라우저 표본은 생성/수정·409·native SQLite 페이지 한도500·초안/검색 보존·명시 재시도를 검증했으며 실제 기기 수용이 아니다.
+
+
+## U009 수동 노트 writer 잠금과 동료 commit/rollback 회복
+
+`tests/directory-contention-recovery.test.ts`는 노트 수정/논리 삭제 × 별도 SQLite 연결의 commit/rollback4개 조합을 실제 editor·HTTP handler로 검사한다. 합성 peer는 같은 임시 DB에서 BEGIN IMMEDIATE와 유효한 다음 revision의 Directory 저장을 진행하고 잠금을 유지한다. 제품 기본 busy_timeout1000ms를 바꾸지 않는다. 실제 peer UI/API 동시 부하·다중 프로세스 성능 시험은 아니다.
+
+잠금 중 두 번의 명시적 POST는 native SQLITE_BUSY5와 HTTP500이며 primary transaction은 없고 원본 JSON·기존 노트 검색/선택·callback0·보드·관측 세션/seq를 보존한다. GET은 uncommitted peer 변경을 보여주지 않는다. HTTP 오류 본문은 DB 경로/원래 잠금 오류를 노출하지 않는다. peer commit 뒤에는 최신 목록과 동료 변경을 보존하고 예전 revision의 POST는409로 거절한다. peer rollback 뒤에는 원래 revision·원문과 선택 근거가 유지된다. 현재 버전 GET 후 명시적 요청만1회 반영하며 수정/삭제가 검색·선택에 반영되고 별도 Store reopen에서도 확인된다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/directory-contention-recovery.test.ts`. 임시 고유 DB·초기 상태·peer uncommitted 사본·단계/오류·cleanup을 보존하고 소유 서버/연결만 정리한다. 제품·API·schema·권한·외부 연결·자동 재전송은 추가하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. backend 회복 시험이며 새 UI/브라우저 수용은 아니다. 실제 OS/전원/디스크/망 장애·모든 동시성/CRUD/캐시/보관·8/24시간·실기기/IME/NVDA·전체 U009/U023 수용은 미완료다.

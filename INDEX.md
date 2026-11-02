@@ -286,3 +286,5 @@ U009 수동 보드의 revision 검사/저장 사이 peer 변경 유실 방지와
 U009 디렉터리 native 페이지 한도/rollback·손상 revision 거절과 기존 수동 노트의 저장 실패/수정/논리 삭제·검색/선택 불변은 [우선 검증 범위](docs/design/PRIORITY_RELEASE.md)의 디렉터리 회복 절, tests/directory-storage-recovery.test.ts 및 server/directory.ts를 따른다. 실제 장애·문서 공개·전체 수용은 별개다.
 
 U009 수동 노트 저장 완료 뒤 응답 reset/부분 유실·명시적 재조회 회복 검증은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 HTTP 응답 유실 절과 tests/directory-response-recovery.test.ts를 따른다.
+
+U009 수동 노트 writer 잠금·동료 commit/rollback 뒤 HTTP 수정/논리 삭제 회복 검증은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 writer 잠금 절과 tests/directory-contention-recovery.test.ts를 따른다.
