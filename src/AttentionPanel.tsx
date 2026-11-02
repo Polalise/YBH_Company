@@ -23,7 +23,7 @@ export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mo
     if(incident&&onOpen(incident,{focus:'navigation'}))event.preventDefault();
   };
   const shortcutProps={'aria-keyshortcuts':'n p','aria-describedby':shortcutHelp,onKeyDown:handleShortcut,onCompositionStart:()=>{composing.current=true;},onCompositionEnd:()=>{composing.current=false;},onBlur:()=>{composing.current=false;}};
-  return <section className={`attention-panel${mobile?' attention-mobile':''}`} aria-label="주의 사건 목록">
+  return <section className={`attention-panel${mobile?' attention-mobile':''}`} data-navigation-target="attention" tabIndex={-1} aria-label="주의 사건 목록">
     <div className="attention-heading"><div><Bell size={18} aria-hidden="true"/><h2>확인이 필요한 사건 <span>{unread}</span></h2></div><button type="button" aria-expanded={listOpen} aria-controls={listId} onClick={()=>setListOpen(!listOpen)}>{listOpen?'사건 목록 접기':'사건 목록 열기'}</button><details><summary>알림 설정</summary><div className="attention-settings">
       <p>선택한 종류만 화면이 보이는 동안 알립니다. 기본값은 모두 꺼짐입니다. 브라우저 알림 권한은 에이전트 실행 승인과 별개입니다.</p>
       <p role="status">{controller.permission==='granted'?'브라우저 알림 허용됨':controller.permission==='denied'?'알림 권한이 거절되었습니다. 브라우저 사이트 설정에서 바꿀 수 있습니다.':controller.permission==='unsupported'?'브라우저 알림 미지원 · 목록은 사용할 수 있습니다.':'브라우저 알림을 사용하려면 권한을 허용하세요.'}</p>

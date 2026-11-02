@@ -30,7 +30,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
 
-사용량·한도 근거 표시는 [지원 범위·검증](docs/design/USAGE_EVIDENCE.md) → shared/usage.ts·server/usage.ts → server/normalize.ts·collector.ts·store.ts → src/UsageDetails.tsx·usage-state.ts → tests/usage.test.ts·scripts/verify-usage.js 순서다. 계정·모델 범위 미확인으로 충전실 이동은 보류한다.
+사용량·한도 근거 표시는 [지원 범위·검증](docs/design/USAGE_EVIDENCE.md) → shared/usage.ts·server/usage.ts → server/normalize.ts·collector.ts·store.ts → src/UsageDetails.tsx·usage-state.ts → tests/usage.test.ts·scripts/verify-usage.js 순서다. 계정·모델 범위 미확인으로 충전실 이동은 보류한다. U024의 같은 표본 캐시/입력·추론/출력 숫자 대조도 이 경로를 따르며 누계 합산·청구 인증은 하지 않는다.
 
 자동 검토 회의는 [두 역할 제한 실험](docs/design/REVIEW_MEETINGS.md) → shared/meetings.ts·server/meeting-source.ts·meetings.ts → server/execution.ts·meeting-lock.ts → src/MeetingPanel.tsx → tests/meetings.test.ts 순서다. 8순위 소유 실행 기반의 opt-in 두 발언이며 전면 3D는 계속 보류한다.
 
@@ -44,7 +44,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 방 배치 편집·접점 검증은 [개발 도구 계약](docs/design/LAYOUT_EDITOR.md) → src/office/room-designs.json·room-design.ts·station-model.ts → src/layout-editor/validation.ts·transforms.ts → tests/layout-editor.test.ts·scripts/verify-layout-editor.js 순서다. scripts/room-studies-v2-layout.ts는 공통 계약의 호환 진입점이다.
 
-과거 활동 조회·인계는 [사용법과 조회 한계](docs/design/HISTORY_HANDOFF.md) → `shared/history.ts`·`server/history.ts` → `src/use-history-handoff.ts`·`src/HistoryHandoff.tsx` → `tests/history.test.ts`·`scripts/verify-history.js` 순서로 확인한다. 원본 전체 이력이나 업무 완료 자동 판정과 구분한다.
+과거 활동 조회·인계는 [사용법과 조회 한계](docs/design/HISTORY_HANDOFF.md) → `shared/history.ts`·`server/history.ts` → `src/use-history-handoff.ts`·`src/HistoryHandoff.tsx` → `tests/history.test.ts`·`scripts/verify-history.js` 순서로 확인한다. 원본 전체 이력이나 업무 완료 자동 판정과 구분한다. 불러온 근거의 종류별 표시도 같은 조회 한계 안에서만 동작하며 선택·인계 범위를 자동 변경하지 않는다.
 
 선택적 Hooks 관찰은 [지원·등록·복구와 한계](docs/design/HOOK_OBSERVER.md) → `scripts/office-hook.mjs`·`server/hooks.ts` → `server/collector.ts`·`server/normalize.ts` → `tests/hooks.test.ts`·`scripts/verify-hooks.js` 순서로 확인한다. 기본 꺼짐이며 런타임 등록은 별도다.
 
@@ -96,7 +96,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 | 작업·질문 | 먼저 읽을 범위 | 이어서 확인할 코드·테스트 | 추가로 읽을 조건 |
 | --- | --- | --- | --- |
 | docs 전체 문서·첨부 조사·분류·정비 | [전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)의 범위·구분·적용 한계 → [문서 안내](docs/README.md) | `scripts/docs-register.mjs`, 대상 원문·관련 안내 | 파일·역할 변경 후 대장 재생성 및 `node scripts/docs-register.mjs --check`. 연구·제안을 현재 구현으로 승격하지 않음 |
-| 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 |
+| 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 | 수신 검사 목록의 10개씩 표시도 같은 계약을 따르며 판정·조회 범위를 바꾸지 않는다.
 | 입력·권한 요청 Hook·실패 사건과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/permission-attention.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts`, `tests/permission-attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
 | 미도입 기능의 추천·우선순위 | [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4와 선행 조건 | `docs/IMPROVEMENT_BACKLOG.json`, `scripts/improvement-backlog.mjs`, 현재 기능은 해당 계약·코드와 대조 | 과거 [10순위 제안](docs/미도입기능_우선순위_도입제안.md)은 첫 구현/당시 순위의 이력. source 대응을 확인하고 제안을 구현 승인으로 쓰지 않음 |
 | 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |
@@ -249,9 +249,9 @@ U008 mobile-v1 record extracted independently from Draft #167: [preserved histor
 
 U008 unresolved originals/proof: [bounded classification and user decisions](docs/ARTIFACT_PROVENANCE.md#unresolved-reference-classification).
 
-U012 기록상 직접 부모·자식 관계의 범위와 PC/모바일 선택은 [관계 조회 계약](docs/design/SESSION_RELATIONS.md) → src/session-relations.ts·SessionRelations.tsx → tests/session-relations.test.ts·session-relations-view.test.ts 순서로 확인한다.
+U012 기록상 직접 부모·자식 관계의 범위·제한 하위 목록 펼침/접기와 PC/모바일 선택은 [관계 조회 계약](docs/design/SESSION_RELATIONS.md) → src/session-relations.ts·SessionRelations.tsx → tests/session-relations.test.ts·session-relations-view.test.ts 순서로 확인한다.
 
-U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다.
+U026의 수동 선행 상태·연결 미확인과 revision 범위는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) → src/task-dependencies.ts·TaskDependencyPreview.tsx를 따른다. 실제 완료·실행 허가는 판정하지 않는다. 수동 미완료·미확인 직접 선행만 최대20개 표시하는 보기 또한 이 계약을 따른다.
 
 U019의 허용5문서 제목·분류 로컬 CLI와 공개/미완료 경계는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md) → scripts/doc-search.mjs·doc-search.test.mjs를 따른다. 노트/API/UI/원격 공개는 확장하지 않는다.
 
@@ -259,10 +259,10 @@ U014의 파일 대상 표시/사건 checkout/구간 미확인과 겹침 미평�
 
 U015 선택 세션→명시적 수동 카드 연결과 한계는 [수동 카드 연결](docs/design/SESSION_TASK_LINKS.md)을 따른다.
 
-U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](docs/design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다.
+U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](docs/design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다. 현재 표시 패널의 핀 후보 이름·ID 검색도 이 계약을 따르며 현재 프로젝트 필터나 핀을 자동 변경하지 않는다.
 
-U017 기존 프로젝트/세션 검색 제어의 비모달 진입점은 [탐색·키보드 도움](docs/design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
+U017 기존 프로젝트/세션 검색 제어·표시된 작업 보드/보관 주의 사건 영역의 비모달 초점 진입점은 [탐색·키보드 도움](docs/design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
 
-U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](docs/design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다.
+U021 선택 과거 근거의 수동 단계 검토·처음/마지막·숫자 위치·선택 사본 실패 표식 명시 이동은 [고정 사본·무효화 계약](docs/design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다. U022의 같은 고정 사본 두 세션 ID 묶음별 결과 건수도 이 계약을 따르며 실제 세션 동일성·공정한 비교·성공률을 인증하지 않는다.
 
 U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](docs/design/THOUGHT_PROGRESS.md)의 일치/다름/미확인을 따른다. 시각으로 귀속·현재 상태를 추정하지 않는다.

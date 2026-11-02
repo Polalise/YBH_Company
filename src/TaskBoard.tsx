@@ -1,3 +1,5 @@
+import {manualReviewArtifact} from './manual-review-artifact.ts';
+import {ManualReviewArtifactStatus} from './ManualReviewArtifactStatus.tsx';
 import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
 import {MeetingPanel} from './MeetingPanel.tsx';
 import {ExecutionPanel} from './ExecutionPanel.tsx';
@@ -52,7 +54,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')})){element.reset();setLinkTask('');}}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
   const [linkTask,setLinkTask]=useState('');const linkTaskObject=board.tasks.find(t=>t.id===linkTask),linkOwners=sessions.filter(s=>s.projectId===linkTaskObject?.projectId);
-  return <section className="task-board" aria-labelledby={`${idPrefix}task-board-title`}>
+  return <section className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
     <div className="section-heading"><div><h2 id={`${idPrefix}task-board-title`}>기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
     {error&&<p className="error-banner" role="alert">{error}</p>}
     {(creating||editing)&&<form key={`${editing?.id||'new'}:${editing?.revision||0}:${projectId}`} className="board-form" onSubmit={saveTask}>
@@ -92,10 +94,10 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <label>요청 세션<select name="requesterSessionId" required><option value="">선택</option>{linkOwners.map(s=><option key={s.id} value={s.id}>{sessionName(s)}</option>)}</select></label>
         <label>검토 세션<select name="reviewerSessionId" required><option value="">선택</option>{linkOwners.map(s=><option key={s.id} value={s.id}>{sessionName(s)}</option>)}</select></label>
         <label className="wide-field">인계 메모<textarea name="note" maxLength={3000} rows={2}/></label></div><button className="board-button" type="submit">의뢰 준비 기록</button></fieldset></form></details>
-      {links.map(link=>{const task=board.tasks.find(t=>t.id===link.taskId),stale=task?.artifact?.id!==link.artifactId||task?.artifact?.version!==link.artifactVersion;return <article className="handoff-row" key={link.id}><div className="task-title"><h3>{task?.title||'작업 미확인'}</h3><span className="state-pill">{handoffLabels[link.state]} · 수동</span></div>
+      {links.map(link=>{const relation=manualReviewArtifact(board,link);return <article className="handoff-row" key={link.id}><div className="task-title"><h3>{relation.state==='unknown'?'작업 연결 미확인':relation.taskTitle}</h3><span className="state-pill">{handoffLabels[link.state]} · 수동</span></div>
         <p className="task-meta">{link.kind==='meeting'?'회의 연결':'검토 의뢰'} · <code>{link.artifactId} @ {link.artifactVersion}</code></p>
         <div className="participant-names">{[link.requesterSessionId,link.reviewerSessionId].map((id,i)=><span key={id}><strong>{i?'검토':'요청'} 명패</strong>{owner(id)?sessionName(owner(id)!):`세션 ${id.slice(-4)} · 목록에 없음`}<small>실시간 참석 미확인</small></span>)}</div>
-        {stale&&<p className="waiting-note">산출물 버전 변경 · 이전 리뷰입니다. 종료 후 새 버전으로 연결해 주세요.</p>}
+        <ManualReviewArtifactStatus model={relation}/>
         <details className="handoff-history"><summary>수동 인계 이력 · {link.history?.length||0}개</summary>{!!(link.historyOmitted??Math.max(0,link.revision-(link.history?.length||0)))&&<p className="board-caption">보관 한도로 이전 이력 {link.historyOmitted??Math.max(0,link.revision-link.history.length)}개가 제외되었습니다. 최근 이력만 표시합니다.</p>}<ol>{link.history?.map((entry,index)=><li key={index}><strong>{handoffLabels[entry.state]}</strong><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString('ko-KR')}</time><p>{entry.note||'의뢰 준비'}</p></li>)}</ol></details>
         <LinkEditor link={link} latest={board.collaborations.find(c=>c.id===link.id)} busy={busy} onSave={data=>mutate('collaboration.save',data)} onPin={opened=>setLinkDrafts(current=>current[opened.id]?current:{...current,[opened.id]:opened})} onDiscard={()=>discardLink(link.id)} onDelete={()=>{if(window.confirm(LINK_DELETE_CONFIRM))void mutate('collaboration.delete',{id:link.id}).then(saved=>{if(saved)discardLink(link.id);});}}/>
       </article>;})}

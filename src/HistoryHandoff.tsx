@@ -1,7 +1,8 @@
+import {HistoryRecordList} from './HistoryRecordList.tsx';
 import {HistoryReviewPanel} from './HistoryReviewPanel.tsx';
 import {useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
-import {HISTORY_PAGE_LIMIT,historyResult} from '../shared/history.ts';
+import {HISTORY_PAGE_LIMIT} from '../shared/history.ts';
 import type {HistoryController} from './use-history-handoff.ts';
 import './history-handoff.css';
 
@@ -22,7 +23,7 @@ export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{co
       <p className="history-scope" role="status">적용 프로젝트 {page.filters.projectId} · 세션 {page.filters.sessionId||'전체'} · {page.filters.failuresOnly?'실패만':'전체 결과'}<br/>실제 조회 기간 {time(page.filters.from)} ~ {time(page.filters.to)} · 불러온 {page.records.length}건 · 선택 {c.selected.length}건</p>
       <p className="history-caption">저장된 제한 메타데이터만 조회합니다. 수집 전·초기 구간 밖·조회 가능 기간 밖의 누락이나 삭제 여부는 확인하지 못합니다. Work 도구 이력은 포함하지 않습니다.</p>
       {(page.coverage.periodClamped||page.coverage.partialSession||page.coverage.skipped>0||page.coverage.byteLimited)&&<p className="history-warning">{page.coverage.periodClamped?'조회 기간을 최근 30일과 현재 시각 안으로 제한했습니다. ':''}{page.coverage.partialSession?'일부만 수집된 세션이 포함됩니다. ':''}{page.coverage.skipped?`형식이 불완전한 기록 ${page.coverage.skipped}건을 제외했습니다. `:''}{page.coverage.byteLimited?'응답 크기 제한으로 일부 근거는 다음 페이지에 표시됩니다.':''}</p>}
-      <ol className="history-records">{page.records.map(e=>{const id=`${e.seq}:${e.key}`;return <li key={id}><label className="history-select"><input type="checkbox" aria-label={`근거 ${e.seq} 선택`} checked={c.selected.includes(id)} disabled={c.changed||c.busy} onChange={()=>c.toggle(id)}/><span><strong>{historyResult(e)}</strong><time dateTime={e.occurredAt}>{time(e.occurredAt)}</time><span>{e.projectName} · {e.sessionName}</span><code>세션 {e.sessionId}</code></span></label>{e.targets.length>0&&<ul className="history-targets">{e.targets.map((t,i)=><li key={i}>{t.kind==='file'?'파일':'웹'} · {t.name}{t.url&&<span>{t.url}</span>}</li>)}</ul>}<details><summary>근거 식별자와 출처</summary><code>{e.seq}:{e.key}</code><code>{e.source.kind} · {e.source.file} · byte {e.source.byteOffset}</code><p className="history-caption">{e.source.historical?'복원 기록':'수신 기록'} · 수신 {time(e.observedAt)} · {e.kind}{e.tool?` · ${e.tool}`:''}{e.partialSession?' · 세션 이력 일부':''}</p></details></li>;})}</ol>
+      <HistoryRecordList page={page} selected={c.selected} disabled={c.changed||c.busy} locked={c.changed||c.busy||!!c.error} onToggle={c.toggle}/>
       {!page.records.length&&<p>이번 구간에 조건과 일치하는 저장 근거가 없습니다. 전체 과거 기록이 없다는 뜻은 아닙니다.</p>}
       {page.nextCursor&&<><button type="button" disabled={c.busy||c.changed||c.pages>=HISTORY_PAGE_LIMIT} onClick={()=>void c.load(true)}>다음 구간 조회</button><p className="history-caption">더 오래된 조회 구간이 남아 있습니다. 조건에 맞는 근거가 없을 수도 있습니다. {c.pages}/{HISTORY_PAGE_LIMIT}페이지 · 페이지당 후보 최대 5,000건 검사{c.pages>=HISTORY_PAGE_LIMIT?' · 조회 상한에 도달했습니다. 기간을 좁혀 새로 조회하세요.':''}</p></>}
       <div className="history-actions"><button type="button" disabled={!c.selected.length||c.changed||c.busy} onClick={c.createDraft}>선택 근거로 인계 초안 만들기</button></div>

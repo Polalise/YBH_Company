@@ -3,3 +3,5 @@
 .pr-artifact-comparison{margin:12px 0;padding:12px;border:1px solid var(--line,#e1e7ed);border-radius:8px;min-width:0}.pr-artifact-comparison h5{font-size:14px;margin:0 0 8px}.pr-artifact-comparison p{margin:8px 0}
 
 .pr-controls button[aria-disabled="true"]{cursor:wait}
+
+.pr-check-window-controls{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}.pr-check-window-controls button{min-height:44px;padding:8px 12px;font:inherit;cursor:pointer}.pr-check-window-controls button[aria-disabled=true]{opacity:.65;cursor:default}

@@ -12,8 +12,11 @@ async page=>{
    const surface=p.locator(mobile?'.mobile-office':'.app');await surface.locator(mobile?'.mo-connection[aria-label="관찰기 연결됨"]':'.connection.connected').waitFor();
    if(mobile)await surface.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'기록',exact:true}).click();
    const panel=surface.getByRole('region',{name:'과거 활동 조회와 인계',exact:true});if(!mobile)await panel.locator('summary').first().click();
-   await panel.getByRole('button',{name:'조회 적용',exact:true}).click();await panel.locator('.history-records > li').nth(49).waitFor();assert(await panel.locator('.history-records > li').count()===50,'first page 50');
-   await panel.getByRole('button',{name:'다음 구간 조회',exact:true}).click();await panel.locator('.history-records > li').nth(99).waitFor();assert(await panel.locator('.history-records > li').count()===100,'second page 100');
+   const waitLoaded=total=>p.waitForFunction(({mobile,total})=>document.querySelector((mobile?'.mobile-office':'.app')+' .history-record-window > .history-caption')?.textContent?.includes('불러온 '+total+'건'),{mobile,total});
+   const showLoaded=async total=>{while(await panel.locator('.history-records > li').count()<total){const before=await panel.locator('.history-records > li').count(),more=panel.getByRole('button',{name:'불러온 근거 더 표시',exact:true});assert(await more.getAttribute('aria-disabled')==='false','loaded rows can unfold locally');await more.click();await p.waitForFunction(({mobile,count})=>document.querySelectorAll((mobile?'.mobile-office':'.app')+' .history-records > li').length===count,{mobile,count:Math.min(total,before+10)});}assert(await panel.locator('.history-records > li').count()===total,'unfolded loaded total');};
+
+   await panel.getByRole('button',{name:'조회 적용',exact:true}).click();await waitLoaded(50);assert(await panel.locator('.history-records > li').count()===10,'first loaded page initially renders10');await showLoaded(50);
+   await panel.getByRole('button',{name:'다음 구간 조회',exact:true}).click();await waitLoaded(100);assert(await panel.locator('.history-records > li').count()===50,'next loaded page preserves display count');await showLoaded(100);
    const checks=panel.getByRole('checkbox',{name:/근거 \d+ 선택/});for(let i=0;i<3;i++)await checks.nth(i).check();
    await panel.getByRole('button',{name:'선택 근거로 인계 초안 만들기'}).click();await panel.getByRole('textbox',{name:'수동 메모',exact:true}).fill('수동 주장: 모두 성공했다');
    const preview=panel.getByRole('textbox',{name:'인계 묶음 미리보기'}),text=await preview.inputValue();assert(text.includes('성공 미확인')&&text.includes('전체 업무 검증 완료 아님')&&text.includes('도구 실패 기록'),'request/result/return distinctions');assert(text.includes('수동 주장: 모두 성공했다')&&text.includes('사용자 작성 · 관측 사실과 별도'),'manual separate');assert(!text.includes('EXCLUDED'),'raw content absent');
@@ -28,7 +31,7 @@ async page=>{
    await panel.locator('.handoff-compose').scrollIntoViewIfNeeded();await p.screenshot({path:`output/playwright/history-${mobile?'mobile':'desktop'}.png`});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
    p.once('dialog',dialog=>dialog.accept());await panel.getByRole('combobox',{name:'조회 프로젝트',exact:true}).selectOption('empty');await panel.getByRole('button',{name:'조회 적용',exact:true}).click();await panel.getByText('이번 구간에 조건과 일치하는 저장 근거가 없습니다. 전체 과거 기록이 없다는 뜻은 아닙니다.').waitFor();assert(await panel.locator('.handoff-compose').count()===0,'new query clears confirmed draft');
    await panel.getByLabel('조회 세션 ID',{exact:true}).fill('work:unsupported');await panel.getByRole('button',{name:'조회 적용',exact:true}).click();await panel.getByRole('alert').waitFor();assert(await panel.locator('.history-scope').count()===1,'failed query retains previous scope');
-   results.push({mobile,firstPage:50,loaded:100,selected:3,copy:true,exports:true,editedDraftGuard:true,landscape:mobile});
+   results.push({mobile,firstPage:50,loaded:100,initialShown:10,localDisplayWindow:true,selected:3,copy:true,exports:true,editedDraftGuard:true,landscape:mobile});
   }finally{await context.close();}
  }
  assert(!errors.length,errors.join('\n'));return {passed:true,results,errors};
