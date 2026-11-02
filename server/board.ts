@@ -83,6 +83,8 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
   }else if(request.type==='collaboration.save'){
     const previous=data.id?board.collaborations.find(c=>c.id===data.id):undefined;if(data.id&&!previous)throw new BoardError('검토 연결을 찾을 수 없습니다.',404);
     const task=board.tasks.find(t=>t.id===data.taskId);if(!task)throw new BoardError('작업을 찾을 수 없습니다.',404);
+    // Stored manual provenance cannot silently migrate project or inherit a current artifact.
+    if(previous&&(typeof previous.projectId!=='string'||!previous.projectId||previous.projectId!==task.projectId||typeof previous.artifactId!=='string'||!previous.artifactId||typeof previous.artifactVersion!=='string'||!previous.artifactVersion))throw new BoardError('검토 연결의 프로젝트·산출물 표기를 확인하지 못했습니다. 원본은 유지됩니다. 최신 목록을 확인해 주세요.',409);
     const state=member(data.state,handoffLabels),kind=member(data.kind,{'review-handoff':'검토 의뢰',meeting:'회의 연결'});
     // Existing links retain their artifact identity and can still be closed after removal.
     if(!task.artifact&&(!previous||state!=='closed'))throw new BoardError('작업에 산출물 ID와 버전을 먼저 등록해 주세요.');
@@ -100,7 +102,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     if(previous)recordRevision(previous,false);
     // Saving the same state and note again records nothing: no history entry, timestamp or revision.
     if(previous&&previous.state===state&&previous.note===note)return board;
-    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?.artifactId||task.artifact!.id,artifactVersion:previous?.artifactVersion||task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:recordRevision(previous),historyOmitted:previous?.historyOmitted,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
+    const link:Collaboration={id:previous?.id||randomUUID(),projectId:task.projectId,taskId:task.id,kind,requesterSessionId,reviewerSessionId,artifactId:previous?previous.artifactId:task.artifact!.id,artifactVersion:previous?previous.artifactVersion:task.artifact!.version,state,note,source:'manual',updatedAt:at,revision:recordRevision(previous),historyOmitted:previous?.historyOmitted,history:[...(previous?.history||[]),{state,note,occurredAt:at}]};
     board.collaborations=[...board.collaborations.filter(c=>c.id!==link.id),link];if(board.collaborations.length>500)throw new BoardError('검토 연결은 최대 500개까지 보관합니다.');
   }else if(request.type==='collaboration.delete'){
     const id=required(data.id);if(!board.collaborations.some(c=>c.id===id))throw new BoardError('검토 연결을 찾을 수 없습니다.',404);board.collaborations=board.collaborations.filter(c=>c.id!==id);
