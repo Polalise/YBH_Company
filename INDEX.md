@@ -288,3 +288,5 @@ U009 디렉터리 native 페이지 한도/rollback·손상 revision 거절과 �
 U009 수동 노트 저장 완료 뒤 응답 reset/부분 유실·명시적 재조회 회복 검증은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 HTTP 응답 유실 절과 tests/directory-response-recovery.test.ts를 따른다.
 
 U009 수동 노트 writer 잠금·동료 commit/rollback 뒤 HTTP 수정/논리 삭제 회복 검증은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 writer 잠금 절과 tests/directory-contention-recovery.test.ts를 따른다.
+
+U009/U026 수동 선행 완료/되돌림 commit 뒤 응답 reset/부분 유실과 명시적 snapshot 재조회 회복은 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md)의 수동 선행 응답 유실 절과 tests/board-response-recovery.test.ts를 따른다.

@@ -159,3 +159,14 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 잠금 중 두 번의 명시적 POST는 native SQLITE_BUSY5와 HTTP500이며 primary transaction은 없고 원본 JSON·기존 노트 검색/선택·callback0·보드·관측 세션/seq를 보존한다. GET은 uncommitted peer 변경을 보여주지 않는다. HTTP 오류 본문은 DB 경로/원래 잠금 오류를 노출하지 않는다. peer commit 뒤에는 최신 목록과 동료 변경을 보존하고 예전 revision의 POST는409로 거절한다. peer rollback 뒤에는 원래 revision·원문과 선택 근거가 유지된다. 현재 버전 GET 후 명시적 요청만1회 반영하며 수정/삭제가 검색·선택에 반영되고 별도 Store reopen에서도 확인된다.
 
 실행: `node --import tsx --test --test-concurrency=1 tests/directory-contention-recovery.test.ts`. 임시 고유 DB·초기 상태·peer uncommitted 사본·단계/오류·cleanup을 보존하고 소유 서버/연결만 정리한다. 제품·API·schema·권한·외부 연결·자동 재전송은 추가하지 않는다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다. backend 회복 시험이며 새 UI/브라우저 수용은 아니다. 실제 OS/전원/디스크/망 장애·모든 동시성/CRUD/캐시/보관·8/24시간·실기기/IME/NVDA·전체 U009/U023 수용은 미완료다.
+
+
+## U009/U026 수동 선행 완료·되돌림 저장 뒤 응답 유실
+
+`tests/board-response-recovery.test.ts`는 실제 Board editor·임시 SQLite·HTTP handler로 수동 선행 카드 완료/되돌림 × 응답 reset/부분 본문4개 조합을 검사한다. 저장 commit 뒤 시험 소유 응답만 끊으며 200 헤더를 받더라도 complete=false·불완전 JSON을 성공으로 처리하지 않는다. 외부 망·전원 장애나 UI 수용 시험이 아니다.
+
+보드7→8·카드1→2·callback1의 독립 기대값과 별도 Store/raw JSON을 확인한다. 같은 옛 revision의 명시적 재전송은 controlled Store reopen 전후409이며 중복 저장하지 않는다. 명시적 snapshot GET으로 현재 수동 상태를 확인한 뒤 반대 수동 상태를 지정할 때만 보드9·카드3·callback2로 바뀐다. 원래 선행 조회/상세가 받은 보드 revision에 맞춰 완료/미완료로 바뀌지만 후속 카드는 계속 예정이며 실제 실행 허가나 작업/검증 완료를 인증하지 않는다.
+
+다른 프로젝트 카드·후속 카드·Directory·관측 원장/seq·세션 phase/activeTools/outcome을 보존한다. 자동 시작·이벤트·알림 재발송을 추가하지 않는다. 시험은 이벤트 원장 불변과 board callback 수를 확인하며 실제 OS 알림 수용을 주장하지 않는다. 초기 사본·응답 조각·성공/실패 DB·cleanup을 고유 임시 폴더에 보존하고 소유 서버/연결만 정리한다. 제품·DTO·API·DB schema·권한·의존성은 변경하지 않는다.
+
+실행: `node --import tsx --test --test-concurrency=1 tests/board-response-recovery.test.ts`. 실제 망/인증·디스크/전원 장애·모든 유실 구간/병렬 부하·보드 generation reset/ABA·실제 기기/IME/NVDA/OS 알림·8/24시간·전체 U009/U026 수용은 미완료다. 별도 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
