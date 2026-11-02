@@ -24,7 +24,11 @@ export class HookInbox{
       // Rebuild a whitelist rather than trusting extra keys in a queue file.
       packet={version:1,id:input.id,provider:validated.provider,sessionId:validated.sessionId,event:validated.event,cwd:validated.cwd,transcript:validated.transcript,receivedAt:new Date(input.receivedAt).toISOString(),tool:validated.tool,toolId:validated.toolId};
      }finally{await handle.close();}
-    }catch{this.state.rejected++;await unlink(file).catch(()=>{});this.state.pending--;continue;}
+    }catch(error){
+      // A filesystem error is not evidence of a malformed packet. Keep it for the next poll.
+      if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')throw error;
+      this.state.rejected++;await unlink(file).catch(()=>{});this.state.pending--;continue;
+    }
     const session=resolve(packet);if(!session)continue;
     const event:Observation={key:`hook:${packet.id}`,sessionId:session.id,projectId:session.projectId,occurredAt:packet.receivedAt,observedAt:new Date(this.now()).toISOString(),kind:packet.event==='PermissionRequest'?'permission.requested':'session.ended',activity:'neutral',summary:packet.event==='PermissionRequest'?'권한 요청 hook 관측 · 승인·실행 여부 미확인':'세션 종료 hook 관측 · 업무 완료와 별도',tool:packet.tool,toolId:packet.toolId,evidence:{source:'hook',file:name,lineOffset:0,historical:this.now()-Date.parse(packet.receivedAt)>60000}};
     // A failed DB write leaves the same packet/key in place for a later poll.
