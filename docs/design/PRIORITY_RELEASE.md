@@ -326,3 +326,12 @@ commit 전 중단은 저장된 이전 directory와 정확히 같고, commit 후 
 실행: node --import tsx --test --test-concurrency=1 tests/directory-owned-recovery.test.ts. 시험별 owner·기준/체크포인트·종료 trace·원본 DB·재개 전 사본·회복/최종 결과·worker 출력을 보존한다. 실행 중 SQLite -shm 사본이 Windows EBUSY이면 우회나 다른 읽기 경로 없이 미확보를 기록한다. 소유 자식 종료 후 별도 회복 전 사본을 기록하며, raw DB/WAL/SHM 사본을 transaction-consistent backup이나 복구 인증으로 간주하지 않는다. 기존 실패4건의 DB/로그와 잘못된 optional undefined 비교는 별도 보존하고 수정 후 결과와 구분한다.
 
 실제 종료한 시험 소유 자식의 제한된 process crash 검증이며 실제 전원/디스크/망 장애·HTTP/SSE/브라우저·모든 CRUD/동시성/손상 조합·사용자 자료 복구·실기기/IME/NVDA·8/24시간·전체 U009/U019 및 #167 gate를 증명하지 않는다. 제품 코드는 변경하지 않는다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인이나 CI 통과가 아니다.
+
+
+### U020 Codex 호출 ID의 비문자열 강제 변환 방지
+
+normalizer가 선택한 tool ID를 String으로 강제 변환하면 서로 다른 객체가 같은 '[object Object]'가 되고 배열 내용이 임의 ID 문자열로 전파될 수 있었다. server/normalize.ts는 기존 필드 우선순위와 falsey/부재 record-key fallback을 그대로 유지하면서 선택 값이 문자열인 경우만 toolId로 보존한다. truthy 객체·배열·숫자·boolean ID는 미제공으로 남기며 다른 ID로 추정 대체하지 않는다. 정상 문자열 내용은 정규화·축약하지 않는다. 공급자 record·출처·명시적 결과와 기존 unmatched wrapper output 정책은 유지한다. 새 DTO/API/DB/공개 필드나 원문 수집·실제 공급자 호출은 없다.
+
+tests/codex-tool-identity.test.ts는 native item 시작/결과·function/custom 요청·exec wrapper·function/custom 출력7형태의 손상 값, 문자열/alias 우선순위·구형 fallback·정상 pending map 보존을 확인한다. 고유 임시 Codex 합성 로그→실제 collector/SQLite→History·v2 인계·공개 snapshot 경계→재시작에서 객체/배열 canary가 새 ID나 pending key로 전파되지 않고 정상 요청/결과는 계속 대응함을 확인한다. 문자열로 쓰인 명령은 실행하지 않으며 원본 합성 로그/DB/trace는 보존한다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/codex-tool-identity.test.ts. 이것은 선택된 값의 타입 보존이며 문자열 ID의 진위·전역 고유성·턴/순서/실행/전체 업무 완료를 인증하지 않는다. falsey/부재의 기존 record-key fallback, 이미 잘못 저장된 구형 DB ID의 자동 정정·이력 복구, 다른 공급자의 모든 손상 스키마, 실제 설치 버전/공급자·기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. 검토는 동일 에이전트 수행이며 외부 독립 승인/CI 통과가 아니다.
