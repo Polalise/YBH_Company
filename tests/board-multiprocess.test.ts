@@ -1,3 +1,4 @@
+import {rename} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fork, type ChildProcess } from 'node:child_process';
@@ -70,7 +71,8 @@ for (const mode of ['create', 'edit', 'delete'] as const)
                 assert.equal(staged[i].candidate.revision, initial.revision + 1);
             }
             trace.push({ staged });
-            await writeFile(path.join(root, 'release.json'), JSON.stringify({ token, preparedPids: staged.map(s => s.pid) }), { flag: 'wx' });
+            await writeFile(path.join(root,'release.pending.json'),JSON.stringify({token,preparedPids:staged.map(s=>s.pid)}),{flag:'wx'});
+            await rename(path.join(root,'release.pending.json'),path.join(root,'release.json'));
             const outcomes = await Promise.all(replies);
             trace.push({ outcomes });
             assert.deepEqual(outcomes.map(r => r.status).sort(), [200, 409]);

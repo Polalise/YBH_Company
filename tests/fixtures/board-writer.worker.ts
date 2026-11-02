@@ -15,7 +15,9 @@ const save = store.saveBoard.bind(store);
 store.saveBoard = (board, expected) => {
     if (first) {
         first = false;
-        fs.writeFileSync(path.join(root, 'prepared-' + writer + '.json'), JSON.stringify({ writer, pid: process.pid, parentPid: process.ppid, token, expected, candidate: board }), { flag: 'wx' });
+        const pending=path.join(root,'prepared-'+writer+'.pending.json'),published=path.join(root,'prepared-'+writer+'.json');
+        fs.writeFileSync(pending,JSON.stringify({writer,pid:process.pid,parentPid:process.ppid,token,expected,candidate:board}),{flag:'wx'});
+        fs.renameSync(pending,published);
         const until = Date.now() + 10000, wait = new Int32Array(new SharedArrayBuffer(4));
         while (!fs.existsSync(path.join(root, 'release.json'))) {
             if (Date.now() > until)

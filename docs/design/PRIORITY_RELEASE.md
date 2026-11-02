@@ -313,3 +313,5 @@ scripts/board-link-retry-fixture.ts와 scripts/verify-link-create-retry.js는 �
 실행: node --import tsx --test --test-concurrency=1 tests/board-multiprocess.test.ts. 임시 DB·job·양쪽 준비 후보·release·첫 결과·최종 결과·PID/종료 trace·stdout/stderr를 보존한다. 정상 stop은 소유 IPC만 사용하며 deadline 이후에도 남은 이번 ChildProcess에만 종료를 요청하고 잔여 상태는 보존/실패로 보고한다. 다른 프로세스·서버·운영 DB는 다루지 않는다.
 
 실제 별도 Node 프로세스·임시 SQLite CAS의 제한된 barrier 시험이며 HTTP/SSE·UI/브라우저·실제 사용자 데이터·10/30명 부하·모든 명령/경쟁/삭제 조합·실제 OS/망/디스크/전원 장애·실기기/IME/NVDA·8/24시간·전체 U009/U026 및 #167 gate를 증명하지 않는다. 별도 코드 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+준비 후보와 release 제어 파일은 같은 전용 임시 폴더의 pending 파일에 완전히 쓴 뒤 고정된 새 이름으로 원자적으로 rename하여 공개한다. 다른 프로세스가 작성 중의 부분 JSON을 읽는 시험 자체의 경합을 피하며 공개된 원장은 보존한다.
