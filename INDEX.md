@@ -302,3 +302,5 @@ U009/U023 수동 인계 이력의 문자열 연결·미확인 누락 수 정규�
 - Hook commit 뒤 큐 확인 전 합성 실패와 재시도·재시작 6조합: [제한 회복 시험](docs/design/PRIORITY_RELEASE.md#u002u009-hook-commit-뒤-큐-확인-전-실패의-제한-회복-시험).
 
 - 모호한 수동 보드 ID로 인한 교체·삭제 방지: [U009/U026 원본 보존](docs/design/PRIORITY_RELEASE.md#u009u026-모호한-수동-보드-id의-원본-보존).
+
+- 직원·노트·세션 연결의 중복 식별자 변경 거절과 원본 보존: [U009/U019 범위](docs/design/PRIORITY_RELEASE.md#u009u019-직원노트-저장소-식별자-원본-보존).
