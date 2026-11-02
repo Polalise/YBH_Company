@@ -1,4 +1,4 @@
-import type { Activity, Observation, Session } from '../shared/contracts.ts';
+import type { Activity, Observation, Session, Outcome } from '../shared/contracts.ts';
 import { commandDetail,patchDetail,patchTextDetail,toolDetail,webDetail } from './work-detail.ts';
 import { wrapperActivity } from './codex-wrapper.ts';
 import { progressText } from './progress.ts';
@@ -21,6 +21,15 @@ export function classify(name:string,command=''):Activity {
 }
 // Preserve existing field precedence/fallback, but never invent an ID by coercion.
 const toolIdentity=(value:unknown):string|undefined=>typeof value==='string'?value:undefined;
+// Exact typed evidence only; preserve the existing numeric-code precedence.
+function itemOutcome(item:Json):Outcome{
+  const code=item.exit_code;
+  if(code!==undefined&&code!==null)return Number.isSafeInteger(code)?code===0?'succeeded':'failed':'unknown';
+  const status=typeof item.status==='string'?item.status.toLowerCase():undefined;
+  if(status==='failed'||status==='error'||item.result?.isError===true)return 'failed';
+  if(status==='completed'||status==='success')return 'succeeded';
+  return 'unknown';
+}
 const safeTool=(v:unknown)=>typeof v==='string'?v.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100):'unknown';
 function args(value:unknown):Json{if(value&&typeof value==='object')return value as Json;try{return JSON.parse(typeof value==='string'?value:'{}');}catch{return {};}}
 export function commandText(item:Json):string {
@@ -52,8 +61,8 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     else if(i.type==='McpToolCall'){tool=safeTool(i.tool);const name=`${safeTool(i.server)}__${tool}`;activity=classify(name);detail=toolDetail(name,args(i.arguments),context.session.checkout);}
     else if(i.type==='Extension'&&/web|search/i.test(i.kind||'')){tool='web_search';activity='searching';detail=webDetail(i);}
     else return;
-    const completed=p.type==='item_completed';const failed=i.exit_code!==undefined&&i.exit_code!==null?i.exit_code!==0:/failed|error/i.test(String(i.status))||i.result?.isError===true;
-    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:toolIdentity(i.id||context.key),activity,detail,outcome:completed?(failed?'failed':(i.exit_code===0||/completed|success/i.test(String(i.status)))?'succeeded':'unknown'):undefined,summary:`${tool} ${completed?(failed?'실패 기록':'결과 수신'):'시작'}`};
+    const completed=p.type==='item_completed',outcome=completed?itemOutcome(i):undefined;
+    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:toolIdentity(i.id||context.key),activity,detail,outcome,summary:`${tool} ${completed?(outcome==='failed'?'실패 기록':'결과 수신'):'시작'}`};
   }
   if(r.type==='response_item'){
     const progress=p.type==='reasoning'&&Array.isArray(p.summary)

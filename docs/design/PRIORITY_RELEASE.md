@@ -344,3 +344,12 @@ tests/codex-tool-identity.test.ts는 native item 시작/결과·function/custom 
 tests/tool-own-keys.test.ts는8개 상속 이름의 문자 그대로 저장·JSON 왕복·정확한 삭제·다른 도구/원본 보존과 미대응 완료의 문자열 activity를 검증한다. 고유 합성 Codex 로그→실제 collector/SQLite에서 live 요청 전/해결 뒤 반복 결과가 현재 pending으로 오인되지 않음을 확인한다. pending을 보존한 재시작은 이전 미대응 원문 결과를 historical·unknown 보관 근거로 추가할 수 있으며 업무 상태 projection과 마지막 live 관측 시각은 그대로여야 하며, 별도 수신 관측 메타데이터는 보관 근거 추가에 따라 갱신될 수 있다. 같은 ID의 앞/뒤 결과를 일대일 인과 대응으로 인증하지 않는다. pending/완료 상태 각각의 재시작, History·v2 인계·공개 snapshot JSON 경계와 원문 canary 미전파를 검사한다. 도구 명령·실제 공급자 호출은 실행하지 않고 원본 fixture/DB/trace는 보존한다.
 
 실행: node --import tsx --test --test-concurrency=1 tests/tool-own-keys.test.ts. 이것은 자체 map key 대응이며 문자열 ID의 진위·전역 고유성·턴/시각 순서·실제 실행/업무 완료를 인증하지 않는다. 기존 잘못된 activity/pending 자료의 자동 복구·전체 손상 값/공급자 schema·실제 설치 버전/기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. 새 DTO/API/DB/공개 필드·알림/자동 실행은 추가하지 않는다. 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
+
+
+### U020 native item 결과의 타입·정확한 상태 토큰
+
+기존 부분 문자열 정규식과 String(status)는 unsuccessful/not_completed/배열 status를 성공으로, no_error를 실패로 오인할 수 있었다. 문자열 exit_code '0'이나 분수도 실패로 확정했다. server/normalize.ts는 native item_completed에 한해 안전한 정수 exit_code의0/비0을 기존 우선순위대로 성공/실패로 사용한다. 명시된 non-null exit_code가 손상 타입·분수·비유한/안전 정수 초과이면 다른 필드로 추정 대체하지 않고 unknown이다. exit_code 부재/null에서는 case-insensitive 정확한 completed/success와 failed/error 토큰, 명시적 result.isError===true 오류 표식만 기존 의미로 사용한다. 다른 문자열·배열·객체는 unknown이며 시작 기록에는 결과를 만들지 않는다.
+
+tests/item-outcome-evidence.test.ts는4개 지원 native item 종류의 부분/손상 status·정수 경계·시작/결과 분리·정상 case/명시적 MCP 오류·기존 숫자 exit code 우선순위를 확인한다. 고유 합성 Codex 로그→실제 collector/SQLite→History 실패 필터·v2 인계·공개 snapshot JSON·순수 주의 원장→재시작에서 unknown6건과 알려진 성공/실패를 구분한다. 문자열 명령·실제 도구/공급자 호출·브라우저/OS 알림은 실행하지 않으며 원본 로그·DB·trace는 보존한다.
+
+실행: node --import tsx --test --test-concurrency=1 tests/item-outcome-evidence.test.ts. 이 변경은 알려진 필드의 타입/토큰 해석이며 실제 실행·파일/산출물 진위·전체 업무 완료를 인증하지 않는다. 숫자 코드와 다른 표식이 상충하는 기존 우선순위는 재정의하지 않는다. 이미 저장된 구형 outcome 자동 정정·모든 공급자/설치 버전·실기기/IME/NVDA·장시간·전체 U020/U009/#167 수용은 별도다. response_item 출력의 unknown 정책·Claude 처리·reducer/collector/DTO/DB/API는 변경하지 않는다. 검토는 동일 에이전트 수행이며 외부 독립 승인·CI 통과가 아니다.
