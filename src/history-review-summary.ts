@@ -18,3 +18,16 @@ export function summarizeReviewResults(review:FrozenHistoryReview|null|undefined
  }
  return {available:true,total:review.items.length,toolResults:succeeded+failed+unknown,succeeded,failed,unknown,other};
 }
+
+export type ReviewSessionComparison={available:false;reason:'invalid'|'project'|'sessions'|'source'}|{available:true;projectId:string;groups:Array<{sessionId:string;sourceKind:'rollout'|'claude';counts:Extract<ReviewResultSummary,{available:true}>}>};
+/** Two identifier groups in one validated fixed copy, never a session identity or outcome comparison. */
+export function compareReviewSessions(review:FrozenHistoryReview|null|undefined):ReviewSessionComparison{
+ if(!summarizeReviewResults(review).available||!review)return {available:false,reason:'invalid'};
+ if(new Set(review.items.map(e=>e.projectId)).size!==1)return {available:false,reason:'project'};
+ const grouped=new Map<string,FrozenHistoryReview['items']>();
+ for(const e of review.items){const rows=grouped.get(e.sessionId)||[];rows.push(e);grouped.set(e.sessionId,rows);}
+ if(grouped.size!==2)return {available:false,reason:'sessions'};
+ const groups:Extract<ReviewSessionComparison,{available:true}>['groups']=[];
+ for(const [sessionId,items] of grouped){const sources=new Set(items.filter(e=>e.sourceKind!=='hook').map(e=>e.sourceKind));if(sources.size!==1)return {available:false,reason:'source'};const sourceKind=[...sources][0];if(sourceKind!=='rollout'&&sourceKind!=='claude')return {available:false,reason:'source'};const counts=summarizeReviewResults({...review,selectedCount:items.length,items});if(!counts.available)return {available:false,reason:'invalid'};groups.push({sessionId,sourceKind,counts});}
+ return {available:true,projectId:review.items[0].projectId,groups};
+}

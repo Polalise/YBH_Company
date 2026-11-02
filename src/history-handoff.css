@@ -3,3 +3,5 @@
 .history-review{margin:16px 0;padding:12px;border:1px solid var(--line,#d8ded1);border-radius:6px;overflow-wrap:anywhere}.history-review h3{font-size:16px}.history-review p{font-size:12px;line-height:1.6}.history-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}.history-review-actions button{min-height:44px}.history-review-actions button[aria-disabled=true]{opacity:.65;cursor:default}.history-review-item{padding:12px;border:1px solid var(--line,#d8ded1);border-radius:6px}
 
 .history-handoff .history-record-window button[aria-disabled=true]{opacity:.65;cursor:default;background:var(--panel,#fff)}
+
+.history-session-summary{margin-block:16px;overflow-wrap:anywhere}.history-session-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}.history-session-groups article{padding:12px;border:1px solid var(--line,#d8ded1);border-radius:6px;min-width:0}.history-session-groups h5{margin:0;font:inherit}.history-session-groups dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:13px}.history-session-groups dd{margin:0;font-variant-numeric:tabular-nums}
