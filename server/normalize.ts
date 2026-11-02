@@ -19,6 +19,8 @@ export function classify(name:string,command=''):Activity {
   }
   return 'neutral';
 }
+// Preserve existing field precedence/fallback, but never invent an ID by coercion.
+const toolIdentity=(value:unknown):string|undefined=>typeof value==='string'?value:undefined;
 const safeTool=(v:unknown)=>typeof v==='string'?v.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100):'unknown';
 function args(value:unknown):Json{if(value&&typeof value==='object')return value as Json;try{return JSON.parse(typeof value==='string'?value:'{}');}catch{return {};}}
 export function commandText(item:Json):string {
@@ -51,7 +53,7 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     else if(i.type==='Extension'&&/web|search/i.test(i.kind||'')){tool='web_search';activity='searching';detail=webDetail(i);}
     else return;
     const completed=p.type==='item_completed';const failed=i.exit_code!==undefined&&i.exit_code!==null?i.exit_code!==0:/failed|error/i.test(String(i.status))||i.result?.isError===true;
-    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:String(i.id||context.key),activity,detail,outcome:completed?(failed?'failed':(i.exit_code===0||/completed|success/i.test(String(i.status)))?'succeeded':'unknown'):undefined,summary:`${tool} ${completed?(failed?'실패 기록':'결과 수신'):'시작'}`};
+    return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:toolIdentity(i.id||context.key),activity,detail,outcome:completed?(failed?'failed':(i.exit_code===0||/completed|success/i.test(String(i.status)))?'succeeded':'unknown'):undefined,summary:`${tool} ${completed?(failed?'실패 기록':'결과 수신'):'시작'}`};
   }
   if(r.type==='response_item'){
     const progress=p.type==='reasoning'&&Array.isArray(p.summary)
@@ -62,11 +64,11 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     if(p.type==='function_call'||p.type==='custom_tool_call'){
       if(p.name==='exec'&&(p.namespace===undefined||p.namespace==='functions')){
         const requested=wrapperActivity(p.input||args(p.arguments).code,context.session.checkout);
-        return {...base,kind:'tool.started',tool:'exec',toolId:String(p.call_id||p.id||context.key),...requested,summary:'도구 실행 요청'};
+        return {...base,kind:'tool.started',tool:'exec',toolId:toolIdentity(p.call_id||p.id||context.key),...requested,summary:'도구 실행 요청'};
       }
-      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:String(p.call_id||p.id||context.key),activity:classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
+      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:toolIdentity(p.call_id||p.id||context.key),activity:classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
     }
-    if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:String(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
+    if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:toolIdentity(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
   }
 }
 export function reduce(session:Session,event:Observation):Session {

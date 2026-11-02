@@ -332,3 +332,5 @@ U009 검토 연결 생성의 응답 유실 뒤 재시도·새 초안 정책은 [
 U009 별도 소유 writer 두 프로세스의 보드 CAS·명시적 재시도 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 소유 두 프로세스 절 및 tests/board-multiprocess.test.ts · tests/fixtures/board-writer.worker.ts를 참조한다.
 
 U009 노트 생성/수정 commit 경계의 소유 자식 종료·재개 검증은 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 노트 writer 소유 자식 절 및 tests/directory-owned-recovery.test.ts · tests/fixtures/directory-owned-worker.ts를 참조한다.
+
+U020 Codex 호출 ID의 비문자열 문자열화·충돌 방지는 [우선 출시 범위](docs/design/PRIORITY_RELEASE.md)의 Codex 호출 ID 절 및 server/normalize.ts · tests/codex-tool-identity.test.ts를 참조한다.
