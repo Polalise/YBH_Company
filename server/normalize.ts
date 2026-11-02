@@ -31,7 +31,11 @@ function itemOutcome(item:Json):Outcome{
   return 'unknown';
 }
 const safeTool=(v:unknown)=>typeof v==='string'?v.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100):'unknown';
-function args(value:unknown):Json{if(value&&typeof value==='object')return value as Json;try{return JSON.parse(typeof value==='string'?value:'{}');}catch{return {};}}
+// Only object-shaped arguments supply fields; malformed containers do not erase an explicit call.
+function args(value:unknown):Json{
+  let parsed:unknown=value;if(typeof value==='string'){try{parsed=JSON.parse(value);}catch{return {};}}
+  return parsed!==null&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed as Json:{};
+}
 export function commandText(item:Json):string {
   if(Array.isArray(item.parsed_cmd)&&item.parsed_cmd.length&&item.parsed_cmd.every((c:Json)=>typeof c.cmd==='string'))return item.parsed_cmd.map((c:Json)=>c.cmd).join('; ');
   if(typeof item.command==='string')return item.command;
