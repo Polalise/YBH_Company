@@ -56,3 +56,13 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 전용 직렬 실행: `node --import tsx --test --test-concurrency=1 tests/p0-seeded-recovery.test.ts`. 단일 재현: `node --import tsx --test --test-concurrency=1 --test-name-pattern="recovery 42 before-commit$" tests/p0-seeded-recovery.test.ts`. 기존 `yarn test`의 파일 glob에도 포함되지만 이 무거운 시험과 빌드/다른 회복 시험을 동시에 실행하지 않는다. 각 실행의 OS 임시 폴더에 seed·계획·작업열·성공/실패 기록·DB·JSONL을 보존하며 자동 삭제·프로세스 종료는 하지 않는다.
 
 실제 저장장애/disk-full·전원/망 장애·공급자 cancellation RPC·전체 이력/모든 실패 조합·10/30명·8/24시간·실기기·IME/NVDA·승인 golden은 이 시험의 성공으로 완료되지 않는다. 고정32개 합성 조합이며 무제한 속성 검사나 현재 업무 완료 인증이 아니다. 동일 에이전트의 별도 검토와 외부 독립 승인·정식 GitHub 승인 리뷰, 로컬 통과와 CI 실행도 구분한다.
+
+## U009 임시 SQLite 실제 writer 경합 검증
+
+`tests/collector-sqlite-contention.test.ts`는 합성 오류 throw 대신 두 번째 native DatabaseSync 연결이 시험 DB에서 `BEGIN IMMEDIATE`를 유지하도록 한다. Codex/Claude 형식의 합성 파일과 실제 Collector/Store를 사용하며 운영 DB·서버·사용자 기록을 읽거나 잠그지 않는다. Work catalog는 빈 시험 공급으로 교체하고 codex/claude/inbox 경로도 시험 전용 임시 폴더로 지정한다.
+
+공급자2 × 잠금 해제 뒤 같은 수집기 재시도/controlled DB·수집기 재개2의4개 조합이다. 제품 기본 busy timeout을 바꾸지 않고 읽어 확인하며, 각각 실제 SQLITE_BUSY를 RECORD_FAILURE_LIMIT+1회(현재6회) 관측한다. append wrapper는 실제 저장 호출을 그대로 전달하고 오류 코드만 관찰하며 예외를 주입하지 않는다. 잠금 중 사건4건·원래 세션/도구·수동 보드·History·마지막 성공 시각이 보존되고 parse 오류나 결과/반환 승격이 없으며 같은 byte offset에서 기다리는지 확인한다. 같은 위치의 재시도 로그는 한 번만 발생해야 한다. WAL의 기존 내구 자료 조회가 잠금 중에도 유지되는 것도 확인한다.
+
+시험 소유 연결의 ROLLBACK으로 잠금을 해제한 뒤 미저장 결과와 반환이 각1회 저장되어6건이 되고 첫 수신 출처와 control 세션이 유지되어야 한다. 같은 수집기의 새 기록과 재시작 시 복원 기록의 구분, History/인계의 명시적 실패·반환 의미, 과거 주의 replay 억제·canary 제외도 비교한다. 도구 실패는 합성 공급자 결과의 명시적 신호이며 DB 잠금을 업무 실패로 승격하지 않는다.
+
+재현: `node --import tsx --test --test-concurrency=1 tests/collector-sqlite-contention.test.ts`. 실제 timeout 대기 때문에 이 파일·다른 회복 시험·빌드는 순차 실행한다. 성공/실패 DB·입력·작업열을 보존하고 자동 삭제하지 않으며 시험 소유 연결/수집기만 종료한다. 제품 코드·schema/API·설정·보안 권한은 변경하지 않는다. 실제 SQLite writer 경합이며 실제 disk-full/저장장치/전원/운영 망 장애·물리 삭제·다중 프로세스/머신 부하·8/24시간·실기기 및 전체 U009 수용을 증명하지 않는다. 검토는 동일 에이전트의 별도 검토이며 외부 독립 승인이 아니다.
