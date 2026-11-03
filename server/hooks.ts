@@ -4,6 +4,7 @@ import path from 'node:path';
 import type {Observation,Session,HookObserverState} from '../shared/contracts.ts';
 import {hookEnvelope} from '../scripts/office-hook.mjs';
 export const HOOK_PACKET_LIMIT=8192,HOOK_BATCH_LIMIT=100,HOOK_TTL=86400000;
+const HOOK_FAILURE='Hooks 수신함 확인 실패 · 기존 JSONL 관찰은 계속됩니다.';
 type Packet={version:1;id:string;provider:'claude'|'codex';sessionId:string;event:'PermissionRequest'|'SessionEnd';cwd:string;transcript:string;receivedAt:string;tool?:string;toolId?:string};
 export type HookState=HookObserverState;
 const canonical=(p:string)=>process.platform==='win32'?path.resolve(p).toLowerCase():path.resolve(p);
@@ -28,14 +29,16 @@ export class HookInbox{
     }catch(error){
       // A filesystem error is not evidence of a malformed packet. Keep it for the next poll.
       if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')throw error;
-      this.state.rejected++;await unlink(file).catch(()=>{});this.state.pending--;continue;
+      this.state.rejected++;
+      // Rejection does not ACK the file: retain pending on unlink failure and keep the batch moving.
+      try{await unlink(file);this.state.pending--;}catch{this.state.status='error';this.state.error=HOOK_FAILURE;}continue;
     }
     const session=resolve(packet);if(!session)continue;
     const event:Observation={key:`hook:${packet.id}`,sessionId:session.id,projectId:session.projectId,occurredAt:packet.receivedAt,observedAt:new Date(this.now()).toISOString(),kind:packet.event==='PermissionRequest'?'permission.requested':'session.ended',activity:'neutral',summary:packet.event==='PermissionRequest'?'권한 요청 hook 관측 · 승인·실행 여부 미확인':'세션 종료 hook 관측 · 업무 완료와 별도',tool:packet.tool,toolId:packet.toolId,evidence:{source:'hook',file:name,lineOffset:0,historical:this.now()-Date.parse(packet.receivedAt)>60000}};
     // A failed DB write leaves the same packet/key in place for a later poll.
     append(event,session);await unlink(file);this.state.accepted++;this.state.pending--;
    }
-  }catch{this.state.status='error';this.state.error='Hooks 수신함 확인 실패 · 기존 JSONL 관찰은 계속됩니다.';}
+  }catch{this.state.status='error';this.state.error=HOOK_FAILURE;}
  }
  private offset=0;
  static matches(packet:Packet,session:Session,source:string){return packet.provider===(session.provider||'codex')&&canonical(packet.cwd)===canonical(session.checkout)&&canonical(packet.transcript)===canonical(source)&&packet.sessionId===(session.provider==='claude'?session.id.split(':')[1]:session.id);}
