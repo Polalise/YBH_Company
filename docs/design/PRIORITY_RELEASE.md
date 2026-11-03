@@ -500,3 +500,11 @@ server/http.ts는 기존 수동 POST JSON 파싱 세 곳(보드/직원·노트, 
 `tests/provider-collision.test.ts`는 신규/기존 캐시 × Codex/Claude 최신 mtime × 같은/다른 프로젝트의 8조합이다. 정상 Codex/Claude 세션은 계속 수집하고 모호 그룹의 신규 쓰기는 막으며 기존 세션/사건 원본을 보존한다. 임시 충돌 원본은 삭제하지 않고 검증한 fixture 내부 보관 경로로 옮긴 뒤 명시적 재탐색으로 정상 Claude 연결·History/인계·프로젝트 분리와 출처/과거 표식·중복 억제를 확인한다. 수정 전 8조합의 실패 DB와 원본을 보존한다.
 
 이 표본은 공급자 진위·전체 ID 스키마를 인증하거나 과거 잘못 결합된 DB를 복구하지 않는다. 충돌 중에도 History는 이전에 저장된 근거를 보존하며 현재 선택의 확정과 구분한다. 실제 공급자/runtime·Hook 전체 조합·브라우저/기기·동시 부하·장시간과 전체 U001/U009/U020/#167 gate는 미완료다. 새 API/DTO/DB/권한은 추가하지 않는다.
+
+### U009 수동 save의 선택적 기록 ID 타입 보호
+
+`server/board.ts`의 task.save/collaboration.save와 `server/directory.ts`의 employee.save/note.save는 선택적 data.id가 생략 또는 문자열일 때만 기존 생성/편집 경로로 진행한다. null·false·0을 ID 없음으로 해석해 새 기록·revision·알림을 만들지 않고 기존 JSON 400 오류로 거절한다. 기존 빈 문자열 신규 생성, 정상 문자열 편집, 검토 no-op과 선행 revision/generation 409 검사는 유지한다. ID 문자열의 내용·의도/진위를 인증하거나 전역 중복 방지를 추가하지 않는다.
+
+`tests/manual-request-id.test.ts`는 실제 loopback HTTP→수동 편집기→임시 SQLite의 4경로에서 잘못된 JSON ID 9타입(총 36조합)을 검증한다. 거절 중 board/Directory·세션·관측 사건·revision·알림·트랜잭션 상태를 보존하고, 생략/빈 ID 생성·기존 편집·검토 no-op·stale409와 다른 프로젝트 원본을 대조한다. 수정 전 첫 null 요청이 각 경로에서 실제 신규 기록을 만든 4실패와 DB/요청을 보존한다. 실행·회의·외부 서비스는 호출하지 않는다.
+
+기존 잘못 생성된 기록의 복구, 요청 의도/내용 진위·idempotency, 실제 브라우저 초안·키보드/스크린리더·기기·망/저장 장애·장시간 및 전체 U009/U019/U026/#167 수용은 미완료다. 새 API/DTO/DB/권한 변경은 없다.

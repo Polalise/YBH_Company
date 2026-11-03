@@ -25,7 +25,9 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   if(!input||typeof input!=='object'||Array.isArray(input))throw new BoardError('변경 내용을 확인해 주세요.');
   const request=input as Record<string,any>,directory=store.directory();if(!Number.isSafeInteger(request.revision)||request.revision<0||request.generation!==directory.generation||request.revision!==directory.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 입력은 유지됩니다. 최신 목록을 확인한 뒤 다시 열어 주세요.',409);
   assertDirectoryIdentities(directory);
-  const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');const at=new Date().toISOString();
+  const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
+  if((request.type==='employee.save'||request.type==='note.save')&&data.id!==undefined&&typeof data.id!=='string')throw new BoardError('저장 대상 식별자를 확인해 주세요.');
+  const at=new Date().toISOString();
   const project=(value:unknown)=>{const projectId=id(value);if(!config.projects.some(p=>p.enabled&&p.id===projectId))throw new BoardError('등록·활성 프로젝트를 선택해 주세요.');return projectId;};
   const employee=(value:unknown)=>{const employeeId=id(value),found=directory.employees.find(e=>e.id===employeeId);if(!found)throw new BoardError('직원을 찾을 수 없습니다.',404);return found;};
   if(request.type==='employee.save'){
