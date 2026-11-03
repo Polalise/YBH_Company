@@ -423,3 +423,5 @@ U021 명시적 로컬 DB의 제한적 논리 재계산/되감기는 [통합 검�
 U020 Claude 턴 근거 조사와 보관된 호출 ID 표기 대응은 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/recorded-tool-pairs.ts·scripts/inspect-tool-pairs.ts·tests/recorded-tool-pairs.test.ts를 따른다. Claude 턴 재생이나 실제 인과 인증과 구분한다.
 
 U018 중첩 등록 비Git 프로젝트의 세션 귀속은 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/registry.ts·tests/project-root-routing.test.ts를 따른다. Git common-dir 묶기와 기존 저장 원본은 유지한다.
+
+U009 10/30세션의 실제 수집→SQLite→JSON/SSE→History/인계·재시작 제한 시험은 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절과 `tests/multisession-observation.test.ts`를 따른다. 짧은 합성 정합성과 실제 공급자·장시간·실기기 수용을 구분한다.
