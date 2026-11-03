@@ -23,7 +23,7 @@ const shapes = [
     { type: 'response_item', payload: { type: 'function_call_output', call_id: 'call', output: PRIVATE }, kind: 'tool.completed' },
     { type: 'response_item', payload: { type: 'message', role: 'assistant', phase: 'commentary', content: [{ type: 'output_text', text: 'public fixture progress' }] }, kind: 'agent.progress' }
 ];
-const nonStrings = [[at], [[at]], [], 0, 1, 2026, null, true, false, {}, { toString: null, valueOf: null }, undefined, NaN, Infinity];
+const nonStrings: unknown[] = [[at], [[at]], [], 0, 1, 2026, null, true, false, {}, { toString: null, valueOf: null }, undefined, NaN, Infinity];
 test('U020 ordinary Codex non-string clocks use existing arrival fallback without losing explicit events', () => {
     for (const timestamp of nonStrings) for (const { kind, ...shape } of shapes) {
         const record = { ...structuredClone(shape), timestamp, private_text: PRIVATE }, before = structuredClone(record);
