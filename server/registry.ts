@@ -17,7 +17,9 @@ export class Registry {
   async refresh(){this.cache.clear();this.projects=await Promise.all(this.config.projects.filter(p=>p.enabled).map(async p=>({...p,root:await realpath(p.root).catch(()=>path.resolve(p.root)),exists:!!await stat(p.root).catch(()=>null),commonGitDir:await commonGitDir(p.root),sessionCount:0})));}
   async resolve(cwd:string){if(this.cache.has(cwd))return this.projects.find(p=>p.id===this.cache.get(cwd));
     const canonical=await realpath(cwd).catch(()=>undefined);let found:Project|undefined;
-    if(canonical){const common=await commonGitDir(canonical);found=this.projects.find(p=>common&&p.commonGitDir?common===p.commonGitDir:!common&&!p.commonGitDir&&inside(p.root,canonical));}
+    if(canonical){const common=await commonGitDir(canonical);
+      // Keep Git identity grouping; only plain-folder containment prefers the most specific registered root.
+      found=common?this.projects.find(p=>common===p.commonGitDir):this.projects.filter(p=>!p.commonGitDir&&inside(p.root,canonical)).sort((a,b)=>norm(b.root).length-norm(a.root).length)[0];}
     this.cache.set(cwd,found?.id);return found;
   }
 }
