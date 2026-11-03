@@ -380,3 +380,5 @@ U009/U004 손상 Hook packet의 실제 Windows 삭제 거절·pending·혼합 �
 U009/U004 Hook packet 읽기 I/O 실패 뒤 정상 큐 진행·보존 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 읽기 불가 packet 절과 `tests/hook-read-progress.test.ts`에서 확인한다. 실제 Windows 공유 거절의 제한 표본이다.
 
 U009/U004 commit 후 Hook ACK 삭제 거절의 배치 진행과 append 실패 중단 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 commit 후 ACK 절과 `tests/hook-ack-progress.test.ts`에서 확인한다. 실제 Windows 삭제 거절과 합성 append 실패를 구분한다.
+
+U009 Hook 100개 배치 상한·218개 미연결/정상/거절 혼합 큐의 논리 재시작 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 backlog 검증 절과 `tests/hook-batch-backlog.test.ts`에서 확인한다. 제품 변경·실제 에이전트 부하 시험은 아니다.
