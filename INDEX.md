@@ -368,3 +368,5 @@ U020 Claude 배열/숫자 시각의 사건·프로젝트 라우팅 오채택 방
 U009 complete-JSONL UTF-8 validation, byte-offset/retry and Codex/Claude recovery limits: [priority and regression scope](docs/design/PRIORITY_RELEASE.md), tests/jsonl-utf8-integrity.test.ts. Raw source files and existing DBs are preserved.
 
 U009/U004 JSONL metadata I/O denial, fixed health diagnostics and owned Windows recovery samples: [observer health](docs/design/OBSERVER_HEALTH.md), tests/jsonl-read-recovery.test.ts. No DB repair or operating setting change.
+
+U020 Codex folder-routing timestamp type boundary for turn_context and thread_settings_applied: [progress/evidence contract](docs/design/THOUGHT_PROGRESS.md), tests/codex-routing-time-types.test.ts. Existing event-time fallback and DB data are unchanged.
