@@ -91,3 +91,5 @@ Initially the fixture compared a raw stored session with its observation-enriche
 검증은 tests/discovery-sibling-recovery.test.ts의 Codex child / Claude project / Claude subagents × 같은 수집기·Store/Collector 논리 재개6건이다. Node 내장 fs/promises의 readdir에 시험 소유 Temp 폴더 하나만 EACCES를 주입하고 named binding 도달 횟수를 확인하며 시험 후 mock을 복원한다. 실제 OS 권한 거절이나 ACL 변경이 아니다. 수정 전6건 모두 정상 형제 선택 소실로 실패한 DB·원본·로그를 보존한다. 수정 후 실패 동안 정상 형제의 성공/반환2행을 계속 저장(총6행), 복구 뒤 대상 실패/반환2행을 저장(총8행·대상 History4행)한다. 기존4행의 최초 근거, 보드/직원·프로젝트 경계·History/인계 canary와 과거 주의 알림 억제·반복/재시작 불변을 검사한다. 실패와 성공 원본·DB·trace·cleanup은 고유 경로에 보존한다.
 
 이는 모든 디렉터리/파일 오류·실제 OS/파일시스템/네트워크/전원 장애·공급자 설치/runtime·대규모/장시간·브라우저/실기기·IME/NVDA 또는 전체 U004/U009/#167 수용이 아니다. 원본 복구·DB 자료 정제·프로세스 생존 판정을 추가하지 않는다. 검토는 동일 에이전트의 별도 검토이며 CI/외부 독립 승인과 구분한다.
+
+발견 callback 없는 Codex files 직접 호출은 EACCES뿐 아니라 child ENOENT도 기존대로 전파한다. 발견 callback이 있는 실제 수집 경로만 사라진 child를 건너뛰며 정상 형제를 유지한다. 추가 합성 검증은 이 직접 호출 호환성2건을 먼저 실패시킨 뒤 guard 순서를 보강해 같은6건 안에서 검사한다. 첫 전체 통과 SHA와 추가 실패/보강·최종 검증 자료는 구분해 보존한다.

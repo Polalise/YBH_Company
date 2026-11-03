@@ -73,8 +73,8 @@ export class Collector {
       if(e.isDirectory()){
         try{out.push(...await this.files(file,onReadError));}
         catch(error){
-          if((error as NodeJS.ErrnoException)?.code==='ENOENT')continue;
           if(!onReadError)throw error;
+          if((error as NodeJS.ErrnoException)?.code==='ENOENT')continue;
           onReadError(); // A failed child must not discard readable sibling candidates.
         }
       }else if(e.name.startsWith('rollout-')&&e.name.endsWith('.jsonl'))out.push(file);

@@ -26,7 +26,7 @@ for (const shape of ['codex-child', 'claude-project', 'claude-subagents'] as con
             const row = (id: string, project: string, n: number, type: string, payload: unknown) => provider === 'codex' ? { type, timestamp: at(n), payload } : { type, sessionId: id, cwd: path.join(root, project), timestamp: at(n), version: 'synthetic', message: payload };
             const prefix = (id: string, project: string) => (provider === 'codex' ? line({ type: 'session_meta', payload: { id, cwd: path.join(root, project), timestamp: at(0) } }) : '') + line(row(id, project, 0, provider === 'codex' ? 'event_msg' : 'user', provider === 'codex' ? { type: 'task_started', turn_id: 'turn-' + id } : { content: PRIVATE })) + line(row(id, project, 1, provider === 'codex' ? 'event_msg' : 'assistant', provider === 'codex' ? { type: 'item_started', turn_id: 'turn-' + id, item: { type: 'CommandExecution', id: 'call', command: 'echo fixture' } } : { content: [{ type: 'tool_use', id: 'call', name: 'Read', input: { file_path: 'fixture.ts' } }], stop_reason: 'tool_use' }));
             const tail = (id: string, project: string, fail: boolean) => line(row(id, project, 2, provider === 'codex' ? 'event_msg' : 'user', provider === 'codex' ? { type: 'item_completed', turn_id: 'turn-' + id, item: { type: 'CommandExecution', id: 'call', exit_code: fail ? 1 : 0, aggregated_output: PRIVATE } } : { content: [{ type: 'tool_result', tool_use_id: 'call', is_error: fail, content: PRIVATE }] })) + line(row(id, project, 3, provider === 'codex' ? 'event_msg' : 'assistant', provider === 'codex' ? { type: 'task_complete', turn_id: 'turn-' + id } : { content: [{ type: 'text', text: PRIVATE }], stop_reason: 'end_turn' }));
-            let store: Store | undefined, collector: Collector | undefined, denied = false, hits = 0;
+            let store: Store | undefined, collector: Collector | undefined, denied = false, hits = 0, injectedCode = 'EACCES';
             const trace: unknown[] = [], boot = () => { collector = new Collector(config, store!, () => {}, codex, claude, inbox); collector.workCatalog = async () => ({ sessions: [], state: { status: 'watching', sessions: 0 } }); }, poll = async () => { await delay(2); await collector!.poll(); };
             t.diagnostic(JSON.stringify({ root, shape, reopen, syntheticDirectoryError: true, actualOSDenial: false, preserved: true }));
             try {
@@ -41,9 +41,14 @@ for (const shape of ['codex-child', 'claude-project', 'claude-subagents'] as con
                 if (reopen) { await collector!.stop(); store.close(); store = new Store(db); boot(); }
                 const lastSuccess = collector!.snapshot().observer.health?.local.lastSuccessfulCheckAt;
                 const originalRead = fsp.readdir;
-                t.mock.method(fsp, 'readdir', ((dir: unknown, ...args: unknown[]) => { if (denied && path.resolve(String(dir)) === badDir) { hits++; return Promise.reject(Object.assign(Error(PRIVATE), { code: 'EACCES', path: badDir })); } return Reflect.apply(originalRead, fsp, [dir, ...args]); }) as typeof fsp.readdir);
+                t.mock.method(fsp, 'readdir', ((dir: unknown, ...args: unknown[]) => { if (denied && path.resolve(String(dir)) === badDir) { hits++; return Promise.reject(Object.assign(Error(PRIVATE), { code: injectedCode, path: badDir })); } return Reflect.apply(originalRead, fsp, [dir, ...args]); }) as typeof fsp.readdir);
                 syncBuiltinESMExports(); denied = true;
-                if (shape === 'codex-child') await assert.rejects(collector!.files(path.join(codex, 'sessions')), { code: 'EACCES' }); // Direct callers without the diagnostic callback still receive failure.
+                if (shape === 'codex-child') {
+                    await assert.rejects(collector!.files(path.join(codex, 'sessions')), { code: 'EACCES' });
+                    injectedCode = 'ENOENT';
+                    await assert.rejects(collector!.files(path.join(codex, 'sessions')), { code: 'ENOENT' }); // No callback: retain the direct caller's preexisting rejection contract.
+                    injectedCode = 'EACCES';
+                }
                 await poll();
                 const partial = collector!.snapshot(); trace.push({ stage: 'directory-denied', hits, snapshot: snapshotObservationBoundary(partial), seq: store.seq });
                 assert(hits > 0, 'named readdir binding must receive the injected child error');
