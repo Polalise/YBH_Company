@@ -28,7 +28,7 @@ export class HookInbox{
      }finally{await handle.close();}
     }catch(error){
       // A filesystem error is not evidence of a malformed packet. Keep it for the next poll.
-      if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')throw error;
+      if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string'){this.state.status='error';this.state.error=HOOK_FAILURE;continue;}
       this.state.rejected++;
       // Rejection does not ACK the file: retain pending on unlink failure and keep the batch moving.
       try{await unlink(file);this.state.pending--;}catch{this.state.status='error';this.state.error=HOOK_FAILURE;}continue;

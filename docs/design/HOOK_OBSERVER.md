@@ -141,3 +141,14 @@ rejected는 형식 거절을 시도한 횟수다. 같은 파일의 삭제가 여
 수정 전6건은 큐 파일 보존과 watching/pending0을 재현했다. 단순 오류 전파의 중간 수정은 이6건을 통과했지만 추가 혼합 큐2건에서 정상 packet 처리를 지연시켰다. packet별 삭제 실패를 고정 오류로 기록하고 다음 항목을 계속 처리하도록 보완한 뒤 관련32건을 통과했다. 최초/중간 실패 DB·큐 원본·합성 로그·trace를 고유 경로에 보존하고 정상 release로 소유 handle만 닫았다. 사용자/운영 파일·다른 프로세스·보안 설정은 변경하지 않았다.
 
 이 표본은 Windows 공유 삭제 거절의 제한된 검증이며 모든 경로 교체/다중 수신기·전체 I/O/ACK 실패·실제 디스크/전원/망 장애·실제 Hook 등록/runtime/공급자·OS 알림·브라우저/기기·IME/NVDA·장시간·전체 U002/U004/U009/#167 수용은 미완료다. 별도 코드 검토는 동일 에이전트 관점이며 외부 독립 승인·CI와 구분한다.
+
+
+## U009/U004 읽기 불가 packet 뒤의 정상 큐 진행
+
+개별 packet의 lstat/open/read/close에서 기존 errno 분류의 파일 I/O 오류가 나면 그 항목을 그대로 보존하고 rejected·accepted로 처리하지 않는다. 고정 오류와 pending은 남기되 같은 배치의 다음 packet을 계속 확인한다. 이전에는 이 오류를 바깥으로 던져 배치를 끝냈기 때문에 정렬상 앞의 한 파일이 계속 읽기 거절되면 뒤의 읽기 가능한 정상 packet도 지연될 수 있었다. 같은 poll에서 뒤 정상 packet 처리가 성공해도 오류 상태를 덮지 않는다. 다음 poll에서 남은 파일을 다시 읽고 실제 읽기·commit·ACK 뒤에만 pending을 줄인다.
+
+변경은 파일 읽기 I/O 분기에 한정한다. 형식 손상 거절·손상 packet 삭제 실패 처리, DB append 실패와 정상 packet ACK 실패의 기존 중단/재시도 경로, batch 상한·TTL·등록·권한·DTO/API/DB는 유지한다. 일반 사건의 순서가 교환 가능하거나 Hook이 실제 실행·승인·완료를 증명한다고 가정하지 않는다. 별개 packet ID는 별개 보관 근거이며 같은 ID 재전달은 기존 DB key로 중복 억제한다. accepted는 처리 시도 카운터이며 유일 DB commit 수가 아니다.
+
+검증은 tests/hook-read-progress.test.ts의 Windows 한정 합성3건이다. Claude PermissionRequest/SessionEnd·Codex SessionEnd에서 정렬상 앞의 정상 packet은 시험 소유 read-block 공유 handle로 읽기를 실제 거절하고, 뒤의 정상 packet은 읽기 가능하게 둔다. 기존 Temp/UUID/PID/nonce helper만 재사용한다. 수정 전 실제 EBUSY와 함께 두 파일이 남고 뒤 정상 packet이 저장되지 않는3건 실패를 재현했다. 수정 후에는 오류/pending1·rejected0을 유지하면서 뒤 packet 한 건만 먼저 저장한다. 반복 poll·잠금 중 새 JSONL 결과 수집·Collector/SQLite 재개는 최초 저장 근거와 상태를 보존한다. 정상 release 뒤 앞 packet도 한 번 저장·ACK되고, 두 ID를 다시 전달해도 DB seq/원본 근거가 늘지 않는다. History/인계·공개 canary·세션/보드/직원/주의 원장을 함께 검사하며 원본·실패 DB·trace를 고유 경로에 남긴다.
+
+관련35건은 신규3건과 기존 읽기/정상 ACK·손상 정리·UTF-8·정상 Hook 회귀를 구분한다. 다른 OS에서는 Windows 시험을 건너뛰며 수용으로 세지 않는다. 실제 디스크/전원/망 장애·모든 I/O/ACK·경로 교체/다중 수신기/부하·실제 Hook runtime/공급자·OS 알림·브라우저/기기·IME/NVDA·장시간·전체 U002/U004/U009/#167 수용과 기존 DB 복구는 미완료다. 별도 코드 검토는 동일 에이전트의 검토이며 외부 독립 승인·CI가 아니다.
