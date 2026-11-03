@@ -178,3 +178,18 @@ append 호출은 삭제 try/catch 밖에 둔다. 따라서 DB/append 오류는 �
 세션·활동·activeTools·실패 결과·보드·직원 자료 불변, 과거 permission 알림 재발송 억제, 다른 프로젝트/source가 저장 근거에 섞이지 않음, History/인계7개 key와 원문 canary 비노출을 확인한다. 합성 원본 manifest·실제 잔여 큐·DB·trace를 고유 경로에 남기고 기존 사용자 자료는 사용하지 않는다. 관련42건은 신규3과 기존 I/O/ACK/형식·정상 Hook 회귀를 구분한다.
 
 이 검사는218개 큐 파일의 제한된 조합으로, 218명 에이전트·대규모/지속 유입·성능·전체 큐2000 상한·물리 장애·실제 Hook 등록/runtime/공급자·OS 알림·Collector/HTTP/SSE 전체 흐름·브라우저/기기·IME/NVDA·장시간·전체 U002/U004/U009/#167 수용을 증명하지 않는다. 제품 동작·API/DTO/DB schema·권한·설정은 바꾸지 않았으며 별도 검토는 동일 에이전트의 검토로 외부 독립 승인·CI와 구분한다.
+
+
+## U002/U009 Collector·loopback JSON/SSE·History 인계 조합 검증
+
+제품 변경 없이 tests/collector-hook-http.test.ts의3건이 Claude PermissionRequest/SessionEnd·Codex SessionEnd 합성 입력을 실제 Collector/임시 SQLite에서 소유 loopback 로컬 HTTP와 중계 gateway까지 연결한다. Codex/Claude 형식의 p 대상·q 대조 세션 로그를 사용하고 Work catalog는 시험에서 명시적으로 빈 자료로 둔다. API는 기존 snapshot/history/events만 읽으며 새 API·권한·설정·외부 연결을 추가하지 않는다.
+
+각 inbox는106개 파일(미연결101·정상3·만료1·손상1)이다. 두 poll 뒤 정상 Hook3개만 저장되고 미연결101개는 보존된다. Hook만으로 세션·활동·도구·결과·수동 보드·직원 자료는 변하지 않는다. 정상 JSONL 도구 실패/턴 반환을 별도로 추가한 뒤에는 그 명시적 사건만 상태에 반영된다. 대상 p만 바뀌고 q 대조 세션은 그대로다.
+
+로컬 SSE는 보관 cursor 뒤의 observation3개와 snapshot을, 중계 SSE는 새 전체 snapshot을 확인한다. 이후 클라이언트를 끊고 소유 서버를 정상 종료한 뒤 Collector/Store·소유 서버를 논리적으로 재생성한다. 재전달된 같은 Hook ID는 최초 observedAt·historical·key/seq를 바꾸지 않는다. 재접속한 로컬 SSE는 Hook3개와 새 도구 결과/턴 반환2개를 replay하며, 중계 SSE는 최종 snapshot으로 수렴한다. 양쪽 JSON snapshot/history의 no-store·최종 seq·대상 결과, p/q 조회 분리, History/인계의 Hook3개·전체 대상7개, 원문 canary 비노출과 과거 주의 알림 억제를 검사한다.
+
+서버는127.0.0.1의 OS 할당 임시 포트만 사용한다. 모든 스트림과 두 세대의 소유 로컬/gateway 서버를 정상 종료하고 listening=false·오류 없음의 cleanup 기록을 남긴다. 원본 로그·packet 바이트 manifest·미연결 잔여 큐·DB·HTTP/SSE/인계 근거는 고유 경로에 보존한다. 운영 포트·DB·실제 사용자 세션은 사용하지 않는다.
+
+이 조합은 identity SSE만 새로 검사한다. 다른 기존 시험의 gzip/Brotli native 로그 결과를 이번 Hook 조합의 수용으로 합치지 않는다. 논리 재생성은 OS 강제 종료/전원 차단/실제 망 장애가 아니며 loopback gateway는 외부 인증·TLS·실제 휴대폰/브라우저·설치 공급자 버전·실제 Hook runtime/OS 알림을 검증하지 않는다. 모든 순서/부하·성능·실제 저장장애·장시간·전체 U002/U009/U010/U011/#167 수용은 미완료다. 별도 검토는 동일 에이전트의 시험 검토로 외부 독립 승인·CI와 구분한다.
+
+이 조합의 초기 전체 실행은 런타임 TS1106/MJS78을 통과했지만 신규 수동 보드 fixture의 필수 studioSeat 누락으로 타입 검사 TS2741에서 멈췄으며 빌드는 실행하지 않았다. 원본 실패 로그·DB·cleanup 자료를 보존하고 document 값을 명시한 fixture 보완 뒤 타입 검사와 최종 전체 검증을 다시 수행한다. 제품 코드는 바꾸지 않는다.
