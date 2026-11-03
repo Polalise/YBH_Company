@@ -79,7 +79,7 @@ export class Collector {
       :{file,meta:{...record.payload,timestamp:createdAt},mtime:s.mtimeMs,cwdAt:Date.parse(createdAt||'')||0};
     // Only explicit folder metadata changes the mapping; file mtime is not activity.
     const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
-      const at=Date.parse(r.timestamp);if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
+      const at=typeof r.timestamp==='string'?Date.parse(r.timestamp):NaN;if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
     }catch{/* Incomplete lines are handled by the tailer, not metadata discovery. */}};
     head.slice(nl+1,head.lastIndexOf('\n')+1).split('\n').forEach(consider);
     if(s.size>window.bytesRead){
