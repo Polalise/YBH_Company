@@ -424,3 +424,16 @@ The shared bounded metadata reader validates complete lines separately. Invalid 
 Regression: tests/jsonl-utf8-integrity.test.ts. Six pre-fix failures reproduce invalid bytes accepted as JSON, aliasing a genuine U+FFFD tool ID, altered project/turn projection and missing parse errors. Tests cover seven malformed UTF-8 forms, valid Korean/emoji/U+FFFD, aligned/partial metadata windows, split pending records and a handler retry with exact offsets, corrupt first headers, and actual Codex/Claude Collectors with temporary SQLite -> History/handoff/public boundary/attention -> duplicate poll/restart. Initial two and later two valid events retain their original observedAt/seq/historical provenance. Private body canaries are not newly exposed. All raw synthetic files and failure/success DBs/traces are retained.
 
 Existing incorrect DB projections/events are not repaired or deleted. The first shell-rendered baseline log was retained; the same pre-fix failures were captured again as raw UTF-8 bytes before the fix. This does not prove every encoding/JSON schema, actual provider/installed-version behavior, physical faults, real rotation, browsers/devices/IME/NVDA or long-duration/full U009/U020/#167 acceptance. Same-agent source review is separate from external independent approval/CI.
+
+
+## U009 소유 파일 rename 교체와 미완성 UTF-8 조각 폐기
+
+현재 tests/collector-source-rewrite.test.ts는 기존 같은 inode 축소/재작성4건을 유지하고 Codex/Claude 각각의 정상 rename 교체 및 미완성 UTF-8 도구 결과를 가진 rename 교체4건을 더 검사한다. 원문 U009의 부분 JSONL·복구·불변 조건을 Collector→임시 SQLite→History/인계/주의 원장으로 연결하는 제한 시험이며 제품 코드는 변경하지 않는다.
+
+시험 소유 파일을 별도 보관 경로로 rename하고, 미리 만든 새 파일을 원래 경로로 rename한다. 수집 poll은 두 rename 사이에 실행하지 않는다. 두 파일의 inode가 다르고 첫256바이트와 전체 바이트 수는 같은지 확인한다. 미완성 표본은 이전 call-a 결과의 한글 코드 포인트 중간에서 자른 뒤 poll해 아직 저장되지 않았음을 검사한다. 새 파일의 유효 JSON 행 LF 앞에 공백을 넣어 크기를 맞추므로 크기 축소나 head 변경 대신 identity 교체를 검사한다. 기존 pending 조각이 새 call-b 기록에 섞여 parse 오류·가짜 결과를 만들거나 옛 도구가 다시 활성화되면 실패한다.
+
+기존 사건 key는 경로·파일 identity·위치·기록을 포함한다. 따라서 새 inode의 같은 턴 시작도 새 근거이며 원래 근거와 동일 key로 합치지 않는다. 원래4행과 교체 후 명시적 turn.started/tool.started2행, 후속 tool.completed1행의 총7행·대상 History5행을 독립 기대값으로 검사한다. 원래 행의 key/seq/최초 observedAt/historical과 다른 프로젝트 대조 세션·수동 보드·고정 인계 사본은 보존한다. 새 도구만 pending이며 후속 부분 결과 중 논리 재시작·완성 후 failed 의미, 과거 알림 억제와 canary 비노출을 검사한다. 반복 poll/논리 재시작은 추가 행을 만들지 않아야 한다. inode 간 전역 의미 중복 제거를 인증하지 않는다.
+
+original.jsonl은 최초 원본이며 rotation-preimage.jsonl은 rename 시점의 실제 원본(미완성 조각 포함)이다. 새 소스 최종 바이트·실패/성공 DB·단계·cleanup을 고유 임시 경로에 보존하고 사용자 자료는 사용하지 않는다. 첫 실행은 새 inode에도 같은 inode의5행 기대를 적용해 새4건이 실패했다. 파일 identity가 key에 포함됨을 확인하고 새 근거의 정확한 종류/개수·프로젝트/세션/과거 표식 검사로 보정했으며 실패 로그·DB는 보존한다. 제품 오류를 고친 것으로 표현하지 않는다.
+
+이는 실제 설치 공급자의 rotation 정책·열린 writer/동시 교체·rename 사이 관측·미관측 교체 후 재시작·OS crash/전원/디스크/망 장애·모든 파일시스템/전체 이력·부하/장시간·브라우저/기기·IME/NVDA 또는 전체 U009/U020/U023/#167 수용이 아니다. 서버·자식 프로세스·외부 모델 호출은 없으며 검토는 동일 에이전트의 별도 소스/시험 검토다. CI·외부 독립 승인과 구분한다.
