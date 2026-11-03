@@ -396,3 +396,5 @@ U020 일반 Codex 사건의 비문자열 시각 강제 변환 방지와 기존 �
 U009/U010 중계 snapshot JSON/SSE의 손상 UTF8 거절·정상 Unicode/binary 보존과 명시 재접속은 [원격 관제 계약](docs/REMOTE_ACCESS.md)의 바이트 경계 절 및 scripts/remote-gateway.test.mjs를 따른다. 합성 loopback 표본이며 인증/운영/실기기 수용은 아니다.
 
 U009/U010 수동 POST JSON의 UTF8 바이트 무결성과 보드/노트 원본·콜백 보존은 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 수동 HTTP 입력 절과 tests/manual-json-utf8.test.ts를 따른다. 실행/회의는 spy 경계이며 실제 실행·모델·기기 수용은 아니다.
+
+U009 미완성 UTF-8 JSONL 행의 실제 시험 소유 수집기 종료·회복 4조합은 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절과 `tests/partial-owned-recovery.test.ts`를 참고한다. 실제 공급자·물리 장애·장시간 전체 수용과 구분한다.
