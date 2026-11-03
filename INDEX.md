@@ -384,3 +384,5 @@ U009/U004 commit 후 Hook ACK 삭제 거절의 배치 진행과 append 실패 �
 U009 Hook 100개 배치 상한·218개 미연결/정상/거절 혼합 큐의 논리 재시작 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 backlog 검증 절과 `tests/hook-batch-backlog.test.ts`에서 확인한다. 제품 변경·실제 에이전트 부하 시험은 아니다.
 
 U002/U009 합성 Hook backlog의 실제 Collector→소유 loopback JSON/SSE·History/인계 논리 회복 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 Collector 조합 검증 절과 `tests/collector-hook-http.test.ts`에서 확인한다. identity SSE 표본이며 외부 인증·브라우저·실제 장애 수용은 아니다.
+
+U002/U009/U010 합성 snapshot503 중 Hook 수신·identity/gzip/Brotli 중계 재접속 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 합성503 절과 `tests/collector-hook-http.test.ts`를 따른다. 실제 망 장애·외부 인증·기기 수용은 아니다.
