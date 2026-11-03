@@ -413,3 +413,5 @@ U009/U020 동일 공개 ID에 혼합 공급자 출처가 있는 경우의 미확
 U009 수동 save의 잘못된 선택적 ID가 신규 생성으로 바뀌지 않도록 하는 타입 보호와 HTTP 회귀는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)·`server/board.ts`·`server/directory.ts`·`tests/manual-request-id.test.ts`를 참고한다. 요청 진위/전역 중복 방지와 구분한다.
 
 U009/U013 잘못된 산출물 타입이 표기 제거로 저장되지 않도록 하는 보호와 HTTP 회귀는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)·`server/board.ts`·`tests/artifact-input.test.ts`를 참고한다. 기존 UI 제거 방식은 유지하며 실제 산출물 진위나 과거 DB 복구와 구분한다.
+
+U009/U019 수동 노트의 잘못된 직원 분류 입력 거절·기존 해제 호환성은 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/directory.ts·tests/note-employee-input.test.ts를 따른다.
