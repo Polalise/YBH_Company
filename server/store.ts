@@ -26,6 +26,8 @@ export class Store {
     this.prepareDirectory();
     const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_time ON events(json_extract(data,'$.occurredAt') DESC,seq DESC)");
+    // A project filter must bound its own candidate window, not spend it on other projects.
+    this.db.exec("CREATE INDEX IF NOT EXISTS events_history_project_time ON events(json_extract(data,'$.projectId'),json_extract(data,'$.occurredAt') DESC,seq DESC)");
     if(fresh&&userVersion(this.db)<latest)this.db.exec(`PRAGMA user_version=${latest}`);}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
   // Remove rows on every start, including those a rolled-back build wrote after maintenance was marked complete.
