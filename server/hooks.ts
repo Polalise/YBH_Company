@@ -1,3 +1,4 @@
+import {isUtf8} from 'node:buffer';
 import {lstat,readdir,open,unlink} from 'node:fs/promises';
 import path from 'node:path';
 import type {Observation,Session,HookObserverState} from '../shared/contracts.ts';
@@ -18,7 +19,7 @@ export class HookInbox{
    // Rotate pending unknown sessions so they cannot starve later packets.
    const start=this.offset%Math.max(names.length,1),batch=[...names.slice(start),...names.slice(0,start)].slice(0,HOOK_BATCH_LIMIT);this.offset+=batch.length;
    for(const name of batch){const file=path.join(this.inbox,name);let packet:Packet|undefined;
-    try{const stat=await lstat(file);if(stat.isSymbolicLink()||!stat.isFile()||stat.size>HOOK_PACKET_LIMIT)throw Error();const handle=await open(file,'r');try{const buffer=Buffer.alloc(HOOK_PACKET_LIMIT+1),{bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead>HOOK_PACKET_LIMIT)throw Error();const input=JSON.parse(buffer.subarray(0,bytesRead).toString('utf8'));
+    try{const stat=await lstat(file);if(stat.isSymbolicLink()||!stat.isFile()||stat.size>HOOK_PACKET_LIMIT)throw Error();const handle=await open(file,'r');try{const buffer=Buffer.alloc(HOOK_PACKET_LIMIT+1),{bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead>HOOK_PACKET_LIMIT)throw Error();const bytes=buffer.subarray(0,bytesRead);if(!isUtf8(bytes))throw Error();const input=JSON.parse(bytes.toString('utf8'));
       const validated=hookEnvelope({session_id:input.sessionId,hook_event_name:input.event,cwd:input.cwd,transcript_path:input.transcript,tool_name:input.tool,tool_use_id:input.toolId},input.provider);
       if(!validated||input.version!==1||input.id!==name.slice(0,-5)||typeof input.receivedAt!=='string'||!Number.isFinite(Date.parse(input.receivedAt))||Math.abs(this.now()-Date.parse(input.receivedAt))>HOOK_TTL)throw Error();
       // Rebuild a whitelist rather than trusting extra keys in a queue file.

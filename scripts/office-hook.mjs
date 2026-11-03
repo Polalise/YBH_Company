@@ -1,3 +1,4 @@
+import {isUtf8} from 'node:buffer';
 // Optional command hook: stdin is transient; only an allowlisted envelope reaches disk.
 // Never emit decisions, stdout, stderr, or a nonzero exit code to the agent runtime.
 import {mkdir,lstat,readdir,writeFile,rename,unlink} from 'node:fs/promises';
@@ -27,7 +28,7 @@ async function main(){
  const deadline=setTimeout(()=>process.exit(0),750);let size=0,chunks=[];
  try{const args=process.argv.slice(2),provider=args[args.indexOf('--provider')+1],inbox=args[args.indexOf('--inbox')+1];
   for await(const chunk of process.stdin){size+=chunk.length;if(size>HOOK_INPUT_LIMIT)return;chunks.push(chunk);}
-  const envelope=hookEnvelope(JSON.parse(Buffer.concat(chunks).toString('utf8')),provider);await enqueueHook(inbox,envelope);
+  const bytes=Buffer.concat(chunks);if(!isUtf8(bytes))return;const envelope=hookEnvelope(JSON.parse(bytes.toString('utf8')),provider);await enqueueHook(inbox,envelope);
  }catch{/* Observation must never change the original task's control flow. */}finally{clearTimeout(deadline);process.exit(0);}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))void main();
