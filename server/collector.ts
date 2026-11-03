@@ -16,6 +16,7 @@ import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 import {HookInbox} from './hooks.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
+const candidateProvider=(candidate:Candidate):'codex'|'claude'=>candidate.meta.provider==='claude'?'claude':'codex';
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
 const METADATA_RECOVERY='metadata';
@@ -106,12 +107,17 @@ export class Collector {
     const files=await this.files(join(this.codexHome,'sessions'),()=>readFailure('Codex 기록 접근 실패')).catch(e=>{if(e.code!=='ENOENT')readFailure('Codex 기록 접근 실패');return [] as string[];});
     for(const file of files){const c=await this.metadata(file).catch(()=>{readFailure('Codex 기록 접근 실패');return undefined;});if(c)candidates.push(c);}
     candidates.push(...await this.claude.discover(()=>readFailure('Claude Code 기록 접근 실패')).catch(()=>{readFailure('Claude Code 기록 접근 실패');return [];}));
-    this.discoveryError=errors.length?errors.join(' · '):undefined;this.healthDiscoveryIssue=errors.length?'discovery-failed':undefined;this.syncError();
+
     for(const file of this.metadataCache.keys())if(!files.includes(file))this.metadataCache.delete(file);
     const groups=new Map<string,Candidate[]>();for(const c of candidates){const group=groups.get(c.meta.id)||[];group.push(c);groups.set(c.meta.id,group);}
+    // A shared public ID cannot establish ownership across different provider sources.
+    const ambiguousProviders=new Set([...groups].filter(([,group])=>new Set(group.map(candidateProvider)).size>1).map(([id])=>id));
+    if(ambiguousProviders.size)readFailure('일부 세션의 공급자 연결이 모호합니다.');
+    this.discoveryError=errors.length?errors.join(' · '):undefined;this.healthDiscoveryIssue=errors.length?'discovery-failed':undefined;this.syncError();
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>(),sourceCounts=new Map<string,number>();
     for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
-      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const provider:Session['provider']=c.meta.provider==='claude'?'claude':'codex';const quota=`${project?.id}:${provider}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
+      if(ambiguousProviders.has(group[0].meta.id))continue;
+      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const provider=candidateProvider(c);const quota=`${project?.id}:${provider}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
       const timeHint=canonicalTime(c.meta.timestamp)||new Date(c.mtime).toISOString(),saved=this.sessions.get(id);
       if(saved){const knownTime=canonicalTime(saved.lastEventAt);if(!knownTime||knownTime!==saved.lastEventAt){
         const repaired:Session=knownTime?{...saved,lastEventAt:knownTime}:{...saved,lastEventAt:timeHint,phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,summary:'기록 시각 재확인 · 현재 실행 여부 미확인'};
