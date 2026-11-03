@@ -1,3 +1,4 @@
+import {isUtf8} from 'node:buffer';
 import { open, stat,type FileHandle } from 'node:fs/promises';
 import {setImmediate as yieldToIO} from 'node:timers/promises';
 import {performance} from 'node:perf_hooks';
@@ -10,7 +11,10 @@ export async function readJsonlWindow(file:FileHandle,offset:number,length:numbe
   let start=prefix;
   if(prefix&&data[0]!==10){const newline=data.indexOf(10,start);start=newline<0?data.length:newline+1;}
   const end=data.lastIndexOf(10)+1;
-  return {text:end>start?data.subarray(start,end).toString('utf8'):'',bytesRead:Math.max(0,result.bytesRead-prefix)};
+  // Keep an invalid first row as a blank line: never promote a later header.
+  const lines:string[]=[];let cursor=start;
+  while(cursor<end){const newline=data.indexOf(10,cursor),part=data.subarray(cursor,newline);lines.push(isUtf8(part)?part.toString('utf8'):'');cursor=newline+1;}
+  return {text:lines.length?lines.join('\n')+'\n':'',bytesRead:Math.max(0,result.bytesRead-prefix)};
 }
 // A well-formed record whose handler failed. The tailer has rewound to that line, so the next poll retries it.
 export class RecordHandlerError extends Error {
@@ -47,6 +51,8 @@ export class JsonlTailer {
       // native parse/write may exceed this budget; its work cannot be preempted.
       if(performance.now()-sliceAt>=RECORD_SLICE_MS){await yieldToIO();this.onSlice();sliceAt=performance.now();}
       const part=all.subarray(cursor,index);const at=start+cursor;cursor=index+1;if(this.skipping){this.skipping=false;continue;}if(part.length>4*1024*1024){this.onError();continue;}if(!part.length)continue;
+      // Validate only LF-complete rows; an unfinished multibyte sequence stays pending.
+      if(!isUtf8(part)){this.onError();continue;}
       let record:unknown;try{record=JSON.parse(part.toString('utf8'));}catch{this.onError();continue;}
       // A logical record may contain many committed provider events. Await its
       // handler so yielding/rejection never advances delivery past that record.
