@@ -1,5 +1,5 @@
 import path from 'node:path';
-import {progressText} from './progress.ts';
+import {progressText,redactPublicText} from './progress.ts';
 import type { WorkDetail,WorkTarget } from '../shared/contracts.ts';
 type Json=Record<string,any>;
 // Reuse the public progress redactor before truncating display-only metadata.
@@ -18,7 +18,7 @@ export function webTarget(value:unknown,title?:unknown):WorkTarget|undefined {
   if(typeof value!=='string'||value.length>2048)return;
   try{const url=new URL(value);if(!['https:','http:'].includes(url.protocol)||url.username||url.password)return;url.search='';url.hash='';
     // A masked credential must not remain available in a clickable URL.
-    if(progressText('commentary',[url.href])?.text!==url.href)return;
+    if(redactPublicText(url.href)!==url.href)return;
     return {kind:'web',name:text(title)||text(url.hostname+url.pathname),url:url.href};
   }catch{return;}
 }

@@ -402,3 +402,4 @@ U009 미완성 UTF-8 JSONL 행의 실제 시험 소유 수집기 종료·회복 
 U009 독립 사건 writer 두 프로세스의 동일 키 사전 확인 교차 실행 3표본은 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)와 `tests/event-writer-race.test.ts`를 참고한다. commit 순서를 통제하며 전체 수집기/부하 수용과 구분한다.
 
 U010 표시용 파일 대상·웹 제목/링크의 공통 자격증명 정제와 합성 회귀 범위는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md) 및 `server/work-detail.ts`·`tests/target-redaction.test.ts`를 참고한다. 모든 비밀 탐지나 기존 자료 자동 복구를 보장하지 않는다.
+표시 정제와 URL 길이 검사는 `server/progress.ts`의 공통 정제 본문을 재사용하되 표시 자르기와 분리한다.

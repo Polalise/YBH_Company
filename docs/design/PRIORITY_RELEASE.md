@@ -469,8 +469,10 @@ server/http.ts는 기존 수동 POST JSON 파싱 세 곳(보드/직원·노트, 
 
 ### U010 표시용 파일 대상·웹 제목의 공통 비밀 정제
 
-`server/work-detail.ts`의 표시 문자열은 잘라내기 전에 기존 `progressText`의 공통 자격증명 정제를 재사용한다. 기존 sk/Bearer 외 GitHub·Slack·AWS 형식, key/value와 ASCII 자격증명을 나누는 보이지 않는 문자 표본을 표시 이름·제목에서 가린다. 정규화된 http(s) URL 자체가 같은 정책에서 바뀌는 경우에는 가린 문자열을 실제 링크로 바꾸지 않고 대상 제공을 중단한다. 기존 사용자 정보 URL 거절·query/hash 제거와 정상 Unicode/경로 표시를 유지한다. 파일·웹 접근, 새 DTO/API/DB 또는 권한 변경은 없다.
+`server/work-detail.ts`의 표시 문자열은 잘라내기 전에 기존 `progressText`의 공통 자격증명 정제를 재사용한다. 기존 sk/Bearer 외 GitHub·Slack·AWS 형식, key/value와 ASCII 자격증명을 나누는 보이지 않는 문자 표본을 표시 이름·제목에서 가린다. 기존 공통 정제 본문을 `redactPublicText`로 분리하되 진행 표시의 수집/출력 길이 제한은 유지한다. 정규화된 http(s) URL 자체가 길이 자르기 없는 같은 정책에서 바뀌는 경우에는 가린 문자열을 실제 링크로 바꾸지 않고 대상 제공을 중단한다. 기존 사용자 정보 URL 거절·query/hash 제거와 정상 Unicode/경로 표시를 유지한다. 파일·웹 접근, 새 DTO/API/DB 또는 권한 변경은 없다.
 
-`tests/target-redaction.test.ts`는 합성 형식 6개 표시 문자열·5개 URL 링크·정상 호환 1건과 Codex/Claude 합성 로그→Collector→임시 SQLite→공개 snapshot/History/인계 2건을 검사한다. 원본 로그 바이트와 이전 사건/수동 기록, 호출 ID·phase·activity와 재시작 중복 억제를 보존한다. 수정 전 14건 중 정상 호환 1건만 통과하고 13건이 가림/차단 기대를 충족하지 못했으며 실패 DB를 보존한다.
+`tests/target-redaction.test.ts`는 합성 형식 6개 표시 문자열·5개 URL 링크·일반 호환/길이 경계 3건과 Codex/Claude 합성 로그→Collector→임시 SQLite→공개 snapshot/History/인계 2건을 검사한다. 원본 로그 바이트와 이전 사건/수동 기록, 호출 ID·phase·activity와 재시작 중복 억제를 보존한다. 수정 전 14건 중 정상 호환 1건만 통과하고 13건이 가림/차단 기대를 충족하지 못했으며 실패 DB를 보존한다.
 
 현재 공통 정책이 인식하는 패턴에 한정하며 모든 비밀·URL 인코딩/난독화·기존 DB 자동 복구를 보장하지 않는다. 기존 저장 자료의 모든 표시 경계 정비, 실제 브라우저/클립보드·공급자/기기·장시간과 전체 U010/#167 수용은 미완료다.
+
+추가 검토에서 초기 후보의 표시용 2,000자 제한이 정상 긴 URL을 거절하는 호환성 문제를 재현했다. 초기 후보·검증은 보존하고 정제 본문과 표시 자르기를 분리했다. 2,048자 ASCII·확장 인코딩된 정상 Unicode URL과 표시 길이 뒤 자격증명 차단을 별도 검증한다. 이 보정은 비밀 패턴을 새로 추가하지 않는다.
