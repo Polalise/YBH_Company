@@ -433,3 +433,5 @@ U009 JSONL open 경계의 파일 식별·크기 일치는 [통합 검증 범위]
 U009 탐색 세션의 저장 후 표시와 귀속 변경 재시도는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/collector.ts·tests/discovery-commit-order.test.ts를 따른다. 제어된 SQLite 잠금과 전체 장애/지속 수용을 구분한다.
 
 U004 탐색 메타데이터 저장 실패의 건강도 분류·회복은 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)의 해당 절 → server/collector.ts·tests/discovery-commit-order.test.ts를 따른다. 기존 storage-retry를 재사용하며 원인 인증과 전체 수용을 구분한다.
+
+U015 선택 세션 상세→과거 조회 조건 준비는 [History 사용·경계](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/SessionHistoryLink.tsx·session-history-scope.ts·use-history-handoff.ts·navigation-focus.ts를 따른다. 자동 조회 없이 기존 결과·선택·인계와 기간을 보존한다.

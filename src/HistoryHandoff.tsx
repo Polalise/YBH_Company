@@ -8,13 +8,13 @@ import './history-handoff.css';
 
 const time=(at:string)=>new Date(at).toLocaleString('ko-KR');
 export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{controller:HistoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
-  const [open,setOpen]=useState(mobile),listId=mobile?'mobile-history-sessions':'desktop-history-sessions',page=c.page;
+  const [disclosure,setDisclosure]=useState({open:mobile||c.historyReveal>0,reveal:c.historyReveal}),open=disclosure.reveal===c.historyReveal?disclosure.open:c.historyReveal>0,listId=mobile?'mobile-history-sessions':'desktop-history-sessions',page=c.page;
   const change=(field:keyof typeof c.form,value:string|boolean)=>c.setForm(current=>({...current,[field]:value}));
-  return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계"><details open={open} onToggle={event=>setOpen(event.currentTarget.open)}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
+  return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계"><details open={open} onToggle={event=>setDisclosure({open:event.currentTarget.open,reveal:c.historyReveal})}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
     <p className="history-caption">사무실 필터와 별도인 조회입니다. 최근 30일 · 페이지당 최대 50건 · 최대 10페이지 · 선택 최대 100건. 추가 모델 호출이나 자동 전송은 없습니다.</p>
     <form onSubmit={e=>{e.preventDefault();void c.load();}}><fieldset disabled={c.busy}><div className="history-filters">
       <label>조회 프로젝트<select aria-label="조회 프로젝트" value={c.form.projectId} onChange={e=>change('projectId',e.target.value)}><option value="all">전체 등록 프로젝트</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-      <label>조회 세션 ID<input aria-label="조회 세션 ID" list={listId} value={c.form.sessionId} maxLength={200} placeholder="비우면 전체 · 이전 세션 ID도 입력 가능" onChange={e=>change('sessionId',e.target.value)}/><datalist id={listId}>{sessions.filter(s=>s.provider!=='work'&&(c.form.projectId==='all'||s.projectId===c.form.projectId)).map(s=><option key={s.id} value={s.id}>{s.title||s.id}</option>)}</datalist></label>
+      <label>조회 세션 ID<input data-navigation-target="history-session" aria-label="조회 세션 ID" list={listId} value={c.form.sessionId} maxLength={200} placeholder="비우면 전체 · 이전 세션 ID도 입력 가능" onChange={e=>change('sessionId',e.target.value)}/><datalist id={listId}>{sessions.filter(s=>s.provider!=='work'&&(c.form.projectId==='all'||s.projectId===c.form.projectId)).map(s=><option key={s.id} value={s.id}>{s.title||s.id}</option>)}</datalist></label>
       <label>조회 시작<input type="datetime-local" aria-label="조회 시작" required value={c.form.from} onChange={e=>change('from',e.target.value)}/></label><label>조회 종료<input type="datetime-local" aria-label="조회 종료" required value={c.form.to} onChange={e=>change('to',e.target.value)}/></label>
     </div><div className="history-actions"><label><input type="checkbox" checked={c.form.failuresOnly} onChange={e=>change('failuresOnly',e.target.checked)}/>실패 기록만</label><button type="submit">{c.busy?'조회 중…':'조회 적용'}</button></div></fieldset></form>
     {c.error&&<p className="history-warning" role="alert">{c.error}</p>}{c.changed&&<p className="history-warning" role="status">조건이 바뀌었습니다. 조회를 적용하거나 이전 조건으로 되돌려야 선택·인계·내보내기를 사용할 수 있습니다.</p>}
