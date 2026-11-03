@@ -19,6 +19,8 @@ type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
 const candidateProvider=(candidate:Candidate):'codex'|'claude'=>candidate.meta.provider==='claude'?'claude':'codex';
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
+// Stage marker only; the original error stays private and is never copied into a snapshot.
+class DiscoveryStorageError extends Error {constructor(cause:unknown){super('Session metadata save failed',{cause});}}
 const METADATA_RECOVERY='metadata';
 const pollDuration=(start:number,end:number):number|null=>{if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<start||start>Number.MAX_SAFE_INTEGER||end>Number.MAX_SAFE_INTEGER)return null;const ms=Math.ceil(end-start);return Number.isSafeInteger(ms)?ms:null;};
 const pollDelta=(before:number,after:number):number|null=>Number.isSafeInteger(before)&&before>=0&&Number.isSafeInteger(after)&&after>=before?after-before:null;
@@ -103,6 +105,7 @@ export class Collector {
     }
     this.metadataCache.set(file,{identity,signature,header,size:s.size,candidate});return candidate;
   }catch(error){if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')throw error;this.observer.parseErrors++;}finally{await f.close();}}
+  private saveDiscovered(session:Session){try{this.store.save(session);}catch(error){throw new DiscoveryStorageError(error);}}
   async discover(){await this.registry.refresh();const candidates:Candidate[]=[];const errors:string[]=[];const readFailure=(label:string)=>{if(!errors.includes(label))errors.push(label);};
     const files=await this.files(join(this.codexHome,'sessions'),()=>readFailure('Codex 기록 접근 실패')).catch(e=>{if(e.code!=='ENOENT')readFailure('Codex 기록 접근 실패');return [] as string[];});
     for(const file of files){const c=await this.metadata(file).catch(()=>{readFailure('Codex 기록 접근 실패');return undefined;});if(c)candidates.push(c);}
@@ -121,11 +124,11 @@ export class Collector {
       const timeHint=canonicalTime(c.meta.timestamp)||new Date(c.mtime).toISOString(),saved=this.sessions.get(id);
       if(saved){const knownTime=canonicalTime(saved.lastEventAt);if(!knownTime||knownTime!==saved.lastEventAt){
         const repaired:Session=knownTime?{...saved,lastEventAt:knownTime}:{...saved,lastEventAt:timeHint,phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,summary:'기록 시각 재확인 · 현재 실행 여부 미확인'};
-        this.store.save(repaired);this.sessions.set(id,repaired);
+        this.saveDiscovered(repaired);this.sessions.set(id,repaired);
       }}
       if(!this.sessions.has(id)){const sub=c.meta.source?.subagent?.thread_spawn||c.meta.source?.subagent||c.meta.thread_source?.subagent?.thread_spawn;const parent=sub?.parent_thread_id||c.meta.parent_thread_id;
-        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:typeof c.meta.cli_version==='string'&&c.meta.cli_version?c.meta.cli_version:'미제공',phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.store.save(initial);this.sessions.set(id,initial);}
-      const previous=this.sessions.get(id)!;if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.store.save(updated);this.sessions.set(id,updated);}
+        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:typeof c.meta.cli_version==='string'&&c.meta.cli_version?c.meta.cli_version:'미제공',phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.saveDiscovered(initial);this.sessions.set(id,initial);}
+      const previous=this.sessions.get(id)!;if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.saveDiscovered(updated);this.sessions.set(id,updated);}
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
       const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);
@@ -262,7 +265,7 @@ export class Collector {
       this.observer.status=this.observer.error?'error':'watching';this.observer.lastPollAt=new Date().toISOString();this.lastHealthCompletedAt=this.observer.lastPollAt;this.lastCompletedPollDurationMs=pollDuration(durationStartedAt,performance.now());
       this.lastCompletedPollParseErrors=pollDelta(parseErrorsBefore,this.observer.parseErrors);this.lastCompletedPollUnsupported=pollDelta(unsupportedBefore,this.observer.unsupported);
       if(!this.observer.error&&this.observer.parseErrors===parseErrorsBefore&&[...this.tailers.values()].every(t=>t.initialReadComplete))this.lastHealthyCheckAt=this.lastHealthCompletedAt;
-    }catch{this.healthDiscoveryIssue='poll-failed';this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}finally{this.notify(true);}}
+    }catch(error){if(error instanceof DiscoveryStorageError){this.retryError='일부 세션 정보를 저장하지 못했습니다. 다음 탐색에서 다시 시도합니다.';this.observer.status='error';this.syncError();}else{this.healthDiscoveryIssue='poll-failed';this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}}finally{this.notify(true);}}
   async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
   // Resolves once any in-flight poll is done, so the caller can close the store safely.
   async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
