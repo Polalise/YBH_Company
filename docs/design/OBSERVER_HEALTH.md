@@ -93,3 +93,12 @@ Initially the fixture compared a raw stored session with its observation-enriche
 이는 모든 디렉터리/파일 오류·실제 OS/파일시스템/네트워크/전원 장애·공급자 설치/runtime·대규모/장시간·브라우저/실기기·IME/NVDA 또는 전체 U004/U009/#167 수용이 아니다. 원본 복구·DB 자료 정제·프로세스 생존 판정을 추가하지 않는다. 검토는 동일 에이전트의 별도 검토이며 CI/외부 독립 승인과 구분한다.
 
 발견 callback 없는 Codex files 직접 호출은 EACCES뿐 아니라 child ENOENT도 기존대로 전파한다. 발견 callback이 있는 실제 수집 경로만 사라진 child를 건너뛰며 정상 형제를 유지한다. 추가 합성 검증은 이 직접 호출 호환성2건을 먼저 실패시킨 뒤 guard 순서를 보강해 같은6건 안에서 검사한다. 첫 전체 통과 SHA와 추가 실패/보강·최종 검증 자료는 구분해 보존한다.
+
+
+## 탐색 메타데이터 저장 실패의 단계 분류
+
+새 세션·프로젝트/checkout/공급자 귀속·기록 시각 보정의 저장 실패는 기존 `storage-retry`로 표시하고 고정된 세션 정보 저장 재시도 안내를 사용한다. 읽기 실패나 CODEX_HOME 설정 문제로 단정하지 않는다. 저장 경계의 내부 표식만 사용하며 예외 메시지·경로·SQL/OS 원인은 snapshot에 복사하지 않는다. 기존 API/DTO/DB·issue 코드·공통 PC/모바일 패널·doctor/JSON 경계는 확장하지 않는다.
+
+실패한 poll을 완료/성공으로 승격하지 않고 기존 마지막 완료·성공 시각을 유지한다. 저장 전 기존 사본 보존과 다음 탐색 재시도는 유지하며, 정상 복귀 시 storage-retry가 철회된다. 저장 외 탐색 실패와 기존 기록 append 재시도 분류는 바꾸지 않는다.
+
+`tests/discovery-commit-order.test.ts`는 실제 임시 SQLite writer 잠금으로 신규/귀속 변경/시각 보정의 분류·회복과 보존, 공통 패널·보고서 JSON·명시적 doctor의 일치, 별도 합성 비저장 실패 canary를 확인한다. 초기 6건에서 잘못된 poll-failed 분류를 재현했다. 실제 공급자·전원/디스크 장애·일반 동시 부하·브라우저/실기기·장시간·과거 자료 복구와 전체 U004/U009/#167 수용은 미완료다.
