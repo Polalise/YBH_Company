@@ -398,3 +398,5 @@ U009/U010 중계 snapshot JSON/SSE의 손상 UTF8 거절·정상 Unicode/binary 
 U009/U010 수동 POST JSON의 UTF8 바이트 무결성과 보드/노트 원본·콜백 보존은 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 수동 HTTP 입력 절과 tests/manual-json-utf8.test.ts를 따른다. 실행/회의는 spy 경계이며 실제 실행·모델·기기 수용은 아니다.
 
 U009 미완성 UTF-8 JSONL 행의 실제 시험 소유 수집기 종료·회복 4조합은 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절과 `tests/partial-owned-recovery.test.ts`를 참고한다. 실제 공급자·물리 장애·장시간 전체 수용과 구분한다.
+
+U009 독립 사건 writer 두 프로세스의 동일 키 사전 확인 교차 실행 3표본은 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)와 `tests/event-writer-race.test.ts`를 참고한다. commit 순서를 통제하며 전체 수집기/부하 수용과 구분한다.
