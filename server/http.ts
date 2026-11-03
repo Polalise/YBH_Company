@@ -1,3 +1,4 @@
+import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
@@ -25,6 +26,11 @@ export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse
 
 export const BOARD_BODY_LIMIT=64*1024;
 const JSON_HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
+// Preserve strict JSON bytes before a manual ID/text can reach validation or mutation.
+function parseManualJson(body:Buffer):unknown{
+  try{if(!isUtf8(body))throw Error('Invalid JSON encoding');return JSON.parse(body.toString('utf8'));}
+  catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+}
 const boardMessages={
   host:'허용된 로컬 주소에서만 수정할 수 있습니다. 127.0.0.1 또는 localhost로 접속해 주세요.',
   origin:'다른 사이트에서 보낸 변경은 받을 수 없습니다. 로컬 화면에서 다시 시도해 주세요.',
@@ -78,7 +84,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
         if(req.method==='GET'){const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');sendJson(res,200,preview?await meetings.preview(preview):result?meetings.result(result):meetings.view());return;}
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
         if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
-        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}const input=parseManualJson(body);
         sendJson(res,200,await meetings.mutate(input));return;
       }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'회의 상태 확인 실패 · 시작 요청을 자동 재전송하지 않습니다. 목록을 새로고침해 주세요.'});return;}
     }
@@ -87,7 +93,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
         if(req.method==='GET'){const result=url.searchParams.get('result');sendJson(res,200,result?execution.result(result):execution.view());return;}
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
         if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
-        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}const input=parseManualJson(body);
         sendJson(res,200,await execution.mutate(input));return;
       }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'실행 상태를 처리하지 못했습니다. 같은 시작 요청을 다시 만들지 말고 상태를 새로고침해 주세요.'});return;}
     }
@@ -96,7 +102,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,BOARD_BODY_LIMIT);
       if(!body){rejectTooLarge(req,res);return;}
-      try{let input:unknown;try{input=JSON.parse(body.toString('utf8'));}catch{throw new BoardError('JSON 입력을 확인해 주세요.');}
+      try{const input=parseManualJson(body);
         if(url.pathname==='/api/board')await validateBoard?.(input);sendJson(res,200,edit(input));
       }catch(e){if(e instanceof BoardError){sendJson(res,e.status,{error:e.message});}else throw e;}return;
     }

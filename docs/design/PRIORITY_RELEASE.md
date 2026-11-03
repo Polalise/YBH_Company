@@ -437,3 +437,16 @@ Existing incorrect DB projections/events are not repaired or deleted. The first 
 original.jsonl은 최초 원본이며 rotation-preimage.jsonl은 rename 시점의 실제 원본(미완성 조각 포함)이다. 새 소스 최종 바이트·실패/성공 DB·단계·cleanup을 고유 임시 경로에 보존하고 사용자 자료는 사용하지 않는다. 첫 실행은 새 inode에도 같은 inode의5행 기대를 적용해 새4건이 실패했다. 파일 identity가 key에 포함됨을 확인하고 새 근거의 정확한 종류/개수·프로젝트/세션/과거 표식 검사로 보정했으며 실패 로그·DB는 보존한다. 제품 오류를 고친 것으로 표현하지 않는다.
 
 이는 실제 설치 공급자의 rotation 정책·열린 writer/동시 교체·rename 사이 관측·미관측 교체 후 재시작·OS crash/전원/디스크/망 장애·모든 파일시스템/전체 이력·부하/장시간·브라우저/기기·IME/NVDA 또는 전체 U009/U020/U023/#167 수용이 아니다. 서버·자식 프로세스·외부 모델 호출은 없으며 검토는 동일 에이전트의 별도 소스/시험 검토다. CI·외부 독립 승인과 구분한다.
+
+
+## U009/U010 수동 HTTP JSON 입력의 UTF-8 무결성
+
+server/http.ts는 기존 수동 POST JSON 파싱 세 곳(보드/직원·노트, 실행, 회의)에 공통 parseManualJson을 적용한다. 기존 Host/Origin·수동 의도·Content-Type·64KiB 또는16KiB 바이트 한도 검사 뒤, validation/mutation callback 전에 isUtf8로 완성 body를 검사한다. 손상 바이트를 U+FFFD로 치환해 다른 정상 ID나 수동 본문으로 저장/처리하지 않는다. 실패는 기존 JSON 입력 안내의400/no-store JSON이며 원문·경로·인자를 응답에 넣지 않는다. 본문은 기존 readBody가 합친 뒤 검사하므로 유효 Unicode 코드 포인트가 HTTP write 사이에서 나뉘어도 허용한다.
+
+정상 문자열·한글/emoji·실제 U+FFFD와 ASCII JSON escape는 유지한다. 잘못된 Host/Origin/수동 의도/미디어 타입의403, 크기 초과413·drain 정책, 정상 입력의 기존 revision409·에디터 스키마/원자 저장은 바꾸지 않는다. 인증/허용 경로·실행/회의 권한·DTO/API/DB·수집·알림 정책을 확장하지 않는다. 저장된 과거 손상 레코드를 정제/복구하지 않는다.
+
+검증은 tests/manual-json-utf8.test.ts의4경로이다. 임시 SQLite와 실제 보드/Directory 에디터에 정상 U+FFFD ID의 대상·다른 프로젝트 대조 기록을 만들고,7종 손상 바이트가 해당 ID에 치환되더라도 JSON400을 받아야 한다. 수정 전4건 모두200으로 채택됐고 실제 임시 보드/노트 대상은 변경됐으며 실행/회의 경계의 spy는 호출됐다. 실행/회의 spy는 바이트 파싱 이전/이후 호출 경계만 검사하며 실제 manager 스키마·명령·모델·회의 시작 수용을 뜻하지 않는다. 실제 실행/회의 manager나 외부 모델은 생성/호출하지 않는다.
+
+수정 후 손상7종·기존 잘못된 JSON·403/413 입력은 validation/edit/spy/변경통지0회이며 원래 보드/Directory/관측 session/사건을 유지한다. 유효한 분할 한글·emoji/U+FFFD 요청만 한 번 저장하거나 spy에 전달하고, 보드/노트의 유효 ASCII escape 재전송은 기존409로 추가 저장하지 않는다.409는 기존 에디터가 받은 뒤 거절하는 정상 JSON이며 미호출을 주장하지 않는다. 다른 프로젝트 기록·관측 상태와 SQLite integrity를 검사하고 입력 원본·실패/성공 DB·응답·콜백 수·cleanup을 고유 경로에 보존한다. 새4건과 기존 HTTP26건의30건 및 커밋 전 타입 검사를 통과했다.
+
+서버는 시험 소유127.0.0.1 OS할당 포트만 쓰고 종료/listening=false를 기록한다. 실제 사용자 DB/운영 서버·설치 설정·새 접근 권한·외부 서비스는 사용/변경하지 않는다. 실제 브라우저/기기·IME/NVDA·원본 복구·전체 스키마·실제 실행/회의 lifecycle·실제 장애/병렬 부하/장시간·U009/U010/U019/U026/#167 전체 수용은 미완료이며 검토는 동일 에이전트의 별도 소스/시험 검토로 CI/외부 독립 승인과 구분한다.
