@@ -429,3 +429,5 @@ U009 10/30세션의 실제 수집→SQLite→JSON/SSE→History/인계·재시�
 U018 PC/모바일 세션 목록의 정확한 공급자 필터는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절 → `src/session-provider-filter.ts`·`SessionProviderFilterControl.tsx` → `App.tsx`·`mobile/MobileOffice.tsx`를 따른다. 목록 탐색과 선택/장면·접근 권한을 구분한다.
 
 U009 JSONL open 경계의 파일 식별·크기 일치는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/tailer.ts·tests/tailer-open-identity.test.ts를 따른다. 제어된 rename 재현과 실제 공급자·전체 동시성 수용을 구분한다.
+
+U009 탐색 세션의 저장 후 표시와 귀속 변경 재시도는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/collector.ts·tests/discovery-commit-order.test.ts를 따른다. 제어된 SQLite 잠금과 전체 장애/지속 수용을 구분한다.
