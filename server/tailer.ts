@@ -1,5 +1,5 @@
 import {isUtf8} from 'node:buffer';
-import { open, stat,type FileHandle } from 'node:fs/promises';
+import { open,type FileHandle } from 'node:fs/promises';
 import {setImmediate as yieldToIO} from 'node:timers/promises';
 import {performance} from 'node:perf_hooks';
 const RECORD_SLICE_MS=12;
@@ -24,7 +24,9 @@ export class JsonlTailer {
   offset=0;private pending=Buffer.alloc(0);private generation='';private anchor=Buffer.alloc(0);private checkpoint=Buffer.alloc(0);private checkpointAt=0;private skipping=false;private historicalUntil=0;
   get initialReadComplete(){return !!this.generation&&this.offset>=this.historicalUntil;}
   constructor(public file:string,private maxInitialBytes:number,private onRecord:(record:unknown,offset:number,generation:string,historical:boolean,endOffset:number)=>unknown,private onError:()=>void,private onReset:()=>unknown=()=>{},private onSlice:()=>void=()=>{}){}
-  async poll(){const s=await stat(this.file);const identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;const f=await open(this.file,'r');try{
+  async poll(){const f=await open(this.file,'r');try{
+    // Bind generation and size to the bytes actually opened, even if the path is replaced before open.
+    const s=await f.stat(),identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`;
     const head=Buffer.alloc(Math.min(256,s.size));await f.read(head,0,head.length,0);
     // A writer may truncate and regrow between polls without changing the inode,
     // header, or final size. Compare a bounded window of already-read tail bytes.
