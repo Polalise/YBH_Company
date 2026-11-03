@@ -17,14 +17,19 @@ export class ClaudeSource {
   constructor(private home:string,private maxBytes:number){}
   async discover(onReadError:()=>void=()=>{}):Promise<Candidate[]>{
     let projects;try{projects=await readdir(join(this.home,'projects'),{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return [];throw e;}
+    // Child enumeration failure is partial discovery, not evidence that all projects are empty.
+    const children=async(folder:string)=>{
+      try{return await readdir(folder,{withFileTypes:true});}
+      catch(error){if((error as NodeJS.ErrnoException)?.code!=='ENOENT')onReadError();return [];}
+    };
     const files:{file:string;parent?:string}[]=[];
     for(const project of projects){if(!project.isDirectory()||project.isSymbolicLink())continue;
       const root=join(this.home,'projects',project.name);
-      for(const entry of await readdir(root,{withFileTypes:true})){
+      for(const entry of await children(root)){
         if(entry.isSymbolicLink())continue;
         if(entry.isFile()&&entry.name.endsWith('.jsonl'))files.push({file:join(root,entry.name)});
         if(entry.isDirectory()){
-          let agents;try{agents=await readdir(join(root,entry.name,'subagents'),{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')continue;throw e;}
+          const agents=await children(join(root,entry.name,'subagents'));
           for(const agent of agents)if(agent.isFile()&&!agent.isSymbolicLink()&&/^agent-.+\.jsonl$/.test(agent.name))files.push({file:join(root,entry.name,'subagents',agent.name),parent:entry.name});
         }
       }
