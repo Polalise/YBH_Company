@@ -190,6 +190,19 @@ append 호출은 삭제 try/catch 밖에 둔다. 따라서 DB/append 오류는 �
 
 서버는127.0.0.1의 OS 할당 임시 포트만 사용한다. 모든 스트림과 두 세대의 소유 로컬/gateway 서버를 정상 종료하고 listening=false·오류 없음의 cleanup 기록을 남긴다. 원본 로그·packet 바이트 manifest·미연결 잔여 큐·DB·HTTP/SSE/인계 근거는 고유 경로에 보존한다. 운영 포트·DB·실제 사용자 세션은 사용하지 않는다.
 
-이 조합은 identity SSE만 새로 검사한다. 다른 기존 시험의 gzip/Brotli native 로그 결과를 이번 Hook 조합의 수용으로 합치지 않는다. 논리 재생성은 OS 강제 종료/전원 차단/실제 망 장애가 아니며 loopback gateway는 외부 인증·TLS·실제 휴대폰/브라우저·설치 공급자 버전·실제 Hook runtime/OS 알림을 검증하지 않는다. 모든 순서/부하·성능·실제 저장장애·장시간·전체 U002/U009/U010/U011/#167 수용은 미완료다. 별도 검토는 동일 에이전트의 시험 검토로 외부 독립 승인·CI와 구분한다.
+앞선 정상 논리 재생성 표본은 identity SSE에 한정했다. 해당 시점의 native 로그 gzip/Brotli 결과를 Hook 수용으로 합치지 않았으며, 현재 합성503·Hook 중계 압축 검증은 아래 후속 절을 따른다. 논리 재생성은 OS 강제 종료/전원 차단/실제 망 장애가 아니며 loopback gateway는 외부 인증·TLS·실제 휴대폰/브라우저·설치 공급자 버전·실제 Hook runtime/OS 알림을 검증하지 않는다. 모든 순서/부하·성능·실제 저장장애·장시간·전체 U002/U009/U010/U011/#167 수용은 미완료다. 별도 검토는 동일 에이전트의 시험 검토로 외부 독립 승인·CI와 구분한다.
 
 이 조합의 초기 전체 실행은 런타임 TS1106/MJS78을 통과했지만 신규 수동 보드 fixture의 필수 studioSeat 누락으로 타입 검사 TS2741에서 멈췄으며 빌드는 실행하지 않았다. 원본 실패 로그·DB·cleanup 자료를 보존하고 document 값을 명시한 fixture 보완 뒤 타입 검사와 최종 전체 검증을 다시 수행한다. 제품 코드는 바꾸지 않는다.
+
+
+## U002/U009/U010 합성 snapshot503 중 Hook 수신과 중계 압축 회복
+
+제품 변경 없이 tests/collector-hook-http.test.ts를 지원 Hook3종×중계 identity/gzip/Brotli의9건으로 확장한다. 로컬 SSE는 identity로 유지하고 중계 응답의 실제 content-encoding과 스트림 해제를 검사한다. 앞선106개 큐의 정상 Hook3개 이후, 시험 소유 upstream의 snapshot 경로에만 합성503과 비공개 canary 오류 본문을 주입한다. 중계 SSE가 닫히고 중계 GET은 no-store503·고정 정제 오류를 반환하는지 확인하며, 실제 망 장애나 로컬 모든 경로의 중단이라고 해석하지 않는다.
+
+snapshot503 중 새 Hook1개와 별도 native 도구 실패/턴 반환2개를 입력해 실제 Collector/임시 SQLite가 계속 저장하는지 검사한다. 기존 Hook3개의 최초 근거를 유지하고 새 Hook은 phase·도구 실패 결과를 되살리거나 완료로 승격하지 않는다. 전체 DB 사건10개·대상 History8개 중 Hook4개의 독립 ID를 대조하며, 같은 ID 재전달·논리 Store/Collector 재개도 seq/최초 observedAt·historical을 보존한다.
+
+소유 서버를 정상 종료하고 새 loopback 임시 포트로 논리 재생성한 뒤 명시적으로 재접속한다. 로컬 SSE는 기존 cursor 뒤의 Hook3·native 결과/반환2·outage 중 Hook1과 snapshot을 전달하고, 세 중계 인코딩은 최신 전체 snapshot으로 수렴한다. 같은 endpoint의 자동 장애 복구나 OS 프로세스 강제 종료 시험이 아니다. 양쪽 JSON/history·프로젝트 분리·인계·과거 주의 억제·원문 canary 비노출·수동 보드/직원/대조 세션 보존은 유지한다.
+
+outage 중 packet은 기존 원본 manifest를 덮어쓰지 않는 별도 LF 종료 JSON 사본으로 먼저 보존한다. 최초106개 큐의 미연결101개·원본 로그·DB·추가 packet·압축/503 근거·cleanup을 고유 경로에 남긴다. 모든 서버는127.0.0.1의 OS 할당 포트이며 두 세대의 소유 로컬/gateway 서버만 정상 종료한다. 실제 사용자/운영 자료나 외부 공급자·모델 호출·보안 설정 변경은 없다.
+
+이9개 조합은 합성 HTTP 오류와 논리 재생성의 제한된 검증이다. 실제 외부 인증/TLS·망/전원/저장 장애·공급자 설치 버전/Hook runtime/OS 알림·브라우저/기기·IME/NVDA·임의 순서/부하/성능/장시간·전체 U002/U009/U010/U011/#167 수용은 미완료다. 별도 검토는 동일 에이전트의 시험 검토이며 외부 독립 승인·CI가 아니다.
