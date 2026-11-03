@@ -1,7 +1,9 @@
 import path from 'node:path';
+import {progressText,redactPublicText} from './progress.ts';
 import type { WorkDetail,WorkTarget } from '../shared/contracts.ts';
 type Json=Record<string,any>;
-const text=(v:unknown,max=100)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\b(?:sk-[a-zA-Z0-9_-]{8,}|Bearer\s+\S+)/gi,'[비공개]').replace(/\s+/g,' ').trim().slice(0,max):'';
+// Reuse the public progress redactor before truncating display-only metadata.
+const text=(v:unknown,max=100)=>typeof v==='string'?(progressText('commentary',[v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ')])?.text||'').replace(/\s+/g,' ').trim().slice(0,max):'';
 export function fileTarget(value:unknown,checkout:string):WorkTarget|undefined {
   if(typeof value!=='string'||!value.trim()||/[\r\n`$<>]/.test(value))return;
   const raw=value.trim().replace(/^['"]|['"]$/g,'');
@@ -15,6 +17,8 @@ export function fileTarget(value:unknown,checkout:string):WorkTarget|undefined {
 export function webTarget(value:unknown,title?:unknown):WorkTarget|undefined {
   if(typeof value!=='string'||value.length>2048)return;
   try{const url=new URL(value);if(!['https:','http:'].includes(url.protocol)||url.username||url.password)return;url.search='';url.hash='';
+    // A masked credential must not remain available in a clickable URL.
+    if(redactPublicText(url.href)!==url.href)return;
     return {kind:'web',name:text(title)||text(url.hostname+url.pathname),url:url.href};
   }catch{return;}
 }
