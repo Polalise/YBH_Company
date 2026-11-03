@@ -117,3 +117,14 @@ worker는 직접 소유 Temp office-hook-receivers-* root·정해진 DB/inbox/so
 
 
 U020 시각 타입 변경의 전체 회귀 중, Windows 합성 SessionEnd 표본에서 두 수신기 모두 unlink 성공/accepted1을 보고했지만 DB 사건과 신규 append는 한 건임을 보존 trace로 확인했다. 이전 시험의 반드시 한 ACK 오류라는 가정만 바로잡았다. 허용 상태는 watching/accepted1/pending0 또는 error/accepted0/pending1이며 최소 한 ACK 성공·rejected0·유일 저장과 최초 근거·반복/재시작 불변을 계속 요구한다. 최초 실패 DB와 정상 종료 자료를 보존하며 Hook 제품 동작·중복 방지 정책·오류 처리는 바꾸지 않는다. 이 시험 기대 수정은 별도 로컬 커밋으로 구분한다.
+
+
+## U009/U010 Hook 입력의 손상 UTF-8 거절
+
+Hook 발신 stdin과 수신 큐 파일은 바이트 전체가 유효한 UTF-8인지 확인한 다음 JSON을 해석한다. 이전에는 손상 바이트가 대체 문자로 치환되어 경로 등 다른 문자열 근거를 가진 정상 JSON으로 채택될 수 있었다. 발신기는 손상 stdin을 큐에 기록하지 않고 기존처럼 출력·결정 없이 exit 0으로 끝낸다. 수신기는 손상 큐 파일을 기존 형식 손상 거절로 집계·삭제하며 resolve/append로 넘기지 않는다. 파일 I/O 오류는 여전히 고정 오류·pending·packet 보존 경로를 사용한다. 새 격리 보관·재시도 정책·등록·설정·DTO/API/DB 변경은 없다.
+
+검증은 tests/hook-utf8-integrity.test.ts의 합성 7건이다. 지원 Claude PermissionRequest/SessionEnd·Codex SessionEnd에 대해 7종 손상 바이트의 큐 거절21건·stdin 생략21건을 검사한다. 발신은 시험에서 생성한 자식만 실행하고 정상 종료를 기다린다. 정상 한글·emoji·실제 U+FFFD 문자는 허용하며 멀티바이트를 나눈 stdin 쓰기를 합친 후 해석한다. OS가 각 쓰기를 별도 read로 전달한다고 보장하는 시험은 아니다. 기존 구문 손상 거절·정상 whitelist도 유지한다.
+
+Collector·임시 SQLite의 3건은 손상 packet이 seq·세션·보드·직원·주의 원장을 바꾸지 않고 정상 Hook만 History/인계·공개 경계에 저장되는지 확인한다. 같은 ID 재전달·재시작은 최초 근거와 seq를 유지하고 과거 Hook 알림을 재발송하지 않는다. 원문 canary를 추가 노출하지 않는다. 큐에서 거절·소비할 합성 파일의 원본 바이트는 먼저 큐 밖에 보존하고 모든 source·DB·trace를 남긴다.
+
+이 변경은 바이트 유효성 경계이며 유효 UTF-8 문자열 자체의 경로·발신 진위나 권한을 인증하지 않는다. 이미 잘못 저장된 DB 자동 복구·부분 큐 쓰기/경로 교체 경쟁·모든 I/O/ACK 실패·실제 Hook 등록/runtime/공급자·OS 알림·실제 장애·브라우저/기기·IME/NVDA·장시간·전체 U002/U009/U010/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인·CI와 구분한다.

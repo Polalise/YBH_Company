@@ -370,3 +370,5 @@ U009 complete-JSONL UTF-8 validation, byte-offset/retry and Codex/Claude recover
 U009/U004 JSONL metadata I/O denial, fixed health diagnostics and owned Windows recovery samples: [observer health](docs/design/OBSERVER_HEALTH.md), tests/jsonl-read-recovery.test.ts. No DB repair or operating setting change.
 
 U020 Codex folder-routing timestamp type boundary for turn_context and thread_settings_applied: [progress/evidence contract](docs/design/THOUGHT_PROGRESS.md), tests/codex-routing-time-types.test.ts. Existing event-time fallback and DB data are unchanged.
+
+U009/U010 Hook stdin·큐의 손상 UTF-8 거절과 정상 문자·I/O 재시도 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 UTF-8 절과 `tests/hook-utf8-integrity.test.ts`에서 확인한다. 합성 표본이며 실제 runtime·장애·전체 수용을 대신하지 않는다.
