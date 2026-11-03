@@ -147,8 +147,21 @@ rejected는 형식 거절을 시도한 횟수다. 같은 파일의 삭제가 여
 
 개별 packet의 lstat/open/read/close에서 기존 errno 분류의 파일 I/O 오류가 나면 그 항목을 그대로 보존하고 rejected·accepted로 처리하지 않는다. 고정 오류와 pending은 남기되 같은 배치의 다음 packet을 계속 확인한다. 이전에는 이 오류를 바깥으로 던져 배치를 끝냈기 때문에 정렬상 앞의 한 파일이 계속 읽기 거절되면 뒤의 읽기 가능한 정상 packet도 지연될 수 있었다. 같은 poll에서 뒤 정상 packet 처리가 성공해도 오류 상태를 덮지 않는다. 다음 poll에서 남은 파일을 다시 읽고 실제 읽기·commit·ACK 뒤에만 pending을 줄인다.
 
-변경은 파일 읽기 I/O 분기에 한정한다. 형식 손상 거절·손상 packet 삭제 실패 처리, DB append 실패와 정상 packet ACK 실패의 기존 중단/재시도 경로, batch 상한·TTL·등록·권한·DTO/API/DB는 유지한다. 일반 사건의 순서가 교환 가능하거나 Hook이 실제 실행·승인·완료를 증명한다고 가정하지 않는다. 별개 packet ID는 별개 보관 근거이며 같은 ID 재전달은 기존 DB key로 중복 억제한다. accepted는 처리 시도 카운터이며 유일 DB commit 수가 아니다.
+이 절의 변경 범위는 파일 읽기 I/O 분기에 한정한다. commit 후 ACK 삭제 거절의 배치 진행은 아래 후속 절의 현재 계약을 따른다. 형식 손상 거절·손상 packet 삭제 실패 처리, DB append 실패와 정상 packet ACK 실패의 기존 중단/재시도 경로, batch 상한·TTL·등록·권한·DTO/API/DB는 유지한다. 일반 사건의 순서가 교환 가능하거나 Hook이 실제 실행·승인·완료를 증명한다고 가정하지 않는다. 별개 packet ID는 별개 보관 근거이며 같은 ID 재전달은 기존 DB key로 중복 억제한다. accepted는 처리 시도 카운터이며 유일 DB commit 수가 아니다.
 
 검증은 tests/hook-read-progress.test.ts의 Windows 한정 합성3건이다. Claude PermissionRequest/SessionEnd·Codex SessionEnd에서 정렬상 앞의 정상 packet은 시험 소유 read-block 공유 handle로 읽기를 실제 거절하고, 뒤의 정상 packet은 읽기 가능하게 둔다. 기존 Temp/UUID/PID/nonce helper만 재사용한다. 수정 전 실제 EBUSY와 함께 두 파일이 남고 뒤 정상 packet이 저장되지 않는3건 실패를 재현했다. 수정 후에는 오류/pending1·rejected0을 유지하면서 뒤 packet 한 건만 먼저 저장한다. 반복 poll·잠금 중 새 JSONL 결과 수집·Collector/SQLite 재개는 최초 저장 근거와 상태를 보존한다. 정상 release 뒤 앞 packet도 한 번 저장·ACK되고, 두 ID를 다시 전달해도 DB seq/원본 근거가 늘지 않는다. History/인계·공개 canary·세션/보드/직원/주의 원장을 함께 검사하며 원본·실패 DB·trace를 고유 경로에 남긴다.
 
 관련35건은 신규3건과 기존 읽기/정상 ACK·손상 정리·UTF-8·정상 Hook 회귀를 구분한다. 다른 OS에서는 Windows 시험을 건너뛰며 수용으로 세지 않는다. 실제 디스크/전원/망 장애·모든 I/O/ACK·경로 교체/다중 수신기/부하·실제 Hook runtime/공급자·OS 알림·브라우저/기기·IME/NVDA·장시간·전체 U002/U004/U009/#167 수용과 기존 DB 복구는 미완료다. 별도 코드 검토는 동일 에이전트의 검토이며 외부 독립 승인·CI가 아니다.
+
+
+## U009/U004 commit 후 ACK 삭제 거절 뒤의 배치 진행
+
+정상 packet의 append가 성공한 뒤 unlink가 거절되면, 이미 저장된 근거와 큐 파일을 모두 유지하고 고정 오류·pending으로 남긴다. 그 삭제 실패만 항목별로 처리해 같은 배치 뒤의 정상 packet을 계속 수신한다. 뒤 항목의 성공이 poll 오류를 정상으로 덮지 않는다. accepted/pending은 각 파일의 실제 삭제 성공 후에만 갱신하고, 같은 ID 재시도는 기존 DB key로 중복 저장을 억제한다. pending을 미저장·실행 대기·실패 상태로 해석하지 않는다. accepted도 고유 DB commit 건수가 아니다.
+
+append 호출은 삭제 try/catch 밖에 둔다. 따라서 DB/append 오류는 기존 바깥 오류 경로로 배치를 중단하고 해당 파일과 뒤 파일을 재시도 대상으로 보존한다. 파일 읽기·형식 거절/정리·batch 상한·TTL·whitelist·Collector/reducer/Store·DTO/API/schema·등록/권한은 바꾸지 않는다. 강제 삭제·원본 수정·자동 격리·DB 복구·도구 실행은 추가하지 않는다.
+
+검증은 tests/hook-ack-progress.test.ts의4건이다. 실제 Windows 공유 삭제 EBUSY3건은 Claude PermissionRequest/SessionEnd·Codex SessionEnd의 두 packet을 사용하며, 앞 파일만 시험 소유 delete-block handle로 잡는다. 수정 전 앞 근거만 commit되고 뒤 정상 packet이 지연되는 실패3건을 재현했다. 수정 후에는 두 ID 모두 한 번 저장하되 오류/pending1·accepted1·rejected0을 유지한다. 반복 poll·잠금 중 JSONL 진행·Collector/SQLite 재개에서 최초 근거를 보존하고 정상 release 후 앞 파일 ACK는 seq를 증가시키지 않는다. 두 ID 재전달·History/인계·공개 canary·세션/보드/직원/주의 원장 불변도 검사한다. 기존 소유 Temp/UUID/PID/nonce helper를 그대로 사용하고 정상 release로만 닫는다.
+
+나머지1건은 append callback에서 저장 전 예외를 합성 주입한다. 실제 SQLite/디스크 오류 시험으로 부르지 않는다. 첫 호출에서 두 파일을 남기고 뒤 append를 하지 않으며, 명시적 재시도 뒤 두 건이 저장되고 원본·세션은 보존되는지 검사한다. 관련39건은 신규4와 기존 읽기·거절 정리·ACK·UTF-8·정상 Hook 회귀를 구분한다. 초기 시험 생성은 들여쓰기 anchor 불일치로 파일 쓰기 전에 중단됐고, 미생성을 확인한 뒤 anchor를 고쳐 진행했다. 원본 packet·합성 로그·최초 실패 DB·trace는 고유 경로에 보존한다.
+
+이 표본은 Windows 파일 공유 삭제 거절과 별도 합성 append 예외의 제한된 검증이다. 다른 OS·모든 I/O/ACK·경로 교체/다중 수신기/부하·실제 디스크/전원/망 장애·실제 Hook runtime/공급자·OS 알림·브라우저/기기·IME/NVDA·장시간·전체 U002/U004/U009/#167 수용은 미완료다. 일반 사건 순서의 교환 가능성이나 Hook의 실제 실행/승인/완료를 인증하지 않는다. 별도 코드 검토는 동일 에이전트의 검토이며 외부 독립 승인·CI가 아니다.

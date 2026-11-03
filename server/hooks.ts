@@ -36,7 +36,8 @@ export class HookInbox{
     const session=resolve(packet);if(!session)continue;
     const event:Observation={key:`hook:${packet.id}`,sessionId:session.id,projectId:session.projectId,occurredAt:packet.receivedAt,observedAt:new Date(this.now()).toISOString(),kind:packet.event==='PermissionRequest'?'permission.requested':'session.ended',activity:'neutral',summary:packet.event==='PermissionRequest'?'권한 요청 hook 관측 · 승인·실행 여부 미확인':'세션 종료 hook 관측 · 업무 완료와 별도',tool:packet.tool,toolId:packet.toolId,evidence:{source:'hook',file:name,lineOffset:0,historical:this.now()-Date.parse(packet.receivedAt)>60000}};
     // A failed DB write leaves the same packet/key in place for a later poll.
-    append(event,session);await unlink(file);this.state.accepted++;this.state.pending--;
+    append(event,session);
+    try{await unlink(file);this.state.accepted++;this.state.pending--;}catch{this.state.status='error';this.state.error=HOOK_FAILURE;}
    }
   }catch{this.state.status='error';this.state.error=HOOK_FAILURE;}
  }
