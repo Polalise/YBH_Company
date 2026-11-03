@@ -128,3 +128,16 @@ Hook 발신 stdin과 수신 큐 파일은 바이트 전체가 유효한 UTF-8인
 Collector·임시 SQLite의 3건은 손상 packet이 seq·세션·보드·직원·주의 원장을 바꾸지 않고 정상 Hook만 History/인계·공개 경계에 저장되는지 확인한다. 같은 ID 재전달·재시작은 최초 근거와 seq를 유지하고 과거 Hook 알림을 재발송하지 않는다. 원문 canary를 추가 노출하지 않는다. 큐에서 거절·소비할 합성 파일의 원본 바이트는 먼저 큐 밖에 보존하고 모든 source·DB·trace를 남긴다.
 
 이 변경은 바이트 유효성 경계이며 유효 UTF-8 문자열 자체의 경로·발신 진위나 권한을 인증하지 않는다. 이미 잘못 저장된 DB 자동 복구·부분 큐 쓰기/경로 교체 경쟁·모든 I/O/ACK 실패·실제 Hook 등록/runtime/공급자·OS 알림·실제 장애·브라우저/기기·IME/NVDA·장시간·전체 U002/U009/U010/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인·CI와 구분한다.
+
+
+## U009/U004 형식 손상 packet의 삭제 거절과 pending
+
+JSON/UTF-8·허용 형식 검증에서 이미 거절된 packet도 실제 unlink 성공 전까지 큐에서 제거됐다고 표시하지 않는다. 이전에는 이 경로의 unlink 오류를 무시해, 파일이 남았는데 watching/pending0으로 표시할 수 있었다. 이제 삭제 실패는 기존 고정 수신함 오류와 pending에 남기고 다음 poll에서 다시 시도한다. 같은 배치의 뒤쪽 정상 packet은 계속 처리하며 오류 상태를 정상 처리 성공으로 덮지 않는다. 읽기 I/O·유효 packet commit/ACK·TTL·whitelist·DB/DTO/API·등록·권한 정책은 유지한다. 손상 packet은 resolve/append에 전달하지 않으며 새 자동 격리·강제 삭제·원본 복구는 없다.
+
+rejected는 형식 거절을 시도한 횟수다. 같은 파일의 삭제가 여러 번 거절되면 증가할 수 있으며 유일 파일·삭제 성공·실제 사건 수가 아니다. pending과 rejected는 동시에 존재할 수 있다. 재시작은 수신기 카운터를 다시 시작하며 보관된 사건·상태를 새로 만들지 않는다. 삭제 성공 후에만 pending을 줄이고, 다음 빈 poll에서 정상 상태를 확인한다.
+
+검증은 tests/hook-reject-ack-sharing.test.ts의 실제 Windows 공유 삭제 거절 표본8건이다. 기존 소유 Temp/UUID/PID/nonce 검증 helper의 delete-block 모드만 재사용한다. Claude PermissionRequest/SessionEnd·Codex SessionEnd의 JSON 구문/배열 시각 손상6건은 읽기 성공·실제 unlink 거절을 먼저 확인하고, 반복 poll·Collector/SQLite 재개·동시 정상 JSONL 결과 수집·release 후 정리·정상 Hook 수신·History/인계·canary·세션/보드/직원/주의 불변을 검사한다. 나머지 혼합 큐2건은 정렬상 앞의 손상 packet이 잠겨 있어도 뒤의 정상 packet을 한 번 처리하고 오류/pending을 보존하는지 검사한다. helper와 정상 ACK 동작은 바꾸지 않는다. 다른 OS에서는 Windows 한정 시험을 건너뛰며 수용으로 세지 않는다.
+
+수정 전6건은 큐 파일 보존과 watching/pending0을 재현했다. 단순 오류 전파의 중간 수정은 이6건을 통과했지만 추가 혼합 큐2건에서 정상 packet 처리를 지연시켰다. packet별 삭제 실패를 고정 오류로 기록하고 다음 항목을 계속 처리하도록 보완한 뒤 관련32건을 통과했다. 최초/중간 실패 DB·큐 원본·합성 로그·trace를 고유 경로에 보존하고 정상 release로 소유 handle만 닫았다. 사용자/운영 파일·다른 프로세스·보안 설정은 변경하지 않았다.
+
+이 표본은 Windows 공유 삭제 거절의 제한된 검증이며 모든 경로 교체/다중 수신기·전체 I/O/ACK 실패·실제 디스크/전원/망 장애·실제 Hook 등록/runtime/공급자·OS 알림·브라우저/기기·IME/NVDA·장시간·전체 U002/U004/U009/#167 수용은 미완료다. 별도 코드 검토는 동일 에이전트 관점이며 외부 독립 승인·CI와 구분한다.
