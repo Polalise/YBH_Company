@@ -390,3 +390,5 @@ U002/U009/U010 합성 snapshot503 중 Hook 수신·identity/gzip/Brotli 중계 �
 U009 소유 소스의 다른 inode·같은 head/크기 rename 교체와 미완성 UTF-8 조각 폐기 검증은 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 소유 파일 rename 절과 tests/collector-source-rewrite.test.ts를 따른다. 설치 공급자 rotation·동시 writer·실제 장애 수용은 아니다.
 
 U009/U004 하위 폴더 열거 오류의 정상 형제 후보 보존은 [수집 건강도](docs/design/OBSERVER_HEALTH.md)의 형제 격리 절과 tests/discovery-sibling-recovery.test.ts를 따른다. EACCES 합성 주입이며 실제 OS 권한·전체 장애 수용이 아니다.
+
+U020 일반 Codex 사건의 비문자열 시각 강제 변환 방지와 기존 관측 fallback 유지: [공개 진행/턴 계약](docs/design/THOUGHT_PROGRESS.md)의 primitive 타입 경계 절, tests/codex-event-time-types.test.ts. 메타데이터 거절·과거 DB 복구·실제 발생 시각 인증과 구분한다.
