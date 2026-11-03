@@ -52,7 +52,8 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
   if(!record||typeof record!=='object')return;const r=record as Json,p=r.payload as Json;if(!p)return;
   // Usage and quota metadata require an explicit provider clock, never coercion.
   if(r.type==='event_msg'&&(p.type==='token_count'||p.type==='error')&&typeof r.timestamp!=='string')return;
-  const observedAt=new Date().toISOString();const rawTime=Date.parse(r.timestamp);const occurredAt=Number.isFinite(rawTime)?new Date(rawTime).toISOString():observedAt;
+  // Ordinary events keep the existing observed-time fallback; never coerce a source clock.
+  const observedAt=new Date().toISOString();const rawTime=typeof r.timestamp==='string'?Date.parse(r.timestamp):NaN;const occurredAt=Number.isFinite(rawTime)?new Date(rawTime).toISOString():observedAt;
   const base={key:context.key,sessionId:context.session.id,projectId:context.session.projectId,occurredAt,observedAt,turnId:typeof p.turn_id==='string'?p.turn_id:undefined,evidence:{source:'rollout' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
   if(r.type==='event_msg'){
     // Metadata has its own clock. It must not revive work, animate actors or erase failures.
