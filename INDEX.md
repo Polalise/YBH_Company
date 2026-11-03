@@ -417,3 +417,5 @@ U009/U013 잘못된 산출물 타입이 표기 제거로 저장되지 않도록 
 U009/U019 수동 노트의 잘못된 직원 분류 입력 거절·기존 해제 호환성은 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/directory.ts·tests/note-employee-input.test.ts를 따른다.
 
 U023 단일 프로젝트 History 후보 색인과 대규모 이력 페이지 경계는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/store.ts·server/history.ts·tests/history-project-index.test.ts를 따른다. 보관·성능·전체 재생 수용과 구분한다.
+
+U021 명시적 로컬 DB의 제한적 논리 재계산/되감기는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/recorded-replay.ts·recorded-replay-source.ts·scripts/replay-session.ts → tests/recorded-replay*.test.ts를 따른다. 원본/현재 상태 인증이나 UI 재생과 구분한다.
