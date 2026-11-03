@@ -87,11 +87,11 @@ export class Collector {
       tail.text.split('\n').forEach(consider);
     }
     this.metadataCache.set(file,{identity,signature,header,size:s.size,candidate});return candidate;
-  }catch{this.observer.parseErrors++;}finally{await f.close();}}
-  async discover(){await this.registry.refresh();const candidates:Candidate[]=[];const errors:string[]=[];
-    const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')errors.push('Codex 기록 접근 실패');return [] as string[];});
-    for(const file of files){const c=await this.metadata(file).catch(()=>undefined);if(c)candidates.push(c);}
-    candidates.push(...await this.claude.discover().catch(()=>{errors.push('Claude Code 기록 접근 실패');return [];}));
+  }catch(error){if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')throw error;this.observer.parseErrors++;}finally{await f.close();}}
+  async discover(){await this.registry.refresh();const candidates:Candidate[]=[];const errors:string[]=[];const readFailure=(label:string)=>{if(!errors.includes(label))errors.push(label);};
+    const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')readFailure('Codex 기록 접근 실패');return [] as string[];});
+    for(const file of files){const c=await this.metadata(file).catch(()=>{readFailure('Codex 기록 접근 실패');return undefined;});if(c)candidates.push(c);}
+    candidates.push(...await this.claude.discover(()=>readFailure('Claude Code 기록 접근 실패')).catch(()=>{readFailure('Claude Code 기록 접근 실패');return [];}));
     this.discoveryError=errors.length?errors.join(' · '):undefined;this.healthDiscoveryIssue=errors.length?'discovery-failed':undefined;this.syncError();
     for(const file of this.metadataCache.keys())if(!files.includes(file))this.metadataCache.delete(file);
     const groups=new Map<string,Candidate[]>();for(const c of candidates){const group=groups.get(c.meta.id)||[];group.push(c);groups.set(c.meta.id,group);}
