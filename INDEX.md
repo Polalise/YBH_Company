@@ -407,3 +407,5 @@ U010 표시용 파일 대상·웹 제목/링크의 공통 자격증명 정제와
 U009/U001 손상된 선택적 CLI 버전 타입의 오표시·형제 세션 수집 중단 방지는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)와 `server/collector.ts`·`tests/version-metadata.test.ts`를 참고한다. 설치 버전 진위나 기존 DB 복구와 구분한다.
 
 U009 원본 공급자 값에 의한 상한 우회·수집 중단 방지는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)와 `server/collector.ts`·`tests/provider-quota.test.ts`를 참고한다. 기존 공급자 판별을 재사용하며 성능·전체 동시성 수용과 구분한다.
+
+U009/U020 동일 공개 ID에 혼합 공급자 출처가 있는 경우의 미확인·원본 보존·명시적 재탐색 회복은 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)와 `server/collector.ts`·`tests/provider-collision.test.ts`를 참고한다. 기존 DB 자동 복구나 공급자 진위 인증과 구분한다.
