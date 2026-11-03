@@ -386,3 +386,5 @@ U009 Hook 100개 배치 상한·218개 미연결/정상/거절 혼합 큐의 논
 U002/U009 합성 Hook backlog의 실제 Collector→소유 loopback JSON/SSE·History/인계 논리 회복 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 Collector 조합 검증 절과 `tests/collector-hook-http.test.ts`에서 확인한다. identity SSE 표본이며 외부 인증·브라우저·실제 장애 수용은 아니다.
 
 U002/U009/U010 합성 snapshot503 중 Hook 수신·identity/gzip/Brotli 중계 재접속 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 합성503 절과 `tests/collector-hook-http.test.ts`를 따른다. 실제 망 장애·외부 인증·기기 수용은 아니다.
+
+U009 소유 소스의 다른 inode·같은 head/크기 rename 교체와 미완성 UTF-8 조각 폐기 검증은 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 소유 파일 rename 절과 tests/collector-source-rewrite.test.ts를 따른다. 설치 공급자 rotation·동시 writer·실제 장애 수용은 아니다.
