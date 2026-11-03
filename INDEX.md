@@ -421,3 +421,5 @@ U023 단일 프로젝트 History 후보 색인과 대규모 이력 페이지 경
 U021 명시적 로컬 DB의 제한적 논리 재계산/되감기는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/recorded-replay.ts·recorded-replay-source.ts·scripts/replay-session.ts → tests/recorded-replay*.test.ts를 따른다. 원본/현재 상태 인증이나 UI 재생과 구분한다.
 
 U020 Claude 턴 근거 조사와 보관된 호출 ID 표기 대응은 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/recorded-tool-pairs.ts·scripts/inspect-tool-pairs.ts·tests/recorded-tool-pairs.test.ts를 따른다. Claude 턴 재생이나 실제 인과 인증과 구분한다.
+
+U018 중첩 등록 비Git 프로젝트의 세션 귀속은 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/registry.ts·tests/project-root-routing.test.ts를 따른다. Git common-dir 묶기와 기존 저장 원본은 유지한다.
