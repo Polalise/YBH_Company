@@ -1,3 +1,8 @@
+import {isUtf8} from 'node:buffer';
+import {mkdtemp,writeFile,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createGunzip,gunzipSync,brotliDecompressSync} from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -75,4 +80,52 @@ test('U004 health is independently rebuilt on remote JSON and SSE; invalid versi
  const reply=await request(gateway.address().port,'/api/snapshot');assert.equal(reply.status,200);assert.doesNotMatch(reply.body.toString(),/HEALTH_REMOTE_SECRET/);assert.equal(JSON.parse(reply.body).observer.health.local.records,1);assert.equal(JSON.parse(reply.body).observer.health.local.lastLiveEventObservedAt,'2026-11-01T00:00:00.000Z');assert.equal(JSON.parse(reply.body).observer.health.local.lastCompletedPollDurationMs,26);assert.equal(JSON.parse(reply.body).observer.health.local.lastCompletedPollParseErrors,0);assert.equal(JSON.parse(reply.body).observer.health.local.lastCompletedPollUnsupported,null);
  await new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{let text='';res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(text.includes('\n\n')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/HEALTH_REMOTE_SECRET/);assert.match(text,/ybh-observer-health/);assert.match(text,/"lastLiveEventObservedAt":"2026-11-01T00:00:00.000Z"/);assert.match(text,/"lastCompletedPollDurationMs":26/);assert.match(text,/"lastCompletedPollParseErrors":0/);assert.match(text,/"lastCompletedPollUnsupported":null/);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('health snapshot timeout'));},2500);req.on('error',reject);});
  invalid=true;const legacy=await request(gateway.address().port,'/api/snapshot');assert.equal(legacy.status,200);assert.equal(Object.hasOwn(JSON.parse(legacy.body).observer,'health'),false);assert.doesNotMatch(legacy.body.toString(),/HEALTH_REMOTE_SECRET|v999/);assert.equal(JSON.stringify(state),original);
+});
+
+
+const utf8Wait=async(check,label)=>{const until=Date.now()+3000;while(!check()){if(Date.now()>until)throw Error(label);await new Promise(r=>setTimeout(r,10));}};
+function utf8Stream(port,encoding){return new Promise((resolve,reject)=>{
+  const client={frames:[],errors:[],closed:false},req=http.get({hostname:'127.0.0.1',port,path:'/api/events',agent:false,headers:{'Accept-Encoding':encoding}},res=>{
+    client.status=res.statusCode;client.headers=res.headers;let pending='';
+    const decoder=encoding==='br'?createBrotliDecompress():encoding==='gzip'?createGunzip():undefined,input=decoder||res;
+    client.done=new Promise(done=>res.once('close',()=>{client.closed=true;decoder?.destroy();done();}));
+    res.on('error',error=>client.errors.push('wire:'+error.code));decoder?.on('error',error=>client.errors.push('decoder:'+error.code));
+    input.setEncoding('utf8');input.on('data',chunk=>{pending+=chunk;let at;while((at=pending.indexOf('\n\n'))>=0){const frame=pending.slice(0,at);pending=pending.slice(at+2);const data=frame.split('\n').find(l=>l.startsWith('data: '));if(data)try{client.frames.push(JSON.parse(data.slice(6)));}catch(error){client.errors.push('parse:'+error.name);}}});
+    if(decoder)res.pipe(decoder);client.stop=async()=>{req.destroy();await utf8Wait(()=>client.closed,'owned SSE client did not close');};resolve(client);
+  });req.on('error',error=>{if(client.status)client.errors.push('request:'+error.code);else reject(error);});
+});}
+const utf8Decoded=reply=>reply.headers['content-encoding']==='br'?brotliDecompressSync(reply.body):reply.headers['content-encoding']==='gzip'?gunzipSync(reply.body):reply.body;
+for(const encoding of ['identity','gzip','br'])for(const surface of ['json','sse'])test('U009/U010 remote snapshot invalid UTF8 is never adopted '+encoding+' '+surface,{timeout:15000},async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-remote-snapshot-utf8-')),PRIVATE='SNAPSHOT_UTF8_PRIVATE_CANARY',streams=[],steps=[];let upstream,gateway,mode='good',badIndex=0;
+  t.diagnostic(JSON.stringify({root,encoding,surface,synthetic:true,loopbackOnly:true,preserved:true}));
+  const body=(seq,id,phase)=>Buffer.from(JSON.stringify({lastSeq:seq,projects:[],events:[],sessions:[{id,projectId:'p',provider:'codex',phase,activity:'reading',summary:'synthetic 한글🐱 '.repeat(160)}],observer:{support:[{provider:'codex',surface:'local-log',signal:'tool',status:'supported',reasonCode:'implementation-supported',scope:'adapter-implementation',error:PRIVATE,prompt:PRIVATE}]}}));
+  const good=body(1,'target\uFFFD','active'),recovered=body(3,'target\uFFFD','returned'),template=body(2,'targetINVALID_UTF8_SENTINEL','returned'),marker=Buffer.from('INVALID_UTF8_SENTINEL'),at=template.indexOf(marker),sequences=[[255],[128],[192,175],[224,128,128],[237,160,128],[245,128,128,128],[226,130]],bad=sequences.map(bytes=>Buffer.concat([template.subarray(0,at),Buffer.from(bytes),template.subarray(at+marker.length)])),binary=Buffer.from([255,0,254,128,1,2,3]);
+  try{
+  assert(at>=0);assert(isUtf8(good));assert(isUtf8(recovered));assert(bad.every(b=>!isUtf8(b)));assert.equal(JSON.parse(bad[0].toString('utf8')).sessions[0].id,JSON.parse(good).sessions[0].id,'fixture must expose replacement-character alias risk');
+  await writeFile(path.join(root,'good-1.json'),good,{flag:'wx'});await writeFile(path.join(root,'good-3.json'),recovered,{flag:'wx'});await writeFile(path.join(root,'binary.bin'),binary,{flag:'wx'});for(let i=0;i<bad.length;i++)await writeFile(path.join(root,'bad-'+i+'.bin'),bad[i],{flag:'wx'});
+    upstream=http.createServer((req,res)=>{
+      if(req.url==='/binary.bin'){res.setHeader('Content-Type','application/octet-stream');res.end(binary);return;}
+      if(req.url!=='/api/snapshot'){res.writeHead(404).end();return;}
+      res.setHeader('Content-Type','application/json; charset=utf-8');const data=mode==='bad'?bad[badIndex]:mode==='recovered'?recovered:good;
+      // Split a valid multibyte character across HTTP writes. Validate the joined body, not each chunk.
+      const split=data.indexOf(Buffer.from('🐱'))+1;res.write(data.subarray(0,split));setImmediate(()=>res.end(data.subarray(split)));
+    });upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+    gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:40,upstreamTimeoutMs:1000});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');const port=gateway.address().port;
+    if(surface==='json'){
+      mode='bad';for(let i=0;i<bad.length;i++){badIndex=i;const reply=await request(port,'/api/snapshot',{'Accept-Encoding':encoding}),decoded=utf8Decoded(reply);steps.push({stage:'invalid-json',index:i,status:reply.status,decoded:decoded.toString('utf8')});assert.equal(reply.status,503);assert.equal(reply.headers['cache-control'],'no-store');assert.doesNotMatch(decoded.toString('utf8'),new RegExp(PRIVATE));const head=await request(port,'/api/snapshot',{'Accept-Encoding':encoding},'HEAD');assert.equal(head.status,503);assert.equal(head.body.length,0);}
+      mode='good';const reply=await request(port,'/api/snapshot',{'Accept-Encoding':encoding});assert.equal(reply.status,200);assert.equal(reply.headers['content-encoding'],encoding==='identity'?undefined:encoding);const state=JSON.parse(utf8Decoded(reply));assert.equal(state.sessions[0].id,'target\uFFFD');assert.equal(state.lastSeq,1);assert.match(state.sessions[0].summary,/한글🐱/);assert.doesNotMatch(JSON.stringify(state),new RegExp(PRIVATE));steps.push({stage:'valid-unicode-json',state});
+      const asset=await request(port,'/binary.bin',{'Accept-Encoding':encoding});assert.equal(asset.status,200);assert.deepEqual(asset.body,binary);assert.equal(asset.headers['content-encoding'],undefined);
+    }else{
+      mode='good';const live=await utf8Stream(port,encoding);streams.push(live);assert.equal(live.status,200);assert.equal(live.headers['content-encoding'],encoding==='identity'?undefined:encoding);await utf8Wait(()=>live.frames.length>0,'valid Unicode SSE frame missing');assert.equal(live.frames[0].lastSeq,1);assert.equal(live.frames[0].sessions[0].id,'target\uFFFD');
+      mode='bad';await utf8Wait(()=>live.closed,'SSE stayed open after invalid UTF8 snapshot');steps.push({stage:'warm-sse-closed',frames:live.frames,errors:live.errors});assert(live.frames.every(f=>f.lastSeq===1));assert.doesNotMatch(JSON.stringify(live.frames),new RegExp(PRIVATE));
+      const cold=await request(port,'/api/events',{'Accept-Encoding':encoding});assert.equal(cold.status,503);assert.equal(cold.headers['cache-control'],'no-store');assert.doesNotMatch(cold.body.toString('utf8'),new RegExp(PRIVATE));
+      mode='recovered';const next=await utf8Stream(port,encoding);streams.push(next);assert.equal(next.status,200);assert.equal(next.headers['content-encoding'],encoding==='identity'?undefined:encoding);await utf8Wait(()=>next.frames.length>0,'valid SSE reconnect missing');assert.equal(next.frames[0].lastSeq,3);assert.equal(next.frames[0].sessions[0].id,'target\uFFFD');assert(!next.errors.some(e=>e.startsWith('parse:')));steps.push({stage:'same-gateway-explicit-reconnect',frames:next.frames});await next.stop();
+    }
+    for(let i=0;i<bad.length;i++)assert.deepEqual(await readFile(path.join(root,'bad-'+i+'.bin')),bad[i]);assert.deepEqual(await readFile(path.join(root,'good-1.json')),good);assert.deepEqual(await readFile(path.join(root,'good-3.json')),recovered);
+    await writeFile(path.join(root,'passed.json'),JSON.stringify({encoding,surface,invalidVariants:surface==='json'?bad.length:1,literalReplacementCharacterAccepted:true,splitUnicodeAccepted:true,sameGatewayReconnection:surface==='sse',steps},null,2),{flag:'wx'});
+  }catch(error){await writeFile(path.join(root,'failure.json'),JSON.stringify({encoding,surface,error:String(error),steps,frames:streams.map(s=>s.frames)},null,2),{flag:'wx'});throw error;}
+  finally{
+    const errors=[];for(const s of streams)await s.stop().catch(e=>errors.push(String(e)));if(gateway?.listening)await gateway.stop().catch(e=>errors.push(String(e)));if(upstream){upstream.closeAllConnections();if(upstream.listening)await new Promise(resolve=>upstream.close(resolve));}
+    const cleanup={errors,ownedLoopbackOnly:true,gatewayListening:gateway?.listening??false,upstreamListening:upstream?.listening??false,streamsClosed:streams.every(s=>s.closed)};await writeFile(path.join(root,'cleanup.json'),JSON.stringify(cleanup,null,2),{flag:'wx'});assert.deepEqual(errors,[]);assert.equal(cleanup.gatewayListening,false);assert.equal(cleanup.upstreamListening,false);assert(cleanup.streamsClosed);
+  }
 });
