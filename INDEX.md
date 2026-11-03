@@ -403,3 +403,5 @@ U009 독립 사건 writer 두 프로세스의 동일 키 사전 확인 교차 �
 
 U010 표시용 파일 대상·웹 제목/링크의 공통 자격증명 정제와 합성 회귀 범위는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md) 및 `server/work-detail.ts`·`tests/target-redaction.test.ts`를 참고한다. 모든 비밀 탐지나 기존 자료 자동 복구를 보장하지 않는다.
 표시 정제와 URL 길이 검사는 `server/progress.ts`의 공통 정제 본문을 재사용하되 표시 자르기와 분리한다.
+
+U009/U001 손상된 선택적 CLI 버전 타입의 오표시·형제 세션 수집 중단 방지는 [통합 검증 범위](docs/design/PRIORITY_RELEASE.md)와 `server/collector.ts`·`tests/version-metadata.test.ts`를 참고한다. 설치 버전 진위나 기존 DB 복구와 구분한다.
