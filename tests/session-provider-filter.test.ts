@@ -2,16 +2,16 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement,Fragment} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {filterSessionProviders,isSessionProviderFilter,sessionProvider} from '../src/session-provider-filter.ts';
+import {filterSessionProviders,isSessionProviderFilter,sessionProvider,sessionProviderListLabel} from '../src/session-provider-filter.ts';
 import {SessionProviderFilterControl} from '../src/SessionProviderFilterControl.tsx';
 
 test('provider selection is exact metadata, independent of names and free search text',()=>{
  const sessions=Object.freeze([{id:'c',provider:'codex',title:'Claude Code'},{id:'a',provider:'claude',title:'Codex'},{id:'w',provider:'work',title:'Codex Claude'},{id:'u',title:'Codex'}].map(value=>Object.freeze(value)));
- assert.deepEqual(filterSessionProviders(sessions,'claude').map(s=>s.id),['a']);assert.deepEqual(filterSessionProviders(sessions,'codex').map(s=>s.id),['c']);assert.deepEqual(filterSessionProviders(sessions,'work').map(s=>s.id),['w']);assert.deepEqual(filterSessionProviders(sessions,'unknown').map(s=>s.id),['u']);
+ assert.equal(sessionProviderListLabel('claude'),'Claude Code');assert.equal(sessionProviderListLabel('codex'),'Codex');assert.equal(sessionProviderListLabel('work'),'ChatGPT Work');assert.deepEqual(filterSessionProviders(sessions,'claude').map(s=>s.id),['a']);assert.deepEqual(filterSessionProviders(sessions,'codex').map(s=>s.id),['c']);assert.deepEqual(filterSessionProviders(sessions,'work').map(s=>s.id),['w']);assert.deepEqual(filterSessionProviders(sessions,'unknown').map(s=>s.id),['u']);
  const all=filterSessionProviders(sessions,'all');assert.deepEqual(all,sessions);assert.notEqual(all,sessions);assert.equal(all[1],sessions[1]);
 });
 test('missing, damaged and lookalike provider fields are unknown, not promoted to supported providers',()=>{
- for(const provider of [undefined,null,false,0,{},['codex'],'Codex',' codex','claude ','constructor',Object.prototype.constructor])assert.equal(sessionProvider(provider),'unknown');
+ for(const provider of [undefined,null,false,0,{},['codex'],'Codex',' codex','claude ','constructor',Object.prototype.constructor]){assert.equal(sessionProvider(provider),'unknown');assert.equal(sessionProviderListLabel(provider),'공급자 미확인');}
  const damaged=[undefined,null,[],{},0,'Codex'].map((provider,i)=>({id:String(i),provider}));for(const provider of ['codex','claude','work'] as const)assert.deepEqual(filterSessionProviders(damaged,provider),[]);assert.deepEqual(filterSessionProviders(damaged,'unknown'),damaged);
  for(const value of ['all','codex','claude','work','unknown'])assert(isSessionProviderFilter(value));for(const value of ['',null,[],{},'Codex'])assert(!isSessionProviderFilter(value));
 });

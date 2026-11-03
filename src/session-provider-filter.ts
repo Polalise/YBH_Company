@@ -6,3 +6,5 @@ export const sessionProvider=(value:unknown):Exclude<SessionProviderFilter,'all'
 export function filterSessionProviders<T extends {provider?:unknown}>(sessions:readonly T[],filter:SessionProviderFilter):T[]{
  return sessions.filter(session=>filter==='all'||sessionProvider(session.provider)===filter);
 }
+
+export const sessionProviderListLabel=(value:unknown)=>{const provider=sessionProvider(value);return provider==='codex'?'Codex':provider==='claude'?'Claude Code':provider==='work'?'ChatGPT Work':'공급자 미확인';};
