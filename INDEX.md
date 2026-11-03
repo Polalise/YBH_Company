@@ -388,3 +388,5 @@ U002/U009 합성 Hook backlog의 실제 Collector→소유 loopback JSON/SSE·Hi
 U002/U009/U010 합성 snapshot503 중 Hook 수신·identity/gzip/Brotli 중계 재접속 검증은 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 합성503 절과 `tests/collector-hook-http.test.ts`를 따른다. 실제 망 장애·외부 인증·기기 수용은 아니다.
 
 U009 소유 소스의 다른 inode·같은 head/크기 rename 교체와 미완성 UTF-8 조각 폐기 검증은 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 소유 파일 rename 절과 tests/collector-source-rewrite.test.ts를 따른다. 설치 공급자 rotation·동시 writer·실제 장애 수용은 아니다.
+
+U009/U004 하위 폴더 열거 오류의 정상 형제 후보 보존은 [수집 건강도](docs/design/OBSERVER_HEALTH.md)의 형제 격리 절과 tests/discovery-sibling-recovery.test.ts를 따른다. EACCES 합성 주입이며 실제 OS 권한·전체 장애 수용이 아니다.

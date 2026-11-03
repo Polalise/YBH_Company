@@ -66,7 +66,21 @@ export class Collector {
     for(const s of store.sessions())if(!isWorkSession(s.id)&&config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
     this.observer={mode:'rollout',status:'starting',files:0,parseErrors:0,unsupported:0,codexHome:'Codex 로컬 세션',scope:'프로젝트별 최근 세션 · 기록 기반 관찰'};
   }
-  async files(dir:string):Promise<string[]>{const entries=await readdir(dir,{withFileTypes:true});const out:string[]=[];for(const e of entries){if(e.isSymbolicLink())continue;const file=join(dir,e.name);if(e.isDirectory())out.push(...await this.files(file));else if(e.name.startsWith('rollout-')&&e.name.endsWith('.jsonl'))out.push(file);}return out;}
+  async files(dir:string,onReadError?:()=>void):Promise<string[]>{
+    const entries=await readdir(dir,{withFileTypes:true}),out:string[]=[];
+    for(const e of entries){
+      if(e.isSymbolicLink())continue;const file=join(dir,e.name);
+      if(e.isDirectory()){
+        try{out.push(...await this.files(file,onReadError));}
+        catch(error){
+          if(!onReadError)throw error;
+          if((error as NodeJS.ErrnoException)?.code==='ENOENT')continue;
+          onReadError(); // A failed child must not discard readable sibling candidates.
+        }
+      }else if(e.name.startsWith('rollout-')&&e.name.endsWith('.jsonl'))out.push(file);
+    }
+    return out;
+  }
   async metadata(file:string):Promise<Candidate|undefined>{const f=await open(file,'r');try{
     const s=await f.stat(),identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`,signature=`${identity}:${s.mtimeMs}:${s.size}`;
     const cached=this.metadataCache.get(file);if(cached?.signature===signature)return cached.candidate;
@@ -89,7 +103,7 @@ export class Collector {
     this.metadataCache.set(file,{identity,signature,header,size:s.size,candidate});return candidate;
   }catch(error){if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')throw error;this.observer.parseErrors++;}finally{await f.close();}}
   async discover(){await this.registry.refresh();const candidates:Candidate[]=[];const errors:string[]=[];const readFailure=(label:string)=>{if(!errors.includes(label))errors.push(label);};
-    const files=await this.files(join(this.codexHome,'sessions')).catch(e=>{if(e.code!=='ENOENT')readFailure('Codex 기록 접근 실패');return [] as string[];});
+    const files=await this.files(join(this.codexHome,'sessions'),()=>readFailure('Codex 기록 접근 실패')).catch(e=>{if(e.code!=='ENOENT')readFailure('Codex 기록 접근 실패');return [] as string[];});
     for(const file of files){const c=await this.metadata(file).catch(()=>{readFailure('Codex 기록 접근 실패');return undefined;});if(c)candidates.push(c);}
     candidates.push(...await this.claude.discover(()=>readFailure('Claude Code 기록 접근 실패')).catch(()=>{readFailure('Claude Code 기록 접근 실패');return [];}));
     this.discoveryError=errors.length?errors.join(' · '):undefined;this.healthDiscoveryIssue=errors.length?'discovery-failed':undefined;this.syncError();
