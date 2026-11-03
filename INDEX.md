@@ -364,3 +364,5 @@ U009 실제 Windows Hook ACK 삭제 거절의 commit/재개/중복 불변 시험
 U009 같은 Hook packet을 읽은 독립 두 수신기의 저장·ACK 경쟁과 재개 근거는 [Hooks 관찰 계약](docs/design/HOOK_OBSERVER.md)의 두 수신기 경쟁 절을 따른다.
 
 U020 Claude 배열/숫자 시각의 사건·프로젝트 라우팅 오채택 방지는 [진행 근거 계약](docs/design/THOUGHT_PROGRESS.md)의 timestamp type evidence와 tests/claude-time-types.test.ts를 참고한다. 실제 시각·공급자 진위나 전체 수용을 인증하지 않는다.
+
+U009 complete-JSONL UTF-8 validation, byte-offset/retry and Codex/Claude recovery limits: [priority and regression scope](docs/design/PRIORITY_RELEASE.md), tests/jsonl-utf8-integrity.test.ts. Raw source files and existing DBs are preserved.
