@@ -36,9 +36,9 @@ test('period bounds, clamping, cursor expiry and storage reset are explicit',t=>
  const clamped=reader.read(params({from:new Date(now-31*86400000).toISOString(),to:new Date(now-29*86400000).toISOString()}));assert.equal(clamped.coverage.periodClamped,true);
  const page=reader.read(params());clock+=600001;assert.throws(()=>reader.read(new URLSearchParams({cursor:page.nextCursor!})));clock=now;store.db.exec('DELETE FROM events');assert.throws(()=>reader.read(new URLSearchParams({cursor:page.nextCursor!})));
 });
-test('candidate scan limit supports an empty matching window followed by older evidence',t=>{
+test('same-project candidate scan limit supports an empty matching window followed by older evidence',t=>{
  const {store,reader}=fixture(t);const insert=store.db.prepare('INSERT INTO events(event_key,session_id,data) VALUES(?,?,?)');store.save(session());store.db.exec('BEGIN');
- for(let i=0;i<5002;i++){const e=event(i,{projectId:i===0?'p':'q',occurredAt:new Date(now-100000+i).toISOString()});insert.run(e.key,e.sessionId,JSON.stringify(e));}store.db.exec('COMMIT');
+ for(let i=0;i<5002;i++){const e=event(i,{kind:i===0?'tool.started':'agent.progress',projectId:'p',occurredAt:new Date(now-100000+i).toISOString()});insert.run(e.key,e.sessionId,JSON.stringify(e));}store.db.exec('COMMIT');
  const page=reader.read(params({projectId:'p'}));assert.equal(page.records.length,0);assert.equal(page.coverage.scanned,5000);assert.ok(page.nextCursor);
  const next=reader.read(new URLSearchParams({cursor:page.nextCursor!}));assert.equal(next.records.length,1);assert.equal(next.nextCursor,undefined);
 });
