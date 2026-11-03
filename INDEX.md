@@ -394,3 +394,5 @@ U009/U004 하위 폴더 열거 오류의 정상 형제 후보 보존은 [수집 
 U020 일반 Codex 사건의 비문자열 시각 강제 변환 방지와 기존 관측 fallback 유지: [공개 진행/턴 계약](docs/design/THOUGHT_PROGRESS.md)의 primitive 타입 경계 절, tests/codex-event-time-types.test.ts 및 tests/collector.test.ts의 합성 예외 연속성 회귀. 메타데이터 거절·과거 DB 복구·실제 발생 시각 인증과 구분한다.
 
 U009/U010 중계 snapshot JSON/SSE의 손상 UTF8 거절·정상 Unicode/binary 보존과 명시 재접속은 [원격 관제 계약](docs/REMOTE_ACCESS.md)의 바이트 경계 절 및 scripts/remote-gateway.test.mjs를 따른다. 합성 loopback 표본이며 인증/운영/실기기 수용은 아니다.
+
+U009/U010 수동 POST JSON의 UTF8 바이트 무결성과 보드/노트 원본·콜백 보존은 [통합 검증 기준](docs/design/PRIORITY_RELEASE.md)의 수동 HTTP 입력 절과 tests/manual-json-utf8.test.ts를 따른다. 실행/회의는 spy 경계이며 실제 실행·모델·기기 수용은 아니다.
