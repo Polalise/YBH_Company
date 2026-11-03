@@ -366,3 +366,5 @@ U009 같은 Hook packet을 읽은 독립 두 수신기의 저장·ACK 경쟁과 
 U020 Claude 배열/숫자 시각의 사건·프로젝트 라우팅 오채택 방지는 [진행 근거 계약](docs/design/THOUGHT_PROGRESS.md)의 timestamp type evidence와 tests/claude-time-types.test.ts를 참고한다. 실제 시각·공급자 진위나 전체 수용을 인증하지 않는다.
 
 U009 complete-JSONL UTF-8 validation, byte-offset/retry and Codex/Claude recovery limits: [priority and regression scope](docs/design/PRIORITY_RELEASE.md), tests/jsonl-utf8-integrity.test.ts. Raw source files and existing DBs are preserved.
+
+U009/U004 JSONL metadata I/O denial, fixed health diagnostics and owned Windows recovery samples: [observer health](docs/design/OBSERVER_HEALTH.md), tests/jsonl-read-recovery.test.ts. No DB repair or operating setting change.

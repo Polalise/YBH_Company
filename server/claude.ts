@@ -15,7 +15,7 @@ export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number};
 export class ClaudeSource {
   private cache=new Map<string,{signature:string;candidate:Candidate|undefined}>();
   constructor(private home:string,private maxBytes:number){}
-  async discover():Promise<Candidate[]>{
+  async discover(onReadError:()=>void=()=>{}):Promise<Candidate[]>{
     let projects;try{projects=await readdir(join(this.home,'projects'),{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return [];throw e;}
     const files:{file:string;parent?:string}[]=[];
     for(const project of projects){if(!project.isDirectory()||project.isSymbolicLink())continue;
@@ -30,7 +30,7 @@ export class ClaudeSource {
       }
     }
     const found:Candidate[]=[];
-    for(const {file,parent} of files){const candidate=await this.metadata(file,parent).catch(()=>undefined);if(candidate)found.push(candidate);}
+    for(const {file,parent} of files){const candidate=await this.metadata(file,parent).catch(error=>{if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')onReadError();return undefined;});if(candidate)found.push(candidate);}
     const present=new Set(files.map(f=>f.file));for(const file of this.cache.keys())if(!present.has(file))this.cache.delete(file);
     return found;
   }
