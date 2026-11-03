@@ -392,31 +392,39 @@ test('a record with several events retries only the unsaved ones and does not re
 });
 test('a Codex record the normalizer rejects is a parse error and never blocks the records after it, even after restart',async t=>{
   const logged=t.mock.method(console,'error',()=>{});
-  const root=await mkdtemp(path.join(tmpdir(),'office-poison-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
+  const root=await mkdtemp(path.join(tmpdir(),'office-normalize-fault-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined,collector:Collector|undefined;
+  t.diagnostic(JSON.stringify({root,syntheticNormalizerFault:true,preserved:true}));
   try{
     const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
     const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
-    const invalidTimeStart={type:'event_msg',timestamp:{toString:null},payload:{type:'item_started',item:{type:'CommandExecution',id:'x',parsed_cmd:[null]}}};
-    const invalidTimeResult={type:'event_msg',timestamp:{toString:null},payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',parsed_cmd:[null],exit_code:0}}};
-    // Argument/parsed-command null guards now preserve calls; keep rejection-continuity coverage on a non-coercible timestamp.
+    // The old fixture depended on the repaired non-string timestamp bug. Inject
+    // a projection failure at this test-owned literal operand instead, without
+    // sacrificing the collector's normalize-error/continuation/restart checks.
+    const poison=path.join(checkout,'synthetic-normalization-fault.ts'),relative=path.relative;
+    const fault=t.mock.method(path,'relative',(from:string,to:string)=>{if(to===poison)throw new TypeError('synthetic normalization detail fault');return relative(from,to);});
+    const rejectedStart={type:'event_msg',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'item_started',item:{type:'CommandExecution',id:'x',command:"Get-Content '"+poison+"'"}}};
+    const rejectedResult={type:'event_msg',timestamp:'2026-10-20T00:00:04.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',command:"Get-Content '"+poison+"'",exit_code:0}}};
     const probe:Session={id:'nest',projectId:'nest',checkout,version:'fixture',phase:'active',activity:'neutral',summary:'',lastEventAt:'2026-10-20T00:00:00.000Z',lastObservedAt:'2026-10-20T00:00:00.000Z',activeTools:{}};
-    for(const record of [invalidTimeStart,invalidTimeResult])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
+    for(const record of [rejectedStart,rejectedResult])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
     const file=path.join(dir,'rollout-nest.jsonl'),lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
-    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},invalidTimeStart,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
+    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},rejectedStart,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
     store=new Store(path.join(root,'state.sqlite'));
-    let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
-    await collector.poll();let snapshot=collector.snapshot();
+    const boot=()=>{collector=new Collector(config,store!,()=>{},home,path.join(root,'claude'),path.join(root,'inbox'));collector.workCatalog=async()=>({sessions:[],state:{status:'watching',sessions:0}});};boot();
+    await collector!.poll();let snapshot=collector!.snapshot();
     assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);
     assert.equal(snapshot.sessions[0].phase,'returned');assert.deepEqual(store.after(0).map(e=>e.kind),['turn.started','turn.returned']);
-    await appendFile(file,lines([invalidTimeResult,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
-    await collector.poll();snapshot=collector.snapshot();
+    await appendFile(file,lines([rejectedResult,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
+    await collector!.poll();snapshot=collector!.snapshot();
     assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.sessions[0].phase,'active');const seq=snapshot.lastSeq;
-    // Replaying the same window after a restart skips them again instead of parking on them.
-    collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();snapshot=collector.snapshot();
+    await collector!.stop();boot();await collector!.poll();snapshot=collector!.snapshot();
     assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.lastSeq,seq);assert.equal(snapshot.sessions[0].phase,'active');
     assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry').length,0);
-  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+    assert.equal(fault.mock.calls.filter(c=>c.arguments[1]===poison).length,6,'two direct probes, two first deliveries and two restart skips');
+    await writeFile(path.join(root,'passed.json'),JSON.stringify({syntheticNormalizerFault:true,parseErrors:2,normalizerFaults:6,recordRetries:0,seq,events:store.after(0)},null,2),{flag:'wx'});
+  }catch(error){await writeFile(path.join(root,'failure.json'),JSON.stringify({error:String(error)},null,2),{flag:'wx'});throw error;}
+  finally{const errors:string[]=[];await collector?.stop().catch(e=>errors.push(String(e)));try{store?.close();}catch(e){errors.push(String(e));}await writeFile(path.join(root,'cleanup.json'),JSON.stringify({errors,preserved:true,noServersOrWorkers:true},null,2),{flag:'wx'});assert.deepEqual(errors,[]);}
 });
+
 test('Claude records whose normalizing or reducing throws are skipped as parse errors rather than retried',async t=>{
   const logged=t.mock.method(console,'error',()=>{});
   const root=await mkdtemp(path.join(tmpdir(),'office-poison-claude-')),claude=path.join(root,'claude'),checkout=path.join(root,'office');let store:Store|undefined;
