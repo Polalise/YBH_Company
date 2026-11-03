@@ -50,6 +50,8 @@ export function commandText(item:Json):string {
 }
 export function normalize(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation|undefined {
   if(!record||typeof record!=='object')return;const r=record as Json,p=r.payload as Json;if(!p)return;
+  // Usage and quota metadata require an explicit provider clock, never coercion.
+  if(r.type==='event_msg'&&(p.type==='token_count'||p.type==='error')&&typeof r.timestamp!=='string')return;
   const observedAt=new Date().toISOString();const rawTime=Date.parse(r.timestamp);const occurredAt=Number.isFinite(rawTime)?new Date(rawTime).toISOString():observedAt;
   const base={key:context.key,sessionId:context.session.id,projectId:context.session.projectId,occurredAt,observedAt,turnId:typeof p.turn_id==='string'?p.turn_id:undefined,evidence:{source:'rollout' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
   if(r.type==='event_msg'){

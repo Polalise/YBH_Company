@@ -372,3 +372,5 @@ U009/U004 JSONL metadata I/O denial, fixed health diagnostics and owned Windows 
 U020 Codex folder-routing timestamp type boundary for turn_context and thread_settings_applied: [progress/evidence contract](docs/design/THOUGHT_PROGRESS.md), tests/codex-routing-time-types.test.ts. Existing event-time fallback and DB data are unchanged.
 
 U009/U010 Hook stdin·큐의 손상 UTF-8 거절과 정상 문자·I/O 재시도 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 UTF-8 절과 `tests/hook-utf8-integrity.test.ts`에서 확인한다. 합성 표본이며 실제 runtime·장애·전체 수용을 대신하지 않는다.
+
+U024/U009 Codex 사용량·한도 메타데이터의 문자열 시각 근거와 이전 표본 보존·일반 사건 fallback 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 문자열 시각 절과 `tests/usage-time-types.test.ts`에서 확인한다.
