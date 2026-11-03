@@ -57,6 +57,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
   assertBoardIdentities(board);
   const previousBytes=Buffer.byteLength(JSON.stringify(board));
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
+  if((request.type==='task.save'||request.type==='collaboration.save')&&data.id!==undefined&&typeof data.id!=='string')throw new BoardError('저장 대상 식별자를 확인해 주세요.');
   const at=new Date().toISOString();
   if(request.type==='task.save'){
     const previous=data.id?board.tasks.find(t=>t.id===data.id):undefined;if(data.id&&!previous)throw new BoardError('작업을 찾을 수 없습니다.',404);
