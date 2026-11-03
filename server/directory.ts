@@ -48,6 +48,7 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   }else if(request.type==='note.save'){
    const previous=data.id?directory.notes.find(n=>n.id===id(data.id)):undefined;if(data.id&&!previous)throw new BoardError('노트를 찾을 수 없습니다.',404);
    const projectId=project(data.projectId);if(previous&&previous.projectId!==projectId)throw new BoardError('노트 프로젝트를 바꾸려면 새 노트를 만들어 주세요.');
+   if(data.employeeId!==undefined&&typeof data.employeeId!=='string')throw new BoardError('관련 직원 식별자를 확인해 주세요.');
    const employeeId=data.employeeId?employee(data.employeeId).id:undefined;
    const note={id:previous?.id||randomUUID(),projectId,employeeId,title:text(data.title,120),text:text(data.text,4000),provenance:text(data.provenance,300),source:'manual' as const,updatedAt:at};directory.notes=[...directory.notes.filter(n=>n.id!==note.id),note];
   }else if(request.type==='note.delete'){
