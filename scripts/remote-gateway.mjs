@@ -1,3 +1,4 @@
+import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 // Loopback-only, read-only bandwidth adapter. Authentication remains at ngrok.
 import http from 'node:http';
@@ -6,6 +7,11 @@ import {createBrotliCompress,createGzip,brotliCompressSync,gzipSync,constants} f
 import {pathToFileURL} from 'node:url';
 
 const limit=16*1024*1024;
+// Decode snapshot JSON only after byte validation; replacement characters must not invent IDs.
+function parseSnapshot(body){
+  if(!isUtf8(body))throw Error('Unsupported snapshot encoding');
+  return snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
+}
 export function encodingFor(header=''){
   const offered=new Map(header.split(',').map(part=>{const [name,...params]=part.trim().split(';');const q=params.find(p=>p.trim().startsWith('q='));return [name,q?Number(q.trim().slice(2)):1];}));
   return offered.get('br')>0?'br':offered.get('gzip')>0?'gzip':undefined;
@@ -44,7 +50,7 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
           try{
             const {reply,body}=await load('/api/snapshot');
             if(!reply.ok)throw Error('Upstream unavailable');
-            const snapshot=snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
+            const snapshot=parseSnapshot(body);
             if(!Array.isArray(snapshot.sessions)||!Number.isSafeInteger(snapshot.lastSeq))throw Error('Unsupported snapshot');
             if(closed)return;
             if(!res.headersSent){onStream(encoding??'identity');res.writeHead(200,{...headers,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no',...(encoding?{'Content-Encoding':encoding}:{})});
@@ -62,7 +68,7 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
       if(url.pathname==='/api/snapshot'){
         // Never forward an upstream snapshot error body (it can contain raw diagnostic data).
         if(!reply.ok)throw Error('Upstream unavailable');
-        body=Buffer.from(JSON.stringify(snapshotObservationBoundary(JSON.parse(body.toString('utf8')))));
+        body=Buffer.from(JSON.stringify(parseSnapshot(body)));
       }
       const type=reply.headers.get('content-type')??'application/octet-stream';
       const api=url.pathname.startsWith('/api/');

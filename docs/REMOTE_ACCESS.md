@@ -58,3 +58,16 @@ Store 실행 별칭은 짧게 실행되는 런처 PID를 반환할 수 있으므
 
 
 자동 검토 회의와 소유 실행의 로컬 원문·응답은 원격 관찰 범위에서 제외한다. 중계기는 `/api/meetings`와 `/api/execution`을 GET/HEAD에도 403으로 차단하며 upstream에 전달하지 않는다. [회의 계약](design/REVIEW_MEETINGS.md)을 참고한다.
+
+
+## U009/U010 snapshot UTF-8 바이트 경계
+
+중계기는 /api/snapshot JSON(GET/HEAD)과 /api/events의 upstream snapshot을 JSON.parse/관찰 경계 전에 isUtf8로 검사한다. 손상 바이트를 Buffer.toString으로 치환해 세션 ID나 상태/순번을 새 정상 근거로 채택하지 않는다. 유효 UTF-8의 실제 U+FFFD 문자, 한글·emoji와 HTTP write 경계에서 나뉜 다중 바이트는 그대로 허용한다. 이는 ID/내용/순번의 진위를 인증하는 규칙이 아니라 primitive 바이트 경계다.
+
+실패는 기존 정제 오류 경로를 따른다. JSON·아직 시작하지 않은 SSE는 no-store503, 이미 시작된 SSE는 연결 종료로 끊김을 알리며 손상 snapshot을 새 frame으로 발행하지 않는다. 정상 upstream을 돌려놓고 같은 중계기 주소에 명시적으로 재접속하면 새 전체 snapshot을 받는다. 실제 EventSource 자동 재접속·장치/망 장애 수용과 구분한다. snapshot에만 적용하며 일반 binary 자산, 기존16MiB 크기 한도·Host/메서드/로컬 전용 경로·압축 협상·인증/보안 설정·DTO/DB는 변경하지 않는다. 다른 JSON 경로의 전체 스키마/바이트 검증을 추가한 것은 아니다.
+
+scripts/remote-gateway.test.mjs는 기존10건에 identity/gzip/Brotli × JSON/SSE6건을 더한다. upstream은 identity 요청의 합성 snapshot 바이트를 HTTP write 둘로 나누어 보낸다. downstream 세 인코딩을 확인하며 JSON은 손상7종의 GET/HEAD 거절, 유효 U+FFFD/한글/emoji와 기존 binary7바이트의 통과를 검사한다. SSE는 정상1 frame 뒤 손상 순번2가 발행되지 않고 닫히는지, cold503·정제 canary·같은 중계기 명시 재접속 뒤 정상3 frame을 확인한다. 순번과 상태는 시험용 값이며 실제 사용자 활동을 뜻하지 않는다.
+
+초기 fixture는 손상 ID의 target 접두를 빠뜨려 전제 검사6건이 서버 시작·원본 파일 작성 전에 실패했다. 여섯 빈 Temp 경로와 로그를 보존하고 fixture를 고쳤으며 없는 원본/cleanup을 새로 만들지 않는다. 수정 전 제품의 다음 실행은 기존10통과·새6실패로 JSON200 채택과 warm SSE 손상 발행 지속을 재현했다. source 원본10종·실패/성공·frame/응답·cleanup을 고유 경로에 보존한다. 수정 후 표적16건은 모두 통과했다. 위241건·기존 운영/속도 기록은 과거 시점이며 이 표본이나 최종 로컬 전체 검증 결과와 합쳐 최신 전체 수용으로 세지 않는다.
+
+서버는 각 시험이 만든127.0.0.1 OS할당 임시 포트의 upstream/중계기뿐이며 정상 종료·listening=false·client 종료를 기록한다. 실제 ngrok/인증/Google 로그인·TLS/실제 망 또는 저장장치 손상·설치 공급자/runtime·브라우저/실기기/IME/NVDA·부하/장시간·U009/U010/#167 전체 수용은 미완료다. 설치·운영 반영·외부 모델 호출·권한 변경은 없고 검토는 동일 에이전트의 별도 소스/시험 검토이며 CI/외부 독립 승인과 구분한다.
