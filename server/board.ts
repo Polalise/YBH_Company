@@ -67,6 +67,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     if(ownerSessionId&&!sessions.some(s=>s.id===ownerSessionId&&s.projectId===projectId)&&ownerSessionId!==previous?.ownerSessionId)throw new BoardError('같은 프로젝트에서 관측된 세션을 선택해 주세요.');
     const id=previous?.id||randomUUID();
     for(const target of [...dependsOn,...(parentTaskId?[parentTaskId]:[])])if(target===id||!board.tasks.some(t=>t.id===target&&t.projectId===projectId))throw new BoardError('같은 프로젝트의 다른 작업만 연결할 수 있습니다.');
+    if(data.artifact!==undefined&&(!data.artifact||typeof data.artifact!=='object'||Array.isArray(data.artifact)))throw new BoardError('산출물 입력 형식을 확인해 주세요.');
     const artifact=data.artifact?{id:required(data.artifact.id),name:text(data.artifact.name),version:required(data.artifact.version)}:undefined;
     let pullRequestUrl=previous?.pullRequestUrl;
     if(data.pullRequestUrl!==undefined){try{pullRequestUrl=data.pullRequestUrl===''?undefined:parsePullRequest(data.pullRequestUrl).url;}catch(e){throw new BoardError((e as Error).message);}}
