@@ -1,3 +1,4 @@
+import {sessionContextFromClaudeRecord,type SessionContext} from '../shared/session-context.mjs';
 import { open,readdir } from 'node:fs/promises';
 import { join,basename } from 'node:path';
 import type { Activity,Observation,Session } from '../shared/contracts.ts';
@@ -9,9 +10,9 @@ import { readJsonlWindow } from './tailer.ts';
 type Json=Record<string,any>;
 // Only an explicit string is transcript time evidence; Date.parse otherwise coerces arrays/numbers.
 const transcriptTime=(value:unknown):number=>typeof value==='string'?Date.parse(value):NaN;
-export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number};
+export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number;sessionContext?:SessionContext};
 
-// Transcripts are private, version-dependent files. Keep only routing metadata.
+// Transcripts are private and version-dependent. Keep routing and bounded explicit context only.
 export class ClaudeSource {
   private cache=new Map<string,{signature:string;candidate:Candidate|undefined}>();
   constructor(private home:string,private maxBytes:number){}
@@ -43,19 +44,19 @@ export class ClaudeSource {
     const f=await open(file,'r');try{
       const s=await f.stat(),signature=`${s.dev}:${s.ino}:${s.birthtimeMs}:${s.size}:${s.mtimeMs}`;
       const cached=this.cache.get(file);if(cached?.signature===signature)return cached.candidate;
-      let meta:Json|undefined,cwdAt=0,startAt=Infinity;
+      let meta:Json|undefined,cwdAt=0,startAt=Infinity,contextId:string|undefined,contextAmbiguous=false,sessionContext:SessionContext|undefined;
       const scan=async(offset:number,length:number)=>{const {text}=await readJsonlWindow(f,offset,length);
         for(const line of text.split('\n')){try{
           const row=JSON.parse(line),at=transcriptTime(row.timestamp);
           if(typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
-          startAt=Math.min(startAt,at);
+          startAt=Math.min(startAt,at);if(contextId===undefined)contextId=row.sessionId;else if(contextId!==row.sessionId)contextAmbiguous=true;sessionContext=sessionContextFromClaudeRecord(sessionContext,row);
           if(!meta||at>=cwdAt){meta={id:parent?`claude:${parent}:${basename(file,'.jsonl')}`:`claude:${row.sessionId}`,cwd:row.cwd,cli_version:typeof row.version==='string'?row.version:'unknown',timestamp:row.timestamp,provider:'claude',parent_thread_id:parent?`claude:${parent}`:undefined};cwdAt=at;}
         }catch{/* Partial and non-message records contain no routing metadata. */}}
       };
       await scan(0,Math.min(s.size,2*1024*1024));
       if(s.size>2*1024*1024)await scan(Math.max(0,s.size-this.maxBytes),Math.min(s.size,this.maxBytes));
       if(meta)meta.timestamp=new Date(startAt).toISOString();
-      const candidate=meta?{file,meta,mtime:s.mtimeMs,cwdAt}:undefined;this.cache.set(file,{signature,candidate});return candidate;
+      const candidate=meta?{file,meta,mtime:s.mtimeMs,cwdAt,sessionContext:contextAmbiguous?undefined:sessionContext}:undefined;this.cache.set(file,{signature,candidate});return candidate;
     }finally{await f.close();}
   }
 }

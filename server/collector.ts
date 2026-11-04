@@ -1,4 +1,4 @@
-import {sessionContextFromRecord} from '../shared/session-context.mjs';
+import {sessionContextFromRecord,publicSessionContext} from '../shared/session-context.mjs';
 import type {SessionContext} from '../shared/session-context.mjs';
 import {observerHealth} from '../shared/observer-health.mjs';
 import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
@@ -122,7 +122,7 @@ export class Collector {
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>(),sourceCounts=new Map<string,number>();
     for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
       if(ambiguousProviders.has(group[0].meta.id))continue;
-      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const provider=candidateProvider(c);const quota=`${project?.id}:${provider}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);const sessionContext=provider==='codex'&&group.length===1?c.sessionContext:undefined;
+      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const provider=candidateProvider(c);const quota=`${project?.id}:${provider}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);const sessionContext=group.length===1?publicSessionContext(c.sessionContext,provider):undefined;
       const timeHint=canonicalTime(c.meta.timestamp)||new Date(c.mtime).toISOString(),saved=this.sessions.get(id);
       if(saved){const knownTime=canonicalTime(saved.lastEventAt);if(!knownTime||knownTime!==saved.lastEventAt){
         const repaired:Session=knownTime?{...saved,lastEventAt:knownTime}:{...saved,lastEventAt:timeHint,phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,summary:'기록 시각 재확인 · 현재 실행 여부 미확인'};
