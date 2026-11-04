@@ -41,3 +41,14 @@ Tab/Enter/Space와 터치를 그대로 사용한다. 기존 N/P는 주의 사건
 
 현재 결과 수는 입력의 aria-describedby와 연결된 일반 텍스트이며 live/status 알림은 추가하지 않는다. 실제 IME/NVDA·실기기·전역 호출·프로젝트/세션 결과 팔레트·전체 U017 및 #167 수용은 미완료다. src/navigation-action-search.ts·tests/navigation-action-search.test.ts 및 scripts/verify-navigation-action-search.js의 고정 동작 판별·SSR·격리 PC/모바일 검증과 구분한다.
 동작 검색 재현은 기존 scripts/tool-request-summary-probe.ts의 새 합성 DB·격리 빌드/증거 폴더·임의 loopback 서버를 사용하며 전용 Playwright CLI 세션에서 scripts/verify-navigation-action-search.js를 실행한다. TEMP/TMP와 프로필을 분리하고 browser-ready.json 소유 토큰의 POST /__stop으로 정상 종료해 합성 근거를 보존한다.
+
+## U017 현재 목록 세션 빠른 찾기
+
+고정 동작 검색과 별도인 native disclosure/검색은 현재 프로젝트·사무실 검색·목록 공급자 조건에 포함되어 이미 받은 세션만 찾는다. 모바일 카드의 첫8개 등 화면 렌더 분량 밖도 같은 받은 목록 조건 안이면 후보가 될 수 있다. source/listed 각5000개, 검색80 UTF-16자, 결과10개의 상한과 전체/확인 후보/미확인 제외/검색 일치/표시/생략 수를 구분한다. 이름 앞100자·명시 ID·공급자·프로젝트 ID에 NFC/대소문자와 literal AND를 적용하며 경로·요약·도구/이력 본문은 검색하거나 표시하지 않는다. 전체 세션/이력 검색이나 접근 범위 확대가 아니다.
+
+전체 받은 source에서 ID가 유일하고 현재 listed와 공급자/프로젝트/표시 이름이 대응해야 한다. 중복 ID·현재 목록 밖·지원 공급자 미확인·손상 참조/이름은 선택 후보에서 제외한다. 현재 workspace/project/officeQuery/listProvider 범위를 target에 보관하고 클릭 때 최신 자료·범위·연결·IME·활성 표면을 검사한다. 같은 제목도 순번/공급자/프로젝트/ID와 펼칠 수 있는 전체 식별자로 확인한다. Work 선택은 목록 메타데이터 상세이며 실제 실행 상태 인증이 아니다.
+
+입력·Enter·일치 하나로 선택하지 않는다. 명시 native 버튼은 유효한 해당 세션 선택·PC 상세 열기 또는 모바일 직원 탭 열기를 적용하고 기존 주의 사건의 로컬 초점 고정만 해제한다. 주의 사건 확인/보관·사무실 필터·작업/인계 초안·DB·관측 상태·실행/권한은 바꾸지 않는다. 그 뒤 최대2프레임 동안 같은 scope/ID/provider/project/name·선택·연결/활성 표면·가시 native 상세와 문서 초점을 재확인한다. 바뀐 자료·대상 교체/중복·사용자 입력/다른 초점·IME·resize/blur/visibility 변경은 이후 초점만 취소한다. 선택은 자동 복원하지 않고 다른 후보로 fallback하지 않는다. 새 전역 이벤트 종류·타이머·API/DB/DTO·조회/저장·외부 호출은 없다.
+
+각 표면의 화면 메모리 검색이며 저장/동기화하지 않는다. 실제 IME/NVDA·실기기·전역 팔레트·전체 U017 및 #167 수용은 미완료다. src/session-quick-find.ts → SessionQuickFind.tsx·quick-session-focus.ts → tests/session-quick-find.test.ts·quick-session-focus.test.ts와 격리 브라우저 검증 순서로 확인한다.
+빠른 찾기 재현은 scripts/session-quick-find-probe.ts의 새 증거 폴더·격리 빌드 폴더·새 합성 DB·임의 loopback 포트와 scripts/verify-session-quick-find.js의 전용 Playwright CLI 세션을 사용한다. TEMP/TMP·프로필을 분리하고 browser-ready.json 소유 토큰의 POST /__stop으로 정상 종료해 근거를 보존한다. 합성 composition/EventSource 오류는 실제 IME/통신망 장애 수용과 구분한다.
