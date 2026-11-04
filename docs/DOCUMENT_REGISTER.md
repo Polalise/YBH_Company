@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **888개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **892개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 187 |
-| .md | 103 |
+| .json | 190 |
+| .md | 104 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 888 |
+| 전체 | 892 |
 
 ## 전체 파일 목록
 
@@ -72,7 +72,7 @@ node scripts/docs-register.mjs --check
 | [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](<AI직원_로컬LLM_Codex_분담설계_조사.md>) | 연구·제안 | 로컬 직원 상태·기억과 Codex 실행·자원 분담 | 모델 설치·성능 측정·유료 실행 완료 기록이 아님 | [docs/README.md](<README.md>) |
 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) | 연구·제안 | 성격·감정·관계·기억·성장·저장·평가 설계 | 연구 확인·설계 제안·가상 예시를 본문 표기로 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_회사_조직_인물_설정집_v1.0.pdf](<AI직원_회사_조직_인물_설정집_v1.0.pdf>) | 제안 | AI 직원 회사·조직·가상 인물·관계·생활 설정집 v1.0 | 가상 설정 예시. 실제 구현·모델 성능·실행 권한의 근거가 아님 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) |
-| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar·과거 자료 반입·캡처/아이콘 staging | 합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료 | [docs/README.md](<README.md>) |
+| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar·자료 반입·실행 보고서·캡처/아이콘 staging | 합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료 | [docs/README.md](<README.md>) |
 | [docs/CURRENT_CONTRACT.md](<CURRENT_CONTRACT.md>) | 현재 기준 | 제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응 | main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분 | [docs/README.md](<README.md>) |
 | [docs/DOCS_AUDIT_EVIDENCE.json](<DOCS_AUDIT_EVIDENCE.json>) | 검증 이력 | 기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷 | 자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) |
 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) | 검증 이력·제안 | 기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획 | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/README.md](<README.md>) |
@@ -84,6 +84,7 @@ node scripts/docs-register.mjs --check
 | [docs/IMPROVEMENT_CHECKLIST.md](<IMPROVEMENT_CHECKLIST.md>) | 제안·관리 안내 | 통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록 | 체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음 | [docs/README.md](<README.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.json](<INTEGRATED_IMPLEMENTATION_REGISTER.json>) | 연구·검증 이력 | 138개 항목의 원문 절/행·코드 출발점·절별 대응·평가 지표 | 절 단위 연결은 자연어 의미의 자동 완전성·현재 기능 실행 검증과 구분 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) | 연구·제안 | 통합 연구서 구현·기반·정책·검증·실험138개 항목과 코드 출발점 | 독립 신규 기능 수·외부 자료 재검증·장기 설계 구현 완료와 구분 | [docs/README.md](<README.md>) |
+| [docs/P0_REGRESSION_SCOPE.md](<P0_REGRESSION_SCOPE.md>) | 현재 기준·검증 안내 | 기준 검사와 선택 U009 불변·종료·삭제/취소 복구 fixture의 기록 경계 | U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지 | [docs/README.md](<README.md>) |
 | [docs/READING_CURRENT_AND_HISTORY.md](<READING_CURRENT_AND_HISTORY.md>) | 관리 안내 | A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분 | 원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
@@ -1229,4 +1230,7 @@ node scripts/docs-register.mjs --check
 | [docs/provenance/root-design-source-import-audit.json](<provenance/root-design-source-import-audit.json>) | 검증 이력 | root manifest의 253참조·선언 해시·누락 감사 | 58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-legacy.json](<provenance/root-design-source-legacy.json>) | 검증 이력 | root design-source 58레코드의 원본·프롬프트·참조 120파일 해시 | sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/runtime-v1-legacy.json](<provenance/runtime-v1-legacy.json>) | 검증 이력 | runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입 | sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/source-inventory-main-sync.json](<provenance/source-inventory-main-sync.json>) | 관리 안내·검증 이력 | main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록 | 원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/source-inventory-provenance-sync.json](<provenance/source-inventory-provenance-sync.json>) | 관리 안내·검증 이력 | 최신 main의 6 sidecar를 반영한 5 manifest 명시 참조 목록 | present466 포함·89 미확인 유지. 전체 저장소·원본·권리·실행 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/source-inventory.json](<provenance/source-inventory.json>) | 관리 안내·검증 이력 | design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계 | 전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수 | [docs/README.md](<README.md>) |
 | [docs/provenance/unresolved-reference-audit.json](<provenance/unresolved-reference-audit.json>) | 검증 이력 | 미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시 | 88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지 | [docs/README.md](<README.md>) |

@@ -36,6 +36,26 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 검사기 테스트: `node --test scripts/artifact-provenance.test.mjs`. 합성 execution-record는 형식 검사 테스트이며 실제 도구 실행 결과가 아니다.
 
+## P0 실행 보고서의 첫 자동 연결
+
+[실행 보고서 연결기](../scripts/run-provenance.mjs)는 닫힌 output/p0/baseline-<runId>.json에 같은 이름의 .provenance.json을 생성한다. invocation 배열·Node/platform/arch·HEAD와 sourceBefore/After·단계 결과는 해시로 고정된 원본 보고서에 남는다. 현재 checkout의 코드 파일을 과거 입력인 것처럼 추가하지 않으므로 이후 브랜치 전환으로 과거 보고서의 파일 해시가 바뀌지 않는다. Git SHA/소스 해시 추적이며 모든 입력 파일의 별도 원본 아카이브가 완성됐다는 뜻은 아니다.
+
+실행기는 report handle과 배타 잠금 정리 뒤 companion을 만든다. report에는 companion의 상대 이름만 두고, companion만 report의 SHA-256을 참조하므로 자기 해시를 갱신하는 순환을 만들지 않는다. report의 passed는 모든 기록된 단계 성공·생략 없음·sourceStable과 일치해야 한다. 중단/실패는 failed로 남기며 running·불일치·환경 누락은 거부한다. 정리 실패 후 성공 보고서를 인증하지 않는다. companion 생성 실패는 비정상 종료이며, baselineStatus 단독으로 출처 연결 완료를 판단하지 않는다.
+
+같은 닫힌 보고서의 재확인은 기존 recordId/runId와 바이트를 그대로 재사용한다. 변경된 보고서나 손상/다른 내용의 companion은 거부하고 덮어쓰지 않는다. 새 --run은 별도 runId·보고서·companion이다. 생성된 명령 문자열은 기록일 뿐 실행하지 않는다. 권리는 unknown이며 이 자동 연결도 file-integrity-only다. 보고서에는 로컬 경로가 있을 수 있어 외부 반출은 별도 검토하며 자동 업로드하지 않는다.
+
+이 연결은 U008의 검증 실행기 한 경로에 대한 첫 적용이다. 기존 캡처·모델 생성·내보내기 전체의 버전/원본 추적과 권리 조사는 여전히 미완료다. 테스트: node --test scripts/run-provenance.test.mjs. 실패/중단 보고서 사례는 합성 fixture이며 실제 OS 강제 종료 수용 시험과 구분한다.
+
+## 한정된 자료 목록과 mobile-v1 추가 반입
+
+[목록 검사기](../scripts/provenance-inventory.mjs)는 design-source manifest 5개의 명시적 파일 참조만 읽는다. 전체 디렉터리 검색, catalog 내부 확장, 과거 output 캡처 이관은 포함하지 않는다. [목록 스냅샷](provenance/source-inventory.json)은 present 466건과 unresolved-reference 89건을 기록하며 숫자는 중복을 포함한 참조 건수다. 확인 가능한 경로의 누락·선언 해시 불일치는 없었다. 이전 mobile-v1 반입 직후 snapshot에서 유효 sidecar에 포함되지 않은 present 참조는 376건이며 고유 파일 수가 아니다. runtime-v1을 포함한 현재 값은 별도 main-sync snapshot과 아래 통합 절을 따른다.
+
+명령: node scripts/provenance-inventory.mjs --check. 종료 0은 선택 범위의 확인 가능한 경로·선언 해시와 존재하는 sidecar 검사가 통과했다는 뜻이다. absent sidecar·미이관·unresolved-reference는 완료로 간주하지 않는다. 기존 sourceFile/native의 외부 파일명이나 루트 proof 경로는 허용 경로로 추정하지 않으며 미확인으로 남긴다. 목록에는 현재 SHA-256이 있으나 과거 생성 출처·권리·실행 인증은 없다. 원본에 없는 필드는 보충하지 않는다.
+
+[mobile-v1 반입 기록](provenance/mobile-v1-legacy.json)은 기존 manifest·원본 23개·프롬프트 23개·참조 2개·catalog 1개, 총 50개 일반 파일을 묶는다. 선언된 원본 해시를 대조했고 원본·기존 floor-v4 sidecar는 변경하지 않았다. manifest의 proof 항목은 저장소 루트 HTML이므로 v1 허용 경로 밖이며 이번 묶음에 포함하지 않았다. catalog의 내부 파일과 runtimeIntegrated 표기는 재검증하지 않았다. execution: null, rights: unknown, assurance: file-integrity-only를 유지한다. 기존 생성 도구 표기를 새 실행 근거로 취급하지 않는다.
+
+importLegacyGroup은 누락·잘못된 경로·해시 불일치가 있으면 반입하지 않고 새 목적지만 배타적으로 쓴다. 해결되지 않은 외부 원본 식별자는 반환 목록으로 남긴다. 동시에 다른 작성자가 자료를 교체하는 환경의 보안 경계는 아니며 단일 소유 워크트리에서 사용한다. node --test scripts/provenance-inventory.test.mjs의 합성 fixture는 실제 생성·캡처를 실행한 근거가 아니다. U008 전체 이관·자동 기록·권리 조사는 여전히 미완료다.
+
 ## 실행별 캡처 staging API의 첫 구현
 
 [캡처 staging API](../scripts/capture-staging.mjs)의 captureToStaging(root, metadata, producer, {runId, signal})는 승인된 워크트리의 output/capture-staging/run-UUID에만 새 실행을 할당한다. 같은 UUID는 배타적 mkdir로 거부하며, 기존 output/playwright/contact-surfaces와 원본·공개 에셋을 이동·교체·삭제하지 않는다. 이 API는 브라우저·명령·모델·업로드를 스스로 실행하지 않는다. 신뢰한 producer가 writeOutput(상대 이름, Buffer/Uint8Array)로 출력하고 true를 반환해야 완료 후보가 된다.
@@ -98,7 +118,14 @@ GET /__probe/capture-identity는 surface:office-built-ui, scenarioProtocol:conta
 
 동일 참조가 두 artifact에 반복되므로 파일 경로별로 중복 제거해 7개를 기록한다. 이 묶음은 기존 floor-v4 반입 및 미병합 #167의 mobile-v1 반입과 겹치는 파일이 없음을 확인했다. 참조된 rabbit 원본의 전체 상위 계보나 다른 manifest를 확장 조사하지 않았다. 기존 파일 경계·배타적 쓰기·해시/변조 검증은 공통 artifact-provenance 검사와 합성 회귀를 사용한다. 원본을 바꾸면 검사는 실패해야 하며 기존 sidecar를 자동 재생성해서 통과시키지 않는다.
 
-전체 자료 이관·sourceFile 원본 두 개의 위치/과거 실행·권리·시각/실제 런타임 수용은 미완료다. #167에 보존된 과거 inventory snapshot은 이 후속 sidecar를 반영하지 않으므로 해당 inventory를 다음에 갱신할 때 knownSidecars와 목록을 함께 재검토해야 한다. 이 반입은 #167의 통합 수용 gate를 충족시키거나 이슈 전체를 닫는 근거가 아니다.
+전체 자료 이관·sourceFile 원본 두 개의 위치/과거 실행·권리·시각/실제 런타임 수용은 미완료다. runtime-v1 반입 당시 #167에 보존된 과거 inventory snapshot은 이 후속 sidecar를 반영하지 않았다. 이번 main 합성에서는 이전 snapshot을 보존하고 knownSidecars 3개와 별도 main-sync snapshot으로 갱신했다. 이 반입은 #167의 통합 수용 gate를 충족시키거나 이슈 전체를 닫는 근거가 아니다.
+
+
+## 최신 main 합성의 목록과 순차 검증
+
+main `5aea1da36eb570a51cb962f33da3da1c0bf9cf97`과 기존 #167 `9516dffc09c712789debf26eca12acfc3a693461`을 합친 후보는 위 실행 보고서·mobile-v1 반입과 main의 캡처/아이콘/runtime-v1 계약을 모두 유지한다. [이전 목록](provenance/source-inventory.json)의 원본을 덮어쓰지 않고 [main-sync 목록](provenance/source-inventory-main-sync.json)을 별도로 기록했다. 선택 manifest 5개·명시 참조 555건 중 present 466건, unresolved-reference 89건이며 floor/mobile/runtime sidecar 3개가 모두 유효하다. 미포함 present 참조는 318건이다. 376→318의 차이는 새 runtime sidecar가 공유 참조까지 인식된 참조 건수이며, 고유 원본 58개를 새로 이관했다는 뜻이 아니다.
+
+통합 실행기는 세 legacy sidecar 무결성과 캡처·contact·아이콘 MJS 회귀를 순차 단계에 포함한다. 이 변경은 baseline 계획의 누락을 보완하며 실제 브라우저 실행·golden 승인·장시간·전체 U008/U009 수용을 추가로 수행한 것이 아니다. 관련 gate와 unknown 권리/과거 실행은 유지한다.
 
 ## full-v3 bounded legacy import
 
@@ -143,3 +170,9 @@ All 88 associated repository source copies still match their declared SHA256 val
 The proof basename resolves to existing root `mobile-proof.html`, a source entry referencing `src/mobile-proof/main.tsx`. It was read and hashed, not executed. Worktree SHA256 is `a27949127d828bc60b50b25e3fcffa690f9eac3de07935655be83911ff830122`; Git blob SHA256 is `d9f81d38e06c7f8ef9f48fe3bfa15269a1b300fc3591e96da69caa33567679d5`. Raw bytes differ by CRLF/LF and match only after that explicitly separate normalization. Neither hash proves the historical proof execution. The root HTML remains outside the provenance allowlist; no contract expansion or file copy was performed, and parser-level unresolved count remains 89.
 
 Recovering the 88 originals requires a concrete source location supplied or explicitly authorized by the user. Recording root HTML in a sidecar requires a separately designed contract decision; this audit does not change the allowlist. Rights and historical execution require independent evidence. Whole U008/U009/U011 acceptance and #167 Draft gates remain incomplete.
+
+## main a5631d4 integration snapshot
+
+The integration candidate merges main a5631d4 into prior PR #167 head 986a73a without replacing either history. Mobile legacy bytes are already identical on both sides; only one record is retained. Both the earlier run-report/inventory documentation and the later root/full/review/mobile/audit records are preserved. Prior sections describing 3 sidecars, 318 uncovered references or mobile-only pending records are historical snapshots. [The new snapshot](provenance/source-inventory-provenance-sync.json) recognizes all six valid legacy records: 555 explicit references across five manifests, 466 present covered occurrences and 89 still unresolved, zero uncovered present occurrences. Old snapshots and all originals remain unchanged.
+
+The baseline plan now checks all six legacy records, inventory and capture/export fixtures in 20 sequential stages (16 baseline-only). Zero bounded uncovered count does not establish whole-repository coverage, native identity, rights, historical execution or all automatic recording. The unresolved classification findings remain on hold. U009 remains not-evaluated and browser remains not-run; real storage failure, long-duration, physical devices and user-approved golden/full visual acceptance remain incomplete. This synchronization does not waive the Draft gate or decide a scope split.

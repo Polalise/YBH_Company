@@ -42,6 +42,3 @@ export async function captureContactSurfaces({root,base,fixtureId,invoke,sourceC
   return !!safe&&result.failed===false&&safe.errors.length===0&&safe.rooms.length>0&&errors.length===0&&complete;
  },{runId,signal});
 }
-
-
-

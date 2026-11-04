@@ -19,7 +19,7 @@ define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 �
 define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', 'main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('U011_VISUAL_REVIEW_2026-11-01.md', '검증 이력', '합성 데스크톱 12방 자동 검사와 직접 이미지 검토', '정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료');
-define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·과거 자료 반입·캡처/아이콘 staging', '합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료');
+define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·자료 반입·실행 보고서·캡처/아이콘 staging', '합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료');
 define('provenance/root-design-source-legacy.json', '검증 이력', 'root design-source 58레코드의 원본·프롬프트·참조 120파일 해시', 'sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님');
 define('provenance/root-design-source-import-audit.json', '검증 이력', 'root manifest의 253참조·선언 해시·누락 감사', '58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님');
 define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입', 'native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님');
@@ -27,12 +27,17 @@ define('provenance/full-v3-import-audit.json', '검증 이력', 'full-v3 39레�
 define('provenance/mobile-v1-legacy.json', '검증 이력', '기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입', '과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증');
 define('provenance/unresolved-reference-audit.json', '검증 이력', '미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시', '88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지');
 define('provenance/mobile-v1-import-audit.json', '검증 이력', '기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계', 'proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님');
+
 define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입', 'sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님');
 define('provenance/floor-v4-reviews-legacy.json', '검증 이력', '기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록', '과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님');
 define('provenance/floor-v4-reviews-import-audit.json', '검증 이력', '리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계', '89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
+define('provenance/source-inventory-provenance-sync.json', '관리 안내·검증 이력', '최신 main의 6 sidecar를 반영한 5 manifest 명시 참조 목록', 'present466 포함·89 미확인 유지. 전체 저장소·원본·권리·실행 인증 아님');
+define('provenance/source-inventory-main-sync.json', '관리 안내·검증 이력', 'main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록', '원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님');
+define('provenance/source-inventory.json', '관리 안내·검증 이력', 'design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계', '전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수');
 define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록', '모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
+define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', '기준 검사와 선택 U009 불변·종료·삭제/취소 복구 fixture의 기록 경계', 'U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지');
 define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
