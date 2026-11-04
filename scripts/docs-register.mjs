@@ -77,7 +77,7 @@ define('참조저장소_자료_출처목록.md', '연구·관리 안내', '외�
 
 const features = {
   ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR의 검사·리뷰·머지 관측',
-  HISTORY_HANDOFF: '과거 활동 조회·선택 근거 인계·받은 목록 메타데이터 검색', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
+  HISTORY_HANDOFF: '과거 활동 조회·인계·받은 목록 검색·관측 workspace 메모리 범위', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
   USAGE_EVIDENCE: '로컬 사용량·한도 근거와 미확인 범위', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',

@@ -146,3 +146,16 @@ PC·모바일 공통 History의 **조회 대기 취소**는 첫 조회와 다음
 조회 중·적용 조건 변경·오류에는 기존 locked 계약으로 검색을 비활성화하고 이벤트 가드로 표시 변경을 거부한다. 검색어/표시 개수는 컴포넌트 메모리이며 새로고침/다른 장치 영구 캐시나 동기화가 아니다. 새 API/DTO/DB·자동 조회/선택/저장/알림/실행은 없다. 입력의 설명은 일반 텍스트와 연결하며 typing live 알림은 추가하지 않는다. 실제 IME/NVDA·실기기·대량 장기 성능·영구 캐시·전체 U023 및 #167 gate는 미완료다.
 
 검증 경로는 src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts·history-kind-window.test.ts·history-record-window.test.ts → scripts/history-loaded-search-probe.ts·verify-history-loaded-search.js다. 새 격리 SQLite/빌드·임의 loopback 서버·전용 Playwright CLI/TEMP/TMP/프로필을 사용하고 browser-ready.json 소유 token의 POST /__stop으로 종료해 최초 로그·DB·근거를 보존한다.
+
+
+## U009/U023 수락한 workspace 범위와 이력 메모리 분리
+
+App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전에 기존 workspaceRoot를 이력 컨트롤러에 전달한다. 범위는 최대4096자의 비어 있지 않은 앞뒤 공백/Cc/Cf 없는 문자열을 그대로 비교하는 opaque 값이다. 경로 canonicalization·프로젝트 이름/ID·사건 anchor/seq로 같은 host/DB를 추정하지 않는다. 누락/손상 범위는 unknown이며 조회를 시작하지 않는다. 기존 standalone 훅은 명시 범위 전달이 없는 컴포넌트 로컬 legacy 모드이고 runtime은 requireWorkspaceScope=true다.
+
+범위가 달라질 때 세대를 증가시키고 pending AbortController·요청 세대·검토 token을 즉시 무효화한다. 성공한 page와 scope/세대 receipt는 하나의 cache tuple에 묶는다. 추가 페이지·선택·초안 생성·고정 검토·복사/다운로드는 현재 live receipt와 실제 적용 입력을 다시 검사한다. 응답 적용/오류 표시도 요청 세대와 범위 receipt를 확인하고 이전 finally가 새 요청 busy를 해제하지 않는다. 같은 snapshot 범위 반복은 세대를 바꾸지 않는다. A→B→A 또는 known→unknown→known도 이전 receipt를 다시 유효하게 만들지 않으며 새 명시 조회가 필요하다.
+
+이전 결과·선택·수동 메모는 삭제하지 않고 읽기 보관한다. 화면은 보류를 표시하고 기존 검토는 종료하며 내보내기 미리보기/제어·추가 페이지·로컬 표시/선택 변경을 잠근다. 수동 메모 입력은 보존하며 자동 전송/내보내기는 없다. 이전 적용 입력 복원은 form만 복원하고 자료 범위를 재연결하지 않는다. 현재 알려진 범위의 새 조회는 기존 edited draft 확인을 거쳐 성공한 경우에만 기존 page/선택/초안을 교체한다. 확인 취소·조회 실패·늦은 이전 응답은 기존 자료를 유지한다. 같은 범위의 정상 다음 페이지는 기존 선택/초안과 함께 확장하고 검토 무효화는 유지한다. 이미 시작한 native clipboard/download 작업을 취소한다고 주장하지 않으며 늦은 clipboard 완료 피드백만 다른 범위에 표시하지 않는다.
+
+새 API/DTO/DB·영구 캐시·원본/캐시 삭제·물리 소거·host 인증은 없다. snapshot에서 관측하기 전의 실제 backend 변경이나 같은 workspaceRoot를 사용하는 다른 host/DB는 인증하지 못한다. 실제 원격 전환/통신망·clipboard 권한·기기/IME/NVDA·장기 메모리/물리 소거·전체 U009/U023/U010과 #167 gate는 미완료다. 수동 메모 보존은 내구 저장/다른 장치 동기화가 아니다.
+
+검증: src/history-workspace-scope.ts·use-history-handoff.ts·App.tsx·HistoryHandoff.tsx → tests/history-workspace-scope.test.ts → scripts/history-workspace-scope-probe.ts·verify-history-workspace-scope.js. 두 개의 신규 SQLite A/B는 프로젝트/세션/사건 ID·anchor를 의도적으로 같게 하고 이름/본문만 구분한다. 전용 loopback/Playwright CLI·격리 build/TEMP/TMP/프로필에서 동일 범위 유지·왕복/unknown 보류·신규 조회 확인 취소/승인·지연 응답/새 요청 busy·보관/내보내기 제어를 검사한다. fixture fetch/clipboard 지연은 합성이며 실제 취소 RPC/시스템 clipboard·서버 인증 수용과 구분한다. browser-ready.json 소유 token의 POST /__fixture/stop으로 종료하고 양쪽 DB·before/after·요청·최초 로그를 보존한다.
