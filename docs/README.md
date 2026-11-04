@@ -218,3 +218,5 @@ U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](de
 U015/U017 받은 수동 작업 카드 찾기는 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 해당 절 → src/task-quick-find.ts·TaskQuickFind.tsx·quick-task-focus.ts·TaskBoard.tsx를 따른다. 현재 보기/범위/버전을 확인해 기존 카드로만 즉시 초점을 옮기며 편집·선택·초안·조회는 바꾸지 않는다.
 
 U009/U023 수락한 workspace 범위 전환의 이력 메모리/늦은 응답 가드는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-workspace-scope.ts·use-history-handoff.ts·App.tsx → tests/history-workspace-scope.test.ts를 따른다. 기존 결과·선택·메모는 보관하고 새 명시 조회 전까지 추가 페이지/검토/내보내기를 보류하며 host/DB 인증과 구분한다.
+
+U015 새 검토 연결 초안의 범위·대상 버전·참여자 보호와 최초 재시도 기준은 [우선 출시 계약](design/PRIORITY_RELEASE.md)의 해당 절 → src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx를 따른다. 범위 전환 시 입력은 보존하고 명시 새 작성 전까지 저장을 보류한다.
