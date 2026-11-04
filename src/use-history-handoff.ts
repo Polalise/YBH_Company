@@ -26,18 +26,23 @@ export function useHistoryHandoff(){
   const startReview=()=>{if(!reviewAllowed.current||!page||changed||busy||error)return;try{setReview(freezeHistoryReview(page,selected,reviewToken.current));setReviewIndex(0);setReviewError('');}catch{stopReview();setReviewError('현재 조건의 선택 근거를 확인할 수 없어 검토를 시작하지 않았습니다.');}};
   const stepReview=(direction:ReviewDirection)=>setReviewIndex(index=>reviewStep(review,index,direction,reviewToken.current,reviewAllowed.current)??index);
   const discard=()=>!draft?.edited||window.confirm('조회나 근거 선택을 바꾸면 작성한 인계 초안이 초기화됩니다. 계속할까요?');
+  const cancelLoad=()=>{
+    const controller=pending.current;if(!controller)return false;
+    generation.current++;pending.current=null;controller.abort();setBusy(false);setError('');
+    setFeedback('조회 대기를 취소했습니다. 기존 결과·선택·초안을 유지합니다. 서버 처리의 중단 여부는 미확인입니다.');return true;
+  };
   const load=async(next=false)=>{
-    if(busy||next&&(!page?.nextCursor||pages>=HISTORY_PAGE_LIMIT)||!next&&!discard())return;
+    if(busy||pending.current||next&&(!page?.nextCursor||pages>=HISTORY_PAGE_LIMIT)||!next&&!discard())return;
     const input={...form},signature=JSON.stringify(input);let params:URLSearchParams;
     try{params=next?new URLSearchParams({cursor:page!.nextCursor!}):new URLSearchParams({projectId:input.projectId,sessionId:input.sessionId.trim(),from:new Date(input.from).toISOString(),to:new Date(input.to).toISOString(),failuresOnly:String(input.failuresOnly)});}catch{setError('시작과 종료 시각을 확인해 주세요.');return;}
-    invalidateReview();pending.current?.abort();const controller=new AbortController();pending.current=controller;const receipt=++generation.current;setBusy(true);setError('');setFeedback('');
+    invalidateReview();const controller=new AbortController();pending.current=controller;const receipt=++generation.current;setBusy(true);setError('');setFeedback('');
     try{const response=await fetch(`/api/history?${params}`,{signal:controller.signal});const value=await response.json();if(!response.ok)throw Error(typeof value.error==='string'?value.error:'과거 활동을 읽지 못했습니다.');
       const result=receiveHistoryPage(value);
       if(controller.signal.aborted||generation.current!==receipt)return;
       if(next&&page){setPage(appendHistoryPage(page,result,pages));setPages(n=>n+1);
       }else{setPage(result);setApplied(signature);setPages(1);setSelected([]);setDraft(null);}
     }catch(e){if(!controller.signal.aborted&&generation.current===receipt)setError(e instanceof Error?e.message:'조회에 실패했습니다.');}
-    finally{if(generation.current===receipt)setBusy(false);}
+    finally{if(generation.current===receipt){pending.current=null;setBusy(false);}}
   };
   const toggle=(id:string)=>{if(changed||!page||!page.records.some(r=>key(r)===id)||!discard())return;if(!selected.includes(id)&&selected.length>=HANDOFF_SELECTION_LIMIT){setError('근거는 최대 100건 선택할 수 있습니다.');return;}invalidateReview();setSelected(ids=>ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]);setDraft(null);setFeedback('');};
   const {bundle,text,draftError}=useMemo(()=>{
@@ -48,7 +53,7 @@ export function useHistoryHandoff(){
   const content=(format:'text'|'json')=>{if(!bundle||changed)throw Error('현재 조건의 근거로 인계 초안을 먼저 만드세요.');const value=format==='json'?JSON.stringify(bundle,null,2):text;if(new TextEncoder().encode(value).length>1024*1024)throw Error('내보내기는 1 MiB 이내로 제한합니다. 선택이나 수동 입력을 줄여 주세요.');return value;};
   const copy=async()=>{try{const value=content('text');await navigator.clipboard.writeText(value);setFeedback('인계 묶음을 복사했습니다.');}catch(e){setFeedback('자동 복사를 사용할 수 없습니다. 미리보기의 텍스트를 선택해 복사하세요.');}};
   const download=(format:'text'|'json')=>{try{const value=content(format),blob=new Blob([value],{type:format==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`devspace-handoff-${bundle!.generatedAt.slice(0,10)}.${format==='json'?'json':'txt'}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),0);setFeedback('선택한 근거의 인계 파일을 내보냈습니다.');}catch(e){setError((e as Error).message);}};
-  return {restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
+  return {cancelLoad,restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
     createDraft:()=>{if(!page||changed||!selected.length||!discard())return;setDraft({at:new Date().toISOString(),manual:emptyHandoffNotes(),edited:false});setError('');setFeedback('');},
     edit:(field:keyof HandoffNotes,value:string)=>setDraft(current=>current?{...current,edited:true,manual:{...current.manual,[field]:value}}:null)};
 }

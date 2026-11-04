@@ -11,3 +11,5 @@
 .history-kind-filter{display:flex;flex-direction:column;gap:6px;margin-block:12px}.history-kind-filter select:disabled{opacity:.65}
 
 .session-history-link{margin:12px 0;padding:12px;border:1px solid var(--line,#e1e7ed);border-radius:6px;min-width:0;overflow-wrap:anywhere}.session-history-link h3{font-size:14px;margin:0 0 8px}.session-history-link .history-caption{font-size:12px;line-height:1.6;color:var(--muted,#596879);margin:8px 0 0}.session-history-link button{min-height:44px;max-width:100%;font:inherit;padding:8px 12px;border:1px solid var(--line,#e1e7ed);border-radius:5px;color:var(--accent,#336ab1);background:var(--panel,#fff);cursor:pointer}.session-history-link button:disabled{opacity:.5;cursor:default}.session-history-link button:focus-visible{outline:3px solid var(--accent,#336ab1);outline-offset:3px}
+
+.history-handoff .history-query-cancel[aria-disabled=true]{opacity:.65;cursor:default;background:var(--panel,#fff)}
