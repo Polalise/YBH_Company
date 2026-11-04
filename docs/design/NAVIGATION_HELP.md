@@ -72,3 +72,14 @@ PC/모바일 runtime은 기존 snapshot.workspaceRoot를 frontend workspaceScope
 입력·Enter·단일 일치로 전환하지 않는다. 명시 결과 버튼은 기존 프로젝트 전환처럼 세션 선택·사무실 검색어를 비우며 목록 공급자·작업/인계 초안·History 조건/결과를 유지한다. 클릭 시 workspace/원래 보기/정확 ID·전체 이름·root/연결/IME·활성 표면을 검증한다. 모바일은 기존 프로젝트 select가 든 필터를 열고, 최대2프레임 내 전환된 프로젝트의 유일한 기존 제어(PC 버튼/모바일 select)에 초점만 이동한다. 자료·범위·선택·표면 변경, 사용자 입력/다른 초점/IME·resize/blur/visibility는 이후 초점을 취소하며 프로젝트를 자동 복원하거나 다른 대상으로 대체하지 않는다. 이 frontend root 비교는 호스트 인증이 아니다.
 
 src/project-quick-find.ts → ProjectQuickFind.tsx·quick-project-focus.ts → tests/project-quick-find.test.ts·quick-project-focus.test.ts 순서로 확인한다. scripts/project-quick-find-probe.ts의 새 증거/격리 build/SQLite·임의 loopback 서버에서 scripts/verify-project-quick-find.js를 전용 Playwright CLI로 실행하며 소유 browser-ready.json token의 POST /__stop으로 종료한다. 실제 IME/NVDA·물리 장치·전체 머신/이력 검색·전역 팔레트 및 전체 U017/#167 gate는 미완료다. 새 API/DB/DTO·저장/실행/승인·모델 호출은 없다.
+
+
+## U015/U017 받은 작업 카드 빠른 찾기
+
+TaskBoard 안에서 이미 받은 최대500개 수동 카드의 현재 프로젝트 보기만 찾는다. 제목(최대300자)·카드/프로젝트 명시 ID·기존 수동 상태/단계의 이름과 코드를 NFC/대소문자·공백 literal AND로 검색한다. 검색80 UTF-16자·결과10개 상한과 받은/현재 보기/확인 후보/미확인 제외/일치/표시/생략 수를 구분한다. 수동 완료 기록도 실제 업무 검증 완료가 아니다. 카드 본문/기준/메모·산출물·URL/경로·담당 세션·관측 활동은 검색하지 않고 추가 조회는 없다.
+
+전체 받은 보드에서 카드 ID가 유일하고 manual source·유효 board/task revision·ID/제목/상태/단계가 확인되어야 한다. 중복 ID는 다른 프로젝트에 있어도 제외한다. 검색 결과는 workspace/view/idPrefix·보드/카드 버전·프로젝트/제목/수동 상태/단계를 묶으며 클릭 시 최신 frontend ref와 다시 비교한다. 현재 컴포넌트의 기존 DOM 카드가 유일하고 실제 ID/버전/board revision/보기와 대응할 때만 article로 동기 초점을 옮긴다. CSS에 ID를 보간하지 않고 자료를 비교한다. 문서/표면·trigger/카드 가시성·inert/대화상자·수정 키·공유 IME ref·저장 중 가드는 보류하며 다른 대상으로 fallback하지 않는다. native article에 초점 표시와80px scroll margin을 둔다.
+
+입력·Enter·일치 하나만으로 이동하지 않는다. 결과 버튼은 기존 카드로 초점만 옮기며 편집 열기/작성 닫기·세션/프로젝트/탭 선택·카드 목록 필터·수동 상태/초안·History 조건/선택/인계/고정 검토 사본을 바꾸지 않는다. 지연 프레임/타이머/초점 복원·새 global listener·API/DTO/DB·저장/실행은 없다. 이미 받은 보드의 읽기 탐색이므로 연결 미확인에도 같은 마지막 받은 카드로 초점을 옮길 수 있지만 최신성/현재 상태/호스트 인증/권한을 뜻하지 않는다. 기존 standalone workspace 미전달은 컴포넌트 수명 legacy 로컬 범위이며 runtime은 workspaceScope와 기존 navigationComposition ref를 전달한다.
+
+검색어와 notice는 화면 메모리이고 내구 캐시·장치 동기화·전역 명령 팔레트가 아니다. U015 통합 작업대·U017 전역 접근·U023 영구 캐시, 실제 IME/NVDA·기기·장기 성능 및 #167 U008/U009/U011 gate는 미완료다. src/task-quick-find.ts·quick-task-focus.ts·TaskQuickFind.tsx·TaskBoard.tsx → tests/task-quick-find.test.ts·quick-task-focus.test.ts → scripts/task-quick-find-probe.ts·verify-task-quick-find.js 순서로 확인한다. 새 SQLite/격리 build·임의 loopback 포트와 전용 Playwright CLI/TEMP/TMP/프로필을 사용하고 browser-ready.json 소유 token의 POST /__stop으로 정상 종료해 DB·원본·초기 실패 로그도 보존한다.
