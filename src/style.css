@@ -52,3 +52,5 @@
 .task-dependency-filter{display:flex;flex-direction:column;gap:6px;margin-block:12px}.task-dependency-filter select{box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel,#fff);border:1px solid var(--line,#d8ded1);border-radius:5px}.task-dependency-filter select:focus-visible{outline:3px solid var(--accent,#28704b);outline-offset:3px}
 
 .session-task-links .session-task-choices{padding-left:20px;margin:12px 0}.session-task-links .session-task-choices li{margin:10px 0;overflow-wrap:anywhere}.session-task-links .session-task-choices button{max-width:100%;white-space:normal;text-align:left}
+
+.tool-request-summary{margin:12px 0;padding:10px;border:1px solid var(--line,#d8ded1);border-radius:6px;overflow-wrap:anywhere}.tool-request-summary h3{font-size:14px;margin:0 0 8px}.tool-request-summary p{font-size:12px;line-height:1.5}.tool-request-summary dl{margin:8px 0}.tool-request-summary dl>div{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:6px 0}.tool-request-summary dd{margin:0}.tool-request-summary .tool-request-caption{color:var(--muted,#596879)}

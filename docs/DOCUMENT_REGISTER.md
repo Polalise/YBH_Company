@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **888개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **889개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 187 |
-| .md | 103 |
+| .md | 104 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 888 |
+| 전체 | 889 |
 
 ## 전체 파일 목록
 
@@ -160,6 +160,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/TASK_DEPENDENCIES.md](<design/TASK_DEPENDENCIES.md>) | 현재 기준·검증 안내 | U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기 | 실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/THOUGHT_PROGRESS.md](<design/THOUGHT_PROGRESS.md>) | 현재 기준·검증 이력·제안 | 공개 생각·진행 요약의 허용 범위·구현 계획과 검증 | 비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 검증 이력 | 2026-10-25 도구 설치·실행 검사와 재현 절차 | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TOOL_REQUEST_SUMMARY.md](<design/TOOL_REQUEST_SUMMARY.md>) | 현재 기준·검증 안내 | U015 PC·모바일 수신 도구 요청 표식 구성 | 실제 동시 실행·전체 호출·직원 수·완료 판정 아님. 전체 U015·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/USAGE_EVIDENCE.md](<design/USAGE_EVIDENCE.md>) | 현재 기준·검증 이력 | 로컬 사용량·한도 근거와 미확인 범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) | 현재 기준·검증 이력 | 검증 전용 평면·서버실 다중 작업점·탭별 카메라 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/animal-employees-comparison-v1-prompt.txt](<design/animal-employees-comparison-v1-prompt.txt>) | 제안 | animal-employees-comparison-v1: 이미지 생성·편집 프롬프트 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
