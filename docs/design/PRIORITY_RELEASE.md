@@ -607,3 +607,16 @@ PC 목록과 모바일 직원 카드·더보기만 좁힌다. 기존 선택 상�
 필터·범위·자료 갱신은 폼 DOM과 유형/메모/참여자/대상을 자동 초기화하지 않는다. 선택이 현재 목록 밖이어도 보존한 선택으로 표시한다. 유효하지 않은 forced submit도 POST를 보내지 않는다. 같은 폼은 최초 저장 시도 revision으로만 재시도한다. 응답 유실 뒤에는 원래 기준의 409로 대조하며 자동 재전송은 없다. 새 연결 작성은 기존처럼 명시적으로 입력과 기준을 버린다. 늦은 성공 응답이 범위/대상 변경 뒤 도착하면 입력을 유지하며, 이미 발생한 서버 commit 취소를 주장하지 않는다.
 
 src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-policy.test.ts, scripts/link-draft-scope-probe.ts·verify-link-draft-scope.js가 근거다. 별도 SQLite·random loopback·PC/모바일 브라우저로 제한 검증한다. 서버/API/DTO/DB 계약, 기존 연결 편집/삭제·작업 카드 폼은 이번 변경 대상이 아니다. workspaceRoot는 관찰 경계이며 host/DB 인증·관찰 이전 변경·실제 망/저장 장애·실기기·IME/NVDA·장시간·전체 U009/U015/#167 수용은 미완료다.
+
+
+## U015 기존 검토 연결의 편집·삭제 맥락 보호
+
+기존 편집은 연결 revision만 비교하고 삭제는 ID만 전송하므로 다른 자료 범위의 같은 ID, 변경된 산출물·참여자, 다른 프로젝트 보기의 초안을 구분하지 못했다. ReviewLinkRow는 열린 연결의 표시/수정 필드·관찰 workspace 세대·작업 개별 revision/프로젝트/산출물과 참여자 ID/공급자/프로젝트를 사본으로 보존한다. 순수 review-link-policy는 현재 받은 자료와 정확히 일치할 때만 저장·삭제를 허용한다. 범위 unknown/변경/왕복, 다른 보기·프로젝트/대상·참여자/연결 변경·누락·중복은 보류하며 강제 submit도 POST하지 않는다. 삭제 확인은 유효한 맥락에서만 기존 명시 확인을 사용한다.
+
+입력 중 또는 요청 중인 연결은 고정되어 다른 프로젝트 보기나 삭제/범위 변경 뒤에도 원래 row·폼·상태·메모·표시 근거를 유지한다. 현재 목록의 동명/동일 ID 자료로 표기를 자동 교체하지 않는다. 유효한 현재 대상을 확인한 뒤 ‘내 입력을 버리고 현재 범위의 검토 연결 열기’를 명시 실행해야 새 맥락을 채택한다. 이전 버전의 링크를 새 현재 산출물과 대조할 수는 있지만 원래 링크 산출물 표기를 바꾸지는 않는다. 현재 연결이 없으면 ‘입력 버리고 닫기’는 화면 초안만 닫고 서버 변경을 보내지 않는다.
+
+최초 mutation 시도 보드 revision을 유지하고 자동 재전송하지 않는다. ACK 유실·늦은 저장/삭제 성공은 원본 commit 여부와 화면 복구를 구분한다. 범위/대상 변경 뒤 성공 응답이 오면 초안을 유지하며 이미 처리된 서버 변경을 취소했다고 주장하지 않는다. 정상 같은 맥락의 명시 저장/삭제와 확인 취소는 유지한다.
+
+근거 src/review-link-policy.ts·ReviewLinkRow.tsx·TaskBoard.tsx, tests/review-link-policy.test.ts 및 scripts/link-edit-scope-probe.ts·verify-link-edit-scope.js. 별도 SQLite·임의 loopback PC/모바일 제한 표본이며 실제 host/DB 인증·관찰 이전 전환·실제 망/저장 장애·전역 idempotency·unmount/새로고침 초안·실기기/IME/NVDA·장시간·전체 U009/U015/#167 gate는 미완료다. 서버/API/DTO/DB·작업 카드·새 연결 생성·운영은 변경하지 않는다.
+
+산출물이 이미 제거된 작업도 현재 맥락을 명시 재열기하면 기존 서버 계약의 연결 종료/삭제를 계속 사용할 수 있다. 최초 대상의 산출물 제거는 먼저 보류하며, 원래 연결 산출물 표기는 자동 제거/갱신하지 않는다.
