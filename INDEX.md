@@ -445,3 +445,5 @@ U023 History 조회 대기 취소는 [History 사용·경계](docs/design/HISTOR
 U015 복수 수동 담당 카드의 명시적 이동은 [수동 지정 카드](docs/design/SESSION_TASK_LINKS.md) → src/session-task-links.ts·SessionTaskLinks.tsx·task-card-navigation.ts를 따른다. 최대10개 대안과 미표시 수를 구분하며 실제 작업 자동 선택·상태 변경은 없다.
 
 U015 도구 요청 표식의 받은 구성은 [도구 요청 구성](docs/design/TOOL_REQUEST_SUMMARY.md) → src/tool-request-summary.ts·ToolRequestSummary.tsx를 따른다. 실제 동시 실행·전체 호출 수와 구분한다.
+
+U017의 현재 표시된 과거 활동 조회·인계 영역 초점 이동은 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)을 따른다. 숨겨진 탭·접힌 내용·조회 조건·초안은 바꾸지 않는다.
