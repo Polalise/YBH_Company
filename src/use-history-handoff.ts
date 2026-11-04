@@ -1,3 +1,4 @@
+import {appliedHistoryForm} from './history-applied-form.ts';
 import {prepareSessionHistoryForm,type SessionHistoryTarget} from './session-history-scope.ts';
 import {receiveHistoryPage,appendHistoryPage} from './history-page.ts';
 import {freezeHistoryReview,reviewStep,type ReviewDirection,type FrozenHistoryReview} from './history-review.ts';
@@ -21,6 +22,7 @@ export function useHistoryHandoff(){
   const invalidateReview=()=>{stopReview();reviewAllowed.current=false;};
   const setForm:(update:HistoryForm|((value:HistoryForm)=>HistoryForm))=>void=update=>{const value=typeof update==='function'?update(formValue.current):update;if(JSON.stringify(value)!==JSON.stringify(formValue.current))invalidateReview();formValue.current=value;setFormState(value);};
   const prepareSessionScope=(target:SessionHistoryTarget)=>{const next=prepareSessionHistoryForm(formValue.current,target,busy,!!review);if(!next)return null;setForm(next);setHistoryReveal(n=>n+1);return next;};
+  const restoreApplied=()=>{if(!changed)return false;const previous=appliedHistoryForm(applied,!!page,busy);if(!previous)return false;setForm(previous);setError('');setFeedback('이전 적용 조건으로 돌아갔습니다. 새로 조회하지 않았습니다.');return true;};
   const startReview=()=>{if(!reviewAllowed.current||!page||changed||busy||error)return;try{setReview(freezeHistoryReview(page,selected,reviewToken.current));setReviewIndex(0);setReviewError('');}catch{stopReview();setReviewError('현재 조건의 선택 근거를 확인할 수 없어 검토를 시작하지 않았습니다.');}};
   const stepReview=(direction:ReviewDirection)=>setReviewIndex(index=>reviewStep(review,index,direction,reviewToken.current,reviewAllowed.current)??index);
   const discard=()=>!draft?.edited||window.confirm('조회나 근거 선택을 바꾸면 작성한 인계 초안이 초기화됩니다. 계속할까요?');
@@ -46,7 +48,7 @@ export function useHistoryHandoff(){
   const content=(format:'text'|'json')=>{if(!bundle||changed)throw Error('현재 조건의 근거로 인계 초안을 먼저 만드세요.');const value=format==='json'?JSON.stringify(bundle,null,2):text;if(new TextEncoder().encode(value).length>1024*1024)throw Error('내보내기는 1 MiB 이내로 제한합니다. 선택이나 수동 입력을 줄여 주세요.');return value;};
   const copy=async()=>{try{const value=content('text');await navigator.clipboard.writeText(value);setFeedback('인계 묶음을 복사했습니다.');}catch(e){setFeedback('자동 복사를 사용할 수 없습니다. 미리보기의 텍스트를 선택해 복사하세요.');}};
   const download=(format:'text'|'json')=>{try{const value=content(format),blob=new Blob([value],{type:format==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`devspace-handoff-${bundle!.generatedAt.slice(0,10)}.${format==='json'?'json':'txt'}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),0);setFeedback('선택한 근거의 인계 파일을 내보냈습니다.');}catch(e){setError((e as Error).message);}};
-  return {currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
+  return {restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
     createDraft:()=>{if(!page||changed||!selected.length||!discard())return;setDraft({at:new Date().toISOString(),manual:emptyHandoffNotes(),edited:false});setError('');setFeedback('');},
     edit:(field:keyof HandoffNotes,value:string)=>setDraft(current=>current?{...current,edited:true,manual:{...current.manual,[field]:value}}:null)};
 }
