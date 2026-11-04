@@ -110,7 +110,7 @@ export default function MobileOffice({onQuickSessionOpen,listProvider,onListProv
     </>}
    </section>
 
-   <section className="mo-panel mo-task-panel" hidden={tab!=='tasks'} aria-label="수동 작업 관리">{data&&boardVisited?<TaskBoard idPrefix="mobile-" board={data.board} projects={projects} sessions={data.sessions} projectId={floor} onChange={onBoardChange} onSelect={choose}/>:<p className="mo-note">관찰기에 연결하면 작업 보드를 표시합니다.</p>}</section>
+   <section className="mo-panel mo-task-panel" hidden={tab!=='tasks'} aria-label="수동 작업 관리">{data&&boardVisited?<TaskBoard workspaceScope={data.workspaceRoot||''} idPrefix="mobile-" board={data.board} projects={projects} sessions={data.sessions} projectId={floor} onChange={onBoardChange} onSelect={choose}/>:<p className="mo-note">관찰기에 연결하면 작업 보드를 표시합니다.</p>}</section>
    <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><HookStatus state={data?.observer.hooks}/><HistoryHandoff controller={historyHandoff} projects={data?.projects||[]} sessions={data?.sessions||[]} mobile/><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
   </main>
   <label className="mo-motion"><input type="checkbox" checked={reduced} onChange={e=>onReduced(e.target.checked)}/>움직임 줄이기</label>

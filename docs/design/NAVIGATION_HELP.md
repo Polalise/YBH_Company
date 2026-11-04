@@ -52,3 +52,14 @@ Tab/Enter/Space와 터치를 그대로 사용한다. 기존 N/P는 주의 사건
 
 각 표면의 화면 메모리 검색이며 저장/동기화하지 않는다. 실제 IME/NVDA·실기기·전역 팔레트·전체 U017 및 #167 수용은 미완료다. src/session-quick-find.ts → SessionQuickFind.tsx·quick-session-focus.ts → tests/session-quick-find.test.ts·quick-session-focus.test.ts와 격리 브라우저 검증 순서로 확인한다.
 빠른 찾기 재현은 scripts/session-quick-find-probe.ts의 새 증거 폴더·격리 빌드 폴더·새 합성 DB·임의 loopback 포트와 scripts/verify-session-quick-find.js의 전용 Playwright CLI 세션을 사용한다. TEMP/TMP·프로필을 분리하고 browser-ready.json 소유 토큰의 POST /__stop으로 정상 종료해 근거를 보존한다. 합성 composition/EventSource 오류는 실제 IME/통신망 장애 수용과 구분한다.
+
+## U015 프로젝트 탐색 중 작업 초안 유지
+
+TaskBoard의 새 작업/카드 편집 폼은 보기 projectId를 key로 사용하지 않는다. 새 작성 때 대상 프로젝트를 현재 보기(전체면 기존 선택/첫 프로젝트)로 고정하고, 편집은 열었던 카드의 projectId/revision을 유지한다. 보기만 바꾸면 같은 form DOM을 유지해 모든 입력과 creationRevisions의 최초 저장 시도 기준을 보존한다. 새 작업의 내부 프로젝트 select는 전체 보기에서의 명시 대상 변경이며 보기 이동과 구분한다.
+
+현재 프로젝트/보기 ID가 registry에서 유일하고 작성 대상과 같거나 전체 보기일 때만 저장한다. 대상/보기 손상·중복·삭제 또는 다른 프로젝트 보기는 입력을 유지하고 저장 버튼/submit을 막는다. 원래 대상이나 전체 보기로 돌아오면 그대로 검토할 수 있다. 카드 편집의 최신 revision 충돌/삭제와 명시 최신 내용 열기, 취소/작성 닫기/다른 카드 열기의 입력 버림은 기존 계약을 유지한다. 취소나 새 폼을 열기 전에는 SSE로 더 최신 board.revision을 받아도 같은 새 폼의 재시도 기준을 자동 올리지 않는다.
+
+PC/모바일 runtime은 기존 snapshot.workspaceRoot를 frontend workspaceScope prop으로 전달하고 초안을 열 때 문자열 범위를 묶는다. 변경/손상 범위는 보류하며 root/이름으로 다른 프로젝트나 머신을 추정하지 않는다. scope 미전달의 standalone legacy 소비자는 컴포넌트 수명 로컬 범위이고 runtime의 workspace 인증/호스트 식별을 뜻하지 않는다. 이전 범위의 저장 ACK가 도착해도 현재 범위가 달라졌으면 초안을 닫지 않고 원래 범위와 대조하도록 안내한다. 실제 취소 RPC/저장 장애/운영 네트워크 수용을 인증하지 않는다.
+
+입력은 현재 컴포넌트 화면 메모리이며 새로고침/탭 닫기 내구 저장·다른 탭/장치 동기화·IndexedDB 캐시는 아니다. 새 API/DB/DTO·자동 저장/조회·실행/회의·권한 확대·모델 호출은 없다. 기존 명시 저장/서버 CAS와 수동 상태/관측 분리를 유지한다. src/task-draft-scope.ts·TaskBoard.tsx 및 tests/task-draft-scope.test.ts/격리 브라우저 검증을 따른다. 전체 U015/U023·실기기/IME/NVDA와 #167 gate는 미완료다.
+초안 탐색 재현은 scripts/task-draft-navigation-probe.ts의 새 증거/격리 빌드 폴더·새 합성 DB·임의 loopback 서버와 scripts/verify-task-draft-navigation.js의 전용 Playwright CLI 세션을 사용한다. fixtureToken은 소유 browser-ready.json에서만 읽어 초기 URL로 전달한다. 관측 자료는 불변이며 격리 수동 보드에만 명시 저장/합성 ACK 유실·동시 편집을 시험한다. POST /__fixture/stop 소유 토큰으로 정상 종료하고 모든 case DB/근거를 보존한다. 실제 provider/통신망/저장장애 수용과 구분한다.
