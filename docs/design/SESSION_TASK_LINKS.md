@@ -12,3 +12,5 @@
 
 
 복수 지정 재현은 scripts/session-card-choices-probe.ts의 합성 서버(새 증거 폴더·격리 빌드 폴더 인자)와 scripts/verify-session-card-choices.js의 Playwright CLI 시나리오를 사용한다. TEMP/TMP와 브라우저 프로필은 전용 시험 경로를 사용하며 임의 loopback 포트에만 바인딩한다. browser-ready.json의 소유 토큰을 사용한 POST /__stop으로 정상 종료하고 합성 DB·전후 근거를 보존한다. 실제 공급자·기기·IME/NVDA·장시간·전체 U015 수용은 별도다.
+
+같은 제목의 카드도 받은 목록의 순번과 버튼의 접근성 이름으로 구분한다. 이 순번은 표시 위치이며 우선순위·실행 순서가 아니다. 명시적으로 고른 카드 ID와 버전만 이동에 사용한다.

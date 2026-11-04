@@ -30,6 +30,11 @@ test('explicit chosen alternative invalidates on changed snapshot, ownership, st
 });
 test('SSR renders distinct explicit alternative buttons and bounded counts without choosing or calling navigation',()=>{
  let calls=0;const render=(b:OfficeBoard)=>renderToStaticMarkup(createElement(SessionTaskLinks,{sessionId:'s',sessions:[session()],board:b,onOpen:()=>{calls++;return true;}}));
- const html=render(board([task(),task({id:'t2',title:'second',state:'blocked',revision:2})]));assert.match(html,/진행\/차단 수동 지정 2개/);assert.match(html,/실제 작업은 미확인/);assert.equal((html.match(/<button /g)||[]).length,2);assert.match(html,/aria-label="수동 카드 보기 · &lt;script&gt;chosen&lt;\/script&gt;"/);assert.match(html,/aria-label="수동 카드 보기 · second"/);assert.doesNotMatch(html,/<script|aria-live|role="status"|autofocus/);assert.equal(calls,0);
+ const html=render(board([task(),task({id:'t2',title:'second',state:'blocked',revision:2})]));assert.match(html,/진행\/차단 수동 지정 2개/);assert.match(html,/실제 작업은 미확인/);assert.equal((html.match(/<button /g)||[]).length,2);assert.match(html,/aria-label="수동 카드 보기 · &lt;script&gt;chosen&lt;\/script&gt; · 1번째"/);assert.match(html,/aria-label="수동 카드 보기 · second · 2번째"/);assert.doesNotMatch(html,/<script|aria-live|role="status"|autofocus/);assert.equal(calls,0);
  const large=render(board(Array.from({length:12},(_,i)=>task({id:'t'+i,title:'title '+i}))));assert.match(large,/표시하지 않은 수동 지정 2개/);assert.equal((large.match(/<button /g)||[]).length,10);
+});
+
+test('same-title alternatives have distinct ordinal button names and retain separate exact targets',()=>{
+ const b=board([task({title:'같은 제목'}),task({id:'t2',title:'같은 제목'})]),m=link('s',[session()],b);assert.equal(m.kind,'multiple');if(m.kind!=='multiple')return;assert.deepEqual(m.choices.map(c=>c.target.taskId),['t','t2']);
+ const html=renderToStaticMarkup(createElement(SessionTaskLinks,{sessionId:'s',sessions:[session()],board:b,onOpen:()=>false}));assert.match(html,/<ol class="session-task-choices">/);assert.match(html,/aria-label="수동 카드 보기 · 같은 제목 · 1번째"/);assert.match(html,/aria-label="수동 카드 보기 · 같은 제목 · 2번째"/);
 });
