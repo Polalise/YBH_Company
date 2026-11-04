@@ -463,3 +463,5 @@ U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](d
 U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
 
 U015/U017 받은 수동 작업 카드 찾기는 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 해당 절 → src/task-quick-find.ts·TaskQuickFind.tsx·quick-task-focus.ts·TaskBoard.tsx를 따른다. 현재 보기/범위/버전을 확인해 기존 카드로만 즉시 초점을 옮기며 편집·선택·초안·조회는 바꾸지 않는다.
+
+U009/U023 수락한 workspace 범위 전환의 이력 메모리/늦은 응답 가드는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/history-workspace-scope.ts·use-history-handoff.ts·App.tsx → tests/history-workspace-scope.test.ts를 따른다. 기존 결과·선택·메모는 보관하고 새 명시 조회 전까지 추가 페이지/검토/내보내기를 보류하며 host/DB 인증과 구분한다.

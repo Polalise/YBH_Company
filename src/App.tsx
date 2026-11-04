@@ -68,7 +68,7 @@ export function App(){
   const attention=useAttention();
   const navigationComposition=useNavigationComposition();
   const projectPins=useProjectPins();
-  const historyHandoff=useHistoryHandoff();
+  const historyHandoff=useHistoryHandoff({requireWorkspaceScope:true});
   const [attentionFocus,setAttentionFocus]=useState<AttentionIncident|null>(null),attentionOpenFocus=useRef<AttentionOpenOptions['focus']>(undefined);
   const snapshotOrder=useRef(new SnapshotOrder());
   const mobile=useMobileViewport();
@@ -92,9 +92,9 @@ export function App(){
     async function connect(){try{
       const receipt=snapshotOrder.current.beginRefresh();
       const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
-      const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){projectPins.receive(initial);setData(current=>mergeDirectorySnapshot(current,initial));attention.receive(initial,false);}
+      const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(initial?.workspaceRoot);projectPins.receive(initial);setData(current=>mergeDirectorySnapshot(current,initial));attention.receive(initial,false);}
       source=new EventSource(`/api/events?after=${initial.lastSeq}`);
-      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{const next=JSON.parse((event as MessageEvent).data) as Snapshot;snapshotOrder.current.received();projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,streamReady,true);streamReady=true;setConnection('connected');finishRefresh(true);}catch{streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);}});
+      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{const next=JSON.parse((event as MessageEvent).data) as Snapshot;snapshotOrder.current.received();historyHandoff.receiveScope(next?.workspaceRoot);projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,streamReady,true);streamReady=true;setConnection('connected');finishRefresh(true);}catch{streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);}});
       source.onerror=()=>{if(stopped)return;clearTimeout(deadline);streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);};
     }catch{clearTimeout(deadline);if(!stopped){projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);}}}
     projectPins.clear();setConnection('connecting');void connect();
@@ -113,7 +113,7 @@ export function App(){
   const work=actor?workBySession.get(actor.id):undefined;
   const observing=connection==='connected'&&data?.observer.status==='watching';
   const visible=sceneSessions(sessions,actor?.id||null,view);
-  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next=await response.json() as Snapshot;if(snapshotOrder.current.acceptRefresh(receipt)){setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,false);}};
+  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next=await response.json() as Snapshot;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(next?.workspaceRoot);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,false);}};
   const receiveDirectory=(next:Directory)=>setData(current=>current?mergeDirectorySnapshot(current,{...current,directory:next}):current);
   const staff=useDirectory(directory,receiveDirectory);
   const events=(data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||e.sessionId===actor.id)).slice(-35).reverse();
