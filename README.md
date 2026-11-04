@@ -203,3 +203,5 @@ Work 목록은 관찰 SQLite에 저장하지 않습니다. 이전 버전이 저�
 저장 응답 뒤 목록 갱신 실패 검증은 `scripts/mobile-runtime-probe.ts`의 합성 메모리 서버를 연 뒤 Playwright CLI의 `run-code --filename scripts/verify-board-save-refresh.js`로 실행합니다. 데스크톱·모바일의 생성·수정·검토 연결 저장과 실제 저장 거절 시 입력 보존을 확인합니다. 4310 운영 포트와 합성 식별자가 없는 서버에서는 실행을 거부합니다.
 
 휴대폰 가로 화면에서는 상단 `필터·검색`에서 프로젝트와 검색 조건을 펼칩니다. 세로 화면에서는 입력이 항상 보이며 조건은 회전 후에도 유지됩니다. [모바일 레이아웃 보완](docs/design/mobile-layout-fix/README.md)을 참고하세요.
+
+세션 상세의 **기록 모델·브랜치**는 읽은 Codex 구간의 명시 모델과 첫 헤더 브랜치를 출처·기록 시각과 함께 표시합니다. 현재 실행 모델·현재 Git 상태는 미확인이고 Claude/Work·복수 원본은 보류합니다. [지원 범위·한계](docs/design/SESSION_CONTEXT.md)를 참고하세요.

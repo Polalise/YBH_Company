@@ -1,3 +1,5 @@
+import {sessionContextFromRecord} from '../shared/session-context.mjs';
+import type {SessionContext} from '../shared/session-context.mjs';
 import {observerHealth} from '../shared/observer-health.mjs';
 import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
 import { readdir,open,stat } from 'node:fs/promises';
@@ -15,7 +17,7 @@ import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 import {HookInbox} from './hooks.ts';
-type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number};
+type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number;sessionContext?:SessionContext};
 const candidateProvider=(candidate:Candidate):'codex'|'claude'=>candidate.meta.provider==='claude'?'claude':'codex';
 type ProjectionReplay={state:Session;published:Session;offset:number;keys:Set<string>;hasActivity:boolean};
 class SourceRoutingChanged extends Error {}
@@ -93,9 +95,9 @@ export class Collector {
     const createdAt=canonicalTime(record.payload.timestamp)||canonicalTime(record.timestamp);
     const candidate:Candidate=cached?.identity===identity&&cached.header===header&&s.size>cached.size
       ?{...cached.candidate,meta:{...cached.candidate.meta},mtime:s.mtimeMs}
-      :{file,meta:{...record.payload,timestamp:createdAt},mtime:s.mtimeMs,cwdAt:Date.parse(createdAt||'')||0};
+      :{file,meta:{...record.payload,timestamp:createdAt},mtime:s.mtimeMs,cwdAt:Date.parse(createdAt||'')||0,sessionContext:sessionContextFromRecord(undefined,record)};
     // Only explicit folder metadata changes the mapping; file mtime is not activity.
-    const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
+    const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;if(r.type==='turn_context')candidate.sessionContext=sessionContextFromRecord(candidate.sessionContext,r);const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
       const at=typeof r.timestamp==='string'?Date.parse(r.timestamp):NaN;if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
     }catch{/* Incomplete lines are handled by the tailer, not metadata discovery. */}};
     head.slice(nl+1,head.lastIndexOf('\n')+1).split('\n').forEach(consider);
@@ -120,15 +122,15 @@ export class Collector {
     const count=new Map<string,number>(),selected=new Set<string>(),selectedFiles=new Set<string>(),sourceCounts=new Map<string,number>();
     for(const group of [...groups.values()].sort((a,b)=>Math.max(...b.map(c=>c.mtime))-Math.max(...a.map(c=>c.mtime)))){
       if(ambiguousProviders.has(group[0].meta.id))continue;
-      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const provider=candidateProvider(c);const quota=`${project?.id}:${provider}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);
+      const c=[...group].sort((a,b)=>b.cwdAt-a.cwdAt||b.mtime-a.mtime)[0];const project=await this.registry.resolve(c.meta.cwd);const provider=candidateProvider(c);const quota=`${project?.id}:${provider}`;if(!project||(count.get(quota)||0)>=this.config.observer.maxSessionsPerProject)continue;count.set(quota,(count.get(quota)||0)+1);const id=c.meta.id;selected.add(id);const sessionContext=provider==='codex'&&group.length===1?c.sessionContext:undefined;
       const timeHint=canonicalTime(c.meta.timestamp)||new Date(c.mtime).toISOString(),saved=this.sessions.get(id);
       if(saved){const knownTime=canonicalTime(saved.lastEventAt);if(!knownTime||knownTime!==saved.lastEventAt){
         const repaired:Session=knownTime?{...saved,lastEventAt:knownTime}:{...saved,lastEventAt:timeHint,phase:'unknown',activity:'neutral',activeTools:{},stage:undefined,lastOutcome:undefined,turnId:undefined,turnStartedAt:undefined,summary:'기록 시각 재확인 · 현재 실행 여부 미확인'};
         this.saveDiscovered(repaired);this.sessions.set(id,repaired);
       }}
       if(!this.sessions.has(id)){const sub=c.meta.source?.subagent?.thread_spawn||c.meta.source?.subagent||c.meta.thread_source?.subagent?.thread_spawn;const parent=sub?.parent_thread_id||c.meta.parent_thread_id;
-        const initial:Session={id,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:typeof c.meta.cli_version==='string'&&c.meta.cli_version?c.meta.cli_version:'미제공',phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.saveDiscovered(initial);this.sessions.set(id,initial);}
-      const previous=this.sessions.get(id)!;if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider){const updated={...previous,provider,projectId:project.id,checkout:c.meta.cwd};this.saveDiscovered(updated);this.sessions.set(id,updated);}
+        const initial:Session={id,context:sessionContext,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:typeof c.meta.cli_version==='string'&&c.meta.cli_version?c.meta.cli_version:'미제공',phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.saveDiscovered(initial);this.sessions.set(id,initial);}
+      const previous=this.sessions.get(id)!;if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider||JSON.stringify(previous.context)!==JSON.stringify(sessionContext)){const updated={...previous,context:sessionContext,provider,projectId:project.id,checkout:c.meta.cwd};this.saveDiscovered(updated);this.sessions.set(id,updated);}
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
       const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);

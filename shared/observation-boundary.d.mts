@@ -3,5 +3,5 @@ import type {ObservationSupport, SessionObservation} from './observation-support
 export function publicObserverHealth(snapshot: unknown): ObserverHealth | undefined;
 export function publicSupport(value: unknown): ObservationSupport[];
 export function publicSessionObservation(value: unknown, provider: unknown): SessionObservation[];
-/** Reconstructs U001 observation and U004 health fields. Other fields retain existing contracts. */
+/** Reconstructs U001 observation, U004 health and U015 context fields. Other fields retain existing contracts. */
 export function snapshotObservationBoundary<T>(snapshot: T): T;
