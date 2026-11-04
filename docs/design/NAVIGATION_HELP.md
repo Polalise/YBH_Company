@@ -33,3 +33,11 @@ Tab/Enter/Space와 터치를 그대로 사용한다. 기존 N/P는 주의 사건
 작업 보드·주의함과 같은 표시 영역 가드를 재사용한다. 요청 시점과 최종 프레임에 표시·유일성·동일 대상·native 타입·활성 표면/문서 초점·차단/모달·사용자 입력/초점·IME·크기/창 상태를 재검사하고 변경이면 취소한다. 숨겨진 모바일 기록 탭은 열지 않고 필터 준비 함수를 호출하지 않으며, 나중에 보여도 자동 재개하지 않는다. 기존 history-session 제어 이동의 명시 범위 설정·탭 표시 계약은 별도 유지한다.
 
 조회 조건/적용 범위·읽기 대기·결과·선택·고정 검토·작업/인계 초안·세션 선택·보드·관측 상태를 변경하지 않는다. 새 조회/저장·API/DB/DTO·권한·전역 키/이벤트 종류·타이머·모델 호출은 없다. 실제 IME/NVDA·실기기·전체 팔레트와 U017 및 #167 수용은 미완료다. tests/navigation-history-focus.test.ts와 scripts/verify-history-region-focus.js는 합성 가드/SSR 및 격리 PC·모바일 브라우저 검증이며 실제 보조기술 수용과 구분한다.
+## U017 탐색 동작 찾기
+
+도움 안의 native search 입력은 기존 고정 초점 이동5개(프로젝트·세션 검색·작업 보드·주의함·과거 활동 영역)만 좁힌다. 명시 동작 ID/한국어 이름/고정 한국어·영어 별칭을 사용하며 NFC·대소문자 정규화 후 공백으로 나눈 모든 단어의 literal 포함을 검사한다. 최대80 UTF-16자이며 손상·초과·제어 문자 입력은 모든 동작/실행으로 fallback하지 않는다. 빈 검색은 기존 순서의5개, 무일치는0개와 안내를 표시한다. 외부 명령/프로젝트/세션/이력/파일/원문 검색이 아니다.
+
+입력·Enter·일치 하나만으로 자동 이동하지 않는다. native Tab으로 버튼에 접근해 명시 활성화하면 기존 queueNavigationFocus와 원래 목표별 준비/표시/취소 검사를 그대로 거친다. 검색 변경은 진행 중 초점 요청을 취소하고 도움 안의 notice만 비운다. 새 전역 키/이벤트·타이머·모달·사용자 정의 combobox/menu/초점 가두기는 없다. 검색 필터는 각 표면 도움의 화면 메모리에만 있고 닫기/펼치기 동안 유지하며 저장/동기화하지 않는다. 사무실 필터·선택·이력 조건/결과·초안·DB·권한은 바꾸지 않는다.
+
+현재 결과 수는 입력의 aria-describedby와 연결된 일반 텍스트이며 live/status 알림은 추가하지 않는다. 실제 IME/NVDA·실기기·전역 호출·프로젝트/세션 결과 팔레트·전체 U017 및 #167 수용은 미완료다. src/navigation-action-search.ts·tests/navigation-action-search.test.ts 및 scripts/verify-navigation-action-search.js의 고정 동작 판별·SSR·격리 PC/모바일 검증과 구분한다.
+동작 검색 재현은 기존 scripts/tool-request-summary-probe.ts의 새 합성 DB·격리 빌드/증거 폴더·임의 loopback 서버를 사용하며 전용 Playwright CLI 세션에서 scripts/verify-navigation-action-search.js를 실행한다. TEMP/TMP와 프로필을 분리하고 browser-ready.json 소유 토큰의 POST /__stop으로 정상 종료해 합성 근거를 보존한다.
