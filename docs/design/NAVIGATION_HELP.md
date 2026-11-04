@@ -63,3 +63,12 @@ PC/모바일 runtime은 기존 snapshot.workspaceRoot를 frontend workspaceScope
 
 입력은 현재 컴포넌트 화면 메모리이며 새로고침/탭 닫기 내구 저장·다른 탭/장치 동기화·IndexedDB 캐시는 아니다. 새 API/DB/DTO·자동 저장/조회·실행/회의·권한 확대·모델 호출은 없다. 기존 명시 저장/서버 CAS와 수동 상태/관측 분리를 유지한다. src/task-draft-scope.ts·TaskBoard.tsx 및 tests/task-draft-scope.test.ts/격리 브라우저 검증을 따른다. 전체 U015/U023·실기기/IME/NVDA와 #167 gate는 미완료다.
 초안 탐색 재현은 scripts/task-draft-navigation-probe.ts의 새 증거/격리 빌드 폴더·새 합성 DB·임의 loopback 서버와 scripts/verify-task-draft-navigation.js의 전용 Playwright CLI 세션을 사용한다. fixtureToken은 소유 browser-ready.json에서만 읽어 초기 URL로 전달한다. 관측 자료는 불변이며 격리 수동 보드에만 명시 저장/합성 ACK 유실·동시 편집을 시험한다. POST /__fixture/stop 소유 토큰으로 정상 종료하고 모든 case DB/근거를 보존한다. 실제 provider/통신망/저장장애 수용과 구분한다.
+
+
+## U017 받은 프로젝트 빠른 찾기
+
+현재 workspaceRoot의 받은 등록 프로젝트만 이름 앞100자·명시 ID로 NFC/대소문자/literal AND 검색한다. source1000개·검색80 UTF-16자·결과10개 상한, 받은/확인 후보/미확인 제외/일치/표시/생략 수를 구분한다. 경로·세션 본문·폴더/다른 머신 검색이나 API 조회는 없다. 전체 registry의 중복 ID, 예약 all ID, disabled·손상 이름/경로/범위는 제외하며 동일 이름은 전체 ID로 구분한다. exists=false의 과거 등록 프로젝트는 탐색할 수 있으나 경로 존재·실행을 인증하지 않는다.
+
+입력·Enter·단일 일치로 전환하지 않는다. 명시 결과 버튼은 기존 프로젝트 전환처럼 세션 선택·사무실 검색어를 비우며 목록 공급자·작업/인계 초안·History 조건/결과를 유지한다. 클릭 시 workspace/원래 보기/정확 ID·전체 이름·root/연결/IME·활성 표면을 검증한다. 모바일은 기존 프로젝트 select가 든 필터를 열고, 최대2프레임 내 전환된 프로젝트의 유일한 기존 제어(PC 버튼/모바일 select)에 초점만 이동한다. 자료·범위·선택·표면 변경, 사용자 입력/다른 초점/IME·resize/blur/visibility는 이후 초점을 취소하며 프로젝트를 자동 복원하거나 다른 대상으로 대체하지 않는다. 이 frontend root 비교는 호스트 인증이 아니다.
+
+src/project-quick-find.ts → ProjectQuickFind.tsx·quick-project-focus.ts → tests/project-quick-find.test.ts·quick-project-focus.test.ts 순서로 확인한다. scripts/project-quick-find-probe.ts의 새 증거/격리 build/SQLite·임의 loopback 서버에서 scripts/verify-project-quick-find.js를 전용 Playwright CLI로 실행하며 소유 browser-ready.json token의 POST /__stop으로 종료한다. 실제 IME/NVDA·물리 장치·전체 머신/이력 검색·전역 팔레트 및 전체 U017/#167 gate는 미완료다. 새 API/DB/DTO·저장/실행/승인·모델 호출은 없다.
