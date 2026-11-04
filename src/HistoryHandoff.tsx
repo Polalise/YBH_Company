@@ -10,7 +10,7 @@ const time=(at:string)=>new Date(at).toLocaleString('ko-KR');
 export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{controller:HistoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
   const [disclosure,setDisclosure]=useState({open:mobile||c.historyReveal>0,reveal:c.historyReveal}),open=disclosure.reveal===c.historyReveal?disclosure.open:c.historyReveal>0,listId=mobile?'mobile-history-sessions':'desktop-history-sessions',page=c.page;
   const change=(field:keyof typeof c.form,value:string|boolean)=>c.setForm(current=>({...current,[field]:value}));
-  return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계"><details open={open} onToggle={event=>setDisclosure({open:event.currentTarget.open,reveal:c.historyReveal})}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
+  return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계" data-navigation-target="history-region" tabIndex={-1}><details open={open} onToggle={event=>setDisclosure({open:event.currentTarget.open,reveal:c.historyReveal})}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
     <p className="history-caption">사무실 필터와 별도인 조회입니다. 최근 30일 · 페이지당 최대 50건 · 최대 10페이지 · 선택 최대 100건. 추가 모델 호출이나 자동 전송은 없습니다.</p>
     <form onSubmit={e=>{e.preventDefault();void c.load();}}><fieldset disabled={c.busy}><div className="history-filters">
       <label>조회 프로젝트<select aria-label="조회 프로젝트" value={c.form.projectId} onChange={e=>change('projectId',e.target.value)}><option value="all">전체 등록 프로젝트</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
