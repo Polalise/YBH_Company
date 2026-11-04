@@ -455,3 +455,5 @@ U017 고정 탐색 동작5개의 검색은 [탐색 도움 계약](docs/design/NA
 U017 현재 목록 조건 안의 세션 빠른 찾기는 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 해당 절 → src/session-quick-find.ts·SessionQuickFind.tsx·quick-session-focus.ts를 따른다. 받은 목록 밖으로 조회/조건을 넓히지 않고 명시 선택 뒤 초점을 검증한다.
 
 U015 프로젝트 보기 이동 중 작업 폼 입력·최초 저장 기준 유지는 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 해당 절 → src/task-draft-scope.ts·TaskBoard.tsx를 따른다. 작성 대상/자료 범위를 고정하고 다른 보기에서는 저장을 보류한다.
+
+U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 이동은 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 받은 프로젝트 빠른 찾기 절 → src/project-quick-find.ts·ProjectQuickFind.tsx·quick-project-focus.ts를 따른다. 명시 전환은 기존 세션 선택·검색어 초기화를 사용하며 작업/인계 초안은 유지한다.
