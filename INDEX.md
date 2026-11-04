@@ -451,3 +451,5 @@ U017의 현재 표시된 과거 활동 조회·인계 영역 초점 이동은 [�
 U015 턴 시작·사건·수신과 Work 목록 시각은 [받은 시각 정보 계약](docs/design/SESSION_TIMES.md) → src/session-times.ts·SessionTimes.tsx → tests/session-times.test.ts·session-times-integration.test.ts 순서로 확인한다. 실제 작업 시간·완료 판정과 구분한다.
 
 U017 고정 탐색 동작5개의 검색은 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 '탐색 동작 찾기' → src/navigation-action-search.ts·NavigationHelp.tsx → tests/navigation-action-search.test.ts 순서로 확인한다. 입력은 동작 버튼만 좁히고 실제 이동은 명시 버튼과 기존 가드를 사용한다.
+
+U017 현재 목록 조건 안의 세션 빠른 찾기는 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 해당 절 → src/session-quick-find.ts·SessionQuickFind.tsx·quick-session-focus.ts를 따른다. 받은 목록 밖으로 조회/조건을 넓히지 않고 명시 선택 뒤 초점을 검증한다.
