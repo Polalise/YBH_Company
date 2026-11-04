@@ -1,3 +1,5 @@
+import {TaskQuickFind} from './TaskQuickFind.tsx';
+import type {QuickTaskContext} from './task-quick-find.ts';
 import {taskDraftScope,taskDraftWorkspace} from './task-draft-scope.ts';
 import {HandoffHistory} from './HandoffHistory.tsx';
 import {manualReviewArtifact} from './manual-review-artifact.ts';
@@ -27,7 +29,7 @@ function LinkEditor({link,latest,busy,onSave,onPin,onDiscard,onDelete}:{link:Col
     <fieldset disabled={busy}><label>인계 상태<select name="state" value={state} onChange={event=>{onPin(opened);setState(event.target.value as Collaboration['state']);}}>{Object.entries(handoffLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>직접 확인한 근거 메모<textarea name="note" rows={2} maxLength={3000} value={note} onChange={event=>{onPin(opened);setNote(event.target.value);}}/></label><div className="form-actions"><button type="submit" className="board-button" disabled={conflict}>상태 기록</button><button type="button" className="board-link" disabled={!latest} onClick={onDelete}>연결 삭제</button></div></fieldset>
   </form>;
 }
-export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSelect,idPrefix='',workspaceScope}:{workspaceScope?:string;board?:OfficeBoard;projects:Project[];sessions:Session[];projectId:string;idPrefix?:string;onChange:()=>Promise<void>;onSelect:(id:string)=>void}){
+export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSelect,idPrefix='',workspaceScope,navigationComposition}:{navigationComposition?:{readonly current:boolean};workspaceScope?:string;board?:OfficeBoard;projects:Project[];sessions:Session[];projectId:string;idPrefix?:string;onChange:()=>Promise<void>;onSelect:(id:string)=>void}){
   // Keep the version opened by this user separate from live SSE updates.
   const [editing,setEditor]=useState<OfficeTask|null>(null),[creating,setCreating]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[project,setProject]=useState(projects[0]?.id||'');
   const workspaceKey=taskDraftWorkspace(workspaceScope),[draftWorkspace,setDraftWorkspace]=useState(workspaceKey),currentWorkspace=useRef(workspaceKey);currentWorkspace.current=workspaceKey;
@@ -64,7 +66,8 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     if(await mutate('collaboration.save',{taskId:value('taskId'),kind:value('kind'),requesterSessionId:value('requesterSessionId'),reviewerSessionId:value('reviewerSessionId'),state:'prepared',note:value('note')},revision)){if(!element.isConnected)return;creationRevisions.current.delete(element);element.reset();setLinkTask('');}}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
   const [linkTask,setLinkTask]=useState(''),[linkFormVersion,setLinkFormVersion]=useState(0);const linkTaskObject=board.tasks.find(t=>t.id===linkTask),linkOwners=sessions.filter(s=>s.projectId===linkTaskObject?.projectId);
-  return <section className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
+  const quickScope={workspace:workspaceKey||'',projectId,idPrefix},quickCurrent=useRef<QuickTaskContext>({board,scope:quickScope,busy,composing:false});quickCurrent.current={board,scope:quickScope,busy,composing:false};
+  return <section data-task-board-revision={board.revision} data-task-view={projectId} className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
     <div className="section-heading"><div><h2 id={`${idPrefix}task-board-title`}>기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{if(!creating){setProject(projectId==='all'?project||projects[0]?.id||'':projectId);setDraftWorkspace(workspaceKey);}setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
     {error&&<p className="error-banner" role="alert">{error}</p>}
     {(creating||editing)&&<form key={`${editing?.id||'new'}:${editing?.revision||0}:${draftWorkspace||'unknown'}`} className="board-form" onSubmit={saveTask}>
@@ -85,7 +88,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <p className="board-caption">현재 위치 지정은 ‘진행 지정’ 또는 ‘차단’ 작업에만 적용됩니다. 예정·완료로 바꾸거나 담당을 해제하면 수동 지정도 해제됩니다.</p>
         <div className="form-actions"><button className="board-button" type="submit" disabled={editConflict||!draftPolicy.canSave}>{busy?'저장 중…':'작업 저장'}</button><button className="board-link" type="button" onClick={()=>{setCreating(false);setEditor(null);}}>취소</button></div>
       </fieldset></form>}
-    <MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId);return <article key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
+    <TaskQuickFind board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId);return <article data-task-id={task.id} data-task-revision={task.revision} key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
       <div className="task-title"><h3>{task.title}</h3><span className="state-pill">{taskStateLabels[task.state]} · 수동</span></div>
       <p className="task-meta">{projects.find(p=>p.id===task.projectId)?.name} · {stageLabels[task.stage]}{task.stage==='production'?` · ${studioSeatLabels[task.studioSeat]}`:''}</p>
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
