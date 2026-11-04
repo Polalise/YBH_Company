@@ -440,3 +440,6 @@ U015 History 마지막 성공 조회의 입력 조건 복귀는 [History 사용�
 
 
 U023 History 조회 대기 취소는 [History 사용·경계](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/use-history-handoff.ts·HistoryHandoff.tsx·scripts/verify-history-cancel.js를 따른다. 기존 결과·선택·초안을 보존하며 서버 처리 중단 확인과 구분한다.
+
+
+U015 복수 수동 담당 카드의 명시적 이동은 [수동 지정 카드](docs/design/SESSION_TASK_LINKS.md) → src/session-task-links.ts·SessionTaskLinks.tsx·task-card-navigation.ts를 따른다. 최대10개 대안과 미표시 수를 구분하며 실제 작업 자동 선택·상태 변경은 없다.

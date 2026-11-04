@@ -14,7 +14,7 @@ define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 허�
 define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 선택 과거 근거 고정 사본의 수동 단계 검토', '실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료');
 define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U017 비모달 탐색 도움과 기존 프로젝트/세션 검색 제어 초점 이동', '자동 선택·실행·전체 팔레트 아님. 실제 IME·NVDA·기기·전체 U017 미완료');
 define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동', '지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료');
-define('design/SESSION_TASK_LINKS.md', '현재 기준·검증 안내', 'U015 선택 세션의 명시적 수동 담당 카드와 버전 확인 이동', '실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료');
+define('design/SESSION_TASK_LINKS.md', '현재 기준·검증 안내', 'U015 선택 세션의 단일·복수 수동 담당 카드와 버전 확인 이동', '실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료');
 define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 선택 세션 파일 대상의 식별/구간 미확인 설명', '실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료');
 define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', 'main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
