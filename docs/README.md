@@ -212,3 +212,5 @@ U015 프로젝트 보기 이동 중 작업 폼 입력·최초 저장 기준 유�
 U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 이동은 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 받은 프로젝트 빠른 찾기 절 → src/project-quick-find.ts·ProjectQuickFind.tsx·quick-project-focus.ts를 따른다. 명시 전환은 기존 세션 선택·검색어 초기화를 사용하며 작업/인계 초안은 유지한다.
 
 U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·server/claude.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.
+
+U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
