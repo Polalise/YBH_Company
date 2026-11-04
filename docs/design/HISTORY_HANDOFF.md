@@ -133,3 +133,16 @@ PC·모바일 공통 History의 **조회 대기 취소**는 첫 조회와 다음
 조회 시도 때 중단된 고정 검토는 취소 후 자동 재개하지 않는다. 취소만으로 서버 SQL·공급자·원래 작업의 중단을 확인하지 않으며 서버 취소 API·자동 재조회·저장·캐시·자료 삭제를 추가하지 않는다. 전체 U015/U023·실제 장애/기기·IME/NVDA·장시간·과거 자료 복구 및 #167 수용은 별도다. `scripts/verify-history-cancel.js`는 격리 합성 앱에서 초기/다음 페이지 취소·Abort를 무시하는 늦은 성공/실패·새 조회와 초안 보존을 검사한다.
 
 재현용 합성 서버는 저장소 루트에서 `node node_modules/tsx/dist/cli.mjs scripts/history-cancel-probe.ts <새 증거 폴더> <격리 빌드 폴더>`로 시작한다. TEMP/TMP는 전용 시험 경로로 지정하고 증거 폴더는 먼저 만든다. browser-ready.json의 임의 loopback 주소를 전용 Playwright CLI 세션으로 연 뒤 verify-history-cancel.js를 run-code로 실행한다. 종료는 같은 ready 파일의 토큰을 사용한 POST /__stop으로 소유 fixture만 정상 종료한다. 실제 공급자·운영 DB·4310은 사용하지 않으며 합성 DB·전후 자료를 보존한다.
+
+
+## U023 불러온 근거의 메타데이터 검색
+
+기존 성공한 조회에서 받은 최대500건(페이지10×50)만 화면 메모리에서 검색한다. 검색80 UTF-16자, NFC/대소문자 정규화와 공백 literal AND를 적용한다. 프로젝트/세션 이름·명시 ID, 종류·결과의 기존 표시 문구, 도구·대상 이름만 검색한다. source.file/byteOffset·target URL·key/toolId·원문 경로·명령·입출력/추론 본문·시각은 검색하지 않고 새 정보를 표시하지 않는다. 받은 범위 밖·다음 페이지·원본 파일·DB/API 검색은 아니다.
+
+기존 종류 필터와 교집합을 만들고 기존 결과 순서에서10건씩 표시한다. 종류 일치·검색 일치·종류 제외·검색 제외·접힌 수와 표시 밖 선택/조건 밖 선택을 구분한다. 비어 있거나 공백만인 유효 검색어는 기존 종류 필터와 동일하다. query 형식/검색 필드의 타입·상한/종류·출처/기존 seq/key 중복과500건/표시 상한을 검증하고 손상은 넓은 목록으로 fallback하지 않는다. 값의 진실성·출처 인증이나 전체 이력 완전성을 검증하는 기능은 아니다.
+
+입력·Enter는 로컬 표시만 바꾸며 조회·선택·인계 초안·고정 검토 사본/위치를 바꾸지 않는다. 가려진 선택도 기존 인계/고정 검토에 포함되며 검색을 비우면 다시 표시한다. 실제 선택 변경·새 조회·페이지는 기존 검토 무효화를 유지한다. 로컬 종류/검색 변경은 표시10건으로 접고, 그 동작이 현재 초점이 있는 기록을 가릴 때만 해당 native 제어로 초점을 옮긴다. 기록 순번 대신 원래 받은 목록의 표시 위치를 유지하며 시간/인과 순서 인증이 아니다.
+
+조회 중·적용 조건 변경·오류에는 기존 locked 계약으로 검색을 비활성화하고 이벤트 가드로 표시 변경을 거부한다. 검색어/표시 개수는 컴포넌트 메모리이며 새로고침/다른 장치 영구 캐시나 동기화가 아니다. 새 API/DTO/DB·자동 조회/선택/저장/알림/실행은 없다. 입력의 설명은 일반 텍스트와 연결하며 typing live 알림은 추가하지 않는다. 실제 IME/NVDA·실기기·대량 장기 성능·영구 캐시·전체 U023 및 #167 gate는 미완료다.
+
+검증 경로는 src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts·history-kind-window.test.ts·history-record-window.test.ts → scripts/history-loaded-search-probe.ts·verify-history-loaded-search.js다. 새 격리 SQLite/빌드·임의 loopback 서버·전용 Playwright CLI/TEMP/TMP/프로필을 사용하고 browser-ready.json 소유 token의 POST /__stop으로 종료해 최초 로그·DB·근거를 보존한다.
