@@ -38,3 +38,7 @@ local은 state/issues/files/sessions/records/restoredRecords/liveRecords/parseEr
 U004 선택 `lastCompletedPollDurationMs`는 유효한 완료 시각과 함께 0 이상의 안전한 정수 또는 null만 재구성한다. 원본 단조시계 값·시작 시각·설정·오류를 복사하지 않는다. 부재는 측정 없음이며 0으로 채우지 않는다. 이는 처리 구간 소요로서 사건 수신 지연·벽시계 차·건강함 인증이 아니다.
 
 U004 선택 `local.lastLiveEventObservedAt`는 health 입력값을 전달하지 않고 선택된 codex/claude 소유 세션과 같은 project/source를 가진 명시적 historical:false 사건에서만 재계산한다. 안전한 양수 seq와 유효 lastSeq 범위·UTC 수신 시각을 검사하고 저장 순서 중복/수신 시각 역전은 미확인으로 둔다. raw 사건 본문·경로·발생 시각은 공개 진단에 복사하지 않는다. Hook/Work/복원/플래그 부재는 새 수신 근거로 삼지 않는다. 기존 lastEventObservedAt·상태·카운터의 의미는 바꾸지 않는다.
+
+## U015 문맥 메타데이터 추가
+
+sessions[].context의 모델100자·브랜치200자·고정 source·유효 UTC 시각은 [문맥 계약](SESSION_CONTEXT.md)을 따른다. 로컬/독립 원격 JSON·SSE에서 공통 allowlist로 재구성하고 unknown/prompt/도구 출력/git remote·임의 필드를 복사하지 않는다. 구형 부재·활동 시각·실행 권한 계약은 유지한다. 이 추가를 현재 모델/브랜치·비용/완료 인증이나 전체 공급자 검증으로 해석하지 않는다.

@@ -210,3 +210,5 @@ U017 현재 목록 조건 안의 세션 빠른 찾기는 [탐색 도움 계약](
 U015 프로젝트 보기 이동 중 작업 폼 입력·최초 저장 기준 유지는 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 해당 절 → src/task-draft-scope.ts·TaskBoard.tsx를 따른다. 작성 대상/자료 범위를 고정하고 다른 보기에서는 저장을 보류한다.
 
 U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 이동은 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 받은 프로젝트 빠른 찾기 절 → src/project-quick-find.ts·ProjectQuickFind.tsx·quick-project-focus.ts를 따른다. 명시 전환은 기존 세션 선택·검색어 초기화를 사용하며 작업/인계 초안은 유지한다.
+
+U015 Codex 기록 모델·헤더 브랜치는 [문맥 메타데이터 계약](design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.

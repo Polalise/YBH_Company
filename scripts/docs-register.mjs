@@ -9,6 +9,8 @@ const records = new Map();
 function define(file, tags, role, boundary) {
   records.set(`docs/${file}`, { tags, role, boundary });
 }
+define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 Codex 제한 기록 모델·헤더 브랜치의 수집/공개/표시', '현재 실행 모델·Git 상태·비용 인증 아님. Claude/Work·실제 공급자/기기·전체 U015 미완료');
+
 define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 허용5문서 제목·분류의 로컬 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');
 define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 선택 과거 근거 고정 사본의 수동 단계 검토', '실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료');
@@ -35,7 +37,7 @@ define('provenance/floor-v4-reviews-import-audit.json', '검증 이력', '리뷰
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록', '모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료');
 define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
-define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
+define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도·U015 문맥 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
 const proposal = '제안';
