@@ -200,3 +200,5 @@ U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](design/THOUGHT_PRO
 U015 PC·모바일 상세의 수신 도구 요청 표식과 미확인 경계는 [도구 요청 구성](design/TOOL_REQUEST_SUMMARY.md)을 따른다.
 
 U017의 현재 표시된 과거 활동 조회·인계 영역 초점 이동은 [탐색 도움 계약](design/NAVIGATION_HELP.md)을 따른다. 숨겨진 탭·접힌 내용·조회 조건·초안은 바꾸지 않는다.
+
+U015 턴 시작·사건·수신과 Work 목록 시각은 [받은 시각 정보 계약](design/SESSION_TIMES.md) → src/session-times.ts·SessionTimes.tsx → tests/session-times.test.ts·session-times-integration.test.ts 순서로 확인한다. 실제 작업 시간·완료 판정과 구분한다.
