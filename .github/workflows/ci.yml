@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -33,15 +33,13 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Type check
-        run: npx tsc --noEmit
-
       - name: Unit tests
         run: yarn test
 
       - name: Remote gateway tests
         run: yarn test:remote
 
+      # yarn build가 tsc --noEmit을 먼저 실행하므로 별도 타입체크 단계는 두지 않는다.
       - name: Build
         run: yarn build
 
