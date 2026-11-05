@@ -621,3 +621,19 @@ test('서브에이전트 한도는 observer.maxSubagentSessionsPerProject로 조
     assert.deepEqual(collector.snapshot().sessions.map(s=>s.id).sort(),['kid-3','kid-4','new-top']);
   }finally{store?.close();await rm(root,{recursive:true,force:true});}
 });
+test('maxSubagentSessionsPerProject=0이면 서브에이전트는 0개이고 부모는 유지된다',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-zero-')),codex=path.join(root,'codex'),claude=path.join(root,'claude'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});const project=path.join(claude,'projects','encoded');await mkdir(path.join(project,'parent','subagents'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:1,maxSubagentSessionsPerProject:0,maxInitialBytes:200000}};
+    const base=Date.now()-3600_000,touch=(f:string,n:number)=>utimes(f,new Date(base+n*1000),new Date(base+n*1000)),lines=(r:unknown)=>JSON.stringify(r)+'\n';
+    const claudeRow=(sessionId:string)=>({cwd:checkout,sessionId,version:'fixture',type:'user',timestamp:'2026-10-20T00:00:00Z',message:{content:'hi'}});
+    const put=async(f:string,body:unknown,n:number)=>{await writeFile(f,lines(body));await touch(f,n);};
+    await put(path.join(codex,'sessions','rollout-p.jsonl'),{type:'session_meta',payload:{id:'cp',cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}},0);
+    await put(path.join(codex,'sessions','rollout-k.jsonl'),{type:'session_meta',payload:{id:'ck',cwd:checkout,timestamp:'2026-10-20T00:00:00Z',parent_thread_id:'cp'}},5);
+    await put(path.join(project,'parent.jsonl'),claudeRow('parent'),0);
+    await put(path.join(project,'parent','subagents','agent-1.jsonl'),claudeRow('parent'),5);
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,claude);await collector.poll();
+    assert.deepEqual(collector.snapshot().sessions.map(s=>s.id).sort(),['claude:parent','cp']);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});

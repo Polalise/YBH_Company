@@ -50,6 +50,17 @@ test('supported observer boundary values load unchanged without coercion',async(
   }finally{await rm(dir,{recursive:true,force:true});}
 });
 
+test('maxSubagentSessionsPerProject accepts 0, 100 and omission, preserving the value',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'office-config-subagent-'));try{
+    const root=join(dir,'repo'),local=join(dir,'private.json');await mkdir(join(root,'config'),{recursive:true});
+    const base={mode:'rollout' as const,pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152};
+    for(const observer of [{...base,maxSubagentSessionsPerProject:0},{...base,maxSubagentSessionsPerProject:100},base]){
+      await writeFile(join(root,'config/projects.json'),JSON.stringify({workspaceRoot:dir,projects:[],observer}));
+      const loaded=(await loadOfficeConfig(root,local)).observer;assert.deepEqual(loaded,observer);assert.equal(Object.hasOwn(loaded,'maxSubagentSessionsPerProject'),Object.hasOwn(observer,'maxSubagentSessionsPerProject'));
+    }
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
 test('malformed public registry shapes produce an explicit registry error',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'office-config-shapes-'));try{
     const root=join(dir,'repo'),local=join(dir,'private.json');await mkdir(join(root,'config'),{recursive:true});
