@@ -1,6 +1,7 @@
 // Diagnostic metadata only: no raw errors, paths, configuration or event bodies are copied.
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const count = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
+const storageIssueCodes = ['integrity-corrupt','integrity-unavailable','backup-blocked','backup-failed','backup-disk-full','backup-permission','backup-busy','backup-timeout','backup-prune-failed'];
 const issueCodes = ['discovery-failed','source-changed','source-unreadable','storage-retry','poll-failed'];
 function clock(v) {
   if (typeof v !== 'string' || v.length > 24 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v) || !Number.isFinite(Date.parse(v))) return undefined;
@@ -30,6 +31,17 @@ function lastLiveReceipt(snapshot) {
   return receipts.at(-1)?.at;
 }
 const withClock = (target, name, value) => { const at = clock(value); if(at) target[name] = at; };
+function storageHealth(input) {
+  if (!object(input)) return { state: 'unknown', issues: [], generations: null };
+  const issues = [...new Set(Array.isArray(input.issues) ? input.issues.filter(c => storageIssueCodes.includes(c)) : [])];
+  const state = input.integrity === 'disabled' ? 'disabled' : input.integrity === 'corrupt' ? 'corrupt' : input.integrity === 'pending' ? 'starting' : issues.length || input.integrity === 'unavailable' ? 'attention' : input.integrity === 'ok' ? 'ok' : 'unknown';
+  const report = { state, issues, generations: count(input.generations) };
+  withClock(report, 'lastCheckAt', input.lastCheckAt);
+  withClock(report, 'lastBackupAttemptAt', input.lastBackupAttemptAt);
+  withClock(report, 'lastBackupAt', input.lastBackupAt);
+  for (const key of ['lastCheckDurationMs', 'lastBackupDurationMs']) { const value = count(input[key]); if (value !== null) report[key] = value; }
+  return report;
+}
 export function observerHealth(snapshot, telemetry) {
   if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) throw new Error('Unsupported diagnostic snapshot');
   const observer = snapshot.observer;
@@ -73,5 +85,5 @@ export function observerHealth(snapshot, telemetry) {
   const workState = configured === false ? 'not-configured' : !object(work) ? 'unknown' : work.stale === true ? 'stale' : work.status === 'watching' ? count(work.sessions) > 0 ? 'metadata-only' : 'no-data' : ['unavailable','error'].includes(work.status) ? work.status : 'unknown';
   const catalog = { state: workState, issues: workState === 'error' ? ['catalog-failed'] : workState === 'unavailable' ? ['catalog-unavailable'] : workState === 'stale' ? ['retained-stale-catalog'] : [], sessions: count(work?.sessions) };
   withClock(catalog, 'lastSuccessfulCheckAt', work?.lastSuccessAt);
-  return { schema: 'ybh-observer-health/v1', scope: 'bounded-observation-metadata', local, hooks: hook, catalog, limitations: ['not-process-liveness','not-task-completion','not-full-history','not-runtime-registration-verification'] };
+  return { schema: 'ybh-observer-health/v1', scope: 'bounded-observation-metadata', local, hooks: hook, catalog, storage: storageHealth(observer.storage), limitations: ['not-process-liveness','not-task-completion','not-full-history','not-runtime-registration-verification'] };
 }

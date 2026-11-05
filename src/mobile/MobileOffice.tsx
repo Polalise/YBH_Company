@@ -17,6 +17,7 @@ import '../observer-health.css';
 import '../session-relations.css';
 import {SessionRelations} from '../SessionRelations.tsx';
 import {ObserverHealthPanel} from '../ObserverHealthPanel.tsx';
+import {storageNotice} from '../observer-health-view.ts';
 import {ObservationEvidence} from '../ObservationEvidence.tsx';
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
@@ -74,6 +75,7 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
  const retryPictures=()=>{setImageError(false);setImageRetry(n=>n+1);};
  const badge=connection==='connecting'?'연결 중':observing?'관찰기 연결됨':'활동 확인 대기';
  const observerWork=data?.observer.work;
+ const storage=storageNotice(data);
 
  return <div className="mobile-office" data-mobile-view={tab} data-small-landscape={landscape} data-reduced={reduced}>
   <header className="mo-header"><a href="/" aria-label="DevSpace Office 홈">DevSpace Office</a><div className="mo-header-actions"><span className={`mo-connection ${observing?'':'mo-offline'}`} aria-label={badge}>{observing?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{connection==='connecting'?'연결 중':observing?'연결됨':'확인 대기'}</span></span><button type="button" className="mo-refresh" aria-label="연결 갱신" title="연결 갱신" disabled={connection==='connecting'||refreshState==='busy'} aria-busy={refreshState==='busy'} onClick={onRetry}><RefreshCw size={18}/></button></div></header><p className="mo-refresh-status" role="status">{refreshState==='busy'?'연결 갱신 중 · 현재 화면을 유지합니다':refreshState==='success'?'방금 갱신됨':refreshState==='error'?'연결하지 못했어요 · 상단에서 다시 시도하세요':'화면을 유지하며 연결만 갱신할 수 있어요'}</p>
