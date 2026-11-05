@@ -114,8 +114,10 @@ export class DbBackupManager {
       return Math.min(intervalMs,RETRY_MS);
     }
     if(result.integrity==='unavailable'||result.issue||prepared){
-      const issue=result.issue||prepared||'backup-failed',issues:StorageIssue[]=result.integrity==='unavailable'?['integrity-unavailable','backup-blocked',issue]:['backup-failed',issue];
+      const issue=result.issue||prepared||'backup-failed';
       await this.removeTemporaryQuietly();
+      // A failed attempt says nothing about the generations on disk, so it must not lower an open shrink warning.
+      const issues:StorageIssue[]=[...(result.integrity==='unavailable'?['integrity-unavailable','backup-blocked',issue] as StorageIssue[]:['backup-failed',issue] as StorageIssue[]),...await this.shrinkIssues()];
       this.log(`${[...new Set(issues)].join(', ')}; observation continues`);
       this.publish({...base,backup:result.integrity==='unavailable'?'blocked':'failed',issues:[...new Set(issues)]});
       return Math.min(intervalMs,RETRY_MS);
@@ -153,7 +155,10 @@ export class DbBackupManager {
       if(bytes===undefined)throw new Error('New generation is missing');
       const largest=Math.max(0,...others.map(other=>other.bytes));
       if(!isShrunk(bytes,largest)){
-        for(const old of others.slice(Math.max(0,keep-1)))await rm(join(this.directory,old.name));
+        // A hold may have left small generations behind; they go first so that ending it cannot cost the larger copies.
+        const oldestFirst=[...others].reverse();
+        const removal=[...oldestFirst.filter(other=>isShrunk(other.bytes,largest)),...oldestFirst.filter(other=>!isShrunk(other.bytes,largest))];
+        for(const old of removal.slice(0,Math.max(0,sized.length-keep)))await rm(join(this.directory,old.name));
         return [];
       }
       // Hold rotation back: the larger generations may be the only copies of the lost contents.

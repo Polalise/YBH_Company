@@ -17,7 +17,7 @@ import '../observer-health.css';
 import '../session-relations.css';
 import {SessionRelations} from '../SessionRelations.tsx';
 import {ObserverHealthPanel} from '../ObserverHealthPanel.tsx';
-import {storageNotice} from '../observer-health-view.ts';
+import {MobileStorageNotice} from './MobileStorageNotice.tsx';
 import {ObservationEvidence} from '../ObservationEvidence.tsx';
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
@@ -75,7 +75,6 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
  const retryPictures=()=>{setImageError(false);setImageRetry(n=>n+1);};
  const badge=connection==='connecting'?'연결 중':observing?'관찰기 연결됨':'활동 확인 대기';
  const observerWork=data?.observer.work;
- const storage=storageNotice(data);
 
  return <div className="mobile-office" data-mobile-view={tab} data-small-landscape={landscape} data-reduced={reduced}>
   <header className="mo-header"><a href="/" aria-label="DevSpace Office 홈">DevSpace Office</a><div className="mo-header-actions"><span className={`mo-connection ${observing?'':'mo-offline'}`} aria-label={badge}>{observing?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{connection==='connecting'?'연결 중':observing?'연결됨':'확인 대기'}</span></span><button type="button" className="mo-refresh" aria-label="연결 갱신" title="연결 갱신" disabled={connection==='connecting'||refreshState==='busy'} aria-busy={refreshState==='busy'} onClick={onRetry}><RefreshCw size={18}/></button></div></header><p className="mo-refresh-status" role="status">{refreshState==='busy'?'연결 갱신 중 · 현재 화면을 유지합니다':refreshState==='success'?'방금 갱신됨':refreshState==='error'?'연결하지 못했어요 · 상단에서 다시 시도하세요':'화면을 유지하며 연결만 갱신할 수 있어요'}</p>
@@ -83,6 +82,7 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
   <NavigationHelp active={navigationActive} composition={navigationComposition} surface="mobile" prepare={()=>{if(!filtersExpanded)setFiltersOpen(true);}}/><ProjectQuickFind source={projects} scope={{workspace:data?.workspaceRoot||'',projectId:floor}} enabled={navigationActive&&observing} onOpen={(target,trigger)=>onQuickProjectOpen(target,trigger,()=>setFiltersOpen(true))}/><SessionQuickFind source={data?.sessions||[]} listed={listedSessions} scope={{workspace:data?.workspaceRoot||'',projectId:floor,officeQuery:query,listProvider}} enabled={navigationActive&&observing} onOpen={onQuickSessionOpen}/><ProjectPins state={projectPins.state} snapshot={data||undefined} onToggle={id=>projectPins.toggle(id,data||undefined)} onOpen={onProjectPinOpen}/><div className="mo-switch" role="group" aria-label="보기 방식"><button type="button" aria-pressed={tab==='office'} onClick={()=>changeTab('office')}>간략 보기</button><button type="button" aria-pressed={tab==='employees'} onClick={()=>changeTab('employees')}>상세 보기</button></div>
   {(connection==='error'||data?.observer.status==='error')&&<div className="mo-notice mo-error" role="alert"><p>{data?.observer.error||'관찰기 연결을 확인하고 있습니다. 마지막 수신 기록을 유지합니다.'}</p><button type="button" onClick={onRetry}><RefreshCw size={16}/>다시 연결</button></div>}
   {observerWork?.status==='error'&&<p className="mo-notice" role="status">{observerWork.error||'Work 목록을 갱신하지 못했습니다.'}{observerWork.stale?` 마지막 정상 목록 · ${date(observerWork.lastSuccessAt,true)}`:''} · 실행 상태는 미확인입니다.</p>}
+  <MobileStorageNotice snapshot={data}/>
   <ObserverHealthPanel snapshot={data}/>
   {!!data?.observer.parseErrors&&<p className="mo-notice" role="status">기록 처리 오류 {data.observer.parseErrors}건 · 일부 활동 근거가 누락될 수 있습니다.</p>}
   {imageError&&<div className="mo-notice mo-error" role="alert"><p>일부 직원 그림을 불러오지 못했습니다. 작업 정보는 계속 확인할 수 있습니다.</p><button type="button" onClick={retryPictures}>직원 그림 다시 불러오기</button></div>}

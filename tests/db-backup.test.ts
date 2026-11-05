@@ -4,10 +4,14 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {after,test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {backupSettings} from '../server/config.ts';
 import {backupPatterns,DbBackupManager,DEFAULT_BACKUP_SETTINGS} from '../server/db-backup.ts';
 import {observerHealth} from '../shared/observer-health.mjs';
 import {storageNotice} from '../src/observer-health-view.ts';
+import {MobileStorageNotice} from '../src/mobile/MobileStorageNotice.tsx';
 
 const roots:string[]=[];
 after(()=>{for(const root of roots)rmSync(root,{recursive:true,force:true});});
@@ -201,7 +205,37 @@ test('a database that grows back ends the warning and normal rotation resumes',a
   recreate(file);await manager(file,onDay(4)).runOnce();
   recreate(file,500);
   const state=await manager(file,onDay(5)).runOnce();
-  assert.deepEqual(state.issues,[]);assert.deepEqual(generations(backups),[stampOf(3),stampOf(4),stampOf(5)]);
+  assert.deepEqual(state.issues,[]);assert.deepEqual(generations(backups),[stampOf(2),stampOf(3),stampOf(5)]);
+});
+
+test('ending a hold through gradual growth removes the small generations before any large one',async()=>{
+  const {file,backups}=database();
+  for(let day=1;day<=3;day++)await manager(file,onDay(day)).runOnce();
+  for(const [day,rows] of [[4,100],[5,150],[6,200]]){recreate(file,rows);await manager(file,onDay(day)).runOnce();}
+  recreate(file,350); // About 70% of the largest: no longer a shrink.
+  const state=await manager(file,onDay(7)).runOnce();
+  assert.deepEqual(state.issues,[]);assert.deepEqual(generations(backups),[stampOf(2),stampOf(3),stampOf(7)]);
+  for(const day of [2,3])assert.equal(count(join(backups,stampOf(day))),500);
+});
+
+test('ending a hold after a restore removes the small generations before any large one',async()=>{
+  const {file,backups}=database();
+  for(let day=1;day<=3;day++)await manager(file,onDay(day)).runOnce();
+  recreate(file);
+  for(let day=4;day<=6;day++)await manager(file,onDay(day)).runOnce();
+  recreate(file,500);
+  const state=await manager(file,onDay(7)).runOnce();
+  assert.deepEqual(state.issues,[]);assert.deepEqual(generations(backups),[stampOf(2),stampOf(3),stampOf(7)]);
+});
+
+test('a failed backup keeps the shrink warning at its alert level',async()=>{
+  const {file,backups}=database();
+  await manager(file,onDay(1)).runOnce();recreate(file);await manager(file,onDay(2)).runOnce();
+  mkdirSync(join(backups,`${stampOf(3)}.tmp`)); // VACUUM INTO refuses this existing output path.
+  const state=await manager(file,onDay(3)).runOnce();
+  assert.equal(state.backup,'failed');assert.ok(state.issues.includes('backup-failed'));assert.ok(state.issues.includes('backup-shrunk'));
+  const snapshot:any={observer:{storage:state}};
+  assert.equal(storageNotice(snapshot)?.level,'alert');
 });
 
 test('a size at half of the largest generation is normal rotation, not a shrink',async()=>{
@@ -239,4 +273,19 @@ test('health reports storage from fixed codes only and flags damage without chan
   assert.equal(observerHealth(snapshot).storage.state,'ok');assert.equal(storageNotice(snapshot),undefined);
   delete snapshot.observer.storage;
   assert.equal(observerHealth(snapshot).storage.state,'unknown');
+});
+
+test('the mobile notice renders each level with its own role and class',()=>{
+  const render=(storage:unknown)=>renderToStaticMarkup(createElement(MobileStorageNotice,{snapshot:{observer:{storage}} as never}));
+  const alert=render({integrity:'corrupt',backup:'blocked',issues:['integrity-corrupt','backup-blocked'],generations:1});
+  assert.match(alert,/class="mo-notice mo-error"/);assert.match(alert,/role="alert"/);assert.match(alert,/README/);
+  const status=render({integrity:'ok',backup:'failed',issues:['backup-failed'],generations:1});
+  assert.match(status,/class="mo-notice"/);assert.match(status,/role="status"/);
+  assert.equal(render({integrity:'ok',backup:'ok',issues:[],generations:1}),'');
+});
+
+test('both screens actually mount the storage notice',()=>{
+  // MobileOffice needs a full controller set to render, so this guards the wiring that a computed-but-unused value once broke.
+  assert.match(readFileSync(new URL('../src/mobile/MobileOffice.tsx',import.meta.url),'utf8'),/<MobileStorageNotice snapshot=\{data\}\/>/);
+  assert.match(readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8'),/\{storage\?\.level==='alert'&&<div className="error-banner" role="alert">/);
 });
