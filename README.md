@@ -72,6 +72,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 st
 - 런처 기록 `output/office-server.launcher.json`(Git 제외): `start`가 직접 띄운 런처의 PID·생성 시각·포트·방식(`wmi`/`window`)을 남깁니다. `stop`은 PID와 생성 시각이 모두 일치하는 프로세스만 이 스크립트가 띄운 런처로 보고 트리째 종료하므로, 아직 포트를 열기 전인 서버도 종료할 수 있습니다. 기록이 없는 서버(수동 실행 등)는 포트 소유 프로세스로 확인한 서버 트리만 종료하고, 남은 상위 런처는 이 저장소가 만드는 정확한 명령줄 형태(`cmd /d /s /c "tsx server/index.ts ..."`, `yarn.js start`, `Tee-Object -FilePath output\office-server.log` 등)일 때만 한 프로세스씩 정리합니다.
 - 스크립트는 자기 checkout(저장소 또는 워크트리)의 서버만 다룹니다. 다른 워크트리에서 실행해도 운영 서버(4310)는 건드리지 않습니다. 검증용 서버는 그 워크트리에서 `OFFICE_PORT`(예: 4398)와 `OFFICE_STATE_FILE`(임시 SQLite 경로)을 지정해 `start`하고 끝나면 `stop`합니다. 포트를 다른 프로그램이나 다른 checkout의 서버가 쓰고 있으면 `start`는 거부하고 `stop`은 종료하지 않습니다(종료 코드 3). 한 checkout에서 서로 다른 포트의 서버를 동시에 `start`하는 것은 로그 파일과 런처 기록을 공유하므로 지원하지 않습니다.
 
+### DB 백업과 복구
+
+서버는 시작할 때 `PRAGMA quick_check`를 실행하고, 최신 세대가 24시간보다 오래됐거나 없으면 `VACUUM INTO`로 상태 DB 옆 `backups/`에 새 세대를 만듭니다(운영 기준 `.office/backups/office-<UTC시각>.sqlite`, Git 제외). 시작 뒤에도 24시간마다 반복하고 7세대를 보관합니다. 재시작만으로는 세대가 소모되지 않습니다. 작업은 별도 프로세스에서 돌며 실패해도 수집은 계속됩니다. 결과는 `관찰 상태·진단`의 DB 저장소 항목과 서버 로그(`[office] DB backup:`)에 남습니다.
+
+- 설정: `config/projects.json`의 `observer.backup`에 `enabled`(false면 점검과 백업을 모두 끔), `intervalMs`(60,000–2,147,483,647), `keep`(1–1,000)을 선택해 적습니다. `OFFICE_STATE_FILE`을 지정하면 그 파일 옆의 `backups/`만 사용합니다. `:memory:`는 백업하지 않습니다.
+- 손상이 감지되면 새 백업과 세대 삭제를 멈추고 화면에 경고합니다. 수집은 멈추지 않습니다. 점검 자체가 실패해도 같은 이유로 백업을 보류합니다. 삭제 대상은 이 앱의 이름 형식과 정확히 맞는 일반 파일뿐입니다.
+- DB가 열리지 않을 만큼 손상되면 서버가 시작되지 않습니다. 이때도 기존 세대는 그대로 남으므로 아래 절차로 복구합니다.
+
+복구 절차(PowerShell, 저장소 루트):
+
+1. 서버를 끕니다. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 stop`
+2. 현재 DB를 지우지 말고 `-wal`, `-shm`까지 세 파일을 함께 옮겨 보존합니다. 이전 `-wal`이 남아 있으면 복원한 DB를 다시 손상시킬 수 있습니다. `New-Item -ItemType Directory .office/damaged; Move-Item .office/office.sqlite* .office/damaged/`
+3. 복원할 세대를 점검합니다. `ok`가 나오는 가장 최근 세대를 고릅니다. `node -e "const {DatabaseSync:D}=require('node:sqlite');const d=new D(process.argv[1],{readOnly:true});console.log(d.prepare('PRAGMA quick_check').all());d.close()" .office/backups/office-<UTC시각>.sqlite`
+4. 세대를 옮기지 말고 복사합니다. `Copy-Item .office/backups/office-<UTC시각>.sqlite .office/office.sqlite`
+5. 서버를 시작하고 `관찰 상태·진단`에서 DB 저장소가 정상인지 확인합니다. `start`
+
+해당 세대 이후의 보드·직원 편집은 복구되지 않습니다. 관찰 기록은 디스크에 남은 원본 전사의 수집 범위에서만 다시 채워집니다.
+
 ## 프로젝트 등록
 
 config/projects.json의 workspaceRoot는 관제 범위 표시이며 실제 실행 작업 경로가 아닙니다. Nest(1층), Loop(2층), DevSpace Office(3층, 관제 앱 개발)를 등록했습니다. 경로·이름·층·enabled를 수정한 후 서버를 재시작합니다. 등록한 저장소의 linked worktree는 Git common directory를 기준으로 같은 프로젝트로 묶습니다. 증거·백업 폴더는 이름이 유사하다는 이유로 포함하지 않습니다. 삭제된 checkout은 억지로 프로젝트를 추정하지 않습니다.

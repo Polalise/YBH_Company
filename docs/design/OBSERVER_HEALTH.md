@@ -22,6 +22,10 @@ local의 고정 issue 코드는 discovery-failed/source-changed/source-unreadabl
 
 Work 성공 시각은 기존 lastSuccessAt만 사용한다. Hook의 lastPollAt는 시도 시각이며 성공 시각으로 옮기지 않는다. 자료 없음·알 수 없는 카운터·시각 부재를 건강함이나 지연 0ms로 채우지 않는다. 이 첫 단위는 지연 수치를 만들지 않는다.
 
+## DB 저장소
+
+`storage`는 `observer.storage`의 고정 코드·개수·시각만 옮긴다. 상태는 starting/unknown/ok/attention/corrupt/disabled이며 필드가 없는 과거 snapshot은 unknown이다. `observer.status`와 local 상태를 바꾸지 않으므로 수집 건강도와 섞이지 않는다. 경로와 예외 원문은 싣지 않는다. 동작과 복구 절차는 [README](../../README.md)의 `DB 백업과 복구`를 따른다.
+
 ## 명시적 입력 doctor
 
 `node scripts/observer-doctor.mjs --file output/p0/selected-snapshot.json`
