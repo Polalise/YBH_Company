@@ -78,15 +78,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 st
 
 - 설정: `config/projects.json`의 `observer.backup`에 `enabled`(false면 점검과 백업을 모두 끔), `intervalMs`(60,000–2,147,483,647), `keep`(1–1,000)을 선택해 적습니다. `OFFICE_STATE_FILE`을 지정하면 그 파일 옆의 `backups/`만 사용합니다. `:memory:`는 백업하지 않습니다.
 - 손상이 감지되면 새 백업과 세대 삭제를 멈추고 화면에 경고합니다. 수집은 멈추지 않습니다. 점검 자체가 실패해도 같은 이유로 백업을 보류합니다. 삭제 대상은 이 앱의 이름 형식과 정확히 맞는 일반 파일뿐입니다.
+- 새 세대가 남아 있는 가장 큰 세대의 50%보다 작으면 DB가 새로 만들어진 것일 수 있으므로 세대 삭제를 멈추고 `backup-shrunk`로 경고합니다. 이 동안 세대는 `keep`의 2배까지 쌓이고, 넘으면 작은 세대 중 오래된 것부터 지웁니다. 큰 세대는 지우지 않습니다.
+- `backup-shrunk` 해소: 데이터가 사라졌다면 아래 절차로 큰 세대를 복구합니다. 정리 등으로 정상적으로 작아졌다면 큰 세대를 `backups/` 밖으로 옮기고 서버를 재시작합니다. DB가 다시 커져 새 세대가 50% 이상이 되면 경고는 저절로 사라지고 일반 삭제가 재개됩니다.
 - DB가 열리지 않을 만큼 손상되면 서버가 시작되지 않습니다. 이때도 기존 세대는 그대로 남으므로 아래 절차로 복구합니다.
 
 복구 절차(PowerShell, 저장소 루트):
 
 1. 서버를 끕니다. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 stop`
-2. 현재 DB를 지우지 말고 `-wal`, `-shm`까지 세 파일을 함께 옮겨 보존합니다. 이전 `-wal`이 남아 있으면 복원한 DB를 다시 손상시킬 수 있습니다. `New-Item -ItemType Directory .office/damaged; Move-Item .office/office.sqlite* .office/damaged/`
+2. 현재 DB를 지우지 말고 `-wal`, `-shm`까지 세 파일을 함께 옮겨 보존합니다. 이전 `-wal`이 남아 있으면 복원한 DB를 다시 손상시킬 수 있습니다. 폴더 이름에 시각을 넣어 이전 복구의 보존본과 섞이지 않게 합니다. 오류가 나면 서버가 아직 파일을 쓰고 있는지 확인하고 다음 단계로 넘어가지 않습니다. `$kept=".office/damaged-$(Get-Date -Format yyyyMMddTHHmmssfff)"; New-Item -ItemType Directory $kept -ErrorAction Stop | Out-Null; Move-Item .office/office.sqlite* $kept -ErrorAction Stop`
 3. 복원할 세대를 점검합니다. `ok`가 나오는 가장 최근 세대를 고릅니다. `node -e "const {DatabaseSync:D}=require('node:sqlite');const d=new D(process.argv[1],{readOnly:true});console.log(d.prepare('PRAGMA quick_check').all());d.close()" .office/backups/office-<UTC시각>.sqlite`
-4. 세대를 옮기지 말고 복사합니다. `Copy-Item .office/backups/office-<UTC시각>.sqlite .office/office.sqlite`
-5. 서버를 시작하고 `관찰 상태·진단`에서 DB 저장소가 정상인지 확인합니다. `start`
+4. DB와 `-wal`, `-shm`이 남아 있지 않은지 확인합니다. 오류가 나면 2단계로 돌아갑니다. `foreach($f in 'office.sqlite','office.sqlite-wal','office.sqlite-shm'){if(Test-Path ".office/$f"){throw "남은 파일: $f"}}`
+5. 세대를 옮기지 말고 복사합니다. `Copy-Item .office/backups/office-<UTC시각>.sqlite .office/office.sqlite`
+6. 서버를 시작하고 `관찰 상태·진단`에서 DB 저장소가 정상인지 확인합니다. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 start`
 
 해당 세대 이후의 보드·직원 편집은 복구되지 않습니다. 관찰 기록은 디스크에 남은 원본 전사의 수집 범위에서만 다시 채워집니다.
 
