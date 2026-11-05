@@ -12,13 +12,13 @@ test('getDerivedStateFromError marks failure and chunk kind',()=>{
   assert.deepEqual(ErrorBoundary.getDerivedStateFromError(new TypeError('Failed to fetch dynamically imported module: u')),{failed:true,chunk:true});
   assert.deepEqual(stateFromError(undefined),{failed:true,chunk:false});
 });
-test('fallback is an alert with Korean guidance, retry only for render errors',()=>{
+test('fallback is an alert with Korean guidance, retry button only for render errors',()=>{
   const html=renderToStaticMarkup(createElement(ErrorFallback,{label:'사무실 화면',chunk:false,onRetry:noop,onReload:noop}));
   assert.match(html,/role="alert"/);assert.match(html,/사무실 화면/);assert.match(html,/다시 시도/);assert.doesNotMatch(html,/새로고침<\/button>/);assert.match(html,/type="button"/);
 });
-test('chunk fallback offers reload and never leaks error text',()=>{
+test('chunk fallback offers only reload and never leaks error text',()=>{
   const html=renderToStaticMarkup(createElement(ErrorFallback,{chunk:true,onRetry:noop,onReload:noop}));
-  assert.match(html,/다시 시도/);assert.match(html,/새로고침<\/button>/);assert.doesNotMatch(html,/F:\|http|\.js|at /);
+  assert.match(html,/새로고침<\/button>/);assert.doesNotMatch(html,/다시 시도/);assert.doesNotMatch(html,/F:\\|https?:|\.js|\bat /);
 });
 test('boundary renders children when healthy',()=>{
   assert.match(renderToStaticMarkup(createElement(ErrorBoundary,null,createElement('p',null,'정상'))),/<p>정상<\/p>/);
