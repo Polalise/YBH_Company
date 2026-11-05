@@ -70,6 +70,9 @@ test('hashed bundles are immutable, everything else including the index fallback
   assert.equal((await get('/assets/index-AbCd1234.js')).headers['cache-control'], 'public, max-age=31536000, immutable');
   assert.equal((await get('/assets/short.js')).headers['cache-control'], 'no-cache');
   assert.equal((await get('/office-assets/a.png')).headers['cache-control'], 'no-cache');
+  const extensionless = await get('/assets/a-12345678.b/c');
+  assert.equal(extensionless.body.toString(), '<html>office</html>');
+  assert.equal(extensionless.headers['cache-control'], 'no-cache');
   const fallback = await get('/some/route');
   assert.equal(fallback.status, 200);
   assert.equal(fallback.headers['cache-control'], 'no-cache');

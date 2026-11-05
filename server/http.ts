@@ -138,7 +138,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     const publicRoot=distRoot;const target=path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));if(!target.startsWith(publicRoot+path.sep)&&target!==publicRoot){res.writeHead(403).end();return;}
     const ext=path.extname(target);const file=ext?target:path.join(publicRoot,'index.html');
     try{const info=await stat(file);if(!info.isFile()){res.writeHead(404).end('Not found');return;}
-      const etag=`W/"${info.size}-${Math.trunc(info.mtimeMs)}"`,headers={'Content-Type':STATIC_TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':HASHED_ASSET.test(url.pathname)?'public, max-age=31536000, immutable':'no-cache',ETag:etag};
+      const etag=`W/"${info.size}-${Math.trunc(info.mtimeMs)}"`,headers={'Content-Type':STATIC_TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':file===target&&HASHED_ASSET.test(url.pathname)?'public, max-age=31536000, immutable':'no-cache',ETag:etag};
       if(etagMatches(req.headers['if-none-match'],etag)){res.writeHead(304,headers).end();return;}
       const content=await readFile(file);res.writeHead(200,headers);res.end(content);}catch{res.writeHead(404).end('Not found');}
   }catch(error){
