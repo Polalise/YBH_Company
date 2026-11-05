@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync,mkdirSync,mkdtempSync,openSync,closeSync,readdirSync,rmSync,statSync,writeFileSync,writeSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,openSync,closeSync,readdirSync,renameSync,rmSync,statSync,writeFileSync,writeSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -147,6 +147,78 @@ test('stop ends a pending schedule and later runs do nothing',async()=>{
   backup.start();await backup.stop();
   await backup.runOnce();
   assert.deepEqual(generations(backups),[]); // Stopped before the worker started.
+});
+
+// A database recreated from nothing: valid, passes quick_check and backs up to a tiny file.
+function recreate(file:string,rows=1){
+  for(const side of ['','-wal','-shm'])rmSync(file+side,{force:true});
+  const db=new DatabaseSync(file);
+  db.exec('PRAGMA journal_mode=WAL;CREATE TABLE sessions(id TEXT PRIMARY KEY,data TEXT NOT NULL)');
+  const insert=db.prepare('INSERT INTO sessions VALUES(?,?)');
+  for(let i=0;i<rows;i++)insert.run(`s${i}`,'x'.repeat(200));
+  db.close();
+}
+const onDay=(day:number)=>new Date(Date.UTC(2026,10,day));
+const stampOf=(day:number)=>`office-202611${String(day).padStart(2,'0')}T000000000Z.sqlite`;
+
+test('a recreated database cannot rotate the good generations away, and generations stay bounded',async()=>{
+  const {file,backups}=database();
+  for(let day=1;day<=3;day++)await manager(file,onDay(day)).runOnce();
+  const good=generations(backups);assert.equal(good.length,3);
+  recreate(file);
+  let state;
+  for(let day=4;day<=11;day++){
+    state=await manager(file,onDay(day)).runOnce();
+    assert.ok(generations(backups).length<=6,`day ${day}: ${generations(backups).length} generations`);
+  }
+  for(const name of good)assert.equal(count(join(backups,name)),500,name);
+  assert.equal(state!.backup,'ok');assert.deepEqual(state!.issues,['backup-shrunk']);
+  // The newest small generation is kept and the oldest small ones made room for it.
+  assert.ok(generations(backups).includes(stampOf(11)));assert.ok(!generations(backups).includes(stampOf(4)));
+});
+
+test('the shrink warning reaches health and the notice, and survives a restart within the interval',async()=>{
+  const {file,backups}=database();
+  await manager(file,onDay(1)).runOnce();recreate(file);await manager(file,onDay(2)).runOnce();
+  const restarted=await manager(file,new Date(onDay(2).getTime()+HOUR)).runOnce();
+  assert.deepEqual(restarted.issues,['backup-shrunk']);assert.equal(generations(backups).length,2);
+  const snapshot:any={sessions:[],events:[],lastSeq:0,projects:[],observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,storage:restarted}};
+  const report=observerHealth(snapshot);assert.equal(report.storage.state,'attention');assert.deepEqual(report.storage.issues,['backup-shrunk']);
+  assert.equal(storageNotice(snapshot)?.level,'alert');assert.match(storageNotice(snapshot)!.text,/README/);
+});
+
+test('moving the larger generations out clears the warning, as the README describes',async()=>{
+  const {file,backups,root}=database();
+  await manager(file,onDay(1)).runOnce();recreate(file);await manager(file,onDay(2)).runOnce();
+  renameSync(join(backups,stampOf(1)),join(root,stampOf(1)));
+  const state=await manager(file,new Date(onDay(2).getTime()+HOUR)).runOnce();
+  assert.deepEqual(state.issues,[]);assert.equal(state.generations,1);
+});
+
+test('a database that grows back ends the warning and normal rotation resumes',async()=>{
+  const {file,backups}=database();
+  for(let day=1;day<=3;day++)await manager(file,onDay(day)).runOnce();
+  recreate(file);await manager(file,onDay(4)).runOnce();
+  recreate(file,500);
+  const state=await manager(file,onDay(5)).runOnce();
+  assert.deepEqual(state.issues,[]);assert.deepEqual(generations(backups),[stampOf(3),stampOf(4),stampOf(5)]);
+});
+
+test('a size at half of the largest generation is normal rotation, not a shrink',async()=>{
+  const {file,backups}=database();
+  await manager(file,onDay(1)).runOnce();
+  const size=statSync(join(backups,stampOf(1))).size;
+  recreate(file,290); // Roughly 60% of the 500 rows.
+  const state=await manager(file,onDay(2)).runOnce();
+  assert.ok(statSync(join(backups,stampOf(2))).size*2>=size);assert.deepEqual(state.issues,[]);
+});
+
+test('a clock moved backwards never deletes the generation just created',async()=>{
+  const {file,backups}=database();
+  for(let day=10;day<=12;day++)await manager(file,onDay(day)).runOnce();
+  const state=await manager(file,onDay(5)).runOnce();
+  assert.deepEqual(generations(backups),[stampOf(5),stampOf(11),stampOf(12)]);
+  assert.equal(state.backup,'ok');assert.equal(state.generations,3);
 });
 
 test('settings default to 24 hours and 7 generations and honour config overrides',()=>{

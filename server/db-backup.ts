@@ -1,5 +1,5 @@
 import {fork,type ChildProcess} from 'node:child_process';
-import {mkdir,readdir,rm} from 'node:fs/promises';
+import {mkdir,readdir,rm,stat} from 'node:fs/promises';
 import {basename,dirname,extname,join,resolve} from 'node:path';
 import type {StorageIssue,StorageState} from '../shared/contracts.ts';
 
@@ -10,6 +10,8 @@ const WORKER_TIMEOUT_MS=10*60*1000;
 const WORKER_BUSY_TIMEOUT_MS=5000;
 const RETRY_MS=60*60*1000;
 const MIN_DELAY_MS=1000;
+// While rotation is held back by a shrink, at most this many times `keep` generations accumulate.
+const SHRUNK_CAP_FACTOR=2;
 
 type WorkerBackup={ok:true;vacuumMs:number;verifyMs:number;bytes:number};
 type WorkerResult={integrity:'ok'|'corrupt'|'unavailable';checkMs?:number;issue?:StorageIssue;backup?:WorkerBackup};
@@ -19,6 +21,8 @@ export interface BackupOptions {
   log?:(line:string)=>void;workerFile?:URL;timeoutMs?:number;now?:()=>Date;
 }
 
+// A database recreated from nothing is valid and passes quick_check, so size is the only signal that it lost its contents.
+const isShrunk=(bytes:number,largest:number)=>bytes*2<largest;
 const stamp=(at:Date)=>at.toISOString().replace(/[-:.]/g,'');
 function stampTime(value:string){
   const at=Date.parse(`${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6,8)}T${value.slice(9,11)}:${value.slice(11,13)}:${value.slice(13,15)}.${value.slice(15,18)}Z`);
@@ -99,9 +103,9 @@ export class DbBackupManager {
     if(this.stopped)return RETRY_MS;
     const result=await this.work(target);
     if(this.stopped)return RETRY_MS;
-    return this.settle(result,{prepared,generations,attempted:!!target,started,keep,intervalMs});
+    return this.settle(result,{prepared,generations,attempted:!!target,created:name,started,keep,intervalMs});
   }
-  private async settle(result:WorkerResult,{prepared,generations,attempted,started,keep,intervalMs}:{prepared?:StorageIssue;generations:Generation[];attempted:boolean;started:Date;keep:number;intervalMs:number}){
+  private async settle(result:WorkerResult,{prepared,generations,attempted,created,started,keep,intervalMs}:{prepared?:StorageIssue;generations:Generation[];attempted:boolean;created:string;started:Date;keep:number;intervalMs:number}){
     const base={...this.state,integrity:result.integrity==='ok'?'ok' as const:result.integrity,lastCheckAt:started.toISOString(),generations:prepared?null:generations.length,...(result.checkMs===undefined?{}:{lastCheckDurationMs:result.checkMs}),...(attempted?{lastBackupAttemptAt:started.toISOString()}:{}),...(generations[0]?{lastBackupAt:new Date(generations[0].at).toISOString()}:{})};
     if(result.integrity==='corrupt'){
       // Keep every generation: they may be the only copies from before the damage.
@@ -117,10 +121,11 @@ export class DbBackupManager {
       return Math.min(intervalMs,RETRY_MS);
     }
     if(!result.backup){
-      this.publish({...base,backup:generations.length?'ok':'pending',issues:[]});
+      // Re-derived from disk so a restart neither hides the warning nor needs a new backup to clear it.
+      this.publish({...base,backup:generations.length?'ok':'pending',issues:await this.shrinkIssues()});
       return generations.length?generations[0].at+intervalMs-started.getTime():RETRY_MS;
     }
-    const issues=await this.prune(keep);
+    const issues=await this.rotate(created,keep);
     const remaining=await this.list().then(found=>found.generations.length).catch(()=>null);
     this.log(`completed in ${result.backup.vacuumMs}ms (check ${result.checkMs??'?'}ms, verify ${result.backup.verifyMs}ms, ${result.backup.bytes} bytes)`);
     this.publish({...base,backup:'ok',issues,generations:remaining,lastBackupAt:started.toISOString(),lastBackupDurationMs:result.backup.vacuumMs});
@@ -129,12 +134,34 @@ export class DbBackupManager {
   private async removeTemporaryQuietly(){
     await this.list().then(found=>this.removeTemporary(found.temporary)).catch(()=>{});
   }
-  // Only called after a new generation is on disk, so rotation can never leave fewer good copies than it found.
-  private async prune(keep:number):Promise<StorageIssue[]>{
+  private async sized(){
+    const {generations}=await this.list();
+    return Promise.all(generations.map(async generation=>({...generation,bytes:(await stat(join(this.directory,generation.name))).size})));
+  }
+  private async shrinkIssues():Promise<StorageIssue[]>{
     try{
-      const {generations}=await this.list();
-      for(const old of generations.slice(keep))await rm(join(this.directory,old.name));
-      return [];
+      const [newest,...others]=await this.sized();
+      return newest&&isShrunk(newest.bytes,Math.max(0,...others.map(other=>other.bytes)))?['backup-shrunk']:[];
+    }catch{this.log('generation sizes unavailable');return [];}
+  }
+  // Only called after a new generation is on disk, so rotation can never leave fewer good copies than it found.
+  // The new file is named explicitly: with a clock moved backwards it sorts as the oldest.
+  private async rotate(created:string,keep:number):Promise<StorageIssue[]>{
+    try{
+      const sized=await this.sized(),others=sized.filter(generation=>generation.name!==created);
+      const bytes=sized.find(generation=>generation.name===created)?.bytes;
+      if(bytes===undefined)throw new Error('New generation is missing');
+      const largest=Math.max(0,...others.map(other=>other.bytes));
+      if(!isShrunk(bytes,largest)){
+        for(const old of others.slice(Math.max(0,keep-1)))await rm(join(this.directory,old.name));
+        return [];
+      }
+      // Hold rotation back: the larger generations may be the only copies of the lost contents.
+      // Past the cap, only the oldest small generations make room, so the larger ones are never the ones removed.
+      this.log(`backup-shrunk: new generation ${bytes} bytes, largest ${largest} bytes; rotation is paused`);
+      const excess=Math.max(0,sized.length-keep*SHRUNK_CAP_FACTOR);
+      for(const old of others.filter(other=>isShrunk(other.bytes,largest)).reverse().slice(0,excess))await rm(join(this.directory,old.name));
+      return ['backup-shrunk'];
     }catch{this.log('backup-prune-failed');return ['backup-prune-failed'];}
   }
   private work(backup?:{tmp:string;final:string}){

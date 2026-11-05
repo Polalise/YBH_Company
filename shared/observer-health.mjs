@@ -1,7 +1,7 @@
 // Diagnostic metadata only: no raw errors, paths, configuration or event bodies are copied.
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const count = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
-const storageIssueCodes = ['integrity-corrupt','integrity-unavailable','backup-blocked','backup-failed','backup-disk-full','backup-permission','backup-busy','backup-timeout','backup-prune-failed'];
+const storageIssueCodes = ['integrity-corrupt','integrity-unavailable','backup-blocked','backup-failed','backup-disk-full','backup-permission','backup-busy','backup-timeout','backup-prune-failed','backup-shrunk'];
 const issueCodes = ['discovery-failed','source-changed','source-unreadable','storage-retry','poll-failed'];
 function clock(v) {
   if (typeof v !== 'string' || v.length > 24 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v) || !Number.isFinite(Date.parse(v))) return undefined;
