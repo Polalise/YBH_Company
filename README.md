@@ -89,6 +89,7 @@ config/projects.json의 workspaceRoot는 관제 범위 표시이며 실제 실�
 | `pollMs` | 250–2,147,483,647 ms |
 | `discoveryMs` | 0–2,147,483,647 ms (0은 매 poll 탐색) |
 | `maxSessionsPerProject` | 프로젝트·제공자별 1–100개 |
+| `maxSubagentSessionsPerProject` | 선택. 프로젝트·제공자별 서브에이전트 세션 0–100개(생략 시 8). 최상위 세션 한도와 별개로 계산해 서브에이전트가 부모 세션을 밀어내지 않음 |
 | `maxInitialBytes` | 세션별 1–16,777,216 bytes (16MiB) |
 
 시작 폴더 외에 기록 앞부분과 최근 구간의 turn_context 및 thread_settings_applied에서 가장 최근의 명시된 작업 폴더를 반영합니다. 같은 채팅의 재개 파일들은 세션 하나로 묶어 인원 제한을 적용합니다. 폴더 설정 변경이나 파일 수정 시각만으로 활동 중이라고 판정하지 않습니다. 큰 파일 중간에만 남은 폴더 변경은 재시작 시 복원되지 않을 수 있습니다.

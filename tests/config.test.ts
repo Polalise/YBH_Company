@@ -26,7 +26,7 @@ test('invalid observer settings fail before any legacy Work mapping is migrated'
   const dir=await mkdtemp(join(tmpdir(),'office-config-bounds-'));try{
     const root=join(dir,'repo'),local=join(dir,'private','projects.local.json');await mkdir(join(root,'config'),{recursive:true});
     const config:OfficeConfig={workspaceRoot:dir,projects:[{id:'office',name:'Office',root,floor:1,color:'#000',enabled:true,workProjectIds:['g-p-legacy']}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152}};
-    const cases:Record<string,unknown[]>={pollMs:['1000','invalid',null,true,249,250.5,2147483648],discoveryMs:['15000',null,-1,0.5,2147483648],maxSessionsPerProject:['12',null,0,-1,1.5,101],maxInitialBytes:['2097152',null,0,-1,1.5,16777217],mode:['unknown',null]};
+    const cases:Record<string,unknown[]>={pollMs:['1000','invalid',null,true,249,250.5,2147483648],discoveryMs:['15000',null,-1,0.5,2147483648],maxSessionsPerProject:['12',null,0,-1,1.5,101],maxSubagentSessionsPerProject:['8',null,-1,1.5,101],maxInitialBytes:['2097152',null,0,-1,1.5,16777217],mode:['unknown',null]};
     for(const [field,values]of Object.entries(cases))for(const value of values){
       await writeFile(join(root,'config/projects.json'),JSON.stringify({...config,observer:{...config.observer,[field]:value}}));
       await assert.rejects(loadOfficeConfig(root,local),new RegExp(`Invalid observer\\.${field}`),`${field}=${JSON.stringify(value)} must be rejected`);
