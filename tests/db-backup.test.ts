@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,mkdtempSync,openSync,closeSync,readdirSync,rmSync,statSync,writeFileSync,writeSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {after,test} from 'node:test';
+import {backupSettings} from '../server/config.ts';
+import {backupPatterns,DbBackupManager,DEFAULT_BACKUP_SETTINGS} from '../server/db-backup.ts';
+import {observerHealth} from '../shared/observer-health.mjs';
+import {storageNotice} from '../src/observer-health-view.ts';
+
+const roots:string[]=[];
+after(()=>{for(const root of roots)rmSync(root,{recursive:true,force:true});});
+const HOUR=60*60*1000,DAY=24*HOUR;
+function database(){
+  const root=mkdtempSync(join(tmpdir(),'office-backup-'));roots.push(root);
+  const file=join(root,'office.sqlite'),db=new DatabaseSync(file);
+  db.exec('PRAGMA journal_mode=WAL;CREATE TABLE sessions(id TEXT PRIMARY KEY,data TEXT NOT NULL)');
+  const insert=db.prepare('INSERT INTO sessions VALUES(?,?)');
+  for(let i=0;i<500;i++)insert.run(`s${i}`,'x'.repeat(200));
+  db.close();
+  return {root,file,backups:join(root,'backups')};
+}
+const manager=(file:string,at:Date,overrides:Partial<ConstructorParameters<typeof DbBackupManager>[0]>={})=>new DbBackupManager({file,settings:{enabled:true,intervalMs:DAY,keep:3},now:()=>at,log:()=>{},...overrides});
+const generations=(dir:string)=>existsSync(dir)?readdirSync(dir).filter(name=>backupPatterns('office.sqlite').generation.test(name)).sort():[];
+const count=(file:string)=>{const db=new DatabaseSync(file,{readOnly:true});try{return (db.prepare('SELECT count(*) AS n FROM sessions').get() as {n:number}).n;}finally{db.close();}};
+// Damages table pages but leaves the header readable, so the database still opens.
+function corrupt(file:string){
+  const handle=openSync(file,'r+');
+  try{writeSync(handle,Buffer.alloc(statSync(file).size-8192,0xAB),0,undefined,8192);}finally{closeSync(handle);}
+  for(const side of ['-wal','-shm'])rmSync(file+side,{force:true});
+}
+
+test('creates a verified backup that opens with the same data and leaves no temporary file',async()=>{
+  const {file,backups}=database();
+  const state=await manager(file,new Date('2026-11-05T01:02:03.004Z')).runOnce();
+  assert.deepEqual(readdirSync(backups),['office-20261105T010203004Z.sqlite']);
+  assert.equal(count(join(backups,'office-20261105T010203004Z.sqlite')),500);
+  assert.equal(state.integrity,'ok');assert.equal(state.backup,'ok');assert.deepEqual(state.issues,[]);assert.equal(state.generations,1);
+  assert.equal(state.lastBackupAt,'2026-11-05T01:02:03.004Z');assert.ok(Number.isSafeInteger(state.lastBackupDurationMs));
+});
+
+test('backs up while another connection holds the file open and includes committed WAL pages',async()=>{
+  const {file,backups}=database(),writer=new DatabaseSync(file);
+  try{
+    writer.exec("INSERT INTO sessions VALUES('live','wal-only')");
+    await manager(file,new Date('2026-11-05T00:00:00.000Z')).runOnce();
+    assert.equal(count(join(backups,generations(backups)[0])),501);
+    writer.exec("INSERT INTO sessions VALUES('later','ok')"); // The backup held no lock behind it.
+  }finally{writer.close();}
+});
+
+test('rotates oldest first and never deletes files outside the generation pattern',async()=>{
+  const {file,backups}=database();mkdirSync(backups);
+  const foreign=['office-manual.sqlite','office-20260101.sqlite','other-20200101T000000000Z.sqlite','office-20200101T000000000Z.sqlite.bak','notes.txt'];
+  for(const name of foreign)writeFileSync(join(backups,name),'keep');
+  mkdirSync(join(backups,'office-20190101T000000000Z.sqlite')); // A directory that merely looks like a generation.
+  for(let day=1;day<=5;day++)await manager(file,new Date(`2026-11-0${day}T00:00:00.000Z`)).runOnce();
+  assert.deepEqual(generations(backups).filter(name=>statSync(join(backups,name)).isFile()),['office-20261103T000000000Z.sqlite','office-20261104T000000000Z.sqlite','office-20261105T000000000Z.sqlite']);
+  for(const name of foreign)assert.ok(existsSync(join(backups,name)),name);
+  assert.ok(existsSync(join(backups,'office-20190101T000000000Z.sqlite')));
+});
+
+test('restarts within the interval check integrity but do not consume a generation',async()=>{
+  const {file,backups}=database();
+  await manager(file,new Date('2026-11-05T00:00:00.000Z')).runOnce();
+  const state=await manager(file,new Date('2026-11-05T06:00:00.000Z')).runOnce();
+  assert.equal(generations(backups).length,1);
+  assert.equal(state.integrity,'ok');assert.equal(state.lastCheckAt,'2026-11-05T06:00:00.000Z');
+  assert.equal(state.backup,'ok');assert.equal(state.lastBackupAt,'2026-11-05T00:00:00.000Z');assert.equal(state.lastBackupAttemptAt,undefined);
+  await manager(file,new Date('2026-11-06T00:00:00.000Z')).runOnce();
+  assert.equal(generations(backups).length,2);
+});
+
+test('removes temporary leftovers from an interrupted run without treating them as generations',async()=>{
+  const {file,backups}=database();mkdirSync(backups);
+  const leftovers=['office-20261101T000000000Z.sqlite.tmp','office-20261101T000000000Z.sqlite.tmp-journal'];
+  for(const name of leftovers)writeFileSync(join(backups,name),'partial');
+  writeFileSync(join(backups,'other-20261101T000000000Z.sqlite.tmp'),'not ours');
+  const state=await manager(file,new Date('2026-11-05T00:00:00.000Z')).runOnce();
+  for(const name of leftovers)assert.ok(!existsSync(join(backups,name)),name);
+  assert.ok(existsSync(join(backups,'other-20261101T000000000Z.sqlite.tmp')));
+  assert.equal(state.generations,1);
+});
+
+test('a failed backup stays in state, keeps old generations and removes its partial output',async()=>{
+  const {file,backups}=database(),at=new Date('2026-11-05T00:00:00.000Z');
+  await manager(file,new Date('2026-11-01T00:00:00.000Z')).runOnce();
+  mkdirSync(join(backups,'office-20261105T000000000Z.sqlite.tmp')); // VACUUM INTO refuses this existing output path.
+  const lines:string[]=[];
+  const state=await manager(file,at,{log:line=>lines.push(line)}).runOnce();
+  assert.equal(state.backup,'failed');assert.equal(state.integrity,'ok');assert.ok(state.issues.includes('backup-failed'));
+  assert.deepEqual(generations(backups),['office-20261101T000000000Z.sqlite']);
+  assert.equal(state.lastBackupAt,'2026-11-01T00:00:00.000Z');
+  assert.ok(lines.some(line=>line.includes('observation continues')));
+});
+
+test('an unusable backup directory does not reject and integrity is still reported',async()=>{
+  const {file,root}=database();writeFileSync(join(root,'backups'),'a file, not a directory');
+  const state=await manager(file,new Date('2026-11-05T00:00:00.000Z')).runOnce();
+  assert.equal(state.integrity,'ok');assert.equal(state.backup,'failed');assert.equal(state.generations,null);
+});
+
+test('a worker that cannot run is reported without rejecting, and blocks rotation',async()=>{
+  const {file,backups}=database();
+  await manager(file,new Date('2026-11-01T00:00:00.000Z')).runOnce();
+  const state=await manager(file,new Date('2026-11-09T00:00:00.000Z'),{workerFile:new URL('./fixtures/does-not-exist.mjs',import.meta.url)}).runOnce();
+  assert.equal(state.integrity,'unavailable');assert.equal(state.backup,'blocked');
+  assert.deepEqual(generations(backups),['office-20261101T000000000Z.sqlite']);
+});
+
+test('detected damage blocks new backups and rotation, keeping every good generation',async()=>{
+  const {file,backups}=database();
+  for(let day=1;day<=3;day++)await manager(file,new Date(`2026-11-0${day}T00:00:00.000Z`)).runOnce();
+  const before=generations(backups);corrupt(file);
+  const notified:string[]=[];
+  const state=await manager(file,new Date('2026-11-09T00:00:00.000Z'),{onState:next=>notified.push(next.integrity)}).runOnce();
+  assert.equal(state.integrity,'corrupt');assert.equal(state.backup,'blocked');assert.deepEqual(state.issues,['integrity-corrupt','backup-blocked']);
+  assert.deepEqual(generations(backups),before);assert.deepEqual(notified,['corrupt']);
+  assert.equal(count(join(backups,before[2])),500);
+});
+
+test('a file that is not a database counts as damage, not as a backup candidate',async()=>{
+  const {file,backups}=database();
+  for(const side of ['-wal','-shm'])rmSync(file+side,{force:true});
+  writeFileSync(file,'this is not a sqlite database at all'.repeat(100));
+  const state=await manager(file,new Date('2026-11-05T00:00:00.000Z')).runOnce();
+  assert.equal(state.integrity,'corrupt');assert.deepEqual(generations(backups),[]);
+});
+
+test('disabled settings and in-memory databases do nothing and touch no files',async()=>{
+  const {file,backups}=database();
+  const off=await manager(file,new Date(),{settings:{...DEFAULT_BACKUP_SETTINGS,enabled:false}}).runOnce();
+  assert.equal(off.integrity,'disabled');assert.equal(off.backup,'disabled');assert.ok(!existsSync(backups));
+  const memory=await manager(':memory:',new Date()).runOnce();
+  assert.equal(memory.integrity,'disabled');
+});
+
+test('stays beside the given state file',async()=>{
+  const first=database(),second=database();
+  await manager(first.file,new Date('2026-11-05T00:00:00.000Z')).runOnce();
+  assert.equal(generations(first.backups).length,1);assert.ok(!existsSync(second.backups));
+});
+
+test('stop ends a pending schedule and later runs do nothing',async()=>{
+  const {file,backups}=database(),backup=manager(file,new Date('2026-11-05T00:00:00.000Z'));
+  backup.start();await backup.stop();
+  await backup.runOnce();
+  assert.deepEqual(generations(backups),[]); // Stopped before the worker started.
+});
+
+test('settings default to 24 hours and 7 generations and honour config overrides',()=>{
+  const config=(backup?:object)=>({workspaceRoot:'C:/x',projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:1000,maxSessionsPerProject:1,maxInitialBytes:1,backup}}) as never;
+  assert.deepEqual(backupSettings(config()),{enabled:true,intervalMs:DAY,keep:7});
+  assert.deepEqual(backupSettings(config({enabled:false,keep:2})),{enabled:false,intervalMs:DAY,keep:2});
+});
+
+test('health reports storage from fixed codes only and flags damage without changing the observer status',()=>{
+  const snapshot:any={sessions:[],events:[],lastSeq:0,projects:[],observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,storage:{integrity:'corrupt',backup:'blocked',issues:['integrity-corrupt','backup-blocked','C:\\secret\\path'],generations:3,lastCheckAt:'2026-11-05T00:00:00.000Z',path:'C:\\secret\\path'}}};
+  const report=observerHealth(snapshot);
+  assert.equal(report.storage.state,'corrupt');assert.deepEqual(report.storage.issues,['integrity-corrupt','backup-blocked']);assert.equal(report.storage.generations,3);
+  assert.doesNotMatch(JSON.stringify(report),/secret/);assert.notEqual(report.local.state,'error');
+  assert.equal(storageNotice(snapshot)?.level,'alert');
+  snapshot.observer.storage={integrity:'ok',backup:'failed',issues:['backup-failed','backup-disk-full'],generations:1};
+  assert.equal(observerHealth(snapshot).storage.state,'attention');assert.equal(storageNotice(snapshot)?.level,'status');
+  snapshot.observer.storage={integrity:'ok',backup:'ok',issues:[],generations:1};
+  assert.equal(observerHealth(snapshot).storage.state,'ok');assert.equal(storageNotice(snapshot),undefined);
+  delete snapshot.observer.storage;
+  assert.equal(observerHealth(snapshot).storage.state,'unknown');
+});
