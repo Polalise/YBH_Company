@@ -309,8 +309,6 @@ function Get-LauncherKind($Process, [string]$Root) {
         if ($commandLine -match ($cmdHead + '/d\s+/s\s+/c\s+"tsx server/index\.ts(?:\s[^"]*)?"\s*$')) { return 'yarn-shell' }
         # PowerShell 런처가 띄운 cmd: cmd /c "yarn start 2>&1" (또는 /d /c)
         if ($commandLine -match ($cmdHead + '(?:/d\s+)?/c\s+"yarn start 2>&1"\s*$')) { return 'yarn-cmd' }
-        # start-office-server.cmd를 실행한 cmd
-        if ($commandLine -match ($cmdHead + '(?:/d\s+)?(?:/s\s+)?/c\s+"[^"]*start-office-server\.cmd"\s*$')) { return 'start-cmd' }
         # 이 스크립트의 WMI 명령줄: cd /d "<루트>" && ... && yarn start > "<루트>\output\office-server.log" 2>&1
         if ($commandLine -match ($cmdHead + '/d\s+/s\s+/c\s+"cd /d "' + $rootPattern + '" && .*yarn start > "' + $logPattern + '" 2>&1"\s*$')) { return 'wmi-launcher' }
         return $null
