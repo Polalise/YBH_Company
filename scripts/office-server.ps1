@@ -14,8 +14,12 @@
 #   - 실행 중 판정: 포트가 HTTP 200으로 응답하고, 소유 프로세스가 이 저장소의 서버 트리에 속함
 #     (소유 PID를 못 읽어도 이 포트용 런처 기록이 살아 있으면 그 기록으로 확인).
 #   - 런처 기록: start가 직접 띄운 런처의 PID와 생성 시각을 output\office-server.launcher.json에 남깁니다.
-#     stop은 PID와 생성 시각이 모두 일치하는 프로세스만 "우리가 띄운 런처"로 보고, 그 트리(/T)를 종료합니다.
-#     아직 listen하지 않는 서버도 이 기록으로 종료할 수 있고, start가 실패하면 자신이 띄운 런처를 같은 방식으로 정리합니다.
+#     stop은 PID·생성 시각·포트·루트가 모두 일치하고 그 프로세스의 명령줄이 이 스크립트가 만드는 런처 모양
+#     (wmi-launcher, window-powershell)인 경우에만 "우리가 띄운 런처"로 보고, 그 트리(/T)를 종료합니다.
+#     모양이 다르면 오래됐거나 위조된 기록이므로 경고하고 기록만 지웁니다(아무것도 종료하지 않음).
+#     아직 listen하지 않는 서버도 이 기록으로 종료할 수 있습니다. start가 실패하면 이번 호출이 메모리에 들고 있는
+#     런처(PID와 생성 시각 일치)만 정리하고, 기록은 이번 런처를 가리킬 때만 지웁니다.
+#   - 판정 함수(프로세스·포트·런처 기록·상태 계산)는 office-server-lib.ps1에 있고 이 파일은 명령 처리와 흐름만 가집니다.
 #   - 기록이 없는 서버(예: 이전 방식으로 띄운 서버)는 서버 트리(tsx CLI 이하)만 /T로 종료합니다.
 #     남은 상위 런처는 이 저장소가 만드는 모양과 명령줄이 정확히 일치하는 것만(Get-LauncherKind) PID 하나씩만 종료합니다.
 #     명령줄에 yarn이라는 단어가 있다는 이유만으로 어떤 프로세스도 종료하지 않습니다.
@@ -234,12 +238,23 @@ function Show-RunningInfo($State, [string]$LogPath) {
     Write-Host ('  로그  : {0}' -f $LogPath)
 }
 
-# start가 직접 띄운 런처를 정리합니다(타임아웃·조기 종료). 우리가 띄운 것이 확인된 런처이므로 트리째(/T) 종료합니다.
-function Stop-StartedLauncher([string]$Root, [int]$Port) {
-    $launcher = Get-LiveLauncher $Root $Port
-    if ($launcher) { [void](Stop-ProcessTree $launcher.ProcessId) }
-    Remove-LauncherRecord $Root
-    return $launcher
+# 이번 start 호출이 띄운 런처만 정리합니다(타임아웃·조기 종료). 메모리에 든 PID와 생성 시각이 모두 일치하는 프로세스만
+# 트리째(/T) 종료하고, 런처 기록은 이번 런처를 가리킬 때만 지웁니다(동시에 시작한 다른 호출의 런처는 건드리지 않음).
+# 정리한 런처 정보를, 정리할 것이 없으면 $null을 돌려줍니다.
+function Stop-StartedLauncher([string]$Root, $Launch) {
+    $cleaned = $null
+    if ($Launch.LauncherTicks) {
+        $current = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f $Launch.LauncherPid)
+        if ($current -and $current.CreationDate -and ([datetime]$current.CreationDate).ToUniversalTime().Ticks -eq [long]$Launch.LauncherTicks) {
+            [void](Stop-ProcessTree $Launch.LauncherPid)
+            $cleaned = [pscustomobject]@{ ProcessId = [int]$Launch.LauncherPid }
+        }
+    }
+    $record = Read-LauncherRecord $Root
+    if ($record -and $Launch.LauncherTicks -and [int]$record.pid -eq [int]$Launch.LauncherPid -and [long]$record.creationTicks -eq [long]$Launch.LauncherTicks) {
+        Remove-LauncherRecord $Root
+    }
+    return $cleaned
 }
 
 # start를 진행하면 안 되는 상태면 종료 코드를, 진행해도 되면 $null을 돌려줍니다(메시지 출력 포함).
@@ -286,7 +301,9 @@ function Initialize-LogFiles([string]$Root) {
 function Launch-Server([string]$Root, [int]$Port, [bool]$InJob) {
     $launch = Start-ServerProcess $Root $Port (Get-LogPath $Root) $InJob
     $launcherProcess = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f $launch.LauncherPid)
+    $launch | Add-Member -NotePropertyName LauncherTicks -NotePropertyValue $null
     if ($launcherProcess -and $launcherProcess.CreationDate) {
+        $launch.LauncherTicks = ([datetime]$launcherProcess.CreationDate).ToUniversalTime().Ticks
         Write-LauncherRecord $Root $Port $launcherProcess $launch.MethodKey
     } else {
         Remove-LauncherRecord $Root
@@ -317,7 +334,7 @@ function Complete-Start([string]$Root, [int]$Port, $Launch) {
     $logPath = Get-LogPath $Root
     $after = Get-OfficeState $Root $Port
     if (-not $after.Running) {
-        [void](Stop-StartedLauncher $Root $Port)
+        [void](Stop-StartedLauncher $Root $Launch)
         Write-Host ('[오류] 포트 {0}이 응답하지만 이 저장소의 서버 프로세스로 확인되지 않아, 이 시작으로 띄운 프로세스를 정리했습니다.' -f $Port)
         return 1
     }
@@ -333,9 +350,9 @@ function Complete-Start([string]$Root, [int]$Port, $Launch) {
 }
 
 # 실패: 이 시작으로 띄운 런처 트리를 정리하고 사유와 로그 끝 20줄을 보여 줍니다.
-function Fail-Start([string]$Root, [int]$Port, [string]$Result) {
+function Fail-Start([string]$Root, [int]$Port, $Launch, [string]$Result) {
     $logPath = Get-LogPath $Root
-    $cleaned = Stop-StartedLauncher $Root $Port
+    $cleaned = Stop-StartedLauncher $Root $Launch
     if ($Result -eq 'launcher-gone') {
         Write-Host '[오류] 서버 프로세스가 응답하기 전에 종료되었습니다.'
     } elseif ($cleaned) {
@@ -374,7 +391,7 @@ function Start-OfficeServer([string]$Root, [int]$Port, [bool]$SkipBuild, [bool]$
     $launch = Launch-Server $Root $Port $inJob
     $result = Wait-ServerReady $launch $Port
     if ($result -eq 'ready') { return (Complete-Start $Root $Port $launch) }
-    return (Fail-Start $Root $Port $result)
+    return (Fail-Start $Root $Port $launch $result)
 }
 
 # ---------------------------------------------------------------------------

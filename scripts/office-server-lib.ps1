@@ -183,17 +183,31 @@ function Remove-LauncherRecord([string]$Root) {
     try { Remove-Item -LiteralPath $path -Force -ErrorAction Stop } catch { }
 }
 
-# 기록의 포트가 일치하고 PID와 생성 시각이 모두 같은 살아 있는 프로세스만 "우리가 띄운 런처"로 인정합니다.
-function Get-LiveLauncher([string]$Root, [int]$Port) {
+# 기록으로 "우리가 띄운 런처"를 인정하는 조건: 포트·루트가 일치하고, PID와 생성 시각이 같은 살아 있는 프로세스이며,
+# 그 프로세스의 명령줄이 이 스크립트가 만드는 런처(wmi-launcher, window-powershell)의 모양과 일치해야 합니다.
+# 앞의 조건은 맞는데 명령줄이 다르면 오래됐거나 위조된 기록이므로 경고하고 기록을 지우며, 아무것도 종료하지 않습니다.
+# GetProcess: PID를 받아 Win32_Process 모양의 객체를 돌려주는 조회 함수(테스트에서 주입).
+function Get-LiveLauncher([string]$Root, [int]$Port, [scriptblock]$GetProcess = $null) {
     $record = Read-LauncherRecord $Root
     if (-not $record -or [int]$record.port -ne $Port) { return $null }
     $recordRoot = [string]$record.root
     if ($recordRoot -and -not $recordRoot.TrimEnd('\').Equals($Root.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) { return $null }
-    $process = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f [int]$record.pid)
+    if ($GetProcess) {
+        $process = & $GetProcess ([int]$record.pid)
+    } else {
+        $process = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f [int]$record.pid)
+    }
     if (-not $process -or -not $process.CreationDate) { return $null }
     if (([datetime]$process.CreationDate).ToUniversalTime().Ticks -ne [long]$record.creationTicks) { return $null }
+    $kind = Get-LauncherKind $process $Root
+    if ($kind -ne 'wmi-launcher' -and $kind -ne 'window-powershell') {
+        Write-Host ('[경고] 런처 기록(PID {0})이 가리키는 프로세스가 이 스크립트가 띄운 런처의 모양이 아니라, 오래됐거나 위조된 기록으로 보고 지웁니다. 아무것도 종료하지 않았습니다.' -f [int]$record.pid)
+        Remove-LauncherRecord $Root
+        return $null
+    }
     return [pscustomobject]@{
         ProcessId = [int]$process.ProcessId
+        Kind = $kind
         Method = [string]$record.method
         Port = [int]$record.port
     }
