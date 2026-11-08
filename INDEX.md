@@ -163,7 +163,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 | [scripts/inspect-runtime.mjs](scripts/inspect-runtime.mjs) | 로컬 rollout 표본의 형식·키 점검 | 이벤트 형식 진단이 필요할 때만 스크립트 내용을 먼저 확인 |
 | [scripts/observe-live.mjs](scripts/observe-live.mjs) | 기존 검증 세션의 snapshot 관측 | `output/live-probe/session.json`에 의존하는 과거 검증 보조 스크립트 |
 | [scripts/live-probe.mjs](scripts/live-probe.mjs) | 실제 Codex 실행·재개를 만드는 검증 | 실행 전 권한·작업 경로·비용 확인 필요. 일반 문서 확인이나 기본 테스트로 실행하지 않음 |
-| [scripts/office-server.ps1](scripts/office-server.ps1) | 이 checkout의 운영 서버 `start`·`stop`·`restart`·`status`(Windows PowerShell 5.1). 서버 프로세스·포트 소유 판정, 런처 기록(`output/office-server.launcher.json`), 로그 순환, job 밖 분리 실행. 종료 코드 0/1/2/3 | 서버 기동·종료 동작을 바꾸거나 서버 실행 여부를 확인할 때(`status`). README '운영 서버 시작·종료'와 함께 |
+| [scripts/office-server.ps1](scripts/office-server.ps1) | 이 checkout의 운영 서버 `start`·`stop`·`restart`·`status`(Windows PowerShell 5.1). 명령 처리와 흐름(서버 기동·종료 단계, 로그 순환, job 밖 분리 실행, 런처 기록 `output/office-server.launcher.json` 쓰기). 프로세스·포트·상태 판정은 `office-server-lib.ps1`. 종료 코드 0/1/2/3 | 서버 기동·종료 동작을 바꾸거나 서버 실행 여부를 확인할 때(`status`). README '운영 서버 시작·종료'와 함께 |
+| [scripts/office-server-lib.ps1](scripts/office-server-lib.ps1) | `office-server.ps1`이 dot-source하는 판정 라이브러리. 상위 런처 판정(`Get-LauncherKind`)·서버 트리·포트 소유 PID·런처 기록 신원 확인(`Get-LiveLauncher`)·상태 계산·job 판정. 회귀 테스트 `tests/office-server-script.test.ts`(Windows 전용)가 이 파일을 직접 불러 검증 | 서버·런처 프로세스 판정 규칙을 바꿀 때. 명령 처리·흐름은 `office-server.ps1` |
 | [scripts/server-start.cmd](scripts/server-start.cmd) | 탐색기 더블클릭용 래퍼. `office-server.ps1 start` 호출. ASCII 전용, `/nopause`로 마지막 대기 생략 | 사용자가 서버를 켜는 경로를 확인할 때 |
 | [scripts/server-stop.cmd](scripts/server-stop.cmd) | 탐색기 더블클릭용 래퍼. `office-server.ps1 stop` 호출. ASCII 전용, `/nopause` 지원 | 사용자가 서버를 끄는 경로를 확인할 때 |
 | `output/` | 기능별 JSON·스크린샷 등 로컬 검증 증거, Git 제외 | 구현 현황이 지목한 결과만. 다른 checkout에는 없을 수 있음 |
