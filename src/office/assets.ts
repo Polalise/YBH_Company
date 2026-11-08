@@ -31,7 +31,7 @@ const browserDependencies: Dependencies = {
 export class OfficeAssets {
   private jsons = new Map<string, Promise<unknown>>();
   private images = new Map<string, Promise<HTMLImageElement>>();
-  constructor(private dependencies: Dependencies = browserDependencies, private root = '/office-assets/v1') {}
+  constructor(private dependencies: Dependencies = browserDependencies, private root = '/office-assets/v1', private catalogFile = 'catalog.json') {}
   private cached<T>(cache: Map<string, Promise<T>>, key: string, load: () => Promise<T>): Promise<T> {
     let request = cache.get(key);
     if (!request) {
@@ -43,7 +43,7 @@ export class OfficeAssets {
   private json(url: string) { return this.cached(this.jsons, url, () => this.dependencies.json(url)); }
   get loadedPages() { return this.images.size; }
   async catalog(): Promise<Asset[]> {
-    const catalog = await this.json(this.root + '/catalog.json') as { assets?: Asset[] };
+    const catalog = await this.json(this.root + '/' + this.catalogFile) as { assets?: Asset[] };
     if (!Array.isArray(catalog.assets) || catalog.assets.some(a => !a.key || !a.bounds || !a.frame || !a.pivot)) throw Error('에셋 카탈로그 형식이 올바르지 않습니다');
     return catalog.assets;
   }

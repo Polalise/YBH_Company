@@ -17,6 +17,8 @@ import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
 import {layoutFor,stationsFor,roomCapacity} from './office/layout.ts';
 import {designFurniture,designFor,contactItems} from './office/design-furniture.ts';
+import {activeStudies} from './office/room-design.ts';
+import {createDatasetWriter} from './office/dataset-cache.ts';
 import {connectedFloorBase,roomArchitecture} from './office/architecture.ts';
 import {COS30,contains,type Rect} from './office/geometry.ts';
 import { roomId,roomsForView,roomDefinitions,type OfficeView } from './rooms.ts';
@@ -40,7 +42,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
   const invalidate=useRef<(()=>void)|null>(null);
 
   useEffect(()=>{invalidate.current?.();},[sessions,selected,reduced,view,observing,appearanceRegistry,runtime.batch,camera]);
-  useEffect(()=>{const canvas=ref.current!;const wheel=(event:WheelEvent)=>{if(event.ctrlKey||event.metaKey){event.preventDefault();zoomBy(event.deltaY>0?-.1:.1);}};canvas.addEventListener('wheel',wheel,{passive:false});const ctx=canvas.getContext('2d')!;let frame=0,last=0,width=800,height=540;
+  useEffect(()=>{const canvas=ref.current!;const wheel=(event:WheelEvent)=>{if(event.ctrlKey||event.metaKey){event.preventDefault();zoomBy(event.deltaY>0?-.1:.1);}};canvas.addEventListener('wheel',wheel,{passive:false});const ctx=canvas.getContext('2d')!,dataset=createDatasetWriter(canvas);let frame=0,last=0,width=800,height=540;
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw);};invalidate.current=schedule;
     let inViewport=true;const visibility=new IntersectionObserver(entries=>{inViewport=entries[0].isIntersecting;if(inViewport)schedule();});visibility.observe(canvas);
     const visibilityChanged=()=>{if(!document.hidden)schedule();};document.addEventListener('visibilitychange',visibilityChanged);
@@ -139,7 +141,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         indicators.push({id:s.id,anchor:{x:foot.x,y:foot.y-48*scale},dotAnchor:{x:foot.x+20*scale,y:foot.y-28*scale},rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
         hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,label:hint,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
       });
-      paintFurniture(Infinity);canvas.dataset.workProps=JSON.stringify(renderedProps);
+      paintFurniture(Infinity);dataset.put('workProps',JSON.stringify(renderedProps));
       // Paint UI after depth compositing, reserving every character silhouette.
       const blocked:Rect[]=indicators.map(i=>i.rect),overlays:{id:string;kind:string;rect:Rect}[]=[];
       const controls=canvas.parentElement?.querySelector('.office-camera')?.getBoundingClientRect(),canvasBox=canvas.getBoundingClientRect();
@@ -174,11 +176,12 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         blocked.push(label);overlays.push({id:r.id,kind:'room',rect:label});
         ctx.fillStyle='#fffffff0';ctx.beginPath();ctx.roundRect(label.x,label.y,label.width,label.height,5);ctx.fill();ctx.fillStyle='#435566';ctx.fillText(text,anchor.x,label.y+15);
       }
-      canvas.dataset.overlays=JSON.stringify(overlays);
-      canvas.dataset.actors=JSON.stringify(renderedActors);
-      canvas.dataset.layout=layout.key;
-      canvas.dataset.furniture=JSON.stringify(rooms.flatMap(r=>contactItems(r.id).map(item=>({...item,room:r.id,x:r.x+item.x,y:r.y+item.y}))));
-      canvas.dataset.rooms=JSON.stringify(rooms.map(({id,x,y,width,height})=>({id,x,y,width,height})));
+      dataset.put('overlays',JSON.stringify(overlays));
+      dataset.put('actors',JSON.stringify(renderedActors));
+      dataset.put('layout',layout.key);
+      // Room placement is fixed per cached layout and the items come from the active studies (replaced only by setPreviewStudies), so both identities are the cache key.
+      const studies=activeStudies();dataset.putKeyed('furniture',[layout,studies],()=>JSON.stringify(rooms.flatMap(r=>contactItems(r.id).map(item=>({...item,room:r.id,x:r.x+item.x,y:r.y+item.y})))));
+      dataset.putKeyed('rooms',[layout],()=>JSON.stringify(rooms.map(({id,x,y,width,height})=>({id,x,y,width,height}))));
       if(latest.current.observing&&!reduced&&!document.hidden&&inViewport&&(sessions.some(s=>s.phase==='active'&&recentActivity(s))||navigationMoving||contactMoving))schedule();
     };schedule();return()=>{cancelAnimationFrame(frame);canvas.removeEventListener('wheel',wheel);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
   },[]);

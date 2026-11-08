@@ -2,7 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {OfficeAssets,type AssetBatch,type Resolution} from './assets.ts';
 import {AssetBatches} from './asset-batches.ts';
 export function useFullAssets(keys:string[]){
- const [attempt,setAttempt]=useState(0),[resolution]=useState<Resolution>(()=>devicePixelRatio>1?'2x':'1x'),loader=useMemo(()=>new OfficeAssets(undefined,'/office-assets/full-v3'),[attempt]);
+ const [attempt,setAttempt]=useState(0),[resolution]=useState<Resolution>(()=>devicePixelRatio>1?'2x':'1x'),loader=useMemo(()=>new OfficeAssets(undefined,'/office-assets/full-v3','catalog.runtime.json'),[attempt]);
  const batches=useMemo(()=>new AssetBatches(key=>loader.load(key,resolution)),[loader,resolution]);
  const signature=keys.join('|'),[state,setState]=useState<{signature:string;loader:OfficeAssets;batch:AssetBatch;done:boolean}|null>(null);
  const failed=state?.loader===loader&&state.batch.errors.size>0;

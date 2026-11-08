@@ -57,7 +57,7 @@ export function sceneCast(sessions:Session[],selected:string|null,observing:bool
  const rooms=new Set<string>();return ordered.filter(s=>{const room=observedRoom(s);if(rooms.has(room)||rooms.size>=3)return false;rooms.add(room);return true;});
 }
 export const newSpecies=new Set<Species>(['cat','rabbit','dog','bear']);
-export function portraitUrl(species:Species,thumbnail=false){return newSpecies.has(species)?`/office-assets/mobile-v1/portraits/${species}-${thumbnail?'thumbnail':'portrait'}.png`:`/office-assets/full-v3/characters/${species}/idle-front@2x.png`;}
+export function portraitUrl(species:Species,thumbnail=false){return newSpecies.has(species)?`/office-assets/mobile-v1/portraits/${species}-${thumbnail?'thumbnail':'portrait'}.webp`:`/office-assets/full-v3/characters/${species}/idle-front@2x.png`;}
 export function spriteUrl(species:Species,pose:string){return newSpecies.has(species)?`/office-assets/mobile-v1/characters/${species}/${pose}@2x.png`:`/office-assets/full-v3/characters/${species}/${pose==='wait'?'idle-front':pose==='sit'&&species==='fox'?'type-0':pose}@2x.png`;}
 export function backgroundRoom(s:Session){const id=observedRoom(s);return ['reading','executing','editing'].includes(id)?id:'unknown';}
 export function stationRoom(s:Session){const room=observedRoom(s);return ['reading','review'].includes(room)?'reading':room==='executing'?'executing':['editing','testing'].includes(room)?'editing':'neutral';}
