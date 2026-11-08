@@ -98,7 +98,8 @@ try {
     # 살아 있는 더미 프로세스로 생성 시각 비교를 검증합니다(Stop-ProcessTree는 가로채서 호출 여부만 기록).
     $script:stopCalls = @()
     function Stop-ProcessTree([int]$ProcessId) { $script:stopCalls += $ProcessId; return 0 }
-    $dummy = Start-Process -FilePath cmd.exe -ArgumentList '/c ping -t 127.0.0.1 > nul' -WindowStyle Hidden -PassThru
+    # 유한 횟수(약 2분)라서 spawnSync 타임아웃으로 finally가 돌지 못해도 더미가 스스로 끝납니다.
+    $dummy = Start-Process -FilePath cmd.exe -ArgumentList '/c ping -n 120 127.0.0.1 > nul' -WindowStyle Hidden -PassThru
     Start-Sleep -Milliseconds 800
     $cim = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f $dummy.Id)
     $realTicks = ([datetime]$cim.CreationDate).ToUniversalTime().Ticks
