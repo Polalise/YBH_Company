@@ -302,8 +302,8 @@ function Launch-Server([string]$Root, [int]$Port, [bool]$InJob) {
     $launch = Start-ServerProcess $Root $Port (Get-LogPath $Root) $InJob
     $launcherProcess = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f $launch.LauncherPid)
     $launch | Add-Member -NotePropertyName LauncherTicks -NotePropertyValue $null
-    if ($launcherProcess -and $launcherProcess.CreationDate) {
-        $launch.LauncherTicks = ([datetime]$launcherProcess.CreationDate).ToUniversalTime().Ticks
+    $launch.LauncherTicks = Get-LauncherTicks $launcherProcess $Root
+    if ($launch.LauncherTicks) {
         Write-LauncherRecord $Root $Port $launcherProcess $launch.MethodKey
     } else {
         Remove-LauncherRecord $Root

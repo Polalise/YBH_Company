@@ -183,6 +183,15 @@ function Remove-LauncherRecord([string]$Root) {
     try { Remove-Item -LiteralPath $path -Force -ErrorAction Stop } catch { }
 }
 
+# 방금 띄운 런처의 생성 시각(UTC ticks). 프로세스가 없거나 명령줄이 우리 런처(wmi-launcher, window-powershell)의
+# 모양이 아니면(런처가 바로 죽고 PID가 재사용된 경우 등) $null을 돌려주고, 이 경우 기록도 정리 대상도 만들지 않습니다.
+function Get-LauncherTicks($Process, [string]$Root) {
+    if (-not $Process -or -not $Process.CreationDate) { return $null }
+    $kind = Get-LauncherKind $Process $Root
+    if ($kind -ne 'wmi-launcher' -and $kind -ne 'window-powershell') { return $null }
+    return ([datetime]$Process.CreationDate).ToUniversalTime().Ticks
+}
+
 # 기록으로 "우리가 띄운 런처"를 인정하는 조건: 포트·루트가 일치하고, PID와 생성 시각이 같은 살아 있는 프로세스이며,
 # 그 프로세스의 명령줄이 이 스크립트가 만드는 런처(wmi-launcher, window-powershell)의 모양과 일치해야 합니다.
 # 앞의 조건은 맞는데 명령줄이 다르면 오래됐거나 위조된 기록이므로 경고하고 기록을 지우며, 아무것도 종료하지 않습니다.

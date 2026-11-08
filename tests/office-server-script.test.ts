@@ -94,7 +94,30 @@ try {
         $cleanup += [ordered]@{ id = $c.id; cleaned = [bool]$res; recordKept = (Test-Path -LiteralPath $recordPath) }
     }
     $out.cleanup = $cleanup
+
+    # 살아 있는 더미 프로세스로 생성 시각 비교를 검증합니다(Stop-ProcessTree는 가로채서 호출 여부만 기록).
+    $script:stopCalls = @()
+    function Stop-ProcessTree([int]$ProcessId) { $script:stopCalls += $ProcessId; return 0 }
+    $dummy = Start-Process -FilePath cmd.exe -ArgumentList '/c ping -t 127.0.0.1 > nul' -WindowStyle Hidden -PassThru
+    Start-Sleep -Milliseconds 800
+    $cim = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId={0}' -f $dummy.Id)
+    $realTicks = ([datetime]$cim.CreationDate).ToUniversalTime().Ticks
+    $live2 = @()
+    foreach ($c in $spec.ticks) {
+        $script:stopCalls = @()
+        $t = if ($c.ticks -eq 'same') { $realTicks } elseif ($c.ticks -eq 'other') { $realTicks + 10000000 } else { $null }
+        $res = Stop-StartedLauncher $tmp ([pscustomobject]@{ LauncherPid = $dummy.Id; LauncherTicks = $t; Method = 'test' }) 6>$null
+        $live2 += [ordered]@{ id = $c.id; cleaned = [bool]$res; stopped = ($script:stopCalls -contains $dummy.Id) }
+    }
+    $out.ticks = $live2
+    $fakeWmi = [pscustomobject]@{ ProcessId = 1; Name = 'cmd.exe'; CommandLine = ([string]$spec.wmiLive).Replace('{ROOT}', $tmp); CreationDate = $created }
+    $out.launcherTicks = @(
+        [ordered]@{ id = 'wmi'; ticks = [string](Get-LauncherTicks $fakeWmi $tmp); expected = [string]$created.Ticks },
+        [ordered]@{ id = 'reused-pid'; ticks = [string](Get-LauncherTicks $cim $tmp); expected = '' },
+        [ordered]@{ id = 'no-process'; ticks = [string](Get-LauncherTicks $null $tmp); expected = '' }
+    )
 } finally {
+    if ($dummy) { & cmd.exe /d /c ('taskkill /T /F /PID {0} >nul 2>&1' -f $dummy.Id) }
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 Write-Output ('@@RESULT@@' + ($out | ConvertTo-Json -Depth 6 -Compress))
@@ -115,6 +138,12 @@ const spec={
   {id:'port-mismatch',name:'cmd.exe',commandLine:wmiLive,alive:true,skewSeconds:0,recordPort:4397},
   {id:'dead',name:'cmd.exe',commandLine:wmiLive,alive:false,skewSeconds:0,recordPort:4396},
  ],
+ wmiLive,
+ ticks:[
+  {id:'same-ticks',ticks:'same'},
+  {id:'other-ticks',ticks:'other'},
+  {id:'no-ticks',ticks:'none'},
+ ],
  cleanup:[
   {id:'record-is-other-launcher',recordPid:'other',recordTicks:'launch'},
   {id:'record-ticks-differ',recordPid:'launch',recordTicks:'other'},
@@ -122,7 +151,7 @@ const spec={
  ],
 };
 
-type Result={kinds:{id:string,kind:string|null}[],servers:{id:string,result:boolean}[],live:{id:string,found:boolean,kind:string|null,recordKept:boolean}[],cleanup:{id:string,cleaned:boolean,recordKept:boolean}[]};
+type Result={kinds:{id:string,kind:string|null}[],servers:{id:string,result:boolean}[],live:{id:string,found:boolean,kind:string|null,recordKept:boolean}[],cleanup:{id:string,cleaned:boolean,recordKept:boolean}[],ticks:{id:string,cleaned:boolean,stopped:boolean}[],launcherTicks:{id:string,ticks:string,expected:string}[]};
 let cached:Result|undefined;
 const run=():Result=>{
  if(cached)return cached;
@@ -169,4 +198,14 @@ test('Stop-StartedLauncher only removes the record that points at this call\'s l
  assert.equal(c['record-ticks-differ'].recordKept,true);
  assert.equal(c['record-is-this-launcher'].recordKept,false);
  for(const x of Object.values(c))assert.equal(x.cleaned,false,x.id+' (launcher pid does not exist, nothing to stop)');
+});
+test('Stop-StartedLauncher stops a live launcher only when its creation time matches this call launcher',{skip},()=>{
+ const c=Object.fromEntries(run().ticks.map(x=>[x.id,x]));
+ assert.deepEqual([c['same-ticks'].cleaned,c['same-ticks'].stopped],[true,true]);
+ assert.deepEqual([c['other-ticks'].cleaned,c['other-ticks'].stopped],[false,false]);
+ assert.deepEqual([c['no-ticks'].cleaned,c['no-ticks'].stopped],[false,false]);
+});
+test('Get-LauncherTicks fills ticks only for our launcher shapes (reused PID or missing process gives none)',{skip},()=>{
+ for(const x of run().launcherTicks)assert.equal(x.ticks,x.expected,x.id);
+ assert.notEqual(run().launcherTicks[0].expected,'');
 });
