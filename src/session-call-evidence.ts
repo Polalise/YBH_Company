@@ -46,11 +46,19 @@ function groupReceivedCalls(model:SessionCallEvidenceModel,query:unknown=''):Ses
  const matching=queryValid?[...groups.values()].filter(row=>!queryActive||row.id===query):[];
  return {kind:'received',rows:matching.slice(0,SESSION_CALL_DISPLAY_LIMIT),total:groups.size,matched:queryValid?matching.length:null,queryValid,queryActive,omitted:queryValid?Math.max(0,matching.length-SESSION_CALL_DISPLAY_LIMIT):null,missingIds,invalidIds,permissionRecords,partial:model.partial};
 }
+export type SessionCallLookupModel={kind:'inactive'|'invalid'|'unknown'|'metadata';rows:[]}|{kind:'received';rows:SessionCallRow[];total:number;omitted:number;partial:boolean};
+function lookupReceivedCalls(model:SessionCallEvidenceModel,query:unknown):SessionCallLookupModel{
+ if(model.kind!=='received')return {kind:model.kind,rows:[]};
+ if(query==='')return {kind:'inactive',rows:[]};
+ if(historyCallIdentity(query)===null)return {kind:'invalid',rows:[]};
+ const rows=model.rows.filter(row=>row.kind!=='permission.requested'&&row.identity.kind==='value'&&row.identity.value===query);
+ return {kind:'received',rows:rows.slice(0,SESSION_CALL_DISPLAY_LIMIT),total:rows.length,omitted:Math.max(0,rows.length-SESSION_CALL_DISPLAY_LIMIT),partial:model.partial};
+}
 /** Original individual records stay capped and unpaired. */
 export function sessionCallEvidence(sessionId:string,sessions:readonly Session[],events:readonly Observation[]):SessionCallEvidenceModel{
  return displayedCalls(receivedSessionCalls(sessionId,sessions,events));
 }
 /** Read-only counts by exact ID and restoration class; no canonical pairing or status. */
-export function sessionCallOverview(sessionId:string,sessions:readonly Session[],events:readonly Observation[],query:unknown=''):{evidence:SessionCallEvidenceModel;groups:SessionCallGroups}{
- const received=receivedSessionCalls(sessionId,sessions,events);return {evidence:displayedCalls(received),groups:groupReceivedCalls(received,query)};
+export function sessionCallOverview(sessionId:string,sessions:readonly Session[],events:readonly Observation[],query:unknown=''):{evidence:SessionCallEvidenceModel;groups:SessionCallGroups;lookup:SessionCallLookupModel}{
+ const received=receivedSessionCalls(sessionId,sessions,events);return {evidence:displayedCalls(received),groups:groupReceivedCalls(received,query),lookup:lookupReceivedCalls(received,query)};
 }
