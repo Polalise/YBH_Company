@@ -48,3 +48,14 @@
 누락/중복/다른 프로젝트/순환·손상/보기 밖 대상은 버튼을 만들지 않는다. 실제 source row·기존 유일한 target DOM과 revision을 확인하고 현재 문서 초점·활성 표면·모달/가림·IME·저장 중·수정 키를 기존 작업 카드 초점 가드와 함께 적용한다. 동기적 명시 초점만이며 준비/탭 전환/프로젝트 필터/편집/선택/초안/조회/저장/자동 실행·나중 초점 복원은 하지 않는다. 보류 시 고정 문구만 표시한다. standalone 미리보기는 navigation 없이 기존 비동작 표시를 유지한다. 이전 절의 새 이동 없음 설명은 기본 표시 단위이며 이 절의 명시 버튼이 후속 범위다.
 
 src/dependency-card-targets.ts·dependency-card-focus.ts·task-quick-find.ts → TaskDependencyPreview.tsx·TaskBoard.tsx → tests/dependency-card-focus.test.ts·dependency-card-focus-view.test.ts를 따른다. 합성 보드·PC/모바일 제한 검증이며 실기기/IME/NVDA·전체 U026 검토/실행 gate 수용은 별도다.
+
+
+## U026 이 카드를 선행으로 적은 다른 수동 카드
+
+선행 설명 안에서 현재 보드의 같은 프로젝트 다른 행 중 dependsOn에 기준 ID를 명시한 수동 카드를 최대20개 표시한다. 유일한 기준 ID와 프로젝트·제목·수동 상태/revision·직접 참조 필드가 유효해야 한다. 입력 최대500행, 기준/보드 미확인은 건수도 미확인이다. 같은 프로젝트의 다른 행 수·확인된 직접 참조 수·형식/ID 미확인 행 수와 초과 생략 수를 분리한다. 미확인 행 수는 확정된 연결 수가 아니다. 다른 프로젝트는 범위 밖이고 전역 중복 ID의 제목은 표시하지 않는다.
+
+제목·수동 상태·카드 revision만 받은 행 순서로 표시한다. 자기 참조·간접 경로·순환/누락을 포함한 전체 그래프 정합성은 판정하지 않는다. 다른 연결이 누락된 카드도 유효한 직접 기입 자체는 읽을 수 있으며 실제 차단/완료·실행 순서·검토/실행 gate를 인증하지 않는다. 확인된 직접 참조0건도 전체 관계 부재를 뜻하지 않는다. 새 snapshot에서 다시 계산하며 이전 결과·보드·카드·관계·초안·선택·초점을 변경하거나 새 조회/저장/실행을 하지 않는다.
+
+src/task-dependent-references.ts·TaskDependentReferences.tsx → TaskDependencyPreview.tsx → tests/task-dependent-references.test.ts·task-dependent-references-view.test.ts를 따른다. PC·모바일 합성 보드 제한 검증이며 실기기/IME/NVDA·전체 U026 수용은 별도다.
+
+TaskBoard는 같은 보드의 형식/ID와 직접 참조를 render당 한 번 색인하고 각 카드에 전달한다. 모듈 전역 캐시나 별도 저장은 없으며 새 render의 보드로 다시 계산한다. standalone 판별과 동일한 결과를 내고 기존 그래프/초점 판별을 바꾸지 않는다.

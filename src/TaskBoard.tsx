@@ -1,3 +1,4 @@
+import {taskDependentReferenceIndex} from './task-dependent-references.ts';
 import {ReviewLinkRow} from './ReviewLinkRow.tsx';
 import type {ReviewReceipt,ReviewScope} from './review-link-policy.ts';
 import {LinkCreateForm} from './LinkCreateForm.tsx';
@@ -52,6 +53,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId:value('ownerSessionId'),parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),pullRequestUrl:value('pullRequestUrl'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined},revision)){if(!element.isConnected)return;if(currentWorkspace.current!==draftWorkspace){setError('이전 자료 범위의 저장 응답을 받았습니다. 현재 범위와 대조할 수 없어 초안을 유지합니다.');return;}setEditor(null);setCreating(false);}}
   const owner=(id?:string)=>sessions.find(s=>s.id===id);
   const quickScope={workspace:workspaceKey||'',projectId,idPrefix},quickCurrent=useRef<QuickTaskContext>({board,scope:quickScope,busy,composing:false});quickCurrent.current={board,scope:quickScope,busy,composing:false};
+  const dependentIndex=taskDependentReferenceIndex(board);
   return <section data-task-board-revision={board.revision} data-task-view={projectId} className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
     <div className="section-heading"><div><h2 id={`${idPrefix}task-board-title`}>기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{if(!creating){setProject(projectId==='all'?project||projects[0]?.id||'':projectId);setDraftWorkspace(workspaceKey);}setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
     {error&&<p className="error-banner" role="alert">{error}</p>}
@@ -79,7 +81,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
       <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?'현재 목록에 없음 · 참석 미확인':'미배정 · 캐릭터 생성 없음'}</p>
       {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
-      <TaskDependencyPreview board={board} taskId={task.id} navigation={{scope:quickScope,busy,getCurrent:()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}}/>
+      <TaskDependencyPreview board={board} taskId={task.id} dependentIndex={dependentIndex} navigation={{scope:quickScope,busy,getCurrent:()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
       {task.pullRequestUrl&&<PullRequestStatus key={`${task.id}:${task.pullRequestUrl}`} taskId={task.id} url={task.pullRequestUrl} artifactVersion={task.artifact?.version}/>}
