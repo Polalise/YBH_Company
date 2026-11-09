@@ -143,3 +143,7 @@ All 88 associated repository source copies still match their declared SHA256 val
 The proof basename resolves to existing root `mobile-proof.html`, a source entry referencing `src/mobile-proof/main.tsx`. It was read and hashed, not executed. Worktree SHA256 is `a27949127d828bc60b50b25e3fcffa690f9eac3de07935655be83911ff830122`; Git blob SHA256 is `d9f81d38e06c7f8ef9f48fe3bfa15269a1b300fc3591e96da69caa33567679d5`. Raw bytes differ by CRLF/LF and match only after that explicitly separate normalization. Neither hash proves the historical proof execution. The root HTML remains outside the provenance allowlist; no contract expansion or file copy was performed, and parser-level unresolved count remains 89.
 
 Recovering the 88 originals requires a concrete source location supplied or explicitly authorized by the user. Recording root HTML in a sidecar requires a separately designed contract decision; this audit does not change the allowlist. Rights and historical execution require independent evidence. Whole U008/U009/U011 acceptance and #167 Draft gates remain incomplete.
+
+## 기능 검증과 후속 장시간 시험의 기록 분리
+
+관찰 기능의 회귀·타입·통합 검증과 시험 장치의 순수 모델·실제 OS 안전성·장시간 수용은 각각 다른 실행 범위로 기록한다. 구체적인 결과와 미실행 항목은 [검증 상태 기록](READING_CURRENT_AND_HISTORY.md#재개-후-검증-상태와-기능-작업의-순서)에서 확인한다. 같은 결과의 재인용에 새 실행 시각을 부여하거나 실행별 수치를 합산하지 않는다. 기존 sidecar·과거 검증·중단 증거는 보존한다.

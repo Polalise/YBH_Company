@@ -11,13 +11,14 @@ export function localConfigFile(config:OfficeConfig){
 type LocalConfig={workProjects:Record<string,string[]>};
 // Node clamps an overflowing interval to 1ms. Bound file windows and selected
 // sessions as well, before discovery or migration can allocate/work on them.
-const observerBounds={pollMs:[250,2147483647],discoveryMs:[0,2147483647],maxSessionsPerProject:[1,100],maxInitialBytes:[1,16*1024*1024]} as const;
+const observerBounds={pollMs:[250,2147483647],discoveryMs:[0,2147483647],maxSessionsPerProject:[1,100],maxSubagentSessionsPerProject:[0,100],maxInitialBytes:[1,16*1024*1024]} as const;
 function validateObserver(observer:OfficeConfig['observer']){
   if(!observer||typeof observer!=='object'||Array.isArray(observer))throw new Error('Invalid observer settings');
   if(observer.mode!=='rollout')throw new Error('Invalid observer.mode: expected rollout');
   for(const [field,[min,max]]of Object.entries(observerBounds)){
     const value=observer[field as keyof typeof observerBounds];
-    if(!Number.isSafeInteger(value)||value<min||value>max)throw new Error(`Invalid observer.${field}: expected an integer from ${min} to ${max}`);
+    if(value===undefined&&field==='maxSubagentSessionsPerProject')continue; // 선택 설정: 생략하면 기본값을 쓴다.
+    if(!Number.isSafeInteger(value)||(value as number)<min||(value as number)>max)throw new Error(`Invalid observer.${field}: expected an integer from ${min} to ${max}`);
   }
 }
 async function readLocal(file:string):Promise<LocalConfig|undefined>{

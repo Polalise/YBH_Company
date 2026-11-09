@@ -1,5 +1,7 @@
 disposition: ship
 
+> 2026-11-09 관리 경계: 이 심사 원문은 [같은 묶음의 작성일·범위](README.md)에 속한다. 아래 ship/fix·정적 검토·실행 수·미실행 제한은 당시 판단으로 보존하며 현재 제품/실제 휴대폰 인증으로 승격하지 않는다. 후속 공통 장면은 [모바일 방 상호작용](../mobile-room-interactions/README.md), 현재 기준은 [제품 계약](../../CURRENT_CONTRACT.md)을 따른다.
+
 Inputs: no approved composition, new-world direction/seed, or separate QUALITY BAR card was supplied; this is the explicitly approved preservation task, so the incumbent `src/mobile/DESIGN.md`, PRODUCT.md and confirmed feature brief govern. Review is bounded to the supplied captures, primary implementation and recorded probes; no browser was operated by this reviewer.
 
 ## persistence
