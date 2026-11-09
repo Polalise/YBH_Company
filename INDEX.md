@@ -527,3 +527,5 @@ U020 받은 호출 ID 정확히 찾기는 같은 수신 구성 절과 sessionCal
 U019 고정 허용 문서의 수동 분류 필터는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md)의 분류 절 → scripts/doc-search.mjs --tag → scripts/doc-search-tags.test.mjs를 따른다. 같은 프로젝트·분류 교집합만 읽으며 공개 권한은 확장하지 않는다.
 
 U020 찾은 호출 ID의 개별 도구 근거는 같은 도구 요청 구성 계약 → sessionCallOverview.lookup·CallLookupEvidence → tests/session-call-lookup-evidence.test.ts를 따른다. 원래 목록 밖의 일치 기록을 받은 순서 최대10개 표시하며 권한 Hook·성공 판정은 제외한다.
+
+U026 카드별 수동 검토 연결·산출물 표기 대조/미확인·인계상태 요약은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/task-review-links.ts·TaskReviewLinksSummary.tsx → tests/task-review-links.test.ts를 따른다. 실제 검토 통과·실행 gate는 판정하지 않는다.

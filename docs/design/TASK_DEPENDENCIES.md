@@ -68,3 +68,13 @@ TaskBoard는 같은 보드의 형식/ID와 직접 참조를 render당 한 번 �
 기존 source article/유일한 target DOM·문서 초점/활성 표면·가림/모달·busy/IME·수정 키 가드를 재사용한다. 준비·선택·탭/프로젝트 전환·편집·초안·새 조회/저장·자동 실행/나중 초점 복원은 없다. navigation 없는 standalone 표시는 기존처럼 비동작이다. 기존 역참조 절의 초점 변경 없음은 기본 표시 단위이며 이 절이 명시 버튼의 후속 범위다.
 
 보드의 기존 카드 후보 Map도 render마다 한 번 만들어 forward/reverse 표시에서 공유한다. 클릭 검증은 이 표시용 Map이나 이전 index를 신뢰하지 않고 현재 보드에서 다시 계산한다. src/dependent-card-focus.ts·dependency-card-focus.ts·task-quick-find.ts → TaskDependentReferences.tsx·TaskDependencyPreview.tsx·TaskBoard.tsx → tests/dependent-card-focus.test.ts·dependent-card-focus-view.test.ts를 따른다. 실제 기기/IME/NVDA·전체 U026 실행/검토 gate 수용은 별도다.
+
+## U026 현재 카드의 수동 검토 연결 요약
+
+공통 TaskBoard 카드에 같은 카드ID·프로젝트를 명시한 수동 검토/회의 연결의 받은 건수, 산출물 ID·버전의 표기 같음/다름/미확인 건수를 표시한다. 개별 연결과 같은 manualReviewArtifact 판별을 재사용한다. 연결을 현재 보드의 유일한 ID/수동 형식/revision/종류·상태 및 같은 프로젝트 유일한 카드·산출물과 대조할 수 있을 때만 수동 인계 상태를 집계한다. 종료/반영도 검토 통과가 아니며 미확인 행을 종료/0상태로 채우지 않는다.
+
+native details에 받은 같은 카드 연결 순서 최대20행의 종류·수동 상태·연결 revision·표기 대조 또는 고정 미확인 사유만 표시한다. 총 집계는 상한 밖도 포함하며 초과 수를 명시한다. 다른 프로젝트/다른 카드 참조는 범위 밖이다. 선택 카드/보드가 모호하거나500행 경계를 넘으면 건수 자체를 미확인으로 두고0으로 채우지 않는다. 전체 검토 이력 부재·파일 진위/동일성·PR/CI·승인·실제 완료·실행 가능을 인증하지 않는다.
+
+카드별 요약은 참여자·산출물 이름/ID/버전·메모·원문을 추가 복사하지 않는다. 받은 보드에서 매번 재계산하며 현재 편집 초안/보드 상태·revision/담당/필터/선택/초점·API/DB/실행을 바꾸지 않는다. 같은 보드 SSE에서 native 펼침과 사용자 초점을 유지한다. 전체 수동/실제 검토 및 실행 gate는 여전히 미확인이다.
+
+최소 읽기: src/task-review-links.ts → TaskReviewLinksSummary.tsx·TaskBoard.tsx → tests/task-review-links.test.ts. ManualReviewArtifactStatus의 고정 사유 문구를 함께 사용한다. 합성 보드/PC·모바일 제한 검증과 실제기기/IME/NVDA·운영/전체 U026 수용을 구분한다.
