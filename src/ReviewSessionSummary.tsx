@@ -1,7 +1,18 @@
-import {compareReviewSessions} from './history-review-summary.ts';
+import {useState,type ReactNode} from 'react';
+import {compareReviewSessions,compareSelectedReviewSessions,reviewSessionCandidates,type ReviewSessionComparison} from './history-review-summary.ts';
 import type {FrozenHistoryReview} from './history-review.ts';
-const reasons={invalid:'고정 사본의 형식·중복·범위 미확인',project:'여러 프로젝트의 기록이 포함됨',sessions:'같은 프로젝트의 세션 ID 두 개가 필요함',source:'세션 ID 묶음의 비Hook 출처가 없거나 모호함'};
-export function ReviewSessionSummary({review}:{review:FrozenHistoryReview}){
- const model=compareReviewSessions(review);
- return <section className="history-session-summary" aria-label="선택 근거의 두 세션 ID 묶음"><h4>선택 근거의 두 세션 ID 묶음</h4>{model.available?<><p>고정 사본의 프로젝트 {model.projectId} · 기존 조회 순서에서 처음 나타난 묶음부터 표시</p><div className="history-session-groups">{model.groups.map(g=><article key={g.sessionId}><h5>세션 ID <code>{g.sessionId}</code></h5><p>비Hook 원수집 출처 {g.sourceKind}</p><dl><dt>선택 기록</dt><dd>{g.counts.total}건</dd><dt>도구 결과 기록</dt><dd>{g.counts.toolResults}건</dd><dt>성공 표식</dt><dd>{g.counts.succeeded}건</dd><dt>실패 표식</dt><dd>{g.counts.failed}건</dd><dt>결과 미확인</dt><dd>{g.counts.unknown}건</dd><dt>기타 사건</dt><dd>{g.counts.other}건</dd></dl></article>)}</div></>:<p>묶음 대조 미확인 · {reasons[model.reason]}.</p>}<p>선택한 같은 사본·필터·기간의 식별 문자열별 건수입니다. 선택 편향·누락·부분 이력과 서로 다른 표본 수가 있으며 성공률·우열·복구·현재 활동·업무 완료를 비교하지 않습니다. 같은 머신·실제 세션 동일성이나 Hook 귀속을 인증하지 않습니다.</p></section>;
+const reasons={invalid:'고정 사본의 형식·중복·범위 미확인',project:'여러 프로젝트의 기록이 포함됨',sessions:'같은 프로젝트의 세션 ID 두 개가 필요함',source:'세션 ID 묶음의 비Hook 출처가 없거나 모호함',selection:'서로 다른 세션 ID 두 개를 선택해야 함'};
+export function ReviewSessionSummary({review,allowed=true}:{review:FrozenHistoryReview;allowed?:boolean}){
+ const candidates=reviewSessionCandidates(review);
+ return candidates.available&&candidates.groups.length>2?<ReviewSessionChooser review={review} candidates={candidates} allowed={allowed}/>:<ReviewSessionDisplay model={candidates.available?compareReviewSessions(review):candidates}/>;
+}
+function ReviewSessionChooser({review,candidates,allowed}:{review:FrozenHistoryReview;candidates:Extract<ReviewSessionComparison,{available:true}>;allowed:boolean}){
+ const [selection,setSelection]=useState<{review:FrozenHistoryReview;pair:[string,string]}>(()=>({review,pair:['','']})),pair=selection.review===review?selection.pair:['',''];
+ if(selection.review!==review)setSelection({review,pair:['','']});
+ const model=compareSelectedReviewSessions(review,pair);
+ const choose=(slot:number,value:string)=>{if(!allowed||(value!==''&&!candidates.groups.some(group=>group.sessionId===value))||(value!==''&&value===pair[1-slot]))return;const next:[string,string]=[pair[0],pair[1]];next[slot]=value;setSelection({review,pair:next});};
+ return <ReviewSessionDisplay model={model} manualPair><p>같은 고정 사본의 후보 {candidates.groups.length}묶음 · 선택 사본 전체 {review.selectedCount}건. 이 안에서 두 세션 ID만 골라 표시합니다.</p><div className="history-session-pair">{(['첫째','둘째'] as const).map((label,slot)=><label key={label}>비교할 {label} 세션 ID<select aria-label={`비교할 ${label} 세션 ID`} value={pair[slot]} disabled={!allowed} onChange={event=>choose(slot,event.currentTarget.value)}><option value="">세션 ID 선택</option>{candidates.groups.map(group=><option key={group.sessionId} value={group.sessionId} disabled={group.sessionId===pair[1-slot]}>{group.sessionId} · {group.sourceKind}</option>)}</select></label>)}</div><p>두 선택은 비교 표시만 바꿉니다. 원래 선택 근거·검토 위치·인계 초안·현재 세션을 바꾸거나 추가 조회하지 않습니다. 새 고정 사본에서는 다시 선택합니다.{!allowed?' 지금은 비교 대상을 바꿀 수 없습니다.':''}</p></ReviewSessionDisplay>;
+}
+function ReviewSessionDisplay({model,manualPair=false,children}:{model:ReviewSessionComparison;manualPair?:boolean;children?:ReactNode}){
+ return <section className="history-session-summary" aria-label="선택 근거의 두 세션 ID 묶음"><h4>선택 근거의 두 세션 ID 묶음</h4>{children}{model.available?<><p>고정 사본의 프로젝트 {model.projectId} · {manualPair?'선택한 첫째·둘째 세션 ID 순서로 표시':'기존 조회 순서에서 처음 나타난 묶음부터 표시'}</p><div className="history-session-groups">{model.groups.map(g=><article key={g.sessionId}><h5>세션 ID <code>{g.sessionId}</code></h5><p>비Hook 원수집 출처 {g.sourceKind}</p><dl><dt>선택 기록</dt><dd>{g.counts.total}건</dd><dt>도구 결과 기록</dt><dd>{g.counts.toolResults}건</dd><dt>성공 표식</dt><dd>{g.counts.succeeded}건</dd><dt>실패 표식</dt><dd>{g.counts.failed}건</dd><dt>결과 미확인</dt><dd>{g.counts.unknown}건</dd><dt>기타 사건</dt><dd>{g.counts.other}건</dd></dl></article>)}</div></>:<p>묶음 대조 미확인 · {reasons[model.reason]}.</p>}<p>선택한 같은 사본·필터·기간의 식별 문자열별 건수입니다. 선택 편향·누락·부분 이력과 서로 다른 표본 수가 있으며 성공률·우열·복구·현재 활동·업무 완료를 비교하지 않습니다. 같은 머신·실제 세션 동일성이나 Hook 귀속을 인증하지 않습니다.</p></section>;
 }

@@ -531,3 +531,5 @@ U020 찾은 호출 ID의 개별 도구 근거는 같은 도구 요청 구성 계
 U026 카드별 수동 검토 연결·산출물 표기 대조/미확인·인계상태 요약은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/task-review-links.ts·TaskReviewLinksSummary.tsx → tests/task-review-links.test.ts를 따른다. 실제 검토 통과·실행 gate는 판정하지 않는다.
 
 U026 다른 표기·미확인 검토 연결만 보기는 같은 카드별 검토 요약 계약 → taskReviewLinks의 issuesOnly → TaskReviewLinksSummary·tests/task-review-links.test.ts를 따른다. 전체 집계와 초안은 유지하며 받은 목록만 좁힌다.
+
+U022 같은 고정 검토 사본의 세션 ID가3개 이상일 때 두 묶음 고르기는 [고정 사본 계약](docs/design/HISTORY_REVIEW.md) → reviewSessionCandidates·compareSelectedReviewSessions·ReviewSessionSummary → tests/history-review-session-choice.test.ts를 따른다. 새 조회·선택 근거·검토 위치·초안은 바꾸지 않는다.
