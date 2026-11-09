@@ -137,7 +137,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/FULL_OFFICE.md](<design/FULL_OFFICE.md>) | 검증 이력 | 12개 공간·16종·대표 작업석·보행 첫 통합 결과 | NAVIGATION 및 이후 가구·접점 문서가 세부 제한을 대체 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/GITHUB_STATUS.md](<design/GITHUB_STATUS.md>) | 현재 기준·검증 이력 | 명시적 PR의 검사·리뷰·머지 관측 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 이력 조회·TXT/JSON/Markdown 인계·찾기/표시 근거 선택/범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021/U022 고정 사본 결과·실패·세션 ID 묶음 이동과 두 ID 수동 검토 | 실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021/U022 고정 사본 결과·출처/복원 구성·실패·세션 ID 묶음 수동 검토 | 실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/HOOK_OBSERVER.md](<design/HOOK_OBSERVER.md>) | 현재 기준·검증 이력 | 선택적 Hooks 관찰·등록·복구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/IMPLEMENTATION_PLAN.md](<design/IMPLEMENTATION_PLAN.md>) | 제안 | 디자인 반영·제작·도구 준비 계획 | 미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LAYOUT_EDITOR.md](<design/LAYOUT_EDITOR.md>) | 현재 기준·검증 이력 | 공통 방 배치 편집·접점 검증 도구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |

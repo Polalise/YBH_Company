@@ -67,3 +67,12 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 전체 고정 사본의 기존 형식/중복/범위 검증을 통과해야 하며 현재 묶음에 rollout 또는 claude 비Hook 출처가 정확히 하나 있어야 한다. Hook만 있거나 출처가 섞이면 이동을 보류한다. 다른 프로젝트의 같은 ID는 합치지 않는다. Hook을 포함한 같은 식별 문자열의 묶음일 뿐 실제 세션 동일성·Hook 귀속·시간/인과 관계·호출 대응·성공/복구·현재 활동을 인증하지 않는다.
 
 두 native 버튼은 aria-disabled로 DOM/초점을 유지하고 기존 stepReview의 token/allowed/position 검증을 사용한다. 변경·보류된 사본은 자동 재개하거나 대체 대상으로 이동하지 않는다. 추가 상태/전역 키/타이머·API/DB/DTO·복사/전송/실행은 없다. 최소 읽기: history-review-session-navigation.ts → ReviewSessionNavigation·HistoryReviewPanel → tests/history-review-session-navigation.test.ts 및 기존 review 회귀. 실제 IME/NVDA·물리 기기·전체 U021/U022 수용은 별도다.
+
+
+## U021 선택 사본의 출처·복원 구성
+
+같은 고정 사본의 선택 근거만 원수집 sourceKind(rollout/claude/hook), historical 복원 표식 있음/없음, partialSession 일부 표식 있음/없음으로 집계한다. 세 종류 출처와 각 boolean 쌍의 합계는 선택 수이며 불러온 수·스캔/제외 건수·전체 이력의 수로 확대하지 않는다. 전체 사본의 기존 형식/중복/순서/범위·출처/boolean 검증을 재사용하고 손상 시 일부 집계나0건으로 채우지 않고 구성 미확인으로 둔다.
+
+원수집 형식은 실제 공급자 실행·Hook 귀속의 인증이 아니다. 복원 표식 없음은 현재/새 사건, 일부 표식 없음은 전체 이력 완전성을 뜻하지 않는다. 표본 선택 편향·누락을 명시하고 도구 결과/성공률·상태·복구 판정은 추가하지 않는다. 읽기 전용 dl이며 검토 위치/선택/비교 두ID/인계 초안·원본을 변경하거나 새 필드/자료를 복사하지 않는다.
+
+최소 읽기: history-review-provenance.ts → ReviewProvenanceSummary·HistoryReviewPanel → tests/history-review-provenance.test.ts 및 기존 review 회귀. 추가 상태/제어/초점·타이머·반복 낭독·조회/API/DB/DTO·복사/전송/실행은 없다. 실제 기기/IME/NVDA·전체 U021/U022/U023 수용은 별도다.

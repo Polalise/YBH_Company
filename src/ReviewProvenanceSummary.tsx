@@ -1,0 +1,5 @@
+import {reviewProvenanceSummary} from './history-review-provenance.ts';import type {FrozenHistoryReview} from './history-review.ts';
+export function ReviewProvenanceSummary({review}:{review:FrozenHistoryReview}){
+ const model=reviewProvenanceSummary(review);
+ return <section className="history-review-provenance" aria-label="선택 사본의 출처·복원 구성"><h4>선택 사본의 출처·복원 구성</h4>{model.available?<><p>이 고정 사본의 선택 근거 {model.total}건만 집계합니다.</p><dl><dt>rollout 원수집 출처</dt><dd>{model.sources.rollout}건</dd><dt>claude 원수집 출처</dt><dd>{model.sources.claude}건</dd><dt>Hook 원수집 출처</dt><dd>{model.sources.hook}건</dd><dt>복원 표식 있음</dt><dd>{model.restored}건</dd><dt>복원 표식 없음</dt><dd>{model.notRestored}건</dd><dt>세션 일부 표식 있음</dt><dd>{model.partial}건</dd><dt>세션 일부 표식 없음</dt><dd>{model.withoutPartialFlag}건</dd></dl></>:<p>구성 미확인 · 고정 사본의 형식·중복·범위·출처/부분 표식을 확인할 수 없습니다.</p>}<p>원수집 출처는 기록 형식이며 Hook의 실제 세션 귀속이나 공급자 실행을 인증하지 않습니다. 복원 표식 없음도 현재 활동·새 사건임을, 일부 표식 없음도 전체 이력의 완전성을 뜻하지 않습니다. 선택 편향·누락이 있으며 원래 기록·선택·인계 초안을 바꾸거나 추가 조회하지 않습니다.</p></section>;
+}
