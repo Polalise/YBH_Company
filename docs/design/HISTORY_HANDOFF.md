@@ -173,3 +173,13 @@ App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전�
 [선택 표시 판별](../../src/history-selected-window.ts)은 기존 종류/검색/신원 검증을 재사용하고 [공통 목록](../../src/HistoryRecordList.tsx)에 연결한다. [회귀](../../tests/history-selected-window.test.ts)는500건 꼬리·종류/검색 교집합·선택 손상·빈 상태·전체 범위 검증·기존 기본 표시·SSR 불변을 검사한다. 새 조회/저장/알림·선택 정책·원문 검색·실기기/보조기술·전체 U023 수용은 추가하지 않는다.
 
 선택 해제의 초점 보완은 수락된 변경으로 실제 행이 제거된 commit 이후에만 적용한다. 작성 중 인계 초안의 폐기 확인을 취소하거나 선택 변경이 거절되어 행이 남으면 원래 행의 초점을 유지한다. 다른 입력으로 이동했거나 조회 페이지/표시 범위가 바뀌면 이전 행의 지연된 초점 요청을 적용하지 않는다.
+
+## U023 이 화면의 이력 자료 비우기
+
+사용자가 명시적으로 이 화면의 조회 결과·선택·고정 검토·인계 초안을 비울 수 있다. edited 인계 초안이 있으면 전용 확인을 거치며 취소는 대기 중 요청·결과/선택/검토/초안과 입력을 그대로 유지한다. 수락하면 현재 cache/page·applied signature·페이지수·선택·draft·검토·오류 참조를 비우고 busy를 해제한다. 조회 입력과 관측된 workspace는 유지한다. 빈 상태에서도 버튼 DOM을 유지하고 aria-disabled와 실행 가드로 초점을 보존한다.
+
+먼저 pending 응답 세대와 AbortController·검토 token을 무효화하고, HistoryScopeGuard.invalidateReceipts로 같은 workspace의 보관 page/응답 capability도 새 세대로 차단한다. 이는 새 host나 인증 범위를 만들어내는 것이 아니다. 이전 controller의 페이지/선택/검토/복사·내보내기·입력 복원·취소 콜백은 현재 작업 세대와 receipt 검사를 통과할 수 없다. Abort를 무시한 늦은 성공/오류/finally가 자료나 busy/error를 다시 만들지 않으며 새 명시 조회는 새 receipt로 가능하다. 이미 시작한 native clipboard/download는 되돌리지 않으며 늦은 clipboard 완료 피드백만 억제한다.
+
+서버 저장 기록·원문 파일·이미 복사한 텍스트/내보낸 파일·주의 원장·프로젝트/세션·보드·실제 작업은 삭제하거나 변경하지 않는다. 서버 SQL의 취소나 물리 메모리 소거/즉시 GC·장기 보관 정책 수용을 인증하지 않는다. 대기 중 비우기는 클라이언트 응답 대기를 끝내는 것이며 서버 처리 중단 여부는 미확인이다. 새 API/DB/서버 삭제·자동 조회/저장·실행·알림은 없다.
+
+최소 읽기: history-workspace-scope.ts·use-history-handoff.ts의 clearMemory → HistoryHandoff.tsx → tests/history-clear-memory.test.ts 및 기존 History/범위/검토/표시 회귀. 합성 브라우저에서 확인 취소/수락·늦은 응답/오류·새 조회 busy·clipboard 완료·초점/초안/입력·서버 불변 범위를 확인하며 실제 네트워크/clipboard 권한/기기/IME/NVDA·전체 U023/삭제정책은 별도다.

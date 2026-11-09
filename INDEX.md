@@ -535,3 +535,5 @@ U026 다른 표기·미확인 검토 연결만 보기는 같은 카드별 검토
 U022 같은 고정 검토 사본의 세션 ID가3개 이상일 때 두 묶음 고르기는 [고정 사본 계약](docs/design/HISTORY_REVIEW.md) → reviewSessionCandidates·compareSelectedReviewSessions·ReviewSessionSummary → tests/history-review-session-choice.test.ts를 따른다. 새 조회·선택 근거·검토 위치·초안은 바꾸지 않는다.
 
 U026/U017 현재 보기의 검토 표기 차이·미확인 카드 모아보기와 명시 기존 카드 초점 이동은 [선행/검토 계약](docs/design/TASK_DEPENDENCIES.md) → review-issue-cards.ts·TaskReviewIssueCards.tsx → tests/review-issue-cards.test.ts를 따른다. 현재 검토 집계를 재검증하고 선택·초안·실행은 바꾸지 않는다.
+
+U023 화면 이력 자료 비우기는 [History 계약](docs/design/HISTORY_HANDOFF.md) → HistoryScopeGuard.invalidateReceipts·use-history-handoff.clearMemory·HistoryHandoff → tests/history-clear-memory.test.ts를 따른다. 서버/원문/이미 복사·내보낸 자료는 삭제하지 않으며 이전 응답·사본·작업 세대를 무효화한다.

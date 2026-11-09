@@ -1,6 +1,6 @@
 import {HistoryRecordList} from './HistoryRecordList.tsx';
 import {HistoryReviewPanel} from './HistoryReviewPanel.tsx';
-import {useState} from 'react';
+import {useId,useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
 import {HISTORY_PAGE_LIMIT} from '../shared/history.ts';
 import type {HistoryController} from './use-history-handoff.ts';
@@ -9,6 +9,7 @@ import './history-handoff.css';
 const time=(at:string)=>new Date(at).toLocaleString('ko-KR');
 export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{controller:HistoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
   const [disclosure,setDisclosure]=useState({open:mobile||c.historyReveal>0,reveal:c.historyReveal}),open=disclosure.reveal===c.historyReveal?disclosure.open:c.historyReveal>0,listId=mobile?'mobile-history-sessions':'desktop-history-sessions',page=c.page;
+  const clearDescription=useId(),clearAvailable=!!(page||c.busy||c.draft||c.review||c.selected.length||c.error);
   const change=(field:keyof typeof c.form,value:string|boolean)=>c.setForm(current=>({...current,[field]:value}));
   return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계" data-navigation-target="history-region" tabIndex={-1}><details open={open} onToggle={event=>setDisclosure({open:event.currentTarget.open,reveal:c.historyReveal})}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
     <p className="history-caption">사무실 필터와 별도인 조회입니다. 최근 30일 · 페이지당 최대 50건 · 최대 10페이지 · 선택 최대 100건. 추가 모델 호출이나 자동 전송은 없습니다.</p>
@@ -18,6 +19,7 @@ export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{co
       <label>조회 시작<input type="datetime-local" aria-label="조회 시작" required value={c.form.from} onChange={e=>change('from',e.target.value)}/></label><label>조회 종료<input type="datetime-local" aria-label="조회 종료" required value={c.form.to} onChange={e=>change('to',e.target.value)}/></label>
     </div><div className="history-actions"><label><input type="checkbox" checked={c.form.failuresOnly} onChange={e=>change('failuresOnly',e.target.checked)}/>실패 기록만</label><button type="submit" disabled={c.scopeAvailable===false}>{c.busy?'조회 중…':'조회 적용'}</button></div></fieldset></form>
     <div className="history-actions"><button type="button" className="history-query-cancel" aria-disabled={!c.busy} onClick={()=>c.cancelLoad()}>조회 대기 취소</button><p className="history-caption">이 화면의 응답 대기를 끝냅니다. 기존 결과·선택·초안을 유지하며 서버 처리의 중단 여부는 미확인입니다.</p></div>
+    <div className="history-actions"><button type="button" className="history-clear-memory" aria-disabled={!clearAvailable} aria-describedby={clearDescription} onClick={()=>{if(clearAvailable)c.clearMemory();}}>화면 이력 자료 비우기</button><p className="history-caption" id={clearDescription}>이 화면의 조회 결과·선택·검토·인계 초안만 비웁니다. 조회 입력 조건은 유지하며 서버 기록·원문 파일·이미 복사하거나 내보낸 자료는 삭제하지 않습니다.</p></div>
     {page&&<div className="history-actions"><button type="button" aria-disabled={!(c.formChanged??c.changed)||c.busy} onClick={()=>c.restoreApplied()}>이전 적용 조건으로 돌아가기</button><p className="history-caption">마지막 성공한 조회의 입력 조건만 되돌립니다. 결과·선택·초안을 유지하며 새 조회나 고정 검토 재개는 하지 않습니다.</p></div>}
     {c.scopeAvailable===false&&<p className="history-warning">현재 관찰 자료 범위 미확인 · 조회와 이전 결과 사용을 보류합니다.</p>}{c.scopeBlocked&&<p className="history-warning" role="status">관찰 자료 범위가 바뀌었습니다. 이전 결과·선택·수동 메모는 읽기 보관하며 추가 페이지·선택·검토·인계 내보내기를 보류합니다. 원래 범위로 돌아와도 자동 재연결하지 않습니다. 현재 범위에서 새 조회를 명시적으로 적용해 주세요.</p>}{c.error&&<p className="history-warning" role="alert">{c.error}</p>}{c.changed&&!c.scopeBlocked&&<p className="history-warning" role="status">조건이 바뀌었습니다. 조회를 적용하거나 이전 조건으로 되돌려야 선택·인계·내보내기를 사용할 수 있습니다.</p>}
     <HistoryReviewPanel controller={c}/>

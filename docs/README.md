@@ -239,3 +239,5 @@ U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절
 - 수동 완료 기록 카드 연결: [공통 상세 판정](../src/session-result-links.ts)과 [상세 UI](../src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
 
 선택 세션의 PC·모바일 호출 근거 목록은 [받은 도구 요청 구성](design/TOOL_REQUEST_SUMMARY.md)의 후속 절을 따른다. activeTools 집계와 받은 도구 요청·결과·권한 요청 기록을 구분한다.
+
+U023 화면 이력 자료 비우기는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-workspace-scope.ts·use-history-handoff.ts·HistoryHandoff.tsx → tests/history-clear-memory.test.ts를 따른다. 편집 초안은 확인 취소 시 보존하고 수락 시 화면 자료와 이전 응답 세대만 비우며 조회 입력 조건·서버 기록·이미 내보낸 자료는 유지한다.
