@@ -281,3 +281,5 @@ U020/U021 호출 ID 찾기 결과의1건 추가 선택은 [History 계약](desig
 U026 받은 수동 검토 연결 더 표시는 [선행 미리보기 계약](design/TASK_DEPENDENCIES.md) 후속 절 → task-review-links·TaskReviewLinksSummary를 따른다. 받은 연결만20건씩 펼치며 전체 집계·초안을 유지하고 표시조건/버전 교체는20건으로 초기화한다.
 
 U026 검토 표기 카드 목록 더 표시는 [선행 미리보기 계약](design/TASK_DEPENDENCIES.md) 후속 절 → review-issue-cards·TaskReviewIssueCards를 따른다. 받은 현재보기만10개씩 펼치고 추가 카드의 이동도 기존 최신 집계/범위/DOM 가드를 재사용한다.
+
+U013의 명시적 로컬 파일·checkout/common Git·SHA256/HEAD 근거와 U014 파일 식별 기반은 [GitHub 근거 계약](design/GITHUB_STATUS.md)의 해당 절 → server/artifact-file-evidence.ts·scripts/artifact-file-evidence.ts → tests/artifact-file-evidence.test.ts를 따른다. 전체 PR/CI 연결·시간 구간 기반 충돌 안내는 후속이다.

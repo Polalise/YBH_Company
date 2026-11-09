@@ -100,3 +100,15 @@ head/가상 merge의 이미 받은 검사 목록을 각각 처음10개부터10�
 ## PR 패널과 산출물 대조의 확인 시각 판정
 
 상단 검사·리뷰, 검사 목록과 산출물 대조는 같은 확인 시각 판정을 사용한다. 조회 중·오류·stale 또는 성공 시각 누락/손상/미래·현재 시각 미확인·60초 이상 경과는 이전 조회이며 최신 상태 미확인으로 표시한다. 확인 시각이 손상되거나 미래인 응답을 최신 검사 통과로 표시하지 않는다. 기존 조회 주기·원격 요청·수동 기록과 검사 집계는 유지한다. 이 판정은 받은 시각 값의 일관성 검사이며 서버 시계 동기화 인증이 아니다.
+
+## U013 명시적 로컬 파일·버전 근거 (U014 식별 기반)
+
+로컬 루트에서 yarn inspect:artifact --project <등록 ID> --checkout <절대 경로> --file <상대 경로> [--version <전체 commit SHA>]를 명시적으로 실행한다. config/projects.json의 활성 프로젝트 하나만 선택하며 읽기 전용으로 로드한다. 기존 로컬 Work 매핑 이관·설정 쓰기를 실행하지 않는다. HTTP·원격 중계·보드/수집·상시 탐색·네트워크 호출은 추가하지 않는다. 출력에는 로컬 절대 경로가 있으므로 공개 자료로 자동 발행하지 않는다.
+
+[검사기](../../server/artifact-file-evidence.ts)는 선택 checkout이 실제 Git 최상위이고 등록 프로젝트와 같은 common Git directory인지 확인한다. [기존 텍스트 정책](../../server/meeting-source.ts)의 명시 상대 경로·확장자·숨김/설정/의존성 제외·32 KiB/1500줄/유효 UTF-8 상한을 재사용한다. 파일 경로의 symlink 구성요소를 거부하고 정규 경로·checkout·공통 Git·SHA256·전체 HEAD 및 HEAD blob의 실제 바이트 대조를 반환한다. working tree의 CRLF를 LF로 바꾸거나 dirty/untracked 파일을 commit 파일로 인증하지 않는다. Git 자식은 상속 GIT_* 지정을 제거하고 고정 읽기 명령·3초/64 KiB 제한을 사용한다. partial/promisor clone 설정은 object 조회 전에 거부하고 자동 object fetch를 시도하지 않는다.
+
+fileId는 정규 경로, repositoryFileId는 공통 Git directory와 저장소 상대 경로로 만든 별도 SHA256 식별자다. 같은 이름/다른 디렉터리는 둘 다 다르고 linked checkout의 같은 저장소 상대 파일은 실제 fileId가 다르며 repositoryFileId만 공유한다. Git 상대 경로의 대소문자를 합치지 않는다. 검사 앞뒤 파일 hash·경로·HEAD·공통 Git을 다시 대조하나 원자적 파일시스템 snapshot이나 모든 alias/hardlink 탐지는 아니다. 수신 사건 당시의 파일 ID·최근 작업 구간을 추정하지 않으며 U014 충돌 안내·잠금·소유권·자동 중단을 구현한 것으로 표현하지 않는다.
+
+선택 version이 전체40/64자리 commit SHA일 때만 이번 로컬 HEAD와 문자열 대조한다. 현재 PR head·origin·CI annotation·diff·수동 작업 완료와 연결된 인증은 아니다. 이후 새 commit/파일 변경이 생겨도 기존 영수증을 최신 근거로 자동 승격하지 않는다. U013의 UI/작업 연결·현재 PR/검사·diff 왕복 및 U014 최근 구간 기반 advisory는 후속이다.
+
+[타입](../../shared/artifact-file-evidence.ts)·[CLI](../../scripts/artifact-file-evidence.ts)·[회귀](../../tests/artifact-file-evidence.test.ts)는 시험 소유 임시 Git/linked worktree로 tracked/dirty/untracked·줄바꿈·동명 파일·설정/경로/용량 거부·새 commit·CLI·상속 Git 오지정을 검증한다. 운영 DB/저장소를 바꾸거나 실제 공급자/CI를 실행하지 않는다.
