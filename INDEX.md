@@ -503,3 +503,5 @@ U001 공급자·기록 버전 미확인 표시는 [출시 검증 계약](docs/de
 U004 진단의 공급자 확인/미확인 개수는 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → shared/observer-health.mjs·src/ObserverHealthPanel.tsx → tests/observer-health-provider.test.ts를 따른다.
 
 U015 최근 작업 대상 범위·시각 선택은 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/latest-session-work.test.ts를 따른다.
+
+U015 일반 표시 타임라인·대상 label 검색의 현재 소유 범위는 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/session-event-scope.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. snapshot과 History는 재작성하지 않는다.

@@ -1,3 +1,4 @@
+import {scopedSessionObservations} from './session-event-scope.ts';
 import {latestSessionWork} from './latest-session-work.ts';
 import {sessionProviderMetadata} from './session-provider-metadata.ts';
 import {SessionCallEvidence} from './SessionCallEvidence.tsx';
@@ -112,7 +113,8 @@ export function App(){
   const directory=data?.directory||EMPTY_DIRECTORY,observedSessions=data?.sessions||[],displaySessions=profileSessions(observedSessions,directory);
   const overrides=Object.fromEntries(observedSessions.flatMap(session=>{const employee=employeeForSession(directory,session);return employee?[[session.id,employee.species]]:[];}));
   const appearances=useAppearances((data?.sessions||[]).map(s=>s.id),data!==null,overrides);
-  const projects=data?.projects||[],project=projects.find(p=>p.id===floor),allSessions=displaySessions,sessions=allSessions.filter(s=>(floor==='all'||s.projectId===floor)&&(!query||`${s.manualProfile?.name||''} ${s.manualProfile?.role||''} ${providerName(s)} ${appearanceNames[appearances.species(s.id)]} ${s.id} ${s.title||''} ${s.summary} ${s.checkout} ${(data?.events||[]).filter(e=>e.sessionId===s.id&&e.detail).map(e=>e.detail!.label).join(" ")}`.toLowerCase().includes(query.toLowerCase())));
+  const scopedEvents=scopedSessionObservations(data?.events||[],data?.sessions||[]);
+  const projects=data?.projects||[],project=projects.find(p=>p.id===floor),allSessions=displaySessions,sessions=allSessions.filter(s=>(floor==='all'||s.projectId===floor)&&(!query||`${s.manualProfile?.name||''} ${s.manualProfile?.role||''} ${providerName(s)} ${appearanceNames[appearances.species(s.id)]} ${s.id} ${s.title||''} ${s.summary} ${s.checkout} ${scopedEvents.filter(e=>e.sessionId===s.id&&e.detail).map(e=>e.detail!.label).join(" ")}`.toLowerCase().includes(query.toLowerCase())));
   const attentionPinned=!!attentionFocus&&attentionFocus.sessionId===selected;
   const actor=attentionPinned&&!canOpenAttention(attentionFocus,allSessions)?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]);
   const listedSessions=filterSessionProviders(sessions,listProvider);
@@ -123,7 +125,7 @@ export function App(){
   const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next=await response.json() as Snapshot;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(next?.workspaceRoot);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,false);}};
   const receiveDirectory=(next:Directory)=>setData(current=>current?mergeDirectorySnapshot(current,{...current,directory:next}):current);
   const staff=useDirectory(directory,receiveDirectory);
-  const events=(data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||e.sessionId===actor.id)).slice(-35).reverse();
+  const events=scopedEvents.filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||e.sessionId===actor.id)).slice(-35).reverse();
   const [detailRequest,setDetailRequest]=useState(0);
   const taskNavigation=useRef<SessionTaskContext>({sessions:[],board:undefined,selectedSessionId:null,projectId:'all',mobile});
   taskNavigation.current={sessions:allSessions,board:data?.board,selectedSessionId:actor?.id||null,projectId:floor,mobile};

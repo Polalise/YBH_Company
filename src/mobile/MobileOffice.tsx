@@ -1,3 +1,4 @@
+import {scopedSessionObservations} from '../session-event-scope.ts';
 import {sessionProviderMetadata} from '../session-provider-metadata.ts';
 import {SessionCallEvidence} from '../SessionCallEvidence.tsx';
 import {CommandPalette} from '../CommandPalette.tsx';
@@ -68,7 +69,7 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
  const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
  const waiting=waitingSessions(sessions,selectedSession?.id||null,now);
  const visibleIds=new Set(sessions.map(s=>s.id));
- const history=(data?.events||[]).filter(e=>e.kind!=='agent.progress'&&visibleIds.has(e.sessionId)).toSorted((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||b.seq-a.seq).slice(0,35);
+ const history=scopedSessionObservations(data?.events||[],data?.sessions||[]).filter(e=>e.kind!=='agent.progress'&&visibleIds.has(e.sessionId)).toSorted((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||b.seq-a.seq).slice(0,35);
  const sessionById=new Map(sessions.map(s=>[s.id,s]));
  const listedSessions=filterSessionProviders(sessions,listProvider);
  const cards=listedSessions.slice(0,limit);if(selectedSession&&listedSessions.some(s=>s.id===selectedSession.id)&&!cards.some(s=>s.id===selectedSession.id)&&cards.length)cards[cards.length-1]=selectedSession;

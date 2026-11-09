@@ -645,3 +645,12 @@ PC·모바일의 최근 대상 요약은 latest-session-work.ts를 함께 쓴다
 후보의 시각·key·표시 detail이 손상되거나 key가 중복되면 해당 세션의 최근 대상은 보류하며 오래된 정상 후보로 대신 최신을 주장하지 않는다. label 최대512자, 대상 최대3개·이름100자, 명시 stage/limited 형식과 HTTP(S) 링크의 자격정보·query/hash 부재를 확인한다. 입력10000사건/5000세션 초과는 미확인으로 둔다. 받은 원본은 변경하지 않고 반환한 정상 사건 참조를 유지한다. 이 단위는 대상 요약의 범위이며 기존 타임라인·일반 검색·History·수집/저장 계약 전체를 재정의하지 않는다.
 
 src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/latest-session-work.test.ts 순서로 확인한다. 합성 회귀와 PC·모바일 제한 브라우저 표본이며 운영 입력·실기기·전체 U015 수용은 별도다.
+
+
+## U015 표시 타임라인·대상 검색의 현재 범위
+
+일반 PC 타임라인·대상 label 검색과 모바일 최근/활동 목록은 session-event-scope.ts의 받은 자료 부분집합을 사용한다. 유일한 세션의 codex/claude 공급자·현재 프로젝트·출처가 대응해야 한다. 로그는 명시 종류만, Hook은 양 공급자 종료와 Claude 권한 요청만 표시한다. Work·미확인·중복 소유자의 사건을 다른 세션에 붙이지 않는다.
+
+유효한 key/양의 안전 순번·명시 달력 시각·본문 문자열·근거 위치·복원 boolean과 표시 detail 형식을 확인한다. 중복 key/순번 양쪽을 제외하고 손상 자료를 미확인으로 둔다. 최대10000사건/5000세션 경계이며 정상 사건의 참조와 받은 순서를 보존한다. 미래 시각·복원 기록을 현재 활동으로 승격하지 않는다. 기존 snapshot·수집·보관·주의 판정·History·인계 입력은 그대로 유지하며 화면/검색 부분집합만 적용한다. 근거 위치는 기존 명시 펼침 범위다.
+
+src/session-event-scope.ts·latest-session-work.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. PC/모바일 브라우저의 다른 프로젝트·출처 canary 제외와 손상 자료 비표시, 선택·초점·초안 불변을 합성 자료로 확인한다. 전체 이력·실제 공급자·물리 장치 수용은 별도다.

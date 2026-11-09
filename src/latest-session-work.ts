@@ -2,7 +2,7 @@ import type {Observation,Session,WorkDetail} from '../shared/contracts.ts';
 import {canonicalObservationTime} from '../shared/observation-support.ts';
 const text=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length>0&&value.length<=max&&value===value.trim()&&!/[\p{Cc}\p{Cf}]/u.test(value);
 const stages=new Set(['planning','research','implementation','production','review','testing','integration','reporting','unknown']);
-function detail(value:unknown):value is WorkDetail{
+export function isDisplayWorkDetail(value:unknown):value is WorkDetail{
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
  const d=value as WorkDetail;
  if(!text(d.label,512)||!Array.isArray(d.targets)||d.targets.length>3||d.limited!==undefined&&typeof d.limited!=='boolean'||d.stage!==undefined&&!stages.has(d.stage))return false;
@@ -25,7 +25,7 @@ export function latestSessionWork(events:readonly Observation[],sessions:readonl
   const owner=owners.get(e.sessionId);
   if(!owner||ambiguous.has(owner.id)||!text(owner.projectId,512)||e.projectId!==owner.projectId||!['codex','claude'].includes(owner.provider||'')||e.evidence?.source!==(owner.provider==='codex'?'rollout':'claude'))continue;
   const at=canonicalObservationTime(e.occurredAt),seen=keys.get(owner.id)||new Set<string>();keys.set(owner.id,seen);
-  if(!text(e.key,1024)||seen.has(e.key)||!at||!detail(e.detail)){blocked.add(owner.id);continue;}seen.add(e.key);
+  if(!text(e.key,1024)||seen.has(e.key)||!at||!isDisplayWorkDetail(e.detail)){blocked.add(owner.id);continue;}seen.add(e.key);
   if(!times.has(owner.id)||at>=times.get(owner.id)!){times.set(owner.id,at);result.set(owner.id,e);}
  }
  for(const id of blocked)result.delete(id);
