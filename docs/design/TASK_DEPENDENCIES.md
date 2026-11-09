@@ -94,3 +94,10 @@ native details에 받은 같은 카드 연결 순서 최대20행의 종류·수�
 명시 버튼은 같은 보기의 기존 카드로 초점만 이동한다. 클릭 때 현재 카드/보드/범위/표면과 검토 집계·문제 존재를 다시 판별하고 기존 quick-task 초점 가드로 문서초점·활성표면·가림/모달·유일한 DOM/revision·busy/IME를 확인한다. 수정키는 보류하며 세션/프로젝트 선택·편집·초안·필터·상태를 바꾸거나 나중 초점 복원을 예약하지 않는다. 현재 표기가 해결되거나 수치/버전이 바뀐 오래된 목록에서는 이동하지 않는다. standalone에서는 getCurrent 없이 비동작 목록만 표시한다.
 
 최소 읽기: src/review-issue-cards.ts → TaskReviewIssueCards.tsx·TaskBoard.tsx → tests/review-issue-cards.test.ts 및 기존 quick-task/task-review 회귀. 같은 자료 SSE에서 native 펼침/초점/초안을 유지하는 제한 검증이며 실제기기/IME/NVDA·운영·전체 U026/검토·실행 gate 수용은 별도다.
+## U026 첫 미확인 선행 경로 설명
+
+직접 선행의 연결 미확인 항목에서 native 경로 설명을 명시적으로 펼칠 수 있다. 기존 그래프 판별과 같은 수동 기록 검증을 재사용하고, 해당 직접 선행부터 받은 dependsOn 순서의 첫 미확인 가지를 따라간다. 같은 프로젝트의 유일하고 형식이 확인된 수동 카드만 제목·수동 상태·카드 revision·연결 순번으로 표시한다. 누락/중복/다른 프로젝트/손상/순환에서 멈추며 끝점의 이름·ID를 노출하지 않는다. 기준 카드/보드 revision과 마지막 연결 순번을 함께 표시한다.
+
+경로는 최대500카드 보드 안에서 판별하고 앞8개 카드만 반환하며 생략 수를 따로 표시한다. 모든 경로, 실제 실행 순서, 검토/산출물 검증 또는 실행 허가가 아니다. 닫혀 있을 때 경로를 계산하거나 보관하지 않으며, 열린 설명은 수신 보드가 바뀌면 그 버전으로 다시 계산한다. 연결이 해결되면 미확인 경로 컨트롤도 제거된다. 새 조회/저장/초점 이동/선택/초안/알림/작업 시작은 없다.
+
+최소 읽기: task-dependencies.ts의 taskDependencyTrace → TaskDependencyTrace.tsx·TaskDependencyPreview.tsx → tests/task-dependency-trace.test.ts. 모든3노드 그래프, 공유 DAG·499단계·손상/다른 프로젝트/중복/순환·원래 순번·불변/새 버전·닫힌 SSR 및 합성 PC/모바일 명시 펼침과 SSE 갱신을 확인한다. 실제 공급자·운영 DB·실기기/IME/NVDA·전체 U026 gate 완료는 별도다.
