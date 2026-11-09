@@ -248,7 +248,7 @@ U026 첫 미확인 선행 경로 설명은 [선행 계약](design/TASK_DEPENDENC
 U026 명시 수동 사전점검 사본은 [선행 계약](design/TASK_DEPENDENCIES.md)의 해당 절 → task-preflight.ts·TaskPreflight.tsx·TaskBoard.tsx → tests/task-preflight.test.ts를 따른다. 바뀐 보드/카드/연결/보기/자료 범위는 사본을 보류하며 원복해도 자동 재사용하지 않는다.
 
 
-U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → history-call-lookup.ts·HistoryCallLookup·HistoryRecordList → tests/history-call-lookup.test.ts를 따른다. 최대500건에서 원래 위치 앞10개만 보여 주며 세션간 대응/결합·추가조회는 하지 않는다.
+U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → history-call-lookup.ts·HistoryCallLookup·HistoryRecordList → tests/history-call-lookup.test.ts를 따른다. 최대500건에서 원래 위치 기본10개부터 명시적으로 더 펼칠 수 있으며 세션간 대응/결합·추가조회는 하지 않는다.
 
 
 U001/U024 사용량 공급자/원수집 출처 경계는 [사용량 계약](design/USAGE_EVIDENCE.md)의 후속 절 → UsageDetails·usage-state·sessionProvider → tests/usage-provider-boundary.test.ts를 따른다. 미확인/미지원 공급자와 출처를 Codex 표본으로 표시하지 않고 정확한 지원 오류 코드만 사용한다.
@@ -271,3 +271,5 @@ U021 현재 표시된 근거 모두 선택은 [History 계약](design/HISTORY_HA
 U021 고정 사본의 현재 세션 ID 묶음 이동은 [수동 근거 검토](design/HISTORY_REVIEW.md) 후속 절 → history-review-session-navigation·ReviewSessionNavigation → HistoryReviewPanel을 따른다. 같은 프로젝트·ID 및 명확한 비Hook 출처에서만 이전/다음 위치를 찾고 실제 동일성·귀속을 추정하지 않는다.
 
 U021 선택 사본의 출처·복원 구성은 [수동 근거 검토](design/HISTORY_REVIEW.md) 후속 절 → history-review-provenance·ReviewProvenanceSummary를 따른다. 선택 사본만 집계하고 표식 부재를 최신성·전체 이력 완전성으로 바꾸지 않는다.
+
+U020 같은 호출 ID 찾기 결과 더 표시는 [History 계약](design/HISTORY_HANDOFF.md) 후속 절 → history-call-lookup·HistoryCallLookup을 따른다. 이미 받은 일치를10건씩 펼치며 입력/목록 교체는10건으로 초기화하고 선택·인계·조회는 유지한다.
