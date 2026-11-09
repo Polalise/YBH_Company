@@ -1,0 +1,7 @@
+import type {Observation,Session} from '../shared/contracts.ts';
+import {sessionCallEvidence} from './session-call-evidence.ts';
+const labels={'tool.started':'도구 요청 기록','tool.completed':'도구 결과 기록','permission.requested':'권한 요청 기록'};
+export function SessionCallEvidence({sessionId,sessions,events,observing}:{sessionId:string;sessions:readonly Session[];events:readonly Observation[];observing:boolean}){
+ const model=sessionCallEvidence(sessionId,sessions,events);
+ return <section className="session-call-evidence" aria-label="받은 호출 근거"><h3>받은 호출 근거</h3>{!observing&&<p>연결 미확인 · 마지막 받은 자료</p>}{model.kind!=='received'?<p>{model.kind==='metadata'?'Work 대화 목록은 호출 근거를 제공하지 않습니다.':'선택 세션 또는 호출 근거의 대응 미확인'}</p>:<><details><summary>보관 범위의 호출 근거 {model.total}개 · {model.rows.length}개 표시</summary>{model.rows.length?<ol>{model.rows.map(row=><li key={row.key}><p>{labels[row.kind]}</p><p>도구 호출 ID: {row.identity.kind==='value'?<code style={{overflowWrap:'anywhere',whiteSpace:'normal'}}>{row.identity.value}</code>:row.identity.kind==='missing'?'미제공 · 호출 대응 미확인':'미확인 · 표시 형식을 확인하지 못해 원문 제외'}</p><p>{row.occurredAt?<time dateTime={row.occurredAt}>{row.occurredAt}</time>:'기록 시각 미확인'} · {row.historical===true?'기록 복원':row.historical===false?'새 기록 수신':'복원 여부 미확인'}</p></li>)}</ol>:<p>받은 보관 범위에 호출 근거 없음 · 호출이 없었다는 뜻은 아닙니다.</p>}{model.omitted>0&&<p>표시하지 않은 호출 근거 {model.omitted}개</p>}</details>{model.partial&&<p>세션 이력 일부 수집 · 앞선 호출 근거가 누락됐을 수 있습니다.</p>}</>}<p>받은 배열 순서의 최대 10개입니다. 같은 프로젝트·세션의 ID도 자동 연결하지 않으며 승인·실제 실행·성공·업무 완료를 판정하지 않습니다.</p></section>;
+}

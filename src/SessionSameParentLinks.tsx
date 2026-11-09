@@ -1,0 +1,10 @@
+import {useRef,type ReactNode} from 'react';
+import type {Session} from '../shared/contracts.ts';
+import {sameParentSessionRelations,type RelationEntry} from './session-relations.ts';
+const unavailable={'unknown':'관계가 모호하거나 불완전하여 다른 세션을 연결하지 않습니다.','not-provided':'부모 ID 미제공 · 같은 부모 관계 미확인','missing':'부모 미관측 · 같은 부모 관계 미확인','outside-view':'기준 세션 또는 부모가 현재 보기 밖 · 조건을 넓히지 않습니다.'};
+export function SessionSameParentLinks({sessionId,sessions,visibleIds,onSelect,renderUnavailable}:{sessionId:string;sessions:readonly Session[];visibleIds:ReadonlySet<string>;onSelect:(id:string)=>void;renderUnavailable:(entry:RelationEntry,role:string)=>ReactNode}){
+ const current=useRef({sessionId,sessions,visibleIds,onSelect});current.current={sessionId,sessions,visibleIds,onSelect};
+ const model=sameParentSessionRelations(sessionId,sessions,visibleIds);
+ const select=(entry:RelationEntry)=>{const now=current.current;if(now.sessionId!==sessionId||now.sessions!==sessions||now.visibleIds!==visibleIds)return;const fresh=sameParentSessionRelations(now.sessionId,now.sessions,now.visibleIds);if(fresh.state==='available'&&fresh.entries.some(row=>row.state==='visible'&&row.id===entry.id&&row.label===entry.label))now.onSelect(entry.id!);};
+ return <div className="relation-same-parent"><h4>같은 부모 ID의 다른 세션</h4>{model.state!=='available'?<p>{unavailable[model.state]}</p>:<details><summary>보관 범위의 다른 세션 {model.total}건 · {model.entries.length}건 표시</summary>{model.entries.length?<ul>{model.entries.map((entry,i)=><li key={entry.id||'unknown-'+i}>{entry.state==='visible'&&entry.id?<button type="button" className="relation-select" aria-label={'같은 부모 ID 세션 선택: '+entry.label+' · '+entry.id} onClick={event=>{if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey)select(entry);}}><strong>{entry.label}</strong><code>{entry.id}</code><span>선택</span></button>:renderUnavailable(entry,'같은 부모 ID')}</li>)}</ul>:<p>현재 보관 범위에 다른 세션이 없습니다. 전체 이력은 미확인입니다.</p>}{model.omitted>0&&<p>표시하지 않은 연결 {model.omitted}건</p>}</details>}<p>같은 공급자·프로젝트의 확인된 부모 ID를 공유하는 보관 행입니다. 실제 팀원·위임·수명·성공을 뜻하지 않습니다.</p></div>;
+}

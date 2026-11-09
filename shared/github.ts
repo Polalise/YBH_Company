@@ -20,3 +20,10 @@ export interface GitHubObservation{
   url:string;state:'ready'|'error';stale:boolean;checkedAt?:string;attemptedAt:string;refreshAfter:string;
   data?:PullRequestEvidence;error?:{code:string;message:string};
 }
+
+/** A successful observation is current only within its measured 60-second window. */
+export function isPreviousGitHubObservation(observation:GitHubObservation|null|undefined,busy:boolean,now:number):boolean{
+  if(!observation)return false;
+  const checked=Date.parse(observation.checkedAt||'');
+  return busy||observation.state!=='ready'||observation.stale||!Number.isFinite(checked)||!Number.isFinite(now)||checked>now||now-checked>=60000;
+}

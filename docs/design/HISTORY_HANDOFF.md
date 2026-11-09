@@ -163,3 +163,13 @@ App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전�
 새 API/DTO/DB·영구 캐시·원본/캐시 삭제·물리 소거·host 인증은 없다. snapshot에서 관측하기 전의 실제 backend 변경이나 같은 workspaceRoot를 사용하는 다른 host/DB는 인증하지 못한다. 실제 원격 전환/통신망·clipboard 권한·기기/IME/NVDA·장기 메모리/물리 소거·전체 U009/U023/U010과 #167 gate는 미완료다. 수동 메모 보존은 내구 저장/다른 장치 동기화가 아니다.
 
 검증: src/history-workspace-scope.ts·use-history-handoff.ts·App.tsx·HistoryHandoff.tsx → tests/history-workspace-scope.test.ts → scripts/history-workspace-scope-probe.ts·verify-history-workspace-scope.js. 두 개의 신규 SQLite A/B는 프로젝트/세션/사건 ID·anchor를 의도적으로 같게 하고 이름/본문만 구분한다. 전용 loopback/Playwright CLI·격리 build/TEMP/TMP/프로필에서 동일 범위 유지·왕복/unknown 보류·신규 조회 확인 취소/승인·지연 응답/새 요청 busy·보관/내보내기 제어를 검사한다. fixture fetch/clipboard 지연은 합성이며 실제 취소 RPC/시스템 clipboard·서버 인증 수용과 구분한다. browser-ready.json 소유 token의 POST /__fixture/stop으로 종료하고 양쪽 DB·before/after·요청·최초 로그를 보존한다.
+
+## U023 선택한 근거만 표시
+
+이미 불러온 History 목록의 종류·검색 조건과 명시 선택 ID의 교집합을 native 체크박스로 표시한다. 기본값은 꺼짐이며 선택 조건 전후의 일치 수·표시/접힘·표시 밖 선택 수를 구분한다. 최대500건·기존 선택100건·10개씩 표시 범위와 받은 순서를 유지하고 각 행 번호는 원래 받은 위치를 가리킨다. 손상/중복/목록 밖 선택 ID는 미확인으로 두며 빈 선택으로 고치지 않는다.
+
+표시 조건만 바꾸며 선택을 지우거나 추가하지 않고 인계/고정 검토·조회 조건·서버 자료를 변경하지 않는다. 표시가 비어도 전체 이력이나 선택의 부재로 해석하지 않는다. 조회 중·조건 변경·오류 등 기존 locked 상태에서는 조건을 바꾸지 않는다. 선택 표시 중 사용자가 현재 행의 체크박스로 선택 해제하여 행이 사라질 때만 표시 조건 체크박스로 초점을 옮긴다. 다른 입력의 초점은 가져오지 않는다.
+
+[선택 표시 판별](../../src/history-selected-window.ts)은 기존 종류/검색/신원 검증을 재사용하고 [공통 목록](../../src/HistoryRecordList.tsx)에 연결한다. [회귀](../../tests/history-selected-window.test.ts)는500건 꼬리·종류/검색 교집합·선택 손상·빈 상태·전체 범위 검증·기존 기본 표시·SSR 불변을 검사한다. 새 조회/저장/알림·선택 정책·원문 검색·실기기/보조기술·전체 U023 수용은 추가하지 않는다.
+
+선택 해제의 초점 보완은 수락된 변경으로 실제 행이 제거된 commit 이후에만 적용한다. 작성 중 인계 초안의 폐기 확인을 취소하거나 선택 변경이 거절되어 행이 남으면 원래 행의 초점을 유지한다. 다른 입력으로 이동했거나 조회 페이지/표시 범위가 바뀌면 이전 행의 지연된 초점 요청을 적용하지 않는다.

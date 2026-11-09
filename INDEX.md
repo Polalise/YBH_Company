@@ -485,3 +485,11 @@ U006/U007 원래23/60개 파일의 외부 읽기·보존 대응표는 [읽기 �
 U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
 
 - 수동 완료 기록 카드 연결: [공통 상세 판정](src/session-result-links.ts)과 [상세 UI](src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
+
+U015 선택 상세의 받은 호출 근거는 [도구 요청 구성](docs/design/TOOL_REQUEST_SUMMARY.md)의 후속 절 → src/session-call-evidence.ts·SessionCallEvidence.tsx → tests/session-call-evidence.test.ts를 따른다. 받은 배열 최대10개이며 호출 연결·현재 실행·전체 이력을 추정하지 않는다.
+
+U001 관측 요약과 상세의 실제 달력 시각 판별은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)의 후속 절 → shared/observation-support.ts·src/ObservationEvidence.tsx → tests/observation-support.test.ts를 따른다. 불가능한 날짜를 수신 근거로 보정하지 않는다.
+
+U012 같은 부모 ID의 다른 세션 탐색은 [관계 계약](docs/design/SESSION_RELATIONS.md)의 후속 절 → src/session-relations.ts·SessionSameParentLinks.tsx → tests/session-same-parent.test.ts를 따른다. 현재 보기의 확인된 부모를 경유하며 팀·위임을 추정하지 않는다.
+
+U023 History 선택 근거만 표시는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → src/history-selected-window.ts·HistoryRecordList.tsx → tests/history-selected-window.test.ts를 따른다. 종류·검색·선택의 교집합이며 선택/인계/조회는 바꾸지 않는다.

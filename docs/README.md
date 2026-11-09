@@ -237,3 +237,5 @@ U006/U007 파일별 읽기·보존은 [외부 대응표](READING_CURRENT_AND_HIS
 U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
 
 - 수동 완료 기록 카드 연결: [공통 상세 판정](../src/session-result-links.ts)과 [상세 UI](../src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
+
+선택 세션의 PC·모바일 호출 근거 목록은 [받은 도구 요청 구성](design/TOOL_REQUEST_SUMMARY.md)의 후속 절을 따른다. activeTools 집계와 받은 도구 요청·결과·권한 요청 기록을 구분한다.

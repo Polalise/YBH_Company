@@ -1,3 +1,4 @@
+import {canonicalObservationTime} from '../shared/observation-support.ts';
 import type {Session} from '../shared/contracts.ts';
 import type {ObservationSupport,SessionObservation} from '../shared/observation-support.ts';
 
@@ -5,7 +6,7 @@ const surfaces={'local-log':'로컬 기록','local-hook':'선택 Hooks','desktop
 const signals={'session-list':'세션 목록','turn':'턴','tool':'도구','permission-request':'권한 요청','session-end':'세션 종료'};
 const bases={explicit:'명시적 사건 근거',inferred:'추정 근거',metadata:'목록 메타데이터',unknown:'근거 수준 미확인'};
 const statuses={supported:'지원',unsupported:'미지원',unknown:'미확인'};
-const time=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleString('ko-KR'):'미확인';
+const time=(value?:string)=>{const iso=canonicalObservationTime(value);return iso?new Date(iso).toLocaleString('ko-KR'):'미확인';};
 const receiptLabels={catalog:'목록 메타데이터 수신',restored:'과거 복원만 확인',live:'새 신호 수신 근거 있음',unknown:'새 신호 수신 여부 미확인'};
 function receiptKind(row:SessionObservation):keyof typeof receiptLabels {
   if(row.surface==='desktop-catalog')return 'catalog';
@@ -13,8 +14,8 @@ function receiptKind(row:SessionObservation):keyof typeof receiptLabels {
   if(row.restoredOnly===true)return row.lastLiveObservedAt===undefined?'restored':'unknown';
   if(row.restoredOnly!==false)return 'unknown';
   // A false restoration flag alone does not establish a live receipt.
-  const clock=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)?Date.parse(value):NaN;
-  const live=clock(row.lastLiveObservedAt),observed=clock(row.lastObservedAt);
+  const liveAt=canonicalObservationTime(row.lastLiveObservedAt),observedAt=canonicalObservationTime(row.lastObservedAt);
+  const live=liveAt?Date.parse(liveAt):NaN,observed=observedAt?Date.parse(observedAt):NaN;
   return Number.isFinite(live)&&Number.isFinite(observed)&&live<=observed?'live':'unknown';
 }
 export function ObservationEvidence({session,support}:{session:Session;support?:ObservationSupport[]}){

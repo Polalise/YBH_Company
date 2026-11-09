@@ -139,3 +139,25 @@ test('evidence inspector compares receipt clock instants rather than offset stri
  assert.match(html,/수신 유형: 새 신호 수신 근거 있음/);
  assert.doesNotMatch(html,/새 신호 수신 미확인/);
 });
+
+
+test('impossible calendar clocks never normalize into explicit session or Work receipt evidence',()=>{
+ const invalid=['2026-02-30T10:00:00Z','2025-02-29T10:00:00Z','2026-04-31T10:00:00Z','2026-01-01T24:00:00Z','2026-02-30T11:00:00+01:00','2026-10-28T10:00:00.1234Z'];
+ for(const value of invalid){
+  for(const field of ['occurredAt','observedAt'])assert.deepEqual(sessionObservation(session,[{...event('tool.started','claude',false),[field]:value}]),[],field+' '+value);
+  assert.deepEqual(sessionObservation({...session,provider:'work',lastObservedAt:value},[]),[],value);
+ }
+});
+test('inspector invalid calendar and nonstring clocks stay unknown without coercion',()=>{
+ const row=sessionObservation(session,[event('tool.started','claude',false)])[0];
+ for(const value of ['2026-02-30T10:00:00Z','2025-02-29T10:00:00Z','2026-01-01T24:00:00Z',{},null,'2026-10-28T10:00:00.1234Z']){
+  const html=renderEvidence({...session,observation:[{...row,lastLiveObservedAt:value,lastObservedAt:value,lastOccurredAt:value}] as any});
+  assert.match(html,/수신 유형: 새 신호 수신 여부 미확인/);assert.doesNotMatch(html,/수신 유형: 새 신호 수신 근거 있음/);assert.match(html,/사건 시각 미확인 · 수신 시각 미확인/);
+ }
+});
+test('real leap dates and explicit offset instants survive strict observation projection',()=>{
+ for(const [value,expected]of [['2024-02-29T10:00:00Z','2024-02-29T10:00:00.000Z'],['2026-10-28T12:00:00+01:00',later],['2026-10-28T05:30:00-05:30',later],['2026-10-28T11:00:00.1Z','2026-10-28T11:00:00.100Z']]){
+  const source={...event('tool.started','claude',false),occurredAt:value,observedAt:value},before=structuredClone(source),rows=sessionObservation(session,[source]);
+  assert.equal(rows[0].lastOccurredAt,expected);assert.equal(rows[0].lastObservedAt,expected);assert.equal(rows[0].lastLiveObservedAt,expected);assert.deepEqual(source,before);
+ }
+});

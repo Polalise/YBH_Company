@@ -9,3 +9,13 @@ Work 목록·공급자/상태 미확인·복구 표식·손상 목록/활동/부
 최소 읽기: src/tool-request-summary.ts → src/ToolRequestSummary.tsx → tests/tool-request-summary.test.ts·tool-request-summary-integration.test.ts. 합성 Collector→실제 JSON→공통 SSR에서 요청3→결과 후2→반환 후0의 수신 표식과 원본 불변·비공개 키/인자 미출력을 확인한다. 실제 실행/공급자 호출이 아니다.
 
 재현용 scripts/tool-request-summary-probe.ts는 새 증거 폴더와 격리 빌드 폴더 인자로 시작하며, scripts/verify-tool-request-summary.js를 전용 Playwright CLI 세션에서 실행한다. TEMP/TMP·프로필은 전용 경로, 서버는 임의 loopback 포트만 사용한다. browser-ready.json의 소유 토큰으로 POST /__stop을 호출해 정상 종료하고 합성 DB·증거를 보존한다. 연결 오류 표본은 합성 EventSource 오류이며 실제 통신망 장애 수용과 구분한다.
+
+## 선택 세션의 받은 호출 근거 (U015 후속)
+
+PC와 모바일 상세는 같은 [순수 목록](../../src/session-call-evidence.ts)과 [공통 표시](../../src/SessionCallEvidence.tsx)로 받은 snapshot의 tool.started·tool.completed·permission.requested를 확인한다. 세션 ID가 유일하고 프로젝트·공급자·사건 출처가 대응할 때만 최대10개를 받은 배열 순서대로 표시한다. 전체 수신 개수와 미표시 개수를 분리하며 최신10개·전체 호출 수·시간 순서라고 해석하지 않는다. 조회나 저장 없이 native details로 펼친다.
+
+도구 요청/결과는 Codex rollout 또는 Claude transcript, 권한 요청은 Claude Hook만 지원한다. Work·선택 참조/출처 미확인·중복 사건 key·10000개 초과 입력은 미확인으로 둔다. 같은 세션 ID의 다른 프로젝트 사건과 비호출 종류의 ID는 제외한다. 호출 ID는 History와 같은 표시 검증을 사용하며 누락/손상을 구분하고 손상 원문은 표시하지 않는다. 명령·인자·출력·경로·요약은 새 목록에 추가하지 않는다.
+
+시각은 유효한 명시 시간대의 달력 값만 표시하고 복원/부분 수집·연결 미확인을 유지한다. 요청과 결과를 ID로 자동 결합하거나 승인·현재 실행·성공·업무 완료를 판단하지 않는다. 복원 표식은 수신 시점의 분류이며 실시간 활동 인증이 아니다. 보관 범위가 비어도 실제 호출 없음으로 해석하지 않는다. 기존 activeTools 구성 집계와 별도이며 API·DB·수집·선택·초점·작업/인계 초안을 변경하지 않는다.
+
+[회귀](../../tests/session-call-evidence.test.ts)는 범위·공급자/출처·중복·개수·시각·민감값·불변 및 공통 SSR 표시를 확인한다. 실제 기기·보조기술·전체 U015 수용은 별도다.
