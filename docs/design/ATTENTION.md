@@ -102,3 +102,8 @@ N/P는 명시적인 navigation 초점 정책으로 기존 onOpen을 호출하며
 입력 최대10000사건/5000세션/5000프로젝트, key/근거/요약 형식 경계를 적용한다. 손상 snapshot 기준 순번은 frontier를 갱신하지 않는다. 정상 snapshot의 소유자가 나중에 보완되어도 이미 지난 seq는 과거로 둔다. 연결 사건·기본 꺼짐 설정·OS 권한·자동 응답 없음·200행/2000 seen 보관 한계는 그대로다.
 
 src/tool-attention.ts·attention-state.ts·permission-attention.ts → tests/tool-attention-scope.test.ts·attention.test.ts·permission-attention.test.ts 순서로 확인한다. 기존 과거/다중 프로젝트 회귀의 fixture에 명시 출처/소유자를 보완한 이유는 테스트 목적과 정확한 수집 경계를 함께 유지하기 위해서다. 실제 OS 알림 표시·소리·Hook 등록·실제 공급자는 이번 합성 검증으로 인증하지 않는다.
+
+
+## U016 보관 사건의 공통 표시 검증
+
+브라우저 저장 복원과 보관 사건 요약은 attention-retained.ts의 같은 판별을 사용한다. 불가능한 날짜·시간대 없는 모호한 날짜·24시 자동 이월을 정상 시각으로 보정하지 않는다. 정상 윤년/offset/future 시각은 받은 문자열 그대로 보존하며 과거·확인 여부를 자동 변경하지 않는다. 빈/양끝 공백/제어·방향 문자 ID와 음수 근거 순번/위치·null 근거는 복원과 집계 모두에서 제외한다. 기존 optional metadata와 보관 한계는 유지한다. 보관 형식 확인은 현재 소유자·출처·알림 자격 검증이 아니며 permission 복원은 기존 고정 정보 재구성을 추가 적용한다. src/attention-retained.ts → attention-state.ts·attention-summary.ts → tests/attention-retained-boundary.test.ts를 따른다.
