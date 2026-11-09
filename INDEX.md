@@ -493,3 +493,5 @@ U001 관측 요약과 상세의 실제 달력 시각 판별은 [관찰 데이터
 U012 같은 부모 ID의 다른 세션 탐색은 [관계 계약](docs/design/SESSION_RELATIONS.md)의 후속 절 → src/session-relations.ts·SessionSameParentLinks.tsx → tests/session-same-parent.test.ts를 따른다. 현재 보기의 확인된 부모를 경유하며 팀·위임을 추정하지 않는다.
 
 U023 History 선택 근거만 표시는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → src/history-selected-window.ts·HistoryRecordList.tsx → tests/history-selected-window.test.ts를 따른다. 종류·검색·선택의 교집합이며 선택/인계/조회는 바꾸지 않는다.
+
+U019 등록 문서의 명시적 절 제목 검색은 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md)의 후속 절 → scripts/doc-search-headings.mjs·doc-search.mjs → scripts/doc-search-headings.test.mjs를 따른다. --scope headings만 ATX 절을 검색하며 API/UI·원격 공개는 추가하지 않는다.

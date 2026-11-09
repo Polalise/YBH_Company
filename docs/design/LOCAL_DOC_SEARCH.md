@@ -29,3 +29,17 @@
 [구현](../../scripts/doc-search.mjs)·[합성 회귀](../../scripts/doc-search.test.mjs)는 짧은 한글·NFC/NFD/NFKC·literal·상한·프로젝트·미허용 canary·수정/삭제·거부 주입·변경 중 파일·junction/hardlink를 검사한다. 거부 주입은 실제 OS 권한 장애 재현과 구분한다. OS에서 링크 생성을 거부하면 해당 시험을 미평가로 남기며 우회하지 않는다. 기존 [수동 노트 검색](MEMORY_RETRIEVAL.md)·API·원격 중계는 변경하지 않는다.
 
 남은 범위는 본문/절 검색·발췌·원문 열기·검색 API/UI·원격 공개 정책·허용 이력·실사용 한국어 품질 평가다. 전체 U019 수용은 미완료다.
+
+## U019 명시적 절 제목 검색
+
+기본 제목·분류 검색은 그대로다. node scripts/doc-search.mjs --project office --query "관찰 경계" --scope headings --limit 10으로 같은 고정 allowlist 안의 ATX2~6단계 절 제목을 검색한다. --scope metadata는 기존 기본값과 같다. 문서 H1·분류와 유효한 절 제목에 같은 literal AND를 적용하고 절 제목4/문서 제목2/분류1의 단순 점수, 문서ID·원래 행 번호로 정렬한다. 점수는 사실·권리·최신성 확률이 아니다.
+
+[보수적 절 판별](../../scripts/doc-search-headings.mjs)은 fenced/들여쓴 코드·HTML 주석·raw HTML 영역·setext 제목을 검색하지 않는다. Markdown 전체 해석기가 아니며 inline 링크/HTML/코드, 경로·일부 알려진 인증값 형태·제어/방향 문자가 들어간 절 제목은 제외한다. 절 최대128개, 제목 최대180자이며 초과·미지원 제목은 부분 상태와 고정 사유/개수로 알린다. 제한 시 recognized는 확인한 하한이며 문서 전체 절 수가 아니다. 본문·발췌·코드·오류 원문·질의는 출력하지 않는다. 이 제한은 완전한 비밀 탐지가 아니며 절 제목도 로컬 자료다.
+
+headings 결과는 scope=local-allowlisted-headings-only와 publicAccess=not-authorized를 유지한다. 기존 검토 문서 메타데이터/파일hash에 heading의 level/title/1-based line과 headingCoverage/headingIssues만 더한다. 행 번호와hash는 이번 읽은 버전의 위치이며 이후 원문 위치/commit 존재·실행 성공을 인증하지 않는다. 검색기와 같은 stable read·원본/목록 재확인·UTF8·링크/크기/프로젝트 경계를 재사용하며 불안정한 파일의 이전 절을 재사용하지 않는다. 캐시·색인·본문 저장·원문 열기·API/UI·원격 공개는 추가하지 않는다. 기존 목록의 검토는 공개 승인이 아니다.
+
+[합성 회귀](../../scripts/doc-search-headings.test.mjs)는 코드/주석/HTML 제외, 안전한/미지원 절·128개 상한·순위/Unicode·기본 호환성·부분/0건·수정/삭제·목록 변경·프로젝트·고정 오류와 CLI 종료값을 검사한다. 실사용 한국어 품질·본문 검색·전체 U019 수용은 미완료다.
+
+다중 행 raw HTML 또는64자를 넘는 tag 이름에서는 html-block-boundary로 그 뒤 절 탐색을 보수적으로 중단하고 partial로 표시한다. 중첩/비정형 HTML 안의 본문을 절 제목으로 오인해 출력하지 않으며, HTML 이후의 실제 절도 이번 결과에는 없을 수 있다. 한 줄에서 닫히는 tag/void tag는 그 줄만 제외한다. 이 경우에도 recognized는 탐색한 앞부분의 하한이다.
+
+한 줄 tag도 중첩·주석 혼합·다른 HTML tag가 이어지는 형식은 보수적 중단 대상으로 취급한다. 단일 self-closing/void tag 또는 내부 markup이 없는 단순 닫힌 tag만 그 줄을 제외하고 계속한다. 이는 HTML 전체 해석이나 비밀 탐지를 대신하지 않는다.
