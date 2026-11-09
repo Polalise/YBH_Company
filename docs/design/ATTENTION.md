@@ -107,3 +107,8 @@ src/tool-attention.ts·attention-state.ts·permission-attention.ts → tests/too
 ## U016 보관 사건의 공통 표시 검증
 
 브라우저 저장 복원과 보관 사건 요약은 attention-retained.ts의 같은 판별을 사용한다. 불가능한 날짜·시간대 없는 모호한 날짜·24시 자동 이월을 정상 시각으로 보정하지 않는다. 정상 윤년/offset/future 시각은 받은 문자열 그대로 보존하며 과거·확인 여부를 자동 변경하지 않는다. 빈/양끝 공백/제어·방향 문자 ID와 음수 근거 순번/위치·null 근거는 복원과 집계 모두에서 제외한다. 기존 optional metadata와 보관 한계는 유지한다. 보관 형식 확인은 현재 소유자·출처·알림 자격 검증이 아니며 permission 복원은 기존 고정 정보 재구성을 추가 적용한다. src/attention-retained.ts → attention-state.ts·attention-summary.ts → tests/attention-retained-boundary.test.ts를 따른다.
+
+
+## U016 보관 사건과 현재 공급자의 이동 대응
+
+사건 목록의 세션·근거 보기와 이전/다음 이동, 고정 상세 선택은 canOpenAttention의 같은 판별을 사용한다. 보관 형식과 유일한 현재 ID·프로젝트에 더해, 입력/실패는 rollout↔codex 또는 claude↔claude, 권한은 hook↔claude 대응을 확인한다. 근거 source 부재·Work/미확인·다른 공급자·손상 보관 시각은 현재 이동 대상으로 쓰지 않는다. 기존 보관 행·확인 여부·알림 설정·선택 ID를 삭제하거나 다른 사건을 자동 선택하지 않는다. actor 대응이 없어지면 현재 상세를 다른 세션으로 대체하지 않는다. 실제 실행/승인 여부는 여전히 별개다. src/attention-navigation.ts → tests/attention-owner-navigation.test.ts·attention-navigation.test.ts·attention-project-filter.test.ts를 따른다. 기존 탐색 회귀에는 명시 공급자와 근거 source를 추가해 원래 순환/필터/초점 목적을 유지한다.

@@ -511,3 +511,5 @@ U015 PC·모바일의 사건 시각순 최대35개 표시 창은 src/session-eve
 U003/U016 일반 입력·실패 사건의 명시 소유/프로젝트/출처·순번과 재전달 억제는 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/tool-attention.ts·attention-state.ts → tests/tool-attention-scope.test.ts를 따른다.
 
 U016 보관 사건의 실제 달력·ID·근거 형식은 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/attention-retained.ts → attention-state.ts·attention-summary.ts → tests/attention-retained-boundary.test.ts를 따른다.
+
+U016 보관 사건과 현재 공급자/출처의 이동 대응은 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/attention-navigation.ts → tests/attention-owner-navigation.test.ts를 따른다. 대응 부재 때 다른 사건/세션을 자동 선택하지 않는다.
