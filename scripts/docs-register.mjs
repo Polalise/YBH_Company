@@ -9,7 +9,7 @@ const records = new Map();
 function define(file, tags, role, boundary) {
   records.set(`docs/${file}`, { tags, role, boundary });
 }
-define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/표시', '현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료');
+define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 제한 기록 모델·브랜치와 받은 활동 근거 종류별 표시', '현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료');
 
 define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026/U017 선행 경로·검토 표기·수동 사전점검 사본/명시 초점', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 고정 allowlist의 로컬 제목·분류/명시적 ATX 절 제목 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');

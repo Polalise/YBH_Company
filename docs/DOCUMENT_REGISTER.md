@@ -154,7 +154,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/PROJECT_PINS.md](<design/PROJECT_PINS.md>) | 현재 기준·검증 안내 | U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동 | 지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/README.md](<design/README.md>) | 관리 안내·제안 | 콘셉트 시안·프롬프트·출처 manifest의 통합 목록 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/README.md](<README.md>) |
 | [docs/design/REVIEW_MEETINGS.md](<design/REVIEW_MEETINGS.md>) | 현재 기준·검증 이력 | 두 역할·한 파일 버전의 자동 검토 실험 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/SESSION_CONTEXT.md](<design/SESSION_CONTEXT.md>) | 현재 기준·검증 안내 | U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/표시 | 현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_CONTEXT.md](<design/SESSION_CONTEXT.md>) | 현재 기준·검증 안내 | U015 제한 기록 모델·브랜치와 받은 활동 근거 종류별 표시 | 현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/SESSION_RELATIONS.md](<design/SESSION_RELATIONS.md>) | 현재 기준·검증 안내 | U012 직접·상위3단계/하위2단계·같은 부모 ID의 제한된 탐색 | 모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/SESSION_TASK_LINKS.md](<design/SESSION_TASK_LINKS.md>) | 현재 기준·검증 안내 | U015 선택 세션의 단일·복수 수동 담당 카드와 버전 확인 이동 | 실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/SESSION_TIMES.md](<design/SESSION_TIMES.md>) | 현재 기준·검증 안내 | U015 PC·모바일 수신 시각 정보 구분 | 실제 작업 시간·시계 정확도·완료 인증 아님. Work 목록 시각과 턴 시작 대응 분리 | [docs/design/README.md](<design/README.md>) |

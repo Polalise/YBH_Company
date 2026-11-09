@@ -31,3 +31,12 @@ ClaudeSource의 기존 첫 최대2MiB·기존 tail 상한 읽기에서만 user/a
 schema v1은 공급자별 source 허용 목록을 확장하며 이전 gateway는 Claude context를 생략할 수 있다. 로컬/독립 원격 JSON·SSE에서 같은 순수 allowlist로 재구성하고 원본 불변·활동/사건 시각/seq 보존·기존 저장 실패 재시도 계약을 유지한다. PC/모바일은 Claude 브랜치를 “읽은 기록의 브랜치”로, Codex는 “세션 헤더 브랜치”로 구분한다. 실제 Claude 런타임/버전·모든 모델/브랜치 전환 이력은 미검증이다.
 
 추가 검증: tests/claude-session-context.test.ts·claude-context-collector.test.ts와 확장된 session-context-network.test.ts → scripts/claude-context-probe.ts·verify-claude-context.js의 전용 Playwright CLI를 사용한다. 합성 SQLite·명시 필드/자식·혼합/중복 ID·메타데이터 저장 실패·PC/모바일 및 독립 원격 loopback만 확인하며 Work·실제 공급자/장치/IME/NVDA·전체 U015/#167 gate 완료와 구분한다.
+
+
+## U015 받은 활동 근거 종류별 보기
+
+PC 선택 세션의 활동 근거와 모바일 기록 탭은 이미 범위 검증된 받은 사건에서 전체/도구 요청/도구 결과/권한 요청/턴/세션/사용량·한도 종류를 고른 뒤 사건 시각순 최대35개를 표시한다. 받은 유효 수·종류 일치 수·표시 수·초과 생략 수를 구분한다. 정확한 사건 kind만 사용하며 summary/outcome으로 분류하지 않고 공개 진행 요약은 기존 별도 표시를 유지한다. 다른 프로젝트/공급자·손상/중복 정체성은 기존 scopedSessionObservations 경계에서 먼저 제외한다.
+
+native select는 각 표면의 화면 메모리이고 받은 목록이 갱신돼도 선택을 유지한다. 세션/프로젝트·사무실 검색·작업/인계 초안·History 조회/선택/검토·최근 작업 판정·모바일 홈의 최근5개를 바꾸지 않는다. 연결 미확인에도 마지막 받은 자료의 보기를 좁힐 수 있으며 현재 활동·완료·전체 이력 부재를 인증하지 않는다. 종류 변경은 조회/저장·API/DB/DTO·알림·초점 이동을 만들지 않는다.
+
+최소 읽기: src/session-event-kind-window.ts·SessionEventKindControl.tsx → App·mobile/MobileOffice의 기존 활동 목록 → tests/session-event-kind-window.test.ts 및 기존 session-event-scope/window 회귀. 실제 기기·IME/NVDA·장시간·전체 U015 수용은 별도다.

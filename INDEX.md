@@ -560,3 +560,5 @@ U021/U023 선택 근거 모두 해제는 [History 계약](docs/design/HISTORY_HA
 U021 Markdown 인계 내보내기는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → shared/history-markdown·use-history-handoff.download·HistoryHandoff → tests/handoff-markdown.test.ts를 따른다. 동일 TXT본문을 안전한 가변 코드블록으로 보존하고 wrapper포함1MiB/현재범위 가드를 적용하며 자동 열기/공유는 하지 않는다.
 
 U021 실제 내보내기 저장 검증은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 2026-11-09 후속 native 검증을 따른다. Windows 정규화 CDP 경로로 독립 PC/모바일 합성 화면의 .md/TXT/JSON 파일 저장을 확인했으며 이전 취소 기록과 외부 뷰어 검증 한계는 보존한다.
+
+U015 받은 활동 근거 종류별 보기는 [세션 상세 계약](docs/design/SESSION_CONTEXT.md)의 후속 절 → session-event-kind-window·SessionEventKindControl → PC 상세/모바일 기록 순서로 확인한다. 기존 범위 검증 후 종류를 고르고35개를 표시하며 조회·선택·인계·모바일 홈은 유지한다.
