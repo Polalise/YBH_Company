@@ -7,3 +7,9 @@ export interface ArtifactFileEvidence {
  requestedVersion?:string; versionComparison:'same-head'|'different-head'|'unprovided';
  limitations:readonly string[];
 }
+
+export interface TaskFileEvidence {
+ schema:'ybh-task-file-evidence/v1';
+ binding:{selectedCheckout:string;selectedRelativePath:string;workspaceRoot:string;boardRevision:number;taskId:string;taskRevision:number;projectId:string;title:string;artifact:{id:string;name:string;version:string};pullRequestUrl?:string};
+ file:ArtifactFileEvidence;
+}

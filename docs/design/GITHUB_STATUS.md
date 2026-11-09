@@ -112,3 +112,11 @@ fileId는 정규 경로, repositoryFileId는 공통 Git directory와 저장소 �
 선택 version이 전체40/64자리 commit SHA일 때만 이번 로컬 HEAD와 문자열 대조한다. 현재 PR head·origin·CI annotation·diff·수동 작업 완료와 연결된 인증은 아니다. 이후 새 commit/파일 변경이 생겨도 기존 영수증을 최신 근거로 자동 승격하지 않는다. U013의 UI/작업 연결·현재 PR/검사·diff 왕복 및 U014 최근 구간 기반 advisory는 후속이다.
 
 [타입](../../shared/artifact-file-evidence.ts)·[CLI](../../scripts/artifact-file-evidence.ts)·[회귀](../../tests/artifact-file-evidence.test.ts)는 시험 소유 임시 Git/linked worktree로 tracked/dirty/untracked·줄바꿈·동명 파일·설정/경로/용량 거부·새 commit·CLI·상속 Git 오지정을 검증한다. 운영 DB/저장소를 바꾸거나 실제 공급자/CI를 실행하지 않는다.
+
+### 작업 카드의 명시 파일 확인
+
+작업 카드의 로컬 파일 근거 확인은 입력한 checkout·상대 경로만 수동 POST /api/artifact-file로 확인한다. 서버가 현재 보드/카드 revision·프로젝트·산출물 ID/이름/버전·PR 연결을 복사하고 파일 확인 전후 같은지 재대조한다. 입력한 선택 경로도 응답 binding에 포함한다. 변경·삭제·중복·누락은409, 동시 확인은503으로 거부하며 큐/자동 재시도·보드/DB 저장을 만들지 않는다.
+
+Host/Origin/manual intent·JSON/유효 UTF-8·16 KiB 한도를 검사한다. GET/HEAD는 파일을 읽지 않으며 원격 중계는 GET/HEAD도 upstream 전에 차단한다. 응답은 no-store이며 snapshot/SSE에 복사하지 않는다. 로컬 UI에만 절대 경로를 보여 준다.
+
+PC·모바일 공통 카드에서 요청 시점 scope와 입력을 대조하고 지연 응답·입력 변경/복귀·기록 비우기 후 옛 응답을 채택하지 않는다. 다른 workspace는 기록을 재사용하지 않는다. 같은 기록도 파일/HEAD를 자동 추적하는 현재 인증이 아니며, 다시 확인한 dirty 바이트와 같은 로컬 HEAD 문자열을 별개로 표시한다. 새 카드/파일 변화는 직접 다시 확인한다. PR/CI·diff 왕복과 U014 사건 시점/최근 구간 advisory는 계속 후속이다.

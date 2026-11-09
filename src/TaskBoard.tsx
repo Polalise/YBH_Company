@@ -1,3 +1,4 @@
+import {TaskFileEvidencePanel} from './TaskFileEvidencePanel.tsx';
 import {TaskPreflight} from './TaskPreflight.tsx';
 import {TaskReviewIssueCards} from './TaskReviewIssueCards.tsx';
 import {TaskReviewLinksSummary} from './TaskReviewLinksSummary.tsx';
@@ -89,6 +90,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
       <TaskReviewLinksSummary board={board} taskId={task.id}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
+      {task.artifact&&<TaskFileEvidencePanel key={JSON.stringify([workspaceKey,task.id])} task={task} revision={board.revision} workspace={workspaceScope||''} projectRoot={projects.find(p=>p.id===task.projectId)?.root||''}/>}
       {task.pullRequestUrl&&<PullRequestStatus key={`${task.id}:${task.pullRequestUrl}`} taskId={task.id} url={task.pullRequestUrl} artifactVersion={task.artifact?.version}/>}
       <div className="task-actions"><time dateTime={task.updatedAt}>수동 지정 {new Date(task.updatedAt).toLocaleString('ko-KR')}</time><button className="board-link" onClick={()=>{setDraftWorkspace(workspaceKey);setEditor(task);setCreating(false);setError('');}}>수정</button><button className="board-link" disabled={busy} onClick={()=>{if(window.confirm(TASK_DELETE_CONFIRM))void mutate('task.delete',{id:task.id});}}>삭제</button></div>
     </article>;})}{!tasks.length&&<p className="board-empty">작업 카드를 추가하면 담당·단계·완료 기준을 함께 볼 수 있습니다. 도구 호출에서 임의의 하위 작업을 만들지 않습니다.</p>}</div>

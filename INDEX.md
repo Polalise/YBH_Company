@@ -580,4 +580,4 @@ U026 받은 수동 검토 연결 더 표시는 [선행 미리보기 계약](docs
 
 U026 검토 표기 카드 목록 더 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) 후속 절 → review-issue-cards·TaskReviewIssueCards를 따른다. 받은 현재보기만10개씩 펼치고 추가 카드의 이동도 기존 최신 집계/범위/DOM 가드를 재사용한다.
 
-U013의 명시적 로컬 파일·checkout/common Git·SHA256/HEAD 근거와 U014 파일 식별 기반은 [GitHub 근거 계약](docs/design/GITHUB_STATUS.md)의 해당 절 → server/artifact-file-evidence.ts·scripts/artifact-file-evidence.ts → tests/artifact-file-evidence.test.ts를 따른다. 전체 PR/CI 연결·시간 구간 기반 충돌 안내는 후속이다.
+U013의 명시적 로컬 파일·checkout/common Git·SHA256/HEAD 근거와 U014 파일 식별 기반은 [GitHub 근거 계약](docs/design/GITHUB_STATUS.md)의 해당 절 → src/TaskFileEvidencePanel.tsx·server/task-file-evidence.ts·server/artifact-file-evidence.ts·scripts/artifact-file-evidence.ts → tests/task-file-evidence.test.ts·artifact-file-evidence.test.ts를 따른다. 전체 PR/CI 연결·시간 구간 기반 충돌 안내는 후속이다.
