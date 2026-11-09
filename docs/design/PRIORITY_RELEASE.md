@@ -622,3 +622,40 @@ src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-
 근거 src/review-link-policy.ts·ReviewLinkRow.tsx·TaskBoard.tsx, tests/review-link-policy.test.ts 및 scripts/link-edit-scope-probe.ts·verify-link-edit-scope.js. 별도 SQLite·임의 loopback PC/모바일 제한 표본이며 실제 host/DB 인증·관찰 이전 전환·실제 망/저장 장애·전역 idempotency·unmount/새로고침 초안·실기기/IME/NVDA·장시간·전체 U009/U015/#167 gate는 미완료다. 서버/API/DTO/DB·작업 카드·새 연결 생성·운영은 변경하지 않는다.
 
 산출물이 이미 제거된 작업도 현재 맥락을 명시 재열기하면 기존 서버 계약의 연결 종료/삭제를 계속 사용할 수 있다. 최초 대상의 산출물 제거는 먼저 보류하며, 원래 연결 산출물 표기는 자동 제거/갱신하지 않는다.
+
+
+## U001 공급자·기록 버전 표시 경계
+
+PC·모바일의 이름·검색·기본 정보는 명시된 codex/claude/work만 분류한다. 누락·손상 값은 공급자 미확인과 입력 유형 미확인을 표시하며 ID·제목·버전으로 추정하지 않는다. 버전은 해당 공급자의 받은 문자열(최대 200자, 제어문자·양끝 공백 제외)만 그대로 표시하며 손상 값은 버전 미확인으로 둔다. 지원 입력 유형은 구현이 지원하는 입력 계열이며 실제 Hooks 활성화·수신 증명은 ObservationEvidence의 별도 근거를 따른다. 서버·수집·기존 활동 분류를 바꾸지 않는다.
+
+src/session-provider-metadata.ts·session-provider-filter.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/provider-metadata-view.test.ts 순서로 확인한다. 합성 자료의 PC·모바일 제한 검증이며 실제 장치·보조 기술·운영 입력 인증을 뜻하지 않는다.
+
+
+## U004 진단 세션 공급자 구분
+
+건강도·명시 입력 doctor·공통 PC/모바일 패널은 codex/claude 세션 행만 로컬 세션 수에 포함한다. Work 목록은 별도 기존 진단을 유지한다. 그 외 객체 행은 unclassifiedSessions로 개수만 내보내며 원시 공급자·ID·본문은 복사하지 않는다. 미확인 행만 있을 때는 로컬 상태 unknown이며 metadata-only나 정상 수신으로 추정하지 않는다. 시작·오류 상태와 기존 소유자·프로젝트·수신 순서 판별은 유지한다. 행 수는 유일한 소유자나 활성 프로세스 수가 아니다.
+
+shared/observer-health.mjs·observer-health.d.mts → src/ObserverHealthPanel.tsx·scripts/observer-doctor.mjs → tests/observer-health-provider.test.ts를 따른다. 기존 schema v1의 추가 개수 필드이며 받은 보고서도 다시 계산한다. 합성 입력 검증이며 실제 수집기·운영 DB·설정은 사용하지 않는다.
+
+
+## U015 최근 작업 대상의 정확한 범위
+
+PC·모바일의 최근 대상 요약은 latest-session-work.ts를 함께 쓴다. 현재 목록의 유일한 세션 ID, 정확한 codex/claude 공급자·프로젝트·도구 사건 출처만 후보로 삼는다. Work·미확인·중복 소유자와 다른 프로젝트/출처/진행 종류는 대상 요약을 만들지 않는다. 실제 달력과 명시 시간대로 검증한 사건 시각을 UTC로 비교하며 같은 시각은 받은 배열의 마지막 후보를 고른다. 실제 현재 작업·성공·최종 전체 이력·파일 동일성을 뜻하지 않는다.
+
+후보의 시각·key·표시 detail이 손상되거나 key가 중복되면 해당 세션의 최근 대상은 보류하며 오래된 정상 후보로 대신 최신을 주장하지 않는다. label 최대512자, 대상 최대3개·이름100자, 명시 stage/limited 형식과 HTTP(S) 링크의 자격정보·query/hash 부재를 확인한다. 입력10000사건/5000세션 초과는 미확인으로 둔다. 받은 원본은 변경하지 않고 반환한 정상 사건 참조를 유지한다. 이 단위는 대상 요약의 범위이며 기존 타임라인·일반 검색·History·수집/저장 계약 전체를 재정의하지 않는다.
+
+src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/latest-session-work.test.ts 순서로 확인한다. 합성 회귀와 PC·모바일 제한 브라우저 표본이며 운영 입력·실기기·전체 U015 수용은 별도다.
+
+
+## U015 표시 타임라인·대상 검색의 현재 범위
+
+일반 PC 타임라인·대상 label 검색과 모바일 최근/활동 목록은 session-event-scope.ts의 받은 자료 부분집합을 사용한다. 유일한 세션의 codex/claude 공급자·현재 프로젝트·출처가 대응해야 한다. 로그는 명시 종류만, Hook은 양 공급자 종료와 Claude 권한 요청만 표시한다. Work·미확인·중복 소유자의 사건을 다른 세션에 붙이지 않는다.
+
+유효한 key/양의 안전 순번·명시 달력 시각·본문 문자열·근거 위치·복원 boolean과 표시 detail 형식을 확인한다. 중복 key/순번 양쪽을 제외하고 손상 자료를 미확인으로 둔다. 최대10000사건/5000세션 경계이며 정상 사건의 참조와 받은 순서를 보존한다. 미래 시각·복원 기록을 현재 활동으로 승격하지 않는다. 기존 snapshot·수집·보관·주의 판정·History·인계 입력은 그대로 유지하며 화면/검색 부분집합만 적용한다. 근거 위치는 기존 명시 펼침 범위다.
+
+src/session-event-scope.ts·latest-session-work.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. PC/모바일 브라우저의 다른 프로젝트·출처 canary 제외와 손상 자료 비표시, 선택·초점·초안 불변을 합성 자료로 확인한다. 전체 이력·실제 공급자·물리 장치 수용은 별도다.
+
+
+## U015 공통 사건 시각순 표시 창
+
+PC·모바일의 일반 활동 근거는 같은 sessionEventWindow로 현재 범위의 유효한 사건 시각을 내림차순 정렬하고 최대35개를 표시한다. 같은 시각은 받은 seq 내림차순이다. 시간대 문자열의 문자순이나 PC만의 배열 역순을 시간순으로 오해하지 않는다. 정상 사건 참조를 보존하며 원본 배열·선택·카메라·초안·수집/History를 변경하지 않는다. 받은 부분집합의 정렬이며 전체 최신 이력·현재 활동·인과/요청 결과 연결을 인증하지 않는다. src/session-event-window.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-window.test.ts 순서로 확인한다.

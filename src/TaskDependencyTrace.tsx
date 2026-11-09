@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import type {OfficeBoard} from '../shared/contracts.ts';
+import {dependencyTraceLimit,taskDependencyTrace,type DependencyReason} from './task-dependencies.ts';
+const reasons:Record<DependencyReason,string>={revision:'보드 revision 미확인',record:'수동 기록 형식 미확인',missing:'선행 연결 누락',duplicate:'작업 ID 중복',project:'다른 프로젝트 연결',cycle:'순환 연결'};
+const states={pending:'예정',active:'진행 지정',blocked:'차단',completed:'완료 지정'};
+export function TaskDependencyTrace({board,taskId,position}:{board:Pick<OfficeBoard,'tasks'|'revision'>;taskId:string;position:number}){
+ const [open,setOpen]=useState(false),model=open?taskDependencyTrace(board,taskId,position):undefined;
+ return <details className="task-dependency-trace" onToggle={e=>setOpen(e.currentTarget.open)}><summary>선행 {position+1} 미확인 경로</summary>{open&&(!model?.available?<p>현재 보드에서 이 미확인 경로를 확인하지 못했습니다. 이전 경로를 재사용하지 않습니다.</p>:<><p>보드 revision {model.boardRevision} · 기준 카드 revision {model.rootRevision} · 직접 선행 {model.position+1}에서 찾은 첫 미확인 경로</p>{model.steps.length>0?<ol aria-label="미확인 연결까지 확인한 수동 카드">{model.steps.map((step,index)=><li key={index}>{index===0?'기준 카드의':'앞 카드의'} 선행 {step.edgePosition+1} · {step.title} · {states[step.state]} · 수동 · 카드 revision {step.taskRevision}</li>)}</ol>:<p>직접 선행 연결에서 중단 · 대상 카드 표시는 보류합니다.</p>}{model.omitted>0&&<p>확인한 경로 {model.totalSteps}개 카드 중 앞 {model.steps.length}개 표시 · 중간/뒤 {model.omitted}개 생략.</p>}<p>경로 끝 카드의 선행 {model.terminalPosition+1} · 첫 미확인 사유: {reasons[model.reason]}. 미확인 연결 대상의 이름·ID는 표시하지 않습니다.</p></>)}<p>현재 받은 수동 연결의 첫 미확인 가지이며 모든 경로나 실제 실행 순서가 아닙니다. 같은 프로젝트의 확인된 카드만 최대 {dependencyTraceLimit}개 표시합니다. 추가 조회·편집·선택·초안 변경·작업 시작은 하지 않습니다.</p></details>;
+}

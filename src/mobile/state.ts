@@ -1,3 +1,5 @@
+import {latestSessionWork} from '../latest-session-work.ts';
+import {sessionProviderListLabel} from '../session-provider-filter.ts';
 import type {Observation,Session} from '../../shared/contracts.ts';
 import {activityLabels} from '../../shared/contracts.ts';
 import {processingState,recentActivity} from '../office-state.ts';
@@ -6,7 +8,7 @@ import type {Species} from '../office/appearance.ts';
 
 export type MobileState={kind:'active'|'processing'|'input'|'failed'|'returned'|'interrupted'|'history'|'unknown'|'disconnected'|'metadata';label:string;animate:boolean;active:boolean};
 export type MobileTab='office'|'employees'|'tasks'|'history';
-export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.provider==='claude'?'Claude Code':'Codex';
+export const providerLabel=(s:Session)=>sessionProviderListLabel(s.provider);
 export const sessionLabel=(s:Session)=>(s.manualProfile?s.manualProfile.name+' · 수동 프로필':s.title)||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
@@ -45,11 +47,7 @@ export function eventLocation(event:Observation,s:Session){
  const room=roomId({...s,activity:event.activity,stage:event.detail?.stage?{stage:event.detail.stage,source:'command',occurredAt:event.occurredAt}:undefined});
  return room==='neutral'?'위치 미확인':roomName(room);
 }
-export function latestWork(events:Observation[]){
- const result=new Map<string,Observation>();
- for(const event of events){const old=result.get(event.sessionId);if(event.detail&&(!old||Date.parse(event.occurredAt)>=Date.parse(old.occurredAt)))result.set(event.sessionId,event);}
- return result;
-}
+export const latestWork=(events:readonly Observation[],sessions:readonly Session[])=>latestSessionWork(events,sessions);
 export function workLabel(s:Session,event?:Observation){return s.provider==='work'?'대화 목록 메타데이터':event?.detail?.label||s.summary||activityLabels[s.activity];}
 export function sceneCast(sessions:Session[],selected:string|null,observing:boolean,now=Date.now()){
  const eligible=sessions.filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));

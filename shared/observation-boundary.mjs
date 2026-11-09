@@ -1,5 +1,5 @@
 import {publicSessionContext} from './session-context.mjs';
-import {observerHealth} from './observer-health.mjs';
+import {observerHealth,publicStorageState} from './observer-health.mjs';
 // Public boundary for U001 observation, U004 health and U015 context additions. Other snapshot fields retain their existing contracts.
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const signals = ['session-list','turn','tool','permission-request','session-end'];
@@ -73,7 +73,7 @@ export function snapshotObservationBoundary(snapshot) {
   if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
   return {
     ...snapshot,
-    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
+    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'storage') ? { storage: publicStorageState(snapshot.observer.storage) } : {}), ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
     ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => {const {context,...rest}=session;return {...rest,...(Object.hasOwn(session,'context')?{context:publicSessionContext(context,session.provider)}:{}),...(Object.hasOwn(session,'observation')?{observation:publicSessionObservation(session.observation,session.provider)}:{})};}) } : {}),
   };
 }

@@ -395,3 +395,11 @@ test('U004 health canaries never escape local JSON, initial SSE or broadcast and
  const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/HEALTH_HTTP_SECRET/);assert.match(stream.first,/ybh-observer-health/);assert.match(stream.first,/"lastLiveEventObservedAt":"2026-11-01T00:00:00.000Z"/);assert.match(stream.first,/"lastCompletedPollDurationMs":26/);assert.match(stream.first,/"lastCompletedPollParseErrors":0/);assert.match(stream.first,/"lastCompletedPollUnsupported":null/);}finally{stream.close();}
  const chunks:string[]=[];const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/HEALTH_HTTP_SECRET/);assert.match(chunks[0],/"lastLiveEventObservedAt":"2026-11-01T00:00:00.000Z"/);assert.match(chunks[0],/"lastCompletedPollDurationMs":26/);assert.match(chunks[0],/"lastCompletedPollParseErrors":0/);assert.match(chunks[0],/"lastCompletedPollUnsupported":null/);assert.deepEqual(state,before);
 });
+
+ test('storage allowlist applies to local JSON initial SSE and broadcast without mutating diagnostics',async t=>{
+ const storage={integrity:'ok',backup:'failed',issues:['backup-failed','STORAGE_HTTP_CANARY'],generations:0,path:'STORAGE_HTTP_CANARY',raw:{error:'STORAGE_HTTP_CANARY'}};
+ const state={...fixture,observer:{...fixture.observer,storage}} as unknown as Snapshot,before=structuredClone(state),{port}=await serve(t,{snapshot:()=>state});
+ const json=await request(port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body,/STORAGE_HTTP_CANARY/);assert.deepEqual(JSON.parse(json.body).observer.storage,{integrity:'ok',backup:'failed',issues:['backup-failed'],generations:0});
+ const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/STORAGE_HTTP_CANARY/);assert.match(stream.first,/backup-failed/);}finally{stream.close();}
+ const chunks:string[]=[];const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/STORAGE_HTTP_CANARY/);assert.deepEqual(state,before);
+ });

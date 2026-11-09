@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';import type {GitHubObservation} from '../shared/github.ts';import {compareArtifactPR,compareArtifactCheckTarget} from '../src/artifact-pr-comparison.ts';import {ArtifactPullRequestComparison,ArtifactCheckTargetComparison} from '../src/ArtifactPullRequestComparison.tsx';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {isPreviousGitHubObservation,type GitHubObservation} from '../shared/github.ts';import {compareArtifactPR,compareArtifactCheckTarget} from '../src/artifact-pr-comparison.ts';import {ArtifactPullRequestComparison,ArtifactCheckTargetComparison} from '../src/ArtifactPullRequestComparison.tsx';
 const a='a'.repeat(40),b='b'.repeat(40),url='https://github.com/fixture/office/pull/12',now=Date.parse('2026-11-01T00:00:00Z');
 const observation=(head=a):GitHubObservation=>({url,state:'ready',stale:false,checkedAt:new Date(now).toISOString(),attemptedAt:new Date(now).toISOString(),refreshAfter:new Date(now+60000).toISOString(),data:{url,number:12,repository:'fixture/office',headSha:head,baseSha:b,baseBranch:'main',headBranch:'fixture',state:'OPEN',draft:false,merged:false,checks:[],checksState:'passed',review:{decision:null,requested:0,limited:false,currentApprovals:0,previousApprovals:0,changesRequested:0,previousChangesRequested:0}}});
 const compare=(artifactVersion:unknown,obs:GitHubObservation|null=observation(),busy=false,clock=now)=>compareArtifactPR({artifactVersion,url,observation:obs,busy,now:clock});
@@ -23,3 +23,23 @@ test('target correspondence inherits canonical connection, version and previous-
 test('partial, empty and skipped/neutral target evidence stays unchanged and never certifies an artifact',()=>{const obs=withTargets([{...target(),limited:true,entries:[{name:'skipped',status:'COMPLETED',conclusion:'SKIPPED',state:'not-run'},{name:'neutral',status:'COMPLETED',conclusion:'NEUTRAL',state:'not-run'}]}]);obs.data!.checksState='unknown';const before=structuredClone(obs);assert.equal(compareTarget(a,obs).state,'match');assert.deepEqual(obs,before);assert.equal(compareTarget(a,withTargets([target()])).state,'match');});
 const renderTarget=(artifactVersion:string,obs:GitHubObservation,busy=false)=>renderToStaticMarkup(createElement(ArtifactCheckTargetComparison,{artifactVersion,url,observation:obs,busy,now,targetIndex:0}));
 test('shared target caption is text-only, qualified and noninteractive across current/previous/merge/unknown states',()=>{const html=renderTarget(a,withTargets([target()]));assert.match(html,/수동 버전 문자열과 같은 head 대상/);assert.match(html,/산출물 검증 통과·파일 존재·권리·완료를 뜻하지 않습니다/);assert.doesNotMatch(html,/<button|<input|href=|tabindex=/);assert.match(renderTarget(b,withTargets([target()])),/다른 head 대상/);assert.match(renderTarget(a,withTargets([{...target(b),kind:'merge'}])),/직접 산출물 검사로 연결하지 않음/);assert.match(renderTarget('<script>TARGET_CANARY</script>',withTargets([target()])),/대조 미확인/);assert.doesNotMatch(renderTarget('<script>TARGET_CANARY</script>',withTargets([target()])),/TARGET_CANARY/);assert.match(renderTarget(a,withTargets([target()]),true),/이전 조회와의 대조 · 최신 상태 미확인/);});
+
+test('panel freshness and artifact comparisons agree for failed, malformed, future and boundary observations',()=>{
+  const original=observation();
+  const scenarios=[
+    {obs:null,busy:false,clock:now,previous:false},
+    {obs:original,busy:false,clock:now,previous:false},
+    {obs:original,busy:true,clock:now,previous:true},
+    {obs:original,busy:false,clock:now+59999,previous:false},
+    {obs:original,busy:false,clock:now+60000,previous:true},
+    {obs:original,busy:false,clock:NaN,previous:true},
+    {obs:original,busy:false,clock:Infinity,previous:true},
+    ...[{state:'error' as const},{stale:true},{checkedAt:undefined},{checkedAt:''},{checkedAt:'invalid'},{checkedAt:new Date(now+1).toISOString()}].map(patch=>({obs:{...original,...patch},busy:false,clock:now,previous:true}))
+  ];
+  for(const {obs,busy,clock,previous} of scenarios){
+    const before=structuredClone(obs);
+    assert.equal(isPreviousGitHubObservation(obs,busy,clock),previous);
+    assert.equal(compare(a,obs,busy,clock).previous,previous);
+    assert.deepEqual(obs,before);
+  }
+});

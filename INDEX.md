@@ -488,3 +488,94 @@ U006/U007 원래23/60개 파일의 외부 읽기·보존 대응표는 [읽기 �
 U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
 
 - 수동 완료 기록 카드 연결: [공통 상세 판정](src/session-result-links.ts)과 [상세 UI](src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
+
+U015 선택 상세의 받은 호출 근거는 [도구 요청 구성](docs/design/TOOL_REQUEST_SUMMARY.md)의 후속 절 → src/session-call-evidence.ts·SessionCallEvidence.tsx → tests/session-call-evidence.test.ts를 따른다. 받은 배열 최대10개이며 호출 연결·현재 실행·전체 이력을 추정하지 않는다.
+
+U001 관측 요약과 상세의 실제 달력 시각 판별은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)의 후속 절 → shared/observation-support.ts·src/ObservationEvidence.tsx → tests/observation-support.test.ts를 따른다. 불가능한 날짜를 수신 근거로 보정하지 않는다.
+
+U012 같은 부모 ID의 다른 세션 탐색은 [관계 계약](docs/design/SESSION_RELATIONS.md)의 후속 절 → src/session-relations.ts·SessionSameParentLinks.tsx → tests/session-same-parent.test.ts를 따른다. 현재 보기의 확인된 부모를 경유하며 팀·위임을 추정하지 않는다.
+
+U023 History 선택 근거만 표시는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → src/history-selected-window.ts·HistoryRecordList.tsx → tests/history-selected-window.test.ts를 따른다. 종류·검색·선택의 교집합이며 선택/인계/조회는 바꾸지 않는다.
+
+U019 등록 문서의 명시적 절 제목 검색은 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md)의 후속 절 → scripts/doc-search-headings.mjs·doc-search.mjs → scripts/doc-search-headings.test.mjs를 따른다. --scope headings만 ATX 절을 검색하며 API/UI·원격 공개는 추가하지 않는다.
+
+U020 선택 상세의 공개 요약 프로젝트·제공자/출처 경계와 시각 미확인은 [공개 진행 계약](docs/design/THOUGHT_PROGRESS.md)의 후속 절 → src/progress-state.ts·ThoughtDetails.tsx → tests/progress-view-boundary.test.ts를 따른다. 다른 프로젝트 본문을 현재 세션으로 표시하지 않는다.
+
+U001 공급자·기록 버전 미확인 표시는 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/session-provider-metadata.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/provider-metadata-view.test.ts를 따른다. 지원 입력 계열과 실제 관측 수신 근거를 구분한다.
+
+U004 진단의 공급자 확인/미확인 개수는 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → shared/observer-health.mjs·src/ObserverHealthPanel.tsx → tests/observer-health-provider.test.ts를 따른다.
+
+U015 최근 작업 대상 범위·시각 선택은 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/latest-session-work.test.ts를 따른다.
+
+U015 일반 표시 타임라인·대상 label 검색의 현재 소유 범위는 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/session-event-scope.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. snapshot과 History는 재작성하지 않는다.
+
+U015 PC·모바일의 사건 시각순 최대35개 표시 창은 src/session-event-window.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-window.test.ts와 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 후속 절을 따른다.
+
+U003/U016 일반 입력·실패 사건의 명시 소유/프로젝트/출처·순번과 재전달 억제는 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/tool-attention.ts·attention-state.ts → tests/tool-attention-scope.test.ts를 따른다.
+
+U016 보관 사건의 실제 달력·ID·근거 형식은 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/attention-retained.ts → attention-state.ts·attention-summary.ts → tests/attention-retained-boundary.test.ts를 따른다.
+
+U016 보관 사건과 현재 공급자/출처의 이동 대응은 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/attention-navigation.ts → tests/attention-owner-navigation.test.ts를 따른다. 대응 부재 때 다른 사건/세션을 자동 선택하지 않는다.
+
+U026 확인된 직접 선행의 기존 카드로 명시 초점 이동은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/dependency-card-targets.ts·dependency-card-focus.ts → TaskDependencyPreview.tsx·TaskBoard.tsx → tests/dependency-card-focus.test.ts를 따른다. 실행·선택·초안·보기 변경은 하지 않는다.
+
+U026 같은 프로젝트에서 이 카드를 선행으로 적은 다른 수동 카드 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/task-dependent-references.ts·TaskDependentReferences.tsx → TaskDependencyPreview.tsx → tests/task-dependent-references.test.ts를 따른다. 간접 관계·전체 그래프/실행 gate를 추정하지 않는다.
+
+U026 명시 역참조의 기존 카드로 초점 이동은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/dependent-card-focus.ts → TaskDependentReferences.tsx·TaskBoard.tsx → tests/dependent-card-focus.test.ts를 따른다. 직접 기입을 읽는 이동이며 전체 그래프/실행 gate는 아니다.
+
+U020 같은 호출 ID·복원 분류의 받은 요청/결과 개수는 [도구 요청 구성](docs/design/TOOL_REQUEST_SUMMARY.md)의 수신 구성 절 → src/session-call-evidence.ts·SessionCallEvidence.tsx → tests/session-call-groups.test.ts를 따른다. 실제 짝·현재 실행·성공 판정은 하지 않는다.
+
+U020 받은 호출 ID 정확히 찾기는 같은 수신 구성 절과 sessionCallOverview의 query 인자를 따른다. 현재 받은 전체 묶음에서 정확 ID로 좁히며 개별 근거·추가 조회·실행을 바꾸지 않는다.
+
+U019 고정 허용 문서의 수동 분류 필터는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md)의 분류 절 → scripts/doc-search.mjs --tag → scripts/doc-search-tags.test.mjs를 따른다. 같은 프로젝트·분류 교집합만 읽으며 공개 권한은 확장하지 않는다.
+
+U020 찾은 호출 ID의 개별 도구 근거는 같은 도구 요청 구성 계약 → sessionCallOverview.lookup·CallLookupEvidence → tests/session-call-lookup-evidence.test.ts를 따른다. 원래 목록 밖의 일치 기록을 받은 순서 최대10개 표시하며 권한 Hook·성공 판정은 제외한다.
+
+U026 카드별 수동 검토 연결·산출물 표기 대조/미확인·인계상태 요약은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/task-review-links.ts·TaskReviewLinksSummary.tsx → tests/task-review-links.test.ts를 따른다. 실제 검토 통과·실행 gate는 판정하지 않는다.
+
+U026 다른 표기·미확인 검토 연결만 보기는 같은 카드별 검토 요약 계약 → taskReviewLinks의 issuesOnly → TaskReviewLinksSummary·tests/task-review-links.test.ts를 따른다. 전체 집계와 초안은 유지하며 받은 목록만 좁힌다.
+
+U022 같은 고정 검토 사본의 세션 ID가3개 이상일 때 두 묶음 고르기는 [고정 사본 계약](docs/design/HISTORY_REVIEW.md) → reviewSessionCandidates·compareSelectedReviewSessions·ReviewSessionSummary → tests/history-review-session-choice.test.ts를 따른다. 새 조회·선택 근거·검토 위치·초안은 바꾸지 않는다.
+
+U026/U017 현재 보기의 검토 표기 차이·미확인 카드 모아보기와 명시 기존 카드 초점 이동은 [선행/검토 계약](docs/design/TASK_DEPENDENCIES.md) → review-issue-cards.ts·TaskReviewIssueCards.tsx → tests/review-issue-cards.test.ts를 따른다. 현재 검토 집계를 재검증하고 선택·초안·실행은 바꾸지 않는다.
+
+U023 화면 이력 자료 비우기는 [History 계약](docs/design/HISTORY_HANDOFF.md) → HistoryScopeGuard.invalidateReceipts·use-history-handoff.clearMemory·HistoryHandoff → tests/history-clear-memory.test.ts를 따른다. 서버/원문/이미 복사·내보낸 자료는 삭제하지 않으며 이전 응답·사본·작업 세대를 무효화한다.
+
+
+U026 첫 미확인 선행 경로 설명은 [선행 계약](docs/design/TASK_DEPENDENCIES.md)의 해당 절 → taskDependencyTrace·TaskDependencyTrace·TaskDependencyPreview → tests/task-dependency-trace.test.ts를 따른다. 같은 프로젝트의 확인된 수동 카드만 앞8개 표시하며 새 조회·편집·실행은 없다.
+
+
+U026 명시 수동 사전점검 사본은 [선행 계약](docs/design/TASK_DEPENDENCIES.md)의 해당 절 → task-preflight.ts·TaskPreflight.tsx·TaskBoard.tsx → tests/task-preflight.test.ts를 따른다. 바뀐 보드/카드/연결/보기/자료 범위는 사본을 보류하며 원복해도 자동 재사용하지 않는다.
+
+
+U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → history-call-lookup.ts·HistoryCallLookup·HistoryRecordList → tests/history-call-lookup.test.ts를 따른다. 최대500건에서 원래 위치 기본10개부터 명시적으로 더 펼칠 수 있으며 세션간 대응/결합·추가조회는 하지 않는다.
+
+
+U001/U024 사용량 공급자/원수집 출처 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 후속 절 → UsageDetails·usage-state·sessionProvider → tests/usage-provider-boundary.test.ts를 따른다. 미확인/미지원 공급자와 출처를 Codex 표본으로 표시하지 않고 정확한 지원 오류 코드만 사용한다.
+
+
+U024 같은 표본의 입력+출력/보고합계 숫자 대조는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 후속 절 → token-total-relation·TokenTotalRelation·UsageDetails → tests/token-total-relation.test.ts를 따른다. 캐시/추론을 다시 더하지 않고 누락/정수범위초과는 미확인으로 두며 원래 값을 보정하지 않는다.
+
+
+U021/U023 선택 근거 모두 해제는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → use-history-handoff.clearSelection·HistoryHandoff → tests/history-clear-selection.test.ts를 따른다. 편집 초안 확인 취소는 보존하고 수락 시 선택/초안/검토만 정리하며 조회·표시 조건과 다른 작업은 유지한다.
+
+
+U021 Markdown 인계 내보내기는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → shared/history-markdown·use-history-handoff.download·HistoryHandoff → tests/handoff-markdown.test.ts를 따른다. 동일 TXT본문을 안전한 가변 코드블록으로 보존하고 wrapper포함1MiB/현재범위 가드를 적용하며 자동 열기/공유는 하지 않는다.
+
+U021 실제 내보내기 저장 검증은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 2026-11-09 후속 native 검증을 따른다. Windows 정규화 CDP 경로로 독립 PC/모바일 합성 화면의 .md/TXT/JSON 파일 저장을 확인했으며 이전 취소 기록과 외부 뷰어 검증 한계는 보존한다.
+
+U015 받은 활동 근거 종류별 보기는 [세션 상세 계약](docs/design/SESSION_CONTEXT.md)의 후속 절 → session-event-kind-window·SessionEventKindControl → PC 상세/모바일 기록 순서로 확인한다. 기존 범위 검증 후 종류를 고르고35개를 표시하며 조회·선택·인계·모바일 홈은 유지한다.
+
+U021 현재 표시된 근거 모두 선택은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → history-visible-selection·use-history-handoff.selectVisible·HistoryRecordList를 따른다. 펼쳐진 표시 ID만 추가하고 숨은 선택·편집 초안 확인·100건 상한을 유지한다.
+
+U021 고정 사본의 현재 세션 ID 묶음 이동은 [수동 근거 검토](docs/design/HISTORY_REVIEW.md) 후속 절 → history-review-session-navigation·ReviewSessionNavigation → HistoryReviewPanel을 따른다. 같은 프로젝트·ID 및 명확한 비Hook 출처에서만 이전/다음 위치를 찾고 실제 동일성·귀속을 추정하지 않는다.
+
+U021 선택 사본의 출처·복원 구성은 [수동 근거 검토](docs/design/HISTORY_REVIEW.md) 후속 절 → history-review-provenance·ReviewProvenanceSummary를 따른다. 선택 사본만 집계하고 표식 부재를 최신성·전체 이력 완전성으로 바꾸지 않는다.
+
+U020 같은 호출 ID 찾기 결과 더 표시는 [History 계약](docs/design/HISTORY_HANDOFF.md) 후속 절 → history-call-lookup·HistoryCallLookup을 따른다. 이미 받은 일치를10건씩 펼치며 입력/목록 교체는10건으로 초기화하고 선택·인계·조회는 유지한다.
+
+U020/U021 호출 ID 찾기 결과의1건 추가 선택은 [History 계약](docs/design/HISTORY_HANDOFF.md) 후속 절 → HistoryCallLookup·HistoryRecordList → 기존 selectVisible 가드를 따른다. 숨은 선택·100건 상한·편집 초안 확인을 유지하고 같은ID 다른기록을 자동 선택하지 않는다.
+
+U026 받은 수동 검토 연결 더 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) 후속 절 → task-review-links·TaskReviewLinksSummary를 따른다. 받은 연결만20건씩 펼치며 전체 집계·초안을 유지하고 표시조건/버전 교체는20건으로 초기화한다.
+
+U026 검토 표기 카드 목록 더 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) 후속 절 → review-issue-cards·TaskReviewIssueCards를 따른다. 받은 현재보기만10개씩 펼치고 추가 카드의 이동도 기존 최신 집계/범위/DOM 가드를 재사용한다.

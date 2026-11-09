@@ -1,5 +1,5 @@
 import type {Snapshot} from '../shared/contracts.ts';
-import {observerHealth,type ObserverHealth,type LiveReceiptStatus} from '../shared/observer-health.mjs';
+import {observerHealth,publicStorageState,type ObserverHealth,type LiveReceiptStatus} from '../shared/observer-health.mjs';
 const receiptStatuses:Record<LiveReceiptStatus,string>={available:'보관 범위의 수신 시각 확인', 'no-eligible-records':'대상 비복원 로그 기록 없음 · 현재 수신 여부 미확인', 'ambiguous-owner':'같은 세션 ID의 소유 정보 중복 · 수신 시각 미확인', 'invalid-snapshot-sequence':'자료의 기준 순번 형식 미확인', 'invalid-record-sequence':'대상 기록 순번이 없거나 기준 범위 밖', 'invalid-receipt-time':'대상 기록의 수신 UTC 시각 형식 미확인', 'duplicate-record-sequence':'대상 기록의 순번 중복 · 수신 시각 미확인', 'receipt-order-reversed':'저장 순서와 수신 시각 순서 불일치 · 수신 시각 미확인'};
 export const healthReceiptStatus=(value:unknown):string=>typeof value==='string'&&Object.hasOwn(receiptStatuses,value)?receiptStatuses[value as LiveReceiptStatus]:'수신 시각 판단 정보 미제공';
 export function healthForDisplay(snapshot:Snapshot|null|undefined):ObserverHealth|undefined {
@@ -14,7 +14,7 @@ export const healthTime=(value:string|undefined)=>value&&Number.isFinite(Date.pa
 export function healthReportJson(snapshot:Snapshot|null|undefined):string|undefined {const report=healthForDisplay(snapshot);return report?JSON.stringify(report,null,2):undefined;}
 // Storage trouble does not change observer.status: collection is still running, so it gets its own notice.
 export function storageNotice(snapshot:Snapshot|null|undefined):{level:'alert'|'status';text:string}|undefined {
- const storage=snapshot?.observer.storage;
+ const storage=publicStorageState(snapshot?.observer.storage);
  if(storage?.integrity==='corrupt')return {level:'alert',text:'관찰 DB 손상이 감지되어 백업을 멈췄습니다. 기존 백업 세대는 보존합니다. README의 DB 복구 절차를 확인해 주세요.'};
  if(storage?.issues.includes('backup-shrunk'))return {level:'alert',text:'새 백업이 기존 백업의 절반보다 작아 오래된 세대 삭제를 멈췄습니다. DB가 새로 만들어졌을 수 있습니다. README의 DB 백업과 복구를 확인해 주세요.'};
  if(storage&&(storage.backup==='failed'||storage.backup==='blocked'||storage.issues.includes('backup-prune-failed')))return {level:'status',text:'관찰 DB 백업을 완료하지 못했습니다. 수집은 계속됩니다. 관찰 상태·진단에서 원인을 확인해 주세요.'};

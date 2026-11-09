@@ -76,3 +76,18 @@ export function boundedSessionRelations(subjectId:string,sessions:readonly Sessi
  }
  return result;
 }
+
+
+export interface SameParentRelations {state:'available'|'unknown'|'not-provided'|'missing'|'outside-view';entries:RelationEntry[];total:number;omitted:number}
+/** Traverse only a visible, validated recorded parent; sharing a string is not team evidence. */
+export function sameParentSessionRelations(subjectId:string,sessions:readonly Session[],visibleIds:ReadonlySet<string>):SameParentRelations{
+ const unavailable=(state:SameParentRelations['state']):SameParentRelations=>({state,entries:[],total:0,omitted:0});
+ const direct=directSessionRelations(subjectId,sessions,visibleIds);
+ if(direct.state==='unknown')return unavailable('unknown');
+ if(!visibleIds.has(subjectId))return unavailable('outside-view');
+ const parent=direct.parent;if(parent.state!=='visible'||!parent.id)return unavailable(parent.state==='not-provided'?'not-provided':parent.state==='missing'?'missing':parent.state==='outside-view'?'outside-view':'unknown');
+ const group=directSessionRelations(parent.id,sessions,visibleIds);
+ if(group.state!=='available'||!group.children.some(row=>row.id===subjectId&&row.state==='visible'))return unavailable('unknown');
+ const peers=group.children.filter(row=>row.id!==subjectId);
+ return {state:'available',entries:peers.slice(0,10),total:peers.length,omitted:Math.max(0,peers.length-10)};
+}
