@@ -572,3 +572,5 @@ U021 선택 사본의 출처·복원 구성은 [수동 근거 검토](docs/desig
 U020 같은 호출 ID 찾기 결과 더 표시는 [History 계약](docs/design/HISTORY_HANDOFF.md) 후속 절 → history-call-lookup·HistoryCallLookup을 따른다. 이미 받은 일치를10건씩 펼치며 입력/목록 교체는10건으로 초기화하고 선택·인계·조회는 유지한다.
 
 U020/U021 호출 ID 찾기 결과의1건 추가 선택은 [History 계약](docs/design/HISTORY_HANDOFF.md) 후속 절 → HistoryCallLookup·HistoryRecordList → 기존 selectVisible 가드를 따른다. 숨은 선택·100건 상한·편집 초안 확인을 유지하고 같은ID 다른기록을 자동 선택하지 않는다.
+
+U026 받은 수동 검토 연결 더 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md) 후속 절 → task-review-links·TaskReviewLinksSummary를 따른다. 받은 연결만20건씩 펼치며 전체 집계·초안을 유지하고 표시조건/버전 교체는20건으로 초기화한다.
