@@ -517,3 +517,5 @@ U016 보관 사건과 현재 공급자/출처의 이동 대응은 [주의 사건
 U026 확인된 직접 선행의 기존 카드로 명시 초점 이동은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/dependency-card-targets.ts·dependency-card-focus.ts → TaskDependencyPreview.tsx·TaskBoard.tsx → tests/dependency-card-focus.test.ts를 따른다. 실행·선택·초안·보기 변경은 하지 않는다.
 
 U026 같은 프로젝트에서 이 카드를 선행으로 적은 다른 수동 카드 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/task-dependent-references.ts·TaskDependentReferences.tsx → TaskDependencyPreview.tsx → tests/task-dependent-references.test.ts를 따른다. 간접 관계·전체 그래프/실행 gate를 추정하지 않는다.
+
+U026 명시 역참조의 기존 카드로 초점 이동은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/dependent-card-focus.ts → TaskDependentReferences.tsx·TaskBoard.tsx → tests/dependent-card-focus.test.ts를 따른다. 직접 기입을 읽는 이동이며 전체 그래프/실행 gate는 아니다.

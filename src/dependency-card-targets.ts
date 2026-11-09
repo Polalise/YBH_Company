@@ -3,9 +3,9 @@ import {taskDependencyDetails,taskDependencyIssues} from './task-dependencies.ts
 import {quickTaskTargets,canFocusQuickTask,type QuickTaskScope,type QuickTaskTarget,type QuickTaskContext} from './task-quick-find.ts';
 export interface DependencyCardTarget {root:QuickTaskTarget;target:QuickTaskTarget;position:number;issuesOnly:boolean}
 /** Current manual graph and already rendered same-view cards; never execution eligibility. */
-export function dependencyCardView(board:Pick<OfficeBoard,'tasks'|'revision'>,scope:QuickTaskScope,taskId:string,issuesOnly=false){
+export function dependencyCardView(board:Pick<OfficeBoard,'tasks'|'revision'>,scope:QuickTaskScope,taskId:string,issuesOnly=false,providedCards?:ReadonlyMap<string,QuickTaskTarget>){
  const model=issuesOnly?taskDependencyIssues(board,taskId):taskDependencyDetails(board,taskId),targets=new Map<number,DependencyCardTarget>();
- const cards=new Map(quickTaskTargets(board,scope).map(t=>[t.id,t])),root=cards.get(taskId),record=root?board.tasks.find(t=>t.id===root.id):undefined;
+ const cards=providedCards||new Map(quickTaskTargets(board,scope).map(t=>[t.id,t])),root=cards.get(taskId),record=root?board.tasks.find(t=>t.id===root.id):undefined;
  if(!root||!record||!Array.isArray(record.dependsOn))return {model,targets};
  for(const item of model.items){if(item.state==='unknown')continue;const target=cards.get(record.dependsOn[item.position]);if(target&&target.projectId===root.projectId&&target.title===item.title&&target.taskRevision===item.taskRevision)targets.set(item.position,{root,target,position:item.position,issuesOnly});}
  return {model,targets};

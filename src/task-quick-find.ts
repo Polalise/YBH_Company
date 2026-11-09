@@ -24,3 +24,5 @@ export function canFocusQuickTask(target:QuickTaskTarget,current:QuickTaskContex
 }
 
 export const quickTaskTargets=(board:Pick<OfficeBoard,'tasks'|'revision'>|undefined,scope:QuickTaskScope)=>candidates(board,scope)?.rows||[];
+
+export interface QuickTaskNavigation {scope:QuickTaskScope;busy:boolean;getCurrent:()=>QuickTaskContext;cards?:ReadonlyMap<string,QuickTaskTarget>}

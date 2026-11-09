@@ -59,3 +59,12 @@ src/dependency-card-targets.ts·dependency-card-focus.ts·task-quick-find.ts →
 src/task-dependent-references.ts·TaskDependentReferences.tsx → TaskDependencyPreview.tsx → tests/task-dependent-references.test.ts·task-dependent-references-view.test.ts를 따른다. PC·모바일 합성 보드 제한 검증이며 실기기/IME/NVDA·전체 U026 수용은 별도다.
 
 TaskBoard는 같은 보드의 형식/ID와 직접 참조를 render당 한 번 색인하고 각 카드에 전달한다. 모듈 전역 캐시나 별도 저장은 없으며 새 render의 보드로 다시 계산한다. standalone 판별과 동일한 결과를 내고 기존 그래프/초점 판별을 바꾸지 않는다.
+
+
+## U026 명시 직접 참조 카드로 초점 이동
+
+공통 TaskBoard의 역참조 목록에서도 현재 보기에 렌더된 같은 프로젝트 수동 카드에만 명시 초점 이동 버튼을 제공한다. 기준/참조 카드와 보드 revision·표시 필드·workspace/보기/표면을 잡고 클릭 시 source 카드가 현재 기준 ID를 직접 기입했는지와 받은 위치를 다시 판별한다. 다른 연결의 누락·순환 정합성은 평가하지 않으므로 그러한 카드도 유효한 직접 기입을 읽으러 이동할 수 있다. 실제 실행 허가나 다른 미확인 해결로 표시하지 않는다.
+
+기존 source article/유일한 target DOM·문서 초점/활성 표면·가림/모달·busy/IME·수정 키 가드를 재사용한다. 준비·선택·탭/프로젝트 전환·편집·초안·새 조회/저장·자동 실행/나중 초점 복원은 없다. navigation 없는 standalone 표시는 기존처럼 비동작이다. 기존 역참조 절의 초점 변경 없음은 기본 표시 단위이며 이 절이 명시 버튼의 후속 범위다.
+
+보드의 기존 카드 후보 Map도 render마다 한 번 만들어 forward/reverse 표시에서 공유한다. 클릭 검증은 이 표시용 Map이나 이전 index를 신뢰하지 않고 현재 보드에서 다시 계산한다. src/dependent-card-focus.ts·dependency-card-focus.ts·task-quick-find.ts → TaskDependentReferences.tsx·TaskDependencyPreview.tsx·TaskBoard.tsx → tests/dependent-card-focus.test.ts·dependent-card-focus-view.test.ts를 따른다. 실제 기기/IME/NVDA·전체 U026 실행/검토 gate 수용은 별도다.
