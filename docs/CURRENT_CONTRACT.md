@@ -1,6 +1,6 @@
 # 현재 제품·접근·공간 계약
 
-2026-11-01 · 병합 후 코드 대조 · 기준 main `becd25b` · 이슈 #164
+2026-11-08 · 문서 재대조 · 기준 origin/main `30dbd06` · 이슈 #164 (최초 병합 후 대조: 2026-11-01, becd25b)
 
 이 문서는 해당 기준의 지원·설정·제한을 설명한다. 기능 구현, 기본 활성화, 실제 운영 성공은 서로 다른 판단이다. 과거 승인과 당시 실행 결과는 [현재 안내와 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md)에 따라 보존한다. 이 문서 작성은 서버 실행·배포·외부 인증 성공의 증거가 아니다.
 
@@ -56,7 +56,7 @@
 | quota | 충전실 | 5.5 × 5.2 | 4 | 4 |
 <!-- room-contract:end -->
 
-12방·작업점 40개. 전체/작업 등 묶음 뷰는 최대 24명을 표시하며, 방별 상한과 선택 세션 우선 대체를 함께 적용한다. 상태점·말풍선·외형·착석 연출은 실제 업무 성공의 근거가 아니다. 좌석·접근점·장애물·접점·깊이 합성은 [현재 공간 구현](design/FULL_OFFICE.md), [배치 편집](design/LAYOUT_EDITOR.md), [접점 검증](design/VERIFICATION_LAYOUT.md)의 해당 계약을 확인한다.
+12방·작업점 40개. 전체/작업 등 묶음 뷰는 최대 24명을 표시하며, 방별 상한과 선택 세션 우선 대체를 함께 적용한다. 상태점·말풍선·외형·착석 연출은 실제 업무 성공의 근거가 아니다. 현재 좌석·접근점·장애물·접점은 공통 room-designs.json과 [접촉 표면](design/contact-surfaces/README.md), [배치 편집](design/LAYOUT_EDITOR.md)을 따른다. 상태점은 [Office](../src/Office.tsx)의 독립 dotAnchor에 붙으며 선택·말풍선·이웃 배치나 sprite 경계에 따라 모서리로 옮기지 않는다. [초기 전체 공간](design/FULL_OFFICE.md)과 [당시 검증 평면](design/VERIFICATION_LAYOUT.md)의 좌표·대표 좌석·말풍선 모서리 정책은 작성 시점의 이력으로 구분한다.
 
 모바일 [MobileScene](../src/mobile/MobileScene.tsx)은 데스크톱과 같은 [Office](../src/Office.tsx) 렌더러·12방 정의를 사용한다. 과거 3방 모바일 시안은 현재 구현 범위가 아니다. 화면 전환 조건은 [useMobileViewport](../src/mobile/use-mobile.ts)의 너비 680px 이하 또는 터치/거친 포인터에서 1024px 이하이며, 방 선택은 관측된 활동을 바꾸지 않는다.
 
@@ -65,3 +65,7 @@
 `node scripts/check-current-contracts.mjs`는 공통 방 원본·정원 코드와 이 표, 프로젝트 등록 목록 및 주요 로컬 링크를 검사한다. HTTP/정책 동작은 기존 HTTP·원격 테스트로 별도 확인해야 한다. 표 일치는 실행·화면·외부 자료·실제 기기·운영 상태 검증을 대신하지 않는다.
 
 U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 첫 형식·검사기와 기존 floor-v4 한 묶음 반입까지 제공한다. 전체 이관·자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
+
+## 기능 개발과 후속 검증
+
+기존 관제 기능 개발을 우선한다. U009의 장시간 지속시험·시험 장치 안전 종료는 [#332](https://github.com/Polalise/YBH_Company/issues/332)로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다. 현재 통합된 동작과 별도 후보의 검증·통합 상태는 [검증 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md#재개-후-검증-상태와-기능-작업의-순서)에서 구분한다.

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # 운영 환경이 Windows이고 일부 테스트가 win32 전용(junction, 파일 잠금)이라 windows-latest를 쓴다.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # 러너 기본 TEMP는 8.3 짧은 이름(RUNNER~1)이라 실제 경로 비교 테스트가 실패한다.
+      - name: Unit tests
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: yarn test
+
+      - name: Remote gateway tests
+        run: yarn test:remote
+
+      # yarn build가 tsc --noEmit을 먼저 실행하므로 별도 타입체크 단계는 두지 않는다.
+      - name: Build
+        run: yarn build
+
+      - name: Docs register check
+        run: node scripts/docs-register.mjs --check

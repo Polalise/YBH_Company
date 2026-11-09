@@ -1,4 +1,5 @@
 import type {Session} from '../shared/contracts.ts';
+import {matchesAttentionProject} from './attention-project-filter.ts';
 import type {AttentionIncident,AttentionKind} from './attention-state.ts';
 const id=(value:unknown):value is string=>typeof value==='string'&&value.length>0&&value.trim()===value&&!/[\x00-\x1f\x7f]/.test(value);
 /** Snapshot identity only. No name/provider inference, acknowledgement or notification. */
@@ -6,9 +7,9 @@ export function canOpenAttention(incident:AttentionIncident|null|undefined,sessi
  if(!incident||!id(incident.id)||!['input','permission','failure'].includes(incident.kind)||!id(incident.sessionId)||!id(incident.projectId))return false;
  const matches=sessions.filter(s=>s.id===incident.sessionId);return matches.length===1&&matches[0].projectId===incident.projectId;
 }
-export function attentionNavigation(items:readonly AttentionIncident[],sessions:readonly Pick<Session,'id'|'projectId'>[],kind:AttentionKind|'all',showConfirmed:boolean,selectedId?:string){
+export function attentionNavigation(items:readonly AttentionIncident[],sessions:readonly Pick<Session,'id'|'projectId'>[],kind:AttentionKind|'all',showConfirmed:boolean,selectedId?:string,projectScope='all'){
  const counts=new Map<string,number>();for(const item of items)counts.set(item.id,(counts.get(item.id)||0)+1);
- const filtered=items.filter(i=>(showConfirmed||!i.acknowledged)&&(kind==='all'||i.kind===kind)).toReversed();
+ const filtered=items.filter(i=>matchesAttentionProject(i,projectScope)&&(showConfirmed||!i.acknowledged)&&(kind==='all'||i.kind===kind)).toReversed();
  const eligible=filtered.filter(i=>id(i.id)&&counts.get(i.id)===1&&canOpenAttention(i,sessions));
  const position=eligible.findIndex(i=>i.id===selectedId),length=eligible.length;
  return {filtered,eligible,position,next:length?eligible[position<0?0:(position+1)%length]:undefined,previous:length?eligible[position<0?length-1:(position+length-1)%length]:undefined};

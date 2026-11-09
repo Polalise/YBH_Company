@@ -1,3 +1,4 @@
+import {attentionProjectOptions} from './attention-project-filter.ts';
 import {AttentionSummary} from './AttentionSummary.tsx';
 import {attentionNavigation,canOpenAttention} from './attention-navigation.ts';
 import type {Session} from '../shared/contracts.ts';
@@ -11,10 +12,10 @@ import './attention.css';
 
 const time=(at:string)=>new Date(at).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mobile=false}:{controller:AttentionController;onOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;sessions:readonly Session[];selectedIncidentId?:string;mobile?:boolean}){
-  const [kind,setKind]=useState<AttentionKind|'all'>('all'),[showConfirmed,setShowConfirmed]=useState(false),[expanded,setExpanded]=useState(false),[listOpen,setListOpen]=useState(false);
+  const [projectScope,setProjectScope]=useState('all'),[kind,setKind]=useState<AttentionKind|'all'>('all'),[showConfirmed,setShowConfirmed]=useState(false),[expanded,setExpanded]=useState(false),[listOpen,setListOpen]=useState(false);
   const listId=mobile?'mobile-attention-list':'desktop-attention-list';
   const saved=controller.saved,items=saved?.incidents||[],unread=items.filter(i=>!i.acknowledged).length;
-  const navigation=attentionNavigation(items,sessions,kind,showConfirmed,selectedIncidentId),filtered=navigation.filtered;
+  const navigation=attentionNavigation(items,sessions,kind,showConfirmed,selectedIncidentId,projectScope),filtered=navigation.filtered,projectOptions=attentionProjectOptions(items);
   const rows=expanded?filtered:filtered.slice(0,5),composing=useRef(false),shortcutHelp=listId+'-shortcuts';
   const handleShortcut=(event:KeyboardEvent<HTMLButtonElement>)=>{
     const button=event.currentTarget,blocked=!!button.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="searchbox"],[role="combobox"],[role="spinbutton"],dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"],[inert]')||[...document.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"]')].some(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
@@ -37,8 +38,8 @@ export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mo
     {controller.storageError&&<p className="attention-warning" role="status">브라우저에 저장할 수 없어 이번 화면에서만 유지됩니다.</p>}
     {controller.deliveryError&&<p className="attention-warning" role="status">{controller.deliveryError}</p>}
     <div id={listId} hidden={!listOpen}>
-    <div className="attention-filters"><label>사건 종류<select aria-label="사건 종류" value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">전체</option>{attentionKinds.map(value=><option key={value} value={value}>{attentionLabels[value]}</option>)}</select></label><label><input type="checkbox" checked={showConfirmed} onChange={e=>setShowConfirmed(e.target.checked)}/>확인한 사건 포함</label></div>
-    <p className="attention-count" role="status">미확인 {unread}건 · 현재 조건 {filtered.length}건</p>
+    <div className="attention-filters"><label className="attention-project-filter">프로젝트 범위<select aria-label="주의 사건 프로젝트 범위" value={projectScope} onChange={e=>setProjectScope(e.target.value)}><option value="all">전체 프로젝트·연결</option><option value="connection">관찰기 연결 사건만</option>{projectOptions.map(option=><option key={option.value} value={option.value}>프로젝트 · {option.label}</option>)}{projectScope.startsWith('project:')&&!projectOptions.some(option=>option.value===projectScope)&&<option value={projectScope}>선택 프로젝트 · 보관 사건 없음</option>}</select></label><label>사건 종류<select aria-label="사건 종류" value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">전체</option>{attentionKinds.map(value=><option key={value} value={value}>{attentionLabels[value]}</option>)}</select></label><label><input type="checkbox" checked={showConfirmed} onChange={e=>setShowConfirmed(e.target.checked)}/>확인한 사건 포함</label></div>
+    <p className="attention-caption">프로젝트 식별자로 구분합니다. 이 목록과 이전/다음 이동만 좁히며 전체 요약·알림 설정·확인 상태는 바꾸지 않습니다.</p><p className="attention-count" role="status">전체 미확인 {unread}건 · 현재 조건 {filtered.length}건</p>
     <div className="attention-navigation" role="group" aria-label="현재 조건의 주의 사건 이동"><button type="button" {...shortcutProps} aria-disabled={!navigation.previous} onClick={()=>{if(navigation.previous)onOpen(navigation.previous);}}>이전 사건</button><button type="button" {...shortcutProps} aria-disabled={!navigation.next} onClick={()=>{if(navigation.next)onOpen(navigation.next);}}>다음 사건</button><p role="status">이동 가능 {navigation.eligible.length}건 · {navigation.position>=0?`현재 ${navigation.position+1}/${navigation.eligible.length}`:selectedIncidentId?'선택한 사건은 현재 이동 범위 밖입니다.':'미선택'}</p><small id={shortcutHelp}>이전/다음 버튼에 초점이 있을 때만 N 다음 · P 이전. N/P는 버튼 초점을 유지하고 Enter/Space는 근거를 엽니다. 입력·IME·수정 키 중에는 작동하지 않습니다.</small><small>현재 조건의 보관 목록 순서로 순환합니다. 최근5건 밖도 포함하며 연결 상태·모호한 참조는 이동하지 않습니다.</small></div>
     {rows.length?<ol className="attention-list">{rows.map(incident=><li key={incident.id} data-incident-kind={incident.kind} data-acknowledged={incident.acknowledged} aria-current={incident.id===selectedIncidentId?'true':undefined}>
       <div className="attention-item-main"><strong>{attentionLabels[incident.kind]}</strong><time dateTime={incident.at}>{time(incident.at)}</time><p>{incident.projectName}{incident.sessionName?` · ${incident.sessionName}`:''}</p>

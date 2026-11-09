@@ -1,5 +1,7 @@
 # 중앙 공동 공간을 중심으로 연결한 전체 층
 
+> 2026-11-09 읽기 경계: 연결형 층·벽/문 구현은 아래 코드 경로로 읽되, 현재 방 크기·작업점·모바일은 [공통 계약](../CURRENT_CONTRACT.md)과 [room-designs.json](../../src/office/room-designs.json)을 따른다. 아래8×6.5·7.5×7·두 좌석과 배포/검증 기록은 각각 작성 당시의 이력이며 현재 수치나 새 배포 권한이 아니다.
+
 2026-10-26 · 이슈 #50. [기준 시안](details/13-floor-layout/c-interaction-v2.png)의 방 관계를 실제 전체 탭에 적용했다. 별도의 큰 배경 이미지를 붙이지 않고, 논리 좌표의 바닥·벽·출입구와 독립 가구를 조합한다.
 
 ![전체 층 · 합성 검증 기록](connected-floor/overview-desktop.png)

@@ -13,6 +13,7 @@ let surfaceParts=[];try{surfaceParts=await read(root+'/surface-parts.json');}cat
 const assets=[...shared,...characters,...rooms,...serverFurniture,...floorAssets,...contactFurniture,...actionFurniture,...surfaceParts],index={version:'full-v3',assets:{}};
 for(const a of assets)index.assets[a.key]=Object.fromEntries(a.files.map((f,i)=>[i?'2x':'1x',{image:f.file,pivot:f.pivot}]));
 await fs.writeFile(root+'/catalog.json',JSON.stringify({version:'full-v3',animationReady:true,bodyUnitMasterPx:256,assets},null,2)+'\n');
+(await import('./build-runtime-catalog.mjs')).writeRuntimeCatalog(root);
 await fs.writeFile(root+'/atlas-index.json',JSON.stringify(index,null,2)+'\n');
 const sourceRecords=[];
 for(const kind of ['characters','rooms'])for(const entry of await fs.readdir('assets/design-source/full-v3/'+kind,{withFileTypes:true})){if(!entry.isDirectory())continue;const dir=`assets/design-source/full-v3/${kind}/${entry.name}`;sourceRecords.push({...await read(dir+'/source.json'),selected:true});try{sourceRecords.push({...await read(dir+'/source-v1.json'),selected:false});}catch(e){if(e.code!=='ENOENT')throw e;}}

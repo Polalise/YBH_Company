@@ -1,5 +1,7 @@
 # 2~10순위 통합 기준과 운영 갱신
 
+> 2026-11-09 읽기 경계: 아래 우선순위 요청·통합/머지/배포 절차·당시 시험 수는 작성 시점의 기록이다. 이 문서는 새로운 실행·배포 권한을 부여하지 않는다. 현재 입력/History 계약은 [제품 계약](../CURRENT_CONTRACT.md), [History DTO](../../shared/history.ts), [HistoryReader](../../server/history.ts)를 대조하고 각 후보의 통합·시험·운영 반영을 구분한다.
+
 2026-10-29 · 사용자 요청 ‘2~10 전부 merge하고 운영에 반영’ · 이슈 #149.
 
 6순위 #140은 이미 main에 있다. 나머지 원본 PR head를 아래 순서로 통합 브랜치에 merge commit으로 포함하고 충돌을 조정했다. squash/cherry-pick으로 원본 head를 대체하지 않는다. 10순위 #148의 base는 선행 8순위 브랜치에서 main으로 전환했다. 이 통합 PR을 main에 merge commit으로 머지한 뒤 모든 원본 PR이 MERGED인지 확인한다.

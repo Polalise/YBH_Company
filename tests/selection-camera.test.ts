@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {canFocusSelection,selectionCamera,takeCameraRequest,type CameraFocusScope} from '../src/office/selection-camera.ts';
+const source=[{id:'a'},{id:'b'}],camera={zoom:1.75,x:120,y:-90};
+const scope=():CameraFocusScope=>({selected:'a',view:'all',sessions:source,camera});
+test('a request is consumed once and canceled requests cannot resume',()=>{const s=scope(),ref={current:s as CameraFocusScope|null};assert.equal(takeCameraRequest(ref),s);assert.equal(takeCameraRequest(ref),null);ref.current=s;ref.current=null;assert.equal(takeCameraRequest(ref),null);});
+test('explicit selection centers projected ground while preserving zoom',()=>{const s=scope();assert.deepEqual(selectionCamera(s,s,source,{x:140,y:200},{width:800,height:600}),{zoom:1.75,x:380,y:10});});
+test('same centered point is idempotent without an automatic following request',()=>{const s=scope();assert.deepEqual(selectionCamera(s,s,source,{x:400,y:300},{width:800,height:600}),camera);});
+test('focus respects existing manual pan bounds',()=>{const s=scope();assert.deepEqual(selectionCamera(s,s,source,{x:-10000,y:10000},{width:800,height:600}),{zoom:1.75,x:2000,y:-2000});});
+test('missing hidden and duplicate source selection fail closed',()=>{assert.equal(canFocusSelection(source,source,null),false);assert.equal(canFocusSelection(source,[{id:'b'}],'a'),false);assert.equal(canFocusSelection([...source,{id:'a'}],source,'a'),false);assert.equal(canFocusSelection(source,[...source,{id:'a'}],'a'),false);assert.equal(canFocusSelection(source,source,'a'),true);});
+test('source selection view and manual-camera changes cancel pending requests',()=>{const s=scope();for(const changed of [{...s,selected:'b'},{...s,view:'reading'},{...s,sessions:[...source]},{...s,camera:{...camera,x:121}}])assert.equal(selectionCamera(s,changed,source,{x:1,y:2},{width:800,height:600}),null);});
+test('unrendered or invalid geometry never changes camera',()=>{const s=scope();for(const point of [undefined,{x:NaN,y:0},{x:Infinity,y:0}])assert.equal(selectionCamera(s,s,source,point,{width:800,height:600}),null);for(const size of [{width:0,height:600},{width:800,height:0},{width:Infinity,height:600}])assert.equal(selectionCamera(s,s,source,{x:1,y:2},size),null);});

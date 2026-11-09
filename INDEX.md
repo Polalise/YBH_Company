@@ -1,5 +1,7 @@
 # Agent 자료 Index
 
+기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](docs/ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
@@ -11,6 +13,7 @@ U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
+U004 비복원 수신 시각의 미확인 사유는 같은 계약의 보관 범위 절 → shared/observer-health.mjs·src/ObserverHealthPanel.tsx → tests/observer-receipt-status.test.ts·observer-receipt-status-view.test.ts를 따른다. 시계차·지연 측정이나 전체 U004 완료는 아니다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
 
@@ -41,6 +44,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 방 배치 편집·접점 검증은 [개발 도구 계약](docs/design/LAYOUT_EDITOR.md) → src/office/room-designs.json·room-design.ts·station-model.ts → src/layout-editor/validation.ts·transforms.ts → tests/layout-editor.test.ts·scripts/verify-layout-editor.js 순서다. scripts/room-studies-v2-layout.ts는 공통 계약의 호환 진입점이다.
 
 과거 활동 조회·인계는 [사용법과 조회 한계](docs/design/HISTORY_HANDOFF.md) → `shared/history.ts`·`server/history.ts` → `src/use-history-handoff.ts`·`src/HistoryHandoff.tsx` → `tests/history.test.ts`·`scripts/verify-history.js` 순서로 확인한다. 원본 전체 이력이나 업무 완료 자동 판정과 구분한다. 불러온 근거의 종류별 표시도 같은 조회 한계 안에서만 동작하며 선택·인계 범위를 자동 변경하지 않는다.
+호출 ID의 TXT·화면 공통 표시 범위와 ID 검증은 `shared/history-call-identity.ts` → `src/HistoryCallIdentity.tsx`·`src/HistoryRecordList.tsx` → `tests/history-call-scope.test.ts` 순서로 확인한다.
 
 선택적 Hooks 관찰은 [지원·등록·복구와 한계](docs/design/HOOK_OBSERVER.md) → `scripts/office-hook.mjs`·`server/hooks.ts` → `server/collector.ts`·`server/normalize.ts` → `tests/hooks.test.ts`·`scripts/verify-hooks.js` 순서로 확인한다. 기본 꺼짐이며 런타임 등록은 별도다.
 
@@ -59,13 +63,13 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 기물의 대기·열람·조작과 반복 동작의 최신 기준은 [기물별 상태·동작](docs/design/action-cycles/README.md) → `src/office/action-cycle.ts`·`action-drawing.ts`·`src/Office.tsx` → `tests/action-cycle.test.ts`·`scripts/verify-action-cycles.js` 순서다. #111은 정적 팔 뻗기 대신 손 떼기/확인과 기물 반응을 구현한다. 팔 합성용 몸통과 빈 커피 머신의 원본은 `assets/design-source/action-cycles/`, 재생성은 `prepare-action-cycles.mjs`다.
 
-착석·손목/도구 접점의 최신 기준은 [착석과 도구별 상호작용](docs/design/contact-poses/README.md) → `src/office/contact-rig.ts`·`interactions.ts`·`layout.ts`·`src/Office.tsx` → `tests/contact-rig.test.ts`·`scripts/verify-contact-poses.js` 순으로 확인한다. #108은 정적 뒤쪽 자세·전체 높이 정규화와 원탁 등받이 합성 제한을 대체한다. 원본은 `assets/design-source/contact-poses/`, 재생성은 `prepare-contact-chairs.mjs` → `prepare-contact-poses.mjs` 순서다.
+착석·손목/도구 접점의 현재 경로는 [접촉 표면](docs/design/contact-surfaces/README.md) → src/office/contact-rig.ts·action-drawing.ts·desk-drawing.ts·Office.tsx다. [#108 착석과 도구별 상호작용](docs/design/contact-poses/README.md)은 당시 손목/자세 개선 이력이며 원본·재생성 절차도 해당 버전에 한정한다.
 
-방별 가구 사용 면·의자 정렬·뒤쪽 착석·기물 접근 위치의 최신 기준은 [가구 배치 개선](docs/design/room-ergonomics/README.md) → `scripts/room-studies-v2-layout.ts`·`src/office/layout.ts`·`interactions.ts`·`full-assets.ts` → `tests/room-ergonomics.test.ts`·`scripts/verify-room-ergonomics.mjs` 순으로 확인한다. #104는 이전 고정 의자 원점·키보드 트레이·원탁 두 자리만 착석하는 제한을 대체한다. 뒤쪽은 16종의 새 정적 착석이며 읽기/타이핑 전용 애니메이션과 구분한다.
+방별 배치의 현재 크기·작업점은 [공통 공간 계약](docs/CURRENT_CONTRACT.md)과 src/office/room-designs.json을 따른다. [#104 가구 배치 개선](docs/design/room-ergonomics/README.md)의 뒤쪽 정적 착석·재현은 당시 이력이며, [#108 접점](docs/design/contact-poses/README.md)과 [후속 접촉 표면](docs/design/contact-surfaces/README.md)을 구분한다.
 
 최종 mixed 50 재질 투영·충돌 샘플링 성능 보완은 [NAVIGATION](docs/design/NAVIGATION.md)의 `최종 mixed 50 성능 보완` → `src/office/architecture.ts`·`layout.ts` → `tests/material-projection.test.ts`·`tests/segment-culling.test.ts`를 확인한다. 합성 부하의 단일 비교와 일반 성능 보장을 구분한다.
 
-최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](docs/design/interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.
+현재 착석·기물 접점은 [접촉 표면](docs/design/contact-surfaces/README.md)과 [모바일 공통 방](docs/design/mobile-room-interactions/README.md), [공통 공간 계약](docs/CURRENT_CONTRACT.md)을 먼저 확인한다. [초기 상호작용 검증](docs/design/interactions/README.md)의 두 작업석·트레이 설명과 시험 수는 당시 이력이다.
 
 시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](docs/design/layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
 
@@ -75,7 +79,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 ## 1. 처음 들어온 Agent의 읽기 순서
 
-검증 전용 평면·서버실 다중 작업 지점은 [현재 결과](docs/design/VERIFICATION_LAYOUT.md) → `src/office/layout.ts`·`server-room.ts`·`navigation.ts` → `src/Office.tsx`·`rooms.ts`·`runtime.ts` → `tests/office-layout.test.ts`·`scripts/verify-verification-layout.js` 순으로 확인한다. 서버실6명/다른 방4명, 탭별 원점·카메라 유지가 기존 고정 좌표 문서보다 우선한다. 전체 층 시안과 다른 방의 다중 기물 확장은 후속 범위다.
+검증 전용 평면·서버실 다중 작업 지점은 [현재 결과](docs/design/VERIFICATION_LAYOUT.md) → `src/office/layout.ts`·`server-room.ts`·`navigation.ts` → `src/Office.tsx`·`rooms.ts`·`runtime.ts` → `tests/office-layout.test.ts`·`scripts/verify-verification-layout.js` 순으로 확인한다. 서버실6명/다른 방4명, 탭별 원점·카메라 유지가 기존 고정 좌표 문서보다 우선한다. 전체 층 시안과 다른 방의 다중 기물에 관한 당시 후속 범위는 이력이다. 현재12방·40작업점은 공통 공간 계약과 room-designs.json을 따른다.
 
 착석 잘림·화면 안정성·이미지 오류·연결 끊김·복도·카메라는 [현재 보완 결과](docs/design/NAVIGATION.md) → `src/office/use-full-assets.ts`·`asset-batches.ts`·`sprites.ts`·`navigation.ts`·`src/Office.tsx` → `tests/asset-batches.test.ts`·`tests/corridor.test.ts`·`tests/scene-compositing.test.ts`·`scripts/verify-desktop-resilience.js`·`scripts/verify-office-camera.js`·`scripts/verify-scene-alignment.js`를 먼저 확인한다. 2026-10-26 후속은 NAVIGATION의 `사용자 첨부 화면 후속 수정` 절에 방 이름 고정·벽/가구 깊이·방별 착석 좌표와 검증 한계를 기록했다.
 
@@ -163,7 +167,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 | [scripts/inspect-runtime.mjs](scripts/inspect-runtime.mjs) | 로컬 rollout 표본의 형식·키 점검 | 이벤트 형식 진단이 필요할 때만 스크립트 내용을 먼저 확인 |
 | [scripts/observe-live.mjs](scripts/observe-live.mjs) | 기존 검증 세션의 snapshot 관측 | `output/live-probe/session.json`에 의존하는 과거 검증 보조 스크립트 |
 | [scripts/live-probe.mjs](scripts/live-probe.mjs) | 실제 Codex 실행·재개를 만드는 검증 | 실행 전 권한·작업 경로·비용 확인 필요. 일반 문서 확인이나 기본 테스트로 실행하지 않음 |
-| [scripts/office-server.ps1](scripts/office-server.ps1) | 이 checkout의 운영 서버 `start`·`stop`·`restart`·`status`(Windows PowerShell 5.1). 서버 프로세스·포트 소유 판정, 런처 기록(`output/office-server.launcher.json`), 로그 순환, job 밖 분리 실행. 종료 코드 0/1/2/3 | 서버 기동·종료 동작을 바꾸거나 서버 실행 여부를 확인할 때(`status`). README '운영 서버 시작·종료'와 함께 |
+| [scripts/office-server.ps1](scripts/office-server.ps1) | 이 checkout의 운영 서버 `start`·`stop`·`restart`·`status`(Windows PowerShell 5.1). 명령 처리와 흐름(서버 기동·종료 단계, 로그 순환, job 밖 분리 실행, 런처 기록 `output/office-server.launcher.json` 쓰기). 프로세스·포트·상태 판정은 `office-server-lib.ps1`. 종료 코드 0/1/2/3 | 서버 기동·종료 동작을 바꾸거나 서버 실행 여부를 확인할 때(`status`). README '운영 서버 시작·종료'와 함께 |
+| [scripts/office-server-lib.ps1](scripts/office-server-lib.ps1) | `office-server.ps1`이 dot-source하는 판정 라이브러리. 상위 런처 판정(`Get-LauncherKind`)·서버 트리·포트 소유 PID·런처 기록 신원 확인(`Get-LiveLauncher`)·상태 계산·job 판정. 회귀 테스트 `tests/office-server-script.test.ts`(Windows 전용)가 이 파일을 직접 불러 검증 | 서버·런처 프로세스 판정 규칙을 바꿀 때. 명령 처리·흐름은 `office-server.ps1` |
 | [scripts/server-start.cmd](scripts/server-start.cmd) | 탐색기 더블클릭용 래퍼. `office-server.ps1 start` 호출. ASCII 전용, `/nopause`로 마지막 대기 생략 | 사용자가 서버를 켜는 경로를 확인할 때 |
 | [scripts/server-stop.cmd](scripts/server-stop.cmd) | 탐색기 더블클릭용 래퍼. `office-server.ps1 stop` 호출. ASCII 전용, `/nopause` 지원 | 사용자가 서버를 끄는 경로를 확인할 때 |
 | `output/` | 기능별 JSON·스크린샷 등 로컬 검증 증거, Git 제외 | 구현 현황이 지목한 결과만. 다른 checkout에는 없을 수 있음 |
@@ -186,7 +191,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 2026-10-26 연결형 플로어 추가 에셋은 [제작 기록](docs/design/FLOOR_ASSETS.md) → [밝은/어두운 배경 갤러리](docs/design/FLOOR_ASSET_GALLERY.html) → `assets/design-source/floor-v4/manifest.json` 순으로 확인한다. 별도 원본 13종이며 외곽 알파·이음매·좌석/충돌 보정 전 후보다. 현재 앱 반영·시안 평면 재현 완료로 해석하지 않는다. 재현/파일 검사는 `scripts/prepare-floor-assets.mjs`, `scripts/verify-floor-assets.mjs`를 따른다.
 
-전체 디자인 구현은 [현재 결과](docs/design/FULL_OFFICE.md) → `src/office/appearance.ts`·`full-assets.ts`·`world.ts`·`navigation.ts` → `src/office/sprites.ts`·`src/Office.tsx` → `tests/full-art.test.ts`·`scripts/verify-full-office.js` 순으로 확인한다. 12개 방 이미지·16종 선택/저장·대표 작업석 착석·최대 두 명 보행을 포함한다. 원본은 `assets/design-source/full-v3/manifest.json`, 재현/검증 경계는 결과 문서를 따른다. 모든 장식 의자·군중 동시 보행·3D 리그 완료를 뜻하지 않는다.
+전체 디자인의 현재 원본·정원은 [공통 공간 계약](docs/CURRENT_CONTRACT.md)을 따른다. [초기12방·16종 구현 결과](docs/design/FULL_OFFICE.md)의 대표 작업석·두 명 보행·시험 수는 2026-10-25 단계다. 현재 접점과 모바일은 후속 contact-surfaces/mobile-room-interactions 계약을 확인하며 모든 장식 의자·군중 동시 보행·3D 리그 완료를 뜻하지 않는다.
 
 실제 관측 화면의 자료실·고양이/강아지/곰/토끼 적용은 [실제 적용 결과](docs/design/LIBRARY_RUNTIME.md) → `src/Office.tsx`·`src/office/runtime.ts`·`sprites.ts` → `tests/library-runtime.test.ts`·`scripts/verify-library-runtime.js` 순으로 확인한다. 서 있는 포즈 적용이며 범용 착석·보행 프레임 완료와 구분한다.
 
@@ -469,3 +474,15 @@ U009/U023 수락한 workspace 범위 전환의 이력 메모리/늦은 응답 �
 U015 새 검토 연결 초안의 범위·대상 버전·참여자 보호와 최초 재시도 기준은 [우선 출시 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx를 따른다. 범위 전환 시 입력은 보존하고 명시 새 작성 전까지 저장을 보류한다.
 
 U015 기존 검토 연결 편집·삭제의 맥락 고정, 입력 보존과 명시 현재 자료 복귀는 [우선 출시 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/ReviewLinkRow.tsx·review-link-policy.ts·TaskBoard.tsx를 따른다. 보관한 초안 닫기와 실제 서버 삭제를 구분한다.
+
+U016 선택 위치 카메라: [전체 사무실 계약](docs/design/FULL_OFFICE.md) → src/office/selection-camera.ts·Office.tsx → tests/selection-camera.test.ts. 자동 추적 없이 사용자가 요청한 현재 선택 위치만 이동한다.
+
+U006 옛 모바일·좌표 기록은 mobile-runtime·room-studies-v2·office-proposal·layout-phase1·action-cycles·contact-poses·room-ergonomics 각 README의 현재 읽기 경계를 먼저 따른다. 과거 수치·승인·시안은 보존하고 현재 공통 원본과 분리한다.
+
+U017 전역 명령 찾기는 NAVIGATION_HELP.md의 전역 명령 찾기 절 → src/CommandPalette.tsx·command-palette.ts → tests/command-palette.test.ts를 따른다. Ctrl/Cmd+K와 명시 결과 선택이며 기존5동작 도움과 구분한다.
+
+U006/U007 원래23/60개 파일의 외부 읽기·보존 대응표는 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)의 파일별 처분 절을 따른다. scripts/check-doc-dispositions.mjs는 정확한 경로 포괄만 검사하며 의미·운영 인증이 아니다.
+
+U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
+
+- 수동 완료 기록 카드 연결: [공통 상세 판정](src/session-result-links.ts)과 [상세 UI](src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
