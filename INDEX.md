@@ -552,3 +552,6 @@ U001/U024 사용량 공급자/원수집 출처 경계는 [사용량 계약](docs
 
 
 U024 같은 표본의 입력+출력/보고합계 숫자 대조는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 후속 절 → token-total-relation·TokenTotalRelation·UsageDetails → tests/token-total-relation.test.ts를 따른다. 캐시/추론을 다시 더하지 않고 누락/정수범위초과는 미확인으로 두며 원래 값을 보정하지 않는다.
+
+
+U021/U023 선택 근거 모두 해제는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → use-history-handoff.clearSelection·HistoryHandoff → tests/history-clear-selection.test.ts를 따른다. 편집 초안 확인 취소는 보존하고 수락 시 선택/초안/검토만 정리하며 조회·표시 조건과 다른 작업은 유지한다.

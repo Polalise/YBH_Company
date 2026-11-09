@@ -9,7 +9,7 @@ import './history-handoff.css';
 const time=(at:string)=>new Date(at).toLocaleString('ko-KR');
 export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{controller:HistoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
   const [disclosure,setDisclosure]=useState({open:mobile||c.historyReveal>0,reveal:c.historyReveal}),open=disclosure.reveal===c.historyReveal?disclosure.open:c.historyReveal>0,listId=mobile?'mobile-history-sessions':'desktop-history-sessions',page=c.page;
-  const clearDescription=useId(),clearAvailable=!!(page||c.busy||c.draft||c.review||c.selected.length||c.error);
+  const selectionDescription=useId(),selectionClearAvailable=!!(page&&c.selected.length&&!c.busy&&!c.changed&&!c.error&&c.scopeAvailable!==false&&!c.scopeBlocked),clearDescription=useId(),clearAvailable=!!(page||c.busy||c.draft||c.review||c.selected.length||c.error);
   const change=(field:keyof typeof c.form,value:string|boolean)=>c.setForm(current=>({...current,[field]:value}));
   return <section className={`history-handoff${mobile?' history-mobile':''}`} aria-label="과거 활동 조회와 인계" data-navigation-target="history-region" tabIndex={-1}><details open={open} onToggle={event=>setDisclosure({open:event.currentTarget.open,reveal:c.historyReveal})}><summary>과거 활동 조회 · 인계 만들기</summary><div className="history-content">
     <p className="history-caption">사무실 필터와 별도인 조회입니다. 최근 30일 · 페이지당 최대 50건 · 최대 10페이지 · 선택 최대 100건. 추가 모델 호출이나 자동 전송은 없습니다.</p>
@@ -30,7 +30,7 @@ export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{co
       <HistoryRecordList page={page} selected={c.selected} disabled={c.changed||c.busy} locked={c.changed||c.busy||!!c.error} onToggle={c.toggle}/>
       {!page.records.length&&<p>이번 구간에 조건과 일치하는 저장 근거가 없습니다. 전체 과거 기록이 없다는 뜻은 아닙니다.</p>}
       {page.nextCursor&&<><button type="button" disabled={c.busy||c.changed||c.pages>=HISTORY_PAGE_LIMIT} onClick={()=>void c.load(true)}>다음 구간 조회</button><p className="history-caption">더 오래된 조회 구간이 남아 있습니다. 조건에 맞는 근거가 없을 수도 있습니다. {c.pages}/{HISTORY_PAGE_LIMIT}페이지 · 페이지당 후보 최대 5,000건 검사{c.pages>=HISTORY_PAGE_LIMIT?' · 조회 상한에 도달했습니다. 기간을 좁혀 새로 조회하세요.':''}</p></>}
-      <div className="history-actions"><button type="button" disabled={!c.selected.length||c.changed||c.busy} onClick={c.createDraft}>선택 근거로 인계 초안 만들기</button></div>
+      <div className="history-actions"><button type="button" className="history-selection-clear" aria-disabled={!selectionClearAvailable} aria-describedby={selectionDescription} onClick={()=>{if(selectionClearAvailable)c.clearSelection();}}>선택 근거 모두 해제</button><p className="history-caption" id={selectionDescription}>현재 선택을 모두 해제하고 이 화면의 인계 초안·검토 사본을 지웁니다. 편집 초안은 확인 후 지우며 조회 결과·입력 조건·목록 표시 조건은 유지합니다.</p></div><div className="history-actions"><button type="button" disabled={!c.selected.length||c.changed||c.busy} onClick={c.createDraft}>선택 근거로 인계 초안 만들기</button></div>
     </>}
     {c.draft&&<section className="handoff-compose" aria-label="인계 초안 편집"><h3>인계 초안 · 사용자 작성과 관측 근거 분리</h3><p className="history-caption">수동 메모와 다른 결과가 있어도 근거를 바꾸지 않습니다. 서로 대조해 작성하세요. 초안은 현재 화면 메모리에만 있고 새로고침하면 사라집니다.</p>
       {([['purpose','작업 목적'],['notes','수동 메모'],['unknowns','미확인 사항'],['nextSteps','다음 확인 항목']] as const).map(([field,label])=><label key={field}>{label}<textarea aria-label={label} value={c.draft!.manual[field]} rows={2} maxLength={5000} onChange={e=>c.edit(field,e.target.value)}/></label>)}
