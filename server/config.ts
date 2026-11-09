@@ -3,6 +3,7 @@ import { dirname,join,resolve,isAbsolute } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash } from 'node:crypto';
 import type { OfficeConfig } from '../shared/contracts.ts';
+import { DEFAULT_BACKUP_SETTINGS,type BackupSettings } from './db-backup.ts';
 
 export function localConfigFile(config:OfficeConfig){
   const workspace=resolve(config.workspaceRoot),key=createHash('sha256').update(process.platform==='win32'?workspace.toLowerCase():workspace).digest('hex').slice(0,16);
@@ -20,7 +21,19 @@ function validateObserver(observer:OfficeConfig['observer']){
     if(value===undefined&&field==='maxSubagentSessionsPerProject')continue; // 선택 설정: 생략하면 기본값을 쓴다.
     if(!Number.isSafeInteger(value)||(value as number)<min||(value as number)>max)throw new Error(`Invalid observer.${field}: expected an integer from ${min} to ${max}`);
   }
+  validateBackup(observer.backup);
 }
+const backupBounds={intervalMs:[60000,2147483647],keep:[1,1000]} as const;
+function validateBackup(backup:OfficeConfig['observer']['backup']){
+  if(backup===undefined)return;
+  if(!backup||typeof backup!=='object'||Array.isArray(backup))throw new Error('Invalid observer.backup settings');
+  if(backup.enabled!==undefined&&typeof backup.enabled!=='boolean')throw new Error('Invalid observer.backup.enabled: expected true or false');
+  for(const [field,[min,max]]of Object.entries(backupBounds)){
+    const value=backup[field as keyof typeof backupBounds];
+    if(value!==undefined&&(!Number.isSafeInteger(value)||value<min||value>max))throw new Error(`Invalid observer.backup.${field}: expected an integer from ${min} to ${max}`);
+  }
+}
+export const backupSettings=(config:OfficeConfig):BackupSettings=>({...DEFAULT_BACKUP_SETTINGS,...config.observer.backup});
 async function readLocal(file:string):Promise<LocalConfig|undefined>{
   try{return JSON.parse(await readFile(file,'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;if(error instanceof SyntaxError)throw new Error('Invalid local Work mappings');throw error;}
 }

@@ -3,10 +3,11 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store } from './store.ts';
+import { DbBackupManager } from './db-backup.ts';
 import { createBoardEditor } from './board.ts';
 import { Collector } from './collector.ts';
 import { createBroadcast,createRequestHandler } from './http.ts';
-import { loadOfficeConfig } from './config.ts';
+import { backupSettings,loadOfficeConfig } from './config.ts';
 import {GitHubObserver,validateGitHubBoardInput} from './github.ts';
 
 import {HistoryReader} from './history.ts';
@@ -17,10 +18,13 @@ import {ExecutionManager} from './execution.ts';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const config=await loadOfficeConfig(root);
 const port=Number(process.env.OFFICE_PORT||4310);if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Invalid OFFICE_PORT');
-const clients=new Set<http.ServerResponse>();const store=new Store(process.env.OFFICE_STATE_FILE||path.join(root,'.office/office.sqlite'));
+const stateFile=process.env.OFFICE_STATE_FILE||path.join(root,'.office/office.sqlite');
+const clients=new Set<http.ServerResponse>();const store=new Store(stateFile);
 let collector:Collector;
 const broadcast=createBroadcast(()=>collector.snapshot(),clients);
 collector=new Collector(config,store,broadcast);
+const backups=new DbBackupManager({file:stateFile,settings:backupSettings(config),onState:state=>{collector.observer.storage=state;broadcast(true);}});
+collector.observer.storage=backups.state;
 const execution=new ExecutionManager(store,config,await loadExecutionSettings(root,config),broadcast);
 const meetings=new MeetingManager(store,config,execution);
 const production=process.argv.includes('--production');
@@ -32,7 +36,9 @@ const github=new GitHubObserver(config,()=>store.board());
 const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
 await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);
+// Not awaited: the check and backup run in a child process and must not delay or stop collection.
+backups.start();
 await collector.start();
 // The store closes only after any in-flight poll has finished with it.
-async function shutdown(){try{await meetings.stop();}finally{await execution.stop();}await collector.stop();for(const res of clients)res.end();await vite?.close();server.close();server.closeAllConnections();store.close();}
+async function shutdown(){try{await meetings.stop();}finally{await execution.stop();}await collector.stop();await backups.stop();for(const res of clients)res.end();await vite?.close();server.close();server.closeAllConnections();store.close();}
 process.once('SIGINT',()=>void shutdown());process.once('SIGTERM',()=>void shutdown());

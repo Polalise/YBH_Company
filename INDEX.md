@@ -56,6 +56,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 모바일 방별 가구·직원 상호작용의 최신 기준은 [모바일 방 점검·반영](docs/design/mobile-room-interactions/README.md) → `src/mobile/MobileScene.tsx`·`src/Office.tsx` → `scripts/verify-mobile-rooms.js` 순서다. #117은 3종 고정 작업석 대신 12개 방의 공유 배치/접점을 사용하며 16종 외형과 실제 관측 경계를 유지한다.
 
+운영 DB 자동 백업·무결성 점검·복구 절차는 [README](README.md)의 `DB 백업과 복구` → `server/db-backup.ts`·`server/db-backup-worker.mjs` → `tests/db-backup.test.ts` 순으로 확인한다. 합성 DB 검증이며 실제 디스크 장애 수용과 구분한다.
+
 개인 휴대폰 ngrok 관제·전송량·운영 갱신은 [외부 관제 운영](docs/REMOTE_ACCESS.md) → `scripts/remote-gateway.mjs`·`install-remote-gateway.ps1`·`remote-run.ps1` → `scripts/remote-gateway.test.mjs` 순으로 확인한다. Google 단일 계정·조회 전용 정책은 로컬 비밀 설정이며, 4310 운영 서버와 4311 중계기를 구분한다.
 
 2026-10-28 #114: 기물에 더 가까운 작업 위치와 고정 길이 상완·전완/팔꿈치, 어깨를 통과하지 않는 원호 경로는 `docs/design/close-reach/README.md` → `src/office/arm-rig.ts`·`action-drawing.ts` → `tests/arm-rig.test.ts`를 따른다. 기존 몸통·신체 비율과 착석 등록을 유지한다.
