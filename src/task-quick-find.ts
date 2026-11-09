@@ -7,7 +7,7 @@ export interface QuickTaskContext {board:OfficeBoard|undefined;scope:QuickTaskSc
 const text=(v:unknown,max:number,empty=false):v is string=>typeof v==='string'&&(empty||v.length>0)&&v.length<=max&&v.trim()===v&&!/[\p{Cc}\p{Cf}]/u.test(v);
 const revision=(v:unknown,min=0):v is number=>Number.isSafeInteger(v)&&Number(v)>=min;
 const scopeValid=(s:QuickTaskScope)=>!!s&&text(s.workspace,4200)&&text(s.projectId,300)&&text(s.idPrefix,100,true);
-function candidates(board:OfficeBoard|undefined,scope:QuickTaskScope){
+function candidates(board:Pick<OfficeBoard,'tasks'|'revision'>|undefined,scope:QuickTaskScope){
  if(!scopeValid(scope)||!revision(board?.revision)||!Array.isArray(board?.tasks)||board.tasks.length>500)return;
  const counts=new Map<string,number>();for(const t of board.tasks)if(t&&text(t.id,300))counts.set(t.id,(counts.get(t.id)||0)+1);
  const rows:QuickTaskTarget[]=[],inView=board.tasks.filter(t=>t&&(scope.projectId==='all'||t.projectId===scope.projectId));
@@ -22,3 +22,5 @@ export function canFocusQuickTask(target:QuickTaskTarget,current:QuickTaskContex
  if(!target||!current||current.busy!==false||current.composing!==false||!scopeValid(target.scope)||!scopeValid(current.scope)||target.scope.workspace!==current.scope.workspace||target.scope.projectId!==current.scope.projectId||target.scope.idPrefix!==current.scope.idPrefix)return false;
  return !!candidates(current.board,current.scope)?.rows.some(t=>t.id===target.id&&t.projectId===target.projectId&&t.title===target.title&&t.state===target.state&&t.stage===target.stage&&t.boardRevision===target.boardRevision&&t.taskRevision===target.taskRevision);
 }
+
+export const quickTaskTargets=(board:Pick<OfficeBoard,'tasks'|'revision'>|undefined,scope:QuickTaskScope)=>candidates(board,scope)?.rows||[];

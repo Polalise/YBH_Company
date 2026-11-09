@@ -513,3 +513,5 @@ U003/U016 일반 입력·실패 사건의 명시 소유/프로젝트/출처·순
 U016 보관 사건의 실제 달력·ID·근거 형식은 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/attention-retained.ts → attention-state.ts·attention-summary.ts → tests/attention-retained-boundary.test.ts를 따른다.
 
 U016 보관 사건과 현재 공급자/출처의 이동 대응은 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/attention-navigation.ts → tests/attention-owner-navigation.test.ts를 따른다. 대응 부재 때 다른 사건/세션을 자동 선택하지 않는다.
+
+U026 확인된 직접 선행의 기존 카드로 명시 초점 이동은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/dependency-card-targets.ts·dependency-card-focus.ts → TaskDependencyPreview.tsx·TaskBoard.tsx → tests/dependency-card-focus.test.ts를 따른다. 실행·선택·초안·보기 변경은 하지 않는다.
