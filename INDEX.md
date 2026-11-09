@@ -533,3 +533,5 @@ U026 카드별 수동 검토 연결·산출물 표기 대조/미확인·인계�
 U026 다른 표기·미확인 검토 연결만 보기는 같은 카드별 검토 요약 계약 → taskReviewLinks의 issuesOnly → TaskReviewLinksSummary·tests/task-review-links.test.ts를 따른다. 전체 집계와 초안은 유지하며 받은 목록만 좁힌다.
 
 U022 같은 고정 검토 사본의 세션 ID가3개 이상일 때 두 묶음 고르기는 [고정 사본 계약](docs/design/HISTORY_REVIEW.md) → reviewSessionCandidates·compareSelectedReviewSessions·ReviewSessionSummary → tests/history-review-session-choice.test.ts를 따른다. 새 조회·선택 근거·검토 위치·초안은 바꾸지 않는다.
+
+U026/U017 현재 보기의 검토 표기 차이·미확인 카드 모아보기와 명시 기존 카드 초점 이동은 [선행/검토 계약](docs/design/TASK_DEPENDENCIES.md) → review-issue-cards.ts·TaskReviewIssueCards.tsx → tests/review-issue-cards.test.ts를 따른다. 현재 검토 집계를 재검증하고 선택·초안·실행은 바꾸지 않는다.

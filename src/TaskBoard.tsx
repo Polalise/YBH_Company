@@ -1,3 +1,4 @@
+import {TaskReviewIssueCards} from './TaskReviewIssueCards.tsx';
 import {TaskReviewLinksSummary} from './TaskReviewLinksSummary.tsx';
 import {sessionProviderListLabel} from './session-provider-filter.ts';
 import {taskDependentReferenceIndex} from './task-dependent-references.ts';
@@ -77,7 +78,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <p className="board-caption">현재 위치 지정은 ‘진행 지정’ 또는 ‘차단’ 작업에만 적용됩니다. 예정·완료로 바꾸거나 담당을 해제하면 수동 지정도 해제됩니다.</p>
         <div className="form-actions"><button className="board-button" type="submit" disabled={editConflict||!draftPolicy.canSave}>{busy?'저장 중…':'작업 저장'}</button><button className="board-link" type="button" onClick={()=>{setCreating(false);setEditor(null);}}>취소</button></div>
       </fieldset></form>}
-    <TaskQuickFind board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId);return <article data-task-id={task.id} data-task-revision={task.revision} key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
+    <TaskQuickFind board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><TaskReviewIssueCards board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=owner(task.ownerSessionId);return <article data-task-id={task.id} data-task-revision={task.revision} key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
       <div className="task-title"><h3>{task.title}</h3><span className="state-pill">{taskStateLabels[task.state]} · 수동</span></div>
       <p className="task-meta">{projects.find(p=>p.id===task.projectId)?.name} · {stageLabels[task.stage]}{task.stage==='production'?` · ${studioSeatLabels[task.studioSeat]}`:''}</p>
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
