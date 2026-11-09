@@ -622,3 +622,10 @@ src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-
 근거 src/review-link-policy.ts·ReviewLinkRow.tsx·TaskBoard.tsx, tests/review-link-policy.test.ts 및 scripts/link-edit-scope-probe.ts·verify-link-edit-scope.js. 별도 SQLite·임의 loopback PC/모바일 제한 표본이며 실제 host/DB 인증·관찰 이전 전환·실제 망/저장 장애·전역 idempotency·unmount/새로고침 초안·실기기/IME/NVDA·장시간·전체 U009/U015/#167 gate는 미완료다. 서버/API/DTO/DB·작업 카드·새 연결 생성·운영은 변경하지 않는다.
 
 산출물이 이미 제거된 작업도 현재 맥락을 명시 재열기하면 기존 서버 계약의 연결 종료/삭제를 계속 사용할 수 있다. 최초 대상의 산출물 제거는 먼저 보류하며, 원래 연결 산출물 표기는 자동 제거/갱신하지 않는다.
+
+
+## U001 공급자·기록 버전 표시 경계
+
+PC·모바일의 이름·검색·기본 정보는 명시된 codex/claude/work만 분류한다. 누락·손상 값은 공급자 미확인과 입력 유형 미확인을 표시하며 ID·제목·버전으로 추정하지 않는다. 버전은 해당 공급자의 받은 문자열(최대 200자, 제어문자·양끝 공백 제외)만 그대로 표시하며 손상 값은 버전 미확인으로 둔다. 지원 입력 유형은 구현이 지원하는 입력 계열이며 실제 Hooks 활성화·수신 증명은 ObservationEvidence의 별도 근거를 따른다. 서버·수집·기존 활동 분류를 바꾸지 않는다.
+
+src/session-provider-metadata.ts·session-provider-filter.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/provider-metadata-view.test.ts 순서로 확인한다. 합성 자료의 PC·모바일 제한 검증이며 실제 장치·보조 기술·운영 입력 인증을 뜻하지 않는다.
