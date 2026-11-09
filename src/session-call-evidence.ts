@@ -27,11 +27,11 @@ function receivedSessionCalls(sessionId:string,sessions:readonly Session[],event
 }
 
 export interface SessionCallGroup {id:string;requests:number;results:number;historical:boolean|undefined}
-export type SessionCallGroups={kind:'unknown'|'metadata'}|{kind:'received';rows:SessionCallGroup[];total:number;omitted:number;missingIds:number;invalidIds:number;permissionRecords:number;partial:boolean};
+export type SessionCallGroups={kind:'unknown'|'metadata'}|{kind:'received';rows:SessionCallGroup[];total:number;matched:number|null;queryValid:boolean;queryActive:boolean;omitted:number|null;missingIds:number;invalidIds:number;permissionRecords:number;partial:boolean};
 function displayedCalls(model:SessionCallEvidenceModel):SessionCallEvidenceModel{
  return model.kind==='received'?{...model,rows:model.rows.slice(0,SESSION_CALL_DISPLAY_LIMIT),omitted:Math.max(0,model.total-SESSION_CALL_DISPLAY_LIMIT)}:model;
 }
-function groupReceivedCalls(model:SessionCallEvidenceModel):SessionCallGroups{
+function groupReceivedCalls(model:SessionCallEvidenceModel,query:unknown=''):SessionCallGroups{
  if(model.kind!=='received')return {kind:model.kind};
  const groups=new Map<string,SessionCallGroup>();let missingIds=0,invalidIds=0,permissionRecords=0;
  for(const row of model.rows){
@@ -42,13 +42,15 @@ function groupReceivedCalls(model:SessionCallEvidenceModel):SessionCallGroups{
   if(!group){group={id:row.identity.value,requests:0,results:0,historical:row.historical};groups.set(key,group);}
   if(row.kind==='tool.started')group.requests++;else group.results++;
  }
- return {kind:'received',rows:[...groups.values()].slice(0,SESSION_CALL_DISPLAY_LIMIT),total:groups.size,omitted:Math.max(0,groups.size-SESSION_CALL_DISPLAY_LIMIT),missingIds,invalidIds,permissionRecords,partial:model.partial};
+ const queryValid=typeof query==='string'&&(query===''||historyCallIdentity(query)!==null),queryActive=query!=='';
+ const matching=queryValid?[...groups.values()].filter(row=>!queryActive||row.id===query):[];
+ return {kind:'received',rows:matching.slice(0,SESSION_CALL_DISPLAY_LIMIT),total:groups.size,matched:queryValid?matching.length:null,queryValid,queryActive,omitted:queryValid?Math.max(0,matching.length-SESSION_CALL_DISPLAY_LIMIT):null,missingIds,invalidIds,permissionRecords,partial:model.partial};
 }
 /** Original individual records stay capped and unpaired. */
 export function sessionCallEvidence(sessionId:string,sessions:readonly Session[],events:readonly Observation[]):SessionCallEvidenceModel{
  return displayedCalls(receivedSessionCalls(sessionId,sessions,events));
 }
 /** Read-only counts by exact ID and restoration class; no canonical pairing or status. */
-export function sessionCallOverview(sessionId:string,sessions:readonly Session[],events:readonly Observation[]):{evidence:SessionCallEvidenceModel;groups:SessionCallGroups}{
- const received=receivedSessionCalls(sessionId,sessions,events);return {evidence:displayedCalls(received),groups:groupReceivedCalls(received)};
+export function sessionCallOverview(sessionId:string,sessions:readonly Session[],events:readonly Observation[],query:unknown=''):{evidence:SessionCallEvidenceModel;groups:SessionCallGroups}{
+ const received=receivedSessionCalls(sessionId,sessions,events);return {evidence:displayedCalls(received),groups:groupReceivedCalls(received,query)};
 }
