@@ -97,7 +97,7 @@ define('design/CONNECTED_FLOOR.md', current, '중앙 공동 공간·방·복도 
 define('design/NAVIGATION.md', current, '착석·가림·자산 안정성·복도·카메라·합성 성능 보완', '측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조');
 define('design/VERIFICATION_LAYOUT.md', current, '검증 전용 평면·서버실 다중 작업점·탭별 카메라', runtime);
 define('design/MOBILE_ASSETS.md', '제안·검증 이력', '모바일 초상·프레임·작업석 에셋과 초기 조합 검사', '실제 모바일 UI는 mobile-runtime 이후 문서 우선');
-define('design/THOUGHT_PROGRESS.md', '현재 기준·검증 이력·제안', '공개 생각·진행 요약의 허용 범위·구현 계획과 검증', '비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분');
+define('design/THOUGHT_PROGRESS.md', '현재 기준·검증 이력·제안', '공개 진행의 수집·보관·턴ID/선택 범위와 손상 시각 표시 계약·검증', '비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분');
 
 const groups = {
   'action-cycles': ['기물별 대기·열람·조작 및 반복 동작', runtime],
