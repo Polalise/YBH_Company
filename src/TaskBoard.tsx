@@ -1,3 +1,4 @@
+import {sessionProviderListLabel} from './session-provider-filter.ts';
 import {taskDependentReferenceIndex} from './task-dependent-references.ts';
 import {ReviewLinkRow} from './ReviewLinkRow.tsx';
 import type {ReviewReceipt,ReviewScope} from './review-link-policy.ts';
@@ -18,7 +19,7 @@ import { BOARD_NETWORK_ERROR,receiveBoardMutation,boardErrorMessage,boardMutatio
 const empty:OfficeBoard={tasks:[],collaborations:[],revision:0};
 // Deletes cannot be undone, so each one asks first; cancelling sends nothing.
 const TASK_DELETE_CONFIRM='이 작업 카드를 삭제할까요? 삭제한 작업은 되돌릴 수 없습니다.';
-const sessionName=(s:Session)=>`${s.provider==='work'?'Work':s.provider==='claude'?'Claude':'Codex'} · ${s.title||s.id.slice(-4)}`;
+const sessionName=(s:Session)=>`${sessionProviderListLabel(s.provider)} · ${s.title||s.id.slice(-4)}`;
 export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSelect,idPrefix='',workspaceScope,navigationComposition}:{navigationComposition?:{readonly current:boolean};workspaceScope?:string;board?:OfficeBoard;projects:Project[];sessions:Session[];projectId:string;idPrefix?:string;onChange:()=>Promise<void>;onSelect:(id:string)=>void}){
   // Keep the version opened by this user separate from live SSE updates.
   const [editing,setEditor]=useState<OfficeTask|null>(null),[creating,setCreating]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[project,setProject]=useState(projects[0]?.id||'');

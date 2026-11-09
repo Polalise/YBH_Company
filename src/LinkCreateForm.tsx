@@ -1,3 +1,4 @@
+import {sessionProviderListLabel} from './session-provider-filter.ts';
 import {useRef,useState,type FormEvent} from 'react';
 import type {OfficeBoard,Project,Session} from '../shared/contracts.ts';
 import {captureLinkTarget,linkDraftPolicy,type LinkDraftTarget} from './link-draft-policy.ts';
@@ -13,7 +14,7 @@ export function LinkCreateForm({board,projects,sessions,projectId,workspace,busy
   const element=event.currentTarget,receipt={...now.current};basis.current??=board.revision;pending.current=true;
   try{const saved=await onSave({...fields,state:'prepared'},basis.current);if(!saved||!element.isConnected)return;const latest=live.current,still=linkDraftPolicy(latest.board,latest.projects,latest.sessions,latest.projectId,target,opened,latest.current,fields.requesterSessionId,fields.reviewerSessionId);if(receipt.workspace!==latest.current.workspace||receipt.epoch!==latest.current.epoch||!still.canSave){onError('이전 범위 또는 대상의 저장 응답을 받았습니다. 현재 자료와 대조할 수 없어 검토 초안을 유지합니다.');return;}setFields(blank());setTarget(undefined);setOpened(undefined);basis.current=undefined;}finally{pending.current=false;}
  }
- const name=(s:Session)=>`${s.provider==='work'?'Work':s.provider==='claude'?'Claude':'Codex'} · ${s.title||s.id.slice(-4)}`;
+ const name=(s:Session)=>`${sessionProviderListLabel(s.provider)} · ${s.title||s.id.slice(-4)}`;
  return <><p className="board-caption">검토 초안의 입력·선택 대상과 최초 저장 시도 기준을 유지합니다. 다른 자료 범위·프로젝트 보기·산출물 버전에서는 저장을 보류합니다. 저장 여부가 불분명하면 기존 연결과 대조하세요.</p>
  <form className="board-form" aria-label="새 검토 연결 초안" onSubmit={event=>void submit(event)}>
  {opened&&<div className="link-draft-scope" role="status"><p>검토 초안 프로젝트: {policy.label} · 선택 산출물 {target?`${target.artifactId} @ ${target.artifactVersion}`:'미지정'}</p>{!policy.scopeMatches||!policy.epochMatches?<p>자료 범위가 바뀌었거나 미확인입니다. 원래 범위로 돌아와도 자동 재연결하지 않습니다. 입력을 보존하며 저장을 보류합니다.</p>:policy.outsideView||!policy.validView||!policy.validDraft?<p>초안 프로젝트와 현재 보기가 다르거나 참조를 확인할 수 없어 저장을 보류합니다.</p>:!policy.targetMatches?<p>선택 작업·산출물 버전이 바뀌었거나 사라졌습니다. 입력을 보존하며 저장을 보류합니다. 대상을 명시적으로 다시 선택해 대조하세요.</p>:!policy.participantsMatch?<p>같은 프로젝트의 서로 다른 요청·검토 세션을 확인해 주세요.</p>:null}</div>}
