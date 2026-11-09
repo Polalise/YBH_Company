@@ -1,3 +1,4 @@
+import {historyVisibleSelection} from './history-visible-selection.ts';
 import {markdownHandoffText} from '../shared/history-markdown.ts';
 import {HistoryScopeGuard,type HistoryScopeReceipt} from './history-workspace-scope.ts';
 import {appliedHistoryForm} from './history-applied-form.ts';
@@ -73,10 +74,19 @@ export function useHistoryHandoff(options?:{requireWorkspaceScope?:boolean}){
     invalidateReview();setSelected([]);setDraft(null);setError('');
     setFeedback(`선택 근거 ${selected.length}건을 모두 해제했습니다. 조회 결과·입력 조건은 유지합니다. 이 화면의 인계 초안·검토 사본을 지웠으며 이미 복사하거나 내보낸 자료는 삭제하지 않았습니다.`);return true;
   };
+  const selectVisible=(expectedPage:HistoryPage,ids:readonly string[])=>{
+    const allowed=()=>canUsePage()&&page===expectedPage&&!changed&&!busy&&!error&&!draftError;
+    if(!allowed())return false;
+    const plan=historyVisibleSelection(page?.records,selected,ids);if(plan.kind!=='ready')return false;
+    if(!discard()||!allowed())return false;
+    const latest=historyVisibleSelection(page?.records,selected,ids);if(latest.kind!=='ready')return false;
+    invalidateReview();setSelected(latest.selected);setDraft(null);setError('');
+    setFeedback(`표시된 근거 중 ${latest.added}건을 추가 선택했습니다. 화면 밖 선택은 유지하며 이 화면의 인계 초안·검토 사본을 초기화했습니다.`);return true;
+  };
   const content=(format:'text'|'json'|'markdown')=>{if(!canUsePage()||!bundle||changed)throw Error('현재 자료 범위와 조건의 근거로 인계 초안을 먼저 만드세요.');const value=format==='json'?JSON.stringify(bundle,null,2):format==='markdown'?markdownHandoffText(text):text;if(new TextEncoder().encode(value).length>1024*1024)throw Error('내보내기는 1 MiB 이내로 제한합니다. 선택이나 수동 입력을 줄여 주세요.');return value;};
   const copy=async()=>{if(!isCurrentOperation())return;const scope=guard.version,token=reviewToken.current,unchanged=()=>guard.version===scope&&reviewToken.current===token&&pageValue.current===page&&selectionValue.current===selected&&draftValue.current===draft;try{const value=content('text');await navigator.clipboard.writeText(value);if(unchanged())setFeedback('인계 묶음을 복사했습니다.');}catch(e){if(unchanged())setFeedback('자동 복사를 사용할 수 없습니다. 미리보기의 텍스트를 선택해 복사하세요.');}};
   const download=(format:'text'|'json'|'markdown')=>{if(!isCurrentOperation()||pageValue.current!==page||selectionValue.current!==selected||draftValue.current!==draft)return;try{const value=content(format),blob=new Blob([value],{type:format==='json'?'application/json;charset=utf-8':format==='markdown'?'text/markdown;charset=utf-8':'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`devspace-handoff-${bundle!.generatedAt.slice(0,10)}.${format==='json'?'json':format==='markdown'?'md':'txt'}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),0);setFeedback('브라우저에 인계 파일 다운로드를 요청했습니다. 저장 완료 여부는 다운로드 목록에서 확인하세요.');}catch(e){setError((e as Error).message);}};
-  return {receiveScope,scopeVersion,scopeAvailable:!!guard.capture(),scopeBlocked,formChanged,cancelLoad,clearMemory,clearSelection,restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview:()=>{if(isCurrentOperation())stopReview();},form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
+  return {receiveScope,scopeVersion,scopeAvailable:!!guard.capture(),scopeBlocked,formChanged,cancelLoad,clearMemory,clearSelection,selectVisible,restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview:()=>{if(isCurrentOperation())stopReview();},form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
     createDraft:()=>{if(!canUsePage()||!page||changed||!selected.length||!discard())return;setDraft({at:new Date().toISOString(),manual:emptyHandoffNotes(),edited:false});setError('');setFeedback('');},
     edit:(field:keyof HandoffNotes,value:string)=>{if(isCurrentOperation())setDraft(current=>current?{...current,edited:true,manual:{...current.manual,[field]:value}}:null);}};
 }
