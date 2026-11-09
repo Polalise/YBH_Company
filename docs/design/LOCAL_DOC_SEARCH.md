@@ -43,3 +43,13 @@ headings 결과는 scope=local-allowlisted-headings-only와 publicAccess=not-aut
 다중 행 raw HTML 또는64자를 넘는 tag 이름에서는 html-block-boundary로 그 뒤 절 탐색을 보수적으로 중단하고 partial로 표시한다. 중첩/비정형 HTML 안의 본문을 절 제목으로 오인해 출력하지 않으며, HTML 이후의 실제 절도 이번 결과에는 없을 수 있다. 한 줄에서 닫히는 tag/void tag는 그 줄만 제외한다. 이 경우에도 recognized는 탐색한 앞부분의 하한이다.
 
 한 줄 tag도 중첩·주석 혼합·다른 HTML tag가 이어지는 형식은 보수적 중단 대상으로 취급한다. 단일 self-closing/void tag 또는 내부 markup이 없는 단순 닫힌 tag만 그 줄을 제외하고 계속한다. 이는 HTML 전체 해석이나 비밀 탐지를 대신하지 않는다.
+
+## 검토된 분류로 범위 좁히기
+
+node scripts/doc-search.mjs --project office --query "관찰" --scope headings --tag "현재 기준" --limit 10은 같은 고정 목록 중 해당 프로젝트와 수동 분류가 모두 일치하는 문서만 읽고 검색한다. metadata와 headings 모두 --tag를 지원한다. 허용값은 정확히 현재 기준/관리 안내/연구·제안/검증 이력/검증 안내이며 여러 태그 문서는 그 중 하나가 같으면 포함한다. 분류는 검토 목록의 명시 값이며 수정 시각이나 제목에서 추론하지 않는다. --tag를 생략하면 기존 인자·출력·generation 계약을 유지한다. 빈 값/부분명/앞뒤 공백/중복옵션/알 수 없는 분류는 고정 오류로 거부한다.
+
+필터 사용 시 sourceFilter에 tag, projectSources(프로젝트의 목록 항목 수), selectedSources(분류까지 일치한 항목 수)를 추가한다. available은 그 선택 범위에서 이번 읽기 검사를 통과한 문서 수다. 분류 밖 파일은 열지 않으며 읽기 성공/제외/절 coverage에 포함하지 않는다. 일치 분류0이면 complete/0결과와 selectedSources0을 표시한다. 전체 프로젝트 문서가 없거나 검증됐다는 의미가 아니다. 질의는 분류 필터와 별도로 필수이며 기존 literal AND를 유지한다.
+
+분류 조건을 generation에 포함하고 매 실행 목록을 다시 읽고 마지막에 재확인한다. 파일 수정/삭제/이름 변경·분류 변경/목록 제거를 이전 결과로 대체하지 않는다. 선택 범위의 읽기 실패는 기존 partial/고정 사유를 유지한다. 목록 자체가 손상되거나 실행 중 바뀌면 필터 밖 항목이더라도 결과를 보류한다. 태그는 허용 범위를 좁히는 검색 조건이며 접근 권한/공개 승인·문서 정확성 인증이 아니다. 목록 추가·본문/발췌·API/UI/원격 공개는 추가하지 않는다.
+
+회귀 scripts/doc-search-tags.test.mjs는 프로젝트+분류 교집합, 필터 밖 미열기, 두 검색 범위, 0일치, 다중태그, 분류별 generation, 변경/삭제·재분류·목록 변경, 잘못된 인자와 CLI 종료값을 검사한다. 연구·제안 문서를 실제 운영/정확성 인증으로 다루지 않는다.

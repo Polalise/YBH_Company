@@ -523,3 +523,5 @@ U026 명시 역참조의 기존 카드로 초점 이동은 [선행 미리보기 
 U020 같은 호출 ID·복원 분류의 받은 요청/결과 개수는 [도구 요청 구성](docs/design/TOOL_REQUEST_SUMMARY.md)의 수신 구성 절 → src/session-call-evidence.ts·SessionCallEvidence.tsx → tests/session-call-groups.test.ts를 따른다. 실제 짝·현재 실행·성공 판정은 하지 않는다.
 
 U020 받은 호출 ID 정확히 찾기는 같은 수신 구성 절과 sessionCallOverview의 query 인자를 따른다. 현재 받은 전체 묶음에서 정확 ID로 좁히며 개별 근거·추가 조회·실행을 바꾸지 않는다.
+
+U019 고정 허용 문서의 수동 분류 필터는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md)의 분류 절 → scripts/doc-search.mjs --tag → scripts/doc-search-tags.test.mjs를 따른다. 같은 프로젝트·분류 교집합만 읽으며 공개 권한은 확장하지 않는다.
