@@ -1,3 +1,4 @@
+import {latestSessionWork} from '../latest-session-work.ts';
 import {sessionProviderListLabel} from '../session-provider-filter.ts';
 import type {Observation,Session} from '../../shared/contracts.ts';
 import {activityLabels} from '../../shared/contracts.ts';
@@ -46,11 +47,7 @@ export function eventLocation(event:Observation,s:Session){
  const room=roomId({...s,activity:event.activity,stage:event.detail?.stage?{stage:event.detail.stage,source:'command',occurredAt:event.occurredAt}:undefined});
  return room==='neutral'?'위치 미확인':roomName(room);
 }
-export function latestWork(events:Observation[]){
- const result=new Map<string,Observation>();
- for(const event of events){const old=result.get(event.sessionId);if(event.detail&&(!old||Date.parse(event.occurredAt)>=Date.parse(old.occurredAt)))result.set(event.sessionId,event);}
- return result;
-}
+export const latestWork=(events:readonly Observation[],sessions:readonly Session[])=>latestSessionWork(events,sessions);
 export function workLabel(s:Session,event?:Observation){return s.provider==='work'?'대화 목록 메타데이터':event?.detail?.label||s.summary||activityLabels[s.activity];}
 export function sceneCast(sessions:Session[],selected:string|null,observing:boolean,now=Date.now()){
  const eligible=sessions.filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));

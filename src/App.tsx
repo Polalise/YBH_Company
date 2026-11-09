@@ -1,3 +1,4 @@
+import {latestSessionWork} from './latest-session-work.ts';
 import {sessionProviderMetadata} from './session-provider-metadata.ts';
 import {SessionCallEvidence} from './SessionCallEvidence.tsx';
 import './command-palette.css';
@@ -115,8 +116,7 @@ export function App(){
   const attentionPinned=!!attentionFocus&&attentionFocus.sessionId===selected;
   const actor=attentionPinned&&!canOpenAttention(attentionFocus,allSessions)?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]);
   const listedSessions=filterSessionProviders(sessions,listProvider);
-  const workBySession=new Map<string,Observation>();
-  for(const event of data?.events||[]){const previous=workBySession.get(event.sessionId);if(event.detail&&(!previous||event.occurredAt>=previous.occurredAt))workBySession.set(event.sessionId,event);}
+  const workBySession=latestSessionWork(data?.events||[],data?.sessions||[]);
   const work=actor?workBySession.get(actor.id):undefined;
   const observing=connection==='connected'&&data?.observer.status==='watching';
   const visible=sceneSessions(sessions,actor?.id||null,view);

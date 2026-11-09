@@ -636,3 +636,12 @@ src/session-provider-metadata.ts·session-provider-filter.ts → App.tsx·mobile
 건강도·명시 입력 doctor·공통 PC/모바일 패널은 codex/claude 세션 행만 로컬 세션 수에 포함한다. Work 목록은 별도 기존 진단을 유지한다. 그 외 객체 행은 unclassifiedSessions로 개수만 내보내며 원시 공급자·ID·본문은 복사하지 않는다. 미확인 행만 있을 때는 로컬 상태 unknown이며 metadata-only나 정상 수신으로 추정하지 않는다. 시작·오류 상태와 기존 소유자·프로젝트·수신 순서 판별은 유지한다. 행 수는 유일한 소유자나 활성 프로세스 수가 아니다.
 
 shared/observer-health.mjs·observer-health.d.mts → src/ObserverHealthPanel.tsx·scripts/observer-doctor.mjs → tests/observer-health-provider.test.ts를 따른다. 기존 schema v1의 추가 개수 필드이며 받은 보고서도 다시 계산한다. 합성 입력 검증이며 실제 수집기·운영 DB·설정은 사용하지 않는다.
+
+
+## U015 최근 작업 대상의 정확한 범위
+
+PC·모바일의 최근 대상 요약은 latest-session-work.ts를 함께 쓴다. 현재 목록의 유일한 세션 ID, 정확한 codex/claude 공급자·프로젝트·도구 사건 출처만 후보로 삼는다. Work·미확인·중복 소유자와 다른 프로젝트/출처/진행 종류는 대상 요약을 만들지 않는다. 실제 달력과 명시 시간대로 검증한 사건 시각을 UTC로 비교하며 같은 시각은 받은 배열의 마지막 후보를 고른다. 실제 현재 작업·성공·최종 전체 이력·파일 동일성을 뜻하지 않는다.
+
+후보의 시각·key·표시 detail이 손상되거나 key가 중복되면 해당 세션의 최근 대상은 보류하며 오래된 정상 후보로 대신 최신을 주장하지 않는다. label 최대512자, 대상 최대3개·이름100자, 명시 stage/limited 형식과 HTTP(S) 링크의 자격정보·query/hash 부재를 확인한다. 입력10000사건/5000세션 초과는 미확인으로 둔다. 받은 원본은 변경하지 않고 반환한 정상 사건 참조를 유지한다. 이 단위는 대상 요약의 범위이며 기존 타임라인·일반 검색·History·수집/저장 계약 전체를 재정의하지 않는다.
+
+src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/latest-session-work.test.ts 순서로 확인한다. 합성 회귀와 PC·모바일 제한 브라우저 표본이며 운영 입력·실기기·전체 U015 수용은 별도다.

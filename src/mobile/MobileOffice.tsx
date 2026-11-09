@@ -64,7 +64,7 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
  const filtersExpanded=!landscape||filtersOpen;
  const now=useObservationClock(),detailRef=useRef<HTMLElement>(null);
  const attentionPinned=!!attentionFocus&&attentionFocus.sessionId===selected;
- const selectedSession=attentionPinned&&!canOpenAttention(attentionFocus,data?.sessions||[])?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]),work=latestWork(data?.events||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
+ const selectedSession=attentionPinned&&!canOpenAttention(attentionFocus,data?.sessions||[])?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]),work=latestWork(data?.events||[],data?.sessions||[]),projects=data?.projects||[],project=projects.find(p=>p.id===floor);
  const active=sessions.filter(s=>mobileState(s,observing,now).active).length,failed=sessions.filter(s=>mobileState(s,observing,now).kind==='failed').length;
  const waiting=waitingSessions(sessions,selectedSession?.id||null,now);
  const visibleIds=new Set(sessions.map(s=>s.id));
