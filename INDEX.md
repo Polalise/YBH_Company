@@ -519,3 +519,5 @@ U026 확인된 직접 선행의 기존 카드로 명시 초점 이동은 [선행
 U026 같은 프로젝트에서 이 카드를 선행으로 적은 다른 수동 카드 표시는 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/task-dependent-references.ts·TaskDependentReferences.tsx → TaskDependencyPreview.tsx → tests/task-dependent-references.test.ts를 따른다. 간접 관계·전체 그래프/실행 gate를 추정하지 않는다.
 
 U026 명시 역참조의 기존 카드로 초점 이동은 [선행 미리보기 계약](docs/design/TASK_DEPENDENCIES.md)의 후속 절 → src/dependent-card-focus.ts → TaskDependentReferences.tsx·TaskBoard.tsx → tests/dependent-card-focus.test.ts를 따른다. 직접 기입을 읽는 이동이며 전체 그래프/실행 gate는 아니다.
+
+U020 같은 호출 ID·복원 분류의 받은 요청/결과 개수는 [도구 요청 구성](docs/design/TOOL_REQUEST_SUMMARY.md)의 수신 구성 절 → src/session-call-evidence.ts·SessionCallEvidence.tsx → tests/session-call-groups.test.ts를 따른다. 실제 짝·현재 실행·성공 판정은 하지 않는다.
