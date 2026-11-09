@@ -225,3 +225,12 @@ Markdown 추가 검증 당시 독립 Chrome의 실제 F다운로드는 .md뿐 �
 각 표면의 찾기 표시 상태이며 선택/인계/고정 검토·일반 목록 표시·조회조건을 바꾸지 않는다. 정확 입력이 바뀌거나 새 받은 목록으로 교체되면 입력은 유지하되 처음10건부터 표시한다. 이전 목록으로 돌아와도 옛 펼침을 자동 복원하지 않는다. 보류 중 결과는 기존처럼 감추며 새 조회/페이지 요청·원문 읽기·API/DB/DTO·저장/실행은 없다. native 버튼은 aria-disabled로 경계에서도 DOM/초점을 유지한다.
 
 최소 읽기: history-call-lookup.ts의10~500 step 경계 → HistoryCallLookup → tests/history-call-lookup.test.ts. 기본10건 계약과 원래 검증을 유지하며 실제 기기/IME/NVDA·전체 U020/U021 수용은 별도다.
+
+
+## U020/U021 호출 ID 찾기 결과의 근거 추가 선택
+
+정확 ID 찾기 결과의 각 명시 버튼으로 그 표시 기록1건만 기존 선택에 추가한다. 일반 목록의 현재10건 밖 결과도 원래 seq:key로 선택하며 화면 밖 선택·선택 순서·일반 표시조건/펼침·찾기 입력/펼침은 유지한다. 기존 selectVisible(page,[id]) 경로의 받은page 동일성·현재workspace/조건·최신선택/초안 refs 및100건 상한을 그대로 재사용한다.
+
+이미 선택한 기록은 다시 추가하지 않고 확인/초안 초기화를 만들지 않는다. 편집 초안 확인 취소는 선택/메모/고정 검토를 보존하며 수락은 해당1건 추가와 화면 초안/검토 사본만 초기화한다. 받은 목록/선택 정체성 미확인·조회/오류·조건/범위 보류·100건 상한은 선택을 보류한다. 버튼은 aria-disabled로 DOM/초점을 유지하고 원래 조회 위치 및 이미 선택됨을 설명한다. 호출 ID 같은 다른 기록을 자동 선택/결합하거나 도구 승인·실행으로 바꾸지 않는다.
+
+찾기 입력/Enter/펼침/접기는 계속 선택·검토·인계 초안을 변경하지 않는다. 추가 선택만 명시 동작이며 새 조회/API/DB/DTO·원문 읽기·복사/전송/실행은 없다. 최소 읽기: HistoryCallLookup·HistoryRecordList → use-history-handoff.selectVisible·history-visible-selection → tests/history-visible-selection.test.ts 및 기존 History 회귀. 실제 기기/IME/NVDA·전체 U020/U021 수용은 별도다.
