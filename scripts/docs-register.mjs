@@ -79,7 +79,7 @@ const features = {
   ATTENTION: '명시 소유 입력·권한 Hook·실패·재전달 억제·보관 표시/현재 공급자 이동 검증·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR의 검사·리뷰·머지 관측',
   HISTORY_HANDOFF: '과거 활동 조회·인계·목록/호출 ID 찾기·workspace 범위·화면 비우기', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
-  USAGE_EVIDENCE: '로컬 사용량·한도 근거와 미확인 범위', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
+  USAGE_EVIDENCE: '로컬 사용량·한도 근거·공급자/출처/미확인 범위', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',
 };
 for (const [name, role] of Object.entries(features)) define(`design/${name}.md`, current, role, runtime);

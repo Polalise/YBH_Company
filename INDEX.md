@@ -546,3 +546,6 @@ U026 명시 수동 사전점검 사본은 [선행 계약](docs/design/TASK_DEPEN
 
 
 U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → history-call-lookup.ts·HistoryCallLookup·HistoryRecordList → tests/history-call-lookup.test.ts를 따른다. 최대500건에서 원래 위치 앞10개만 보여 주며 세션간 대응/결합·추가조회는 하지 않는다.
+
+
+U001/U024 사용량 공급자/원수집 출처 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 후속 절 → UsageDetails·usage-state·sessionProvider → tests/usage-provider-boundary.test.ts를 따른다. 미확인/미지원 공급자와 출처를 Codex 표본으로 표시하지 않고 정확한 지원 오류 코드만 사용한다.
