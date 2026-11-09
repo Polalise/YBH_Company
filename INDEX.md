@@ -543,3 +543,6 @@ U026 첫 미확인 선행 경로 설명은 [선행 계약](docs/design/TASK_DEPE
 
 
 U026 명시 수동 사전점검 사본은 [선행 계약](docs/design/TASK_DEPENDENCIES.md)의 해당 절 → task-preflight.ts·TaskPreflight.tsx·TaskBoard.tsx → tests/task-preflight.test.ts를 따른다. 바뀐 보드/카드/연결/보기/자료 범위는 사본을 보류하며 원복해도 자동 재사용하지 않는다.
+
+
+U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → history-call-lookup.ts·HistoryCallLookup·HistoryRecordList → tests/history-call-lookup.test.ts를 따른다. 최대500건에서 원래 위치 앞10개만 보여 주며 세션간 대응/결합·추가조회는 하지 않는다.

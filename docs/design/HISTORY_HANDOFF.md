@@ -183,3 +183,10 @@ App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전�
 서버 저장 기록·원문 파일·이미 복사한 텍스트/내보낸 파일·주의 원장·프로젝트/세션·보드·실제 작업은 삭제하거나 변경하지 않는다. 서버 SQL의 취소나 물리 메모리 소거/즉시 GC·장기 보관 정책 수용을 인증하지 않는다. 대기 중 비우기는 클라이언트 응답 대기를 끝내는 것이며 서버 처리 중단 여부는 미확인이다. 새 API/DB/서버 삭제·자동 조회/저장·실행·알림은 없다.
 
 최소 읽기: history-workspace-scope.ts·use-history-handoff.ts의 clearMemory → HistoryHandoff.tsx → tests/history-clear-memory.test.ts 및 기존 History/범위/검토/표시 회귀. 합성 브라우저에서 확인 취소/수락·늦은 응답/오류·새 조회 busy·clipboard 완료·초점/초안/입력·서버 불변 범위를 확인하며 실제 네트워크/clipboard 권한/기기/IME/NVDA·전체 U023/삭제정책은 별도다.
+## U020 불러온 호출 ID 정확 일치 찾기
+
+일반 목록 검색과 별도로 이미 받은 최대500건의 호출 ID 문자열을 대소문자/공백 보정 없이 정확히 찾는다. 기존 historyCallIdentity 표시 형식을 재사용하며 빈 입력은 비동작, 민감 값 형태·잘못된 형식은 원문을 되출력하지 않고 찾기를 보류한다. tool.started/tool.completed/permission.requested만 집계하고 같은 문자열의 세션/프로젝트를 합치거나 호출·결과를 결합하지 않는다. 입력·Enter는 조회·선택·검토 위치·인계 초안·일반 목록 표시 조건을 바꾸지 않는다.
+
+받은 전체 목록에서 일치한 원래 위치 앞10개와 요청/결과/권한 기록 건수·생략 수를 보여 준다. 원래 위치/프로젝트ID/세션ID/발생UTC/복원 표식만 추가 표시하며 원문·명령·도구 인자·파일/URL·본문은 추가하지 않는다. ID 미제공·표시형식 미확인 기록 수를 별도로 표시하므로 일치0도 전체 이력이나 누락 호출의 부재가 아니다. 손상/중복 목록·출처 또는 일치 메타데이터 미확인은 결과를 보류한다. 조회 사용 보류 상태는 입력을 잠그고 결과를 표시하지 않으며 History 화면 자료 비우기로 이 찾기 입력/결과도 함께 제거된다.
+
+최소 읽기: history-call-lookup.ts·공유 history-call-identity.ts → HistoryCallLookup.tsx·HistoryRecordList.tsx → tests/history-call-lookup.test.ts. 원래 순서/상한/500번째·세션간 ID 비결합·민감/미확인·불변/수동 표시 및 합성 PC/모바일 입력·Enter·SSE·초안/검토/선택 보존을 확인한다. 새 API/DB/수집·전체 U020 원본결과 결합/턴 정합성·실기기/IME/NVDA·장시간은 별도다.
