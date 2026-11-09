@@ -258,3 +258,6 @@ U024 같은 표본의 입력+출력/보고합계 숫자 대조는 [사용량 계
 
 
 U021/U023 선택 근거 모두 해제는 [History 계약](design/HISTORY_HANDOFF.md)의 후속 절 → use-history-handoff.clearSelection·HistoryHandoff → tests/history-clear-selection.test.ts를 따른다. 편집 초안 확인 취소는 보존하고 수락 시 선택/초안/검토만 정리하며 조회·표시 조건과 다른 작업은 유지한다.
+
+
+U021 Markdown 인계 내보내기는 [History 계약](design/HISTORY_HANDOFF.md)의 후속 절 → shared/history-markdown·use-history-handoff.download·HistoryHandoff → tests/handoff-markdown.test.ts를 따른다. 동일 TXT본문을 안전한 가변 코드블록으로 보존하고 wrapper포함1MiB/현재범위 가드를 적용하며 자동 열기/공유는 하지 않는다.
