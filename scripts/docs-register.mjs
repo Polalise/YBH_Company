@@ -11,7 +11,7 @@ function define(file, tags, role, boundary) {
 }
 define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 제한 기록 모델·브랜치와 받은 활동 근거 종류별 표시', '현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료');
 
-define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026/U017 선행 경로·검토 표기/연결 펼침·실행 전 수동 점검', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
+define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026/U017 선행 경로·검토 표기 카드/연결 펼침·실행 전 수동 점검', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 고정 allowlist의 로컬 제목·분류/명시적 ATX 절 제목 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');
 define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021/U022 고정 사본 결과·출처/복원 구성·실패·세션 ID 묶음 수동 검토', '실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료');
 define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U015 작업 초안·카드 탐색 범위·U017 동작·프로젝트/현재 목록 찾기·초점 이동', '자동 실행/저장·내구 캐시·전역 팔레트 아님. 실제 IME·NVDA·기기·전체 U015/U017 미완료');
