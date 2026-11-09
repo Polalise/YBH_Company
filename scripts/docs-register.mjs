@@ -76,7 +76,7 @@ define('에이전트세션_가상사무실_웹조사_통합로드맵.md', resear
 define('참조저장소_자료_출처목록.md', '연구·관리 안내', '외부 저장소·게시물·공식 문서·시각 자료의 출처 진입점', '자료 검토와 실제 코드·이미지 도입을 구분');
 
 const features = {
-  ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR의 검사·리뷰·머지 관측',
+  ATTENTION: '명시 소유 범위의 입력·권한 Hook·실패와 재전달 억제·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR의 검사·리뷰·머지 관측',
   HISTORY_HANDOFF: '과거 활동 조회·인계·받은 목록 검색·관측 workspace 메모리 범위', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
   USAGE_EVIDENCE: '로컬 사용량·한도 근거와 미확인 범위', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',

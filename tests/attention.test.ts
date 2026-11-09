@@ -28,7 +28,7 @@ test('reconnect baseline and lower-sequence database reset are quiet; subsequent
 });
 test('old, historical, future and invalid times remain quiet',()=>{
   const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
-  const events=[event(1,{occurredAt:new Date(now-180000).toISOString()}),event(2,{evidence:{source:'claude',file:'fixture',lineOffset:0,historical:true}}),event(3,{observedAt:'bad'}),event(4,{occurredAt:new Date(now+60000).toISOString()})];
+  const events=[event(1,{occurredAt:new Date(now-180000).toISOString()}),event(2,{evidence:{source:'rollout',file:'fixture',lineOffset:0,historical:true}}),event(3,{observedAt:'bad'}),event(4,{occurredAt:new Date(now+60000).toISOString()})];
   assert.equal(ledger.snapshot(snapshot(events),true,now).length,0);assert.equal(ledger.saved.incidents.length,4);
 });
 test('manual reporting stage, returned turns, silence and Work metadata cannot invent input or failure',()=>{
@@ -47,7 +47,8 @@ test('an old stored request enriched with a failed result is listed quietly at t
 test('two projects and providers keep independent evidence even when event keys match',()=>{
   const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
   const a=event(1),b=event(2,{sessionId:'other',projectId:'two',key:a.key,evidence:{source:'claude',file:'claude.jsonl',lineOffset:4,historical:false}});
-  const alerts=ledger.snapshot(snapshot([a,b]),true,now);assert.equal(alerts.length,2);assert.notEqual(alerts[0].id,alerts[1].id);assert.equal(alerts[1].projectId,'two');assert.equal(alerts[1].evidence?.source,'claude');
+  const input=snapshot([a,b]);input.projects.push({...input.projects[0],id:'two',name:'둘째 프로젝트'});input.sessions.push({...input.sessions[0],id:'other',projectId:'two',provider:'claude'});
+  const alerts=ledger.snapshot(input,true,now);assert.equal(alerts.length,2);assert.notEqual(alerts[0].id,alerts[1].id);assert.equal(alerts[1].projectId,'two');assert.equal(alerts[1].evidence?.source,'claude');
 });
 test('initial connection errors do not become recovery events; established disconnection/recovery occurs once',()=>{
   const ledger=new AttentionLedger();assert.equal(ledger.connection(false,now).length,0);assert.equal(ledger.connection(true,now).length,0);

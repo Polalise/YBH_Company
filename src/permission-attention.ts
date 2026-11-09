@@ -8,7 +8,7 @@ function names(projectId:string){return {projectName:'프로젝트 '+projectId,s
 export function permissionIncident(snapshot:Snapshot,event:Observation&{seq:number},session:Session|undefined,context:{live:boolean;previous:number|undefined;reset:boolean;now:number;freshMs:number}):AttentionIncident|undefined{
  const uuid=packet(event.key),at=clock(event.occurredAt),observed=clock(event.observedAt);
  if(event.kind!=='permission.requested'||event.evidence?.source!=='hook'||event.evidence.lineOffset!==0||!uuid||!at||!token(event.projectId)||!token(event.sessionId)||!Number.isSafeInteger(event.seq)||event.seq<=0||!Number.isSafeInteger(snapshot.lastSeq)||event.seq>snapshot.lastSeq)return;
- if(session?.provider!=='claude'||session.projectId!==event.projectId||!snapshot.projects.some(p=>p.id===event.projectId&&p.enabled===true))return;
+ if(session?.provider!=='claude'||session.projectId!==event.projectId||!snapshot.projects.some(p=>p?.id===event.projectId&&p.enabled===true))return;
  const fresh=!!observed&&[at,observed].every(value=>{const age=context.now-Date.parse(value);return age>=-5000&&age<=context.freshMs;});
  const identity=token(event.toolId)?'call:'+event.toolId:'packet:'+uuid;
  return {id:`permission:${event.projectId}:${event.sessionId}:${identity}`,kind:'permission',at,projectId:event.projectId,sessionId:event.sessionId,...names(event.projectId),past:!context.live||context.previous===undefined||context.reset||event.seq<=context.previous||event.evidence.historical!==false||!fresh,acknowledged:false,evidence:{key:'hook:'+uuid,seq:event.seq,source:'hook',file:uuid+'.json',lineOffset:0,summary:PERMISSION_SUMMARY}};

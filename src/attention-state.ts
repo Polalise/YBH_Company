@@ -1,3 +1,4 @@
+import {toolAttentionIncident,legacyToolAttentionId} from './tool-attention.ts';
 import {permissionIncident,restorePermissionIncident} from './permission-attention.ts';
 import type {Observation,Snapshot} from '../shared/contracts.ts';
 
@@ -29,6 +30,7 @@ export function parseAttention(raw:string|null):AttentionSaved{
   return empty;
 }
 function eventKind(e:Observation):AttentionKind|undefined{
+  if(!e||typeof e!=='object')return;
   if(e.kind==='permission.requested'&&e.evidence?.source==='hook')return 'permission';
   if(e.kind==='tool.completed'&&e.outcome==='failed')return 'failure';
   // Only an observed request counts: a manual stage assignment or session summary does not.
@@ -42,28 +44,31 @@ export class AttentionLedger{
   constructor(saved=parseAttention(null)){this.saved=saved;this.seen=new Set([...saved.seen,...saved.incidents.map(i=>i.id)]);}
   private add(incident:AttentionIncident){
     if(this.seen.has(incident.id))return false;
-    this.seen.add(incident.id);this.saved.incidents=[...this.saved.incidents,incident].slice(-ATTENTION_LIMIT);
-    this.saved.seen=[...this.seen].slice(-SEEN_LIMIT);this.seen=new Set(this.saved.seen);return true;
+    const legacy=legacyToolAttentionId(incident),legacySeen=legacy!==undefined&&this.seen.has(legacy);
+    this.seen.add(incident.id);if(!legacySeen)this.saved.incidents=[...this.saved.incidents,incident].slice(-ATTENTION_LIMIT);
+    this.saved.seen=[...this.seen].slice(-SEEN_LIMIT);this.seen=new Set(this.saved.seen);return !legacySeen;
   }
   snapshot(snapshot:Snapshot,live:boolean,now=Date.now()):AttentionIncident[]{
-    const alerts:AttentionIncident[]=[],previous=this.frontier;
+    const alerts:AttentionIncident[]=[];
+    if(!snapshot||!Array.isArray(snapshot.sessions)||!Array.isArray(snapshot.projects)||!Array.isArray(snapshot.events)||snapshot.sessions.length>5000||snapshot.projects.length>5000||snapshot.events.length>10000||!Number.isSafeInteger(snapshot.lastSeq)||snapshot.lastSeq<0)return alerts;
+    const previous=this.frontier;
     const reset=previous!==undefined&&snapshot.lastSeq<previous;
-    const sessions=new Map(snapshot.sessions.map(s=>[s.id,s]));
+    const sessions=new Map<string,Snapshot['sessions'][number]>(),ambiguous=new Set<string>();
+    for(const session of snapshot.sessions){if(!session||typeof session.id!=='string')continue;if(sessions.has(session.id))ambiguous.add(session.id);else sessions.set(session.id,session);}
+    for(const id of ambiguous)sessions.delete(id);
+    const toolIncidents=new Map<string,AttentionIncident>();
     const permissions=new Map<string,AttentionIncident>();
     for(const e of snapshot.events){const kind=eventKind(e);if(!kind)continue;
       if(kind==='permission'){
+        if(snapshot.projects.filter(p=>p?.id===e.projectId).length!==1)continue;
         const next=permissionIncident(snapshot,e,sessions.get(e.sessionId),{live,previous,reset,now,freshMs:FRESH_MS});
         if(next){const previousCopy=permissions.get(next.id);if(previousCopy){const earliest=previousCopy.at<=next.at?previousCopy:next;permissions.set(next.id,{...earliest,past:previousCopy.past||next.past});}else permissions.set(next.id,next);}
         continue;
       }
-      const session=sessions.get(e.sessionId);if(session?.provider==='work')continue;
-      const fresh=[e.occurredAt,e.observedAt].every(at=>{const age=now-Date.parse(at);return Number.isFinite(age)&&age>=-5000&&age<=FRESH_MS;});
-      const incident:AttentionIncident={id:`${kind}:${e.sessionId}:${e.key}`,kind,at:e.occurredAt,projectId:e.projectId,
-        projectName:snapshot.projects.find(p=>p.id===e.projectId)?.name.slice(0,500)||e.projectId.slice(0,500),sessionId:e.sessionId,
-        sessionName:(session?.title||e.sessionId).slice(0,500),past:!live||previous===undefined||reset||e.seq<=previous||e.evidence.historical||!fresh,acknowledged:false,
-        evidence:{key:e.key,seq:e.seq,source:e.evidence.source,file:e.evidence.file,lineOffset:e.evidence.lineOffset,summary:e.summary}};
-      if(this.add(incident)&&!incident.past)alerts.push(incident);
+      const next=toolAttentionIncident(snapshot,e,sessions.get(e.sessionId),{live,previous,reset,now,freshMs:FRESH_MS});
+      if(next){const old=toolIncidents.get(next.id);if(old){const earliest=old.at<next.at||old.at===next.at&&old.evidence!.seq<=next.evidence!.seq?old:next;toolIncidents.set(next.id,{...earliest,past:old.past||next.past});}else toolIncidents.set(next.id,next);}
     }
+    for(const incident of toolIncidents.values())if(this.add(incident)&&!incident.past)alerts.push(incident);
     // A replay copy of the same call keeps the entire batch quiet, independently of event order.
     for(const incident of permissions.values())if(this.add(incident)&&!incident.past)alerts.push(incident);
     this.frontier=snapshot.lastSeq;

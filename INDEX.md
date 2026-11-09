@@ -507,3 +507,5 @@ U015 최근 작업 대상 범위·시각 선택은 [출시 검증 계약](docs/d
 U015 일반 표시 타임라인·대상 label 검색의 현재 소유 범위는 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/session-event-scope.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. snapshot과 History는 재작성하지 않는다.
 
 U015 PC·모바일의 사건 시각순 최대35개 표시 창은 src/session-event-window.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-window.test.ts와 [출시 검증 계약](docs/design/PRIORITY_RELEASE.md)의 후속 절을 따른다.
+
+U003/U016 일반 입력·실패 사건의 명시 소유/프로젝트/출처·순번과 재전달 억제는 [주의 사건 계약](docs/design/ATTENTION.md)의 후속 절 → src/tool-attention.ts·attention-state.ts → tests/tool-attention-scope.test.ts를 따른다.
