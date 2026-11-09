@@ -1,3 +1,4 @@
+import {historyCallIdentity,isHistoryCallKind} from './history-call-identity.ts';
 import type {Activity,Observation,Outcome,WorkTarget} from './contracts.ts';
 export const HISTORY_DAYS=30,HISTORY_PAGE_SIZE=50,HISTORY_SCAN_LIMIT=5000,HISTORY_PAGE_LIMIT=10,HANDOFF_SELECTION_LIMIT=100;
 export type LegacyHistoryKind='session.observed'|'turn.started'|'turn.returned'|'turn.interrupted'|'tool.started'|'tool.completed';
@@ -47,6 +48,6 @@ export function makeHandoff(page:HistoryPage,records:HistoryEvidence[],selected:
 }
 export function handoffText(bundle:HandoffBundle){
   const f=bundle.filters,lines=['작업 인계 묶음','형식 버전: '+bundle.version,`생성 시각: ${bundle.generatedAt}`,`조회 프로젝트: ${f.projectId} · 세션: ${f.sessionId||'전체'}`,`적용 기간(UTC): ${f.from} ~ ${f.to}`,`실패만: ${f.failuresOnly?'예':'아니오'} · 조회 기준 순번: ${bundle.anchor}`,`불러온 ${bundle.loadedCount}건 중 선택 ${bundle.selectedCount}건`,'','사용자 작성 · 관측 사실과 별도',`작업 목적: ${bundle.manual.purpose||'미작성'}`,`수동 메모: ${bundle.manual.notes||'미작성'}`,`미확인 사항: ${bundle.manual.unknowns||'미작성'}`,`다음 확인 항목: ${bundle.manual.nextSteps||'미작성'}`,'','선택한 관측 근거'];
-  for(const e of bundle.evidence){lines.push('',`[${e.seq}:${e.key}] ${historyResult(e)}`,`프로젝트: ${e.projectName} (${e.projectId}) · 세션: ${e.sessionName} (${e.sessionId})`,`발생: ${e.occurredAt} · 수신: ${e.observedAt}`,`유형: ${e.kind} · 활동: ${e.activity}${e.tool?` · 도구: ${e.tool}`:''}`,`출처: ${e.source.kind} · ${e.source.file} · byte ${e.source.byteOffset} · ${e.source.historical?'복원 기록':'수신 기록'}`);for(const target of e.targets)lines.push(`작업 대상: ${target.kind} · ${target.name}${target.url?` · ${target.url}`:''}`);}
+  for(const e of bundle.evidence){lines.push('',`[${e.seq}:${e.key}] ${historyResult(e)}`,`프로젝트: ${e.projectName} (${e.projectId}) · 세션: ${e.sessionName} (${e.sessionId})`,`발생: ${e.occurredAt} · 수신: ${e.observedAt}`,`유형: ${e.kind} · 활동: ${e.activity}${e.tool?` · 도구: ${e.tool}`:''}`,`출처: ${e.source.kind} · ${e.source.file} · byte ${e.source.byteOffset} · ${e.source.historical?'복원 기록':'수신 기록'}`);if(isHistoryCallKind(e.kind))lines.push(historyCallIdentity(e.toolId)!==null?`도구 호출 ID: ${e.toolId} · 호출 식별자이며 승인·성공 여부와 별도`:e.toolId===undefined?'도구 호출 ID: 미제공 · 호출 대응 미확인':'도구 호출 ID: 미확인 · 표시 형식을 확인하지 못해 원문 제외');if(e.partialSession===true)lines.push('세션 이력: 일부 수집 · 이 근거 밖의 기록은 미확인');for(const target of e.targets)lines.push(`작업 대상: ${target.kind} · ${target.name}${target.url?` · ${target.url}`:''}`);}
   lines.push('','범위와 한계',...bundle.limitations.map(v=>`- ${v}`));return lines.join('\n');
 }

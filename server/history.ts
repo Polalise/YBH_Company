@@ -42,10 +42,11 @@ export class HistoryReader{
       state={filters:{projectId,sessionId,from:effectiveFrom,to:effectiveTo,failuresOnly:params.get('failuresOnly')==='true'},anchor:this.store.seq,at:effectiveTo,seq:Number.MAX_SAFE_INTEGER,expires:now+TTL,scope,clamped:effectiveFrom!==from||effectiveTo!==to};
     }
     const f=state.filters;
-    // Single-project reads seek within that project before the bounded candidate window.
-    // All-project reads keep the global time index and the same authorization checks below.
-    const scoped=f.projectId!=='all',index=scoped?'events_history_project_time':'events_history_time';
-    const raw=this.store.db.prepare(`SELECT seq,session_id,data FROM events INDEXED BY ${index} WHERE ${scoped?"json_extract(data,'$.projectId')=? AND ":''}json_extract(data,'$.occurredAt')>=? AND json_extract(data,'$.occurredAt')<=? AND (json_extract(data,'$.occurredAt'),seq)<(?,?) AND seq<=? ORDER BY json_extract(data,'$.occurredAt') DESC,seq DESC LIMIT ?`).all(...(scoped?[f.projectId]:[]),f.from,f.to,state.at,state.seq,state.anchor,HISTORY_SCAN_LIMIT+1) as {seq:number;session_id:string;data:string}[];
+    // Bound candidates by the explicit project/session before the scan limit. The
+    // stored column is only a seek key: JSON identity/authorization checks still apply below.
+    const scoped=f.projectId!=='all',sessionScoped=!!f.sessionId;
+    const index=sessionScoped?(scoped?'events_history_project_session_time':'events_history_session_time'):(scoped?'events_history_project_time':'events_history_time');
+    const raw=this.store.db.prepare(`SELECT seq,session_id,data FROM events INDEXED BY ${index} WHERE ${scoped?"json_extract(data,'$.projectId')=? AND ":''}${sessionScoped?'session_id=? AND ':''}json_extract(data,'$.occurredAt')>=? AND json_extract(data,'$.occurredAt')<=? AND (json_extract(data,'$.occurredAt'),seq)<(?,?) AND seq<=? ORDER BY json_extract(data,'$.occurredAt') DESC,seq DESC LIMIT ?`).all(...(scoped?[f.projectId]:[]),...(sessionScoped?[f.sessionId]:[]),f.from,f.to,state.at,state.seq,state.anchor,HISTORY_SCAN_LIMIT+1) as {seq:number;session_id:string;data:string}[];
     const scanned=raw.slice(0,HISTORY_SCAN_LIMIT),matches:{event:HistoryEvidence;at:string}[]=[];let skipped=0,processed=0;
     const sessionQuery=this.store.db.prepare('SELECT data FROM sessions WHERE id=?');
     for(const row of scanned){processed++;let e:any;try{e=JSON.parse(row.data);}catch{skipped++;continue;}

@@ -28,6 +28,9 @@ export class Store {
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_time ON events(json_extract(data,'$.occurredAt') DESC,seq DESC)");
     // A project filter must bound its own candidate window, not spend it on other projects.
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_project_time ON events(json_extract(data,'$.projectId'),json_extract(data,'$.occurredAt') DESC,seq DESC)");
+    // Exact-session queries need their own candidate window, including when project is 'all'.
+    this.db.exec("CREATE INDEX IF NOT EXISTS events_history_session_time ON events(session_id,json_extract(data,'$.occurredAt') DESC,seq DESC)");
+    this.db.exec("CREATE INDEX IF NOT EXISTS events_history_project_session_time ON events(json_extract(data,'$.projectId'),session_id,json_extract(data,'$.occurredAt') DESC,seq DESC)");
     if(fresh&&userVersion(this.db)<latest)this.db.exec(`PRAGMA user_version=${latest}`);}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
   // Remove rows on every start, including those a rolled-back build wrote after maintenance was marked complete.

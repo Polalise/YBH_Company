@@ -1,11 +1,22 @@
 import type {Session} from '../shared/contracts.ts';
-import type {ObservationSupport} from '../shared/observation-support.ts';
+import type {ObservationSupport,SessionObservation} from '../shared/observation-support.ts';
 
 const surfaces={'local-log':'로컬 기록','local-hook':'선택 Hooks','desktop-catalog':'대화 목록'};
 const signals={'session-list':'세션 목록','turn':'턴','tool':'도구','permission-request':'권한 요청','session-end':'세션 종료'};
 const bases={explicit:'명시적 사건 근거',inferred:'추정 근거',metadata:'목록 메타데이터',unknown:'근거 수준 미확인'};
 const statuses={supported:'지원',unsupported:'미지원',unknown:'미확인'};
 const time=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleString('ko-KR'):'미확인';
+const receiptLabels={catalog:'목록 메타데이터 수신',restored:'과거 복원만 확인',live:'새 신호 수신 근거 있음',unknown:'새 신호 수신 여부 미확인'};
+function receiptKind(row:SessionObservation):keyof typeof receiptLabels {
+  if(row.surface==='desktop-catalog')return 'catalog';
+  // Restored-only and any supplied live-clock value contradict each other.
+  if(row.restoredOnly===true)return row.lastLiveObservedAt===undefined?'restored':'unknown';
+  if(row.restoredOnly!==false)return 'unknown';
+  // A false restoration flag alone does not establish a live receipt.
+  const clock=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)?Date.parse(value):NaN;
+  const live=clock(row.lastLiveObservedAt),observed=clock(row.lastObservedAt);
+  return Number.isFinite(live)&&Number.isFinite(observed)&&live<=observed?'live':'unknown';
+}
 export function ObservationEvidence({session,support}:{session:Session;support?:ObservationSupport[]}){
   const rows=support?.filter(row=>row.provider===session.provider);
   return <details className="observation-evidence"><summary>입력 경로별 지원과 실제 관측</summary>
@@ -14,12 +25,13 @@ export function ObservationEvidence({session,support}:{session:Session;support?:
       {surfaces[row.surface]} · {signals[row.signal]}: {statuses[row.status]}
       {row.verifiedAt?<> · 계약 확인 {time(row.verifiedAt)}</>:<> · 버전별 검증 시각 미제공</>}
     </li>)}</ul>:<p>지원 메타데이터 미제공 · 미지원으로 판단하지 않습니다.</p>}
-    {session.observation?.length?<ul>{session.observation.map(row=><li key={row.surface+':'+row.signal}>
+    <p>수신 유형은 현재 보관된 근거 기준입니다. 새 신호 수신은 현재 실행 중이거나 연결이 정상임을 보장하지 않습니다. 목록 메타데이터는 실행 신호와 구분합니다.</p>
+    {session.observation?.length?<ul>{session.observation.map(row=>{const receipt=receiptKind(row);return <li key={row.surface+':'+row.signal}>
       {surfaces[row.surface]} · {signals[row.signal]} · {bases[row.basis]}
       {' · '}{row.coverage==='partial'?'최근 보관 근거 일부':'수집 범위 미확인'}
-      {row.restoredOnly?' · 과거 복원만 확인':''}
+      <div>수신 유형: {receiptLabels[receipt]}</div>
       <div>사건 시각 {time(row.lastOccurredAt)} · 수신 시각 {time(row.lastObservedAt)}</div>
-      <div>새 신호 수신 {time(row.lastLiveObservedAt)}</div>
-    </li>)}</ul>:<p>현재 보관 범위의 관측 메타데이터 없음 · 전체 이력 부재를 뜻하지 않습니다.</p>}
+      <div>새 신호 수신 {receipt==='live'?time(row.lastLiveObservedAt):'미확인'}</div>
+    </li>;})}</ul>:<p>현재 보관 범위의 관측 메타데이터 없음 · 전체 이력 부재를 뜻하지 않습니다.</p>}
   </details>;
 }

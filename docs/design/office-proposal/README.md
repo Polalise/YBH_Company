@@ -1,5 +1,7 @@
 # 실제 에셋 기반 사무실 구현 시안
 
+> 2026-11-09 현재 읽기 경계: 이 preview·floor-plan.json·PNG·해시·검증 결과는 2026-10-26 시안 묶음이다. 현재 원본 [room-designs.json](../../../src/office/room-designs.json)과 [공간 계약](../../CURRENT_CONTRACT.md)이 이 스냅샷보다 우선한다. 아래 재생성 명령은 당시 제작 절차이며 최신 데이터로 실행하면 이력 산출물을 바꿀 수 있다. 현행 검증은 별도 출력 경로에서 수행하고 기존 검토 산출물·해시는 보존한다.
+
 2026-10-26 · #61 / PR #63. [방별 v2 에셋과 배치](../room-studies-v2/README.md)를 하나의 층으로 연결한 **실행 가능한 사무실 시안**이다. 관측 화면의 운영 데이터와는 별도이며, 직원은 방마다 두 명씩 배치한 명시적인 합성 예시다.
 
 [시안 직접 열기 — 서버 없이 사용](preview.html) · [전체 층 원본 PNG](floor-overview.png) · [평면·가구·문·작업점·경로](floor-plan.json) · [검증 결과](verification.json) · [사용 에셋·출처 해시](assets.json)
