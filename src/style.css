@@ -71,3 +71,4 @@
 .task-board>.task-list>.task-row{scroll-margin-block:80px}.task-board>.task-list>.task-row:focus{outline:3px solid var(--accent,#28704b);outline-offset:2px}
 
 .office-camera button[aria-disabled=true]{opacity:.4;cursor:default}.office-camera button[aria-label='선택 세션 위치로 화면 이동']{min-height:44px}
+.error-boundary{margin:16px;padding:16px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);overflow-wrap:anywhere}.error-boundary h2{font-size:15px;margin:0 0 8px}.error-boundary p{margin:0 0 12px;color:var(--muted);line-height:1.6}.error-boundary-actions{display:flex;flex-wrap:wrap;gap:8px}.error-boundary-actions button{min-height:44px}
