@@ -243,3 +243,6 @@ U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절
 U023 화면 이력 자료 비우기는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-workspace-scope.ts·use-history-handoff.ts·HistoryHandoff.tsx → tests/history-clear-memory.test.ts를 따른다. 편집 초안은 확인 취소 시 보존하고 수락 시 화면 자료와 이전 응답 세대만 비우며 조회 입력 조건·서버 기록·이미 내보낸 자료는 유지한다.
 
 U026 첫 미확인 선행 경로 설명은 [선행 계약](design/TASK_DEPENDENCIES.md)의 해당 절 → taskDependencyTrace·TaskDependencyTrace·TaskDependencyPreview → tests/task-dependency-trace.test.ts를 따른다. 같은 프로젝트의 확인된 수동 카드만 앞8개 표시하며 새 조회·편집·실행은 없다.
+
+
+U026 명시 수동 사전점검 사본은 [선행 계약](design/TASK_DEPENDENCIES.md)의 해당 절 → task-preflight.ts·TaskPreflight.tsx·TaskBoard.tsx → tests/task-preflight.test.ts를 따른다. 바뀐 보드/카드/연결/보기/자료 범위는 사본을 보류하며 원복해도 자동 재사용하지 않는다.

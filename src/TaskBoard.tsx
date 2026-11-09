@@ -1,3 +1,4 @@
+import {TaskPreflight} from './TaskPreflight.tsx';
 import {TaskReviewIssueCards} from './TaskReviewIssueCards.tsx';
 import {TaskReviewLinksSummary} from './TaskReviewLinksSummary.tsx';
 import {sessionProviderListLabel} from './session-provider-filter.ts';
@@ -84,7 +85,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
       <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?'현재 목록에 없음 · 참석 미확인':'미배정 · 캐릭터 생성 없음'}</p>
       {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
-      <TaskDependencyPreview board={board} taskId={task.id} dependentIndex={dependentIndex} navigation={{scope:quickScope,busy,cards:quickCards,getCurrent:()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}}/>
+      <TaskPreflight board={board} taskId={task.id} scope={{workspace:linkScope.workspace||'',epoch:linkScope.epoch,projectId}} busy={busy}/><TaskDependencyPreview board={board} taskId={task.id} dependentIndex={dependentIndex} navigation={{scope:quickScope,busy,cards:quickCards,getCurrent:()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}}/>
       <TaskReviewLinksSummary board={board} taskId={task.id}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
