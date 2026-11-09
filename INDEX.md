@@ -549,3 +549,6 @@ U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](docs/design/HI
 
 
 U001/U024 사용량 공급자/원수집 출처 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 후속 절 → UsageDetails·usage-state·sessionProvider → tests/usage-provider-boundary.test.ts를 따른다. 미확인/미지원 공급자와 출처를 Codex 표본으로 표시하지 않고 정확한 지원 오류 코드만 사용한다.
+
+
+U024 같은 표본의 입력+출력/보고합계 숫자 대조는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 후속 절 → token-total-relation·TokenTotalRelation·UsageDetails → tests/token-total-relation.test.ts를 따른다. 캐시/추론을 다시 더하지 않고 누락/정수범위초과는 미확인으로 두며 원래 값을 보정하지 않는다.
