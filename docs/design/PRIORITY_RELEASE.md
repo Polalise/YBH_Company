@@ -654,3 +654,8 @@ src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → te
 유효한 key/양의 안전 순번·명시 달력 시각·본문 문자열·근거 위치·복원 boolean과 표시 detail 형식을 확인한다. 중복 key/순번 양쪽을 제외하고 손상 자료를 미확인으로 둔다. 최대10000사건/5000세션 경계이며 정상 사건의 참조와 받은 순서를 보존한다. 미래 시각·복원 기록을 현재 활동으로 승격하지 않는다. 기존 snapshot·수집·보관·주의 판정·History·인계 입력은 그대로 유지하며 화면/검색 부분집합만 적용한다. 근거 위치는 기존 명시 펼침 범위다.
 
 src/session-event-scope.ts·latest-session-work.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. PC/모바일 브라우저의 다른 프로젝트·출처 canary 제외와 손상 자료 비표시, 선택·초점·초안 불변을 합성 자료로 확인한다. 전체 이력·실제 공급자·물리 장치 수용은 별도다.
+
+
+## U015 공통 사건 시각순 표시 창
+
+PC·모바일의 일반 활동 근거는 같은 sessionEventWindow로 현재 범위의 유효한 사건 시각을 내림차순 정렬하고 최대35개를 표시한다. 같은 시각은 받은 seq 내림차순이다. 시간대 문자열의 문자순이나 PC만의 배열 역순을 시간순으로 오해하지 않는다. 정상 사건 참조를 보존하며 원본 배열·선택·카메라·초안·수집/History를 변경하지 않는다. 받은 부분집합의 정렬이며 전체 최신 이력·현재 활동·인과/요청 결과 연결을 인증하지 않는다. src/session-event-window.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-window.test.ts 순서로 확인한다.

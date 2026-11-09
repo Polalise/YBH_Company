@@ -83,7 +83,7 @@ const features = {
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',
 };
 for (const [name, role] of Object.entries(features)) define(`design/${name}.md`, current, role, runtime);
-define('design/PRIORITY_RELEASE.md', current, '출시·검증·공급자/기록 버전·진단·최근 대상/표시 사건 범위·작업 및 검토 생성·편집·삭제 보호 계약', '절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지');
+define('design/PRIORITY_RELEASE.md', current, '출시·검증·공급자/기록 버전·진단·최근 대상/표시 사건 범위·시각순 창·작업 및 검토 생성·편집·삭제 보호 계약', '절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지');
 define('design/README.md', '관리 안내·제안', '콘셉트 시안·프롬프트·출처 manifest의 통합 목록', visual);
 define('design/ASSETS.md', '제안·검증 이력', '첫 두 공간 정적 포즈·개별 가구 후보와 출처', '원본 후보·배포 이미지·런타임 적용을 구분');
 define('design/ASSET_LAB.md', history, '고정 예시를 쓰는 소규모 Canvas 검증실 결과', '관제 API·운영 데이터 연결 결과가 아님');
