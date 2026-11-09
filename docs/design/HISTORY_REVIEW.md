@@ -59,3 +59,11 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 두 선택은 비교 표시만 바꾸며 선택 체크·검토 위치·사본·인계 초안·현재 세션·보드·History 조회를 변경하지 않는다. 같은 사본의 SSE에는 선택/DOM 초점을 유지하고 새 고정 사본 객체에서는 두 칸을 다시 비운다. 기존 검토 허용 상태가 아니면 선택 제어를 비활성화하고 이벤트도 거부한다. 조회/필터/선택 변경·종료 시 기존 사본 제거·토큰 무효화를 유지하며 자동 재개하지 않는다. 새 조회/저장/알림/실행/전역 키/자동 초점/반복 aria-live는 없다.
 
 최소 읽기: history-review-summary.ts의 후보/명시쌍 판별 → ReviewSessionSummary.tsx·HistoryReviewPanel.tsx → tests/history-review-session-choice.test.ts 및 기존 검토/요약/두세션/위치/실패/범위 회귀. 실제 동일 머신·세션 정체성·공정한 성능 비교·전체 U022/U013/U020/U021·실기기/IME/NVDA·장시간 수용은 별도다.
+
+## U021 현재 세션 ID 묶음 안의 근거 이동
+
+고정 검토 사본의 현재 위치와 같은 프로젝트·세션 ID 문자열인 근거만 기존 조회 순서에서 이전/다음으로 찾는다. 현재 위치는 제외하고 끝에서 순환하지 않는다. 묶음 전체 건수와 묶음 안 현재 순서를 표시하며 화면 세션·선택 근거·인계 초안·비교할 두 ID·필터를 바꾸지 않는다. 새 조회나 원본 탐색은 없다.
+
+전체 고정 사본의 기존 형식/중복/범위 검증을 통과해야 하며 현재 묶음에 rollout 또는 claude 비Hook 출처가 정확히 하나 있어야 한다. Hook만 있거나 출처가 섞이면 이동을 보류한다. 다른 프로젝트의 같은 ID는 합치지 않는다. Hook을 포함한 같은 식별 문자열의 묶음일 뿐 실제 세션 동일성·Hook 귀속·시간/인과 관계·호출 대응·성공/복구·현재 활동을 인증하지 않는다.
+
+두 native 버튼은 aria-disabled로 DOM/초점을 유지하고 기존 stepReview의 token/allowed/position 검증을 사용한다. 변경·보류된 사본은 자동 재개하거나 대체 대상으로 이동하지 않는다. 추가 상태/전역 키/타이머·API/DB/DTO·복사/전송/실행은 없다. 최소 읽기: history-review-session-navigation.ts → ReviewSessionNavigation·HistoryReviewPanel → tests/history-review-session-navigation.test.ts 및 기존 review 회귀. 실제 IME/NVDA·물리 기기·전체 U021/U022 수용은 별도다.

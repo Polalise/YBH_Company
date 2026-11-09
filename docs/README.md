@@ -267,3 +267,5 @@ U021 실제 내보내기 저장 검증은 [History 계약](design/HISTORY_HANDOF
 U015 받은 활동 근거 종류별 보기는 [세션 상세 계약](design/SESSION_CONTEXT.md)의 후속 절 → session-event-kind-window·SessionEventKindControl → PC 상세/모바일 기록 순서로 확인한다. 기존 범위 검증 후 종류를 고르고35개를 표시하며 조회·선택·인계·모바일 홈은 유지한다.
 
 U021 현재 표시된 근거 모두 선택은 [History 계약](design/HISTORY_HANDOFF.md)의 후속 절 → history-visible-selection·use-history-handoff.selectVisible·HistoryRecordList를 따른다. 펼쳐진 표시 ID만 추가하고 숨은 선택·편집 초안 확인·100건 상한을 유지한다.
+
+U021 고정 사본의 현재 세션 ID 묶음 이동은 [수동 근거 검토](design/HISTORY_REVIEW.md) 후속 절 → history-review-session-navigation·ReviewSessionNavigation → HistoryReviewPanel을 따른다. 같은 프로젝트·ID 및 명확한 비Hook 출처에서만 이전/다음 위치를 찾고 실제 동일성·귀속을 추정하지 않는다.
