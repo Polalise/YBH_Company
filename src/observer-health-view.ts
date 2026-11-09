@@ -1,5 +1,7 @@
 import type {Snapshot} from '../shared/contracts.ts';
-import {observerHealth,type ObserverHealth} from '../shared/observer-health.mjs';
+import {observerHealth,type ObserverHealth,type LiveReceiptStatus} from '../shared/observer-health.mjs';
+const receiptStatuses:Record<LiveReceiptStatus,string>={available:'보관 범위의 수신 시각 확인', 'no-eligible-records':'대상 비복원 로그 기록 없음 · 현재 수신 여부 미확인', 'ambiguous-owner':'같은 세션 ID의 소유 정보 중복 · 수신 시각 미확인', 'invalid-snapshot-sequence':'자료의 기준 순번 형식 미확인', 'invalid-record-sequence':'대상 기록 순번이 없거나 기준 범위 밖', 'invalid-receipt-time':'대상 기록의 수신 UTC 시각 형식 미확인', 'duplicate-record-sequence':'대상 기록의 순번 중복 · 수신 시각 미확인', 'receipt-order-reversed':'저장 순서와 수신 시각 순서 불일치 · 수신 시각 미확인'};
+export const healthReceiptStatus=(value:unknown):string=>typeof value==='string'&&Object.hasOwn(receiptStatuses,value)?receiptStatuses[value as LiveReceiptStatus]:'수신 시각 판단 정보 미제공';
 export function healthForDisplay(snapshot:Snapshot|null|undefined):ObserverHealth|undefined {
  if(!snapshot?.observer.health)return;
  try{return observerHealth(snapshot);}catch{return;}

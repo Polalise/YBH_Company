@@ -2,7 +2,7 @@ import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile,stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import type { Observation,Snapshot } from '../shared/contracts.ts';
@@ -68,6 +68,10 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
   req.on('data',count);req.on('end',finish);req.on('error',finish);req.on('close',finish);req.resume();
 }
 
+// Static files: weak ETag from size+mtime; only content-hashed bundles are immutable (same pattern as scripts/remote-gateway.mjs).
+const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.woff2':'font/woff2','.map':'application/json; charset=utf-8'};
+const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
+export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
 export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
@@ -132,8 +136,11 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     if(url.pathname.startsWith('/api/')){refuse(404,'','이 주소는 보드 변경 요청만 받습니다.');return;}
     if(vite){vite.middlewares(req,res,()=>res.writeHead(404).end());return;}
     const publicRoot=distRoot;const target=path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));if(!target.startsWith(publicRoot+path.sep)&&target!==publicRoot){res.writeHead(403).end();return;}
-    const ext=path.extname(target);const file=ext?target:path.join(publicRoot,'index.html');const types:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
-    try{const content=await readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(content);}catch{res.writeHead(404).end('Not found');}
+    const ext=path.extname(target);const file=ext?target:path.join(publicRoot,'index.html');
+    try{const info=await stat(file);if(!info.isFile()){res.writeHead(404).end('Not found');return;}
+      const etag=`W/"${info.size}-${Math.trunc(info.mtimeMs)}"`,headers={'Content-Type':STATIC_TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':file===target&&HASHED_ASSET.test(url.pathname)?'public, max-age=31536000, immutable':'no-cache',ETag:etag};
+      if(etagMatches(req.headers['if-none-match'],etag)){res.writeHead(304,headers).end();return;}
+      const content=await readFile(file);res.writeHead(200,headers);res.end(content);}catch{res.writeHead(404).end('Not found');}
   }catch(error){
     console.error('[office] request failed',error);
     // Once headers are out a status can no longer be sent; drop the connection instead of throwing again.

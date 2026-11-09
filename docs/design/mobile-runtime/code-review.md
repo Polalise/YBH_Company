@@ -1,5 +1,7 @@
 # 모바일 production UI 독립 코드 검토
 
+> 2026-11-09 관리 경계: 이 심사 원문은 [같은 묶음의 작성일·범위](README.md)에 속한다. 아래 ship/fix·정적 검토·실행 수·미실행 제한은 당시 판단으로 보존하며 현재 제품/실제 휴대폰 인증으로 승격하지 않는다. 후속 공통 장면은 [모바일 방 상호작용](../mobile-room-interactions/README.md), 현재 기준은 [제품 계약](../../CURRENT_CONTRACT.md)을 따른다.
+
 ## 2026-10-27 desktop Activity 대칭 보존 변경의 한정 재검토
 
 `src/App.tsx`의 추가 diff만 검토했다. 초기 viewport에 맞춘 `desktopVisited`와 방문 effect를 추가하고, 기존 desktop 조건 렌더를 반대 mode의 두 번째 Activity로 감싼 변경이다. 한번 방문한 desktop 트리는 mobile 구간에서 hidden으로 유지되고, 복귀 시 동일한 React 위치의 트리가 visible로 돌아오므로 viewport 전환만으로 TaskBoard state/DOM 초안을 unmount하는 원인을 제거했다. 처음부터 mobile인 경우 미방문 desktop은 생성하지 않는다.

@@ -1,5 +1,7 @@
 # DevSpace Office 문서 안내: 기준·검증 이력·연구·설계 제안
 
+기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
@@ -13,6 +15,7 @@ U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](design/OBSERVER_HEALTH.md)를 따른다.
+비복원 수신 시각의 고정 판단 코드와 미확인 사유도 같은 계약의 보관 범위 절을 따른다. 원문 오류·시계차 측정·실제 활동 판정과 구분한다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다.
 
@@ -65,13 +68,13 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 서가·랙·키오스크·보드·정비대·콘솔·커피의 대기/열람/조작 구분은 [기물별 상태·동작](design/action-cycles/README.md)을 확인한다. #111의 몸통/팔 분리, 손 떼기·확인 흐름, 선택/호버 동사와 7개 실제 Canvas 기록 영상을 포함한다.
 
-공중 착석·종별 체형·키보드/책/펜 및 서서 하는 조작의 최신 결과는 [착석과 도구별 상호작용](design/contact-poses/README.md)을 확인한다. 새 작업 자세·낮은 기물·골반 등록과 176개 접점 검증을 포함하며, 이전 정적 뒤쪽 작업 자세 제한을 대체한다.
+현재 접점은 [접촉 표면](design/contact-surfaces/README.md)을 따른다. [#108 착석과 도구별 상호작용](design/contact-poses/README.md)의 176개 검증과 새 작업 자세는 당시 범위의 기록이다.
 
 모바일 연결 갱신·생각/대기 자리와 앉은 자세 에셋의 현재 구현 및 검증은 [모바일 갱신·대기 자리 결과](design/mobile-waiting/README.md)를 확인한다. 실제 방·휴식·내부 추론과 구분하는 표시 계약 및 실패/재시도 범위를 포함한다.
 
-작업석 정렬·네 자리 원탁/충전실·기물 이용 면·대기 위치의 최신 결과는 [방별 가구 배치 개선](design/room-ergonomics/README.md)을 확인한다. 이전 접점 보정의 고정 의자 원점·키보드 트레이와 뒤쪽 착석 제한을 대체한다.
+작업점·정원의 현재 기준은 [공통 공간 계약](CURRENT_CONTRACT.md)이다. [#104 방별 가구 배치 개선](design/room-ergonomics/README.md)은 고정 원점·트레이·뒤쪽 착석을 보완한 당시 이력이며 후속 접점 계약과 구분한다.
 
-최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](design/interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.
+현재 착석·기물 접점은 [접촉 표면](design/contact-surfaces/README.md)과 [모바일 공통 방](design/mobile-room-interactions/README.md), [공통 공간 계약](CURRENT_CONTRACT.md)을 먼저 확인한다. [초기 상호작용 검증](design/interactions/README.md)의 두 작업석·트레이 설명과 시험 수는 당시 이력이다.
 
 시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](design/layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
 
@@ -97,7 +100,7 @@ Agent는 먼저 [루트 INDEX.md](../INDEX.md)에서 작업별로 필요한 절�
 
 [모바일 간략·상세 에셋과 조합 검증](design/MOBILE_ASSETS.md): 직원4종·카드 배경4종·64동작프레임·작업석과 독립 모바일 화면의 합성/반응형 검증. 운영 UI 반영 및 실제 휴대폰 접속과 구분한다.
 
-[검증 전용 평면과 서버실 다중 작업 지점](design/VERIFICATION_LAYOUT.md): 서버실 8×6.5/작업 지점6개, 검증 탭 L자 평면, 자리 예약·초과 인원·탭별 카메라, 새 랙 에셋 재현·검증 및 전체 층 후속과의 경계를 기록한다. 방별 로컬 크기는 공유하되 탭별 원점은 다르며, 종전 고정 좌표·방당4명 규칙의 해당 부분을 대체한다.
+[검증 전용 평면과 서버실 다중 작업 지점](design/VERIFICATION_LAYOUT.md)은 서버실8×6.5 등 당시 좌표·6작업점 검증 이력을 기록한다. 현재 서버실은 공통 원본의8×6.8이며 방별 크기·작업점·표시 상한은 [제품 계약](CURRENT_CONTRACT.md)을 따른다. 과거 시험을 최신 평면/운영 검증으로 재해석하지 않는다.
 
 Work 연결 ID의 현재 저장 위치·이관 규칙, 보드 크기·이력·초안 보존과 P3 검증 방법은 [루트 README](../README.md)의 `ChatGPT Work 대화 목록`·`공간 확장과 수동 작업 보드`를 따른다. `config/projects.json`에 사용자 Work 연결 ID를 다시 넣지 않는다.
 
@@ -224,3 +227,15 @@ U009/U023 수락한 workspace 범위 전환의 이력 메모리/늦은 응답 �
 U015 새 검토 연결 초안의 범위·대상 버전·참여자 보호와 최초 재시도 기준은 [우선 출시 계약](design/PRIORITY_RELEASE.md)의 해당 절 → src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx를 따른다. 범위 전환 시 입력은 보존하고 명시 새 작성 전까지 저장을 보류한다.
 
 U015 기존 검토 연결 편집·삭제의 맥락 고정, 입력 보존과 명시 현재 자료 복귀는 [우선 출시 계약](design/PRIORITY_RELEASE.md)의 해당 절 → src/ReviewLinkRow.tsx·review-link-policy.ts·TaskBoard.tsx를 따른다. 보관한 초안 닫기와 실제 서버 삭제를 구분한다.
+
+U016 선택 위치 카메라: [전체 사무실 계약](design/FULL_OFFICE.md) → src/office/selection-camera.ts·Office.tsx → tests/selection-camera.test.ts. 자동 추적 없이 사용자가 요청한 현재 선택 위치만 이동한다.
+
+U006 옛 모바일·좌표 기록은 mobile-runtime·room-studies-v2·office-proposal·layout-phase1·action-cycles·contact-poses·room-ergonomics 각 README의 현재 읽기 경계를 먼저 따른다. 과거 수치·승인·시안은 보존하고 현재 공통 원본과 분리한다.
+
+U017 전역 명령 찾기는 NAVIGATION_HELP.md의 전역 명령 찾기 절 → src/CommandPalette.tsx·command-palette.ts → tests/command-palette.test.ts를 따른다. Ctrl/Cmd+K와 명시 결과 선택이며 기존5동작 도움과 구분한다.
+
+U006/U007 파일별 읽기·보존은 [외부 대응표](READING_CURRENT_AND_HISTORY.md)를 따른다. 원래23/60개 경로와 보호 원문을 유지하며 연구·심사 수치를 현재 통과로 합산하지 않는다.
+
+U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
+
+- 수동 완료 기록 카드 연결: [공통 상세 판정](../src/session-result-links.ts)과 [상세 UI](../src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.

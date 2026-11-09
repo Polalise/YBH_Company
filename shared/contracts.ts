@@ -11,7 +11,7 @@ export type WorkStage = 'planning'|'research'|'implementation'|'production'|'rev
 export interface StageAssignment { stage:WorkStage; source:'command'|'manual'; occurredAt:string; taskId?:string }
 export interface WorkDetail { stage?:WorkStage; label:string; targets:WorkTarget[]; limited?:boolean }
 export interface ProjectConfig { id:string; name:string; root:string; floor:number; enabled:boolean; color:string; workProjectIds?:string[] }
-export interface OfficeConfig { workspaceRoot:string; projects:ProjectConfig[]; observer:{mode:'rollout';pollMs:number;discoveryMs:number;maxSessionsPerProject:number;maxInitialBytes:number;backup?:{enabled?:boolean;intervalMs?:number;keep?:number}} }
+export interface OfficeConfig { workspaceRoot:string; projects:ProjectConfig[]; observer:{mode:'rollout';pollMs:number;discoveryMs:number;maxSessionsPerProject:number;maxSubagentSessionsPerProject?:number;maxInitialBytes:number;backup?:{enabled?:boolean;intervalMs?:number;keep?:number}} }
 export type StorageIssue='integrity-corrupt'|'integrity-unavailable'|'backup-blocked'|'backup-failed'|'backup-disk-full'|'backup-permission'|'backup-busy'|'backup-timeout'|'backup-prune-failed'|'backup-shrunk';
 // Fixed codes, counts and times only: this reaches the browser and the phone relay, so it carries no paths or raw errors.
 export interface StorageState { integrity:'pending'|'ok'|'corrupt'|'unavailable'|'disabled'; backup:'pending'|'ok'|'failed'|'blocked'|'disabled'; issues:StorageIssue[]; generations:number|null; lastCheckAt?:string; lastCheckDurationMs?:number; lastBackupAttemptAt?:string; lastBackupAt?:string; lastBackupDurationMs?:number }

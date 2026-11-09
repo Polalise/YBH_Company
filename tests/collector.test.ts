@@ -583,3 +583,57 @@ test('U004 health preserves last success through failure and does not mutate sto
   try{const database=path.join(root,'live-receipt.sqlite');store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,undefined);await appendFile(file,row('task_complete',2));await current.poll();const report=current.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();const live=events.filter(e=>e.evidence.historical===false);assert.equal(live.length,1);assert.equal(report.local.lastLiveEventObservedAt,live[0].observedAt);const seq=store.seq;await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await current.stop();store.close();store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.equal(store.seq,seq);assert.deepEqual(store.after(0),events);
   }finally{await current?.stop();store?.close();}
  });
+test('최상위 세션은 최근 갱신된 서브에이전트가 한도를 채워도 선택 범위에서 밀려나지 않는다 (Codex·Claude)',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-quota-')),codex=path.join(root,'codex'),claude=path.join(root,'claude'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});const project=path.join(claude,'projects','encoded');await mkdir(path.join(project,'parent','subagents'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:2,maxInitialBytes:200000}};
+    const lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n',base=Date.now()-3600_000,touch=(file:string,n:number)=>utimes(file,new Date(base+n*1000),new Date(base+n*1000));
+    const codexMeta=(id:string,parent?:string)=>({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',...(parent?{source:{subagent:{thread_spawn:{parent_thread_id:parent}}}}:{})}});
+    const claudeRow=(sessionId:string)=>({cwd:checkout,sessionId,version:'fixture',type:'user',timestamp:'2026-10-20T00:00:00Z',message:{content:'hi'}});
+    // 부모는 가장 오래된 mtime, 자식 10개는 모두 더 최근.
+    const codexParent=path.join(codex,'sessions','rollout-parent.jsonl');await writeFile(codexParent,lines([codexMeta('cparent')]));await touch(codexParent,0);
+    const claudeParent=path.join(project,'parent.jsonl');await writeFile(claudeParent,lines([claudeRow('parent')]));await touch(claudeParent,0);
+    for(let i=1;i<=10;i++){
+      const cf=path.join(codex,'sessions',`rollout-child-${i}.jsonl`);await writeFile(cf,lines([codexMeta(`cchild-${i}`,'cparent')]));await touch(cf,i);
+      const lf=path.join(project,'parent','subagents',`agent-${i}.jsonl`);await writeFile(lf,lines([claudeRow('parent')]));await touch(lf,i);
+    }
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,claude);await collector.poll();
+    const ids=collector.snapshot().sessions.map(s=>s.id);
+    assert.ok(ids.includes('cparent'),'Codex 부모가 선택 범위에 남아야 한다');
+    assert.ok(ids.includes('claude:parent'),'Claude 부모가 선택 범위에 남아야 한다');
+    // 자식은 별도 기본 한도(8)까지만 공급자별로 선택된다.
+    assert.equal(ids.filter(id=>id.startsWith('cchild-')).length,8);
+    assert.equal(ids.filter(id=>id.startsWith('claude:parent:agent-')).length,8);
+    // 한도를 넘은 자식은 가장 오래된 쪽이 빠진다.
+    assert.ok(!ids.includes('cchild-1')&&!ids.includes('cchild-2')&&ids.includes('cchild-10'));
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('서브에이전트 한도는 observer.maxSubagentSessionsPerProject로 조정되고 최상위 한도와 독립이다',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-limit-')),codex=path.join(root,'codex'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:1,maxSubagentSessionsPerProject:2,maxInitialBytes:200000}};
+    const base=Date.now()-3600_000,meta=(id:string,parent?:string)=>JSON.stringify({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',...(parent?{parent_thread_id:parent}:{})}})+'\n';
+    const put=async(id:string,n:number,parent?:string)=>{const f=path.join(codex,'sessions',`rollout-${id}.jsonl`);await writeFile(f,meta(id,parent));await utimes(f,new Date(base+n*1000),new Date(base+n*1000));};
+    await put('old-top',0);await put('new-top',1);for(let i=1;i<=4;i++)await put(`kid-${i}`,10+i,'old-top');
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,path.join(root,'absent'));await collector.poll();
+    assert.deepEqual(collector.snapshot().sessions.map(s=>s.id).sort(),['kid-3','kid-4','new-top']);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('maxSubagentSessionsPerProject=0이면 서브에이전트는 0개이고 부모는 유지된다',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-zero-')),codex=path.join(root,'codex'),claude=path.join(root,'claude'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});const project=path.join(claude,'projects','encoded');await mkdir(path.join(project,'parent','subagents'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:1,maxSubagentSessionsPerProject:0,maxInitialBytes:200000}};
+    const base=Date.now()-3600_000,touch=(f:string,n:number)=>utimes(f,new Date(base+n*1000),new Date(base+n*1000)),lines=(r:unknown)=>JSON.stringify(r)+'\n';
+    const claudeRow=(sessionId:string)=>({cwd:checkout,sessionId,version:'fixture',type:'user',timestamp:'2026-10-20T00:00:00Z',message:{content:'hi'}});
+    const put=async(f:string,body:unknown,n:number)=>{await writeFile(f,lines(body));await touch(f,n);};
+    await put(path.join(codex,'sessions','rollout-p.jsonl'),{type:'session_meta',payload:{id:'cp',cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}},0);
+    await put(path.join(codex,'sessions','rollout-k.jsonl'),{type:'session_meta',payload:{id:'ck',cwd:checkout,timestamp:'2026-10-20T00:00:00Z',parent_thread_id:'cp'}},5);
+    await put(path.join(project,'parent.jsonl'),claudeRow('parent'),0);
+    await put(path.join(project,'parent','subagents','agent-1.jsonl'),claudeRow('parent'),5);
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,claude);await collector.poll();
+    assert.deepEqual(collector.snapshot().sessions.map(s=>s.id).sort(),['claude:parent','cp']);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});

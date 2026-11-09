@@ -66,6 +66,12 @@ local의 선택 숫자 필드 `lastCompletedPollParseErrors`, `lastCompletedPoll
 
 ## 보관 범위의 비복원 기록 수신 (U004 후속)
 
+`local.lastLiveReceiptStatus`는 같은 수신 시각 검증의 고정 판단 코드다. available은 보관 범위의 수신 시각을 제공하고, no-eligible-records는 대상 비복원 로그 기록 없음, ambiguous-owner는 세션 ID 소유 정보 중복, invalid-snapshot-sequence/invalid-record-sequence는 기준/대상 순번 손상, invalid-receipt-time은 대상 UTC 형식 손상, duplicate-record-sequence는 대상 순번 중복, receipt-order-reversed는 저장 순서와 수신 시각 순서 불일치를 뜻한다. 나머지 코드는 수신 시각을 생성하지 않는다. 우선순위는 위 순서 중 기준 순번 → 소유 정보 → 대상 순번 → UTC 형식 → 중복 순번 → 시각 역전 → 대상 없음/확인 순이며 사건 배열 순서와 무관하다.
+
+이 판단은 화면·JSON 저장·명시적 snapshot doctor·공개 경계에서 같은 보관 자료로 재계산한다. 주입된 상태 문자열·원문 ID/경로/오류를 복사하지 않는다. 기존 건강도 상태·오류·카운터·마지막 성공은 변경하지 않으며, 구형 화면 입력의 정보 부재는 미제공이다. no-eligible-records를 연결 정상이나 0ms로 표시하지 않는다. 역전은 시각 순서의 불일치이며 실제 기기 시계차·지연·현재 활동을 인증하지 않는다. Codex의 발생 시각 대체 및 저장 기록 수정의 시간 출처는 별도이므로 발생→수신 차이 계산은 추가하지 않았다. 검증 경로는 tests/observer-receipt-status.test.ts·observer-receipt-status-view.test.ts다. 전체 U004 완료를 뜻하지 않는다.
+
+보관 사건 수·복원/비복원 수·상태·마지막 사건 수신 시각도 유일한 세션 ID와 일치하는 프로젝트·공급자 출처만 사용한다. 동일 ID가 중복되면 배열의 마지막 항목을 소유자로 고르지 않는다. Work·미지원 공급자와의 ID 충돌도 해당 ID의 사건 집계에서 제외하고 비복원 수신 시각은 미확인으로 둔다. 다른 유일한 ID의 집계와 구형 입력의 양쪽 프로젝트 ID 부재 호환성은 유지한다. 이는 수신한 자료의 모호성 방어이며 실제 프로세스 소유권 인증이 아니다.
+
 선택 시각 `local.lastLiveEventObservedAt`는 현재 snapshot에 포함된 명시적 provider codex/claude 세션의 동일 project/source 로컬 로그 사건 중 `evidence.historical===false`인 자료에 한정한다. Hook·Work·복원 true·구형/손상 플래그·선택되지 않은 세션과 다른 project/provider 자료는 제외한다. 사건이 새로 발생했다는 뜻이 아니라 초기 읽기 경계 이후 자료로 기록됐다는 의미다.
 
 대상 사건은 안전한 양수 seq, snapshot의 안전한 lastSeq 이하, 유효 UTC observedAt이 모두 필요하다. 배열 순서가 달라도 seq로 정렬하며 중복 seq·손상·저장 순서 미확인·수신 시각 역전·모호한 로컬 세션 소유권이면 새 필드는 부재/미확인이다. 정상 대상 중 마지막 저장 순서의 수신 시각만 제공한다. 사건 occurredAt·현재 시각·mtime·브라우저 시각으로 보충하지 않으며 지연이나 시계차를 계산하지 않는다.

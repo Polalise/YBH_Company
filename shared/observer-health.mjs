@@ -8,27 +8,39 @@ function clock(v) {
   const at = new Date(v).toISOString();
   return at.slice(0,19) === v.slice(0,19) ? at : undefined;
 }
-// Only a bounded retained subset is inspected; neither event occurrence time nor now establishes freshness.
-function lastLiveReceipt(snapshot) {
-  if(count(snapshot.lastSeq)===null)return;
-  const owners=new Map();
-  for(const session of snapshot.sessions) {
-    if(!object(session)||!['codex','claude'].includes(session.provider)||typeof session.id!=='string'||!session.id||typeof session.projectId!=='string'||!session.projectId)continue;
-    if(owners.has(session.id))return;
-    owners.set(session.id,session);
+// Any repeated ID is ambiguous, including a conflicting Work/unknown provider.
+// Keep unrelated unique owners and the legacy matching absent-project contract.
+function ownerIndex(sessions) {
+  const owners=new Map(),seen=new Set(),duplicates=new Set();
+  for(const session of sessions) {
+    if(!object(session)||typeof session.id!=='string'||!session.id)continue;
+    if(seen.has(session.id)){duplicates.add(session.id);owners.delete(session.id);continue;}
+    seen.add(session.id);
+    if(['codex','claude'].includes(session.provider))owners.set(session.id,session);
   }
-  const receipts=[];
+  return {owners,ambiguous:duplicates.size>0};
+}
+// Only a bounded retained subset is inspected; neither event occurrence time nor now establishes freshness.
+function lastLiveReceipt(snapshot,index) {
+  if(count(snapshot.lastSeq)===null)return {status:'invalid-snapshot-sequence'};
+  if(index.ambiguous)return {status:'ambiguous-owner'};
+  const owners=index.owners;
+  const receipts=[];let invalidSequence=false,invalidTime=false;
   for(const event of snapshot.events) {
     if(!object(event)||event.evidence?.historical!==false)continue;
     const owner=owners.get(event.sessionId);
-    if(!owner||event.projectId!==owner.projectId||event.evidence.source!==(owner.provider==='codex'?'rollout':'claude'))continue;
+    if(!owner||typeof owner.projectId!=='string'||!owner.projectId||event.projectId!==owner.projectId||event.evidence.source!==(owner.provider==='codex'?'rollout':'claude'))continue;
     const seq=count(event.seq),at=clock(event.observedAt);
-    if(seq===null||seq===0||seq>snapshot.lastSeq||!at)return;
+    if(seq===null||seq===0||seq>snapshot.lastSeq)invalidSequence=true;
+    if(!at)invalidTime=true;
     receipts.push({seq,at});
   }
+  if(invalidSequence)return {status:'invalid-record-sequence'};
+  if(invalidTime)return {status:'invalid-receipt-time'};
   receipts.sort((a,b)=>a.seq-b.seq);
-  for(let i=1;i<receipts.length;i++)if(receipts[i].seq===receipts[i-1].seq||receipts[i].at<receipts[i-1].at)return;
-  return receipts.at(-1)?.at;
+  if(receipts.some((r,i)=>i>0&&r.seq===receipts[i-1].seq))return {status:'duplicate-record-sequence'};
+  if(receipts.some((r,i)=>i>0&&r.at<receipts[i-1].at))return {status:'receipt-order-reversed'};
+  return receipts.length?{status:'available',at:receipts.at(-1).at}:{status:'no-eligible-records'};
 }
 const withClock = (target, name, value) => { const at = clock(value); if(at) target[name] = at; };
 function storageHealth(input) {
@@ -47,8 +59,15 @@ export function observerHealth(snapshot, telemetry) {
   const observer = snapshot.observer;
   const input = object(telemetry) ? telemetry : object(observer.health?.local) ? observer.health.local : {};
   const locals = snapshot.sessions.filter(s => object(s) && s.provider !== 'work');
-  const localIds = new Set(locals.map(s => s.id).filter(id => typeof id === 'string'));
-  const records = snapshot.events.filter(e => object(e) && localIds.has(e.sessionId) && ['rollout','claude'].includes(e.evidence?.source));
+  const index=ownerIndex(snapshot.sessions),owners=index.owners;
+  // Counts, state and receipt clocks must describe the selected owner, not another
+  // provider or a prior project mapping of the same session ID. Matching absent
+  // project IDs retain the bounded-count behavior of legacy diagnostic inputs.
+  const records = snapshot.events.filter(e => {
+    if (!object(e)) return false;
+    const owner = owners.get(e.sessionId);
+    return owner !== undefined && e.projectId === owner.projectId && e.evidence?.source === (owner.provider === 'codex' ? 'rollout' : 'claude');
+  });
   const restoredRecords=records.filter(e=>e.evidence.historical===true).length;
   const liveRecords=records.filter(e=>e.evidence.historical===false).length;
   const issues = [...new Set(Array.isArray(input.issues) ? input.issues.filter(c => issueCodes.includes(c)) : [])];
@@ -62,7 +81,9 @@ export function observerHealth(snapshot, telemetry) {
   const local = { state, issues, files, sessions: locals.length, records: records.length, restoredRecords, liveRecords, parseErrors, unsupported };
   const eventClocks=records.map(e=>clock(e.observedAt)).filter(Boolean).sort();
   if(eventClocks.length)local.lastEventObservedAt=eventClocks.at(-1);
-  withClock(local, 'lastLiveEventObservedAt', lastLiveReceipt(snapshot));
+  const receipt=lastLiveReceipt(snapshot,index);
+  local.lastLiveReceiptStatus=receipt.status;
+  withClock(local, 'lastLiveEventObservedAt', receipt.at);
   withClock(local, 'lastPollAttemptAt', input.lastPollAttemptAt);
   withClock(local, 'lastPollCompletedAt', input.lastPollCompletedAt ?? observer.lastPollAt);
   withClock(local, 'lastSuccessfulCheckAt', input.lastSuccessfulCheckAt);
