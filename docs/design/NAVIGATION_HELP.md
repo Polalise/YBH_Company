@@ -83,3 +83,14 @@ TaskBoard 안에서 이미 받은 최대500개 수동 카드의 현재 프로젝
 입력·Enter·일치 하나만으로 이동하지 않는다. 결과 버튼은 기존 카드로 초점만 옮기며 편집 열기/작성 닫기·세션/프로젝트/탭 선택·카드 목록 필터·수동 상태/초안·History 조건/선택/인계/고정 검토 사본을 바꾸지 않는다. 지연 프레임/타이머/초점 복원·새 global listener·API/DTO/DB·저장/실행은 없다. 이미 받은 보드의 읽기 탐색이므로 연결 미확인에도 같은 마지막 받은 카드로 초점을 옮길 수 있지만 최신성/현재 상태/호스트 인증/권한을 뜻하지 않는다. 기존 standalone workspace 미전달은 컴포넌트 수명 legacy 로컬 범위이며 runtime은 workspaceScope와 기존 navigationComposition ref를 전달한다.
 
 검색어와 notice는 화면 메모리이고 내구 캐시·장치 동기화·전역 명령 팔레트가 아니다. U015 통합 작업대·U017 전역 접근·U023 영구 캐시, 실제 IME/NVDA·기기·장기 성능 및 #167 U008/U009/U011 gate는 미완료다. src/task-quick-find.ts·quick-task-focus.ts·TaskQuickFind.tsx·TaskBoard.tsx → tests/task-quick-find.test.ts·quick-task-focus.test.ts → scripts/task-quick-find-probe.ts·verify-task-quick-find.js 순서로 확인한다. 새 SQLite/격리 build·임의 loopback 포트와 전용 Playwright CLI/TEMP/TMP/프로필을 사용하고 browser-ready.json 소유 token의 POST /__stop으로 정상 종료해 DB·원본·초기 실패 로그도 보존한다.
+
+
+## U017 전역 명령 찾기
+
+별도 명령 찾기 버튼과 Ctrl+K / Cmd+K는 활성 화면의 네이티브 dialog를 연다. 기존 비모달 도움은 그대로 유지한다. 등록 프로젝트·현재 목록 조건의 세션·고정 화면 이동5개를 한 검색 입력에서 찾는다. 프로젝트/세션은 각각 최대10개, 검색어80자이며 경로·본문·요약·도구 명령을 검색하지 않는다.
+
+Tab/Shift+Tab과 결과 버튼 Enter/Space 또는 터치로 명시 선택한다. 검색 입력 Enter는 실행하지 않는다. 입력/편집·IME·다른 대화상자·비활성/연결 미확인 화면에서는 전역 키를 가로채지 않는다. Esc는 IME 중에는 닫지 않고, 일반 닫기는 이전 초점이 같은 활성 표면에서 안전하게 남아 있을 때만 복귀한다.
+
+실행은 dialog를 닫고 활성 표면의 지속되는 실행 버튼에 초점을 둔 다음 기존 프로젝트/세션/화면 이동 가드를 사용한다. 성공한 이동 뒤 dialog 닫기 콜백이 목적지 초점을 되가져오지 않는다. 변경된 자료·범위 등으로 거절하면 이동하지 않았다는 안내를 표시한다. 프로젝트 선택의 기존 검색어/선택 초기화는 유지하며 세션 선택은 현재 조건을 넓히지 않는다. 보드·인계 초안을 제출하거나 새 조회를 실행하지 않는다.
+
+구현: src/CommandPalette.tsx·command-palette.ts. 회귀: tests/command-palette.test.ts 및 기존 project/session-quick-find 테스트. 실제 브라우저 검사는 합성 자료의 desktop/mobile emulation이며 실제 IME·보조공학·물리 휴대폰·전체 U017 수용을 뜻하지 않는다.

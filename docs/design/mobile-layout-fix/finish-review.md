@@ -1,5 +1,7 @@
 disposition: ship
 
+> 2026-11-09 관리 경계: 이 심사 원문은 [같은 묶음의 작성일·범위](README.md)에 속한다. 아래 ship/fix·정적 검토·실행 수·미실행 제한은 당시 판단으로 보존하며 현재 제품/실제 휴대폰 인증으로 승격하지 않는다. 후속 공통 장면은 [모바일 방 상호작용](../mobile-room-interactions/README.md), 현재 기준은 [제품 계약](../../CURRENT_CONTRACT.md)을 따른다.
+
 Review basis: narrow refinement of the incumbent mobile UI; no new visual-world contract, comp or quality-bar card was supplied or required for these two repairs. PRODUCT.md, src/mobile/DESIGN.md, the changed implementation, supplied browser evidence and craft-floor.md were reviewed. The desktop capture was checked only for responsive-boundary evidence, not office-asset fidelity.
 
 ## capture

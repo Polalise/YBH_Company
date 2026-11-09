@@ -6,3 +6,5 @@
 .attention-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.attention-navigation p{margin:0;font-size:13px}.attention-navigation small{flex-basis:100%;color:var(--attention-muted);line-height:1.5}.attention-navigation button[aria-disabled="true"]{cursor:not-allowed}.attention-list>li[aria-current="true"]{border-inline-start:3px solid var(--attention-accent);padding-inline-start:10px}
 
 .attention-summary{margin:12px 0;padding:12px;border:1px solid var(--attention-line);border-radius:6px;overflow-wrap:anywhere}.attention-summary h3{font-size:14px;margin:0 0 8px}.attention-summary ul{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0;margin:0}.attention-summary li{font-size:14px}.attention-summary p{font-size:12px;color:var(--attention-muted);line-height:1.5;margin:6px 0 0}
+
+.attention-filters .attention-project-filter{max-width:100%;min-width:0;flex-wrap:wrap}.attention-project-filter select{max-width:100%;min-width:0}
