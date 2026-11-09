@@ -46,7 +46,8 @@ export function observerHealth(snapshot, telemetry) {
   if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) throw new Error('Unsupported diagnostic snapshot');
   const observer = snapshot.observer;
   const input = object(telemetry) ? telemetry : object(observer.health?.local) ? observer.health.local : {};
-  const locals = snapshot.sessions.filter(s => object(s) && s.provider !== 'work');
+  const locals = snapshot.sessions.filter(s => object(s) && ['codex','claude'].includes(s.provider));
+  const unclassifiedSessions = snapshot.sessions.filter(s => object(s) && !['codex','claude','work'].includes(s.provider)).length;
   const index=ownerIndex(snapshot.sessions),owners=index.owners;
   // Counts, state and receipt clocks must describe the selected owner, not another
   // provider or a prior project mapping of the same session ID. Matching absent
@@ -64,9 +65,9 @@ export function observerHealth(snapshot, telemetry) {
   if (parseErrors > 0) issues.push('parse-errors');
   if (unsupported > 0) issues.push('unsupported-records');
   const files = count(observer.files);
-  let state = observer.status === 'starting' ? 'starting' : observer.status === 'error' ? 'error' : observer.status !== 'watching' ? 'unknown' : records.length ? restoredRecords===records.length ? 'restored-only' : 'records-present' : locals.length ? 'metadata-only' : 'no-data';
+  let state = observer.status === 'starting' ? 'starting' : observer.status === 'error' ? 'error' : observer.status !== 'watching' ? 'unknown' : records.length ? restoredRecords===records.length ? 'restored-only' : 'records-present' : locals.length ? 'metadata-only' : unclassifiedSessions ? 'unknown' : 'no-data';
   if (['records-present','restored-only'].includes(state) && issues.length) state = 'degraded';
-  const local = { state, issues, files, sessions: locals.length, records: records.length, restoredRecords, liveRecords, parseErrors, unsupported };
+  const local = { state, issues, files, sessions: locals.length, unclassifiedSessions, records: records.length, restoredRecords, liveRecords, parseErrors, unsupported };
   const eventClocks=records.map(e=>clock(e.observedAt)).filter(Boolean).sort();
   if(eventClocks.length)local.lastEventObservedAt=eventClocks.at(-1);
   const receipt=lastLiveReceipt(snapshot,index);

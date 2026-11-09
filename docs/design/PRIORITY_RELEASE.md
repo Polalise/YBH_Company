@@ -629,3 +629,10 @@ src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-
 PC·모바일의 이름·검색·기본 정보는 명시된 codex/claude/work만 분류한다. 누락·손상 값은 공급자 미확인과 입력 유형 미확인을 표시하며 ID·제목·버전으로 추정하지 않는다. 버전은 해당 공급자의 받은 문자열(최대 200자, 제어문자·양끝 공백 제외)만 그대로 표시하며 손상 값은 버전 미확인으로 둔다. 지원 입력 유형은 구현이 지원하는 입력 계열이며 실제 Hooks 활성화·수신 증명은 ObservationEvidence의 별도 근거를 따른다. 서버·수집·기존 활동 분류를 바꾸지 않는다.
 
 src/session-provider-metadata.ts·session-provider-filter.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/provider-metadata-view.test.ts 순서로 확인한다. 합성 자료의 PC·모바일 제한 검증이며 실제 장치·보조 기술·운영 입력 인증을 뜻하지 않는다.
+
+
+## U004 진단 세션 공급자 구분
+
+건강도·명시 입력 doctor·공통 PC/모바일 패널은 codex/claude 세션 행만 로컬 세션 수에 포함한다. Work 목록은 별도 기존 진단을 유지한다. 그 외 객체 행은 unclassifiedSessions로 개수만 내보내며 원시 공급자·ID·본문은 복사하지 않는다. 미확인 행만 있을 때는 로컬 상태 unknown이며 metadata-only나 정상 수신으로 추정하지 않는다. 시작·오류 상태와 기존 소유자·프로젝트·수신 순서 판별은 유지한다. 행 수는 유일한 소유자나 활성 프로세스 수가 아니다.
+
+shared/observer-health.mjs·observer-health.d.mts → src/ObserverHealthPanel.tsx·scripts/observer-doctor.mjs → tests/observer-health-provider.test.ts를 따른다. 기존 schema v1의 추가 개수 필드이며 받은 보고서도 다시 계산한다. 합성 입력 검증이며 실제 수집기·운영 DB·설정은 사용하지 않는다.

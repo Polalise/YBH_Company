@@ -8,7 +8,7 @@ export function ObserverHealthPanel({snapshot}:{snapshot:Snapshot|null|undefined
    <p>최근 보관 자료와 확인 단계의 상태입니다. 프로세스 생존·업무 완료·실제 Hook 등록 성공과 구분합니다.</p>
    <div className="observer-health-grid">
     <section aria-label="로컬 기록 건강도"><h3>로컬 기록 · {healthStates[report.local.state]||'미확인'}</h3><dl>
-     <dt>파일 / 세션</dt><dd>{healthCount(report.local.files)} / {healthCount(report.local.sessions)}</dd>
+     <dt>파일 / 공급자 확인 세션</dt><dd>{healthCount(report.local.files)} / {healthCount(report.local.sessions)}</dd><dt>공급자 미확인 세션</dt><dd>{healthCount(report.local.unclassifiedSessions)}</dd>
      <dt>보관 / 복원 / 새 수신</dt><dd>{healthCount(report.local.records)} / {healthCount(report.local.restoredRecords)} / {healthCount(report.local.liveRecords)}</dd>
      <dt>마지막 확인 시도</dt><dd>{healthTime(report.local.lastPollAttemptAt)}</dd>
      <dt>마지막 확인 완료</dt><dd>{healthTime(report.local.lastPollCompletedAt)}</dd>
