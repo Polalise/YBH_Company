@@ -94,3 +94,13 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 날짜는 원래 occurredAt의 UTC 날짜이며 실제 시각 순으로 표시한다. 각 날짜의 resultRows는 succeeded+failed+unknown이고 날짜 합은 totalResultRows다. 기간 시작/끝에 걸친 날짜는 선택된 부분만 포함하고 기록 없는 날짜를0건으로 채우지 않는다. 결과 표식이 전혀 없는 유효한 선택이면 days=[]이며 전체 이력이나 실패 부재를 증명하지 않는다. 부분 이력 표식·전체 선택 수·같은 입력 digest·한계를 함께 출력한다. 최대1000행/1000관측 날짜씩만 메모리에서 집계하며 긴 기간의 빈 날짜를 만들지 않는다.
 
 이는 읽기 전용 사본의 일별 집계 기반이며 DB 집계 저장·보관 정책·모든 캐시 무효화나 전체 U023 수용을 완료하지 않는다. 새 수집/DB 쓰기/API/UI·빌드/브라우저·자동 실행은 없다. 최소 읽기: `server/recorded-tool-days.ts` → `recorded-tool-comparison.ts` → `tests/recorded-tool-days.test.ts`·기존 비교 회귀.
+
+## U022 저장 파일 식별 근거의 편집 요청 집중도
+
+명시 로컬 두 세션 대조의 각 side.fileRequests는 선택 기간에 저장된 편집 요청만 기존 fileOperationIdentity 공개 검증기로 확인한다. 유효한 live Claude Edit/Write/MultiEdit 또는 Codex apply_patch의 완전한 최초 수신 receipt만 물리 fileId별로 묶는다. 과거 행에 새 파일 ID를 만들거나 원본 파일·현재 checkout·본문·Git·네트워크를 읽지 않는다. 표시 이름·대상 문자열·같은 내용 hash·결과 행에서 파일을 추정하지 않는다.
+
+누락·손상·일부 receipt와 식별 모순을 따로 센다. 같은 물리 fileId가 다른 repositoryFileId/checkoutId를 갖거나 같은 repositoryFileId+checkoutId가 다른 물리 ID를 가리키면 관련 편집 요청 전체를 보류하며 그 요청의 다른 파일도 일부 성공으로 채택하지 않는다. linked checkout의 같은 논리 파일은 다른 물리 ID로 유지한다.
+
+각 파일 requestRows는 파일마다 요청 사건을1번 센 값이며 다중 파일 요청은 여러 연관 건수를 만든다. 결과 성공·실제 수정량/줄 수·현재 파일 상태·동시 실행·잠금/소유권·업무 완료를 인증하지 않는다. 물리 ID별 요청 수 내림차순/ID 고정 순으로 최대20개 파일만 표시하고 distinctFiles·fileRequestAssociations·생략 파일/연관 건수를 함께 출력한다. 전체 입력은 기존1000행/세션, 최대3개 파일/receipt 상한이며 항상partial이다. 경로/명령/본문은 출력하지 않고 기존 허용된64자리 ID만 사용한다. inputDigest는 기존 사건 digest에 검증된 receipt/적격 상태를 추가로 결합하며 인증/내용 hash는 아니다.
+
+최소 읽기: shared/file-operation-identity.mjs·GitHub 근거 계약의 U014 절 → server/recorded-file-concentration.ts·recorded-tool-comparison.ts → tests/recorded-file-concentration.test.ts·기존 비교/일별 회귀. 이는 저장된 요청 메타데이터의 파일 집중도 기반이고 실제 변경 heatmap·전체 U022/U013/U014 수용이나 실제 공급자 실행 검증은 미완료다. 새 API/UI·DB schema/수집·실행·원격·빌드/브라우저는 없다.
