@@ -171,4 +171,18 @@ fileOperationIdentity의 basis는 explicit-record-path-at-ingest다. 이는 수�
 
 구현은 server/file-operation-identity.ts·shared/file-operation-identity.mjs·collector.ts·store.ts·observation-boundary.mjs·http.ts다. tests/file-operation-identity.test.ts는 시험 소유 실제 Git/linked checkout과 메모리 DB/loopback HTTP에서 식별·과거/시각·소스/경로/상한·타임아웃·영속 보존·재시작·공개 canary를 확인한다. 사용자/운영 DB·실제 공급자 기록은 읽거나 바꾸지 않는다.
 
-이 단위는 U014의 식별 수집 기반이며 충돌 안내 UI나 최근 작업 구간/요청-결과 대응은 아직 없다. 도구 요청을 실제 편집 실행/성공·동시 실행·파일 잠금·소유권·자동 중단으로 바꾸지 않는다. 후속 advisory는 현재 세션 소유 범위·정확한 사건/호출 대응·유효한 최근 구간·기록 일부/보관 경계를 다시 검증해야 한다. 전체 U014 체크는 미완료로 유지한다.
+위 절은 식별 수집 기반의 범위다. 후속 수동 수신 구간 비교는 아래 절을 따른다. 도구 요청을 실제 편집 실행/성공·동시 실행·파일 잠금·소유권·자동 중단으로 바꾸지 않는다. 후속 advisory는 현재 세션 소유 범위·정확한 사건/호출 대응·유효한 최근 구간·기록 일부/보관 경계를 다시 검증해야 한다. 전체 U014 체크는 미완료로 유지한다.
+
+### U014 수동 수신 요청–결과 구간 겹침 안내
+
+PC/모바일 세션 상세의 받은 사본의 파일 구간 비교 버튼은 추가 조회/파일 읽기 없이 같은 workspace·선택 세션·현재 받은 snapshot을 수동 분석한다. 분석 시각 직전60초의 받은 자료만 보며, 새 자료·선택·연결·workspace가 바뀌면 기존 결과를 이전 수동 사본으로 표시한다. 시계가 지나도 자동 현재 인증·알림·타이머를 만들지 않는다. 직접 다시 비교하거나 사본을 비울 수 있고 비우기 뒤 원래 비교 버튼 초점을 유지한다.
+
+앞선 정규 ID가 있는 Claude Edit/Write/MultiEdit 요청만 시작점이다. 수집기는 새 live Claude tool 요청/결과에 원본 경로·tailer 파일 identity·로컬 수신 세대를 묶은64자리 sourceStreamId를 보존한다. 재작성 reset 성공과 Collector 재시작은 새 세대다. 최초 영속 stream ID를 재분류/복원으로 바꾸거나 과거 행에 소급 생성하지 않는다. 기존 .jsonl basename이나 세션의 현재 checkout으로 원본 동일성을 추정하지 않는다. sourceStreamId도 해시/열거 source/live/tool-kind/시각 허용 필드 검사로 로컬 JSON/초기 SSE/후속 snapshot과 원격 JSON/SSE를 통과한다.
+
+같은 선택 프로젝트의 현재 유일한 Claude 세션 소유 범위를 확인하고 세션+stream+호출 ID가 같은 정확히1개 요청과1개 결과만 대응한다. 중복 key/seq, 재사용/복수 호출, 누락/과거/미지원/다른 stream, 불완전 정규 ID, 역전/미래/손상 시각과 요청 뒤 순번이 아닌 결과는 미확인이다. 양쪽 source 발생·수신 시각과 파일 해석 시각의 순서를 검사하고 양수 길이의 요청–결과 수신 구간만 만든다. 결과 없는 요청, 현재 active phase, turn 종료는 실제 작업 구간/계속 실행의 근거로 바꾸지 않는다. source clock/클라이언트 시각이 맞지 않으면 미확인이다.
+
+서로 다른 세션의 구간이 양수 길이로 겹치고 fileId와 저장소/checkout 식별이 일관될 때만 동일 파일의 관측 구간 겹침 가능성으로 표시한다. 다른 checkout의 같은 repositoryFileId는 다른 물리 fileId로 구분해 이 수에서 제외한다. 같은 파일명/표시 경로·현재 checkout·content hash로 대신 결합하지 않는다. 식별 조합이 모순이면 해당 ID를 보류한다. 도구 결과 succeeded/failed/unknown은 원래 기록대로 표시하며 실제 파일 변경 성공·동시 실행·충돌 발생을 인증하지 않는다.
+
+수신 events10,000·sessions5,000·유효 구간300 상한을 넘으면 전체 분석을 미확인으로 두고 일부만 성공으로 계산하지 않는다. 원래 받은 이력은 세션별 제한과 보관 범위가 있어 항상 partial이다. 최대20개 행만 메모리에 유지·표시하고 전체 비교 건수/생략을 구분한다. 0건은 분석 가능한 수신 사본에서 일치를 못 찾았다는 뜻이며 충돌 없음/안전/전체 작업 파악이 아니다. 분석 모델은 순수 함수이고 보드/세션/수집/선택/초안·원본 데이터·파일·잠금·소유권·자동 중단을 바꾸지 않는다.
+
+구현은 src/file-overlap-model.ts·FileOverlapAdvisory.tsx와 기존 FileIdentityDiagnostic의 공통 표면이다. tests/file-overlap-model.test.ts, 실제 수집기/원본 세대/파일 ID 연결 시험, 원격 중계 경계를 따른다. 별도 격리 React 컴포넌트의 PC 키보드/모바일 터치 확인은 전체 production App 빌드·실기기·실제 공급자 작업 수용과 구분한다. Codex/subagent/subdir 확장, 실제 실행 시간/열린 요청 구간/전체 alias·전체 이력 인증은 미완료이며 U014 전체 체크를 완료로 바꾸지 않는다.

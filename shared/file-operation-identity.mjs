@@ -12,7 +12,8 @@ export function publicFileOperationIdentity(value,event){
  return {schema:'ybh-file-operation-identity/v1',basis:'explicit-record-path-at-ingest',eventKey:value.eventKey,sessionId:value.sessionId,projectId:value.projectId,resolvedAt:value.resolvedAt,limited:value.limited,files};
 }
 export function publicFileOperationEvent(event){
- if(!object(event)||!Object.hasOwn(event,'fileOperationIdentity'))return event;
- const {fileOperationIdentity,...rest}=event,clean=publicFileOperationIdentity(fileOperationIdentity,event);
- return {...rest,...(clean?{fileOperationIdentity:clean}:{})};
+ if(!object(event)||!Object.hasOwn(event,'fileOperationIdentity')&&!Object.hasOwn(event,'sourceStreamId'))return event;
+ const {fileOperationIdentity,sourceStreamId,...rest}=event,clean=publicFileOperationIdentity(fileOperationIdentity,event);
+ const stream=hash(sourceStreamId)&&event.evidence?.source==='claude'&&event.evidence?.historical===false&&['tool.started','tool.completed'].includes(event.kind)&&clock(event.occurredAt)&&clock(event.observedAt)?sourceStreamId:undefined;
+ return {...rest,...(stream?{sourceStreamId:stream}:{}),...(clean?{fileOperationIdentity:clean}:{})};
 }

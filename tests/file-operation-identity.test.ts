@@ -1,3 +1,4 @@
+import {fileOverlapModel} from '../src/file-overlap-model.ts';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,mkdir,writeFile,appendFile,rm,symlink,link} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';import {execFileSync} from 'node:child_process';import http from 'node:http';
 import {FileOperationIdentityReader,recordFileOperands} from '../server/file-operation-identity.ts';import {normalizeClaude} from '../server/claude.ts';import {inspectArtifactFile} from '../server/artifact-file-evidence.ts';import {publicFileOperationIdentity,publicFileOperationEvent} from '../shared/file-operation-identity.mjs';import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';import {Collector} from '../server/collector.ts';import {Store} from '../server/store.ts';import {createRequestHandler} from '../server/http.ts';import type {Session,OfficeConfig} from '../shared/contracts.ts';
 const git=(root:string,...args:string[])=>execFileSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true,timeout:5000}).trim();
@@ -59,8 +60,8 @@ test('public receipt projection drops unknown fields and refuses wrong event sta
  const snapshot={sessions:[f.session],events:[{...event,fileOperationIdentity:dirty}],lastSeq:1,observer:{}};assert.doesNotMatch(JSON.stringify(snapshotObservationBoundary(snapshot)),/PRIVATE/);
 });
 test('Store retains initial receipt and original provenance across duplicate metadata rewrites and restart',async t=>{
- const f=await fixture(t),r=f.record(),event=(await new FileOperationIdentityReader().read(r,f.normalize(r),f.session,f.config))[0],store=new Store(':memory:');t.after(()=>store.close());assert(event.fileOperationIdentity);store.append(event,f.session);
- const changed={...event,detail:{label:'updated display metadata',targets:[]},fileOperationIdentity:undefined,evidence:{...event.evidence,historical:true},observedAt:new Date().toISOString()};store.append(changed,f.session);assert.deepEqual(store.after(0)[0].fileOperationIdentity,event.fileOperationIdentity);assert.equal(store.after(0)[0].evidence.historical,false);
+ const f=await fixture(t),r=f.record(),event=(await new FileOperationIdentityReader().read(r,f.normalize(r),f.session,f.config))[0],store=new Store(':memory:');t.after(()=>store.close());assert(event.fileOperationIdentity);event.sourceStreamId='4'.repeat(64);store.append(event,f.session);
+ const changed={...event,sourceStreamId:'5'.repeat(64),detail:{label:'updated display metadata',targets:[]},fileOperationIdentity:undefined,evidence:{...event.evidence,historical:true},observedAt:new Date().toISOString()};store.append(changed,f.session);assert.deepEqual(store.after(0)[0].fileOperationIdentity,event.fileOperationIdentity);assert.equal(store.after(0)[0].evidence.historical,false);assert.equal(store.after(0)[0].sourceStreamId,'4'.repeat(64));
 });
 test('actual Collector preserves identity for newly appended Claude edits but never backfills initial historical rows',async t=>{
  const f=await fixture(t),claude=path.join(f.root,'claude'),home=path.join(f.root,'codex'),folder=path.join(claude,'projects','fixture');await mkdir(folder,{recursive:true});await mkdir(path.join(home,'sessions'),{recursive:true});
@@ -82,4 +83,24 @@ test('oversized Git indirection metadata is rejected without unbounded reads or 
  const f=await fixture(t),linked=path.join(f.root,'malformed-checkout');await mkdir(linked);await writeFile(path.join(linked,'result.ts'),'fixture\n');await writeFile(path.join(linked,'.git'),'gitdir: '+ 'PRIVATE_CANARY'.repeat(500));
  const session={...f.session,checkout:linked},r=f.record({cwd:linked,message:{content:[{type:'tool_use',id:'edit-1',name:'Edit',input:{file_path:'result.ts'}}]}});
  const result=await new FileOperationIdentityReader().read(r,f.normalize(r,session),session,f.config);assert.equal(result[0].fileOperationIdentity,undefined);assert.doesNotMatch(JSON.stringify(result),/PRIVATE_CANARY/);
+});
+
+test('live source stream identity is shared by request/results, immutable for old rows, and changes on rewrite/restart',async t=>{
+ const f=await fixture(t),claude=path.join(f.root,'claude'),home=path.join(f.root,'codex'),folder=path.join(claude,'projects','fixture');await mkdir(folder,{recursive:true});await mkdir(path.join(home,'sessions'),{recursive:true});const file=path.join(folder,'s.jsonl'),initial={type:'user',sessionId:'s',cwd:f.repo,timestamp:new Date().toISOString(),message:{content:'synthetic'}};
+ await writeFile(file,JSON.stringify(initial)+'\n');const store=new Store(':memory:');let collector=new Collector(f.config,store,()=>{},home,claude);t.after(async()=>{await collector.stop();store.close();});await collector.poll();
+ const request=f.record();await appendFile(file,JSON.stringify(request)+'\n');await collector.poll();const started=store.after(0).find(e=>e.toolId==='edit-1')!;assert.match(started.sourceStreamId!,/^[a-f0-9]{64}$/);
+ const result={...initial,timestamp:new Date().toISOString(),message:{content:[{type:'tool_result',tool_use_id:'edit-1',is_error:false}]}};await appendFile(file,JSON.stringify(result)+'\n');await collector.poll();assert.equal(store.after(0).find(e=>e.kind==='tool.completed'&&e.toolId==='edit-1')?.sourceStreamId,started.sourceStreamId);
+ await writeFile(file,JSON.stringify(initial)+'\n');await collector.poll();const next=f.record();next.message.content[0].id='after-rewrite';await appendFile(file,JSON.stringify(next)+'\n');await collector.poll();const after=store.after(0).find(e=>e.toolId==='after-rewrite')!;assert.match(after.sourceStreamId!,/^[a-f0-9]{64}$/);assert.notEqual(after.sourceStreamId,started.sourceStreamId);
+ await collector.stop();collector=new Collector(f.config,store,()=>{},home,claude);await collector.poll();assert.equal(store.after(0).find(e=>e.toolId==='after-rewrite')?.sourceStreamId,after.sourceStreamId);
+ const late={...result,timestamp:new Date().toISOString(),message:{content:[{type:'tool_result',tool_use_id:'after-rewrite',is_error:false}]}};await appendFile(file,JSON.stringify(late)+'\n');await collector.poll();assert.notEqual(store.after(0).find(e=>e.kind==='tool.completed'&&e.toolId==='after-rewrite')?.sourceStreamId,after.sourceStreamId);
+});
+
+test('two actual collected live Claude request/result streams yield one advisory without any tool execution',async t=>{
+ const f=await fixture(t),claude=path.join(f.root,'claude'),home=path.join(f.root,'codex'),folder=path.join(claude,'projects','fixture');await mkdir(folder,{recursive:true});await mkdir(path.join(home,'sessions'),{recursive:true});
+ const source=(id:string)=>path.join(folder,id+'.jsonl'),initial=(id:string)=>({type:'user',sessionId:id,cwd:f.repo,timestamp:new Date().toISOString(),message:{content:'synthetic'}});
+ for(const id of ['s','t'])await writeFile(source(id),JSON.stringify(initial(id))+'\n');
+ const store=new Store(':memory:'),collector=new Collector(f.config,store,()=>{},home,claude);t.after(async()=>{await collector.stop();store.close();});await collector.poll();
+ for(const id of ['s','t']){const r=f.record({sessionId:id});await appendFile(source(id),JSON.stringify(r)+'\n');await collector.poll();}
+ for(const id of ['s','t']){const r={...initial(id),message:{content:[{type:'tool_result',tool_use_id:'edit-1',is_error:false}]}};await appendFile(source(id),JSON.stringify(r)+'\n');await collector.poll();}
+ const snapshot=collector.snapshot(),model=fileOverlapModel({sessionId:'claude:s',workspace:f.root,lastSeq:snapshot.lastSeq,observing:true,sessions:snapshot.sessions,events:snapshot.events,now:Date.now()});assert(model.available);assert.equal(model.matches,1);assert.equal(model.rows[0].otherSessionId,'claude:t');assert.equal(model.basis,'received-request-result-span');
 });

@@ -58,3 +58,5 @@ sessions[].context의 모델100자·브랜치200자·고정 source·유효 UTC �
 합성 회귀 tests/storage-observation-boundary.test.ts는 수정 전 추가 필드 노출과 잘못된 issues의 화면 예외를 재현하고 원본 불변·정규화를 확인한다. tests/http.test.ts와 scripts/remote-gateway.test.mjs는 격리 loopback JSON·SSE 및 로컬 broadcast/후속 원격 갱신을 검사한다. 실제 운영 DB·공급자나 터널 수용과 구분한다.
 
 U014 선택 fileOperationIdentity는 shared/file-operation-identity.mjs의 사건/source/live/시각/ID 허용 필드 검사로 로컬 JSON·초기 observation SSE·후속 snapshot·원격 snapshot에 투영한다. 경로·본문·알 수 없는 필드는 제거한다. 수신 시점의 제한적 경로 해석이며 실행 시점 identity·구간·충돌/잠금/완료 인증은 아니다. 자세한 지원/보류는 GITHUB_STATUS.md의 U014 식별 수집 기반 절을 따른다.
+
+U014 sourceStreamId는 새 live Claude tool 요청/결과의 원본 수신 세대에 한정한64자리 해시다. publicFileOperationEvent가 원문 대신 형식·source·kind·live·시각을 검사해 전달하며 최초 영속 값을 덮어쓰지 않는다. 해당 구간 비교는 실제 실행/충돌 인증과 별개다.
