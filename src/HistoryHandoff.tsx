@@ -1,3 +1,4 @@
+import {ReplayImportPanel} from './ReplayImportPanel.tsx';
 import {HistoryRecordList} from './HistoryRecordList.tsx';
 import {HistoryReviewPanel} from './HistoryReviewPanel.tsx';
 import {useId,useState} from 'react';
@@ -23,6 +24,7 @@ export function HistoryHandoff({controller:c,projects,sessions,mobile=false}:{co
     {page&&<div className="history-actions"><button type="button" aria-disabled={!(c.formChanged??c.changed)||c.busy} onClick={()=>c.restoreApplied()}>이전 적용 조건으로 돌아가기</button><p className="history-caption">마지막 성공한 조회의 입력 조건만 되돌립니다. 결과·선택·초안을 유지하며 새 조회나 고정 검토 재개는 하지 않습니다.</p></div>}
     {c.scopeAvailable===false&&<p className="history-warning">현재 관찰 자료 범위 미확인 · 조회와 이전 결과 사용을 보류합니다.</p>}{c.scopeBlocked&&<p className="history-warning" role="status">관찰 자료 범위가 바뀌었습니다. 이전 결과·선택·수동 메모는 읽기 보관하며 추가 페이지·선택·검토·인계 내보내기를 보류합니다. 원래 범위로 돌아와도 자동 재연결하지 않습니다. 현재 범위에서 새 조회를 명시적으로 적용해 주세요.</p>}{c.error&&<p className="history-warning" role="alert">{c.error}</p>}{c.changed&&!c.scopeBlocked&&<p className="history-warning" role="status">조건이 바뀌었습니다. 조회를 적용하거나 이전 조건으로 되돌려야 선택·인계·내보내기를 사용할 수 있습니다.</p>}
     <HistoryReviewPanel controller={c}/>
+    {page&&<ReplayImportPanel key={c.scopeVersion} enabled={c.scopeAvailable!==false&&!c.scopeBlocked}/>}
     {page&&<>
       <p className="history-scope" role="status">적용 프로젝트 {page.filters.projectId} · 세션 {page.filters.sessionId||'전체'} · {page.filters.failuresOnly?'실패만':'전체 결과'}<br/>실제 조회 기간 {time(page.filters.from)} ~ {time(page.filters.to)} · 불러온 {page.records.length}건 · 선택 {c.selected.length}건</p>
       <p className="history-caption">저장된 제한 메타데이터만 조회합니다. 수집 전·초기 구간 밖·조회 가능 기간 밖의 누락이나 삭제 여부는 확인하지 못합니다. Work 도구 이력은 포함하지 않습니다.</p>

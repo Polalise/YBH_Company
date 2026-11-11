@@ -595,3 +595,5 @@ U014 수동 최근 파일 요청–결과 수신 구간 비교는 GitHub 근거 
 U014 Codex 명시 절대 경로 FileChange/직접 patch는 같은 계약의 Codex 절 → server/codex-file-operands.ts·file-operation-identity.ts·file-overlap-model.ts → tests/codex-file-operation.test.ts를 따른다. 상대 경로/셸/래퍼 추정을 하지 않고 다중 파일 일부 확인은 구간 비교에서 보류한다.
 
 U021 제한 기록의 순번별 JSON/Markdown/CSV stdout 내보내기는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → server/recorded-replay-export.ts·scripts/export-replay.ts·tests/recorded-replay-export.test.ts를 따른다. 실제 baseline/현재 상태 인증이나 UI 재생과 구분한다.
+
+U021 로컬 재생 JSON 수동 UI와 미확인 초기값·입력 형식/세대 경계는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/replay-import.ts·ReplayImportPanel.tsx·HistoryHandoff → tests/replay-import.test.ts를 따른다. 가져온 상태의 원본 정확성/출처 인증이나 실제 초기 상태 복원과 구분한다.

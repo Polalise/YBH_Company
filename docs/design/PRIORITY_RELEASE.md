@@ -674,3 +674,14 @@ node --import tsx scripts/export-replay.ts --db <명시적 로컬 시험 DB> --p
 format은 json/markdown/csv이며 stdout만 출력한다. 자동 파일 저장/덮어쓰기·운영 DB 기본값·HTTP/API·원문 재실행·알림·외부 전송은 없다. 출력은 고정 논리 필드·사건 종류/두 시각·source 범위/입력 digest·버전/partial만 포함하며 원문·경로·project/session/tool/turn/key ID를 내보내지 않는다. Markdown은 고정 제목/설명/표, CSV는 모든 셀을 quote하고 매 행에 범위·버전·partial/한계를 포함한다. 임의 사용자 문자열을 표/수식으로 출력하지 않는다. 최종 UTF-8 1MiB 초과는 잘라내지 않고 거절한다. 전체 이력·실행 성공·현재 상태·물리 기기 UI 재생/시간 압축·PNG/GIF/HTML·U021 전체 수용은 별도다.
 
 최소 읽기: server/recorded-replay.ts·recorded-replay-source.ts·recorded-replay-export.ts → scripts/export-replay.ts → tests/recorded-replay*.test.ts. 소유 fixture DB에서 모든 형식의 실제 CLI 결과·동일 논리 prefix·원본 DB 해시 불변을 검증하고 운영 DB는 열지 않는다.
+
+
+## U021 가져온 재생 JSON의 수동 UI 보기
+
+PC/모바일의 과거 조회 결과가 있을 때 사용자가 로컬 export-replay CLI의 JSON 파일1개를 명시 선택해 위치0~최대1000까지 앞/뒤/처음/마지막/숫자 위치로 이동한다. 원본 요청/결과를 재실행하거나 현재 Session reducer에 적용하지 않는다. 기존 조회/선택/검토/초안과 별개인 파일 사본이다. 위치0은 unknown의 부분 초기값이며 실제 과거 초기 상태를 복원했다는 뜻이 아니다. UI에는 가져온 상태·원본 계산/출처/digest 대조 미검증을 표시한다. 형식 검증은 원본 정확성/위변조 인증이 아니다.
+
+파일 크기와 실제 UTF8 각각1MiB 이하, version/exportVersion1·partial true·사건1~1000/상태2~1001·정확한 필드 집합·유효 고정 enum/UTC·순번/위치/기간 범위를 검사한다. 첫 사건의 명시 턴 시작과 위치0 unknown 필드도 검사한다. 시각 역전은 저장 순서 그대로 표시하고 보정하지 않는다. 알 수 없는 필드/형식이나 손상은 전체 거절하며 원문/파일경로/오류 상세를 되출력하지 않는다. 원본 데이터가 없으므로 상태 전이와 digest를 재계산하거나 인증하지 않는다.
+
+자동 재생/타이머/저장/다운로드·API/서버파일/운영 DB/외부 전송은 추가하지 않는다. 파일 읽기의 세대/화면 생존을 검사하여 교체/비우기/자료범위 변경/화면 종료 후 늦은 완료가 사본을 되살리지 않는다. 화면 자료 비우기는 기존 scopeVersion과 page 제거로 사본을 제거하고 실제 파일/이미 내보낸 자료는 지우지 않는다. 조회 조건·선택 변화는 이 독립 사본을 자동 연계하거나 바꾸지 않는다. 공통 HistoryHandoff에 연결하며 기존 인계/작업/세션 상태는 변경하지 않는다. 실제 초기 상태 근거 수집·UI의 원본 reducer 재실행/시간 압축·전체 U021 수용은 남아 있다.
+
+최소 읽기: src/replay-import.ts → ReplayImportPanel.tsx·HistoryHandoff.tsx → tests/replay-import.test.ts 및 재생 export 회귀.
