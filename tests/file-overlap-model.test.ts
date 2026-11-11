@@ -44,7 +44,7 @@ test('historical unsupported source partial identities malformed stream and unsa
  const rows=input().events;rows[0].fileOperationIdentity!.limited=true;assert.equal(ready(fileOverlapModel(input(rows))).selectedSpans,0);
 });
 test('project/provider changes duplicate ownership disconnected or missing workspace refuse scope',()=>{
- for(const extra of [{observing:false},{workspace:''},{sessionId:'missing'},{sessions:[session('a'),session('a'),session('b')]},{sessions:[session('a',{provider:'codex'}),session('b')]},{lastSeq:-1}])assert.equal(fileOverlapModel(input(undefined,extra)).available,false);
+ for(const extra of [{observing:false},{workspace:''},{sessionId:'missing'},{sessions:[session('a'),session('a'),session('b')]},{sessions:[session('a',{provider:'work'}),session('b')]},{lastSeq:-1}])assert.equal(fileOverlapModel(input(undefined,extra)).available,false);
  for(const extra of [{sessions:[session('a'),session('b',{projectId:'other'})]},{sessions:[session('a'),session('b',{provider:'work'})]}])assert.equal(ready(fileOverlapModel(input(undefined,extra))).matches,0);
 });
 test('physical identity with inconsistent checkout/repository binding is withheld',()=>{

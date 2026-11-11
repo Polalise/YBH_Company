@@ -16,11 +16,11 @@ export function fileOverlapModel(input:{sessionId:string;workspace:string;lastSe
  if(!text(workspace,4096)||!text(sessionId)||!Number.isSafeInteger(lastSeq)||lastSeq<0||!Number.isFinite(now)||!Number.isFinite(new Date(now).getTime()))return {available:false,reason:'scope'};
  if(!Array.isArray(sessions)||sessions.length>5000||!Array.isArray(events)||events.length>10000)return {available:false,reason:'shape'};
  const owners=new Map<string,Session>(),ambiguous=new Set<string>();for(const s of sessions){if(!object(s)||!text(s.id)||!text(s.projectId))continue;if(owners.has(s.id))ambiguous.add(s.id);else owners.set(s.id,s);}
- const selected=owners.get(sessionId);if(!selected||ambiguous.has(sessionId)||selected.provider!=='claude')return {available:false,reason:'scope'};
+ const selected=owners.get(sessionId);if(!selected||ambiguous.has(sessionId)||!['codex','claude'].includes(selected.provider||''))return {available:false,reason:'scope'};
  const groups=new Map<string,{starts:Event[];ends:Event[]}>(),keys=new Set<string>(),seqs=new Set<number>();let unconfirmed=0;
  for(const e of events){
   if(!object(e))continue;const owner=owners.get(e.sessionId);
-  if(!owner||ambiguous.has(owner.id)||owner.projectId!==selected.projectId||e.projectId!==owner.projectId||owner.provider!=='claude'||e.evidence?.source!=='claude'||!['tool.started','tool.completed'].includes(e.kind))continue;
+  if(!owner||ambiguous.has(owner.id)||owner.projectId!==selected.projectId||e.projectId!==owner.projectId||!['codex','claude'].includes(owner.provider||'')||e.evidence?.source!==(owner.provider==='codex'?'rollout':'claude')||!['tool.started','tool.completed'].includes(e.kind))continue;
   if(!text(e.key)||!Number.isSafeInteger(e.seq)||e.seq<1||e.seq>lastSeq){unconfirmed++;continue;}
   if(keys.has(e.key)||seqs.has(e.seq))return {available:false,reason:'ambiguous-events'};keys.add(e.key);seqs.add(e.seq);
   if(!hash(e.sourceStreamId)||historyCallIdentity(e.toolId)===null||!text(e.toolId,200)){unconfirmed++;continue;}

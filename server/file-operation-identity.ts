@@ -1,3 +1,4 @@
+import {codexFileOperands,type FileOperands} from './codex-file-operands.ts';
 import path from 'node:path';import {realpath,lstat,open} from 'node:fs/promises';import {createHash} from 'node:crypto';import {performance} from 'node:perf_hooks';
 import type {Observation,Session,OfficeConfig} from '../shared/contracts.ts';
 import {publicFileOperationIdentity,type FileOperationIdentity} from '../shared/file-operation-identity.mjs';
@@ -7,8 +8,8 @@ const norm=(p:string)=>process.platform==='win32'?path.resolve(p).toLowerCase():
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const clock=(v:unknown):v is string=>typeof v==='string'&&v.length===24&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
 type FileIds=FileOperationIdentity['files'][number];
-/** Only explicit Claude edit operands; never display names, shell text or current checkout inference. */
-export function recordFileOperands(record:unknown,events:Observation[],session:Session,config:OfficeConfig,now:number){
+/** Explicit Claude record operands; never display names, shell text or current checkout inference. */
+export function recordFileOperands(record:unknown,events:Observation[],session:Session,config:OfficeConfig,now:number):FileOperands|undefined{
  if(!object(record)||session.provider!=='claude'||record.type!=='assistant'||!text(record.sessionId,200)||'claude:'+record.sessionId!==session.id||!text(record.cwd)||!path.isAbsolute(record.cwd)||!Array.isArray(events)||events.length>200||!Array.isArray(record.message?.content)||record.message.content.length>100||!Number.isFinite(now))return;
  const projects=config.projects.filter(p=>p.enabled&&p.id===session.projectId);if(projects.length!==1)return;
  // Current metadata is an admission boundary only. The operand cwd must exist in this exact record.
@@ -35,7 +36,24 @@ async function boundedCommonGitDir(root:string,check:()=>void):Promise<string|un
  return norm(await io(()=>realpath(path.resolve(gitDir,common))));
 }
 
+
+async function checkoutFromAbsoluteOperand(admission:string,operand:string,check:()=>void):Promise<string|undefined>{
+ const step=async<T>(fn:()=>Promise<T>)=>{check();const value=await fn();check();return value;};
+ if(!path.isAbsolute(operand))return;
+ const root=await step(()=>realpath(admission)),absolute=path.resolve(operand),relative=path.relative(root,absolute),parts=relative.split(path.sep);
+ if(!relative||path.isAbsolute(relative)||parts.length>32||parts.some(p=>!p||p==='..'||p.startsWith('.')||['config','node_modules','vendor'].includes(p.toLowerCase())))return;
+ // Reject alias components before probing Git metadata through the explicit operand.
+ let cursor=root;for(const part of parts){cursor=path.join(cursor,part);if((await step(()=>lstat(cursor))).isSymbolicLink())return;}
+ cursor=path.dirname(absolute);
+ for(let depth=0;depth<32;depth++){
+  try{await step(()=>lstat(path.join(cursor,'.git')));return cursor;}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+  const parent=path.dirname(cursor);if(parent===cursor)return;cursor=parent;
+ }
+}
+
 async function resolveFileIds(cwd:string,registered:string,operand:string,check:()=>void):Promise<FileIds|undefined>{
+ if(operand.replaceAll('\\','/').split('/').some(p=>p==='.'||p==='..'))return;
+
  const step=async<T>(fn:()=>Promise<T>)=>{check();const value=await fn();check();return value;};
  const checkout=await step(()=>realpath(cwd)),root=await step(()=>realpath(registered));
  // Restrict the first unit to explicit Git-root cwd; subdirectory cwd remains unknown.
@@ -55,15 +73,23 @@ export class FileOperationIdentityReader {
  constructor(private options:{now?:()=>number;resolve?:typeof resolveFileIds}={}){}
  async read(record:unknown,events:Observation[],session:Session,config:OfficeConfig):Promise<Observation[]>{
   if(this.busy)return events;
-  const now=this.options.now||Date.now,operands=recordFileOperands(record,events,session,config,now());if(!operands)return events;
+  const now=this.options.now||Date.now,operands=recordFileOperands(record,events,session,config,now())||codexFileOperands(record,events,session,config,now());if(!operands)return events;
   this.busy=true;const deadline=performance.now()+500,check=()=>{if(performance.now()>deadline)throw Error('Resolution bound');};
   let timer:ReturnType<typeof setTimeout>|undefined;
   const job=(async()=>{
+   const files=new Map<string,FileIds[]>(),failed=new Set<string>(),expected=new Map<string,number>();
+   for(const row of operands.rows)expected.set(row.event.key,(expected.get(row.event.key)||0)+1);
+   for(const row of operands.rows){try{
+    check();let cwd=operands.cwd;
+    if(operands.absoluteOnly){const checkout=await checkoutFromAbsoluteOperand(row.admission||operands.cwd,row.operand,check);if(!checkout){failed.add(row.event.key);continue;}cwd=checkout;}
+    const ids=await (this.options.resolve||resolveFileIds)(cwd,operands.root,row.operand,check);check();if(!ids){failed.add(row.event.key);continue;}
+    const rows=files.get(row.event.key)||[];rows.push(ids);files.set(row.event.key,rows);
+   }catch{failed.add(row.event.key);}}
    const receipts=new Map<string,FileOperationIdentity>();
-   for(const row of operands.rows){try{check();const ids=await (this.options.resolve||resolveFileIds)(operands.cwd,operands.root,row.operand,check);check();if(!ids)continue;
-    const value=publicFileOperationIdentity({schema:'ybh-file-operation-identity/v1',basis:'explicit-record-path-at-ingest',eventKey:row.event.key,sessionId:row.event.sessionId,projectId:row.event.projectId,resolvedAt:new Date(now()).toISOString(),limited:operands.limited,files:[ids]},row.event);
-    if(value)receipts.set(row.event.key,value);
-   }catch{/* Fixed absence, no raw filesystem path or error. */}}
+   for(const row of operands.rows){const resolved=files.get(row.event.key);if(!resolved||receipts.has(row.event.key))continue;
+    try{const value=publicFileOperationIdentity({schema:'ybh-file-operation-identity/v1',basis:'explicit-record-path-at-ingest',eventKey:row.event.key,sessionId:row.event.sessionId,projectId:row.event.projectId,resolvedAt:new Date(now()).toISOString(),limited:operands.limited||failed.has(row.event.key)||resolved.length!==expected.get(row.event.key),files:resolved},row.event);
+    if(value)receipts.set(row.event.key,value);}catch{/* Optional identity must never drop the original event. */}
+   }
    return events.map(event=>receipts.has(event.key)?{...event,fileOperationIdentity:receipts.get(event.key)}:event);
   })().finally(()=>{this.busy=false;if(timer)clearTimeout(timer);});
   // A timed-out FS call is not cancellable. Keep the one-worker gate until it settles; no queue.

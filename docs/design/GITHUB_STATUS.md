@@ -159,7 +159,7 @@ PC/모바일 공통 패널은 검사 이름·심각도·고정 head SHA의 파�
 
 ### U014의 최근 명시 편집 대상 식별 수집 기반
 
-첫 단위는 실시간 Claude Edit/Write/MultiEdit 요청의 명시 file_path만 대상으로 한다. 같은 원본 기록에 문자열 sessionId·절대 cwd·실제 발생 시각이 있어야 하며 원본 cwd 없이 현재 Session.checkout/표시 이름/도구 결과/셸 문장에서 경로를 복구하지 않는다. 현재 checkout/등록 root는 읽기 허용 경계로만 사용한다. 명시 cwd가 이 경계와 다르거나 Git 최상위가 아니면 미확인이다. Codex·Hook·Work 및 Claude subagent ID 형식의 확장은 이번 단위에 없다.
+첫 단위는 실시간 Claude Edit/Write/MultiEdit 요청의 명시 file_path만 대상으로 한다. 같은 원본 기록에 문자열 sessionId·절대 cwd·실제 발생 시각이 있어야 하며 원본 cwd 없이 현재 Session.checkout/표시 이름/도구 결과/셸 문장에서 경로를 복구하지 않는다. 현재 checkout/등록 root는 읽기 허용 경계로만 사용한다. 명시 cwd가 이 경계와 다르거나 Git 최상위가 아니면 미확인이다. Hook·Work 및 Claude subagent ID 형식의 확장은 이 식별 기반 단위에 없다. 제한적 Codex 절대 경로 후속은 아래 절을 따른다.
 
 발생→수신→해석 시각 순서와 발생 후30초/수신 후5초의 입장 조건을 확인하고 historical:false에만 해석을 시도한다. 처음 불러온 이력·재시작 복원·오래되거나 미래/누락 시각은 새 정규 ID를 만들지 않는다. 한 원본 기록의 최대3개 편집 요청만 해석하며 더 많으면 일부 표식이다. 단일 작업자·큐 없음·500ms 응답 상한을 둔다. 취소할 수 없는 FS 대기가 남으면 완료까지 작업자 슬롯을 유지하고 이후 입장을 거절하며, 기한 뒤 새 읽기는 시작하지 않는다.
 
@@ -177,12 +177,22 @@ fileOperationIdentity의 basis는 explicit-record-path-at-ingest다. 이는 수�
 
 PC/모바일 세션 상세의 받은 사본의 파일 구간 비교 버튼은 추가 조회/파일 읽기 없이 같은 workspace·선택 세션·현재 받은 snapshot을 수동 분석한다. 분석 시각 직전60초의 받은 자료만 보며, 새 자료·선택·연결·workspace가 바뀌면 기존 결과를 이전 수동 사본으로 표시한다. 시계가 지나도 자동 현재 인증·알림·타이머를 만들지 않는다. 직접 다시 비교하거나 사본을 비울 수 있고 비우기 뒤 원래 비교 버튼 초점을 유지한다.
 
-앞선 정규 ID가 있는 Claude Edit/Write/MultiEdit 요청만 시작점이다. 수집기는 새 live Claude tool 요청/결과에 원본 경로·tailer 파일 identity·로컬 수신 세대를 묶은64자리 sourceStreamId를 보존한다. 재작성 reset 성공과 Collector 재시작은 새 세대다. 최초 영속 stream ID를 재분류/복원으로 바꾸거나 과거 행에 소급 생성하지 않는다. 기존 .jsonl basename이나 세션의 현재 checkout으로 원본 동일성을 추정하지 않는다. sourceStreamId도 해시/열거 source/live/tool-kind/시각 허용 필드 검사로 로컬 JSON/초기 SSE/후속 snapshot과 원격 JSON/SSE를 통과한다.
+앞선 정규 ID가 있는 Claude Edit/Write/MultiEdit와 아래 Codex 절의 명시 apply_patch 요청만 시작점이다. 수집기는 새 live Codex/Claude tool 요청/결과에 원본 경로·tailer 파일 identity·로컬 수신 세대를 묶은64자리 sourceStreamId를 보존한다. 재작성 reset 성공과 Collector 재시작은 새 세대다. 최초 영속 stream ID를 재분류/복원으로 바꾸거나 과거 행에 소급 생성하지 않는다. 기존 .jsonl basename이나 세션의 현재 checkout으로 원본 동일성을 추정하지 않는다. sourceStreamId도 해시/열거 source/live/tool-kind/시각 허용 필드 검사로 로컬 JSON/초기 SSE/후속 snapshot과 원격 JSON/SSE를 통과한다.
 
-같은 선택 프로젝트의 현재 유일한 Claude 세션 소유 범위를 확인하고 세션+stream+호출 ID가 같은 정확히1개 요청과1개 결과만 대응한다. 중복 key/seq, 재사용/복수 호출, 누락/과거/미지원/다른 stream, 불완전 정규 ID, 역전/미래/손상 시각과 요청 뒤 순번이 아닌 결과는 미확인이다. 양쪽 source 발생·수신 시각과 파일 해석 시각의 순서를 검사하고 양수 길이의 요청–결과 수신 구간만 만든다. 결과 없는 요청, 현재 active phase, turn 종료는 실제 작업 구간/계속 실행의 근거로 바꾸지 않는다. source clock/클라이언트 시각이 맞지 않으면 미확인이다.
+같은 선택 프로젝트의 현재 유일한 Codex/Claude 세션 소유 및 공급자-source 일치 범위를 확인하고 세션+stream+호출 ID가 같은 정확히1개 요청과1개 결과만 대응한다. 중복 key/seq, 재사용/복수 호출, 누락/과거/미지원/다른 stream, 불완전 정규 ID, 역전/미래/손상 시각과 요청 뒤 순번이 아닌 결과는 미확인이다. 양쪽 source 발생·수신 시각과 파일 해석 시각의 순서를 검사하고 양수 길이의 요청–결과 수신 구간만 만든다. 결과 없는 요청, 현재 active phase, turn 종료는 실제 작업 구간/계속 실행의 근거로 바꾸지 않는다. source clock/클라이언트 시각이 맞지 않으면 미확인이다.
 
 서로 다른 세션의 구간이 양수 길이로 겹치고 fileId와 저장소/checkout 식별이 일관될 때만 동일 파일의 관측 구간 겹침 가능성으로 표시한다. 다른 checkout의 같은 repositoryFileId는 다른 물리 fileId로 구분해 이 수에서 제외한다. 같은 파일명/표시 경로·현재 checkout·content hash로 대신 결합하지 않는다. 식별 조합이 모순이면 해당 ID를 보류한다. 도구 결과 succeeded/failed/unknown은 원래 기록대로 표시하며 실제 파일 변경 성공·동시 실행·충돌 발생을 인증하지 않는다.
 
 수신 events10,000·sessions5,000·유효 구간300 상한을 넘으면 전체 분석을 미확인으로 두고 일부만 성공으로 계산하지 않는다. 원래 받은 이력은 세션별 제한과 보관 범위가 있어 항상 partial이다. 최대20개 행만 메모리에 유지·표시하고 전체 비교 건수/생략을 구분한다. 0건은 분석 가능한 수신 사본에서 일치를 못 찾았다는 뜻이며 충돌 없음/안전/전체 작업 파악이 아니다. 분석 모델은 순수 함수이고 보드/세션/수집/선택/초안·원본 데이터·파일·잠금·소유권·자동 중단을 바꾸지 않는다.
 
-구현은 src/file-overlap-model.ts·FileOverlapAdvisory.tsx와 App·MobileOffice의 독립 공통 표면이다. 기존 FileIdentityDiagnostic은 비대화형 진단으로 유지한다. tests/file-overlap-model.test.ts, 실제 수집기/원본 세대/파일 ID 연결 시험, 원격 중계 경계를 따른다. 별도 격리 React 컴포넌트의 PC 키보드/모바일 터치 확인은 전체 production App 빌드·실기기·실제 공급자 작업 수용과 구분한다. Codex/subagent/subdir 확장, 실제 실행 시간/열린 요청 구간/전체 alias·전체 이력 인증은 미완료이며 U014 전체 체크를 완료로 바꾸지 않는다.
+구현은 src/file-overlap-model.ts·FileOverlapAdvisory.tsx와 App·MobileOffice의 독립 공통 표면이다. 기존 FileIdentityDiagnostic은 비대화형 진단으로 유지한다. tests/file-overlap-model.test.ts, 실제 수집기/원본 세대/파일 ID 연결 시험, 원격 중계 경계를 따른다. 별도 격리 React 컴포넌트의 PC 키보드/모바일 터치 확인은 전체 production App 빌드·실기기·실제 공급자 작업 수용과 구분한다. 미지원 Codex 셸/래퍼·상대 경로와 추가 subagent/subdir 입력, 실제 실행 시간/열린 요청 구간/전체 alias·전체 이력 인증은 미완료이며 U014 전체 체크를 완료로 바꾸지 않는다.
+
+### U014 Codex의 명시 절대 경로 편집 요청
+
+Codex rollout은 원본 item_started/FileChange의 명시 문자열 id와 changes[절대 경로].type=update, 또는 직접 functions/기본 namespace apply_patch function/custom_tool_call의 명시 호출 ID와 완결된 patch Update File 절대 경로 헤더만 지원한다. 현재 세션 cwd로 상대 경로를 채우지 않으며 셸·exec 래퍼·MCP alias·출력/완료 기록·누락/비문자 ID에서 새 파일 근거를 만들지 않는다. move/add/delete·중복 헤더·혼합 상대 경로·알 수 없는 namespace·100개 초과 경로는 미확인이다. patch 입력은64Ki 문자로 제한하며 본문은 저장하지 않는다.
+
+Windows는 드라이브를 명시한 절대 경로, POSIX는 절대 경로만 지원한다. 원본의 . 또는 .. 구성요소는 추측 정규화하지 않으며 Claude 경로에도 같은 거부를 적용한다. 등록 프로젝트 또는 현재 checkout은 읽기 입장 경계로만 쓰고, 실제 Git root는 명시 절대 대상의 파일시스템 경로에서 최대32단계로 찾는다. symlink·숨김/설정/의존성·외부 파일·다른 common Git·없거나 regular가 아닌 파일은 계속 미확인이다. 파일 본문·HEAD/object·shell/Git 명령·네트워크를 실행하지 않고 기존500ms 단일 작업자/4KiB Git 식별 메타데이터 제한을 재사용한다.
+
+같은 요청의 최대3개 파일 ID를 하나의 receipt에 보존한다. 일부 경로 실패/3개 초과는 limited=true이며 수동 구간 비교에서 제외한다. 확인한 마지막 한 파일로 앞 파일들을 덮어쓰지 않는다. rollout tool 요청/결과의 sourceStreamId도 최초 저장·재작성/재시작 경계와 공개 whitelist를 따르며, 구간 모델은 현재 세션 공급자와 source를 각각 codex/rollout·claude/claude로 확인해 같은 프로젝트의 교차 공급자 구간을 비교한다.
+
+이것은 지원되는 원본 구조의 요청 대상과 수신 구간이다. 실제 Codex 실행·작성 성공·모든 도구/래퍼·전체 기록·실행 시점 inode를 인증하지 않는다. tests/codex-file-operation.test.ts는 시험 소유 Git/linked checkout·다중 파일·직접 patch·경로/ID/clock 거부·실제 수집기의 Codex–Claude 연결과 파일 본문 불변을 확인한다. 새 원본 추출기는 server/codex-file-operands.ts다. 실제 공급자 런타임 로그 수용은 별도이며 U014 전체 체크는 유지한다.

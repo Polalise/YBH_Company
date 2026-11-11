@@ -162,7 +162,7 @@ export class Collector {
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
         const streamId=createHash('sha256').update(JSON.stringify([source.file,generation,this.sourceEpochs.get(source.file)])).digest('hex');
-        events=events.map(event=>event.evidence.source==='claude'&&event.evidence.historical===false&&['tool.started','tool.completed'].includes(event.kind)?{...event,sourceStreamId:streamId}:event);
+        events=events.map(event=>['claude','rollout'].includes(event.evidence.source)&&event.evidence.historical===false&&['tool.started','tool.completed'].includes(event.kind)?{...event,sourceStreamId:streamId}:event);
         events=await this.fileOperations.read(record,events,live,this.config);
         if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
