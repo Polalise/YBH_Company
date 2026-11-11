@@ -185,4 +185,4 @@ PC/모바일 세션 상세의 받은 사본의 파일 구간 비교 버튼은 �
 
 수신 events10,000·sessions5,000·유효 구간300 상한을 넘으면 전체 분석을 미확인으로 두고 일부만 성공으로 계산하지 않는다. 원래 받은 이력은 세션별 제한과 보관 범위가 있어 항상 partial이다. 최대20개 행만 메모리에 유지·표시하고 전체 비교 건수/생략을 구분한다. 0건은 분석 가능한 수신 사본에서 일치를 못 찾았다는 뜻이며 충돌 없음/안전/전체 작업 파악이 아니다. 분석 모델은 순수 함수이고 보드/세션/수집/선택/초안·원본 데이터·파일·잠금·소유권·자동 중단을 바꾸지 않는다.
 
-구현은 src/file-overlap-model.ts·FileOverlapAdvisory.tsx와 기존 FileIdentityDiagnostic의 공통 표면이다. tests/file-overlap-model.test.ts, 실제 수집기/원본 세대/파일 ID 연결 시험, 원격 중계 경계를 따른다. 별도 격리 React 컴포넌트의 PC 키보드/모바일 터치 확인은 전체 production App 빌드·실기기·실제 공급자 작업 수용과 구분한다. Codex/subagent/subdir 확장, 실제 실행 시간/열린 요청 구간/전체 alias·전체 이력 인증은 미완료이며 U014 전체 체크를 완료로 바꾸지 않는다.
+구현은 src/file-overlap-model.ts·FileOverlapAdvisory.tsx와 App·MobileOffice의 독립 공통 표면이다. 기존 FileIdentityDiagnostic은 비대화형 진단으로 유지한다. tests/file-overlap-model.test.ts, 실제 수집기/원본 세대/파일 ID 연결 시험, 원격 중계 경계를 따른다. 별도 격리 React 컴포넌트의 PC 키보드/모바일 터치 확인은 전체 production App 빌드·실기기·실제 공급자 작업 수용과 구분한다. Codex/subagent/subdir 확장, 실제 실행 시간/열린 요청 구간/전체 alias·전체 이력 인증은 미완료이며 U014 전체 체크를 완료로 바꾸지 않는다.
