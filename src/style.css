@@ -77,3 +77,5 @@
 .error-boundary{margin:16px;padding:16px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);overflow-wrap:anywhere}.error-boundary h2{font-size:15px;margin:0 0 8px}.error-boundary p{margin:0 0 12px;color:var(--muted);line-height:1.6}.error-boundary-actions{display:flex;flex-wrap:wrap;gap:8px}.error-boundary-actions button{min-height:44px}
 
 .task-file-evidence{margin-block:12px}.task-file-evidence form{display:grid;gap:8px}.task-file-evidence label{display:grid;gap:4px}.task-file-evidence code{overflow-wrap:anywhere;word-break:break-word}
+
+.task-file-evidence .task-file-pr-choice{display:flex;align-items:center;gap:8px}.task-file-evidence .task-file-pr-choice input{width:auto;flex:none}

@@ -120,3 +120,15 @@ fileId는 정규 경로, repositoryFileId는 공통 Git directory와 저장소 �
 Host/Origin/manual intent·JSON/유효 UTF-8·16 KiB 한도를 검사한다. GET/HEAD는 파일을 읽지 않으며 원격 중계는 GET/HEAD도 upstream 전에 차단한다. 응답은 no-store이며 snapshot/SSE에 복사하지 않는다. 로컬 UI에만 절대 경로를 보여 준다.
 
 PC·모바일 공통 카드에서 요청 시점 scope와 입력을 대조하고 지연 응답·입력 변경/복귀·기록 비우기 후 옛 응답을 채택하지 않는다. 다른 workspace는 기록을 재사용하지 않는다. 같은 기록도 파일/HEAD를 자동 추적하는 현재 인증이 아니며, 다시 확인한 dirty 바이트와 같은 로컬 HEAD 문자열을 별개로 표시한다. 새 카드/파일 변화는 직접 다시 확인한다. PR/CI·diff 왕복과 U014 사건 시점/최근 구간 advisory는 계속 후속이다.
+
+### 파일 확인과 PR head의 명시적 동시 대조
+
+작업 카드에서 연결한 PR head도 함께 확인을 선택한 뒤 확인 버튼을 누를 때만 기존 GitHubObserver의 읽기 예산/캐시로 PR을 조회한다. 선택하지 않으면 origin/PR 조회를 추가하지 않는다. selected checkout과 등록 프로젝트 root의 origin이 연결한 PR 저장소와 모두 같아야 한다. origin은 GIT_* 환경 오지정을 제거한 고정 로컬 config 읽기로 확인하며 raw remote URL을 반환하지 않는다.
+
+PR 조회 전후 파일·checkout/common Git·바이트 hash·HEAD/blob 및 양쪽 origin과 작업 바인딩을 다시 확인한다. 중간 변경은409이며 결과를 다른 파일·새 버전에 붙이지 않는다. 같은 common Git이라도 worktree별 origin이 다르면 거부한다. 기존 PR 조회 실패/오래된 캐시·시각 손상/미래·60초 경과는 이전 조회로 표시한다.
+
+공개하는 추가 결과는 정규 PR URL/저장소·확인한 head/시각·이전 조회 여부·로컬 HEAD 문자열 대조·정확한 단일 verified head 검사 대상의 연결 여부뿐이다. check 원문·annotations·결론·raw 오류를 복사하거나 새 통과 판정을 만들지 않는다. merge 대상은 파일 head 검사로 바꾸지 않으며 새 로컬 commit에 옛 검사 대상을 연결하지 않는다. dirty/untracked 바이트와 같은 HEAD 문자열도 별개다. 이는 파일 확인 기록과 PR 조회 기록의 제한적 연결이며 CI annotations/diff 왕복·원자적 snapshot·실제 완료·전체 U013/U014 수용은 후속이다.
+
+origin 확인 뒤에도 같은 작업 바인딩인지 검사한 후 요청한 PR URL/프로젝트를 GitHubObserver에 전달한다. 관측기는 현재 카드와 이 기대 범위를 조회 전에 대조하고 프로젝트 ID를 문자열로 고정해 await 뒤 가변 카드 객체의 변경을 따라가지 않는다. 범위 변경은409이며 다른 PR로 query를 옮기거나 응답을 채택하지 않는다.
+
+파일 HEAD의 검사 대상 연결은 선택 파일이 HEAD에 있는 일반 파일이고 실제 바이트가 같을 때만 허용한다. dirty·미추적·지원하지 않는 mode는 로컬/PR HEAD 문자열이 같아도 검사 대상 연결을 미확인으로 둔다. 선택 바이트가 HEAD에 없는 경우의 회귀는 tests/file-pr-evidence.test.ts·task-file-evidence.test.ts·task-file-evidence-state.test.ts를 따른다.

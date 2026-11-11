@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import type {OfficeConfig} from '../shared/contracts.ts';
 import type {ArtifactFileEvidence} from '../shared/artifact-file-evidence.ts';
 import {commonGitDir} from './registry.ts';
+import {parseGitHubRemote} from './github.ts';
 import {meetingSource} from './meeting-source.ts';
 const run=promisify(execFile),oid=/^([0-9a-f]{40}|[0-9a-f]{64})$/;
 const identity=(value:string)=>process.platform==='win32'?value.toLowerCase():value;
@@ -43,4 +44,9 @@ export async function inspectArtifactFile(config:OfficeConfig,input:{projectId:u
   const requestedVersion=typeof input.version==='string'?input.version.toLowerCase():undefined;
   return {schema:'ybh-artifact-file-evidence/v1',basis:'explicit-local-inspection',inspectedAt:new Date().toISOString(),projectId:projects[0].id,checkout,commonGitDir:common,relativePath,canonicalPath,fileId:hash(canonicalPath),repositoryFileId:hash(JSON.stringify([common,relativePath])),sha256:source.hash,bytes:source.bytes,lines:source.lines,head,headFile,...(requestedVersion?{requestedVersion}:{}),versionComparison:requestedVersion?(requestedVersion===head?'same-head':'different-head'):'unprovided',limitations:['point-in-time-best-effort','not-atomic-filesystem-snapshot','not-event-time-file-identity','not-pr-or-ci-verification','not-task-completion','not-overlap-or-lock-ownership','not-complete-alias-detection']};
  }catch{throw fail();}
+}
+
+// Read origin through the same bounded, environment-isolated Git reader. No network command.
+export async function artifactGitHubRepository(checkout:string):Promise<string|undefined>{
+ return parseGitHubRemote(await git(checkout,['config','--get','remote.origin.url'],false,true));
 }

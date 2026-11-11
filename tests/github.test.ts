@@ -108,3 +108,6 @@ test('CLI errors are classified without sending process output, paths or credent
   const limited=classifyGitHubError({},'HTTP 429 rate limit TOP_SECRET');assert.equal(limited.code,'rate_limit');assert.ok(!limited.message.includes('TOP_SECRET'));
   assert.equal(classifyGitHubError({},'HTTP 403 resource not accessible').code,'auth');assert.equal(classifyGitHubError({},'INSUFFICIENT_SCOPES: required scopes').code,'auth');
 });
+
+ test('expected PR scope is checked before any repository or remote query',async()=>{const h=harness();await assert.rejects(h.observer.read('t',false,{url:'https://github.com/example/project/pull/13',projectId:'p'}),(e:any)=>e.status===409);assert.equal(h.calls(),0);await assert.rejects(h.observer.read('t',false,{url,projectId:'other'}),(e:any)=>e.status===409);assert.equal(h.calls(),0);});
+ test('captured project identity cannot mutate with a shared task object while a query is pending',async()=>{let h:ReturnType<typeof harness>;h=harness(async()=>{h.records.tasks[0].projectId='other';return raw([run()]);});await assert.rejects(h.observer.read('t',true,{url,projectId:'p'}),(e:any)=>e.status===409);assert.equal(h.calls(),1);});

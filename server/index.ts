@@ -34,7 +34,7 @@ const editBoard=createBoardEditor(store,config,()=>collector.snapshot().sessions
 const editDirectory=createDirectoryEditor(store,config,()=>collector.snapshot().sessions,broadcast);
 const history=new HistoryReader(store,config);
 const github=new GitHubObserver(config,()=>store.board());
-const artifactFile=new TaskFileInspector(config,()=>store.board());
+const artifactFile=new TaskFileInspector(config,()=>store.board(),undefined,{github});
 const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,artifactFile,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
 await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);

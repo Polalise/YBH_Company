@@ -10,6 +10,7 @@ export interface ArtifactFileEvidence {
 
 export interface TaskFileEvidence {
  schema:'ybh-task-file-evidence/v1';
- binding:{selectedCheckout:string;selectedRelativePath:string;workspaceRoot:string;boardRevision:number;taskId:string;taskRevision:number;projectId:string;title:string;artifact:{id:string;name:string;version:string};pullRequestUrl?:string};
+ pr?:import('./file-pr-evidence.ts').FilePullRequestEvidence;
+ binding:{includePr:boolean;selectedCheckout:string;selectedRelativePath:string;workspaceRoot:string;boardRevision:number;taskId:string;taskRevision:number;projectId:string;title:string;artifact:{id:string;name:string;version:string};pullRequestUrl?:string};
  file:ArtifactFileEvidence;
 }
