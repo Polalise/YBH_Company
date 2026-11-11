@@ -605,3 +605,5 @@ U019 명시적 로컬 문서 검색 POST와 공통 PC/모바일 UI·원격 중�
 U023 정정·삭제/충돌·과거 순번 복원의 SQLite 세대와 History 다음 페이지409·이전 사본 capability 보류는 [이력 계약](docs/design/HISTORY_HANDOFF.md)의 후속 절 → server/history-revision.ts·store.ts·history.ts·use-history-handoff.ts → tests/history-revision.test.ts를 따른다. 자동 최신화·전체 캐시/보관 수용·과거 baseline 인증은 아니다.
 
 U022 명시 로컬 두 세션의 공통 기간·읽기 스냅샷 호출 건수 대조는 [수동 검토 계약](docs/design/HISTORY_REVIEW.md)의 해당 절 → recorded-replay-source·recorded-tool-comparison·scripts/compare-tool-pairs → tests/recorded-tool-comparison.test.ts를 따른다. 세션 사이 호출을 합치거나 성공률/복구·업무 완료를 판정하지 않는다.
+
+U022/U023 명시 대조 기간의 UTC 일별 도구 결과 표식 집계는 [수동 검토 계약](docs/design/HISTORY_REVIEW.md)의 해당 절 → recorded-tool-days·recorded-tool-comparison → tests/recorded-tool-days.test.ts를 따른다. 관측 결과 행만 세며 빈 날짜·호출 수·실패율·복구 판정을 만들지 않는다.

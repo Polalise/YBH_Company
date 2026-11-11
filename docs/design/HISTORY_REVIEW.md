@@ -86,3 +86,11 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 명시 호출 예: `node --import tsx scripts/compare-tool-pairs.ts --db <로컬사본.sqlite> --project <ID> --first-session <ID1> --first-provider codex --second-session <ID2> --second-provider claude --from-seq 1 --through-seq 100 --from 2026-11-11T00:00:00.000Z --to 2026-11-12T00:00:00.000Z`. 출력은 JSON stdout뿐이며 기본 DB·파일 저장·새 API/UI·수집/실행/원격 요청은 없다. 오류는 고정 메시지와 종료 코드1로 내보낸다.
 
 최소 읽기: `server/recorded-replay-source.ts`의 공통 읽기 → `server/recorded-tool-comparison.ts`·`scripts/compare-tool-pairs.ts` → `tests/recorded-tool-comparison.test.ts`·기존 `recorded-tool-pairs` 회귀. 실제 운영 DB·전체 U022·파일 heatmap/복구 분석·큰 빌드/브라우저 검증·장시간 시험은 이번 범위에서 수행하지 않는다.
+
+## U022/U023 선택 기간의 UTC 일별 결과 표식 집계
+
+명시 로컬 두 세션 대조의 각 결과에는 `resultRowsByUtcDay`가 추가된다. 같은 검증·기간 선택을 통과한 행 중 `tool.completed`만 UTC 날짜로 묶고 명시 성공/실패 및 unknown/미제공 결과 건수를 센다. 요청·Hook·턴의 outcome은 세지 않으며 동일 호출 ID의 중복/불명확·편측 결과도 각각의 저장 사건으로 센다. 기존 고유 호출 표기 대응의 pairedResults와 분모가 다르므로 호출 수·실패율·도구 복구·업무 완료로 해석하지 않는다.
+
+날짜는 원래 occurredAt의 UTC 날짜이며 실제 시각 순으로 표시한다. 각 날짜의 resultRows는 succeeded+failed+unknown이고 날짜 합은 totalResultRows다. 기간 시작/끝에 걸친 날짜는 선택된 부분만 포함하고 기록 없는 날짜를0건으로 채우지 않는다. 결과 표식이 전혀 없는 유효한 선택이면 days=[]이며 전체 이력이나 실패 부재를 증명하지 않는다. 부분 이력 표식·전체 선택 수·같은 입력 digest·한계를 함께 출력한다. 최대1000행/1000관측 날짜씩만 메모리에서 집계하며 긴 기간의 빈 날짜를 만들지 않는다.
+
+이는 읽기 전용 사본의 일별 집계 기반이며 DB 집계 저장·보관 정책·모든 캐시 무효화나 전체 U023 수용을 완료하지 않는다. 새 수집/DB 쓰기/API/UI·빌드/브라우저·자동 실행은 없다. 최소 읽기: `server/recorded-tool-days.ts` → `recorded-tool-comparison.ts` → `tests/recorded-tool-days.test.ts`·기존 비교 회귀.
