@@ -156,3 +156,19 @@ PC/모바일 공통 화면에서 변경 구간의 이전/이후 줄을 고정 co
 PC/모바일 공통 패널은 검사 이름·심각도·고정 head SHA의 파일 줄 링크만 표시한다. 주석 본문 수집·CI 재실행·수동 완료 인증·전체 CI/attempt/log/merge queue 수용은 후속이다. 기존 캐시에 주석이 없으면 미확인으로 유지하며 자동 강제 갱신하지 않는다. 서버 query/투영/client/실제 React 렌더 검증은 tests/check-annotations.test.ts를 따른다. 이 단위는 가벼운 검증으로 한정하며 새 production 빌드·브라우저/실기기·실제 GitHub 주석 조회는 수행하지 않은 것으로 별도 인계한다.
 
 공식 필드 계약: [GitHub CheckRun·CheckSuite·CheckAnnotation](https://docs.github.com/en/graphql/reference/checks). 구현은 server/check-annotations.ts·shared/file-check-annotations.ts·src/FileCheckAnnotationsView.tsx다.
+
+### U014의 최근 명시 편집 대상 식별 수집 기반
+
+첫 단위는 실시간 Claude Edit/Write/MultiEdit 요청의 명시 file_path만 대상으로 한다. 같은 원본 기록에 문자열 sessionId·절대 cwd·실제 발생 시각이 있어야 하며 원본 cwd 없이 현재 Session.checkout/표시 이름/도구 결과/셸 문장에서 경로를 복구하지 않는다. 현재 checkout/등록 root는 읽기 허용 경계로만 사용한다. 명시 cwd가 이 경계와 다르거나 Git 최상위가 아니면 미확인이다. Codex·Hook·Work 및 Claude subagent ID 형식의 확장은 이번 단위에 없다.
+
+발생→수신→해석 시각 순서와 발생 후30초/수신 후5초의 입장 조건을 확인하고 historical:false에만 해석을 시도한다. 처음 불러온 이력·재시작 복원·오래되거나 미래/누락 시각은 새 정규 ID를 만들지 않는다. 한 원본 기록의 최대3개 편집 요청만 해석하며 더 많으면 일부 표식이다. 단일 작업자·큐 없음·500ms 응답 상한을 둔다. 취소할 수 없는 FS 대기가 남으면 완료까지 작업자 슬롯을 유지하고 이후 입장을 거절하며, 기한 뒤 새 읽기는 시작하지 않는다.
+
+서버는 파일 본문·HEAD/object·명령 실행 없이 경로와 작은 Git 식별 메타데이터만 읽는다. .git/commondir 텍스트는 각각4KiB 이하로 제한하고 등록 프로젝트와 common Git directory가 같은지 앞뒤 확인한다. 경로 깊이32·숨김/설정/의존성·외부 경로·symlink 구성요소·디렉터리·없거나 아직 생성되지 않은 파일·hardlink는 미확인이다. 정규 실제 경로 SHA256 fileId, 공통 Git+저장소 상대 경로 SHA256 repositoryFileId, checkout SHA256만 보존한다. linked checkout의 같은 상대 경로는 논리 ID만 같고 물리 fileId/checkoutId는 다르다. 다른 디렉터리의 동명 파일은 둘 다 다르다.
+
+fileOperationIdentity의 basis는 explicit-record-path-at-ingest다. 이는 수신 처리 때 확인한 경로 근거이며 실행 당시 파일/inode·원자적 snapshot·전체 alias 검증을 인증하지 않는다. 해시도 비밀 토큰이나 권한 증명이 아니다. 첫 영속 기록의 ID·해석 시각은 같은 사건의 재정규화/복원 업데이트 때 덮어쓰거나 과거 자료에 소급 생성하지 않는다.
+
+로컬 snapshot·SSE 초기 observation/후속 snapshot과 원격 JSON/SSE는 같은 새 필드 projector를 사용한다. schema/basis·원래 사건 key/session/project·편집 요청/source/live·시각 관계·1~3개64자리 ID를 확인한 뒤 허용 필드만 새 객체로 만든다. 알 수 없는 경로/본문/raw 오류 필드는 전달하지 않는다. 기존 History/인계 export allowlist는 확장하지 않는다.
+
+구현은 server/file-operation-identity.ts·shared/file-operation-identity.mjs·collector.ts·store.ts·observation-boundary.mjs·http.ts다. tests/file-operation-identity.test.ts는 시험 소유 실제 Git/linked checkout과 메모리 DB/loopback HTTP에서 식별·과거/시각·소스/경로/상한·타임아웃·영속 보존·재시작·공개 canary를 확인한다. 사용자/운영 DB·실제 공급자 기록은 읽거나 바꾸지 않는다.
+
+이 단위는 U014의 식별 수집 기반이며 충돌 안내 UI나 최근 작업 구간/요청-결과 대응은 아직 없다. 도구 요청을 실제 편집 실행/성공·동시 실행·파일 잠금·소유권·자동 중단으로 바꾸지 않는다. 후속 advisory는 현재 세션 소유 범위·정확한 사건/호출 대응·유효한 최근 구간·기록 일부/보관 경계를 다시 검증해야 한다. 전체 U014 체크는 미완료로 유지한다.

@@ -587,3 +587,5 @@ U013의 파일·PR head 동시 확인은 같은 근거 계약의 명시적 동�
 U013 선택 파일의 명시적 로컬 버전별 변경 구간은 같은 근거 계약의 해당 절 → server/artifact-file-diff.ts·shared/artifact-file-diff.ts·src/ArtifactFileDiffView.tsx → tests/artifact-file-diff.test.ts를 따른다. 단일 로컬 공통 조상·같은 head 바이트·제한된 줄 위치만 연결하며 CI annotations·원격 diff 인증은 후속이다.
 
 U013 선택 파일의 head 검사 주석 위치는 같은 근거 계약의 CI 주석 절 → server/check-annotations.ts·shared/file-check-annotations.ts·src/FileCheckAnnotationsView.tsx → tests/check-annotations.test.ts를 따른다. 체크당 앞5개·파일당 최대20개 위치만 정확한 head/바이트/경로에 연결하며 본문·전체 CI·완료 인증은 제외한다.
+
+U014의 최근 명시 Claude 편집 대상 정규 ID 수집 기반은 GitHub 근거 계약의 U014 절 → server/file-operation-identity.ts·shared/file-operation-identity.mjs·collector.ts·store.ts → tests/file-operation-identity.test.ts를 따른다. 실시간 원본 cwd/file_path만 해석하며 최근 작업 구간/advisory·Codex 확장·잠금/자동 중단은 후속이다.

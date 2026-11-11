@@ -1,4 +1,5 @@
 import {isUtf8} from 'node:buffer';
+import {publicFileOperationEvent} from '../shared/file-operation-identity.mjs';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
@@ -138,7 +139,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       if(req.method==='HEAD'){res.end();return;}
       const current=snapshotObservationBoundary(snapshot());const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);
       // Reconnect always receives authoritative state, never animation instructions or task starts.
-      if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(event)}\n\n`);}
+      if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(publicFileOperationEvent(event))}\n\n`);}
       res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(current)}\n\n`);
       // Register only after the initial writes succeeded, so a failed stream leaves no client or heartbeat behind.
       clients.add(res);const heartbeat=setInterval(()=>res.write(': observer alive\n\n'),15000);req.on('close',()=>{clearInterval(heartbeat);clients.delete(res);});return;

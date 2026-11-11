@@ -12,6 +12,7 @@ import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contra
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
 import { JsonlTailer,RecordHandlerError,readJsonlWindow } from './tailer.ts';
+import {FileOperationIdentityReader} from './file-operation-identity.ts';
 import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
@@ -47,6 +48,7 @@ export class Collector {
   observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;header:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
+  private fileOperations=new FileOperationIdentityReader();
   private hooks:HookInbox;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
   private discoveryError?:string;private retryError?:string;
@@ -157,6 +159,7 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        events=await this.fileOperations.read(record,events,live,this.config);
         if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
           // consumed. Resumed files must all rebuild cached duplicate evidence.

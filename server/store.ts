@@ -87,7 +87,7 @@ export class Store {
       // Another writer may have inserted after the preflight. Roll back rather
       // than assigning its evidence to this session; retry resolves the key.
       if(previous.sessionId!==event.sessionId)throw new Error('Event key ownership changed; retry required');
-      if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
+      if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,fileOperationIdentity:previous.fileOperationIdentity,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
       // A replaced/truncated source must rebuild state even when its evidence is
       // already stored. Keep the original row, seq and observation provenance.
       if(restoreProjection){this.save(session);this.db.exec('COMMIT');return old.seq;}
