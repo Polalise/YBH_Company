@@ -13,7 +13,7 @@ const identity=(value:string)=>process.platform==='win32'?value.toLowerCase():va
 const hash=(value:string|Buffer)=>createHash('sha256').update(value).digest('hex');
 async function git(root:string,args:string[],binary=false,emptyOnMissing=false):Promise<any>{
  const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.toUpperCase().startsWith('GIT_')));
- let result;try{result=await run('git',['-c','protocol.allow=never','-C',root,...args],{encoding:binary?'buffer':'utf8',timeout:3000,maxBuffer:65536,windowsHide:true,env:{...env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0',GIT_NO_LAZY_FETCH:'1'}});}catch(error){if(emptyOnMissing&&(error as {code?:number}).code===1)return '';throw error;}
+ let result;try{result=await run('git',['--no-pager','--no-replace-objects','-c','protocol.allow=never','-C',root,...args],{encoding:binary?'buffer':'utf8',timeout:3000,maxBuffer:65536,windowsHide:true,env:{...env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0',GIT_NO_LAZY_FETCH:'1'}});}catch(error){if(emptyOnMissing&&(error as {code?:number}).code===1)return '';throw error;}
  return binary?result.stdout:String(result.stdout).trim();
 }
 const fail=()=>new Error('등록 프로젝트의 명시적 checkout·허용된 상대 파일 경로와 Git 상태를 확인해 주세요.');
@@ -50,3 +50,6 @@ export async function inspectArtifactFile(config:OfficeConfig,input:{projectId:u
 export async function artifactGitHubRepository(checkout:string):Promise<string|undefined>{
  return parseGitHubRemote(await git(checkout,['config','--get','remote.origin.url'],false,true));
 }
+
+// Internal fixed-argument reader shared by the bounded version diff service.
+export {git as artifactGitRead};

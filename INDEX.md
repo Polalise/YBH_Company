@@ -583,3 +583,5 @@ U026 검토 표기 카드 목록 더 표시는 [선행 미리보기 계약](docs
 U013의 명시적 로컬 파일·checkout/common Git·SHA256/HEAD 근거와 U014 파일 식별 기반은 [GitHub 근거 계약](docs/design/GITHUB_STATUS.md)의 해당 절 → src/TaskFileEvidencePanel.tsx·server/task-file-evidence.ts·server/artifact-file-evidence.ts·scripts/artifact-file-evidence.ts → tests/task-file-evidence.test.ts·artifact-file-evidence.test.ts를 따른다. 전체 PR/CI 연결·시간 구간 기반 충돌 안내는 후속이다.
 
 U013의 파일·PR head 동시 확인은 같은 근거 계약의 명시적 동시 대조 절 → server/task-file-evidence.ts·shared/file-pr-evidence.ts → tests/task-file-evidence.test.ts·file-pr-evidence.test.ts를 따른다. 양쪽 origin·전후 파일/HEAD를 확인하며 CI 결론·annotations·diff 왕복은 후속이다.
+
+U013 선택 파일의 명시적 로컬 버전별 변경 구간은 같은 근거 계약의 해당 절 → server/artifact-file-diff.ts·shared/artifact-file-diff.ts·src/ArtifactFileDiffView.tsx → tests/artifact-file-diff.test.ts를 따른다. 단일 로컬 공통 조상·같은 head 바이트·제한된 줄 위치만 연결하며 CI annotations·원격 diff 인증은 후속이다.

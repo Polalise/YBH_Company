@@ -132,3 +132,15 @@ PR 조회 전후 파일·checkout/common Git·바이트 hash·HEAD/blob 및 양�
 origin 확인 뒤에도 같은 작업 바인딩인지 검사한 후 요청한 PR URL/프로젝트를 GitHubObserver에 전달한다. 관측기는 현재 카드와 이 기대 범위를 조회 전에 대조하고 프로젝트 ID를 문자열로 고정해 await 뒤 가변 카드 객체의 변경을 따라가지 않는다. 범위 변경은409이며 다른 PR로 query를 옮기거나 응답을 채택하지 않는다.
 
 파일 HEAD의 검사 대상 연결은 선택 파일이 HEAD에 있는 일반 파일이고 실제 바이트가 같을 때만 허용한다. dirty·미추적·지원하지 않는 mode는 로컬/PR HEAD 문자열이 같아도 검사 대상 연결을 미확인으로 둔다. 선택 바이트가 HEAD에 없는 경우의 회귀는 tests/file-pr-evidence.test.ts·task-file-evidence.test.ts·task-file-evidence-state.test.ts를 따른다.
+
+### 선택 파일의 로컬 버전별 변경 구간
+
+PR head 동시 대조를 선택한 뒤 선택 파일의 버전별 변경 구간도 확인을 별도로 선택해야 diff를 읽는다. 선택하지 않으면 기존 파일/PR 확인만 수행한다. compareDiff는 comparePr가 true인 경우에만 허용하며 선택 플래그·작업/보드/입력 범위를 응답과 대조한다. 확인 중 선택 변경·기록 비우기는 늦은 응답을 채택하지 않는다.
+
+선택 바이트가 일반 HEAD blob과 같고 조회한 PR head가 같은 전체 SHA이며 PR 조회가 이전 자료가 아닐 때만 대조한다. 조회한 base/head가 로컬에 있고 공통 조상이 정확히 하나인 경우 그 공통 조상에서 head까지 선택한 동일 상대 경로를 비교한다. base 브랜치의 이후 변경을 선택 파일의 이전 버전으로 섞지 않는다. shallow/partial/promisor clone·부족한 이력·모호한 공통 조상·dirty/untracked 파일은 미확인으로 둔다. 자동 fetch·rename 추정·체크아웃 변경은 없다.
+
+각 blob은 일반 파일·유효 UTF-8·32 KiB/1500줄 이하만 읽는다. Git diff는 고정 SHA/리터럴 경로·0줄 문맥·외부 diff/textconv/색상/rename 비활성화·3초/64 KiB 제한으로 실행한다. replacement ref와 pager를 사용하지 않는다. 최대50개 hunk의 이전/이후 줄 위치만 공개하고 본문·함수명·raw 오류는 버린다. 상한 초과·잘린 결과는 일부만 성공한 것으로 표시하지 않는다. 파일·HEAD·origin·작업 바인딩을 diff 이후 다시 확인한다.
+
+PC/모바일 공통 화면에서 변경 구간의 이전/이후 줄을 고정 commit SHA의 GitHub blob 링크로 연다. 추가/삭제 쪽에 실제 줄이 없으면 해당 링크를 만들지 않는다. 링크를 여는 것은 사용자의 명시 동작이며 자동 외부 이동은 없다. 경로 구성요소를 개별 인코딩하고 새 탭에 noopener/noreferrer/no-referrer를 적용한다. 이는 로컬 Git 이력의 제한된 대조이며 GitHub 화면의 diff 재현·CI annotations·검사/리뷰 통과·현재 원격 파일·수동 완료 인증이나 전체 U013/U014 수용은 아니다.
+
+구현은 shared/artifact-file-diff.ts·server/artifact-file-diff.ts·src/ArtifactFileDiffView.tsx와 기존 작업 범위 검사기를 따른다. tests/artifact-file-diff.test.ts는 시험 소유 Git 저장소에서 실제 공통 조상·추가 파일·변경 구간·이력/바이트 불일치·외부 명령/replacement ref·상한·응답/작업 범위 변경을 확인한다. 운영 DB·실제 CI/공급자를 사용하지 않는다.

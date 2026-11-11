@@ -1,0 +1,6 @@
+import type {ArtifactFileDiff} from '../shared/artifact-file-diff.ts';
+import {fileDiffLineUrl} from '../shared/artifact-file-diff.ts';
+export function ArtifactFileDiffView({diff,repository}:{diff:ArtifactFileDiff;repository:string}){
+ if(diff.state!=='ready')return <p>파일 변경 구간 미확인 · {diff.reason==='file-or-pr-unconfirmed'?'파일 바이트·PR 버전·조회 시각을 확인해 주세요.':'로컬 이력 또는 제한된 텍스트 diff를 확인하지 못했습니다.'}</p>;
+ return <section aria-label="파일 버전별 변경 구간"><p>로컬 공통 조상 → 확인한 head · {diff.hunks.length}개 변경 구간</p><p>공통 조상: <code>{diff.base}</code></p><p>조회한 PR base: <code>{diff.observedBase}</code></p>{diff.hunks.length===0?<p>선택 파일의 바이트 변경 없음</p>:<ol>{diff.hunks.map((h,i)=><li key={i}>{(['old','new'] as const).map(side=>{const start=side==='old'?h.oldStart:h.newStart,lines=side==='old'?h.oldLines:h.newLines,url=fileDiffLineUrl(repository,side==='old'?diff.base:diff.head,diff.relativePath,start,lines),label=(side==='old'?'이전':'이후')+' '+(lines?start+'–'+(start+lines-1)+'줄': '해당 줄 없음');return <span key={side}>{url?<a href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{label}</a>:label}{side==='old'?' → ':''}</span>;})}</li>)}</ol>}<p className="board-caption">선택 파일만 로컬 Git 이력에서 대조했습니다. 링크는 고정 commit의 파일 줄로 열립니다. rename·CI annotations·검사 통과·현재 원격 파일을 인증하지 않습니다.</p></section>;
+}
