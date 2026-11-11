@@ -234,3 +234,16 @@ Markdown 추가 검증 당시 독립 Chrome의 실제 F다운로드는 .md뿐 �
 이미 선택한 기록은 다시 추가하지 않고 확인/초안 초기화를 만들지 않는다. 편집 초안 확인 취소는 선택/메모/고정 검토를 보존하며 수락은 해당1건 추가와 화면 초안/검토 사본만 초기화한다. 받은 목록/선택 정체성 미확인·조회/오류·조건/범위 보류·100건 상한은 선택을 보류한다. 버튼은 aria-disabled로 DOM/초점을 유지하고 원래 조회 위치 및 이미 선택됨을 설명한다. 호출 ID 같은 다른 기록을 자동 선택/결합하거나 도구 승인·실행으로 바꾸지 않는다.
 
 찾기 입력/Enter/펼침/접기는 계속 선택·검토·인계 초안을 변경하지 않는다. 추가 선택만 명시 동작이며 새 조회/API/DB/DTO·원문 읽기·복사/전송/실행은 없다. 최소 읽기: HistoryCallLookup·HistoryRecordList → use-history-handoff.selectVisible·history-visible-selection → tests/history-visible-selection.test.ts 및 기존 History 회귀. 실제 기기/IME/NVDA·전체 U020/U021 수용은 별도다.
+
+
+## U023 정정·삭제 세대와 페이지 사본 보류
+
+Store 초기화는 office_history_revision의1행 token/high-water 순번과 events의 변경 trigger를 준비한다. 기존 event/session JSON을 다시 쓰거나 운영 DB를 이번 개발에서 열지 않는다. 일반 AUTOINCREMENT 추가는 token을 유지하고 저장 anchor보다 뒤 사건을 기존 페이지에 넣지 않는다. UPDATE·DELETE, 이미 존재하는 event_key의 삽입 시도, 이전 high-water 이하 순번의 삽입/복원은 같은 SQLite 트랜잭션에서 표식을 바꾼다. 일반 Store의 변경 없는 중복은 기존 조기 반환으로 쓰지 않는다. no-op UPDATE/충돌 키 INSERT OR IGNORE도 보수적으로 바뀔 수 있고 rollback은 표식까지 되돌린다. 표식은 내용 hash/인증/실제 과거 baseline이 아니다.
+
+HistoryReader는 SAVEPOINT snapshot 안에서 표식·anchor·후보 행·세션 표시 자료를 읽고 release한다. 기존 HMAC/TTL/scope 커서에 표식을 묶어 다음 페이지에서 바뀌었으면 HTTP409의 고정 code history-changed만 반환한다. raw 표식/SQL/행 본문은 오류에 넣지 않는다. 외부 연결의 정상 SQLite DML도 같은 DB trigger를 거친다. 표식/trigger를 직접 제거·변조하거나 DB 파일을 교체하는 관리자 동작의 무결성을 인증하지 않는다. 세션·설정 metadata 전체의 cross-page 시점 고정도 아니다.
+
+클라이언트는 현재 요청 세대/자료 범위와 일치한409만 수락한다. 이전 page/선택/편집한 수동 메모를 보존하고 고정 검토를 끝내되 선택·검토·인계 생성/복사·다운로드 capability를 보류한다. 입력 조건만 되돌려도 다시 허용하지 않으며 새 명시 조회 성공이 필요하다. 새 조회/편집 초안 폐기 확인의 기존 취소 정책은 유지한다. 별도 page capability 세대를 쓰므로 workspace가 바뀐 것으로 만들거나 독립 문서 검색의 상태를 지우지 않는다. 이전 controller/복사 완료/실패 응답은 새 결과에 적용하지 않는다.
+
+이 변경은 다음 서버 페이지 요청에서 변경을 확인했을 때의 보호다. 이미 받은 한 페이지나 이미 외부에 복사/내보낸 파일을 소급 회수하거나 자동으로 최신화하지 않는다. 자동 조회·삭제·새 보관 정책/색인/IndexedDB·물리 메모리 소거를 추가하지 않는다. 이전 사본의 서버 token이 같은지 수시 검사하지 않으므로 현재성 확인은 새 명시 조회로 한다. 전체 U023의 모든 캐시/보관 수용은 남아 있다.
+
+최소 읽기: server/history-revision.ts·store.ts → history.ts·http.ts → src/use-history-handoff.ts·HistoryHandoff.tsx → tests/history-revision.test.ts 및 기존 History/저장 회귀. 별도 owned legacy DB/동시 연결·rollback·native UPDATE/DELETE/충돌·복원과 소유 App PC/모바일에서409 뒤 메모/결과 보존·export 보류·새 조회/늦은 응답을 검증한다. 실제 운영 DB 변경·장기 수집 부하·#332/실기기 수용은 별도다.

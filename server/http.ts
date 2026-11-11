@@ -1,3 +1,4 @@
+import {HistoryChangedError} from './history.ts';
 import type {LocalDocSearch} from './local-doc-search.ts';
 import {isUtf8} from 'node:buffer';
 import {publicFileOperationEvent} from '../shared/file-operation-identity.mjs';
@@ -138,7 +139,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     }
     if(url.pathname==='/api/history'&&history){
       if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
-      try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.'});}return;
+      try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.',...(e instanceof HistoryChangedError?{code:e.code}:{})});}return;
     }
     if(url.pathname==='/api/directory'&&directory){if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}sendJson(res,200,directory());return;}
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshotObservationBoundary(snapshot()));res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}

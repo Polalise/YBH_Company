@@ -1,3 +1,4 @@
+import {historyRevisionToken} from './history-revision.ts';
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import type {OfficeConfig,Activity,Observation} from '../shared/contracts.ts';
 import {isHistoryKindSource,HISTORY_DAYS,HISTORY_PAGE_SIZE,HISTORY_SCAN_LIMIT,type HistoryFilters,type HistoryEvidence,type HistoryPage} from '../shared/history.ts';
@@ -14,7 +15,8 @@ const id=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=1000&&clean(v,1
 // Match the existing client timestamp shape without normalizing stored values.
 const eventTime=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=40&&Number.isFinite(Date.parse(v));
 const iso=(value:string|null)=>{if(!value||value.length>40||!/^\d{4}-\d{2}-\d{2}T/.test(value)||!/(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!Number.isFinite(Date.parse(value)))throw new BoardError('기간을 시각과 시간대가 포함된 형식으로 지정해 주세요.');return new Date(value).toISOString();};
-type Cursor={filters:HistoryFilters;anchor:number;at:string;seq:number;expires:number;scope:string;clamped:boolean};
+type Cursor={filters:HistoryFilters;anchor:number;at:string;seq:number;expires:number;scope:string;revision:string;clamped:boolean};
+export class HistoryChangedError extends BoardError{readonly code='history-changed';constructor(){super('보관 이력의 변경 세대가 달라졌습니다. 새 조회를 적용해 주세요.',409);}}
 export class HistoryReader{
   private secret=randomBytes(32);
   constructor(private store:Store,private config:OfficeConfig,private now:()=>number=Date.now){}
@@ -24,13 +26,18 @@ export class HistoryReader{
     const expected=createHmac('sha256',this.secret).update(raw||'').digest(),actual=Buffer.from(signature||'','base64url');
     if(extra||actual.length!==expected.length||!timingSafeEqual(expected,actual))throw new BoardError('조회 조건이나 서버가 바뀌었습니다. 처음부터 조회해 주세요.');
     let value:Cursor;try{value=JSON.parse(Buffer.from(raw,'base64url').toString('utf8'));}catch{throw new BoardError('조회 커서를 확인해 주세요.');}
-    if(value.expires<this.now()||!Number.isSafeInteger(value.anchor)||value.anchor>this.store.seq)throw new BoardError('조회가 만료되었거나 저장소가 바뀌었습니다. 다시 조회해 주세요.');return value;
+    if(value.expires<this.now()||!Number.isSafeInteger(value.anchor)||value.anchor<0||typeof value.revision!=='string'||!/^[a-f0-9]{32}$/.test(value.revision))throw new BoardError('조회가 만료되었거나 저장소가 바뀌었습니다. 다시 조회해 주세요.');return value;
   }
   read(params:URLSearchParams):HistoryPage{
+    this.store.db.exec('SAVEPOINT office_history_read');try{const result=this.readSnapshot(params);this.store.db.exec('RELEASE office_history_read');return result;}catch(error){if(this.store.db.isTransaction){try{this.store.db.exec('ROLLBACK TO office_history_read; RELEASE office_history_read');}catch{}}throw error;}
+  }
+  private readSnapshot(params:URLSearchParams):HistoryPage{
+    let revision:string;try{revision=historyRevisionToken(this.store.db);}catch{throw new BoardError('보관 이력의 변경 세대를 확인하지 못했습니다.',503);}
+
     const projects=this.config.projects.filter(p=>p.enabled),allowed=new Map(projects.map(p=>[p.id,p.name])),scope=createHash('sha256').update(JSON.stringify([...allowed.keys()].sort())).digest('hex');
     if(!projects.length)throw new BoardError('조회할 등록 프로젝트가 없습니다.');
     const cursor=params.get('cursor');let state:Cursor;
-    if(cursor){if([...params.keys()].some(k=>k!=='cursor'))throw new BoardError('페이지 조회의 필터를 바꿀 수 없습니다. 새 조회를 적용해 주세요.');state=this.decode(cursor);if(state.scope!==scope)throw new BoardError('등록 프로젝트가 바뀌었습니다. 다시 조회해 주세요.');}
+    if(cursor){if([...params.keys()].some(k=>k!=='cursor'))throw new BoardError('페이지 조회의 필터를 바꿀 수 없습니다. 새 조회를 적용해 주세요.');state=this.decode(cursor);if(state.revision!==revision||state.anchor>this.store.seq)throw new HistoryChangedError();if(state.scope!==scope)throw new BoardError('등록 프로젝트가 바뀌었습니다. 다시 조회해 주세요.');}
     else{
       const projectId=params.get('projectId')||'all',sessionId=params.get('sessionId')||'',from=iso(params.get('from')),to=iso(params.get('to')),now=this.now();
       if(projectId!=='all'&&!allowed.has(projectId))throw new BoardError('등록된 프로젝트만 조회할 수 있습니다.');
@@ -39,7 +46,7 @@ export class HistoryReader{
       if(Date.parse(to)<Date.parse(from)||Date.parse(to)-Date.parse(from)>HISTORY_DAYS*DAY)throw new BoardError('한 번에 최대 30일, 시작보다 늦은 종료 시각으로 조회해 주세요.');
       if(Date.parse(to)<now-HISTORY_DAYS*DAY||Date.parse(from)>now)throw new BoardError('조회 가능 범위는 최근 30일입니다. 이 범위 밖 기록의 존재·삭제 여부는 확인하지 않습니다.');
       const effectiveFrom=new Date(Math.max(Date.parse(from),now-HISTORY_DAYS*DAY)).toISOString(),effectiveTo=new Date(Math.min(Date.parse(to),now)).toISOString();
-      state={filters:{projectId,sessionId,from:effectiveFrom,to:effectiveTo,failuresOnly:params.get('failuresOnly')==='true'},anchor:this.store.seq,at:effectiveTo,seq:Number.MAX_SAFE_INTEGER,expires:now+TTL,scope,clamped:effectiveFrom!==from||effectiveTo!==to};
+      state={filters:{projectId,sessionId,from:effectiveFrom,to:effectiveTo,failuresOnly:params.get('failuresOnly')==='true'},anchor:this.store.seq,at:effectiveTo,seq:Number.MAX_SAFE_INTEGER,expires:now+TTL,scope,revision,clamped:effectiveFrom!==from||effectiveTo!==to};
     }
     const f=state.filters;
     // Bound candidates by the explicit project/session before the scan limit. The

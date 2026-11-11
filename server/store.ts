@@ -1,3 +1,4 @@
+import {prepareHistoryRevision} from './history-revision.ts';
 import {randomUUID} from 'node:crypto';
 import type {Directory} from '../shared/directory.ts';
 import {EMPTY_DIRECTORY} from '../shared/directory.ts';
@@ -23,6 +24,7 @@ export class Store {
     // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
     const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE INDEX IF NOT EXISTS events_progress ON events(session_id,seq) WHERE json_extract(data,\'$.kind\')=\'agent.progress\'; CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
+    prepareHistoryRevision(this.db);
     this.prepareDirectory();
     const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_time ON events(json_extract(data,'$.occurredAt') DESC,seq DESC)");
