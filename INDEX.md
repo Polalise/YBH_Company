@@ -609,3 +609,5 @@ U022 명시 로컬 두 세션의 공통 기간·읽기 스냅샷 호출 건수 �
 U022/U023 명시 대조 기간의 UTC 일별 도구 결과 표식 집계는 [수동 검토 계약](docs/design/HISTORY_REVIEW.md)의 해당 절 → recorded-tool-days·recorded-tool-comparison → tests/recorded-tool-days.test.ts를 따른다. 관측 결과 행만 세며 빈 날짜·호출 수·실패율·복구 판정을 만들지 않는다.
 
 U022 저장 파일 ID별 편집 요청 집중도는 [수동 검토 계약](docs/design/HISTORY_REVIEW.md)의 해당 절 → recorded-file-concentration·recorded-tool-comparison → tests/recorded-file-concentration.test.ts를 따른다. 원래 수신 receipt만 사용하고 실제 수정량·현재 파일 상태·작업 완료를 추정하지 않는다.
+
+U020 로컬 분석 v2의 저장 수집 세대 모순/손상 보류는 [수동 검토 계약](docs/design/HISTORY_REVIEW.md)의 해당 절 → recorded-tool-pairs·recorded-tool-comparison → tests/recorded-tool-streams.test.ts를 따른다. 구형 세대 부재는 명시 미확인으로 유지하며 동일 호출 ID/세대/순번을 실제 실행 인증으로 바꾸지 않는다.

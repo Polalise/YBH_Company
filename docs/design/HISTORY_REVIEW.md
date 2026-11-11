@@ -104,3 +104,13 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 각 파일 requestRows는 파일마다 요청 사건을1번 센 값이며 다중 파일 요청은 여러 연관 건수를 만든다. 결과 성공·실제 수정량/줄 수·현재 파일 상태·동시 실행·잠금/소유권·업무 완료를 인증하지 않는다. 물리 ID별 요청 수 내림차순/ID 고정 순으로 최대20개 파일만 표시하고 distinctFiles·fileRequestAssociations·생략 파일/연관 건수를 함께 출력한다. 전체 입력은 기존1000행/세션, 최대3개 파일/receipt 상한이며 항상partial이다. 경로/명령/본문은 출력하지 않고 기존 허용된64자리 ID만 사용한다. inputDigest는 기존 사건 digest에 검증된 receipt/적격 상태를 추가로 결합하며 인증/내용 hash는 아니다.
 
 최소 읽기: shared/file-operation-identity.mjs·GitHub 근거 계약의 U014 절 → server/recorded-file-concentration.ts·recorded-tool-comparison.ts → tests/recorded-file-concentration.test.ts·기존 비교/일별 회귀. 이는 저장된 요청 메타데이터의 파일 집중도 기반이고 실제 변경 heatmap·전체 U022/U013/U014 수용이나 실제 공급자 실행 검증은 미완료다. 새 API/UI·DB schema/수집·실행·원격·빌드/브라우저는 없다.
+
+## U020 저장 수집 세대 모순의 호출 대응 보류 — 분석 JSON v2
+
+기존 로컬 inspect-tool-pairs 분석과 두 세션 compare-tool-pairs 비교는 JSON version2를 출력한다. 같은 호출 ID 그룹의 요청/결과에 공개 경계를 통과한 sourceStreamId가 둘 이상이거나 명시된 세대가 손상/비공개이면 그룹 전체를 ambiguous로 보류한다. 중복 호출을 세대별 독립 실행으로 임의 분할하지 않는다. stream ID는 기존 publicFileOperationEvent의 own 문자열 해시·live/source/tool-kind·UTC 시각 형식 정책을 재사용하고 원본 값은 출력하지 않는다.
+
+세대 정보가 없는 구형 행은 기존 호출 문자열 대응 건수를 유지하지만 unconfirmedStreamRows로 미확인 수를 명시한다. 손상값을 부재로 바꾸어 고유 대응으로 채택하지 않는다. pairsWithMatchingRecordedStreamIds는 유일 요청/결과의 저장 세대 문자열도 같은 건수이고 forwardPairsWithMatchingRecordedStreamIds는 그중 요청 저장 순번이 결과보다 앞선 건수다. 역순·누락·손상·상충 세대 수는 각각 유지한다. 같은 수집 세대/저장 순번/턴 ID도 실제 실행 동일성·인과·성공률·복구·업무 완료 인증은 아니다.
+
+정제된 세대/손상 여부를 입력 digest에 결합해 세대 변경이 분석 근거 변경으로 반영된다. 유효 UTC의 기간 최소/최대도 문자열 대신 실제 시각으로 비교하여 확장 연도를 역전시키지 않는다. 기존 일별 결과 표식 수와 파일 요청 집중도는 각자의 분모를 유지하며 고유 대응이 보류되어도 표식 사건을 조용히 지우지 않는다. v1과의 판정 차이는 버전으로 구분하고 이전 산출물은 변경/재해석하지 않는다.
+
+최소 읽기: shared/file-operation-identity.mjs의 sourceStreamId 공개 규칙 → server/recorded-tool-pairs.ts·recorded-tool-comparison.ts → tests/recorded-tool-streams.test.ts·기존 호출/비교/일별/파일 집중도 회귀. 기존 Store의 최초 stream 보존을 변경하지 않고 합성 native Store 재작성·읽기 전용 CLI/DB 바이트 보존으로 대조한다. 새 schema/DB 쓰기·수집·API/UI·원격·빌드/브라우저·실제 공급자/운영 DB 사용은 없다. 전체 U020/U022와 실기기/장시간은 미완료다.
