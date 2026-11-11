@@ -12,6 +12,7 @@ export interface TaskFileEvidence {
  schema:'ybh-task-file-evidence/v1';
  pr?:import('./file-pr-evidence.ts').FilePullRequestEvidence;
  diff?:import('./artifact-file-diff.ts').ArtifactFileDiff;
+ annotations?:import('./file-check-annotations.ts').FileCheckAnnotations;
  binding:{includePr:boolean;includeDiff?:true;selectedCheckout:string;selectedRelativePath:string;workspaceRoot:string;boardRevision:number;taskId:string;taskRevision:number;projectId:string;title:string;artifact:{id:string;name:string;version:string};pullRequestUrl?:string};
  file:ArtifactFileEvidence;
 }

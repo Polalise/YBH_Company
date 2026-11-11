@@ -144,3 +144,15 @@ PR head 동시 대조를 선택한 뒤 선택 파일의 버전별 변경 구간�
 PC/모바일 공통 화면에서 변경 구간의 이전/이후 줄을 고정 commit SHA의 GitHub blob 링크로 연다. 추가/삭제 쪽에 실제 줄이 없으면 해당 링크를 만들지 않는다. 링크를 여는 것은 사용자의 명시 동작이며 자동 외부 이동은 없다. 경로 구성요소를 개별 인코딩하고 새 탭에 noopener/noreferrer/no-referrer를 적용한다. 이는 로컬 Git 이력의 제한된 대조이며 GitHub 화면의 diff 재현·CI annotations·검사/리뷰 통과·현재 원격 파일·수동 완료 인증이나 전체 U013/U014 수용은 아니다.
 
 구현은 shared/artifact-file-diff.ts·server/artifact-file-diff.ts·src/ArtifactFileDiffView.tsx와 기존 작업 범위 검사기를 따른다. tests/artifact-file-diff.test.ts는 시험 소유 Git 저장소에서 실제 공통 조상·추가 파일·변경 구간·이력/바이트 불일치·외부 명령/replacement ref·상한·응답/작업 범위 변경을 확인한다. 운영 DB·실제 CI/공급자를 사용하지 않는다.
+
+### 선택 파일과 같은 head의 CI 주석 위치 연결
+
+기존 명시적 PR 조회/선택한 조회 주기는 CheckRun마다 앞5개 annotation의 경로·줄 범위·심각도와 checkSuite commit SHA를 읽는다. 메시지·제목·rawDetails·annotation URL은 query에 넣지 않는다. head/merge 각100개 검사·CLI10초/1MiB·조회 간격/캐시/전역 예산을 유지하고 추가 페이지·별도 query·타이머는 만들지 않는다. 주석 부분 수신은 기존 검사 결론과 별개이며 aggregateChecks 판정을 바꾸지 않는다.
+
+정규화는 CheckRun suite commit이 대상 전체40/64자리 SHA와 같을 때만 주석 메타데이터를 공개한다. 상대 경로·300자·제어/방향 문자·역슬래시/콜론/traversal·공개 redactor·정수 줄 범위·NOTICE/WARNING/FAILURE를 검사한다. 손상된 연결은 미제공이고 제외된 행·5개 초과·페이지 잔여·수신/전체 개수 차이는 일부 수신으로 유지한다. 같은 검사 이름/주석을 합치지 않는다.
+
+로컬 파일 패널에서 PR 동시 확인을 선택한 요청만 최종 파일·HEAD·origin·작업 바인딩 확인 뒤 선택 파일 주석을 연결한다. 현재 조회 시각·정확한 단일 verified head·같은 일반 HEAD blob 바이트·선택 상대 경로의 대소문자까지 정확한 일치가 필요하다. merge/옛 run SHA·dirty/untracked·이전 조회는 연결하지 않는다. 앞100개 검사에서 선택 파일에 맞는 줄 위치를 최대20개 반환하고 파일 줄 밖/누락·미지원 metadata/더 많은 일치는 일부 또는 미확인이다. 주석이0개인 수신 결과를 전체 annotation 부재나 검사 통과로 바꾸지 않는다.
+
+PC/모바일 공통 패널은 검사 이름·심각도·고정 head SHA의 파일 줄 링크만 표시한다. 주석 본문 수집·CI 재실행·수동 완료 인증·전체 CI/attempt/log/merge queue 수용은 후속이다. 기존 캐시에 주석이 없으면 미확인으로 유지하며 자동 강제 갱신하지 않는다. 서버 query/투영/client/실제 React 렌더 검증은 tests/check-annotations.test.ts를 따른다. 이 단위는 가벼운 검증으로 한정하며 새 production 빌드·브라우저/실기기·실제 GitHub 주석 조회는 수행하지 않은 것으로 별도 인계한다.
+
+공식 필드 계약: [GitHub CheckRun·CheckSuite·CheckAnnotation](https://docs.github.com/en/graphql/reference/checks). 구현은 server/check-annotations.ts·shared/file-check-annotations.ts·src/FileCheckAnnotationsView.tsx다.

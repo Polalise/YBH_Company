@@ -8,7 +8,7 @@ export function parsePullRequest(value:unknown):PullRequestRef{
 }
 export type CheckState='none'|'pending'|'failed'|'passed'|'not-run'|'unknown';
 export const checkLabels:Record<CheckState,string>={none:'검사 없음',pending:'검사 대기·진행',failed:'검사 실패',passed:'수집한 검사 통과','not-run':'생략·중립 포함',unknown:'검사 미확인'};
-export interface GitHubCheck{name:string;status:string;conclusion?:string;url?:string;state:CheckState}
+export interface GitHubCheck{annotations?:import('./file-check-annotations.ts').CheckAnnotations;name:string;status:string;conclusion?:string;url?:string;state:CheckState}
 export interface CheckTarget{kind:'head'|'merge';sha:string;verified:boolean;limited:boolean;entries:GitHubCheck[]}
 export interface PullRequestEvidence{
   url:string;number:number;repository:string;headSha:string;baseSha:string;baseBranch:string;headBranch:string;

@@ -1,3 +1,4 @@
+import {validFileCheckAnnotations} from '../shared/file-check-annotations.ts';
 import {validArtifactFileDiff} from '../shared/artifact-file-diff.ts';
 import {parsePullRequest} from '../shared/github.ts';
 import type {OfficeTask} from '../shared/contracts.ts';
@@ -27,6 +28,7 @@ export function receiveTaskFileEvidence(value:unknown,scope:string,selected:{che
   if(pr.headCheckTarget==='linked'&&(f.headFile.state!=='same-bytes'||pr.headComparison!=='same'||pr.headCheckTargetSha!==pr.observedHead))throw fail();
  }else if(Object.hasOwn(value,'pr'))throw fail();
  if(selected.compareDiff){if(!selected.comparePr||!validArtifactFileDiff(value.diff,value.file as unknown as TaskFileEvidence['file'],value.pr))throw fail();}else if(Object.hasOwn(value,'diff'))throw fail();
+ if(value.annotations!==undefined&&(!selected.comparePr||!validFileCheckAnnotations(value.annotations,value.file as unknown as TaskFileEvidence['file'],value.pr)))throw fail();
  return value as unknown as TaskFileEvidence;
 }
 

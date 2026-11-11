@@ -5,6 +5,7 @@ import {parsePullRequest} from '../shared/github.ts';
 import {filePullRequestEvidence} from '../shared/file-pr-evidence.ts';
 import {artifactGitHubRepository} from './artifact-file-evidence.ts';
 import {inspectArtifactFile} from './artifact-file-evidence.ts';
+import {fileCheckAnnotations} from '../shared/file-check-annotations.ts';
 import {inspectArtifactFileDiff} from './artifact-file-diff.ts';
 import {BoardError} from './board.ts';
 const object=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -28,7 +29,7 @@ export class TaskFileInspector {
   try{
    const version=/^([0-9a-f]{40}|[0-9a-f]{64})$/i.test(before.artifact.version)?before.artifact.version:undefined;
    let file=await this.inspect(this.config,{projectId:before.projectId,checkout:value.checkout,relativePath:value.relativePath,version});
-   let pr:TaskFileEvidence['pr'],diff:TaskFileEvidence['diff'];
+   let pr:TaskFileEvidence['pr'],diff:TaskFileEvidence['diff'],annotations:TaskFileEvidence['annotations'];
    if(before.includePr){
     if(!this.options.github||!before.pullRequestUrl)throw new BoardError('이 작업의 연결한 PR을 함께 확인할 수 없습니다.');
     let ref;try{ref=parsePullRequest(before.pullRequestUrl);}catch{throw new BoardError('연결한 PR 주소를 확인해 주세요.');}
@@ -44,9 +45,10 @@ export class TaskFileInspector {
     if(JSON.stringify(keys.map(k=>file[k]))!==JSON.stringify(keys.map(k=>after[k])))throw conflict();
     const checkedOrigins=await Promise.all([readRepository(after.checkout),readRepository(root)]);if(checkedOrigins.some(r=>r!==repository))throw conflict();
     file=after;pr=filePullRequestEvidence(file,before.pullRequestUrl,repository,observation,(this.options.now||Date.now)());if(!pr)throw conflict();if(diff?.state==='ready'&&pr.previous)diff={state:'unavailable',reason:'file-or-pr-unconfirmed'};
+    annotations=fileCheckAnnotations(file,pr,observation);
    }
    if(JSON.stringify(this.binding(value))!==JSON.stringify(before))throw conflict();
-   return {schema:'ybh-task-file-evidence/v1',binding:before,file,...(pr?{pr}:{}),...(diff?{diff}:{})};
+   return {schema:'ybh-task-file-evidence/v1',binding:before,file,...(pr?{pr}:{}),...(diff?{diff}:{}),...(annotations?{annotations}:{})};
   }catch(error){if(error instanceof BoardError)throw error;throw new BoardError('선택 파일의 로컬 근거를 확인하지 못했습니다. checkout·파일 허용 범위와 Git 상태를 확인해 주세요.');}
   finally{this.busy=false;}
  }
