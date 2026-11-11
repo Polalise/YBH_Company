@@ -97,7 +97,7 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 
 ## U022 저장 파일 식별 근거의 편집 요청 집중도
 
-명시 로컬 두 세션 대조의 각 side.fileRequests는 선택 기간에 저장된 편집 요청만 기존 fileOperationIdentity 공개 검증기로 확인한다. 유효한 live Claude Edit/Write/MultiEdit 또는 Codex apply_patch의 완전한 최초 수신 receipt만 물리 fileId별로 묶는다. 과거 행에 새 파일 ID를 만들거나 원본 파일·현재 checkout·본문·Git·네트워크를 읽지 않는다. 표시 이름·대상 문자열·같은 내용 hash·결과 행에서 파일을 추정하지 않는다.
+명시 로컬 두 세션 대조의 각 side.fileRequests는 명시한 전체 읽기 구간의 편집 요청 근거를 먼저 검증한 뒤 선택 기간의 요청만 집계한다. 유효한 live Claude Edit/Write/MultiEdit 또는 Codex apply_patch의 완전한 최초 수신 receipt만 물리 fileId별로 묶는다. 과거 행에 새 파일 ID를 만들거나 원본 파일·현재 checkout·본문·Git·네트워크를 읽지 않는다. 표시 이름·대상 문자열·같은 내용 hash·결과 행에서 파일을 추정하지 않는다.
 
 누락·손상·일부 receipt와 식별 모순을 따로 센다. 같은 물리 fileId가 다른 repositoryFileId/checkoutId를 갖거나 같은 repositoryFileId+checkoutId가 다른 물리 ID를 가리키면 관련 편집 요청 전체를 보류하며 그 요청의 다른 파일도 일부 성공으로 채택하지 않는다. linked checkout의 같은 논리 파일은 다른 물리 ID로 유지한다.
 
@@ -126,3 +126,11 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 CLI의 비교 인자·공통 범위·UTC 기간은 DB를 열기 전에 공통 검증기로 확인한다. 이후 읽기는 기존 단일 읽기 트랜잭션·행/전체 크기 상한을 유지한다. tests/recorded-tool-consumers.test.ts는 기간 밖 모순/손상 전파·무관한 호출 구분·digest/집계 분모·두 실제 CLI/DB 바이트 및 board 보존·잘못된 인자의0 query를 검증한다. 새 UI·DB 쓰기·운영 원본/원격·빌드/브라우저는 없다.
 
 이 지문은 해당 구현의 허용 투영·문맥 규칙에 대한 비교용 값이다. 기존v2 후속 산출물도 구현 커밋/투영 규칙이 다르면 지문만으로 같은 원본 여부를 판정하지 않는다. 원본 진위나 외부 소비자의 버전 호환을 보장하지 않으며 과거 산출물은 그대로 보존한다. 실제 소비 경계 시험은 설치된 tsx의 문서상 `node --import tsx`로 두 CLI를 직접 실행하는 경우도 포함한다.
+
+## U022 파일 집중도 v2 — 기간 밖의 알려진 파일 결합 모순 보존
+
+fileRequests.version2는 선택 기간 안의 완전한 편집 요청 receipt를 집계하되, 같은 명시 읽기 구간에서 이미 확인된 물리 fileId↔repositoryFileId+checkoutId 결합 모순을 기간 선택으로 지우지 않는다. 기간 밖의 모순과 관련된 선택 요청은 그 요청의 다른 파일까지 전체 보류한다. 무관한 파일의 모순·다른 linked checkout/세션은 합치거나 차단하지 않는다. 호출 ID/수집 세대의 모호성만으로 파일 요청 사건을 지우지도 않는다.
+
+conflictingIdentityRows는 보류한 선택 요청 전체이며 contextOnlyConflictingIdentityRows는 선택 행만으로는 모순이 없고 전체 읽기 문맥 때문에 보류한 부분이다. localConflictingFileIds와 contextConflictingFileIds는 각각 선택과 문맥에서 해당된 ID 수로 서로 겹칠 수 있고 conflictingFileIds는 합집합이다. 누락·손상·limited receipt/결과 행에서 새로운 파일 결합을 추정하지 않는다. fileRequests.scopeContext는 전체 파일 투영의 버전·digest·행 수·모순 수, scopedRecordCount/excludedOutsidePeriod는 읽기와 선택의 차이다. 선택 digest에도 실제 적용한 모순 ID 집합을 결합하지만 원본 ID/경로를 문맥에 출력하지 않는다.
+
+이 문맥은 그 세션의 명시 읽기 구간 안에서만 유효하다. 구간 밖 모순·실제 파일 상태·원본 진위·변경량·소유권·복구·업무 완료를 인증하지 않는다. 파일 보고서 v1은 재해석하지 않고 보존하며 상위 비교 JSON/호출 대응의 version2와 각자 버전을 확인한다. CLI 출력이 바뀌므로 자동 소비자는 fileRequests.version을 확인해야 한다. API/UI·수집·DB 쓰기·자동 원본 파일 조회·원격 요청은 추가하지 않는다. 최소 읽기: recorded-file-concentration.ts의 summarizeRecordedFilePeriod → recorded-tool-comparison.ts → tests/recorded-file-period.test.ts 및 기존 파일/호출 소비 회귀.
