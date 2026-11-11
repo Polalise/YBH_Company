@@ -76,3 +76,13 @@ native 이전/다음 실패 표식 버튼은 경계에서 aria-disabled와 실�
 원수집 형식은 실제 공급자 실행·Hook 귀속의 인증이 아니다. 복원 표식 없음은 현재/새 사건, 일부 표식 없음은 전체 이력 완전성을 뜻하지 않는다. 표본 선택 편향·누락을 명시하고 도구 결과/성공률·상태·복구 판정은 추가하지 않는다. 읽기 전용 dl이며 검토 위치/선택/비교 두ID/인계 초안·원본을 변경하거나 새 필드/자료를 복사하지 않는다.
 
 최소 읽기: history-review-provenance.ts → ReviewProvenanceSummary·HistoryReviewPanel → tests/history-review-provenance.test.ts 및 기존 review 회귀. 추가 상태/제어/초점·타이머·반복 낭독·조회/API/DB/DTO·복사/전송/실행은 없다. 실제 기기/IME/NVDA·전체 U021/U022/U023 수용은 별도다.
+
+## U022 명시한 두 세션의 로컬 호출 표기 대조
+
+`scripts/compare-tool-pairs.ts`는 호출자가 지정한 로컬 DB를 읽기 전용으로 열고, 같은 프로젝트·저장 순번 구간의 서로 다른 두 세션을 하나의 SQLite 읽기 트랜잭션으로 읽는다. 각 세션은 공급자(codex/claude)를 명시해야 하며 행당64KiB·세션당1000건/4MiB, 합계 최대2000건/8MiB다. 범위 전체를 먼저 검증하고 공통 `occurredAt` UTC 기간의 시작 포함/끝 제외 행만 기존 호출 ID 표기 대응에 넣는다. 필터 밖 손상도 전체 거부하고 어느 한쪽이 비면0건 성공으로 채우지 않고 대조를 거부한다.
+
+두 결과는 같은 분석 버전·고정 입력 digest·공통 기간/순번 조건과 각자의 제외 건수/부분 표식을 포함한다. 원본 ID·도구명·경로·본문·인자·DB 경로는 출력하지 않으며 첫째/둘째 순서만 유지한다. 같은 호출 ID도 세션 사이에 합치지 않는다. 기간 밖 요청/결과를 찾아 보충하지 않으며 결과 선행·중복/불명확·편측 대응은 기존 별도 건수로 보존한다. 실패/성공은 해당 도구 결과 표식이며 성공률·우열·실제 경과 시간·재시도·복구·동시성·업무 완료 판정은 하지 않는다. 동일 실제 머신/공급자 버전/업무량이나 전체 이력의 공정한 비교를 인증하지 않는다.
+
+명시 호출 예: `node --import tsx scripts/compare-tool-pairs.ts --db <로컬사본.sqlite> --project <ID> --first-session <ID1> --first-provider codex --second-session <ID2> --second-provider claude --from-seq 1 --through-seq 100 --from 2026-11-11T00:00:00.000Z --to 2026-11-12T00:00:00.000Z`. 출력은 JSON stdout뿐이며 기본 DB·파일 저장·새 API/UI·수집/실행/원격 요청은 없다. 오류는 고정 메시지와 종료 코드1로 내보낸다.
+
+최소 읽기: `server/recorded-replay-source.ts`의 공통 읽기 → `server/recorded-tool-comparison.ts`·`scripts/compare-tool-pairs.ts` → `tests/recorded-tool-comparison.test.ts`·기존 `recorded-tool-pairs` 회귀. 실제 운영 DB·전체 U022·파일 heatmap/복구 분석·큰 빌드/브라우저 검증·장시간 시험은 이번 범위에서 수행하지 않는다.
