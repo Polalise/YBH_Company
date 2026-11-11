@@ -659,3 +659,18 @@ src/session-event-scope.ts·latest-session-work.ts → App.tsx·mobile/MobileOff
 ## U015 공통 사건 시각순 표시 창
 
 PC·모바일의 일반 활동 근거는 같은 sessionEventWindow로 현재 범위의 유효한 사건 시각을 내림차순 정렬하고 최대35개를 표시한다. 같은 시각은 받은 seq 내림차순이다. 시간대 문자열의 문자순이나 PC만의 배열 역순을 시간순으로 오해하지 않는다. 정상 사건 참조를 보존하며 원본 배열·선택·카메라·초안·수집/History를 변경하지 않는다. 받은 부분집합의 정렬이며 전체 최신 이력·현재 활동·인과/요청 결과 연결을 인증하지 않는다. src/session-event-window.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-window.test.ts 순서로 확인한다.
+
+
+## U021 제한 기록의 순번별 논리 상태 내보내기
+
+명시적으로 선택한 로컬 DB와 프로젝트·세션·공급자·저장 순번 범위만 read-only snapshot으로 한 번 읽는다. 기존 recordedReplay와 동일한 전체 입력 검증/정규 투영/reduce를 한 번 수행해 위치0과 사건별 상태를 만든다. 위치0은 unknown의 부분 초기값이며 실제 과거 baseline이 아니다. 발생·수신 시각이 역전되어도 정렬/보정/속도 계산 없이 저장 순번으로 처리한다. 기존 1~1000건·행64KiB·합계4MiB·턴 시작 경계·필수 turnId/toolId·프로젝트/공급자 검사를 유지하며 마지막 행이 손상돼도 전체 출력은 거절한다. Claude 원자료의 turnId 미제공 등 기존 미지원 범위는 넓혀 추정하지 않는다.
+
+추가 CLI는 다음 형식이다. 기존 replay-session.ts의 단일 위치 JSON 계약은 유지한다.
+
+```text
+node --import tsx scripts/export-replay.ts --db <명시적 로컬 시험 DB> --project <ID> --session <ID> --provider codex --from-seq <턴 시작 순번> --through-seq <끝 순번> --format json
+```
+
+format은 json/markdown/csv이며 stdout만 출력한다. 자동 파일 저장/덮어쓰기·운영 DB 기본값·HTTP/API·원문 재실행·알림·외부 전송은 없다. 출력은 고정 논리 필드·사건 종류/두 시각·source 범위/입력 digest·버전/partial만 포함하며 원문·경로·project/session/tool/turn/key ID를 내보내지 않는다. Markdown은 고정 제목/설명/표, CSV는 모든 셀을 quote하고 매 행에 범위·버전·partial/한계를 포함한다. 임의 사용자 문자열을 표/수식으로 출력하지 않는다. 최종 UTF-8 1MiB 초과는 잘라내지 않고 거절한다. 전체 이력·실행 성공·현재 상태·물리 기기 UI 재생/시간 압축·PNG/GIF/HTML·U021 전체 수용은 별도다.
+
+최소 읽기: server/recorded-replay.ts·recorded-replay-source.ts·recorded-replay-export.ts → scripts/export-replay.ts → tests/recorded-replay*.test.ts. 소유 fixture DB에서 모든 형식의 실제 CLI 결과·동일 논리 prefix·원본 DB 해시 불변을 검증하고 운영 DB는 열지 않는다.
