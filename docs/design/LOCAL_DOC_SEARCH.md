@@ -1,6 +1,6 @@
-# 로컬 허용 문서 제목·분류 검색 (U019 첫 단위)
+# 로컬 허용 문서 검색 · CLI와 명시적 로컬 API/UI
 
-이 도구는 현재 저장소의 명시적 allowlist만 읽는 CLI다. 기본 검색은 문서 제목·수동 분류 태그이며 명시적 headings/paragraphs 범위는 아래 절 제목/문단 계약을 따른다. 노트 검색과 별개다. API·앱 UI·원격 공개를 추가하지 않으며 allowlist는 공개 승인이나 접근 제어 목록이 아니다.
+이 기능은 현재 프로그램 소스의 명시적 allowlist만 읽는 로컬 검색이다. 기본 검색은 문서 제목·수동 분류 태그이며 명시적 headings/paragraphs 범위는 아래 절 제목/문단 계약을 따른다. 노트 검색과 별개다. CLI에 더해 아래 명시적 로컬 POST/UI 계약만 지원하며 원격 공개는 추가하지 않는다. allowlist는 공개 승인이나 접근 제어 목록이 아니다.
 
 ## 실행
 
@@ -28,7 +28,7 @@ metadata 기본 출력은 고정 문서 ID·프로젝트 ID·검토 제목·분�
 
 [구현](../../scripts/doc-search.mjs)·[합성 회귀](../../scripts/doc-search.test.mjs)는 짧은 한글·NFC/NFD/NFKC·literal·상한·프로젝트·미허용 canary·수정/삭제·거부 주입·변경 중 파일·junction/hardlink를 검사한다. 거부 주입은 실제 OS 권한 장애 재현과 구분한다. OS에서 링크 생성을 거부하면 해당 시험을 미평가로 남기며 우회하지 않는다. 기존 [수동 노트 검색](MEMORY_RETRIEVAL.md)·API·원격 중계는 변경하지 않는다.
 
-제한된 절 제목/평문 문단·발췌는 아래 후속 범위로 지원한다. 남은 범위는 제한 없는 원문 검색·원문 열기·검색 API/UI·원격 공개 정책·허용 이력·실사용 한국어 품질 평가다. 전체 U019 수용은 미완료다.
+제한된 절 제목/평문 문단·발췌는 아래 후속 범위로 지원한다. 남은 범위는 제한 없는 원문 검색·원문 열기·원격 검색/공개 정책·허용 이력·실사용 한국어 품질 평가다. 명시적 로컬 POST와 공통 UI는 아래 후속 계약에 한정한다. 전체 U019 수용은 미완료다.
 
 ## U019 명시적 절 제목 검색
 
@@ -64,6 +64,21 @@ node scripts/doc-search.mjs --project office --query "수집 근거" --scope par
 
 NFKC·소문자·공백 구분 literal AND를 문단/절 제목/검토 문서 제목/태그에 적용한다. 문단5·절3·문서2·태그1의 단순 가중치, 문서ID·시작 행으로 정렬하며 정확도 확률은 아니다. 결과는 기존 검토 메타데이터/파일 hash와 절 제목/행·문단 시작/끝 행·문자 수·일치 필드·앞선 최대220 Unicode 문자 발췌·잘림 여부만 포함한다. 문단 전체는 반환하지 않는다. 발췌는 trim한 평문 행을 공백으로 잇고 NFC로 표기하므로 바이트 원문과 다르며, 검색어가220자 이후에 있으면 발췌에 없을 수 있다. 행 번호는 관측 hash 버전의 위치이지 commit/이후 파일 위치 인증이 아니다.
 
-매 호출에 기존 stable read·재확인·UTF8/H1·링크/크기/프로젝트/목록 변경 검사를 그대로 사용한다. 수정/삭제/재분류/목록 제거는 이전 발췌로 대체하지 않고 새 hash/generation 또는 partial/0건으로 반영한다. 영속 색인·본문 캐시/별도 저장·원문 열기·검색 API/UI·이력 검색·원격 전송/공개는 추가하지 않는다. 실사용 한국어 품질 평가와 전체 U019 수용은 남아 있다.
+매 호출에 기존 stable read·재확인·UTF8/H1·링크/크기/프로젝트/목록 변경 검사를 그대로 사용한다. 수정/삭제/재분류/목록 제거는 이전 발췌로 대체하지 않고 새 hash/generation 또는 partial/0건으로 반영한다. 문단 CLI 범위 자체는 영속 색인·본문 캐시/별도 저장·원문 열기·검색 API/UI·이력 검색·원격 전송/공개를 추가하지 않는다. 명시적 로컬 POST/UI는 아래 별도 계약을 따른다. 실사용 한국어 품질 평가와 전체 U019 수용은 남아 있다.
 
 최소 읽기: scripts/doc-search-paragraphs.mjs → doc-search.mjs의 paragraphs 분기 → doc-search-paragraphs.test.mjs와 기존 metadata/headings/tags 회귀. 합성 고정 사례와 소유 임시 루트의 실제 CLI JSON/exit0·2·1을 검증하고 실제 운영/개인 문서 공개를 검증했다고 표현하지 않는다.
+
+
+## U019 명시적 로컬 검색 POST와 공통 UI
+
+과거 조회·인계 영역의 로컬 허용 문서 검색에서 제목·분류/절 제목/평문 문단과 분류를 선택해 검색한다. 문서 목록 프로젝트 office는 현재 작업 프로젝트/직원 필터와 별개이며 프로그램 소스 루트의 기존 고정 목록만 읽는다. 새 경로/루트/문서 목록을 요청으로 넘길 수 없다. 서버 시작 시 LocalDocSearch를 같은 source root에 연결하며 자동 재귀 탐색·운영 DB·모델/API 호출·새 색인/캐시를 추가하지 않는다.
+
+POST /api/doc-search는 기존 loopback Host·허용 Origin 검사에 더해 Origin 필수·x-office-intent: manual·application/json·쿼리스트링 없음·본문4KiB를 요구한다. GET/HEAD/다른 method는 검색 없이405다. 입력은 projectId/query/scope/limit/선택 tag만 받고 기존 질의200자/8단어·결과1~20·목록/파일 제한을 그대로 쓴다. 한 서버 reader는1검색만 실행하고 대기열 없이429로 거절한다. 파일/목록/검증 실패는 고정503이며 원문 오류/경로/질의를 출력하지 않는다. partial은 HTTP200의 명시 상태이며 기존 결과로 대체하지 않는다.
+
+응답은 ybh-local-doc-search/v1, 관측 시각·project/scope/tag·generation·문서/결과 수·고정 사유/coverage·기존 허용 hit 필드만 새로 투영하며64KiB를 넘으면 거절한다. 클라이언트도 바이트를 제한한 뒤 UTF8/JSON과 요청 범위·버전·ID/경로/hash·수치/형식·중복을 확인하고 unknown 필드는 표시 권한으로 승격하지 않는다. hit와 발췌는 React 평문이며 Markdown/HTML/URL/파일 실행이나 원문 열기 링크를 만들지 않는다. hash·행 위치와 이번 제한 사본의 의미는 기존 CLI 계약과 같다.
+
+UI는 버튼/Enter 전까지 검색어를 보내지 않는다. 조건 변경·취소/비우기·자료범위 세대 변경·화면 종료 후 이전 응답을 반영하지 않는다.10초 응답 제한과 수동 취소는 화면 대기를 끝내며 서버 파일 읽기 중단을 인증하지 않는다. 자동 재시도/반복 조회·검색어/결과 저장/다운로드는 없다. 문서 수정/삭제/재분류는 다음 명시 검색에서 새로 읽는다. 조회/선택/인계/작업/현재 세션에 적용하지 않는다.
+
+remote-gateway는 /api/doc-search GET/HEAD를403으로 거절하고 POST는 기존 read-only405로 막아 upstream 검색을 호출하지 않는다. 공개 승인·다중 사용자 ACL·인증을 추가한 것이 아니며 직접 터널/프록시의 Origin/Host 정책을 임의 완화하지 않는다. 원격 검색·허용 이력/노트 통합·실사용 한국어 품질·전체 U019 수용은 별도다.
+
+최소 읽기: shared/doc-search.ts·scripts/doc-search.d.mts → server/local-doc-search.ts·http.ts·index.ts·scripts/remote-gateway.mjs → src/doc-search-response.ts·LocalDocSearchPanel.tsx·HistoryHandoff.tsx → tests/local-doc-search.test.ts·기존 HTTP/문서검색·원격 중계 회귀. 실제 브라우저 검증은 소유 fixture root의 합성 문서/임시 서버/DB에 한정하고 운영 문서 공개나 실기기 검증으로 표현하지 않는다.

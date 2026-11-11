@@ -599,3 +599,5 @@ U021 제한 기록의 순번별 JSON/Markdown/CSV stdout 내보내기는 [통합
 U021 로컬 재생 JSON 수동 UI와 미확인 초기값·입력 형식/세대 경계는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 해당 절 → src/replay-import.ts·ReplayImportPanel.tsx·HistoryHandoff → tests/replay-import.test.ts를 따른다. 가져온 상태의 원본 정확성/출처 인증이나 실제 초기 상태 복원과 구분한다.
 
 U019 고정 허용 문서의 명시적 평문 문단 검색·220자 발췌/행/hash·부분 범위는 [로컬 문서 검색](docs/design/LOCAL_DOC_SEARCH.md)의 문단 절 → scripts/doc-search-paragraphs.mjs·doc-search.mjs → scripts/doc-search-paragraphs.test.mjs를 따른다. 기본 제목/절 검색과 API/UI·원격 공개 경계는 유지한다.
+
+U019 명시적 로컬 문서 검색 POST와 공통 PC/모바일 UI·원격 중계 차단은 [로컬 검색 계약](docs/design/LOCAL_DOC_SEARCH.md)의 후속 절 → shared/doc-search.ts·server/local-doc-search.ts·http.ts·LocalDocSearchPanel.tsx → tests/local-doc-search.test.ts를 따른다. 문서 목록 프로젝트와 현재 작업 범위·원격 공개 권한을 구분한다.
