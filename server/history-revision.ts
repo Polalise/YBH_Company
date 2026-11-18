@@ -1,6 +1,10 @@
 import type {DatabaseSync} from 'node:sqlite';
 /** One small persisted marker, changed in the same transaction as managed event writes. */
 export function prepareHistoryRevision(db:DatabaseSync){
+ // Reopening an installed database must not acquire a write lock. In particular,
+ // INSERT OR IGNORE still writes even when the singleton already exists.
+ const objects=db.prepare("SELECT name,type,tbl_name FROM sqlite_master WHERE name IN ('office_history_revision','office_history_revision_update','office_history_revision_delete','office_history_revision_conflict','office_history_revision_insert')").all();
+ if(objects.some(r=>r.name==='office_history_revision'&&r.type==='table')&&['update','delete','conflict','insert'].every(kind=>objects.some(r=>r.name==='office_history_revision_'+kind&&r.type==='trigger'&&r.tbl_name==='events'))&&db.prepare('SELECT 1 FROM office_history_revision WHERE id=1').get())return;
  db.exec('SAVEPOINT office_history_revision_install');try{db.exec(`
  CREATE TABLE IF NOT EXISTS office_history_revision(id INTEGER PRIMARY KEY CHECK(id=1),token TEXT NOT NULL,max_seq INTEGER NOT NULL);
  INSERT OR IGNORE INTO office_history_revision(id,token,max_seq) SELECT 1,lower(hex(randomblob(16))),coalesce(max(seq),0) FROM events;

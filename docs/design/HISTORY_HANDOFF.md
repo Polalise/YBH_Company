@@ -238,6 +238,8 @@ Markdown 추가 검증 당시 독립 Chrome의 실제 F다운로드는 .md뿐 �
 
 ## U023 정정·삭제 세대와 페이지 사본 보류
 
+이미 단일 표식 행과 events용 네 trigger가 설치된 DB를 다시 열 때에는 스키마·행 존재를 읽어 확인하고 초기화 쓰기를 생략한다. 따라서 다른 연결이 쓰기 잠금을 가진 경우에도 설치된 메타데이터를 재사용하며 token을 바꾸지 않는다. 일부 설치가 없으면 기존 SAVEPOINT 설치를 수행하고, 설치·생성 실패는 소유 연결을 닫은 후 최초 예외로 전달한다. 누락된 설치의 잠금 실패를 무조건 무시하거나 표식을 만들어 읽기를 허용하지 않는다. 이 경로는 운영 DB를 이번 검증에서 열었다는 뜻이 아니다.
+
 Store 초기화는 office_history_revision의1행 token/high-water 순번과 events의 변경 trigger를 준비한다. 기존 event/session JSON을 다시 쓰거나 운영 DB를 이번 개발에서 열지 않는다. 일반 AUTOINCREMENT 추가는 token을 유지하고 저장 anchor보다 뒤 사건을 기존 페이지에 넣지 않는다. UPDATE·DELETE, 이미 존재하는 event_key의 삽입 시도, 이전 high-water 이하 순번의 삽입/복원은 같은 SQLite 트랜잭션에서 표식을 바꾼다. 일반 Store의 변경 없는 중복은 기존 조기 반환으로 쓰지 않는다. no-op UPDATE/충돌 키 INSERT OR IGNORE도 보수적으로 바뀔 수 있고 rollback은 표식까지 되돌린다. 표식은 내용 hash/인증/실제 과거 baseline이 아니다.
 
 HistoryReader는 SAVEPOINT snapshot 안에서 표식·anchor·후보 행·세션 표시 자료를 읽고 release한다. 기존 HMAC/TTL/scope 커서에 표식을 묶어 다음 페이지에서 바뀌었으면 HTTP409의 고정 code history-changed만 반환한다. raw 표식/SQL/행 본문은 오류에 넣지 않는다. 외부 연결의 정상 SQLite DML도 같은 DB trigger를 거친다. 표식/trigger를 직접 제거·변조하거나 DB 파일을 교체하는 관리자 동작의 무결성을 인증하지 않는다. 세션·설정 metadata 전체의 cross-page 시점 고정도 아니다.

@@ -8,8 +8,8 @@ import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { Store } from '../server/store.ts';
 const worker = path.resolve('tests/fixtures/board-writer.worker.ts');
-function message(child: ChildProcess, type: string) { return new Promise<any>((resolve, reject) => { const timer = setTimeout(() => done(Error('Owned worker message timeout: ' + type)), 15000); const got = (v: any) => { if (v?.type === type)
-    done(undefined, v); }, exited = () => done(Error('Owned worker exited before ' + type)), failed = (e: Error) => done(e); function done(error?: Error, value?: any) { clearTimeout(timer); child.off('message', got); child.off('exit', exited); child.off('error', failed); error ? reject(error) : resolve(value); } child.on('message', got); child.once('exit', exited); child.once('error', failed); }); }
+function message(child: ChildProcess, type: string, diagnostic:()=>string=()=>'') { return new Promise<any>((resolve, reject) => { const timer = setTimeout(() => done(Error('Owned worker message timeout: ' + type)), 15000); const got = (v: any) => { if (v?.type === type)
+    done(undefined, v); }, exited = () => done(Error('Owned worker exited before ' + type + ': ' + diagnostic())), failed = (e: Error) => done(e); function done(error?: Error, value?: any) { clearTimeout(timer); child.off('message', got); child.off('exit', exited); child.off('error', failed); error ? reject(error) : resolve(value); } child.on('message', got); child.once('exit', exited); child.once('error', failed); }); }
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 async function prepared(root: string, children: ChildProcess[]) { const until = Date.now() + 10000; while (true) {
     if (children.some(c => c.exitCode !== null || c.signalCode !== null))
@@ -50,7 +50,7 @@ for (const mode of ['create', 'edit', 'delete'] as const)
                 child.stdout?.on('data', c => output += c);
                 child.stderr?.on('data', c => output += c);
                 child.once('exit', () => { void writeFile(path.join(root, 'worker-' + id + '-output.txt'), output, { flag: 'wx' }); });
-                ready.push(message(child, 'ready'));
+                ready.push(message(child, 'ready',()=>output));
             }
             const starts = await Promise.all(ready);
             for (let i = 0; i < 2; i++) {
