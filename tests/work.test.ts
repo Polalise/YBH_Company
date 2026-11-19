@@ -140,7 +140,7 @@ test('locked legacy cleanup does not prevent startup, skips Work restoration and
     store=olderBuild(file);store.save(stored('nest'));store.save(stored('work:legacy'));
     locker=new DatabaseSync(file);locker.exec('BEGIN IMMEDIATE');
     // Reopening the server store while another connection holds a write lock is also supported.
-    store.close();store=new Store(file);
+    store.close();store=undefined;store=new Store(file);
     const collector=new Collector(config,store,()=>{},home,join(root,'claude'));
     assert.ok(collector.sessions.has('nest'));assert.ok(!collector.sessions.has('work:legacy'));
     assert.equal(maintenance(store),0);assert.ok(store.sessions().some(s=>s.id==='work:legacy'));

@@ -239,3 +239,49 @@ U006/U007 파일별 읽기·보존은 [외부 대응표](READING_CURRENT_AND_HIS
 U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
 
 - 수동 완료 기록 카드 연결: [공통 상세 판정](../src/session-result-links.ts)과 [상세 UI](../src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
+
+선택 세션의 PC·모바일 호출 근거 목록은 [받은 도구 요청 구성](design/TOOL_REQUEST_SUMMARY.md)의 후속 절을 따른다. activeTools 집계와 받은 도구 요청·결과·권한 요청 기록을 구분한다.
+
+U023 화면 이력 자료 비우기는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-workspace-scope.ts·use-history-handoff.ts·HistoryHandoff.tsx → tests/history-clear-memory.test.ts를 따른다. 편집 초안은 확인 취소 시 보존하고 수락 시 화면 자료와 이전 응답 세대만 비우며 조회 입력 조건·서버 기록·이미 내보낸 자료는 유지한다.
+
+U026 첫 미확인 선행 경로 설명은 [선행 계약](design/TASK_DEPENDENCIES.md)의 해당 절 → taskDependencyTrace·TaskDependencyTrace·TaskDependencyPreview → tests/task-dependency-trace.test.ts를 따른다. 같은 프로젝트의 확인된 수동 카드만 앞8개 표시하며 새 조회·편집·실행은 없다.
+
+
+U026 명시 수동 사전점검 사본은 [선행 계약](design/TASK_DEPENDENCIES.md)의 해당 절 → task-preflight.ts·TaskPreflight.tsx·TaskBoard.tsx → tests/task-preflight.test.ts를 따른다. 바뀐 보드/카드/연결/보기/자료 범위는 사본을 보류하며 원복해도 자동 재사용하지 않는다.
+
+
+U020 불러온 호출 ID 정확 일치 찾기는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → history-call-lookup.ts·HistoryCallLookup·HistoryRecordList → tests/history-call-lookup.test.ts를 따른다. 최대500건에서 원래 위치 기본10개부터 명시적으로 더 펼칠 수 있으며 세션간 대응/결합·추가조회는 하지 않는다.
+
+
+U001/U024 사용량 공급자/원수집 출처 경계는 [사용량 계약](design/USAGE_EVIDENCE.md)의 후속 절 → UsageDetails·usage-state·sessionProvider → tests/usage-provider-boundary.test.ts를 따른다. 미확인/미지원 공급자와 출처를 Codex 표본으로 표시하지 않고 정확한 지원 오류 코드만 사용한다.
+
+
+U024 같은 표본의 입력+출력/보고합계 숫자 대조는 [사용량 계약](design/USAGE_EVIDENCE.md)의 후속 절 → token-total-relation·TokenTotalRelation·UsageDetails → tests/token-total-relation.test.ts를 따른다. 캐시/추론을 다시 더하지 않고 누락/정수범위초과는 미확인으로 두며 원래 값을 보정하지 않는다.
+
+
+U021/U023 선택 근거 모두 해제는 [History 계약](design/HISTORY_HANDOFF.md)의 후속 절 → use-history-handoff.clearSelection·HistoryHandoff → tests/history-clear-selection.test.ts를 따른다. 편집 초안 확인 취소는 보존하고 수락 시 선택/초안/검토만 정리하며 조회·표시 조건과 다른 작업은 유지한다.
+
+
+U021 Markdown 인계 내보내기는 [History 계약](design/HISTORY_HANDOFF.md)의 후속 절 → shared/history-markdown·use-history-handoff.download·HistoryHandoff → tests/handoff-markdown.test.ts를 따른다. 동일 TXT본문을 안전한 가변 코드블록으로 보존하고 wrapper포함1MiB/현재범위 가드를 적용하며 자동 열기/공유는 하지 않는다.
+
+U021 실제 내보내기 저장 검증은 [History 계약](design/HISTORY_HANDOFF.md)의 2026-11-09 후속 native 검증을 따른다. Windows 정규화 CDP 경로로 독립 PC/모바일 합성 화면의 .md/TXT/JSON 파일 저장을 확인했으며 이전 취소 기록과 외부 뷰어 검증 한계는 보존한다.
+
+U015 받은 활동 근거 종류별 보기는 [세션 상세 계약](design/SESSION_CONTEXT.md)의 후속 절 → session-event-kind-window·SessionEventKindControl → PC 상세/모바일 기록 순서로 확인한다. 기존 범위 검증 후 종류를 고르고35개를 표시하며 조회·선택·인계·모바일 홈은 유지한다.
+
+U021 현재 표시된 근거 모두 선택은 [History 계약](design/HISTORY_HANDOFF.md)의 후속 절 → history-visible-selection·use-history-handoff.selectVisible·HistoryRecordList를 따른다. 펼쳐진 표시 ID만 추가하고 숨은 선택·편집 초안 확인·100건 상한을 유지한다.
+
+U021 고정 사본의 현재 세션 ID 묶음 이동은 [수동 근거 검토](design/HISTORY_REVIEW.md) 후속 절 → history-review-session-navigation·ReviewSessionNavigation → HistoryReviewPanel을 따른다. 같은 프로젝트·ID 및 명확한 비Hook 출처에서만 이전/다음 위치를 찾고 실제 동일성·귀속을 추정하지 않는다.
+
+U021 선택 사본의 출처·복원 구성은 [수동 근거 검토](design/HISTORY_REVIEW.md) 후속 절 → history-review-provenance·ReviewProvenanceSummary를 따른다. 선택 사본만 집계하고 표식 부재를 최신성·전체 이력 완전성으로 바꾸지 않는다.
+
+U020 같은 호출 ID 찾기 결과 더 표시는 [History 계약](design/HISTORY_HANDOFF.md) 후속 절 → history-call-lookup·HistoryCallLookup을 따른다. 이미 받은 일치를10건씩 펼치며 입력/목록 교체는10건으로 초기화하고 선택·인계·조회는 유지한다.
+
+U020/U021 호출 ID 찾기 결과의1건 추가 선택은 [History 계약](design/HISTORY_HANDOFF.md) 후속 절 → HistoryCallLookup·HistoryRecordList → 기존 selectVisible 가드를 따른다. 숨은 선택·100건 상한·편집 초안 확인을 유지하고 같은ID 다른기록을 자동 선택하지 않는다.
+
+U026 받은 수동 검토 연결 더 표시는 [선행 미리보기 계약](design/TASK_DEPENDENCIES.md) 후속 절 → task-review-links·TaskReviewLinksSummary를 따른다. 받은 연결만20건씩 펼치며 전체 집계·초안을 유지하고 표시조건/버전 교체는20건으로 초기화한다.
+
+U026 검토 표기 카드 목록 더 표시는 [선행 미리보기 계약](design/TASK_DEPENDENCIES.md) 후속 절 → review-issue-cards·TaskReviewIssueCards를 따른다. 받은 현재보기만10개씩 펼치고 추가 카드의 이동도 기존 최신 집계/범위/DOM 가드를 재사용한다.
+
+U013의 명시적 로컬 파일·checkout/common Git·SHA256/HEAD 근거와 U014 파일 식별 기반은 [GitHub 근거 계약](design/GITHUB_STATUS.md)의 해당 절 → src/TaskFileEvidencePanel.tsx·server/task-file-evidence.ts·server/artifact-file-evidence.ts·scripts/artifact-file-evidence.ts → tests/task-file-evidence.test.ts·artifact-file-evidence.test.ts를 따른다. 전체 PR/CI 연결·시간 구간 기반 충돌 안내는 후속이다.
+
+U013의 파일·PR head 동시 확인은 같은 근거 계약의 명시적 동시 대조 절 → server/task-file-evidence.ts·shared/file-pr-evidence.ts → tests/task-file-evidence.test.ts·file-pr-evidence.test.ts를 따른다. 양쪽 origin·전후 파일/HEAD를 확인하며 CI 결론·annotations·diff 왕복은 후속이다.

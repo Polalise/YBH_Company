@@ -42,3 +42,21 @@ U004 선택 `local.lastLiveEventObservedAt`는 health 입력값을 전달하지 
 ## U015 문맥 메타데이터 추가
 
 sessions[].context의 모델100자·브랜치200자·고정 source·유효 UTC 시각은 [문맥 계약](SESSION_CONTEXT.md)을 따른다. 로컬/독립 원격 JSON·SSE에서 공통 allowlist로 재구성하고 unknown/prompt/도구 출력/git remote·임의 필드를 복사하지 않는다. 구형 부재·활동 시각·실행 권한 계약은 유지한다. 이 추가를 현재 모델/브랜치·비용/완료 인증이나 전체 공급자 검증으로 해석하지 않는다.
+
+## U001 관측 메타데이터의 실제 달력 시각
+
+관측 생성기와 상세 표시의 [공통 시각 판별](../../shared/observation-support.ts)은 명시 시간대·실제 달력 날짜·시/분/초·밀리초 최대3자리·길이 최대35자를 확인한다. 2월30일·윤년이 아닌 2월29일·24시·초과 정밀도·시간대 부재·손상/비문자 값은 자동 보정하지 않는다. 유효한 오프셋 입력은 같은 순간의 UTC로 정규화하고, 실제 미래 시각은 현재 시각과 비교해 삭제하지 않는다. 이는 달력 검증이며 시계 정확성·지연·현재 활동 인증이 아니다.
+
+생성기는 사건/수신 시각이 모두 유효한 사건만 해당 세션의 관측 요약에 반영하고 Work 목록의 수신 시각이 유효하지 않으면 메타데이터를 만들지 않는다. 상세 화면도 손상된 시각을 미확인으로 표시하며 잘못된 달력 시각으로 새 신호 수신을 만들지 않는다. 원본 사건·Store·상태·건강도 카운터는 변경하거나 복구하지 않는다. 이미 다른 단계에서 보정되어 유효한 문자열이 된 과거 시각의 원래 값을 역추적하지 않는다.
+
+[회귀](../../tests/observation-support.test.ts)는 수정 전 생성기와 상세에서 2개 실패로 자동 보정을 재현하고, 윤년/오프셋·기존 복원/부분/미확인·원본 불변을 검사한다. 기존 공개 경계의 UTC 필드 허용 목록·DTO·API·조회·수집 경로와 지원 표는 유지한다. 전체 U001/U004 수용은 별도다.
+
+## 통합 저장소 진단의 공개 경계
+
+#329의 observer.storage는 publicStorageState로 재구성한다. integrity·backup 고정 상태, 최대32개 입력의 알려진 issue 코드(중복 제거), 0 이상의 안전한 generations 또는 null, 유효 UTC 점검·백업 시각과 안전한 소요 정수만 전달한다. 경로·오류 원문·임의 추가 객체는 복사하지 않는다. 상태나 issues 컨테이너가 잘못되면 storage를 생략하고 건강도는 unknown으로 둔다. 구형 부재는 유지하며 유효한 손상·백업 실패·축소 경고는 보존한다. PC·모바일 안내도 같은 정제를 사용한다. 운영 DB 복구·전체 snapshot 비밀 탐지는 보장하지 않는다.
+
+합성 회귀 tests/storage-observation-boundary.test.ts는 수정 전 추가 필드 노출과 잘못된 issues의 화면 예외를 재현하고 원본 불변·정규화를 확인한다. tests/http.test.ts와 scripts/remote-gateway.test.mjs는 격리 loopback JSON·SSE 및 로컬 broadcast/후속 원격 갱신을 검사한다. 실제 운영 DB·공급자나 터널 수용과 구분한다.
+
+U014 선택 fileOperationIdentity는 shared/file-operation-identity.mjs의 사건/source/live/시각/ID 허용 필드 검사로 로컬 JSON·초기 observation SSE·후속 snapshot·원격 snapshot에 투영한다. 경로·본문·알 수 없는 필드는 제거한다. 수신 시점의 제한적 경로 해석이며 실행 시점 identity·구간·충돌/잠금/완료 인증은 아니다. 자세한 지원/보류는 GITHUB_STATUS.md의 U014 식별 수집 기반 절을 따른다.
+
+U014 sourceStreamId는 새 live Codex/Claude tool 요청/결과의 원본 수신 세대에 한정한64자리 해시다. publicFileOperationEvent가 원문 대신 형식·source·kind·live·시각을 검사해 전달하며 최초 영속 값을 덮어쓰지 않는다. 해당 구간 비교는 실제 실행/충돌 인증과 별개다.

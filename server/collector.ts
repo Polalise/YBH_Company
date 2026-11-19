@@ -5,13 +5,14 @@ import {observationSupport,sessionObservation} from '../shared/observation-suppo
 import { readdir,open,stat } from 'node:fs/promises';
 import { basename,join } from 'node:path';
 import { homedir } from 'node:os';
-import { createHash } from 'node:crypto';
+import { createHash,randomUUID } from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {setImmediate as yieldToIO} from 'node:timers/promises';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
 import { Registry } from './registry.ts';
 import { Store } from './store.ts';
 import { JsonlTailer,RecordHandlerError,readJsonlWindow } from './tailer.ts';
+import {FileOperationIdentityReader} from './file-operation-identity.ts';
 import { normalize,reduce } from './normalize.ts';
 import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
@@ -47,6 +48,7 @@ export class Collector {
   observer:Snapshot['observer'];private discovery=0;private inFlight?:Promise<void>;private stopped=false;private timer?:NodeJS.Timeout;private selected=new Set<string>();
   private metadataCache=new Map<string,{identity:string;signature:string;header:string;size:number;candidate:Candidate}>();
   private claude:ClaudeSource;
+  private fileOperations=new FileOperationIdentityReader();
   private hooks:HookInbox;
   // Discovery and unreadable-file errors last until the next discovery; a failed record write clears on the first poll where every tailer succeeds.
   private discoveryError?:string;private retryError?:string;
@@ -58,12 +60,13 @@ export class Collector {
   private projectionReplays=new Map<string,ProjectionReplay>();
   private sourceCounts=new Map<string,number>();
   private sourceOwners=new Map<string,string>();
+  private sourceEpochs=new Map<string,string>();
   private lastNotificationAt=0;
   private partialNotification=false;
   private metadataRecoveryLogged=false;
   private healthDiscoveryIssue?:string;private lastHealthAttemptAt?:string;private lastHealthCompletedAt?:string;private lastHealthyCheckAt?:string;private lastCompletedPollParseErrors?:number|null;private lastCompletedPollUnsupported?:number|null;private lastCompletedPollDurationMs?:number|null;
   private workScopes=new Map<string,string>();private lastWorkSuccessAt?:string;private workFailure?:string;
-  private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
+  private forgetSource(file:string){this.tailers.delete(file);this.sourceOwners.delete(file);this.sourceEpochs.delete(file);this.retryLogged.delete(file);this.rejectedWrites.delete(file);this.projectionReplays.delete(file);}
   constructor(public config:OfficeConfig,public store:Store,private changed:(force?:boolean)=>void,public codexHome=process.env.CODEX_HOME||join(homedir(),'.codex'),public claudeHome=process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude'),hookInbox=process.env.OFFICE_HOOK_INBOX){
     this.hooks=new HookInbox(hookInbox);
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
@@ -137,6 +140,7 @@ export class Collector {
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
       const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);
+      if(!this.tailers.has(source.file))this.sourceEpochs.set(source.file,randomUUID());
       if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,async(record,offset,generation,historical,endOffset)=>{
         const live=this.sessions.get(id)!;let replay=this.projectionReplays.get(source.file);
         const header=record as {type?:unknown;payload?:{id?:unknown;provider?:unknown}}|null;
@@ -157,6 +161,9 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        const streamId=createHash('sha256').update(JSON.stringify([source.file,generation,this.sourceEpochs.get(source.file)])).digest('hex');
+        events=events.map(event=>['claude','rollout'].includes(event.evidence.source)&&event.evidence.historical===false&&['tool.started','tool.completed'].includes(event.kind)?{...event,sourceStreamId:streamId}:event);
+        events=await this.fileOperations.read(record,events,live,this.config);
         if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
           // consumed. Resumed files must all rebuild cached duplicate evidence.
@@ -205,7 +212,7 @@ export class Collector {
         // for the previous owner. Keep recovery durable, then rediscover it.
         if(unconfirmed)throw new SourceRoutingChanged();
         // This clock is transient; no synthetic event or timestamp is stored.
-        this.projectionReplays.set(source.file,{state:shared?next:{...next,lastEventAt:'1970-01-01T00:00:00.000Z'},published:next,offset:-1,keys:new Set(),hasActivity:shared});this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);},()=>this.notify()));
+        this.projectionReplays.set(source.file,{state:shared?next:{...next,lastEventAt:'1970-01-01T00:00:00.000Z'},published:next,offset:-1,keys:new Set(),hasActivity:shared});this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);this.sourceEpochs.set(source.file,randomUUID());},()=>this.notify()));
       }
     }
     await this.mergeWork(selected);

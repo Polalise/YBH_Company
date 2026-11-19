@@ -555,9 +555,11 @@ server/http.ts는 기존 수동 POST JSON 파싱 세 곳(보드/직원·노트, 
 
 대신 U020의 호출 ID·누락/중복 정합성 첫 단위로 `scripts/inspect-tool-pairs.ts`를 제공한다. 예: `node node_modules/tsx/dist/cli.mjs scripts/inspect-tool-pairs.ts --db <명시적-로컬-DB> --project p --session s --provider claude --from-seq 1 --through-seq 100`. 기존 readReplayRows의 명시 경로·단일 세션/순번·읽기 전용 DB·1,000건/행64 KiB/합계4 MiB 상한을 재사용한다. 기본 DB·자동 탐색·API/UI·수집·스키마 변경·새 외부 연결은 없다. 개발 시험은 임시 DB와 합성 공급자 형식만 사용한다.
 
-같은 프로젝트/세션/출처 범위에서 기록된 toolId 문자열만 비교한다. 유일한 요청1건·결과1건은 같은 ID 표기 쌍으로 세고, 요청만·결과만·ID 미확인을 별도로 센다. 같은 ID의 중복 요청/결과, 명시적 턴 ID 충돌·손상은 모호 그룹으로 둔다. 턴 ID 부재를 채우지 않으며, 전체 턴 귀속은 항상 미평가다. 결과가 요청보다 앞선 저장 순번도 따로 세되 시각·인과 순서를 고치지 않는다. 결과 표식의 성공/실패/미확인은 해당 유일 표기 쌍의 기록 상태이며 실제 실행·업무 결과·복구 여부·성공률이 아니다. ID가 범위 밖에서 재사용됐는지도 알 수 없다. 모든 출력은 부분 범위다.
+현재 로컬 호출 분석/비교 JSON은 version2다. 같은 프로젝트/세션/출처 범위의 toolId 표기 대응에서 유일한 요청1건·결과1건을 세되 중복·명시 턴/저장 수집 세대의 모순·손상은 모호 그룹으로 보류한다. 세대가 없는 구형 기록은 문자열 대응 수와 세대 미확인을 함께 표시하며 같은 세대/양의 저장 순서 건수도 실제 실행 인증으로 바꾸지 않는다. 요청만·결과만·ID 미확인을 별도로 센다. 턴 ID 부재를 채우지 않으며, 전체 턴 귀속은 항상 미평가다. 결과가 요청보다 앞선 저장 순번도 따로 세되 시각·인과 순서를 고치지 않는다. 결과 표식의 성공/실패/미확인은 해당 유일 표기 쌍의 기록 상태이며 실제 실행·업무 결과·복구 여부·성공률이 아니다. 명시한 전체 읽기 범위 밖의 ID 재사용은 알 수 없다. 좁은 기간을 선택해도 읽은 구간의 알려진 같은 호출 모호성을 제거하지 않으며 공통 문맥 진단을 함께 출력한다. 모든 출력은 부분 범위다.
 
 출력은 형식 버전·허용 투영 지문·순번/기록 시각 범위와 집계 숫자·고정 한계뿐이며 실제 ID·이름·경로·명령·본문·진행·인자를 노출하지 않는다. 중복 순번/사건 키·출처/프로젝트 불일치·손상 필수 메타데이터는 전체를 고정 오류로 거절한다. 누락/손상 호출 ID는 다른 문자열로 바꾸거나 연결하지 않고 미확인 행 수로만 남긴다. 같은 자료를 다시 읽으면 지문을 비교할 수 있지만 원본 전체·진위를 인증하지 않는다.
+
+현행v2의 세대 공개/구형 미확인·기간 문맥 전파·파생 집계 지문과 실제 소비 경로는 [수동 검토 계약](HISTORY_REVIEW.md)의 마지막 두 절을 따른다. tests/recorded-tool-streams.test.ts·recorded-tool-consumers.test.ts를 기존 회귀와 함께 확인한다.
 
 기존 Claude 저장 근거도 실제 호출 ID가 남아 있는 범위에서는 이 표기 대응을 검사할 수 있다. 이는 strict recordedReplay의 ID 요구를 완화하거나 실제 Claude 턴 재생을 가능하게 하지 않는다. 수집기·정규화기·기존 재생기/DB/관측·보드·노트·주의/알림·실행 상태는 바꾸지 않는다. 실제 공급자·원본/구형 자료 복구·완전한 인과/턴 대응·전체 기간 ID 유일성·성능·실기기·장시간 및 전체 U020/U021/#167 수용은 미완료다.
 
@@ -622,3 +624,66 @@ src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-
 근거 src/review-link-policy.ts·ReviewLinkRow.tsx·TaskBoard.tsx, tests/review-link-policy.test.ts 및 scripts/link-edit-scope-probe.ts·verify-link-edit-scope.js. 별도 SQLite·임의 loopback PC/모바일 제한 표본이며 실제 host/DB 인증·관찰 이전 전환·실제 망/저장 장애·전역 idempotency·unmount/새로고침 초안·실기기/IME/NVDA·장시간·전체 U009/U015/#167 gate는 미완료다. 서버/API/DTO/DB·작업 카드·새 연결 생성·운영은 변경하지 않는다.
 
 산출물이 이미 제거된 작업도 현재 맥락을 명시 재열기하면 기존 서버 계약의 연결 종료/삭제를 계속 사용할 수 있다. 최초 대상의 산출물 제거는 먼저 보류하며, 원래 연결 산출물 표기는 자동 제거/갱신하지 않는다.
+
+
+## U001 공급자·기록 버전 표시 경계
+
+PC·모바일의 이름·검색·기본 정보는 명시된 codex/claude/work만 분류한다. 누락·손상 값은 공급자 미확인과 입력 유형 미확인을 표시하며 ID·제목·버전으로 추정하지 않는다. 버전은 해당 공급자의 받은 문자열(최대 200자, 제어문자·양끝 공백 제외)만 그대로 표시하며 손상 값은 버전 미확인으로 둔다. 지원 입력 유형은 구현이 지원하는 입력 계열이며 실제 Hooks 활성화·수신 증명은 ObservationEvidence의 별도 근거를 따른다. 서버·수집·기존 활동 분류를 바꾸지 않는다.
+
+src/session-provider-metadata.ts·session-provider-filter.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/provider-metadata-view.test.ts 순서로 확인한다. 합성 자료의 PC·모바일 제한 검증이며 실제 장치·보조 기술·운영 입력 인증을 뜻하지 않는다.
+
+
+## U004 진단 세션 공급자 구분
+
+건강도·명시 입력 doctor·공통 PC/모바일 패널은 codex/claude 세션 행만 로컬 세션 수에 포함한다. Work 목록은 별도 기존 진단을 유지한다. 그 외 객체 행은 unclassifiedSessions로 개수만 내보내며 원시 공급자·ID·본문은 복사하지 않는다. 미확인 행만 있을 때는 로컬 상태 unknown이며 metadata-only나 정상 수신으로 추정하지 않는다. 시작·오류 상태와 기존 소유자·프로젝트·수신 순서 판별은 유지한다. 행 수는 유일한 소유자나 활성 프로세스 수가 아니다.
+
+shared/observer-health.mjs·observer-health.d.mts → src/ObserverHealthPanel.tsx·scripts/observer-doctor.mjs → tests/observer-health-provider.test.ts를 따른다. 기존 schema v1의 추가 개수 필드이며 받은 보고서도 다시 계산한다. 합성 입력 검증이며 실제 수집기·운영 DB·설정은 사용하지 않는다.
+
+
+## U015 최근 작업 대상의 정확한 범위
+
+PC·모바일의 최근 대상 요약은 latest-session-work.ts를 함께 쓴다. 현재 목록의 유일한 세션 ID, 정확한 codex/claude 공급자·프로젝트·도구 사건 출처만 후보로 삼는다. Work·미확인·중복 소유자와 다른 프로젝트/출처/진행 종류는 대상 요약을 만들지 않는다. 실제 달력과 명시 시간대로 검증한 사건 시각을 UTC로 비교하며 같은 시각은 받은 배열의 마지막 후보를 고른다. 실제 현재 작업·성공·최종 전체 이력·파일 동일성을 뜻하지 않는다.
+
+후보의 시각·key·표시 detail이 손상되거나 key가 중복되면 해당 세션의 최근 대상은 보류하며 오래된 정상 후보로 대신 최신을 주장하지 않는다. label 최대512자, 대상 최대3개·이름100자, 명시 stage/limited 형식과 HTTP(S) 링크의 자격정보·query/hash 부재를 확인한다. 입력10000사건/5000세션 초과는 미확인으로 둔다. 받은 원본은 변경하지 않고 반환한 정상 사건 참조를 유지한다. 이 단위는 대상 요약의 범위이며 기존 타임라인·일반 검색·History·수집/저장 계약 전체를 재정의하지 않는다.
+
+src/latest-session-work.ts → App.tsx·mobile/state.ts·MobileOffice.tsx → tests/latest-session-work.test.ts 순서로 확인한다. 합성 회귀와 PC·모바일 제한 브라우저 표본이며 운영 입력·실기기·전체 U015 수용은 별도다.
+
+
+## U015 표시 타임라인·대상 검색의 현재 범위
+
+일반 PC 타임라인·대상 label 검색과 모바일 최근/활동 목록은 session-event-scope.ts의 받은 자료 부분집합을 사용한다. 유일한 세션의 codex/claude 공급자·현재 프로젝트·출처가 대응해야 한다. 로그는 명시 종류만, Hook은 양 공급자 종료와 Claude 권한 요청만 표시한다. Work·미확인·중복 소유자의 사건을 다른 세션에 붙이지 않는다.
+
+유효한 key/양의 안전 순번·명시 달력 시각·본문 문자열·근거 위치·복원 boolean과 표시 detail 형식을 확인한다. 중복 key/순번 양쪽을 제외하고 손상 자료를 미확인으로 둔다. 최대10000사건/5000세션 경계이며 정상 사건의 참조와 받은 순서를 보존한다. 미래 시각·복원 기록을 현재 활동으로 승격하지 않는다. 기존 snapshot·수집·보관·주의 판정·History·인계 입력은 그대로 유지하며 화면/검색 부분집합만 적용한다. 근거 위치는 기존 명시 펼침 범위다.
+
+src/session-event-scope.ts·latest-session-work.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-scope.test.ts를 따른다. PC/모바일 브라우저의 다른 프로젝트·출처 canary 제외와 손상 자료 비표시, 선택·초점·초안 불변을 합성 자료로 확인한다. 전체 이력·실제 공급자·물리 장치 수용은 별도다.
+
+
+## U015 공통 사건 시각순 표시 창
+
+PC·모바일의 일반 활동 근거는 같은 sessionEventWindow로 현재 범위의 유효한 사건 시각을 내림차순 정렬하고 최대35개를 표시한다. 같은 시각은 받은 seq 내림차순이다. 시간대 문자열의 문자순이나 PC만의 배열 역순을 시간순으로 오해하지 않는다. 정상 사건 참조를 보존하며 원본 배열·선택·카메라·초안·수집/History를 변경하지 않는다. 받은 부분집합의 정렬이며 전체 최신 이력·현재 활동·인과/요청 결과 연결을 인증하지 않는다. src/session-event-window.ts → App.tsx·mobile/MobileOffice.tsx → tests/session-event-window.test.ts 순서로 확인한다.
+
+
+## U021 제한 기록의 순번별 논리 상태 내보내기
+
+명시적으로 선택한 로컬 DB와 프로젝트·세션·공급자·저장 순번 범위만 read-only snapshot으로 한 번 읽는다. 기존 recordedReplay와 동일한 전체 입력 검증/정규 투영/reduce를 한 번 수행해 위치0과 사건별 상태를 만든다. 위치0은 unknown의 부분 초기값이며 실제 과거 baseline이 아니다. 발생·수신 시각이 역전되어도 정렬/보정/속도 계산 없이 저장 순번으로 처리한다. 기존 1~1000건·행64KiB·합계4MiB·턴 시작 경계·필수 turnId/toolId·프로젝트/공급자 검사를 유지하며 마지막 행이 손상돼도 전체 출력은 거절한다. Claude 원자료의 turnId 미제공 등 기존 미지원 범위는 넓혀 추정하지 않는다.
+
+추가 CLI는 다음 형식이다. 기존 replay-session.ts의 단일 위치 JSON 계약은 유지한다.
+
+```text
+node --import tsx scripts/export-replay.ts --db <명시적 로컬 시험 DB> --project <ID> --session <ID> --provider codex --from-seq <턴 시작 순번> --through-seq <끝 순번> --format json
+```
+
+format은 json/markdown/csv이며 stdout만 출력한다. 자동 파일 저장/덮어쓰기·운영 DB 기본값·HTTP/API·원문 재실행·알림·외부 전송은 없다. 출력은 고정 논리 필드·사건 종류/두 시각·source 범위/입력 digest·버전/partial만 포함하며 원문·경로·project/session/tool/turn/key ID를 내보내지 않는다. Markdown은 고정 제목/설명/표, CSV는 모든 셀을 quote하고 매 행에 범위·버전·partial/한계를 포함한다. 임의 사용자 문자열을 표/수식으로 출력하지 않는다. 최종 UTF-8 1MiB 초과는 잘라내지 않고 거절한다. 전체 이력·실행 성공·현재 상태·물리 기기 UI 재생/시간 압축·PNG/GIF/HTML·U021 전체 수용은 별도다.
+
+최소 읽기: server/recorded-replay.ts·recorded-replay-source.ts·recorded-replay-export.ts → scripts/export-replay.ts → tests/recorded-replay*.test.ts. 소유 fixture DB에서 모든 형식의 실제 CLI 결과·동일 논리 prefix·원본 DB 해시 불변을 검증하고 운영 DB는 열지 않는다.
+
+
+## U021 가져온 재생 JSON의 수동 UI 보기
+
+PC/모바일의 과거 조회 결과가 있을 때 사용자가 로컬 export-replay CLI의 JSON 파일1개를 명시 선택해 위치0~최대1000까지 앞/뒤/처음/마지막/숫자 위치로 이동한다. 원본 요청/결과를 재실행하거나 현재 Session reducer에 적용하지 않는다. 기존 조회/선택/검토/초안과 별개인 파일 사본이다. 위치0은 unknown의 부분 초기값이며 실제 과거 초기 상태를 복원했다는 뜻이 아니다. UI에는 가져온 상태·원본 계산/출처/digest 대조 미검증을 표시한다. 형식 검증은 원본 정확성/위변조 인증이 아니다.
+
+파일 크기와 실제 UTF8 각각1MiB 이하, version/exportVersion1·partial true·사건1~1000/상태2~1001·정확한 필드 집합·유효 고정 enum/UTC·순번/위치/기간 범위를 검사한다. 첫 사건의 명시 턴 시작과 위치0 unknown 필드도 검사한다. 시각 역전은 저장 순서 그대로 표시하고 보정하지 않는다. 알 수 없는 필드/형식이나 손상은 전체 거절하며 원문/파일경로/오류 상세를 되출력하지 않는다. 원본 데이터가 없으므로 상태 전이와 digest를 재계산하거나 인증하지 않는다.
+
+자동 재생/타이머/저장/다운로드·API/서버파일/운영 DB/외부 전송은 추가하지 않는다. 파일 읽기의 세대/화면 생존을 검사하여 교체/비우기/자료범위 변경/화면 종료 후 늦은 완료가 사본을 되살리지 않는다. 화면 자료 비우기는 기존 scopeVersion과 page 제거로 사본을 제거하고 실제 파일/이미 내보낸 자료는 지우지 않는다. 조회 조건·선택 변화는 이 독립 사본을 자동 연계하거나 바꾸지 않는다. 공통 HistoryHandoff에 연결하며 기존 인계/작업/세션 상태는 변경하지 않는다. 실제 초기 상태 근거 수집·UI의 원본 reducer 재실행/시간 압축·전체 U021 수용은 남아 있다.
+
+최소 읽기: src/replay-import.ts → ReplayImportPanel.tsx·HistoryHandoff.tsx → tests/replay-import.test.ts 및 재생 export 회귀.

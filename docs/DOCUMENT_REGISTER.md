@@ -128,7 +128,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/ASSETS.md](<design/ASSETS.md>) | 제안·검증 이력 | 첫 두 공간 정적 포즈·개별 가구 후보와 출처 | 원본 후보·배포 이미지·런타임 적용을 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/ASSET_GALLERY.html](<design/ASSET_GALLERY.html>) | 제안 | 시안·에셋 비교 갤러리 또는 모의 화면 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/ASSET_LAB.md](<design/ASSET_LAB.md>) | 검증 이력 | 고정 예시를 쓰는 소규모 Canvas 검증실 결과 | 관제 API·운영 데이터 연결 결과가 아님 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/ATTENTION.md](<design/ATTENTION.md>) | 현재 기준·검증 이력 | 입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/ATTENTION.md](<design/ATTENTION.md>) | 현재 기준·검증 이력 | 명시 소유 입력·권한 Hook·실패·재전달 억제·보관 표시/현재 공급자 이동 검증·기본-off 선택 알림 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/CONNECTED_FLOOR.md](<design/CONNECTED_FLOOR.md>) | 현재 기준·검증 이력 | 중앙 공동 공간·방·복도 연결과 조율·검증 기록 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FILE_IDENTITY_LIMITS.md](<design/FILE_IDENTITY_LIMITS.md>) | 현재 기준·검증 안내 | U014 선택 세션 파일 대상의 식별/구간 미확인 설명 | 실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FLOOR_ASSETS.md](<design/FLOOR_ASSETS.md>) | 제안·검증 이력 | 연결형 플로어의 추가 원본 에셋 후보 13종 | 알파·이음매·배치 보정 전 후보. 앱 반영 완료와 구분 | [docs/design/README.md](<design/README.md>) |
@@ -136,34 +136,34 @@ node scripts/docs-register.mjs --check
 | [docs/design/FULL_IMPLEMENTATION.md](<design/FULL_IMPLEMENTATION.md>) | 검증 이력 | 전체 디자인 구현 진행표와 결과 문서 연결 | 2026-10-25 진행 이력. FULL_OFFICE 이후 보완 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FULL_OFFICE.md](<design/FULL_OFFICE.md>) | 검증 이력 | 12개 공간·16종·대표 작업석·보행 첫 통합 결과 | NAVIGATION 및 이후 가구·접점 문서가 세부 제한을 대체 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/GITHUB_STATUS.md](<design/GITHUB_STATUS.md>) | 현재 기준·검증 이력 | 명시적 PR의 검사·리뷰·머지 관측 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 활동 조회·인계·받은 목록 검색·관측 workspace 메모리 범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021 선택 과거 근거 고정 사본의 수동 단계 검토 | 실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 이력 조회·TXT/JSON/Markdown 인계·호출 찾기/근거 추가 선택/범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021/U022 고정 사본 결과·출처/복원 구성·실패·세션 ID 묶음 수동 검토 | 실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/HOOK_OBSERVER.md](<design/HOOK_OBSERVER.md>) | 현재 기준·검증 이력 | 선택적 Hooks 관찰·등록·복구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/IMPLEMENTATION_PLAN.md](<design/IMPLEMENTATION_PLAN.md>) | 제안 | 디자인 반영·제작·도구 준비 계획 | 미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LAYOUT_EDITOR.md](<design/LAYOUT_EDITOR.md>) | 현재 기준·검증 이력 | 공통 방 배치 편집·접점 검증 도구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LIBRARY_RUNTIME.md](<design/LIBRARY_RUNTIME.md>) | 검증 이력 | 자료실·직원 4종의 첫 실제 화면 연결 결과 | 초기 단계 이력. 전체 공간·종별 후속 구현과 구분 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/LOCAL_DOC_SEARCH.md](<design/LOCAL_DOC_SEARCH.md>) | 현재 기준·검증 안내 | U019 허용5문서 제목·분류의 로컬 CLI 검색 | 본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/LOCAL_DOC_SEARCH.md](<design/LOCAL_DOC_SEARCH.md>) | 현재 기준·검증 안내 | U019 고정 allowlist의 제목·절·문단 CLI 검색과 명시적 로컬 POST 검색·공통 UI 계약 | 노트·허용 이력 통합과 원격 공개는 지원하지 않음. 전체 검색·실사용 품질 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MEMORY_RETRIEVAL.md](<design/MEMORY_RETRIEVAL.md>) | 현재 기준·검증 이력 | 수동 기억 검색·출처 기반 규칙 제안 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MOBILE_ASSETS.md](<design/MOBILE_ASSETS.md>) | 제안·검증 이력 | 모바일 초상·프레임·작업석 에셋과 초기 조합 검사 | 실제 모바일 UI는 mobile-runtime 이후 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION.md](<design/NAVIGATION.md>) | 현재 기준·검증 이력 | 착석·가림·자산 안정성·복도·카메라·합성 성능 보완 | 측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION_HELP.md](<design/NAVIGATION_HELP.md>) | 현재 기준·검증 안내 | U015 작업 초안·카드 탐색 범위·U017 동작·프로젝트/현재 목록 찾기·초점 이동 | 자동 실행/저장·내구 캐시·전역 팔레트 아님. 실제 IME·NVDA·기기·전체 U015/U017 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | 관찰·건강도·U015 문맥 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계 | 전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | 관찰·건강도·U015 문맥 DTO 허용 필드·상한·직렬화와 U001 달력 시각 | 전체 기존 snapshot 무누출·실제 런타임·운영·시계 정확도 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OBSERVER_HEALTH.md](<design/OBSERVER_HEALTH.md>) | 현재 기준·검증 안내 | U004 고정 건강도 코드·시각과 명시적 snapshot doctor | 실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OWNED_EXECUTION.md](<design/OWNED_EXECUTION.md>) | 현재 기준·검증 이력 | 사용자 시작형 읽기 전용 단일 실행 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 출시·검증·작업 및 검토 생성·편집·삭제 보호 계약 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 출시·검증·공급자/기록 버전·진단·최근 대상/표시 사건 범위·시각순 창·작업 및 검토 생성·편집·삭제 보호 계약 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/PROJECT_PINS.md](<design/PROJECT_PINS.md>) | 현재 기준·검증 안내 | U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동 | 지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/README.md](<design/README.md>) | 관리 안내·제안 | 콘셉트 시안·프롬프트·출처 manifest의 통합 목록 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/README.md](<README.md>) |
 | [docs/design/REVIEW_MEETINGS.md](<design/REVIEW_MEETINGS.md>) | 현재 기준·검증 이력 | 두 역할·한 파일 버전의 자동 검토 실험 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/SESSION_CONTEXT.md](<design/SESSION_CONTEXT.md>) | 현재 기준·검증 안내 | U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/표시 | 현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/SESSION_RELATIONS.md](<design/SESSION_RELATIONS.md>) | 현재 기준·검증 안내 | U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록 | 모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_CONTEXT.md](<design/SESSION_CONTEXT.md>) | 현재 기준·검증 안내 | U015 제한 기록 모델·브랜치와 받은 활동 근거 종류별 표시 | 현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_RELATIONS.md](<design/SESSION_RELATIONS.md>) | 현재 기준·검증 안내 | U012 직접·상위3단계/하위2단계·같은 부모 ID의 제한된 탐색 | 모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/SESSION_TASK_LINKS.md](<design/SESSION_TASK_LINKS.md>) | 현재 기준·검증 안내 | U015 선택 세션의 단일·복수 수동 담당 카드와 버전 확인 이동 | 실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/SESSION_TIMES.md](<design/SESSION_TIMES.md>) | 현재 기준·검증 안내 | U015 PC·모바일 수신 시각 정보 구분 | 실제 작업 시간·시계 정확도·완료 인증 아님. Work 목록 시각과 턴 시작 대응 분리 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/STAFF_PROFILES.md](<design/STAFF_PROFILES.md>) | 현재 기준·검증 이력 | 직원 프로필·수동 프로젝트 노트 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/TASK_DEPENDENCIES.md](<design/TASK_DEPENDENCIES.md>) | 현재 기준·검증 안내 | U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기 | 실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/THOUGHT_PROGRESS.md](<design/THOUGHT_PROGRESS.md>) | 현재 기준·검증 이력·제안 | 공개 생각·진행 요약의 허용 범위·구현 계획과 검증 | 비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TASK_DEPENDENCIES.md](<design/TASK_DEPENDENCIES.md>) | 현재 기준·검증 안내 | U026/U017 선행 경로·검토 표기 카드/연결 펼침·실행 전 수동 점검 | 실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/THOUGHT_PROGRESS.md](<design/THOUGHT_PROGRESS.md>) | 현재 기준·검증 이력·제안 | 공개 진행의 수집·보관·턴ID/선택 범위와 손상 시각 표시 계약·검증 | 비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 검증 이력 | 2026-10-25 도구 설치·실행 검사와 재현 절차 | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/TOOL_REQUEST_SUMMARY.md](<design/TOOL_REQUEST_SUMMARY.md>) | 현재 기준·검증 안내 | U015 PC·모바일 수신 도구 요청 표식 구성 | 실제 동시 실행·전체 호출·직원 수·완료 판정 아님. 전체 U015·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/USAGE_EVIDENCE.md](<design/USAGE_EVIDENCE.md>) | 현재 기준·검증 이력 | 로컬 사용량·한도 근거와 미확인 범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TOOL_REQUEST_SUMMARY.md](<design/TOOL_REQUEST_SUMMARY.md>) | 현재 계약·사용 안내 | U015/U020 PC·모바일 요청 표식·호출 수신 구성·정확 ID 개별 근거 | 실제 동시 실행·전체 호출·호출 자동 연결·승인·성공·완료 판정 아님. 전체 U015·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/USAGE_EVIDENCE.md](<design/USAGE_EVIDENCE.md>) | 현재 기준·검증 이력 | 로컬 사용량·한도 근거·표본 숫자 대조·공급자/출처 범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) | 현재 기준·검증 이력 | 검증 전용 평면·서버실 다중 작업점·탭별 카메라 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/animal-employees-comparison-v1-prompt.txt](<design/animal-employees-comparison-v1-prompt.txt>) | 제안 | animal-employees-comparison-v1: 이미지 생성·편집 프롬프트 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/animal-employees-comparison-v1.png](<design/animal-employees-comparison-v1.png>) | 제안 | animal-employees-comparison-v1.png: 디자인 생성 시안·수정 버전 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |

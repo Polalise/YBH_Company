@@ -1,4 +1,7 @@
+import {HistoryChangedError} from './history.ts';
+import type {LocalDocSearch} from './local-doc-search.ts';
 import {isUtf8} from 'node:buffer';
+import {publicFileOperationEvent} from '../shared/file-operation-identity.mjs';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
@@ -9,9 +12,10 @@ import type { Observation,Snapshot } from '../shared/contracts.ts';
 import type {HistoryPage} from '../shared/history.ts';
 import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
+import type {TaskFileInspector} from './task-file-evidence.ts';
 import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
-export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;docSearch?:Pick<LocalDocSearch,'read'>;artifactFile?:Pick<TaskFileInspector,'read'>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
@@ -72,17 +76,34 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
 const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.woff2':'font/woff2','.map':'application/json; charset=utf-8'};
 const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
 export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
+export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,artifactFile,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,docSearch}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
-    const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings';
-    const refuse=(status:number,text:string,message:string)=>{if(boardRequest||executionRequest||meetingRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
+    const docSearchRequest=req.url?.split('?')[0]==='/api/doc-search',boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings',artifactRequest=req.url?.split('?')[0]==='/api/artifact-file';
+    const refuse=(status:number,text:string,message:string)=>{if(docSearchRequest||boardRequest||executionRequest||meetingRequest||artifactRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
     try{
     // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons), MIME sniffing and referrers.
     res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+    if(docSearchRequest){
+      try{
+        if(req.method!=='POST'){sendJson(res,405,{error:'문서 검색은 명시적 로컬 POST만 지원합니다.'},{Allow:'POST'});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        if(url.search||!docSearch){sendJson(res,503,{error:'이 경로에서 로컬 문서 검색을 제공하지 않습니다.'});return;}
+        const body=await readBody(req,4096);if(!body){rejectTooLarge(req,res);return;}sendJson(res,200,await docSearch.read(parseManualJson(body)));return;
+      }catch(error){sendJson(res,error instanceof BoardError?error.status:500,{error:error instanceof BoardError?error.message:'로컬 문서 검색을 완료하지 못했습니다.'});return;}
+    }
+    if(artifactRequest){
+      try{
+        if(req.method!=='POST'){sendJson(res,405,{error:'명시적 로컬 POST만 지원합니다.'},{Allow:'POST'});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        if(!artifactFile){sendJson(res,503,{error:'이 서버에서 로컬 파일 확인을 제공하지 않습니다.'});return;}
+        const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}
+        sendJson(res,200,await artifactFile.read(parseManualJson(body)));return;
+      }catch(error){sendJson(res,error instanceof BoardError?error.status:500,{error:error instanceof BoardError?error.message:'로컬 파일 근거를 확인하지 못했습니다.'});return;}
+    }
     if(meetingRequest&&meetings){
       try{
         if(req.method==='GET'){const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');sendJson(res,200,preview?await meetings.preview(preview):result?meetings.result(result):meetings.view());return;}
@@ -118,7 +139,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     }
     if(url.pathname==='/api/history'&&history){
       if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
-      try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.'});}return;
+      try{sendJson(res,200,history(url.searchParams));}catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'과거 활동을 읽지 못했습니다.',...(e instanceof HistoryChangedError?{code:e.code}:{})});}return;
     }
     if(url.pathname==='/api/directory'&&directory){if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}sendJson(res,200,directory());return;}
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshotObservationBoundary(snapshot()));res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
@@ -128,7 +149,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       if(req.method==='HEAD'){res.end();return;}
       const current=snapshotObservationBoundary(snapshot());const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);
       // Reconnect always receives authoritative state, never animation instructions or task starts.
-      if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(event)}\n\n`);}
+      if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(publicFileOperationEvent(event))}\n\n`);}
       res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(current)}\n\n`);
       // Register only after the initial writes succeeded, so a failed stream leaves no client or heartbeat behind.
       clients.add(res);const heartbeat=setInterval(()=>res.write(': observer alive\n\n'),15000);req.on('close',()=>{clearInterval(heartbeat);clients.delete(res);});return;

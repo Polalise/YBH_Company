@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {attentionProjectOptions,matchesAttentionProject,projectScope} from '../src/attention-project-filter.ts';
 import {attentionNavigation} from '../src/attention-navigation.ts';
 import {AttentionLedger,type AttentionIncident} from '../src/attention-state.ts';
-const row=(id:string,projectId='p',patch:Partial<AttentionIncident>={}):AttentionIncident=>({id,projectId,projectName:'동일 이름',sessionId:projectId+'-session',kind:'input',at:'2026-11-08T00:00:00Z',past:true,acknowledged:false,...patch});
-const sessions=[{id:'p-session',projectId:'p'},{id:'q-session',projectId:'q'}];
+const row=(id:string,projectId='p',patch:Partial<AttentionIncident>={}):AttentionIncident=>({id,projectId,projectName:'동일 이름',sessionId:projectId+'-session',kind:'input',at:'2026-11-08T00:00:00Z',evidence:{key:'fixture',seq:1,source:'rollout',file:'fixture',lineOffset:0,summary:'fixture'},past:true,acknowledged:false,...patch});
+const sessions=[{id:'p-session',projectId:'p',provider:'codex' as const},{id:'q-session',projectId:'q',provider:'codex' as const}];
 test('project options use exact identifiers, not duplicate display names or session availability',()=>{
  const items=[row('a','p'),row('b','q'),row('c','p'),row('d','all'),row('e','connection'),row('f','P')];
  assert.deepEqual(attentionProjectOptions(items).map(x=>x.label),['P','all','connection','p','q']);
@@ -52,5 +52,5 @@ test('filtering never changes acknowledgement, preferences, seen records, incide
  const ledger=new AttentionLedger();ledger.saved.incidents=[row('p'),row('q','q')];const before=structuredClone(ledger.saved);
  for(const item of ledger.saved.incidents)Object.freeze(item);
  for(const scope of ['all','connection',projectScope('p'),projectScope('missing')]){attentionProjectOptions(ledger.saved.incidents);attentionNavigation(ledger.saved.incidents,sessions,'all',true,'p',scope);}
- assert.deepEqual(ledger.saved,before);assert.deepEqual(sessions,[{id:'p-session',projectId:'p'},{id:'q-session',projectId:'q'}]);
+ assert.deepEqual(ledger.saved,before);assert.deepEqual(sessions,[{id:'p-session',projectId:'p',provider:'codex' as const},{id:'q-session',projectId:'q',provider:'codex' as const}]);
 });

@@ -38,7 +38,17 @@ export function observationSupport(): ObservationSupport[] {
     scope:'adapter-implementation' as const,
   })));
 }
-const canonical=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined;
+/** Strict explicit-timezone calendar input. Never repair an impossible timestamp. */
+export function canonicalObservationTime(value:unknown):string|undefined{
+ if(typeof value!=='string'||value.length>35)return;
+ const parts=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);if(!parts)return;
+ const offset=parts[8]==='Z'?0:(parts[9]==='+'?1:-1)*(Number(parts[10])*60+Number(parts[11]));
+ if(parts[8]!=='Z'&&(Number(parts[10])>23||Number(parts[11])>59))return;
+ const stamp=Date.parse(value);if(!Number.isFinite(stamp))return;
+ const local=new Date(stamp+offset*60000),fields=[local.getUTCFullYear(),local.getUTCMonth()+1,local.getUTCDate(),local.getUTCHours(),local.getUTCMinutes(),local.getUTCSeconds()];
+ if(fields.some((n,i)=>n!==Number(parts[i+1]))||local.getUTCMilliseconds()!==Number((parts[7]||'0').padEnd(3,'0')))return;
+ const iso=new Date(stamp).toISOString();return /^\d{4}-/.test(iso)?iso:undefined;
+}
 function signalFor(kind:unknown):ObservationSignal|undefined {
   switch(kind){
     case 'session.observed':return 'session-list';
@@ -52,7 +62,7 @@ function signalFor(kind:unknown):ObservationSignal|undefined {
 const latest=(a:string|undefined,b:string|undefined)=>!a?b:!b?a:a>b?a:b;
 export function sessionObservation(session:Session, events:readonly Observation[]):SessionObservation[] {
   if(session.provider==='work'){
-    const observed=canonical(session.lastObservedAt);if(!observed)return [];
+    const observed=canonicalObservationTime(session.lastObservedAt);if(!observed)return [];
     return [{
     surface:'desktop-catalog',signal:'session-list',basis:'metadata',coverage:'unknown',restoredOnly:false,
     lastObservedAt:observed,
@@ -72,7 +82,7 @@ export function sessionObservation(session:Session, events:readonly Observation[
     if(source==='hook'&&!['permission-request','session-end'].includes(signal))continue;
     if(source!=='hook'&&['permission-request','session-end'].includes(signal))continue;
     if(source==='hook'&&session.provider==='codex'&&signal==='permission-request')continue;
-    const occurred=canonical(event.occurredAt),observed=canonical(event.observedAt);
+    const occurred=canonicalObservationTime(event.occurredAt),observed=canonicalObservationTime(event.observedAt);
     if(!occurred||!observed)continue;
     const surface:ObservationSurface=source==='hook'?'local-hook':'local-log',key=surface+':'+signal;
     const historical=event.evidence.historical===true;

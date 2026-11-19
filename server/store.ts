@@ -1,3 +1,4 @@
+import {prepareHistoryRevision} from './history-revision.ts';
 import {randomUUID} from 'node:crypto';
 import type {Directory} from '../shared/directory.ts';
 import {EMPTY_DIRECTORY} from '../shared/directory.ts';
@@ -21,8 +22,10 @@ export class Store {
   private boardCache?:OfficeBoard;private boardDataVersion?:number;
   constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file,{timeout:SQLITE_BUSY_TIMEOUT_MS});
     // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
+    try{
     const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE INDEX IF NOT EXISTS events_progress ON events(session_id,seq) WHERE json_extract(data,\'$.kind\')=\'agent.progress\'; CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
+    prepareHistoryRevision(this.db);
     this.prepareDirectory();
     const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_time ON events(json_extract(data,'$.occurredAt') DESC,seq DESC)");
@@ -31,7 +34,8 @@ export class Store {
     // Exact-session queries need their own candidate window, including when project is 'all'.
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_session_time ON events(session_id,json_extract(data,'$.occurredAt') DESC,seq DESC)");
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_project_session_time ON events(json_extract(data,'$.projectId'),session_id,json_extract(data,'$.occurredAt') DESC,seq DESC)");
-    if(fresh&&userVersion(this.db)<latest)this.db.exec(`PRAGMA user_version=${latest}`);}
+    if(fresh&&userVersion(this.db)<latest)this.db.exec(`PRAGMA user_version=${latest}`);
+    }catch(error){try{this.db.close();}catch{}throw error;}}
   sessions():Session[]{return (this.db.prepare('SELECT data FROM sessions').all() as {data:string}[]).map(r=>JSON.parse(r.data));}
   // Remove rows on every start, including those a rolled-back build wrote after maintenance was marked complete.
   // DELETE alone leaves the old bytes in free pages and in the WAL, so the file is rebuilt (VACUUM, outside any transaction) and the WAL truncated.
@@ -87,7 +91,7 @@ export class Store {
       // Another writer may have inserted after the preflight. Roll back rather
       // than assigning its evidence to this session; retry resolves the key.
       if(previous.sessionId!==event.sessionId)throw new Error('Event key ownership changed; retry required');
-      if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
+      if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,fileOperationIdentity:previous.fileOperationIdentity,sourceStreamId:previous.sourceStreamId,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
       // A replaced/truncated source must rebuild state even when its evidence is
       // already stored. Keep the original row, seq and observation provenance.
       if(restoreProjection){this.save(session);this.db.exec('COMMIT');return old.seq;}

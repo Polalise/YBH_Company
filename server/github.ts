@@ -1,9 +1,10 @@
 import {execFile} from 'node:child_process';
 import type {OfficeBoard,OfficeConfig} from '../shared/contracts.ts';
 import {parsePullRequest,type CheckState,type CheckTarget,type GitHubCheck,type GitHubObservation,type PullRequestEvidence,type PullRequestRef} from '../shared/github.ts';
+import {normalizeCheckAnnotations} from './check-annotations.ts';
 import {BoardError} from './board.ts';
 
-const fragment=`fragment Checks on Commit { oid statusCheckRollup { contexts(first:100) { totalCount pageInfo { hasNextPage } nodes { __typename ... on CheckRun { name status conclusion detailsUrl } ... on StatusContext { context state targetUrl } } } } }`;
+const fragment=`fragment Checks on Commit { oid statusCheckRollup { contexts(first:100) { totalCount pageInfo { hasNextPage } nodes { __typename ... on CheckRun { name status conclusion detailsUrl checkSuite{commit{oid}} annotations(first:5){totalCount pageInfo{hasNextPage} nodes{path annotationLevel location{start{line} end{line}}}} } ... on StatusContext { context state targetUrl } } } } }`;
 export const GITHUB_QUERY=`query OfficePullRequest($owner:String!,$name:String!,$number:Int!){ repository(owner:$owner,name:$name){ nameWithOwner pullRequest(number:$number){ number url state isDraft merged mergedAt mergeCommit{oid} headRefOid baseRefOid headRefName baseRefName commits(last:1){nodes{commit{...Checks}}} potentialMergeCommit{...Checks parents(first:2){nodes{oid}}} reviewDecision reviewRequests(first:1){totalCount} latestOpinionatedReviews(last:100){totalCount pageInfo{hasPreviousPage} nodes{state commit{oid}}} } } } ${fragment}`;
 export class GitHubReadError extends Error{constructor(public code:string,message:string){super(message);}}
 const errorFor=(code:string)=>new GitHubReadError(code,({auth:'GitHub 인증·읽기 권한을 확인해 주세요. 서버의 gh 인증을 사용합니다.',rate_limit:'GitHub 조회 한도로 잠시 대기합니다.',timeout:'GitHub 조회 시간이 초과되었습니다.',unavailable:'GitHub PR을 읽을 수 없습니다. URL·저장소 접근 권한을 확인해 주세요.',shape:'GitHub 응답을 확인하지 못했습니다. 이전 조회와 구분해 표시합니다.',cli:'서버에서 GitHub CLI를 실행할 수 없습니다.',busy:'다른 PR을 조회 중입니다. 잠시 뒤 다시 조회해 주세요.'} as Record<string,string>)[code]||'GitHub 조회에 실패했습니다. 마지막 확인 결과를 유지합니다.');
@@ -63,7 +64,8 @@ function checkTarget(commit:any,kind:CheckTarget['kind'],verified:boolean):Check
   const connection=commit?.statusCheckRollup?.contexts;
   const nodes=Array.isArray(connection?.nodes)?connection.nodes:[];
   const entries:GitHubCheck[]=nodes.slice(0,100).map((node:any)=>{const run=node?.__typename==='CheckRun',status=text(run?node.status:node?.state,60),conclusion=run?text(node.conclusion,60)||undefined:undefined;
-    return {name:text(run?node.name:node?.context)||'검사 이름 미확인',status,conclusion,url:safeLink(run?node.detailsUrl:node?.targetUrl),state:['CheckRun','StatusContext'].includes(node?.__typename)?checkState(status,conclusion):'unknown'};});
+    const annotations=run?normalizeCheckAnnotations(node,commit?.oid):undefined;
+    return {...(annotations?{annotations}:{}),name:text(run?node.name:node?.context)||'검사 이름 미확인',status,conclusion,url:safeLink(run?node.detailsUrl:node?.targetUrl),state:['CheckRun','StatusContext'].includes(node?.__typename)?checkState(status,conclusion):'unknown'};});
   return {kind,sha:sha(commit?.oid)?commit.oid:'',verified,entries,limited:commit?.statusCheckRollup===null?false:!connection||!Array.isArray(connection.nodes)||!Number.isSafeInteger(connection.totalCount)||connection.totalCount!==nodes.length||typeof connection.pageInfo?.hasNextPage!=='boolean'||connection.pageInfo.hasNextPage||nodes.length>100};
 }
 export function normalizePullRequest(raw:any,ref:PullRequestRef):PullRequestEvidence{
@@ -83,13 +85,14 @@ type Cache={attempt:number;checkedAt?:string;data?:PullRequestEvidence;error?:Gi
 export class GitHubObserver{
   private cache=new Map<string,Cache>();private pending=new Map<string,Promise<void>>();private nextQuery=0;
   constructor(private config:OfficeConfig,private board:()=>OfficeBoard,private options:{repository?:RepositoryReader;read?:(ref:PullRequestRef)=>Promise<unknown>;now?:()=>number}={}){}
-  async read(taskId:string,force=false):Promise<GitHubObservation>{
+  async read(taskId:string,force=false,expected?:{url:string;projectId:string}):Promise<GitHubObservation>{
     const now=this.options.now||Date.now,task=this.board().tasks.find(t=>t.id===taskId);
     if(!task?.pullRequestUrl)throw new BoardError('이 작업에 연결된 PR이 없습니다.',404);
-    const url=task.pullRequestUrl;
-    const current=()=>{const latest=this.board().tasks.find(t=>t.id===taskId);if(latest?.pullRequestUrl!==url||latest.projectId!==task.projectId)throw new BoardError('PR 연결이 변경되었습니다. 작업 목록을 갱신해 주세요.',409);};
+    const url=task.pullRequestUrl,projectId=task.projectId;
+    if(expected&&(url!==expected.url||projectId!==expected.projectId))throw new BoardError('요청한 PR·프로젝트 연결이 바뀌었습니다. 최신 자료에서 다시 확인해 주세요.',409);
+    const current=()=>{const latest=this.board().tasks.find(t=>t.id===taskId);if(latest?.pullRequestUrl!==url||latest.projectId!==projectId)throw new BoardError('PR 연결이 변경되었습니다. 작업 목록을 갱신해 주세요.',409);};
     let ref:PullRequestRef;
-    try{ref=await validateProjectPullRequest(this.config,task.projectId,url,this.options.repository);}catch(e){this.cache.delete(url);throw e;}current();
+    try{ref=await validateProjectPullRequest(this.config,projectId,url,this.options.repository);}catch(e){this.cache.delete(url);throw e;}current();
     let entry=this.cache.get(url);const at=now();
     const reply=(value:Cache):GitHubObservation=>({url,state:value.error?'error':'ready',stale:!!value.error||now()-value.attempt>=60000,checkedAt:value.checkedAt,attemptedAt:new Date(value.attempt).toISOString(),refreshAfter:new Date(value.retryAt).toISOString(),data:value.data,error:value.error});
     if(this.pending.has(url)){await this.pending.get(url);current();return reply(this.cache.get(url)!);}
