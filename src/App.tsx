@@ -1,3 +1,4 @@
+import {readBaseline,applySnapshotDelta} from '../shared/snapshot-delta.ts';
 import './command-palette.css';
 import {CommandPalette} from './CommandPalette.tsx';
 import {SessionContextDetails} from './SessionContextDetails.tsx';
@@ -100,9 +101,27 @@ export function App(){
       const receipt=snapshotOrder.current.beginRefresh();
       const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
       const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(initial?.workspaceRoot);projectPins.receive(initial);setData(current=>mergeDirectorySnapshot(current,initial));attention.receive(initial,false);}
-      source=new EventSource(`/api/events?after=${initial.lastSeq}`);
-      source.addEventListener('snapshot',event=>{if(stopped)return;clearTimeout(deadline);try{const next=JSON.parse((event as MessageEvent).data) as Snapshot;snapshotOrder.current.received();historyHandoff.receiveScope(next?.workspaceRoot);projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,streamReady,true);streamReady=true;setConnection('connected');finishRefresh(true);}catch{streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);}});
-      source.onerror=()=>{if(stopped)return;clearTimeout(deadline);streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);};
+      source=new EventSource(`/api/events?after=${initial.lastSeq}&delta=1`);
+      let baseline:ReturnType<typeof readBaseline>|undefined;
+      const receive=(next:Snapshot)=>{
+        clearTimeout(deadline);snapshotOrder.current.received();historyHandoff.receiveScope(next.workspaceRoot);
+        projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));
+        attention.receive(next,streamReady,true);streamReady=true;setConnection('connected');finishRefresh(true);
+      };
+      const recover=()=>{
+        if(stopped)return;
+        stopped=true;source?.close();clearTimeout(deadline);setRetry(value=>value+1);
+      };
+      const listen=(name:string,decode:(data:string)=>Snapshot)=>{
+        source!.addEventListener(name,event=>{
+          if(stopped)return;
+          try{receive(decode((event as MessageEvent).data));}catch{recover();}
+        });
+      };
+      listen('snapshot',data=>{baseline=undefined;return JSON.parse(data) as Snapshot;});
+      listen('baseline',data=>{baseline=readBaseline(data);return baseline.snapshot;});
+      listen('delta',data=>{baseline=applySnapshotDelta(baseline,data);return baseline.snapshot;});
+      source.onerror=()=>{if(stopped)return;baseline=undefined;clearTimeout(deadline);streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);};
     }catch{clearTimeout(deadline);if(!stopped){projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);}}}
     projectPins.clear();setConnection('connecting');void connect();
     return()=>{stopped=true;snapshotOrder.current.invalidate();clearTimeout(deadline);controller.abort();source?.close();};
