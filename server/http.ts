@@ -1,3 +1,4 @@
+import {getSseClient} from './sse-client.ts';
 import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
@@ -18,7 +19,7 @@ export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse
     // Projection recovery can change phase/tools without inserting an event.
     const current=snapshotObservationBoundary(snapshot());const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
     const body=JSON.stringify(current);
-    for(const res of clients){try{if(res.writableLength>1024*1024){clients.delete(res);res.destroy();continue;}res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
+    for(const res of clients){try{getSseClient(res,()=>clients.delete(res)).snapshot(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
       catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
     last=signature;
   }catch(error){console.error('[office] broadcast failed',error);}};
@@ -127,11 +128,12 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       // HEAD describes the stream; it must not create a live subscription or timer.
       if(req.method==='HEAD'){res.end();return;}
       const current=snapshotObservationBoundary(snapshot());const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);
-      // Reconnect always receives authoritative state, never animation instructions or task starts.
-      if(Number.isSafeInteger(cursor)&&cursor>=0){for(const event of after(cursor))res.write(`event: observation\ndata: ${JSON.stringify(event)}\n\n`);}
-      res.write(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(current)}\n\n`);
-      // Register only after the initial writes succeeded, so a failed stream leaves no client or heartbeat behind.
-      clients.add(res);const heartbeat=setInterval(()=>res.write(': observer alive\n\n'),15000);req.on('close',()=>{clearInterval(heartbeat);clients.delete(res);});return;
+      // Replay is lazy and ordered before the initial authoritative snapshot.
+      const replay=Number.isSafeInteger(cursor)&&cursor>=0?after(cursor):[];
+      if(replay.length>1000){res.destroy();return;}
+      function* initial(){let replayed=0;for(const event of replay){if(++replayed>1000)throw Error('SSE replay bound');yield 'event: observation\ndata: '+JSON.stringify(event)+'\n\n';}yield 'id: '+current.lastSeq+'\nevent: snapshot\ndata: '+JSON.stringify(current)+'\n\n';}
+      const client=getSseClient(res,()=>clients.delete(res));client.start(initial());
+      if(!client.closed)clients.add(res);return;
     }
     if(url.pathname.startsWith('/api/')){refuse(404,'','이 주소는 보드 변경 요청만 받습니다.');return;}
     if(vite){vite.middlewares(req,res,()=>res.writeHead(404).end());return;}
