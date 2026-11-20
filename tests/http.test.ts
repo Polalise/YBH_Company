@@ -1,3 +1,8 @@
+import {EventEmitter} from 'node:events';
+import {waitSseClientIdle} from '../server/sse-client.ts';
+function fakeSseClient(chunks:string[],fail=false,onDestroy=()=>{}):http.ServerResponse{
+ const event=new EventEmitter();return Object.assign(event,{writableLength:0,destroyed:false,writableEnded:false,flushHeaders(){},write(chunk:any,callback?:(error?:Error)=>void){if(fail)throw Error('closed socket');chunks.push(Buffer.isBuffer(chunk)?chunk.toString('utf8'):String(chunk));queueMicrotask(()=>callback?.());return true;},destroy(){onDestroy();event.emit('close');return event;}}) as unknown as http.ServerResponse;
+}
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -140,7 +145,8 @@ test('a failing event stream drops only that connection without crashing; the se
     assert.equal(stream.status,200);assert.equal(stream.headers['content-type'],'text/event-stream; charset=utf-8');assert.match(stream.first,/event: snapshot/);assert.equal(clients.size,1);
     stream.close();for(let i=0;i<100&&clients.size;i++)await delay(10);assert.equal(clients.size,0);
   });
-  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,3);
+  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,2);
+  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] event stream write failed').length,1);
 });
 
 test('an exception before headers are sent answers 500 and is logged',async t=>{
@@ -155,52 +161,52 @@ test('an exception before headers are sent answers 500 and is logged',async t=>{
   assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,2);
 });
 
-test('projection changes broadcast even when event seq and activity time are unchanged',t=>{
+test('projection changes broadcast even when event seq and activity time are unchanged',async t=>{
   t.mock.method(Date,'now',()=>1793010000000);const chunks:string[]=[];
   const actor:Session={id:'s',projectId:'p',checkout:'fixture',version:'fixture',phase:'returned',activity:'neutral',summary:'returned',lastEventAt:'2026-10-26T00:00:00Z',lastObservedAt:'2026-10-26T00:00:00Z',activeTools:{}};
   let current:Snapshot={...fixture,sessions:[actor]};
-  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
-  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
-  current={...current,sessions:[{...actor,phase:'unknown',summary:'기록 파일 교체 · 상태 재확인'}]};broadcast();assert.equal(chunks.length,2);
+  const client=fakeSseClient(chunks);
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,1);
+  current={...current,sessions:[{...actor,phase:'unknown',summary:'기록 파일 교체 · 상태 재확인'}]};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,2);
   assert.match(chunks[1],/"phase":"unknown"/);assert.match(chunks[1],/^id: 7\n/);
-  current={...current,sessions:[{...actor,phase:'active',activity:'reading',activeTools:{a:'reading'}}]};broadcast();assert.equal(chunks.length,3);
-  broadcast();assert.equal(chunks.length,3);
+  current={...current,sessions:[{...actor,phase:'active',activity:'reading',activeTools:{a:'reading'}}]};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,3);
+  broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,3);
 });
 
-test('hook errors and queue changes broadcast without refreshing unchanged poll timestamps',()=>{
+test('hook errors and queue changes broadcast without refreshing unchanged poll timestamps',async()=>{
   let current:Snapshot={...fixture,observer:{...fixture.observer,hooks:{status:'watching',accepted:0,rejected:0,pending:0}}};const chunks:string[]=[];
-  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
-  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
-  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,lastPollAt:'2026-10-28T01:00:00Z'}}};broadcast();assert.equal(chunks.length,1);
-  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,pending:1}}};broadcast();assert.equal(chunks.length,2);
-  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,status:'error',error:'수신함 오류'}}};broadcast();assert.equal(chunks.length,3);assert.match(chunks[2],/수신함 오류/);assert.equal(current.observer.status,fixture.observer.status);
+  const client=fakeSseClient(chunks);
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,lastPollAt:'2026-10-28T01:00:00Z'}}};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,pending:1}}};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,2);
+  current={...current,observer:{...current.observer,hooks:{...current.observer.hooks!,status:'error',error:'수신함 오류'}}};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,3);assert.match(chunks[2],/수신함 오류/);assert.equal(current.observer.status,fixture.observer.status);
 });
 
-test('directory revision changes broadcast without a new observation sequence',()=>{
+test('directory revision changes broadcast without a new observation sequence',async()=>{
   let current:Snapshot={...fixture,directory:{generation:'fixture',revision:0,employees:[],links:[],notes:[]}};const chunks:string[]=[];
-  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
-  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();current={...current,directory:{...current.directory!,revision:1}};broadcast();assert.equal(chunks.length,2);assert.equal(current.lastSeq,fixture.lastSeq);broadcast();assert.equal(chunks.length,2);
+  const client=fakeSseClient(chunks);
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();await waitSseClientIdle(client);current={...current,directory:{...current.directory!,revision:1}};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,2);assert.equal(current.lastSeq,fixture.lastSeq);broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,2);
 });
 
 test('broadcast avoids snapshot queries when no subscribers are present',()=>{
   let snapshots=0;const clients=new Set<http.ServerResponse>(),chunks:string[]=[];
   const broadcast=createBroadcast(()=>{snapshots++;return fixture;},clients);broadcast();assert.equal(snapshots,0);
-  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const client=fakeSseClient(chunks);
   clients.add(client);broadcast();assert.equal(snapshots,1);assert.equal(chunks.length,1);
   clients.delete(client);broadcast();assert.equal(snapshots,1);
 });
 
-test('a completed long poll can publish its clock after an otherwise identical partial snapshot',t=>{
+test('a completed long poll can publish its clock after an otherwise identical partial snapshot',async t=>{
   t.mock.method(Date,'now',()=>1793010000000);let current:Snapshot={...fixture,observer:{...fixture.observer,lastPollAt:'2026-10-26T00:00:00Z'}};const chunks:string[]=[];
-  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
-  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();assert.equal(chunks.length,1);
-  current={...current,observer:{...current.observer,lastPollAt:'2026-10-26T00:00:01Z'}};broadcast();assert.equal(chunks.length,1,'ordinary unchanged polls remain coalesced');
-  broadcast(true);assert.equal(chunks.length,2);assert.match(chunks[1],/2026-10-26T00:00:01Z/);broadcast();assert.equal(chunks.length,2);
+  const client=fakeSseClient(chunks);
+  const broadcast=createBroadcast(()=>current,new Set([client]));broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,1);
+  current={...current,observer:{...current.observer,lastPollAt:'2026-10-26T00:00:01Z'}};broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,1,'ordinary unchanged polls remain coalesced');
+  broadcast(true);assert.equal(chunks.length,2);assert.match(chunks[1],/2026-10-26T00:00:01Z/);broadcast();await waitSseClientIdle(client);assert.equal(chunks.length,2);
 });
 
 test('broadcast survives a failing snapshot and still writes to clients afterwards',t=>{
   const logged=t.mock.method(console,'error',()=>{});let fail=true;const chunks:string[]=[];
-  const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const client=fakeSseClient(chunks);
   const broadcast=createBroadcast(()=>{if(fail)throw new Error('snapshot failed');return fixture;},new Set([client]));
   assert.doesNotThrow(broadcast);assert.equal(logged.mock.calls[0]?.arguments[0],'[office] broadcast failed');assert.equal(chunks.length,0);
   fail=false;broadcast();assert.equal(chunks.length,1);assert.match(chunks[0],/^id: 7\nevent: snapshot\n/);
@@ -208,8 +214,8 @@ test('broadcast survives a failing snapshot and still writes to clients afterwar
 
 test('one throwing SSE client is removed while all other clients receive the same update',t=>{
   const logged=t.mock.method(console,'error',()=>{}),chunks:string[]=[];let destroyed=0;
-  const bad={writableLength:0,write:()=>{throw new Error('closed socket');},destroy:()=>{destroyed++;}} as unknown as http.ServerResponse;
-  const good={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+  const bad=fakeSseClient([],true,()=>{destroyed++;});
+  const good=fakeSseClient(chunks);
   const clients=new Set([bad,good]),broadcast=createBroadcast(()=>fixture,clients);
   broadcast();assert.equal(destroyed,1);assert.deepEqual([...clients],[good]);assert.equal(chunks.length,1);assert.match(chunks[0],/event: snapshot/);
   assert.equal(logged.mock.calls.length,1);broadcast();assert.equal(chunks.length,1,'a failed peer does not cause a duplicate send to healthy peers');
@@ -371,7 +377,7 @@ test('U001 canaries never reach snapshot JSON, initial SSE or broadcast; reads d
  const before=structuredClone(state);const {port}=await serve(t,{snapshot:()=>state});
  const response=await request(port,'/api/snapshot');assert.equal(response.status,200);assert.doesNotMatch(response.body,/BOUNDARY_SECRET/);assert.equal(JSON.parse(response.body).observer.support.length,1);
  const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/BOUNDARY_SECRET/);assert.match(stream.first,/session-end/);}finally{stream.close();}
- const chunks:string[]=[];const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;
+ const chunks:string[]=[];const client=fakeSseClient(chunks);
  createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/BOUNDARY_SECRET/);
  assert.deepEqual(state,before);
 });
@@ -393,5 +399,5 @@ test('U004 health canaries never escape local JSON, initial SSE or broadcast and
  const state={...fixture,sessions:[{id:'receipt',projectId:'p',provider:'claude'}],events:[{sessionId:'receipt',projectId:'p',seq:1,observedAt:'2026-11-01T00:00:00Z',evidence:{source:'claude',historical:false}}],observer:{...fixture.observer,health}} as unknown as Snapshot,before=structuredClone(state);
  const {port}=await serve(t,{snapshot:()=>state});const json=await request(port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body,/HEALTH_HTTP_SECRET/);assert.equal(JSON.parse(json.body).observer.health.local.state,'records-present');assert.equal(JSON.parse(json.body).observer.health.local.lastLiveEventObservedAt,'2026-11-01T00:00:00.000Z');assert.equal(JSON.parse(json.body).observer.health.local.lastCompletedPollDurationMs,26);assert.equal(JSON.parse(json.body).observer.health.local.lastCompletedPollParseErrors,0);assert.equal(JSON.parse(json.body).observer.health.local.lastCompletedPollUnsupported,null);
  const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/HEALTH_HTTP_SECRET/);assert.match(stream.first,/ybh-observer-health/);assert.match(stream.first,/"lastLiveEventObservedAt":"2026-11-01T00:00:00.000Z"/);assert.match(stream.first,/"lastCompletedPollDurationMs":26/);assert.match(stream.first,/"lastCompletedPollParseErrors":0/);assert.match(stream.first,/"lastCompletedPollUnsupported":null/);}finally{stream.close();}
- const chunks:string[]=[];const client={writableLength:0,write:(chunk:string)=>{chunks.push(chunk);return true;}} as unknown as http.ServerResponse;createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/HEALTH_HTTP_SECRET/);assert.match(chunks[0],/"lastLiveEventObservedAt":"2026-11-01T00:00:00.000Z"/);assert.match(chunks[0],/"lastCompletedPollDurationMs":26/);assert.match(chunks[0],/"lastCompletedPollParseErrors":0/);assert.match(chunks[0],/"lastCompletedPollUnsupported":null/);assert.deepEqual(state,before);
+ const chunks:string[]=[];const client=fakeSseClient(chunks);createBroadcast(()=>state,new Set([client]))();assert.equal(chunks.length,1);assert.doesNotMatch(chunks[0],/HEALTH_HTTP_SECRET/);assert.match(chunks[0],/"lastLiveEventObservedAt":"2026-11-01T00:00:00.000Z"/);assert.match(chunks[0],/"lastCompletedPollDurationMs":26/);assert.match(chunks[0],/"lastCompletedPollParseErrors":0/);assert.match(chunks[0],/"lastCompletedPollUnsupported":null/);assert.deepEqual(state,before);
 });
