@@ -1,3 +1,4 @@
+import {Publication,SnapshotPublisher,eventFrame} from './snapshot-publisher.ts';
 import {getSseClient} from './sse-client.ts';
 import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
@@ -14,12 +15,33 @@ import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
 export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
+// Each subscription starts with a fresh full baseline, independent of Last-Event-ID.
+const streamBases=new WeakMap<ServerResponse,Publication>();
+const publishers=new WeakMap<Set<ServerResponse>,SnapshotPublisher>();
+function publisher(clients:Set<ServerResponse>) {
+  let result=publishers.get(clients);
+  if (!result) {result=new SnapshotPublisher();publishers.set(clients,result);}
+  return result;
+}
+
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
     // Projection recovery can change phase/tools without inserting an event.
     const current=snapshotObservationBoundary(snapshot());const signature=JSON.stringify([current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
-    const body=JSON.stringify(current);
-    for(const res of clients){try{getSseClient(res,()=>clients.delete(res)).snapshot(`id: ${current.lastSeq}\nevent: snapshot\ndata: ${body}\n\n`);}
+    let publication:Publication|undefined, legacyFrame:string|undefined;
+    for(const res of clients){try{
+      const writer=getSseClient(res,()=>clients.delete(res));
+      if (streamBases.has(res)) {
+        const target=publication??=publisher(clients).capture(current);
+        writer.snapshot(()=>{
+          const frame=target.frameAfter(streamBases.get(res));
+          streamBases.set(res,target);
+          return frame;
+        });
+      } else {
+        writer.snapshot(legacyFrame??=eventFrame(current.lastSeq,'snapshot',current));
+      }
+    }
       catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
     last=signature;
   }catch(error){console.error('[office] broadcast failed',error);}};
@@ -131,7 +153,9 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       // Replay is lazy and ordered before the initial authoritative snapshot.
       const replay=Number.isSafeInteger(cursor)&&cursor>=0?after(cursor):[];
       if(replay.length>1000){res.destroy();return;}
-      function* initial(){let replayed=0;for(const event of replay){if(++replayed>1000)throw Error('SSE replay bound');yield 'event: observation\ndata: '+JSON.stringify(event)+'\n\n';}yield 'id: '+current.lastSeq+'\nevent: snapshot\ndata: '+JSON.stringify(current)+'\n\n';}
+      const baseline=url.searchParams.get('delta')==='1'?publisher(clients).capture(current):undefined;
+      if (baseline) streamBases.set(res,baseline);
+      function* initial(){let replayed=0;for(const event of replay){if(++replayed>1000)throw Error('SSE replay bound');yield 'event: observation\ndata: '+JSON.stringify(event)+'\n\n';}yield baseline?baseline.frameAfter():'id: '+current.lastSeq+'\nevent: snapshot\ndata: '+JSON.stringify(current)+'\n\n';}
       const client=getSseClient(res,()=>clients.delete(res));client.start(initial());
       if(!client.closed)clients.add(res);return;
     }

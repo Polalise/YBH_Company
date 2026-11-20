@@ -8,7 +8,7 @@ const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 // One active frame and one latest unsent snapshot reference. Never queue encoded replay bodies.
 export class SseClient{
  closed=false;private failure:Error|undefined;private initial:Iterator<string>|undefined;
- private current:string|undefined;private offset=0;private latest:string|undefined;private ping=false;
+ private current:string|undefined;private offset=0;private latest:string|(()=>string)|undefined;private ping=false;
  private writing=false;private blocked=false;private stall:ReturnType<typeof setTimeout>|undefined;
  private retry:ReturnType<typeof setTimeout>|undefined;private heartbeatTimer:ReturnType<typeof setInterval>|undefined;
  private sequence=0;private onClose:()=>void;
@@ -18,7 +18,7 @@ export class SseClient{
  constructor(private res:ServerResponse,onClose:()=>void=()=>{}){this.onClose=onClose;res.on('drain',this.drain);res.once('close',this.close);res.once('finish',this.close);res.once('error',this.error);}
  removal(onClose:()=>void){this.onClose=onClose;}
  start(initial:Iterator<string>){this.initial=initial;try{this.res.flushHeaders();this.heartbeatTimer=setInterval(()=>this.heartbeat(),SSE_HEARTBEAT_MS);this.heartbeatTimer.unref?.();this.pump();}catch(e){this.fail(e);}}
- snapshot(frame:string){if(this.closed)return false;this.latest=frame;this.pump();return !this.closed;}
+ snapshot(frame:string|(()=>string)){if(this.closed)return false;this.latest=frame;this.pump();return !this.closed;}
  heartbeat(){if(this.closed)return;this.ping=true;this.pump();}
  private arm(){if(!this.stall){this.stall=setTimeout(()=>this.fail(Error('SSE client stalled')),SSE_STALL_MS);this.stall.unref?.();}}
  private progress(){if(this.stall){clearTimeout(this.stall);this.stall=undefined;}this.pump();}
@@ -30,7 +30,8 @@ export class SseClient{
    if(this.res.destroyed||this.res.writableEnded){this.stop();return;}
    if(this.current===undefined){
     if(this.initial){const next=this.initial.next();if(next.done)this.initial=undefined;else this.current=next.value;}
-    if(this.current===undefined&&this.latest!==undefined){this.current=this.latest;this.latest=undefined;}
+    if(this.current===undefined&&this.latest!==undefined){const selected=this.latest;this.latest=undefined;
+      this.current=typeof selected==='string'?selected:selected();}
     if(this.current===undefined&&this.ping){this.current=': observer alive\n\n';this.ping=false;}
     if(this.current===undefined)return;
     this.offset=0;
