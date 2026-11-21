@@ -50,7 +50,7 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 추가로 source `f1e5c03`에서 standalone pack-office-v1(145항목)·asset-gallery(1항목)·verify-office-v1(1항목)도 각각 새 UUID·유효 sidecar·원본 입력 대조를 통과했다. [14개 recipe의 실행 요약](provenance/mechanical-transform-acceptance.json)은 각 source commit/input digest·실제 도구 metadata·시각/단계·snapshot 관계와 로컬 proof 문서 hash를 남긴 검증 이력이다. 원래 run은 ignored output에 보존하고 Git에는 대량 입력/출력을 복제하지 않는다. 이 요약은 각 실행 시 runner 검증과 문서 hash를 기록하며 모든 보존 산출물을 다시 해시 감사하거나 독립 실행한 결과가 아니다.
 
-추가5개 `runtime-v1`, `pack-runtime-v1`, `contact-chairs`, `room-study-assets`, `mobile-waiting`를 포함해 현재19개 recipe다. runtime-v1은 이전 생성기 내부의 패킹 spawn을 제거하고 실행기가 정규화→패킹→인덱스를 각각 별도 단계로 수행한다. 서로 다른 sharp/libvips를 한 프로세스에 섞지 않으며 각 단계의 종료/기한/실제 script hash를 기록한다. 별도 인덱스 단계는 pilot 페이지·cat/dog pivot을 보존하고 외부 atlas image 경로를 거절한다. standalone pack-runtime-v1은 atlas 패킹만 수행하며 완전한 인덱스 재계산은 runtime-v1 경로다.
+추가5개 `runtime-v1`, `pack-runtime-v1`, `contact-chairs`, `room-study-assets`, `mobile-waiting`를 포함해 당시19개 recipe였다. runtime-v1은 이전 생성기 내부의 패킹 spawn을 제거하고 실행기가 정규화→패킹→인덱스를 각각 별도 단계로 수행한다. 서로 다른 sharp/libvips를 한 프로세스에 섞지 않으며 각 단계의 종료/기한/실제 script hash를 기록한다. 별도 인덱스 단계는 pilot 페이지·cat/dog pivot을 보존하고 외부 atlas image 경로를 거절한다. standalone pack-runtime-v1은 atlas 패킹만 수행하며 완전한 인덱스 재계산은 runtime-v1 경로다.
 
 [추가5개 실행 요약](provenance/mechanical-transform-acceptance-2.json)은 source `de21eb3`의 각각 새 UUID·유효 sidecar·최종 입력 대조를 기록한다. runtime-v1은3단계/12개 snapshot, pack-runtime-v1은10개, contact-chairs는1262개, room-study-assets는11개, mobile-waiting은37개 snapshot이다. 기존 파일도 포함되며 공개 채택0·시각 미평가·권리 unknown이다. HTML gallery의 상대 자산 참조를 확인할 때는 입력이 보존된 격리 work 트리를 사용한다. 단일 outputs HTML snapshot을 독립 배포용 자산 bundle로 해석하지 않는다.
 
@@ -173,3 +173,11 @@ Recovering the 88 originals requires a concrete source location supplied or expl
 ## 기능 검증과 후속 장시간 시험의 기록 분리
 
 관찰 기능의 회귀·타입·통합 검증과 시험 장치의 순수 모델·실제 OS 안전성·장시간 수용은 각각 다른 실행 범위로 기록한다. 구체적인 결과와 미실행 항목은 [검증 상태 기록](READING_CURRENT_AND_HISTORY.md#재개-후-검증-상태와-기능-작업의-순서)에서 확인한다. 같은 결과의 재인용에 새 실행 시각을 부여하거나 실행별 수치를 합산하지 않는다. 기존 sidecar·과거 검증·중단 증거는 보존한다.
+
+## 파일 검증·production 격리 후속 (#379)
+
+추가6개 production-v2·verify-runtime-v1·verify-production-v2·verify-floor-v4·verify-full-v3·verify-mobile-v1을 포함해 등록 recipe는25개다. runtime-v1은 현재 정규화→패킹→인덱스→파일 검증4단계다. 새7회 실행은 각각 새 UUID·입력 대조·유효 sidecar를 통과했으며 [실행 요약](provenance/mechanical-transform-acceptance-3.json)에 source a5d7823/0dc8026과 도구/단계/해시를 보존했다. 앞선14+5 요약은 당시 실행으로 유지한다. 최초 verify-mobile-v1 실패 run b6cc6221도 성공 sidecar 없이 보존했다. Windows CRLF 체크아웃 SVG16개가 카탈로그의 LF 해시와 달랐으며, 새 격리 단계는 CRLF→LF만으로 기록 SHA가 정확히 일치할 때만 사본을 변환한다. 다른 바이트 변경은 거절하고 원래 체크아웃 입력은 보존한다. 최종 run34805267은2단계/19개 snapshot으로 통과했다.
+
+검증 보고서는 현재 시각·파일/hash 검사만 기록하며 과거 육안 검토를 새 검토로 표시하지 않는다. floor runtimeReady:false·원본 nativeIdentity:unverified·시각 미평가·권리 unknown을 유지한다. 공개 채택/원본 삭제는0이다. Manifest의 명시 참조만 허용 경로/파일 상한 안에서 반입하고 호출 간 입력 목록을 공유·누적하지 않는다.
+
+[88개 원본 basename의 로컬 Git 조사](provenance/native-source-history-audit.json)는 428개 refs/889개 reachable commit에서 정확 경로 이름 일치0·오류0을 기록한다. shallow/promisor는 확인 범위에서 false이며 조회는60초/32MiB로 제한했다. reflog·unreachable·삭제 refs·다른 사용자 폴더/Temp/첨부는 탐색하지 않았다. 원본 부재·창작 실행·권리 증명이 아니며 원본 위치 질문과 미등록 legacy 경로는 계속 미확인이다.

@@ -59,9 +59,12 @@
 | 검토 회의 `/api/meetings` | 제한된 조회·사용자 시작 POST | 별도 opt-in·한 파일 버전·두 역할/두 순차 발언·수동 결론 |
 | 파일 근거 `/api/task-evidence` | 로컬 조회와 명시 POST | 파일20개/각1MiB/합계4MiB·선택 checkout/hash·수동 검토·dry-run/선택적 새 실행 게이트. 원격 차단 |
 | 기간 사용량 `/api/usage-ledger` | 로컬 수동 intent POST 조회 | 최대366일/10,000표본·별도100,000행 원장·사용자 요율 시나리오. 활동 seq 불변·원격 차단·실청구/금액 강제상한 미확인 |
+| 선택 이력 캐시·일별 집계 `/api/history/cache-check`, `/api/history/daily` | 로컬 수동 intent POST 조회 | 기본-off IndexedDB10페이지/8MiB/TTL10분·LRU/유휴5분·서버 HMAC 재검증. 일별 최대31일/10000후보·누락일/부분 범위 표시. 노트/보관/수정/삭제 버전 전파·새 메모 보존. 원격 차단·물리 소거/실기기·장시간 미인증 |
 | 출처/논리 재생/보관 `/api/source-search`, `/api/history/replay`, `/api/history/retention` | 로컬 수동 intent POST | 별도 허용 본문·수동 노트·정제 이력, 자료 버전·제한 논리 프레임/보고서·7형식 export. 보관은 기본 유지·30일보다 오래된 명시 프로젝트/최대10000건 preview/apply·보드/노트/실행 thread/백업 보존. 원격 차단 |
 
-개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
+개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`·`/api/history/cache-check`·`/api/history/daily`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
+
+PR #389 이후 모든 수동 JSON API는 Content-Type 한 필드의 application/json(선택 UTF-8)만 받는다. 중복/접두형식/다른 charset·손상 UTF8·외부 Origin은 콜백 전에 거절한다. 공개 Project는 선언 필드만 재구성하고 기본 오류 진단은 원문/임의 오류코드 대신 고정 범주만 기록한다. 실행 checkout은 실제 Git 등록·별도 common/git directory·역방향 연결을 확인하며 관찰 메타데이터만으로 실행 권한을 얻지 않는다.
 
 [소유 실행](design/OWNED_EXECUTION.md)의 read-only·networkAccess=false·approvalPolicy=never와 외부 도구 차단은 기존 범위다. 선택 worktree 밖 읽기까지 격리된다는 뜻은 아니다. 사용자의 이 저장소 개발 승인과 제품의 실행 권한·운영 배포 승인은 별개다.
 
@@ -110,7 +113,7 @@ PC/모바일의 [표시 설정](../src/DisplayControls.tsx)은 같은 수신 기
 
 U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 형식·검사기·실행별 staging과 floor-v4/root/full-v3/mobile-v1/runtime-v1 등의 제한 legacy 반입을 제공한다. 미해결 native 참조와 권리/과거 실행 unknown을 보존하며 전체 이관·모든 재생성의 자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
 
-검토된19개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
+검토된25개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
 
 ## 기능 개발과 후속 검증
 
