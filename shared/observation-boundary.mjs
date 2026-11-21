@@ -1,4 +1,5 @@
 import {publicSessionContext} from './session-context.mjs';
+import {publicHookAdapterState} from './input-adapters.mjs';
 import {observerHealth} from './observer-health.mjs';
 // Public boundary for U001 observation, U004 health and U015 context additions. Other snapshot fields retain their existing contracts.
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -86,13 +87,14 @@ export function publicSessionObservation(value, provider) {
   return rows;
 }
 export function publicObservation(event) {if(!object(event))return event;const {fileWork,...rest}=event;return rest;}
+export function publicHookInput(hooks){if(!object(hooks))return hooks;const {inputAdapter,...rest}=hooks,clean=publicHookAdapterState(inputAdapter);return {...rest,...(clean?{inputAdapter:clean}:{})};}
 export function snapshotObservationBoundary(snapshot) {
   if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
   return {
     ...snapshot,
     ...(Object.hasOwn(snapshot,'historyVersion')?{historyVersion:typeof snapshot.historyVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshot.historyVersion)?snapshot.historyVersion:undefined}:{}),
     ...(Array.isArray(snapshot.events)?{events:snapshot.events.map(publicObservation)}:{}),
-    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
+    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer,'hooks')?{hooks:publicHookInput(snapshot.observer.hooks)}:{}), ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
     ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => {const {context,...rest}=session;return {...rest,...(Object.hasOwn(session,'context')?{context:publicSessionContext(context,session.provider)}:{}),...(Object.hasOwn(session,'observation')?{observation:publicSessionObservation(session.observation,session.provider)}:{})};}) } : {}),
   };
 }

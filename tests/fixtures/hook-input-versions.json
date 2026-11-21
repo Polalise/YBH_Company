@@ -1,0 +1,8 @@
+{
+  "basis": "Declared synthetic shapes from the historical HOOK_OBSERVER.md version reference; not live provider dispatch or compatibility certification.",
+  "cases": [
+    {"provider":"claude","declaredRuntimeVersion":"2.1.306","event":"PermissionRequest","tool":"Read"},
+    {"provider":"claude","declaredRuntimeVersion":"2.1.306","event":"SessionEnd","tool":"Read"},
+    {"provider":"codex","declaredRuntimeVersion":"0.159.0","event":"SessionEnd","tool":"Read"}
+  ]
+}

@@ -1,3 +1,4 @@
+import {readAnalysisReport} from '../src/history-workbench-state.ts';
 import {createServer} from 'node:http';
 import {createRequestHandler} from '../server/http.ts';
 import {test,type TestContext} from 'node:test';
@@ -34,7 +35,7 @@ test('replay refuses missing start, stale version, wrong provider/project, huge 
  f.store.db.prepare("UPDATE events SET data=json_set(data,'$.observedAt','broken') WHERE seq=2").run();assert.throws(()=>f.workbench.replay({...f.input(),action:'replay'}));
 });
 test('same-period comparison separates ambiguous calls, failure-followed-by-success markers and display-target mentions',async t=>{
- const f=await fixture(t),report=f.workbench.replay({...f.input(),action:'compare',otherSessionId:'b'});assert('sessions'in report);assert.equal(report.sessions.length,2);assert.equal(report.sessions[0].ambiguous,1);assert.equal(report.sessions[0].failureThenSuccessMarkers,1);assert.equal(report.sessions[1].succeeded,1);assert.equal(report.sessions[0].targets[0].name,'alpha.ts');assert.equal(report.partial,true);assert.match(report.meaning,/실제 재시도\/복구/);assert.doesNotMatch(JSON.stringify(report),/PRIVATE_CANARY/);
+ const f=await fixture(t),report=f.workbench.replay({...f.input(),action:'compare',otherSessionId:'b'});assert('sessions'in report);assert.equal(report.sessions.length,2);assert.equal(report.sessions[0].ambiguous,1);assert.equal(report.sessions[0].failureThenSuccessMarkers,1);assert.equal(report.sessions[1].succeeded,1);assert.equal(report.sessions[0].targets[0].name,'alpha.ts');assert.equal(report.partial,true);assert.match(report.meaning,/실제 재시도\/복구/);assert.doesNotMatch(JSON.stringify(report),/PRIVATE_CANARY/);const parsed=readAnalysisReport(report,{...f.input(),otherSessionId:'b',otherProvider:'codex'});assert(parsed.sessions[0].diagnostics);assert.equal(parsed.sessions[1].diagnostics?.outcomes.successFraction.denominator,1);
 });
 test('body search has independent local permission, snippets/classification/hash and modification/deletion revalidation',async t=>{
  const f=await fixture(t),report=await f.workbench.search({...f.input(),action:'search',query:'짧은 한글'});assert('hits'in report);const hit=report.hits.find(h=>h.kind==='document')!;assert(hit);assert.equal(hit.section,'짧은 한글');assert.deepEqual(hit.classification,['현재 기준']);assert(hit.hash);const opened=await f.workbench.search({...f.input(),action:'open-document',documentId:hit.id,hash:hit.hash});assert('document'in opened);assert.doesNotMatch(opened.document.text,/sk-privatecanaryvalue/);assert.match(opened.document.text,/비공개/);

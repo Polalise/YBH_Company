@@ -29,7 +29,7 @@ function publisher(clients:Set<ServerResponse>) {
 export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse>){let last='';
   return (force=false)=>{if(!clients.size)return;try{
     // Projection recovery can change phase/tools without inserting an event.
-    const current=snapshotObservationBoundary(snapshot());const signature=JSON.stringify([current.historyVersion,current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
+    const current=snapshotObservationBoundary(snapshot());const signature=JSON.stringify([current.historyVersion,current.lastSeq,current.board?.revision,current.directory?.generation,current.directory?.revision,current.sessions,current.observer.work,[current.observer.hooks?.status,current.observer.hooks?.accepted,current.observer.hooks?.rejected,current.observer.hooks?.pending,current.observer.hooks?.error,current.observer.hooks?.inputAdapter?.lastInput],current.observer.status,current.observer.error,current.observer.parseErrors,Math.floor(Date.now()/15000)]);if(signature===last&&!force)return;
     let publication:Publication|undefined, legacyFrame:string|undefined;
     for(const res of clients){try{
       const writer=getSseClient(res,()=>clients.delete(res));

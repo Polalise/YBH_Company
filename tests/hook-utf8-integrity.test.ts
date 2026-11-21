@@ -17,7 +17,7 @@ import type { OfficeConfig, Session } from '../shared/contracts.ts';
 const supported = [['claude', 'PermissionRequest'], ['claude', 'SessionEnd'], ['codex', 'SessionEnd']] as const, wire = <T>(x: T): T => JSON.parse(JSON.stringify(x)), raw = (root: string, event: string) => ({ session_id: 'target', hook_event_name: event, cwd: root, transcript_path: path.join(root, 'synthetic.jsonl'), tool_name: 'Read', tool_use_id: 'call' });
 const invalid = [[255], [128], [192, 175], [224, 128, 128], [237, 160, 128], [245, 128, 128, 128], [226, 130]];
 function corrupt(value: unknown, bytes = [255]) { const data = Buffer.from(JSON.stringify(value)), marker = Buffer.from('BAD_UTF8'), at = data.indexOf(marker); assert(at >= 0); return Buffer.concat([data.subarray(0, at), Buffer.from(bytes), data.subarray(at + marker.length)]); }
-async function sender(inbox: string, provider: string, chunks: Buffer[]) { return await new Promise<void>((resolve, reject) => { const child = spawn(process.execPath, [path.resolve('scripts/office-hook.mjs'), '--provider', provider, '--inbox', inbox], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); let stdout = '', stderr = ''; child.stdout.on('data', b => stdout += b); child.stderr.on('data', b => stderr += b); child.on('error', reject); child.on('close', (code, signal) => { try {
+async function sender(inbox: string, provider: string, chunks: Buffer[], wireVersion: 1 | 2 = 1) { return await new Promise<void>((resolve, reject) => { const child = spawn(process.execPath, [path.resolve('scripts/office-hook.mjs'), '--provider', provider, '--inbox', inbox, ...(wireVersion === 2 ? ['--wire-version', '2'] : [])], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); let stdout = '', stderr = ''; child.stdout.on('data', b => stdout += b); child.stderr.on('data', b => stderr += b); child.on('error', reject); child.on('close', (code, signal) => { try {
     assert.equal(code, 0);
     assert.equal(signal, null);
     assert.equal(stdout, '');
@@ -61,15 +61,38 @@ test('U009 malformed queue UTF8 is rejected before resolve while valid Unicode a
         assert.deepEqual(await readFile(item.file), item.bytes);
 } });
 for (const [provider, event] of supported)
-    test('U009 Hook stdin rejects invalid UTF8 and retains chunked valid Unicode ' + provider + ' ' + event, async (t) => { const root = await mkdtemp(path.join(os.tmpdir(), 'office-hook-utf8-stdin-')); t.diagnostic(JSON.stringify({ root, synthetic: true, preserved: true, ownedChildren: true })); for (let i = 0; i < invalid.length; i++) {
+ for (const wireVersion of [1, 2] as const)
+    test('U009 Hook stdin rejects invalid UTF8 and retains chunked valid Unicode wire' + wireVersion + ' ' + provider + ' ' + event, async (t) => { const root = await mkdtemp(path.join(os.tmpdir(), 'office-hook-utf8-stdin-')); t.diagnostic(JSON.stringify({ root, synthetic: true, preserved: true, ownedChildren: true })); for (let i = 0; i < invalid.length; i++) {
         const inbox = path.join(root, 'bad-' + i);
         await mkdir(inbox);
         const data = corrupt({ ...raw(root, event), cwd: path.join(root, 'BAD_UTF8') }, invalid[i]);
         await writeFile(path.join(root, 'original-' + i + '.bin'), data, { flag: 'wx' });
-        await sender(inbox, provider, [data]);
+        await sender(inbox, provider, [data], wireVersion);
         assert.deepEqual(await readdir(inbox), []);
         assert.deepEqual(await readFile(path.join(root, 'original-' + i + '.bin')), data);
-    } const inbox = path.join(root, 'valid'); await mkdir(inbox); const value = raw(path.join(root, '한글🐱�'), event), data = Buffer.from(JSON.stringify(value)), split = data.indexOf(Buffer.from('한')) + 1; await sender(inbox, provider, [data.subarray(0, split), data.subarray(split, split + 3), data.subarray(split + 3)]); const names = await readdir(inbox); assert.equal(names.length, 1); const queued = JSON.parse(await readFile(path.join(inbox, names[0]), 'utf8')); assert.equal(queued.cwd, value.cwd); assert.equal(queued.transcript, value.transcript_path); assert.equal(queued.provider, provider); assert.equal(queued.event, event); assert.deepEqual(Object.keys(queued).sort(), Object.keys(hookEnvelope(value, provider)!).sort()); });
+    }
+    const inbox = path.join(root, 'valid');
+    await mkdir(inbox);
+    const value = {...raw(path.join(root, '한글🐱�'), event), prompt:'HOOK_STDIN_PRIVATE_CANARY', tool_input:{secret:'HOOK_STDIN_PRIVATE_CANARY'}}, data = Buffer.from(JSON.stringify(value)), split = data.indexOf(Buffer.from('한')) + 1;
+    await sender(inbox, provider, [data.subarray(0, split), data.subarray(split, split + 3), data.subarray(split + 3)], wireVersion);
+    const names = await readdir(inbox);
+    assert.equal(names.length, 1);
+    const queued = JSON.parse(await readFile(path.join(inbox, names[0]), 'utf8'));
+    assert.match(queued.id,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i);
+    assert.equal(names[0],queued.id+'.json');
+    assert.equal(new Date(queued.receivedAt).toISOString(),queued.receivedAt);
+    const expected: Record<string, unknown> = {...hookEnvelope(value, provider)!};
+    if(wireVersion===1){delete expected.adapter;expected.version=1;}
+    expected.id=queued.id;
+    expected.receivedAt=queued.receivedAt;
+    assert.deepEqual(queued,expected);
+    assert.equal(queued.version,wireVersion);
+    assert.equal(queued.cwd,value.cwd);
+    assert.equal(queued.transcript,value.transcript_path);
+    assert.equal(queued.provider,provider);
+    assert.equal(queued.event,event);
+    assert.doesNotMatch(JSON.stringify(queued),/HOOK_STDIN_PRIVATE_CANARY/);
+});
 for (const [provider, event] of supported)
     test('U002/U009 collector rejects malformed UTF8 but retains valid Hook across History handoff replay ' + provider + ' ' + event, async (t) => {
         const root = await mkdtemp(path.join(os.tmpdir(), 'office-hook-utf8-collector-')), db = path.join(root, 'fixture.sqlite'), codex = path.join(root, 'codex'), claude = path.join(root, 'claude'), inbox = path.join(root, 'inbox'), checkout = path.join(root, 'p'), now = Date.now(), at = (n: number) => new Date(now - 3600000 + n * 1000).toISOString();
