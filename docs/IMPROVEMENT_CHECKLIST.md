@@ -182,6 +182,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: 관찰/건강도 allowlist·원문 canary, 로컬 Origin/intent·원격 읽기 전용·실행 차단 경계가 있다. [shared/observation-boundary.mjs](../shared/observation-boundary.mjs) · [server/http.ts](../server/http.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [tests/observation-boundary.test.ts](../tests/observation-boundary.test.ts) · [tests/http.test.ts](../tests/http.test.ts)
   - 잔여 작업: 새 수집/검색/실행 표면별 권한·정보 최소화 회귀와 보관/삭제 정책을 계속 확인한다. 수동 노트 삭제를 백업/SQLite 잔여 바이트 소거로 표현하지 않는다.
+  - 진행 메모 (2026-11-22, #355): apply CLI의 실제 linked worktree 등록/primary 거부·오염된 GIT 환경 격리·필터 없는 HEAD blob 소스 대조를 보완했다. 임시 Git 저장소/환경 주입 등 새5개와 기존 배치 회귀를 합친19개가 통과했다. 기존 Git2.38 Windows의 null 경로 차이를 로컬 확인 후 고쳤으며 실패/최종 로그를 보존한다. 이 하위 경계 보완은 전체 U010 완료가 아니다.
 
   - 적용 내용: 비신뢰 로그/메시지/기억·비밀 저장 분리(필요 시 Secret Manager)·허용 경로·localhost·원격 인증/암호화·보존/삭제
   - 우선 이유: 모든 후속 데이터·공유·실행의 공통 조건

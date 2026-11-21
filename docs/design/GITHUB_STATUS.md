@@ -72,6 +72,8 @@ GitHub 연결 URL만 보드에 저장한다. 조회 결과는 서버 메모리 �
 
 ## 수동 산출물 버전과 확인한 head의 문자열 대조 (U013 첫 단위)
 
+> 2026-11-22 후속: 아래 문자열 대조는 기존 표시 계약으로 보존한다. 실제 파일/commit·검사 주석·diff 연결은 문서 끝의 U013 파일 근거 절을 우선한다. 과거 첫 단위의 미구현 목록을 후속 구현 부재로 읽지 않는다.
+
 작업 카드에 수동 기록한 artifact.version과 사용자가 기존 버튼으로 명시적으로 조회한 PR head를 대조한다. 양쪽 모두 정확히40자리16진 Git SHA일 때만 대소문자를 정규화하여 일치/다름을 표시한다. 공백·약식 SHA·문서 버전·64자리 hash·손상·누락은 미확인이다. 조회 전에는 일치/불일치를 만들지 않는다. 연결 URL이 현재 카드·관측·관측 데이터에서 다르면 대조하지 않는다. 카드 PR 연결 변경은 기존 key로 조회 상태를 초기화하고, 버전만 변경하면 새 조회 없이 현재 기록과 재대조한다.
 
 조회 중·실패·stale·성공 시각 부재/손상·미래 시각·60초 이상 경과한 결과는 이전 조회와의 대조이며 최신 상태 미확인이라고 표시한다. 새 head 조회 후에는 새 문자열로 계산한다. 일치는 파일/commit 존재·동일 저장소·조상 관계·산출물 내용/hash·출처·권리·검증 성공·수동 완료·배포를 인증하지 않는다. GitHub 검사/리뷰 판정과 독립된 안내이며 카드·revision·검토 연결을 변경하지 않는다.
@@ -95,3 +97,23 @@ head/가상 merge의 이미 받은 검사 목록을 각각 처음10개부터10�
 기존 집계·SHA 연결·부분 검사·skipped/neutral·빈 검사·이전 조회 표식을 변경하지 않으며 표시한10개로 전체 통과를 다시 계산하지 않는다. 현재 PR 연결/대상 SHA/성공 조회 시각이 바뀌면 해당 목록의 표시 개수를 초기화한다. 조회 중에는 이전 사본으로 표시하고 새 결과를 자동으로 선택·실행하지 않는다. 오류/오래된 결과도 현재 상태로 승격하지 않는다.
 
 두 native 버튼은 경계에서 aria-disabled와 실행 가드로 초점을 유지한다. 명시적 접기로 제거될 행의 검사 링크에 초점이 있을 때만 접기 버튼으로 동기 이동하며 다른 입력의 초점은 가져오지 않는다. 새 조회/저장·알림·타이머·반복 낭독·체크 승인/상태/수동 카드 변경·외부 호출은 없다. 기존 명시적 조회·옵트인 주기는 유지한다. 전체 U013 파일/검증 근거 연결·실기기/IME/NVDA·장시간 수용은 미완료다. [표시 범위](../../src/check-entry-window.ts)·[공통 목록](../../src/CheckEntryList.tsx)·[회귀](../../tests/check-entry-window.test.ts)를 따른다.
+
+## U013 명시적 파일·commit·검사 근거 연결 (#343)
+
+작업 카드의 **파일·검증 근거와 실행 미리보기**를 열고 산출물 ID/버전을 저장한 뒤, 같은 프로젝트의 지정 세션 checkout과 상대 파일을 명시적으로 고른다. 서버는 등록 프로젝트와 checkout의 common Git directory를 대조하고 일반 파일의 물리 세대 ID(dev/ino/birthtime)·SHA-256·바이트 수·실제 Git HEAD/blob 대응을 확인한다. common directory 일치는 저장소 묶음이며 같은 파일이나 같은 working tree를 뜻하지 않는다. 같은 이름의 다른 checkout 파일은 서로 다른 물리 ID다.
+
+파일은 최대20개·각1MiB·합계4MiB다. 상대 경로 이탈·절대 경로 입력·ADS/장치 별칭·예약 이름·`.git` 내부·symlink/junction을 거부하고 하나의 열린 파일 descriptor의 전후 identity/stat와 경로를 확인한다. 내용은 해시 계산에만 사용하고 DB/API에 보관하지 않는다. Git blob의 원래 바이트와 비교하며 외부 diff/textconv/filter를 실행하거나 CRLF를 같은 바이트로 정규화하지 않는다. untracked·삭제·blob 부재·다른 바이트는 미확인/다름이다. 적대적인 동시 파일시스템 변경을 격리하거나 이후 변경을 잠근다는 보장은 아니다.
+
+파일 근거는 카드 revision·수동 artifact ID/버전·checkout·HEAD·선택 파일 hash를 묶는다. 재확인 시 파일·카드·산출물·근거·세션/실행 범위가 달라지면 이전 성공을 새 성공으로 사용하지 않는다. 수동 artifact 문자열·수동 완료 기록·파일 바이트·외부 CI는 각각 별도 근거다. 파일을 다시 캡처하면 새 근거 ID가 생기고 기존 수동 검토 연결 확인은 사라진다.
+
+명시적 재확인은 기존 GitHubObserver의 조회/캐시/예산을 사용한다. 최신60초 안의 ready/non-stale 응답에서 정확히 하나인 verified head 대상, 같은 실제 HEAD, 선택 파일의 HEAD blob 바이트 일치와 수집 검사 전체 passed를 확인한 경우에만 **같은 commit의 수집 검사 통과**다. merge 대상·이전 head·부분/빈/생략 검사·오래된/실패 응답은 통과로 만들지 않는다. GitHub 필수 검사 전체·실제 업무/배포 성공의 인증은 아니다.
+
+기존 고정 읽기 query는 CheckRun마다 주석 최대20개의 path·level·시작/끝 line만 읽는다. message/rawDetails/로그·소스 본문은 요청하지 않는다. 누락·손상·추가 페이지는 주석 일부/미확인으로 표시한다. 소스 링크는 검사 대상의 고정 commit과 검증된 상대 경로/행으로 구성하며, PR의 `/files` 링크와 함께 원래 관제 탭을 유지한 채 확인할 수 있다. 주석의 수나 표시 범위가 검사 판정을 바꾸지 않는다. 필드 근거는 [GitHub GraphQL Checks 공식 schema](https://docs.github.com/en/graphql/reference/checks)다.
+
+`/api/task-evidence`는 **로컬 전용**이다. GET/HEAD는 보관 메타데이터만 읽고 파일/GitHub를 새로 조회하지 않는다. 파일 확인·다시 확인·검토 연결·게이트 설정·수동 구간·명시 삭제는 Origin·JSON·`X-Office-Intent: manual`이 맞는 POST(최대32KiB)로만 수행한다. 서버 전체 동시에2개·같은 작업1개의 근거 요청만 처리하며 자동 재시도하지 않는다. 개인 원격 중계는 이 경로의 조회도 upstream 전달 전에 차단한다. source 파일 경로/원문 오류는 예외 응답에 싣지 않는다.
+
+근거는 SQLite의 별도 표에 작업당 현재 사본1개·최대500작업, 수동 구간 최대1000개로 보관한다. 명시 삭제는 해당 근거·선택 게이트·수동 구간을 지우며 원본 파일/카드/관찰 사건은 바꾸지 않는다. DB 백업·잔여 바이트의 물리 소거를 보장하지 않는다. [실행 미리보기/게이트](TASK_DEPENDENCIES.md#u026-현재-파일검토검사선행슬롯-dry-run-343)와 [기록상 파일 구간](FILE_IDENTITY_LIMITS.md#u014-선택-파일과-기록상-도구-구간-343)은 별도 계약이다.
+
+코드: [task-evidence DTO](../../shared/task-evidence.ts) → [로컬 근거 관리자](../../server/task-evidence.ts)·[HTTP](../../server/http.ts) → [공통 패널](../../src/TaskEvidencePanel.tsx). 회귀: [실제 임시 Git worktree/파일/버전/게이트](../../tests/task-evidence.test.ts), [GitHub 주석 정규화](../../tests/github.test.ts), [원격 차단](../../scripts/remote-gateway.test.mjs). 합성 PC/모바일 브라우저는 [전용 fixture](../../scripts/task-evidence-probe.ts)와 [CLI 검증](../../scripts/verify-task-evidence.js)을 사용한다. 실제 기기·보조기술·장시간·운영 배포를 합성 검증으로 대신하지 않는다.
+
+Git 읽기는 상속된 `GIT_*` 환경을 제거하고 등록 origin은 `config --local`에서 읽는다. 일반 환경과 GH 인증은 유지한다. replace object·프로토콜·lazy fetch를 차단하고 partial/promisor clone은 근거 미확인으로 거부한다. PR335 후보 `a65dbc051911e01cc956c01133ad56dd1787d3b9`의 `server/artifact-file-evidence.ts`·`server/artifact-file-diff.ts`를 대조해 이 격리 원칙을 적용했으며 후보 전체 구현을 병합하지 않았다. [환경 오염 회귀](../../tests/git-read-environment.test.ts)는 다른 Git directory와 config 주입이 등록 origin을 바꾸지 못하는지 검사한다.

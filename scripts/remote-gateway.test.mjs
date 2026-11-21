@@ -40,7 +40,7 @@ test('remote snapshots expose manual notes and SSE updates directory revisions w
  await new Promise((resolve,reject)=>{let text='',changed=false;const req=http.get({hostname:'127.0.0.1',port:f.port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(!changed&&text.includes('"revision":0')){changed=true;f.changeDirectory();}if(text.includes('"revision":1')){clearTimeout(timer);req.destroy();assert.equal((text.match(/"lastSeq":1/g)||[]).length,2);resolve();}});});const timer=setTimeout(()=>{req.destroy();reject(Error('Manual directory update missing'));},2500);req.on('error',error=>{clearTimeout(timer);reject(error);});});
 });
 
-test('local meeting previews, usage ledger and owned execution bodies never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id','/api/usage-ledger'])assert.equal((await request(f.port,route)).status,403);assert.equal(f.calls(),0);});
+test('local meeting previews, responses, owned execution file evidence and usage ledger never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id','/api/task-evidence?taskId=id','/api/usage-ledger'])assert.equal((await request(f.port,route)).status,403);assert.equal(f.calls(),0);});
 
 test('U001 metadata is independently filtered for remote JSON and SSE without raw errors',async t=>{
  const privateFields={prompt:'REMOTE_CANARY',reasoning:'REMOTE_CANARY',token:'REMOTE_CANARY',rawToolOutput:'REMOTE_CANARY',config:{secret:'REMOTE_CANARY'},error:'REMOTE_CANARY',runtimeVersion:'REMOTE_CANARY'};

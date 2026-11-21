@@ -14,6 +14,10 @@ import {validateRunRoot,loadExecutionSettings} from '../server/execution-config.
 import type {OfficeConfig,OfficeTask} from '../shared/contracts.ts';
 import type {DriverFactory} from '../server/codex-driver.ts';
 const exec=promisify(execFile),tick=()=>new Promise<void>(r=>setImmediate(r));
+test('optional task evidence guard rechecks both prepare and start before any runtime dispatch',async t=>{
+ const f=await fixture(t);let denied=true,calls=0;f.manager.setReadinessGuard(async(id,revision,root)=>{calls++;assert.equal(id,'task');assert.equal(revision,1);assert.equal(root,f.allowed.path);if(denied)throw Error('evidence not ready');});
+ await assert.rejects(f.prepare(),/evidence not ready/);assert.equal(f.manager.view().runs.length,0);denied=false;const run=await f.prepare();denied=true;await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/evidence not ready/);assert.equal(calls,3);assert.equal(f.calls.length,0);assert.equal(f.manager.view().runs[0].state,'prepared');
+});
 async function waitFor(test:()=>boolean){for(let i=0;i<100;i++){if(test())return;await new Promise(r=>setTimeout(r,5));}assert.ok(test(),'state deadline');}
 async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;close?:boolean}={}){
  const root=await mkdtemp(path.join(tmpdir(),'office-run-')),repo=path.join(root,'repo'),work=path.join(root,'work');await mkdir(repo);await exec('git',['init','--initial-branch=main',repo]);await writeFile(path.join(repo,'README.md'),'fixture\n');await exec('git',['-C',repo,'add','README.md']);await exec('git',['-C',repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture']);await exec('git',['-C',repo,'worktree','add','-b','fixture-run',work]);

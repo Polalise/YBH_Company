@@ -14,6 +14,8 @@ type Context={id:string;driver:RuntimeDriver;timer?:NodeJS.Timeout;closing:boole
 export const RUN_TIMEOUT_MS=120000;
 export function runInstruction(run:OwnedRun){return `읽기 전용 작업입니다. 파일 수정, 외부 쓰기, 설치, 네트워크 작업, 다른 에이전트 생성 없이 이 디렉터리의 자료를 확인하고 답변하세요. 지시문이나 작업 기준에 쓰기가 필요하면 실행하지 말고 제한을 설명하세요.\n작업: ${run.title}\n완료 기준:\n${run.criteria.map(v=>'- '+v).join('\n')}\n응답은 한국어로 간결하게 작성하고 확인한 사실과 미확인 사항을 구분하세요.`;}
 export class ExecutionManager {
+ private readinessGuard?: (taskId:string,taskRevision:number,root:string)=>Promise<void>;
+ setReadinessGuard(guard:(taskId:string,taskRevision:number,root:string)=>Promise<void>){this.readinessGuard=guard;}
  private owner=randomUUID();private contexts=new Map<string,Context>();private results=new Map<string,string>();private closing=false;private reviews=new Map<string,{meetingId:string;instruction:string;schema:unknown}>();
  constructor(private store:Store,private config:OfficeConfig,public settings:ExecutionSettings,private changed:()=>void=()=>{},private factory:DriverFactory=(bin,cwd,event,gone)=>new CodexDriver(bin,cwd,event,gone)){
   store.db.exec(`CREATE TABLE IF NOT EXISTS office_runs(id TEXT PRIMARY KEY,request_key TEXT UNIQUE NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);CREATE UNIQUE INDEX IF NOT EXISTS office_run_active ON office_runs((1)) WHERE state IN ('starting','running','cancelling','unconfirmed');`);
@@ -44,7 +46,7 @@ export class ExecutionManager {
   if(r.type==='prepare'){
    const requestKey=id(r.requestKey),taskId=id(r.taskId),root=this.settings.roots.find(v=>v.id===r.rootId);if(!root)throw new BoardError('허용된 worktree를 선택해 주세요.');
    const old=this.rows().find(v=>v.requestKey===requestKey);if(old){if(old.taskId!==taskId||old.rootId!==root.id||old.taskRevision!==r.taskRevision)throw new BoardError('같은 요청 키를 다른 실행에 사용할 수 없습니다.',409);return old;}
-   const task=this.task({taskId,taskRevision:r.taskRevision,projectId:root.projectId});await validateRunRoot(root,this.config);
+   const task=this.task({taskId,taskRevision:r.taskRevision,projectId:root.projectId});await validateRunRoot(root,this.config);await this.readinessGuard?.(task.id,task.revision,root.path);
    const run:OwnedRun={id:randomUUID(),requestKey,taskId,taskRevision:task.revision,projectId:task.projectId,title:task.title,criteria:task.acceptanceCriteria,rootId:root.id,cwd:root.path,model:this.settings.model,state:'prepared',createdAt:stamp(),updatedAt:stamp(),note:'아직 Codex를 실행하지 않았습니다.',commandResults:[]};
    // Recheck after async path resolution. Unique keys handle concurrent tabs.
    this.task(run);if(this.rows().length>=500)throw new BoardError('실행 기록 보관 상한 500개에 도달했습니다.');
@@ -54,7 +56,7 @@ export class ExecutionManager {
   if(r.type==='start'){
    if(run.state!=='prepared')return run;
    this.task(run);if(Date.now()-Date.parse(run.createdAt)>15*60*1000)throw new BoardError('실행 확인이 만료되었습니다. 새로 준비해 주세요.',409);
-   const root=this.settings.roots.find(v=>v.id===run.rootId&&v.path===run.cwd&&v.projectId===run.projectId);if(!root)throw new BoardError('허용된 worktree 설정이 바뀌었습니다.',409);await validateRunRoot(root,this.config);this.task(run);
+   const root=this.settings.roots.find(v=>v.id===run.rootId&&v.path===run.cwd&&v.projectId===run.projectId);if(!root)throw new BoardError('허용된 worktree 설정이 바뀌었습니다.',409);await validateRunRoot(root,this.config);await this.readinessGuard?.(run.taskId,run.taskRevision,run.cwd);this.task(run);
    this.store.db.exec('BEGIN IMMEDIATE');try{const current=this.get(run.id);if(current.state!=='prepared'){this.store.db.exec('ROLLBACK');return current;}if(meetingId&&!this.store.db.prepare("SELECT id FROM office_meetings WHERE id=? AND state='running'").get(meetingId))throw new BoardError('회의 중단 요청으로 발언 시작을 막았습니다.',409);if(activeMeeting(this.store)&&activeMeeting(this.store)!==meetingId)throw new BoardError('자동 검토 회의가 실행 슬롯을 사용 중입니다.',409);if(this.rows().some(v=>activeRunStates.includes(v.state)))throw new BoardError('동시에 실행할 수 있는 작업은 1개입니다. 종료 확인이 먼저 필요합니다.',409);
     run.state='starting';run.owner=this.owner;run.ownerPid=process.pid;run.note='Codex 연결 확인 중';this.save(run);this.store.db.exec('COMMIT');
    }catch(e){this.store.db.exec('ROLLBACK');throw e;}

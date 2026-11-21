@@ -72,3 +72,10 @@
 
 .office-camera button[aria-disabled=true]{opacity:.4;cursor:default}.office-camera button[aria-label='선택 세션 위치로 화면 이동']{min-height:44px}
 .error-boundary{margin:16px;padding:16px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);overflow-wrap:anywhere}.error-boundary h2{font-size:15px;margin:0 0 8px}.error-boundary p{margin:0 0 12px;color:var(--muted);line-height:1.6}.error-boundary-actions{display:flex;flex-wrap:wrap;gap:8px}.error-boundary-actions button{min-height:44px}
+/* Explicit local file evidence stays inside the existing card at narrow widths. */
+.task-file-evidence{min-width:0;margin-top:.75rem;overflow-wrap:anywhere}
+.task-file-evidence fieldset{display:grid;gap:.6rem;min-width:0;border:0;padding:.5rem 0}
+.task-file-evidence label{display:grid;gap:.3rem;min-width:0}
+.task-file-evidence textarea,.task-file-evidence select{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+.task-file-evidence code,.pr-check-window details{overflow-wrap:anywhere;word-break:break-word}
+.task-file-evidence .board-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
