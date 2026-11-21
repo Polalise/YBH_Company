@@ -1,3 +1,4 @@
+import {analyzeRecordedSession} from './history-analysis.ts';
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import type {Store} from './store.ts';
 import type {OfficeConfig} from '../shared/contracts.ts';
@@ -19,7 +20,7 @@ type Input=Record<string,unknown>;
 export class HistoryWorkbench {
  private secret=randomBytes(32);private history:HistoryReader;private searchBusy=false;
  constructor(private store:Store,private config:OfficeConfig,private root:string,private changed:()=>void=()=>{},private now:()=>number=Date.now){this.history=new HistoryReader(store,config,now);}
- private input(value:unknown){if(!object(value)||typeof value.projectId!=='string'||!this.config.projects.some(p=>p.enabled&&p.id===value.projectId)||value.expectedVersion!==this.store.historyVersion())return fail();return value;}
+ private input(value:unknown){if(!object(value)||typeof value.projectId!=='string'||!this.config.projects.some(p=>p.enabled&&p.id===value.projectId)||typeof value.expectedVersion!=='string'||!/^[a-f0-9]{64}$/.test(value.expectedVersion)||value.expectedVersion!==this.store.historyVersion())return fail();return value;}
  private period(input:Input){if(!utc(input.from)||!utc(input.to)||input.from>input.to||Date.parse(input.from)<this.now()-30*DAY||Date.parse(input.to)>this.now()||Date.parse(input.to)-Date.parse(input.from)>30*DAY)return fail();return {from:input.from,to:input.to};}
  private rows(input:Input,sessionId:unknown):{scope:ReplayScope;rows:ReplayRow[]}{
   if(!identity(sessionId)||sessionId.startsWith('work:')||!['codex','claude'].includes(String(input.provider)))return fail();const period=this.period(input);
@@ -42,7 +43,7 @@ export class HistoryWorkbench {
     for(const row of rows){const e=row.event as any;if(e.kind==='tool.completed'&&identity(e.toolId)&&identity(e.turnId)){const key=JSON.stringify([e.turnId,e.toolId]),call=calls.get(key)||{failed:false,after:false};if(e.outcome==='failed')call.failed=true;else if(e.outcome==='succeeded'&&call.failed&&!call.after){markers++;call.after=true;}calls.set(key,call);}
      for(const target of Array.isArray(e.detail?.targets)?e.detail.targets.slice(0,3):[]){if(target?.kind!=='file'||typeof target.name!=='string')continue;const name=redactPublicText(target.name.split(/[\\/]/).at(-1)||'').slice(0,200);if(!name)continue;const item=targets.get(name)||{name,mentions:0,editingMentions:0};item.mentions++;if(e.activity==='editing')item.editingMentions++;targets.set(name,item);}
     }
-    return {provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest:pairs.inputDigest};
+    return {diagnostics:analyzeRecordedSession(scope,rows),provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest:pairs.inputDigest};
    });this.store.db.exec('COMMIT');return {version:1,sourceVersion:version,generatedAt:new Date(this.now()).toISOString(),projectId:input.projectId as string,...period,sessions,partial:true,meaning:'같은 요청 기간·저장 버전의 제한 표본 비교 · 실제 재시도/복구·성공률·동일 파일 변경량 인증 아님'};
   }catch(error){if(this.store.db.isTransaction)this.store.db.exec('ROLLBACK');if(error instanceof BoardError)throw error;return fail();}
  }
