@@ -7,11 +7,14 @@ import {normalizeClaude} from '../server/claude.ts';
 import {emptyHookAdapterState,hookAdapterReceipt} from '../shared/input-adapters.mjs';
 import {declaredSurfaceFromMetadata} from '../shared/declared-surface.mjs';
 
-import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile,mkdtemp} from 'node:fs/promises';
 import {MeetingManager} from '../server/meetings.ts';
 // Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
 import http from 'node:http';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {nativeLocalDirectory} from '../server/native-local-file.ts';
 import type {Activity,Observation,Session,Snapshot,OfficeConfig} from '../shared/contracts.ts';
 import {createBroadcast,createRequestHandler} from '../server/http.ts';
 import {Store} from '../server/store.ts';
@@ -23,11 +26,19 @@ import {githubFixture} from './github-fixture.ts';
 
 import {normalize,reduce} from '../server/normalize.ts';
 
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes} from 'node:crypto';
 import {ExecutionManager} from '../server/execution.ts';
 import type {DriverFactory} from '../server/codex-driver.ts';
-const port=Number(process.env.OFFICE_PORT||4334);
-if(!Number.isInteger(port)||[4310,4311].includes(port))throw Error('Use an isolated verification port.');
+export interface MobileRuntimeFixtureOptions {port?:number;distRoot?:string;stateRoot?:string;capture?:boolean;captureId?:string}
+/** Every call owns synthetic memory state, one loopback server and a new state directory. Import performs no startup. */
+export async function createMobileRuntimeFixture(options:MobileRuntimeFixtureOptions={}){
+let port=options.port??0;
+if(!Number.isInteger(port)||port<0||port>65535||port>0&&port<1024||[4310,4311].includes(port))throw Error('Use an isolated verification port.');
+if(options.captureId!==undefined&&(!options.capture||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(options.captureId)))throw Error('Invalid synthetic capture identity');
+const distRoot=path.resolve(options.distRoot??'dist');
+let stateRoot:string;
+if(options.stateRoot!==undefined){stateRoot=await nativeLocalDirectory(options.stateRoot,true);await mkdir(stateRoot);}else stateRoot=await mkdtemp(path.join(tmpdir(),'office-mobile-fixture-'));
+const capture=options.capture?{id:options.captureId??randomUUID(),token:randomBytes(32).toString('hex')}:undefined;
 const stamp=()=>new Date().toISOString();
 const store=new Store(':memory:');
 const ids=Object.fromEntries(runtimeSpecies.map(animal=>{for(let i=0;i<1000;i++){const id=`mobile-${animal}-${i}`;if(speciesForSession(id)===animal)return [animal,id];}throw Error('Fixture identity');}));
@@ -54,17 +65,22 @@ const fakeDriver:DriverFactory=(_bin,cwd,event)=>{const threadId='fixture-'+rand
   return {};
  },async close(){closed=true;clearTimeout(timer);return true;}};
 };
-const runConfig={...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:process.cwd()}:p)};
-await mkdir('output/meeting',{recursive:true});await writeFile('output/meeting/ui-fixture.md','Two sequential review roles; returned speech is not task completion.\n');
-const execution=new ExecutionManager(store,runConfig,{enabled:true,meetingsEnabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:process.cwd()}]},()=>{},fakeDriver);
+const runConfig={...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:stateRoot}:p)};
+await mkdir(path.join(stateRoot,'output/meeting'),{recursive:true});await writeFile(path.join(stateRoot,'output/meeting/ui-fixture.md'),'Two sequential review roles; returned speech is not task completion.\n',{flag:'wx'});
+const execution=new ExecutionManager(store,runConfig,{enabled:true,meetingsEnabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:stateRoot}]},()=>{},fakeDriver);
 const meetings=new MeetingManager(store,runConfig,execution);
 const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
 const editDirectory=createDirectoryEditor(store,config,()=>state.sessions,()=>{state.directory=store.directory();broadcast();});
 const history=new HistoryReader(store,config);
 const githubMock=githubFixture(),github=new GitHubObserver(config,()=>store.board(),githubMock);
-const handler=createRequestHandler({usageLedger:input=>store.usageLedger.read(input,config.projects.map(p=>p.id)),port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
+let handler:ReturnType<typeof createRequestHandler>|undefined;
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+ if(capture&&(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!==`127.0.0.1:${port}`||req.headers.origin!==undefined&&req.headers.origin!==`http://127.0.0.1:${port}`||req.headers.authorization!=='Bearer '+capture.token)){res.writeHead(403).end();return;}
+ if(url.pathname==='/__probe/capture-identity'){
+  if(!capture||req.method!=='GET'||url.search){res.writeHead(404).end();return;}
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({kind:'ybh-mobile-runtime-capture/v1',id:capture.id,synthetic:true,state:'memory',modelCalls:0,surface:'mobile-runtime-built-ui',scenarioProtocol:'mobile-runtime/v1'}));return;
+ }
  if(url.pathname==='/__mobile/scenario'){
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
@@ -184,11 +200,24 @@ const server=http.createServer(async(req,res)=>{
  }
  if(denied&&url.pathname.startsWith('/api/')){res.writeHead(403,{'Content-Type':'text/plain','Cache-Control':'no-store'}).end('Synthetic access refusal');return;}
  if(shellMode==='bad-worker'&&url.pathname==='/office-shell-worker.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end("self.addEventListener('install',event=>event.waitUntil(Promise.reject(Error('synthetic install refusal'))));");return;}
- if(shellMode==='tamper-static'&&/^\/assets\/[a-zA-Z0-9_.-]+\.js$/.test(url.pathname)){const body=await readFile(path.join('dist',url.pathname));res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(Buffer.concat([body,Buffer.from('\n/* synthetic previous bundle mismatch */')]));return;}
+ if(shellMode==='tamper-static'&&/^\/assets\/[a-zA-Z0-9_.-]+\.js$/.test(url.pathname)){const body=await readFile(path.join(distRoot,url.pathname));res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(Buffer.concat([body,Buffer.from('\n/* synthetic previous bundle mismatch */')]));return;}
  if(offline&&url.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'text/plain'}).end('Synthetic disconnect');return;}
- await handler(req,res);
+ if(!handler){res.writeHead(503).end();return;}await handler(req,res);
 });
-await new Promise<void>(resolve=>server.listen(port,'127.0.0.1',resolve));
-console.log(`Isolated real HTTP/SSE mobile fixture: http://127.0.0.1:${port}`);
-const stop=()=>{void meetings.stop().finally(()=>execution.stop()).then(()=>{for(const client of clients)client.end();server.close();server.closeAllConnections();store.close();});};
-process.on('SIGINT',stop);process.on('SIGTERM',stop);
+let closing:Promise<void>|undefined;
+const close=()=>closing??=(async()=>{await meetings.stop().finally(()=>execution.stop());for(const client of clients)client.end();server.closeAllConnections();if(server.listening)await new Promise<void>(resolve=>server.close(()=>resolve()));store.close();})();
+try{await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});}catch{await close();throw Error('Synthetic fixture could not listen');}
+const address=server.address();if(!address||typeof address==='string'||[4310,4311].includes(address.port)){await close();throw Error('Synthetic loopback address unavailable');}port=address.port;
+handler=createRequestHandler({usageLedger:input=>store.usageLedger.read(input,config.projects.map(p=>p.id)),port,distRoot,snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
+return {base:`http://127.0.0.1:${port}`,port,stateRoot,capture,close};
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const owned=process.argv.includes('--capture-owned'),nonce=process.env.OFFICE_CAPTURE_OWNER;
+ if(owned&&(!process.send||typeof nonce!=='string'||!/^[a-f0-9]{64}$/.test(nonce))){console.error('{"error":"owned-fixture-ipc-required"}');process.exitCode=1;}
+ else try{
+  const fixture=await createMobileRuntimeFixture({port:owned?0:Number(process.env.OFFICE_PORT||4334),distRoot:owned?process.env.OFFICE_CAPTURE_DIST_ROOT:undefined,capture:owned,captureId:owned?process.env.OFFICE_CAPTURE_ID:undefined,stateRoot:owned?process.env.OFFICE_CAPTURE_STATE_ROOT:undefined});
+  const stop=()=>{void fixture.close().finally(()=>{if(process.connected)process.disconnect();});};process.once('SIGINT',stop);process.once('SIGTERM',stop);
+  if(owned){process.on('message',value=>{if(value&&typeof value==='object'&&(value as any).nonce===nonce&&(value as any).type==='stop')stop();});process.once('disconnect',stop);process.send?.({type:'mobile-fixture-ready',nonce,base:fixture.base,id:fixture.capture!.id,token:fixture.capture!.token});}
+  else console.log(`Isolated real HTTP/SSE mobile fixture: ${fixture.base}`);
+ }catch{console.error('{"error":"synthetic-mobile-fixture-failed"}');process.exitCode=1;}
+}
