@@ -59,3 +59,9 @@ test('all three small fixture cases reference selected assets with valid normali
   for(const mode of ['character','space','usage'] as const)for(const room of ['library','development'] as const)for(const key of sceneKeys(mode,room,'idle','se'))assert.ok(keys.has(key),key);
   for(const a of catalog.assets){assert.ok(a.bounds.left>=0&&a.bounds.top>=0);assert.ok(a.bounds.left+a.bounds.width<=a.frame[0]);assert.ok(a.bounds.top+a.bounds.height<=a.frame[1]);}
 });
+
+test('disposed asset owner aborts pending IO and cannot repopulate caches with a late image',async()=>{
+ let release!:(value:HTMLImageElement)=>void,signal:AbortSignal|undefined;const key='characters/cat/idle-front-v3',a={key,frame:[64,64],pivot:[32,32],bounds:{left:0,top:0,width:64,height:64},kind:'character'};
+ const loader=new OfficeAssets({json:async url=>url.endsWith('catalog.json')?{assets:[a]}:{assets:{[key]:{'2x':{image:'public/office-assets/full-v3/cat.png',pivot:[16,16]}}}},image:async(_url,received)=>{signal=received;return new Promise<HTMLImageElement>(r=>{release=r;});}},'/office-assets/full-v3');
+ const pending=loader.load(key,'2x');await new Promise(r=>setImmediate(r));assert.equal(loader.loadedPages,1);loader.dispose();assert(signal?.aborted);assert.equal(loader.loadedPages,0);release({naturalWidth:32,naturalHeight:32} as HTMLImageElement);await assert.rejects(pending,/수명/);assert.equal(loader.loadedPages,0);await assert.rejects(loader.load(key,'2x'),/수명/);
+});

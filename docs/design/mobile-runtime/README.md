@@ -1,5 +1,27 @@
 # 실제 모바일 관측 화면
 
+2026-11-22 · #369 후속: PC·모바일에 같은 수신 기록과 선택을 사용하는 `사무실 그림 / 가벼운 지도·목록 / 작은 관제`를 추가했다. 기존 공통 방·좌석·Work/위치 미확인 분류와 상세 접근을 재사용한다. 가벼운 목록은20개, 작은 관제는5개를 우선 표시하며 선택 참조를 유지한다. 전체 참조는 기존 목록에서 확인한다. 작은 관제는 앱 안의 작은 영역이며 OS 상시 위젯이나 별도 창을 만들지 않는다. 지도 방 선택도 기존 보기 상태를 공유한다. 표시/절전 설정만 이 브라우저에 저장하며 작업 상태나 관측 사건을 쓰지 않는다.
+
+숨김·오프라인·pagehide는 fetch/SSE를 중지하고 마지막 화면/기존 보드 초안을 유지한다. 복귀 신호는 합쳐 새 snapshot→SSE 기준선을 받으며 소스의 순서/범위 검사를 유지한다. 손상 스트림은 기준선 복구1회 뒤 자동 반복을 멈추고 명시 재시도를 제공한다. 페이지 새로고침·기기 재부팅까지 초안을 저장한다는 계약은 아니다. Office는 document.hidden과 unmount에서 backing canvas를1×1로 줄이며, document.hidden/숨김 Activity/unmount에서는 장면/에셋 owner의 이미지·JSON·pending 작업 참조를 해제한다. 화면 밖·오프라인·절전은 지속 그리기를 멈추지만 마지막 그림과 backing buffer를 유지한다. hidden 중 실제 viewport resize와 처음 hidden mount에서도1×1을 유지하고 유효 bounds만 기억해 foreground에서 현재 크기로 복구한다. 숨김 Activity/재진입은 새 owner를 사용하고 완료가 늦은 작업이 폐기된 cache를 다시 채우지 못한다. JSON64·이미지512·batch512개의 논리 상한과 이미지/요청 기한은 실제 전체 프로세스/GPU 메모리 상한을 보장하지 않는다.
+
+설치 manifest와 기존 `public/office.svg`의 기계적192/512 PNG 파생을 사용한다. [수동 채택 기록](../../../assets/design-source/office-install-icons/adoption.provenance.json)은 입력/출력 SHA와 실제 staging·환경·명령·수동 복사를 기록하며 권리는unknown이다. `node scripts/stage-office-install-icons.mjs --root <절대 격리 worktree>`는 새 `output/capture-staging`만 쓰고 고정 public 아이콘을 바꾸지 않는다. 최초 WIP의 직접 변환과 이후 실제 staging/수동 채택을 보고서에서 구분했다. build도 public 원본을 자동 덮어쓰지 않는다.
+
+정적 안내 캐시는 사용자가 명시적으로 켤 때만 등록한다. API/SSE·활동 본문·인증 HTML·일반 앱 HTML·query/외부 origin/redirect 응답을 Cache API에 넣지 않는다. 고정 offline 안내·아이콘과 정확한 현재 빌드 SHA의 JS/CSS만 파일64개/파일1MiB/활성 버전8MiB 안에서 캐시한다. 설치 중에는 이전 활성 버전과 새 staging의 고정3개가 잠시 공존한다. 버전별 정리·실패 시 이전 활성 버전 보존·캐시/네트워크 바이트 변조 거절·명시 해제와 등록 해제를 검증한다. 네트워크 실패로 `/`를 열면 고정 안내만 표시하고403/인증 거부 응답을 offline 안내로 바꾸지 않는다. HTML의 build ID와 metadata가 다르면 설정을 거절한다. Vite 후처리 뒤 해시를 만들고 post-write 실파일을 대조해 후속 bundle 변조도 build 실패로 처리한다.
+
+합성 HTTP/SSE fixture에서 PC1440/모바일390의 선택/보기·캐시·offline/online·403·응답 유실·반복 malformed delta·60개 복귀 신호와 미저장 보드 초안 보존을 검증했다. `scripts/verify-light-mobile-lifecycle.js`, `scripts/verify-mobile-lifecycle-resume.js`는 운영4310/4311을 거절하는 격리 Playwright CLI probe다. visibility/pageshow는 주입한 신호이며 실제 휴대폰 잠금·앱 전환 성공으로 세지 않는다.
+
+`scripts/verify-office-hidden-resize.js`는 실제 viewport 변경과 Activity 전환을 별도 검증한다. 수정 전0047에서는 injected hidden 상태라도1440→1200 resize 뒤638×470 buffer가 다시 남고 draw는0이었다. 보완 뒤 화면 밖 buffer878×470 유지, hidden resize/처음 hidden full mount/hidden 모바일 Activity mount에서1×1 유지, foreground에서 현재 모바일 bounds354×350 복구를 확인했다(errors[], 모델0). 운영과 무관한44942 in-memory Node fixture를 실제 종료/재기동한 별도 흐름도0047에서 확인했다. 연결 실패 표시와 미저장 초안을 유지한 뒤 기존seq137→새seq7·102→8개 참조의 fresh baseline을 자동 수신했다. 이 소유 서버 프로세스 시험은 실제 휴대폰 재부팅·상시 운영 서버 수용이 아니다.
+
+`scripts/measure-office-lifecycle.js`는 별도 소유 브라우저에서102개 합성 참조/기존 장면24명 상한·1440×1000/DPR1을 사용해 canvas draw 시작/renderer CPU/CDP JS heap을 짧게 측정한다. Edge159.0.4402.13의1.8초 표본에서 그림34.6 draw-start/s·renderer CPU1.9481초, 실제 화면 밖0draw/0.0067초, 주입 hidden0draw/0.0342초·canvas1×1, 명시 절전0draw/0.0059초, 작은 관제0draw/0.0075초였다. 강제GC 없는 JS used는21,748,508→12회 owner 교체 뒤21,802,988bytes였고 미수집 listener 증가도 관측해 별도 `scripts/measure-office-retention.js`의 강제GC 진단과 구분한다. 화면 표시 FPS·전체 RSS·native bitmap/GPU·실제 배터리·장시간 안정성·물리 휴대폰 성능 목표를 인증한 값이 아니다.
+
+추가 강제GC 진단은60회 뒤25초 정지 대기와 동일 warmcycle을 더했다. JS used는60회10,420,460→25초 뒤10,453,356→80회+25초10,530,416→100회+25초10,618,532bytes로 증가했다. 같은 구간 DOM12038/listeners580/Documents2는 유지됐으나 이 수치만으로 JS plateau·누수 없음·전체 브라우저/엔진의 장시간 메모리 상한을 판정하지 않는다. 개별 I/O10초와 순차2단계20초를 넘는 대기 뒤에도 증가해 단순 pending timeout 해소로 설명하지 않았다.
+
+`scripts/inspect-office-retention-control.js`는 GC heap snapshot을64MiB 이내로 모아 보유 타입/이름만 집계하고 문자열 내용은 반환하지 않는다. 기록한 build(source5ac11f4, dirty, inputDigest1481f652…)의 실제 minified class를 대조한 결과,25초quiescent 뒤20→60회 owner 교체에서 OfficeAssets(gh)0→0·AssetBatches(U)0→0·AbortController0→0·AbortSignal2→2·Promise4→4·Image0→0·Canvas2→2였다. DOM12042/listeners567/Documents2도 유지됐다. JS used 증가251,388bytes의 대부분은 InstructionStream150,080·TrustedByteArray58,404·ProtectedFixedArray24,780·Code6,192bytes 등 code 영역이었다. 별도 native NetworkResourcesData62,360bytes도 관측했으며 이를 JS used에 더하지 않았다. 같은80개 selectOption을 plain HTML에 수행한 control도 JS38,092bytes/code 증가가 있었다. 클래스 별칭은 해당 bundle에서만 유효하고 변경 시 추정하지 않고 probe를 거절한다.
+
+마지막 bulk 대조는 반복 locator 평가를 제외하고 한 page.evaluate 안에서 실제 full mount/widget disposal을 반복했다. 총100회/평가3개, 각25초 뒤 GC의20회9,576,732→60회9,741,580→100회9,938,192bytes와 DOM12041/listeners567/Documents2 고정을 기록했다. 따라서 JS 증가 전부를 driver 탓으로 돌리거나 plateau·전체 누수0을 선언하지 않는다. 자원 owner의 참조 해제·기한/논리 cache 상한·숨김/화면 밖 pause와 같은 사건이 프레임마다 재발생하지 않는 계약은 별도 회귀/관측seq 불변으로 검증한다. 장기·엔진 code cache·native/GPU/RSS·실기기 수용은 이 유한 표본의 보증 범위 밖이다.
+
+U039는 **실기기 수용 미완료**다. 직접 연결 확인에서 사용 가능한 휴대폰이 없으며 실제 Wi‑Fi/LTE 전환·잠금·앱 전환·재부팅·설치/인증·오래된 상태 표시는 실기기로 확인하지 못했다. 아래2026-10-27 설명과 캡처는 최초 구현 이력이다.
+
 > 2026-11-09 현재 기준: 모바일 간략 보기는 [MobileScene](../../../src/mobile/MobileScene.tsx)에서 공통 [Office](../../../src/Office.tsx) 렌더러·12방 선택·공통 좌석/접점·표시 상한을 사용한다. [현재 제품 계약](../../CURRENT_CONTRACT.md)과 후속 [모바일 방 상호작용](../mobile-room-interactions/README.md)이 현행 기준이다. 아래 최대 3방·420ms·c603ac4·173개 시험 등의 설명은 2026-10-27 최초 모바일 구현 이력이며 현재 장면 또는 전체 시험 수가 아니다.
 
 2026-10-27 · #67 / PR #70. 별도 시안 경로 대신 앱 `/`에서 모바일 UI를 사용한다. `src/App.tsx`의 기존 snapshot/SSE와 필터·외형 상태를 공유한다. 너비 680px 이하, 또는 터치/coarse 입력이고 1024px 이하이면 모바일 화면을 선택한다. 그 밖의 데스크톱은 기존 화면을 사용한다.
