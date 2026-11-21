@@ -15,6 +15,7 @@ import {HistoryReader} from './history.ts';
 import {loadExecutionSettings} from './execution-config.ts';
 import {MeetingManager} from './meetings.ts';
 import {ExecutionManager} from './execution.ts';
+import {TaskEvidenceManager} from './task-evidence.ts';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const config=await loadOfficeConfig(root);
 const port=Number(process.env.OFFICE_PORT||4310);if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Invalid OFFICE_PORT');
@@ -33,7 +34,9 @@ const editBoard=createBoardEditor(store,config,()=>collector.snapshot().sessions
 const editDirectory=createDirectoryEditor(store,config,()=>collector.snapshot().sessions,broadcast);
 const history=new HistoryReader(store,config);
 const github=new GitHubObserver(config,()=>store.board());
-const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
+const taskEvidence=new TaskEvidenceManager(store,config,{sessions:()=>collector.snapshot().sessions,execution:()=>execution.view(),github:(id,force)=>github.read(id,force),changed:broadcast});
+execution.setReadinessGuard((taskId,revision,cwd)=>taskEvidence.assertExecution(taskId,revision,cwd));
+const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,meetings,taskEvidence,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
 await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);
 // Not awaited: the check and backup run in a child process and must not delay or stop collection.
