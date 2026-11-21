@@ -36,7 +36,7 @@ export const ASSET_STAGE_RECIPES={
  'verify-production-v2':{scripts:['verify-runtime-assets.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/production-asset-verification.json'],outputs:['docs/design/production-asset-verification.json']},
  'verify-floor-v4':{scripts:['verify-floor-assets.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/floor-asset-verification.json'],referenceManifests:['assets/design-source/floor-v4/manifest.json'],outputs:['docs/design/floor-asset-verification.json']},
  'verify-full-v3':{scripts:['verify-full-art.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/full-art-verification.json'],referenceManifests:['assets/design-source/full-v3/manifest.json'],outputs:['docs/design/full-art-verification.json']},
- 'verify-mobile-v1':{scripts:['verify-mobile-pack.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/mobile-v1/asset-verification.json'],outputs:['docs/design/mobile-v1/asset-verification.json']},
+ 'verify-mobile-v1':{scripts:['normalize-mobile-svg-inputs.mjs','verify-mobile-pack.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/mobile-v1/asset-verification.json'],outputs:['public/office-assets/mobile-v1/icons','docs/design/mobile-v1/svg-normalization.json','docs/design/mobile-v1/asset-verification.json']},
 };
 export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
