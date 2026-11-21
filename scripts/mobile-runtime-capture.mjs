@@ -26,9 +26,9 @@ function prepareInputs(root,runId,buildRoot){
 }
 function origin(value){const url=new URL(value);check(url.protocol==='http:'&&url.hostname==='127.0.0.1'&&url.port&&!['4310','4311'].includes(url.port)&&Number(url.port)>=1024&&url.pathname==='/'&&!url.username&&!url.password&&!url.search&&!url.hash);return url.origin;}
 async function ownedFixture(stateRoot,id,signal,buildRoot){
- const nonce=randomBytes(32).toString('hex'),child=fork(path.join(sourceRoot,'scripts/mobile-runtime-probe.ts'),['--capture-owned'],{cwd:sourceRoot,execArgv:['--import','tsx'],silent:true,env:{...process.env,OFFICE_CAPTURE_OWNER:nonce,OFFICE_CAPTURE_ID:id,OFFICE_CAPTURE_STATE_ROOT:stateRoot,OFFICE_CAPTURE_DIST_ROOT:buildRoot}});let outputBytes=0,outputExceeded=false,exited=false;
- const exit=new Promise(resolve=>child.once('exit',code=>{exited=true;resolve(code);}));
- const close=async()=>{if(exited)return true;try{child.send({type:'stop',nonce});}catch{}const code=await Promise.race([exit,new Promise(resolve=>{const timer=setTimeout(()=>resolve('timeout'),8000);timer.unref();})]);if(code==='timeout'){child.kill();await exit;return false;}return code===0;};
+ const nonce=randomBytes(32).toString('hex'),child=fork(path.join(sourceRoot,'scripts/mobile-runtime-probe.ts'),['--capture-owned'],{cwd:sourceRoot,execArgv:['--import','tsx'],silent:true,env:{...process.env,OFFICE_CAPTURE_OWNER:nonce,OFFICE_CAPTURE_ID:id,OFFICE_CAPTURE_STATE_ROOT:stateRoot,OFFICE_CAPTURE_DIST_ROOT:buildRoot}});let outputBytes=0,outputExceeded=false,exited=false,exitCode;
+ const exit=new Promise(resolve=>child.once('exit',code=>{exited=true;exitCode=code;resolve(code);}));
+ const close=async()=>{if(exited)return exitCode===0;try{child.send({type:'stop',nonce});}catch{}const code=await Promise.race([exit,new Promise(resolve=>{const timer=setTimeout(()=>resolve('timeout'),8000);timer.unref();})]);if(code==='timeout'){child.kill();await exit;return false;}return code===0;};
  for(const stream of [child.stdout,child.stderr])stream.on('data',chunk=>{outputBytes+=chunk.length;if(outputBytes>256*1024&&!outputExceeded){outputExceeded=true;child.kill();}});
  let ready;try{ready=await new Promise((resolve,reject)=>{
   let settled=false;const timer=setTimeout(()=>done(Error('Fixture startup failed')),15000),stop=()=>done(Error('Fixture cancelled'));
