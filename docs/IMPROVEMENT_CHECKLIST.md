@@ -24,8 +24,8 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 4 | U002·U003·U006·U007. 코드/문서의 적용 범위와 이번 회귀·대조 결과로 해당 완료 기준 확인 |
-| 부분 구현 | 33 | 기존 구현을 재사용하고 항목별 잔여 기능/수용만 진행 |
+| 완료 | 8 | U002·U003·U005·U006·U007·U029·U030·U042. 최초 대조4개와 관제 후 머지된4개 |
+| 부분 구현 | 29 | 최초 대상33개 중 U005/U029/U030/U042 완료, 나머지는 잔여 기능/수용 진행 |
 | 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
@@ -45,21 +45,21 @@
 
 | 묶음 | 대상 | 진행/소유 | 통합 순서·다음 조건 |
 | --- | --- | --- | --- |
-| 관찰·진단 | U001/U004 | observer_completion · 이슈 #341 · 구현 중 | 지원/건강도 계약과 단기 회귀를 먼저 통합. 실제 등록/기기·미측정 지표는 명시 |
-| 현행 계약 | U005 | root · 이슈 #344 · 코드/설정 표 정비 중 | 9cf0956의 설정/건강도/저장/SSE/order와 HTTP·원격 회귀 대조 |
-| 배치 도구 | U029/U030 | layout_completion · 이슈 #342 · 구현 중 | 독립 배치 파일·시각 진단·프리셋/diff·탭 충돌 거부 검증 |
+| 관찰·진단 | U001/U004 | PR #348 머지 · 부분 구현 유지 | 지원/건강도 계약과 단기 회귀를 먼저 통합. 실제 등록/기기·미측정 지표는 명시 |
+| 현행 계약 | U005 | root · 이슈 #345 · PR #346 머지 완료 | main `3057258` · 코드/설정·HTTP/원격 대조 완료 |
+| 배치 도구 | U029/U030 | PR #351 머지 · 완료 | 독립 배치 파일·시각 진단·프리셋/diff·탭 충돌 거부 검증 |
 | 파일·검토 근거 | U013/U014/U026 | evidence_completion · 이슈 #343 · 구현 중 | 관찰 PR 이후 머지. 과거 basename만으로 파일/실제 편집을 복원하지 않음 |
-| 관계·작업대 | U012/U015/U016/U017/U018/U048 | 대기 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
-| 검색·이력 | U019/U020/U021/U022/U023 | 대기 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
+| 관계·작업대 | U012/U015/U016/U017/U018/U048 | layout_completion · 이슈 #352 · 구현/수용 중 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
+| 검색·이력 | U019/U020/U021/U022/U023 | observer_completion · 이슈 #349 · U019/U021/U022/U023 진행, U020 대기 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
 | 사용량·실행 | U024/U041 | 대기 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
 | 설정·입력 | U025/U033 | 대기 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
 | 모바일·자원 | U031/U032/U039 | 대기 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
-| 직원 | U042 | 대기 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
+| 직원 | U042 | PR #350 머지 · 완료 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
 | 출처·도입 | U008/U047 | 대기 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
 | 시각·시연 | U011/U050 | 대기 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
 | 신뢰·보안 | U009/U010 | 범위별 병행/장시간 후순위 | 모든 새 표면의 회귀/정보 경계. #332 장시간·시험 장치 수용은 기존 기능 목표 이후 |
 
-관제 기반 PR #340은 검증 결과를 확인한 뒤 먼저 머지한다. 부분 구현33개 중 아직 완료 체크로 바뀐 항목은 없다. 이 관제 표의 작업 중 상태는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
+관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)은 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. 최초 대상33개 중 완료4개(U005/U029/U030/U042), 잔여29개다. U001/U004는 미확인 근거를 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
 
 <a id="p0"></a>
 
@@ -113,11 +113,11 @@
   - 완료 기준: 오류·원인·마지막 성공·미지원이 노출되며 no-data를 정상/0ms로 표시하지 않음
   - 상세·출처: [U004](IMPROVEMENT_BACKLOG.md#u004)
 
-- [ ] **U005 — 현재 제품·로컬/원격 계약 정비**
+- [x] **U005 — 현재 제품·로컬/원격 계약 정비**
   - 현재 범위: 문서 정비 · 상대 규모 S
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 등록 프로젝트·관찰 입력·로컬 수동 쓰기·소유 실행·원격 GET/HEAD 경계의 현행 표와 코드가 있다. [docs/CURRENT_CONTRACT.md](CURRENT_CONTRACT.md) · [server/http.ts](../server/http.ts) · [server/index.ts](../server/index.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [scripts/check-current-contracts.mjs](../scripts/check-current-contracts.mjs)
-  - 잔여 작업: 계약 문서의 30dbd06 기준 이후 통합된 관찰/저장 건강도·SSE delta/order와 설정 안내를 재대조해 기준을 갱신한다. 표 검사만으로 HTTP/원격 동작 전체 일치를 완료 처리하지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 등록 프로젝트·관찰 입력·로컬 수동 쓰기·소유 실행·원격 GET/HEAD 경계와 기능별 설정/기본값을 main9cf0956 코드에 대조했다. 건강도/백업·SSE baseline/delta/backpressure·GET 수신 순서를 반영한 PR #346이 main `3057258`에 머지됐다. 설정/HTTP/전송/백업75개·원격17개, 타입/빌드·대장/공통계약과 해당 PR CI가 통과했다. [docs/CURRENT_CONTRACT.md](CURRENT_CONTRACT.md) · [server/http.ts](../server/http.ts) · [server/index.ts](../server/index.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [scripts/check-current-contracts.mjs](../scripts/check-current-contracts.mjs)
+  - 잔여 작업: 이 항목의 현행 계약 정비에 남은 작업 없음. 이후 기능 PR마다 지원/설정 표를 유지한다. 운영 활성화·실제 외부 인증·기기 수용을 문서 정비 완료로 인증하지 않는다.
   - 진행 메모 (2026-11-22, #345): CURRENT_CONTRACT를 main9cf0956 기준으로 갱신하고 기능별 설정/기본값·관찰 출처/건강도·DB 백업·SSE baseline/delta/backpressure·GET 수신 순서를 코드에 대조했다. 설정/HTTP/전송/delta/수신순서/백업75개·원격17개와 타입/빌드·대장/공통계약 검사가 통과했다. PR 머지 확인 전에는 체크를 유지한다. 로그는 별도 worktree의 output/completion-control에 보존한다.
 
   - 적용 내용: 확정 범위·프로젝트 등록·현재 로컬 쓰기/원격 읽기·각 기능 설정을 한 지원표로 정리
@@ -415,11 +415,11 @@
   - 완료 기준: 수정/삭제 뒤 재확인하고 기존 관찰 세션 자동 주입 없음
   - 상세·출처: [U028](IMPROVEMENT_BACKLOG.md#u028)
 
-- [ ] **U029 — 배치·충돌·접점 검사의 시각 설명**
+- [x] **U029 — 배치·충돌·접점 검사의 시각 설명**
   - 현재 범위: 검사 기반 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 같은 Study 배열의 가구/좌석/접근점/점유 영역·유효 경로 평면과 실패 목록·접점 수 검사가 있다. [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [src/layout-editor/validation.ts](../src/layout-editor/validation.ts) · [tests/layout-editor.test.ts](../tests/layout-editor.test.ts)
-  - 잔여 작업: 실패 target·도달 면·충돌 레이어를 동일 좌표의 시각 설명에 직접 연결하고 실패 사례와 미리보기의 대응을 수용한다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #351의 동일 canonical 좌표/route/clear 기반 실패 target·충돌 교집합·접점 양팔 표본/레이어를 구현했다. 같은 ID의 가구/좌석도 kind로 분리하며 Enter/Space 선택과 장식 overlay의 pointer-events:none을 검증했다. 기존 전체1533개 뒤 최종 관련14개·타입/빌드·실제 브라우저12방/390·740px·API무호출과 고정 head d99e303의 CI가 통과해 main `1b06c61`에 머지됐다. [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [src/layout-editor/validation.ts](../src/layout-editor/validation.ts) · [tests/layout-editor.test.ts](../tests/layout-editor.test.ts)
+  - 잔여 작업: 이 항목의 시각 설명 기능에 남은 작업 없음. 연속 시간/모든 종별 픽셀·실제 기기와 고정 golden 수용은 U011/U087의 별도 범위다. 원본 좌표와 의미를 계속 보존한다.
 
   - 적용 내용: 실패 item/station·이동 경로·도달 면·충돌 레이어를 편집 미리보기에 표시
   - 우선 이유: 반복 가구 조정의 디버깅 부담 감소
@@ -427,11 +427,11 @@
   - 완료 기준: 기존 검사와 같은 좌표·원본·실패 결과를 설명
   - 상세·출처: [U029](IMPROVEMENT_BACKLOG.md#u029)
 
-- [ ] **U030 — 배치 undo/redo·프리셋·왕복·탭 충돌**
+- [x] **U030 — 배치 undo/redo·프리셋·왕복·탭 충돌**
   - 현재 범위: 일부 왕복 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 되돌리기/다시 실행·기본 배치 복원·검증 JSON 왕복과 파일 적용 SHA/변경 거부가 있다. [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [src/layout-editor/transforms.ts](../src/layout-editor/transforms.ts) · [scripts/apply-room-layout.ts](../scripts/apply-room-layout.ts) · [tests/layout-editor.test.ts](../tests/layout-editor.test.ts)
-  - 잔여 작업: 프리셋·변경 diff·탭 간 충돌의 적용 전 거부를 확장한다. 메모리 undo/redo와 파일 기준 SHA 검사를 다시 만들지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #351에서 기존 undo/redo·JSON 왕복·SHA 거부에 프리셋5개·필드 diff80개·Web Locks+버전 저장의 stale 탭 거부와 참여 CLI의 wx lock을 추가했다. 프리셋 재로딩·동시 apply 한 승자·모바일·키보드 및 최종 CI를 확인해 main `1b06c61`에 머지했다. [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [src/layout-editor/transforms.ts](../src/layout-editor/transforms.ts) · [scripts/apply-room-layout.ts](../scripts/apply-room-layout.ts) · [tests/layout-editor.test.ts](../tests/layout-editor.test.ts)
+  - 잔여 작업: 이 항목의 명시 편집·가져오기/적용·참여 탭 충돌 거부에 남은 작업 없음. 탭 범위는 같은 origin+공통 원본 SHA이며 다른 worktree 인증이 아니다. 비협력 프로세스의 read→rename/read→unlink 경합까지 원자적으로 차단한다는 보장은 하지 않는다.
 
   - 적용 내용: 영역/가구 배치 JSON·선택 Tiled 변환·diff·버전 충돌·import/export
   - 우선 이유: 안전한 배치 실험과 공유가 필요할 때 적용
@@ -571,11 +571,12 @@
   - 완료 기준: 새 소유 실행만 적용·취소와 종료 분리·금액 상한은 제공자 enforcement 없이 보장하지 않음
   - 상세·출처: [U041](IMPROVEMENT_BACKLOG.md#u041)
 
-- [ ] **U042 — 버전 있는 직원 프로필·역할·약속**
+- [x] **U042 — 버전 있는 직원 프로필·역할·약속**
   - 현재 범위: 수동 프로필 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 지속 employee ID·명시 session 연결·수동 노트·generation/revision과 외형 공유가 있다. [shared/directory.ts](../shared/directory.ts) · [server/directory.ts](../server/directory.ts) · [src/StaffPanel.tsx](../src/StaffPanel.tsx) · [tests/directory.test.ts](../tests/directory.test.ts)
-  - 잔여 작업: 직원별 역할/업무 원칙·약속·확인 경험의 버전 계약과 모델/세션 교체 유지 수용을 확장한다. 현재 revision을 편집 이력 아카이브로 세지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #350이 main `672f0bb`에 머지됐다. 지속 employee ID/명시 연결을 유지하며 업무 원칙·약속·경험/출처와 서버 profile.version을 추가했다. 가상/사용자 확인/관측을 구분하고 legacy 저장·DB 재열기·세션/공급자 변경·위조/손상/경합 거부 및 공통 PC/모바일 편집을 검증했다. 전체1532개·관련26개·타입/빌드·실제 빌드 PC/mobile 입력→공유v2·관측 불변·출처 위조 거부와 해당 head CI가 통과했다. [shared/directory.ts](../shared/directory.ts) · [server/directory.ts](../server/directory.ts) · [src/StaffPanel.tsx](../src/StaffPanel.tsx) · [tests/directory.test.ts](../tests/directory.test.ts)
+  - 잔여 작업: 이 항목의 수동·버전 프로필에 남은 작업 없음. 모델/세션의 이름으로 직원을 자동 합치지 않으며 기존 명시 ID 연결을 유지한다. 편집 이력 아카이브·ACL·자동 경험·모델 주입/실행 정책은 별도 항목이다.
+  - 진행 메모 (2026-11-22, #347): 서버 발급 profile.version·업무 원칙/약속/경험·가상/사용자 확인 구분과 출처를 추가했다. legacy 저장 보존·DB 재열기·세션/공급자 변경·위조/손상/경합 거부와 공통 PC/모바일 표시를 검증했다. 관련26개·전체1,532개·타입/빌드 및 격리4387의 PC/모바일 입력→공유v2·관측 불변·출처 위조 거부가 통과했다. 소유 CLI/fixture 종료. PR 머지 확인 전에는 전체 완료 체크를 유지한다.
 
   - 적용 내용: 영속 employee와 runtime/session ID·업무 원칙·수동 확인 경험·지속 이름/외형
   - 우선 이유: 자동 인지 전에 직원 정체성·출처를 안정화

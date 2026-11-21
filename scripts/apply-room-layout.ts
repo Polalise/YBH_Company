@@ -8,12 +8,23 @@ import type {Asset} from '../src/office/assets.ts';
 export const layoutHash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export async function readLayoutInput(file:string){const handle=await open(file,'r');try{const stat=await handle.stat();if(!stat.isFile()||stat.size>LAYOUT_FILE_LIMIT)throw Error('Input must be a regular JSON file within 256 KiB');const buffer=Buffer.alloc(LAYOUT_FILE_LIMIT+1),{bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead>LAYOUT_FILE_LIMIT)throw Error('Input too large');return buffer.subarray(0,bytesRead).toString('utf8');}finally{await handle.close();}}
 export async function applyLayoutFile(input:string,target:string,assets:Asset[],expected:string){
- const parsed=parseLayoutFile(input,assets),info=await lstat(target);if(!info.isFile()||info.isSymbolicLink())throw Error('Target must be a regular file');
- const before=await readFile(target,'utf8');if(layoutHash(JSON.parse(before))!==expected)throw Error('Base SHA changed; review the current source before applying');
- const output=JSON.stringify(parsed.designs,null,2)+'\n';if(output===before)return {changed:false,report:parsed.report};
- const temp=target+'.'+randomUUID()+'.tmp';
- try{await writeFile(temp,output,{flag:'wx'});if(await readFile(target,'utf8')!==before)throw Error('Source changed during write');await rename(temp,target);}finally{await unlink(temp).catch(()=>{});}
- return {changed:true,report:parsed.report};
+ const parsed=parseLayoutFile(input,assets),lockPath=target+'.edit.lock',token=randomUUID();
+ let lock;try{lock=await open(lockPath,'wx');}catch{throw Error('Another layout apply owns the source lock; preserve it and inspect the active/stopped writer before retrying');}
+ const temp=target+'.'+token+'.tmp';
+ try{
+  await lock.writeFile(token);
+  const info=await lstat(target);if(!info.isFile()||info.isSymbolicLink())throw Error('Target must be a regular file');
+  const before=await readFile(target,'utf8');if(layoutHash(JSON.parse(before))!==expected)throw Error('Base SHA changed; review the current source before applying');
+  const output=JSON.stringify(parsed.designs,null,2)+'\n';if(output===before)return {changed:false,report:parsed.report};
+  await writeFile(temp,output,{flag:'wx'});if(await readFile(target,'utf8')!==before)throw Error('Source changed during write');await rename(temp,target);
+  return {changed:true,report:parsed.report};
+ }finally{
+  await lock.close();await unlink(temp).catch(()=>{});
+  // Participating writers never replace an existing wx lock. A matching token
+  // is checked before cleanup; read->unlink is not an atomic CAS against a
+  // non-cooperating process that replaces the path after this read.
+  if(await readFile(lockPath,'utf8').catch(()=>null)===token)await unlink(lockPath).catch(()=>{});
+ }
 }
 async function main(){
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),args=process.argv.slice(2),get=(name:string)=>{const index=args.indexOf(name);return index<0?undefined:args[index+1];};

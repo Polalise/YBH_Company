@@ -4,6 +4,7 @@ import {BoardError} from './board.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../shared/appearance.ts';
 import {DIRECTORY_LIMITS,type Directory} from '../shared/directory.ts';
+import {EMPLOYEE_PROFILE_LIMITS,employeeProfileIssue,type EmployeeProfile} from '../shared/employee-profile.ts';
 const text=(v:unknown,max:number,optional=false)=>{if(optional&&(v===undefined||v===''))return '';if(typeof v!=='string'||!v.trim()||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError('입력 내용·길이·제어 문자를 확인해 주세요.');return v.normalize('NFC').trim();};
 const id=(v:unknown)=>{if(typeof v!=='string'||!v||v.length>500||/[\s\p{Cf}\p{Cc}]/u.test(v))throw new BoardError('식별자를 확인해 주세요.');return v;};
 // Refuse ambiguous stored identities before selecting or filtering any record.
@@ -17,6 +18,7 @@ function assertDirectoryIdentities(directory:Directory){
    if(typeof value!=='string'||!value||ids.has(value))return invalid();ids.add(value);
   }
  }
+ for(const e of directory.employees)if(e.profile!==undefined&&employeeProfileIssue(e.profile))return invalid();
 }
 export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):Directory{
  if(!store.directory().generation)throw new BoardError('직원 저장소를 준비하고 있습니다. 잠시 후 최신 목록을 확인해 주세요.',503);
@@ -33,7 +35,17 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   if(request.type==='employee.save'){
    const previous=data.id?employee(data.id):undefined;
    if(!(allSpecies as readonly unknown[]).includes(data.species))throw new BoardError('지원하는 외형을 선택해 주세요.');
-   const entry={id:previous?.id||randomUUID(),name:text(data.name,80),role:text(data.role,200,true),species:data.species,source:'manual' as const,updatedAt:at};
+   let profile=previous?.profile;
+   const profileFields=['profileBasis','principles','commitments','experience','provenance'];
+   if(profileFields.some(key=>Object.hasOwn(data,key))){
+    if(!['fictional','user-reported'].includes(data.profileBasis))throw new BoardError('가상 설정 또는 사용자 확인 기록을 선택해 주세요.');
+    if(profile&&(employeeProfileIssue(profile)||profile.version===2147483647))throw new BoardError('직원 프로필 버전을 확인하지 못했습니다.',409);
+    const next:EmployeeProfile={version:(profile?.version??0)+1,basis:data.profileBasis,
+      principles:text(data.principles,EMPLOYEE_PROFILE_LIMITS.principles,true),commitments:text(data.commitments,EMPLOYEE_PROFILE_LIMITS.commitments,true),
+      experience:text(data.experience,EMPLOYEE_PROFILE_LIMITS.experience,true),provenance:text(data.provenance,EMPLOYEE_PROFILE_LIMITS.provenance,true)};
+    const issue=employeeProfileIssue(next);if(issue)throw new BoardError(issue);profile=next;
+   }
+   const entry={id:previous?.id||randomUUID(),name:text(data.name,80),role:text(data.role,200,true),species:data.species,source:'manual' as const,updatedAt:at,...(profile?{profile}: {})};
    directory.employees=[...directory.employees.filter(e=>e.id!==entry.id),entry];
   }else if(request.type==='employee.delete'){
    const entry=employee(data.id);if(directory.links.some(l=>l.employeeId===entry.id)||directory.notes.some(n=>n.employeeId===entry.id))throw new BoardError('직원에 연결된 세션과 노트를 먼저 해제하거나 삭제해 주세요.');directory.employees=directory.employees.filter(e=>e.id!==entry.id);
