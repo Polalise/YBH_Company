@@ -119,6 +119,8 @@ config/projects.json의 workspaceRoot는 관제 범위 표시이며 실제 실�
 
 처리된 제한 메타데이터는 .office/office.sqlite에 저장되며 재시작 시 복구합니다. 프로젝트 경로와 세션 ID는 상세에 표시됩니다. 일반 관찰은 조회 API이며, 로컬 수동 보드·직원/노트 편집과 별도 opt-in 소유 실행·회의는 각 POST 경로와 입력/권한 검사를 사용합니다. Host/Origin·수동 intent·JSON·본문 상한 등을 검사하며 외부 사용자 인증과 구분합니다. 개인 휴대폰은 별도 GET/HEAD 중계기를 사용하고 실행·회의 API는 조회도 차단합니다. 상세 경계는 [현재 제품 계약](docs/CURRENT_CONTRACT.md)을 따릅니다.
 
+로컬 관제 화면은 `/api/events?delta=1` 연결마다 전체 상태(`baseline`)를 받고, 이후 바뀐 최상위 영역과 삭제된 선택 영역을 `delta`로 받습니다. 기준 revision이 맞지 않으면 다시 연결해 전체 상태를 받습니다. 원격 중계기와 증분 전송을 요청하지 않은 클라이언트는 기존 `snapshot` 이벤트를 사용합니다.
+
 SSE 재연결은 현재 snapshot을 항상 재동기화하며 observation replay는 최대 1000개, 화면 최근 근거는 세션당 최대 35개입니다. 초기 복원에서 과거 출입 애니메이션을 실행하지 않습니다. 브라우저나 관찰기를 종료해도 기존 관찰 대상 Codex는 독립 실행됩니다. 관제 앱이 별도로 시작한 소유 실행은 서버 종료 시 정리합니다.
 
 보드 갱신용 snapshot GET은 요청 이후 다른 snapshot을 수신하거나 더 늦게 시작한 GET이 있으면 화면에 적용하지 않습니다. 초기/재연결 GET에도 같은 순서를 적용하고 연결 교체 시 이전 요청을 무효화합니다. 이벤트 seq·보드 revision이 같은 Work/복구/오류 상태와 재시작 후 낮은 seq의 SSE도 수신할 수 있습니다. 이는 클라이언트 수신·요청 순서 보호이며 서버 전체의 상태 버전을 정의하지 않습니다. 격리 `scripts/mobile-runtime-probe.ts`에서 `scripts/verify-snapshot-order.js`로 검증하며, 정상/역순 GET을 분리하는 검사에서는 SSE 적용을 잠시 억제하고 낮은 seq는 클라이언트 수신 경계에 주입합니다.
