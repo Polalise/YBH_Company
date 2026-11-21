@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "localOnly": true,
+  "sources": ["current-contract", "reading-boundary", "observation-boundary", "attention", "task-dependencies"]
+}

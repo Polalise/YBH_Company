@@ -163,3 +163,12 @@ App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전�
 새 API/DTO/DB·영구 캐시·원본/캐시 삭제·물리 소거·host 인증은 없다. snapshot에서 관측하기 전의 실제 backend 변경이나 같은 workspaceRoot를 사용하는 다른 host/DB는 인증하지 못한다. 실제 원격 전환/통신망·clipboard 권한·기기/IME/NVDA·장기 메모리/물리 소거·전체 U009/U023/U010과 #167 gate는 미완료다. 수동 메모 보존은 내구 저장/다른 장치 동기화가 아니다.
 
 검증: src/history-workspace-scope.ts·use-history-handoff.ts·App.tsx·HistoryHandoff.tsx → tests/history-workspace-scope.test.ts → scripts/history-workspace-scope-probe.ts·verify-history-workspace-scope.js. 두 개의 신규 SQLite A/B는 프로젝트/세션/사건 ID·anchor를 의도적으로 같게 하고 이름/본문만 구분한다. 전용 loopback/Playwright CLI·격리 build/TEMP/TMP/프로필에서 동일 범위 유지·왕복/unknown 보류·신규 조회 확인 취소/승인·지연 응답/새 요청 busy·보관/내보내기 제어를 검사한다. fixture fetch/clipboard 지연은 합성이며 실제 취소 RPC/시스템 clipboard·서버 인증 수용과 구분한다. browser-ready.json 소유 token의 POST /__fixture/stop으로 종료하고 양쪽 DB·before/after·요청·최초 로그를 보존한다.
+
+
+## 저장 정정·보관과 무효화 (#349)
+
+`Snapshot.historyVersion`과 HistoryPage.sourceVersion은 앱 소유 events 정정/삭제/과거 삽입 범위의 무효화 토큰이다. 평범한 append는 이전 커서를 보존한다. 기존 seq 수정·삭제·충돌 또는 과거 삽입은 SQLite trigger로 버전을 바꾸고 이전 커서는 고정 409 history-changed를 반환한다. 버전은 협상 SSE delta에도 전달한다. 이력 페이지·선택/검토·재생/비교·검색/원문·export가 이전 응답을 다시 적용하지 않으며 수동 인계 메모는 보존한다. 버전은 외부 DB 직접 변조 탐지·자료 인증·물리 소거 증명이 아니다.
+
+자동 만료 없이 기본 보존한다. 로컬 POST `/api/history/retention`의 preview/apply는 선택 프로젝트의 30일보다 오래된 관측 사건 최대10,000건만 대상으로 한다. 60초 서명 preview의 버전·anchor·대상 seq를 쓰기 transaction에서 재확인하고 manual intent·명시 확인 없이는 삭제하지 않는다. 세션·보드·직원/노트·소유 실행과 연결 thread 근거·백업은 연쇄 삭제하지 않는다. WAL/빈 페이지/백업의 물리 소거는 보장하지 않는다. 실제 운영 DB에서는 검증 삭제를 수행하지 않는다.
+
+버전 trigger 구현/설치·재개방·동시 읽기 회귀는 미병합 후보 PR335의 a65dbc051911e01cc956c01133ad56dd1787d3b9에서 history-revision.ts와 전용 테스트만 재사용했다. 후보 전체 기능을 병합하거나 검증 완료로 간주하지 않는다. IndexedDB 캐시·대량 import·일별 집계·물리 소거는 이 단위에 포함되지 않는다.
