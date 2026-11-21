@@ -28,6 +28,10 @@ export function publicObserverHealth(snapshot) {
     lastCompletedPollParseErrors: health.local.lastCompletedPollParseErrors,
     lastCompletedPollUnsupported: health.local.lastCompletedPollUnsupported,
     lastCompletedPollDurationMs: health.local.lastCompletedPollDurationMs,
+    assessedAt:health.local.pollFreshness?.assessedAt,
+    staleAfterMs:health.local.pollFreshness?.staleAfterMs,
+    recentIssues:health.local.recentIssues,
+    lastCompletedStageDurationsMs:health.local.lastCompletedStageDurationsMs,
   });
 }
 export function publicSupport(value) {
@@ -43,8 +47,20 @@ export function publicSupport(value) {
     if (row.reasonCode !== (row.status === 'unknown' ? 'unverified-path' : reason)) continue;
     const key = `${row.provider}:${row.surface}:${row.signal}`;
     if (seen.has(key)) continue; seen.add(key);
-    // No runtime verification/version exists in the implementation catalog yet.
-    rows.push({ provider: row.provider, surface: row.surface, signal: row.signal, status: row.status, reasonCode: row.reasonCode, scope: 'adapter-implementation' });
+    const clean={ provider: row.provider, surface: row.surface, signal: row.signal, status: row.status, reasonCode: row.reasonCode, scope: 'adapter-implementation' };
+    // Producer metadata is not a runtime capability verification. Hooks and Work
+    // have no trustworthy version contract and must remain unknown.
+    const versions=new Map();let limited=false;const evidence=row.versionEvidence;
+    if(object(evidence)&&evidence.basis==='session-metadata'&&evidence.compatibility==='unverified'&&Array.isArray(evidence.versions)&&row.surface==='local-log'){
+      for(const entry of evidence.versions.slice(0,5)){
+        const at=clock(entry?.lastObservedAt),version=entry?.version;
+        if(typeof version!=='string'||!/^\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][A-Za-z0-9.-]{1,40})?$/.test(version)||!at)continue;
+        if(!versions.has(version)||versions.get(version)<at)versions.set(version,at);
+      }
+      limited=evidence.limited===true||evidence.versions.length>5;
+    }
+    if(Object.hasOwn(row,'versionEvidence'))clean.versionEvidence={basis:'session-metadata',status:versions.size?'recorded':'unknown',versions:[...versions].map(([version,lastObservedAt])=>({version,lastObservedAt})).sort((a,b)=>b.lastObservedAt.localeCompare(a.lastObservedAt)||a.version.localeCompare(b.version)),limited,compatibility:'unverified'};
+    rows.push(clean);
     if (rows.length === 25) break;
   }
   return rows;

@@ -1,6 +1,7 @@
 import {allSpecies,type Species} from './appearance.ts';
 import type {Session} from './contracts.ts';
-export interface Employee {id:string;name:string;role:string;species:Species;source:'manual';updatedAt:string}
+import {employeeProfileIssue,type EmployeeProfile} from './employee-profile.ts';
+export interface Employee {id:string;name:string;role:string;species:Species;source:'manual';updatedAt:string;profile?:EmployeeProfile}
 export interface EmployeeLink {sessionId:string;employeeId:string;projectId:string;provider:'codex'|'claude';source:'manual';updatedAt:string}
 export interface ProjectNote {id:string;projectId:string;employeeId?:string;title:string;text:string;provenance:string;source:'manual';updatedAt:string}
 export interface Directory {generation:string;revision:number;employees:Employee[];links:EmployeeLink[];notes:ProjectNote[]}
@@ -18,6 +19,6 @@ export function employeeForSession(directory:Directory,session:Session){
  const links=directory.links.filter(l=>l.sessionId===session.id);if(links.length!==1)return;const link=links[0];
  if(link.source!=='manual'||link.projectId!==session.projectId||link.provider!==provider||!identity(link.employeeId))return;
  const employees=directory.employees.filter(e=>e.id===link.employeeId);if(employees.length!==1)return;const employee=employees[0];
- if(employee.source!=='manual'||!profileText(employee.name,80,true)||!profileText(employee.role,200)||!(allSpecies as readonly unknown[]).includes(employee.species))return;
+ if(employee.source!=='manual'||!profileText(employee.name,80,true)||!profileText(employee.role,200)||!(allSpecies as readonly unknown[]).includes(employee.species)||employee.profile!==undefined&&employeeProfileIssue(employee.profile))return;
  return employee;
 }

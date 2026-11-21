@@ -19,13 +19,13 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
-개선 실행의 체크 상태·작업 메모는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)에 기록한다. 각 항목은 통합 대장의 ID·선행·완료 기준을 유지하며, 대장 재생성은 체크 상태를 덮어쓰지 않는다.
+개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-22 main 9cf0956 대조와 PR #346 계약 정비 반영: 완료5개(U002/U003/U005/U006/U007)·부분32개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다.
 
 지금까지의 개선 제안과 적용 순서는 [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)을 우선한다. 감사·18개 후보·73개 참고자료·통합 연구·기존 로드맵을 88개 적용 항목으로 중복 통합했으며, [JSON](docs/IMPROVEMENT_BACKLOG.json)에 원본 항목 대응·선행 조건·완료 기준을 보존한다. `node scripts/improvement-backlog.mjs --check`로 대응 누락·의존성·출처 변경·생성 문서를 검사한다. 과거 조사와 제한된 첫 구현을 보존하며 우선순위는 구현 승인과 구분한다.
 
 탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
 
-[본문·코드 대조 조사와 정리 계획](docs/DOCS_AUDIT_PLAN.md)은 main f2c15a8의852개 자료를 기준으로 오래된 설명·기능 간 경계·중복, Markdown83개별 갱신/보존 계획과 근거를 기록한다. 실제 본문 정리·Hooks 이력 보완은 후속 작업이다.
+[본문·코드 대조 조사와 정리 계획](docs/DOCS_AUDIT_PLAN.md)은 main f2c15a8의852개 자료를 기준으로 오래된 설명·기능 간 경계·중복, Markdown83개별 갱신/보존 계획과 근거를 기록한 감사 이력이다. 이후 반영된 Hooks 이력과 U006/U007 문서 정비의 최신 판정은 [체크리스트](docs/IMPROVEMENT_CHECKLIST.md), 현재 계약·보존 처분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 따른다.
 
 2~10순위 통합·배포는 [통합 기준과 검증](docs/design/PRIORITY_RELEASE.md) → server/index.ts·http.ts·collector.ts → src/App.tsx·mobile/MobileOffice.tsx·TaskBoard.tsx 순서다. 개별 순위의 계약과 opt-in은 유지한다.
 
