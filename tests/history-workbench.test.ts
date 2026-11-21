@@ -64,7 +64,7 @@ test('history version changes are transmitted by negotiated delta and optional r
 
 
 test('local workbench HTTP rejects methods, missing manual intent, cross origin and wrong content type before invocation',async t=>{
- const f=await fixture(t);let calls=0;const snapshot=():Snapshot=>({workspaceRoot:f.root,projects:f.config.projects.map(p=>({...p,exists:true,sessionCount:0})),sessions:[],events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0}});
+ const f=await fixture(t);let calls=0;const snapshot=():Snapshot=>({workspaceRoot:f.root,projects:f.config.projects.map(p=>({...p,exists:true,sessionCount:0})),sessions:[],events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'synthetic',scope:'synthetic'}});
  let handler:ReturnType<typeof createRequestHandler>;const server=createServer((req,res)=>handler(req,res));await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise<void>(resolve=>{server.closeAllConnections();server.close(()=>resolve());}));const address=server.address();assert(address&&typeof address==='object');const base=`http://127.0.0.1:${address.port}`;
  handler=createRequestHandler({port:address.port,distRoot:f.root,snapshot,after:()=>[],clients:new Set(),historyWorkbench:{search:async()=>{calls++;return {} as any;},replay:()=>{calls++;return {} as any;},retention:()=>{calls++;return {} as any;}}});
  for(const endpoint of ['/api/source-search','/api/history/replay','/api/history/retention']){
