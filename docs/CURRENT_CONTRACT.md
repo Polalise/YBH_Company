@@ -1,6 +1,6 @@
 # 현재 제품·접근·공간 계약
 
-2026-11-22 · 코드·설정 재대조 · 기준 main `30ad326` + 시각/시연 #371 변경 · 이슈 #344. U005 최초 정비: `9cf0956` 대조/PR #346. 이후 관찰 진단·직원·배치·즐겨찾기·파일/검토 게이트와 PR #361/#364/#366 검색/논리 재생·공통 작업대를 반영했다. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
+2026-11-22 · 코드·설정 재대조 · 기준 main `d2dc7c2` + 기계 변환 staging #379 변경 · 이슈 #344. U005 최초 정비: `9cf0956` 대조/PR #346. 이후 관찰 진단·직원·배치·즐겨찾기·파일/검토 게이트와 PR #361/#364/#366 검색/논리 재생·공통 작업대, #378 시각/시연·#376 공개 호출/턴·#382 경량/자원/모바일 복귀를 반영했다. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
 
 이 문서는 해당 기준의 지원·설정·제한을 설명한다. 기능 구현, 기본 활성화, 실제 운영 성공은 서로 다른 판단이다. 과거 승인과 당시 실행 결과는 [현재 안내와 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md)에 따라 보존한다. 이 문서 작성은 서버 실행·배포·외부 인증 성공의 증거가 아니다.
 
@@ -102,11 +102,15 @@ DB 저장 건강도는 관찰 local/Hook/Work와 분리된 `storage` 상태다. 
 
 모바일 [MobileScene](../src/mobile/MobileScene.tsx)은 데스크톱과 같은 [Office](../src/Office.tsx) 렌더러·12방 정의를 사용한다. 과거 3방 모바일 시안은 현재 구현 범위가 아니다. 화면 전환 조건은 [useMobileViewport](../src/mobile/use-mobile.ts)의 너비 680px 이하 또는 터치/거친 포인터에서 1024px 이하이며, 방 선택은 관측된 활동을 바꾸지 않는다.
 
+PC/모바일의 [표시 설정](../src/DisplayControls.tsx)은 같은 수신 기록·선택을 사용하는 full/light/widget과 절전 표시를 제공한다. 작은 관제는 앱 내부 영역이며 OS 위젯이 아니다. 장면/에셋 owner 정리·숨김 canvas1×1·상한과 복귀 단일 snapshot/SSE는 [모바일 수명 계약](design/mobile-runtime/README.md)을 따른다. 유한 반복에서 전체 JS heap 증가가 남았으므로 장기 누수0·실기 배터리/FPS를 보장하지 않는다. 설치 manifest·명시 opt-in 정적 캐시는 고정 offline 안내를 제공하며 API/SSE/인증 HTML을 보관하지 않는다. 실기 설치·Wi-Fi/LTE·잠금/재부팅 수용은 미확인이다.
+
 ## 기준 검사의 의미
 
 `node scripts/check-current-contracts.mjs`는 공통 방 원본·정원 코드와 이 표, 프로젝트 등록 목록 및 주요 로컬 링크를 검사한다. HTTP/정책 동작은 기존 HTTP·원격 테스트로 별도 확인해야 한다. 표 일치는 실행·화면·외부 자료·실제 기기·운영 상태 검증을 대신하지 않는다.
 
 U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 형식·검사기·실행별 staging과 floor-v4/root/full-v3/mobile-v1/runtime-v1 등의 제한 legacy 반입을 제공한다. 미해결 native 참조와 권리/과거 실행 unknown을 보존하며 전체 이관·모든 재생성의 자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
+
+검토된7개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
 
 ## 기능 개발과 후속 검증
 

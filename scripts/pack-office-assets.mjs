@@ -4,6 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { AssetPack } from '@assetpack/core';
 import { texturePacker } from '@assetpack/core/texture-packer';
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 
 const catalog = JSON.parse(await fs.readFile('public/office-assets/v1/catalog.json','utf8'));
 const entry = path.resolve('output/office-atlas-input');

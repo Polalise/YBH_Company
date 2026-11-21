@@ -17,9 +17,9 @@
     "design:browsers:install": "playwright install chromium firefox webkit",
     "design:check": "node scripts/check-design-toolchain.mjs",
     "design:open": "node scripts/open-design-tool.mjs",
-    "design:assets:prepare": "node scripts/prepare-office-assets.mjs && node scripts/build-asset-gallery.mjs",
-    "design:assets:pack": "node scripts/pack-office-assets.mjs",
-    "design:assets:verify": "node scripts/verify-office-assets.mjs",
+    "design:assets:prepare": "node scripts/run-asset-stage.mjs --root . --recipe office-v1",
+    "design:assets:pack": "node scripts/run-asset-stage.mjs --root . --recipe pack-office-v1",
+    "design:assets:verify": "node scripts/run-asset-stage.mjs --root . --recipe verify-office-v1",
     "design:lab": "vite --host 127.0.0.1 --port 4318 --strictPort",
     "design:lab:verify": "npx --yes --package @playwright/cli playwright-cli -s=ybh-asset-lab run-code --filename scripts/verify-asset-lab.js"
   },

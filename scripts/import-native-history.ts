@@ -1,0 +1,9 @@
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {importNativeHistory,type NativeImportOptions} from '../server/native-history-import.ts';
+export function nativeImportArguments(args:string[],root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')):NativeImportOptions{
+ const values=new Map<string,string>(),inputs:NativeImportOptions['inputs']=[];for(let i=0;i<args.length;i+=2){const key=args[i],value=args[i+1];if(!value||!['--provider','--project','--registry','--input','--session','--out','--source-cwd'].includes(key))throw Error('invalid');if(key==='--input')inputs.push({file:path.resolve(value),sessionId:''});else if(key==='--session'){if(!inputs.length||inputs.at(-1)!.sessionId)throw Error('invalid');inputs.at(-1)!.sessionId=value;}else{if(values.has(key))throw Error('invalid');values.set(key,value);}}
+ if(!inputs.length||inputs.some(v=>!v.sessionId)||!['codex','claude'].includes(values.get('--provider')??'')||!values.get('--project'))throw Error('invalid');
+ return {root,registryFile:path.resolve(values.get('--registry')??path.join(root,'config/projects.json')),projectId:values.get('--project')!,provider:values.get('--provider') as NativeImportOptions['provider'],inputs,out:path.resolve(values.get('--out')??path.join(root,'output/history-import')),sourceCwd:values.get('--source-cwd')};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{const result=await importNativeHistory(nativeImportArguments(process.argv.slice(2)));console.log(JSON.stringify({schema:result.manifest.schema,runId:path.basename(result.run),status:result.manifest.status,selectedInputs:result.manifest.externalInputs.length,outputs:result.manifest.outputs.length,sourceAssurance:result.manifest.assurance}));if(!result.manifest.outputs.length)process.exitCode=2;}catch{console.error('선택 native JSONL 변환 실패 · 입력/등록 범위/상한을 확인하세요. 경로·원문·원래 argv와 오류 상세는 출력하지 않습니다.');process.exitCode=1;}}

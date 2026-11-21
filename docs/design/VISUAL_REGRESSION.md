@@ -32,10 +32,12 @@
 
 코드 출처 commit/inputDigest는 각 run의 근거이고 환경 동일성 키와는 분리한다. 같은 fixture에서 구현 변경의 화면 차이를 비교할 수 있다. OS/브라우저/폰트 업데이트는 기존 기준 통과로 간주하지 않고 새 환경의 직접 검토와 별도 버전을 요구한다. CI의 Linux/다른 폰트에서 Windows baseline을 자동 승인하지 않는다.
 
+PR #382 통합 source `24e8235`의 새 run `931c9f1d-215e-42c6-b257-083f2e4e05f5`는19개 캡처·coverage·API0/pageerror0을 기록했다. 최초 reader는 새 고정 `office-shell-worker.js` trace 경로를 거절했다. 해당 경로만 허용하고 다른 root/private/traversal JS를 거절하는 회귀5개를 확인한 뒤, 보존된 동일 캡처를 수정 reader로 검증·비교해19개 모두0픽셀 차이/`match`를 얻었다. 기준은 수정하지 않았다. 이 reader 정정은 캡처를 재실행하거나 새 픽셀 검토를 했다는 뜻이 아니다.
+
 ## 수용 기록
 
 2026-11-22 · clean source `898e4a0`(main `4d1bd8d` 통합)의 run `855d91d5-d6bb-4ebd-a7c4-4aa86f8cb0d9`에서19개 PNG/manifest/coverage를 기록했다. 19개 contact sheet를 직접 보고 모바일 서버실/충전실, 연결 끊김,200/800ms 동작, 이미지 실패는 원본 PNG도 직접 열어 배치·가림·읽기와 안내를 확인했다. 모든 미세 픽셀/종×자세×방향 조합을 수용했다고 주장하지 않는다. 동작 두 프레임의 정확 차이14,375/3,322,368픽셀도 직접 열어 캐릭터 영역 변화로 확인했다.
 
 직접 검토 packet의 사례별 해시/범위 설명을 확인해 [Windows/Chromium157 기준 v1](../../tests/visual-baselines/windows-chromium157-v1/baseline.json)을 배타 승인했다. 새 run `d61e8a55-a0c9-4c78-bd07-f7502cb9c35c`의 동일 환경 재캡처는 **19개 모두 changedPixels=0, match**, 기준 수정 없음이었다. [Git에 남긴 수용 요약](../../tests/visual-acceptance/windows-chromium157-v1.json)은 sourceBuild/환경 hash·coverage·비교 숫자·직접 검토 한계를 보존한다. 원본 staging의 input 사본/sidecar와 차이 PNG는 local ignored output에 보존하며 이 요약을 원본 출처 인증으로 해석하지 않는다.
 
-의미/접점/팔/합성/배치 회귀35개와 별도 coverage 회귀, 수정 후 타입/빌드·원격17개, 실제 PC1440/모바일390px 시연12방/공유 JSON/시간 압축/끊김/민감 query 배제는 통과했다. 후자의 API/SSE 요청0·pageerror0·overflow0이다. 이미지 로딩 실패의 alert가2개여서 최초 캡처가 strict 선택에 실패한 run과,40개 정의를 모두4인 배치로 잘못 가정한 coverage 실패 run은 실패로 보존했다. 최종 PR/CI가 머지되기 전 U011/U050은 체크하지 않는다.
+의미/접점/팔/합성/배치 회귀35개와 별도 coverage 회귀, 수정 후 타입/빌드·원격17개, 실제 PC1440/모바일390px 시연12방/공유 JSON/시간 압축/끊김/민감 query 배제는 통과했다. 후자의 API/SSE 요청0·pageerror0·overflow0이다. 이미지 로딩 실패의 alert가2개여서 최초 캡처가 strict 선택에 실패한 run과,40개 정의를 모두4인 배치로 잘못 가정한 coverage 실패 run은 실패로 보존했다. 최종 고정 head `9eac9ee`의 최신 main 합집합 전체1712개·CI를 확인하고 PR #378이 `6a10fc2`에 머지됐다. 최신 소스의 별도 재캡처552aa574도19개 모두0픽셀 차이/기준 불변으로 통과했다. U011/U050의 위 제한 기능을 완료로 갱신하며 물리/권리·전체 조합 수용으로 확대하지 않는다.
