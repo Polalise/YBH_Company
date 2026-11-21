@@ -31,7 +31,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
   const endpoint=mode==='daily'?'/api/history/daily':['search','open-document'].includes(mode)?'/api/source-search':['preview','apply'].includes(mode)?'/api/history/retention':'/api/history/replay';
   try{
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify(input),signal:controller.signal});
-   if(!response.ok)throw Error('이 연결에서 허용 자료의 범위·버전·기능을 확인하지 못했습니다. 로컬 연결과 최신 조건을 확인하세요.');
+   if(!response.ok){if(mode==='daily'&&response.status===409&&scope===latest.current.scope&&currentProject===latest.current.projectId&&expectedVersion===latest.current.version){imagePending.current?.abort();setImageProgress('');c.invalidateHistory?.();setSearch(null);setReplay(null);setAnalysis(null);setPreview(null);setDocument(null);setDaily(null);throw Error('보관 자료 버전이 바뀌어 이전 근거를 비웠습니다. 새 조회를 적용해 주세요.');}throw Error('이 연결에서 허용 자료의 범위·버전·기능을 확인하지 못했습니다. 로컬 연결과 최신 조건을 확인하세요.');}
    if(!response.body)throw Error('응답 자료가 없습니다.');const reader=response.body.getReader(),chunks:Uint8Array[]=[];let size=0;
    try{for(;;){const next=await reader.read();if(next.done)break;size+=next.value.byteLength;if(size>1024*1024)throw Error('작업대 응답의 크기 제한을 넘었습니다.');chunks.push(next.value);}}finally{await reader.cancel().catch(()=>{});}
    const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));

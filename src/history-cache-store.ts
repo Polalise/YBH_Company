@@ -19,7 +19,7 @@ function entry(value:unknown,now:number):Entry|undefined{
  }catch{return;}
 }
 const same=(meta:unknown,binding:Meta)=>object(meta)&&meta.epoch===binding.epoch&&meta.scope===binding.scope&&meta.version===binding.version;
-export class CacheVerificationUnavailable extends Error{constructor(){super('캐시의 현재 자료 버전을 확인하지 못해 이전 사본을 사용하지 않았습니다. 캐시를 끄고 새 조회를 적용할 수 있습니다.');}}
+export class CacheVerificationUnavailable extends Error{constructor(){super('캐시 버전을 확인하지 못해 이번 조회를 보류했습니다. 캐시를 끄고 새 조회를 적용할 수 있습니다.');}}
 /** Explicit opt-in only. Persistent epoch is an IDB write fence, never source/authentication evidence. */
 export class HistoryCacheStore{
  private opening?:Promise<IDBDatabase>;private nonce=0;private disposed=false;private disabled=false;private idle?:ReturnType<typeof setTimeout>;private channel?:BroadcastChannel;
@@ -27,6 +27,7 @@ export class HistoryCacheStore{
   if(typeof BroadcastChannel!=='undefined'){this.channel=new BroadcastChannel(DB);this.channel.onmessage=event=>{if(event.data?.kind==='purged'){this.nonce++;this.notify('다른 탭이 캐시를 비워 이전 캐시 응답을 보류합니다.');}};}
  }
  get active(){return !this.disposed&&!this.disabled;}
+ matches(binding:CacheBinding){return this.active&&binding.nonce===this.nonce;}
  private valid(nonce:number,signal?:AbortSignal){if(this.disposed||nonce!==this.nonce||signal?.aborted)throw abort();}
  private touch(){if(this.idle)clearTimeout(this.idle);this.idle=setTimeout(()=>{void this.purge('유휴 캐시를 비웠습니다.').catch(()=>{});},limits.idleMs);}
  private db(){
@@ -53,9 +54,9 @@ export class HistoryCacheStore{
   if(this.disabled||!hash(version))return {};this.touch();let binding:CacheBinding;let verifying=false;
   try{binding=await this.bind(workspace,version,params,signal);const page=await this.get(binding,signal);if(!page){this.notify('캐시 미스 · 현재 서버에서 조회합니다.');return {binding};}
    const digest=await cacheDigest(JSON.stringify(historyCacheBody(page)));this.valid(binding.nonce,signal);
-   verifying=true;const response=await fetch('/api/history/cache-check',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify({receipt:page.cacheReceipt,digest,expectedVersion:version}),signal:AbortSignal.any([signal,AbortSignal.timeout(5000)])});
-   if([400,403,404,405].includes(response.status)){await response.body?.cancel().catch(()=>{});await this.purge('이 연결은 캐시 검증을 지원하지 않아 네트워크 조회만 사용합니다.');this.disabled=true;return {};}
-   if(!response.ok){await response.body?.cancel().catch(()=>{});await this.purge('캐시 검증 실패 · 이전 사본을 비웠습니다.');throw new CacheVerificationUnavailable();}
+   verifying=true;const response=await fetch('/api/history/cache-check',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify({receipt:page.cacheReceipt,digest,expectedVersion:version}),signal:AbortSignal.any([signal,AbortSignal.timeout(5000)])});
+   if([400,403,404,405].includes(response.status)){await response.body?.cancel().catch(()=>{});await this.purge('이 연결은 캐시 검증을 지원하지 않아 네트워크 조회만 사용합니다.').catch(()=>{this.notify('캐시 비우기를 확인하지 못해 캐시 사용을 보류합니다.');});this.disabled=true;return {};}
+   if(!response.ok){await response.body?.cancel().catch(()=>{});throw new CacheVerificationUnavailable();}
    const reader=response.body?.getReader();if(!reader)throw new CacheVerificationUnavailable();const chunks:Uint8Array[]=[];let size=0;try{for(;;){const next=await reader.read();if(next.done)break;size+=next.value.byteLength;if(size>8192)throw new CacheVerificationUnavailable();chunks.push(next.value);}}finally{await reader.cancel().catch(()=>{});}const bytes=new Uint8Array(size);let offset=0;for(const part of chunks){bytes.set(part,offset);offset+=part.byteLength;}const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));this.valid(binding.nonce,signal);
    if(result?.version!==1||typeof result.valid!=='boolean')throw new CacheVerificationUnavailable();
    if(!result.valid){await this.purge('범위·버전·표시가 달라 캐시를 비우고 새 조회를 적용합니다.');return {binding:await this.bind(workspace,version,params,signal)};}
