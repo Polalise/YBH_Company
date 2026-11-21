@@ -24,7 +24,7 @@ import {randomUUID} from 'node:crypto';
 import {ExecutionManager} from '../server/execution.ts';
 import type {DriverFactory} from '../server/codex-driver.ts';
 const port=Number(process.env.OFFICE_PORT||4334);
-if(!Number.isInteger(port)||port===4310)throw Error('Use an isolated verification port.');
+if(!Number.isInteger(port)||[4310,4311].includes(port))throw Error('Use an isolated verification port.');
 const stamp=()=>new Date().toISOString();
 const store=new Store(':memory:');
 const ids=Object.fromEntries(runtimeSpecies.map(animal=>{for(let i=0;i<1000;i++){const id=`mobile-${animal}-${i}`;if(speciesForSession(id)===animal)return [animal,id];}throw Error('Fixture identity');}));
@@ -75,6 +75,7 @@ const server=http.createServer(async(req,res)=>{
   else if(action==='shell-tamper-static')shellMode='tamper-static';
   else if(action==='shell-normal')shellMode='normal';
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();githubMock.scenario('reset');state.directory=store.directory();}
+  else if(action==='budget-seed'){if(execution.view().runs.some(r=>['starting','running','cancelling','unconfirmed'].includes(r.state))||meetings.view().busy){res.writeHead(409).end();return;}store.db.exec('DELETE FROM office_budget_runs;DELETE FROM office_budget_reservations;DELETE FROM office_runs;DELETE FROM office_meetings;');execution.settings.budget={dailyRuns:1,dailyMeetings:1,dailySeconds:360,runSeconds:120};}
   else if(action==='input-diagnostics-seed'){
    const s=state.sessions.find(s=>s.provider==='claude')!;
    for(const tool of ['Skill','Agent','Task'])for(const e of normalizeClaude({type:'assistant',timestamp:stamp(),message:{content:[{type:'tool_use',id:'diagnostic-'+tool,name:tool,input:{skill:'INPUT_DIAGNOSTIC_PRIVATE_CANARY',prompt:'INPUT_DIAGNOSTIC_PRIVATE_CANARY'}}]}},{session:s,key:'input-diagnostic-'+tool,file:'synthetic-input.jsonl',offset:0,historical:false}))state.events.push({...e,seq:++seq});
