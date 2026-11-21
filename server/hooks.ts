@@ -23,7 +23,7 @@ export class HookInbox{
    for(const name of batch){const file=path.join(this.inbox,name);let packet:Packet|undefined;
     try{const stat=await lstat(file);if(stat.isSymbolicLink()||!stat.isFile()||stat.size>HOOK_PACKET_LIMIT)throw Error();const handle=await open(file,'r');try{const buffer=Buffer.alloc(HOOK_PACKET_LIMIT+1),{bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead>HOOK_PACKET_LIMIT)throw Error();const bytes=buffer.subarray(0,bytesRead);if(!isUtf8(bytes))throw Error();const input=JSON.parse(bytes.toString('utf8'));
       const validated=hookEnvelope({session_id:input.sessionId,hook_event_name:input.event,cwd:input.cwd,transcript_path:input.transcript,tool_name:input.tool,tool_use_id:input.toolId},input.provider);
-      if(!validated||!supportedHookWire(input)||input.id!==name.slice(0,-5)||typeof input.receivedAt!=='string'||!Number.isFinite(Date.parse(input.receivedAt))||Math.abs(this.now()-Date.parse(input.receivedAt))>HOOK_TTL){this.state.inputAdapter=hookAdapterReceipt(this.state.inputAdapter,'unknown');throw Error();}
+      if(!validated||!supportedHookWire(input)||input.id!==name.slice(0,-5)||typeof input.receivedAt!=='string'||!Number.isFinite(Date.parse(input.receivedAt))||Math.abs(this.now()-Date.parse(input.receivedAt))>HOOK_TTL)throw Error();
       this.state.inputAdapter=hookAdapterReceipt(this.state.inputAdapter,input.version);
       // Rebuild a whitelist rather than trusting extra keys in a queue file.
       packet={version:input.version,...(input.version===2?{adapter:validated.adapter}:{}),id:input.id,provider:validated.provider,sessionId:validated.sessionId,event:validated.event,cwd:validated.cwd,transcript:validated.transcript,receivedAt:new Date(input.receivedAt).toISOString(),tool:validated.tool,toolId:validated.toolId};
@@ -31,7 +31,7 @@ export class HookInbox{
     }catch(error){
       // A filesystem error is not evidence of a malformed packet. Keep it for the next poll.
       if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string'){this.state.status='error';this.state.error=HOOK_FAILURE;continue;}
-      this.state.rejected++;
+      this.state.inputAdapter=hookAdapterReceipt(this.state.inputAdapter,'unknown');this.state.rejected++;
       // Rejection does not ACK the file: retain pending on unlink failure and keep the batch moving.
       try{await unlink(file);this.state.pending--;}catch{this.state.status='error';this.state.error=HOOK_FAILURE;}continue;
     }
