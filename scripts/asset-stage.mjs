@@ -31,8 +31,9 @@ export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:51
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const fail=()=>{throw Error('Run this producer through the explicit artifact staging runner; fixed source/public writes are disabled.');};
+const privateAssetSegment=value=>/^(?:\.office|\.private|\.ssh|(?:private|secrets?|credentials?|tokens?)(?:\.json)?|auth\.json|private-work\.json)$/i.test(value)||/\.(?:pem|pfx|p12|key)$/i.test(value);
 export function assetRelativePath(value){
- if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))fail();
+ if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||privateAssetSegment(p)||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))fail();
  return value;
 }
 function checkedDirectory(root,relative){
