@@ -650,3 +650,5 @@ main thread는 nonce가 맞는 소유 stop과 실제 IPC disconnect/heartbeat �
 각 UUID run 아래 frozen bundle SHA, build 후 source 파일 SHA 목록(소스/bundle 일치 인증으로 확대하지 않음), package/lock SHA·Node/esbuild/OS 버전, 실제 monotonic 경과·유한 표본·종료 사유·drain/exit/terminate 구분을 남긴다. 원문/실제 토큰·운영 DB는 입력하지 않는다. 실패한 사전 번들·런타임 시도 기록도 보존하며 자동 청소는 하지 않는다. 환경 의존 실제 검증은 `node --import tsx --test --test-concurrency=1 scripts/verify-observation-soak.ts`로 명시 실행한다. 일반 CI를 위해 자원 사전조건을 낮추거나 자원 미확인을 가용으로 해석하지 않는다.
 
 실제 짧은 10/30 세션·협조 stop·무응답 thread 종료·IPC disconnect·잘못된 nonce 거절과 long 입력 거절을 확인했다. 수초 표본은 `longAcceptance:false`다. #381 통합·소유 단일 leaf의 OS 하드 보호 보존 안전성·controller 상실/native block 등 남은 장기 진입 조건을 충족하기 전에는 8–24시간 완료 체크를 올리지 않는다.
+
+#381/#387 고정 의존 후보를 합친 표면도 따로 검증한다. cache-check/daily 두 POST의 단일 Content-Type·charset 검사까지 공통 게이트를 적용하고, 선언 실행 표면의 metadata-only 정제·session 갱신·JSON/SSE 공개 경계를 보존한다. 두 후보가 main에 확정되기 전의 검증을 main 통합 완료로 표시하지 않는다. 실제 소유 브라우저에서 11개 수동 POST의 MIME 3종·의도 누락 44개는 403/callback0, 정상 UTF-8 JSON 11개만 callback11을 확인했고 다른 소유 origin의 11개 요청도 callback 증가가 없었다. 합성 fixture·브라우저·포트는 검증 뒤 닫았다. 전체 수용은 최종 통합 head의 검증으로 구분한다.
