@@ -75,3 +75,16 @@ test('local workbench HTTP rejects methods, missing manual intent, cross origin 
   assert.equal(calls,0);assert.equal((await fetch(base+endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual',Origin:base},body:'{}'})).status,200);calls=0;
  }
 });
+
+
+test('content section search combines root title, reviewed tags and source path with later section body',async t=>{
+ const f=await fixture(t);
+ for(const query of ['허용 안내 본문','현재 기준 본문','CURRENT_CONTRACT.md 본문']){const report=await f.workbench.search({...f.input(),action:'search',query});assert('hits'in report);assert(report.hits.some(h=>h.kind==='document'&&h.section==='짧은 한글'),query);}
+ const missing=await f.workbench.search({...f.input(),action:'search',query:'연구 본문'});assert('hits'in missing);assert(!missing.hits.some(h=>h.kind==='document'));
+});
+
+test('retention excludes more than10001 protected records before its candidate limit and reaches later unprotected records',async t=>{
+ const f=await fixture(t);f.store.db.exec('CREATE TABLE office_runs(id TEXT PRIMARY KEY,data TEXT)');f.store.db.prepare('INSERT INTO office_runs(id,data) VALUES(?,?)').run('owned-run',JSON.stringify({threadId:'protected'}));
+ const insert=f.store.db.prepare('INSERT INTO events(event_key,session_id,data) VALUES(?,?,?)');f.store.db.exec('BEGIN');try{for(let i=0;i<10002;i++){const e={key:'protected-'+i,sessionId:'protected',projectId:'office',kind:'turn.returned',occurredAt:stamp(-40*DAY-i)};insert.run(e.key,e.sessionId,JSON.stringify(e));}f.store.db.exec('COMMIT');}catch(error){if(f.store.db.isTransaction)f.store.db.exec('ROLLBACK');throw error;}
+ f.append('late-unprotected','turn.returned',-40*DAY);const preview=f.workbench.retention({...f.input(),action:'preview',before:stamp(-31*DAY)});assert('token'in preview);assert.equal(preview.count,1);assert.equal(preview.more,false);const result=f.workbench.retention({...f.input(),action:'apply',before:preview.before,token:preview.token,confirm:true});assert('deleted'in result);assert.equal(result.deleted,1);assert.equal(f.store.db.prepare("SELECT count(*) AS n FROM events WHERE session_id='protected'").get()?.n,10002);assert.equal(f.store.db.prepare("SELECT count(*) AS n FROM events WHERE session_id='late-unprotected'").get()?.n,0);
+});

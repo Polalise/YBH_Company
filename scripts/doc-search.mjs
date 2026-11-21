@@ -64,7 +64,7 @@ export async function searchDocumentContent({root,projectId,query,limit=10,docum
   const flush=()=>{if(body.length)sections.push({heading,line:start,text:body.join('\n')});body=[];};
   for(let i=1;i<lines.length;i++){const line=lines[i];if(/^\s*(```|~~~)/.test(line)){fenced=!fenced;continue;}if(fenced)continue;const match=line.match(/^#{1,6}\s+(.+)/);if(match){flush();heading=match[1].slice(0,180);start=i+1;}else body.push(line);}flush();
   const current=await readStable(root,source.path,{io});if(current.sha256!==read.sha256)fail('changed');versions.push([source.id,read.sha256]);
-  for(const section of sections){const text=fold(section.heading+'\n'+section.text);if(!terms.every(term=>text.includes(term)))continue;total++;
+  for(const section of sections){const text=fold([source.title,...source.tags,source.path,section.heading,section.text].join('\n'));if(!terms.every(term=>text.includes(term)))continue;total++;
     if(hits.length<limit){const first=section.text.split('\n').find(line=>terms.some(term=>fold(line).includes(term)))||section.text;hits.push({kind:'document',id:source.id,projectId,path:source.path,title:source.title,tags:[...source.tags],section:section.heading,line:section.line,excerpt:first.replace(/\s+/g,' ').slice(0,500),sha256:read.sha256});}
   }
  }catch(error){excluded.push({id:source.id,code:code(error)});}}

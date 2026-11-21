@@ -8,7 +8,11 @@ export function parsePullRequest(value:unknown):PullRequestRef{
 }
 export type CheckState='none'|'pending'|'failed'|'passed'|'not-run'|'unknown';
 export const checkLabels:Record<CheckState,string>={none:'검사 없음',pending:'검사 대기·진행',failed:'검사 실패',passed:'수집한 검사 통과','not-run':'생략·중립 포함',unknown:'검사 미확인'};
-export interface GitHubCheck{name:string;status:string;conclusion?:string;url?:string;state:CheckState}
+export interface GitHubAnnotation{path:string;startLine:number;endLine:number;level:'NOTICE'|'WARNING'|'FAILURE';sourceUrl:string}
+export interface GitHubCheck{name:string;status:string;conclusion?:string;url?:string;state:CheckState;annotations?:GitHubAnnotation[];annotationsLimited?:boolean}
+export function validCheckAnnotations(value:unknown):value is GitHubAnnotation[]{
+ return Array.isArray(value)&&value.length<=20&&value.every(a=>a&&typeof a==='object'&&typeof a.path==='string'&&a.path.length>0&&a.path.length<=1000&&!/[\p{Cc}\p{Cf}\\]/u.test(a.path)&&!a.path.startsWith('/')&&a.path.split('/').every((s:string)=>s&&s!=='.'&&s!=='..')&&Number.isSafeInteger(a.startLine)&&a.startLine>0&&Number.isSafeInteger(a.endLine)&&a.endLine>=a.startLine&&a.endLine<=10000000&&['NOTICE','WARNING','FAILURE'].includes(a.level)&&typeof a.sourceUrl==='string'&&/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+\/blob\/(?:[a-f0-9]{40}|[a-f0-9]{64})\//.test(a.sourceUrl)&&!/[\p{Cc}\p{Cf}]/u.test(a.sourceUrl)&&!new URL(a.sourceUrl).search);
+}
 export interface CheckTarget{kind:'head'|'merge';sha:string;verified:boolean;limited:boolean;entries:GitHubCheck[]}
 export interface PullRequestEvidence{
   url:string;number:number;repository:string;headSha:string;baseSha:string;baseBranch:string;headBranch:string;

@@ -5,6 +5,7 @@ import {TaskQuickFind} from './TaskQuickFind.tsx';
 import type {QuickTaskContext} from './task-quick-find.ts';
 import {taskDraftScope,taskDraftWorkspace} from './task-draft-scope.ts';
 import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
+import {TaskEvidencePanel} from './TaskEvidencePanel.tsx';
 import {MeetingPanel} from './MeetingPanel.tsx';
 import {ExecutionPanel} from './ExecutionPanel.tsx';
 import { useRef,useState } from 'react';
@@ -80,6 +81,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
       <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?'현재 목록에 없음 · 참석 미확인':'미배정 · 캐릭터 생성 없음'}</p>
       {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
       <TaskDependencyPreview board={board} taskId={task.id}/>
+      <TaskEvidencePanel key={`${workspaceKey}:${task.id}`} task={task} board={board} sessions={sessions}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
       {task.pullRequestUrl&&<PullRequestStatus key={`${task.id}:${task.pullRequestUrl}`} taskId={task.id} url={task.pullRequestUrl} artifactVersion={task.artifact?.version}/>}
