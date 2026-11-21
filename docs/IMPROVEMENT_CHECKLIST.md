@@ -70,6 +70,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: 25개 어댑터 지원 행과 PC/모바일 관측 근거, 과거 복원·새 수신·목록 메타데이터 구분이 구현돼 있다. [shared/observation-support.ts](../shared/observation-support.ts) · [src/ObservationEvidence.tsx](../src/ObservationEvidence.tsx) · [tests/observation-support.test.ts](../tests/observation-support.test.ts)
   - 잔여 작업: CLI/앱 설치 버전별 지원 검증 시각·버전 근거를 채워야 한다. 현재 verifiedAt/runtimeVersion은 미제공이며 구현 지원을 실환경 연결 성공으로 해석하지 않는다.
+  - 추가 근거 (2026-11-22): PR #383 고정 head `6606108` CI1755개/원격17개 성공 뒤 main `5c9fd09`로 머지했다. 명시 제공자/최대3파일의 앞256KiB·뒤64KiB 메타데이터 검사, 값 없는 실패 사유·기록 생성기 버전 관측과 strict 로컬 파일/ctime 경계를 보강했다. 자동 home 탐색·설치/원본 귀속/runtime 결합 인증은 하지 않으며 전체 U001은 부분 유지다.
 
   - 적용 내용: CLI·앱·Work·Hook·로그별 지원 신호, 마지막 확인, 명시/추정/메타데이터를 표시
   - 우선 이유: 미관측을 완료·대기로 오판하는 위험부터 줄임
@@ -106,6 +107,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: local/Hook/Work/storage 분리, 시도·완료·성공·수신 시각, 오류·미확인 사유, JSON 보고서와 명시 입력 doctor가 있다. [shared/observer-health.mjs](../shared/observer-health.mjs) · [src/ObserverHealthPanel.tsx](../src/ObserverHealthPanel.tsx) · [scripts/observer-doctor.mjs](../scripts/observer-doctor.mjs) · [tests/observer-health.test.ts](../tests/observer-health.test.ts) · [tests/observer-health-ownership.test.ts](../tests/observer-health-ownership.test.ts)
   - 잔여 작업: 실환경 doctor, 최근 오류의 세부 이력, stale 시간 정책, 시계차·지연/단계별 성능 측정을 보완한다. snapshot 정리를 실환경 독립 진단 완료로 세지 않는다.
+  - 추가 근거 (2026-11-22): PR #383 `5c9fd09`는 doctor의 고정 reasonCode·2MiB/5초/strict UTF8·loopback redirect 거절을 보강했다. 소유 합성 HTTP/PC/390px·원격17개·전체1738개 로컬/CI1755개는 각각의 입력 tree에 대한 근거다. 4310 실환경 doctor1회는 연결할 listener가 없어 실패했으며 재시도/운영 서버 시작을 하지 않았다. 합성 자료의 선언된12ms를 실제 시계차/지연 계측으로 세지 않는다.
 
   - 적용 내용: 최근 수신·지연·시계차·parse/unsupported·Hook queue·PID/연결 상태·복구 범위 진단
   - 우선 이유: 화면 정지와 수집 장애를 구분할 수 있어야 함
@@ -273,6 +275,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: Ctrl/Cmd+K 팔레트와 고정 5개 초점 동작 검색·프로젝트/세션/작업 빠른 찾기가 있다. [src/CommandPalette.tsx](../src/CommandPalette.tsx) · [src/navigation-action-search.ts](../src/navigation-action-search.ts) · [src/NavigationHelp.tsx](../src/NavigationHelp.tsx) · [tests/command-palette.test.ts](../tests/command-palette.test.ts)
   - 잔여 작업: 팔레트의 주요 관제 동작 범위·키보드/터치 전체 흐름과 실제 IME/NVDA 접근성을 수용한다. 팔레트를 미구현으로 다시 만들지 않는다.
+  - 실환경 수용 시도 (2026-11-22, #384): 한국어 입력 구성과 서명/해시 검증한 portable NVDA를 소유 임시 경로에 준비했다. 최종 전용 브라우저의 parent/profile/CDP/실행 이미지 검사는 통과했으나 실제 전경 창의 소유 확인을 통과하지 못해 입력 전에 중단했다. 실제 키/IME 조합/NVDA 실행은0이며 모든 소유 브라우저/서버를 종료했다. 추가 launch·강제 focus를 중지하고 브라우저 합성 검사로 대체하지 않았다.
 
   - 적용 내용: 프로젝트/세션 검색·단축키 도움·초점·레이블·reduced motion·화면 정보 접근
   - 우선 이유: 큰 장면을 계속 탐색하는 수고를 줄임
@@ -306,9 +309,9 @@
 
 - [x] **U020 — 도구 호출·결과·턴·부분 자료 정합성**
   - 현재 범위: 기반 있음·보강 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+  - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 턴 ID 경계·호출/결과 보관 대응 CLI와 공급자 복구·시각/ID 손상 회귀가 있다. [server/normalize.ts](../server/normalize.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [src/progress-state.ts](../src/progress-state.ts) · [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/recorded-tool-pairs.test.ts](../tests/recorded-tool-pairs.test.ts)
-  - 완료 판정 (2026-11-22): PR #376, 고정 head `b63daf0`의 CI 성공과 전체1714개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `3b5925a`로 머지했다. 위 부분 판정은 최초 대조 이력이다. 공개 응답·턴·호출/결과의 누락/역순/중복·잘림과 프로세스/연결 차이를 공통 표시하고, 같은 ID의 다른 프로젝트 자료와 meta/복사·모순 역할을 제외한다. 대입/분해/별칭 명령의 도구 오분류도 교정했다. 보관 대응은 실제 현재 실행 완전성이나 비공개 추론의 인증이 아니다.
+  - 완료 판정 (2026-11-22): PR #376, 고정 head `b63daf0`의 CI 성공과 전체1714개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `3b5925a`로 머지했다. 최초 대조의 잔여 작업을 보강했다. 공개 응답·턴·호출/결과의 누락/역순/중복·잘림과 프로세스/연결 차이를 공통 표시하고, 같은 ID의 다른 프로젝트 자료와 meta/복사·모순 역할을 제외한다. 대입/분해/별칭 명령의 도구 오분류도 교정했다. 보관 대응은 실제 현재 실행 완전성이나 비공개 추론의 인증이 아니다.
 
   - 적용 내용: 늦은 결과 결합·공개 응답/진행 묶기·호출 ID·불완전/잘림 배지·출처 보존
   - 우선 이유: 재생·분석 전에 사건 연결 정확성이 필요
@@ -346,6 +349,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: SQLite 조회 인덱스·제한 페이지·표시 창/메타데이터 검색·조회 취소·workspace 변경 시 메모리 분리가 있다. [server/history.ts](../server/history.ts) · [src/use-history-handoff.ts](../src/use-history-handoff.ts) · [src/history-workspace-scope.ts](../src/history-workspace-scope.ts) · [tests/history-workspace-scope.test.ts](../tests/history-workspace-scope.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts)
   - 잔여 작업: 보관/삭제/수정의 검색·캐시 전파, 장기/대량 성능·영구 캐시 정책을 수용한다. 표시 창은 서버 lazy load/영구 저장 전체 구현이 아니다.
+  - 추가 구현 (2026-11-22): PR #380 고정 head `a2045c0` CI1761개/원격17개 성공과 경계 검토 후 main `2967728`로 머지했다. 명시 native JSONL의 정제 메타데이터 조각 변환과 여러 읽기 전용 사본 표시, public Git tracked 코드 closure·입력 hash/ctime·UNC/ADS/alias·개인 경로와 Git 환경 주입 거절을 추가했다. 원문/명령/비공개 추론을 보관하거나 App/서버 이력에 주입하지 않는다. #381 영구 캐시/일별 집계·무효화 수용은 진행 중이므로 전체 U023은 부분 유지다.
 
   - 적용 내용: 대량 import·색인/페이지·긴 대화 접기·IndexedDB 선택 캐시·배치·유휴 퇴거·일별 집계
   - 우선 이유: 장기 사용과 검색/재생의 비용을 제한
@@ -446,9 +450,9 @@
 
 - [x] **U031 — 가벼운 보기·위젯·미니맵**
   - 현재 범위: 모바일 기반 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+  - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 모바일 경량 목록/상세와 공통 Office 장면·선택 연결이 있다. [src/mobile/MobileOffice.tsx](../src/mobile/MobileOffice.tsx) · [src/mobile/MobileScene.tsx](../src/mobile/MobileScene.tsx) · [tests/mobile-state.test.ts](../tests/mobile-state.test.ts)
-  - 완료 판정 (2026-11-22): PR #382, 고정 head `fe2cdf7` CI 성공·전체1742개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `d2dc7c2`로 머지했다. 위 부분 판정은 최초 대조 이력이다. full/light/widget의 같은 수신 자료·선택·방 미니맵과 상세 접근, 102개 참조에서20개/5개 표시·선택19 보존, 화면 왕복 초안·단일 SSE를 검증했다. 실제 위치/업무 성공으로 해석하지 않는다.
+  - 완료 판정 (2026-11-22): PR #382, 고정 head `fe2cdf7` CI 성공·전체1742개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `d2dc7c2`로 머지했다. 최초 대조의 잔여 작업을 보강했다. full/light/widget의 같은 수신 자료·선택·방 미니맵과 상세 접근, 102개 참조에서20개/5개 표시·선택19 보존, 화면 왕복 초안·단일 SSE를 검증했다. 실제 위치/업무 성공으로 해석하지 않는다.
 
   - 적용 내용: 상시 작은 관제와 큰 사무실 지도·저성능/휴대폰용 간결 보기
   - 우선 이유: 많은 방/세션에서 정보 밀도와 렌더 비용 개선
@@ -458,9 +462,9 @@
 
 - [x] **U032 — 렌더 상태 분리·통합 루프·절전·자원 정리**
   - 현재 범위: 기반 있음·계측 보강 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+  - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 숨김/화면 밖 draw 중지·RAF/observer 정리·필요 에셋 유지·dataset 변경 시 쓰기와 모바일 WebP/가시성 로딩이 있다. [src/Office.tsx](../src/Office.tsx) · [src/office/use-full-assets.ts](../src/office/use-full-assets.ts) · [src/mobile/picture.tsx](../src/mobile/picture.tsx) · [src/office/dataset-cache.ts](../src/office/dataset-cache.ts) · [tests/dataset-cache.test.ts](../tests/dataset-cache.test.ts)
-  - 완료 판정 (2026-11-22): PR #382의 `fe2cdf7` CI·전체1742개·타입/빌드와 실제 브라우저 수명/자원 검증 후 `d2dc7c2`로 머지했다. 위 부분 판정은 최초 대조 이력이다. 요청 abort·이미지512/JSON64·실패/대기512 상한, 새 수명 owner, 숨김/해제1×1 canvas 및 숨김 resize/복귀를 확인했다. 동일 합성102참조/24화면 actor에서 full34.6 draw시작/초, 실제 화면 밖·주입 hidden·절전·widget은0 draw였다. 60→100회 뒤 DOM/listener와 loader/batch 개수는 안정적이나 whole JS heap10.42→10.62MB 증가가 남았다. 코드/브라우저 자원 증가와 전체 누수를 완전히 분리하거나 plateau·장기/실기 배터리·FPS를 인증하지 않는다. 장시간 U009 검증은 별도다.
+  - 완료 판정 (2026-11-22): PR #382의 `fe2cdf7` CI·전체1742개·타입/빌드와 실제 브라우저 수명/자원 검증 후 `d2dc7c2`로 머지했다. 최초 대조의 잔여 작업을 보강했다. 요청 abort·이미지512/JSON64·실패/대기512 상한, 새 수명 owner, 숨김/해제1×1 canvas 및 숨김 resize/복귀를 확인했다. 동일 합성102참조/24화면 actor에서 full34.6 draw시작/초, 실제 화면 밖·주입 hidden·절전·widget은0 draw였다. 60→100회 뒤 DOM/listener와 loader/batch 개수는 안정적이나 whole JS heap10.42→10.62MB 증가가 남았다. 코드/브라우저 자원 증가와 전체 누수를 완전히 분리하거나 plateau·장기/실기 배터리·FPS를 인증하지 않는다. 장시간 U009 검증은 별도다.
 
   - 적용 내용: 정적/동적 레이어·텍스처/아틀라스·tick/위치 보간·장면 수명·애니메이션 데이터·비활성 pause
   - 우선 이유: 엔진 교체 전에 장시간 성능을 보존

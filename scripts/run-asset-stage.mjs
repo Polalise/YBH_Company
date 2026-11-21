@@ -18,7 +18,8 @@ function exclusive(root,relative,bytes){assetRelativePath(relative);directory(ro
 const json=(root,file)=>JSON.parse(stableVisualFile(root,file,2*1024*1024).toString('utf8'));
 export function assetInputPlan(root,recipe){
  if(!Object.hasOwn(ASSET_STAGE_RECIPES,recipe))fail();let roots=[];
- if(recipe==='runtime-catalog')roots=['public/office-assets/full-v3/catalog.json','public/office-assets/full-v3/catalog.runtime.json'];
+ if(ASSET_STAGE_RECIPES[recipe].inputs)roots=ASSET_STAGE_RECIPES[recipe].inputs;
+ else if(recipe==='runtime-catalog')roots=['public/office-assets/full-v3/catalog.json','public/office-assets/full-v3/catalog.runtime.json'];
  else if(recipe==='full-catalog')roots=['assets/design-source','public/office-assets/full-v3','public/office-assets/production-v2/catalog.json','public/office-assets/v1/catalog.json'];
  else if(recipe==='mobile-webp')roots=['public/office-assets/mobile-v1'];
  else if(recipe==='pack-office-v1'||recipe==='asset-gallery'){roots=['public/office-assets/v1','docs/design/ASSET_GALLERY.html'];const catalog=json(root,'public/office-assets/v1/catalog.json');if(!Array.isArray(catalog.assets)||catalog.assets.length>4096)fail();for(const item of catalog.assets){if(typeof item.source!=='string'||!item.source.startsWith('assets/design-source/'))fail();roots.push(assetRelativePath(item.source));}}
@@ -37,7 +38,7 @@ function outputFiles(work,roots){const files=[],seen=new Set();let total=0;
  };for(const relative of roots)visit(relative);return files;
 }
 function toolchain(root,recipe){const packages=[];
- for(const name of recipe==='office-v1'||recipe==='pack-office-v1'?['sharp','@assetpack/core']:['mobile-webp','verify-office-v1'].includes(recipe)?['sharp']:[]){const relative='node_modules/'+name+'/package.json',bytes=stableVisualFile(root,relative,1024*1024),value=JSON.parse(bytes.toString()),entry=assetRelativePath(path.relative(root,fileURLToPath(import.meta.resolve(name))).split(path.sep).join('/'));if(typeof value.version!=='string'||value.version.length>100)fail();packages.push({name,version:value.version,declaredLicense:typeof value.license==='string'?value.license:'unknown',packageSha256:hash(bytes),entry,entrySha256:hash(stableVisualFile(root,entry))});}
+ for(const name of ASSET_STAGE_RECIPES[recipe].packages||(recipe==='office-v1'||recipe==='pack-office-v1'?['sharp','@assetpack/core']:['mobile-webp','verify-office-v1'].includes(recipe)?['sharp']:[])){const relative='node_modules/'+name+'/package.json',bytes=stableVisualFile(root,relative,1024*1024),value=JSON.parse(bytes.toString()),entry=assetRelativePath(path.relative(root,fileURLToPath(import.meta.resolve(name))).split(path.sep).join('/'));if(typeof value.version!=='string'||value.version.length>100)fail();packages.push({name,version:value.version,declaredLicense:typeof value.license==='string'?value.license:'unknown',packageSha256:hash(bytes),entry,entrySha256:hash(stableVisualFile(root,entry))});}
  if(recipe==='office-v1'||recipe==='pack-office-v1'){const require=createRequire(path.join(root,'node_modules/@assetpack/core/package.json')),resolved=require.resolve('sharp/package.json'),relative=path.relative(root,resolved).split(path.sep).join('/'),bytes=stableVisualFile(root,assetRelativePath(relative),1024*1024),value=JSON.parse(bytes.toString());if(typeof value.version!=='string'||value.version.length>100)fail();packages.push({name:'@assetpack/core dependency sharp',version:value.version,declaredLicense:typeof value.license==='string'?value.license:'unknown',packageSha256:hash(bytes)});}
  return {node:process.version,platform:process.platform,arch:process.arch,osRelease:os.release(),packages,meaning:'Installed package metadata, not licence approval or historical generation authentication.'};
 }
@@ -47,7 +48,7 @@ export async function runAssetStage({root,recipe,signal,execute=executeFile}){
  const definition=ASSET_STAGE_RECIPES[recipe],plan=assetInputPlan(root,recipe),environment=toolchain(root,recipe),runId=randomUUID(),relative='output/artifact-staging/run-'+runId,run=directory(root,'output/artifact-staging');mkdirSync(path.join(run,'run-'+runId));directory(root,relative+'/inputs');const work=directory(root,relative+'/work');directory(root,relative+'/outputs');const startedAt=new Date().toISOString(),inputEntries=[];
  const reported={schema:'ybh-asset-stage-request/v1',runId,recipe,sourceCommit:source.sourceCommit,selectedSourceInputDigest:source.inputDigest,operation:'mechanical-transform-of-existing-inputs',originalGeneration:'not-verified',rights:'unknown',environment,inputs:plan.inputs};
  exclusive(root,relative+'/request.json',Buffer.from(JSON.stringify(reported,null,2)+'\n'));
- const commands=recipe==='full-catalog'?[definition.scripts[0]]:definition.scripts,steps=[];let reason=null,outputs=[],removed=[],sourceCheck='not-completed';
+ const commands=definition.commands||(recipe==='full-catalog'?[definition.scripts[0]]:definition.scripts),steps=[];let reason=null,outputs=[],removed=[],sourceCheck='not-completed';
  try{
   for(const item of plan.inputs){const bytes=stableVisualFile(root,item.path,ASSET_STAGE_LIMITS.fileBytes);if(hash(bytes)!==item.sha256)throw Error('input-changed');const archived=relative+'/inputs/'+item.path;exclusive(root,archived,bytes);inputEntries.push({path:archived,role:'input',sha256:item.sha256});exclusive(root,relative+'/work/'+item.path,bytes);}
   for(const output of definition.outputs)directory(work,/\.(?:json|html)$/.test(output)?path.posix.dirname(output):output);

@@ -30,13 +30,14 @@ define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 �
 define('provenance/full-v3-import-audit.json', '검증 이력', 'full-v3 39레코드의 명시적 경로·선언 해시·누락 감사', '176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님');
 define('provenance/mobile-v1-legacy.json', '검증 이력', '기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입', '과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증');
 define('provenance/unresolved-reference-audit.json', '검증 이력', '미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시', '88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지');
+define('provenance/mechanical-transform-acceptance.json', '검증 이력', '검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약', '원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님');
 define('provenance/mobile-v1-import-audit.json', '검증 이력', '기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계', 'proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님');
 define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입', 'sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님');
 define('provenance/floor-v4-reviews-legacy.json', '검증 이력', '기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록', '과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님');
 define('provenance/floor-v4-reviews-import-audit.json', '검증 이력', '리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계', '89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
 define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접/제한 탐색과 받은 관계 최대5000개 전체 트리/cluster·색·검색', '목록 밖 부모·중복/순환·공급자/프로젝트 경계 유지. 실제 팀·위임·수명·가용성 인증/전체 원본 조회 아님');
-define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
+define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 건강도·명시 snapshot doctor와 U001 선택파일 메타데이터 진단', '설치/실행 결합·등록·생존·완료 인증 아님. 실환경 시계/지연 수용 후속');
 define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도·U015 문맥 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
@@ -78,7 +79,7 @@ define('참조저장소_자료_출처목록.md', '연구·관리 안내', '외�
 
 const features = {
   ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR 검사/주석·파일 hash/HEAD blob·수동 검토와 diff 연결',
-  HISTORY_HANDOFF: '과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply', HOOK_OBSERVER: '선택적 Hooks 관찰·등록/복구·v1/v2 어댑터·값 없는 입력 진단',
+  HISTORY_HANDOFF: '과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply·선택 native 정제 사본', HOOK_OBSERVER: '선택적 Hooks 관찰·등록/복구·v1/v2 어댑터·값 없는 입력 진단',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
   USAGE_EVIDENCE: '로컬 사용량/한도·별도 기간 원장·사용자 버전 요율의 비용 시나리오', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',

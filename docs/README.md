@@ -6,7 +6,7 @@ runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출�
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
 
-U008 기계적 변환의 현재 등록7개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](ARTIFACT_PROVENANCE.md)의 기계적 변환 절을 따른다. 새 UUID의 입력/출력 snapshot·도구 버전을 남기며 공개 자동 채택·전체 이관/권리 완료와 구분한다.
+U008 기계적 변환의 현재 등록14개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](ARTIFACT_PROVENANCE.md)의 기계적 변환 절을 따른다. 새 UUID의 입력/출력 snapshot·도구 버전을 남기며 공개 자동 채택·전체 이관/권리 완료와 구분한다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
@@ -17,6 +17,7 @@ U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](design/OBSERVER_HEALTH.md)를 따른다.
+명시 제공자/최대3파일의 제한 버전 관측은 같은 문서의 #377 절을 따른다. 자동 home 탐색·설치/실행 귀속 인증은 하지 않는다. U023의 native JSONL 정제 변환·여러 읽기 전용 사본은 [이력 계약](design/HISTORY_HANDOFF.md)의 #375 절을 따르며 원문 보관·서버 이력 주입·전체 캐시 수용과 구분한다.
 비복원 수신 시각의 고정 판단 코드와 미확인 사유도 같은 계약의 보관 범위 절을 따른다. 원문 오류·시계차 측정·실제 활동 판정과 구분한다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다.

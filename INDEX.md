@@ -6,7 +6,7 @@ runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출�
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
 
-U008 검토된 기계 변환7개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](docs/ARTIFACT_PROVENANCE.md)의 기계적 변환 절 → scripts/run-asset-stage.mjs·asset-stage.mjs → tests/asset-stage-runner.test.ts 순서다. 새 UUID 격리 실행이며 공개 자동 채택·전체 경로/권리 인증은 아니다.
+U008 검토된 기계 변환14개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](docs/ARTIFACT_PROVENANCE.md)의 기계적 변환 절 → scripts/run-asset-stage.mjs·asset-stage.mjs → tests/asset-stage-runner.test.ts 순서다. 새 UUID 격리 실행이며 공개 자동 채택·전체 경로/권리 인증은 아니다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](docs/U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
@@ -15,6 +15,7 @@ U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
+U001의 명시 최대3파일 생성기 버전 관측은 같은 문서의 #377 절 → scripts/inspect-runtime.mjs·server/native-local-file.ts → tests/local-observation-diagnostics.test.ts 순서다. 자동 탐색·설치/실행 귀속 인증과 구분한다. U023 native 선택 JSONL의 정제 변환/여러 사본은 [이력 계약](docs/design/HISTORY_HANDOFF.md)의 #375 절 → server/native-history-import.ts·native-import-code.ts → src/HistoryImportPanel.tsx 순서다. 원문 보관·서버 이력 주입·전체 영구 캐시 수용은 아니다.
 U004 비복원 수신 시각의 미확인 사유는 같은 계약의 보관 범위 절 → shared/observer-health.mjs·src/ObserverHealthPanel.tsx → tests/observer-receipt-status.test.ts·observer-receipt-status-view.test.ts를 따른다. 시계차·지연 측정이나 전체 U004 완료는 아니다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
