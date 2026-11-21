@@ -6,6 +6,8 @@ runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출�
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
 
+U047 명시 설치 도구의 버전·파일/라이선스·native/CLI 분리와 미확인 실행 귀속은 [도구 증빙 receipt](provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md)를 따른다. 현재 설치 읽기와 실제 실행/권리 승인은 별개다.
+
 U008 기계적 변환의 현재 등록25개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](ARTIFACT_PROVENANCE.md)의 기계적 변환 절을 따른다. 새 UUID의 입력/출력 snapshot·도구 버전을 남기며 공개 자동 채택·전체 이관/권리 완료와 구분한다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.

@@ -6,6 +6,8 @@ runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출�
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
 
+U047 채택 도구의 명시 설치 bytes·버전/lock·license/notice·native/driver 분리와 실행 미귀속은 [설치 도구 증빙](docs/provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md) → scripts/adoption-toolchain-receipt.mjs → tests/adoption-toolchain-receipt.test.ts 순서다. 설치 확인·실제 실행·권리 승인과 과거 실행 귀속을 구분한다.
+
 U008 검토된 기계 변환25개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](docs/ARTIFACT_PROVENANCE.md)의 기계적 변환 절 → scripts/run-asset-stage.mjs·asset-stage.mjs → tests/asset-stage-runner.test.ts 순서다. 새 UUID 격리 실행이며 공개 자동 채택·전체 경로/권리 인증은 아니다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](docs/U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.

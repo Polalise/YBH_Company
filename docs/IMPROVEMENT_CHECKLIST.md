@@ -648,6 +648,7 @@
   - 현재 범위: 절차 보강 · 상대 규모 M
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: 파일 해시·원본/프롬프트·일부 도구 설치/실행 이력과 고정 의존 버전이 있다. [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [docs/design/TOOLCHAIN.md](design/TOOLCHAIN.md) · [package.json](../package.json)
+  - 추가 근거 (2026-11-22): PR #396 `9da9327`은 명시 설치 receipt를 추가했다. 로컬 branch901의1802개/원격17개와 PR merge checkout CI1831개/원격18개를 구분한다. 실제 선택58파일/약132MB·같은FD SHA·Node/Sharp/native/libvips/AssetPack/CLI/driver·license/notice/lock 선언을 읽었으며 도구/브라우저/패키지 실행0이다. 현재 설치가 과거 실행·원88이미지 권리·선택하지 않은 browser binary를 소급 인증하지 않으므로 전체 U047은 부분 유지한다.
   - 잔여 작업: 실제 채택 파일/모델별 권리·플랫폼·설치/해제·실행 근거를 보완하고 unknown을 해소한다. 과거 도구 실패/README 검토를 현재 실행 판정으로 재사용하지 않는다.
 
   - 적용 내용: 공개 자료/포크 고유 기능·라이선스·설치/해제·하드웨어·원본 에셋 권리 재검증
