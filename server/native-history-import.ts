@@ -1,10 +1,11 @@
-import {open,lstat,realpath,mkdir,readFile,writeFile,unlink} from 'node:fs/promises';
+import {realpath,mkdir,readFile,writeFile,unlink} from 'node:fs/promises';
 import {isUtf8} from 'node:buffer';
 import {createHash,randomUUID} from 'node:crypto';
 import {setImmediate as yieldToIO} from 'node:timers/promises';
 import path from 'node:path';
 import {normalize,reduce} from './normalize.ts';
 import {nativeImportCode} from './native-import-code.ts';
+import {assertNativeLocalSyntax,nativeLocalDirectory,openNativeLocalFile,readNativeLocalFile} from './native-local-file.ts';
 import {normalizeClaude} from './claude.ts';
 import {replayProjectionEvent,replayProjectionFrame,type ReplayScope} from './recorded-replay.ts';
 import {redactPublicText} from './progress.ts';
@@ -25,15 +26,17 @@ export interface NativeImportOptions {root:string;registryFile:string;projectId:
 export async function importNativeHistory(options:NativeImportOptions){try{return await convert(options);}catch{return fixedError();}}
 async function convert(options:NativeImportOptions){
  if(!['codex','claude'].includes(options.provider)||!options.inputs.length||options.inputs.length>NATIVE_IMPORT_LIMITS.files||options.inputs.some(i=>!id(i.sessionId)))return fixedError();
- const registryStat=await lstat(options.registryFile);if(!registryStat.isFile()||registryStat.size>128*1024)return fixedError();
- const registryBytes=await readFile(options.registryFile);if(registryBytes.length>128*1024)return fixedError();let registry:any;try{registry=JSON.parse(registryBytes.toString('utf8'));}catch{return fixedError();}
+ assertNativeLocalSyntax(options.registryFile);for(const input of options.inputs)assertNativeLocalSyntax(input.file);assertNativeLocalSyntax(options.out);
+ const registryBytes=await readNativeLocalFile(options.registryFile,128*1024);if(registryBytes.length>128*1024)return fixedError();let registry:any;try{registry=JSON.parse(registryBytes.toString('utf8'));}catch{return fixedError();}
  if(!object(registry)||!Array.isArray(registry.projects)||registry.projects.length>1000)return fixedError();const matches=registry.projects.filter((p:any)=>object(p)&&p.id===options.projectId&&p.enabled!==false);if(matches.length!==1||options.projectId.length>200||!/^[-a-z0-9_]+$/.test(options.projectId)||typeof matches[0].root!=='string'||!path.isAbsolute(matches[0].root))return fixedError();
  const cwd=options.sourceCwd??matches[0].root;if(typeof cwd!=='string'||!path.isAbsolute(cwd)||/[\p{Cc}\p{Cf}]/u.test(cwd))return fixedError();
- const sources=[];let selectedBytes=0;for(const input of options.inputs){const selected=await realpath(input.file),stat=await lstat(selected,{bigint:true});if(!stat.isFile()||stat.size<1n||stat.size>BigInt(NATIVE_IMPORT_LIMITS.fileBytes))return fixedError();selectedBytes+=Number(stat.size);if(selectedBytes>NATIVE_IMPORT_LIMITS.totalBytes)return fixedError();sources.push({...input,selected,stat});}
- await mkdir(options.out,{recursive:true});const outputRoot=await realpath(options.out),run=path.join(outputRoot,'native-'+randomUUID());await mkdir(run);const runRoot=await realpath(run),within=(name:string)=>{const resolved=path.resolve(runRoot,name);if(!resolved.startsWith(runRoot+path.sep))return fixedError();return resolved;};await mkdir(within('code'));await mkdir(within('reports'));
- const bundle=await nativeImportCode(options.root),code=[];for(const [i,file]of bundle.files.entries()){const name=`code/${i}-${path.basename(file.path)}`;await writeFile(within(name),file.bytes,{flag:'wx'});code.push({path:file.path,archive:name,sha256:sha(file.bytes),bytes:file.bytes.length});}
+ const sources:{file:string;sessionId:string;selected:string;stat:Awaited<ReturnType<typeof openNativeLocalFile>>['stat'];handle:Awaited<ReturnType<typeof openNativeLocalFile>>['file']}[]=[];let selectedBytes=0;
+ try{for(const input of options.inputs){const selected=await openNativeLocalFile(input.file,NATIVE_IMPORT_LIMITS.fileBytes,1);sources.push({...input,selected:selected.physical,stat:selected.stat,handle:selected.file});selectedBytes+=Number(selected.stat.size);if(selectedBytes>NATIVE_IMPORT_LIMITS.totalBytes)return fixedError();}
+ await nativeLocalDirectory(options.out,true);
+ await mkdir(options.out,{recursive:true});await nativeLocalDirectory(options.out);const outputRoot=await realpath(options.out),run=path.join(outputRoot,'native-'+randomUUID());await mkdir(run);const runRoot=await realpath(run),within=(name:string)=>{const resolved=path.resolve(runRoot,name);if(!resolved.startsWith(runRoot+path.sep))return fixedError();return resolved;};await mkdir(within('code'));await mkdir(within('reports'));
+ const bundle=await nativeImportCode(options.root),code=[];for(const [i,file]of bundle.files.entries()){const name=`code/${i}-${path.basename(file.path)}`;await writeFile(within(name),file.bytes,{flag:'wx'});code.push({path:file.path,archive:name,sha256:sha(file.bytes),bytes:file.bytes.length,indexMode:file.indexMode,indexBlobSha:file.indexBlobSha});}
  const codeEvidence={edges:bundle.edges,builtins:bundle.builtins,external:bundle.external,runtime:bundle.runtime,packageLock:{path:'yarn.lock',sha256:code.find(c=>c.path==='yarn.lock')!.sha256},packageManifest:{path:'package.json',sha256:code.find(c=>c.path==='package.json')!.sha256},assurance:'local-static-import-closure-and-declared-runtime-evidence-not-complete-runtime-or-source-authentication'};
- const codeHash=sha(JSON.stringify({code:code.map(c=>[c.path,c.sha256]),...codeEvidence})),registryHash=sha(registryBytes),externalInputs:any[]=[],outputs:{path:string;sha256:string;bytes:number}[]=[],seenFiles=new Set<string>();let allEvents=0,totalRead=0;
+ const codeHash=sha(JSON.stringify({code:code.map(c=>[c.path,c.sha256,c.indexMode,c.indexBlobSha]),...codeEvidence})),registryHash=sha(registryBytes),externalInputs:any[]=[],outputs:{path:string;sha256:string;bytes:number}[]=[],seenFiles=new Set<string>();let allEvents=0,totalRead=0;
  const importedAt=new Date().toISOString();
  for(const [sourceIndex,source]of sources.entries()){
   const stats={lines:0,blank:0,malformed:0,invalidUtf8:0,oversizedLines:0,noFinalLf:0,ignoredRecords:0,normalizationRejected:0,unsupportedEvents:0,events:0,unavailableFrames:0,stateLimit:0,unprocessedRecordsAfterLimit:0,unprocessedEventsAfterLimit:0,scopeMismatch:0};
@@ -69,7 +72,7 @@ async function convert(options:NativeImportOptions){
    let events:Observation[];try{const context={session:state,key:`native-${sourceIndex}-${offset}`,file:'manual-native-input',offset,historical:true};events=options.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter((e):e is Observation=>!!e);}catch{stats.normalizationRejected++;unconfirm('unsupported-record');return;}
    if(!events.length){stats.ignoredRecords++;const noop=options.provider==='codex'&&(record.type==='session_meta'||record.type==='turn_context'||record.type==='response_item'&&['message','reasoning'].includes(record.payload?.type));if(!noop)unconfirm('unsupported-record');return;}for(const event of events)await accept(event);
   };
-  const file=await open(source.selected,'r'),digest=createHash('sha256');let bytes=0,pending=Buffer.alloc(0),skipping=false,lineStart=0,stable=false;
+  const file=source.handle,digest=createHash('sha256');let bytes=0,pending=Buffer.alloc(0),skipping=false,lineStart=0,stable=false;
   try{const opened=await file.stat({bigint:true});if(opened.size!==source.stat.size||opened.mtimeNs!==source.stat.mtimeNs||opened.ctimeNs!==source.stat.ctimeNs||opened.dev!==source.stat.dev||opened.ino!==source.stat.ino||opened.birthtimeNs!==source.stat.birthtimeNs)return fixedError();const buffer=Buffer.alloc(64*1024);
    while(true){const read=await file.read(buffer,0,buffer.length,bytes);if(!read.bytesRead)break;if(bytes+read.bytesRead>NATIVE_IMPORT_LIMITS.fileBytes||totalRead+read.bytesRead>NATIVE_IMPORT_LIMITS.totalBytes)return fixedError();totalRead+=read.bytesRead;const chunk=buffer.subarray(0,read.bytesRead);digest.update(chunk);const start=bytes-pending.length,all=Buffer.concat([pending,chunk]);bytes+=read.bytesRead;let cursor=0,end:number;
     while((end=all.indexOf(10,cursor))>=0){const row=all.subarray(cursor,end);if(skipping||row.length>NATIVE_IMPORT_LIMITS.lineBytes){stats.lines++;stats.oversizedLines++;unconfirm('unparsed-record');}else await consume(row,lineStart);skipping=false;cursor=end+1;lineStart=start+cursor;}
@@ -84,4 +87,5 @@ async function convert(options:NativeImportOptions){
   }
  }
  const manifest={schema:'ybh-native-history-staging/v1',generatedAt:importedAt,status:outputs.length?'converted-with-declared-coverage':'no-importable-metadata',assurance:'format-conversion-not-source-or-execution-authentication',invocation:{redacted:true,basis:'selected-count-and-mode-not-original-argv',command:['import-native-history','--provider',options.provider,'--project',options.projectId,'--selected-input-count',String(options.inputs.length),'--paths','omitted']},inputsPolicy:{native:'hash-only-external',code:'allowlisted-public-source-only',paths:'omitted',rawArgv:'not-recorded'},registry:{sha256:registryHash,contentsArchived:false},code,codeEvidence,externalInputs,outputs,limits:NATIVE_IMPORT_LIMITS};await writeFile(within('manifest.json'),JSON.stringify(manifest,null,2),{flag:'wx'});return {run,manifest};
+ }finally{await Promise.all(sources.map(source=>source.handle.close().catch(()=>{})));}
 }
