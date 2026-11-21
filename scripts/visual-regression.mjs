@@ -19,14 +19,15 @@ export function environmentHash(environment){return hash(JSON.stringify(canonica
 export function visualCoverage(root,rows){
  const designs=json(root,'src/office/room-designs.json'),species=stableVisualFile(root,'shared/appearance.ts').toString().match(/allSpecies=\[([^\]]+)\]/)?.[1].match(/'([a-z-]+)'/g)?.map(s=>s.slice(1,-1));
  if(!Array.isArray(designs)||designs.length!==12||!species||species.length!==16||!Array.isArray(rows)||rows.length!==19)fail();
- const canonicalStations=[],facing=new Set(),seenSpecies=new Set(),cases=[];let occupiedSlots=0;
+ const canonicalStations=[],facing=new Set(),seenSpecies=new Set(),cases=[];let occupiedSlots=0,renderedAuthoredStations=0;
  for(const room of designs){const row=rows.find(c=>c.id==='desktop-'+room.id);if(!row||!Array.isArray(row.actors)||row.actors.length!==(room.id==='executing'?6:4))fail();const stationIds=new Set(),ids=new Set();
   for(const actor of row.actors){if(!object(actor)||!/^synthetic-[a-z]+-[0-5]$/.test(actor.id)||ids.has(actor.id)||actor.room!==room.id||!species.includes(actor.species)||typeof actor.station!=='string'||stationIds.has(actor.station))fail();ids.add(actor.id);stationIds.add(actor.station);seenSpecies.add(actor.species);}
-  for(const station of room.stations){if(!stationIds.has(station.id))fail();canonicalStations.push({room:room.id,station:station.id,facing:station.facing});facing.add(station.facing);}
+  const active=room.stations.slice(0,room.id==='executing'?6:4);for(const station of active)if(!stationIds.has(station.id))fail();
+  for(const station of room.stations){const rendered=stationIds.has(station.id);renderedAuthoredStations+=Number(rendered);canonicalStations.push({room:room.id,station:station.id,facing:station.facing,rendered,reason:rendered?'rendered':'outside-runtime-capacity'});facing.add(station.facing);}
   occupiedSlots+=row.actors.length;cases.push({id:row.id,actors:row.actors.map(({id,room,station,species,pose,seated})=>({id,room,station,species,pose,seated}))});
  }
  if(canonicalStations.length!==40||occupiedSlots!==50||seenSpecies.size!==16)fail();
- return {schema:'ybh-visual-coverage/v1',synthetic:true,authoredStationCount:40,occupiedSlotCount:50,additionalWaitingSlots:10,species:[...seenSpecies].sort(),authoredFacing:[...facing].sort(),canonicalStations,cases,meaning:'Rendered synthetic station/species markers plus authored facing contracts; not every species/pose/direction pixel combination.'};
+ return {schema:'ybh-visual-coverage/v1',synthetic:true,authoredStationCount:40,renderedAuthoredStations,unrenderedAuthoredStations:40-renderedAuthoredStations,occupiedSlotCount:50,additionalWaitingSlots:50-renderedAuthoredStations,species:[...seenSpecies].sort(),authoredFacing:[...facing].sort(),canonicalStations,cases,meaning:'Rendered synthetic station/species markers plus authored facing contracts; planning/meeting fifth board stations are outside four-person runtime capacity. Not every species/pose/direction pixel combination.'};
 }
 function environment(value){
  const keys=['platform','arch','osRelease','osVersion','node','fonts','browser','browserVersion','locale','timezone','clock','clockMode','fixtureDigest','profiles','fontMetrics'];
