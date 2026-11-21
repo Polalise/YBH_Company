@@ -53,5 +53,5 @@ export function AttentionPanel({controller,onOpen,sessions,selectedIncidentId,mo
   </section>;
 }
 export function AttentionEvidence({incident}:{incident:AttentionIncident}){
-  return <section className="attention-evidence" aria-label="선택한 사건 근거" tabIndex={-1}><h3>{attentionLabels[incident.kind]} · 선택한 사건 근거</h3><p>{time(incident.at)} · {incident.past?'과거 기록':'화면 수신 중 관측'}</p>{incident.evidence&&<><p>{incident.evidence.summary}</p><code>{incident.evidence.source} · {incident.evidence.file} · byte {incident.evidence.lineOffset}</code></>}<p>{incident.kind==='permission'?PERMISSION_SUMMARY+' · 확인 처리는 요청에 응답하지 않습니다.':'확인 처리는 실행 상태와 별도입니다.'}</p></section>;
+  return <section className="attention-evidence" data-attention-incident={incident.id} data-attention-session={incident.sessionId} aria-label="선택한 사건 근거" tabIndex={-1}><h3>{attentionLabels[incident.kind]} · 선택한 사건 근거</h3><p>{time(incident.at)} · {incident.past?'과거 기록':'화면 수신 중 관측'}</p>{incident.evidence&&<><p>{incident.evidence.summary}</p><code>{incident.evidence.source} · {incident.evidence.file} · byte {incident.evidence.lineOffset}</code></>}<p>{incident.kind==='permission'?PERMISSION_SUMMARY+' · 확인 처리는 요청에 응답하지 않습니다.':'확인 처리는 실행 상태와 별도입니다.'}</p></section>;
 }
