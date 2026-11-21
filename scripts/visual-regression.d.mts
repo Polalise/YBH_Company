@@ -1,0 +1,9 @@
+export const VISUAL_LIMITS:{cases:number;imageBytes:number;pixels:number;jsonBytes:number};
+export const VISUAL_CLOCK:string;
+export const VISUAL_PROFILES:Record<string,unknown>[];
+export function environmentHash(value:unknown):string;
+export function visualFontEnvironment():Record<string,unknown>;
+export function pngDifference(a:Buffer,b:Buffer):Promise<{compatible:boolean;changedPixels:number|null;totalPixels:number|null;diff:Buffer|null}>;
+export function readVisualRun(root:string,runId:string):Promise<any>;
+export function approveVisualBaseline(value:{root:string;runId:string;reviewPath:string;id:string}):Promise<any>;
+export function compareVisualRun(value:{root:string;runId:string;baselineId:string}):Promise<any>;

@@ -1,0 +1,34 @@
+import http from 'node:http';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {readFileSync,realpathSync,lstatSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import sharp from 'sharp';
+import {captureToStaging} from './capture-staging.mjs';
+import {fixtureOrigin} from './contact-capture.mjs';
+import {cliResult} from './run-contact-capture.mjs';
+import {stableVisualFile,visualSourceFingerprint} from './visual-build-source.mjs';
+import {VISUAL_CLOCK,VISUAL_PROFILES,VISUAL_LIMITS,visualFontEnvironment,environmentHash,readVisualRun} from './visual-regression.mjs';
+const exec=promisify(execFile),hash=b=>createHash('sha256').update(b).digest('hex');
+export async function runVisualCapture({root,base,cli}){
+ root=realpathSync(root);base=fixtureOrigin(base);cli=realpathSync(cli);if(!lstatSync(cli).isFile())throw Error('Explicit CLI file required');
+ const build=JSON.parse(stableVisualFile(root,'dist/visual-build.json',VISUAL_LIMITS.jsonBytes)),source=visualSourceFingerprint(root);
+ if(!source.sourceClean||!build.sourceClean||build.sourceCommit!==source.sourceCommit||build.inputDigest!==source.inputDigest||build.fixtureDigest!==source.fixtureDigest||build.bundleVerification!=='final-files')throw Error('Rebuild clean committed source first');
+ for(const f of build.files)if(hash(stableVisualFile(root,'dist/'+f.path))!==f.sha256)throw Error('Built bundle differs from trace');
+ const marker=await fetch(base+'/__demo/identity',{signal:AbortSignal.timeout(2000),redirect:'error'}).then(r=>r.json());if(marker.schema!=='ybh-synthetic-demo-probe/v1'||!marker.synthetic||marker.models||marker.database||!/^synthetic-demo-[a-f0-9-]{36}$/.test(marker.id))throw Error('Synthetic fixture required');
+ const model=stableVisualFile(root,'src/demo/model.ts').toString(),roomMatch=model.match(/DEMO_ROOMS\s*=\s*\[([^\]]+)\]/);const demoRooms=roomMatch?.[1].match(/'([a-z]+)'/g)?.map(s=>s.slice(1,-1));if(!demoRooms||demoRooms.length!==12||new Set(demoRooms).size!==12)throw Error('Fixed demo rooms invalid');
+ const session='visual-'+randomUUID(),command=async args=>{const result=await exec(process.execPath,[cli,'-s='+session,...args],{cwd:root,env:{...process.env,NO_UPDATE_NOTIFIER:'1'},timeout:240000,maxBuffer:2*1024*1024});if(/^### Error\b/m.test(result.stdout||''))throw Error('Owned visual CLI command failed');return result;};let opened=false;
+ try{return await captureToStaging(root,{fixtureId:marker.id,synthetic:true,sourceCommit:build.sourceCommit,invocation:['visual-capture','--profile','windows-chromium-v1'],browser:{name:'chromium',version:'reported-in-visual-manifest'},viewport:{width:1600,height:1100,deviceScaleFactor:2},inputs:['scripts/capture-visual-regression.js','scripts/run-visual-capture.mjs','scripts/visual-regression.mjs','scripts/visual-build-source.mjs','src/demo/model.ts','src/office/room-designs.json','dist/visual-build.json']},async api=>{
+  const token=randomBytes(32).toString('hex'),images=new Map();let port=0,failed=false;
+  const server=http.createServer((req,res)=>{void(async()=>{const reject=()=>{failed=true;res.writeHead(400).end();};if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.headers.origin||req.method!=='POST'||req.headers.authorization!=='Bearer '+token||req.headers['content-type']!=='application/octet-stream')return reject();const url=new URL(req.url,'http://127.0.0.1:'+port),name=url.searchParams.get('name');if(url.pathname!=='/output'||[...url.searchParams.keys()].length!==1||!/^([a-z][a-z0-9-]{1,79})\.png$/.test(name||'')||images.has(name)||images.size>=VISUAL_LIMITS.cases)return reject();let count=0;const chunks=[];for await(const b of req){count+=b.length;if(count>VISUAL_LIMITS.imageBytes)return reject();chunks.push(b);}const bytes=Buffer.concat(chunks),info=await sharp(bytes,{limitInputPixels:VISUAL_LIMITS.pixels}).metadata();if(info.format!=='png'||!info.width||!info.height)return reject();api.writeOutput(name,bytes);images.set(name,{sha256:hash(bytes),width:info.width,height:info.height});res.writeHead(200).end('{}');})().catch(()=>{failed=true;if(!res.headersSent)res.writeHead(400);res.end();});});server.requestTimeout=15000;server.headersTimeout=15000;await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));port=server.address().port;
+  let result;try{opened=true;await command(['open',base+'/demo.html']);await command(['snapshot']);const source=readFileSync(path.join(root,'scripts/capture-visual-regression.js'),'utf8');const code='async page => ('+source+')(page,'+JSON.stringify({base,fixtureId:marker.id,rooms:demoRooms,clock:VISUAL_CLOCK,profiles:VISUAL_PROFILES,saveUrl:'http://127.0.0.1:'+port+'/output',capability:token})+')';result=cliResult((await command(['run-code',code])).stdout);}finally{await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}
+  if(failed||!result||result.apiRequests!==0||result.pageErrors!==0||!Array.isArray(result.cases)||result.cases.length!==19||images.size!==19||typeof result.browserVersion!=='string')throw Error('Visual matrix incomplete');
+  const cases=result.cases.map(c=>{if(!images.has(c.id+'.png')||c.passed!==true)throw Error('Missing case image');return {id:c.id,file:c.id+'.png',...images.get(c.id+'.png'),passed:true};});
+  const environment={...visualFontEnvironment(),browser:'chromium',browserVersion:result.browserVersion,locale:'ko-KR',timezone:'UTC',clock:VISUAL_CLOCK,clockMode:'playwright-controlled/v1',fixtureDigest:build.fixtureDigest,profiles:VISUAL_PROFILES,fontMetrics:result.fontMetrics};
+  api.writeOutput('visual-manifest.json',Buffer.from(JSON.stringify({schema:'ybh-visual-run/v1',synthetic:true,passed:true,visualAcceptance:'pending-manual-review',environment,environmentHash:environmentHash(environment),build,cases},null,2)+'\n'));
+  api.writeOutput('coverage.json',Buffer.from(JSON.stringify({schema:'ybh-visual-coverage/v1',synthetic:true,cases:result.cases,meaning:'Synthetic authored station/species markers; no actual work or source rights claim.'},null,2)+'\n'));return true;
+ });}finally{if(opened)try{await command(['close']);}catch{throw Error('Owned visual CLI cleanup unconfirmed: '+session);}}
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){try{const args=process.argv.slice(2),v={};if(args.length%2)throw Error('Arguments');for(let i=0;i<args.length;i+=2){if(!['--root','--base','--cli'].includes(args[i])||v[args[i]])throw Error('Arguments');v[args[i]]=args[i+1];}const result=await runVisualCapture({root:v['--root'],base:v['--base'],cli:v['--cli']});if(result.status==='recorded')await readVisualRun(v['--root'],result.runId);console.log(JSON.stringify(result));if(result.status!=='recorded')process.exitCode=1;}catch(error){console.error(error.message);process.exitCode=1;}}

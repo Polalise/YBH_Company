@@ -1,3 +1,4 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-export default defineConfig({plugins:[react()], server:{host:'127.0.0.1',hmr:{host:'127.0.0.1'}}, build:{outDir:'dist',rollupOptions:{input:{main:'index.html',syntheticDemo:'demo.html',layoutEditor:'layout-editor.html',assetLab:'asset-lab.html',designProof:'design-proof.html',mobileProof:'mobile-proof.html',officeProposal:'office-proposal.html'}}}});
+import {visualBuildPlugin} from './scripts/visual-build-source.mjs';
+export default defineConfig({plugins:[react(),visualBuildPlugin()], server:{host:'127.0.0.1',hmr:{host:'127.0.0.1'}}, build:{outDir:'dist',rollupOptions:{input:{main:'index.html',syntheticDemo:'demo.html',layoutEditor:'layout-editor.html',assetLab:'asset-lab.html',designProof:'design-proof.html',mobileProof:'mobile-proof.html',officeProposal:'office-proposal.html'}}}});
