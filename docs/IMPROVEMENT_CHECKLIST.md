@@ -24,8 +24,8 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 13 | U002·U003·U005·U006·U007·U013·U014·U016·U018·U026·U029·U030·U042. 최초 대조4개와 관제 후 머지된9개 |
-| 부분 구현 | 24 | 최초 대상33개 중9개 완료, 나머지24개는 잔여 기능/수용 진행 |
+| 완료 | 18 | U002·U003·U005·U006·U007·U012·U013·U014·U015·U016·U018·U019·U021·U026·U029·U030·U042·U048. 최초 대조4개와 관제 후 머지된14개 |
+| 부분 구현 | 19 | 최초 대상33개 중14개 완료, 나머지19개는 잔여 기능/수용 진행 |
 | 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
@@ -49,17 +49,17 @@
 | 현행 계약 | U005 | root · 이슈 #345 · PR #346 머지 완료 | main `3057258` · 코드/설정·HTTP/원격 대조 완료 |
 | 배치 도구 | U029/U030 | PR #351 머지 · 완료 | 독립 배치 파일·시각 진단·프리셋/diff·탭 충돌 거부 검증 |
 | 파일·검토 근거 | U013/U014/U026 | PR #360 머지 · 완료 | 관찰 PR 이후 머지. 과거 basename만으로 파일/실제 편집을 복원하지 않음 |
-| 관계·작업대 | U012/U015/U016/U017/U018/U048 | PR #357 머지 · U016/U018 완료, U017 실환경 수용 잔여; #358 구현/수용 중 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
-| 검색·이력 | U019/U020/U021/U022/U023 | observer_completion · 이슈 #349 · U019/U021/U022/U023 진행, U020 대기 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
+| 관계·작업대 | U012/U015/U016/U017/U018/U048 | PR #357/#364 머지 · U012/U015/U016/U018/U048 완료, U017 실환경 수용 잔여 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
+| 검색·이력 | U019/U020/U021/U022/U023 | PR #361/#366 머지 · U019/U021 완료; observer_completion #368 U022 진행, U020/U023 잔여 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
 | 사용량·실행 | U024/U041 | root #359 / evidence_completion #363 진행 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
-| 설정·입력 | U025/U033 | layout_completion 다음 묶음 준비 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
-| 모바일·자원 | U031/U032/U039 | 대기 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
+| 설정·입력 | U025/U033 | layout_completion #365 진행 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
+| 모바일·자원 | U031/U032/U039 | evidence_completion #369 진행 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
 | 직원 | U042 | PR #350 머지 · 완료 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
 | 출처·도입 | U008/U047 | 대기 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
 | 시각·시연 | U011/U050 | 대기 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
 | 신뢰·보안 | U009/U010 | 범위별 병행/장시간 후순위 | 모든 새 표면의 회귀/정보 경계. #332 장시간·시험 장치 수용은 기존 기능 목표 이후 |
 
-관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)에 이어 #356(`debd901`)/#357(`12bdd084`)/#360(`e8c78ab`)도 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. 최초 대상33개 중 완료9개(U005/U013/U014/U016/U018/U026/U029/U030/U042), 잔여24개다. U001/U004/U017은 미확인 근거/실환경 수용을 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
+관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)에 이어 #356(`debd901`)/#357(`12bdd084`)/#360(`e8c78ab`)도 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. 최초 대상33개 중 완료14개(U005/U012/U013/U014/U015/U016/U018/U019/U021/U026/U029/U030/U042/U048), 잔여19개다. U001/U004/U017은 미확인 근거/실환경 수용을 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
 
 <a id="p0"></a>
 
@@ -207,11 +207,11 @@
   - 완료 기준: 차이 이미지 수동 판정·fixture 고정; baseline 자동 덮어쓰기로 실패를 숨기지 않음
   - 상세·출처: [U011](IMPROVEMENT_BACKLOG.md#u011)
 
-- [ ] **U012 — 부모·자식·팀 관계 탐색**
+- [x] **U012 — 부모·자식·팀 관계 탐색**
   - 현재 범위: 기반 있음·확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 직접 부모/자식, 제한 하위 목록·장식선·펼침/접기와 최대3단계 상위 연결이 있다. [src/session-relations.ts](../src/session-relations.ts) · [src/SessionRelationOutline.tsx](../src/SessionRelationOutline.tsx) · [src/SessionAncestorTrail.tsx](../src/SessionAncestorTrail.tsx) · [tests/session-relations.test.ts](../tests/session-relations.test.ts)
-  - 잔여 작업: 팀원/일회 자식 구분·자식 수명·전체 트리/클러스터와 목록 밖 부모 조회를 확장한다. 기록상 연결을 실제 위임/부모 완료로 승격하지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 같은 프로젝트/공급자의 받은 관계 최대5000개 전체 트리·동일 부모 cluster/색·검색·목록 밖 부모 ID/미관측·중복/순환 거부를 구현했다. [src/relation-explorer.ts](../src/relation-explorer.ts) · [tests/relation-explorer.test.ts](../tests/relation-explorer.test.ts)
+  - 완료/수용 근거: PR #364 main `5bffa38e5692dc84832f0313e0ae61c70d120f2b`. 전체1585 후 최종 관련60/scene13·원격17·타입/빌드·PC/390px 65관계/깊은 자식·exact-head CI 통과. 팀/일회 자식·수명 신호 부재는 미확인으로 분리하고 목록 밖 부모를 실제 위임/완료로 승격하지 않는다. 전체 원본 이력의 새 부모 조회 API와 실물 기기 수용은 하지 않았다.
 
   - 적용 내용: parent ID 트리/선/클러스터·자식 수명·일회 자식과 팀원·동일 색·누락 부모 표시
   - 우선 이유: 이미 있는 관계 정보를 바로 관제 효용으로 전환
@@ -243,11 +243,11 @@
   - 완료 기준: 같은 파일명/다른 checkout을 구분하고 advisory를 잠금·소유권·자동 중단으로 쓰지 않음
   - 상세·출처: [U014](IMPROVEMENT_BACKLOG.md#u014)
 
-- [ ] **U015 — 세션 인스펙터·통합 작업대·화이트보드**
+- [x] **U015 — 세션 인스펙터·통합 작업대·화이트보드**
   - 현재 범위: 부분 구현 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 공통 상세에 관측·모델/브랜치·시각·도구 요청·수동 카드/완료 카드·이력 조회 연결이 있다. [src/App.tsx](../src/App.tsx) · [src/mobile/MobileOffice.tsx](../src/mobile/MobileOffice.tsx) · [src/SessionContextDetails.tsx](../src/SessionContextDetails.tsx) · [src/SessionTaskLinks.tsx](../src/SessionTaskLinks.tsx) · [tests/session-task-links.test.ts](../tests/session-task-links.test.ts)
-  - 잔여 작업: 전체 통합 작업대/화이트보드 흐름, Work 문맥 및 공급자별 전환 공백을 정리하고 PC/모바일 전체 흐름을 수용한다. 작은 상세 위젯의 구현을 전체 작업대 완료로 세지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 공통5영역 세션 작업대와 중앙 현재목록 진입에서 문맥·시간·도구/진행·관계·수동 카드/결과·관측/이력을 연결했다. [src/SessionWorkbench.tsx](../src/SessionWorkbench.tsx) · [src/ProjectWorkbench.tsx](../src/ProjectWorkbench.tsx)
+  - 완료/수용 근거: PR #364 main `5bffa38e`. PC/390px 같은 세션·진행/완료 카드 왕복·이력 조건 준비만·Codex/Claude/Work 전환·상태/초안 불변·자동 HTTP쓰기0·pageerror0 및 exact-head CI 통과. Work 문맥/가용성 미관측·부분 자료는 명시하며 실제 IME/NVDA/물리 기기 수용은 별도 미검증이다.
 
   - 적용 내용: 모델/브랜치/작업/파일/시간/도구/자식·부분자료·공개 진행을 상세와 중앙 보드에 연결
   - 우선 이유: 사무실에서 실제 근거까지 이동하는 비용 감소
@@ -291,11 +291,11 @@
   - 완료 기준: worktree는 같은 프로젝트로 묶고 다른 호스트/프로젝트는 이름만으로 합치지 않음
   - 상세·출처: [U018](IMPROVEMENT_BACKLOG.md#u018)
 
-- [ ] **U019 — docs·노트·허용 이력의 출처 검색**
+- [x] **U019 — docs·노트·허용 이력의 출처 검색**
   - 현재 범위: 노트 검색만 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 허용5문서 제목·태그 CLI 검색과 별도의 수동 노트 검색이 있다. 수정/삭제·해시·짧은 한글·허용 경계 회귀가 있다. [scripts/doc-search.mjs](../scripts/doc-search.mjs) · [config/doc-search-sources.json](../config/doc-search-sources.json) · [scripts/doc-search.test.mjs](../scripts/doc-search.test.mjs) · [shared/memory.ts](../shared/memory.ts)
-  - 잔여 작업: 본문/절·발췌·원문 열기·API/UI·허용 이력 검색과 원격 공개 정책·실사용 한국어 품질 평가를 추가한다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 별도 본문 허용5문서의 제목/태그/경로/절/본문·수동 노트·정제 History를 로컬 API/UI에서 검색하고 hash 재검증 후 명시 원문을 연다. [server/history-workbench.ts](../server/history-workbench.ts) · [scripts/doc-search.mjs](../scripts/doc-search.mjs) · [tests/history-workbench.test.ts](../tests/history-workbench.test.ts)
+  - 완료/수용 근거: PR #361 main `bcb5cbde790a1bacb8c4f658cdceb00738247230`. 전체1570 이후 최신 통합 관련237/스크립트34·타입/빌드·PC/mobile·지연응답 폐기·exact-head CI 통과. 명시 allowlist/미제공/제외·상한/부분 범위를 표시하며 전체 홈/미허용 문서·비공개 추론을 자동 편입하지 않는다. 문서/노트/History 수정·삭제/자료 세대 후 이전 검색을 폐기한다.
 
   - 적용 내용: 대장 태그/제목/절/본문·발췌·원문·프로젝트 필터와 검색 API
   - 우선 이유: 자료를 다시 찾는 반복 비용이 큼; 모델 없이 시작 가능
@@ -315,11 +315,11 @@
   - 완료 기준: 중복·누락·순서 역전·프로세스 생존/연결 차이를 설명하고 비공개 추론 새 수집 없음
   - 상세·출처: [U020](IMPROVEMENT_BACKLOG.md#u020)
 
-- [ ] **U021 — 읽기 전용 사건 재생·되감기·내보내기**
+- [x] **U021 — 읽기 전용 사건 재생·되감기·내보내기**
   - 현재 범위: 이력 조회만 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 고정 근거 수동 검토/위치 이동과 별도로 보관 DB의 제한1000건·시작 턴 경계·논리 상태 재계산 CLI가 구현돼 있다. [server/recorded-replay.ts](../server/recorded-replay.ts) · [server/recorded-replay-source.ts](../server/recorded-replay-source.ts) · [scripts/replay-session.ts](../scripts/replay-session.ts) · [tests/recorded-replay.test.ts](../tests/recorded-replay.test.ts) · [tests/recorded-replay-cli.test.ts](../tests/recorded-replay-cli.test.ts)
-  - 잔여 작업: 재생 UI·시간 압축·내보내기 연결 및 부분 이력/버전/민감정보 경계를 통합한다. 과거 문서의 재생 전체 미구현 설명과 현재 CLI 구현을 구분한다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 버전/기간/digest/부분 표식을 유지한 저장순번 타임라인·되감기/고정 간격·JSON/TXT/MD/CSV/HTML·PNG/GIF 내보내기를 구현했다. [src/HistoryWorkbenchPanel.tsx](../src/HistoryWorkbenchPanel.tsx) · [src/history-replay-image.ts](../src/history-replay-image.ts) · [tests/history-replay-image.test.ts](../tests/history-replay-image.test.ts)
+  - 완료/수용 근거: PR #361 `bcb5cbde` + #366 main `97b5a0148db29c103d900697e29a8aa5689d1959`. 전체1626 이후 최신 통합 관련33·타입/빌드·PC/mobile 7형식/취소/세션 변경 폐기·PNG/GIF 실제 전체 디코드·exact-head CI 통과. 이미지640×360/32표본/32초/10MiB·부분 초기 미확인·도구 재실행 없음. 실제 Office 과거 화면·사건 시간 간격·실행/시계차를 인증하지 않는다.
 
   - 적용 내용: 같은 투영 계약으로 타임라인 재생·시간 압축·PNG/GIF/JSON/Markdown/CSV/HTML 범위별 export
   - 우선 이유: 사후 검토·재현·인계에 재사용 가능
@@ -356,6 +356,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: reported usage/quota 표본과 동일 표본 캐시≤입력·추론≤출력 대조가 있다. [server/usage.ts](../server/usage.ts) · [src/token-part-relations.ts](../src/token-part-relations.ts) · [src/UsageDetails.tsx](../src/UsageDetails.tsx) · [tests/usage.test.ts](../tests/usage.test.ts)
   - 잔여 작업: 기간별 원장·누계 샘플 중복 방지·가격 버전과 비용 추정을 추가한다. 구독 잔여량/실결제/실한도 인증으로 환산하지 않는다.
+  - 진행 메모 (2026-11-22, #359): 별도100000행 원장·원본 세대/epoch/인접 누계 차이·복사 원본 겹침/부분값 coverage·로컬 기간/프로젝트/세션/문맥 그룹·사용자 버전 요율/참고 예산/JSON 보고서를 구현했다. 최신 main97 통합 전체1650개·원격17개·타입/빌드·PC1440/390px 조회/시나리오/다운로드를 통과했다. 구형 DB의 선택 원장/History revision 잠금 시작 회귀도 보완했다. 현재 PR 후보이며 CI/머지 확정 뒤 완료 표시한다.
 
   - 적용 내용: 공급자/모델/프로젝트/턴/자식별 집계·요율 버전·cache/input/output/reasoning 중복 방지·예산 경고
   - 우선 이유: 비용을 보기 전에 합산·범위 오류를 예방
@@ -645,11 +646,11 @@
   - 완료 기준: 채택 파일/버전/권리/플랫폼/실행 결과 기록; 읽은 README를 실행 성공으로 세지 않음
   - 상세·출처: [U047](IMPROVEMENT_BACKLOG.md#u047)
 
-- [ ] **U048 — 업무 단계·가용성과 공간 투영**
+- [x] **U048 — 업무 단계·가용성과 공간 투영**
   - 현재 범위: 12방·수동 단계 기반 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 수동 stage와 관측 activity 분리·12방 표시·Work 비활동 경계와 상태 불변 회귀가 있다. [src/office-state.ts](../src/office-state.ts) · [src/rooms.ts](../src/rooms.ts) · [src/Office.tsx](../src/Office.tsx) · [tests/manual-stage-identity.test.ts](../tests/manual-stage-identity.test.ts)
-  - 잔여 작업: lifecycle/collaboration/availability와 결과·인계·통합/장애 작업대의 근거 연결을 확장한다. 사람/작업/도구 수와 시각 이동/실제 업무를 계속 분리한다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 업무 stage·activity·turn phase·종료 표식·수동 협업 명단·가용성 미확인을 분리하고 작업/도구/세션 참조 수·공통 작업대/공간 근거를 연결했다. [src/session-spatial-evidence.ts](../src/session-spatial-evidence.ts) · [src/scene-identity.ts](../src/scene-identity.ts) · [tests/session-spatial-evidence.test.ts](../tests/session-spatial-evidence.test.ts)
+  - 완료/수용 근거: PR #364 main `5bffa38e`. 중복 ID를 방/대기 목록 필터 전에 모두 제외해 한 캐릭터 중복 배치를 막았다. Work 제목으로 위치/단계를 추정하지 않고 사람/작업/도구 수·시각 이동/실제 업무·수동 협업/실제 참석을 분리한다. PC/mobile·최종scene13·exact-head CI 통과. 실제 가용성과 일회 자식 수명은 신호 부재로 미확인이다.
 
   - 적용 내용: stage/activity/lifecycle/collaboration/availability를 분리하고 검사/실험/미팅/스튜디오·인계함·통합/장애 작업대·소식/결과 카드를 같은 근거에 연결
   - 우선 이유: 기존 공간의 의미를 정확히 보여준 뒤 방을 더 늘림
@@ -1175,3 +1176,8 @@ node scripts/docs-register.mjs --check
 ## 2026-11-22 추가 머지·원래33개 관제 체크포인트
 
 PR #356 `debd901`의 apply CLI Git/worktree 경계, PR #357 `12bdd084`의 탐색/즐겨찾기, PR #360 `e8c78ab`의 파일/검토/게이트를 exact-head CI 성공과 불변 소스/검증 근거 검토 후 머지했다. 원래33개 중9개 완료/24개 진행이다. U017은 주요 키보드/터치 브라우저 흐름이 통과했으나 실제 IME/NVDA 수용은 미확인으로 유지한다. 새 사용량 원장 #359와 소유 실행 예산 #363은 진행 중이며 이 체크포인트에서 완료 처리하지 않는다. #361 검색/재생과 #362 이미지 export, #364 관계/작업대 후보도 머지 전이다. 앞선1544개 통합 검증은 당시1b06c61의 결과이며 새 후보의 현재 검증 수로 재사용하지 않는다.
+
+
+### #364/#361/#366 후속 확정
+
+main `5bffa38e` 관계/작업대·`bcb5cbde` 검색/재생/삭제 무효화·`97b5a014` PNG/GIF를 CI 성공과 검토 후 머지했다. 원래33개 중14개 완료, 나머지19개다. #359 기간 원장과 #367 실행 예산은 후보이며 아직 완료 체크하지 않는다. #365 설정/어댑터, #368 이력 분석, #369 경량/모바일을 계속 진행한다. 실제 휴대폰은 직접 조회에서 연결0대이며 실기 설치/인증·WiFi/LTE/잠금 수용은 미확인이다. 기존 수동/가상/관측·누계/청구·기록상 구간/실제 쓰기·시각 이동/실제 업무의 경계를 유지한다.

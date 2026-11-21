@@ -1,6 +1,6 @@
 # 현재 제품·접근·공간 계약
 
-2026-11-22 · 코드·설정 재대조 · 기준 main `e8c78ab` + U024 #359 변경 · 이슈 #344. U005 최초 정비: `9cf0956` 대조/PR #346. 이후 PR #348/#350/#351/#356/#357/#360의 관찰 진단·직원·배치·즐겨찾기·파일/검토 게이트를 반영했다. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
+2026-11-22 · 코드·설정 재대조 · 기준 main `97b5a014` + U024 #359 변경 · 이슈 #344. U005 최초 정비: `9cf0956` 대조/PR #346. 이후 관찰 진단·직원·배치·즐겨찾기·파일/검토 게이트와 PR #361/#364/#366 검색/논리 재생·공통 작업대를 반영했다. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
 
 이 문서는 해당 기준의 지원·설정·제한을 설명한다. 기능 구현, 기본 활성화, 실제 운영 성공은 서로 다른 판단이다. 과거 승인과 당시 실행 결과는 [현재 안내와 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md)에 따라 보존한다. 이 문서 작성은 서버 실행·배포·외부 인증 성공의 증거가 아니다.
 
@@ -59,8 +59,9 @@
 | 검토 회의 `/api/meetings` | 제한된 조회·사용자 시작 POST | 별도 opt-in·한 파일 버전·두 역할/두 순차 발언·수동 결론 |
 | 파일 근거 `/api/task-evidence` | 로컬 조회와 명시 POST | 파일20개/각1MiB/합계4MiB·선택 checkout/hash·수동 검토·dry-run/선택적 새 실행 게이트. 원격 차단 |
 | 기간 사용량 `/api/usage-ledger` | 로컬 수동 intent POST 조회 | 최대366일/10,000표본·별도100,000행 원장·사용자 요율 시나리오. 활동 seq 불변·원격 차단·실청구/금액 강제상한 미확인 |
+| 출처/논리 재생/보관 `/api/source-search`, `/api/history/replay`, `/api/history/retention` | 로컬 수동 intent POST | 별도 허용 본문·수동 노트·정제 이력, 자료 버전·제한 논리 프레임/보고서·7형식 export. 보관은 기본 유지·30일보다 오래된 명시 프로젝트/최대10000건 preview/apply·보드/노트/실행 thread/백업 보존. 원격 차단 |
 
-개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
+개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
 
 [소유 실행](design/OWNED_EXECUTION.md)의 read-only·networkAccess=false·approvalPolicy=never와 외부 도구 차단은 기존 범위다. 선택 worktree 밖 읽기까지 격리된다는 뜻은 아니다. 사용자의 이 저장소 개발 승인과 제품의 실행 권한·운영 배포 승인은 별개다.
 

@@ -34,7 +34,8 @@ export class UsageLedger {
   record(event:Observation,session:Session,source?:{pathKey:string;generation:string}){
     // No reliable stream identity means no invented historical ledger row.
     if(!source||!/^[a-f0-9]{64}$/.test(source.pathKey)||!text(source.generation,200)||session.provider!=='codex'||event.kind!=='usage.observed'||!event.usage?.tokens||event.evidence.source!=='rollout'||session.id!==event.sessionId||session.projectId!==event.projectId||!text(session.id)||!text(session.projectId,200)||!text(event.key,300)||!ledgerTime(event.occurredAt)||!ledgerTime(event.observedAt)||!Number.isSafeInteger(event.evidence.lineOffset)||event.evidence.lineOffset<0)return;
-    this.prepare();const id=hash(JSON.stringify([event.key,session.id,event.projectId]));if(this.db.prepare('SELECT 1 FROM usage_samples WHERE id=?').get(id))return;
+    this.prepare();if(this.db.prepare('SELECT limited FROM usage_ledger_state WHERE id=1').get()!.limited)return;
+    const id=hash(JSON.stringify([event.key,session.id,event.projectId]));if(this.db.prepare('SELECT 1 FROM usage_samples WHERE id=?').get(id))return;
     if(Number(this.db.prepare('SELECT count(*) AS n FROM usage_samples').get()!.n)>=USAGE_LEDGER_LIMIT){this.db.prepare('UPDATE usage_ledger_state SET limited=1 WHERE id=1').run();return;}
     const tokens:UsageLedgerRow['tokens']={};for(const key of ['input','cachedInput','output','reasoningOutput','total'] as const){const v=event.usage.tokens[key];if(usageCount(v))tokens[key]=v;}if(!Object.keys(tokens).length)return;
     const epoch=Number(this.db.prepare('SELECT epoch FROM usage_source_epochs WHERE source=?').get(source.pathKey)?.epoch||0);

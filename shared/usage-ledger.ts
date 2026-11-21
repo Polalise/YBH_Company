@@ -42,6 +42,7 @@ export function parseUsageLedgerQuery(value:unknown):UsageLedgerQuery{
 export function usageCounterDelta({row,previous}:UsageInterval,query:UsageLedgerQuery):TokenUsage|undefined{
   if(!previous||previous.stream!==row.stream||previous.sessionId!==row.sessionId||previous.projectId!==row.projectId||previous.provider!==row.provider||previous.offset>=row.offset||previous.occurredAt>row.occurredAt||previous.occurredAt<query.from||previous.occurredAt>=query.until)return;
   if(keys.some(k=>row.tokens[k]!==undefined&&!usageCount(row.tokens[k])||previous.tokens[k]!==undefined&&!usageCount(previous.tokens[k])))return;
+  if([row.tokens,previous.tokens].some(t=>t.cachedInput!==undefined&&t.input!==undefined&&t.cachedInput>t.input||t.reasoningOutput!==undefined&&t.output!==undefined&&t.reasoningOutput>t.output))return;
   if(keys.some(k=>{const now=row.tokens[k],before=previous.tokens[k];return now!==undefined&&before!==undefined&&now<before;}))return;
   const delta:TokenUsage={};for(const k of keys){const now=row.tokens[k],before=previous.tokens[k];if(now!==undefined&&before!==undefined)delta[k]=now-before;}
   if(delta.cachedInput!==undefined&&(delta.input===undefined||delta.cachedInput>delta.input)||delta.reasoningOutput!==undefined&&(delta.output===undefined||delta.reasoningOutput>delta.output))return;

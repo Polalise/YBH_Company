@@ -18,6 +18,7 @@ export const SQLITE_BUSY_TIMEOUT_MS=1000;
 export class BoardRevisionConflict extends Error {}
 const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress]);
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
+const optionalSetupBusy=(error:unknown)=>{const e=error as {errcode?:number;code?:string};return [5,6].includes(e?.errcode||0)||['SQLITE_BUSY','SQLITE_LOCKED'].includes(e?.code||'');};
 export class Store {
   db:DatabaseSync;
   usageLedger:UsageLedger;
@@ -30,7 +31,7 @@ export class Store {
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE INDEX IF NOT EXISTS events_progress ON events(session_id,seq) WHERE json_extract(data,\'$.kind\')=\'agent.progress\'; CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
     this.usageLedger=new UsageLedger(this.db);
     this.prepareDirectory();
-    prepareHistoryRevision(this.db);
+    try{prepareHistoryRevision(this.db);}catch(error){if(!optionalSetupBusy(error))throw error;}
     const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
     this.db.exec("CREATE INDEX IF NOT EXISTS events_history_time ON events(json_extract(data,'$.occurredAt') DESC,seq DESC)");
     // A project filter must bound its own candidate window, not spend it on other projects.
@@ -78,12 +79,14 @@ export class Store {
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
   append(event:Observation,session:Session,restoreProjection=false,usageSource?:{pathKey:string;generation:string}):number|undefined{
-    // Usage is a bounded latest sample, not an activity stream. Persist only
-    // the session projection, so frequent token_count records cannot displace
-    // activity history or grow the event table. A failed save still rewinds.
+    // Usage metadata never grows the activity event stream. Save the latest
+    // projection and bounded counter ledger atomically; a failed save rewinds.
     if(event.kind==='usage.observed'||event.kind==='quota.exceeded'){
       this.db.exec('BEGIN');try{if(event.kind==='usage.observed')this.usageLedger.record(event,session,usageSource);this.save(session);this.db.exec('COMMIT');return this.seq;}catch(e){if(this.db.isTransaction)this.db.exec('ROLLBACK');throw e;}
     }
+    // An old locked database can start observation, but activity writes must
+    // install revision triggers before changing any queryable event evidence.
+    prepareHistoryRevision(this.db);
     // INSERT OR IGNORE still writes sqlite_sequence for a duplicate. Ordinary
     // unchanged evidence needs no write; explicit projection replay still does.
     const find=()=>{const row=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;return row?JSON.parse(row.data) as Observation:undefined;};let previous=find();
@@ -110,7 +113,8 @@ export class Store {
   forSessions(ids:string[],limit=35):(Observation&{seq:number})[]{const query=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind') NOT IN ('agent.progress','usage.observed','quota.exceeded') ORDER BY seq DESC LIMIT ?");const progress=this.db.prepare("SELECT seq,data FROM events WHERE session_id=? AND json_extract(data,'$.kind')='agent.progress' ORDER BY seq DESC LIMIT 10");return ids.flatMap(id=>([...query.all(id,limit),...progress.all(id)] as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}))).sort((a,b)=>a.seq-b.seq);}
   after(seq:number,limit=1000):(Observation&{seq:number})[]{return (this.db.prepare('SELECT seq,data FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(seq,limit) as {seq:number;data:string}[]).map(r=>({...JSON.parse(r.data),seq:r.seq}));}
   get seq(){return Number(this.db.prepare('SELECT coalesce(max(seq),0) AS seq FROM events').get()?.seq||0);}
-  historyVersion(){return createHash('sha256').update(historyRevisionToken(this.db)).digest('hex');}
+  historyVersion(){prepareHistoryRevision(this.db);return createHash('sha256').update(historyRevisionToken(this.db)).digest('hex');}
+  observedHistoryVersion(){try{return this.historyVersion();}catch(error){if(optionalSetupBusy(error))return undefined;throw error;}}
   board():OfficeBoard{
     const version=Number(this.db.prepare('PRAGMA data_version').get()?.data_version);
     if(!this.boardCache||this.boardDataVersion!==version){const row=this.db.prepare('SELECT data FROM office_board WHERE id=1').get() as {data:string}|undefined;this.boardCache=row?JSON.parse(row.data):{tasks:[],collaborations:[],revision:0};this.boardDataVersion=version;}

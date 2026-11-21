@@ -21,7 +21,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
-[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 관리한다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360 완료를 반영해 완료13개(U002/U003/U005/U006/U007/U013/U014/U016/U018/U026/U029/U030/U042)·부분24개·미착수4개·조건부47개로 구분했다. 최초 부분33개 완료 관제는 #344에서 진행한다. 각 항목의 날짜별 판정·구현 근거·잔여 작업을 최신 상태로 읽으며, 통합 대장의 작성 당시 범위·이유·선행·완료 기준·원문 출처는 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다.
+[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 관리한다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366 완료를 반영해 완료18개(U002/U003/U005/U006/U007/U012/U013/U014/U015/U016/U018/U019/U021/U026/U029/U030/U042/U048)·부분19개·미착수4개·조건부47개로 구분했다. 최초 부분33개 완료 관제는 #344에서 진행한다. 각 항목의 날짜별 판정·구현 근거·잔여 작업을 최신 상태로 읽으며, 통합 대장의 작성 당시 범위·이유·선행·완료 기준·원문 출처는 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다.
 
 **개선 적용 순서의 현재 진입점:** [통합 개선 대장](IMPROVEMENT_BACKLOG.md). 문서 감사·18개 기능 후보·73개 URL의 활용점·통합 연구·기존 로드맵을 88개 적용 항목으로 통합하고 P0~P4·현행 범위·선행 조건·완료 기준을 정리했다. [JSON](IMPROVEMENT_BACKLOG.json)이 기준 데이터이며 `node scripts/improvement-backlog.mjs --check`로 출처/대응/생성 문서를 검사한다. 신규 기능 수나 구현 승인으로 사용하지 않는다.
 
@@ -198,7 +198,7 @@ U018 origin/workspace/자료세대별 지속 핀·세션 북마크·개인 이�
 
 U017 기존 프로젝트/세션 검색 제어의 비모달 진입점은 [탐색·키보드 도움](design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
 
-U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다.
+U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](design/HISTORY_REVIEW.md)을 따른다. 후속 저장순번 논리 타임라인·7형식 export는 같은 문서의 #349/#362 절을 따른다. 실제 Office 과거 화면 복원·도구 재실행은 아니다.
 
 U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](design/THOUGHT_PROGRESS.md)의 일치/다름/미확인을 따른다. 시각으로 귀속·현재 상태를 추정하지 않는다.
 
@@ -241,3 +241,5 @@ U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절
 - 수동 완료 기록 카드 연결: [공통 상세 판정](../src/session-result-links.ts)과 [상세 UI](../src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
 
 U013/U014/U026 선택 파일의 물리 ID/해시·HEAD blob·검사/수동 검토·실행 dry-run/선택 게이트는 [파일 근거 계약](design/GITHUB_STATUS.md)과 TASK_DEPENDENCIES.md·FILE_IDENTITY_LIMITS.md를 따른다. 실제 편집 구간/충돌·필수 검사 전체 인증과 기록상 advisory를 구분한다. U024 기간별 별도 원장과 사용자 요율 시나리오는 [사용량 계약](design/USAGE_EVIDENCE.md)의 #359 절 → shared/usage-ledger.ts·server/usage-ledger.ts·src/UsageLedgerPanel.tsx를 따른다. 실제 청구/실한도/금액 강제상한이 아니다.
+
+U012/U015/U048 받은 관계 최대5000개 전체 탐색·동일 부모 cluster·공통5영역 작업대·업무/수동 협업/가용성 경계는 [관계 계약](design/SESSION_RELATIONS.md)과 SESSION_TASK_LINKS.md → src/SessionWorkbench.tsx·relation-explorer.ts·session-spatial-evidence.ts를 따른다. U019 별도 본문 허용 검색·명시 원문, U021 논리 타임라인/PNG·GIF·JSON·TXT·MD·CSV·HTML과 삭제 후 버전 무효화는 LOCAL_DOC_SEARCH.md·HISTORY_REVIEW.md·HISTORY_HANDOFF.md의 후속 절을 따른다.
