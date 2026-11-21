@@ -2,6 +2,7 @@ import {InstallNotice} from './InstallNotice.tsx';
 import {usePageLifecycle} from './use-page-lifecycle.ts';
 import {DisplayControls,useDisplayPreference} from './DisplayControls.tsx';
 import {LightOffice} from './LightOffice.tsx';
+import {latestOwnedWork,ownedSessionEvents,eventOwnedBy} from './session-events.ts';
 import {ProjectWorkbench} from './ProjectWorkbench.tsx';
 import {SessionWorkbench} from './SessionWorkbench.tsx';
 import './session-workbench.css';
@@ -44,7 +45,7 @@ import type {Directory} from '../shared/directory.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { Activity,lazy,Suspense,useEffect,useRef,useState } from 'react';
 import { Activity as ActivityIcon,ArrowDownLeft,ArrowUpRight,Building2,ChevronRight,Clock3,Layers3,Link2,Radio,RefreshCw,Search,ShieldCheck,WifiOff,PanelRightClose,PanelRightOpen } from 'lucide-react';
-import type { Snapshot,Session,WorkDetail,Observation } from '../shared/contracts.ts';
+import type { Snapshot,Session,WorkDetail } from '../shared/contracts.ts';
 import { activityLabels,stageLabels,studioSeatLabels } from '../shared/contracts.ts';
 import {AttentionPanel,AttentionEvidence} from './AttentionPanel.tsx';
 import {HistoryHandoff} from './HistoryHandoff.tsx';
@@ -136,8 +137,7 @@ export function App(){
   const attentionPinned=!!attentionFocus&&attentionFocus.sessionId===selected;
   const actor=attentionPinned&&!canOpenAttention(attentionFocus,allSessions)?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]);
   const listedSessions=filterSessionProviders(sessions,listProvider);
-  const workBySession=new Map<string,Observation>();
-  for(const event of data?.events||[]){const previous=workBySession.get(event.sessionId);if(event.detail&&(!previous||event.occurredAt>=previous.occurredAt))workBySession.set(event.sessionId,event);}
+  const workBySession=latestOwnedWork(allSessions,data?.events||[]);
   const work=actor?workBySession.get(actor.id):undefined;
   const observing=connection==='connected'&&data?.observer.status==='watching';
   const storage=storageNotice(data);
@@ -146,7 +146,7 @@ export function App(){
   const receiveDirectory=(next:Directory)=>{if(typeof next.generation==='string'&&next.generation.length<=80&&Number.isSafeInteger(next.revision)&&next.revision>=0)historyHandoff.invalidateSourceContext();setData(current=>current?mergeDirectorySnapshot(current,{...current,directory:next}):current);};
 
   const staff=useDirectory(directory,receiveDirectory);
-  const events=(data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||e.sessionId===actor.id)).slice(-35).reverse();
+  const events=ownedSessionEvents(allSessions,data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))).slice(-35).reverse();
   const [detailRequest,setDetailRequest]=useState(0);
   const taskNavigation=useRef<SessionTaskContext>({sessions:[],board:undefined,selectedSessionId:null,projectId:'all',mobile});
   taskNavigation.current={sessions:allSessions,board:data?.board,selectedSessionId:actor?.id||null,projectId:floor,mobile};

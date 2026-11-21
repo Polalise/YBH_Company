@@ -30,7 +30,7 @@ function itemOutcome(item:Json):Outcome{
   if(status==='completed'||status==='success')return 'succeeded';
   return 'unknown';
 }
-const safeTool=(v:unknown)=>typeof v==='string'?v.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100):'unknown';
+const safeTool=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9_./:-]{1,100}$/.test(v)?v:'unknown';
 // Only object-shaped arguments supply fields; malformed containers do not erase an explicit call.
 function args(value:unknown):Json{
   let parsed:unknown=value;if(typeof value==='string'){try{parsed=JSON.parse(value);}catch{return {};}}
@@ -50,6 +50,7 @@ export function commandText(item:Json):string {
 }
 export function normalize(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation|undefined {
   if(!record||typeof record!=='object')return;const r=record as Json,p=r.payload as Json;if(!p)return;
+  if(r.isMeta||r.isCompactSummary||r.isVisibleInTranscriptOnly||p.isMeta||p.isCompactSummary||p.isVisibleInTranscriptOnly)return;
   // Usage and quota metadata require an explicit provider clock, never coercion.
   if(r.type==='event_msg'&&(p.type==='token_count'||p.type==='error')&&typeof r.timestamp!=='string')return;
   // Ordinary events keep the existing observed-time fallback; never coerce a source clock.
@@ -66,26 +67,27 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     let tool:string,activity:Activity,detail:Observation['detail'];
     if(i.type==='CommandExecution'){tool='command';activity=classify('CommandExecution',commandText(i));detail=commandDetail(commandText(i),context.session.checkout);}
     else if(i.type==='FileChange'){tool='apply_patch';activity='editing';detail=patchDetail(i.changes,context.session.checkout);}
-    else if(i.type==='McpToolCall'){tool=safeTool(i.tool);const name=`${safeTool(i.server)}__${tool}`;activity=classify(name);detail=toolDetail(name,args(i.arguments),context.session.checkout);}
+    else if(i.type==='McpToolCall'){tool=safeTool(i.tool);const name=`${safeTool(i.server)}__${tool}`;activity=tool==='unknown'?'neutral':classify(name);detail=tool==='unknown'?undefined:toolDetail(name,args(i.arguments),context.session.checkout);}
     else if(i.type==='Extension'&&/web|search/i.test(i.kind||'')){tool='web_search';activity='searching';detail=webDetail(i);}
     else return;
     const completed=p.type==='item_completed',outcome=completed?itemOutcome(i):undefined;
     return {...base,kind:completed?'tool.completed':'tool.started',tool,toolId:toolIdentity(i.id||context.key),activity,detail,outcome,summary:`${tool} ${completed?(outcome==='failed'?'실패 기록':'결과 수신'):'시작'}`};
   }
   if(r.type==='response_item'){
-    const progress=p.type==='reasoning'&&Array.isArray(p.summary)
+    const progress=p.type==='reasoning'&&(p.role===undefined||p.role==='assistant')&&Array.isArray(p.summary)
       ?progressText('reasoning-summary',p.summary.filter((b:Json)=>b?.type==='summary_text').map((b:Json)=>b.text))
       :p.type==='message'&&p.role==='assistant'&&p.phase==='commentary'&&Array.isArray(p.content)
         ?progressText('commentary',p.content.filter((b:Json)=>b?.type==='output_text').map((b:Json)=>b.text)):undefined;
     if(progress)return {...base,kind:'agent.progress',activity:'neutral',summary:progress.kind==='reasoning-summary'?'제공된 추론 요약':'공개 진행 설명',progress};
     if(p.type==='function_call'||p.type==='custom_tool_call'){
+      if(p.role!==undefined&&p.role!=='assistant')return;
       if(p.name==='exec'&&(p.namespace===undefined||p.namespace==='functions')){
         const requested=wrapperActivity(p.input||args(p.arguments).code,context.session.checkout);
         return {...base,kind:'tool.started',tool:'exec',toolId:toolIdentity(p.call_id||p.id||context.key),...requested,summary:'도구 실행 요청'};
       }
-      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:toolIdentity(p.call_id||p.id||context.key),activity:classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
+      const tool=safeTool(p.name);if(['wait','yield_control','write_stdin'].includes(tool))return;const a=args(p.arguments);const detail=tool==='apply_patch'?patchTextDetail(p.input,context.session.checkout):toolDetail(tool,a,context.session.checkout);return {...base,kind:'tool.started',tool,toolId:toolIdentity(p.call_id||p.id||context.key),activity:tool==='unknown'?'neutral':classify(`${safeTool(p.namespace)}__${tool}`,typeof a.cmd==='string'?a.cmd:''),detail,summary:`${tool} 요청`};
     }
-    if(p.type==='function_call_output'||p.type==='custom_tool_call_output')return {...base,kind:'tool.completed',toolId:toolIdentity(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
+    if((p.type==='function_call_output'||p.type==='custom_tool_call_output')&&(p.role===undefined||p.role==='tool'))return {...base,kind:'tool.completed',toolId:toolIdentity(p.call_id||p.id||context.key),activity:'neutral',summary:'도구 결과 수신',outcome:'unknown'};
   }
 }
 export function reduce(session:Session,event:Observation):Session {
