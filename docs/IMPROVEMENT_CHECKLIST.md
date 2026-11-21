@@ -24,8 +24,8 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 18 | U002·U003·U005·U006·U007·U012·U013·U014·U015·U016·U018·U019·U021·U026·U029·U030·U042·U048. 최초 대조4개와 관제 후 머지된14개 |
-| 부분 구현 | 19 | 최초 대상33개 중14개 완료, 나머지19개는 잔여 기능/수용 진행 |
+| 완료 | 22 | U002·U003·U005·U006·U007·U012·U013·U014·U015·U016·U018·U019·U021·U022·U024·U025·U026·U029·U030·U033·U042·U048. 최초 대조4개와 관제 후 머지된18개 |
+| 부분 구현 | 15 | 최초 대상33개 중18개 완료, 나머지15개는 잔여 기능/수용 진행 |
 | 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
@@ -50,16 +50,16 @@
 | 배치 도구 | U029/U030 | PR #351 머지 · 완료 | 독립 배치 파일·시각 진단·프리셋/diff·탭 충돌 거부 검증 |
 | 파일·검토 근거 | U013/U014/U026 | PR #360 머지 · 완료 | 관찰 PR 이후 머지. 과거 basename만으로 파일/실제 편집을 복원하지 않음 |
 | 관계·작업대 | U012/U015/U016/U017/U018/U048 | PR #357/#364 머지 · U012/U015/U016/U018/U048 완료, U017 실환경 수용 잔여 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
-| 검색·이력 | U019/U020/U021/U022/U023 | PR #361/#366 머지 · U019/U021 완료; observer_completion #368 U022 진행, U020/U023 잔여 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
-| 사용량·실행 | U024/U041 | root #359 / evidence_completion #363 진행 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
-| 설정·입력 | U025/U033 | layout_completion #365 진행 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
+| 검색·이력 | U019/U020/U021/U022/U023 | PR #361/#366 머지 · U019/U021 완료; PR #373 U022 완료; layout_completion #374 U020 / observer_completion #375 U023 진행 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
+| 사용량·실행 | U024/U041 | PR #370 U024 완료 / evidence_completion #363 U041 진행 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
+| 설정·입력 | U025/U033 | PR #372 머지 · 완료 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
 | 모바일·자원 | U031/U032/U039 | evidence_completion #369 진행 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
 | 직원 | U042 | PR #350 머지 · 완료 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
 | 출처·도입 | U008/U047 | 대기 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
-| 시각·시연 | U011/U050 | 대기 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
+| 시각·시연 | U011/U050 | root #371 진행 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
 | 신뢰·보안 | U009/U010 | 범위별 병행/장시간 후순위 | 모든 새 표면의 회귀/정보 경계. #332 장시간·시험 장치 수용은 기존 기능 목표 이후 |
 
-관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)에 이어 #356(`debd901`)/#357(`12bdd084`)/#360(`e8c78ab`)도 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. 최초 대상33개 중 완료14개(U005/U012/U013/U014/U015/U016/U018/U019/U021/U026/U029/U030/U042/U048), 잔여19개다. U001/U004/U017은 미확인 근거/실환경 수용을 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
+관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)에 이어 #356(`debd901`)/#357(`12bdd084`)/#360(`e8c78ab`)도 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. PR #370(`3b1acc6`)/#372(`d7c82fc`)/#373(`4d1bd8d`)도 고정 head CI 성공·코드 검토 뒤 머지했다. 최초 대상33개 중 완료18개(U005/U012/U013/U014/U015/U016/U018/U019/U021/U022/U024/U025/U026/U029/U030/U033/U042/U048), 잔여15개다. U001/U004/U017은 미확인 근거/실환경 수용을 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
 
 <a id="p0"></a>
 
@@ -327,11 +327,12 @@
   - 완료 기준: 도구 재실행 없이 동일 논리 상태 재현; 민감 정보 제거·부분 이력·기간/버전 명시
   - 상세·출처: [U021](IMPROVEMENT_BACKLOG.md#u021)
 
-- [ ] **U022 — 오류 복구·세션 비교·변경 집중도 분석**
+- [x] **U022 — 오류 복구·세션 비교·변경 집중도 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 고정 사본의 도구 결과 집계·실패 표식 이동·두 세션 묶음과 보관 호출 대응 진단이 있다. [src/history-review-summary.ts](../src/history-review-summary.ts) · [src/history-review-failures.ts](../src/history-review-failures.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [tests/history-review-summary.test.ts](../tests/history-review-summary.test.ts)
-  - 잔여 작업: 재시도/복구 판별·같은 fixture/버전/기간의 공정한 세션 비교·파일 변경 집중도 분석을 구현한다. 표본 집계를 성공률로 바꾸지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #373 (`4d1bd8d`)의 같은 버전/기간 두 세션 분석: UTC 결과 밀도, 명시 턴·유일 순서 대응의 조건부 결과 비율과 미확인 분모, 실패 뒤 새 요청/도구명 전환, 기록상 pending 제한 투영, 검증된 물리 세대별 요청 언급 heatmap을 추가했다. [server/history-analysis.ts](../server/history-analysis.ts) · [src/HistoryAnalysisDetails.tsx](../src/HistoryAnalysisDetails.tsx) · [tests/history-analysis.test.ts](../tests/history-analysis.test.ts)
+  - 잔여 작업: 해당 제한 분석 기능의 잔여 구현 없음. 실제 재시도 인과·업무 복구/성공률·동시 실행·파일 변경량 인증은 하지 않는다. 누락·중복·역순·표본/물리 proof 한계는 보고서에 남는다.
+  - 완료 검증 (2026-11-22): 고정 head `14870d9` CI 성공, 전체1648개·최신 main 통합 관련245개/타입/빌드·PC/390px 조건부 분모와 JSON·삭제 버전 늦은 응답 폐기 검증 후 머지했다.
 
   - 적용 내용: 오류 밀도·재시도/다른 접근·도구 성공률·동시성·두 세션 비교·파일 heatmap
   - 우선 이유: 실패 개수보다 해결 과정과 병목을 파악
@@ -351,12 +352,12 @@
   - 완료 기준: 보관/삭제/수정이 모든 캐시·검색에 반영되고 제한/불완전 범위 표시
   - 상세·출처: [U023](IMPROVEMENT_BACKLOG.md#u023)
 
-- [ ] **U024 — 기간별 토큰·캐시·비용 추정 분석**
+- [x] **U024 — 기간별 토큰·캐시·비용 추정 분석**
   - 현재 범위: reported 표본만 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: reported usage/quota 표본과 동일 표본 캐시≤입력·추론≤출력 대조가 있다. [server/usage.ts](../server/usage.ts) · [src/token-part-relations.ts](../src/token-part-relations.ts) · [src/UsageDetails.tsx](../src/UsageDetails.tsx) · [tests/usage.test.ts](../tests/usage.test.ts)
-  - 잔여 작업: 기간별 원장·누계 샘플 중복 방지·가격 버전과 비용 추정을 추가한다. 구독 잔여량/실결제/실한도 인증으로 환산하지 않는다.
-  - 진행 메모 (2026-11-22, #359): 별도100000행 원장·원본 세대/epoch/인접 누계 차이·복사 원본 겹침/부분값 coverage·로컬 기간/프로젝트/세션/문맥 그룹·사용자 버전 요율/참고 예산/JSON 보고서를 구현했다. 최신 main97 통합 전체1650개·원격17개·타입/빌드·PC1440/390px 조회/시나리오/다운로드를 통과했다. 구형 DB의 선택 원장/History revision 잠금 시작 회귀도 보완했다. 현재 PR 후보이며 CI/머지 확정 뒤 완료 표시한다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #370 (`3b1acc6`)에서 별도100000행 원장·원본 세대/epoch·인접 누계 차이·복사 원본 겹침/부분값 coverage·기간/프로젝트/제공자/세션/턴/부모/문맥 그룹·수동 버전 요율/참고 예산/JSON 보고서를 구현했다. [server/usage-ledger.ts](../server/usage-ledger.ts) · [shared/usage-ledger.ts](../shared/usage-ledger.ts) · [src/UsageLedgerPanel.tsx](../src/UsageLedgerPanel.tsx) · [tests/usage-ledger.test.ts](../tests/usage-ledger.test.ts)
+  - 잔여 작업: 기간별 분석 기능에 남은 구현 없음. 미배분/reset/겹침/누락 범위를 표시하며 부모 포함 여부가 미확인인 여러 세션 비용은 총합하지 않는다. 수동 요율 추정은 실제 청구·구독 잔여량·모델/계정 한도 인증이 아니다.
+  - 완료 검증 (2026-11-22): 고정 head `711e4aa` CI 성공, 전체1650개·원격17개·타입/빌드·PC1440/390px 조회/요율/예산/다운로드와 잠긴 구형 DB 시작 회귀를 통과한 뒤 머지했다.
 
   - 적용 내용: 공급자/모델/프로젝트/턴/자식별 집계·요율 버전·cache/input/output/reasoning 중복 방지·예산 경고
   - 우선 이유: 비용을 보기 전에 합산·범위 오류를 예방
@@ -364,11 +365,12 @@
   - 완료 기준: 누적 샘플을 합산하지 않고 API 환산/실결제/실한도와 미확인 범위를 구분
   - 상세·출처: [U024](IMPROVEMENT_BACKLOG.md#u024)
 
-- [ ] **U025 — 적용 설정·Hook/Skill/Agent 출처와 동작 확인**
+- [x] **U025 — 적용 설정·Hook/Skill/Agent 출처와 동작 확인**
   - 현재 범위: 신규 확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 선택 Hook 설정의 등록/기존 값 보존/원본 복구와 제한 Hook 상태 표시는 있다. [scripts/manage-office-hooks.mjs](../scripts/manage-office-hooks.mjs) · [src/HookStatus.tsx](../src/HookStatus.tsx) · [server/execution-config.ts](../server/execution-config.ts) · [tests/hooks.test.ts](../tests/hooks.test.ts)
-  - 잔여 작업: 실제 적용된 Skill/Agent·설정 계층/버전·해제 동작을 출처와 함께 보여 주는 통합 진단을 구현한다. 본문 단어 언급을 호출로 세지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #372 (`d7c82fc`)에서 명시 선택 설정 CLI의 값 없는 계층/선언/설치 출처 보고서와 제한 import·공통 입력 진단을 추가했다. 정확한 구조화 Skill/Agent/Task 요청만 세며 실제 로드/실효 설정·모델/관리자/신뢰 계층은 미확인으로 구분한다. [scripts/manage-office-hooks.mjs](../scripts/manage-office-hooks.mjs) · [src/InputDiagnosticsPanel.tsx](../src/InputDiagnosticsPanel.tsx) · [docs/design/HOOK_OBSERVER.md](design/HOOK_OBSERVER.md)
+  - 잔여 작업: 출처/동작 진단 기능의 잔여 구현 없음. 선택 파일 존재·정의·구조화 요청은 실제 적용/실행 성공 증거가 아니며 원문 명령·환경·모델 값·절대 경로를 반입하지 않는다.
+  - 완료 검증 (2026-11-22): 고정 head `18804b8` CI 성공, 전체1663개·관련32개·원격17개·타입/빌드·실제 Collector/PC·390px·등록 원본 byte 보존/해제 복구 검증 후 머지했다.
 
   - 적용 내용: 기본/전역/프로젝트/로컬 설정 차이·실효 설정·Hook 발생·모델 변경·실제 Skill 호출 통계
   - 우선 이유: 설정이 존재하는 것과 동작하는 것을 구분
@@ -465,11 +467,12 @@
   - 완료 기준: 이벤트 1건이 프레임마다 재발생하지 않고 누수·숨긴 화면 부하 측정
   - 상세·출처: [U032](IMPROVEMENT_BACKLOG.md#u032)
 
-- [ ] **U033 — 버전 있는 Hook/공통 입력 어댑터**
+- [x] **U033 — 버전 있는 Hook/공통 입력 어댑터**
   - 현재 범위: 제한 Hook 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 기본 opt-in·기존 설정 병합/원본 복구·제한 사건 공존과 inbox/ack/읽기 복구 회귀가 있다. [server/hooks.ts](../server/hooks.ts) · [scripts/office-hook.mjs](../scripts/office-hook.mjs) · [scripts/manage-office-hooks.mjs](../scripts/manage-office-hooks.mjs) · [tests/hook-read-recovery.test.ts](../tests/hook-read-recovery.test.ts) · [tests/hooks.test.ts](../tests/hooks.test.ts)
-  - 잔여 작업: 설치 버전별 fixture·사전 세션 복구·공통 입력 어댑터의 버전 계약을 확정한다. 제한 Hook 구현을 모든 공급자 ingress로 확대하지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: PR #372 (`d7c82fc`)에서 공통 입력 어댑터 profile/schema 버전·strict 허용 필드·v1 호환/v2 opt-in 계약과 설치 backup v2를 구현했다. 기존 등록 callback 기본 wire v1을 유지하며 명시 `--wire-version 2`만 전환한다. [shared/input-adapters.ts](../shared/input-adapters.mjs) · [scripts/office-hook.mjs](../scripts/office-hook.mjs) · [server/hooks.ts](../server/hooks.ts) · [tests/hook-utf8-integrity.test.ts](../tests/hook-utf8-integrity.test.ts)
+  - 잔여 작업: 이 버전 계약의 잔여 구현 없음. 실제 제공자 설치/지원 검증은 U001에서 별도 확인한다. inbox 읽기 시도 횟수는 유일 사건 수가 아니며 잘못된 schema/UTF-8를 복구한 사건으로 승격하지 않는다.
+  - 완료 검증 (2026-11-22): 고정 head `18804b8` CI 성공과 전체1663개, 양 wire × 공급자/사건의 잘못된 UTF-8·chunked 한글/emoji·canary, 실제 사전 세션/중복/역순/재시작·원본 Hook 복구 검증 후 머지했다.
 
   - 적용 내용: 타입 공급자 경계·단일 저장소/분배·Hook+로그 공존·fail-open·설정 병합/원본 복구
   - 우선 이유: 소비 공백부터 해결한 뒤 신호 확장

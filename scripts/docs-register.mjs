@@ -13,7 +13,7 @@ define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 Codex�
 
 define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 선행·파일/검토/검사·slot dry-run과 선택적 새 소유 실행 게이트', '수동 완료·기록상 검사와 실제 업무 성공 분리. 자동 시작·기존 세션 제어·실기기 수용 아님');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 metadata CLI와 별도 본문 허용5문서·수동 노트·정제 History 로컬 검색/명시 원문', '전체 홈/미허용 문서·비공개 추론·원격 공개 없음. 분류·상한/부분 범위와 실제 검색 품질 구분');
-define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 고정 사본/논리 타임라인·PNG/GIF/JSON/TXT/MD/CSV/HTML·제한 비교', '실제 Office 과거 화면·도구 재실행·전체 상태/시계차 인증 아님. 표본/형식/취소·버전 무효화 한계 유지');
+define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 고정 사본/논리 타임라인·7형식과 U022 조건부 도구 결과/UTC 밀도/물리 세대 언급 분석', '실제 Office 과거 화면·도구 재실행·전체 상태/시계차 인증 아님. 표본/형식/취소·버전 무효화 한계 유지');
 define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U015 카드 탐색·U017 전역 명령 팔레트/5동작·프로젝트/목록 찾기·초점 이동', '자동 실행·원문 검색/조회 확장 아님. PC/터치 브라우저와 실제 IME·NVDA·실기기 수용 구분');
 define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 범위별 지속 핀/북마크·개인 이름/색·기록 checkout 구역', 'origin/workspace/자료세대는 머신 인증 아님. 손상 저장 덮어쓰기·서버/장치 동기화 없음');
 define('design/SESSION_TIMES.md', '현재 기준·검증 안내', 'U015 PC·모바일 수신 시각 정보 구분', '실제 작업 시간·시계 정확도·완료 인증 아님. Work 목록 시각과 턴 시작 대응 분리');
@@ -45,6 +45,7 @@ const research = '연구·제안';
 const runtime = '기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인';
 const visual = '시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님';
 define('README.md', '관리 안내', '주요 문서의 역할·우선순위와 통합 원칙', '전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조');
+define('design/VISUAL_REGRESSION.md', '현재 기준·검증 안내', '고정 Windows/Chromium 시각 캡처·수동 승인 immutable baseline·차이 비교와 합성 시연', '합성 자료·직접 검토 범위와 환경 일치를 구분. 실제 업무/기기/권리 인증이나 자동 baseline 교체 없음');
 define('DOCUMENT_REGISTER.md', '관리 안내', 'docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사', '목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님');
 define('IMPROVEMENT_BACKLOG.md', '제안·관리 안내', '전체 개선 88개 통합 적용 항목의 P0~P4·현행 범위·선행·완료 기준', '기존 첫 구현·원본 조사를 보존한 적용 판단. 구현 승인·성능/배포 성공의 증거가 아님');
 define('IMPROVEMENT_CHECKLIST.md', '제안·관리 안내', '통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록', '체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음');
@@ -77,7 +78,7 @@ define('참조저장소_자료_출처목록.md', '연구·관리 안내', '외�
 
 const features = {
   ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR 검사/주석·파일 hash/HEAD blob·수동 검토와 diff 연결',
-  HISTORY_HANDOFF: '과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
+  HISTORY_HANDOFF: '과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply', HOOK_OBSERVER: '선택적 Hooks 관찰·등록/복구·v1/v2 어댑터·값 없는 입력 진단',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
   USAGE_EVIDENCE: '로컬 사용량/한도·별도 기간 원장·사용자 버전 요율의 비용 시나리오', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',
