@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import type {OfficeTask} from '../shared/contracts.ts';
 import {activeMeetingStates,meetingLabels,type MeetingView,type ReviewMeeting,type ReviewSpeech} from '../shared/meetings.ts';
 import './meetings.css';
+import {OwnedBudgetSummary} from './OwnedBudgetSummary.tsx';
 const positionLabels={no_blocker_found:'차단점 발견 없음 · 모델 의견',needs_changes:'수정 필요 의견',cannot_assess:'판단 불가'};
 const peerLabels={not_applicable:'첫 발언',agrees:'앞선 발언에 동의',disagrees:'앞선 발언과 의견 차이',unclear:'동의 여부 불명확'};
 async function request(url:string,body?:unknown){
@@ -40,7 +41,7 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
   <p>요구사항 검토 → 반례·대안 검토, 최대 두 발언으로 종료합니다. AI 역할이며 관찰 중인 직원의 참석이나 독립된 사람의 검증을 뜻하지 않습니다.</p>
   {error&&<p className="execution-error" role="alert">{error}</p>}
   {!view?<p>열면 로컬 회의 설정과 기록을 확인합니다.</p>:<>
-   <p>{view.reason}</p>{!view.enabled&&<p>기본값은 꺼짐입니다. 로컬 실행 설정의 enabled와 meetingsEnabled를 모두 켜야 시작할 수 있습니다.</p>}
+   <p>{view.reason}</p><OwnedBudgetSummary report={view.budget}/>{!view.enabled&&<p>기본값은 꺼짐입니다. 로컬 실행 설정의 enabled와 meetingsEnabled를 모두 켜야 시작할 수 있습니다.</p>}
    {view.busy&&<p role="status">소유 실행 또는 회의의 종료 확인 전입니다. 새 회의를 시작할 수 없습니다.</p>}
    {view.enabled&&<form onSubmit={e=>{e.preventDefault();requestKey.current??=crypto.randomUUID();void action({type:'prepare',requestKey:requestKey.current,taskId,taskRevision:task?.revision,rootId,relativePath});}}><fieldset disabled={busy}><legend>검토할 파일 한 개</legend>
     <label>산출물이 있는 작업<select aria-label="산출물이 있는 작업" required value={taskId} onChange={e=>{setTaskId(e.target.value);setRootId('');}}><option value="">작업 선택</option>{choices.map(t=><option key={t.id} value={t.id}>{t.title} · {t.artifact!.version}</option>)}</select></label>

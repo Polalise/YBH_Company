@@ -87,7 +87,7 @@ export class TaskEvidenceManager {
  }
  private put(row:Stored){this.store.db.prepare('INSERT INTO office_task_evidence(task_id,data) VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET data=excluded.data').run(row.taskId,JSON.stringify(row));this.options.changed?.();}
  private public(row:Stored):TaskFileEvidence {return {version:1,id:row.id,taskId:row.taskId,taskRevision:row.taskRevision,projectId:row.projectId,artifact:{id:row.artifact.id,version:row.artifact.version},checkoutSessionId:row.checkoutSessionId,checkoutIdentity:row.checkoutIdentity,head:row.head,files:row.files.map(f=>({path:f.path,sha256:f.sha256,bytes:f.bytes,identity:f.identity,commitBlob:f.commitBlob,matchesCommit:f.matchesCommit})),digest:row.digest,checkedAt:row.checkedAt,requireGate:row.requireGate,...(row.review?{review:{collaborationId:row.review.collaborationId,collaborationRevision:row.review.collaborationRevision,digest:row.review.digest,confirmedAt:row.review.confirmedAt}}:{})};}
- private scopeSignature(projectId:string){const view=this.options.execution();return JSON.stringify([this.store.board().revision,this.options.sessions().filter(s=>s.projectId===projectId).map(s=>[s.id,s.provider,s.projectId,s.checkout,s.turnId,s.activeTools]),view.enabled,view.roots,view.blockedByMeeting,view.runs.filter(r=>activeRunStates.includes(r.state)).map(r=>[r.id,r.state])]);}
+ private scopeSignature(projectId:string){const view=this.options.execution();return JSON.stringify([this.store.board().revision,this.options.sessions().filter(s=>s.projectId===projectId).map(s=>[s.id,s.provider,s.projectId,s.checkout,s.turnId,s.activeTools]),view.enabled,view.roots,view.budgetUnavailable,view.budget,view.blockedByMeeting,view.runs.filter(r=>activeRunStates.includes(r.state)).map(r=>[r.id,r.state])]);}
  private intervals(){
   const rows=this.store.db.prepare('SELECT data FROM office_file_intervals ORDER BY rowid DESC LIMIT ?').all(TASK_EVIDENCE_LIMITS.intervals+1) as {data:string}[];if(rows.length>TASK_EVIDENCE_LIMITS.intervals)fail('파일 구간 보관 상한을 확인하지 못했습니다.');
   try{return rows.map(r=>{const i=JSON.parse(r.data);if(!plain(i)||!identity(i.id)||!identity(i.taskId)||!identity(i.projectId)||!identity(i.sessionId,1000)||!identity(i.captureId)||!identity(i.digest)||i.source!=='manual-declaration'||typeof i.startedAt!=='string'||!Number.isFinite(Date.parse(i.startedAt))||i.endedAt!==undefined&&(typeof i.endedAt!=='string'||!Number.isFinite(Date.parse(i.endedAt)))||!Array.isArray(i.fileIdentities)||!i.fileIdentities.length||i.fileIdentities.length>20||!i.fileIdentities.every(f=>typeof f==='string'&&/^[a-f0-9]{64}$/.test(f)))fail();return {id:i.id,taskId:i.taskId,projectId:i.projectId,sessionId:i.sessionId,captureId:i.captureId,digest:i.digest,fileIdentities:[...i.fileIdentities],startedAt:i.startedAt,...(i.endedAt?{endedAt:i.endedAt}:{}),source:'manual-declaration' as const};});}catch{fail('저장된 파일 구간을 확인하지 못했습니다. 원본은 유지됩니다.');}
@@ -99,7 +99,9 @@ export class TaskEvidenceManager {
   const root=await realpath(s.checkout),project=this.config.projects.find(p=>p.enabled&&p.id===task.projectId)!;
   const [a,b]=await Promise.all([commonGitDir(root),commonGitDir(project.root)]);if(!a||a!==b)fail('등록 프로젝트와 checkout의 Git 저장소가 일치하지 않습니다.');return root;
  }
- async report(taskId:string,checkFiles=false):Promise<TaskEvidenceReport>{
+ private ownMeeting(id:string|undefined,task:OfficeTask){if(!id)return false;try{const rows=this.store.db.prepare("SELECT id,state,data FROM office_meetings WHERE state IN ('running','cancelling','unconfirmed')").all() as {id:string;state:string;data:string}[];if(rows.length!==1||rows[0].id!==id||rows[0].state!=='running')return false;const m=JSON.parse(rows[0].data),reservation=this.store.db.prepare("SELECT resource_id FROM office_budget_reservations WHERE resource_id=? AND kind='meeting' AND project_id=?").get(id,task.projectId);return !!reservation&&m.taskId===task.id&&m.taskRevision===task.revision&&m.projectId===task.projectId;}catch{return false;}}
+ // The third argument is server-internal and is never accepted from HTTP input.
+ async report(taskId:string,checkFiles=false,internalMeetingId?:string):Promise<TaskEvidenceReport>{
   const {task,board}=this.task(taskId),row=this.read(task.id),blocks:EvidenceBlock[]=[],execution=this.options.execution(),scope=this.scopeSignature(task.projectId);let fresh=false;
   if(!row)blocks.push('capture-required');else{
    if(row.taskRevision!==task.revision)blocks.push('task-changed');
@@ -121,7 +123,9 @@ export class TaskEvidenceManager {
    }
   }catch{/* Unavailable evidence stays unknown; it cannot authorize execution. */}
   if(checks.state!=='passed')blocks.push('checks-unconfirmed');
-  if(!execution.enabled)blocks.push('execution-disabled');if(execution.blockedByMeeting||execution.runs.some(r=>activeRunStates.includes(r.state)))blocks.push('slot-busy');
+  const ownMeeting=this.ownMeeting(internalMeetingId,task);if(internalMeetingId&&!ownMeeting)fail('회의 실행 예약의 범위가 바뀌었습니다.');
+  if(execution.budgetUnavailable)blocks.push('budget-unconfirmed');else if(!execution.enabled)blocks.push('execution-disabled');if(execution.blockedByMeeting&&!ownMeeting||execution.runs.some(r=>activeRunStates.includes(r.state)))blocks.push('slot-busy');
+  if(!ownMeeting&&execution.budget?.available.run===false)blocks.push('budget-unavailable');
   if(task.state==='completed')blocks.push('task-completed');if(!task.acceptanceCriteria.length)blocks.push('criteria-empty');
   if(!row||!execution.roots.some(r=>r.projectId===task.projectId&&r.path===row.checkout))blocks.push('root-unavailable');
   const intervals=this.intervals().filter(i=>i.projectId===task.projectId),own=intervals.filter(i=>i.taskId===task.id).slice(0,100),active=intervals.filter(i=>!i.endedAt),mine=active.filter(i=>i.taskId===task.id),overlaps:TaskEvidenceReport['overlaps']=[];
@@ -129,7 +133,7 @@ export class TaskEvidenceManager {
   const sourceRows=this.store.recent(2000),sourceSessions=this.options.sessions(),checkoutIds=new Map<string,string>();
   if(checkFiles&&row){const relevant=new Set(sourceRows.filter(e=>e.projectId===task.projectId&&e.fileWork).map(e=>e.sessionId));for(const s of sourceSessions.filter(s=>s.projectId===task.projectId&&relevant.has(s.id)).slice(0,100))try{const root=await this.checkout({...task,ownerSessionId:undefined},s.id),stat=await lstat(root,{bigint:true});if(stat.isDirectory()&&!stat.isSymbolicLink())checkoutIds.set(s.id,hash(`checkout:${root}:${stat.dev}:${stat.ino}`));}catch{/* Missing, ambiguous or changed checkout does not create an interval. */}}
   const observedFiles=recordedFileOverlaps(sourceRows,task.projectId,sourceSessions.map(s=>({...s,checkoutIdentity:checkoutIds.get(s.id)})),row?.checkoutSessionId||'',row?.files.map(f=>f.identity)||[],row?.checkoutIdentity,verifyObservedFileBinding);
-  const current=this.task(task.id,task.revision);if(current.board.revision!==board.revision||JSON.stringify(this.read(task.id))!==JSON.stringify(row)||scope!==this.scopeSignature(task.projectId))fail('대조 중 보드·세션·실행 조건 또는 파일 근거가 바뀌었습니다. 다시 확인하세요.');
+  const current=this.task(task.id,task.revision);if(current.board.revision!==board.revision||JSON.stringify(this.read(task.id))!==JSON.stringify(row)||scope!==this.scopeSignature(task.projectId)||internalMeetingId&&!this.ownMeeting(internalMeetingId,task))fail('대조 중 보드·세션·실행 조건 또는 파일 근거가 바뀌었습니다. 다시 확인하세요.');
   return {version:1,taskId:task.id,taskRevision:task.revision,boardRevision:board.revision,checkedAt:this.stamp(),capture:row?this.public(row):undefined,fresh,blocks:[...new Set(blocks)],eligible:checkFiles&&fresh&&!blocks.length,gateEnabled:row?.requireGate===true,checks,review:reviewConfirmed?'confirmed-manual':'unconfirmed',intervals:own,overlaps:overlaps.slice(0,100),observedOverlap:'unevaluated',observedFiles,limits:TASK_EVIDENCE_LIMITS};
  }
  async mutate(input:unknown):Promise<TaskEvidenceReport>{
@@ -168,11 +172,11 @@ export class TaskEvidenceManager {
   }
   return this.report(task.id,true);
  }
- async assertExecution(taskId:string,taskRevision:number,root:string){
+ async assertExecution(taskId:string,taskRevision:number,root:string,internalMeetingId?:string){
   if(this.pending.has(taskId))fail('파일 근거 확인 중에는 실행을 시작하지 않습니다.');
   const row=this.read(taskId);if(!row?.requireGate)return;
   if(row.taskRevision!==taskRevision||row.checkout!==root)fail('근거 게이트의 작업·checkout이 실행 준비와 다릅니다.');
-  const report=await this.report(taskId,true);if(!report.eligible)fail('실행 근거 게이트: '+report.blocks.map(r=>evidenceBlockLabels[r]).join(' '));
+  const report=await this.report(taskId,true,internalMeetingId);if(!report.eligible)fail('실행 근거 게이트: '+report.blocks.map(r=>evidenceBlockLabels[r]).join(' '));
   const final=await inspect(row.checkout,fileNames(row.files.map(f=>f.path)));if(final.digest!==row.digest||this.store.board().revision!==report.boardRevision||JSON.stringify(this.read(taskId))!==JSON.stringify(row))fail('실행 직전 파일 또는 검토 근거가 바뀌었습니다.');
  }
 }
