@@ -1,5 +1,6 @@
 import {sessionContextFromRecord,publicSessionContext} from '../shared/session-context.mjs';
 import type {SessionContext} from '../shared/session-context.mjs';
+import {declaredSurfaceFromMetadata,unknownDeclaredSurface} from '../shared/declared-surface.mjs';
 import {observerHealth} from '../shared/observer-health.mjs';
 import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
 import { readdir,open,stat } from 'node:fs/promises';
@@ -138,7 +139,8 @@ export class Collector {
       }}
       if(!this.sessions.has(id)){const parent=subagent?.parent;
         const initial:Session={id,context:sessionContext,projectId:project.id,parentSessionId:typeof parent==='string'?parent:undefined,checkout:c.meta.cwd,version:typeof c.meta.cli_version==='string'&&c.meta.cli_version?c.meta.cli_version:'미제공',phase:'unknown',activity:'neutral',summary:'기록 발견 · 현재 실행 여부 미확인',lastEventAt:timeHint,lastObservedAt:new Date().toISOString(),activeTools:{},historyLimited:(await stat(c.file)).size>this.config.observer.maxInitialBytes};this.saveDiscovered(initial);this.sessions.set(id,initial);}
-      const previous=this.sessions.get(id)!;if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider||JSON.stringify(previous.context)!==JSON.stringify(sessionContext)){const updated={...previous,context:sessionContext,provider,projectId:project.id,checkout:c.meta.cwd};this.saveDiscovered(updated);this.sessions.set(id,updated);}
+      const declaredExecutionSurface=provider==='codex'?(group.length===1?declaredSurfaceFromMetadata(c.meta,provider):unknownDeclaredSurface('multiple-sources')):undefined;
+      const previous=this.sessions.get(id)!;if(previous.projectId!==project.id||previous.checkout!==c.meta.cwd||previous.provider!==provider||JSON.stringify(previous.context)!==JSON.stringify(sessionContext)||JSON.stringify(previous.declaredExecutionSurface)!==JSON.stringify(declaredExecutionSurface)){const updated={...previous,context:sessionContext,declaredExecutionSurface,provider,projectId:project.id,checkout:c.meta.cwd};this.saveDiscovered(updated);this.sessions.set(id,updated);}
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
       const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);

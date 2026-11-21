@@ -53,6 +53,14 @@ test('U001 metadata is independently filtered for remote JSON and SSE without ra
  assert.equal(JSON.stringify(state),before);
 });
 
+test('U001 remote JSON and SSE retain only partial recorded surface declarations and update without new events',async t=>{
+ const claim={kind:'app',basis:'recorded-declaration',reason:'explicit-pair',coverage:'partial',runtimeBinding:'unverified',rawOriginator:'DECLARATION_REMOTE_CANARY'};
+ const state={lastSeq:1,sessions:[{id:'declared',provider:'codex',declaredExecutionSurface:claim},{id:'invalid',provider:'codex',declaredExecutionSurface:{...claim,runtimeBinding:'verified'}},{id:'legacy'}]};
+ const upstream=http.createServer((_req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(state));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
+ const json=await request(gateway.address().port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body.toString(),/DECLARATION_REMOTE_CANARY/);const received=JSON.parse(json.body);assert.equal(received.sessions[0].declaredExecutionSurface.kind,'app');assert(!Object.hasOwn(received.sessions[1],'declaredExecutionSurface'));assert(!Object.hasOwn(received.sessions[2],'declaredExecutionSurface'));
+ await new Promise((resolve,reject)=>{let text='',changed=false;const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(!changed&&text.includes('"kind":"app"')){changed=true;claim.kind='cli';}if(text.includes('"kind":"cli"')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/DECLARATION_REMOTE_CANARY/);assert.match(text,/"runtimeBinding":"unverified"/);assert.equal(state.lastSeq,1);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('declared-surface snapshot timeout'));},2500);req.on('error',reject);});
+});
+
 test('snapshot failures never relay raw upstream bodies and the next valid legacy read recovers',async t=>{
  let mode='error';
  const upstream=http.createServer((req,res)=>{
