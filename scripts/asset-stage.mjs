@@ -26,6 +26,11 @@ export const ASSET_STAGE_RECIPES={
  'contact-poses':fullTransform('prepare-contact-poses.mjs',['assets/design-source/contact-poses/source.json'],['source-silhouettes.mjs'],true),
  'contact-surfaces':fullTransform('prepare-contact-surfaces.mjs',['assets/design-source/contact-surfaces/source.json'],['source-silhouettes.mjs'],true),
  'action-cycles':fullTransform('prepare-action-cycles.mjs',['assets/design-source/action-cycles/source.json'],['source-silhouettes.mjs'],true),
+ 'contact-chairs':fullTransform('prepare-contact-chairs.mjs',[],[],true),
+ 'room-study-assets':{scripts:['prepare-room-study-assets.mjs'],packages:['sharp'],inputs:['assets/design-source/room-studies-v2','public/office-assets/room-studies-v2'],outputs:['public/office-assets/room-studies-v2']},
+ 'mobile-waiting':{scripts:['prepare-mobile-waiting.mjs'],packages:['sharp'],inputs:['assets/design-source/mobile-waiting-v1','public/office-assets/mobile-waiting-v1'],outputs:['public/office-assets/mobile-waiting-v1']},
+ 'runtime-v1':{scripts:['prepare-runtime-assets.mjs','pack-runtime-assets.mjs','index-runtime-assets.mjs'],packages:['sharp','@assetpack/core'],inputs:['assets/design-source','assets/design-exports','public/office-assets'],outputs:['public/office-assets/runtime-v1','assets/design-exports/runtime-v1']},
+ 'pack-runtime-v1':{scripts:['pack-runtime-assets.mjs'],packages:['@assetpack/core'],inputs:['assets/design-source','public/office-assets/runtime-v1'],outputs:['public/office-assets/runtime-v1']},
 };
 export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');

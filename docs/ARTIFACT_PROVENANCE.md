@@ -34,7 +34,7 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 첫 적용7개 recipe는 `office-v1`(정규화·패킹·gallery·기존 파일 검사), `pack-office-v1`, `runtime-catalog`, `full-catalog`, `mobile-webp`, `asset-gallery`, `verify-office-v1`이다. `yarn design:assets:prepare/pack/verify`도 이 격리 경로를 사용한다. 개별 등록 스크립트를 일반 checkout CWD에서 직접 실행하면 쓰기 전에 거절한다. `build-runtime-catalog`의 순수 projection은 import할 수 있지만 쓰기 함수는 같은 보호를 적용한다.
 
-후속7개 `full-characters`, `full-rooms`, `server-rack`, `seated-back`, `contact-poses`, `contact-surfaces`, `action-cycles`를 포함해 현재14개 recipe다. 기존 full-v3 관련 PNG/metadata 변환을 원래 입력 사본에서 실행하며 helper/import된 catalog producer도 같은 실행 context에 묶는다. 외부 native 경로나 선택 species를 argv로 추가하는 방식은 거절한다. full-characters/full-rooms는 원래 독립 변환 범위의 snapshot이며 다른 단계와 합친 완전한 catalog·시각 수용을 자동 보장하지 않는다. 기존 source.json의 `tool`/선택·보정 주석을 재계산한 출력은 원래 창작/모델 실행을 새로 증명하지 않는다.
+후속7개 `full-characters`, `full-rooms`, `server-rack`, `seated-back`, `contact-poses`, `contact-surfaces`, `action-cycles`를 포함해 첫 두 묶음은14개 recipe다. 기존 full-v3 관련 PNG/metadata 변환을 원래 입력 사본에서 실행하며 helper/import된 catalog producer도 같은 실행 context에 묶는다. 외부 native 경로나 선택 species를 argv로 추가하는 방식은 거절한다. full-characters/full-rooms는 원래 독립 변환 범위의 snapshot이며 다른 단계와 합친 완전한 catalog·시각 수용을 자동 보장하지 않는다. 기존 source.json의 `tool`/선택·보정 주석을 재계산한 출력은 원래 창작/모델 실행을 새로 증명하지 않는다.
 
 예: `node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe runtime-catalog`. CLI root는 실행기와 같은 worktree여야 한다. 먼저 선택 browser/tool source를 커밋한다. 고정 공개 경로를 갱신하려면 산출물을 직접 검토한 뒤 별도 명시 채택이 필요하며, 이 실행기는 채택/원본 삭제 기능을 제공하지 않는다. `full-catalog`는 입력 manifest를 work 안에서만 다시 만들고 원래 manifest는 보존한다.
 
@@ -49,6 +49,10 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 후속 source `cff4c47`에서는7개 모두 새 UUID 변환·최종 입력 대조·유효 sidecar를 통과했다. full-rooms와 full-characters는 각1261개, 나머지5개는 각1263개 출력 snapshot이며 변경 없는 기존 자료를 포함한다. 공개 채택0·권리 unknown·시각 미평가다. 실행별 입력은 Git tracked 자산2260개/약291MB를 포함해 기존 source metadata의 참조를 보존했다. 경계 검사는 private/credential 경로와 key 파일도 거절하며 현재 보존 원본을 변경하지 않는다.
 
 추가로 source `f1e5c03`에서 standalone pack-office-v1(145항목)·asset-gallery(1항목)·verify-office-v1(1항목)도 각각 새 UUID·유효 sidecar·원본 입력 대조를 통과했다. [14개 recipe의 실행 요약](provenance/mechanical-transform-acceptance.json)은 각 source commit/input digest·실제 도구 metadata·시각/단계·snapshot 관계와 로컬 proof 문서 hash를 남긴 검증 이력이다. 원래 run은 ignored output에 보존하고 Git에는 대량 입력/출력을 복제하지 않는다. 이 요약은 각 실행 시 runner 검증과 문서 hash를 기록하며 모든 보존 산출물을 다시 해시 감사하거나 독립 실행한 결과가 아니다.
+
+추가5개 `runtime-v1`, `pack-runtime-v1`, `contact-chairs`, `room-study-assets`, `mobile-waiting`를 포함해 현재19개 recipe다. runtime-v1은 이전 생성기 내부의 패킹 spawn을 제거하고 실행기가 정규화→패킹→인덱스를 각각 별도 단계로 수행한다. 서로 다른 sharp/libvips를 한 프로세스에 섞지 않으며 각 단계의 종료/기한/실제 script hash를 기록한다. 별도 인덱스 단계는 pilot 페이지·cat/dog pivot을 보존하고 외부 atlas image 경로를 거절한다. standalone pack-runtime-v1은 atlas 패킹만 수행하며 완전한 인덱스 재계산은 runtime-v1 경로다.
+
+[추가5개 실행 요약](provenance/mechanical-transform-acceptance-2.json)은 source `de21eb3`의 각각 새 UUID·유효 sidecar·최종 입력 대조를 기록한다. runtime-v1은3단계/12개 snapshot, pack-runtime-v1은10개, contact-chairs는1262개, room-study-assets는11개, mobile-waiting은37개 snapshot이다. 기존 파일도 포함되며 공개 채택0·시각 미평가·권리 unknown이다. HTML gallery의 상대 자산 참조를 확인할 때는 입력이 보존된 격리 work 트리를 사용한다. 단일 outputs HTML snapshot을 독립 배포용 자산 bundle로 해석하지 않는다.
 
 ## 앞선 첫 형식 적용과 미완료의 이력
 
