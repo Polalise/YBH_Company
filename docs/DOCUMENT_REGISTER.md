@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **892개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **893개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 187 |
+| .json | 188 |
 | .md | 107 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 892 |
+| 전체 | 893 |
 
 ## 전체 파일 목록
 
@@ -136,7 +136,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/FULL_IMPLEMENTATION.md](<design/FULL_IMPLEMENTATION.md>) | 검증 이력 | 전체 디자인 구현 진행표와 결과 문서 연결 | 2026-10-25 진행 이력. FULL_OFFICE 이후 보완 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FULL_OFFICE.md](<design/FULL_OFFICE.md>) | 검증 이력 | 12개 공간·16종·대표 작업석·보행 첫 통합 결과 | NAVIGATION 및 이후 가구·접점 문서가 세부 제한을 대체 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/GITHUB_STATUS.md](<design/GITHUB_STATUS.md>) | 현재 기준·검증 이력 | 명시적 PR 검사/주석·파일 hash/HEAD blob·수동 검토와 diff 연결 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply·선택 native 정제 사본 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021 고정 사본/논리 타임라인·7형식과 U022 조건부 도구 결과/UTC 밀도/물리 세대 언급 분석 | 실제 Office 과거 화면·도구 재실행·전체 상태/시계차 인증 아님. 표본/형식/취소·버전 무효화 한계 유지 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/HOOK_OBSERVER.md](<design/HOOK_OBSERVER.md>) | 현재 기준·검증 이력 | 선택적 Hooks 관찰·등록/복구·v1/v2 어댑터·값 없는 입력 진단 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/IMPLEMENTATION_PLAN.md](<design/IMPLEMENTATION_PLAN.md>) | 제안 | 디자인 반영·제작·도구 준비 계획 | 미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
@@ -148,7 +148,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/NAVIGATION.md](<design/NAVIGATION.md>) | 현재 기준·검증 이력 | 착석·가림·자산 안정성·복도·카메라·합성 성능 보완 | 측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION_HELP.md](<design/NAVIGATION_HELP.md>) | 현재 기준·검증 안내 | U015 카드 탐색·U017 전역 명령 팔레트/5동작·프로젝트/목록 찾기·초점 이동 | 자동 실행·원문 검색/조회 확장 아님. PC/터치 브라우저와 실제 IME·NVDA·실기기 수용 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | 관찰·건강도·U015 문맥 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계 | 전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/OBSERVER_HEALTH.md](<design/OBSERVER_HEALTH.md>) | 현재 기준·검증 안내 | U004 고정 건강도 코드·시각과 명시적 snapshot doctor | 실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/OBSERVER_HEALTH.md](<design/OBSERVER_HEALTH.md>) | 현재 기준·검증 안내 | U004 건강도·명시 snapshot doctor와 U001 선택파일 메타데이터 진단 | 설치/실행 결합·등록·생존·완료 인증 아님. 실환경 시계/지연 수용 후속 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OWNED_EXECUTION.md](<design/OWNED_EXECUTION.md>) | 현재 기준·검증 이력 | 사용자 시작형 읽기 전용 단일 실행 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 출시·검증·작업 및 검토 생성·편집·삭제 보호 계약 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/PROJECT_PINS.md](<design/PROJECT_PINS.md>) | 현재 기준·검증 안내 | U018 범위별 지속 핀/북마크·개인 이름/색·기록 checkout 구역 | origin/workspace/자료세대는 머신 인증 아님. 손상 저장 덮어쓰기·서버/장치 동기화 없음 | [docs/design/README.md](<design/README.md>) |
@@ -1228,6 +1228,7 @@ node scripts/docs-register.mjs --check
 | [docs/provenance/floor-v4-reviews-legacy.json](<provenance/floor-v4-reviews-legacy.json>) | 검증 이력 | 기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록 | 과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/full-v3-import-audit.json](<provenance/full-v3-import-audit.json>) | 검증 이력 | full-v3 39레코드의 명시적 경로·선언 해시·누락 감사 | 176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/full-v3-legacy.json](<provenance/full-v3-legacy.json>) | 검증 이력 | full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입 | native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mechanical-transform-acceptance.json](<provenance/mechanical-transform-acceptance.json>) | 검증 이력 | 검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약 | 원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-import-audit.json](<provenance/mobile-v1-import-audit.json>) | 검증 이력 | 기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계 | proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-legacy.json](<provenance/mobile-v1-legacy.json>) | 검증 이력 | 기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입 | 과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-import-audit.json](<provenance/root-design-source-import-audit.json>) | 검증 이력 | root manifest의 253참조·선언 해시·누락 감사 | 58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님 | [docs/README.md](<README.md>) |
