@@ -3,18 +3,28 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {isBuiltin} from 'node:module';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {nativeLocalDirectory,readNativeLocalFile} from './native-local-file.ts';
 import ts from 'typescript';
 
 const MAX_FILES=128,MAX_FILE=2*1024*1024,MAX_TOTAL=8*1024*1024;
 const fail=()=>{throw Error('Public import closure unavailable');};
 const sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
+const execute=promisify(execFile),publicFolders=new Set(['scripts','server','shared','src']);
+/** Same read-only Git environment as visual source capture; never inherit alternate repo/index or config injection. */
+export const nativeGitEnvironment=()=>({...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.toUpperCase().startsWith('GIT_'))),GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0'});
+export class PublicImportBoundaryError extends Error {constructor(){super('Public tracked code path refused before reading code bytes');}}
+const privateSegment=(name:string)=>name.startsWith('.')||/^(?:node_modules|output|state|fixtures?|local|cache)$/i.test(name)||/(?:^|[._-])(?:private|secrets?|credentials?|tokens?|attachments?)(?:[._-]|$)/i.test(name);
 /** Static local module closure, including import types and literal/const-string dynamic imports.
  * Unresolved dynamic imports fail closed rather than silently producing a partial code hash.
  * Only repository code is archived; provider input paths are never accepted by this collector. */
 export async function nativeImportCode(root:string){
- const base=await realpath(root),files=new Map<string,Buffer>(),edges:{from:string;specifier:string;to:string}[]=[],builtins=new Set<string>(),packages=new Set<string>(['tsx']);let total=0;
- const relative=(file:string)=>{const value=path.relative(base,file);if(value==='..'||value.startsWith('..'+path.sep)||path.isAbsolute(value)||['.git','node_modules'].includes(value.split(path.sep)[0]))return fail();return value.replace(/\\/g,'/');};
- const bounded=async(file:string)=>{const physical=await realpath(file);relative(physical);const stat=await lstat(physical);if(!stat.isFile()||stat.size>MAX_FILE)return fail();const bytes=await readFile(physical);if(bytes.length>MAX_FILE)return fail();return {physical,bytes};};
+ await nativeLocalDirectory(root);const base=await realpath(root),files=new Map<string,Buffer>(),edges:{from:string;specifier:string;to:string}[]=[],builtins=new Set<string>(),packages=new Set<string>(['tsx']),tracked=new Map<string,{mode:string;blob:string}>();let total=0;
+ let listing:string;try{listing=(await execute('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','protocol.allow=never','-C',base,'ls-files','--cached','--stage','-z','--'],{env:nativeGitEnvironment(),timeout:3000,maxBuffer:4*1024*1024,windowsHide:true})).stdout;}catch{return fail();}
+ for(const row of listing.split('\0')){const match=/^(100644|100755) ([a-f0-9]{40,64}) 0\t(.+)$/.exec(row);if(match)tracked.set(match[3],{mode:match[1],blob:match[2]});}
+ const relative=(file:string)=>{const value=path.relative(base,file).replace(/\\/g,'/'),parts=value.split('/'),special=value==='package.json'||value==='yarn.lock';if(value==='..'||value.startsWith('../')||path.isAbsolute(value)||!tracked.has(value)||!special&&(!publicFolders.has(parts[0])||parts.some(privateSegment)))throw new PublicImportBoundaryError();return value;};
+ const bounded=async(file:string)=>{const logical=path.resolve(file);relative(logical);const bytes=await readNativeLocalFile(logical,MAX_FILE),physical=await realpath(logical);relative(physical);return {physical,bytes};};
  const visit=async(file:string):Promise<void>=>{
   if(!/\.(?:[cm]?ts|[cm]?js)$/.test(file))return fail();
   const {physical,bytes}=await bounded(file),name=relative(physical);if(files.has(name))return;if(!/\.(?:[cm]?ts|[cm]?js)$/.test(name)||files.size>=MAX_FILES||(total+=bytes.length)>MAX_TOTAL)return fail();files.set(name,bytes);
@@ -31,7 +41,7 @@ export async function nativeImportCode(root:string){
   for(const specifier of [...imports].sort()){
    if(isBuiltin(specifier)){builtins.add(specifier.startsWith('node:')?specifier:'node:'+specifier);continue;}
    if(!specifier.startsWith('.')){if(!/^(@[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9_-]+(?:\/[-a-zA-Z0-9_./]+)?$/.test(specifier))return fail();packages.add(specifier.startsWith('@')?specifier.split('/').slice(0,2).join('/'):specifier.split('/')[0]);continue;}
-   const target=path.resolve(path.dirname(physical),specifier);const resolved=await realpath(target);edges.push({from:name,specifier,to:relative(resolved)});await visit(resolved);
+   if(specifier.split(/[\\/]/).some(part=>part!=='.'&&part!=='..'&&privateSegment(part)))throw new PublicImportBoundaryError();const target=path.resolve(path.dirname(physical),specifier);relative(target);edges.push({from:name,specifier,to:relative(target)});await visit(target);
   }
   const declaration=physical.replace(/\.mjs$/,'.d.mts').replace(/\.cjs$/,'.d.cts').replace(/(?<!\.d)\.js$/,'.d.ts');if(declaration!==physical){let exists=false;try{await lstat(declaration);exists=true;}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}if(exists){edges.push({from:name,specifier:'local-declaration-companion',to:relative(await realpath(declaration))});await visit(declaration);}}
  };
@@ -44,5 +54,5 @@ export async function nativeImportCode(root:string){
   if(!manifestBytes||typeof manifest.version!=='string'||manifest.version.length>100)return fail();const fd=await open(entry,'r'),digest=createHash('sha256');let size=0;try{const buffer=Buffer.alloc(65536);for(;;){const {bytesRead}=await fd.read(buffer,0,buffer.length,null);if(!bytesRead)break;if((size+=bytesRead)>64*1024*1024)return fail();digest.update(buffer.subarray(0,bytesRead));}}finally{await fd.close();}
   external.push({name,version:manifest.version,manifestSha256:sha(manifestBytes),entry:path.relative(folder,entry).replace(/\\/g,'/'),entrySha256:digest.digest('hex'),entryBytes:size,resolution:'current-import-condition' as const});
  }
- return {files:[...files].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([name,bytes])=>({path:name,bytes})),edges,builtins:[...builtins].sort(),external,runtime:{node:process.version,platform:process.platform,arch:process.arch,v8:process.versions.v8,packageScope:'direct-bare-imports-and-tsx-loader-manifest-and-entry-only',localScope:'static-local-code-import-closure-including-type-constant-dynamic-and-declaration-companions',limits:{files:MAX_FILES,fileBytes:MAX_FILE,totalBytes:MAX_TOTAL}}};
+ return {files:[...files].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([name,bytes])=>({path:name,bytes,indexMode:tracked.get(name)!.mode,indexBlobSha:tracked.get(name)!.blob})),edges,builtins:[...builtins].sort(),external,runtime:{node:process.version,platform:process.platform,arch:process.arch,v8:process.versions.v8,packageScope:'direct-bare-imports-and-tsx-loader-manifest-and-entry-only',localScope:'git-index-stage0-regular-public-folders-no-private-segments-no-aliases-working-tree-bytes',limits:{files:MAX_FILES,fileBytes:MAX_FILE,totalBytes:MAX_TOTAL}}};
 }
