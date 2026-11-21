@@ -27,11 +27,6 @@
       "sha256": "0d523f7e360c01b1946c4f0b99bad066f8cf7871f64fa711f85dcbb1428c71b4"
     },
     {
-      "path": "public/office.svg",
-      "role": "reference",
-      "sha256": "87f4e37f08f2cda78833cc4d63dbb8435e7c5039277edd0b653df566881ccda8"
-    },
-    {
       "path": "assets/design-source/office-install-icons/staging-request.json",
       "role": "reference",
       "sha256": "8ab58da3f4891c270200884e6c8da15abdcfaf1990ef386ee20cef8732ba1344"
@@ -49,7 +44,7 @@
     {
       "path": "assets/design-source/office-install-icons/adoption.json",
       "role": "execution-evidence",
-      "sha256": "2e9ac97b78cbeeac3c1f807f3df5ce08c3dc5c1ec7ffd233d8fed671115745f2"
+      "sha256": "bab74176df1d9cfda0cd59d7a1164b5ed4c1dff32d4ae23794938f20f53287bf"
     },
     {
       "path": "public/office-icon-192.png",

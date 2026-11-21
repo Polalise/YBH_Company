@@ -75,5 +75,11 @@
     "report": "staging-report.json",
     "rasterization": "rasterization.json"
   },
-  "automation": "build and staging command never replace fixed public icons"
+  "automation": "build and staging command never replace fixed public icons",
+  "sourceByteScope": {
+    "captured": "raw Windows working-copy bytes archived in source.svg",
+    "gitBlobSha256": "ce596aa6fc8092769b986dbbd8c3a200d342d90f1c7fed9c1d4c5392266e3be4",
+    "difference": "Git CRLF/LF normalization; no claim that current public SVG has the same raw bytes on every OS",
+    "integrity": "strict record binds archived source.svg and binary PNGs; .gitattributes preserves archive bytes"
+  }
 }
