@@ -1,0 +1,7 @@
+export interface EvidenceFile {file:string;bytes?:number;sha256?:string;status?:string}
+export interface ToolEvidence {id:string;status:string;name?:string;version?:string|null;declaredLicense?:string|null;manifest?:EvidenceFile;entries?:EvidenceFile[];licenses?:{status:string;files:EvidenceFile[]};lock?:{status:string;scope?:string;matches?:{version:string;integrity:string|null}[]};dependencies?:Record<string,string>;[key:string]:unknown}
+export interface ReceiptOptions {root:string;nodeExecutable?:string;cliFile?:string;browserExecutable?:string;browserVersion?:string}
+export interface ToolchainReceipt {schema:string;packages:ToolEvidence[];cli:{status:string;dependencyEvidence?:ToolEvidence[];[key:string]:unknown};node:{version:string|null;executable:EvidenceFile;[key:string]:unknown};browser:{status:string;version:string|null;[key:string]:unknown};assurance:{historicalExecution:string;legalRights:string;browserLaunches:number;networkRequests:number;completeToolchain:boolean;[key:string]:unknown};coverage:{attemptedFiles:number;hashedFiles:number;hashedBytes:number;limits:typeof RECEIPT_LIMITS};[key:string]:unknown}
+export const RECEIPT_LIMITS:Readonly<{files:number;totalBytes:number;fileBytes:number;textBytes:number;licensesPerRoot:number}>;
+export function createToolchainReceipt(options:ReceiptOptions):Promise<ToolchainReceipt>;
+export function parseReceiptArgs(args:string[]):ReceiptOptions;
