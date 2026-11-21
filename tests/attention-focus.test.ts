@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {queueAttentionEvidenceFocus,currentAttentionFocus,type AttentionFocusContext,type AttentionFocusHost,type AttentionFocusTarget} from '../src/attention-focus.ts';
+import {canonicalObservationTime} from '../src/attention-time.ts';
+import type {AttentionIncident} from '../src/attention-state.ts';
+const incident:AttentionIncident={id:'incident',kind:'input',projectId:'p',sessionId:'s',projectName:'fixture',at:'2026-11-22T00:00:00Z',past:true,acknowledged:false,evidence:{key:'k',seq:1,source:'rollout',file:'fixture',lineOffset:0,summary:'fixture'}};
+const target:AttentionFocusTarget={id:incident.id,kind:incident.kind,projectId:'p',sessionId:'s',workspace:'fixture',surface:'desktop'};
+const context=():AttentionFocusContext=>({workspace:'fixture',surface:'desktop',incident:structuredClone(incident),retained:[structuredClone(incident)],sessions:[{id:'s',projectId:'p',provider:'codex'}],composing:false});
+function harness(){let active={} as Element,next=0,focused=0,scrolls=0;const frames=new Map<number,()=>void>(),listeners=new Map<string,()=>void>(),origin=active;const node={focus:()=>{focused++;},scrollIntoView:()=>{scrolls++;}} as unknown as HTMLElement;
+ const host:AttentionFocusHost={active:()=>active,focused:()=>true,visible:()=>true,blocked:()=>false,frame:callback=>{frames.set(++next,callback);return next;},cancelFrame:id=>{frames.delete(id);},listen:(kind,callback)=>{listeners.set(kind,()=>callback({type:kind} as Event));return()=>{listeners.delete(kind);};},find:()=>node};
+ return {host,origin,frames,listeners,changeFocus:()=>{active={} as Element;},counts:()=>({focused,scrolls}),flush:()=>{const callbacks=[...frames.values()];frames.clear();callbacks.forEach(fn=>fn());}};
+}
+test('one explicit matching open focuses exactly one evidence panel and removes all listeners',()=>{const h=harness(),value=context(),before=structuredClone(value),request=queueAttentionEvidenceFocus(target,h.origin,()=>value,h.host);assert(request.accepted);assert.equal(h.listeners.size,8);h.flush();assert.deepEqual(h.counts(),{focused:1,scrolls:1});assert.equal(h.listeners.size,0);h.flush();assert.deepEqual(h.counts(),{focused:1,scrolls:1});assert.deepEqual(value,before);});
+test('snapshot/session/provider/workspace/selection/surface/IME changes cancel rather than refocusing a new target',()=>{
+ const changes=[(c:AttentionFocusContext)=>c.workspace='other',(c:AttentionFocusContext)=>c.surface='mobile',(c:AttentionFocusContext)=>c.incident=null,(c:AttentionFocusContext)=>c.retained=[],(c:AttentionFocusContext)=>c.sessions=[{id:'s',projectId:'p',provider:'claude'}],(c:AttentionFocusContext)=>c.composing=true];
+ for(const change of changes){const h=harness(),value=context();queueAttentionEvidenceFocus(target,h.origin,()=>value,h.host);change(value);h.flush();assert.equal(h.counts().focused,0);assert.equal(h.listeners.size,0);}
+});
+test('user pointer/focus/input/resize/visibility actions cancel pending work and never restore it later',()=>{
+ for(const kind of ['pointerdown','focusin','input','beforeinput','compositionstart','resize','blur','visibilitychange']){const h=harness(),value=context();queueAttentionEvidenceFocus(target,h.origin,()=>value,h.host);h.listeners.get(kind)!();h.flush();assert.equal(h.counts().focused,0);assert.equal(h.frames.size,0);assert.equal(h.listeners.size,0);}
+ const h=harness();queueAttentionEvidenceFocus(target,h.origin,context,h.host);h.changeFocus();h.flush();assert.equal(h.counts().focused,0);
+});
+test('at most two frames wait for a missing panel; caller cleanup cancels before any focus',()=>{const h=harness(),value=context();h.host.find=()=>undefined;const request=queueAttentionEvidenceFocus(target,h.origin,()=>value,h.host);assert(request.accepted);h.flush();assert.equal(h.frames.size,1);h.flush();assert.equal(h.frames.size,0);assert.equal(h.listeners.size,0);assert.equal(h.counts().focused,0);const second=harness(),pending=queueAttentionEvidenceFocus(target,second.origin,context,second.host);pending.cancel();second.flush();assert.equal(second.counts().focused,0);assert.equal(second.listeners.size,0);});
+test('ambiguous retained owners and changed incident scope are unavailable before a request',()=>{const c=context();c.retained=[...c.retained,incident];assert(!currentAttentionFocus(target,c));const next=context();next.retained[0].projectId='other';assert(!currentAttentionFocus(target,next));});
+test('retained ISO calendar checks preserve valid offsets/fraction precision but reject normalized impossible dates',()=>{for(const at of ['2026-11-22T09:00:00+09:00','2026-11-22T00:00:00.123456789Z','2024-02-29T00:00:00Z'])assert(canonicalObservationTime(at));for(const at of ['2026-02-30T00:00:00Z','2025-02-29T00:00:00Z','2026-11-22T24:00:00Z','0','2026-11-22'])assert.equal(canonicalObservationTime(at),undefined);});
