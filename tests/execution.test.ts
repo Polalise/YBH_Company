@@ -13,16 +13,17 @@ import {createRequestHandler} from '../server/http.ts';
 import {validateRunRoot,loadExecutionSettings} from '../server/execution-config.ts';
 import type {OfficeConfig,OfficeTask} from '../shared/contracts.ts';
 import type {DriverFactory} from '../server/codex-driver.ts';
+import {DatabaseSync} from 'node:sqlite';
 const exec=promisify(execFile),tick=()=>new Promise<void>(r=>setImmediate(r));
 test('optional task evidence guard rechecks both prepare and start before any runtime dispatch',async t=>{
  const f=await fixture(t);let denied=true,calls=0;f.manager.setReadinessGuard(async(id,revision,root)=>{calls++;assert.equal(id,'task');assert.equal(revision,1);assert.equal(root,f.allowed.path);if(denied)throw Error('evidence not ready');});
  await assert.rejects(f.prepare(),/evidence not ready/);assert.equal(f.manager.view().runs.length,0);denied=false;const run=await f.prepare();denied=true;await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/evidence not ready/);assert.equal(calls,3);assert.equal(f.calls.length,0);assert.equal(f.manager.view().runs[0].state,'prepared');
 });
 async function waitFor(test:()=>boolean){for(let i=0;i<100;i++){if(test())return;await new Promise(r=>setTimeout(r,5));}assert.ok(test(),'state deadline');}
-async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;close?:boolean}={}){
+async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;close?:boolean;disk?:boolean}={}){
  const root=await mkdtemp(path.join(tmpdir(),'office-run-')),repo=path.join(root,'repo'),work=path.join(root,'work');await mkdir(repo);await exec('git',['init','--initial-branch=main',repo]);await writeFile(path.join(repo,'README.md'),'fixture\n');await exec('git',['-C',repo,'add','README.md']);await exec('git',['-C',repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture']);await exec('git',['-C',repo,'worktree','add','-b','fixture-run',work]);
  const config:OfficeConfig={workspaceRoot:root,projects:[{id:'p',name:'P',root:repo,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:1000}};
- const allowed={id:'root',projectId:'p',path:await realpath(work)},store=new Store(':memory:');
+ const allowed={id:'root',projectId:'p',path:await realpath(work)},store=new Store(options.disk?path.join(root,'run.sqlite'):':memory:');
  const task:OfficeTask={id:'task',projectId:'p',title:'구조 확인',dependsOn:[],stage:'research',state:'pending',acceptanceCriteria:['README 존재 확인'],completionNote:'',studioSeat:'document',updatedAt:new Date().toISOString(),source:'manual',revision:1};store.saveBoard({tasks:[task],collaborations:[],revision:1});
  const calls:{method:string;params:any}[]=[];let emit:(m:any)=>void=()=>{},gone:()=>void=()=>{},closes=0;
  const factory:DriverFactory=(_bin,cwd,event,onGone)=>{emit=event;gone=onGone;return {pid:process.pid,ready:Promise.resolve(),notify(){},async request(method,params:any){calls.push({method,params});
@@ -32,7 +33,7 @@ async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;c
   if(method==='turn/start'){queueMicrotask(()=>{emit({method:'turn/started',params:{threadId:'thread-owned',turn:{id:'turn-owned'}}});if(options.auto){emit({method:'item/completed',params:{threadId:'thread-owned',turnId:'turn-owned',item:{id:'answer',type:'agentMessage',text:'확인한 사실: README가 있습니다.'}}});emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status:'completed'}}});}});return {turn:{id:'turn-owned'}};}
   return {};
  },async close(){closes++;return options.close!==false;}};};
- const settings={enabled:true,reason:'fixture',bin:'fixture.exe',roots:[allowed]};const manager=new ExecutionManager(store,config,settings,()=>{},factory);
+ const settings:import('../server/execution-config.ts').ExecutionSettings={enabled:true,reason:'fixture',bin:'fixture.exe',roots:[allowed]};const manager=new ExecutionManager(store,config,settings,()=>{},factory);
  t.after(async()=>{await manager.stop();store.close();await rm(root,{recursive:true,force:true});});
  const prepare=(key='request')=>manager.mutate({type:'prepare',taskId:'task',taskRevision:1,rootId:'root',requestKey:key});
  return {root,repo,work,config,store,task,allowed,calls,manager,prepare,emit:(v:any)=>emit(v),gone:()=>gone(),closes:()=>closes,settings,factory};
@@ -104,4 +105,25 @@ test('ownership persistence failure closes its worker before any model dispatch'
  const f=await fixture(t),run=await f.prepare(),prepare=f.store.db.prepare.bind(f.store.db);let rejected=false;
  t.mock.method(f.store.db,'prepare',(sql:string)=>{const statement=prepare(sql);if(!sql.startsWith('UPDATE office_runs SET state'))return statement;return new Proxy(statement,{get(target,key){if(key==='run')return (...args:any[])=>{if(!rejected&&JSON.parse(args[1]).workerPid){rejected=true;throw Error('synthetic write failure');}return target.run(...args);};const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;}});});
  await f.manager.mutate({type:'start',runId:run.id});await waitFor(()=>f.manager.view().runs[0].state==='failed');assert.equal(f.closes(),1);assert.equal(f.calls.some(v=>v.method==='turn/start'),false);
+});
+
+test('daily budget is free at prepare, rechecked after evidence awaits and duplicate starts consume once',async t=>{
+ const f=await fixture(t,{auto:true});f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:120,runSeconds:120};const a=await f.prepare(),b=await f.prepare('next');assert.equal(f.manager.view().budget!.reserved.runs,0);
+ let awaiting=0,release!:()=>void;const barrier=new Promise<void>(r=>{release=r;});f.manager.setReadinessGuard(async()=>{awaiting++;if(awaiting===2)release();await barrier;});
+ const results=await Promise.allSettled([f.manager.mutate({type:'start',runId:a.id}),f.manager.mutate({type:'start',runId:b.id})]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);await waitFor(()=>f.manager.view().runs.some(r=>r.state==='completed'));assert.equal(f.calls.filter(r=>r.method==='turn/start').length,1);assert.equal(f.manager.view().budget!.reserved.runs,1);assert.equal(f.manager.view().budget!.reserved.seconds,120);
+ const winner=results.find(r=>r.status==='fulfilled')!;await f.manager.mutate({type:'start',runId:winner.status==='fulfilled'?winner.value.id:a.id});assert.equal(f.manager.view().budget!.reserved.runs,1);assert.equal(f.manager.view().budget!.runConfirmations.closed,1);
+});
+
+test('policy changes during the async start guard cannot dispatch or charge an unavailable budget',async t=>{
+ const f=await fixture(t);f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:120,runSeconds:120};const run=await f.prepare();f.manager.setReadinessGuard(async()=>{f.settings.budget={...f.settings.budget!,dailyRuns:0};});await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/예산/);assert.equal(f.calls.length,0);assert.equal(f.manager.view().budget!.reserved.runs,0);assert.equal(f.manager.view().runs[0].state,'prepared');
+});
+
+test('configured per-run time requests cancellation at its own deadline without claiming provider cost enforcement',async t=>{
+ const f=await fixture(t);f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:1,runSeconds:1};const run=await f.prepare();t.mock.timers.enable({apis:['setTimeout']});await f.manager.mutate({type:'start',runId:run.id});for(let i=0;i<20&&f.manager.view().runs[0].state!=='running';i++)await tick();assert.equal(f.manager.view().runs[0].state,'running');assert.equal(f.manager.view().runs[0].budget!.maxRuntimeSeconds,1);t.mock.timers.tick(1000);await tick();assert.equal(f.manager.view().runs[0].state,'cancelling');assert.equal(f.manager.view().budget!.reserved.seconds,1);assert.equal(f.manager.view().budget!.money,'not-enforced');assert.equal(f.manager.view().budget!.runConfirmations.closed,0);t.mock.timers.tick(1000);await tick();assert.equal(f.manager.view().runs[0].state,'stopped');assert.equal(f.manager.view().budget!.runConfirmations.closed,1);t.mock.timers.reset();
+});
+
+test('missing legacy budget tables under a real writer lock block both prepare and start before dispatch, then recover after unlock',async t=>{
+ const f=await fixture(t,{disk:true,auto:true});f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:120,runSeconds:120};const run=await f.prepare();f.store.db.exec('DROP TABLE office_budget_runs;DROP TABLE office_budget_reservations;');const writer=new DatabaseSync(path.join(f.root,'run.sqlite'));writer.exec('BEGIN IMMEDIATE');
+ try{const view=f.manager.view();assert.equal(view.enabled,false);assert.equal(view.budget,undefined);assert.equal(view.budgetUnavailable,true);await assert.rejects(f.prepare('blocked-prepare'),/예산.*미확인/);await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/예산.*미확인/);assert.equal(f.calls.length,0);assert.equal(f.closes(),0);assert.equal(f.manager.view().runs[0].state,'prepared');assert.equal(f.store.seq,0);}finally{if(writer.isTransaction)writer.exec('ROLLBACK');writer.close();}
+ await f.manager.mutate({type:'start',runId:run.id});await waitFor(()=>f.manager.view().runs[0].state==='completed');assert.equal(f.manager.view().budget!.reserved.runs,1);assert.equal(f.calls.filter(c=>c.method==='turn/start').length,1);assert.equal(f.store.seq,0);
 });
