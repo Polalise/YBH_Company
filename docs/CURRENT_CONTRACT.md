@@ -10,7 +10,7 @@
 
 | 입력 경로 | 기준 코드의 지원·제한 | 설정·확인 경계 | 근거 |
 | --- | --- | --- | --- |
-| Codex 로컬 기록 | rollout의 지원되는 세션·턴·도구 사건과 제한된 메타데이터. CLI/앱 전체 버전의 완전 지원은 보장하지 않음 | 관찰 대상 프로젝트 수정 없이 기록 읽기. 실제 원본 버전과 부분/과거 기록을 구분 | [collector](../server/collector.ts), [normalize](../server/normalize.ts) |
+| Codex 로컬 기록 | rollout의 지원되는 세션·턴·도구 사건과 제한된 메타데이터. CLI/앱 전체 버전의 완전 지원은 보장하지 않음 | 관찰 대상 프로젝트 수정 없이 기록 읽기. 실제 원본 버전과 부분/과거 기록을 구분. 첫 owner session_meta의 명시 app/CLI 조합만 기록상 표면으로 표시하고 누락/충돌·설치본 연결은 unknown/unverified 유지 | [collector](../server/collector.ts), [normalize](../server/normalize.ts) |
 | Claude Code 기록 | JSONL 도구 요청·결과·턴과 부모/하위 세션 연결 | 제공자별 정확한 출처와 등록 checkout으로 연결 | [Claude 어댑터](../server/claude.ts) |
 | 선택 Hooks | Claude 권한 요청·세션 종료, Codex 메인 세션 종료 | 기본 꺼짐. 도구 활동은 기존 JSONL을 유지. 요청은 승인·실행 증거가 아니고 종료는 업무 완료가 아님 | [Hooks 계약](design/HOOK_OBSERVER.md), [수신함](../server/hooks.ts) |
 | Hooks 과거 조회 | permission.requested·session.ended를 저장→snapshot→History→TXT/JSON v2 인계에 연결. 기존 프로젝트·기간·커서·크기 제한 유지 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168) 병합 반영. v1 텍스트 읽기 호환을 유지하나 외부 JSON 소비자는 별도 확인. 배포/실사용 등록 완료가 아님 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |

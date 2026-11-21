@@ -16,7 +16,7 @@ U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/�
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
 U001의 명시 최대3파일 생성기 버전 관측은 같은 문서의 #377 절 → scripts/inspect-runtime.mjs·server/native-local-file.ts → tests/local-observation-diagnostics.test.ts 순서다. 자동 탐색·설치/실행 귀속 인증과 구분한다. U023 native 선택 JSONL의 정제 변환/여러 사본은 [이력 계약](docs/design/HISTORY_HANDOFF.md)의 #375 절 → server/native-history-import.ts·native-import-code.ts → src/HistoryImportPanel.tsx 순서다. 원문 보관·서버 이력 주입·전체 영구 캐시 수용은 아니다.
-U004 비복원 수신 시각의 미확인 사유는 같은 계약의 보관 범위 절 → shared/observer-health.mjs·src/ObserverHealthPanel.tsx → tests/observer-receipt-status.test.ts·observer-receipt-status-view.test.ts를 따른다. 시계차·지연 측정이나 전체 U004 완료는 아니다.
+U004 비복원 수신 시각의 미확인 사유는 같은 계약의 보관 범위 절 → shared/observer-health.mjs·src/ObserverHealthPanel.tsx → tests/observer-receipt-status.test.ts·observer-receipt-status-view.test.ts를 따른다. 이 하위 수신 상태 검증은 실제 시계차·지연 측정 완료의 근거가 아니다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
 
