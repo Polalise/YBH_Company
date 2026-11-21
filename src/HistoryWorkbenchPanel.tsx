@@ -17,14 +17,15 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
  const [daily,setDaily]=useState<HistoryDailyReport|null>(null);
  const [imageProgress,setImageProgress]=useState(''),imagePending=useRef<AbortController|null>(null);
  const imageScope=JSON.stringify([c.historyVersion,c.scopeVersion,projectId,sessionId,provider,c.form.from,c.form.to]);
- const pending=useRef<{controller:AbortController;mode:Mode}|null>(null),receipt=useRef(0),latest=useRef({version:c.historyVersion,scope:c.scopeVersion,notes:c.sourceContextVersion,projectId,imageScope});latest.current={version:c.historyVersion,scope:c.scopeVersion,notes:c.sourceContextVersion,projectId,imageScope};
+ const requestScope=JSON.stringify([c.historyVersion,c.scopeVersion,projectId,sessionId,otherSession,provider,otherProvider,c.form.from,c.form.to,c.form.failuresOnly,query]);
+ const pending=useRef<{controller:AbortController;mode:Mode}|null>(null),receipt=useRef(0),latest=useRef({version:c.historyVersion,scope:c.scopeVersion,notes:c.sourceContextVersion,projectId,imageScope,requestScope});latest.current={version:c.historyVersion,scope:c.scopeVersion,notes:c.sourceContextVersion,projectId,imageScope,requestScope};
  useEffect(()=>{imagePending.current?.abort();imagePending.current=null;setImageProgress('');receipt.current++;if(pending.current?.mode!=='apply'){pending.current?.controller.abort();pending.current=null;setBusy(false);}setDaily(null);setSearch(null);setReplay(null);setAnalysis(null);setPreview(null);setDocument(null);setPosition(0);setPlaying(false);setError('');},[c.historyVersion,c.scopeVersion,projectId,query,sessionId,otherSession,provider,otherProvider,c.form.from,c.form.to,c.form.failuresOnly]);
  useEffect(()=>()=>{receipt.current++;pending.current?.controller.abort();imagePending.current?.abort();imagePending.current=null;},[]);
  useEffect(()=>{setSearch(null);setDocument(null);if(pending.current&&['search','open-document'].includes(pending.current.mode)){receipt.current++;pending.current.controller.abort();pending.current=null;setBusy(false);}},[c.sourceContextVersion]);
  useEffect(()=>{if(!playing||!replay)return;if(position>=replay.frames.length-1){setPlaying(false);return;}const timer=setTimeout(()=>setPosition(index=>Math.min(index+1,replay.frames.length-1)),1000/speed);return()=>clearTimeout(timer);},[playing,replay,speed,position]);
  const enabled=!!c.historyVersion&&c.scopeAvailable!==false&&!c.busy&&!busy&&!!projectId;
  const request=async(mode:Mode,extra:Record<string,unknown>={})=>{
-  if(!enabled||pending.current)return;let from:string,to:string;try{from=date(c.form.from);to=date(c.form.to);}catch{setError('조회 폼의 시작/종료 시각을 확인하세요.');return;}const expectedVersion=c.historyVersion!,scope=c.scopeVersion,notesVersion=c.sourceContextVersion,currentProject=projectId,controller=new AbortController(),ticket=++receipt.current;
+  if(!enabled||pending.current)return;let from:string,to:string;try{from=date(c.form.from);to=date(c.form.to);}catch{setError('조회 폼의 시작/종료 시각을 확인하세요.');return;}const expectedVersion=c.historyVersion!,scope=c.scopeVersion,notesVersion=c.sourceContextVersion,currentProject=projectId,startScope=latest.current.requestScope,controller=new AbortController(),ticket=++receipt.current;
   const input={projectId:currentProject,expectedVersion,from,to,sessionId,otherSessionId:otherSession,provider,otherProvider,query,failuresOnly:c.form.failuresOnly,action:mode,...extra};
   pending.current={controller,mode};setBusy(true);setError('');setNotice('');setPlaying(false);
   const endpoint=mode==='daily'?'/api/history/daily':['search','open-document'].includes(mode)?'/api/source-search':['preview','apply'].includes(mode)?'/api/history/retention':'/api/history/replay';
@@ -39,7 +40,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
     if(!sameScope)return;if(value.version!==1||value.preserved!==true||!Number.isSafeInteger(value.deleted)||value.deleted<0||value.deleted>10000||typeof value.sourceVersion!=='string'||!/^[a-f0-9]{64}$/.test(value.sourceVersion))throw Error('보관 변경의 결과를 확인하지 못했습니다.');
     c.invalidateHistory?.();setDaily(null);setPreview(null);setSearch(null);setReplay(null);setAnalysis(null);setDocument(null);setNotice(`관측 사건 ${value.deleted}건을 논리 삭제했습니다. 보드·직원·수동 노트·소유 실행·백업은 유지합니다. 물리 소거 인증이 아닙니다.`);return;
    }
-   if(controller.signal.aborted||ticket!==receipt.current||!sameScope||expectedVersion!==latest.current.version||['search','open-document'].includes(mode)&&notesVersion!==latest.current.notes)return;
+   if(controller.signal.aborted||ticket!==receipt.current||!sameScope||startScope!==latest.current.requestScope||expectedVersion!==latest.current.version||['search','open-document'].includes(mode)&&notesVersion!==latest.current.notes)return;
    if(mode==='daily')setDaily(readHistoryDaily(value,input));
    else if(mode==='search'){setSearch(readContentSearch(value,input));setDocument(null);}
    else if(mode==='replay'){setReplay(readReplayReport(value,input));setAnalysis(null);setPosition(0);}
