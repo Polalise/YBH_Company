@@ -1,0 +1,43 @@
+import {createHash} from 'node:crypto';
+import {lstatSync,realpathSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {stableVisualFile} from './visual-build-source.mjs';
+
+// Reviewed mechanical producers only. This is a trusted-producer safety guard,
+// not an OS sandbox or a licence/source authentication mechanism.
+export const ASSET_STAGE_RECIPES={
+ 'office-v1':{scripts:['prepare-office-assets.mjs','pack-office-assets.mjs','build-asset-gallery.mjs'],outputs:['public/office-assets/v1','assets/design-exports','docs/design/ASSET_GALLERY.html']},
+ 'pack-office-v1':{scripts:['pack-office-assets.mjs'],outputs:['public/office-assets/v1']},
+ 'runtime-catalog':{scripts:['build-runtime-catalog.mjs'],outputs:['public/office-assets/full-v3/catalog.runtime.json']},
+ 'mobile-webp':{scripts:['prepare-mobile-webp.mjs'],outputs:['public/office-assets/mobile-v1']},
+ 'asset-gallery':{scripts:['build-asset-gallery.mjs'],outputs:['docs/design/ASSET_GALLERY.html']},
+};
+export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024,outputLines:128};
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+const fail=()=>{throw Error('Run this producer through the explicit artifact staging runner; fixed source/public writes are disabled.');};
+export function assetRelativePath(value){
+ if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))fail();
+ return value;
+}
+function checkedDirectory(root,relative){
+ const base=realpathSync(root);let current=base;
+ for(const segment of assetRelativePath(relative).split('/')){current=path.join(current,segment);const info=lstatSync(current);if(info.isSymbolicLink()||!info.isDirectory()||realpathSync(current)!==current)fail();}
+ return current;
+}
+export function assertAssetStage(moduleUrl,destination){
+ const script=realpathSync(fileURLToPath(moduleUrl)),repo=realpathSync(path.dirname(path.dirname(script))),name=path.basename(script);
+ if(path.dirname(script)!==path.join(repo,'scripts'))fail();
+ const cwd=realpathSync(process.cwd()),relative=path.relative(repo,cwd).split(path.sep).join('/'),match=/^output\/artifact-staging\/run-([a-f0-9-]{36})\/work$/.exec(relative);
+ if(!match||!uuid(match[1])||checkedDirectory(repo,relative)!==cwd)fail();
+ const context=JSON.parse(stableVisualFile(repo,relative.replace(/\/work$/,'/context.json'),ASSET_STAGE_LIMITS.contextBytes));
+ if(!context||typeof context!=='object'||Array.isArray(context)||Object.keys(context).sort().join(',')!=='recipe,runId,schema,scripts,sourceCommit'||!Object.hasOwn(ASSET_STAGE_RECIPES,context.recipe))fail();
+ const recipe=ASSET_STAGE_RECIPES[context.recipe];
+ if(context.schema!=='ybh-asset-stage-context/v1'||context.runId!==match[1]||context.sourceCommit!=='unknown'&&!/^[a-f0-9]{40}$/.test(context.sourceCommit)||!recipe.scripts.includes(name)||!Array.isArray(context.scripts)||context.scripts.length!==recipe.scripts.length||context.scripts.some((entry,i)=>!entry||typeof entry!=='object'||Object.keys(entry).sort().join(',')!=='path,sha256'||entry.path!=='scripts/'+recipe.scripts[i]||typeof entry.sha256!=='string'||!/^[a-f0-9]{64}$/.test(entry.sha256)))fail();
+ const source=context.scripts.find(entry=>entry.path==='scripts/'+name);if(!source||hash(stableVisualFile(repo,source.path))!==source.sha256)fail();
+ if(destination!==undefined){const target=path.resolve(destination),inside=path.relative(cwd,target).split(path.sep).join('/');assetRelativePath(inside);if(!recipe.outputs.some(out=>inside===out||inside.startsWith(out+'/')))fail();
+  let parent=target;while(parent!==cwd){try{if(lstatSync(parent).isSymbolicLink()||realpathSync(parent)!==parent)fail();}catch(error){if(error.code!=='ENOENT')throw error;}parent=path.dirname(parent);}
+ }
+ return {runId:context.runId,recipe:context.recipe,workRoot:cwd};
+}
