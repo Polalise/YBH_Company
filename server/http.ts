@@ -121,7 +121,7 @@ export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger
       const handle=url.pathname==='/api/history/cache-check'?historyCacheCheck:historyDaily;
       if(!handle){sendJson(res,404,{error:'이 연결에서는 선택 캐시/일별 집계를 지원하지 않습니다.'});return;}
       if(req.method!=='POST'){sendJson(res,405,{error:'로컬 화면의 명시적 POST만 지원합니다.'},{Allow:'POST'});return;}
-      if(!origin||req.headers['x-office-intent']!=='manual'||String(req.headers['content-type']).split(';')[0].trim().toLowerCase()!=='application/json'){sendJson(res,403,{error:boardMessages.manual});return;}
+      if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,url.pathname==='/api/history/cache-check'?262144:8192);if(!body){rejectTooLarge(req,res);return;}
       try{sendJson(res,200,handle(parseManualJson(body)));}catch(error){sendJson(res,error instanceof BoardError?error.status:400,{error:error instanceof BoardError?error.message:'보관 범위·버전·형식을 확인하지 못했습니다.'});}return;
     }
