@@ -46,11 +46,20 @@ export function createBroadcast(snapshot:()=>Snapshot,clients:Set<ServerResponse
     }
       catch{clients.delete(res);try{res.destroy();}catch{/* A failed client cannot interrupt the others. */}console.error('[office] event stream write failed');}}
     last=signature;
-  }catch(error){console.error('[office] broadcast failed',error);}};
+  }catch(error){console.error('[office] broadcast failed');}};
 }
 
 export const BOARD_BODY_LIMIT=64*1024;
 const JSON_HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
+// No prefix match, alternate charset, duplicate parameter, joined field value,
+// control byte or duplicate Content-Type may select the manual JSON contract.
+export function manualJsonMediaType(value:unknown):boolean {
+  return typeof value==='string'&&value.length<=128&&!/[^\t\x20-\x7e]/.test(value)&&/^[ \t]*application\/json(?:[ \t]*;[ \t]*charset[ \t]*=[ \t]*(?:utf-8|"utf-8"))?[ \t]*$/i.test(value);
+}
+function manualJsonRequest(req:IncomingMessage):boolean {
+  let fields=0;for(let i=0;i<req.rawHeaders.length;i+=2)if(req.rawHeaders[i].toLowerCase()==='content-type')fields++;
+  return fields===1&&manualJsonMediaType(req.headers['content-type']);
+}
 // Preserve strict JSON bytes before a manual ID/text can reach validation or mutation.
 function parseManualJson(body:Buffer):unknown{
   try{if(!isUtf8(body))throw Error('Invalid JSON encoding');return JSON.parse(body.toString('utf8'));}
@@ -110,14 +119,14 @@ export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,af
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
     if(url.pathname==='/api/usage-ledger'&&usageLedger){
       if(req.method!=='POST'){sendJson(res,405,{error:'명시적 로컬 POST 조회만 지원합니다.'},{Allow:'POST'});return;}
-      if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+      if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,8192);if(!body){rejectTooLarge(req,res);return;}
       try{sendJson(res,200,usageLedger(parseManualJson(body)));}catch(e){sendJson(res,400,{error:e instanceof BoardError?e.message:'기간·요율·프로젝트 범위를 확인해 주세요.'});}return;
     }
     if(["/api/source-search","/api/history/replay","/api/history/retention"].includes(url.pathname)){
       if(!historyWorkbench){sendJson(res,404,{error:"이 연결에서는 로컬 이력 작업대를 사용할 수 없습니다."});return;}
       if(req.method!=="POST"){sendJson(res,405,{error:"로컬 화면의 명시적 POST만 지원합니다."},{Allow:"POST"});return;}
-      if(!origin||req.headers["x-office-intent"]!=="manual"||String(req.headers["content-type"]).split(";")[0].trim().toLowerCase()!=="application/json"){sendJson(res,403,{error:boardMessages.manual});return;}
+      if(!origin||req.headers["x-office-intent"]!=="manual"||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,url.pathname==="/api/history/retention"?262144:16384);if(!body){rejectTooLarge(req,res);return;}
       try{const input=parseManualJson(body);const value=url.pathname==="/api/source-search"?await historyWorkbench.search(input):url.pathname==="/api/history/replay"?historyWorkbench.replay(input):historyWorkbench.retention(input);sendJson(res,200,value);}
       catch(error){sendJson(res,error instanceof BoardError?error.status:400,{error:error instanceof BoardError?error.message:"허용 자료의 범위·형식·버전을 확인하지 못했습니다."});}return;
@@ -127,7 +136,7 @@ export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,af
         if(req.method==='GET'){const taskId=url.searchParams.get('taskId');if(!taskId)throw new BoardError('작업 ID를 확인해 주세요.');sendJson(res,200,await taskEvidence.report(taskId,false));return;}
         if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, HEAD, POST'});return;}
-        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
         const body=await readBody(req,32768);if(!body){rejectTooLarge(req,res);return;}
         sendJson(res,200,await taskEvidence.mutate(parseManualJson(body)));return;
       }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'파일 근거를 확인하지 못했습니다. 경로나 원문 오류는 표시하지 않습니다.'});return;}
@@ -136,7 +145,7 @@ export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,af
       try{
         if(req.method==='GET'){const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');sendJson(res,200,preview?await meetings.preview(preview):result?meetings.result(result):meetings.view());return;}
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
-        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
         const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}const input=parseManualJson(body);
         sendJson(res,200,await meetings.mutate(input));return;
       }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'회의 상태 확인 실패 · 시작 요청을 자동 재전송하지 않습니다. 목록을 새로고침해 주세요.'});return;}
@@ -145,14 +154,14 @@ export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,af
       try{
         if(req.method==='GET'){const result=url.searchParams.get('result');sendJson(res,200,result?execution.result(result):execution.view());return;}
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
-        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
         const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}const input=parseManualJson(body);
         sendJson(res,200,await execution.mutate(input));return;
       }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'실행 상태를 처리하지 못했습니다. 같은 시작 요청을 다시 만들지 말고 상태를 새로고침해 주세요.'});return;}
     }
     const edit=url.pathname==='/api/board'?editBoard:url.pathname==='/api/directory'?editDirectory:undefined;
     if(boardRequest&&req.method==='POST'&&edit){
-      if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+      if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
       const body=await readBody(req,BOARD_BODY_LIMIT);
       if(!body){rejectTooLarge(req,res);return;}
       try{const input=parseManualJson(body);
@@ -194,7 +203,7 @@ export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,af
       if(etagMatches(req.headers['if-none-match'],etag)){res.writeHead(304,headers).end();return;}
       const content=await readFile(file);res.writeHead(200,headers);res.end(content);}catch{res.writeHead(404).end('Not found');}
   }catch(error){
-    console.error('[office] request failed',error);
+    console.error('[office] request failed');
     // Once headers are out a status can no longer be sent; drop the connection instead of throwing again.
     if(res.headersSent){clients.delete(res);res.destroy();return;}
     refuse(500,'Local observer error',boardMessages.failed);
