@@ -11,6 +11,7 @@ export interface HistoryEvidence{
   source:{kind:'rollout'|'claude'|'hook';file:string;byteOffset:number;historical:boolean};partialSession:boolean;
 }
 export interface HistoryPage{
+  sourceVersion?:string;
   filters:HistoryFilters;records:HistoryEvidence[];nextCursor?:string;anchor:number;fetchedAt:string;
   coverage:{days:number;pageSize:number;scanned:number;scanLimit:number;periodClamped:boolean;partialSession:boolean;skipped:number;byteLimited:boolean};
 }

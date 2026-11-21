@@ -1,4 +1,5 @@
 import type {Observation,Session} from '../../shared/contracts.ts';
+import {uniqueSceneSessions} from '../scene-identity.ts';
 import {activityLabels} from '../../shared/contracts.ts';
 import {processingState,recentActivity} from '../office-state.ts';
 import {roomDefinitions,roomId} from '../rooms.ts';
@@ -12,7 +13,7 @@ export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'�
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
 export const usesWaitingPlace=(s:Session)=>s.provider!=='work'&&observedRoom(s)==='neutral';
 export function waitingSessions(sessions:Session[],selected:string|null,now=Date.now()){
- return sessions.filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
+ return uniqueSceneSessions(sessions).filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
   .toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
 }
 export function mobileState(s:Session,observing:boolean,now=Date.now()):MobileState{
@@ -52,7 +53,7 @@ export function latestWork(events:Observation[]){
 }
 export function workLabel(s:Session,event?:Observation){return s.provider==='work'?'대화 목록 메타데이터':event?.detail?.label||s.summary||activityLabels[s.activity];}
 export function sceneCast(sessions:Session[],selected:string|null,observing:boolean,now=Date.now()){
- const eligible=sessions.filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));
+ const eligible=uniqueSceneSessions(sessions).filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));
  const ordered=eligible.toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
  const rooms=new Set<string>();return ordered.filter(s=>{const room=observedRoom(s);if(rooms.has(room)||rooms.size>=3)return false;rooms.add(room);return true;});
 }

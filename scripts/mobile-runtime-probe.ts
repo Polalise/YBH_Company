@@ -65,6 +65,15 @@ const server=http.createServer(async(req,res)=>{
   if(action?.startsWith('github-')){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(githubMock.scenario(action)));return;}
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();githubMock.scenario('reset');state.directory=store.directory();}
   else if(action==='budget-seed'){if(execution.view().runs.some(r=>['starting','running','cancelling','unconfirmed'].includes(r.state))||meetings.view().busy){res.writeHead(409).end();return;}store.db.exec('DELETE FROM office_budget_runs;DELETE FROM office_budget_reservations;DELETE FROM office_runs;DELETE FROM office_meetings;');execution.settings.budget={dailyRuns:1,dailyMeetings:1,dailySeconds:360,runSeconds:120};}
+  else if(action==='workbench-seed'){
+   const stages=['review','testing','integration','production','reporting'] as const;
+   state.sessions=Array.from({length:65},(_,i)=>session('wb-'+i,'같은 검증 이름','editing',{provider:'codex',parentSessionId:i===0?undefined:i===64?'outside-parent':'wb-'+(i-1),stage:{stage:stages[i%5],source:i%2?'manual':'command',occurredAt:stamp()},historyLimited:i===0,lastOutcome:i===3?'failed':undefined}));
+   state.sessions.push(session('wb-work','integration review testing · Work 제목 추정 금지','neutral',{provider:'work',activeTools:{},phase:'unknown'}));
+   state.sessions.push(session('wb-claude-parent','같은 검증 이름','reading',{provider:'claude'}),session('wb-claude-child','같은 검증 이름','reading',{provider:'claude',parentSessionId:'wb-claude-parent'}));
+   state.events=state.sessions.filter(s=>s.provider!=='work').map(s=>event(s,'공개 합성 작업 대상','tool.started','workbench-fixture.md'));
+   const task=(id:string,state:'active'|'completed')=>({id,projectId:'mobile-fixture',title:'수동 검증 카드 '+id,ownerSessionId:'wb-0',dependsOn:[],stage:'review' as const,state,acceptanceCriteria:['수동 완료와 실제 검증을 구분'],completionNote:state==='completed'?'수동 완료 기록':'',artifact:{id:'wb-artifact',name:'검증 산출물',version:'v1'},studioSeat:'document' as const,updatedAt:stamp(),source:'manual' as const,revision:1});
+   store.saveBoard({revision:4,tasks:[task('wb-active','active'),task('wb-completed','completed')],collaborations:[{id:'wb-link',projectId:'mobile-fixture',taskId:'wb-active',kind:'review-handoff',requesterSessionId:'wb-0',reviewerSessionId:'wb-1',artifactId:'wb-artifact',artifactVersion:'v1',state:'returned',note:'수동 연결 · 실제 팀/참석 미확인',updatedAt:stamp(),source:'manual',revision:1,history:[]}]});state.board=store.board();
+  }
   else if(action==='history-seed'){
    store.db.exec('DELETE FROM events');
    for(let i=0;i<120;i++){const s={...state.sessions[i%2?0:2],historyLimited:true};const e=event(s,'EXCLUDED synthetic raw summary',i%3===0?'turn.returned':i%3===1?'tool.started':'tool.completed','same.ts');e.occurredAt=new Date(Date.now()-3600000-i*1000).toISOString();e.outcome=i%3===2?'failed':undefined;store.append(e,s);}
