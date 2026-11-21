@@ -56,7 +56,7 @@ const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.boa
 const editDirectory=createDirectoryEditor(store,config,()=>state.sessions,()=>{state.directory=store.directory();broadcast();});
 const history=new HistoryReader(store,config);
 const githubMock=githubFixture(),github=new GitHubObserver(config,()=>store.board(),githubMock);
-const handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
+const handler=createRequestHandler({usageLedger:input=>store.usageLedger.read(input,config.projects.map(p=>p.id)),port,distRoot:path.resolve('dist'),snapshot:()=>state,after:cursor=>state.events.filter(e=>e.seq>cursor),clients,editBoard,execution,meetings,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config,githubMock.repository),github:(id,force)=>github.read(id,force)});
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
  if(url.pathname==='/__mobile/scenario'){
@@ -86,6 +86,11 @@ const server=http.createServer(async(req,res)=>{
   else if(action==='directory-reset'){store.saveDirectory({generation:randomUUID(),revision:0,employees:[],links:[],notes:[]});state.directory=store.directory();}
   else if(action==='memory-seed'){store.saveDirectory(memoryFixture(Date.now(),randomUUID()));state.directory=store.directory();}
   else if(action==='staff-new-session'){if(!state.sessions.some(s=>s.id==='mobile-new-link'))state.sessions.push(session('mobile-new-link','새 검증 세션','reading'));}
+  else if(action==='usage-ledger'){
+   const s={...state.sessions[0],context:{schema:'ybh-session-context/v1' as const,coverage:'bounded-log-metadata' as const,model:{value:'fixture-model',source:'turn_context.model' as const,occurredAt:new Date(Date.now()-120000).toISOString()}}};
+   for(let i=1;i<=3;i++){const at=new Date(Date.now()-120000+i*30000).toISOString(),e=normalize({timestamp:at,type:'event_msg',payload:{type:'token_count',turn_id:'fixture-turn',info:{total_token_usage:{input_tokens:100*i,cached_input_tokens:50*i,output_tokens:20*i,reasoning_output_tokens:10*i,total_tokens:120*i}}}},{session:s,key:'ledger-fixture-'+i,file:'synthetic-usage.jsonl',offset:i,historical:false})!;store.append(e,s,false,{pathKey:'a'.repeat(64),generation:'synthetic'});s.usage=e.usage;}
+   state.sessions=state.sessions.map(old=>old.id===s.id?s:old);
+  }
   else if(action?.startsWith('usage-')){
    const s=state.sessions[0],now=Date.now(),at=new Date(now-(action==='usage-old'?600000:0)).toISOString();
    const payload=action==='usage-missing'?{type:'token_count',info:null,rate_limits:null}:{type:'token_count',info:{total_token_usage:{input_tokens:1000,cached_input_tokens:800,output_tokens:200,total_tokens:1200}},rate_limits:{limit_id:'codex',primary:{used_percent:action==='usage-expired'?100:25,window_minutes:10080,resets_at:Math.floor(now/1000)+(action==='usage-expired'?-30:3600)},secondary:null}};
