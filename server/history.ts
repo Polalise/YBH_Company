@@ -5,6 +5,7 @@ import type {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import {progressText} from './progress.ts';
 import {fileTarget,webTarget} from './work-detail.ts';
+import {HistoryPageCache} from './history-page-cache.ts';
 
 const DAY=86400000,TTL=10*60000,BYTE_LIMIT=512*1024;
 
@@ -18,7 +19,9 @@ type Cursor={filters:HistoryFilters;anchor:number;at:string;seq:number;expires:n
 export class HistoryChangedError extends BoardError {readonly code='history-changed';constructor(){super('보관 자료가 수정/삭제되었습니다. 이전 근거를 버리고 새 조회를 적용해 주세요.',409);}}
 export class HistoryReader{
   private secret=randomBytes(32);
-  constructor(private store:Store,private config:OfficeConfig,private now:()=>number=Date.now){}
+  private pageCache:HistoryPageCache;
+  constructor(private store:Store,private config:OfficeConfig,private now:()=>number=Date.now){this.pageCache=new HistoryPageCache(store,config,now);}
+  checkCache(input:unknown){return this.pageCache.check(input);}
   private encode(value:Cursor){const raw=Buffer.from(JSON.stringify(value)).toString('base64url');return `${raw}.${createHmac('sha256',this.secret).update(raw).digest('base64url')}`;}
   private decode(token:string):Cursor{
     if(token.length>5000)throw new BoardError('조회 커서를 확인해 주세요.');const [raw,signature,extra]=token.split('.');
@@ -30,7 +33,7 @@ export class HistoryReader{
   }
   read(params:URLSearchParams):HistoryPage{
     const own=!this.store.db.isTransaction;if(own)this.store.db.exec('BEGIN');
-    try{try{this.store.historyVersion();}catch{throw new BoardError('보관 자료 버전을 확인하지 못했습니다.',503);}const page=this.readPage(params);if(own)this.store.db.exec('COMMIT');return page;}catch(error){if(own&&this.store.db.isTransaction)this.store.db.exec('ROLLBACK');throw error;}
+    try{try{this.store.historyVersion();}catch{throw new BoardError('보관 자료 버전을 확인하지 못했습니다.',503);}if(params.has('cache')&&params.get('cache')!=='1')throw new BoardError('캐시 선택을 확인해 주세요.');const query=new URLSearchParams(params);query.delete('cache');const page=this.readPage(query);if(params.get('cache')==='1'){const receipt=this.pageCache.issue(page,page.nextCursor?this.decode(page.nextCursor).expires:undefined,query.has('cursor')?'cursor':'current');if(receipt)page.cacheReceipt=receipt;}if(own)this.store.db.exec('COMMIT');return page;}catch(error){if(own&&this.store.db.isTransaction)this.store.db.exec('ROLLBACK');throw error;}
   }
   private readPage(params:URLSearchParams):HistoryPage{
     const projects=this.config.projects.filter(p=>p.enabled),allowed=new Map(projects.map(p=>[p.id,p.name])),scope=createHash('sha256').update(JSON.stringify([...allowed.keys()].sort())).digest('hex');
