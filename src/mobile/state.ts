@@ -13,7 +13,7 @@ export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'ìœ
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
 export const usesWaitingPlace=(s:Session)=>s.provider!=='work'&&observedRoom(s)==='neutral';
 export function waitingSessions(sessions:Session[],selected:string|null,now=Date.now()){
- return sessions.filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
+ return uniqueSceneSessions(sessions).filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
   .toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
 }
 export function mobileState(s:Session,observing:boolean,now=Date.now()):MobileState{

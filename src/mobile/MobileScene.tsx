@@ -1,3 +1,4 @@
+import {uniqueSceneSessions} from '../scene-identity.ts';
 import {useEffect,useMemo,useState} from 'react';
 import {RefreshCw} from 'lucide-react';
 import type {Session} from '../../shared/contracts.ts';
@@ -13,7 +14,7 @@ type Props={roomOverride?:FloorRoomId;sessions:Session[];species:(id:string)=>Sp
 // Room geometry, seats, prop contacts, depth and fixed-length arms come from
 // the same renderer. A mobile room selection never changes observed activity.
 export function MobileScene({roomOverride,sessions,species,selected,observing,now,reduced,onSelect,recovery}:Props){
- const known=sessions.filter(s=>s.provider!=='work'&&isRoomView(observedRoom(s)));
+ const known=uniqueSceneSessions(sessions).filter(s=>s.provider!=='work'&&isRoomView(observedRoom(s)));
  const preferred=known.find(s=>s.id===selected)||known[0];
  const preferredRoom=preferred?observedRoom(preferred):'reading';
  const [choice,setChoice]=useState<{id:FloorRoomId;selection:string|null}|null>(null);
