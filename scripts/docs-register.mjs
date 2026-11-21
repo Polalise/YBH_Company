@@ -9,6 +9,7 @@ const records = new Map();
 function define(file, tags, role, boundary) {
   records.set(`docs/${file}`, { tags, role, boundary });
 }
+define('provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md', '현재 기준·검증 안내', 'U047 명시 로컬 설치 도구의 버전·파일/lock·license/notice SHA receipt', '현재 선택 파일 증빙이며 과거 실행 귀속·법률 권리 승인·전체 플랫폼 인증 아님');
 define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/작업대 표시', '현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기 미관측은 별도 표시');
 
 define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 선행·파일/검토/검사·slot dry-run과 선택적 새 소유 실행 게이트', '수동 완료·기록상 검사와 실제 업무 성공 분리. 자동 시작·기존 세션 제어·실기기 수용 아님');
