@@ -1,27 +1,21 @@
+import {ProjectWorkbench} from '../ProjectWorkbench.tsx';
+import {SessionWorkbench} from '../SessionWorkbench.tsx';
 import {CommandPalette} from '../CommandPalette.tsx';
-import {SessionContextDetails} from '../SessionContextDetails.tsx';
 import {ProjectQuickFind} from '../ProjectQuickFind.tsx';
 import type {QuickProjectTarget} from '../project-quick-find.ts';
 import {SessionQuickFind} from '../SessionQuickFind.tsx';
 import type {QuickSessionTarget} from '../session-quick-find.ts';
-import {SessionTimes} from '../SessionTimes.tsx';
-import {SessionHistoryLink} from '../SessionHistoryLink.tsx';
 import {SessionProviderFilterControl} from '../SessionProviderFilterControl.tsx';
 import {filterSessionProviders,sessionProviderListLabel,type SessionProviderFilter} from '../session-provider-filter.ts';
 import {NavigationHelp} from '../NavigationHelp.tsx';
 import {ProjectPins} from '../ProjectPins.tsx';
 import type {ProjectPinsController} from '../use-project-pins.ts';
-import {SessionResultLinks} from '../SessionResultLinks.tsx';
 import type {SessionResultTarget} from '../session-result-links.ts';
-import {SessionTaskLinks} from '../SessionTaskLinks.tsx';
 import type {SessionTaskTarget} from '../session-task-links.ts';
-import {FileIdentityDiagnostic} from '../FileIdentityDiagnostic.tsx';
 import '../observer-health.css';
 import '../session-relations.css';
-import {SessionRelations} from '../SessionRelations.tsx';
 import {ObserverHealthPanel} from '../ObserverHealthPanel.tsx';
 import {MobileStorageNotice} from './MobileStorageNotice.tsx';
-import {ObservationEvidence} from '../ObservationEvidence.tsx';
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
 
@@ -30,8 +24,6 @@ import {HookStatus} from '../HookStatus.tsx';
 import {StaffPanel} from '../StaffPanel.tsx';
 import type {DirectoryController} from '../use-directory.ts';
 
-import {ToolRequestSummary} from '../ToolRequestSummary.tsx';
-import {UsageDetails} from '../UsageDetails.tsx';
 import {useRef,useState} from 'react';
 import type {AttentionOpenOptions} from '../attention-shortcuts.ts';
 import {canOpenAttention} from '../attention-navigation.ts';
@@ -42,7 +34,6 @@ import {Home,Users,ClipboardList,Clock3,MapPin,FileText,ChevronRight,Wifi,WifiOf
 import type {Observation,Session,Snapshot,WorkDetail} from '../../shared/contracts.ts';
 import {stageLabels} from '../../shared/contracts.ts';
 import {appearanceNames,allSpecies,type Species} from '../office/appearance.ts';
-import {ThoughtDetails} from '../ThoughtDetails.tsx';
 import {TaskBoard} from '../TaskBoard.tsx';
 import {MobileScene} from './MobileScene.tsx';
 import {useObservationClock,useSmallLandscape,type SceneRecovery} from './use-mobile.ts';
@@ -93,7 +84,7 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
 
   <main>
    <div className="mo-title"><h1>{tab==='tasks'?'수동 작업 보드':tab==='history'?'오피스 기록':tab==='employees'?(observing&&active>0?'함께 일하는 중':'최근 관측한 직원'):headline}</h1><p>{project?.name||'전체 프로젝트'} · {sessions.length}개 세션</p></div>
-   <AttentionPanel controller={attention} onOpen={onAttentionOpen} sessions={data?.sessions||[]} selectedIncidentId={attentionFocus?.id} mobile/>
+   <ProjectWorkbench composition={navigationComposition} source={data?.sessions||[]} listed={listedSessions} onSelect={choose}/><AttentionPanel controller={attention} onOpen={onAttentionOpen} sessions={data?.sessions||[]} selectedIncidentId={attentionFocus?.id} mobile/>
    <section className="mo-panel" hidden={tab!=='office'} aria-label="간략 보기">
     {data?<><MobileScene sessions={sessions} species={species} selected={selectedSession?.id||null} observing={observing} now={now} reduced={reduced} onSelect={choose} recovery={sceneRecovery}/><p className="mo-scene-scope">방은 작업 목적의 표현입니다. 가구 동작은 연출이며 작업 성공이나 실제 참석을 뜻하지 않습니다.</p></>:<div className="mo-empty"><Users size={28}/><h2>로컬 기록을 확인하고 있습니다</h2><p>첫 연결에는 잠시 시간이 걸릴 수 있습니다.</p></div>}
     {data&&waiting.length>0&&<section className="mo-waiting" aria-label="생각·대기 자리"><div className="mo-section-title"><h2>생각·대기 자리</h2><span>{waiting.length}명</span></div><p className="mo-note">작업 위치 미확인 · 상태를 표현하는 자리예요.</p><div className="mo-waiting-list">{waiting.slice(0,3).map(s=>{const state=mobileState(s,observing,now);return <button type="button" className="mo-waiting-person" key={s.id} data-session-id={s.id} onClick={()=>choose(s.id)}><WaitingPortrait animal={species(s.id)} animate={state.kind==='processing'&&!imageError} reduced={reduced} retry={imageRetry} onError={()=>setImageError(true)}/><span className="mo-waiting-copy"><strong>{sessionLabel(s)}</strong><State session={s} observing={observing} now={now}/><small>{locationLabel(s,observing,now)}</small></span><ChevronRight size={16}/></button>;})}</div>{waiting.length>3&&<button type="button" className="mo-more" onClick={()=>changeTab('employees')}>외 {waiting.length-3}명 · 상세 보기</button>}</section>}
@@ -113,8 +104,7 @@ export default function MobileOffice({onQuickProjectOpen,onQuickSessionOpen,list
       {selectedSession.stage&&<p className="mo-note">{stageLabels[selectedSession.stage.stage]} · {selectedSession.stage.source==='manual'?'수동 지정 · 실제 실행과 별도':'명령 근거 · 마지막 관측'}</p>}
       <label className="mo-appearance">직원 외형<select aria-label="직원 외형" disabled={!!selectedSession.manualProfile} value={species(selectedSession.id)} onChange={e=>setSpecies(selectedSession.id,e.target.value as Species)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><p className="mo-note">표시용 · {selectedSession.manualProfile?'공유 직원 외형 · 프로필에서 수정':'이 브라우저에 저장'}{appearanceError?' · 현재 저장할 수 없어 이번 화면에만 적용합니다.':''}</p>
       {attentionFocus?.sessionId===selectedSession.id&&<AttentionEvidence incident={attentionFocus}/>}
-      <SessionRelations sessionId={selectedSession.id} sessions={data?.sessions||[]} visibleSessions={sessions} onSelect={choose}/><SessionContextDetails session={selectedSession} observing={observing}/><SessionTimes session={selectedSession} observing={observing}/><ToolRequestSummary session={selectedSession} observing={observing}/><UsageDetails session={selectedSession} observing={observing}/><ThoughtDetails idPrefix="mobile-" session={selectedSession} events={data?.events||[]} observing={observing}/>
-      <SessionHistoryLink sessionId={selectedSession.id} sessions={data?.sessions||[]} projects={data?.projects||[]} controller={historyHandoff} active={navigationActive&&connection==='connected'} surface="mobile" composition={navigationComposition} onReveal={()=>onTab('history')}/><SessionTaskLinks sessionId={selectedSession.id} sessions={data?.sessions||[]} board={data?.board} onOpen={openTask}/><SessionResultLinks workspace={data?.workspaceRoot} mobile={true} sessionId={selectedSession.id} sessions={data?.sessions||[]} board={data?.board} onOpen={openResult}/><FileIdentityDiagnostic sessionId={selectedSession.id} sessions={data?.sessions||[]} events={data?.events||[]} observing={observing}/><ObservationEvidence session={selectedSession} support={data?.observer.support}/><details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
+      <SessionWorkbench key={selectedSession.provider+': '+selectedSession.projectId+': '+selectedSession.id} session={selectedSession} sessions={data?.sessions||[]} visibleSessions={sessions} projects={projects} events={data?.events||[]} board={data?.board} workspace={data?.workspaceRoot} support={data?.observer.support} observing={observing} history={historyHandoff} active={navigationActive&&connection==='connected'} mobile={true} composition={navigationComposition} onSelect={choose} onTaskOpen={openTask} onResultOpen={openResult} onRevealHistory={()=>onTab('history')}/><details className="mo-technical"><summary>관측 근거와 세션 정보</summary><dl><div><dt>제공자</dt><dd>{providerLabel(selectedSession)} {selectedSession.version}</dd></div><div><dt>기록 출처</dt><dd>{selectedSession.provider==='work'?'데스크톱 대화 목록':selectedSession.provider==='claude'?'Claude Code JSONL':'Codex rollout'}</dd></div><div><dt>작업 경로</dt><dd>{selectedSession.checkout||'제공되지 않음'}</dd></div><div><dt>세션 ID</dt><dd>{selectedSession.id}</dd></div></dl>{selectedSession.historyLimited&&<p>큰 기록의 최근 구간만 확인해 이전 활동이 없을 수 있습니다.</p>}</details>
      </section>}
     </>}
    </section>
