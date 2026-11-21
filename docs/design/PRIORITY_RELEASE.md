@@ -652,3 +652,25 @@ main thread는 nonce가 맞는 소유 stop과 실제 IPC disconnect/heartbeat �
 실제 짧은 10/30 세션·협조 stop·무응답 thread 종료·IPC disconnect·잘못된 nonce 거절과 long 입력 거절을 확인했다. 수초 표본은 `longAcceptance:false`다. #381 통합·소유 단일 leaf의 OS 하드 보호 보존 안전성·controller 상실/native block 등 남은 장기 진입 조건을 충족하기 전에는 8–24시간 완료 체크를 올리지 않는다.
 
 #381/#387 고정 의존 후보를 합친 표면도 따로 검증한다. cache-check/daily 두 POST의 단일 Content-Type·charset 검사까지 공통 게이트를 적용하고, 선언 실행 표면의 metadata-only 정제·session 갱신·JSON/SSE 공개 경계를 보존한다. 두 후보가 main에 확정되기 전의 검증을 main 통합 완료로 표시하지 않는다. 실제 소유 브라우저에서 11개 수동 POST의 MIME 3종·의도 누락 44개는 403/callback0, 정상 UTF-8 JSON 11개만 callback11을 확인했고 다른 소유 origin의 11개 요청도 callback 증가가 없었다. 합성 fixture·브라우저·포트는 검증 뒤 닫았다. 전체 수용은 최종 통합 head의 검증으로 구분한다.
+
+## U009 #394 소유 native controller의 설계·컴파일·순수 모델 검토
+
+이 절은 #332의 후속 검토물이다. `scripts/soak-owned-native.cs`의 실행 진입점은 `--models`와 `--plan`뿐이며 native/PID/Job명/장시간 인자는 거절한다. `scripts/compile-soak-owned-model.mjs`는 고정된 기존 Windows x64 csc로 격리 UUID 아래 소스 사본과 EXE를 만들고 선택적으로 순수 모델만 실행한다. 실제 Job 생성·편입·resume·종료, Node fixture 생성과 8시간 실행 경로는 열지 않는다. csc/모델 프로세스는 검증 setup이고 장시간 runtime의 자원 수용이나 설치·권리 보장이 아니다.
+
+| 후보 | 모델의 보호 집합과 실패 판정 |
+| --- | --- |
+| A: child-only private Job | native launcher가 밖에 있으므로 원래 supervisor+child의 합산 5% CPU/job640MiB와 같지 않다. CreateProcess 뒤 편입/resume 전 launcher 상실은 suspended orphan 가능이다. 이 차이를 성공으로 숨기지 않는다. |
+| B: fresh native self controller | 현재 EXE와 자기 코드 assembly의 신원, 기존 Job 없음, 새 unnamed Job의 완전한 empty census와 비상속 handle provenance를 먼저 요구한다. 자기1·한도 readback 뒤 Node가 같은 Job을 생성 시 상속하여 자기+retained child2가 되는 모델이다. 이 후보는 ActiveProcessLimit2이며 새 직접 Node 생성1회다. |
+| caller 분류 | 기존 App/PTY 전송호스트는 조작하지 않는다. 이번 fixture용으로 새 전용 helper를 만들고 보호 집합 밖에 두면 합산 budget 보존 미확인으로 입장을 거절한다. 실제 호출 chain의 분류는 모델의 입력 가정이며 이 PC에서 확인된 소유 인증이 아니다. |
+
+B의 기본 flags는 `0x308`, CPU flags5/rate500·process512MiB/job640MiB·active2를 정확히 대조한다. 자기만 있는 새 private Job의 owner-only 증명이 성립할 때의 last-close arm 후보만 모델로 분리한다. flags가 적용된 뒤 readback이 실패할 수도 있으므로 prototype은 `mayHaveKillOnClose`를 보수적으로 남기고 단순 unarmed close를 허용하지 않는다. arm 뒤 미확인 member가 관측되면 exit/CloseHandle도 그 member에 영향을 줄 수 있는 반례로 남기며 안전한 정리 성공으로 세지 않는다. 자기 Job close는 자기 종료까지 포함하므로 실제 runtime이 구현된다면 child drain·동일 HANDLE wait와 결과 flush 뒤 최종 단계여야 한다.
+
+모델은 caller loss, native controller loss, 동시 상실과 살아 있는 controller의 native block을 구분한다. caller가 사라졌다고 아직 살아 있는 controller의 Job HANDLE이 자동으로 닫혔다고 가정하지 않는다. last-close에 의한 정리 기대도 이미 관측된 wait-signaled와 다르다. 실제 종료는 같은 retained HANDLE의 wait 확인 전까지 미확인이다. 시작 전 lease·ready deadline, nonce/sequence 재생 거절, sticky stop, 각 API/한도/readback/census 경계 실패, resume 이전 count1, 종료 전 close 금지와 closed capability 재사용 금지를 순수 모델로 대조한다.
+
+최초 compile의 System.Core 참조 누락과 모델의 last-close 기대/이미 종료 확인 혼동 실패는 각 run에 보존했다. 수정된 코드의 순수 lifecycle 모델301개·assertion1914개(permit의 256개 필수조건 조합 포함) 및 실제 컴파일/plan/금지 인자 회귀3개가 통과했다. 원 #332의 과거268/168 모델 수를 합산하거나 실제 OS 수용으로 재사용하지 않는다. 여기의 Native interop prototype은 컴파일 검토 대상이며 모델과 별도다. live IPC/stdio의 명시 HANDLE_LIST, frozen runtime/실행 파일 pin, 소유 chain, terminal-close 동작은 runtime에 통합되지 않았고 plan의 미확인 목록에 남아 있다. prototype의 직접 Resume API는 제거했다. VerifiedResumePermit의 grant/일회 consume은 같은 owner/child reference와 현재 census·membership·정확한 policy readback·lease/sticky stop·열린 capability·확인된 running 상태를 다시 묶는다. WAIT_FAILED/unknown은 running이 아니며 grant 뒤 census 변경이나 실패한 permit의 재생도 거절한다. 이 capability 구조는 순수 모델 반례와 reflection 검사를 통과했지만 실제 kernel에서의 집행은 검증하지 않았다. 컴파일 성공이 live runtime의 구현/안전 완료를 뜻하지 않는다.
+
+각 `output/owned-soak-model-394/<UUID>/receipt.json`은 실제 명시 csc 경로·version/SHA, 동결 C# 사본 SHA·생성 EXE SHA, Node/OS/CLR와 model-only 결과를 구분한다. 소스/컴파일 결과의 연결은 해당 setup의 기록이며 모든 툴체인/서명/권리·원자적 source-to-binary 인증이 아니다. 실제 native 모드는 없고 `actualJobAcceptance:false`, `longAcceptance:false`를 유지한다.
+
+원 #332의 hard/soft 수치를 임의로 낮추지 않는다. 합산 RSS384MiB, active512MiB/root1536MiB, stdout16MiB, 실제 누적 write8GiB·1MiB/s 초과10초, 시작 RAM6GiB·4GiB 미만10초, C free30GiB/F20GiB·C 시작 대비4GiB 감소, 시스템 CPU80%60초 등은 실제 runtime 측정/미확인 fail-close가 따로 필요하다. 특히 현 short 도구의 write 숫자는 Windows IO 실측/집행이 아니며 native prototype 선언만으로 이를 완료하지 않는다. root의 2026-11-22 C free33.10GiB/F248.67GiB 표본은 여유가 작고 새 장기 실행의 가용성 증거가 아니다. 보존 자료·다른 세션·사용자 cache를 지우지 않으며 실제 진입 전 다시 측정한다.
+
+[Microsoft Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)의 상속·마지막 HANDLE 수명과 [TerminateProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess)의 비동기 종료 구분을 따른다. [Chen의 생성/편입 경계 설명](https://devblogs.microsoft.com/oldnewthing/20230209-00/?p=107812%2F)은 설계 참고이며 모든 중간 kernel 실패의 원자성 보장으로 확대하지 않는다. root의 코드·모델·한도 보존 재검토 뒤에만 별도 소유 짧은 OS 검증 여부를 판단하고, 실제 8–24시간 수용은 최종 기능 통합·안전성 입증 뒤에만 별도로 진행한다.
