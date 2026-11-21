@@ -11,6 +11,7 @@ export interface ObservationSupport {
   scope: 'adapter-implementation';
   verifiedAt?: string;
   runtimeVersion?: string;
+  versionEvidence?: {basis:'session-metadata';status:'recorded'|'unknown';versions:{version:string;lastObservedAt:string}[];limited:boolean;compatibility:'unverified'};
 }
 export interface SessionObservation {
   surface: ObservationSurface;
@@ -24,7 +25,7 @@ export interface SessionObservation {
 }
 const signals: ObservationSignal[] = ['session-list','turn','tool','permission-request','session-end'];
 // This describes this adapter, not every provider version or a successful connection.
-export function observationSupport(): ObservationSupport[] {
+export function observationSupport(sessions:readonly Session[]=[]): ObservationSupport[] {
   const paths: [ObservationSupport['provider'], ObservationSurface, ObservationSignal[]][] = [
     ['codex','local-log',['session-list','turn','tool']],
     ['claude','local-log',['session-list','turn','tool']],
@@ -36,7 +37,18 @@ export function observationSupport(): ObservationSupport[] {
     provider,surface,signal,status:supported.includes(signal)?'supported' as const:'unsupported' as const,
     reasonCode:supported.includes(signal)?'implementation-supported' as const:'not-supported-by-adapter' as const,
     scope:'adapter-implementation' as const,
+    versionEvidence:versionEvidence(sessions,provider,surface),
   })));
+}
+function versionEvidence(sessions:readonly Session[],provider:ObservationSupport['provider'],surface:ObservationSurface):NonNullable<ObservationSupport['versionEvidence']>{
+  const versions=new Map<string,string>();
+  if(surface==='local-log')for(const session of sessions){
+    if(session.provider!==provider||typeof session.version!=='string'||!/^\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][A-Za-z0-9.-]{1,40})?$/.test(session.version))continue;
+    const at=canonical(session.lastObservedAt);if(!at)continue;
+    versions.set(session.version,latest(versions.get(session.version),at)!);
+  }
+  const rows=[...versions].map(([version,lastObservedAt])=>({version,lastObservedAt})).sort((a,b)=>b.lastObservedAt.localeCompare(a.lastObservedAt)||a.version.localeCompare(b.version));
+  return {basis:'session-metadata',status:rows.length?'recorded':'unknown',versions:rows.slice(0,5),limited:rows.length>5,compatibility:'unverified'};
 }
 const canonical=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined;
 function signalFor(kind:unknown):ObservationSignal|undefined {

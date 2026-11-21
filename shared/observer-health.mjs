@@ -43,6 +43,21 @@ function lastLiveReceipt(snapshot,index) {
   return receipts.length?{status:'available',at:receipts.at(-1).at}:{status:'no-eligible-records'};
 }
 const withClock = (target, name, value) => { const at = clock(value); if(at) target[name] = at; };
+function pollFreshness(input){
+  const assessedAt=clock(input.assessedAt),completedAt=clock(input.lastPollCompletedAt),threshold=count(input.staleAfterMs);
+  const report={state:'unknown',ageMs:null,staleAfterMs:threshold&&threshold<=3600000?threshold:null};
+  if(assessedAt)report.assessedAt=assessedAt;
+  if(!assessedAt||!completedAt||report.staleAfterMs===null)return report;
+  const age=Date.parse(assessedAt)-Date.parse(completedAt);
+  if(age<0){report.state='clock-ahead';return report;}
+  if(!Number.isSafeInteger(age))return report;
+  report.ageMs=age;report.state=age>=report.staleAfterMs?'stale':'fresh';return report;
+}
+function recentIssues(input){
+  const allowed=[...issueCodes,'parse-errors','unsupported-records'];
+  if(!Array.isArray(input))return [];
+  return input.slice(0,20).flatMap(row=>{const at=clock(row?.observedAt);return object(row)&&allowed.includes(row.code)&&at?[{code:row.code,observedAt:at}]:[];});
+}
 function storageHealth(input) {
   if (!object(input)) return { state: 'unknown', issues: [], generations: null };
   const issues = [...new Set(Array.isArray(input.issues) ? input.issues.filter(c => storageIssueCodes.includes(c)) : [])];
@@ -95,6 +110,17 @@ export function observerHealth(snapshot, telemetry) {
   }
   if(input.lastCompletedPollDurationMs!==undefined) {
     local.lastCompletedPollDurationMs=clock(input.lastPollCompletedAt)?count(input.lastCompletedPollDurationMs):null;
+  }
+  if(input.assessedAt!==undefined||input.staleAfterMs!==undefined||object(input.pollFreshness)){
+    local.pollFreshness=pollFreshness({assessedAt:input.assessedAt??input.pollFreshness?.assessedAt,staleAfterMs:input.staleAfterMs??input.pollFreshness?.staleAfterMs,lastPollCompletedAt:input.lastPollCompletedAt});
+    local.eventTiming={latency:'unmeasured',clockSkew:'unmeasured',reason:'event-clock-origin-unverified'};
+  }
+  if(Array.isArray(input.recentIssues))local.recentIssues=recentIssues(input.recentIssues);
+  if(object(input.lastCompletedStageDurationsMs)){
+    local.lastCompletedStageDurationsMs={};
+    for(const key of ['discovery','records','hooks'])if(Object.hasOwn(input.lastCompletedStageDurationsMs,key)){
+      local.lastCompletedStageDurationsMs[key]=clock(input.lastPollCompletedAt)?count(input.lastCompletedStageDurationsMs[key]):null;
+    }
   }
   const hooks = observer.hooks;
   const hookState = !object(hooks) ? 'unknown' : hooks.status === 'disabled' ? 'disabled' : hooks.status === 'error' ? 'error' : hooks.status === 'watching' ? count(hooks.accepted) > 0 ? 'records-present' : 'no-data' : 'unknown';
