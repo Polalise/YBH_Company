@@ -47,7 +47,7 @@ export class MeetingManager {
   if(r.type==='prepare'){
    const requestKey=key(r.requestKey),taskId=key(r.taskId),root=this.execution.settings.roots.find(v=>v.id===r.rootId);if(!root)throw new BoardError('허용된 별도 worktree를 선택해 주세요.');
    const old=this.rows().find(m=>m.requestKey===requestKey);if(old){if(old.taskId!==taskId||old.taskRevision!==r.taskRevision||old.rootId!==root.id||old.relativePath!==r.relativePath)throw new BoardError('같은 확인 키를 다른 회의에 사용할 수 없습니다.',409);return old;}
-   const task=this.task({taskId,projectId:root.projectId,taskRevision:r.taskRevision as number});await validateRunRoot(root,this.config);const source=await meetingSource(root.path,r.relativePath);this.task({taskId,projectId:root.projectId,taskRevision:task.revision});
+   this.execution.budget.assertAvailable('meeting');const task=this.task({taskId,projectId:root.projectId,taskRevision:r.taskRevision as number});await validateRunRoot(root,this.config);const source=await meetingSource(root.path,r.relativePath);this.task({taskId,projectId:root.projectId,taskRevision:task.revision});
    this.execution.budget.assertAvailable('meeting');const m:ReviewMeeting={id:randomUUID(),requestKey,revision:1,taskId,taskRevision:task.revision,projectId:task.projectId,title:task.title,criteria:[...task.acceptanceCriteria],artifact:{...task.artifact!},rootId:root.id,relativePath:r.relativePath as string,hash:source.hash,bytes:source.bytes,lines:source.lines,state:'prepared',note:'모델 호출 없음 · 파일 전체 미리보기 후 시작',createdAt:now(),updatedAt:now(),roles:[{name:'요구사항 검토',state:'waiting'},{name:'반례·대안 검토',state:'waiting'}]};
    if(this.rows().length>=200)throw new BoardError('회의 기록 상한 200개입니다.');
    try{this.store.db.prepare('INSERT INTO office_meetings VALUES(?,?,?,?)').run(m.id,requestKey,m.state,JSON.stringify(m));}catch{const previous=this.rows().find(m=>m.requestKey===requestKey);if(previous&&previous.taskId===taskId&&previous.taskRevision===task.revision&&previous.rootId===root.id&&previous.relativePath===r.relativePath)return previous;throw new BoardError('회의 준비 저장 충돌 · 목록을 확인해 주세요.',409);}return m;
@@ -55,6 +55,7 @@ export class MeetingManager {
   const m=this.get(key(r.meetingId));
   if(r.type==='start'){
    if(m.state!=='prepared')return m;if(Date.now()-Date.parse(m.createdAt)>900000)throw new BoardError('확인이 만료되었습니다. 새로 준비해 주세요.',409);
+   this.execution.budget.assertAvailable('meeting');
    if(r.confirmHash!==m.hash)throw new BoardError('파일 미리보기 확인값이 다릅니다.',409);await this.source(m);
    this.store.db.exec('BEGIN IMMEDIATE');try{const current=this.get(m.id);if(current.state!=='prepared'){this.store.db.exec('ROLLBACK');return current;}
     if(this.closing||!this.execution.settings.enabled||!this.execution.settings.meetingsEnabled)throw new BoardError('회의 시작 전에 실행 설정이 바뀌었습니다.',409);
