@@ -39,7 +39,15 @@ const changesActivity=(e:Observation)=>!['agent.progress','usage.observed','quot
 const isWorkSession=(id:string)=>id.startsWith('work:');
 export const RECORD_FAILURE_LIMIT=5;
 // Log failure categories and positions, never record bodies or exception messages that may contain them.
-const failureInfo=(error:unknown)=>{const e=error as {name?:unknown;code?:unknown;errcode?:unknown}|null;return {name:e?.name==='TypeError'?'TypeError':'Error',code:typeof e?.code==='string'&&/^[A-Z_]{1,50}$/.test(e.code)?e.code:undefined,sqliteCode:typeof e?.errcode==='number'?e.errcode:undefined};};
+const DIAGNOSTIC_CODES=new Set(['EACCES','EPERM','ENOENT','ENOTDIR','EISDIR','EIO','ENOSPC','EMFILE','ENFILE','EBUSY','EINVAL','ELOOP','EROFS','ERR_SQLITE_ERROR']);
+const SQLITE_FAILURES=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]);
+// Exception properties are untrusted too. Do not invoke accessors or log arbitrary codes.
+export const collectorFailureInfo=(error:unknown)=>{
+  const own=(key:string):unknown=>{try{if(error===null||(typeof error!=='object'&&typeof error!=='function'))return;const descriptor=Object.getOwnPropertyDescriptor(error,key);return descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined;}catch{return;}};
+  const code=own('code'),sqlite=own('errcode');let name='Error';try{if(error instanceof TypeError)name='TypeError';}catch{/* hostile exception prototype */}
+  return {name,code:typeof code==='string'&&DIAGNOSTIC_CODES.has(code)?code:undefined,sqliteCode:typeof sqlite==='number'&&Number.isSafeInteger(sqlite)&&sqlite>0&&sqlite<=65535&&SQLITE_FAILURES.has(sqlite&255)?sqlite&255:undefined};
+};
+const failureInfo=collectorFailureInfo;
 // Only row-specific, deterministic SQLite failures may be skipped. Locks, full disks, I/O and unknown errors always retry.
 const rejectedRow=(error:unknown)=>{const code=failureInfo(error).sqliteCode;return code!==undefined&&[18,19,20].includes(code&255);};
 export class Collector {
@@ -75,7 +83,7 @@ export class Collector {
     this.claude=new ClaudeSource(claudeHome,config.observer.maxInitialBytes);
     this.registry=new Registry(config);
     // Optional legacy maintenance must not prevent observation. An unfinished step stays unmarked for next start.
-    try{store.purgeWorkSessions();}catch(error){console.error('[office] Work session cleanup failed; retrying at next start',error);}
+    try{store.purgeWorkSessions();}catch(error){console.error('[office] Work session cleanup failed; retrying at next start');}
     // Work rows are skipped even after the one-time cleanup: Work sessions are kept in memory only.
     for(const s of store.sessions())if(!isWorkSession(s.id)&&config.projects.some(p=>p.enabled&&p.id===s.projectId))this.sessions.set(s.id,s);
     this.observer={mode:'rollout',status:'starting',files:0,parseErrors:0,unsupported:0,codexHome:'Codex 로컬 세션',scope:'프로젝트별 최근 세션 · 기록 기반 관찰'};
@@ -163,7 +171,7 @@ export class Collector {
         try{
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
-        }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',sourceKey.slice(0,12),offset,'normalize',failureInfo(error));return;}
         if(process.env.OFFICE_FILE_WORK==='1')events=await this.fileWork.read(record,events,replay?.state||live,this.config).catch(()=>events);
         if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
@@ -182,7 +190,7 @@ export class Collector {
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
         if(current.provider!=='claude'&&event.kind==='tool.completed'&&!event.tool&&(!event.toolId||!Object.hasOwn(current.activeTools,event.toolId)||!current.activeTools[event.toolId]))continue;
         const activityClock=changesActivity(event)&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
-        let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
+        let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',sourceKey.slice(0,12),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
         try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY,{pathKey:sourceKey,generation})!==undefined){this.sessions.set(id,next);if(replay){replay.state={...replay.state,usage:next.usage,quotaError:next.quotaError};if(changesActivity(event)){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
@@ -191,7 +199,7 @@ export class Collector {
           this.rejectedWrites.set(source.file,{offset,attempts});
           if(attempts<RECORD_FAILURE_LIMIT)throw error;
           this.observer.parseErrors++;
-          console.error('[office] record rejected',basename(source.file),offset,'store',failureInfo(error));
+          console.error('[office] record rejected',sourceKey.slice(0,12),offset,'store',failureInfo(error));
           // Skip the remainder of this record, which may contain several events; later records continue.
           this.rejectedWrites.delete(source.file);return;
         }}
@@ -246,7 +254,7 @@ export class Collector {
   // completed; snapshot generation is throttled independently of record work.
   private notify(force=false){const now=performance.now();if(!force&&now-this.lastNotificationAt<1000)return;this.lastNotificationAt=now;
     const completeProgress=force&&this.partialNotification;if(!force)this.partialNotification=true;
-    try{this.changed(completeProgress);}catch(error){console.error('[office] change listener failed',error);}finally{if(force)this.partialNotification=false;}}
+    try{this.changed(completeProgress);}catch(error){console.error('[office] change listener failed');}finally{if(force)this.partialNotification=false;}}
   // Never rejects: cycle failures become observer state and listener failures are logged, so the timer cannot raise an unhandled rejection.
   async poll(){if(this.inFlight||this.stopped)return;const run=this.cycle();this.inFlight=run;try{await run;}finally{this.inFlight=undefined;}}
   private async cycle(){const durationStartedAt=performance.now(),stages:Partial<Record<'discovery'|'records'|'hooks',number|null>>={};this.lastHealthAttemptAt=new Date().toISOString();const parseErrorsBefore=this.observer.parseErrors,unsupportedBefore=this.observer.unsupported;this.lastNotificationAt=performance.now();this.retryError=undefined;this.syncError();try{if(Date.now()-this.discovery>this.config.observer.discoveryMs){const start=performance.now();await this.discover();stages.discovery=pollDuration(start,performance.now());this.discovery=Date.now();}
@@ -257,7 +265,7 @@ export class Collector {
         // The tailer stays parked on the failed line; already stored events are skipped by event_key on retry.
         if(error instanceof RecordHandlerError){retry='일부 기록을 저장하지 못했습니다. 다음 확인에서 다시 시도합니다.';
           this.retryError=retry;this.syncError();this.observer.status='error';
-          if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',file,error.offset,failureInfo(error.cause));}
+          if(this.retryLogged.get(file)!==error.offset){this.retryLogged.set(file,error.offset);console.error('[office] record retry',createHash('sha256').update(file).digest('hex').slice(0,12),error.offset,failureInfo(error.cause));}
           continue;}
         this.forgetSource(file);this.healthDiscoveryIssue='source-unreadable';this.discoveryError='일부 세션 파일을 읽을 수 없습니다. 다음 탐색에서 다시 확인합니다.';this.syncError();this.observer.status='error';
       }finally{this.notify();}}
@@ -284,7 +292,7 @@ export class Collector {
       this.lastCompletedStageDurationsMs=stages;
       if(!this.observer.error&&this.observer.parseErrors===parseErrorsBefore&&[...this.tailers.values()].every(t=>t.initialReadComplete))this.lastHealthyCheckAt=this.lastHealthCompletedAt;
     }catch(error){if(error instanceof DiscoveryStorageError){this.retryError='일부 세션 정보를 저장하지 못했습니다. 다음 탐색에서 다시 시도합니다.';this.observer.status='error';this.syncError();}else{this.healthDiscoveryIssue='poll-failed';this.observer.status='error';this.discoveryError='Codex 세션 폴더를 읽을 수 없습니다. CODEX_HOME과 로컬 실행 환경을 확인해 주세요.';this.syncError();}}finally{for(const code of [this.healthDiscoveryIssue,...(this.retryError?['storage-retry']:[]),...(this.observer.parseErrors>parseErrorsBefore?['parse-errors']:[]),...(this.observer.unsupported>unsupportedBefore?['unsupported-records']:[])])if(code)this.recordHealthIssue(code);this.notify(true);}}
-  async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed',error));},this.config.observer.pollMs);}
+  async start(){await this.poll();if(!this.stopped)this.timer=setInterval(()=>{this.poll().catch(error=>console.error('[office] poll failed'));},this.config.observer.pollMs);}
   // Resolves once any in-flight poll is done, so the caller can close the store safely.
   async stop(){this.stopped=true;if(this.timer)clearInterval(this.timer);this.timer=undefined;await this.inFlight;}
   snapshot():Snapshot{const board=this.store.board();const sessions=projectStages([...this.sessions.values()].filter(s=>this.selected.has(s.id)),board).sort((a,b)=>b.lastEventAt.localeCompare(a.lastEventAt));const projects=this.registry.projects.map(p=>({...p,sessionCount:sessions.filter(s=>s.projectId===p.id).length}));const events=this.store.forSessions(sessions.map(s=>s.id));const eventGroups=new Map<string,Observation[]>();for(const event of events){const group=eventGroups.get(event.sessionId)||[];group.push(event);eventGroups.set(event.sessionId,group);}const snapshot:Snapshot={historyVersion:this.store.observedHistoryVersion(),board,directory:this.store.directory(),workspaceRoot:this.config.workspaceRoot,projects,sessions:sessions.map(s=>({...s,observation:sessionObservation(s,eventGroups.get(s.id)||[])})),events,lastSeq:this.store.seq,observer:{...this.observer,support:observationSupport(sessions),hooks:{...this.hooks.state}}};snapshot.observer.health=observerHealth(snapshot,{lastPollAttemptAt:this.lastHealthAttemptAt,lastPollCompletedAt:this.lastHealthCompletedAt,lastSuccessfulCheckAt:this.lastHealthyCheckAt,lastCompletedPollParseErrors:this.lastCompletedPollParseErrors,lastCompletedPollUnsupported:this.lastCompletedPollUnsupported,lastCompletedPollDurationMs:this.lastCompletedPollDurationMs,lastCompletedStageDurationsMs:this.lastCompletedStageDurationsMs,recentIssues:this.recentHealthIssues,assessedAt:new Date().toISOString(),staleAfterMs:Math.min(3600000,Math.max(1000,this.config.observer.pollMs*3)),issues:[this.healthDiscoveryIssue,...(this.retryError?['storage-retry']:[])].filter(Boolean)});return snapshot;}
