@@ -5,9 +5,9 @@ const fileFor=url=>{const u=new URL(url);return u.origin===self.location.origin&
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 async function verified(response,file,network=true){
  if(!file||response.status!==200||response.redirected||!response.headers.get('Content-Type')?.startsWith(file.type)||network&&(response.type!=='basic'||response.url!==new URL(file.path,self.location.origin).href)||!network&&response.headers.get('X-Office-Shell-Build')!==BUILD.id||!response.body)throw Error('static response boundary');
- const reader=response.body.getReader(),parts=[];let size=0;
- try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>file.bytes||size>MAX_FILE)throw Error('static size bound');parts.push(value);}}finally{void reader.cancel().catch(()=>{});reader.releaseLock();}
- const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.byteLength;}
+ if(!Number.isSafeInteger(file.bytes)||file.bytes<1||file.bytes>MAX_FILE)throw Error('static size bound');
+ const reader=response.body.getReader(),bytes=new Uint8Array(file.bytes);let size=0;
+ try{for(;;){const {value,done}=await reader.read();if(done)break;if(size+value.byteLength>file.bytes)throw Error('static size bound');bytes.set(value,size);size+=value.byteLength;}}finally{void reader.cancel().catch(()=>{});reader.releaseLock();}
  if(size!==file.bytes||await digest(bytes)!==file.sha256)throw Error('static version mismatch');
  // Cookies, authentication headers and response URLs are never persisted.
  return new Response(bytes,{headers:{'Content-Type':file.type,'X-Office-Shell-Build':BUILD.id}});
@@ -25,8 +25,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 self.addEventListener('activate',event=>event.waitUntil((async()=>{if(!enabled||!await caches.has(CACHE))throw Error('missing shell version');const marker=await caches.open(MARKER);await marker.put(new URL('/__office-shell-active',self.location.origin),new Response(BUILD.id));for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE&&key!==MARKER)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message',event=>{
  if(!event.source?.url||new URL(event.source.url).origin!==self.location.origin)return;const port=event.ports?.[0];
- if(event.data?.type==='OFFICE_SHELL_VERSION')event.waitUntil((async()=>port?.postMessage({id:BUILD.id,enabled:enabled&&await caches.has(CACHE)}))());
- if(event.data?.type==='OFFICE_SHELL_DISABLE')event.waitUntil((async()=>{enabled=false;epoch++;installation.abort();await writes.catch(()=>{});for(const key of await caches.keys())if(key.startsWith(PREFIX))await caches.delete(key);port?.postMessage({disabled:true});})());
+ if(event.data?.type==='OFFICE_SHELL_VERSION')event.waitUntil((async()=>{port?.postMessage({id:BUILD.id,enabled:enabled&&await caches.has(CACHE)});port?.close();})());
+ if(event.data?.type==='OFFICE_SHELL_DISABLE')event.waitUntil((async()=>{enabled=false;epoch++;installation.abort();await writes.catch(()=>{});for(const key of await caches.keys())if(key.startsWith(PREFIX))await caches.delete(key);port?.postMessage({disabled:true});port?.close();})());
 });
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin)return;

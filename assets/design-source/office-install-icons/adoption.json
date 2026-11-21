@@ -1,0 +1,79 @@
+{
+  "schema": "ybh-office-install-icon-adoption/v1",
+  "recordedAt": "2026-11-21T19:58:57.564Z",
+  "runId": "6a7d3600-0296-41be-83be-cb2957eead50",
+  "original": "public/office.svg unchanged; snapshot source.svg",
+  "operation": "mechanical SVG to PNG rasterization, followed by explicit manual adoption of two visually inspected staging outputs",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "sharp": {
+      "aom": "3.15.1",
+      "archive": "3.8.9",
+      "cairo": "1.18.6",
+      "cgif": "0.5.4",
+      "exif": "0.6.26",
+      "expat": "2.8.5",
+      "ffi": "3.8.0",
+      "fontconfig": "2.18.3",
+      "freetype": "2.14.3",
+      "fribidi": "1.0.17",
+      "glib": "2.90.0",
+      "harfbuzz": "14.5.0",
+      "heif": "1.23.5",
+      "highway": "1.4.0",
+      "imagequant": "2.4.1",
+      "lcms": "2.19.1",
+      "mozjpeg": "0826579",
+      "pango": "1.58.2",
+      "pixman": "0.46.4",
+      "png": "1.6.58",
+      "proxy-libintl": "0.5",
+      "rsvg": "2.63.2",
+      "tiff": "4.7.2",
+      "uhdr": "2.0.2",
+      "vips": "8.18.7",
+      "webp": "1.6.0",
+      "xml2": "2.15.4",
+      "zlib-ng": "2.3.3",
+      "sharp": "0.35.5"
+    }
+  },
+  "invocation": "node scripts/stage-office-install-icons.mjs --root F:/DevSpace/YBH_Company-evidence-gates; then explicit Copy-Item -LiteralPath output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/office-icon-192.png -Destination public/office-icon-192.png; Copy-Item -LiteralPath output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/office-icon-512.png -Destination public/office-icon-512.png",
+  "sourceCommit": "unknown; exact captured inputs and output bytes are the evidence",
+  "rights": {
+    "status": "unknown",
+    "basis": "existing office.svg; no new artwork or rights certification"
+  },
+  "history": "The first WIP PNG conversion wrote directly to public. This record covers a subsequent actual isolated staging conversion and explicit manual adoption, not certification of that earlier operation.",
+  "review": {
+    "visual": "192 and512 staging PNGs opened with view_image before manual copy",
+    "actualPhone": false,
+    "installation": false,
+    "authentication": false
+  },
+  "source": {
+    "path": "public/office.svg",
+    "role": "reference",
+    "sha256": "87f4e37f08f2cda78833cc4d63dbb8435e7c5039277edd0b653df566881ccda8"
+  },
+  "outputs": [
+    {
+      "path": "public/office-icon-192.png",
+      "role": "output",
+      "sha256": "6ff420dde8019eecddf4ceaf6b517644fea48456766a46cc88b429117103e136"
+    },
+    {
+      "path": "public/office-icon-512.png",
+      "role": "output",
+      "sha256": "6f03c2466950cefd199a968fff4389c2b3d2ff64798e268aab32fa72060fe93f"
+    }
+  ],
+  "staging": {
+    "request": "staging-request.json",
+    "report": "staging-report.json",
+    "rasterization": "rasterization.json"
+  },
+  "automation": "build and staging command never replace fixed public icons"
+}
