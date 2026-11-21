@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,link} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,link,symlink,open,stat,utimes} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {Readable} from 'node:stream';
@@ -54,6 +54,35 @@ test('doctor reason codes distinguish input failure without changing the legacy 
  const changed=new DiagnosticInputError('arguments-invalid');(changed as any).reasonCode=PRIVATE;assert.equal(diagnosticFailure(changed).reasonCode,'diagnostic-unavailable');assert.doesNotMatch(JSON.stringify(diagnosticFailure(new Error(PRIVATE))),new RegExp(PRIVATE));
  const run=spawnSync(process.execPath,['scripts/observer-doctor.mjs','--stdin'],{input:PRIVATE,encoding:'utf8',timeout:5000});assert.equal(run.status,1);assert.equal(run.stdout,'');assert.equal(JSON.parse(run.stderr).error,'diagnostic-input-invalid');assert.equal(JSON.parse(run.stderr).reasonCode,'input-invalid-json');assert.doesNotMatch(run.stderr,new RegExp(PRIVATE));
  const empty=await diagnose(['--stdin'],Readable.from([JSON.stringify(snapshot())]));assert.equal(empty.local.state,'no-data');assert.equal(empty.local.lastCompletedPollDurationMs,undefined);assert.equal(empty.local.lastSuccessfulCheckAt,undefined);
+});
+
+test('doctor keeps its trusted explicit snapshot alias contract separate from strict source selection',async t=>{
+ const root=await fixture(t),directory=path.join(root,'owned'),alias=path.join(root,'explicit-snapshot-directory');await mkdir(directory);
+ const file=path.join(directory,'snapshot.json');await writeFile(file,JSON.stringify(snapshot()));
+ await symlink(directory,alias,process.platform==='win32'?'junction':'dir');
+ const direct=await diagnose(['--file',file]),selected=await diagnose(['--file',path.join(alias,'snapshot.json')]);
+ assert.deepEqual(selected,direct);assert.equal(selected.local.state,'no-data');assert.doesNotMatch(JSON.stringify(selected),new RegExp(PRIVATE));
+});
+
+test('strict source selection rejects lexical network/device/ADS paths and owned ancestor aliases',async t=>{
+ // These lexical inputs are rejected before any filesystem operation; no share is contacted.
+ for(const file of ['\\\\host.invalid\\share\\input.jsonl','//host.invalid/share/input.jsonl','\\\\?\\C:\\owned\\input.jsonl','\\\\.\\NUL','C:\\owned\\input.jsonl:stream','C:\\owned\\auth.json']){
+  const source=(await inspectRuntimeFiles('codex',[file])).sources[0];assert.deepEqual(source,{input:'selected-1',state:'metadata-unavailable',reasonCode:'source-selection-rejected'});
+ }
+ const root=await fixture(t),directory=path.join(root,'owned'),alias=path.join(root,'alias');await mkdir(directory);const file=path.join(directory,'source.jsonl');await writeFile(file,line({type:'session_meta',payload:{cli_version:'0.169.1'}}));await symlink(directory,alias,process.platform==='win32'?'junction':'dir');
+ assert.equal((await inspectRuntimeFiles('codex',[file])).sources[0].state,'metadata-observed');
+ assert.deepEqual((await inspectRuntimeFiles('codex',[path.join(alias,'source.jsonl')])).sources[0],{input:'selected-1',state:'metadata-unavailable',reasonCode:'source-selection-rejected'});
+});
+
+test('actual same-size source edit with restored mtime is rejected through same-FD ctime',async t=>{
+ const root=await fixture(t),file=path.join(root,'mutable.jsonl'),body=line({type:'session_meta',payload:{cli_version:'0.169.1',private:PRIVATE}});await writeFile(file,body);const fixed=new Date('2020-01-01T00:00:00.000Z');await utimes(file,fixed,fixed);const before=await stat(file,{bigint:true});
+ const probe=await open(file,'r'),prototype=Object.getPrototypeOf(probe),read=prototype.read;await probe.close();let mutated=false;
+ t.mock.method(prototype,'read',async function(this:Awaited<ReturnType<typeof open>>,...args:Parameters<typeof probe.read>){
+  const result=await read.apply(this,args);const current=await this.stat({bigint:true});
+  if(!mutated&&current.dev===before.dev&&current.ino===before.ino){mutated=true;const writer=await open(file,'r+');try{await writer.write(Buffer.from('X'),0,1,body.indexOf(PRIVATE));}finally{await writer.close();}await utimes(file,fixed,fixed);}
+  return result;
+ });
+ const report=await inspectRuntimeFiles('codex',[file]);t.mock.restoreAll();const after=await stat(file,{bigint:true});assert(mutated);assert.equal(after.size,before.size);assert.equal(after.mtimeNs,before.mtimeNs);assert.notEqual(after.ctimeNs,before.ctimeNs);assert.deepEqual(report.sources[0],{input:'selected-1',state:'metadata-unavailable',reasonCode:'source-changed'});assert.doesNotMatch(JSON.stringify(report),new RegExp(PRIVATE));
 });
 test('doctor rejects local redirect, HTTP, type, UTF8, JSON, shape and response-limit failures without following or copying bodies',async t=>{
  let mode='ok',hits=0;const server=createServer((_req,res)=>{hits++;if(mode==='redirect'){res.writeHead(302,{Location:'http://'+PRIVATE+'/'}).end(PRIVATE);return;}if(mode==='http'){res.writeHead(503).end(PRIVATE);return;}if(mode==='not-modified'){res.writeHead(304).end();return;}if(mode==='type'){res.writeHead(200,{'Content-Type':'text/plain'}).end(PRIVATE);return;}res.writeHead(200,{'Content-Type':'application/json'});res.end(mode==='large'?' '.repeat(INPUT_LIMIT+1):mode==='utf8'?Buffer.from([255]):mode==='json'?PRIVATE:mode==='shape'?'[]':JSON.stringify(snapshot()));});await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise<void>(resolve=>server.close(()=>resolve())));const address=server.address();assert(address&&typeof address==='object');const url='http://127.0.0.1:'+address.port+'/api/snapshot';

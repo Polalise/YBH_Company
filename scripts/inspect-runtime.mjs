@@ -1,5 +1,6 @@
 // Explicit selected sources only; metadata counters never copy IDs, paths or body values.
-import {open,lstat} from 'node:fs/promises';
+import {lstat} from 'node:fs/promises';
+import {assertNativeLocalSyntax,nativeLocalDirectory,openNativeLocalFile,sameNativeStat,NativeLocalPathError} from '../server/native-local-file.ts';
 import {isUtf8} from 'node:buffer';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -41,23 +42,25 @@ export async function inspectRuntimeFiles(provider,files){
  if(!['codex','claude'].includes(provider)||!Array.isArray(files)||files.length<1||files.length>SOURCE_FILE_LIMIT||files.some(file=>typeof file!=='string'||!file||file.length>32768))throw Error('Use explicit provider and one to three selected files');
  const paths=new Set(),physical=new Set(),sources=[];
  for(const [index,file]of files.entries()){
-  const input='selected-'+(index+1),absolute=path.resolve(file),key=process.platform==='win32'?absolute.toLowerCase():absolute;
-  if(paths.has(key)){sources.push(unavailable(input,'duplicate-selected-source'));continue;}paths.add(key);
+  const input='selected-'+(index+1);
   let handle;
   try{
-   const original=await lstat(absolute);if(original.isSymbolicLink()||!original.isFile()){sources.push(unavailable(input,'source-not-regular'));continue;}
-   handle=await open(absolute,'r');const before=await handle.stat();
-   if(!before.isFile()||before.dev!==original.dev||before.ino!==original.ino){sources.push(unavailable(input,'source-changed'));continue;}
+   assertNativeLocalSyntax(file);const absolute=path.resolve(file),key=process.platform==='win32'?absolute.toLowerCase():absolute;
+   if(paths.has(key)){sources.push(unavailable(input,'duplicate-selected-source'));continue;}paths.add(key);
+   await nativeLocalDirectory(path.dirname(absolute));
+   const original=await lstat(absolute,{bigint:true});if(original.isSymbolicLink()||!original.isFile()){sources.push(unavailable(input,'source-not-regular'));continue;}
+   const selected=await openNativeLocalFile(absolute,Number.MAX_SAFE_INTEGER);handle=selected.file;const before=selected.stat,size=Number(before.size);
+   if(!sameNativeStat(original,before)){sources.push(unavailable(input,'source-changed'));continue;}
    const identity=before.dev+':'+before.ino;if(physical.has(identity)){sources.push(unavailable(input,'duplicate-selected-source'));continue;}physical.add(identity);
    if(!before.size){sources.push(unavailable(input,'empty-source'));continue;}
-   const headBuffer=Buffer.alloc(Math.min(before.size,SOURCE_HEAD_LIMIT)),headRead=await handle.read(headBuffer,0,headBuffer.length,0),head=headBuffer.subarray(0,headRead.bytesRead),windows=[completeRows(head)];let bytesRead=head.length;
-   if(before.size>head.length){const offset=Math.max(head.length,before.size-SOURCE_TAIL_LIMIT),buffer=Buffer.alloc(before.size-offset),read=await handle.read(buffer,0,buffer.length,offset);bytesRead+=read.bytesRead;windows.push(completeRows(buffer.subarray(0,read.bytesRead),offset!==head.length||head.at(-1)!==10));}
-   const after=await handle.stat();if(before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.size!==original.size||before.mtimeMs!==original.mtimeMs){sources.push(unavailable(input,'source-changed'));continue;}
+   const headBuffer=Buffer.alloc(Math.min(size,SOURCE_HEAD_LIMIT)),headRead=await handle.read(headBuffer,0,headBuffer.length,0),head=headBuffer.subarray(0,headRead.bytesRead),windows=[completeRows(head)];let bytesRead=head.length;
+   if(size>head.length){const offset=Math.max(head.length,size-SOURCE_TAIL_LIMIT),buffer=Buffer.alloc(size-offset),read=await handle.read(buffer,0,buffer.length,offset);bytesRead+=read.bytesRead;windows.push(completeRows(buffer.subarray(0,read.bytesRead),offset!==head.length||head.at(-1)!==10));}
+   const after=await handle.stat({bigint:true});if(!sameNativeStat(before,after)){sources.push(unavailable(input,'source-changed'));continue;}
    if(windows.some(window=>window.invalidUtf8)){sources.push(unavailable(input,'source-invalid-utf8'));continue;}
    const rows=windows.flatMap(window=>window.rows),unparsedRows=windows.reduce((n,window)=>n+window.unparsedRows,0);
    if(!rows.length){sources.push(unavailable(input,unparsedRows?'no-object-records':'incomplete-record-window'));continue;}
    const summary=metadata(rows,provider);sources.push({input,state:Object.keys(summary.envelopeKinds).length?'metadata-observed':'format-unconfirmed',parsedRows:rows.length,unparsedRows,bytesRead,...summary,coverage:'bounded-selected-windows',partial:true,versionBasis:'recorded-generator-fields',runtimeCompatibility:'unverified'});
-  }catch{sources.push(unavailable(input,'source-unreadable'));}
+  }catch(error){sources.push(unavailable(input,error instanceof NativeLocalPathError?'source-selection-rejected':'source-unreadable'));}
   finally{if(handle)try{await handle.close();}catch{sources[sources.length-1]=unavailable(input,'source-unreadable');}}
  }
  return {schema:'ybh-runtime-source-metadata/v1',scope:'explicit-local-file-metadata',checkedAt:new Date().toISOString(),provider,sources,installedRuntimeBinding:'unverified',limitations:['not-runtime-compatibility','not-provider-authentication','not-full-history','not-process-liveness','no-body-export']};
