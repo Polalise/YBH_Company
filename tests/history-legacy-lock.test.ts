@@ -7,6 +7,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {Store} from '../server/store.ts';
 import {Collector} from '../server/collector.ts';
 import {HistoryWorkbench} from '../server/history-workbench.ts';
+import {HistoryReader} from '../server/history.ts';
 import type {Observation,OfficeConfig,Session} from '../shared/contracts.ts';
 test('locked pre-revision DB starts observation with unknown version and cannot mutate unversioned history',async t=>{
  const root=await mkdtemp(path.join(tmpdir(),'office-history-legacy-lock-')),file=path.join(root,'state.sqlite'),at='2026-11-01T00:00:00.000Z';
@@ -24,6 +25,7 @@ test('locked pre-revision DB starts observation with unknown version and cannot 
  const workbench=new HistoryWorkbench(store,config,root);
  assert.throws(()=>workbench.retention({action:'preview',projectId:'p',before:'2020-01-01T00:00:00.000Z'}),'missing expectedVersion cannot pass undefined equality');
  assert.throws(()=>workbench.retention({action:'preview',projectId:'p',expectedVersion:'a'.repeat(64),before:'2020-01-01T00:00:00.000Z'}),/locked/,'even a shaped version cannot bypass unavailable revision setup');
+ const reader=new HistoryReader(store,config);assert.throws(()=>reader.checkCache({expectedVersion:'a'.repeat(64),receipt:'a.b',digest:'a'.repeat(64)}),(error:any)=>error.status===503,'a shaped cache claim cannot bypass unavailable marker');assert.throws(()=>reader.daily({projectId:'p',expectedVersion:'a'.repeat(64),from:at,to:at}),(error:any)=>error.status===503,'daily metadata cannot bypass unavailable marker');
  locker.exec('ROLLBACK');const version=store.historyVersion();assert.match(version,/^[a-f0-9]{64}$/);store.append({...event,key:'new'},session);assert.equal(store.seq,2);
  store.db.prepare('DELETE FROM events WHERE event_key=?').run('old');assert.notEqual(store.historyVersion(),version,'revision triggers exist before any new event mutation');
  t.diagnostic(JSON.stringify({root,preserved:true,synthetic:true,startupAvailable:true,unknownVersionWhileLocked:true,unversionedMutationBlocked:true}));

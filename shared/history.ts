@@ -12,6 +12,7 @@ export interface HistoryEvidence{
 }
 export interface HistoryPage{
   sourceVersion?:string;
+  cacheReceipt?:string;
   filters:HistoryFilters;records:HistoryEvidence[];nextCursor?:string;anchor:number;fetchedAt:string;
   coverage:{days:number;pageSize:number;scanned:number;scanLimit:number;periodClamped:boolean;partialSession:boolean;skipped:number;byteLimited:boolean};
 }
