@@ -42,7 +42,7 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 이 보호는 검토된 신뢰 생성기의 CWD·입력/출력·해시 경계이지 OS sandbox가 아니다. 악성 생성기의 다른 절대 경로 쓰기를 차단한다고 주장하지 않는다. 입력/출처 변경을 발견하면 `sourceCheck=changed`로 실패하고 보존됐다고 표시하지 않는다. symlink/junction·private/Windows 모호 경로를 거부하며 사용자/다른 세션 프로세스나 운영 서버/DB를 제어하지 않는다.
 
-현재 실제 검증: runtime-catalog1출력, mobile-webp318 snapshot 항목, office-v1(검사 추가 전)632항목, full-catalog860항목이 새 UUID에서 실행·원본 대조·유효 sidecar를 통과했고 공개 채택은0이다. snapshot에는 변경 없는 기존 자료도 포함되므로 이를632/860개 새 창작 자산으로 세지 않는다. 원래89개 미해결 원본/proof와 권리 unknown, 아직 등록하지 않은 다른 생성/캡처 경로는 남아 있다. **전체 U008/U047 완료가 아니다.**
+현재 실제 검증: runtime-catalog1출력, mobile-webp318 snapshot 항목, office-v1(검사 추가 전)632항목, full-catalog860항목이 새 UUID에서 실행·원본 대조·유효 sidecar를 통과했고 공개 채택은0이다. 이어 clean source `24e8235`의 office-v1 run `61060009-4b3e-4e2c-a619-ac44ed1d0ba2`는4단계 모두 exit0,633개 snapshot과58원본/56선택자산/112export/112atlas프레임/10페이지 검사를 기록했다. 원본 대조는 `matched-checked-inputs-at-end`, 공개 채택0이다. snapshot에는 변경 없는 기존 자료도 포함되므로 이를633/860개 새 창작 자산으로 세지 않는다. 원래89개 미해결 원본/proof와 권리 unknown, 아직 등록하지 않은 다른 생성/캡처 경로는 남아 있다. **전체 U008/U047 완료가 아니다.**
 
 ## 앞선 첫 형식 적용과 미완료의 이력
 
