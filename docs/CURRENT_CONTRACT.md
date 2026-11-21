@@ -1,6 +1,6 @@
 # 현재 제품·접근·공간 계약
 
-2026-11-08 · 문서 재대조 · 기준 origin/main `30dbd06` · 이슈 #164 (최초 병합 후 대조: 2026-11-01, becd25b)
+2026-11-22 · 코드·설정 재대조 · 기준 main `9cf0956` · U005 / 이슈 #344. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
 
 이 문서는 해당 기준의 지원·설정·제한을 설명한다. 기능 구현, 기본 활성화, 실제 운영 성공은 서로 다른 판단이다. 과거 승인과 당시 실행 결과는 [현재 안내와 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md)에 따라 보존한다. 이 문서 작성은 서버 실행·배포·외부 인증 성공의 증거가 아니다.
 
@@ -16,8 +16,33 @@
 | Hooks 과거 조회 | permission.requested·session.ended를 저장→snapshot→History→TXT/JSON v2 인계에 연결. 기존 프로젝트·기간·커서·크기 제한 유지 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168) 병합 반영. v1 텍스트 읽기 호환을 유지하나 외부 JSON 소비자는 별도 확인. 배포/실사용 등록 완료가 아님 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |
 | ChatGPT Work | 로컬 동기화 목록 메타데이터와 명시적 연결 | 본문·도구 이력·실행 상태를 관찰한다고 해석하지 않음. 마지막 성공과 stale을 구분 | [Work 어댑터](../server/work.ts) |
 | 사용량·한도 | 실제 제공되는 로컬 기록의 수치와 적용 범위 | 계정·모델 범위나 잔여량이 없으면 미확인. 비용·구독 잔여량을 임의 환산하지 않음 | [사용량 계약](design/USAGE_EVIDENCE.md) |
+| 관찰 출처·건강도 | 공급자/경로/신호별 어댑터 지원, 관측 시각·과거/새 수신/목록 근거와 local/Hook/Work/storage별 상태 | 구현 지원은 실제 활성화·버전별 성공 인증이 아님. 건강도 미제공·원인 미확인·과거 복원을 구분하고 정상/0ms로 채우지 않음 | [지원 생성](../shared/observation-support.ts), [건강도](design/OBSERVER_HEALTH.md), [공개 경계](design/OBSERVATION_DATA_BOUNDARY.md) |
+| 세션 탐색·수동 근거 | 직접/제한 하위/상위 관계, 모델/브랜치·도구 요청·수동 카드·산출물/PR 문자열 대응, 과거 조회 준비 | 기록/수동 연결의 범위. 팀 위임·실제 파일 동일성·자동 배정/완료를 인증하지 않음 | [관계](design/SESSION_RELATIONS.md), [상세](design/SESSION_CONTEXT.md), [파일 식별 한계](design/FILE_IDENTITY_LIMITS.md) |
 
 원문 prompt·비공개 추론·도구 출력·인증값을 기본 수집하지 않는다. 공개 진행 요약의 제한적 정제는 모든 민감정보 탐지를 보장하지 않는다. 기록이 없다는 사실을 성공·완료·정상 지연 0ms로 바꾸지 않는다.
+
+## 설정·기본값·적용 범위
+
+아래는 이 기준에서 구현된 설정 위치와 활성화 경계다. 로컬 파일의 비밀/사용자 연결 ID나 실제 실행 상태를 이 문서에 복사하지 않는다. 관제 프로젝트의 개발 승인과 제품이 외부 작업을 실행할 권한은 별개다.
+
+| 기능/설정 | 위치·기본값 | 허용 범위·변경/보관 경계 |
+| --- | --- | --- |
+| 서버 포트·DB | `OFFICE_PORT=4310`, `OFFICE_STATE_FILE` 미지정 시 checkout의 `.office/office.sqlite` | 포트 정수1024–65535·loopback. 검증은 다른 포트·임시 DB를 사용하고 운영4310/중계4311을 변경하지 않음 |
+| 관찰 모드·간격 | `config/projects.json`의 `observer.mode=rollout`, 현재 `pollMs=1000`, `discoveryMs=15000` | poll250–2,147,483,647ms, discovery0–2,147,483,647ms. discovery0은 매 poll 탐색. 문자열 숫자·잘못된 범위는 시작 시 거부 |
+| 세션·초기 읽기 상한 | 현재 `maxSessionsPerProject=12`, `maxInitialBytes=2097152` | 최상위 세션 프로젝트/공급자별1–100, 초기 바이트1–16MiB. 작업 완료/실행 동시성 설정이 아님 |
+| 하위 세션 상한 | `maxSubagentSessionsPerProject` 생략 시8 | 프로젝트/공급자별0–100. 0은 하위 관측 제외. 최상위 한도와 분리해 자식이 부모를 밀어내지 않음 |
+| DB 무결성·백업 | `observer.backup` 생략 시 활성·24시간·7세대 | `enabled=false`는 점검/백업 모두 끔. interval60,000–2,147,483,647ms·keep1–1000. `:memory:`는 비활성. 상태/복구는 아래 저장 계약 참조 |
+| Work 연결 | CODEX_HOME의 workspace별 로컬 `projects.local.json` | `config/projects.json`에 사용자 연결 ID를 새로 넣지 않음. 기존 local 값 우선·자동 이관은 덮어쓰지 않음. 목록 메타데이터 조회만 함 |
+| 선택 Hooks | [등록/복구 도구](../scripts/manage-office-hooks.mjs)로 제공자 설정에 명시 등록, 기본 꺼짐 | 기존 설정 보존·원본 복구. Hook 수신과 실제 설치본 등록/발생 검증은 별개이며 도구 JSONL을 대체하지 않음 |
+| 주의 사건·알림 | 브라우저별 원장, 종류별 browser/sound 기본 꺼짐 | 권한 요청도 별도 꺼짐. 전경 새 사건 후보만 전달·과거/재연결/복귀 중복 억제. 원장 확인은 실행 승인 응답이 아님 |
+| GitHub 상태 | 수동 PR URL과 서버의 기존 gh 인증 | 명시 조회·화면이 보일 때60초 polling은 기본 꺼짐. 대상 origin을 재확인하고 결과는 메모리 캐시. 사용자 토큰/권한을 새로 만들지 않음 |
+| 직원·노트/기억 검색 | 서버 directory의 명시 수동 기록 | generation/revision·프로젝트/직원 분류·원문 선택 확인. 직원 분류는 강제 ACL이 아니며 모델 주입/자동 기억 생성은 없음 |
+| 소유 실행 | Git 제외 `config/execution.local.json`, `enabled` 기본 false | 등록된 별도 linked worktree·Windows native Codex·read-only·networkAccess=false·approvalPolicy=never·동시1개. 준비15분·연결 포함120초 뒤 중단 요청은 금액 상한이 아님 |
+| 두 역할 회의 | 같은 실행 설정의 `meetingsEnabled=true`, 기본 꺼짐 | 한 파일 버전·두 순차 발언·기존 소유 실행 slot·수동 결론. 실시간 관찰 세션을 제어하지 않음 |
+| 배치 편집·시연 | [개발 도구](design/LAYOUT_EDITOR.md)의 명시 파일/합성 미리보기 | 운영 장면/DB와 분리·검증 후 JSON 왕복/적용. 합성 직원·시각 이동을 실제 업무 근거로 쓰지 않음 |
+| 개인 휴대폰 중계 | Git 제외 로컬 ngrok 설정과 별도4311 중계 | 단일 계정 인증은 외부 계층. GET/HEAD·공개 allowlist만, 실행/회의 조회도 차단. 설치·로그인·실기 연결 성공은 별도 검증 |
+
+근거: [설정 검증/로컬 경로](../server/config.ts) · [서버 시작](../server/index.ts) · [실행 설정](../server/execution-config.ts) · [주의 사건 계약](design/ATTENTION.md) · [GitHub 계약](design/GITHUB_STATUS.md) · [직원 계약](design/STAFF_PROFILES.md) · [기억 검색](design/MEMORY_RETRIEVAL.md) · [원격 운영](REMOTE_ACCESS.md).
 
 ## 로컬 API와 원격 경계
 
@@ -34,6 +59,18 @@
 개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
 
 [소유 실행](design/OWNED_EXECUTION.md)의 read-only·networkAccess=false·approvalPolicy=never와 외부 도구 차단은 기존 범위다. 선택 worktree 밖 읽기까지 격리된다는 뜻은 아니다. 사용자의 이 저장소 개발 승인과 제품의 실행 권한·운영 배포 승인은 별개다.
+
+## 전송·수신 순서와 저장 건강도
+
+로컬 앱은 `/api/events?delta=1`을 요청한다. 연결마다 전체 `baseline`과 stream revision을 받고 이후 변경된 최상위 영역/선택 영역 삭제만 `delta`로 받는다. 기준 revision이 일치하지 않거나 workspace가 바뀌는 손상 delta는 기존 상태에 억지로 합치지 않고 재연결해 새 baseline을 받는다. 원격 중계와 delta를 요청하지 않은 소비자는 기존 전체 `snapshot` 이벤트를 유지한다. 관측 replay는 최대1000개이며 초기 전체 상태보다 먼저 전달한다. stream revision은 저장 사건 seq·보드 revision과 다른 전송 기준이다.
+
+느린 SSE 소비자별로 전송 중 frame과 아직 전송하지 않은 최신 snapshot 참조만 유지한다. write 버퍼 예산1MiB·진행 없는 stall5초·heartbeat15초를 적용하며 replay 순서를 보존한다. 이것은 메모리/전송 경계이고 소비자가 모든 중간 snapshot을 수신했다는 보장은 아니다. 재연결은 현재 전체 상태로 복구한다.
+
+보드/초기/재접속 GET은 요청 이후 다른 snapshot을 받거나 더 늦은 GET을 시작했으면 화면 적용을 거부한다. seq/보드 revision이 같아도 Work·건강도 상태가 달라질 수 있고 재시작 뒤 낮은 seq도 유효하므로 클라이언트 수신/요청 순서를 별도로 사용한다. 이 보호를 서버 전체 상태의 전역 버전·원격 전송 인증으로 확대하지 않는다.
+
+DB 저장 건강도는 관찰 local/Hook/Work와 분리된 `storage` 상태다. 시작 무결성 점검과 백업은 별도 worker에서 수행하고 실패해도 수집을 중단하지 않는다. 재시작만으로 세대를 소비하지 않으며 새 DB 크기가 기존 최대 세대의50% 미만이면 `backup-shrunk`로 큰 세대 보존을 우선한다. 복원·보류 해제·세대 삭제의 정확한 절차는 [루트 README의 DB 백업과 복구](../README.md#db-백업과-복구)를 따른다. 관제 앱은 실제 디스크/전원 장애 안전성을 이 합성 검증만으로 인증하지 않는다.
+
+근거: [HTTP](../server/http.ts) · [publication](../server/snapshot-publisher.ts) · [SSE writer](../server/sse-client.ts) · [delta 수신](../shared/snapshot-delta.ts) · [수신 순서](../src/snapshot-order.ts) · [백업](../server/db-backup.ts). 관련 회귀는 [HTTP](../tests/http.test.ts), [전송](../tests/sse-client.test.ts), [delta](../tests/snapshot-delta.test.ts), [수신 순서](../tests/snapshot-order.test.ts), [설정](../tests/config.test.ts), [백업](../tests/db-backup.test.ts), [원격 중계](../scripts/remote-gateway.test.mjs)를 따른다.
 
 ## 공간·작업점·모바일
 
@@ -64,7 +101,7 @@
 
 `node scripts/check-current-contracts.mjs`는 공통 방 원본·정원 코드와 이 표, 프로젝트 등록 목록 및 주요 로컬 링크를 검사한다. HTTP/정책 동작은 기존 HTTP·원격 테스트로 별도 확인해야 한다. 표 일치는 실행·화면·외부 자료·실제 기기·운영 상태 검증을 대신하지 않는다.
 
-U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 첫 형식·검사기와 기존 floor-v4 한 묶음 반입까지 제공한다. 전체 이관·자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
+U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 형식·검사기·실행별 staging과 floor-v4/root/full-v3/mobile-v1/runtime-v1 등의 제한 legacy 반입을 제공한다. 미해결 native 참조와 권리/과거 실행 unknown을 보존하며 전체 이관·모든 재생성의 자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
 
 ## 기능 개발과 후속 검증
 
