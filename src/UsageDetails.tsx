@@ -4,6 +4,7 @@ import type {Session} from '../shared/contracts.ts';
 import type {LimitWindow,TokenUsage} from '../shared/usage.ts';
 import {usageFresh} from '../shared/usage.ts';
 import {quotaAssessment} from './usage-state.ts';
+import {UsageLedgerPanel} from './UsageLedgerPanel.tsx';
 import './usage.css';
 const date=(value?:string)=>{const at=Date.parse(value||'');return Number.isFinite(at)?new Date(at).toLocaleString('ko-KR'):'미제공';};
 const count=(value?:number)=>value===undefined?'미제공':value.toLocaleString('ko-KR');
@@ -34,6 +35,7 @@ export function UsageDetails({session,observing}:{session:Session;observing:bool
     </>}
     <p className="usage-notice">{quotaAssessment(session,observing,now)}</p>
     {session.quotaError&&<details><summary>한도 오류 근거</summary><p>제공자 구조화 오류 · usage_limit_exceeded</p><p>{date(session.quotaError.occurredAt)}</p><code>{session.quotaError.file} · byte {session.quotaError.lineOffset}</code><p>실행 연결 {session.quotaError.turnId&&session.quotaError.turnId===session.turnId?'턴 식별자 일치':'미확인'}</p></details>}
+    <UsageLedgerPanel key={JSON.stringify([session.id,session.provider,session.projectId])} session={session}/>
     <p className="usage-caption">로컬 기록 수집 기준 · 직접 계정 조회가 아닙니다. 자동 재개·결제 기능은 없습니다.</p>
   </section>;
 }
