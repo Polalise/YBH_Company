@@ -182,7 +182,7 @@ export function App(){
       <HookStatus state={data?.observer.hooks}/>
 
       <ErrorBoundary label="직원 패널"><StaffPanel controller={staff} projects={projects} sessions={observedSessions}/></ErrorBoundary>
-      {connection==='error'&&<div className="error-banner" role="alert"><WifiOff size={18}/><span>관찰기 연결을 확인하고 있습니다. 마지막 수신 화면을 유지합니다.</span><button onClick={()=>setRetry(n=>n+1)}>다시 연결</button></div>}
+      {connection==='error'&&<div className="error-banner" role="alert"><WifiOff size={18}/><span>관찰기 연결을 확인하고 있습니다. 마지막 수신 화면을 유지합니다.</span><button onClick={refreshConnection}>다시 연결</button></div>}
       <ErrorBoundary label="관찰기 상태 패널"><ObserverHealthPanel snapshot={data}/></ErrorBoundary>
       {!!data?.observer.parseErrors&&<p className="scope-note" role="status">기록 처리 오류 {data.observer.parseErrors}건으로 일부 기록을 건너뛰었습니다. 활동 근거가 누락될 수 있습니다.</p>}
       {data?.observer.work?.status==='error'&&<div className="error-banner" role="alert">{data.observer.work.error}</div>}
