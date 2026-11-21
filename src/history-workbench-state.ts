@@ -1,3 +1,4 @@
+import {readAnalysisDiagnostics} from './history-analysis-state.ts';
 import type {ReplayReport,AnalysisReport,ContentSearchReport,RetentionPreview} from '../shared/history-workbench.ts';
 const object=(v:unknown):v is Record<string,any>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const text=(v:unknown,max=2000):v is string=>typeof v==='string'&&v.length<=max&&!/[\p{Cc}\p{Cf}]/u.test(v);
@@ -17,7 +18,7 @@ export function readAnalysisReport(value:unknown,input:{projectId:string;expecte
  const sessions=v.sessions.map((s:unknown,index:number)=>{if(!object(s)||s.sessionId!==(index?input.otherSessionId:input.sessionId)||s.provider!==(index?input.otherProvider:input.provider)||!hash(s.inputDigest)||!Array.isArray(s.targets)||s.targets.length>20)return fail();
   const counts:Record<string,number>={};for(const key of ['recordCount','requests','results','pairs','failed','succeeded','unknown','ambiguous','unpaired','failureThenSuccessMarkers','restored']){if(!integer(s[key]))return fail();counts[key]=s[key];}
   const targets=s.targets.map((t:unknown)=>{if(!object(t)||!text(t.name,200)||!integer(t.mentions,3000)||!integer(t.editingMentions,t.mentions))return fail();return {name:t.name,mentions:t.mentions,editingMentions:t.editingMentions};});
-  return {provider:s.provider,sessionId:s.sessionId,...counts,targets,inputDigest:s.inputDigest};
+  return {provider:s.provider,sessionId:s.sessionId,...counts,targets,inputDigest:s.inputDigest,...(s.diagnostics!==undefined?{diagnostics:readAnalysisDiagnostics(s.diagnostics,{recordCount:s.recordCount,from:input.from,to:input.to,requests:s.requests,results:s.results})}:{})};
  });
  return {version:1,sourceVersion:input.expectedVersion,generatedAt:v.generatedAt,projectId:input.projectId,from:input.from,to:input.to,sessions:sessions as AnalysisReport['sessions'],partial:true,meaning:'같은 요청 기간·저장 버전의 제한 표본 비교 · 실제 재시도/복구·성공률·동일 파일 변경량 인증 아님'};
 }
