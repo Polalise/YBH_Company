@@ -4,7 +4,7 @@ import {manageHooks,inspectOfficeInputs} from './manage-office-hooks.mjs';
 import {normalizeClaude} from '../server/claude.ts';
 import {emptyHookAdapterState,hookAdapterReceipt} from '../shared/input-adapters.mjs';
 
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {MeetingManager} from '../server/meetings.ts';
 // Synthetic records, real App + HTTP/SSE/board handlers, isolated in-memory store.
 import http from 'node:http';
@@ -38,7 +38,7 @@ function initial():Snapshot{
  const events=sessions.filter(s=>s.provider!=='work').map(s=>event(s,s.summary,s.phase==='returned'?'tool.completed':'tool.started'));
  return {workspaceRoot:'F:/synthetic-mobile-fixture',projects:[{id:'mobile-fixture',name:'검증 데이터 · 실제 세션 아님',floor:1,root:'F:/synthetic-mobile-fixture',enabled:true,exists:true,color:'#336ab1',sessionCount:7},{id:'other',name:'다른 검증 프로젝트',floor:2,root:'F:/synthetic-other',enabled:true,exists:true,color:'#4b896c',sessionCount:1},{id:'empty',name:'빈 검증 프로젝트',floor:3,root:'F:/synthetic-empty',enabled:true,exists:true,color:'#526358',sessionCount:0}],sessions,events,lastSeq:seq,observer:{mode:'rollout',status:'watching',lastPollAt:stamp(),files:7,parseErrors:0,unsupported:0,codexHome:'synthetic-fixture',scope:'Synthetic HTTP/SSE mobile integration'},board:{tasks:[],collaborations:[],revision:0}};
 }
-let state=initial(),offline=false;state.directory=store.directory();
+let state=initial(),offline=false,denied=false,shellMode='normal';state.directory=store.directory();
 const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
 const config:OfficeConfig={workspaceRoot:state.workspaceRoot,projects:state.projects,observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:2097152}};
 const fakeDriver:DriverFactory=(_bin,cwd,event)=>{const threadId='fixture-'+randomUUID(),turnId='turn-'+randomUUID();let timer:NodeJS.Timeout|undefined,closed=false;
@@ -66,6 +66,14 @@ const server=http.createServer(async(req,res)=>{
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host||'')){res.writeHead(403).end();return;}
   const action=url.searchParams.get('name');
   if(action?.startsWith('github-')){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(githubMock.scenario(action)));return;}
+  if(action==='reset'){offline=false;denied=false;shellMode='normal';store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();githubMock.scenario('reset');state.directory=store.directory();}
+  else if(action==='render-seed'){const stages=['research','implementation','integration','review','testing','planning','production','reporting'] as const;state.sessions=Array.from({length:100},(_,i)=>session('render-'+i,'합성 렌더 직원 '+i,'editing',{stage:{stage:stages[i%stages.length],source:'command',occurredAt:stamp()}}));state.sessions.push(session('render-work','합성 Work · 실행 미확인','neutral',{provider:'work',phase:'unknown',activeTools:{}}),session('render-unknown','합성 위치 미확인','neutral',{activeTools:{}}));state.events=state.sessions.slice(0,20).map(s=>event(s,'합성 부하 사건 · 렌더가 추가하지 않음'));}
+  else if(action==='bad-delta'){for(const client of clients)client.write('event: delta\ndata: {"syntheticBrokenDelta":true}\n\n');}
+  else if(action==='auth-denied'){denied=true;for(const client of clients)client.end();clients.clear();}
+  else if(action==='auth-restore')denied=false;
+  else if(action==='shell-bad-update')shellMode='bad-worker';
+  else if(action==='shell-tamper-static')shellMode='tamper-static';
+  else if(action==='shell-normal')shellMode='normal';
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();githubMock.scenario('reset');state.directory=store.directory();}
   else if(action==='budget-seed'){if(execution.view().runs.some(r=>['starting','running','cancelling','unconfirmed'].includes(r.state))||meetings.view().busy){res.writeHead(409).end();return;}store.db.exec('DELETE FROM office_budget_runs;DELETE FROM office_budget_reservations;DELETE FROM office_runs;DELETE FROM office_meetings;');execution.settings.budget={dailyRuns:1,dailyMeetings:1,dailySeconds:360,runSeconds:120};}
   else if(action==='input-diagnostics-seed'){
@@ -148,6 +156,9 @@ const server=http.createServer(async(req,res)=>{
   state.lastSeq=seq;state.observer.lastPollAt=stamp();if(!offline)broadcast();
   res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({ids,offline,lastSeq:state.lastSeq}));return;
  }
+ if(denied&&url.pathname.startsWith('/api/')){res.writeHead(403,{'Content-Type':'text/plain','Cache-Control':'no-store'}).end('Synthetic access refusal');return;}
+ if(shellMode==='bad-worker'&&url.pathname==='/office-shell-worker.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end("self.addEventListener('install',event=>event.waitUntil(Promise.reject(Error('synthetic install refusal'))));");return;}
+ if(shellMode==='tamper-static'&&/^\/assets\/[a-zA-Z0-9_.-]+\.js$/.test(url.pathname)){const body=await readFile(path.join('dist',url.pathname));res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(Buffer.concat([body,Buffer.from('\n/* synthetic previous bundle mismatch */')]));return;}
  if(offline&&url.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'text/plain'}).end('Synthetic disconnect');return;}
  await handler(req,res);
 });
