@@ -6,6 +6,7 @@ import {BoardError} from './board.ts';
 import {progressText} from './progress.ts';
 import {fileTarget,webTarget} from './work-detail.ts';
 import {HistoryPageCache} from './history-page-cache.ts';
+import {historyDaily} from './history-daily.ts';
 
 const DAY=86400000,TTL=10*60000,BYTE_LIMIT=512*1024;
 
@@ -22,6 +23,7 @@ export class HistoryReader{
   private pageCache:HistoryPageCache;
   constructor(private store:Store,private config:OfficeConfig,private now:()=>number=Date.now){this.pageCache=new HistoryPageCache(store,config,now);}
   checkCache(input:unknown){return this.pageCache.check(input);}
+  daily(input:unknown){return historyDaily(this.store,this.config,input,this.now());}
   private encode(value:Cursor){const raw=Buffer.from(JSON.stringify(value)).toString('base64url');return `${raw}.${createHmac('sha256',this.secret).update(raw).digest('base64url')}`;}
   private decode(token:string):Cursor{
     if(token.length>5000)throw new BoardError('조회 커서를 확인해 주세요.');const [raw,signature,extra]=token.split('.');

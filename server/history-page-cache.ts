@@ -23,7 +23,7 @@ export class HistoryPageCache{
   const raw=Buffer.from(JSON.stringify(receipt)).toString('base64url'),token=`${raw}.${createHmac('sha256',this.secret).update(raw).digest('base64url')}`;return token.length<=limits.receiptBytes?token:undefined;
  }
  check(input:unknown):{version:1;valid:boolean}{
-  if(!object(input)||!hash(input.expectedVersion)||!hash(input.digest)||typeof input.receipt!=='string'||input.receipt.length>limits.receiptBytes)throw new BoardError('캐시 확인의 자료 버전·서명·digest를 확인해 주세요.');
+  if(!object(input)||!hash(input.expectedVersion)||!hash(input.digest)||typeof input.receipt!=='string'||input.receipt.length>limits.receiptBytes||!/^[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+$/.test(input.receipt))throw new BoardError('캐시 확인의 자료 버전·서명·digest를 확인해 주세요.');
   const own=!this.store.db.isTransaction;if(own)this.store.db.exec('BEGIN');
   try{let version:string;try{version=this.store.historyVersion();}catch{throw new BoardError('보관 자료 버전을 확인하지 못했습니다.',503);}let valid=false;
    const [raw,signature,extra]=input.receipt.split('.'),expected=createHmac('sha256',this.secret).update(raw||'').digest(),actual=Buffer.from(signature||'','base64url');
