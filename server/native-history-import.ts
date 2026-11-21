@@ -55,6 +55,7 @@ async function convert(options:NativeImportOptions){
   };
   const consume=async(line:Buffer,offset:number)=>{
    stats.lines++;if(!line.length){stats.blank++;return;}if(stats.lines>NATIVE_IMPORT_LIMITS.lines||allEvents>=NATIVE_IMPORT_LIMITS.events){stats.unprocessedRecordsAfterLimit++;return;}if(!isUtf8(line)){stats.invalidUtf8++;unconfirm('unparsed-record');return;}let record:any;try{record=JSON.parse(line.toString('utf8').replace(stats.lines===1?/^\uFEFF/:/$^/,''));}catch{stats.malformed++;unconfirm('unparsed-record');return;}if(!object(record)){stats.malformed++;unconfirm('unparsed-record');return;}
+   if(record.isMeta||record.isCompactSummary||record.isVisibleInTranscriptOnly||record.payload?.isMeta||record.payload?.isCompactSummary||record.payload?.isVisibleInTranscriptOnly){stats.ignoredRecords++;return;}
    if(options.provider==='codex'&&(record.session_id!==undefined&&record.session_id!==source.sessionId||record.type==='turn_context'&&record.payload?.cwd!==undefined&&(typeof record.payload.cwd!=='string'||canonical(record.payload.cwd)!==canonical(cwd)))){stats.scopeMismatch++;return;}
    if(options.provider==='codex'&&record.type==='session_meta'){
     if(!object(record.payload)||record.payload.id!==source.sessionId||typeof record.payload.cwd!=='string'||canonical(record.payload.cwd)!==canonical(cwd)||record.payload.provider==='claude'){stats.scopeMismatch++;return;}bound=true;
