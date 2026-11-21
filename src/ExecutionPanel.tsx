@@ -3,9 +3,12 @@ import type {OfficeTask} from '../shared/contracts.ts';
 import {activeRunStates,runLabels,type ExecutionView,type OwnedRun} from '../shared/execution.ts';
 import './execution.css';
 import {OwnedBudgetSummary} from './OwnedBudgetSummary.tsx';
+import {UsageLedgerPanel} from './UsageLedgerPanel.tsx';
 export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[];projectId:string;idPrefix?:string}){
  const [open,setOpen]=useState(false),[view,setView]=useState<ExecutionView|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[taskId,setTaskId]=useState(''),[rootId,setRootId]=useState(''),[review,setReview]=useState<OwnedRun|null>(null),[answers,setAnswers]=useState<Record<string,string>>({});
+ const [usageRunId,setUsageRunId]=useState<string|null>(null);
  const requestKey=useRef<string|null>(null),inFlight=useRef(false),generation=useRef(0);
+ useEffect(()=>setUsageRunId(null),[projectId]);
  useEffect(()=>{requestKey.current=null;setReview(null);generation.current++;},[taskId,rootId,projectId,tasks.find(t=>t.id===taskId)?.revision]);
  useEffect(()=>{if(!open)return;let stopped=false,loading=false,controller:AbortController|undefined;
   const load=async()=>{if(stopped||loading||inFlight.current)return;loading=true;const own=generation.current;controller=new AbortController();try{const r=await fetch('/api/execution',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});if(!r.ok)throw Error();const data=await r.json() as ExecutionView;if(!stopped&&own===generation.current)setView(data);}catch{if(!stopped)setError('실행 상태를 읽지 못했습니다. 로컬 관제에서 새로고침해 주세요. 새 시작 요청은 자동으로 보내지 않습니다.');}finally{loading=false;}};
@@ -38,6 +41,7 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
     {run.resultAvailable&&<button type="button" className="board-button" onClick={()=>void answer(run)}>이 실행의 응답 보기</button>}
     {answers[run.id]&&<pre className="execution-answer">{answers[run.id]}</pre>}
     <details><summary>실행 근거와 식별자</summary><p>위치 {run.cwd}</p><p>실행 ID <code>{run.id}</code></p><p>thread <code>{run.threadId||'미제공'}</code></p><p>turn <code>{run.turnId||'미제공'}</code></p><p>모델 {run.model||'실행 전 · 로컬 기본값'}</p><p>명령 결과 {run.commandResults.length}개 · 실패 {run.commandResults.filter(v=>v.exitCode!==null&&v.exitCode!==0).length}개 · 결과 미확인 {run.commandResults.filter(v=>v.exitCode===null).length}개</p>{run.commandResultsLimited&&<p>앞선 20개 이후의 명령 결과는 보관 상한으로 제외되었습니다. 전체 검증 결과가 아닙니다.</p>}{run.resultHash&&<p>응답 SHA-256 <code>{run.resultHash}</code></p>}</details>
+    {run.threadId?<><p>이 실행의 실제 공급자 thread ID로 보관 원장을 명시 조회합니다. 표본 부재는 비용 0이 아니며 계정 청구·부모/자식 합계와 예산 허가로 사용하지 않습니다.</p><button type="button" className="board-button" onClick={()=>setUsageRunId(run.id)}>이 소유 스레드의 사용량 근거 보기</button>{usageRunId===run.id&&<UsageLedgerPanel key={`${run.id}:${run.threadId}`} session={{id:run.threadId,provider:'codex',projectId:run.projectId}}/>}</>:<p>공급자 thread ID 미제공 · 이 소유 실행의 사용량·비용 미확인</p>}
    </article>)}{!shown.length&&<p>현재 조회 범위에 소유 실행이 없습니다. 완료 기준이 있는 작업 카드를 준비하고 허용된 위치를 선택하세요.</p>}<p>전체 최근 30개 범위와 진행 중 실행을 프로젝트로 거릅니다. 서버는 최대 500개 기록을 보관합니다.</p></div>
   </>}
  </details>;
