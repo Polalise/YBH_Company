@@ -48,6 +48,8 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 후속 source `cff4c47`에서는7개 모두 새 UUID 변환·최종 입력 대조·유효 sidecar를 통과했다. full-rooms와 full-characters는 각1261개, 나머지5개는 각1263개 출력 snapshot이며 변경 없는 기존 자료를 포함한다. 공개 채택0·권리 unknown·시각 미평가다. 실행별 입력은 Git tracked 자산2260개/약291MB를 포함해 기존 source metadata의 참조를 보존했다. 경계 검사는 private/credential 경로와 key 파일도 거절하며 현재 보존 원본을 변경하지 않는다.
 
+추가로 source `f1e5c03`에서 standalone pack-office-v1(145항목)·asset-gallery(1항목)·verify-office-v1(1항목)도 각각 새 UUID·유효 sidecar·원본 입력 대조를 통과했다. [14개 recipe의 실행 요약](provenance/mechanical-transform-acceptance.json)은 각 source commit/input digest·실제 도구 metadata·시각/단계·snapshot 관계와 로컬 proof 문서 hash를 남긴 검증 이력이다. 원래 run은 ignored output에 보존하고 Git에는 대량 입력/출력을 복제하지 않는다. 이 요약은 각 실행 시 runner 검증과 문서 hash를 기록하며 모든 보존 산출물을 다시 해시 감사하거나 독립 실행한 결과가 아니다.
+
 ## 앞선 첫 형식 적용과 미완료의 이력
 
 [기존 floor-v4 반입 기록](provenance/floor-v4-legacy.json)은 원본 [manifest](../assets/design-source/floor-v4/manifest.json), 후보 이미지·프롬프트·참조의 현재 바이트를 묶는다. 원본에 기재된 해시와 현재 바이트를 반입 시 대조했다. 원본 manifest와 이미지는 변경하지 않았다. 원본의 `runtimeReady: false` 및 후보 보정 필요 상태를 유지하며 생성 재실행·시각 QA를 수행했다는 뜻이 아니다.
