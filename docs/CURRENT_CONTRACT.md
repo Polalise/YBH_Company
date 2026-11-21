@@ -1,6 +1,6 @@
 # 현재 제품·접근·공간 계약
 
-2026-11-22 · 코드·설정 재대조 · 기준 main `9cf0956` · U005 / 이슈 #344. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
+2026-11-22 · 코드·설정 재대조 · 기준 main `1b06c61` · 이슈 #344. U005 최초 정비: `9cf0956` 대조/PR #346. 이후 PR #348/#350/#351의 관찰 진단·직원·배치 계약을 반영했다. 이전 대조: 2026-11-08 `30dbd06`, 최초 병합 후 대조: 2026-11-01 `becd25b`.
 
 이 문서는 해당 기준의 지원·설정·제한을 설명한다. 기능 구현, 기본 활성화, 실제 운영 성공은 서로 다른 판단이다. 과거 승인과 당시 실행 결과는 [현재 안내와 이력의 읽기 경계](READING_CURRENT_AND_HISTORY.md)에 따라 보존한다. 이 문서 작성은 서버 실행·배포·외부 인증 성공의 증거가 아니다.
 
@@ -16,7 +16,7 @@
 | Hooks 과거 조회 | permission.requested·session.ended를 저장→snapshot→History→TXT/JSON v2 인계에 연결. 기존 프로젝트·기간·커서·크기 제한 유지 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168) 병합 반영. v1 텍스트 읽기 호환을 유지하나 외부 JSON 소비자는 별도 확인. 배포/실사용 등록 완료가 아님 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |
 | ChatGPT Work | 로컬 동기화 목록 메타데이터와 명시적 연결 | 본문·도구 이력·실행 상태를 관찰한다고 해석하지 않음. 마지막 성공과 stale을 구분 | [Work 어댑터](../server/work.ts) |
 | 사용량·한도 | 실제 제공되는 로컬 기록의 수치와 적용 범위 | 계정·모델 범위나 잔여량이 없으면 미확인. 비용·구독 잔여량을 임의 환산하지 않음 | [사용량 계약](design/USAGE_EVIDENCE.md) |
-| 관찰 출처·건강도 | 공급자/경로/신호별 어댑터 지원, 관측 시각·과거/새 수신/목록 근거와 local/Hook/Work/storage별 상태 | 구현 지원은 실제 활성화·버전별 성공 인증이 아님. 건강도 미제공·원인 미확인·과거 복원을 구분하고 정상/0ms로 채우지 않음 | [지원 생성](../shared/observation-support.ts), [건강도](design/OBSERVER_HEALTH.md), [공개 경계](design/OBSERVATION_DATA_BOUNDARY.md) |
+| 관찰 출처·건강도 | 공급자/경로/신호별 지원, 기록 생성기 버전 최대5개·과거/새 수신/목록 근거와 local/Hook/Work/storage 상태. poll 신선도·최근20개 고정 오류·단계 처리 소요 | 버전 메타데이터는 실제 설치/호환 인증이 아님. 자료 없음·원인/사건 시계 미확인은 정상/0ms로 채우지 않음. 명시 loopback doctor는 선택 snapshot 진단 | [지원 생성](../shared/observation-support.ts), [건강도](design/OBSERVER_HEALTH.md), [공개 경계](design/OBSERVATION_DATA_BOUNDARY.md) |
 | 세션 탐색·수동 근거 | 직접/제한 하위/상위 관계, 모델/브랜치·도구 요청·수동 카드·산출물/PR 문자열 대응, 과거 조회 준비 | 기록/수동 연결의 범위. 팀 위임·실제 파일 동일성·자동 배정/완료를 인증하지 않음 | [관계](design/SESSION_RELATIONS.md), [상세](design/SESSION_CONTEXT.md), [파일 식별 한계](design/FILE_IDENTITY_LIMITS.md) |
 
 원문 prompt·비공개 추론·도구 출력·인증값을 기본 수집하지 않는다. 공개 진행 요약의 제한적 정제는 모든 민감정보 탐지를 보장하지 않는다. 기록이 없다는 사실을 성공·완료·정상 지연 0ms로 바꾸지 않는다.
@@ -36,10 +36,10 @@
 | 선택 Hooks | [등록/복구 도구](../scripts/manage-office-hooks.mjs)로 제공자 설정에 명시 등록, 기본 꺼짐 | 기존 설정 보존·원본 복구. Hook 수신과 실제 설치본 등록/발생 검증은 별개이며 도구 JSONL을 대체하지 않음 |
 | 주의 사건·알림 | 브라우저별 원장, 종류별 browser/sound 기본 꺼짐 | 권한 요청도 별도 꺼짐. 전경 새 사건 후보만 전달·과거/재연결/복귀 중복 억제. 원장 확인은 실행 승인 응답이 아님 |
 | GitHub 상태 | 수동 PR URL과 서버의 기존 gh 인증 | 명시 조회·화면이 보일 때60초 polling은 기본 꺼짐. 대상 origin을 재확인하고 결과는 메모리 캐시. 사용자 토큰/권한을 새로 만들지 않음 |
-| 직원·노트/기억 검색 | 서버 directory의 명시 수동 기록 | generation/revision·프로젝트/직원 분류·원문 선택 확인. 직원 분류는 강제 ACL이 아니며 모델 주입/자동 기억 생성은 없음 |
+| 직원·노트/기억 검색 | 서버 directory의 명시 수동 기록, 선택 profile의 서버 발급 version·원칙/약속/경험/출처 | 가상 설정/사용자 확인 기록을 구분하며 관측 사실·실행 권한으로 사용하지 않음. generation/revision·원문 선택 확인, 강제 ACL·모델 주입/자동 경험은 없음 |
 | 소유 실행 | Git 제외 `config/execution.local.json`, `enabled` 기본 false | 등록된 별도 linked worktree·Windows native Codex·read-only·networkAccess=false·approvalPolicy=never·동시1개. 준비15분·연결 포함120초 뒤 중단 요청은 금액 상한이 아님 |
 | 두 역할 회의 | 같은 실행 설정의 `meetingsEnabled=true`, 기본 꺼짐 | 한 파일 버전·두 순차 발언·기존 소유 실행 slot·수동 결론. 실시간 관찰 세션을 제어하지 않음 |
-| 배치 편집·시연 | [개발 도구](design/LAYOUT_EDITOR.md)의 명시 파일/합성 미리보기 | 운영 장면/DB와 분리·검증 후 JSON 왕복/적용. 합성 직원·시각 이동을 실제 업무 근거로 쓰지 않음 |
+| 배치 편집·시연 | [개발 도구](design/LAYOUT_EDITOR.md)의 파일/합성 미리보기·진단 레이어·undo/redo·프리셋5개/필드diff | 운영/DB와 분리·검증 후 JSON 왕복/적용. 같은 origin+공통 SHA의 참여 탭/CLI lock 충돌 거부이며 worktree 인증/비협력 쓰기 원자 차단은 아님. 합성은 업무 근거가 아님 |
 | 개인 휴대폰 중계 | Git 제외 로컬 ngrok 설정과 별도4311 중계 | 단일 계정 인증은 외부 계층. GET/HEAD·공개 allowlist만, 실행/회의 조회도 차단. 설치·로그인·실기 연결 성공은 별도 검증 |
 
 근거: [설정 검증/로컬 경로](../server/config.ts) · [서버 시작](../server/index.ts) · [실행 설정](../server/execution-config.ts) · [주의 사건 계약](design/ATTENTION.md) · [GitHub 계약](design/GITHUB_STATUS.md) · [직원 계약](design/STAFF_PROFILES.md) · [기억 검색](design/MEMORY_RETRIEVAL.md) · [원격 운영](REMOTE_ACCESS.md).
