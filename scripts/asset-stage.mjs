@@ -6,6 +6,11 @@ import {stableVisualFile} from './visual-build-source.mjs';
 
 // Reviewed mechanical producers only. This is a trusted-producer safety guard,
 // not an OS sandbox or a licence/source authentication mechanism.
+const fullTransform=(script,sources=[],helpers=[],catalog=false)=>({
+ scripts:[script,...helpers,...(catalog?['build-full-catalog.mjs','build-runtime-catalog.mjs']:[])],commands:[script],packages:['sharp'],
+ inputs:['assets/design-source','assets/design-exports','public/office-assets'],
+ outputs:['public/office-assets/full-v3','assets/design-exports/full-v3',...sources,...(catalog?['assets/design-source/full-v3/manifest.json']:[])],
+});
 export const ASSET_STAGE_RECIPES={
  'office-v1':{scripts:['prepare-office-assets.mjs','pack-office-assets.mjs','build-asset-gallery.mjs','verify-office-assets.mjs'],outputs:['public/office-assets/v1','assets/design-exports','docs/design/ASSET_GALLERY.html','docs/design/asset-verification.json']},
  'pack-office-v1':{scripts:['pack-office-assets.mjs'],outputs:['public/office-assets/v1']},
@@ -14,13 +19,21 @@ export const ASSET_STAGE_RECIPES={
  'mobile-webp':{scripts:['prepare-mobile-webp.mjs'],outputs:['public/office-assets/mobile-v1']},
  'asset-gallery':{scripts:['build-asset-gallery.mjs'],outputs:['docs/design/ASSET_GALLERY.html']},
  'verify-office-v1':{scripts:['verify-office-assets.mjs'],outputs:['docs/design/asset-verification.json']},
+ 'full-characters':fullTransform('prepare-full-characters.mjs'),
+ 'full-rooms':fullTransform('prepare-full-rooms.mjs'),
+ 'server-rack':fullTransform('prepare-server-rack.mjs',['assets/design-source/server-rack-v1.json'],[],true),
+ 'seated-back':fullTransform('prepare-seated-back.mjs',['assets/design-source/room-ergonomics/source.json'],[],true),
+ 'contact-poses':fullTransform('prepare-contact-poses.mjs',['assets/design-source/contact-poses/source.json'],['source-silhouettes.mjs'],true),
+ 'contact-surfaces':fullTransform('prepare-contact-surfaces.mjs',['assets/design-source/contact-surfaces/source.json'],['source-silhouettes.mjs'],true),
+ 'action-cycles':fullTransform('prepare-action-cycles.mjs',['assets/design-source/action-cycles/source.json'],['source-silhouettes.mjs'],true),
 };
 export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const fail=()=>{throw Error('Run this producer through the explicit artifact staging runner; fixed source/public writes are disabled.');};
+const privateAssetSegment=value=>/^(?:\.office|\.private|\.ssh|(?:private|secrets?|credentials?|tokens?)(?:\.json)?|auth\.json|private-work\.json)$/i.test(value)||/\.(?:pem|pfx|p12|key)$/i.test(value);
 export function assetRelativePath(value){
- if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))fail();
+ if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||privateAssetSegment(p)||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))fail();
  return value;
 }
 function checkedDirectory(root,relative){
@@ -29,6 +42,7 @@ function checkedDirectory(root,relative){
  return current;
 }
 export function assertAssetStage(moduleUrl,destination){
+ if(process.argv.length>2)fail(); // Reviewed recipes accept no external/native source argv.
  const script=realpathSync(fileURLToPath(moduleUrl)),repo=realpathSync(path.dirname(path.dirname(script))),name=path.basename(script);
  if(path.dirname(script)!==path.join(repo,'scripts'))fail();
  const cwd=realpathSync(process.cwd()),relative=path.relative(repo,cwd).split(path.sep).join('/'),match=/^output\/artifact-staging\/run-([a-f0-9-]{36})\/work$/.exec(relative);
