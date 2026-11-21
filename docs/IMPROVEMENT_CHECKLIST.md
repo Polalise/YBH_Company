@@ -2,7 +2,7 @@
 
 작성일: 2026-10-29 · [통합 개선 대장](IMPROVEMENT_BACKLOG.md) · [기준 데이터](IMPROVEMENT_BACKLOG.json)
 
-88개 개선 항목을 P0→P4 순서로 체크한다. 각 항목은 통합 대장의 ID·현재 범위·선행 조건·완료 기준을 유지한다. 기존 제한 기능이 있다는 이유로 완료 표시하지 않았으며, **이번에 제안한 확장/정비의 완료를 확인했을 때** 체크한다.
+88개 개선 항목을 P0→P4 순서로 관리한다. 최신 완료/잔여 판정은 아래 2026-11-22 대조 기록을 따른다. 각 항목은 통합 대장의 ID·현재 범위·선행 조건·완료 기준을 유지한다. 기존 제한 기능이 있다는 이유로 완료 표시하지 않았으며, **이번에 제안한 확장/정비의 완료를 확인했을 때** 체크한다.
 
 체크할 때 해당 항목 아래에 완료 PR/커밋·검증 근거·날짜를 기록한다. 보류/진행 중은 미체크 상태로 두고 메모한다. P2는 명시한 조건을 만족할 때, P3/P4는 제품 범위와 권한·품질·비용을 결정한 뒤 착수한다. 체크는 배포·외부 실행 권한을 자동 부여하지 않는다.
 
@@ -18,28 +18,83 @@
 
 첫 기능 묶음은 U001~U004이며 문서·검증 U005~U010은 병행할 수 있다. U010의 기존 보안 경계는 모든 항목에 적용한다.
 
+## 2026-11-22 코드·구현 기록 대조 (#339)
+
+기준: main/origin/main `9cf095644fccbd2cf4d67f16b9bb0aeec4e88f46`. 완료 체크는 전체 적용 내용과 완료 기준을 충족한 항목에만 한다. 제한된 하위 기능은 각 항목의 **구현 근거**에 기록하고, 나머지는 **잔여 작업**으로 구분한다. 코드·테스트 정의와 구현 기록의 대조이며 외부 자료·모든 실제 기기·운영 배포의 수용을 주장하지 않는다.
+
+| 최신 판정 | 항목 수 | 의미 |
+| --- | ---: | --- |
+| 완료 | 4 | U002·U003·U006·U007. 코드/문서의 적용 범위와 이번 회귀·대조 결과로 해당 완료 기준 확인 |
+| 부분 구현 | 33 | 기존 구현을 재사용하고 항목별 잔여 기능/수용만 진행 |
+| 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
+| 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
+
+아래 **현재 범위** 필드는 2026-10-29 통합 대장의 작성 당시 분류를 보존한다. 최신 상태는 날짜가 있는 **대조 판정 / 구현 근거 / 잔여 작업**을 우선한다. 기준 JSON의 원문·선행·완료 기준과 연구 출처 hash를 이번 실행 상태 갱신으로 바꾸지 않는다. U005~U007의 과거 진행 메모도 당시 이력이며 최신 판정을 대신하지 않는다.
+
+기존 1~10순위 제한 기능의 구현과 88개 확장의 완료는 다르다. 예를 들어 U017에는 검색 가능한 명령 팔레트, U021에는 보관 DB 논리 재생 CLI, U030에는 undo/redo가 이미 있으므로 재구축하지 않는다. 반면 전체 작업대·의미 검색·자동 DAG/큐·직원 메시지 버스·지속 인지는 해당 범위의 잔여/조건부 작업이다. 개발 채팅에서 사용 가능한 서브에이전트 도구는 이 제품의 오케스트레이션 구현으로 세지 않는다.
+
+다음 작업 순서: U001의 버전별 근거와 U004의 실환경 진단/오류 경계 → U012/U013/U015/U019/U026의 작은 확장. U005/U008 문서・출처와 U010 경계 정비는 병행한다. U006/U007의 문서 정비와 U002/U003의 연결 구현은 다시 선행 작업으로 만들지 않는다. U009 장시간/시험 장치 수용은 [#332](https://github.com/Polalise/YBH_Company/issues/332)에서 기존 기능 목표 달성 뒤 진행한다. 기존 미완료 항목의 전체 완료가 항상 다음 작은 하위 단위의 착수 조건인 것은 아니며, 실제 변경이 소비하는 계약/검증 범위를 확인한다.
+
+검증 결과는 이 문서 끝의 이번 실행 기록을 따른다. 테스트 파일 링크는 대조한 회귀 정의이며 실행 통과 여부·범위는 그 기록과 구분한다. 로컬 사용량/모델 한도·초기화 조회 및 automation_update 도구가 제공되지 않아 heartbeat는 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
+
+## 부분 구현33개 완료 관제 (#344)
+
+2026-11-22 사용자 위임: 이 채팅의 담당자가 아래33개 항목의 구현·검증·PR 생성·충돌 해소·머지를 관제한다. 일반 구현 선택은 담당자가 판단한다. 원래 적용 내용/완료 기준을 축소하거나 합성 검증을 실제 기기·권리·운영 성공으로 바꿔 완료 처리하지 않는다. 다른 미착수/조건부55개 항목의 일괄 도입·운영 설정 변경은 이 위임에 포함하지 않는다.
+
+동시 실행 한도는 현재 도구 기준 담당자 포함4명이다. 서브에이전트 생성 총횟수는 별도 제한 없이 완료한 슬롯을 다음 묶음에 재사용한다. 세션별 worktree/독립 의존성·운영 포트/DB 격리를 유지하며 공유 파일이 겹치면 선행 PR 머지 뒤 후속에서 충돌을 해결한다. 완료 체크는 코드·명시된 수용 기준·검증과 머지된 커밋을 확인한 뒤 갱신한다.
+
+| 묶음 | 대상 | 진행/소유 | 통합 순서·다음 조건 |
+| --- | --- | --- | --- |
+| 관찰·진단 | U001/U004 | observer_completion · 이슈 #341 · 구현 중 | 지원/건강도 계약과 단기 회귀를 먼저 통합. 실제 등록/기기·미측정 지표는 명시 |
+| 현행 계약 | U005 | root · 이슈 #344 · 코드/설정 표 정비 중 | 9cf0956의 설정/건강도/저장/SSE/order와 HTTP·원격 회귀 대조 |
+| 배치 도구 | U029/U030 | layout_completion · 이슈 #342 · 구현 중 | 독립 배치 파일·시각 진단·프리셋/diff·탭 충돌 거부 검증 |
+| 파일·검토 근거 | U013/U014/U026 | evidence_completion · 이슈 #343 · 구현 중 | 관찰 PR 이후 머지. 과거 basename만으로 파일/실제 편집을 복원하지 않음 |
+| 관계·작업대 | U012/U015/U016/U017/U018/U048 | 대기 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
+| 검색·이력 | U019/U020/U021/U022/U023 | 대기 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
+| 사용량·실행 | U024/U041 | 대기 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
+| 설정·입력 | U025/U033 | 대기 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
+| 모바일·자원 | U031/U032/U039 | 대기 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
+| 직원 | U042 | 대기 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
+| 출처·도입 | U008/U047 | 대기 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
+| 시각·시연 | U011/U050 | 대기 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
+| 신뢰·보안 | U009/U010 | 범위별 병행/장시간 후순위 | 모든 새 표면의 회귀/정보 경계. #332 장시간·시험 장치 수용은 기존 기능 목표 이후 |
+
+관제 기반 PR #340은 검증 결과를 확인한 뒤 먼저 머지한다. 부분 구현33개 중 아직 완료 체크로 바뀐 항목은 없다. 이 관제 표의 작업 중 상태는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
+
 <a id="p0"></a>
 
 ## P0 · 먼저: 현재 관측 근거·지원 공백·문서 모순·기본 회귀와 보안 경계
 
 - [ ] **U001 — 공급자·실행 표면의 지원/출처 표시**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 25개 어댑터 지원 행과 PC/모바일 관측 근거, 과거 복원·새 수신·목록 메타데이터 구분이 구현돼 있다. [shared/observation-support.ts](../shared/observation-support.ts) · [src/ObservationEvidence.tsx](../src/ObservationEvidence.tsx) · [tests/observation-support.test.ts](../tests/observation-support.test.ts)
+  - 잔여 작업: CLI/앱 설치 버전별 지원 검증 시각·버전 근거를 채워야 한다. 현재 verifiedAt/runtimeVersion은 미제공이며 구현 지원을 실환경 연결 성공으로 해석하지 않는다.
+
   - 적용 내용: CLI·앱·Work·Hook·로그별 지원 신호, 마지막 확인, 명시/추정/메타데이터를 표시
   - 우선 이유: 미관측을 완료·대기로 오판하는 위험부터 줄임
   - 선행 조건: 없음
   - 완료 기준: 지원표와 화면이 일치하고 unknown·부분 자료·과거 복원을 구분
   - 상세·출처: [U001](IMPROVEMENT_BACKLOG.md#u001)
 
-- [ ] **U002 — Hooks 이력·인계 누락 보완**
+- [x] **U002 — Hooks 이력·인계 누락 보완**
   - 현재 범위: 확인된 통합 공백 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: permission.requested/session.ended의 HookInbox→Store→snapshot 사건 창→재열기→History→v2 TXT/JSON 연결, 재전달 중복 억제와 v1 텍스트 호환이 구현돼 있다. 구현 커밋 `6a46742` (2026-10-31, PR #168), 이번 단위 회귀 통과. [server/history.ts](../server/history.ts) · [shared/history.ts](../shared/history.ts) · [tests/hook-history.test.ts](../tests/hook-history.test.ts)
+  - 잔여 작업: 이 항목의 코드 완료 기준에 남은 작업 없음. 실제 제공자 Hook 등록·운영 배포와 외부 v2 JSON 소비자 호환은 별도이며 완료에 포함하지 않는다.
+
   - 적용 내용: hook source와 permission.requested/session.ended를 History DTO·필터·문구·내보내기에 연결
   - 우선 이유: 저장된 근거가 조회에서 빠지는 재현 사례가 있음
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001)
   - 완료 기준: 두 Hook의 저장→snapshot→과거조회→인계와 재시작·중복 회귀 통과
   - 상세·출처: [U002](IMPROVEMENT_BACKLOG.md#u002)
 
-- [ ] **U003 — 권한 요청의 주의 목록·알림 지원 결정/연결**
+- [x] **U003 — 권한 요청의 주의 목록·알림 지원 결정/연결**
   - 현재 범위: 지원 결정 후 확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 명시적 Claude 권한 Hook의 별도 기본 꺼짐 알림, 초기/재접속/과거/혼합 replay 억제, 호출·패킷 중복 제거와 고정 알림 내용이 구현돼 있다. 승인·거절·실행 응답을 만들지 않는다. 구현 커밋 `f16a3c5` (2026-11-01), 이번 단위 회귀 통과. [src/permission-attention.ts](../src/permission-attention.ts) · [src/attention-state.ts](../src/attention-state.ts) · [src/use-attention.ts](../src/use-attention.ts) · [tests/permission-attention.test.ts](../tests/permission-attention.test.ts)
+  - 잔여 작업: 이 항목의 코드 완료 기준에 남은 작업 없음. 실제 OS 알림·소리·잠금 화면은 이번 수용 범위가 아니며 백그라운드 알림은 U040이다.
+
   - 적용 내용: 현재 tool input 사건과 permission Hook의 차이를 명시하고 선택적으로 목록·알림 연결
   - 우선 이유: 권한 요청 저장을 알림 지원으로 오해하기 쉬움
   - 선행 조건: [U002](IMPROVEMENT_BACKLOG.md#u002)
@@ -48,6 +103,10 @@
 
 - [ ] **U004 — 수집 건강도·doctor·JSON 진단**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: local/Hook/Work/storage 분리, 시도·완료·성공·수신 시각, 오류·미확인 사유, JSON 보고서와 명시 입력 doctor가 있다. [shared/observer-health.mjs](../shared/observer-health.mjs) · [src/ObserverHealthPanel.tsx](../src/ObserverHealthPanel.tsx) · [scripts/observer-doctor.mjs](../scripts/observer-doctor.mjs) · [tests/observer-health.test.ts](../tests/observer-health.test.ts) · [tests/observer-health-ownership.test.ts](../tests/observer-health-ownership.test.ts)
+  - 잔여 작업: 실환경 doctor, 최근 오류의 세부 이력, stale 시간 정책, 시계차·지연/단계별 성능 측정을 보완한다. snapshot 정리를 실환경 독립 진단 완료로 세지 않는다.
+
   - 적용 내용: 최근 수신·지연·시계차·parse/unsupported·Hook queue·PID/연결 상태·복구 범위 진단
   - 우선 이유: 화면 정지와 수집 장애를 구분할 수 있어야 함
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001)
@@ -56,6 +115,11 @@
 
 - [ ] **U005 — 현재 제품·로컬/원격 계약 정비**
   - 현재 범위: 문서 정비 · 상대 규모 S
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 등록 프로젝트·관찰 입력·로컬 수동 쓰기·소유 실행·원격 GET/HEAD 경계의 현행 표와 코드가 있다. [docs/CURRENT_CONTRACT.md](CURRENT_CONTRACT.md) · [server/http.ts](../server/http.ts) · [server/index.ts](../server/index.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [scripts/check-current-contracts.mjs](../scripts/check-current-contracts.mjs)
+  - 잔여 작업: 계약 문서의 30dbd06 기준 이후 통합된 관찰/저장 건강도·SSE delta/order와 설정 안내를 재대조해 기준을 갱신한다. 표 검사만으로 HTTP/원격 동작 전체 일치를 완료 처리하지 않는다.
+  - 진행 메모 (2026-11-22, #345): CURRENT_CONTRACT를 main9cf0956 기준으로 갱신하고 기능별 설정/기본값·관찰 출처/건강도·DB 백업·SSE baseline/delta/backpressure·GET 수신 순서를 코드에 대조했다. 설정/HTTP/전송/delta/수신순서/백업75개·원격17개와 타입/빌드·대장/공통계약 검사가 통과했다. PR 머지 확인 전에는 체크를 유지한다. 로그는 별도 worktree의 output/completion-control에 보존한다.
+
   - 적용 내용: 확정 범위·프로젝트 등록·현재 로컬 쓰기/원격 읽기·각 기능 설정을 한 지원표로 정리
   - 우선 이유: 오래된 초기 설명이 구현 판단을 흔듦
   - 선행 조건: 없음
@@ -63,8 +127,12 @@
   - 상세·출처: [U005](IMPROVEMENT_BACKLOG.md#u005)
   - 진행 메모 (2026-10-31, #164): 현행 main b541145의 계약·공간 표와 A07/A09/A10 읽기 경계를 정비 중. PR #168·실제 운영·전체 출처 검증과 구분하며 완료 체크는 보류한다.
 
-- [ ] **U006 — 공유 공간·모바일의 현행 기준 통합**
+- [x] **U006 — 공유 공간·모바일의 현행 기준 통합**
   - 현재 범위: 문서 정비 · 상대 규모 S
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 공통 12방·40작업점·서버실6/다른방4 표시 상한과 모바일 Office 공유를 코드/표 검사로 확인했다. 원래 감사 대상23개 파일의 도입부·현행 링크·보존 처분을 대조해 옛 좌표/대표 좌석/3방/시안 JSON을 현행 계약과 분리했음을 확인했다. `5ae4afd` (2026-11-09, PR #334)의 문서 정비를 재사용하며 이번 경로·계약 검사와 관련 단위 회귀가 통과했다. [src/office/room-designs.json](../src/office/room-designs.json) · [src/office/layout.ts](../src/office/layout.ts) · [src/mobile/MobileScene.tsx](../src/mobile/MobileScene.tsx) · [docs/READING_CURRENT_AND_HISTORY.md](READING_CURRENT_AND_HISTORY.md) · [scripts/check-current-contracts.mjs](../scripts/check-current-contracts.mjs) · [scripts/check-doc-dispositions.mjs](../scripts/check-doc-dispositions.mjs)
+  - 잔여 작업: 이 항목의 현행 기준 통합에 남은 작업 없음. 전체 시각/접점·실제 기기 수용은 U011/U087, 이후 코드 변경의 문서 유지보수는 별도다. 문서 통합 완료를 모든 공간/운영 검증 완료로 확대하지 않는다.
+
   - 적용 내용: 방 크기·정원·40 작업석·공통 원본·상태점·접점·12방 모바일의 기준 연결
   - 우선 이유: 옛 좌표·대표 좌석·3방 설명의 충돌 해소
   - 선행 조건: [U005](IMPROVEMENT_BACKLOG.md#u005)
@@ -72,8 +140,12 @@
   - 상세·출처: [U006](IMPROVEMENT_BACKLOG.md#u006)
   - 진행 메모 (2026-10-31, #164): 현행 main b541145의 계약·공간 표와 A07/A09/A10 읽기 경계를 정비 중. PR #168·실제 운영·전체 출처 검증과 구분하며 완료 체크는 보류한다.
 
-- [ ] **U007 — 연구·검증 이력과 현재 사용법 분리**
+- [x] **U007 — 연구·검증 이력과 현재 사용법 분리**
   - 현재 범위: 문서 정비 · 상대 규모 S
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: A07/A09/A10에 대응하는 원래 대상60개 파일의 도입부·자료 성격·현재/이력 진입점과 외부 처분표를 대조했다. 기능 계약은 실제 History/실행/기억/회의 코드에 연결되고, 보호 연구·심사·시안·과거 SHA/수치는 원문을 유지한다. `11eecce`·`5ae4afd` (PR #334까지)의 읽기 경계를 재사용한다. 이번 정확한 대상 포괄 검사(60개)·처분 검사 회귀와13개 출처 hash 검사가 통과했다. [docs/READING_CURRENT_AND_HISTORY.md](READING_CURRENT_AND_HISTORY.md) · [docs/DOCS_AUDIT_EVIDENCE.json](DOCS_AUDIT_EVIDENCE.json) · [scripts/check-doc-dispositions.mjs](../scripts/check-doc-dispositions.mjs) · [tests/doc-dispositions.test.mjs](../tests/doc-dispositions.test.mjs)
+  - 잔여 작업: 이 항목의 읽기/보존 경계 정비에 남은 작업 없음. 외부 연구의 사실 재검증·모든 문장/캡처의 최신성 인증·실제 운영/기기 수용은 완료 범위에 넣지 않는다. 이후 추가되는 이력은 같은 시점 구분을 유지한다.
+
   - 적용 내용: 과거 SHA·수치·fix/ship·배포 주장·단독 브랜치 인계와 현재 계약을 분리
   - 우선 이유: 이력의 통과·가상 설계를 현재 성과로 오해하지 않게 함
   - 선행 조건: [U005](IMPROVEMENT_BACKLOG.md#u005)
@@ -83,6 +155,10 @@
 
 - [ ] **U008 — 캡처·생성 원본·에셋 출처/검증 manifest**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 공통 sidecar·해시 검사, 실행별 staging과 여러 legacy 묶음의 제한 반입이 있다. [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [scripts/capture-staging.mjs](../scripts/capture-staging.mjs) · [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [docs/provenance/unresolved-reference-audit.json](provenance/unresolved-reference-audit.json)
+  - 잔여 작업: 모든 반입/재생성 경로에 출처 기록을 적용하고 미해결 참조·native 원본·권리 unknown을 해소한다. 해시 일치를 생성 실행/시각/권리 인증으로 승격하지 않는다.
+
   - 적용 내용: run/commit/시각/명령/환경/fixture/hash·공통 sidecar·재생성 덮어쓰기·원작/라이선스 연결
   - 우선 이유: 중복 캡처를 독립 실행으로 세거나 최신 자산을 덮어쓰는 위험 방지
   - 선행 조건: [U007](IMPROVEMENT_BACKLOG.md#u007)
@@ -91,6 +167,10 @@
 
 - [ ] **U009 — 중복·역순·복구·불변 조건과 지속 시험**
   - 현재 범위: 회귀 기반 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts)
+  - 잔여 작업: 각 변경 범위의 실패·복구 회귀를 유지하고 실제 저장/망/전원 장애와 장시간 수용을 분리한다. 장시간 지속시험·시험 장치 안전 종료는 #332에서 기존 기능 목표 달성 뒤 진행하며 모든 기능의 선행으로 삼지 않는다.
+
   - 적용 내용: 일반 상태/공간 참조·재시작·부분 JSONL·응답 유실·DB/망/모델 실패·10/30명·8~24시간·속성 검사
   - 우선 이유: 새 수집/실행 기능의 신뢰를 뒷받침
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U008](IMPROVEMENT_BACKLOG.md#u008)
@@ -99,6 +179,10 @@
 
 - [ ] **U010 — 정보 최소화·인증·정책·감사 경계 유지**
   - 현재 범위: 기반 있음·범위별 강화 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 관찰/건강도 allowlist·원문 canary, 로컬 Origin/intent·원격 읽기 전용·실행 차단 경계가 있다. [shared/observation-boundary.mjs](../shared/observation-boundary.mjs) · [server/http.ts](../server/http.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [tests/observation-boundary.test.ts](../tests/observation-boundary.test.ts) · [tests/http.test.ts](../tests/http.test.ts)
+  - 잔여 작업: 새 수집/검색/실행 표면별 권한·정보 최소화 회귀와 보관/삭제 정책을 계속 확인한다. 수동 노트 삭제를 백업/SQLite 잔여 바이트 소거로 표현하지 않는다.
+
   - 적용 내용: 비신뢰 로그/메시지/기억·비밀 저장 분리(필요 시 Secret Manager)·허용 경로·localhost·원격 인증/암호화·보존/삭제
   - 우선 이유: 모든 후속 데이터·공유·실행의 공통 조건
   - 선행 조건: 없음
@@ -112,6 +196,10 @@
 
 - [ ] **U011 — 고정 환경 시각 회귀와 의미 검사 결합**
   - 현재 범위: 기반 있음·보강 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 합성 12방의 의미/기하 검사와 직접 이미지 검토 이력이 있다. [scripts/verify-room-visuals.js](../scripts/verify-room-visuals.js) · [docs/U011_VISUAL_REVIEW_2026-11-01.md](U011_VISUAL_REVIEW_2026-11-01.md) · [tests/scene-compositing.test.ts](../tests/scene-compositing.test.ts)
+  - 잔여 작업: OS/브라우저/글꼴/DPR/시각을 고정한 승인 baseline과 재캡처 차이 판정, 동작·종별·방향·작업점·모바일/오류 조합을 보강한다. 기존 golden을 자동 교체하지 않는다.
+
   - 적용 내용: OS·브라우저·폰트·DPR·시각을 고정한 screenshot diff와 접점/경로 회귀
   - 우선 이유: 현 Canvas 품질을 지키며 후속 UI 변경을 싸게 검증
   - 선행 조건: [U008](IMPROVEMENT_BACKLOG.md#u008)
@@ -120,6 +208,10 @@
 
 - [ ] **U012 — 부모·자식·팀 관계 탐색**
   - 현재 범위: 기반 있음·확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 직접 부모/자식, 제한 하위 목록·장식선·펼침/접기와 최대3단계 상위 연결이 있다. [src/session-relations.ts](../src/session-relations.ts) · [src/SessionRelationOutline.tsx](../src/SessionRelationOutline.tsx) · [src/SessionAncestorTrail.tsx](../src/SessionAncestorTrail.tsx) · [tests/session-relations.test.ts](../tests/session-relations.test.ts)
+  - 잔여 작업: 팀원/일회 자식 구분·자식 수명·전체 트리/클러스터와 목록 밖 부모 조회를 확장한다. 기록상 연결을 실제 위임/부모 완료로 승격하지 않는다.
+
   - 적용 내용: parent ID 트리/선/클러스터·자식 수명·일회 자식과 팀원·동일 색·누락 부모 표시
   - 우선 이유: 이미 있는 관계 정보를 바로 관제 효용으로 전환
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001)
@@ -128,6 +220,10 @@
 
 - [ ] **U013 — 작업–파일–버전–검증–PR 근거 연결**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 수동 산출물 버전과 PR head/검사 대상 SHA 문자열 비교, stale/미확인·merge 대상 구분과 검사 목록 표시가 있다. [src/artifact-pr-comparison.ts](../src/artifact-pr-comparison.ts) · [src/ArtifactPullRequestComparison.tsx](../src/ArtifactPullRequestComparison.tsx) · [server/github.ts](../server/github.ts) · [tests/artifact-pr-comparison.test.ts](../tests/artifact-pr-comparison.test.ts)
+  - 잔여 작업: 정규 파일 식별·실제 artifact/hash/commit·검증 근거·CI annotation/diff 연결을 구현한다. 문자열 일치를 파일 동일성/검증 성공으로 세지 않는다.
+
   - 적용 내용: 정규 경로·checkout/common Git directory·artifact/hash/commit·현재 PR head·CI annotations와 diff 왕복
   - 우선 이유: 새 기능보다 결과 검토의 신뢰도를 높임
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U008](IMPROVEMENT_BACKLOG.md#u008)
@@ -136,6 +232,10 @@
 
 - [ ] **U014 — 동일 파일 작업 겹침 안내**
   - 현재 범위: 신규 확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 대상 표시 기록의 유무와 사건 checkout/파일 정체성·구간·겹침 미확인을 안내한다. [src/file-identity-diagnostic.ts](../src/file-identity-diagnostic.ts) · [src/FileIdentityDiagnostic.tsx](../src/FileIdentityDiagnostic.tsx) · [tests/file-identity-diagnostic.test.ts](../tests/file-identity-diagnostic.test.ts)
+  - 잔여 작업: 사건 당시 checkout·정규 파일 ID·검증된 작업 구간 계약을 마련하고 실제 겹침 advisory를 구현한다. 현재 진단을 충돌 탐지 완료로 세지 않는다.
+
   - 적용 내용: 정규 파일 ID와 최근 작업 구간으로 가능한 충돌을 안내
   - 우선 이유: 여러 세션의 변경 충돌을 미리 파악
   - 선행 조건: [U013](IMPROVEMENT_BACKLOG.md#u013)
@@ -144,6 +244,10 @@
 
 - [ ] **U015 — 세션 인스펙터·통합 작업대·화이트보드**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 공통 상세에 관측·모델/브랜치·시각·도구 요청·수동 카드/완료 카드·이력 조회 연결이 있다. [src/App.tsx](../src/App.tsx) · [src/mobile/MobileOffice.tsx](../src/mobile/MobileOffice.tsx) · [src/SessionContextDetails.tsx](../src/SessionContextDetails.tsx) · [src/SessionTaskLinks.tsx](../src/SessionTaskLinks.tsx) · [tests/session-task-links.test.ts](../tests/session-task-links.test.ts)
+  - 잔여 작업: 전체 통합 작업대/화이트보드 흐름, Work 문맥 및 공급자별 전환 공백을 정리하고 PC/모바일 전체 흐름을 수용한다. 작은 상세 위젯의 구현을 전체 작업대 완료로 세지 않는다.
+
   - 적용 내용: 모델/브랜치/작업/파일/시간/도구/자식·부분자료·공개 진행을 상세와 중앙 보드에 연결
   - 우선 이유: 사무실에서 실제 근거까지 이동하는 비용 감소
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U012](IMPROVEMENT_BACKLOG.md#u012)
@@ -152,6 +256,10 @@
 
 - [ ] **U016 — 다음 주의 사건 이동·선택 포커스**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 이전/다음 사건·버튼 초점 안 N/P·보관 미확인 요약·프로젝트 표시 필터가 있다. [src/attention-navigation.ts](../src/attention-navigation.ts) · [src/attention-shortcuts.ts](../src/attention-shortcuts.ts) · [src/AttentionSummary.tsx](../src/AttentionSummary.tsx) · [tests/attention-navigation.test.ts](../tests/attention-navigation.test.ts) · [tests/attention-shortcuts.test.ts](../tests/attention-shortcuts.test.ts)
+  - 잔여 작업: 키보드/터치의 사건 이동과 카메라·근거 선택/사용자 초점 보존을 통합 수용하고 실제 IME·보조기술 조합을 확인한다. 요약은 현재 대기 수가 아니다.
+
   - 적용 내용: 입력 요청·오류 신호에서 N/P·목록 이동·선택 카메라/알림·최근 사건 요약
   - 우선 이유: 여러 프로젝트에서 사용자가 필요한 순간을 찾기 쉽게 함
   - 선행 조건: [U003](IMPROVEMENT_BACKLOG.md#u003) · [U015](IMPROVEMENT_BACKLOG.md#u015)
@@ -160,6 +268,10 @@
 
 - [ ] **U017 — 명령 팔레트·키보드·접근성**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: Ctrl/Cmd+K 팔레트와 고정 5개 초점 동작 검색·프로젝트/세션/작업 빠른 찾기가 있다. [src/CommandPalette.tsx](../src/CommandPalette.tsx) · [src/navigation-action-search.ts](../src/navigation-action-search.ts) · [src/NavigationHelp.tsx](../src/NavigationHelp.tsx) · [tests/command-palette.test.ts](../tests/command-palette.test.ts)
+  - 잔여 작업: 팔레트의 주요 관제 동작 범위·키보드/터치 전체 흐름과 실제 IME/NVDA 접근성을 수용한다. 팔레트를 미구현으로 다시 만들지 않는다.
+
   - 적용 내용: 프로젝트/세션 검색·단축키 도움·초점·레이블·reduced motion·화면 정보 접근
   - 우선 이유: 큰 장면을 계속 탐색하는 수고를 줄임
   - 선행 조건: [U015](IMPROVEMENT_BACKLOG.md#u015)
@@ -168,6 +280,10 @@
 
 - [ ] **U018 — 프로젝트/머신 범위·구역·즐겨찾기**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: common Git directory 프로젝트 매핑과 화면 메모리 최대20개 핀·후보 검색이 있다. [server/registry.ts](../server/registry.ts) · [src/project-pins.ts](../src/project-pins.ts) · [src/ProjectPins.tsx](../src/ProjectPins.tsx) · [tests/project-pins.test.ts](../tests/project-pins.test.ts)
+  - 잔여 작업: 지속 저장 즐겨찾기·머신 범위·세션 북마크를 확장하고 다른 호스트 식별을 U037과 분리한다. 현재 핀은 새로고침/기기 동기화 저장이 아니다.
+
   - 적용 내용: 저장소별 층·cwd 구역·프로젝트 칸막이·개인 자리·핀·북마크·지속 이름/색
   - 우선 이유: 이미 있는 프로젝트/직원 정체성을 탐색에 활용
   - 선행 조건: [U012](IMPROVEMENT_BACKLOG.md#u012)
@@ -176,6 +292,10 @@
 
 - [ ] **U019 — docs·노트·허용 이력의 출처 검색**
   - 현재 범위: 노트 검색만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 허용5문서 제목·태그 CLI 검색과 별도의 수동 노트 검색이 있다. 수정/삭제·해시·짧은 한글·허용 경계 회귀가 있다. [scripts/doc-search.mjs](../scripts/doc-search.mjs) · [config/doc-search-sources.json](../config/doc-search-sources.json) · [scripts/doc-search.test.mjs](../scripts/doc-search.test.mjs) · [shared/memory.ts](../shared/memory.ts)
+  - 잔여 작업: 본문/절·발췌·원문 열기·API/UI·허용 이력 검색과 원격 공개 정책·실사용 한국어 품질 평가를 추가한다.
+
   - 적용 내용: 대장 태그/제목/절/본문·발췌·원문·프로젝트 필터와 검색 API
   - 우선 이유: 자료를 다시 찾는 반복 비용이 큼; 모델 없이 시작 가능
   - 선행 조건: [U005](IMPROVEMENT_BACKLOG.md#u005) · [U007](IMPROVEMENT_BACKLOG.md#u007)
@@ -184,6 +304,10 @@
 
 - [ ] **U020 — 도구 호출·결과·턴·부분 자료 정합성**
   - 현재 범위: 기반 있음·보강 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 턴 ID 경계·호출/결과 보관 대응 CLI와 공급자 복구·시각/ID 손상 회귀가 있다. [server/normalize.ts](../server/normalize.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [src/progress-state.ts](../src/progress-state.ts) · [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/recorded-tool-pairs.test.ts](../tests/recorded-tool-pairs.test.ts)
+  - 잔여 작업: 요청/결과·부분/역순/누락 전체 조합과 프로세스/연결 차이의 설명을 통합한다. 보관 대응 CLI를 실제 현재 호출 완전성 인증으로 세지 않는다.
+
   - 적용 내용: 늦은 결과 결합·공개 응답/진행 묶기·호출 ID·불완전/잘림 배지·출처 보존
   - 우선 이유: 재생·분석 전에 사건 연결 정확성이 필요
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U002](IMPROVEMENT_BACKLOG.md#u002)
@@ -192,6 +316,10 @@
 
 - [ ] **U021 — 읽기 전용 사건 재생·되감기·내보내기**
   - 현재 범위: 이력 조회만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 고정 근거 수동 검토/위치 이동과 별도로 보관 DB의 제한1000건·시작 턴 경계·논리 상태 재계산 CLI가 구현돼 있다. [server/recorded-replay.ts](../server/recorded-replay.ts) · [server/recorded-replay-source.ts](../server/recorded-replay-source.ts) · [scripts/replay-session.ts](../scripts/replay-session.ts) · [tests/recorded-replay.test.ts](../tests/recorded-replay.test.ts) · [tests/recorded-replay-cli.test.ts](../tests/recorded-replay-cli.test.ts)
+  - 잔여 작업: 재생 UI·시간 압축·내보내기 연결 및 부분 이력/버전/민감정보 경계를 통합한다. 과거 문서의 재생 전체 미구현 설명과 현재 CLI 구현을 구분한다.
+
   - 적용 내용: 같은 투영 계약으로 타임라인 재생·시간 압축·PNG/GIF/JSON/Markdown/CSV/HTML 범위별 export
   - 우선 이유: 사후 검토·재현·인계에 재사용 가능
   - 선행 조건: [U020](IMPROVEMENT_BACKLOG.md#u020) · [U008](IMPROVEMENT_BACKLOG.md#u008)
@@ -200,6 +328,10 @@
 
 - [ ] **U022 — 오류 복구·세션 비교·변경 집중도 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 고정 사본의 도구 결과 집계·실패 표식 이동·두 세션 묶음과 보관 호출 대응 진단이 있다. [src/history-review-summary.ts](../src/history-review-summary.ts) · [src/history-review-failures.ts](../src/history-review-failures.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [tests/history-review-summary.test.ts](../tests/history-review-summary.test.ts)
+  - 잔여 작업: 재시도/복구 판별·같은 fixture/버전/기간의 공정한 세션 비교·파일 변경 집중도 분석을 구현한다. 표본 집계를 성공률로 바꾸지 않는다.
+
   - 적용 내용: 오류 밀도·재시도/다른 접근·도구 성공률·동시성·두 세션 비교·파일 heatmap
   - 우선 이유: 실패 개수보다 해결 과정과 병목을 파악
   - 선행 조건: [U021](IMPROVEMENT_BACKLOG.md#u021) · [U013](IMPROVEMENT_BACKLOG.md#u013)
@@ -208,6 +340,10 @@
 
 - [ ] **U023 — 이력 저장·지연 로딩·보관·캐시**
   - 현재 범위: 부분 구현 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: SQLite 조회 인덱스·제한 페이지·표시 창/메타데이터 검색·조회 취소·workspace 변경 시 메모리 분리가 있다. [server/history.ts](../server/history.ts) · [src/use-history-handoff.ts](../src/use-history-handoff.ts) · [src/history-workspace-scope.ts](../src/history-workspace-scope.ts) · [tests/history-workspace-scope.test.ts](../tests/history-workspace-scope.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts)
+  - 잔여 작업: 보관/삭제/수정의 검색·캐시 전파, 장기/대량 성능·영구 캐시 정책을 수용한다. 표시 창은 서버 lazy load/영구 저장 전체 구현이 아니다.
+
   - 적용 내용: 대량 import·색인/페이지·긴 대화 접기·IndexedDB 선택 캐시·배치·유휴 퇴거·일별 집계
   - 우선 이유: 장기 사용과 검색/재생의 비용을 제한
   - 선행 조건: [U020](IMPROVEMENT_BACKLOG.md#u020) · [U019](IMPROVEMENT_BACKLOG.md#u019)
@@ -216,6 +352,10 @@
 
 - [ ] **U024 — 기간별 토큰·캐시·비용 추정 분석**
   - 현재 범위: reported 표본만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: reported usage/quota 표본과 동일 표본 캐시≤입력·추론≤출력 대조가 있다. [server/usage.ts](../server/usage.ts) · [src/token-part-relations.ts](../src/token-part-relations.ts) · [src/UsageDetails.tsx](../src/UsageDetails.tsx) · [tests/usage.test.ts](../tests/usage.test.ts)
+  - 잔여 작업: 기간별 원장·누계 샘플 중복 방지·가격 버전과 비용 추정을 추가한다. 구독 잔여량/실결제/실한도 인증으로 환산하지 않는다.
+
   - 적용 내용: 공급자/모델/프로젝트/턴/자식별 집계·요율 버전·cache/input/output/reasoning 중복 방지·예산 경고
   - 우선 이유: 비용을 보기 전에 합산·범위 오류를 예방
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U023](IMPROVEMENT_BACKLOG.md#u023)
@@ -224,6 +364,10 @@
 
 - [ ] **U025 — 적용 설정·Hook/Skill/Agent 출처와 동작 확인**
   - 현재 범위: 신규 확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 선택 Hook 설정의 등록/기존 값 보존/원본 복구와 제한 Hook 상태 표시는 있다. [scripts/manage-office-hooks.mjs](../scripts/manage-office-hooks.mjs) · [src/HookStatus.tsx](../src/HookStatus.tsx) · [server/execution-config.ts](../server/execution-config.ts) · [tests/hooks.test.ts](../tests/hooks.test.ts)
+  - 잔여 작업: 실제 적용된 Skill/Agent·설정 계층/버전·해제 동작을 출처와 함께 보여 주는 통합 진단을 구현한다. 본문 단어 언급을 호출로 세지 않는다.
+
   - 적용 내용: 기본/전역/프로젝트/로컬 설정 차이·실효 설정·Hook 발생·모델 변경·실제 Skill 호출 통계
   - 우선 이유: 설정이 존재하는 것과 동작하는 것을 구분
   - 선행 조건: [U004](IMPROVEMENT_BACKLOG.md#u004) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -232,6 +376,10 @@
 
 - [ ] **U026 — 의존 작업 미리보기·검토 게이트**
   - 현재 범위: 기반 있음·확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 선행 수동 상태·카드별 기록/문제 필터와 검토 연결 산출물 표기 비교가 있다. [src/task-dependencies.ts](../src/task-dependencies.ts) · [src/manual-review-artifact.ts](../src/manual-review-artifact.ts) · [src/TaskDependencyPreview.tsx](../src/TaskDependencyPreview.tsx) · [tests/task-dependencies.test.ts](../tests/task-dependencies.test.ts)
+  - 잔여 작업: 산출물/검토/slot까지 포함한 전체 실행 가능 dry-run과 변경 후 재확인 게이트를 구현한다. 수동 completed나 문자열 일치를 실행 허가로 쓰지 않는다.
+
   - 적용 내용: 현재 수동 dependsOn/기준/revision/slot으로 실행 가능한 다음 작업·차단 사유 dry-run
   - 우선 이유: 자동 실행 없이 보드와 실행의 연결 효용 확인
   - 선행 조건: [U013](IMPROVEMENT_BACKLOG.md#u013)
@@ -240,6 +388,10 @@
 
 - [ ] **U027 — 관찰→업무→인지→사회 단계 합격표**
   - 현재 범위: 기반 일부·통합 필요 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **미착수**
+  - 구현 근거: 단계별 제안·선행/완료 기준과 개별 검증의 읽기 경계는 문서에 있다. [docs/IMPROVEMENT_BACKLOG.json](IMPROVEMENT_BACKLOG.json) · [docs/READING_CURRENT_AND_HISTORY.md](READING_CURRENT_AND_HISTORY.md)
+  - 잔여 작업: 관찰→업무→인지→사회의 입력·실측·남은 조건을 묶는 통합 합격표를 작성하고 각 단계 증거를 연결한다. 개별 문서의 존재는 통합표 완료가 아니다.
+
   - 적용 내용: 원문 4단계·3개 POC와 15개 지표·버전/시드/아티팩트·기능/품질/비용 합격 관리
   - 우선 이유: 장기 제안 전체를 첫 구현 완료로 처리하지 않게 함
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U013](IMPROVEMENT_BACKLOG.md#u013) · [U009](IMPROVEMENT_BACKLOG.md#u009)
@@ -253,6 +405,10 @@
 
 - [ ] **U028 — 명시적으로 선택한 맥락 패킷**
   - 현재 범위: 신규 확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 수동 노트 선택의 generation/revision 재검증과 실행 입력은 별개다. [shared/memory.ts](../shared/memory.ts) · [server/execution.ts](../server/execution.ts) · [docs/design/MEMORY_RETRIEVAL.md](design/MEMORY_RETRIEVAL.md)
+  - 잔여 작업: U019/U026/U010 이후 명시적 맥락 패킷의 출처/hash·미리보기·상한/만료·전송 직전 재검증을 구현한다. 현재 노트 검토 제안을 전송 패킷으로 세지 않는다.
+
   - 적용 내용: 문서/노트·출처/hash·직원별 허용 맥락·전송 미리보기·상한·만료
   - 우선 이유: 검색 품질을 입증한 뒤 소유 실행에 한정해 재사용
   - 선행 조건: [U019](IMPROVEMENT_BACKLOG.md#u019) · [U026](IMPROVEMENT_BACKLOG.md#u026) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -261,6 +417,10 @@
 
 - [ ] **U029 — 배치·충돌·접점 검사의 시각 설명**
   - 현재 범위: 검사 기반 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 같은 Study 배열의 가구/좌석/접근점/점유 영역·유효 경로 평면과 실패 목록·접점 수 검사가 있다. [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [src/layout-editor/validation.ts](../src/layout-editor/validation.ts) · [tests/layout-editor.test.ts](../tests/layout-editor.test.ts)
+  - 잔여 작업: 실패 target·도달 면·충돌 레이어를 동일 좌표의 시각 설명에 직접 연결하고 실패 사례와 미리보기의 대응을 수용한다.
+
   - 적용 내용: 실패 item/station·이동 경로·도달 면·충돌 레이어를 편집 미리보기에 표시
   - 우선 이유: 반복 가구 조정의 디버깅 부담 감소
   - 선행 조건: [U006](IMPROVEMENT_BACKLOG.md#u006) · [U011](IMPROVEMENT_BACKLOG.md#u011)
@@ -269,6 +429,10 @@
 
 - [ ] **U030 — 배치 undo/redo·프리셋·왕복·탭 충돌**
   - 현재 범위: 일부 왕복 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 되돌리기/다시 실행·기본 배치 복원·검증 JSON 왕복과 파일 적용 SHA/변경 거부가 있다. [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [src/layout-editor/transforms.ts](../src/layout-editor/transforms.ts) · [scripts/apply-room-layout.ts](../scripts/apply-room-layout.ts) · [tests/layout-editor.test.ts](../tests/layout-editor.test.ts)
+  - 잔여 작업: 프리셋·변경 diff·탭 간 충돌의 적용 전 거부를 확장한다. 메모리 undo/redo와 파일 기준 SHA 검사를 다시 만들지 않는다.
+
   - 적용 내용: 영역/가구 배치 JSON·선택 Tiled 변환·diff·버전 충돌·import/export
   - 우선 이유: 안전한 배치 실험과 공유가 필요할 때 적용
   - 선행 조건: [U029](IMPROVEMENT_BACKLOG.md#u029)
@@ -277,6 +441,10 @@
 
 - [ ] **U031 — 가벼운 보기·위젯·미니맵**
   - 현재 범위: 모바일 기반 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 모바일 경량 목록/상세와 공통 Office 장면·선택 연결이 있다. [src/mobile/MobileOffice.tsx](../src/mobile/MobileOffice.tsx) · [src/mobile/MobileScene.tsx](../src/mobile/MobileScene.tsx) · [tests/mobile-state.test.ts](../tests/mobile-state.test.ts)
+  - 잔여 작업: 별도 위젯·미니맵·가벼운 보기의 사용 범위를 결정하고 같은 사건/선택으로 근거 접근을 검증한다. 기존 모바일을 새 위젯 완료로 세지 않는다.
+
   - 적용 내용: 상시 작은 관제와 큰 사무실 지도·저성능/휴대폰용 간결 보기
   - 우선 이유: 많은 방/세션에서 정보 밀도와 렌더 비용 개선
   - 선행 조건: [U017](IMPROVEMENT_BACKLOG.md#u017) · [U018](IMPROVEMENT_BACKLOG.md#u018)
@@ -285,6 +453,10 @@
 
 - [ ] **U032 — 렌더 상태 분리·통합 루프·절전·자원 정리**
   - 현재 범위: 기반 있음·계측 보강 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 숨김/화면 밖 draw 중지·RAF/observer 정리·필요 에셋 유지·dataset 변경 시 쓰기와 모바일 WebP/가시성 로딩이 있다. [src/Office.tsx](../src/Office.tsx) · [src/office/use-full-assets.ts](../src/office/use-full-assets.ts) · [src/mobile/picture.tsx](../src/mobile/picture.tsx) · [src/office/dataset-cache.ts](../src/office/dataset-cache.ts) · [tests/dataset-cache.test.ts](../tests/dataset-cache.test.ts)
+  - 잔여 작업: 동일 부하에서 숨김/복귀 CPU·메모리·장면 수명 누수와 장기 자원 상한을 계측한다. #330 최적화를 전체 성능/절전 수용으로 확대하지 않는다.
+
   - 적용 내용: 정적/동적 레이어·텍스처/아틀라스·tick/위치 보간·장면 수명·애니메이션 데이터·비활성 pause
   - 우선 이유: 엔진 교체 전에 장시간 성능을 보존
   - 선행 조건: [U011](IMPROVEMENT_BACKLOG.md#u011)
@@ -293,6 +465,10 @@
 
 - [ ] **U033 — 버전 있는 Hook/공통 입력 어댑터**
   - 현재 범위: 제한 Hook 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 기본 opt-in·기존 설정 병합/원본 복구·제한 사건 공존과 inbox/ack/읽기 복구 회귀가 있다. [server/hooks.ts](../server/hooks.ts) · [scripts/office-hook.mjs](../scripts/office-hook.mjs) · [scripts/manage-office-hooks.mjs](../scripts/manage-office-hooks.mjs) · [tests/hook-read-recovery.test.ts](../tests/hook-read-recovery.test.ts) · [tests/hooks.test.ts](../tests/hooks.test.ts)
+  - 잔여 작업: 설치 버전별 fixture·사전 세션 복구·공통 입력 어댑터의 버전 계약을 확정한다. 제한 Hook 구현을 모든 공급자 ingress로 확대하지 않는다.
+
   - 적용 내용: 타입 공급자 경계·단일 저장소/분배·Hook+로그 공존·fail-open·설정 병합/원본 복구
   - 우선 이유: 소비 공백부터 해결한 뒤 신호 확장
   - 선행 조건: [U002](IMPROVEMENT_BACKLOG.md#u002) · [U025](IMPROVEMENT_BACKLOG.md#u025)
@@ -301,6 +477,10 @@
 
 - [ ] **U034 — 공식 Codex 읽기 관찰 POC**
   - 현재 범위: 소유 실행만 사용 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: Codex app-server는 사용자가 시작하는 소유 읽기 실행에 사용한다. [server/codex-driver.ts](../server/codex-driver.ts) · [server/execution.ts](../server/execution.ts) · [docs/design/OWNED_EXECUTION.md](design/OWNED_EXECUTION.md)
+  - 잔여 작업: 공식 읽기 관찰의 thread 목록/이력·초기화/capability·설치 schema를 별도 격리 POC로 검증한다. 기존 앱 세션 부착/turn 실행으로 대신하지 않는다.
+
   - 적용 내용: 설치 버전 schema·초기화/capability·thread 목록/이력·상태·source/GitInfo·연결 범위 확인
   - 우선 이유: 공개 계약이 실제 관찰 범위를 제공할 때만 채택
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U004](IMPROVEMENT_BACKLOG.md#u004) · [U009](IMPROVEMENT_BACKLOG.md#u009)
@@ -309,6 +489,10 @@
 
 - [ ] **U035 — 수요 기반 OpenCode·기타 공급자 입력**
   - 현재 범위: 신규 공급자 조건부 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현행 공급자 경로는 Codex/Claude/Work이며 추가 공급자 통합 근거는 확인하지 못했다. [shared/contracts.ts](../shared/contracts.ts) · [server/collector.ts](../server/collector.ts) · [server/claude.ts](../server/claude.ts) · [server/work.ts](../server/work.ts)
+  - 잔여 작업: 실제 추가 공급자 수요와 권한이 생기면 버전별 adapter·재연결·인증·allowlist fixture를 마련한다.
+
   - 적용 내용: v1/v2 plugin·로그/SQLite/SSE 호환·MCP 상태 push·Copilot/Hermes 등 공통 ingress
   - 우선 이유: 실제 사용 수요와 권한이 있어야 유지 비용을 정당화
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U033](IMPROVEMENT_BACKLOG.md#u033)
@@ -317,6 +501,10 @@
 
 - [ ] **U036 — 선택 로컬 OpenTelemetry**
   - 현재 범위: 신규 조건부 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 진단은 snapshot 건강도/로컬 로그이며 OpenTelemetry 도입 근거는 확인하지 못했다. [shared/observer-health.mjs](../shared/observer-health.mjs) · [server/collector.ts](../server/collector.ts) · [package.json](../package.json)
+  - 잔여 작업: 로컬 진단으로 부족한 수요를 확인한 뒤 규약 버전·trace 범위·중복 제거·보존/본문 제외를 정하고 opt-in 계측한다.
+
   - 적용 내용: agent/workflow/plan/tool/skill span·부모 trace·지연/실패 상관관계
   - 우선 이유: 로컬 진단으로 부족한 지표가 있을 때
   - 선행 조건: [U004](IMPROVEMENT_BACKLOG.md#u004) · [U020](IMPROVEMENT_BACKLOG.md#u020) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -325,6 +513,10 @@
 
 - [ ] **U037 — 다중 호스트·데몬 관제**
   - 현재 범위: 로컬 다프로젝트만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 로컬 다프로젝트/common Git directory 매핑과 개인 원격 조회가 있다. [server/registry.ts](../server/registry.ts) · [shared/contracts.ts](../shared/contracts.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs)
+  - 잔여 작업: host+provider+session namespace, 인증·단절·버전 불일치와 같은 UUID/경로 충돌을 분리하는 다중 호스트 수집을 구현한다.
+
   - 적용 내용: host+provider+session 네임스페이스·프로젝트/머신 범위·원격 상태·재연결
   - 우선 이유: 원격 PC 수요가 있을 때 확장
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -333,6 +525,10 @@
 
 - [ ] **U038 — 만료되는 읽기 전용 공유·QR**
   - 현재 범위: 개인 원격 조회만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 개인 읽기 전용 중계는 있으나 제품의 만료/철회 공유 링크·QR은 확인하지 못했다. [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [docs/REMOTE_ACCESS.md](REMOTE_ACCESS.md)
+  - 잔여 작업: 공유 수요와 U010/U037 조건 뒤 만료·철회·수신 권한·인증/암호화·쓰기 거부를 검증한다.
+
   - 적용 내용: 기간 제한 관측 링크·익명화된 내보내기·선택 릴레이
   - 우선 이유: 공유 수요가 생겼을 때 최소 권한으로 확장
   - 선행 조건: [U010](IMPROVEMENT_BACKLOG.md#u010) · [U037](IMPROVEMENT_BACKLOG.md#u037)
@@ -341,6 +537,10 @@
 
 - [ ] **U039 — 모바일 설치·잠금/통신망 복귀**
   - 현재 범위: 모바일/개인 중계 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 모바일 화면과 개인 원격 중계, SSE 오류/복귀 재조회 경로가 있다. [src/App.tsx](../src/App.tsx) · [src/mobile/state.ts](../src/mobile/state.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [tests/mobile-state.test.ts](../tests/mobile-state.test.ts)
+  - 잔여 작업: 설치 manifest/shell 캐시 정책과 실기 Wi-Fi/LTE·잠금·앱 전환·재부팅·접근 거부 복귀를 검증한다. 브라우저 합성을 실기 수용으로 세지 않는다.
+
   - 적용 내용: manifest·아이콘·정적 shell 선택 캐시·snapshot/SSE 재동기화·상시 서버 재시작 복구
   - 우선 이유: 휴대폰 실제 사용의 연결 안정성 개선
   - 선행 조건: [U004](IMPROVEMENT_BACKLOG.md#u004) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -349,6 +549,10 @@
 
 - [ ] **U040 — 백그라운드 중요 알림**
   - 현재 범위: 전경 알림만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 전경 선택 알림은 숨김·복귀 시 과거 사건을 조용히 처리한다. [src/use-attention.ts](../src/use-attention.ts) · [docs/design/ATTENTION.md](design/ATTENTION.md)
+  - 잔여 작업: 백그라운드 전달의 동의/해지·기기별 최소 메시지·잠금 화면·재연결·중복 방지 계약을 별도 구현한다. U003 완료와 구분한다.
+
   - 적용 내용: 동의·해지·기기별 최소 메시지·중복 방지·탭 후 최신 조회
   - 우선 이유: 실제 휴대폰 사용 수요가 있을 때
   - 선행 조건: [U039](IMPROVEMENT_BACKLOG.md#u039) · [U003](IMPROVEMENT_BACKLOG.md#u003)
@@ -357,6 +561,10 @@
 
 - [ ] **U041 — 소유 실행의 정책·예산·비용 보고**
   - 현재 범위: 제한 실행 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 별도 linked worktree·읽기 전용·동시1개·2분 중단 요청·취소/종료 분리·준비/시작 재검증이 있다. [server/execution.ts](../server/execution.ts) · [server/execution-config.ts](../server/execution-config.ts) · [shared/execution.ts](../shared/execution.ts) · [tests/execution.test.ts](../tests/execution.test.ts)
+  - 잔여 작업: 실행/회의 횟수·시간 예산과 비용 보고를 추가하고 제공자 금액 enforcement 유무를 표시한다. 현재 timeout을 금액 상한으로 표현하지 않는다.
+
   - 적용 내용: 허용 경로/권한·실행/회의 횟수·시간·report·준비/시작 시 범위 검사
   - 우선 이유: 자율 큐보다 먼저 소유권과 비용 경계 확인
   - 선행 조건: [U024](IMPROVEMENT_BACKLOG.md#u024) · [U026](IMPROVEMENT_BACKLOG.md#u026) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -365,6 +573,10 @@
 
 - [ ] **U042 — 버전 있는 직원 프로필·역할·약속**
   - 현재 범위: 수동 프로필 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 지속 employee ID·명시 session 연결·수동 노트·generation/revision과 외형 공유가 있다. [shared/directory.ts](../shared/directory.ts) · [server/directory.ts](../server/directory.ts) · [src/StaffPanel.tsx](../src/StaffPanel.tsx) · [tests/directory.test.ts](../tests/directory.test.ts)
+  - 잔여 작업: 직원별 역할/업무 원칙·약속·확인 경험의 버전 계약과 모델/세션 교체 유지 수용을 확장한다. 현재 revision을 편집 이력 아카이브로 세지 않는다.
+
   - 적용 내용: 영속 employee와 runtime/session ID·업무 원칙·수동 확인 경험·지속 이름/외형
   - 우선 이유: 자동 인지 전에 직원 정체성·출처를 안정화
   - 선행 조건: [U018](IMPROVEMENT_BACKLOG.md#u018) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -373,6 +585,10 @@
 
 - [ ] **U043 — 기억 유형·출처·시간·정정 상태**
   - 현재 범위: 수동 노트만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **미착수**
+  - 구현 근거: 수동 프로젝트 노트의 source/provenance/updatedAt 기반만 있다. [shared/directory.ts](../shared/directory.ts) · [shared/memory.ts](../shared/memory.ts) · [docs/design/STAFF_PROFILES.md](design/STAFF_PROFILES.md)
+  - 잔여 작업: 기억 유형·occurred/learned·reported/verified·validity/supersession·정정 원천 계약을 새로 설계하고 구현한다. 기존 노트를 다시 만드는 작업과 구분한다.
+
   - 적용 내용: working/episodic/semantic/procedural/shared/social·사건/관찰/해석/관계 분리·reported/verified·시간/대체
   - 우선 이유: 자동 추출·인지가 신뢰할 저장 계약을 필요로 함
   - 선행 조건: [U042](IMPROVEMENT_BACKLOG.md#u042) · [U013](IMPROVEMENT_BACKLOG.md#u013)
@@ -381,6 +597,10 @@
 
 - [ ] **U044 — 직원 기억의 접근·삭제·보존 정책**
   - 현재 범위: 직원 분류는 필터뿐 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **미착수**
+  - 구현 근거: 프로젝트/직원 분류는 검색 필터이며 직원별 강제 ACL이 아니다. [shared/memory.ts](../shared/memory.ts) · [server/directory.ts](../server/directory.ts) · [docs/design/MEMORY_RETRIEVAL.md](design/MEMORY_RETRIEVAL.md)
+  - 잔여 작업: private/team/public 강제 접근, 삭제/망각과 색인·요약·캐시 전파 정책을 구현한다. 현재 필터를 정보 격리로 표현하지 않는다.
+
   - 적용 내용: private/team/public·프로젝트/직원별 강제 접근·삭제·선택 망각·캐시 취소
   - 우선 이유: 개인 기억을 만들기 전에 정보 누출을 막음
   - 선행 조건: [U043](IMPROVEMENT_BACKLOG.md#u043) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -389,6 +609,10 @@
 
 - [ ] **U045 — 선택적 한국어 요약·세션 brief**
   - 현재 범위: 규칙 진행 표시 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 정제된 공개 진행 요약과 규칙 기반 노트 검토 제안은 있다. [server/progress.ts](../server/progress.ts) · [shared/memory.ts](../shared/memory.ts) · [docs/design/THOUGHT_PROGRESS.md](design/THOUGHT_PROGRESS.md)
+  - 잔여 작업: 사용자 opt-in 모델 요약의 외부 전송/비용 미리보기·해제·수정/삭제 반영을 구현한다. 기존 공개 요약 파서를 모델 brief로 세지 않는다.
+
   - 적용 내용: 공개 내용 기반 요약·이름/업무 라벨·캐시·원문/부분성·사용자 opt-in
   - 우선 이유: 원문 탐색·정확성 기준 뒤에 읽기 부담 감소
   - 선행 조건: [U015](IMPROVEMENT_BACKLOG.md#u015) · [U028](IMPROVEMENT_BACKLOG.md#u028) · [U041](IMPROVEMENT_BACKLOG.md#u041)
@@ -397,6 +621,10 @@
 
 - [ ] **U046 — 모델·도구·Skill 사용과 효율 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **미착수**
+  - 구현 근거: 보관 호출 대응·사용량 표본·기록 모델 표시라는 기반은 있다. [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [server/usage.ts](../server/usage.ts) · [src/SessionContextDetails.tsx](../src/SessionContextDetails.tsx)
+  - 잔여 작업: 기간별 실제 모델/도구/Skill 호출·성공률·추정 비용·설정 차이 분석을 결합한다. 기록된 모델 이름과 본문 언급을 실제 호출 집계로 세지 않는다.
+
   - 적용 내용: 실제 호출/모델 변경·기간 성공률·cache·능력 사용·퇴역 스킬/설정 차이
   - 우선 이유: 설정/usage의 근거가 갖춰진 뒤
   - 선행 조건: [U025](IMPROVEMENT_BACKLOG.md#u025) · [U024](IMPROVEMENT_BACKLOG.md#u024) · [U022](IMPROVEMENT_BACKLOG.md#u022)
@@ -405,6 +633,10 @@
 
 - [ ] **U047 — 도구·모델·자산 도입 전 버전/권리 확인**
   - 현재 범위: 절차 보강 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 파일 해시·원본/프롬프트·일부 도구 설치/실행 이력과 고정 의존 버전이 있다. [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [docs/design/TOOLCHAIN.md](design/TOOLCHAIN.md) · [package.json](../package.json)
+  - 잔여 작업: 실제 채택 파일/모델별 권리·플랫폼·설치/해제·실행 근거를 보완하고 unknown을 해소한다. 과거 도구 실패/README 검토를 현재 실행 판정으로 재사용하지 않는다.
+
   - 적용 내용: 공개 자료/포크 고유 기능·라이선스·설치/해제·하드웨어·원본 에셋 권리 재검증
   - 우선 이유: 실제 반입 대상만 확인해 비용과 유지 부담 제한
   - 선행 조건: [U008](IMPROVEMENT_BACKLOG.md#u008)
@@ -413,6 +645,10 @@
 
 - [ ] **U048 — 업무 단계·가용성과 공간 투영**
   - 현재 범위: 12방·수동 단계 기반 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 수동 stage와 관측 activity 분리·12방 표시·Work 비활동 경계와 상태 불변 회귀가 있다. [src/office-state.ts](../src/office-state.ts) · [src/rooms.ts](../src/rooms.ts) · [src/Office.tsx](../src/Office.tsx) · [tests/manual-stage-identity.test.ts](../tests/manual-stage-identity.test.ts)
+  - 잔여 작업: lifecycle/collaboration/availability와 결과·인계·통합/장애 작업대의 근거 연결을 확장한다. 사람/작업/도구 수와 시각 이동/실제 업무를 계속 분리한다.
+
   - 적용 내용: stage/activity/lifecycle/collaboration/availability를 분리하고 검사/실험/미팅/스튜디오·인계함·통합/장애 작업대·소식/결과 카드를 같은 근거에 연결
   - 우선 이유: 기존 공간의 의미를 정확히 보여준 뒤 방을 더 늘림
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U013](IMPROVEMENT_BACKLOG.md#u013) · [U032](IMPROVEMENT_BACKLOG.md#u032)
@@ -421,6 +657,10 @@
 
 - [ ] **U049 — 선택 GitHub Webhook·정합성 갱신**
   - 현재 범위: 제한 polling만 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 명시 PR 조회·제한 polling/cache는 있으나 GitHub Webhook 수신 근거는 확인하지 못했다. [server/github.ts](../server/github.ts) · [server/http.ts](../server/http.ts) · [docs/design/GITHUB_STATUS.md](design/GITHUB_STATUS.md)
+  - 잔여 작업: 실측 지연/호출량 필요가 생기면 서명·delivery ID·중복/역순·재전달·payload 상한·정기 재조회와 origin 경계를 구현한다.
+
   - 적용 내용: 필요한 pull_request/check_run/check_suite action만 수신하고 head/annotation·delivery ID를 읽기 관측에 연결
   - 우선 이유: 현재 조회로 부족한 지연·호출량이 측정되면 전환
   - 선행 조건: [U013](IMPROVEMENT_BACKLOG.md#u013) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -429,6 +669,10 @@
 
 - [ ] **U050 — 명시적인 시연·샘플·공유 카드**
   - 현재 범위: 검증 fixture 기반 있음 · 상대 규모 M
+  - 대조 판정 (2026-11-22): **부분 구현**
+  - 구현 근거: 합성 fixture·합성 배치 미리보기와 모델 없는 보관 재생 CLI가 있다. [scripts/library-runtime-probe.ts](../scripts/library-runtime-probe.ts) · [scripts/mobile-runtime-probe.ts](../scripts/mobile-runtime-probe.ts) · [src/layout-editor/main.tsx](../src/layout-editor/main.tsx) · [server/recorded-replay.ts](../server/recorded-replay.ts)
+  - 잔여 작업: 사용자용 시연·시간 압축·brief/공유 카드와 민감정보 검사를 통합한다. 개발 검증 fixture를 제품 시연/공유 완료로 세지 않는다.
+
   - 적용 내용: 민감 로그 없는 synthetic/staged 데이터·시간 압축·session brief·자식 발언/토큰 카드·실제 화면과 구분
   - 우선 이유: 공유/온보딩을 위해 실제 사용자 원문을 쓰지 않음
   - 선행 조건: [U021](IMPROVEMENT_BACKLOG.md#u021) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -442,6 +686,10 @@
 
 - [ ] **U051 — 검증·승인·병합·배포 정책 엔진**
   - 현재 범위: 제한 실행 정책만 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 읽기 전용 실행 정책과 개발 CI는 있다. 제품의 승인·병합·배포 정책 엔진과는 별개다. [server/execution.ts](../server/execution.ts) · [server/http.ts](../server/http.ts) · [.github/workflows/ci.yml](../.github/workflows/ci.yml)
+  - 잔여 작업: 제품 범위 승인 후 권한·실제 검사·사람 결정에 근거한 정책/검토 게이트를 구현한다.
+
   - 적용 내용: 인증→schema/capability→범위/예산→현실 부작용 승인→실행/거부 감사
   - 우선 이유: 자동 실행 범위 확대의 선행 조건
   - 선행 조건: [U010](IMPROVEMENT_BACKLOG.md#u010) · [U013](IMPROVEMENT_BACKLOG.md#u013) · [U041](IMPROVEMENT_BACKLOG.md#u041)
@@ -450,6 +698,10 @@
 
 - [ ] **U052 — 목표 분해·DAG 배정·작업 상태 엔진**
   - 현재 범위: 수동 보드만 있음 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 수동 카드·dependsOn·선행 상태 표시만 있으며 목표 자동 분해/배정 엔진의 근거는 확인하지 못했다. [server/board.ts](../server/board.ts) · [src/task-dependencies.ts](../src/task-dependencies.ts) · [docs/design/TASK_DEPENDENCIES.md](design/TASK_DEPENDENCIES.md)
+  - 잔여 작업: U026/U042/U051 이후 DAG 분해·배정·차단·허용 상태 전이와 검증 완료 계약을 구현한다.
+
   - 적용 내용: objective/acceptance/capability·직원 배정·검증 단계·자동 완료의 근거
   - 우선 이유: 실행형 회사로 확대할 때의 핵심 계약
   - 선행 조건: [U026](IMPROVEMENT_BACKLOG.md#u026) · [U042](IMPROVEMENT_BACKLOG.md#u042) · [U051](IMPROVEMENT_BACKLOG.md#u051)
@@ -458,6 +710,10 @@
 
 - [ ] **U053 — 소유 작업 큐·시도·재시도·체크포인트**
   - 현재 범위: 단일 수동 시작만 있음 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 단일 사용자 시작 실행·상태 저장/복구가 있다. 자율 큐·재시도 스케줄러와는 별개다. [server/execution.ts](../server/execution.ts) · [server/store.ts](../server/store.ts) · [docs/design/OWNED_EXECUTION.md](design/OWNED_EXECUTION.md)
+  - 잔여 작업: U052/U041/U009 이후 내구 작업 큐·시도·체크포인트·재시작/응답 유실의 중복 부작용 방지를 구현한다.
+
   - 적용 내용: 독립/의존 작업 스케줄·중단/재개·attempt·반환/실패/한도·중복 방지·워크플로 엔진 비교
   - 우선 이유: 실행 정책·검증 게이트 뒤에 자동화
   - 선행 조건: [U052](IMPROVEMENT_BACKLOG.md#u052) · [U041](IMPROVEMENT_BACKLOG.md#u041) · [U009](IMPROVEMENT_BACKLOG.md#u009)
@@ -466,6 +722,10 @@
 
 - [ ] **U054 — 자동 작업 격리·파일 직렬화·병합 정책**
   - 현재 범위: 작업 방식으로만 사용 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 수동 워크트리 작업 지침과 등록 worktree 검증은 있다. 자동 생성/병합/정리 엔진은 확인하지 못했다. [server/execution-config.ts](../server/execution-config.ts) · [AGENTS.md](../AGENTS.md) · [server/registry.ts](../server/registry.ts)
+  - 잔여 작업: 작업 소유권·checkout/산출물 버전·파일 직렬화·충돌/복구/보존 후 정리를 자동 격리 정책으로 구현한다.
+
   - 적용 내용: 앱 소유 작업별 linked worktree·동일 파일 잠금/직렬·변경 검토·정리
   - 우선 이유: 큐의 실제 변경을 격리해야 함
   - 선행 조건: [U013](IMPROVEMENT_BACKLOG.md#u013) · [U052](IMPROVEMENT_BACKLOG.md#u052) · [U041](IMPROVEMENT_BACKLOG.md#u041)
@@ -474,6 +734,10 @@
 
 - [ ] **U055 — PR/Issue 생성 등 외부 부작용 멱등성**
   - 현재 범위: 읽기 PR 관측만 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 제품 GitHub 연동은 읽기 관측이다. 이 문서 작업의 gh 사용은 제품의 외부 쓰기 구현이 아니다. [server/github.ts](../server/github.ts) · [server/http.ts](../server/http.ts)
+  - 잔여 작업: 생성 응답 유실 뒤 외부 ID 복구·권한/저장소/의도 일치·멱등성을 외부 쓰기 기능에 구현한다.
+
   - 적용 내용: 새 소유 실행의 외부 요청 키·실제 결과 재조회·중복 생성 방지
   - 우선 이유: 실제 외부 쓰기를 허용할 때 필요한 안전 계약
   - 선행 조건: [U051](IMPROVEMENT_BACKLOG.md#u051) · [U013](IMPROVEMENT_BACKLOG.md#u013) · [U053](IMPROVEMENT_BACKLOG.md#u053)
@@ -482,6 +746,10 @@
 
 - [ ] **U056 — 내구 Message Bus·직원 Inbox**
   - 현재 범위: 수동 인계만 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 수동 인계와 직원 기록이 있으며 내구 직원 메시지 버스/Inbox 도입 근거는 확인하지 못했다. [shared/history.ts](../shared/history.ts) · [server/directory.ts](../server/directory.ts) · [docs/READING_CURRENT_AND_HISTORY.md](READING_CURRENT_AND_HISTORY.md)
+  - 잔여 작업: 발신자 인증·공개 범위·민감도·순서/중복/재시도·오프라인·사칭 회귀를 갖춘 메시지 계약을 구현한다.
+
   - 적용 내용: task/review/question/proposal/objection/decision/handoff/social·corr/reply/artifact·만료·수신·오프라인 큐
   - 우선 이유: 직접 런타임 호출을 줄이고 협업을 추적
   - 선행 조건: [U042](IMPROVEMENT_BACKLOG.md#u042) · [U051](IMPROVEMENT_BACKLOG.md#u051) · [U044](IMPROVEMENT_BACKLOG.md#u044)
@@ -490,6 +758,10 @@
 
 - [ ] **U057 — 독립 검토·다자 회의·결정 후속 연결**
   - 현재 범위: 두 역할 순차 실험 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 한 파일 버전·두 순차 역할·수동 결론의 제한 실험이 있다. [server/meetings.ts](../server/meetings.ts) · [server/meeting-source.ts](../server/meeting-source.ts) · [tests/meetings.test.ts](../tests/meetings.test.ts)
+  - 잔여 작업: 독립 검토·다자 회의·결정 후속 연결을 확장하고 단일 AI 대비 품질/비용 개선·부분 실패·종료를 검증한다.
+
   - 적용 내용: 의제/권한·독립 의견·증거·반론·책임자 결정·후속 작업·턴/예산/종료
   - 우선 이유: 기존 실험 효용을 확인한 뒤 확대
   - 선행 조건: [U013](IMPROVEMENT_BACKLOG.md#u013) · [U056](IMPROVEMENT_BACKLOG.md#u056) · [U041](IMPROVEMENT_BACKLOG.md#u041)
@@ -498,6 +770,10 @@
 
 - [ ] **U058 — 외부 A2A·MCP·내부 버스 연결**
   - 현재 범위: 신규 조건부 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 외부 A2A/MCP와 내부 직원 버스를 연결한 제품 런타임 근거는 확인하지 못했다. [server/http.ts](../server/http.ts) · [docs/공간확장_작업분해_공동검토_GitHub_설계제안.md](공간확장_작업분해_공동검토_GitHub_설계제안.md)
+  - 잔여 작업: U056/U051 후 메시지 인증·스키마·권한 범위 매핑을 구현한다. 현재 개발 에이전트의 MCP 도구를 제품 기능으로 세지 않는다.
+
   - 적용 내용: 이기종 Agent Card/Task/Message/Artifact와 도구/리소스 어댑터 경계
   - 우선 이유: 실제 외부 상호운용 필요가 있을 때
   - 선행 조건: [U056](IMPROVEMENT_BACKLOG.md#u056) · [U051](IMPROVEMENT_BACKLOG.md#u051)
@@ -506,6 +782,10 @@
 
 - [ ] **U059 — 소유 터미널·tmux/SSH/샌드박스 복구**
   - 현재 범위: 소유 read-only 실행만 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: Windows Job 기반의 제한된 소유 실행이 있다. [server/codex-driver.ts](../server/codex-driver.ts) · [scripts/codex-job.ps1](../scripts/codex-job.ps1) · [docs/design/OWNED_EXECUTION.md](design/OWNED_EXECUTION.md)
+  - 잔여 작업: tmux/SSH/샌드박스의 소유권·인증·연결/프로세스/작업 상태·취소/복구와 플랫폼 차이를 별도 구현·검증한다.
+
   - 적용 내용: 실행 위치·데몬 PTY/xterm·연결 재개·Windows 대안·모바일 단말
   - 우선 이유: 터미널 제어 수요가 확정된 뒤
   - 선행 조건: [U051](IMPROVEMENT_BACKLOG.md#u051) · [U041](IMPROVEMENT_BACKLOG.md#u041) · [U037](IMPROVEMENT_BACKLOG.md#u037)
@@ -514,6 +794,10 @@
 
 - [ ] **U060 — 로컬 모델·하드웨어·한국어/JSON 평가**
   - 현재 범위: 환경 정보만 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 로컬 모델 분담은 연구이며 실제 모델/하드웨어 평가 런타임 근거는 확인하지 못했다. [package.json](../package.json) · [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](AI직원_로컬LLM_Codex_분담설계_조사.md)
+  - 잔여 작업: 모델/해시/프롬프트 고정과 한국어·JSON·기억 품질, 기존 작업 자원 영향을 평가한 뒤 채택한다.
+
   - 적용 내용: 실제 CUDA/RAM/VRAM/KV cache·소형 후보/양자화·TTFT/p95/tok/s·1/2/4동시·지속 운용
   - 우선 이유: 실행 비용·품질을 모르고 모델을 선택하지 않음
   - 선행 조건: [U019](IMPROVEMENT_BACKLOG.md#u019) · [U010](IMPROVEMENT_BACKLOG.md#u010)
@@ -522,6 +806,10 @@
 
 - [ ] **U061 — 평가 후 선택 의미 검색·퍼지 검색**
   - 현재 범위: 신규 실험 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 검색은 literal 규칙 기반이며 의미/퍼지 검색 채택 근거는 확인하지 못했다. [scripts/doc-search.mjs](../scripts/doc-search.mjs) · [shared/memory.ts](../shared/memory.ts)
+  - 잔여 작업: 기준선 대비 Recall·오상위·삭제 반영·지연/RAM/VRAM 평가에서 이득이 확인될 때만 도입한다.
+
   - 적용 내용: 한국어 정답/출처 세트·lexical/FTS 기준선 대비 임베딩·동일 모델·fallback·캐시
   - 우선 이유: 기준 검색이 놓친 사례가 입증되어야 함
   - 선행 조건: [U019](IMPROVEMENT_BACKLOG.md#u019) · [U044](IMPROVEMENT_BACKLOG.md#u044) · [U060](IMPROVEMENT_BACKLOG.md#u060)
@@ -530,6 +818,10 @@
 
 - [ ] **U062 — 자동 기억 후보·성찰·검토 제안**
   - 현재 범위: 규칙 제안만 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 검토 제안은 수동 노트의 규칙 템플릿이며 자동 기억 추출/성찰이 아니다. [shared/memory.ts](../shared/memory.ts) · [docs/design/MEMORY_RETRIEVAL.md](design/MEMORY_RETRIEVAL.md)
+  - 잔여 작업: 허위 출처·인젝션·요약 손실·기억 오염 평가와 별도 승인 경계를 갖춘 후보 생성을 구현한다.
+
   - 적용 내용: 사건→후보→출처/접근 검증→분류/저장 제안·중요 사건/모순/완료의 reflection
   - 우선 이유: 사실/권한/품질 기준 뒤에 자동화
   - 선행 조건: [U043](IMPROVEMENT_BACKLOG.md#u043) · [U044](IMPROVEMENT_BACKLOG.md#u044) · [U060](IMPROVEMENT_BACKLOG.md#u060)
@@ -538,6 +830,10 @@
 
 - [ ] **U063 — 공유 모델 서버·직원별 격리·역할 분담**
   - 현재 범위: 신규 실험 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 소유 Codex 모델 설정은 있으나 직원 공유 로컬 모델 서버의 구현 근거는 확인하지 못했다. [server/execution-config.ts](../server/execution-config.ts) · [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](AI직원_로컬LLM_Codex_분담설계_조사.md)
+  - 잔여 작업: 직원 맥락/기억 격리·자원 상한·대체/중지·모델 없이 읽기 관제 유지 조건으로 서버를 도입한다.
+
   - 적용 내용: llama.cpp/Ollama 후보·공유 가중치·개인 컨텍스트·규칙/소형/전문 모델 분담
   - 우선 이유: 파일럿 합격 모델만 운영 대상으로 검토
   - 선행 조건: [U060](IMPROVEMENT_BACKLOG.md#u060) · [U044](IMPROVEMENT_BACKLOG.md#u044)
@@ -546,6 +842,10 @@
 
 - [ ] **U064 — 직원별 인지 맥락·모델 경계**
   - 현재 범위: 신규 연구 확장 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 직원 수동 연결과 기록 모델/브랜치 메타데이터는 있다. 직원별 인지 맥락 운영과는 별개다. [shared/directory.ts](../shared/directory.ts) · [shared/session-context.mjs](../shared/session-context.mjs)
+  - 잔여 작업: 세션/모델 교체·접근 경계·입력 버전을 재현 가능한 직원 맥락 계약으로 구현한다.
+
   - 적용 내용: 기억/목표/상태를 직원 컨텍스트로 구성하고 모델을 교체 가능한 추론 도구로 사용
   - 우선 이유: 모델과 인격을 분리해야 지속성이 가능
   - 선행 조건: [U028](IMPROVEMENT_BACKLOG.md#u028) · [U043](IMPROVEMENT_BACKLOG.md#u043) · [U063](IMPROVEMENT_BACKLOG.md#u063)
@@ -554,6 +854,10 @@
 
 - [ ] **U065 — P0~P4 호출 큐·토큰/대화 비용 제어**
   - 현재 범위: 신규 실험 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 동시1개 실행 제한은 있으나 업무/잡담 우선순위 호출 큐·비용 제어 엔진 근거는 확인하지 못했다. [server/execution.ts](../server/execution.ts) · [docs/IMPROVEMENT_BACKLOG.json](IMPROVEMENT_BACKLOG.json)
+  - 잔여 작업: 업무 우선·잡담 생략·동시성/취소·예산·새 오류 사건만 다루는 재개 계약을 구현한다.
+
   - 적용 내용: 사용자→업무→협업→기억→잡담 우선·일/월 예산·최대 턴·반복 감지
   - 우선 이유: 상시 인지/사회 호출 전에 비용 폭주 방지
   - 선행 조건: [U063](IMPROVEMENT_BACKLOG.md#u063) · [U041](IMPROVEMENT_BACKLOG.md#u041)
@@ -562,6 +866,10 @@
 
 - [ ] **U066 — 추론 역할·업무 분류 제안**
   - 현재 범위: 수동 역할/일부 분류 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 수동 역할/단계와 규칙 기반 활동 분류는 있으나 모델 역할 추론 제안의 구현 근거는 확인하지 못했다. [shared/directory.ts](../shared/directory.ts) · [src/office-state.ts](../src/office-state.ts)
+  - 잔여 작업: 출처/JSON 검증과 수동/추론 역할 분리를 구현하고 자동 승인·차단·기억 확정을 금지한다.
+
   - 적용 내용: 작업 설명/명령 AST·복합 명령의 역할/위험 후보·근거/불확실성 표시
   - 우선 이유: 규칙으로 못 푼 실제 사례에 한정
   - 선행 조건: [U025](IMPROVEMENT_BACKLOG.md#u025) · [U060](IMPROVEMENT_BACKLOG.md#u060) · [U051](IMPROVEMENT_BACKLOG.md#u051)
@@ -570,6 +878,10 @@
 
 - [ ] **U067 — 등록 서비스/Android 앱의 실행 계측**
   - 현재 범위: 별도 범위 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 등록 저장소의 에이전트 기록 관찰이며 임의 서비스/Android 앱 실행 계측은 아니다. [server/collector.ts](../server/collector.ts) · [shared/contracts.ts](../shared/contracts.ts)
+  - 잔여 작업: 새 관측 대상·인증·이벤트 범위와 실제 서비스/앱 상태를 정의·검증한다.
+
   - 적용 내용: 공식·허용 인터페이스가 있는 애플리케이션의 실제 런타임 상태를 별도 어댑터로 수집
   - 우선 이유: 코딩 세션 활동을 앱 작동으로 오해하지 않음
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U033](IMPROVEMENT_BACKLOG.md#u033)
@@ -578,6 +890,10 @@
 
 - [ ] **U068 — 확인된 한도 오류의 충전실·복구 판단**
   - 현재 범위: 범위 unknown으로 보류 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 한도 근거는 표시하되 계정/모델 적용 범위 미확인으로 충전실 자동 이동/재개는 보류한다. [src/usage-state.ts](../src/usage-state.ts) · [src/rooms.ts](../src/rooms.ts) · [docs/design/USAGE_EVIDENCE.md](design/USAGE_EVIDENCE.md)
+  - 잔여 작업: 실제 한도 오류·가용성·권한·중복 사건·수동 재개를 확인하는 상태 계약을 구현한다. 채팅 heartbeat 지침을 앱 런타임 구현으로 세지 않는다.
+
   - 적용 내용: 계정/모델·한도 종류·오류/실행·초기화가 증명될 때만 대기 표시; 재개 정책은 별도 결정
   - 우선 이유: 토큰 사용량만으로 잔여/복구를 추정하면 오동작
   - 선행 조건: [U024](IMPROVEMENT_BACKLOG.md#u024) · [U041](IMPROVEMENT_BACKLOG.md#u041) · [U053](IMPROVEMENT_BACKLOG.md#u053)
@@ -591,6 +907,10 @@
 
 - [ ] **U069 — 지속 인지 상태·BDI·성격/신념/목표**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 수동 프로필 기반이 있으며 지속 BDI·성격/신념/목표 엔진은 연구다. [shared/directory.ts](../shared/directory.ts) · [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 경험/성향/목표의 행동 차이·믿음 정정·모델/세션 교체 지속성을 구현·평가한다.
+
   - 적용 내용: Big Five·학습 선호·일시 상태·근거 있는 신념·goal/intention·ID/버전
   - 우선 이유: 현재 관제보다 제품 범위·평가 부담이 큼
   - 선행 조건: [U064](IMPROVEMENT_BACKLOG.md#u064) · [U062](IMPROVEMENT_BACKLOG.md#u062) · [U065](IMPROVEMENT_BACKLOG.md#u065)
@@ -599,6 +919,10 @@
 
 - [ ] **U070 — 인지 평가·행동 후보·효용·정책 기록**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 허용 실행의 제한은 있으나 인지 효용/행동 후보 평가기는 연구다. [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md) · [server/execution.ts](../server/execution.ts)
+  - 잔여 작업: 당시 입력·허용 후보·실험 가중치·정책 판단을 기록하는 인지 평가를 구현한다.
+
   - 적용 내용: 지각/회수/Appraisal/목표/후보→정책 필터→선택·실제 입력/점수/근거 로그
   - 우선 이유: 인지 저장과 권한 경계가 먼저 필요
   - 선행 조건: [U069](IMPROVEMENT_BACKLOG.md#u069) · [U051](IMPROVEMENT_BACKLOG.md#u051)
@@ -607,6 +931,10 @@
 
 - [ ] **U071 — 관찰–학습–성찰 피드백**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 규칙형 수동 노트 검토 기반만 있으며 관찰–학습–성찰 피드백은 연구다. [shared/memory.ts](../shared/memory.ts) · [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 오류 믿음 정정·모순 보존·근거 없는 자동 정책 승격 방지와 피드백 평가를 구현한다.
+
   - 적용 내용: 실행 결과와 개인 해석을 다음 기억·신념·선호·계획에 반영
   - 우선 이유: 잘못된 학습/기억 누적을 먼저 통제
   - 선행 조건: [U070](IMPROVEMENT_BACKLOG.md#u070) · [U062](IMPROVEMENT_BACKLOG.md#u062)
@@ -615,6 +943,10 @@
 
 - [ ] **U072 — 인지·페르소나 인과 효과 평가**
   - 현재 범위: 연구 검증 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 지속 인지/페르소나의 인과 효과를 검증한 제품 평가 근거는 확인하지 못했다. [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 반례·정보 부족·약속 충돌·권한 밖 요청·모델 교체의 대조 평가셋과 개선 분포를 마련한다.
+
   - 적용 내용: 성격만의 통제군·모델/시드/세션 반복·모듈 ablation·행동 일관성
   - 우선 이유: 그럴듯한 말투와 기능적 개선을 분리
   - 선행 조건: [U069](IMPROVEMENT_BACKLOG.md#u069) · [U070](IMPROVEMENT_BACKLOG.md#u070)
@@ -623,6 +955,10 @@
 
 - [ ] **U073 — OCC 사건 평가·PAD 감정·감쇠**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: OCC/PAD 감정 식은 연구 가설이며 실제 관측 상태와 분리돼 있다. [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 시간/성격별 반응·감쇠와 실제 행동 효과의 ablation을 구현·평가한다.
+
   - 적용 내용: 성향/경험/관계의 반응 입력·중요도/시간·안정점·범위·행동/기억 영향
   - 우선 이유: 인지·행동 선택이 먼저 있어야 효과 평가 가능
   - 선행 조건: [U070](IMPROVEMENT_BACKLOG.md#u070) · [U072](IMPROVEMENT_BACKLOG.md#u072)
@@ -631,6 +967,10 @@
 
 - [ ] **U074 — 6차원 방향성 관계와 사건 이력**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 직원 수동 연결은 있으나 방향성 사회 관계와 사건 원장은 연구다. [shared/directory.ts](../shared/directory.ts) · [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 관계 변화의 사건 경로·행동 영향·재시작 보존과 권한/테스트 우회 방지를 구현한다.
+
   - 적용 내용: 신뢰/호감/존경/친숙/갈등/호혜·비대칭·버전/시간·비판/갈등 복합 효과
   - 우선 이유: 증거 없는 호감 수치부터 추가하지 않음
   - 선행 조건: [U073](IMPROVEMENT_BACKLOG.md#u073) · [U043](IMPROVEMENT_BACKLOG.md#u043)
@@ -639,6 +979,10 @@
 
 - [ ] **U075 — 업무와 분리한 ABM World Engine**
   - 현재 범위: 장기 연구 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 office runtime은 관찰 장면이며 별도 권한/사건 원장의 ABM World Engine이 아니다. [src/office/runtime.ts](../src/office/runtime.ts) · [docs/YBH_Company_Integrated_Research_2026-10-28.md](YBH_Company_Integrated_Research_2026-10-28.md)
+  - 잔여 작업: simulation ID·world event log·회사 실행과 분리된 상태/권한·부작용 mock을 구현한다.
+
   - 적용 내용: agents/environment/actions/interactions/institutions/history·권위 상태·행동 제안/규칙/트랜잭션
   - 우선 이유: 실제 관제와 가상 생활의 데이터/권한 분리 필요
   - 선행 조건: [U051](IMPROVEMENT_BACKLOG.md#u051) · [U070](IMPROVEMENT_BACKLOG.md#u070)
@@ -647,6 +991,10 @@
 
 - [ ] **U076 — 실제/가상 시간·직원 일정·정지/가속**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 시각 애니메이션 시간은 있으나 지속 직원 일정·가상 시간 엔진과는 별개다. [src/office/action-cycle.ts](../src/office/action-cycle.ts) · [docs/YBH_Company_Integrated_Research_2026-10-28.md](YBH_Company_Integrated_Research_2026-10-28.md)
+  - 잔여 작업: 실제/가상 시간·정지/가속·중단 복원·동일 상태 재생을 구현한다.
+
   - 적용 내용: tick/step·일정·앱 종료/절전 정책·일시정지 후 새 행동 금지
   - 우선 이유: 세계 엔진의 재현 가능한 시간 계약 필요
   - 선행 조건: [U075](IMPROVEMENT_BACKLOG.md#u075)
@@ -655,6 +1003,10 @@
 
 - [ ] **U077 — 지각 라우터·직원별 정보 비대칭**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 직원별 인지 지각/정보 비대칭 라우터의 구현 근거는 확인하지 못했다. [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 허가된 지각만 전달하고 객관 사건·관찰·해석을 분리하는 라우터를 구현한다.
+
   - 적용 내용: 직접 관찰·공식 문서·정당한 메시지로만 사건 전달
   - 우선 이유: 사회 기억의 사생활·사실 경계를 강제해야 함
   - 선행 조건: [U075](IMPROVEMENT_BACKLOG.md#u075) · [U044](IMPROVEMENT_BACKLOG.md#u044) · [U056](IMPROVEMENT_BACKLOG.md#u056)
@@ -663,6 +1015,10 @@
 
 - [ ] **U078 — 정보 전파·소문·변형·정정**
   - 현재 범위: 장기 연구 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 공유 수동 노트 검색은 있으나 소문 전파·변형·정정 엔진과는 별개다. [shared/memory.ts](../shared/memory.ts) · [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 명시 전파 경로와 검증 전 사실 승격 금지·정정 전파를 구현한다.
+
   - 적용 내용: 최초 출처·전달/수신자·시각·내용 변형·승인/사실 상태와 전파 그래프
   - 우선 이유: 전달 경로가 있어야 사회 변화 설명 가능
   - 선행 조건: [U077](IMPROVEMENT_BACKLOG.md#u077) · [U043](IMPROVEMENT_BACKLOG.md#u043)
@@ -671,6 +1027,10 @@
 
 - [ ] **U079 — 자발 이동·대화·도움·협력**
   - 현재 범위: 장기 연구 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 기록상 활동에 따른 시각 이동은 있으나 자발 사회 행동 엔진이 아니다. [src/office/navigation.ts](../src/office/navigation.ts) · [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 자발 이동/대화/도움/협력과 호출 예산·무한 대화 방지·가속 세계의 현실 도구 차단을 구현한다.
+
   - 적용 내용: 일정·직접 메시지·중요 사건에만 인지 활성; 규칙 이동·제안 행동·예산/종료
   - 우선 이유: 세계/메시징/예산을 갖춘 뒤 최소 범위 시험
   - 선행 조건: [U076](IMPROVEMENT_BACKLOG.md#u076) · [U077](IMPROVEMENT_BACKLOG.md#u077) · [U065](IMPROVEMENT_BACKLOG.md#u065) · [U074](IMPROVEMENT_BACKLOG.md#u074)
@@ -679,6 +1039,10 @@
 
 - [ ] **U080 — 집단·규범·전문가·병목 네트워크**
   - 현재 범위: 연구 검증 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 집단/규범/전문가/병목의 사회 네트워크 인과 실험 근거는 확인하지 못했다. [docs/YBH_Company_Integrated_Research_2026-10-28.md](YBH_Company_Integrated_Research_2026-10-28.md)
+  - 잔여 작업: 프롬프트·난수·버그 효과를 분리하고 공식 정책 채택은 별도 승인하는 실험을 설계한다.
+
   - 적용 내용: 중심성·상호작용 다양성·도움/갈등·소집단·정보 병목·비공식 관행 분석
   - 우선 이유: 패턴이 생겼다는 주장보다 인과 평가 필요
   - 선행 조건: [U078](IMPROVEMENT_BACKLOG.md#u078) · [U079](IMPROVEMENT_BACKLOG.md#u079)
@@ -687,6 +1051,10 @@
 
 - [ ] **U081 — ODD·5명/30일·24시간 사회 파일럿**
   - 현재 범위: 연구 검증 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 5명/가상30일/24시간은 후속 실험 조건이다. #332의 관찰 시험과도 별개다. [docs/YBH_Company_Integrated_Research_2026-10-28.md](YBH_Company_Integrated_Research_2026-10-28.md) · [docs/READING_CURRENT_AND_HISTORY.md](READING_CURRENT_AND_HISTORY.md)
+  - 잔여 작업: ODD와 기능 불변·품질·비용·사회 인과성 실측을 갖춘 파일럿을 실행한다. 연구 목표를 실측으로 세지 않는다.
+
   - 적용 내용: 성격만/+기억/+감정관계/+자율 세계 대조·시드/모델 반복·15개 지표·원로그
   - 우선 이유: 장기 사회 효과/비용을 검증할 최종 단계
   - 선행 조건: [U080](IMPROVEMENT_BACKLOG.md#u080) · [U072](IMPROVEMENT_BACKLOG.md#u072) · [U009](IMPROVEMENT_BACKLOG.md#u009)
@@ -695,6 +1063,10 @@
 
 - [ ] **U082 — 시간·관계 질의용 지식 그래프**
   - 현재 범위: 조건부 보류 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 수동 노트 검색이며 시간/관계 질의용 지식 그래프는 채택되지 않았다. [shared/memory.ts](../shared/memory.ts) · [docs/AI직원_성격_관계_기억_연구설계.md](AI직원_성격_관계_기억_연구설계.md)
+  - 잔여 작업: 복잡 질의의 누락/시간 오답 개선과 삭제·추출·운영 비용을 기준선과 비교한 뒤 도입한다.
+
   - 적용 내용: 관계형+검색을 기본으로 Graphiti/Zep 계열 선택 비교
   - 우선 이유: 현재 작은 노트에 그래프 DB 강제할 이유 부족
   - 선행 조건: [U061](IMPROVEMENT_BACKLOG.md#u061) · [U062](IMPROVEMENT_BACKLOG.md#u062)
@@ -703,6 +1075,10 @@
 
 - [ ] **U083 — 테마·글꼴·반려동물·낮밤 선택**
   - 현재 범위: 일부 외형 선택 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 직원 외형 선택/보존 기반은 있다. 테마·글꼴·반려동물·낮밤의 전체 확장은 별개다. [shared/appearance.ts](../shared/appearance.ts) · [src/office/use-appearances.ts](../src/office/use-appearances.ts)
+  - 잔여 작업: 확장 수요가 있을 때 권리·접근성·성능·관측 의미를 보존하는 선택 기능을 구현한다.
+
   - 적용 내용: 구역/레이아웃·공유 에셋팩·사용자 미술 선호와 장식 행동
   - 우선 이유: 관제 신뢰도보다 낮은 우선순위
   - 선행 조건: [U030](IMPROVEMENT_BACKLOG.md#u030) · [U047](IMPROVEMENT_BACKLOG.md#u047) · [U011](IMPROVEMENT_BACKLOG.md#u011)
@@ -711,6 +1087,10 @@
 
 - [ ] **U084 — 독립 데스크톱·Android/iOS 포장**
   - 현재 범위: 조건부 보류 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 Vite 웹/모바일 화면이며 독립 데스크톱·Android/iOS 패키징 근거는 확인하지 못했다. [package.json](../package.json) · [src/mobile/MobileOffice.tsx](../src/mobile/MobileOffice.tsx)
+  - 잔여 작업: 플랫폼 빌드 환경·권한·실기 복귀·유지 비용을 확인한 뒤 포장한다.
+
   - 적용 내용: 현재 웹과 조회 계약 재사용·플랫폼별 서명/배포/업데이트/복귀 시험
   - 우선 이유: PWA/웹으로 충족되지 않는 요구가 있어야 함
   - 선행 조건: [U039](IMPROVEMENT_BACKLOG.md#u039) · [U047](IMPROVEMENT_BACKLOG.md#u047)
@@ -719,6 +1099,10 @@
 
 - [ ] **U085 — 절차적 스프라이트·저비용 공간 시안**
   - 현재 범위: 조건부 보류 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 기존 PNG 원본 가공/카탈로그 생성은 있으나 절차적 생성 도입 비교 완료가 아니다. [scripts/prepare-office-assets.mjs](../scripts/prepare-office-assets.mjs) · [docs/design/ASSETS.md](design/ASSETS.md)
+  - 잔여 작업: 권리·규격·알파·가림·접점·가독성·메모리를 기준선과 비교하고 기존 원본을 보존한다.
+
   - 적용 내용: CanvasTexture 등으로 프로토타입을 만들고 기존 시각과 비교
   - 우선 이유: 새 미술/시안이 실제로 필요한 때
   - 선행 조건: [U047](IMPROVEMENT_BACKLOG.md#u047) · [U011](IMPROVEMENT_BACKLOG.md#u011)
@@ -727,6 +1111,10 @@
 
 - [ ] **U086 — PixiJS/Phaser/3D·새 3D 에셋 비교**
   - 현재 범위: 명시적 보류 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 현재 Canvas 렌더러를 유지하며 PixiJS/Phaser/3D 전면 교체는 명시적으로 보류돼 있다. [src/Office.tsx](../src/Office.tsx) · [package.json](../package.json)
+  - 잔여 작업: 동일 fixture에서 필요한 개선과 이전 비용을 입증하기 전에는 엔진을 교체하지 않는다.
+
   - 적용 내용: Canvas로 해결 못한 요구/병목일 때만 scene graph/GPU/게임 기능·Kenney 후보를 별도 시제품 평가
   - 우선 이유: 접점·모바일·자산·회귀 재검증 비용이 큼
   - 선행 조건: [U032](IMPROVEMENT_BACKLOG.md#u032) · [U009](IMPROVEMENT_BACKLOG.md#u009) · [U047](IMPROVEMENT_BACKLOG.md#u047)
@@ -735,6 +1123,10 @@
 
 - [ ] **U087 — 캐릭터·가구·방 시안의 선택적 확장**
   - 현재 범위: 기존 16종/12방 있음 · 상대 규모 L
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: 기존16종/12방·원본/프롬프트·접점 기반은 있다. 추가 시안 확장의 전체 수용은 별개다. [src/office/room-designs.json](../src/office/room-designs.json) · [shared/appearance.ts](../shared/appearance.ts) · [docs/U011_VISUAL_REVIEW_2026-11-01.md](U011_VISUAL_REVIEW_2026-11-01.md)
+  - 잔여 작업: 선택 확장 때 원문/선택본 보존과 종별 접점·애니메이션·모바일 검증을 완료한다. 가상 경력을 실경험으로 기록하지 않는다.
+
   - 적용 내용: 동물 후보·회사 가상 설정·기물/공간 시안은 창작 제안으로 유지하고 필요 항목만 제작
   - 우선 이유: 기존 동작·관측 의미를 깨뜨리지 않는 선택 미술 과제
   - 선행 조건: [U047](IMPROVEMENT_BACKLOG.md#u047) · [U006](IMPROVEMENT_BACKLOG.md#u006) · [U011](IMPROVEMENT_BACKLOG.md#u011)
@@ -743,6 +1135,10 @@
 
 - [ ] **U088 — 필요성 입증 후 LoRA·파인튜닝**
   - 현재 범위: 명시적 조건부 보류 · 상대 규모 XL
+  - 대조 판정 (2026-11-22): **조건부 대기**
+  - 구현 근거: LoRA/파인튜닝은 필요성 입증 뒤의 연구이며 학습 파이프라인 채택 근거는 확인하지 못했다. [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](AI직원_로컬LLM_Codex_분담설계_조사.md) · [package.json](../package.json)
+  - 잔여 작업: 기본 모델·맥락·검색·프롬프트로 해결되지 않는 실패가 남을 때 평가셋·권리·자원·퇴행/원복을 검증한다.
+
   - 적용 내용: 기본 모델·컨텍스트·검색·프롬프트 개선 뒤 남는 실패에 한정해 학습 실험
   - 우선 이유: 현재 자원과 검증되지 않은 품질 가설로 학습부터 시작하지 않음
   - 선행 조건: [U060](IMPROVEMENT_BACKLOG.md#u060) · [U064](IMPROVEMENT_BACKLOG.md#u064) · [U072](IMPROVEMENT_BACKLOG.md#u072)
@@ -750,6 +1146,21 @@
   - 상세·출처: [U088](IMPROVEMENT_BACKLOG.md#u088)
 
 ## 확인 명령
+
+### 이번 대조의 실행 결과 (2026-11-22, #339)
+
+- 기준 tree: `9cf095644fccbd2cf4d67f16b9bb0aeec4e88f46`. 이 변경은 체크리스트·탐색 안내만 수정하며 제품 코드는 바꾸지 않는다.
+- `yarn install --frozen-lockfile`: exit 0. 선택 의존성 cpu-features의 컴파일러 탐지 실패와 emnapi peer 경고는 남았으나 타입/빌드·아래 회귀는 통과했다.
+- `node --import tsx --test --test-concurrency=2 tests/*.test.ts`: 1,527개 통과, 실패/취소/건너뜀0. Hook 이력·권한 알림·관찰/건강도·공간/모바일·History·소유 실행 등의 기존 회귀를 포함한다.
+- `yarn test:remote`: 17개 통과, 실패/건너뜀0. 원격 중계 합성/loopback 회귀이며 실제 ngrok 로그인/휴대폰 검증은 아니다.
+- `node --test tests/doc-dispositions.test.mjs scripts/doc-search.test.mjs scripts/artifact-provenance.test.mjs scripts/capture-staging.test.mjs scripts/icon-export-staging.test.mjs`: 55개 통과, 실패/건너뜀0. 위 TypeScript 테스트 실행과 다른 집합이다.
+- `yarn build`: TypeScript 검사와 Vite production 빌드 통과. 브라우저/실제 기기·운영 서버/DB·장시간 시험은 이번에 실행하지 않았다.
+- `node scripts/improvement-backlog.mjs --check`: 88개 ID/원문/순서/선행·13개 출처 hash·생성 대장 일치. 완료 체크4개.
+- `node scripts/docs-register.mjs --check`: 891개 자료의 목록/역할·로컬 안내 링크 검사 통과. 모든 본문 최신성 검증과 구분한다.
+- `node scripts/check-current-contracts.mjs`: 12방·40작업점·등록3프로젝트·공유 모바일 렌더러/로컬 링크 일치.
+- `node scripts/check-doc-dispositions.mjs`: U006의23개·U007의60개 원래 대상 경로 포괄 일치. 이 기계 검사와 앞서 수행한 도입부/계약/보존 처분 대조는 다른 근거다.
+
+로컬 로그: `output/checklist-audit/unit.log`, `remote.log`, `document-tools.log`, `build.log`. Git 무시 출력이므로 PR에 배포된 근거 파일로 해석하지 않는다. 각 완료 항목에 적은 구현 커밋은 기존 main에 포함된 커밋이며 이 문서 갱신이 새 기능을 만든 것은 아니다.
 
 ```powershell
 node scripts/improvement-backlog.mjs --check
