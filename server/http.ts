@@ -16,7 +16,7 @@ import { BoardError } from './board.ts';
 import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
 import type {TaskEvidenceManager} from './task-evidence.ts';
-export type RequestHandlerOptions={historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+export type RequestHandlerOptions={usageLedger?:(input:unknown)=>unknown;historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 // Each subscription starts with a fresh full baseline, independent of Last-Event-ID.
 const streamBases=new WeakMap<ServerResponse,Publication>();
 const publishers=new WeakMap<Set<ServerResponse>,SnapshotPublisher>();
@@ -97,7 +97,7 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
 const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.woff2':'font/woff2','.map':'application/json; charset=utf-8'};
 const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
 export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,historyWorkbench,taskEvidence}:RequestHandlerOptions){
+export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,historyWorkbench,taskEvidence}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
     const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings',evidenceRequest=req.url?.split('?')[0]==='/api/task-evidence';
@@ -108,6 +108,12 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+    if(url.pathname==='/api/usage-ledger'&&usageLedger){
+      if(req.method!=='POST'){sendJson(res,405,{error:'명시적 로컬 POST 조회만 지원합니다.'},{Allow:'POST'});return;}
+      if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+      const body=await readBody(req,8192);if(!body){rejectTooLarge(req,res);return;}
+      try{sendJson(res,200,usageLedger(parseManualJson(body)));}catch(e){sendJson(res,400,{error:e instanceof BoardError?e.message:'기간·요율·프로젝트 범위를 확인해 주세요.'});}return;
+    }
     if(["/api/source-search","/api/history/replay","/api/history/retention"].includes(url.pathname)){
       if(!historyWorkbench){sendJson(res,404,{error:"이 연결에서는 로컬 이력 작업대를 사용할 수 없습니다."});return;}
       if(req.method!=="POST"){sendJson(res,405,{error:"로컬 화면의 명시적 POST만 지원합니다."},{Allow:"POST"});return;}
