@@ -5,6 +5,7 @@ import {memoryFixture} from './memory-fixture.ts';
 import {manageHooks,inspectOfficeInputs} from './manage-office-hooks.mjs';
 import {normalizeClaude} from '../server/claude.ts';
 import {emptyHookAdapterState,hookAdapterReceipt} from '../shared/input-adapters.mjs';
+import {declaredSurfaceFromMetadata} from '../shared/declared-surface.mjs';
 
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {MeetingManager} from '../server/meetings.ts';
@@ -111,6 +112,15 @@ const server=http.createServer(async(req,res)=>{
   else if(action==='support-health-no-data'){
    state.sessions=[];state.events=[];state.observer.status='watching';state.observer.files=0;state.observer.health=observerHealth(state,{assessedAt:stamp(),staleAfterMs:60000});state.observer.support=observationSupport();
   }
+  else if(action==='declared-surface-seed'){
+   const metaById:Record<string,unknown>={[ids.cat]:{source:'vscode',originator:'Codex Desktop'},[ids.rabbit]:{source:'cli',originator:'codex_cli_rs'},[ids.dog]:{},[ids.bear]:{source:'cli',originator:'Codex Desktop'},'mobile-processing':{source:{subagent:{thread_spawn:{parent_thread_id:'SYNTHETIC_DECLARATION_PRIVATE'}}},originator:'Codex Desktop'}};
+   state.sessions=state.sessions.map(s=>Object.hasOwn(metaById,s.id)?{...s,provider:'codex',declaredExecutionSurface:declaredSurfaceFromMetadata(metaById[s.id],'codex')}:s);
+   state.events=state.events.map((e,i)=>({...e,evidence:{...e.evidence,source:'rollout',historical:i===0}}));
+   state.sessions=state.sessions.map(s=>({...s,observation:sessionObservation(s,state.events)}));state.observer.support=observationSupport(state.sessions);
+  }
+  else if(action==='declared-surface-change'){state.sessions=state.sessions.map(s=>s.id===ids.cat?{...s,declaredExecutionSurface:declaredSurfaceFromMetadata({source:'cli',originator:'codex_cli_rs'},'codex')}:s);}
+  else if(action==='declared-surface-invalid'){state.sessions=state.sessions.map(s=>s.id===ids.cat?{...s,declaredExecutionSurface:{kind:'app',basis:'recorded-declaration',reason:'explicit-pair',coverage:'partial',runtimeBinding:'verified',rawOriginator:'SYNTHETIC_DECLARATION_PRIVATE'} as never}:s);}
+  else if(action==='declared-surface-legacy'){state.sessions=state.sessions.map(({declaredExecutionSurface:_,...s})=>s);}
   else if(action==='workbench-seed'){
    const stages=['review','testing','integration','production','reporting'] as const;
    state.sessions=Array.from({length:65},(_,i)=>session('wb-'+i,'같은 검증 이름','editing',{provider:'codex',parentSessionId:i===0?undefined:i===64?'outside-parent':'wb-'+(i-1),stage:{stage:stages[i%5],source:i%2?'manual':'command',occurredAt:stamp()},historyLimited:i===0,lastOutcome:i===3?'failed':undefined}));
