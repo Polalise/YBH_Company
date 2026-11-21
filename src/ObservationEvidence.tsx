@@ -1,5 +1,6 @@
 import type {Session} from '../shared/contracts.ts';
 import type {ObservationSupport,SessionObservation} from '../shared/observation-support.ts';
+import {publicDeclaredSurface} from '../shared/declared-surface.mjs';
 
 const surfaces={'local-log':'로컬 기록','local-hook':'선택 Hooks','desktop-catalog':'대화 목록'};
 const signals={'session-list':'세션 목록','turn':'턴','tool':'도구','permission-request':'권한 요청','session-end':'세션 종료'};
@@ -19,8 +20,13 @@ function receiptKind(row:SessionObservation):keyof typeof receiptLabels {
 }
 export function ObservationEvidence({session,support}:{session:Session;support?:ObservationSupport[]}){
   const rows=support?.filter(row=>row.provider===session.provider);
+  const declaration=publicDeclaredSurface(session.declaredExecutionSurface,session.provider);
+  const declarationReason=declaration?.reason==='contradictory-declaration'?'허용한 선언 값이 서로 모순됩니다.':declaration?.reason==='multiple-sources'?'같은 세션의 원본 후보가 여러 개여서 한 선언으로 정하지 않았습니다.':declaration?.reason==='non-root-source'?'하위·구조화 원본 선언을 앱이나 CLI 실행으로 바꾸지 않습니다.':declaration?.reason==='unsupported-declaration'?'허용한 명시 선언 조합을 확인하지 못했습니다.':'명시 선언이 없거나 구형 자료에서 제공하지 않았습니다.';
   return <details className="observation-evidence"><summary>입력 경로별 지원과 실제 관측</summary>
     <p>어댑터 구현 기준입니다. 지원은 활성화·연결 성공이나 현재 실행을 뜻하지 않습니다.</p><p>다른 턴으로 확인된 사건은 현재 세션 요약에서 제외하고 활동 근거·과거 조회에 보존합니다.</p>
+    <p>실행 표면의 기록상 선언: {declaration?.kind==='app'?'앱':declaration?.kind==='cli'?'CLI':'미확인'} · 부분 메타데이터</p>
+    {declaration?.kind!=='app'&&declaration?.kind!=='cli'&&<p>{declarationReason}</p>}
+    <p>기록에 저장된 선언이며 과거 복원에도 그대로 남습니다. 실제 앱/CLI 실행·현재 연결·설치본 귀속을 인증하지 않습니다.</p>
     {rows?.length?<ul>{rows.map(row=><li key={row.surface+':'+row.signal}>
       {surfaces[row.surface]} · {signals[row.signal]}: {statuses[row.status]}
       {row.verifiedAt?<> · 계약 확인 {time(row.verifiedAt)}</>:<> · 버전별 검증 시각 미제공</>}

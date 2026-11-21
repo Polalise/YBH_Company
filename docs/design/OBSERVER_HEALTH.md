@@ -150,3 +150,9 @@ doctor --file은 작업자가 신뢰하는 snapshot을 명시하는 기존 진�
 같은 날 기존 doctor의 운영4310 명시 GET은 한 번 실패했고, 별도 TCP 표 조회에서 수신 listener0을 확인했다. 서버 시작·운영 재시도·설정/등록·모델 호출·외부 프로세스 제어는 하지 않았다. 실제 Hook inbox/Work 접속/운영 observer DB도 열지 않았다. 새 reasonCode는 소유한 합성 loopback 응답/연결 실패·지연 fixture에서 검증하며, 새 코드로 운영4310을 다시 확인한 결과처럼 표현하지 않는다. 실제 런타임 연결/Hook 등록/Work 실행 신호·신뢰 가능한 사건 시계/지연·물리 기기/장시간은 계속 미확인이다.
 
 검증 경로: tests/local-observation-diagnostics.test.ts와 기존 observer-health/observer-diagnostic-policy/observation-support·공개 경계 회귀. 값 없는 설치/원본 메타데이터·기존 doctor 실패·TCP 확인과 새 검사기의 실제 선택 원본 보고서는 worktree output/playwright/local-observation-acceptance에 보존한다. 실제 source IDs/paths/body를 근거 첨부를 위해 새로 복제하지 않는다. 격리 브라우저의 값/시각/버전은 명시 합성 fixture이며 실제 제공자 수용과 구분한다. U001/U004의 실환경 잔여는 위 미확인/차단 범위를 원래 완료 기준과 함께 판단한다.
+
+### 2026-11-22 설치본 구분의 추가 대조 (#387)
+
+npm Codex0.159.0과 별도로, 등록 Appx OpenAI.Codex26.1117.4957.0의 명시 app/resources/codex.exe를 읽기 전용으로 확인했다. FileVersion은 미제공이며 Authenticode Valid, SHA256 4069ACDD8D101830F63EA5E2775883BFECF8A152AE87EE1B0EF9F14204F850F9다. 해당 CLI에 --version만 소유 hidden child·임시 cwd·5초 상한으로 한 번 실행하여 exit0/stderr없음/0.171.0-alpha.13을 확인했다. 앱 GUI·sandbox 설치/서비스·모델 호출·운영 서버/DB·사용자 설정은 실행/변경하지 않았다. 설치 패키지의 다른 실행 파일에는 버전 명령을 실행하지 않았다.
+
+이 번들 CLI 버전 문자열은 앞서 선택한 기록의 생성기 선언 중 하나와 일치한다. npm 설치와 앱 번들을 구분하는 근거이며, 그 기록이 이 파일에서 생성됐다는 귀속·현재 실행 중인 바이너리·전체 형식 호환의 인증은 아니다. runtimeVersion/verifiedAt은 계속 채우지 않는다. 설치 비교는 로컬 근거로만 보존하며 snapshot에 자동 합치지 않는다. 실제 source 선언의 허용 쌍과 unknown/과거 기록 구분은 [관찰 데이터 경계의 #387 절](OBSERVATION_DATA_BOUNDARY.md)을 따른다.
