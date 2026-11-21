@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {OfficeTask} from '../shared/contracts.ts';
 import {activeRunStates,runLabels,type ExecutionView,type OwnedRun} from '../shared/execution.ts';
 import './execution.css';
+import {OwnedBudgetSummary} from './OwnedBudgetSummary.tsx';
 export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[];projectId:string;idPrefix?:string}){
  const [open,setOpen]=useState(false),[view,setView]=useState<ExecutionView|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[taskId,setTaskId]=useState(''),[rootId,setRootId]=useState(''),[review,setReview]=useState<OwnedRun|null>(null),[answers,setAnswers]=useState<Record<string,string>>({});
  const requestKey=useRef<string|null>(null),inFlight=useRef(false),generation=useRef(0);
@@ -25,6 +26,7 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
   {error&&<p className="execution-error" role="alert">{error}</p>}
   {!view?<p>열면 로컬 실행 설정과 기록을 확인합니다.</p>:<>
    <p>{view.reason}</p>
+   <OwnedBudgetSummary report={view.budget}/>
    {active&&<p role="status">실행 중이거나 종료 확인이 필요한 실행이 있어 새 시작을 막고 있습니다.</p>}
    {view.enabled&&<fieldset disabled={busy}><legend>실행할 작업과 위치</legend><label>작업 카드<select aria-label="작업 카드" value={taskId} onChange={e=>{setTaskId(e.target.value);setRootId('');}}><option value="">작업 선택</option>{choices.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label><label>허용된 별도 worktree<select aria-label="허용된 별도 worktree" value={rootId} onChange={e=>setRootId(e.target.value)}><option value="">위치 선택</option>{roots.map(r=><option key={r.id} value={r.id}>{r.path}</option>)}</select></label>
     <button type="button" className="board-button" disabled={!task||!rootId} onClick={()=>{requestKey.current??=crypto.randomUUID();void mutate({type:'prepare',requestKey:requestKey.current,taskId,taskRevision:task?.revision,rootId});}}>실행 내용 확인</button></fieldset>}

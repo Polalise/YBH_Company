@@ -15,4 +15,4 @@ export interface ReviewMeeting {
  conclusion?:{source:'manual';decision:'accept'|'changes'|'hold';note:string;at:string};
  controllable?:boolean;responsesAvailable?:boolean;
 }
-export interface MeetingView {enabled:boolean;reason:string;model:string;roots:RunRoot[];meetings:ReviewMeeting[];busy:boolean}
+export interface MeetingView {enabled:boolean;reason:string;model:string;roots:RunRoot[];meetings:ReviewMeeting[];busy:boolean;budget?:import('./owned-budget.ts').OwnedBudgetReport}

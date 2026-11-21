@@ -32,7 +32,7 @@ async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;c
   if(method==='turn/start'){queueMicrotask(()=>{emit({method:'turn/started',params:{threadId:'thread-owned',turn:{id:'turn-owned'}}});if(options.auto){emit({method:'item/completed',params:{threadId:'thread-owned',turnId:'turn-owned',item:{id:'answer',type:'agentMessage',text:'확인한 사실: README가 있습니다.'}}});emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status:'completed'}}});}});return {turn:{id:'turn-owned'}};}
   return {};
  },async close(){closes++;return options.close!==false;}};};
- const settings={enabled:true,reason:'fixture',bin:'fixture.exe',roots:[allowed]};const manager=new ExecutionManager(store,config,settings,()=>{},factory);
+ const settings:import('../server/execution-config.ts').ExecutionSettings={enabled:true,reason:'fixture',bin:'fixture.exe',roots:[allowed]};const manager=new ExecutionManager(store,config,settings,()=>{},factory);
  t.after(async()=>{await manager.stop();store.close();await rm(root,{recursive:true,force:true});});
  const prepare=(key='request')=>manager.mutate({type:'prepare',taskId:'task',taskRevision:1,rootId:'root',requestKey:key});
  return {root,repo,work,config,store,task,allowed,calls,manager,prepare,emit:(v:any)=>emit(v),gone:()=>gone(),closes:()=>closes,settings,factory};
@@ -104,4 +104,19 @@ test('ownership persistence failure closes its worker before any model dispatch'
  const f=await fixture(t),run=await f.prepare(),prepare=f.store.db.prepare.bind(f.store.db);let rejected=false;
  t.mock.method(f.store.db,'prepare',(sql:string)=>{const statement=prepare(sql);if(!sql.startsWith('UPDATE office_runs SET state'))return statement;return new Proxy(statement,{get(target,key){if(key==='run')return (...args:any[])=>{if(!rejected&&JSON.parse(args[1]).workerPid){rejected=true;throw Error('synthetic write failure');}return target.run(...args);};const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;}});});
  await f.manager.mutate({type:'start',runId:run.id});await waitFor(()=>f.manager.view().runs[0].state==='failed');assert.equal(f.closes(),1);assert.equal(f.calls.some(v=>v.method==='turn/start'),false);
+});
+
+test('daily budget is free at prepare, rechecked after evidence awaits and duplicate starts consume once',async t=>{
+ const f=await fixture(t,{auto:true});f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:120,runSeconds:120};const a=await f.prepare(),b=await f.prepare('next');assert.equal(f.manager.view().budget!.reserved.runs,0);
+ let awaiting=0,release!:()=>void;const barrier=new Promise<void>(r=>{release=r;});f.manager.setReadinessGuard(async()=>{awaiting++;if(awaiting===2)release();await barrier;});
+ const results=await Promise.allSettled([f.manager.mutate({type:'start',runId:a.id}),f.manager.mutate({type:'start',runId:b.id})]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);await waitFor(()=>f.manager.view().runs.some(r=>r.state==='completed'));assert.equal(f.calls.filter(r=>r.method==='turn/start').length,1);assert.equal(f.manager.view().budget!.reserved.runs,1);assert.equal(f.manager.view().budget!.reserved.seconds,120);
+ const winner=results.find(r=>r.status==='fulfilled')!;await f.manager.mutate({type:'start',runId:winner.status==='fulfilled'?winner.value.id:a.id});assert.equal(f.manager.view().budget!.reserved.runs,1);assert.equal(f.manager.view().budget!.runConfirmations.closed,1);
+});
+
+test('policy changes during the async start guard cannot dispatch or charge an unavailable budget',async t=>{
+ const f=await fixture(t);f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:120,runSeconds:120};const run=await f.prepare();f.manager.setReadinessGuard(async()=>{f.settings.budget={...f.settings.budget!,dailyRuns:0};});await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/예산/);assert.equal(f.calls.length,0);assert.equal(f.manager.view().budget!.reserved.runs,0);assert.equal(f.manager.view().runs[0].state,'prepared');
+});
+
+test('configured per-run time requests cancellation at its own deadline without claiming provider cost enforcement',async t=>{
+ const f=await fixture(t);f.settings.budget={dailyRuns:1,dailyMeetings:0,dailySeconds:1,runSeconds:1};const run=await f.prepare();t.mock.timers.enable({apis:['setTimeout']});await f.manager.mutate({type:'start',runId:run.id});for(let i=0;i<20&&f.manager.view().runs[0].state!=='running';i++)await tick();assert.equal(f.manager.view().runs[0].state,'running');assert.equal(f.manager.view().runs[0].budget!.maxRuntimeSeconds,1);t.mock.timers.tick(1000);await tick();assert.equal(f.manager.view().runs[0].state,'cancelling');assert.equal(f.manager.view().budget!.reserved.seconds,1);assert.equal(f.manager.view().budget!.money,'not-enforced');assert.equal(f.manager.view().budget!.runConfirmations.closed,0);t.mock.timers.tick(1000);await tick();assert.equal(f.manager.view().runs[0].state,'stopped');assert.equal(f.manager.view().budget!.runConfirmations.closed,1);t.mock.timers.reset();
 });
