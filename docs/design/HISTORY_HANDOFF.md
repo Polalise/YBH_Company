@@ -172,3 +172,6 @@ App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전�
 자동 만료 없이 기본 보존한다. 로컬 POST `/api/history/retention`의 preview/apply는 선택 프로젝트의 30일보다 오래된 관측 사건 최대10,000건만 대상으로 한다. 60초 서명 preview의 버전·anchor·대상 seq를 쓰기 transaction에서 재확인하고 manual intent·명시 확인 없이는 삭제하지 않는다. 세션·보드·직원/노트·소유 실행과 연결 thread 근거·백업은 연쇄 삭제하지 않는다. WAL/빈 페이지/백업의 물리 소거는 보장하지 않는다. 실제 운영 DB에서는 검증 삭제를 수행하지 않는다.
 
 버전 trigger 구현/설치·재개방·동시 읽기 회귀는 미병합 후보 PR335의 a65dbc051911e01cc956c01133ad56dd1787d3b9에서 history-revision.ts와 전용 테스트만 재사용했다. 후보 전체 기능을 병합하거나 검증 완료로 간주하지 않는다. IndexedDB 캐시·대량 import·일별 집계·물리 소거는 이 단위에 포함되지 않는다.
+## 구형 DB의 자료 버전 초기화 잠금 경계 (#359)
+
+이력 revision 표식/trigger가 없는 구형 DB에 다른 쓰기 연결이 잠금을 가진 경우 관찰 서버 시작 자체는 허용한다. 그동안 snapshot의 `historyVersion`은 미확인이며 유효한 버전을 만들거나 0으로 채우지 않는다. 명시 History 작업대 API는 `historyVersion()` 확보 전 실패하고, activity append도 trigger 설치 전 사건을 변경하지 않아 기존 tailer 재시도에 맡긴다. 잠금이 풀리면 표식을 설치하고 수정/삭제 무효화를 다시 확인한다. 기존 표식이 있는 DB 재시작은 설치 쓰기 없이 읽는다. 이는 관찰 가용성과 버전 없는 조회/삭제 거부를 분리한 경계이며 물리 DB 복구 성공·완전한 외부 쓰기 격리는 아니다. 회귀는 `tests/history-legacy-lock.test.ts`다.
