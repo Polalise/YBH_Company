@@ -19,7 +19,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
-개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351 완료 반영: 완료8개(U002/U003/U005/U006/U007/U029/U030/U042)·부분29개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다.
+개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360 완료 반영: 완료13개(U002/U003/U005/U006/U007/U013/U014/U016/U018/U026/U029/U030/U042)·부분24개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다.
 
 지금까지의 개선 제안과 적용 순서는 [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)을 우선한다. 감사·18개 후보·73개 참고자료·통합 연구·기존 로드맵을 88개 적용 항목으로 중복 통합했으며, [JSON](docs/IMPROVEMENT_BACKLOG.json)에 원본 항목 대응·선행 조건·완료 기준을 보존한다. `node scripts/improvement-backlog.mjs --check`로 대응 누락·의존성·출처 변경·생성 문서를 검사한다. 과거 조사와 제한된 첫 구현을 보존하며 우선순위는 구현 승인과 구분한다.
 
@@ -262,7 +262,7 @@ U014의 파일 대상 표시/사건 checkout/구간 미확인과 겹침 미평�
 
 U015 선택 세션→명시적 수동 카드 연결과 한계는 [수동 카드 연결](docs/design/SESSION_TASK_LINKS.md)을 따른다.
 
-U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](docs/design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다. 현재 표시 패널의 핀 후보 이름·ID 검색도 이 계약을 따르며 현재 프로젝트 필터나 핀을 자동 변경하지 않는다.
+U018 origin/workspace/자료세대별 지속 핀·세션 북마크·개인 이름/색과 연결/범위 무효화는 [프로젝트 핀](docs/design/PROJECT_PINS.md)을 따른다. 검증된 머신 식별·서버/장치 동기화는 포함하지 않는다. 현재 표시 패널의 핀 후보 이름·ID 검색도 이 계약을 따르며 현재 프로젝트 필터나 핀을 자동 변경하지 않는다.
 
 U017 기존 프로젝트/세션 검색 제어·표시된 작업 보드/보관 주의 사건 영역의 비모달 초점 진입점은 [탐색·키보드 도움](docs/design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
 
@@ -488,3 +488,5 @@ U006/U007 원래23/60개 파일의 외부 읽기·보존 대응표는 [읽기 �
 U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
 
 - 수동 완료 기록 카드 연결: [공통 상세 판정](src/session-result-links.ts)과 [상세 UI](src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
+
+U013/U014/U026 선택 파일의 물리 ID/해시·HEAD blob·검사/수동 검토·실행 dry-run/선택 게이트는 [파일 근거 계약](docs/design/GITHUB_STATUS.md)과 TASK_DEPENDENCIES.md·FILE_IDENTITY_LIMITS.md를 따른다. 실제 편집 구간/충돌·필수 검사 전체 인증과 기록상 advisory를 구분한다. U024 기간별 별도 원장과 사용자 요율 시나리오는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 #359 절 → shared/usage-ledger.ts·server/usage-ledger.ts·src/UsageLedgerPanel.tsx를 따른다. 실제 청구/실한도/금액 강제상한이 아니다.

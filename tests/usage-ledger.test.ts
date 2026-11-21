@@ -29,6 +29,10 @@ test('zero remains reported, first baseline unallocated, input/cache and output/
  const unpriced=summarizeUsageLedger([{row:row(2,{contextModel:undefined}),previous:row(1)}],{...query,rate});assert.equal(unpriced.estimate,undefined);assert.equal(unpriced.groups[0].unpriced,1);
  const multiple=summarizeUsageLedger([{row:row(2),previous:row(1)},{row:row(2,{sessionId:'child',parentSessionId:'s'}),previous:row(1,{sessionId:'child'})}],{...query,rate});assert.equal(multiple.estimate,undefined,'unknown parent-inclusive counters cannot create whole-session sum');
 });
+test('partially missing token fields retain independent coverage instead of silently reporting whole-period totals',()=>{
+ const report=summarizeUsageLedger([{row:row(2),previous:row(1)},{row:row(3,{tokens:{output:60}}),previous:row(2)}],query),group=report.groups[0];
+ assert.equal(group.intervals,2);assert.equal(group.tokens.input,100);assert.equal(group.tokens.output,40);assert.equal(group.covered.input,1);assert.equal(group.covered.output,2);
+});
 test('durable store atomically preserves metadata, deduplicates/reorders and never changes activity seq',t=>{
  const store=new Store(':memory:');t.after(()=>store.close());store.append(event(2),session,false,source);store.append(event(1),session,false,source);store.append(event(2),session,false,source);
  assert.equal(store.seq,0);assert.equal(store.recent().length,0);assert.equal(store.sessions()[0].phase,'unknown');
@@ -52,6 +56,11 @@ test('storage failure rolls both ledger insertion and latest projection back for
  const store=new Store(':memory:');t.after(()=>store.close());store.db.exec("CREATE TRIGGER fail_session BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT,'fixture-failure');END");
  assert.throws(()=>store.append(event(1),session,false,source),/fixture-failure/);assert.equal(store.usageLedger.read(query,['p']).rows,0);assert.equal(store.seq,0);
  store.db.exec('DROP TRIGGER fail_session');store.append(event(1),session,false,source);assert.equal(store.usageLedger.read(query,['p']).rows,1);
+});
+test('optional schema installation rolled back with a record is retried instead of caching readiness',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());const ledger=new UsageLedger(db);
+ db.exec('DROP TABLE usage_samples;BEGIN');ledger.record(event(1),session,source);db.exec('ROLLBACK');
+ ledger.record(event(1),session,source);assert.equal(ledger.read(query,['p']).rows,1);
 });
 test('query and retention caps stop allocation and expose uncollected ranges',t=>{
  const db=new DatabaseSync(':memory:');t.after(()=>db.close());const ledger=new UsageLedger(db),data=JSON.stringify(row(1));

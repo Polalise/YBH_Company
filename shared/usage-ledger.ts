@@ -14,7 +14,7 @@ export interface UsageRate {
 export interface UsageLedgerQuery {from:string;until:string;projectId?:string;sessionId?:string;rate?:UsageRate;budget?:number}
 export interface UsageLedgerGroup {
   projectId:string;sessionId:string;provider:'codex';parentSessionId?:string;turnId?:string;contextModel?:string;
-  intervals:number;unallocated:number;tokens:TokenUsage;estimate?:number;unpriced:number;
+  intervals:number;unallocated:number;tokens:TokenUsage;covered:Record<keyof TokenUsage,number>;estimate?:number;unpriced:number;
 }
 export interface UsageLedgerReport {
   schema:'ybh-usage-ledger/v1';query:UsageLedgerQuery;rows:number;limited:boolean;storageLimited:boolean;
@@ -51,9 +51,9 @@ export function summarizeUsageLedger(intervals:readonly UsageInterval[],query:Us
   const groups=new Map<string,UsageLedgerGroup>(),overflow=new Set<string>();let estimate=0,priced=0;
   for(const interval of intervals){const row=interval.row;if(row.occurredAt<query.from||row.occurredAt>=query.until||query.projectId&&row.projectId!==query.projectId||query.sessionId&&row.sessionId!==query.sessionId)continue;
     const key=JSON.stringify([row.projectId,row.sessionId,row.provider,row.parentSessionId,row.turnId,row.contextModel]);
-    let group=groups.get(key);if(!group){group={projectId:row.projectId,sessionId:row.sessionId,provider:row.provider,parentSessionId:row.parentSessionId,turnId:row.turnId,contextModel:row.contextModel,intervals:0,unallocated:0,tokens:{},unpriced:0};groups.set(key,group);}
+    let group=groups.get(key);if(!group){group={projectId:row.projectId,sessionId:row.sessionId,provider:row.provider,parentSessionId:row.parentSessionId,turnId:row.turnId,contextModel:row.contextModel,intervals:0,unallocated:0,tokens:{},covered:{input:0,cachedInput:0,output:0,reasoningOutput:0,total:0},unpriced:0};groups.set(key,group);}
     const delta=usageCounterDelta(interval,query);if(!delta){group.unallocated++;group.unpriced++;continue;}
-    group.intervals++;for(const k of keys){const field=key+'\0'+k;if(delta[k]!==undefined&&!overflow.has(field)){const sum=(group.tokens[k]||0)+delta[k]!;if(Number.isSafeInteger(sum))group.tokens[k]=sum;else {delete group.tokens[k];overflow.add(field);limited=true;}}}
+    group.intervals++;for(const k of keys){const field=key+'\0'+k;if(delta[k]!==undefined){group.covered[k]++;if(!overflow.has(field)){const sum=(group.tokens[k]||0)+delta[k]!;if(Number.isSafeInteger(sum))group.tokens[k]=sum;else {delete group.tokens[k];overflow.add(field);limited=true;}}}}
     const rate=query.rate,previous=interval.previous;
     // A context label is an unverified grouping label; pricing is explicitly the user's scenario.
     if(!rate||row.contextModel!==rate.model||previous?.contextModel!==rate.model||previous.occurredAt<rate.from||row.occurredAt>=rate.until||delta.input===undefined||delta.cachedInput===undefined||delta.output===undefined){group.unpriced++;continue;}
@@ -66,6 +66,7 @@ export function summarizeUsageLedger(intervals:readonly UsageInterval[],query:Us
     '보관 시작 이후 받은 Codex 누계의 인접 표본 차이만 표시합니다. 첫 표본·누계 감소·원본 교체·기간 경계의 미배분 사용량은 0이 아닙니다.',
     '턴/자식/모델은 끝 표본의 기록상 문맥입니다. 구간 전체의 실제 실행·과금 귀속과 계정/모델 적용 범위를 인증하지 않습니다.',
     '캐시 입력은 입력에, 추론 출력은 출력에 포함합니다. 마지막 요청 표본과 누계·부모/자식 합계를 다시 더하지 않습니다.',
+    '필드마다 확인 가능한 구간 수가 다릅니다. 제공되지 않은 필드는 0으로 채우지 않으며 표시 합계는 해당 필드를 확인한 구간에 한정합니다.',
     '부모/자식 누계의 포함 관계가 미확인이므로 다른 세션의 비용을 전체 금액으로 합산하지 않습니다. 예산 비교도 단일 세션의 계산된 일부 구간에 한정합니다.',
     '비용은 사용자가 입력한 버전 요율의 API 환산 시나리오입니다. 실제 청구·구독 잔여량·실한도·제공자 금액 enforcement가 아닙니다.',
     ...(limited||storageLimited?['조회/저장 상한에 도달했습니다. 미표시·미수집 범위는 미확인이며 전체 사용량/예산 안전을 뜻하지 않습니다.']:[]),
