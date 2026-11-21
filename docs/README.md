@@ -21,7 +21,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
-[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 관리한다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366 완료를 반영해 완료18개(U002/U003/U005/U006/U007/U012/U013/U014/U015/U016/U018/U019/U021/U026/U029/U030/U042/U048)·부분19개·미착수4개·조건부47개로 구분했다. 최초 부분33개 완료 관제는 #344에서 진행한다. 각 항목의 날짜별 판정·구현 근거·잔여 작업을 최신 상태로 읽으며, 통합 대장의 작성 당시 범위·이유·선행·완료 기준·원문 출처는 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다.
+[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 관리한다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366/#370/#372/#373/#367 완료를 반영해 완료23개(U002/U003/U005/U006/U007/U012/U013/U014/U015/U016/U018/U019/U021/U022/U024/U025/U026/U029/U030/U033/U041/U042/U048)·부분14개·미착수4개·조건부47개로 구분했다. 최초 부분33개 완료 관제는 #344에서 진행한다. 각 항목의 날짜별 판정·구현 근거·잔여 작업을 최신 상태로 읽으며, 통합 대장의 작성 당시 범위·이유·선행·완료 기준·원문 출처는 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다.
 
 **개선 적용 순서의 현재 진입점:** [통합 개선 대장](IMPROVEMENT_BACKLOG.md). 문서 감사·18개 기능 후보·73개 URL의 활용점·통합 연구·기존 로드맵을 88개 적용 항목으로 통합하고 P0~P4·현행 범위·선행 조건·완료 기준을 정리했다. [JSON](IMPROVEMENT_BACKLOG.json)이 기준 데이터이며 `node scripts/improvement-backlog.mjs --check`로 출처/대응/생성 문서를 검사한다. 신규 기능 수나 구현 승인으로 사용하지 않는다.
 
@@ -243,3 +243,5 @@ U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절
 U013/U014/U026 선택 파일의 물리 ID/해시·HEAD blob·검사/수동 검토·실행 dry-run/선택 게이트는 [파일 근거 계약](design/GITHUB_STATUS.md)과 TASK_DEPENDENCIES.md·FILE_IDENTITY_LIMITS.md를 따른다. 실제 편집 구간/충돌·필수 검사 전체 인증과 기록상 advisory를 구분한다. U024 기간별 별도 원장과 사용자 요율 시나리오는 [사용량 계약](design/USAGE_EVIDENCE.md)의 #359 절 → shared/usage-ledger.ts·server/usage-ledger.ts·src/UsageLedgerPanel.tsx를 따른다. 실제 청구/실한도/금액 강제상한이 아니다.
 
 U012/U015/U048 받은 관계 최대5000개 전체 탐색·동일 부모 cluster·공통5영역 작업대·업무/수동 협업/가용성 경계는 [관계 계약](design/SESSION_RELATIONS.md)과 SESSION_TASK_LINKS.md → src/SessionWorkbench.tsx·relation-explorer.ts·session-spatial-evidence.ts를 따른다. U019 별도 본문 허용 검색·명시 원문, U021 논리 타임라인/PNG·GIF·JSON·TXT·MD·CSV·HTML과 삭제 후 버전 무효화는 LOCAL_DOC_SEARCH.md·HISTORY_REVIEW.md·HISTORY_HANDOFF.md의 후속 절을 따른다.
+
+U011 고정 환경 캡처·직접 검토/배타 baseline 승인·차이 판정과 U050 민감 로그 없는12방 시연은 [시각 회귀·합성 시연 계약](design/VISUAL_REGRESSION.md)을 따른다. 시연은 실제 관측/권리/실기기 증거가 아니다.

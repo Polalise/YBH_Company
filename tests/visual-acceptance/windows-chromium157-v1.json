@@ -1,0 +1,1080 @@
+{
+  "schema": "ybh-visual-acceptance/v1",
+  "reportedBy": "agent-direct-image-review",
+  "capturedAt": {
+    "startedAt": "2026-11-21T19:58:14.243Z",
+    "finishedAt": "2026-11-21T19:58:46.239Z"
+  },
+  "sourceRunId": "855d91d5-d6bb-4ebd-a7c4-4aa86f8cb0d9",
+  "sourceCommit": "898e4a0630bc4e6af56a5c59e954880f595ba748",
+  "sourceBuild": {
+    "schema": "ybh-visual-build/v1",
+    "sourceCommit": "898e4a0630bc4e6af56a5c59e954880f595ba748",
+    "sourceClean": true,
+    "inputDigest": "80224dc64292a0ba8ca27f2172bfd3ccc21403d491d1804e34ad57bb5db932e5",
+    "fixtureDigest": "96d5c130755a44567e20105a25dd3f71125fbb5fd56d50c6d83c4a884728cc69",
+    "inputCount": 1853,
+    "inputBytes": 45416473,
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "bundleVerification": "final-files",
+    "files": [
+      {
+        "path": "assets/architecture-GQRx-tmG.js",
+        "sha256": "b3934843f7e2ac2ad5c79d854323087e7241edefcca1bf6461e8880c6c1f9136",
+        "bytes": 42972
+      },
+      {
+        "path": "assets/assetLab-BXvfy8jx.js",
+        "sha256": "432d161690c39de3929dd46aecd5b8c30e7750aa90b0528daac5d65990f7316d",
+        "bytes": 15050
+      },
+      {
+        "path": "assets/assetLab-DaAuoBOW.css",
+        "sha256": "ab0af9b91d680e0a77b387553c29527ac53b28de04f9d673e36112335dc963a7",
+        "bytes": 4484
+      },
+      {
+        "path": "assets/createLucideIcon-FAvmz0pp.js",
+        "sha256": "11be00afd259ff0d623f67126c4ababfff72231677b4b33b8070782e7ab0101f",
+        "bytes": 890
+      },
+      {
+        "path": "assets/designProof-CgieAFD1.css",
+        "sha256": "fb664c2020167e66093ad2cd39e04784453d8399e7baf60b74eebd959dfcbfad",
+        "bytes": 1335
+      },
+      {
+        "path": "assets/designProof-Ct7jyTrT.js",
+        "sha256": "9878274ecee783c46fe9fc26b95da8a15c3a7c465465edfe2b99c0409bafa9c8",
+        "bytes": 4365
+      },
+      {
+        "path": "assets/full-assets-CfFcRtCO.js",
+        "sha256": "6863461dda6c9b4c71efafe5d804696bb991403ba7475598ad6b257cef63bba5",
+        "bytes": 14032
+      },
+      {
+        "path": "assets/geometry-BTOXbRzl.js",
+        "sha256": "57805a42fa6bd74ea9ba555fb40ff2ad71443d6e3f94bf2ddb8fe83ced643f68",
+        "bytes": 226825
+      },
+      {
+        "path": "assets/layoutEditor-DE1y2E2a.js",
+        "sha256": "f0a6c248a1983f113e2d6cfbfaecea0726854346d44e6571cd23b856c4cd72a8",
+        "bytes": 40490
+      },
+      {
+        "path": "assets/layoutEditor-DZS81QO9.css",
+        "sha256": "a0be0d0a70d170919294de1a937fd7c79403a57c915f3c936fec59e16f0609ba",
+        "bytes": 3871
+      },
+      {
+        "path": "assets/main-DEG7_ANz.css",
+        "sha256": "36dba1868f4f80712adb2c6f8ad1d02f39aaf50fb92931fb9185592bd955420e",
+        "bytes": 33397
+      },
+      {
+        "path": "assets/main-DuehqDfa.js",
+        "sha256": "1a2289fb54b05b4434173e3c94ceaa911fc9c893a52fd06c0669de5ed1854290",
+        "bytes": 421600
+      },
+      {
+        "path": "assets/MobileOffice-DHi6bRdG.js",
+        "sha256": "ad6f65caa7de6e4b5e9f05645a452019f2281499974f060ad857dad4f681ccd8",
+        "bytes": 21443
+      },
+      {
+        "path": "assets/mobileProof-BBUUSskW.js",
+        "sha256": "771bba6d49753448e5e9721b4898d18fcd1863e9eac8d654bc84a0b14503d3b2",
+        "bytes": 8589
+      },
+      {
+        "path": "assets/mobileProof-eAlG8jyw.css",
+        "sha256": "6820166360e44db77f2fb880e75899dc7af64b9242d1e770b24c8f9a1a10ff93",
+        "bytes": 7851
+      },
+      {
+        "path": "assets/Office-BhaHIoOd.js",
+        "sha256": "eaeb1521bd67d530b32d062cb5d7857cbb16e5c93e2291bb129659ad0096bb1f",
+        "bytes": 36896
+      },
+      {
+        "path": "assets/officeProposal-bfCEJWeS.css",
+        "sha256": "fae23fcaa5908e2c1bc3c95a811e75645f6553bc29ab82b71295d369fc90f343",
+        "bytes": 7025
+      },
+      {
+        "path": "assets/officeProposal-C-H4uSsz.js",
+        "sha256": "2b6990044012d46ff666bb1f697b5e89a51d39932c9188f076e0831027ef34ec",
+        "bytes": 14728
+      },
+      {
+        "path": "assets/rotate-ccw-UZgr46_1.js",
+        "sha256": "02433be379452b9b34d7dc071ca6c6772e5d2898ddc6462b782511b432bf246e",
+        "bytes": 443
+      },
+      {
+        "path": "assets/style-B6liBY7a.css",
+        "sha256": "959d69efd9a33f7c81b95eaad3f02456d1f4d7720b38e2237a714c22fd28d529",
+        "bytes": 19014
+      },
+      {
+        "path": "assets/style-Cwohj4gT.css",
+        "sha256": "82e7554853fc8d55078c55ac24477d87d59d1f4bbf8fb0653d512f7f6e94f11b",
+        "bytes": 34812
+      },
+      {
+        "path": "assets/style-DMyjMYCV.js",
+        "sha256": "c8795647c70686a333ddbaef367e4d8d63b8473f9a26c5adbd29568e6b86e50e",
+        "bytes": 5187
+      },
+      {
+        "path": "assets/syntheticDemo-B0tnEdC0.js",
+        "sha256": "4a9507c92e6a65df53a142c00798af4b2c31446a2de75473c23ae40211a20685",
+        "bytes": 7889
+      },
+      {
+        "path": "assets/syntheticDemo-D4d-O2DX.css",
+        "sha256": "ae80e4550f41853e128fcf7b41f7cd6691b12edeee2e87a7d88402448bd3028a",
+        "bytes": 2147
+      },
+      {
+        "path": "assets/use-mobile-BlX1MbWU.js",
+        "sha256": "bbbd6d99fdda387f8e52d66098549449ec0476d4cb0144092201129e1a27a490",
+        "bytes": 1587
+      },
+      {
+        "path": "assets/wifi-CAGkPq6Z.js",
+        "sha256": "b4321433ff220d9dd2930bd2d2601f268898d8e53ac031183ebfc1b9ac8d9441",
+        "bytes": 1621
+      },
+      {
+        "path": "assets/wifi-off-BCQcuHF8.js",
+        "sha256": "4eda63a3b267f78892d06c0a9695d94da0f987c325ea5ad62f5a3f2265b55144",
+        "bytes": 678
+      }
+    ]
+  },
+  "environmentHash": "85df2c6401d8079541904eb70058c4e3ac8845bc67f74ea923e1ebe751bcc5d1",
+  "coverage": {
+    "schema": "ybh-visual-coverage/v1",
+    "synthetic": true,
+    "authoredStationCount": 40,
+    "renderedAuthoredStations": 38,
+    "unrenderedAuthoredStations": 2,
+    "occupiedSlotCount": 50,
+    "additionalWaitingSlots": 12,
+    "species": [
+      "bear",
+      "cat",
+      "deer",
+      "dog",
+      "fox",
+      "hamster",
+      "hedgehog",
+      "otter",
+      "penguin",
+      "pig",
+      "rabbit",
+      "raccoon-dog",
+      "red-panda",
+      "sheep",
+      "tiger",
+      "wolf"
+    ],
+    "authoredFacing": [
+      "ne",
+      "nw",
+      "se",
+      "sw"
+    ],
+    "canonicalStations": [
+      {
+        "room": "reading",
+        "station": "read-1",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "reading",
+        "station": "read-2",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "reading",
+        "station": "shelf",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "editing",
+        "station": "dev-1",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "editing",
+        "station": "dev-2",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "input",
+        "station": "briefing",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "input",
+        "station": "board-check",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "planning",
+        "station": "round-seat-1",
+        "facing": "se",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "planning",
+        "station": "round-seat-2",
+        "facing": "sw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "planning",
+        "station": "round-seat-3",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "planning",
+        "station": "round-seat-4",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "planning",
+        "station": "board-check",
+        "facing": "ne",
+        "rendered": false,
+        "reason": "outside-runtime-capacity"
+      },
+      {
+        "room": "searching",
+        "station": "search",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "searching",
+        "station": "reference-read",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "executing",
+        "station": "computer-1",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "executing",
+        "station": "computer-2",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "executing",
+        "station": "rack-1",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "executing",
+        "station": "rack-2",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "executing",
+        "station": "bench",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "executing",
+        "station": "console",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "review",
+        "station": "review-desk",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "review",
+        "station": "board-check",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "testing",
+        "station": "reproduce",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "testing",
+        "station": "run",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "testing",
+        "station": "board-check",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "testing",
+        "station": "rack-check",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "meeting",
+        "station": "round-seat-1",
+        "facing": "se",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "meeting",
+        "station": "round-seat-2",
+        "facing": "sw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "meeting",
+        "station": "round-seat-3",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "meeting",
+        "station": "round-seat-4",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "meeting",
+        "station": "board-check",
+        "facing": "ne",
+        "rendered": false,
+        "reason": "outside-runtime-capacity"
+      },
+      {
+        "room": "production",
+        "station": "design-desk",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "production",
+        "station": "board-check",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "lounge",
+        "station": "lounge-1",
+        "facing": "se",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "lounge",
+        "station": "lounge-2",
+        "facing": "sw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "lounge",
+        "station": "coffee",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "quota",
+        "station": "round-seat-1",
+        "facing": "se",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "quota",
+        "station": "round-seat-2",
+        "facing": "sw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "quota",
+        "station": "round-seat-3",
+        "facing": "nw",
+        "rendered": true,
+        "reason": "rendered"
+      },
+      {
+        "room": "quota",
+        "station": "round-seat-4",
+        "facing": "ne",
+        "rendered": true,
+        "reason": "rendered"
+      }
+    ],
+    "cases": [
+      {
+        "id": "desktop-reading",
+        "actors": [
+          {
+            "id": "synthetic-reading-2",
+            "room": "reading",
+            "station": "shelf",
+            "species": "bear",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-reading-0",
+            "room": "reading",
+            "station": "read-1",
+            "species": "cat",
+            "pose": "desk-body",
+            "seated": true
+          },
+          {
+            "id": "synthetic-reading-3",
+            "room": "reading",
+            "station": "standing-wait-3",
+            "species": "rabbit",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-reading-1",
+            "room": "reading",
+            "station": "read-2",
+            "species": "dog",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-editing",
+        "actors": [
+          {
+            "id": "synthetic-editing-3",
+            "room": "editing",
+            "station": "standing-wait-3",
+            "species": "penguin",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-editing-0",
+            "room": "editing",
+            "station": "dev-1",
+            "species": "red-panda",
+            "pose": "desk-body",
+            "seated": true
+          },
+          {
+            "id": "synthetic-editing-2",
+            "room": "editing",
+            "station": "standing-wait-2",
+            "species": "sheep",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-editing-1",
+            "room": "editing",
+            "station": "dev-2",
+            "species": "deer",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-input",
+        "actors": [
+          {
+            "id": "synthetic-input-1",
+            "room": "input",
+            "station": "board-check",
+            "species": "hamster",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-input-3",
+            "room": "input",
+            "station": "standing-wait-3",
+            "species": "hedgehog",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-input-2",
+            "room": "input",
+            "station": "standing-wait-2",
+            "species": "pig",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-input-0",
+            "room": "input",
+            "station": "briefing",
+            "species": "tiger",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-planning",
+        "actors": [
+          {
+            "id": "synthetic-planning-0",
+            "room": "planning",
+            "station": "round-seat-1",
+            "species": "raccoon-dog",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-planning-1",
+            "room": "planning",
+            "station": "round-seat-2",
+            "species": "cat",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-planning-2",
+            "room": "planning",
+            "station": "round-seat-3",
+            "species": "dog",
+            "pose": "sit-back",
+            "seated": true
+          },
+          {
+            "id": "synthetic-planning-3",
+            "room": "planning",
+            "station": "round-seat-4",
+            "species": "bear",
+            "pose": "sit-back",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-searching",
+        "actors": [
+          {
+            "id": "synthetic-searching-3",
+            "room": "searching",
+            "station": "standing-wait-3",
+            "species": "sheep",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-searching-0",
+            "room": "searching",
+            "station": "search",
+            "species": "fox",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-searching-2",
+            "room": "searching",
+            "station": "standing-wait-2",
+            "species": "deer",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-searching-1",
+            "room": "searching",
+            "station": "reference-read",
+            "species": "red-panda",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-executing",
+        "actors": [
+          {
+            "id": "synthetic-executing-2",
+            "room": "executing",
+            "station": "rack-1",
+            "species": "hamster",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-executing-3",
+            "room": "executing",
+            "station": "rack-2",
+            "species": "pig",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-executing-4",
+            "room": "executing",
+            "station": "bench",
+            "species": "hedgehog",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-executing-5",
+            "room": "executing",
+            "station": "console",
+            "species": "otter",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-executing-0",
+            "room": "executing",
+            "station": "computer-1",
+            "species": "wolf",
+            "pose": "desk-body",
+            "seated": true
+          },
+          {
+            "id": "synthetic-executing-1",
+            "room": "executing",
+            "station": "computer-2",
+            "species": "tiger",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-review",
+        "actors": [
+          {
+            "id": "synthetic-review-3",
+            "room": "review",
+            "station": "standing-wait-3",
+            "species": "dog",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-review-2",
+            "room": "review",
+            "station": "standing-wait-2",
+            "species": "cat",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-review-1",
+            "room": "review",
+            "station": "board-check",
+            "species": "raccoon-dog",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-review-0",
+            "room": "review",
+            "station": "review-desk",
+            "species": "otter",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-testing",
+        "actors": [
+          {
+            "id": "synthetic-testing-0",
+            "room": "testing",
+            "station": "reproduce",
+            "species": "rabbit",
+            "pose": "desk-body",
+            "seated": true
+          },
+          {
+            "id": "synthetic-testing-3",
+            "room": "testing",
+            "station": "rack-check",
+            "species": "deer",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-testing-2",
+            "room": "testing",
+            "station": "board-check",
+            "species": "red-panda",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-testing-1",
+            "room": "testing",
+            "station": "run",
+            "species": "fox",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-meeting",
+        "actors": [
+          {
+            "id": "synthetic-meeting-0",
+            "room": "meeting",
+            "station": "round-seat-1",
+            "species": "penguin",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-meeting-1",
+            "room": "meeting",
+            "station": "round-seat-2",
+            "species": "wolf",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-meeting-2",
+            "room": "meeting",
+            "station": "round-seat-3",
+            "species": "tiger",
+            "pose": "sit-back",
+            "seated": true
+          },
+          {
+            "id": "synthetic-meeting-3",
+            "room": "meeting",
+            "station": "round-seat-4",
+            "species": "hamster",
+            "pose": "sit-back",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-production",
+        "actors": [
+          {
+            "id": "synthetic-production-3",
+            "room": "production",
+            "station": "standing-wait-3",
+            "species": "cat",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-production-2",
+            "room": "production",
+            "station": "standing-wait-2",
+            "species": "raccoon-dog",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-production-1",
+            "room": "production",
+            "station": "board-check",
+            "species": "otter",
+            "pose": "work-body",
+            "seated": false
+          },
+          {
+            "id": "synthetic-production-0",
+            "room": "production",
+            "station": "design-desk",
+            "species": "hedgehog",
+            "pose": "desk-body",
+            "seated": true
+          }
+        ]
+      },
+      {
+        "id": "desktop-lounge",
+        "actors": [
+          {
+            "id": "synthetic-lounge-3",
+            "room": "lounge",
+            "station": "standing-wait-3",
+            "species": "red-panda",
+            "pose": "idle-front",
+            "seated": false
+          },
+          {
+            "id": "synthetic-lounge-0",
+            "room": "lounge",
+            "station": "lounge-1",
+            "species": "bear",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-lounge-1",
+            "room": "lounge",
+            "station": "lounge-2",
+            "species": "rabbit",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-lounge-2",
+            "room": "lounge",
+            "station": "coffee",
+            "species": "fox",
+            "pose": "work-body",
+            "seated": false
+          }
+        ]
+      },
+      {
+        "id": "desktop-quota",
+        "actors": [
+          {
+            "id": "synthetic-quota-0",
+            "room": "quota",
+            "station": "round-seat-1",
+            "species": "sheep",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-quota-1",
+            "room": "quota",
+            "station": "round-seat-2",
+            "species": "penguin",
+            "pose": "sit",
+            "seated": true
+          },
+          {
+            "id": "synthetic-quota-2",
+            "room": "quota",
+            "station": "round-seat-3",
+            "species": "wolf",
+            "pose": "sit-back",
+            "seated": true
+          },
+          {
+            "id": "synthetic-quota-3",
+            "room": "quota",
+            "station": "round-seat-4",
+            "species": "tiger",
+            "pose": "sit-back",
+            "seated": true
+          }
+        ]
+      }
+    ],
+    "meaning": "Rendered synthetic station/species markers plus authored facing contracts; planning/meeting fifth board stations are outside four-person runtime capacity. Not every species/pose/direction pixel combination."
+  },
+  "comparison": {
+    "schema": "ybh-visual-comparison/v1",
+    "outcome": "match",
+    "baselineId": "windows-chromium157-v1",
+    "runId": "d61e8a55-a0c9-4c78-bd07-f7502cb9c35c",
+    "environmentHash": "85df2c6401d8079541904eb70058c4e3ac8845bc67f74ea923e1ebe751bcc5d1",
+    "cases": [
+      {
+        "id": "desktop-reading",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-editing",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-input",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-planning",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-searching",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-executing",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-review",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-testing",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-meeting",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-production",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-lounge",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-quota",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "mobile-reading",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 894864
+      },
+      {
+        "id": "mobile-executing",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 894864
+      },
+      {
+        "id": "mobile-quota",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 894864
+      },
+      {
+        "id": "desktop-disconnected",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-motion-200",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-motion-800",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      },
+      {
+        "id": "desktop-asset-error",
+        "compatible": true,
+        "changedPixels": 0,
+        "totalPixels": 3322368
+      }
+    ],
+    "manualDifferenceJudgement": "no-pixel-difference",
+    "baselineModified": false,
+    "path": "output/visual-diffs/run-dd709deb-bbc9-45fd-a388-9119b43ba5bc/comparison.json"
+  },
+  "motionFrameDifference": {
+    "caseIds": [
+      "desktop-motion-200",
+      "desktop-motion-800"
+    ],
+    "changedPixels": 14375,
+    "totalPixels": 3322368,
+    "directDifferenceImageReview": "Character hand/body/idle sprite regions change; room, furniture, controls and notices remain fixed.",
+    "diffSha256": "506b2ad7c5b54d72b264a67895da62ff630491f66f272582d7d0b3fa7ab58fad"
+  },
+  "limits": [
+    "19 bounded synthetic samples; contact sheet overview with selected full-resolution cases, not all microscopic pixels/species/pose/direction combinations.",
+    "Original capture sidecars/input archives and difference PNGs remain in local ignored output; this summary and committed baseline preserve reviewed hashes and source commit, not source authentication.",
+    "Physical phone, provider execution, asset rights and continuous motion quality are not certified."
+  ]
+}

@@ -20,7 +20,7 @@
 
 관찰 수집의 `OFFICE_FILE_WORK=1`은 **기본 꺼짐**이다. 켠 서버가 새로 받은 최근2분 이내의 Codex/Claude 편집 요청 중 raw 절대 파일 경로 또는 명시 cwd+상대 경로가 있는 제한 형식만 검사한다. 기존 등록 세션의 해당 checkout 밖·다른 프로젝트·UNC/장치·ADS·예약 이름·`.git`·링크/junction·32단계 초과·20target 초과는 거부한다. basename/잘린 이름·일반 shell/JS wrapper·추정 cwd·과거 복원·시각 불명확/미래5초 초과·오래된 요청·이미 없는 파일은 보강하지 않는다. 파일 내용을 읽지 않고 물리 ID·checkout ID·수신 시각·형식과 사건 식별의 binding hash만 해당 local event JSON에 보관한다. 이 binding은 행 이식을 발견하기 위한 일치 검사이며 발신자 인증/실제 쓰기 증명이 아니다.
 
-보강 필드 `fileWork`는 로컬/원격 snapshot과 SSE observation 재생에서 제거한다. History/인계 DTO에도 추가하지 않는다. 오직 로컬 전용 근거 API가 최근 최대2,000개 보관 사건을 대조하며 요청 시 현재 등록 checkout을 다시 확인한다. 현재 snapshot의 session ID가 유일하고 project/provider/source가 맞으며, proof의 checkedAt이 행 observedAt과 같고 사건 key·tool/turn·세션/프로젝트·source·시각 binding이 맞아야 한다. 선택 checkout 또는 현재 checkout이 바뀌거나 확인 불가능하면 이전 구간을 현재 세션에 이식하지 않는다.
+보강 필드 `fileWork`는 로컬/원격 snapshot과 SSE observation 재생에서 제거한다. History/인계 DTO에도 추가하지 않는다. 로컬 전용 근거 API가 최근 최대2,000개 보관 사건을 대조하며 요청 시 현재 등록 checkout을 다시 확인한다. PR #373의 로컬 수동 이력 분석도 별도로 같은 사건 binding/관측 시각/출처를 검증한 물리 세대 ID 상위20개와 각 checkout ID 최대4개를 반환한다. 이 분석은 현재 checkout/파일을 재검사하지 않아 currentState=not-checked로 표시하며 요청 언급 수를 실제 변경량으로 바꾸지 않는다. snapshot/SSE/History/인계 DTO의 보강 필드 제거는 유지한다. 현재 snapshot의 session ID가 유일하고 project/provider/source가 맞으며, proof의 checkedAt이 행 observedAt과 같고 사건 key·tool/turn·세션/프로젝트·source·시각 binding이 맞아야 한다. 선택 checkout 또는 현재 checkout이 바뀌거나 확인 불가능하면 이전 구간을 현재 세션에 이식하지 않는다.
 
 시작/결과와 턴 경계로 **기록상 구간**을 표시한다. 다른 턴의 늦은 결과·역순·중복/모호 호출은 성공으로 보정하지 않는다. 양쪽 종료가 확인된 구간의 시간 교집합 또는 현재 snapshot에도 양쪽 tool ID가 남아 있는 열린 호출 기록만 같은 물리 파일의 참고 안내로 표시한다. 끝이 없는 구간을 무한 기간으로 확장하지 않는다. 이 시각은 제공자 기록상 시각이며 실제 편집 시간/충돌을 측정한 값은 아니다. window 밖/미지원/재시작 복원만 있는 경우 **겹침 미확인**이며 충돌 없음으로 표시하지 않는다.
 

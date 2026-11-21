@@ -1,0 +1,514 @@
+{
+  "schema": "ybh-visual-baseline/v1",
+  "id": "windows-chromium157-v1",
+  "approvedAt": "2026-11-21T20:00:19.846Z",
+  "sourceRunId": "855d91d5-d6bb-4ebd-a7c4-4aa86f8cb0d9",
+  "provenanceRecordId": "5a55e06e-c8d1-40b0-bfc1-39aa8a77e09a",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26320",
+    "osVersion": "Windows 11 Home",
+    "node": "v24.16.0",
+    "browser": "chromium",
+    "browserVersion": "157.0.8103.80",
+    "locale": "ko-KR",
+    "timezone": "UTC",
+    "clock": "2026-11-01T12:00:00.000Z",
+    "clockMode": "playwright-controlled/v1",
+    "fixtureDigest": "96d5c130755a44567e20105a25dd3f71125fbb5fd56d50c6d83c4a884728cc69",
+    "fonts": [
+      {
+        "name": "segoeui.ttf",
+        "sha256": "704eada12961a27fd271f7d3b09e2066520e758390c1776744eff430fee30f6e"
+      },
+      {
+        "name": "segoeuib.ttf",
+        "sha256": "b169e636719880976a97e94e3b1cb3dbe5f4a38eabc037bf9f2a9165154c3ad2"
+      },
+      {
+        "name": "malgun.ttf",
+        "sha256": "7a183cf1c6c56b9609fcc16eda8b5229fbc11758a21e669ec00343239b02192f"
+      },
+      {
+        "name": "malgunbd.ttf",
+        "sha256": "e8cbc0b2afcc14fb45dfb6086d5102c0b23a96e7b6e708f3122acde1b86c9082"
+      },
+      {
+        "name": "arial.ttf",
+        "sha256": "edfbd22a3d088fc2f5d7c79b8c9c732df6dc878a60f0a80be0f92a3c7a634404"
+      },
+      {
+        "name": "arialbd.ttf",
+        "sha256": "4d59199834e7439c67ea4949407639961060b21b173833f566eb60ac6fd8f5af"
+      }
+    ],
+    "fontMetrics": [
+      {
+        "font": "Segoe UI",
+        "widths": [
+          106.65625,
+          120.765625
+        ]
+      },
+      {
+        "font": "Malgun Gothic",
+        "widths": [
+          110.9453125,
+          123.25
+        ]
+      },
+      {
+        "font": "Arial",
+        "widths": [
+          111.1796875,
+          120.890625
+        ]
+      }
+    ],
+    "profiles": [
+      {
+        "id": "desktop",
+        "width": 1600,
+        "height": 1100,
+        "deviceScaleFactor": 2,
+        "hasTouch": false,
+        "isMobile": false
+      },
+      {
+        "id": "mobile",
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2,
+        "hasTouch": true,
+        "isMobile": true
+      }
+    ]
+  },
+  "environmentHash": "85df2c6401d8079541904eb70058c4e3ac8845bc67f74ea923e1ebe751bcc5d1",
+  "sourceBuild": {
+    "schema": "ybh-visual-build/v1",
+    "sourceCommit": "898e4a0630bc4e6af56a5c59e954880f595ba748",
+    "sourceClean": true,
+    "inputDigest": "80224dc64292a0ba8ca27f2172bfd3ccc21403d491d1804e34ad57bb5db932e5",
+    "fixtureDigest": "96d5c130755a44567e20105a25dd3f71125fbb5fd56d50c6d83c4a884728cc69",
+    "inputCount": 1853,
+    "inputBytes": 45416473,
+    "bundleVerification": "final-files",
+    "files": [
+      {
+        "path": "assets/architecture-GQRx-tmG.js",
+        "sha256": "b3934843f7e2ac2ad5c79d854323087e7241edefcca1bf6461e8880c6c1f9136",
+        "bytes": 42972
+      },
+      {
+        "path": "assets/assetLab-BXvfy8jx.js",
+        "sha256": "432d161690c39de3929dd46aecd5b8c30e7750aa90b0528daac5d65990f7316d",
+        "bytes": 15050
+      },
+      {
+        "path": "assets/assetLab-DaAuoBOW.css",
+        "sha256": "ab0af9b91d680e0a77b387553c29527ac53b28de04f9d673e36112335dc963a7",
+        "bytes": 4484
+      },
+      {
+        "path": "assets/createLucideIcon-FAvmz0pp.js",
+        "sha256": "11be00afd259ff0d623f67126c4ababfff72231677b4b33b8070782e7ab0101f",
+        "bytes": 890
+      },
+      {
+        "path": "assets/designProof-CgieAFD1.css",
+        "sha256": "fb664c2020167e66093ad2cd39e04784453d8399e7baf60b74eebd959dfcbfad",
+        "bytes": 1335
+      },
+      {
+        "path": "assets/designProof-Ct7jyTrT.js",
+        "sha256": "9878274ecee783c46fe9fc26b95da8a15c3a7c465465edfe2b99c0409bafa9c8",
+        "bytes": 4365
+      },
+      {
+        "path": "assets/full-assets-CfFcRtCO.js",
+        "sha256": "6863461dda6c9b4c71efafe5d804696bb991403ba7475598ad6b257cef63bba5",
+        "bytes": 14032
+      },
+      {
+        "path": "assets/geometry-BTOXbRzl.js",
+        "sha256": "57805a42fa6bd74ea9ba555fb40ff2ad71443d6e3f94bf2ddb8fe83ced643f68",
+        "bytes": 226825
+      },
+      {
+        "path": "assets/layoutEditor-DE1y2E2a.js",
+        "sha256": "f0a6c248a1983f113e2d6cfbfaecea0726854346d44e6571cd23b856c4cd72a8",
+        "bytes": 40490
+      },
+      {
+        "path": "assets/layoutEditor-DZS81QO9.css",
+        "sha256": "a0be0d0a70d170919294de1a937fd7c79403a57c915f3c936fec59e16f0609ba",
+        "bytes": 3871
+      },
+      {
+        "path": "assets/main-DEG7_ANz.css",
+        "sha256": "36dba1868f4f80712adb2c6f8ad1d02f39aaf50fb92931fb9185592bd955420e",
+        "bytes": 33397
+      },
+      {
+        "path": "assets/main-DuehqDfa.js",
+        "sha256": "1a2289fb54b05b4434173e3c94ceaa911fc9c893a52fd06c0669de5ed1854290",
+        "bytes": 421600
+      },
+      {
+        "path": "assets/MobileOffice-DHi6bRdG.js",
+        "sha256": "ad6f65caa7de6e4b5e9f05645a452019f2281499974f060ad857dad4f681ccd8",
+        "bytes": 21443
+      },
+      {
+        "path": "assets/mobileProof-BBUUSskW.js",
+        "sha256": "771bba6d49753448e5e9721b4898d18fcd1863e9eac8d654bc84a0b14503d3b2",
+        "bytes": 8589
+      },
+      {
+        "path": "assets/mobileProof-eAlG8jyw.css",
+        "sha256": "6820166360e44db77f2fb880e75899dc7af64b9242d1e770b24c8f9a1a10ff93",
+        "bytes": 7851
+      },
+      {
+        "path": "assets/Office-BhaHIoOd.js",
+        "sha256": "eaeb1521bd67d530b32d062cb5d7857cbb16e5c93e2291bb129659ad0096bb1f",
+        "bytes": 36896
+      },
+      {
+        "path": "assets/officeProposal-bfCEJWeS.css",
+        "sha256": "fae23fcaa5908e2c1bc3c95a811e75645f6553bc29ab82b71295d369fc90f343",
+        "bytes": 7025
+      },
+      {
+        "path": "assets/officeProposal-C-H4uSsz.js",
+        "sha256": "2b6990044012d46ff666bb1f697b5e89a51d39932c9188f076e0831027ef34ec",
+        "bytes": 14728
+      },
+      {
+        "path": "assets/rotate-ccw-UZgr46_1.js",
+        "sha256": "02433be379452b9b34d7dc071ca6c6772e5d2898ddc6462b782511b432bf246e",
+        "bytes": 443
+      },
+      {
+        "path": "assets/style-B6liBY7a.css",
+        "sha256": "959d69efd9a33f7c81b95eaad3f02456d1f4d7720b38e2237a714c22fd28d529",
+        "bytes": 19014
+      },
+      {
+        "path": "assets/style-Cwohj4gT.css",
+        "sha256": "82e7554853fc8d55078c55ac24477d87d59d1f4bbf8fb0653d512f7f6e94f11b",
+        "bytes": 34812
+      },
+      {
+        "path": "assets/style-DMyjMYCV.js",
+        "sha256": "c8795647c70686a333ddbaef367e4d8d63b8473f9a26c5adbd29568e6b86e50e",
+        "bytes": 5187
+      },
+      {
+        "path": "assets/syntheticDemo-B0tnEdC0.js",
+        "sha256": "4a9507c92e6a65df53a142c00798af4b2c31446a2de75473c23ae40211a20685",
+        "bytes": 7889
+      },
+      {
+        "path": "assets/syntheticDemo-D4d-O2DX.css",
+        "sha256": "ae80e4550f41853e128fcf7b41f7cd6691b12edeee2e87a7d88402448bd3028a",
+        "bytes": 2147
+      },
+      {
+        "path": "assets/use-mobile-BlX1MbWU.js",
+        "sha256": "bbbd6d99fdda387f8e52d66098549449ec0476d4cb0144092201129e1a27a490",
+        "bytes": 1587
+      },
+      {
+        "path": "assets/wifi-CAGkPq6Z.js",
+        "sha256": "b4321433ff220d9dd2930bd2d2601f268898d8e53ac031183ebfc1b9ac8d9441",
+        "bytes": 1621
+      },
+      {
+        "path": "assets/wifi-off-BCQcuHF8.js",
+        "sha256": "4eda63a3b267f78892d06c0a9695d94da0f987c325ea5ad62f5a3f2265b55144",
+        "bytes": 678
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "desktop-reading",
+      "file": "desktop-reading.png",
+      "sha256": "acdddc8b0075b19da69cabc835e3fd502786fd6644b3cec9f1d6b39cefc2f900",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-editing",
+      "file": "desktop-editing.png",
+      "sha256": "0c27ccdcb3eb3b85458297a617433a6375990247675b546769d43ce31d729df0",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-input",
+      "file": "desktop-input.png",
+      "sha256": "0bf45743ccb8566e08597de4112ad82d328835b340ed0436470ee374174baeb0",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-planning",
+      "file": "desktop-planning.png",
+      "sha256": "53d3fe60a54c4b28ad90b56f6b4d88089561d447b347c8fcb9b21e84ee4f4ea2",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-searching",
+      "file": "desktop-searching.png",
+      "sha256": "eaafda95cba767af6cee87a5259551184ee5d602c8f24c3ef4f23cf325df9049",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-executing",
+      "file": "desktop-executing.png",
+      "sha256": "9cce1fc35df42e78359377b32f54d1d5ab1a85ab8f64af9bc046434c05d094e4",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-review",
+      "file": "desktop-review.png",
+      "sha256": "d93dbf33e30bc1b0d09f5382bd04aa5de4a6b290802baed0f626257d8cc9710e",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-testing",
+      "file": "desktop-testing.png",
+      "sha256": "84f0d1ca9da6363ad12aef1c8d15b3102e577b7e2d322b9957a177f9184f8d26",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-meeting",
+      "file": "desktop-meeting.png",
+      "sha256": "40c9c34aa7449c7f845f4348c451f897cd4e4942168953c5551fb24d07027310",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-production",
+      "file": "desktop-production.png",
+      "sha256": "757f10814f609204bae93b8104b6a3f3c9dcec091fc3865b868845e0e4306a55",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-lounge",
+      "file": "desktop-lounge.png",
+      "sha256": "2c49165df103552d15115acb27ca8155c9991f8b3694243f1c7686a35677122c",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-quota",
+      "file": "desktop-quota.png",
+      "sha256": "22ddbbaa2a29cc97348fdd2d565f82b641ed12a6de87bffa4d447c6be03e4acc",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "mobile-reading",
+      "file": "mobile-reading.png",
+      "sha256": "15a75138d34dc3811a3e1e2177b9e674d0ed4b212552897bd4cd21faf687410b",
+      "width": 724,
+      "height": 1236,
+      "passed": true
+    },
+    {
+      "id": "mobile-executing",
+      "file": "mobile-executing.png",
+      "sha256": "5e3afbf268a3dd7da6651659696338093e540b8e088d2f53a25ab9d7f6c7bfa3",
+      "width": 724,
+      "height": 1236,
+      "passed": true
+    },
+    {
+      "id": "mobile-quota",
+      "file": "mobile-quota.png",
+      "sha256": "f9cb14dac6c3b2146b9b6b78cfa75c51ce71f76c1bbb79cb0942584b7c3023c6",
+      "width": 724,
+      "height": 1236,
+      "passed": true
+    },
+    {
+      "id": "desktop-disconnected",
+      "file": "desktop-disconnected.png",
+      "sha256": "760df82880d8504d5ad0560b8eddc466270c28933b4abf7762e2420dafb83fda",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-motion-200",
+      "file": "desktop-motion-200.png",
+      "sha256": "556111728ddb025f088b633a58b5d0889061e1faffded7ec97c8e41360d2e9e3",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-motion-800",
+      "file": "desktop-motion-800.png",
+      "sha256": "a78cd43291c3df8f3ece22912c225dff8cf9b3bb1985e1b09a64c450ed489301",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    },
+    {
+      "id": "desktop-asset-error",
+      "file": "desktop-asset-error.png",
+      "sha256": "c2ab20284c4edeb9b0156e2c967e4b576833f3628102f1d63fbf0a7659443480",
+      "width": 2304,
+      "height": 1442,
+      "passed": true
+    }
+  ],
+  "review": {
+    "schema": "ybh-visual-review/v1",
+    "runId": "855d91d5-d6bb-4ebd-a7c4-4aa86f8cb0d9",
+    "environmentHash": "85df2c6401d8079541904eb70058c4e3ac8845bc67f74ea923e1ebe751bcc5d1",
+    "reviewer": "agent-direct-image-review",
+    "cases": [
+      {
+        "id": "desktop-reading",
+        "sha256": "acdddc8b0075b19da69cabc835e3fd502786fd6644b3cec9f1d6b39cefc2f900",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-editing",
+        "sha256": "0c27ccdcb3eb3b85458297a617433a6375990247675b546769d43ce31d729df0",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-input",
+        "sha256": "0bf45743ccb8566e08597de4112ad82d328835b340ed0436470ee374174baeb0",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-planning",
+        "sha256": "53d3fe60a54c4b28ad90b56f6b4d88089561d447b347c8fcb9b21e84ee4f4ea2",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-searching",
+        "sha256": "eaafda95cba767af6cee87a5259551184ee5d602c8f24c3ef4f23cf325df9049",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-executing",
+        "sha256": "9cce1fc35df42e78359377b32f54d1d5ab1a85ab8f64af9bc046434c05d094e4",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-review",
+        "sha256": "d93dbf33e30bc1b0d09f5382bd04aa5de4a6b290802baed0f626257d8cc9710e",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-testing",
+        "sha256": "84f0d1ca9da6363ad12aef1c8d15b3102e577b7e2d322b9957a177f9184f8d26",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-meeting",
+        "sha256": "40c9c34aa7449c7f845f4348c451f897cd4e4942168953c5551fb24d07027310",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-production",
+        "sha256": "757f10814f609204bae93b8104b6a3f3c9dcec091fc3865b868845e0e4306a55",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-lounge",
+        "sha256": "2c49165df103552d15115acb27ca8155c9991f8b3694243f1c7686a35677122c",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "desktop-quota",
+        "sha256": "22ddbbaa2a29cc97348fdd2d565f82b641ed12a6de87bffa4d447c6be03e4acc",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "mobile-reading",
+        "sha256": "15a75138d34dc3811a3e1e2177b9e674d0ed4b212552897bd4cd21faf687410b",
+        "verdict": "accept",
+        "note": "This case directly viewed in the 19-case contact sheet for room arrangement, complete room silhouette, seats/standing actors, controls and synthetic notices. Detailed pixel/individual hand contact acceptance is limited to representative full-resolution mobile/motion/fallback/disconnection cases and separate geometry tests."
+      },
+      {
+        "id": "mobile-executing",
+        "sha256": "5e3afbf268a3dd7da6651659696338093e540b8e088d2f53a25ab9d7f6c7bfa3",
+        "verdict": "accept",
+        "note": "19-case contact sheet and this full-resolution PNG directly viewed: synthetic notice, room/actor placement, chair/furniture occlusion and readable controls checked. Disconnection notice/fallback alert and basic actors are intentional for the corresponding cases. Motion200→800 RGBA diff14375 pixels directly reviewed as hand/body sprite changes. This is a bounded synthetic sample, not every species/pose/direction pixel."
+      },
+      {
+        "id": "mobile-quota",
+        "sha256": "f9cb14dac6c3b2146b9b6b78cfa75c51ce71f76c1bbb79cb0942584b7c3023c6",
+        "verdict": "accept",
+        "note": "19-case contact sheet and this full-resolution PNG directly viewed: synthetic notice, room/actor placement, chair/furniture occlusion and readable controls checked. Disconnection notice/fallback alert and basic actors are intentional for the corresponding cases. Motion200→800 RGBA diff14375 pixels directly reviewed as hand/body sprite changes. This is a bounded synthetic sample, not every species/pose/direction pixel."
+      },
+      {
+        "id": "desktop-disconnected",
+        "sha256": "760df82880d8504d5ad0560b8eddc466270c28933b4abf7762e2420dafb83fda",
+        "verdict": "accept",
+        "note": "19-case contact sheet and this full-resolution PNG directly viewed: synthetic notice, room/actor placement, chair/furniture occlusion and readable controls checked. Disconnection notice/fallback alert and basic actors are intentional for the corresponding cases. Motion200→800 RGBA diff14375 pixels directly reviewed as hand/body sprite changes. This is a bounded synthetic sample, not every species/pose/direction pixel."
+      },
+      {
+        "id": "desktop-motion-200",
+        "sha256": "556111728ddb025f088b633a58b5d0889061e1faffded7ec97c8e41360d2e9e3",
+        "verdict": "accept",
+        "note": "19-case contact sheet and this full-resolution PNG directly viewed: synthetic notice, room/actor placement, chair/furniture occlusion and readable controls checked. Disconnection notice/fallback alert and basic actors are intentional for the corresponding cases. Motion200→800 RGBA diff14375 pixels directly reviewed as hand/body sprite changes. This is a bounded synthetic sample, not every species/pose/direction pixel."
+      },
+      {
+        "id": "desktop-motion-800",
+        "sha256": "a78cd43291c3df8f3ece22912c225dff8cf9b3bb1985e1b09a64c450ed489301",
+        "verdict": "accept",
+        "note": "19-case contact sheet and this full-resolution PNG directly viewed: synthetic notice, room/actor placement, chair/furniture occlusion and readable controls checked. Disconnection notice/fallback alert and basic actors are intentional for the corresponding cases. Motion200→800 RGBA diff14375 pixels directly reviewed as hand/body sprite changes. This is a bounded synthetic sample, not every species/pose/direction pixel."
+      },
+      {
+        "id": "desktop-asset-error",
+        "sha256": "c2ab20284c4edeb9b0156e2c967e4b576833f3628102f1d63fbf0a7659443480",
+        "verdict": "accept",
+        "note": "19-case contact sheet and this full-resolution PNG directly viewed: synthetic notice, room/actor placement, chair/furniture occlusion and readable controls checked. Disconnection notice/fallback alert and basic actors are intentional for the corresponding cases. Motion200→800 RGBA diff14375 pixels directly reviewed as hand/body sprite changes. This is a bounded synthetic sample, not every species/pose/direction pixel."
+      }
+    ]
+  },
+  "assurance": "manual-synthetic-visual-review-and-file-integrity",
+  "rights": "unknown-inherited-existing-fixture-assets"
+}
