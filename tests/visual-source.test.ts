@@ -14,6 +14,12 @@ test('source trace accepts exact committed inputs and CRLF-only text conversion,
  await writeFile(path.join(root,'src','fixture.ts'),'export const value=2;\n');assert.equal(visualSourceFingerprint(root).sourceClean,false);
  git(['checkout','--','src/fixture.ts']);await writeFile(path.join(root,'src','new.ts'),'export const extra=true;\n');assert.equal(visualSourceFingerprint(root).sourceClean,false);git(['add','src/new.ts']);assert.equal(visualSourceFingerprint(root).sourceClean,false,'staged additions are not the committed source');
 });
+
+test('committed webmanifest permits only exact CRLF conversion and still rejects changed contents',async()=>{
+ const {root,git}=await fixture();await mkdir(path.join(root,'public'));const file=path.join(root,'public','manifest.webmanifest'),lf='{\n  "name": "Synthetic Office",\n  "display": "standalone"\n}\n';await writeFile(file,lf);git(['add','public/manifest.webmanifest']);git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixed manifest']);const first=visualSourceFingerprint(root);assert.equal(first.sourceClean,true);
+ await writeFile(file,lf.replace(/\n/g,'\r\n'));assert.equal(visualSourceFingerprint(root).sourceClean,true,'only raw CRLF versus the same Git LF blob may normalize');assert.equal(visualSourceFingerprint(root).sourceCommit,first.sourceCommit);
+ await writeFile(file,lf.replace('Synthetic Office','Changed Office').replace(/\n/g,'\r\n'));assert.equal(visualSourceFingerprint(root).sourceClean,false,'CRLF cannot hide a content change');
+});
 test('Git environment redirection and promisor configuration cannot manufacture a clean source trace',async()=>{
  const {root,git}=await fixture(),other=await fixture(),before=process.env.GIT_DIR,expected=git(['rev-parse','HEAD']);other.git(['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-m','different source']);assert.notEqual(other.git(['rev-parse','HEAD']),expected);
  try{process.env.GIT_DIR=path.join(other.root,'.git');assert.equal(visualSourceFingerprint(root).sourceCommit,expected);}
