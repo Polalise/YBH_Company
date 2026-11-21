@@ -93,7 +93,7 @@ function publicProject(project) {
   for(const key of ['id','name','root','color','commonGitDir'])if(Object.hasOwn(project,key)&&typeof project[key]==='string')result[key]=project[key];
   for(const key of ['floor','sessionCount'])if(Object.hasOwn(project,key)&&typeof project[key]==='number'&&Number.isFinite(project[key]))result[key]=project[key];
   for(const key of ['enabled','exists'])if(Object.hasOwn(project,key)&&typeof project[key]==='boolean')result[key]=project[key];
-  if(Object.hasOwn(project,'workProjectIds')&&Array.isArray(project.workProjectIds)&&project.workProjectIds.length<=20&&project.workProjectIds.every(id=>typeof id==='string'))result.workProjectIds=[...project.workProjectIds];
+  if(Object.hasOwn(project,'workProjectIds')&&Array.isArray(project.workProjectIds)&&project.workProjectIds.every(id=>typeof id==='string'))result.workProjectIds=[...project.workProjectIds];
   return result;
 }
 export function publicObservation(event) {if(!object(event))return event;const {fileWork,...rest}=event;return rest;}
