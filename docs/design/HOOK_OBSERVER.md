@@ -2,7 +2,7 @@
 
 ## U025/U033 현재 입력·설정 진단 계약 · #365
 
-발신 envelope는 v2이며 `devspace-command-hook` 어댑터 구현2.0.0과 제공자별 제한 필드 profile을 명시한다. 이는 관제 어댑터 버전이며 실제 Codex/Claude 설치 버전이 아니다. 수신기는 이전 v1을 명시 호환하고 v2의 지원 schema/profile만 채택한다. 새/모순 버전·profile은 미확인으로 거부하며 기존 JSONL 관찰은 독립적으로 유지한다. 동일 packet ID는 v1/v2 재전달에서도 같은 저장 key를 사용한다. 미연결 세션은 기존처럼 대기하고 후속 발견·재시작에서 정확한 제공자/checkout/transcript/세션 ID로만 연결한다.
+프로그램 API의 envelope는 v2이며 `devspace-command-hook` 어댑터 구현2.0.0과 제공자별 제한 필드 profile을 명시한다. 기존 설치 command의 CLI 발신은 **v1 기본값을 유지**하며 `--wire-version 2`를 명시한 호출만 v2를 선택한다. 따라서 callback 파일만 갱신되고 기존 v1 관찰기가 실행 중인 혼합 rollout에서도 기존 등록 형식을 바꾸지 않는다. 설치 command와 소유 항목의 동일성도 유지한다. 구현/설치 백업 버전과 실제 수신 wire·공급자 설치 버전은 별개다. 수신기는 이전 v1을 명시 호환하고 v2의 지원 schema/profile만 채택한다. 새/모순 버전·profile은 미확인으로 거부하며 기존 JSONL 관찰은 독립적으로 유지한다. 동일 packet ID는 v1/v2 재전달에서도 같은 저장 key를 사용한다. 미연결 세션은 기존처럼 대기하고 후속 발견·재시작에서 정확한 제공자/checkout/transcript/세션 ID로만 연결한다.
 
 `HookObserverState.inputAdapter`는 구현 버전, 마지막 지원/미확인 입력, v1/v2 유효 읽기 시도와 미확인 시도만 제공한다. 같은 대기 packet의 재확인도 포함하므로 고유 발생·runtime dispatch·DB commit·성공 수가 아니다. 공개 경계는 고정 필드만 다시 만들며 미지원 진단 버전/값은 제거한다. 실제 공급자 설치 버전은 계속 미확인이다. 기존 수신/ACK·TTL·fail-open·원문 최소화·기본 opt-in과 단일 Store/배분은 유지한다.
 
@@ -10,7 +10,7 @@
 
 ### 명시 선택 파일 직접 검사
 
-`manage-office-hooks.mjs inspect`는 지정한 파일만 직접 읽는다. 사용자/프로젝트/프로젝트 로컬의 알려진 JSON 파일 위치, JSON 구조·disableAllHooks 선언·모델 설정 존재, 현재 체크아웃의 관찰 항목 일치·다른 handler 수, 설치 백업 버전/바이트 대응을 검사한다. 선택한 Skill/Agent 정의는 위치·읽기/제한 선언부 형식·선언 버전만 확인한다. 정의 본문/이름·설정 값·명령·env·절대 경로·원문 해시는 보고서로 내보내지 않는다. 기본 자동 스캔·설정 수정·명령 실행·런타임 재기동은 없다. 파일/읽기/형식/별칭/상한이 미확인이면 추정해 해석하지 않는다.
+`manage-office-hooks.mjs inspect`는 지정한 파일만 직접 읽는다. 사용자/프로젝트/프로젝트 로컬의 알려진 JSON 파일 위치, JSON 구조·disableAllHooks 선언·모델 설정 존재, 현재 설치 fragment의 항목 일치·다른 handler 수, 설치 백업 버전/바이트 대응을 검사한다. 항목 일치는 정확한 문자열 비교이며 다른 쓰기/명시 wire 옵션으로 등록한 등가 명령을 자동 합치지 않는다. 선택한 Skill/Agent 정의는 위치·읽기/제한 선언부 형식·선언 버전만 확인한다. 정의 본문/이름·설정 값·명령·env·절대 경로·원문 해시는 보고서로 내보내지 않는다. 기본 자동 스캔·설정 수정·명령 실행·런타임 재기동은 없다. 파일/읽기/형식/별칭/상한이 미확인이면 추정해 해석하지 않는다.
 
 각 계층은 선택 파일 위치 기준이다. 기본값·관리 정책·세션 CLI·신뢰·다른 런타임 환경·미검사 TOML/플러그인 입력을 확인하지 못하므로 **실효 적용은 항상 미확인**이다. 선택 파일의 상반된 선언을 실제 적용/비활성으로 승격하지 않는다. Codex의 inline TOML과 추가 Hook 소스도 검사했다고 해석하지 않는다. 파일 위치와 실제 로딩의 차이는 [Claude 설정 계층](https://code.claude.com/docs/en/settings), [Codex Hook 소스](https://learn.chatgpt.com/docs/hooks), [Codex Skill 위치](https://learn.chatgpt.com/docs/build-skills)의 현재 문서를 참고했다(2026-11-22 확인). 전체 런타임 설정 해석기를 재구현한 것은 아니다.
 
@@ -23,7 +23,7 @@ node ./scripts/manage-office-hooks.mjs inspect --provider claude --settings "$ho
   Out-File -LiteralPath $inputReportPath -Encoding utf8 -NoClobber
 ```
 
-PC/모바일의 관찰 상태·진단 안에서 이64KiB 이하의 값 없는 보고서를 명시적으로 불러온다. 브라우저 화면 메모리에만 유지하며 서버 전송/저장·새로고침 복원·자동 설정 적용이 없다. 지원 schema·필드·상한·모순을 검사해 원문 설정이나 과대/미지원 보고서는 거부하고 이전 보고서도 지운다. 보고서는 검사 시점의 선택 파일 기록이며 현재 서버/머신/런타임과의 인증된 연결이 아니다.
+PC/모바일의 관찰 상태·진단 안에서 이64KiB 이하의 값 없는 보고서를 명시적으로 불러온다. 브라우저 화면 메모리에만 유지하며 서버 전송/저장·새로고침 복원·자동 설정 적용이 없다. 지원 schema·필드·상한·모순을 검사해 원문 설정이나 과대/미지원 보고서는 거부하고 이전 보고서도 지운다. 입력 초점을 강제로 바꾸지 않으며 교체/비우기 뒤 늦게 완료된 이전 파일은 적용하지 않는다. 보고서는 검사 시점의 선택 파일 기록이며 현재 서버/머신/런타임과의 인증된 연결이 아니다.
 
 ### 실제 신호와 미확인
 

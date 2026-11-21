@@ -30,9 +30,11 @@ export async function enqueueHook(inbox,envelope){
 }
 async function main(){
  const deadline=setTimeout(()=>process.exit(0),750);let size=0,chunks=[];
- try{const args=process.argv.slice(2),provider=args[args.indexOf('--provider')+1],inbox=args[args.indexOf('--inbox')+1];
+ try{const args=process.argv.slice(2),provider=args[args.indexOf('--provider')+1],inbox=args[args.indexOf('--inbox')+1],wireIndex=args.indexOf('--wire-version'),wireVersion=wireIndex<0?1:Number(args[wireIndex+1]);if(![1,2].includes(wireVersion))return;
   for await(const chunk of process.stdin){size+=chunk.length;if(size>HOOK_INPUT_LIMIT)return;chunks.push(chunk);}
-  const bytes=Buffer.concat(chunks);if(!isUtf8(bytes))return;const envelope=hookEnvelope(JSON.parse(bytes.toString('utf8')),provider);await enqueueHook(inbox,envelope);
+  const bytes=Buffer.concat(chunks);if(!isUtf8(bytes))return;let envelope=hookEnvelope(JSON.parse(bytes.toString('utf8')),provider);
+  // Existing installed commands keep the v1 wire shape during mixed rollouts.
+  if(envelope&&wireVersion===1){const {adapter,...legacy}=envelope;envelope={...legacy,version:1};}await enqueueHook(inbox,envelope);
  }catch{/* Observation must never change the original task's control flow. */}finally{clearTimeout(deadline);process.exit(0);}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))void main();
