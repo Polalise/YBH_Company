@@ -68,3 +68,8 @@ test('CLI child output overflow is bounded and private error output is not recor
  const selectedCli=await mkdtemp(path.join(tmpdir(),'mobile-cli-budget-')),cli=path.join(selectedCli,'playwright-cli.js');await writeFile(path.join(selectedCli,'package.json'),JSON.stringify({name:'@playwright/cli',version:'0.0.0-unit',type:'module'}));await writeFile(cli,`process.stdout.write(${JSON.stringify(PRIVATE)}.repeat(100000));`);
  const session=mobileRuntimeCliSession({root,cli});await assert.rejects(session.invoke('async page=>({})'),error=>error instanceof Error&&error.message==='Owned CLI command failed'&&!error.message.includes(PRIVATE));await assert.rejects(session.close(),/Owned CLI close failed/);assert.equal(session.cleanupFailed(),true);await session.close();assert(session.ownedSession.startsWith('mobile-capture-'));t.diagnostic(JSON.stringify({synthetic:true,fakeCliOnly:true,privateOutputDiscarded:true}));
 });
+
+test('an uncommitted build is refused before invoking a browser or trusting a supplied build directory',async()=>{
+ const buildRoot=await syntheticBuild(),metadata=path.join(buildRoot,'visual-build.json'),value=JSON.parse(await readFile(metadata,'utf8'));value.sourceClean=false;await writeFile(metadata,JSON.stringify(value));const destination=await mkdtemp(path.join(tmpdir(),'mobile-uncommitted-'));let invoked=false;
+ await assert.rejects(captureMobileRuntimeRotation({root:destination,buildRoot,ownedSession:'mobile-capture-'+crypto.randomUUID(),invoke:async()=>{invoked=true;throw Error(PRIVATE);},closeCli:async()=>{}}),/Mobile capture contract refused/);assert.equal(invoked,false);assert(!(await readdir(destination)).includes('docs'));
+});
