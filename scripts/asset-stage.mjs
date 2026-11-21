@@ -10,10 +10,11 @@ export const ASSET_STAGE_RECIPES={
  'office-v1':{scripts:['prepare-office-assets.mjs','pack-office-assets.mjs','build-asset-gallery.mjs'],outputs:['public/office-assets/v1','assets/design-exports','docs/design/ASSET_GALLERY.html']},
  'pack-office-v1':{scripts:['pack-office-assets.mjs'],outputs:['public/office-assets/v1']},
  'runtime-catalog':{scripts:['build-runtime-catalog.mjs'],outputs:['public/office-assets/full-v3/catalog.runtime.json']},
+ 'full-catalog':{scripts:['build-full-catalog.mjs','build-runtime-catalog.mjs'],outputs:['public/office-assets/full-v3','assets/design-source/full-v3/manifest.json']},
  'mobile-webp':{scripts:['prepare-mobile-webp.mjs'],outputs:['public/office-assets/mobile-v1']},
  'asset-gallery':{scripts:['build-asset-gallery.mjs'],outputs:['docs/design/ASSET_GALLERY.html']},
 };
-export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024,outputLines:128};
+export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const fail=()=>{throw Error('Run this producer through the explicit artifact staging runner; fixed source/public writes are disabled.');};

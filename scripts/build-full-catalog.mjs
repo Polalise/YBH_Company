@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 const read=async p=>JSON.parse(await fs.readFile(p,'utf8')),root='public/office-assets/full-v3';
 const characters=await read(root+'/characters.json'),rooms=await read(root+'/rooms.json'),previous=await read('public/office-assets/production-v2/catalog.json');
 const shared=previous.assets.filter(a=>a.kind!=='character');
