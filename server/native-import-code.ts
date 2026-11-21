@@ -12,6 +12,8 @@ const MAX_FILES=128,MAX_FILE=2*1024*1024,MAX_TOTAL=8*1024*1024;
 const fail=()=>{throw Error('Public import closure unavailable');};
 const sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 const execute=promisify(execFile),publicFolders=new Set(['scripts','server','shared','src']);
+/** Same read-only Git environment as visual source capture; never inherit alternate repo/index or config injection. */
+export const nativeGitEnvironment=()=>({...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.toUpperCase().startsWith('GIT_'))),GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0'});
 export class PublicImportBoundaryError extends Error {constructor(){super('Public tracked code path refused before reading code bytes');}}
 const privateSegment=(name:string)=>name.startsWith('.')||/^(?:node_modules|output|state|fixtures?|local|cache)$/i.test(name)||/(?:^|[._-])(?:private|secrets?|credentials?|tokens?|attachments?)(?:[._-]|$)/i.test(name);
 /** Static local module closure, including import types and literal/const-string dynamic imports.
@@ -19,7 +21,7 @@ const privateSegment=(name:string)=>name.startsWith('.')||/^(?:node_modules|outp
  * Only repository code is archived; provider input paths are never accepted by this collector. */
 export async function nativeImportCode(root:string){
  await nativeLocalDirectory(root);const base=await realpath(root),files=new Map<string,Buffer>(),edges:{from:string;specifier:string;to:string}[]=[],builtins=new Set<string>(),packages=new Set<string>(['tsx']),tracked=new Map<string,{mode:string;blob:string}>();let total=0;
- let listing:string;try{listing=(await execute('git',['--no-optional-locks','-C',base,'ls-files','--cached','--stage','-z','--'],{timeout:3000,maxBuffer:4*1024*1024,windowsHide:true})).stdout;}catch{return fail();}
+ let listing:string;try{listing=(await execute('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','protocol.allow=never','-C',base,'ls-files','--cached','--stage','-z','--'],{env:nativeGitEnvironment(),timeout:3000,maxBuffer:4*1024*1024,windowsHide:true})).stdout;}catch{return fail();}
  for(const row of listing.split('\0')){const match=/^(100644|100755) ([a-f0-9]{40,64}) 0\t(.+)$/.exec(row);if(match)tracked.set(match[3],{mode:match[1],blob:match[2]});}
  const relative=(file:string)=>{const value=path.relative(base,file).replace(/\\/g,'/'),parts=value.split('/'),special=value==='package.json'||value==='yarn.lock';if(value==='..'||value.startsWith('../')||path.isAbsolute(value)||!tracked.has(value)||!special&&(!publicFolders.has(parts[0])||parts.some(privateSegment)))throw new PublicImportBoundaryError();return value;};
  const bounded=async(file:string)=>{const logical=path.resolve(file);relative(logical);const bytes=await readNativeLocalFile(logical,MAX_FILE),physical=await realpath(logical);relative(physical);return {physical,bytes};};
