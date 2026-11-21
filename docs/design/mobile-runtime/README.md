@@ -12,7 +12,11 @@
 
 `scripts/measure-office-lifecycle.js`는 별도 소유 브라우저에서102개 합성 참조/기존 장면24명 상한·1440×1000/DPR1을 사용해 canvas draw 시작/renderer CPU/CDP JS heap을 짧게 측정한다. Edge159.0.4402.13의1.8초 표본에서 그림34.6 draw-start/s·renderer CPU1.9481초, 실제 화면 밖0draw/0.0067초, 주입 hidden0draw/0.0342초·canvas1×1, 명시 절전0draw/0.0059초, 작은 관제0draw/0.0075초였다. 강제GC 없는 JS used는21,748,508→12회 owner 교체 뒤21,802,988bytes였고 미수집 listener 증가도 관측해 별도 `scripts/measure-office-retention.js`의 강제GC 진단과 구분한다. 화면 표시 FPS·전체 RSS·native bitmap/GPU·실제 배터리·장시간 안정성·물리 휴대폰 성능 목표를 인증한 값이 아니다.
 
-추가 강제GC 진단은60회 뒤25초 정지 대기와 동일 warmcycle을 더했다. JS used는60회10,420,460→25초 뒤10,453,356→80회+25초10,530,416→100회+25초10,618,532bytes로 증가했다. 같은 구간 DOM12038/listeners580/Documents2는 유지됐으나 이 수치만으로 JS plateau·누수 없음·U032 전체 수용을 판정하지 않는다. 개별 I/O10초와 순차2단계20초를 넘는 대기 뒤에도 증가해 단순 pending timeout 해소로 설명하지 않았고 보유 객체 원인 확인을 별도로 진행한다.
+추가 강제GC 진단은60회 뒤25초 정지 대기와 동일 warmcycle을 더했다. JS used는60회10,420,460→25초 뒤10,453,356→80회+25초10,530,416→100회+25초10,618,532bytes로 증가했다. 같은 구간 DOM12038/listeners580/Documents2는 유지됐으나 이 수치만으로 JS plateau·누수 없음·전체 브라우저/엔진의 장시간 메모리 상한을 판정하지 않는다. 개별 I/O10초와 순차2단계20초를 넘는 대기 뒤에도 증가해 단순 pending timeout 해소로 설명하지 않았다.
+
+`scripts/inspect-office-retention-control.js`는 GC heap snapshot을64MiB 이내로 모아 보유 타입/이름만 집계하고 문자열 내용은 반환하지 않는다. 기록한 build(source5ac11f4, dirty, inputDigest1481f652…)의 실제 minified class를 대조한 결과,25초quiescent 뒤20→60회 owner 교체에서 OfficeAssets(gh)0→0·AssetBatches(U)0→0·AbortController0→0·AbortSignal2→2·Promise4→4·Image0→0·Canvas2→2였다. DOM12042/listeners567/Documents2도 유지됐다. JS used 증가251,388bytes의 대부분은 InstructionStream150,080·TrustedByteArray58,404·ProtectedFixedArray24,780·Code6,192bytes 등 code 영역이었다. 별도 native NetworkResourcesData62,360bytes도 관측했으며 이를 JS used에 더하지 않았다. 같은80개 selectOption을 plain HTML에 수행한 control도 JS38,092bytes/code 증가가 있었다. 클래스 별칭은 해당 bundle에서만 유효하고 변경 시 추정하지 않고 probe를 거절한다.
+
+마지막 bulk 대조는 반복 locator 평가를 제외하고 한 page.evaluate 안에서 실제 full mount/widget disposal을 반복했다. 총100회/평가3개, 각25초 뒤 GC의20회9,576,732→60회9,741,580→100회9,938,192bytes와 DOM12041/listeners567/Documents2 고정을 기록했다. 따라서 JS 증가 전부를 driver 탓으로 돌리거나 plateau·전체 누수0을 선언하지 않는다. 자원 owner의 참조 해제·기한/논리 cache 상한·숨김/화면 밖 pause와 같은 사건이 프레임마다 재발생하지 않는 계약은 별도 회귀/관측seq 불변으로 검증한다. 장기·엔진 code cache·native/GPU/RSS·실기기 수용은 이 유한 표본의 보증 범위 밖이다.
 
 U039는 **실기기 수용 미완료**다. 직접 연결 확인에서 사용 가능한 휴대폰이 없으며 실제 Wi‑Fi/LTE 전환·잠금·앱 전환·재부팅·설치/인증·오래된 상태 표시는 실기기로 확인하지 못했다. 아래2026-10-27 설명과 캡처는 최초 구현 이력이다.
 
