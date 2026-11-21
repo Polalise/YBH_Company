@@ -1,3 +1,4 @@
+import {HistoryWorkbench} from "./history-workbench.ts";
 import {createDirectoryEditor} from './directory.ts';
 import http from 'node:http';
 import path from 'node:path';
@@ -33,10 +34,11 @@ const vite=production?undefined:await (await import('vite')).createServer({root,
 const editBoard=createBoardEditor(store,config,()=>collector.snapshot().sessions,broadcast);
 const editDirectory=createDirectoryEditor(store,config,()=>collector.snapshot().sessions,broadcast);
 const history=new HistoryReader(store,config);
+const historyWorkbench=new HistoryWorkbench(store,config,root,()=>broadcast(true));
 const github=new GitHubObserver(config,()=>store.board());
 const taskEvidence=new TaskEvidenceManager(store,config,{sessions:()=>collector.snapshot().sessions,execution:()=>execution.view(),github:(id,force)=>github.read(id,force),changed:broadcast});
 execution.setReadinessGuard((taskId,revision,cwd)=>taskEvidence.assertExecution(taskId,revision,cwd));
-const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({usageLedger:input=>store.usageLedger.read(input,config.projects.filter(p=>p.enabled).map(p=>p.id)),port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,meetings,taskEvidence,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
+const server=http.createServer({headersTimeout:10000,requestTimeout:15000},createRequestHandler({usageLedger:input=>store.usageLedger.read(input,config.projects.filter(p=>p.enabled).map(p=>p.id)),historyWorkbench,port,distRoot:path.join(root,'dist'),vite,snapshot:()=>collector.snapshot(),after:seq=>store.after(seq),clients,editBoard,execution,meetings,taskEvidence,editDirectory,directory:()=>store.directory(),history:params=>history.read(params),validateBoard:validateGitHubBoardInput(config),github:(id,force)=>github.read(id,force)}));
 await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
 console.log(`DevSpace Office: http://127.0.0.1:${port} (${production?'production':'development'}, observing + manual board)`);
 // Not awaited: the check and backup run in a child process and must not delay or stop collection.
