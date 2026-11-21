@@ -21,6 +21,7 @@ test('ledger requires bounded explicit UTC range and versioned complete manual r
 test('adjacent counter deltas never add cumulative or last-request samples and reject resets/partial inversions',()=>{
  assert.deepEqual(usageCounterDelta({row:row(2),previous:row(1)},query),{input:100,cachedInput:50,output:20,reasoningOutput:10,total:120});
  for(const pair of [{row:row(1)},{row:row(1),previous:row(2)},{row:row(2),previous:row(1,{stream:'other'})},{row:row(2),previous:row(1,{occurredAt:'2026-10-31T23:59:59.000Z'})},{row:row(2,{tokens:{input:150,cachedInput:150}}),previous:row(1)},{row:row(2,{tokens:{input:99}}),previous:row(1)}])assert.equal(usageCounterDelta(pair,query),undefined);
+ assert.equal(usageCounterDelta({row:row(2,{tokens:{input:200,cachedInput:250}}),previous:row(1,{tokens:{input:100,cachedInput:200}})},query),undefined,'invalid endpoint subsets cannot become a plausible priced delta');
 });
 test('zero remains reported, first baseline unallocated, input/cache and output/reasoning priced once',()=>{
  const rate={version:'fixture',currency:'USD',source:'test fixture',model:'fixture-model',from,until,inputPerMillion:2,cachedInputPerMillion:1,outputPerMillion:4};
@@ -44,6 +45,8 @@ test('source epoch reset and physical replacement create unallocated baselines w
  ledger.resetSource(source.pathKey);ledger.record(event(1),session,source);ledger.record(event(3),session,source);ledger.record(event(4),session,source);
  ledger.record(event(5),session,{...source,generation:'new-file'});
  const report=ledger.read(query,['p']);assert.equal(report.rows,5);assert.equal(report.groups[0].tokens.input,200);assert.equal(report.groups[0].unallocated,3);
+ db.exec("WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<9999) INSERT INTO usage_source_epochs SELECT printf('%064x',x),0 FROM n");
+ ledger.resetSource('c'.repeat(64));ledger.record(event(6),session,source);assert.equal(ledger.read(query,['p']).rows,5,'unknown epoch cap cannot continue a possibly reset stream');assert.equal(ledger.read(query,['p']).storageLimited,true);
 });
 test('copied source counter ranges and conflicting offsets remain unallocated instead of counting twice',t=>{
  const db=new DatabaseSync(':memory:');t.after(()=>db.close());const ledger=new UsageLedger(db);
