@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **894개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **895개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -51,13 +51,13 @@ node scripts/docs-register.mjs --check
 | --- | ---: |
 | .html | 9 |
 | .json | 189 |
-| .md | 107 |
+| .md | 108 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 894 |
+| 전체 | 895 |
 
 ## 전체 파일 목록
 
@@ -1223,6 +1223,7 @@ node scripts/docs-register.mjs --check
 
 | 파일 | 구분 | 역할 | 적용 한계 | 관련 안내 |
 | --- | --- | --- | --- | --- |
+| [docs/provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md](<provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md>) | 현재 기준·검증 안내 | U047 명시 로컬 설치 도구의 버전·파일/lock·license/notice SHA receipt | 현재 선택 파일 증빙이며 과거 실행 귀속·법률 권리 승인·전체 플랫폼 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/floor-v4-legacy.json](<provenance/floor-v4-legacy.json>) | 검증 이력 | 기존 floor-v4 후보 파일의 해시·출처 반입 기록 | 과거 실행 정보·권리 미확인. runtimeReady 검증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/floor-v4-reviews-import-audit.json](<provenance/floor-v4-reviews-import-audit.json>) | 검증 이력 | 리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계 | 89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/floor-v4-reviews-legacy.json](<provenance/floor-v4-reviews-legacy.json>) | 검증 이력 | 기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록 | 과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님 | [docs/README.md](<README.md>) |
