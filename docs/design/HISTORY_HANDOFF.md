@@ -175,3 +175,16 @@ App의 수락한 초기 JSON·후속 SSE·보드 갱신 snapshot은 setData 전�
 ## 구형 DB의 자료 버전 초기화 잠금 경계 (#359)
 
 이력 revision 표식/trigger가 없는 구형 DB에 다른 쓰기 연결이 잠금을 가진 경우 관찰 서버 시작 자체는 허용한다. 그동안 snapshot의 `historyVersion`은 미확인이며 유효한 버전을 만들거나 0으로 채우지 않는다. 명시 History 작업대 API는 `historyVersion()` 확보 전 실패하고, activity append도 trigger 설치 전 사건을 변경하지 않아 기존 tailer 재시도에 맡긴다. 잠금이 풀리면 표식을 설치하고 수정/삭제 무효화를 다시 확인한다. 기존 표식이 있는 DB 재시작은 설치 쓰기 없이 읽는다. 이는 관찰 가용성과 버전 없는 조회/삭제 거부를 분리한 경계이며 물리 DB 복구 성공·완전한 외부 쓰기 격리는 아니다. 회귀는 `tests/history-legacy-lock.test.ts`다.
+
+
+## 명시 선택 native 과거 자료 변환과 수동 사본 열기 (#375)
+
+`node --import tsx scripts/import-native-history.ts --provider codex --project <등록ID> --input <선택JSONL> --session <원본세션ID> --out <새출력폴더>`로 선택한 Codex/Claude JSONL만 streaming 변환한다. 여러 입력은 `--input`과 해당 `--session` 쌍을 반복한다. `--registry`는 명시 등록 목록이며 기본은 프로젝트 config/projects.json이다. 이전 checkout 자료는 `--source-cwd <원본의 명시절대경로>` 선언과 비교할 수 있으나 이 선언이나 등록 일치가 파일 진위를 인증하지 않는다. 전체 홈/공급자 저장소 탐색·설정 migration·실제 events/session 주입은 없다.
+
+provider·등록 project·파일의 cwd/session 형식을 대조한다. 최대20파일/파일64MiB/전체256MiB/행256KiB/파일200,000처리행/전체64,000사건, 도구 상태1,000개, 100사건마다 yield를 적용한다. 손상 UTF8/JSON·긴 행·시각 없는 사건·지원 밖 표식·범위 불일치·상한 뒤 제외·동일 원본 바이트 중복을 coverage에 남긴다. 실제 turn ID가 확인된 시작 전이나 손상/상태 상한 뒤의 논리 상태는 null이다. Claude 원본에 turn ID가 없으면 사건 표식만 남기며 ID를 합성하지 않는다. 첫 확인 시작의 원래 시각부터 기존 normalizer/reducer의 논리 규칙을 쓰고 1,000사건마다 앞 조각 기준선 출처를 표시해 나눈다. 재시도·업무 성공·실제 동시 실행 인증이 아니다.
+
+새 고유 staging에는 허용된 공개 변환 코드, 정제 metadata reports, manifest만 쓴다. 선택 native 파일은 archive inputs에 복사하지 않는다. streaming SHA/바이트수/안정성/제외 집계만 hash-only external proof로 남기고 원본 경로·원래 argv·prompt·명령·추론·progress 본문은 복사/출력하지 않는다. 기록 argv는 선택 개수/모드를 나타내는 경로 정제 표현이며 전체 원래 명령 인증이 아니다. 원본/코드/등록 목록 hash는 바이트 주장과 변경 비교용이며 사용자 권한·출처 진위 인증이 아니다. observedAt은 변환 시각이고 원래 수신 시각은 미확인이다. 실패 staging이나 불완전 입력을 전체 import 성공으로 표현하지 않는다.
+
+PC/모바일 공통 작업대의 수동 사본 열기는 변환 `reports/*.json` 또는 앱 재생 JSON만 받는다. 최대64파일/파일1MiB/입력합64MiB/정제합16MiB/64,000사건을 확인하고 metadata whitelist를 재구성하며 동일 파일 바이트 hash 중복을 제외한다. 파일명·원문 JSONL·manifest는 화면 자료로 채택하지 않는다. 프로젝트/기간/버전/hash는 작성자의 미인증 주장이다. 조각별 한 위치만 표시하고 진행/취소·이전/다음/되감기·표시 사본 비우기를 제공한다. 전체 입력 coverage는 같은 입력의 여러 조각에서 합산하지 않는다. 범위/자료 버전 변경·unmount는 진행 응답과 사본 표시를 폐기한다. 디스크·IndexedDB·서버에는 저장/전송하지 않으며 수동 인계 메모는 별도 보존한다. 이미 선택한 원본 파일의 물리 삭제를 의미하지 않는다.
+
+이 단위는 U023 native 과거 일괄 자료 입구·배치 탐색만 보완한다. 선택 IndexedDB 캐시·일별 집계·장기/실기기 성능 및 물리 소거는 별도 기준으로 남는다. 회귀는 tests/native-history-import.test.ts·history-import-state.test.ts와 기존 recorded-replay 회귀를 따른다.

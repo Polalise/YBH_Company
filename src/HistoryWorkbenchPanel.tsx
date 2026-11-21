@@ -1,4 +1,5 @@
 import {HistoryAnalysisDetails} from './HistoryAnalysisDetails.tsx';
+import {HistoryImportPanel} from './HistoryImportPanel.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {Project} from '../shared/contracts.ts';
 import type {ReplayReport,AnalysisReport,ContentSearchReport,RetentionPreview} from '../shared/history-workbench.ts';
@@ -57,6 +58,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
  const frame=replay?.frames[position],report=replay||analysis;
  return <details className="history-workbench"><summary>로컬 출처 검색·사건 재생·비교·보관</summary>
   <p>별도 허용 문서 본문·수동 노트·정제된 보관 메타데이터만 다룹니다. 모델 호출·도구 재실행·외부 전송은 없으며 원격 중계에서는 차단됩니다. 조회 폼의 시작/종료 기간을 사용합니다.</p>
+  <HistoryImportPanel scope={JSON.stringify([c.scopeVersion,c.historyVersion,projectId,sessionId,provider,c.form.from,c.form.to])}/>
   {!c.historyVersion&&<p>보관 자료 버전 정보가 없어 로컬 작업대를 보류합니다. 기존 조회는 계속 사용할 수 있습니다.</p>}
   <fieldset disabled={busy||c.busy}><label>작업대 프로젝트<select aria-label="작업대 프로젝트" value={projectId} onChange={e=>setProject(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
    <label>출처 본문 검색<input aria-label="출처 본문 검색" value={query} maxLength={200} onChange={e=>setQuery(e.target.value)}/></label><button type="button" disabled={!enabled||!query.trim()} onClick={()=>void request('search')}>허용 출처 검색</button>
