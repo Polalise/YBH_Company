@@ -28,7 +28,17 @@ export function mobileRuntimeCliSession({root,cli,signal,execute=exec}){
   }catch{throw Error('Owned CLI command failed');}
  };
  const close=async()=>{
-  if(attempted&&!closeAttempted){closeAttempted=true;try{await command(['close'],true);}catch{closeFailed=true;throw Error('Owned CLI close failed');}}
+  if(attempted&&!closeAttempted){
+   closeAttempted=true;
+   try{
+    await command(['close'],true);
+    // `list` ignores -s in this CLI. Read only this generated name's registry entry,
+    // then connect without sending a command; never enumerate other sessions.
+    const probe=`import {createRequire} from 'node:module';import path from 'node:path';import fs from 'node:fs';import net from 'node:net';const require=createRequire(${JSON.stringify(file)}),core=path.dirname(require.resolve('playwright-core/package.json')),{Registry,createClientInfo}=require(path.join(core,'lib/tools/cli-client/registry.js')),client=createClientInfo(),name=${JSON.stringify(ownedSession)},selected=path.join(client.daemonProfilesDir,name+'.session');let absent=false;try{const stat=fs.lstatSync(selected);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>65536)throw Error('Refused');}catch(error){if(error.code==='ENOENT')absent=true;else throw Error('Refused');}let closed=absent;if(!absent){const entry=await Registry._loadSessionEntry(client.daemonProfilesDir,name+'.session');if(!entry||entry.config.name!==name||entry.config.workspaceDir!==client.workspaceDir||typeof entry.config.socketPath!=='string')throw Error('Refused');closed=await new Promise(resolve=>{const socket=net.createConnection(entry.config.socketPath);let done=false;const finish=value=>{if(done)return;done=true;socket.destroy();resolve(value);};socket.setTimeout(1500,()=>finish(false));socket.once('connect',()=>finish(false));socket.once('error',error=>finish(['ENOENT','ECONNREFUSED'].includes(error.code)));});}console.log(JSON.stringify({closed}));`;
+    const result=await execute(process.execPath,['--input-type=module','-e',probe],{cwd:root,env:{...process.env},windowsHide:true,timeout:5000,maxBuffer:4096});
+    if(JSON.parse(result.stdout)?.closed!==true)throw Error('Unconfirmed');
+   }catch{closeFailed=true;throw Error('Owned CLI close failed');}
+  }
  };
  const invoke=async code=>{
   if(code.length>20000)throw Error('CLI capture source exceeded');
