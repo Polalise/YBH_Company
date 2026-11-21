@@ -79,9 +79,8 @@ export class Store {
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
   append(event:Observation,session:Session,restoreProjection=false,usageSource?:{pathKey:string;generation:string}):number|undefined{
-    // Usage is a bounded latest sample, not an activity stream. Persist only
-    // the session projection, so frequent token_count records cannot displace
-    // activity history or grow the event table. A failed save still rewinds.
+    // Usage metadata never grows the activity event stream. Save the latest
+    // projection and bounded counter ledger atomically; a failed save rewinds.
     if(event.kind==='usage.observed'||event.kind==='quota.exceeded'){
       this.db.exec('BEGIN');try{if(event.kind==='usage.observed')this.usageLedger.record(event,session,usageSource);this.save(session);this.db.exec('COMMIT');return this.seq;}catch(e){if(this.db.isTransaction)this.db.exec('ROLLBACK');throw e;}
     }
