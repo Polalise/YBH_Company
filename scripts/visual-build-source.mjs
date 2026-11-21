@@ -28,7 +28,7 @@ export function visualSourceFingerprint(root){
   if(index.length!==headEntries.size||index.some(row=>!headEntries.has(row)))sourceClean=false;
   for(const row of rows){const match=/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/.exec(row);if(!match)throw Error('Unsupported source file');const bytes=stableVisualFile(root,match[3]);total+=bytes.length;if(total>512*1024*1024)throw Error('Visual source byte bound exceeded');
    const blob=value=>hash(Buffer.concat([Buffer.from(`blob ${value.length}\0`),value]),'sha1');let gitMatch=blob(bytes)===match[2];
-   if(!gitMatch&&(match[3]==='yarn.lock'||/\.(?:[cm]?tsx?|[cm]?js|json|css|html|svg|ps1|py|cmd|sh|ya?ml|txt|md)$/.test(match[3]))&&!bytes.includes(0)){const text=bytes.toString('utf8');if(Buffer.from(text).equals(bytes))gitMatch=blob(Buffer.from(text.replace(/\r\n/g,'\n')))===match[2];}
+   if(!gitMatch&&(match[3]==='yarn.lock'||/\.(?:[cm]?tsx?|[cm]?js|json|css|html|svg|ps1|py|cmd|sh|ya?ml|txt|md|webmanifest)$/.test(match[3]))&&!bytes.includes(0)){const text=bytes.toString('utf8');if(Buffer.from(text).equals(bytes))gitMatch=blob(Buffer.from(text.replace(/\r\n/g,'\n')))===match[2];}
    sourceClean&&=gitMatch;inputs.push([match[3],hash(bytes)]);if(['src/demo/model.ts','src/office/room-designs.json'].includes(match[3]))fixtures.push([match[3],hash(Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n')))]);
   }
   if(git(root,['ls-files','--others','--exclude-standard','-z','--',...roots]).length)sourceClean=false;

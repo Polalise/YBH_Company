@@ -1,0 +1,43 @@
+{
+  "schema": "ybh-capture-report/v1",
+  "runId": "6a7d3600-0296-41be-83be-cb2957eead50",
+  "startedAt": "2026-11-21T19:57:57.154Z",
+  "finishedAt": "2026-11-21T19:57:57.307Z",
+  "captureStatus": "completed",
+  "reasonCode": null,
+  "semanticValidation": "not-evaluated",
+  "request": {
+    "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/request.json",
+    "role": "reference",
+    "sha256": "8ab58da3f4891c270200884e6c8da15abdcfaf1990ef386ee20cef8732ba1344"
+  },
+  "inputs": [
+    {
+      "original": "public/office.svg",
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/inputs/0-office.svg",
+      "sha256": "87f4e37f08f2cda78833cc4d63dbb8435e7c5039277edd0b653df566881ccda8"
+    },
+    {
+      "original": "scripts/stage-office-install-icons.mjs",
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/inputs/1-stage-office-install-icons.mjs",
+      "sha256": "0d523f7e360c01b1946c4f0b99bad066f8cf7871f64fa711f85dcbb1428c71b4"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/office-icon-192.png",
+      "role": "output",
+      "sha256": "6ff420dde8019eecddf4ceaf6b517644fea48456766a46cc88b429117103e136"
+    },
+    {
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/office-icon-512.png",
+      "role": "output",
+      "sha256": "6f03c2466950cefd199a968fff4389c2b3d2ff64798e268aab32fa72060fe93f"
+    },
+    {
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/rasterization.json",
+      "role": "output",
+      "sha256": "85eafd661b9e3d2153dc8b828bf4b3a9f9614cf65ad81a8ce27a1490d2411aa1"
+    }
+  ]
+}
