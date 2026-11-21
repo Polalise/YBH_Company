@@ -9,7 +9,7 @@ import type {OfficeConfig} from '../shared/contracts.ts';
 const exec=promisify(execFile);
 test('run roots require actual registered linked checkout and exact bidirectional binding under hostile Git environment',async t=>{
  const dir=await mkdtemp(path.join(tmpdir(),'office-runroot-security-')),repo=path.join(dir,'registered'),work=path.join(dir,'linked'),fake=path.join(dir,'forged');
- const git=async(args:string[])=>exec('git',args,{env:isolatedGitReadEnvironment(),timeout:5000,windowsHide:true});
+ const git=async(args:string[])=>exec('git',args,{env:{...isolatedGitReadEnvironment(),GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null'},timeout:5000,windowsHide:true});
  t.after(async()=>{assert(path.resolve(dir).startsWith(path.resolve(tmpdir())+path.sep+'office-runroot-security-'));await rm(dir,{recursive:true,force:true});});
  await mkdir(repo);await mkdir(fake);await git(['init','--quiet',repo]);await writeFile(path.join(repo,'fixture.txt'),'synthetic');await git(['-C',repo,'add','fixture.txt']);await git(['-C',repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--quiet','-m','fixture']);await git(['-C',repo,'worktree','add','--quiet','-b','synthetic-linked',work]);
  const config={projects:[{id:'p',root:repo,enabled:true}]} as OfficeConfig,run=(location:string)=>validateRunRoot({id:'test',projectId:'p',path:location},config),canonical=await realpath(work);
