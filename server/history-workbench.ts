@@ -66,12 +66,12 @@ export class HistoryWorkbench {
  retention(value:unknown):RetentionPreview|{version:1;sourceVersion:string;deleted:number;preserved:true}{
   const input=this.input(value);if(!utc(input.before)||Date.parse(input.before)>this.now()-30*DAY)return fail();
   const current=()=>{
-   const rows=this.store.db.prepare("SELECT seq,session_id,json_extract(data,'$.occurredAt') AS at FROM events WHERE json_extract(data,'$.projectId')=? AND json_extract(data,'$.occurredAt')<? AND json_extract(data,'$.kind') IN ('session.observed','turn.started','turn.returned','turn.interrupted','tool.started','tool.completed','permission.requested','session.ended','agent.progress') ORDER BY seq LIMIT ?").all(input.projectId as string,input.before as string,WORKBENCH_LIMITS.retention+1) as {seq:number;session_id:string;at:unknown}[];
-   if(rows.some(row=>!utc(row.at)))return fail();
    const protectedIds=new Set<string>();if(this.store.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='office_runs'").get()){
     const runs=this.store.db.prepare("SELECT json_extract(data,'$.threadId') AS threadId FROM office_runs LIMIT 10001").all();if(runs.length>10000)return fail();for(const run of runs)if(identity(run.threadId))protectedIds.add(run.threadId);
    }
-   return rows.filter(row=>!protectedIds.has(row.session_id));
+   const exclusion=protectedIds.size?` AND session_id NOT IN (${[...protectedIds].map(()=>'?').join(',')})`:'';
+   const rows=this.store.db.prepare("SELECT seq,session_id,json_extract(data,'$.occurredAt') AS at FROM events WHERE json_extract(data,'$.projectId')=? AND json_extract(data,'$.occurredAt')<? AND json_extract(data,'$.kind') IN ('session.observed','turn.started','turn.returned','turn.interrupted','tool.started','tool.completed','permission.requested','session.ended','agent.progress')"+exclusion+" ORDER BY seq LIMIT ?").all(input.projectId as string,input.before as string,...protectedIds,WORKBENCH_LIMITS.retention+1) as {seq:number;session_id:string;at:unknown}[];
+   if(rows.some(row=>!utc(row.at)))return fail();return rows;
   };
   if(input.action==='preview'){
    this.store.db.exec('BEGIN');try{
