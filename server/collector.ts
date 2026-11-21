@@ -98,14 +98,14 @@ export class Collector {
     const s=await f.stat(),identity=`${s.dev}:${s.ino}:${s.birthtimeMs}`,signature=`${identity}:${s.mtimeMs}:${s.size}`;
     const cached=this.metadataCache.get(file);if(cached?.signature===signature)return cached.candidate;
     const window=await readJsonlWindow(f,0,Math.min(s.size,2*1024*1024)),head=window.text,nl=head.indexOf('\n');if(nl<0)return;
-    const record=JSON.parse(head.slice(0,nl));if(record.type!=='session_meta'||typeof record.payload?.cwd!=='string'||typeof record.payload?.id!=='string')return;
+    const record=JSON.parse(head.slice(0,nl));if(record.isMeta||record.isCompactSummary||record.isVisibleInTranscriptOnly||record.payload?.isMeta||record.payload?.isCompactSummary||record.payload?.isVisibleInTranscriptOnly||record.type!=='session_meta'||typeof record.payload?.cwd!=='string'||typeof record.payload?.id!=='string')return;
     const header=createHash('sha256').update(head.slice(0,nl)).digest('hex');
     const createdAt=canonicalTime(record.payload.timestamp)||canonicalTime(record.timestamp);
     const candidate:Candidate=cached?.identity===identity&&cached.header===header&&s.size>cached.size
       ?{...cached.candidate,meta:{...cached.candidate.meta},mtime:s.mtimeMs}
       :{file,meta:{...record.payload,timestamp:createdAt},mtime:s.mtimeMs,cwdAt:Date.parse(createdAt||'')||0,sessionContext:sessionContextFromRecord(undefined,record)};
     // Only explicit folder metadata changes the mapping; file mtime is not activity.
-    const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;if(r.type==='turn_context')candidate.sessionContext=sessionContextFromRecord(candidate.sessionContext,r);const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
+    const consider=(line:string)=>{try{const r=JSON.parse(line),p=r.payload;if(r.isMeta||r.isCompactSummary||r.isVisibleInTranscriptOnly||p?.isMeta||p?.isCompactSummary||p?.isVisibleInTranscriptOnly)return;if(r.type==='turn_context')candidate.sessionContext=sessionContextFromRecord(candidate.sessionContext,r);const cwd=r.type==='turn_context'?p?.cwd:r.type==='event_msg'&&p?.type==='thread_settings_applied'?p.thread_settings?.cwd:undefined;
       const at=typeof r.timestamp==='string'?Date.parse(r.timestamp):NaN;if(typeof cwd==='string'&&cwd&&Number.isFinite(at)&&at>=candidate.cwdAt){candidate.meta.cwd=cwd;candidate.cwdAt=at;}
     }catch{/* Incomplete lines are handled by the tailer, not metadata discovery. */}};
     head.slice(nl+1,head.lastIndexOf('\n')+1).split('\n').forEach(consider);

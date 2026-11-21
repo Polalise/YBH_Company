@@ -8,6 +8,7 @@ import { progressText } from './progress.ts';
 import { readJsonlWindow } from './tailer.ts';
 
 type Json=Record<string,any>;
+const excludedTranscriptCopy=(r:Json)=>!!(r.isMeta||r.isCompactSummary||r.isVisibleInTranscriptOnly||((r.type==='assistant'||r.type==='user')&&r.message?.role!==undefined&&r.message.role!==r.type));
 // Only an explicit string is transcript time evidence; Date.parse otherwise coerces arrays/numbers.
 const transcriptTime=(value:unknown):number=>typeof value==='string'?Date.parse(value):NaN;
 export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number;sessionContext?:SessionContext};
@@ -48,7 +49,7 @@ export class ClaudeSource {
       const scan=async(offset:number,length:number)=>{const {text}=await readJsonlWindow(f,offset,length);
         for(const line of text.split('\n')){try{
           const row=JSON.parse(line),at=transcriptTime(row.timestamp);
-          if(typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
+          if(excludedTranscriptCopy(row)||typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
           startAt=Math.min(startAt,at);if(contextId===undefined)contextId=row.sessionId;else if(contextId!==row.sessionId)contextAmbiguous=true;sessionContext=sessionContextFromClaudeRecord(sessionContext,row);
           if(!meta||at>=cwdAt){meta={id:parent?`claude:${parent}:${basename(file,'.jsonl')}`:`claude:${row.sessionId}`,cwd:row.cwd,cli_version:typeof row.version==='string'?row.version:'unknown',timestamp:row.timestamp,provider:'claude',parent_thread_id:parent?`claude:${parent}`:undefined};cwdAt=at;}
         }catch{/* Partial and non-message records contain no routing metadata. */}}
@@ -89,6 +90,9 @@ function userText(r:Json):string{
 
 export function normalizeClaude(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation[]{
   if(!record||typeof record!=='object')return [];const r=record as Json;
+  // Explicit contradictory roles and transcript-only/meta copies cannot supply live evidence.
+  // Older supported native rows omit message.role; absence is not a contradictory role.
+  if(excludedTranscriptCopy(r))return [];
   const at=transcriptTime(r.timestamp);if(!Number.isFinite(at))return [];
   const base={sessionId:context.session.id,projectId:context.session.projectId,occurredAt:new Date(at).toISOString(),observedAt:new Date().toISOString(),evidence:{source:'claude' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
   const events:Observation[]=[];
@@ -115,7 +119,7 @@ export function normalizeClaude(record:unknown,context:{session:Session;key:stri
       if(progress)add('progress',{kind:'agent.progress',activity:'neutral',summary:'공개 진행 설명',progress});
     }
     uses.forEach((b:Json,i:number)=>{if(typeof b.name!=='string'||typeof b.id!=='string')return;
-      const tool=b.name.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100),input=b.input&&typeof b.input==='object'?b.input:{};
+      const tool=(/^[a-zA-Z0-9_./:-]{1,100}$/.test(b.name)?b.name:'unknown'),input=b.input&&typeof b.input==='object'?b.input:{};
       add(`use-${i}`,{kind:'tool.started',tool,toolId:b.id,activity:claudeActivity(tool,input),detail:claudeDetail(tool,input,context.session.checkout),summary:`${tool} 요청`});
     });
     if(!uses.length&&r.message?.stop_reason==='end_turn')add('returned',{kind:'turn.returned',activity:'neutral',summary:'응답 반환 기록'});
