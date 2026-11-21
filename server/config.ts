@@ -35,7 +35,7 @@ function validateBackup(backup:OfficeConfig['observer']['backup']){
 }
 export const backupSettings=(config:OfficeConfig):BackupSettings=>({...DEFAULT_BACKUP_SETTINGS,...config.observer.backup});
 async function readLocal(file:string):Promise<LocalConfig|undefined>{
-  try{return JSON.parse(await readFile(file,'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;if(error instanceof SyntaxError)throw new Error('Invalid local Work mappings');throw error;}
+  try{return JSON.parse(await readFile(file,'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;throw new Error('Invalid local Work mappings');}
 }
 function validateLocal(local:LocalConfig,config:OfficeConfig){
   if(!local||typeof local!=='object'||!local.workProjects||Array.isArray(local.workProjects)||typeof local.workProjects!=='object')throw new Error('Invalid local Work mappings');
@@ -54,11 +54,11 @@ export async function migrateWorkMappings(config:OfficeConfig,file=localConfigFi
   return file;
 }
 export async function loadOfficeConfig(root:string,file?:string):Promise<OfficeConfig>{
-  const config=JSON.parse(await readFile(join(root,'config/projects.json'),'utf8')) as OfficeConfig;
+  let config:OfficeConfig;try{config=JSON.parse(await readFile(join(root,'config/projects.json'),'utf8')) as OfficeConfig;}catch{throw new Error('Invalid project registry input');}
   if(!config||typeof config!=='object'||typeof config.workspaceRoot!=='string'||!isAbsolute(config.workspaceRoot)||!Array.isArray(config.projects)||!config.projects.every(p=>p&&typeof p.id==='string'&&/^[a-z0-9_-]+$/.test(p.id)&&typeof p.root==='string'&&isAbsolute(p.root))||new Set(config.projects.map(p=>p.id)).size!==config.projects.length)throw new Error('Invalid project registry');
   validateObserver(config.observer);
   const privateFile=file||localConfigFile(config);
-  if(config.projects.some(p=>p.workProjectIds?.length))await migrateWorkMappings(config,privateFile);
+  if(config.projects.some(p=>p.workProjectIds?.length))try{await migrateWorkMappings(config,privateFile);}catch{throw new Error('Invalid local Work mappings');}
   const local=await readLocal(privateFile);if(local)validateLocal(local,config);
   return {...config,projects:config.projects.map(({workProjectIds,...project})=>({...project,workProjectIds:local&&Object.hasOwn(local.workProjects,project.id)?local.workProjects[project.id]:[]}))};
 }

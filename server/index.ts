@@ -17,6 +17,7 @@ import {loadExecutionSettings} from './execution-config.ts';
 import {MeetingManager} from './meetings.ts';
 import {ExecutionManager} from './execution.ts';
 import {TaskEvidenceManager} from './task-evidence.ts';
+try {
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const config=await loadOfficeConfig(root);
 const port=Number(process.env.OFFICE_PORT||4310);if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Invalid OFFICE_PORT');
@@ -48,3 +49,7 @@ await collector.start();
 // The store closes only after any in-flight poll has finished with it.
 async function shutdown(){try{await meetings.stop();}finally{await execution.stop();}await collector.stop();await backups.stop();for(const res of clients)res.end();await vite?.close();server.close();server.closeAllConnections();store.close();}
 process.once('SIGINT',()=>void shutdown());process.once('SIGTERM',()=>void shutdown());
+}catch{
+ // Default diagnostics must not copy exception messages or source paths from local inputs.
+ console.error('[office] startup failed');process.exit(1);
+}
