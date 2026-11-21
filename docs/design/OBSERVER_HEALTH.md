@@ -1,5 +1,7 @@
 # U004 관찰 건강도와 snapshot doctor (첫 단위)
 
+> 2026-11-22 #341 후속: 현재 추가 계약은 이 문서 끝의 `명시적 실환경 진단·신선도·오류 이력·단계 계측` 절을 따른다. 이전 절의 실환경 doctor/stale/단계 계측 미구현 설명은 해당 단계의 기록이다. 실제 provider 등록·물리 기기·사건 시계 검증의 잔여는 계속 구분한다.
+
 #163의 U004 후속이며 #168 HEAD `1bbd977`에 의존한다. 초기 구현은 `codex/163-p0-observer-health`에 보존했다. 후속 구현은 main의 #168·#169 및 병합 후 문서 정리를 포함하며, 미게시 #165는 별도다. 기존 원문·설정·운영 서버·DB를 탐색하거나 변경하지 않는다.
 
 ## 건강도의 의미
@@ -30,9 +32,9 @@ Work 성공 시각은 기존 lastSuccessAt만 사용한다. Hook의 lastPollAt�
 
 `node scripts/observer-doctor.mjs --file output/p0/selected-snapshot.json`
 
-또는 `node scripts/observer-doctor.mjs --stdin`으로 snapshot JSON을 제공한다. 기본 파일·CODEX_HOME·CLAUDE_CONFIG_DIR·설정·실행 중인 서버를 자동 탐색하지 않는다. 네트워크 요청·DB 연결·파일 쓰기가 없다. `--file`은 작업자가 명시적으로 고른 일반 파일만 읽으며 최대 2MiB다. 경로가 링크인 경우에도 명시적으로 선택한 파일을 읽을 수 있으므로 승인된 snapshot 파일을 선택해야 한다. stdin에도 같은 상한을 적용한다.
+또는 `node scripts/observer-doctor.mjs --stdin`으로 snapshot JSON을 제공한다. 기본 파일·CODEX_HOME·CLAUDE_CONFIG_DIR·설정·실행 중인 서버를 자동 탐색하지 않는다. 이 두 입력 모드에는 네트워크 요청·DB 연결·파일 쓰기가 없다. `--file`은 작업자가 명시적으로 고른 일반 파일만 읽으며 최대 2MiB다. 경로가 링크인 경우에도 명시적으로 선택한 파일을 읽을 수 있으므로 승인된 snapshot 파일을 선택해야 한다. stdin에도 같은 상한을 적용한다. #341의 명시적 `--url`만 아래 제한된 loopback GET을 수행한다.
 
-성공 시 제공된 snapshot의 건강도 JSON을 stdout에 출력한다. 이는 입력 자료의 정리이며 현재 실환경을 독립 검사한 성공 인증이 아니다. 입력 오류·크기 초과·읽기 실패는 종료 코드 1과 고정된 diagnostic-input-invalid JSON만 stderr에 출력한다. 원문 JSON 오류·사용자 경로를 노출하지 않는다. 필드가 없는 과거 자료에서 마지막 성공을 추정하지 않는다.
+성공 시 제공된 snapshot의 건강도 JSON을 stdout에 출력한다. file/stdin 모드는 입력 자료의 정리이며 현재 실환경을 독립 검사한 성공 인증이 아니다. 입력 오류·크기 초과·읽기 실패는 종료 코드 1과 고정된 diagnostic-input-invalid JSON만 stderr에 출력한다. 원문 JSON 오류·사용자 경로를 노출하지 않는다. 필드가 없는 과거 자료에서 마지막 성공을 추정하지 않는다.
 
 ## 표면·검증과 후속
 
@@ -112,3 +114,19 @@ Initially the fixture compared a raw stored session with its observation-enriche
 실패한 poll을 완료/성공으로 승격하지 않고 기존 마지막 완료·성공 시각을 유지한다. 저장 전 기존 사본 보존과 다음 탐색 재시도는 유지하며, 정상 복귀 시 storage-retry가 철회된다. 저장 외 탐색 실패와 기존 기록 append 재시도 분류는 바꾸지 않는다.
 
 `tests/discovery-commit-order.test.ts`는 실제 임시 SQLite writer 잠금으로 신규/귀속 변경/시각 보정의 분류·회복과 보존, 공통 패널·보고서 JSON·명시적 doctor의 일치, 별도 합성 비저장 실패 canary를 확인한다. 초기 6건에서 잘못된 poll-failed 분류를 재현했다. 실제 공급자·전원/디스크 장애·일반 동시 부하·브라우저/실기기·장시간·과거 자료 복구와 전체 U004/U009/#167 수용은 미완료다.
+
+## 명시적 실환경 진단·신선도·오류 이력·단계 계측 (#341)
+
+`node scripts/observer-doctor.mjs --url http://127.0.0.1:4350/api/snapshot`은 작업자가 선택한 실행 중 관찰기의 snapshot을 한 번 GET한다. 자동 포트/환경/설정 탐색은 없으며 HTTP의 숫자 loopback host(127.0.0.1 또는 [::1])와 명시 포트·정확한 /api/snapshot 경로만 허용한다. userinfo/query/hash·외부 host·redirect를 거부하고 응답은 JSON·2MiB·5초로 제한한다. DB·원본 로그·설정을 직접 열거나 쓰지 않는다. 오류 출력은 고정 코드이며 URL/원문 오류/응답 본문을 출력하지 않는다. 성공은 선택한 loopback HTTP와 제한 snapshot의 진단이며 실제 제공자 등록/프로세스 생존/업무 성공 인증이 아니다.
+
+`local.pollFreshness`는 평가 시각 assessedAt, 기준 staleAfterMs, 완료 시각으로 fresh/stale/unknown/clock-ahead와 ageMs를 계산한다. 수집기 snapshot은 현재 서버 UTC 평가 시각과 pollMs×3(최소1초·최대1시간) 기준을 전달한다. doctor --url은 새 수신 시점의 UTC로 재평가한다. file/stdin·화면·공개 경계는 저장된 평가 시점 그대로 재구성해 결정성과 멱등성을 유지한다. 1~3,600,000ms 기준·평가/완료 UTC가 없거나 손상되면 ageMs=null이다. 완료가 평가 시각보다 미래이면 clock-ahead/null이며 정상 또는 0ms가 아니다. 이 경과 시간은 벽시계 기준 poll 완료 신선도이고 사건 수신/네트워크 지연·현재 활동은 아니다. no-data/metadata-only/기존 오류 상태를 fresh 하나로 정상화하지 않는다.
+
+`eventTiming`의 latency/clockSkew는 unmeasured이며 사유는 event-clock-origin-unverified다. 현재 source 계약에는 일부 사건 시각 대체/재작성 가능성이 있고 신뢰 가능한 원격 시계/왕복 동기화 근거가 없으므로 occurredAt−observedAt을 지연/시계차로 만들지 않는다. 실제 수치 측정은 신뢰 가능한 시계·발생 시각 provenance 계약을 갖춘 후속 범위다.
+
+`recentIssues`는 현재 Collector 프로세스 메모리에 고정 code/observedAt만 최대20개 보관한다. 인접 같은 코드는 마지막 관측 시각만 갱신하며 원문 오류·경로·인증값·파일 위치를 담지 않는다. poll 종료/실패에서 discovery/source/storage/parse/unsupported 범주를 기록하며 회복 후에도 이력은 남고 재시작 시 초기화된다. 재발 횟수·영구 이력·정확한 OS 원인을 인증하지 않는다.
+
+`lastCompletedStageDurationsMs`는 discovery/records/hooks의 performance.now() 구간을 정수 ms로 올림한다. records에는 tailer와 metadata 복구가 포함되고 discovery에는 Work 목록 확인도 포함된다. 이번 poll에서 생략된 탐색은 0으로 채우지 않는다. 정상 흐름의 완료에서만 묶음을 교체하고 중단/예외/부분 snapshot은 이전 완료 값을 유지한다. 오류를 처리하고 끝난 poll도 측정될 수 있다. 각 구간을 개별 올림하므로 합이 총 poll 소요와 정확히 같을 필요는 없다. 실제 OS 장기 성능·사건 지연 측정이 아니다.
+
+공통 PC/모바일 패널은 신선도/평가 시각·단계별 소요·최근 오류와 시계 측정 불가 사유를 표시하고 JSON 저장·로컬/원격 JSON/SSE는 같은 허용 목록을 적용한다. 추가 전역 listener/타이머·자동 실행·기존 선택/초점 변경은 없다.
+
+`tests/observer-diagnostic-policy.test.ts`는 고정 시각의 경계/미확인/미래·원문 canary·상한/멱등성·SSR, 실제 소유 loopback HTTP의 URL/redirect/크기/timeout, 임시 Collector/SQLite의 단계 측정·실패 시 이전 완료 보존·오류 이력·회복/중복 불변을 검증한다. loopback doctor와 collector는 합성 원본을 사용하는 실제 로컬 I/O이며 실제 제공자 앱/Hook 등록·물리 기기·운영 DB/서버·장시간 수용을 대체하지 않는다. U001의 기록 생성기 버전도 설치/호환 검증이 아니다. 전체 완료 판단은 이 미확인 범위와 해당 항목의 원래 기준을 함께 검토해야 한다.

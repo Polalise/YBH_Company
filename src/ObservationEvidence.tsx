@@ -24,7 +24,9 @@ export function ObservationEvidence({session,support}:{session:Session;support?:
     {rows?.length?<ul>{rows.map(row=><li key={row.surface+':'+row.signal}>
       {surfaces[row.surface]} · {signals[row.signal]}: {statuses[row.status]}
       {row.verifiedAt?<> · 계약 확인 {time(row.verifiedAt)}</>:<> · 버전별 검증 시각 미제공</>}
+      {row.signal==='session-list'?(row.versionEvidence?.status==='recorded'?<ul>{row.versionEvidence.versions.map(version=><li key={version.version}>기록의 생성기 버전 {version.version} · 메타데이터 수신 {time(version.lastObservedAt)}</li>)}{row.versionEvidence.limited&&<li>최근 버전 최대 5개 · 나머지 생략</li>}</ul>:<span> · 기록 생성기 버전 미확인</span>):null}
     </li>)}</ul>:<p>지원 메타데이터 미제공 · 미지원으로 판단하지 않습니다.</p>}
+    <p>기록의 생성기 버전은 세션 메타데이터이며 현재 설치 버전·CLI/앱 구분·Hook 등록·버전별 호환 검증을 인증하지 않습니다.</p>
     <p>수신 유형은 현재 보관된 근거 기준입니다. 새 신호 수신은 현재 실행 중이거나 연결이 정상임을 보장하지 않습니다. 목록 메타데이터는 실행 신호와 구분합니다.</p>
     {session.observation?.length?<ul>{session.observation.map(row=>{const receipt=receiptKind(row);return <li key={row.surface+':'+row.signal}>
       {surfaces[row.surface]} · {signals[row.signal]} · {bases[row.basis]}
