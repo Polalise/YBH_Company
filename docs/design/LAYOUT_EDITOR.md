@@ -78,6 +78,14 @@ node node_modules/tsx/dist/cli.mjs scripts/apply-room-layout.ts --input "$layout
 
 ## 확인 결과와 인계
 
+### 2026-11-22 U010 적용 CLI 경계 보완 (#355)
+
+`--apply`는 브랜치명에 더해 실제 등록된 linked worktree를 확인한다. 물리 primary checkout의 `.git` 디렉터리는 브랜치가 `codex/...`여도 거부하고, 가짜 `.git` 파일·등록 목록 밖 폴더·detached/main/master·소스 경로의 링크/별칭과 부분/promisor clone도 거부한다. `--check`는 기존처럼 읽기 검증만 한다.
+
+Git 조회는 상속된 `GIT_*`를 격리하고 사용자/system global 설정·객체 치환·프로토콜/지연 fetch·선택 잠금·fsmonitor를 제한한다. 소스의 미커밋 변경은 `git status`의 clean/textconv 필터를 실행하지 않고 제한된 HEAD blob과 현재 UTF-8 파일을 CRLF 정규화 후 대조해 보존한다. Git2.38 Windows에서 실제 임시 저장소/linked worktree로 확인했다. 이 정책은 현재 Git metadata를 신뢰하는 시점별 확인이며 비협력 파일/HEAD 교체를 원자적으로 잠그는 기능은 아니다. 기존 source SHA·참여 CLI wx lock과 재확인도 유지한다.
+
+공통 Git 읽기 격리 원칙은 기존 미병합 PR #335의 `a65dbc051911e01cc956c01133ad56dd1787d3b9:server/artifact-file-evidence.ts`를 대조해 적용했다. [회귀](../../tests/layout-apply-safety.test.ts)는 primary feature 브랜치 거부·상속 환경 주입·가짜 gitfile·외부 clean 필터 미실행·CRLF/수정 보존·promisor 거부를 검사한다. 운영 DB·사용자 Git 설정·원본 배치는 변경하지 않는다. 이 하위 보완을 전체 U010 보안 수용으로 확대하지 않는다.
+
 yarn test 268개, yarn build의 타입 검사·Vite 빌드가 통과했다. 이전 물리 접촉·경로·모바일 테스트도 포함한다. [검증 기록](layout-editor-proof.json)에 기준 해시·환경·확인 범위를 기록했다.
 
 새 테스트 7개는 JSON 왕복, 손상·비유한 값·과대 방·미지원 에셋/필드, 막힌 입구·겹침·작은 점유 영역, 좌석 소유/벽/소품/팔 도달, 묶음 이동·반전, 미리보기 캐시 갱신과 잘못된 배치 비적용, 오래된 SHA·파일 변경 거부를 검사한다. CLI --check도 실제 현재 소스 파일로 실행했다.
