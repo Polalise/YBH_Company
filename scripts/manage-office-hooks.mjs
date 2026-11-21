@@ -3,6 +3,9 @@ import {readFile,writeFile,rename,unlink,mkdir,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
+import {HOOK_ADAPTER_VERSION} from '../shared/input-adapters.mjs';
+import {inspectHookLayer,inspectDefinition} from './input-settings-inspection.mjs';
+const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const quote=value=>{const p=path.resolve(value).replaceAll('\\','/');if(/["\r\n$`%;&|<>]/.test(p))throw Error('Unsupported shell characters in path');return `"${p}"`;};
 export function hookFragment(provider,inbox,script=fileURLToPath(new URL('./office-hook.mjs',import.meta.url))){
@@ -23,8 +26,15 @@ export function mergeHooks(settings,fragment,remove=false){
  if(!Object.keys(next.hooks).length)delete next.hooks;return next;
 }
 async function readOptional(file){try{return await readFile(file,'utf8');}catch(e){if(e.code==='ENOENT')return;throw e;}}
-export async function manageHooks(mode,settingsFile,provider,inbox){
- if(!['plan','install','remove'].includes(mode)||!path.isAbsolute(settingsFile))throw Error('Use plan/install/remove with an absolute settings path');
+export async function inspectOfficeInputs(provider,settingsFiles,inbox,options={}){
+ const fragment=hookFragment(provider,inbox),definitions=options.definitions||[];
+ if(!Array.isArray(settingsFiles)||!settingsFiles.length||settingsFiles.length>20||settingsFiles.some(f=>typeof f!=='string'||!path.isAbsolute(f))||options.projectRoot!==undefined&&(typeof options.projectRoot!=='string'||!path.isAbsolute(options.projectRoot))||!Array.isArray(definitions)||definitions.length>20||definitions.some(d=>!['skill','agent'].includes(d?.kind)||typeof d.file!=='string'||!path.isAbsolute(d.file)))throw Error('Explicit bounded absolute source files are required');
+ const [layers,declared]=await Promise.all([Promise.all(settingsFiles.map((file,i)=>inspectHookLayer(file,provider,fragment,options).then(layer=>({id:'layer-'+(i+1),...layer})))),Promise.all(definitions.map((d,i)=>inspectDefinition(d.file,d.kind,provider,options).then(value=>({id:'definition-'+(i+1),...value}))))]);
+ return {schema:'devspace-input-diagnostics/v1',generatedAt:new Date().toISOString(),provider,sourceScope:'explicit-selected-files',adapterVersion:HOOK_ADAPTER_VERSION,wireVersions:[1,2],effective:'unknown',layers,definitions:declared};
+}
+export async function manageHooks(mode,settingsFile,provider,inbox,options={}){
+ if(!['plan','install','remove','inspect'].includes(mode)||typeof settingsFile!=='string'||!path.isAbsolute(settingsFile))throw Error('Use plan/install/remove/inspect with an absolute settings path');
+ if(mode==='inspect')return inspectOfficeInputs(provider,[settingsFile],inbox,options);
  const fragment=hookFragment(provider,inbox);if(mode==='plan')return fragment;
  const directory=path.dirname(settingsFile);await mkdir(directory,{recursive:true});
  const info=await lstat(settingsFile).catch(e=>{if(e.code!=='ENOENT')throw e;});if(info&&(!info.isFile()||info.isSymbolicLink()))throw Error('Settings must be a regular file');
@@ -36,9 +46,9 @@ export async function manageHooks(mode,settingsFile,provider,inbox){
   if(mode==='install'){
    const next=mergeHooks(settings,fragment);if(JSON.stringify(next)===JSON.stringify(settings))return {changed:false};
    const added={hooks:Object.fromEntries(Object.entries(fragment.hooks).filter(([event,groups])=>!(settings.hooks?.[event]||[]).some(group=>group?.hooks?.some(h=>h.command===groups[0].hooks[0].command))))};
-   output=JSON.stringify(next,null,2)+'\n';await writeFile(backup,JSON.stringify({version:1,provider,inbox:path.resolve(inbox),original:original??null,installed:sha(output),fragment,added}),{flag:'wx',mode:0o600});createdBackup=true;
+   output=JSON.stringify(next,null,2)+'\n';await writeFile(backup,JSON.stringify({version:2,adapterVersion:HOOK_ADAPTER_VERSION,provider,inbox:path.resolve(inbox),original:original??null,installed:sha(output),fragment,added}),{flag:'wx',mode:0o600});createdBackup=true;
   }else{
-   const saved=JSON.parse(await readFile(backup,'utf8'));if(saved.version!==1||saved.provider!==provider||saved.inbox!==path.resolve(inbox)||JSON.stringify(saved.fragment)!==JSON.stringify(fragment))throw Error('Backup does not match this hook installation');
+   const saved=JSON.parse(await readFile(backup,'utf8'));if(![1,2].includes(saved.version)||saved.version===2&&saved.adapterVersion!==HOOK_ADAPTER_VERSION||saved.provider!==provider||saved.inbox!==path.resolve(inbox)||JSON.stringify(saved.fragment)!==JSON.stringify(fragment)||saved.original!==null&&typeof saved.original!=='string'||typeof saved.installed!=='string'||!/^[a-f0-9]{64}$/.test(saved.installed)||!record(saved.added)||!record(saved.added.hooks)||!Object.keys(saved.added.hooks).length||Object.entries(saved.added.hooks).some(([event,groups])=>JSON.stringify(groups)!==JSON.stringify(fragment.hooks[event])))throw Error('Backup does not match this hook installation');
    output=sha(original||'')===saved.installed?saved.original:JSON.stringify(mergeHooks(settings,saved.added,true),null,2)+'\n';
   }
   // Refuse a detected concurrent edit rather than replacing it with an old read.
@@ -49,5 +59,5 @@ export async function manageHooks(mode,settingsFile,provider,inbox){
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2),get=name=>args[args.indexOf(name)+1];
- try{console.log(JSON.stringify(await manageHooks(args[0],get('--settings')||'',get('--provider'),get('--inbox')||''),null,2));}catch{console.error('Hooks configuration failed. Check absolute paths, JSON, existing backup/lock and local file permissions. Existing settings were not automatically restored.');process.exitCode=1;}
+ try{const values=name=>args.flatMap((v,i)=>v===name?[args[i+1]]:[]),result=args[0]==='inspect'?await inspectOfficeInputs(get('--provider'),values('--settings'),get('--inbox')||'',{projectRoot:args.includes('--project-root')?get('--project-root'):undefined,definitions:[...values('--skill').map(file=>({kind:'skill',file})),...values('--agent').map(file=>({kind:'agent',file}))]}):await manageHooks(args[0],get('--settings')||'',get('--provider'),get('--inbox')||'');console.log(JSON.stringify(result,null,2));}catch{console.error('Hooks configuration failed. Check absolute paths, JSON, existing backup/lock and local file permissions. Existing settings were not automatically restored.');process.exitCode=1;}
 }

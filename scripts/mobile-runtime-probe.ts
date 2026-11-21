@@ -1,5 +1,8 @@
 import {createDirectoryEditor} from '../server/directory.ts';
 import {memoryFixture} from './memory-fixture.ts';
+import {manageHooks,inspectOfficeInputs} from './manage-office-hooks.mjs';
+import {normalizeClaude} from '../server/claude.ts';
+import {emptyHookAdapterState,hookAdapterReceipt} from '../shared/input-adapters.mjs';
 
 import {mkdir,writeFile} from 'node:fs/promises';
 import {MeetingManager} from '../server/meetings.ts';
@@ -65,6 +68,18 @@ const server=http.createServer(async(req,res)=>{
   if(action?.startsWith('github-')){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(githubMock.scenario(action)));return;}
   if(action==='reset'){offline=false;store.saveBoard({tasks:[],collaborations:[],revision:0});state=initial();githubMock.scenario('reset');state.directory=store.directory();}
   else if(action==='budget-seed'){if(execution.view().runs.some(r=>['starting','running','cancelling','unconfirmed'].includes(r.state))||meetings.view().busy){res.writeHead(409).end();return;}store.db.exec('DELETE FROM office_budget_runs;DELETE FROM office_budget_reservations;DELETE FROM office_runs;DELETE FROM office_meetings;');execution.settings.budget={dailyRuns:1,dailyMeetings:1,dailySeconds:360,runSeconds:120};}
+  else if(action==='input-diagnostics-seed'){
+   const s=state.sessions.find(s=>s.provider==='claude')!;
+   for(const tool of ['Skill','Agent','Task'])for(const e of normalizeClaude({type:'assistant',timestamp:stamp(),message:{content:[{type:'tool_use',id:'diagnostic-'+tool,name:tool,input:{skill:'INPUT_DIAGNOSTIC_PRIVATE_CANARY',prompt:'INPUT_DIAGNOSTIC_PRIVATE_CANARY'}}]}},{session:s,key:'input-diagnostic-'+tool,file:'synthetic-input.jsonl',offset:0,historical:false}))state.events.push({...e,seq:++seq});
+   state.observer.hooks={status:'watching',accepted:2,rejected:0,pending:1,inputAdapter:hookAdapterReceipt(hookAdapterReceipt(emptyHookAdapterState(),1),2)};
+  }
+  else if(action==='input-diagnostics-unknown')state.observer.hooks={status:'watching',accepted:2,rejected:1,pending:0,inputAdapter:{...emptyHookAdapterState(),implementation:'99.0.0',private:'INPUT_DIAGNOSTIC_PRIVATE_CANARY'} as any};
+  else if(action==='input-diagnostics-report'){
+   const base=path.resolve('output/playwright/input-diagnostics',randomUUID()),home=path.join(base,'home'),project=path.join(base,'project'),inbox=path.join(base,'inbox'),user=path.join(home,'.claude/settings.json'),shared=path.join(project,'.claude/settings.json'),local=path.join(project,'.claude/settings.local.json'),skill=path.join(project,'.claude/skills/fixture/SKILL.md'),agent=path.join(home,'.claude/agents/fixture.md');
+   await Promise.all([mkdir(path.dirname(user),{recursive:true}),mkdir(path.dirname(shared),{recursive:true}),mkdir(path.dirname(skill),{recursive:true}),mkdir(path.dirname(agent),{recursive:true})]);
+   await Promise.all([writeFile(user,JSON.stringify({model:'INPUT_DIAGNOSTIC_PRIVATE_CANARY',env:{TOKEN:'INPUT_DIAGNOSTIC_PRIVATE_CANARY'}}),{flag:'wx'}),writeFile(shared,JSON.stringify({disableAllHooks:true}),{flag:'wx'}),writeFile(local,JSON.stringify({disableAllHooks:false}),{flag:'wx'}),writeFile(skill,'---\nname: INPUT_DIAGNOSTIC_PRIVATE_CANARY\nversion: 1.2.3\n---\nINPUT_DIAGNOSTIC_PRIVATE_CANARY',{flag:'wx'}),writeFile(agent,'---\nname: INPUT_DIAGNOSTIC_PRIVATE_CANARY\nversion: 4.5.6\n---\nINPUT_DIAGNOSTIC_PRIVATE_CANARY',{flag:'wx'})]);
+   await manageHooks('install',local,'claude',inbox);const report=await inspectOfficeInputs('claude',[user,shared,local],inbox,{homeRoot:home,projectRoot:project,definitions:[{kind:'skill',file:skill},{kind:'agent',file:agent}]}),file=path.join(base,'report.json');await writeFile(file,JSON.stringify(report,null,2),{flag:'wx'});res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({report,file}));return;
+  }
   else if(action==='workbench-seed'){
    const stages=['review','testing','integration','production','reporting'] as const;
    state.sessions=Array.from({length:65},(_,i)=>session('wb-'+i,'같은 검증 이름','editing',{provider:'codex',parentSessionId:i===0?undefined:i===64?'outside-parent':'wb-'+(i-1),stage:{stage:stages[i%5],source:i%2?'manual':'command',occurredAt:stamp()},historyLimited:i===0,lastOutcome:i===3?'failed':undefined}));

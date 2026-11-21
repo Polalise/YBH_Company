@@ -1,5 +1,38 @@
 # 선택적 로컬 Hooks 관찰
 
+## U025/U033 현재 입력·설정 진단 계약 · #365
+
+프로그램 API의 envelope는 v2이며 `devspace-command-hook` 어댑터 구현2.0.0과 제공자별 제한 필드 profile을 명시한다. 기존 설치 command의 CLI 발신은 **v1 기본값을 유지**하며 `--wire-version 2`를 명시한 호출만 v2를 선택한다. 따라서 callback 파일만 갱신되고 기존 v1 관찰기가 실행 중인 혼합 rollout에서도 기존 등록 형식을 바꾸지 않는다. 설치 command와 소유 항목의 동일성도 유지한다. 구현/설치 백업 버전과 실제 수신 wire·공급자 설치 버전은 별개다. 수신기는 이전 v1을 명시 호환하고 v2의 지원 schema/profile만 채택한다. 새/모순 버전·profile은 미확인으로 거부하며 기존 JSONL 관찰은 독립적으로 유지한다. 동일 packet ID는 v1/v2 재전달에서도 같은 저장 key를 사용한다. 미연결 세션은 기존처럼 대기하고 후속 발견·재시작에서 정확한 제공자/checkout/transcript/세션 ID로만 연결한다.
+
+`HookObserverState.inputAdapter`는 구현 버전, 마지막 지원/미확인 입력, v1/v2 유효 읽기 시도와 미확인 시도만 제공한다. 같은 대기 packet의 재확인도 포함하므로 고유 발생·runtime dispatch·DB commit·성공 수가 아니다. 공개 경계는 고정 필드만 다시 만들며 미지원 진단 버전/값은 제거한다. 실제 공급자 설치 버전은 계속 미확인이다. 기존 수신/ACK·TTL·fail-open·원문 최소화·기본 opt-in과 단일 Store/배분은 유지한다.
+
+설치 백업은 v2에 어댑터 버전을 기록하고 기존 v1 제거/복구를 지원한다. 설치 직후 설정 바이트가 같으면 원본 바이트를 복구하고, 후속 수정이 있으면 당시 추가한 항목만 제거한다. 처음부터 있던 동일 항목·다른 Hook·disable 선언은 보존한다. 알 수 없는 백업 버전은 설정을 바꾸지 않고 거부한다. 백업에는 기존 계약대로 원본 설정이 포함될 수 있으므로 로컬 보호/ignore와 명시 설치 범위가 유지된다. 진단 보고서는 이 원문을 포함하지 않는다.
+
+### 명시 선택 파일 직접 검사
+
+`manage-office-hooks.mjs inspect`는 지정한 파일만 직접 읽는다. 사용자/프로젝트/프로젝트 로컬의 알려진 JSON 파일 위치, JSON 구조·disableAllHooks 선언·모델 설정 존재, 현재 설치 fragment의 항목 일치·다른 handler 수, 설치 백업 버전/바이트 대응을 검사한다. 항목 일치는 정확한 문자열 비교이며 다른 쓰기/명시 wire 옵션으로 등록한 등가 명령을 자동 합치지 않는다. 선택한 Skill/Agent 정의는 위치·읽기/제한 선언부 형식·선언 버전만 확인한다. 정의 본문/이름·설정 값·명령·env·절대 경로·원문 해시는 보고서로 내보내지 않는다. 기본 자동 스캔·설정 수정·명령 실행·런타임 재기동은 없다. 파일/읽기/형식/별칭/상한이 미확인이면 추정해 해석하지 않는다.
+
+각 계층은 선택 파일 위치 기준이다. 기본값·관리 정책·세션 CLI·신뢰·다른 런타임 환경·미검사 TOML/플러그인 입력을 확인하지 못하므로 **실효 적용은 항상 미확인**이다. 선택 파일의 상반된 선언을 실제 적용/비활성으로 승격하지 않는다. Codex의 inline TOML과 추가 Hook 소스도 검사했다고 해석하지 않는다. 파일 위치와 실제 로딩의 차이는 [Claude 설정 계층](https://code.claude.com/docs/en/settings), [Codex Hook 소스](https://learn.chatgpt.com/docs/hooks), [Codex Skill 위치](https://learn.chatgpt.com/docs/build-skills)의 현재 문서를 참고했다(2026-11-22 확인). 전체 런타임 설정 해석기를 재구현한 것은 아니다.
+
+기존 절의 `$hookSettings`·`$hookInbox`를 준비한 상태에서 검사한다. 추가 `--settings`로 최대20개 파일, `--skill`/`--agent`로 합계20개 정의를 명시 선택할 수 있다. 아래 출력 파일은 UTF-8이며 기존 파일을 덮어쓰지 않는다. 현재 PowerShell/임시 합성 파일로 CLI와 출력 구문을 확인했다.
+
+```powershell
+$inputProjectRoot = (Get-Location).Path
+$inputReportPath = Join-Path $env:TEMP ('office-input-' + [guid]::NewGuid() + '.json')
+node ./scripts/manage-office-hooks.mjs inspect --provider claude --settings "$hookSettings" --inbox "$hookInbox" --project-root "$inputProjectRoot" |
+  Out-File -LiteralPath $inputReportPath -Encoding utf8 -NoClobber
+```
+
+PC/모바일의 관찰 상태·진단 안에서 이64KiB 이하의 값 없는 보고서를 명시적으로 불러온다. 브라우저 화면 메모리에만 유지하며 서버 전송/저장·새로고침 복원·자동 설정 적용이 없다. 지원 schema·필드·상한·모순을 검사해 원문 설정이나 과대/미지원 보고서는 거부하고 이전 보고서도 지운다. 입력 초점을 강제로 바꾸지 않으며 교체/비우기 뒤 늦게 완료된 이전 파일은 적용하지 않는다. 보고서는 검사 시점의 선택 파일 기록이며 현재 서버/머신/런타임과의 인증된 연결이 아니다.
+
+### 실제 신호와 미확인
+
+같은 패널의 Claude Skill/Agent/구형 Task 수치는 현재 받은 범위의 명시 `tool.started` 이름·호출 ID·유일한 세션/프로젝트·Claude 기록 출처만 센다. 같은 호출은 중복 계산하지 않고 모호한 참조는 제외한다. 본문 단어·SKILL.md 열기·정의 존재·모델 이름으로 호출을 만들지 않는다. 해당 구조화 신호가 없으면0으로 단정하지 않는다. 실행 수락·완료·실제 위임/팀과 다르며 Codex/Work 호출 통계·정의의 실제 로드·현재 모델/전환 횟수는 미확인이다. 기존 세션 문맥 패널의 기록 모델/출처/시각은 별도 유지한다.
+
+`tests/fixtures/hook-input-versions.json`의0.159.0/2.1.306은 아래 과거 문서에서 참조한 **합성 선언 버전**이며 실제 설치/호출·그 버전의 완전 호환 인증이 아니다. `tests/hook-input-adapters.test.ts`는 각3조합×wire v1/v2의 세션 이전 packet·SQLite 재시작 후 연결·JSONL 공존·교차 버전 같은 ID 중복·History·원본 보존을 확인한다. `tests/input-diagnostics.test.ts`는 직접 계층/CLI 검사·비밀 canary 비반출·disable/기존 Hook/원본 바이트/후속 수정·v1/v2 백업·정의·구조화 요청·수동 보고서 거부를 확인한다. `scripts/verify-input-diagnostics.js`는 격리4391 메모리 HTTP/SSE의 실제 빌드 PC/390px touch에서 보고서/정의·키보드/터치·과대/손상 거부·미지원 어댑터·새로고침 비복원·관측/보드 불변과 상태 변경 HTTP0을 검증한다. 실제 사용자 설정·운영 DB/포트·runtime 등록/dispatch·물리 기기·IME/NVDA·장시간 검증으로 확대하지 않는다.
+
+아래 첫 버전의 envelope/백업 v1·시험 수·당시 미완료 표시는 이력이며 위 현재 계약과 구분한다.
+
 > 읽는 기준 (#164): 설정·사용법·제한은 [현재 제품 계약](../CURRENT_CONTRACT.md)과 코드에 대조한다. 아래 검증 수·SHA·설치 버전·독립 브랜치 인계·“이번 작업에서 운영 미변경”은 원문 작성 시점의 이력이며 현재 배포/활성화 성공이 아니다. [계약과 이력의 구분](../READING_CURRENT_AND_HISTORY.md)을 따른다.
 
 2026-10-28 · 4순위 첫 범위 · 이슈 #131. 기능 구현과 사용자 런타임 등록은 별도다. 기본값은 꺼짐이며 이번 작업은 실제 사용자 설정·운영 서버·운영 DB를 변경하지 않았다.
