@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 const manifest = await read('assets/design-source/manifest.json');

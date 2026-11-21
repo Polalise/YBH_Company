@@ -1,5 +1,5 @@
 // Encodes the mobile-v1 backgrounds and the four new-species portraits/thumbnails as WebP next to their PNG sources.
-// The PNG files stay (mobile-proof and the mobile-v1 catalog use them). Run `node scripts/prepare-mobile-webp.mjs`.
+// The PNG files stay. Use the mobile-webp staging recipe; fixed public writes are disabled.
 import sharp from 'sharp';
 import path from 'node:path';
 import {assertAssetStage} from './asset-stage.mjs';

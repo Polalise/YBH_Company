@@ -7,7 +7,7 @@ import { project, RUNTIME_FIELDS } from '../scripts/build-runtime-catalog.mjs';
 
 const dir = 'public/office-assets/full-v3/';
 
-test('catalog.runtime.json is exactly the compact projection of catalog.json (rerun scripts/build-runtime-catalog.mjs when it differs)', async () => {
+test('catalog.runtime.json is exactly the compact projection of catalog.json (stage/review runtime-catalog when it differs)', async () => {
   const raw = await fs.readFile(dir + 'catalog.runtime.json', 'utf8');
   const full = JSON.parse(await fs.readFile(dir + 'catalog.json', 'utf8')), runtime = JSON.parse(raw);
   assert.deepEqual(Object.keys(runtime), ['assets']);
