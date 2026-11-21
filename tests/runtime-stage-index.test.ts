@@ -8,7 +8,7 @@ import {spawnSync} from 'node:child_process';
 
 test('separate runtime index stage retains pilot pages and source pivots without touching original indexes',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'office-runtime-index-')),runId=randomUUID(),run=path.join(root,'output/artifact-staging/run-'+runId),work=path.join(run,'work');
- const scripts=['prepare-runtime-assets.mjs','pack-runtime-assets.mjs','index-runtime-assets.mjs'];
+ const scripts=['prepare-runtime-assets.mjs','pack-runtime-assets.mjs','index-runtime-assets.mjs','verify-runtime-assets.mjs'];
  await mkdir(path.join(root,'scripts'));for(const name of [...scripts,'asset-stage.mjs','visual-build-source.mjs'])await copyFile('scripts/'+name,path.join(root,'scripts',name));
  const put=async(base:string,name:string,value:unknown)=>{const file=path.join(base,name);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,typeof value==='string'?value:JSON.stringify(value));};
  const output='public/office-assets/runtime-v1/atlas-index.json';await put(root,output,'ORIGINAL_INDEX');await put(work,output,'STAGED_PREVIOUS_INDEX');

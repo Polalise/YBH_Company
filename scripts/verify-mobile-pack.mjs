@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
@@ -19,5 +21,5 @@ for(const a of catalog.assets){const bytes=await fs.readFile(a.file);assert(hash
 }
 for(const species of catalog.species){const frames=catalog.assets.filter(a=>a.species===species&&a.resolution==='2x');assert(frames.length===16,`${species}: missing poses`);for(const side of ['front','back']){const cycle=frames.filter(a=>a.pose.startsWith(`walk-${side}`));assert(new Set(cycle.map(a=>a.sha256)).size===4,`${species}/${side}: duplicate walk frames`);}}
 assert(!catalog.assets.some(a=>a.source?.endsWith('-layers.png')),'Rejected layer atlas leaked into deployment catalog');
-const report={status:'pass',catalogFiles:catalog.assets.length,characterFrames:64,characterResolutionFiles:128,selectedSourceImages:sources.size,transferUpperBoundMiB:Number((transfer/1048576).toFixed(2)),decodedUpperBoundMiB:Number((decoded/1048576).toFixed(2)),sourceHashChecks:true,outputHashChecks:true,normalizedFrameClipping:false,walkFramesDistinct:true,scope:'File structure/alpha/hash checks; full production seating, crowd navigation, real phone performance not certified'};
+const report={schema:'ybh-mobile-file-verification/v2',verifiedAt:new Date().toISOString(),nativeIdentity:'unverified',visualReview:'not-performed',status:'pass',catalogFiles:catalog.assets.length,characterFrames:64,characterResolutionFiles:128,selectedSourceImages:sources.size,transferUpperBoundMiB:Number((transfer/1048576).toFixed(2)),decodedUpperBoundMiB:Number((decoded/1048576).toFixed(2)),sourceHashChecks:true,outputHashChecks:true,characterAlphaEdgeClippingDetected:false,walkFramesDistinct:true,scope:'File structure/alpha/hash checks; full production seating, crowd navigation, real phone performance not certified'};
 await fs.writeFile('docs/design/mobile-v1/asset-verification.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
