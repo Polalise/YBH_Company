@@ -1,32 +1,39 @@
-import {readFile,realpath,stat,open} from 'node:fs/promises';
+import {readFile,realpath,stat,lstat} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {isUtf8} from 'node:buffer';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import type {OfficeConfig} from '../shared/contracts.ts';
 import type {RunRoot} from '../shared/execution.ts';
-import {commonGitDir} from './registry.ts';
+import {commonGitDir,localGitPathSyntax,readLocalGitMetadata,verifiedLocalGitDirectory} from './registry.ts';
 import {validOwnedBudgetPolicy,type OwnedBudgetPolicy} from '../shared/owned-budget.ts';
 import {isolatedGitReadEnvironment} from './git-read-environment.ts';
 const execGit=promisify(execFile);
 async function linkedCheckout(root:string,common:string){
- const git=async(args:string[])=>(await execGit('git',['-c','core.fsmonitor=false','-C',root,...args],{env:isolatedGitReadEnvironment(),timeout:3000,maxBuffer:131072,windowsHide:true})).stdout;
- const gitDir=await realpath((await git(['rev-parse','--absolute-git-dir'])).trim());
- const actualCommon=await realpath(path.resolve(root,(await git(['rev-parse','--git-common-dir'])).trim()));
- const top=await realpath((await git(['rev-parse','--show-toplevel'])).trim());
+ const fail=()=>{throw Error('별도 linked worktree 연결을 확인할 수 없습니다.');};
+ const checked=async(value:string)=>{if(!localGitPathSyntax(value))return fail();return await verifiedLocalGitDirectory(value)??fail();};
+ // Read the selected backlink before invoking Git; an unsafe pointer is not a probe request.
+ const pointer=await readLocalGitMetadata(path.join(root,'.git'));if(!pointer?.startsWith('gitdir: '))return fail();const target=pointer.slice(8).trim();if(!localGitPathSyntax(target,false))return fail();const declared=await checked(path.resolve(root,target));
+ const backlink=(await readLocalGitMetadata(path.join(declared,'gitdir')))?.trim();if(!localGitPathSyntax(backlink)||!samePath(backlink,path.join(root,'.git')))return fail();
+ const git=async(args:string[])=>{const {stdout}=await execGit('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','protocol.allow=never','-C',root,...args],{encoding:'buffer',env:{...isolatedGitReadEnvironment(),GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null'},timeout:3000,maxBuffer:131072,windowsHide:true});if(!isUtf8(stdout))return fail();return stdout.toString('utf8');};
+ const paths=(await git(['rev-parse','--path-format=absolute','--absolute-git-dir','--git-common-dir','--show-toplevel'])).trimEnd().split(/\r?\n/);
+ if(paths.length!==3||paths.some(value=>!localGitPathSyntax(value)))return fail();
+ const [gitDir,actualCommon,top]=await Promise.all(paths.map(checked));
+ if(!samePath(gitDir,declared))return fail();
  if(!samePath(top,root)||samePath(gitDir,actualCommon)||!samePath(common,actualCommon))throw Error('별도 linked worktree 등록을 확인할 수 없습니다.');
  const entries=(await git(['worktree','list','--porcelain','-z'])).split('\0');
  if(!entries.some(entry=>entry.startsWith('worktree ')&&samePath(entry.slice(9),root)))throw Error('등록된 linked worktree가 아닙니다.');
- const handle=await open(path.join(gitDir,'gitdir'),'r');let backlink:string;
- try{const info=await handle.stat();if(!info.isFile()||info.size>4096)throw Error('잘못된 worktree 연결입니다.');const buffer=Buffer.alloc(4097);const {bytesRead}=await handle.read(buffer,0,buffer.length,0);if(bytesRead>4096)throw Error('잘못된 worktree 연결입니다.');backlink=buffer.subarray(0,bytesRead).toString('utf8').trim();}finally{await handle.close();}
- if(!samePath(await realpath(backlink),await realpath(path.join(root,'.git'))))throw Error('worktree 역방향 연결이 일치하지 않습니다.');
+ const current=(await readLocalGitMetadata(path.join(gitDir,'gitdir')))?.trim();if(current!==backlink)throw Error('worktree 역방향 연결이 변경되었습니다.');
 }
 const samePath=(a:string,b:string)=>process.platform==='win32'?path.resolve(a).toLowerCase()===path.resolve(b).toLowerCase():path.resolve(a)===path.resolve(b);
 export interface ExecutionSettings {enabled:boolean;meetingsEnabled?:boolean;reason:string;bin:string;model?:string;roots:RunRoot[];budget?:OwnedBudgetPolicy}
 export async function validateRunRoot(root:RunRoot,config:OfficeConfig){
  const project=config.projects.find(p=>p.enabled&&p.id===root.projectId);if(!project)throw Error('등록된 프로젝트가 아닙니다.');
- const canonical=await realpath(root.path);if(canonical!==root.path||!(await stat(path.join(canonical,'.git'))).isFile())throw Error('별도 linked worktree 루트만 실행할 수 있습니다.');
- const [a,b]=await Promise.all([commonGitDir(canonical),commonGitDir(project.root)]);if(!a||a!==b)throw Error('등록 저장소와 worktree가 일치하지 않습니다.');await linkedCheckout(canonical,b);return canonical;
+ // Reject unsafe raw roots and Git aliases before realpath/stat can follow them.
+ const [a,b]=await Promise.all([commonGitDir(root.path),commonGitDir(project.root)]);if(!a||a!==b)throw Error('등록 저장소와 worktree가 일치하지 않습니다.');
+ const canonical=await realpath(root.path),dot=await lstat(path.join(canonical,'.git'));if(canonical!==root.path||!dot.isFile()||dot.isSymbolicLink())throw Error('별도 linked worktree 루트만 실행할 수 있습니다.');
+ await linkedCheckout(canonical,b);return canonical;
 }
 export async function loadExecutionSettings(repoRoot:string,config:OfficeConfig):Promise<ExecutionSettings>{
  const off=(reason:string):ExecutionSettings=>({enabled:false,reason,bin:'',roots:[]});

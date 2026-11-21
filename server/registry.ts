@@ -15,6 +15,10 @@ async function metadata(file:string):Promise<string|undefined>{
  const before=await lstat(file,{bigint:true});if(!before.isFile()||before.isSymbolicLink()||before.size>4096n)throw Error('Invalid Git metadata');const handle=await open(file,'r');
  try{const selected=await handle.stat({bigint:true});const same=(a:typeof before,b:typeof before)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeNs===b.mtimeNs&&a.ctimeNs===b.ctimeNs;if(!same(before,selected))throw Error('Changed Git metadata');const bytes=Buffer.alloc(4097),read=await handle.read(bytes,0,bytes.length,0);const content=bytes.subarray(0,read.bytesRead);if(read.bytesRead>4096||BigInt(read.bytesRead)!==selected.size||!isUtf8(content)||!same(selected,await handle.stat({bigint:true})))throw Error('Changed Git metadata');return content.toString('utf8');}finally{await handle.close();}
 }
+// Shared only by read-only Git identity checks; these do not grant execution authority.
+export const localGitPathSyntax=localSyntax;
+export const readLocalGitMetadata=metadata;
+export const verifiedLocalGitDirectory=(value:string)=>localDirectory(value,false);
 export async function commonGitDir(cwd:string):Promise<string|undefined>{
  let dir=await localDirectory(cwd);if(!dir)return;
  for(let n=0;n<32;n++){
