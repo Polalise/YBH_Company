@@ -1,4 +1,6 @@
 import {createDirectoryEditor} from '../server/directory.ts';
+import {observerHealth} from '../shared/observer-health.mjs';
+import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
 import {memoryFixture} from './memory-fixture.ts';
 import {manageHooks,inspectOfficeInputs} from './manage-office-hooks.mjs';
 import {normalizeClaude} from '../server/claude.ts';
@@ -86,6 +88,20 @@ const server=http.createServer(async(req,res)=>{
    state.events=[make('tool.completed','reverse','t','unknown',true),make('tool.started','reverse','t'),make('tool.started','pair','t'),make('tool.completed','pair','t','succeeded'),make('tool.started','only-request','t'),make('tool.completed','only-result','t','failed'),make('tool.started','duplicate','t'),make('tool.started','duplicate','t'),make('tool.started',undefined,'t'),make('tool.started','unknown-turn'),make('tool.completed','unknown-turn',undefined,'unknown')];
    state.events.push({...event(s,'공개 소유 범위 검증','agent.progress'),progress:{kind:'commentary',text:'공개 소유 범위 검증'},turnId:'t'}, {...event(s,'PUBLIC_FOREIGN_CANARY','agent.progress'),projectId:'other',progress:{kind:'commentary',text:'PUBLIC_FOREIGN_CANARY'}});
    const c=state.sessions[1];for(const turnId of ['explicit-a','explicit-b'])state.events.push({...event(c,'구조화 요청 합성 검증','tool.started'),tool:'Skill',toolId:'reused-skill',turnId});
+  }
+  else if(action==='support-health-seed'){
+   const at=stamp();state.sessions=state.sessions.map(s=>({...s,version:s.provider==='codex'?'1.2.3':s.provider==='claude'?'4.5.6':'unknown'}));
+   state.events=state.events.map((e,i)=>i===0?{...e,evidence:{...e.evidence,historical:true}}:e);state.sessions=state.sessions.map(s=>({...s,observation:sessionObservation(s,state.events)}));
+   state.observer.support=observationSupport(state.sessions).map(row=>row.provider==='codex'&&row.surface==='local-hook'&&row.signal==='session-end'?{...row,status:'unknown',reasonCode:'unverified-path'}:row);
+   state.observer.hooks={status:'disabled',accepted:0,rejected:0,pending:0};
+   state.observer.health=observerHealth(state,{lastPollAttemptAt:at,lastPollCompletedAt:at,lastSuccessfulCheckAt:at,lastCompletedPollDurationMs:12,lastCompletedStageDurationsMs:{discovery:2,records:8,hooks:1},assessedAt:at,staleAfterMs:60000,recentIssues:[{code:'source-unreadable',observedAt:at}]});
+   (state.observer.health.local as any).private='HEALTH_SUPPORT_PRIVATE_CANARY';
+  }
+  else if(action==='support-health-error'){
+   const prior=state.observer.health?.local;state.observer.status='error';state.observer.error='합성 읽기 오류 · 실제 운영 오류 아님';state.observer.health=observerHealth(state,{...prior,issues:['source-unreadable'],assessedAt:stamp(),staleAfterMs:60000});
+  }
+  else if(action==='support-health-no-data'){
+   state.sessions=[];state.events=[];state.observer.status='watching';state.observer.files=0;state.observer.health=observerHealth(state,{assessedAt:stamp(),staleAfterMs:60000});state.observer.support=observationSupport();
   }
   else if(action==='workbench-seed'){
    const stages=['review','testing','integration','production','reporting'] as const;

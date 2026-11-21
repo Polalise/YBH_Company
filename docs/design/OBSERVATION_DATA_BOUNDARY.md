@@ -6,6 +6,8 @@
 
 `observer.support`: provider/surface/signal/status/reasonCode/scope와 선택 versionEvidence를 공개한다. 구현에 존재하는 5개 공급자·표면 경로와 5개 신호의 25개 조합을 허용한다. 같은 조합은 한 번만, 입력 앞 100개 중 출력 최대 25개다. status와 reasonCode의 모순은 제외한다. unknown은 unverified-path와 함께 유지한다. runtimeVersion·verifiedAt은 실제 런타임 호환 검증 근거가 없으므로 계속 공개하지 않는다.
 
+#377의 명시 파일 형식 검사와 설치 파일 메타데이터는 별도의 로컬 진단 근거다. 기록의 생성기 버전·설치 등록 버전·파일 읽기 시각을 현재 실행 버전/호환 검증 시각으로 옮기지 않으며, CLI 보고서를 snapshot에 자동 합치지 않는다. 실제 파일에서 알려진 envelope를 읽어도 원본의 제공자 진위·앱/CLI 귀속·전체 형식 호환·프로세스 생존을 인증하지 않는다. [진단 입구와 실측 한계](OBSERVER_HEALTH.md)의 #377 절을 따른다.
+
 versionEvidence는 basis=session-metadata, compatibility=unverified, recorded/unknown 상태, 최대5개 version/lastObservedAt와 limited boolean만 재구성한다. local-log의 현재 선택 세션에서 숫자3부 semver(각1~4자리·선택 prerelease/build 최대40자)와 유효 수신 시각만 모은다. 버전별 최근 수신 순·문자열 순으로 정렬하며 동일 버전의 가장 최근 수신만 보관한다. Hook·Work는 생성기 버전의 신뢰 가능한 원본 계약이 없으므로 unknown이다. 외부 입력 앞5개만 처리하고 임의 필드·원문 경로·비정형 버전은 버린다. 버전 증거가 없는 구형 DTO는 필드를 추가하지 않는다. 현재 설치 버전·CLI/앱 출처·Hook 등록·버전별 신호 호환을 인증하지 않으며 화면도 그 구분을 표시한다.
 
 2026-11-22 #341: local의 선택 pollFreshness는 assessedAt·staleAfterMs·마지막 완료 UTC 시각에서 fresh/stale/unknown/clock-ahead와 ageMs를 재계산한다. 유효한 평가/완료 시각·1~3,600,000ms 기준이 없으면 ageMs=null이며 미래 완료는 clock-ahead다. eventTiming은 latency/clockSkew=unmeasured와 event-clock-origin-unverified 고정 사유만 재구성한다. recentIssues는 앞20개 중 기존 고정 local issue code/유효 UTC observedAt만 보존한다. lastCompletedStageDurationsMs는 discovery/records/hooks의 안전한 비음수 정수 또는 null이며 완료 시각이 없으면 null이다. 세부 의미와 잔여 검증은 [건강도 계약](OBSERVER_HEALTH.md)의 #341 절을 따른다. 이 필드는 로컬·원격·doctor·화면/JSON에서 같은 생성기를 사용한다.

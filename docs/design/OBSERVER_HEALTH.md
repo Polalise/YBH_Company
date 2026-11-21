@@ -1,6 +1,6 @@
 # U004 관찰 건강도와 snapshot doctor (첫 단위)
 
-> 2026-11-22 #341 후속: 현재 추가 계약은 이 문서 끝의 `명시적 실환경 진단·신선도·오류 이력·단계 계측` 절을 따른다. 이전 절의 실환경 doctor/stale/단계 계측 미구현 설명은 해당 단계의 기록이다. 실제 provider 등록·물리 기기·사건 시계 검증의 잔여는 계속 구분한다.
+> 현재 명시 진단 입구와 제한된 실환경 확인은 #377 절을, 신선도·오류 이력·단계 계측 정책은 #341 절을 따른다. 이전 절의 실환경 doctor/stale/단계 계측 미구현 설명은 해당 단계의 기록이다. 실제 provider 등록·물리 기기·사건 시계 검증의 잔여는 계속 구분한다.
 
 #163의 U004 후속이며 #168 HEAD `1bbd977`에 의존한다. 초기 구현은 `codex/163-p0-observer-health`에 보존했다. 후속 구현은 main의 #168·#169 및 병합 후 문서 정리를 포함하며, 미게시 #165는 별도다. 기존 원문·설정·운영 서버·DB를 탐색하거나 변경하지 않는다.
 
@@ -130,3 +130,19 @@ Initially the fixture compared a raw stored session with its observation-enriche
 공통 PC/모바일 패널은 신선도/평가 시각·단계별 소요·최근 오류와 시계 측정 불가 사유를 표시하고 JSON 저장·로컬/원격 JSON/SSE는 같은 허용 목록을 적용한다. 추가 전역 listener/타이머·자동 실행·기존 선택/초점 변경은 없다.
 
 `tests/observer-diagnostic-policy.test.ts`는 고정 시각의 경계/미확인/미래·원문 canary·상한/멱등성·SSR, 실제 소유 loopback HTTP의 URL/redirect/크기/timeout, 임시 Collector/SQLite의 단계 측정·실패 시 이전 완료 보존·오류 이력·회복/중복 불변을 검증한다. loopback doctor와 collector는 합성 원본을 사용하는 실제 로컬 I/O이며 실제 제공자 앱/Hook 등록·물리 기기·운영 DB/서버·장시간 수용을 대체하지 않는다. U001의 기록 생성기 버전도 설치/호환 검증이 아니다. 전체 완료 판단은 이 미확인 범위와 해당 항목의 원래 기준을 함께 검토해야 한다.
+
+## 명시 원본 형식 검사·doctor 실패 사유·제한된 실환경 확인 (#377)
+
+`inspect-runtime`은 더 이상 CODEX_HOME 기본값이나 프로젝트 폴더를 자동 탐색하지 않는다. 작업자가 선택한 일반 JSONL 파일을 `$selectedSourceFile`에 지정한 뒤 `node scripts/inspect-runtime.mjs --provider codex --file "$selectedSourceFile"`로 검사한다. Claude는 provider를 claude로 지정한다. 반복 --file은 최대3개이며 명시한 입력 이외에 환경 변수·설정·Hook 수신함·Work catalog·observer DB를 자동 탐색하거나 열지 않는다. 인자가 없으면 고정 오류와 exit1로 끝난다. 이 변경은 과거의 암묵적 표본 탐색 진입점을 명시 파일 검사로 바꾼다.
+
+파일당 앞256KiB와 뒤64KiB의 완결된 JSONL 행만 메모리에서 검사한다. 익명 selected-N, 허용한 envelope/role/public block 종류의 카운터, 알 수 없는 행/메타 사본/모순 역할 수, 최대5개 기록 생성기 semver와 실제 검사 시각만 출력한다. 원본 파일명·home/checkout·실제 세션/턴/호출 ID·명령·tool name/args/output·prompt/progress/비공개 분석 본문·임의 필드 이름은 출력하지 않는다. symlink/비일반 파일·읽기 실패·UTF8 손상·비완결/빈 자료·선택/물리 파일 중복과 읽는 동안 식별 메타데이터 변화는 고정 사유로 미확인 처리한다. 낯선 envelope는 format-unconfirmed로 구분하며 공급자 전체를 미지원이라고 결론 내리지 않는다. 결과는 항상 부분 선택 범위이며 본문/모델/도구를 실행하거나 원본을 쓰지 않는다. 간단한 stat 대조를 모든 비협력 프로세스 경합에 대한 원자적 보장으로 해석하지 않는다.
+
+보고서 schema는 ybh-runtime-source-metadata/v1이며 checkedAt은 이 읽기의 실제 시각이다. recordedGeneratorVersions는 기록에 선언된 버전이고 installedRuntimeBinding/runtimeCompatibility는 unverified다. U001의 원래25행·구현 지원/미지원/미확인·복원/새 수신/목록 메타데이터 구분과 snapshot DTO는 유지한다. runtimeVersion·verifiedAt을 자동 생성하거나 검사 보고서를 화면/서버에 자동 업로드하지 않는다.
+
+snapshot doctor의 기존 error=diagnostic-input-invalid, stderr JSON·exit1·성공 시 건강도 schema는 유지한다. 새 reasonCode는 diagnostic-unavailable, arguments-invalid, input-unreadable, input-not-regular, input-too-large, input-invalid-utf8, input-invalid-json, snapshot-shape-invalid, url-not-allowed, endpoint-unavailable, endpoint-timeout, endpoint-redirect-rejected, endpoint-http-error, endpoint-content-type-invalid, endpoint-body-unreadable만 허용한다. 원문 오류/URL/선택 경로/응답 본문은 싣지 않는다. endpoint-unavailable은 접속/응답 헤더를 확보하지 못한 범주이며 정확한 OS 원인 인증이 아니다. 숫자 loopback·정확한 /api/snapshot·2MiB·5초·redirect 거부 정책과 local/remote 경계는 그대로다. UTF8 손상은 JSON 해석 전에 거절한다. 실패를 no-data 성공이나 지연0ms로 만들지 않는다.
+
+2026-11-21 UTC의 제한된 직접 확인: CLI 실행 없이 설치 파일 메타데이터에서 Codex npm0.159.0·Claude exe2.1.306.0을 읽었다. 현재 사용자 Appx 등록에는 Codex26.1117.4957.0, runtime26.1118.904.0/26.1119.907.0, Claude5.1231.2.0이 있었다. 이는 설치/등록 정보이며 실행 중인 버전·현재 입력 경로의 출처가 아니다. 현재 저장소와 일치하는 cwd 메타데이터로 명시 선택한 Codex/Claude 원본 각3개의 제한 창에서, 제품 검사기는 Codex0.169.1/0.171.0-alpha.13·Claude2.1.304/2.1.317의 기록 버전 선언을 읽었다. 한 파일의 혼합 버전도 있어 설치 버전과 기록 버전을 연결하지 않았다. 실제 ID/파일명/본문/args/checkout/home은 진단 출력에 복사하지 않았고 원본 복사본도 만들지 않았다. 이 값은 당시의 읽기 근거이지 모든 버전/표면의 수용 인증이 아니다.
+
+같은 날 기존 doctor의 운영4310 명시 GET은 한 번 실패했고, 별도 TCP 표 조회에서 수신 listener0을 확인했다. 서버 시작·운영 재시도·설정/등록·모델 호출·외부 프로세스 제어는 하지 않았다. 실제 Hook inbox/Work 접속/운영 observer DB도 열지 않았다. 새 reasonCode는 소유한 합성 loopback 응답/연결 실패·지연 fixture에서 검증하며, 새 코드로 운영4310을 다시 확인한 결과처럼 표현하지 않는다. 실제 런타임 연결/Hook 등록/Work 실행 신호·신뢰 가능한 사건 시계/지연·물리 기기/장시간은 계속 미확인이다.
+
+검증 경로: tests/local-observation-diagnostics.test.ts와 기존 observer-health/observer-diagnostic-policy/observation-support·공개 경계 회귀. 값 없는 설치/원본 메타데이터·기존 doctor 실패·TCP 확인과 새 검사기의 실제 선택 원본 보고서는 worktree output/playwright/local-observation-acceptance에 보존한다. 실제 source IDs/paths/body를 근거 첨부를 위해 새로 복제하지 않는다. 격리 브라우저의 값/시각/버전은 명시 합성 fixture이며 실제 제공자 수용과 구분한다. U001/U004의 실환경 잔여는 위 미확인/차단 범위를 원래 완료 기준과 함께 판단한다.
