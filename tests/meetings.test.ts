@@ -33,7 +33,7 @@ async function fixture(t:TestContext,options:{auto?:boolean;badSecond?:boolean;d
    event({method:'item/completed',params:{threadId,turnId,item:{id:'answer',type:'agentMessage',text}}});event({method:'turn/completed',params:{threadId,turn:{id:turnId,status:'completed'}}});}});return {turn:{id:turnId}};}
   return {};
  },async close(){if(options.changeOnClose&&role===0)await writeFile(path.join(work,'review.md'),'changed\n');return options.close!==false;}};};
- const settings={enabled:true,meetingsEnabled:true,reason:'fixture',bin:'fixture.exe',roots:[{id:'root',projectId:'p',path:await realpath(work)}]};const execution=new ExecutionManager(store,config,settings,()=>{},factory),meetings=new MeetingManager(store,config,execution);
+ const settings:import('../server/execution-config.ts').ExecutionSettings={enabled:true,meetingsEnabled:true,reason:'fixture',bin:'fixture.exe',roots:[{id:'root',projectId:'p',path:await realpath(work)}]};const execution=new ExecutionManager(store,config,settings,()=>{},factory),meetings=new MeetingManager(store,config,execution);
  t.after(async()=>{await meetings.stop();await execution.stop();store.close();await rm(dir,{recursive:true,force:true});});
  const prepare=(requestKey='request')=>meetings.mutate({type:'prepare',requestKey,taskId:'task',taskRevision:1,rootId:'root',relativePath:'review.md'});
  const start=(m:ReviewMeeting)=>meetings.mutate({type:'start',meetingId:m.id,confirmHash:m.hash});
@@ -97,4 +97,21 @@ test('meeting API enforces host/origin/manual JSON boundary and body budget',asy
  const f=await fixture(t);let port=0;const server=http.createServer((req,res)=>createRequestHandler({port,distRoot:f.work,snapshot:()=>({} as any),after:()=>[],clients:new Set(),meetings:f.meetings})(req,res));await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));port=(server.address() as AddressInfo).port;t.after(()=>{server.close();server.closeAllConnections();});const url=`http://127.0.0.1:${port}/api/meetings`;
  assert.equal((await fetch(url)).status,200);assert.equal((await fetch(url,{method:'POST',body:'{}'})).status,403);assert.equal((await fetch(url,{headers:{Origin:'https://bad.invalid'}})).status,403);assert.equal(await new Promise<number>(resolve=>http.get(url,{headers:{Host:'bad.invalid'}},res=>{res.resume();resolve(res.statusCode!);})),403);
  const headers={'Content-Type':'application/json','X-Office-Intent':'manual',Origin:`http://127.0.0.1:${port}`};assert.equal((await fetch(url,{method:'POST',headers,body:'bad json'})).status,400);assert.equal((await fetch(url,{method:'POST',headers,body:JSON.stringify({large:'x'.repeat(17000)})})).status,413);assert.equal(f.calls.length,0);
+});
+
+test('meeting budget reserves two roles once even when standalone runs are disallowed',async t=>{
+ const f=await fixture(t);f.settings.budget={dailyRuns:0,dailyMeetings:1,dailySeconds:240,runSeconds:120};const m=await f.prepare();assert.equal(f.execution.view().budget!.reserved.seconds,0);await Promise.all([f.start(m),f.start(m)]);await waitFor(()=>f.get(m.id).state==='returned');assert.equal(f.calls.filter(c=>c.method==='turn/start').length,2);assert.deepEqual(f.execution.view().budget!.reserved,{runs:0,meetings:1,seconds:240});assert.equal(f.execution.view().budget!.runConfirmations.started,2);await assert.rejects(f.prepare('exhausted'),/예산/);
+ const run=f.execution.view().runs[0];await assert.rejects(f.execution.mutate({type:'start',runId:run.id}),/회의용/);assert.equal(f.execution.view().budget!.reserved.meetings,1);
+});
+
+test('ordinary and internal meeting prepares racing on one request key never adopt each other after INSERT contention',async t=>{
+ const f=await fixture(t),m=await f.prepare();f.store.db.prepare('UPDATE office_meetings SET state=?,data=? WHERE id=?').run('running',JSON.stringify({...m,state:'running'}),m.id);f.store.db.exec('BEGIN IMMEDIATE');f.execution.budget.reserve('meeting',m.id,'p');f.store.db.exec('COMMIT');
+ let arrived=0,release!:()=>void;const gate=new Promise<void>(r=>{release=r;});f.execution.setReadinessGuard(async()=>{arrived++;if(arrived===2)release();await gate;});const input={type:'prepare',requestKey:'ordinary-internal-race',taskId:'task',taskRevision:1,rootId:'root'};
+ const results=await Promise.allSettled([f.execution.mutate(input),f.execution.prepareReview(input,m.id)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal(results.filter(r=>r.status==='rejected').length,1);for(const [index,result] of results.entries())if(result.status==='fulfilled')assert.equal(result.value.meetingId,index===1?m.id:undefined);
+ assert.equal(f.events.length,0);assert.equal(f.calls.length,0);assert.equal(f.execution.view().runs.length,1);assert.equal(f.execution.view().budget!.runConfirmations.started,0);
+});
+
+test('disabling meetings while the start evidence guard awaits prevents the owned worker and model dispatch',async t=>{
+ const f=await fixture(t),m=await f.prepare();let startGuard=false;f.execution.setReadinessGuard(async(_task,_revision,_root,meetingId)=>{assert.equal(meetingId,m.id);if(f.execution.view().runs.some(r=>r.state==='prepared')){startGuard=true;await new Promise<void>(resolve=>setImmediate(resolve));f.settings.meetingsEnabled=false;}});
+ await f.start(m);await waitFor(()=>['partial','stale'].includes(f.get(m.id).state));assert(startGuard);assert.equal(f.events.length,0,'factory cannot create a worker after the setting changed');assert.equal(f.calls.length,0);assert.equal(f.execution.view().runs[0].state,'prepared');assert.equal(f.execution.view().budget!.runConfirmations.started,0);assert.equal(f.execution.view().budget!.reserved.meetings,1,'failed start does not refund the existing meeting reservation');
 });

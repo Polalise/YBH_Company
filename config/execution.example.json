@@ -1,5 +1,6 @@
 {
   "enabled": false,
   "meetingsEnabled": false,
+  "budget": {"dailyRuns":10,"dailyMeetings":3,"dailySeconds":1920,"runSeconds":120},
   "roots": []
 }

@@ -100,3 +100,10 @@ test('optional ingest resolves only the registered actual linked checkout and pr
  const reader=new FileWorkReader({enabled:true});const events=await reader.read(record,[event],f.sessions[0],f.config);assert(events[0].fileWork);assert.equal(event.fileWork,undefined);assert.equal(events[0].fileWork?.physicalIdentities.length,1);
  const wrong={...f.config,projects:f.config.projects.map(p=>({...p,root:path.join(f.root,'unregistered')}))};assert.equal((await reader.read(record,[event],f.sessions[0],wrong))[0],event);
 });
+
+test('evidence dry-run blocks exhausted ordinary budgets and exempts only its exact reserved running meeting',async t=>{
+ const f=await fixture(t);f.change({pullRequestUrl:f.observation.url},[f.reviewLink()]);const capture=await f.capture();await f.manager.mutate({type:'review',taskId:'task',taskRevision:1,captureId:capture.capture!.id,collaborationId:'review'});await f.manager.mutate({type:'gate',taskId:'task',taskRevision:1,captureId:capture.capture!.id,enabled:true});
+ const {OwnedBudgetManager}=await import('../server/owned-budget.ts'),budget=new OwnedBudgetManager(f.store,()=>({dailyRuns:0,dailyMeetings:1,dailySeconds:240,runSeconds:120}));f.store.db.exec('CREATE TABLE office_meetings(id TEXT,state TEXT,data TEXT)');f.store.db.prepare('INSERT INTO office_meetings VALUES(?,?,?)').run('m','running',JSON.stringify({taskId:'task',taskRevision:1,projectId:'p'}));f.store.db.exec('BEGIN IMMEDIATE');budget.reserve('meeting','m','p');f.store.db.exec('COMMIT');f.execution.budget=budget.report();f.execution.blockedByMeeting=true;
+ const ordinary=await f.manager.report('task',true);assert(ordinary.blocks.includes('budget-unavailable'));assert(ordinary.blocks.includes('slot-busy'));assert.equal((await f.manager.report('task',true,'m')).eligible,true);await f.manager.assertExecution('task',1,f.sessions[0].checkout,'m');await assert.rejects(f.manager.report('task',true,'foreign'),/회의/);
+ f.store.db.prepare("UPDATE office_meetings SET state='cancelling' WHERE id='m'").run();await assert.rejects(f.manager.assertExecution('task',1,f.sessions[0].checkout,'m'),/회의/);
+});
