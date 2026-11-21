@@ -47,9 +47,18 @@ npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-live open http:
 npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-live run-code --filename scripts/verify-mobile-runtime.js
 npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-live run-code --filename scripts/verify-mobile-runtime-errors.js
 npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-live run-code --filename scripts/verify-mobile-pending.js
-npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-live run-code --filename scripts/verify-mobile-runtime-rotation.js
 npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-live run-code --filename scripts/verify-mobile-desktop-draft.js
 ```
+
+회전 검사는 #393부터 별도 실행 구역을 사용한다. `yarn build` 뒤 현재 linked worktree와 이미 설치된 `@playwright/cli`의 `playwright-cli.js`를 명시한다.
+
+```powershell
+node scripts/run-mobile-runtime-capture.mjs --root . --cli <existing-playwright-cli.js>
+```
+
+이 명령은 자체 생성한 임의 loopback 포트의 합성·메모리 fixture와 고유 CLI 세션만 사용하고 종료한다. 외부 주소·운영 snapshot·사용자 토큰을 받지 않는다. 회전/선택 유지, 30명 목록 페이지와 포커스, 최대 확대의 라벨 충돌, 화면 밖 그리기 중지를 검사하며 현재 가벼운 보기 기본값에서 명시적으로 사무실 그림을 선택한다. PNG와 허용 JSON은 `output/capture-staging/run-<UUID>`에만 저장한다. 직접 `verify-mobile-runtime-rotation.js` 호출은 쓰기 전에 대체 명령을 안내하고 거절한다. 기존 문서 이미지와 과거 결과는 덮어쓰지 않는다. 다른 레거시 캡처 명령은 이번 이관 대상이 아니며 위 목록을 새 staging 보장으로 해석하지 않는다.
+
+완료 sidecar는 입력·출력 바이트 무결성 기록이며 실제 휴대폰, 권리, 전체 의존성·에셋 원본의 수집이나 U008 전체 완료를 보증하지 않는다. 상세 경계는 [출처 계약의 #393 절](../../ARTIFACT_PROVENANCE.md#393-모바일회전캡처)을 따른다.
 
 320/390/430/680px, 데스크톱1280px, touch/DPR2의390↔844 회전, 긴 한국어 이름 30명, 검색·선택·장소/이력 변경, 외형16종, SSE 단일 연결, 실제 보드 POST, 연결/이미지404·디코딩·응답 보류와 명시적 복구를 검사한다. 실기기 Safari/Android 인증·원격 접속·운영 배포 완료를 의미하지 않는다.
 
