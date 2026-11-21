@@ -46,3 +46,16 @@ test('optional async reader times out without dropping events and holds its sing
  const blocked=new Promise<void>(r=>{release=r;}),reader=new FileWorkReader({enabled:true,timeoutMs:10,admit:async()=>true,inspect:async()=>{inspections++;if(inspections===1)await blocked;return undefined;}});
  assert.equal(await reader.read(record,events,session,{} as any),events);assert.equal(inspections,1);assert.equal(await reader.read(record,events,session,{} as any),events);assert.equal(inspections,1);release();await new Promise(r=>setImmediate(r));assert.equal(await reader.read(record,events,session,{} as any),events);assert.equal(inspections,2);
 });
+
+test('worst-case recorded overlap work stops at explicit comparison and output budgets',()=>{
+ const identity='f'.repeat(64),checkout='c'.repeat(64),rows:any[]=[],stamp=(ms:number)=>new Date(Date.parse(at)+ms).toISOString();
+ const actors=[{...base,checkoutIdentity:checkout,activeTools:{}},{...base,id:'other',checkoutIdentity:checkout,activeTools:{}}];
+ for(const [sessionId,offset] of [['s',0],['other',10000]] as const)for(let i=0;i<500;i++){
+  const started=event({key:`${sessionId}-${i}`,sessionId,toolId:`call-${i}`,occurredAt:stamp(offset+i*2),observedAt:at});
+  rows.push({...started,seq:rows.length+1,fileWork:{schema:'ybh-file-work/v1',scope:'local-observed-target',checkoutIdentity:checkout,physicalIdentities:[identity],checkedAt:at,basis:'absolute-target',limited:false,eventBinding:fileWorkBinding(started)}});
+  rows.push({...started,key:`end-${sessionId}-${i}`,kind:'tool.completed',occurredAt:stamp(offset+i*2+1),seq:rows.length+1});
+ }
+ const result=recordedFileOverlaps(rows,'p',actors,'s',[identity],checkout,verifyObservedFileBinding);assert.equal(result.comparisons,10000);assert.equal(result.limited,true);assert.equal(result.overlaps.length,0);assert(result.intervals.length<=100);assert(validRecordedFileReport(result));
+ const opens=rows.filter(r=>r.kind==='tool.started').map((r,i)=>({...r,seq:i+1})),active=Object.fromEntries(Array.from({length:500},(_,i)=>[`call-${i}`,true]));
+ const capped=recordedFileOverlaps(opens,'p',actors.map(s=>({...s,activeTools:active})),'s',[identity],checkout,verifyObservedFileBinding);assert.equal(capped.overlaps.length,100);assert.equal(capped.limited,true);assert(capped.comparisons<=10000);
+});

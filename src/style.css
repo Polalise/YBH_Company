@@ -78,3 +78,4 @@
 .task-file-evidence label{display:grid;gap:.3rem;min-width:0}
 .task-file-evidence textarea,.task-file-evidence select{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
 .task-file-evidence code,.pr-check-window details{overflow-wrap:anywhere;word-break:break-word}
+.task-file-evidence .board-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
