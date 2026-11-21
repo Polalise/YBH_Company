@@ -1,8 +1,9 @@
 import {validRecordedFileReport} from './file-work.ts';
 export const TASK_EVIDENCE_LIMITS={files:20,fileBytes:1024*1024,totalBytes:4*1024*1024,intervals:1000} as const;
-export type EvidenceBlock='capture-required'|'task-changed'|'artifact-changed'|'files-changed'|'dependency-unfinished'|'dependency-unknown'|'review-unconfirmed'|'checks-unconfirmed'|'execution-disabled'|'slot-busy'|'budget-unavailable'|'task-completed'|'criteria-empty'|'root-unavailable';
+export type EvidenceBlock='capture-required'|'task-changed'|'artifact-changed'|'files-changed'|'dependency-unfinished'|'dependency-unknown'|'review-unconfirmed'|'checks-unconfirmed'|'execution-disabled'|'slot-busy'|'budget-unavailable'|'budget-unconfirmed'|'task-completed'|'criteria-empty'|'root-unavailable';
 export const evidenceBlockLabels:Record<EvidenceBlock,string>={
  'budget-unavailable':'오늘 UTC 소유 실행 횟수 또는 예약 시간 예산이 소진됐습니다.',
+ 'budget-unconfirmed':'소유 실행 예산 원장을 확인하지 못했습니다.',
  'capture-required':'파일 근거를 아직 확인하지 않았습니다.', 'task-changed':'작업 카드 버전이 바뀌었습니다.', 'artifact-changed':'산출물 ID·버전이 바뀌었습니다.', 'files-changed':'확인한 파일·checkout·HEAD가 바뀌었거나 다시 읽을 수 없습니다.',
  'dependency-unfinished':'선행 작업에 수동 미완료 기록이 있습니다.', 'dependency-unknown':'선행 연결을 확인하지 못했습니다.', 'review-unconfirmed':'현재 파일 근거와 같은 산출물 버전의 수동 검토 반영 확인이 없습니다.', 'checks-unconfirmed':'같은 commit의 최신 수집 검사 통과를 확인하지 못했습니다.',
  'execution-disabled':'소유 실행이 꺼져 있습니다.', 'slot-busy':'실행 또는 회의가 슬롯을 사용 중이거나 종료가 미확인입니다.', 'task-completed':'수동 완료 기록 작업은 새 실행 대상이 아닙니다.', 'criteria-empty':'완료 기준이 비어 있습니다.', 'root-unavailable':'이 근거의 checkout이 허용된 실행 worktree가 아닙니다.',

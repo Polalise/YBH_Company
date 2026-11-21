@@ -1,3 +1,4 @@
+import {isOwnedStorageBusy} from './owned-budget.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import type {OfficeConfig} from '../shared/contracts.ts';
 import {activeRunStates} from '../shared/execution.ts';
@@ -19,7 +20,7 @@ export function parseSpeech(text:string,role:number,lines:number):ReviewSpeech {
  return v;
 }
 export class MeetingManager {
- private owner=randomUUID();private loops=new Map<string,Promise<void>>();private responses=new Map<string,ReviewSpeech[]>();private closing=false;
+ private recoveryRetryAt=0;private owner=randomUUID();private loops=new Map<string,Promise<void>>();private responses=new Map<string,ReviewSpeech[]>();private closing=false;
  constructor(private store:Store,private config:OfficeConfig,private execution:ExecutionManager){
   store.db.exec(`CREATE TABLE IF NOT EXISTS office_meetings(id TEXT PRIMARY KEY,request_key TEXT UNIQUE NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);CREATE UNIQUE INDEX IF NOT EXISTS office_meeting_active ON office_meetings((1)) WHERE state IN ('running','cancelling','unconfirmed');`);
   this.recover();
@@ -27,13 +28,13 @@ export class MeetingManager {
  private rows(){return (this.store.db.prepare('SELECT data FROM office_meetings ORDER BY rowid DESC').all() as {data:string}[]).map(r=>JSON.parse(r.data) as ReviewMeeting);}
  private get(id:string){const m=this.rows().find(m=>m.id===id);if(!m)throw new BoardError('회의 기록이 없습니다.',404);return m;}
  private save(m:ReviewMeeting){m.revision++;m.updatedAt=now();this.store.db.prepare('UPDATE office_meetings SET state=?,data=? WHERE id=?').run(m.state,JSON.stringify(m),m.id);}
- private recover(){const runs=this.execution.view().runs;for(const m of this.rows()){
+ private recover(){if(Date.now()<this.recoveryRetryAt)return;const runs=this.execution.view().runs;for(const m of this.rows()){
   if(!activeMeetingStates.includes(m.state)||this.loops.has(m.id)||m.owner!==this.owner&&alive(m.ownerPid))continue;
   const busy=m.roles.some(r=>runs.some(v=>v.id===r.runId&&activeRunStates.includes(v.state)));
-  m.state=busy?'unconfirmed':'partial';m.note=busy?'소유 실행 종료 미확인 · 예약 유지':'서버 연결 종료 · 남은 발언 자동 재개 없음 · 응답 본문은 메모리에 없음';this.save(m);
+  m.state=busy?'unconfirmed':'partial';m.note=busy?'소유 실행 종료 미확인 · 예약 유지':'서버 연결 종료 · 남은 발언 자동 재개 없음 · 응답 본문은 메모리에 없음';try{this.save(m);}catch(error){if(!isOwnedStorageBusy(error))throw error;this.recoveryRetryAt=Date.now()+5000;}
  }}
- view():MeetingView{this.recover();const all=this.rows(),recent=all.slice(0,20),active=all.find(m=>activeMeetingStates.includes(m.state));if(active&&!recent.some(m=>m.id===active.id))recent.unshift(active);
-  return {enabled:this.execution.settings.enabled&&this.execution.settings.meetingsEnabled===true&&!this.closing,budget:this.execution.budget.report(),reason:'실험 · AI 검토 역할 2개 · 한 파일 버전 · 최대 2발언 · 발언별 시간 경계에서 중단 요청',model:this.execution.settings.model||'Codex 로컬 기본 모델',roots:this.execution.settings.roots,busy:!!activeMeeting(this.store)||this.execution.view().runs.some(r=>activeRunStates.includes(r.state)),meetings:recent.map(m=>({...m,controllable:m.owner===this.owner&&this.loops.has(m.id),responsesAvailable:this.responses.has(m.id)}))};
+ view():MeetingView{this.recover();const execution=this.execution.view(),all=this.rows(),recent=all.slice(0,20),active=all.find(m=>activeMeetingStates.includes(m.state));if(active&&!recent.some(m=>m.id===active.id))recent.unshift(active);
+  return {enabled:execution.enabled&&this.execution.settings.meetingsEnabled===true&&!this.closing,budget:execution.budget,budgetUnavailable:execution.budgetUnavailable,reason:execution.budgetUnavailable?execution.reason:'실험 · AI 검토 역할 2개 · 한 파일 버전 · 최대 2발언 · 발언별 시간 경계에서 중단 요청',model:this.execution.settings.model||'Codex 로컬 기본 모델',roots:this.execution.settings.roots,busy:!!activeMeeting(this.store)||this.execution.view().runs.some(r=>activeRunStates.includes(r.state)),meetings:recent.map(m=>({...m,...(activeMeetingStates.includes(m.state)&&(m.owner!==this.owner||!this.loops.has(m.id))?{state:'unconfirmed' as const,note:'현재 연결에서 회의 종료와 제어를 확인할 수 없습니다. 저장된 PID로 제어하거나 남은 발언을 재시작하지 않습니다.'}:{}),controllable:m.owner===this.owner&&this.loops.has(m.id),responsesAvailable:this.responses.has(m.id)}))};
  }
  private root(m:Pick<ReviewMeeting,'rootId'|'projectId'>){const root=this.execution.settings.roots.find(r=>r.id===m.rootId&&r.projectId===m.projectId);if(!root)throw new BoardError('허용된 worktree 설정이 바뀌었습니다.',409);return root;}
  private task(m:Pick<ReviewMeeting,'taskId'|'projectId'|'taskRevision'>){const task=this.store.board().tasks.find(t=>t.id===m.taskId&&t.projectId===m.projectId);if(!task||task.revision!==m.taskRevision||!task.artifact||task.state==='completed'||!task.acceptanceCriteria.length||task.dependsOn.some(id=>this.store.board().tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('작업·산출물 버전·선행 상태가 바뀌었습니다. 새로 준비해 주세요.',409);return task;}

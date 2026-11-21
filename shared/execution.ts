@@ -10,4 +10,4 @@ export interface OwnedRun {
  commandResults:{id:string;exitCode:number|null}[]; commandResultsLimited?:boolean;resultHash?:string; resultAvailable?:boolean;controllable?:boolean;
 }
 export interface RunRoot {id:string;projectId:string;path:string}
-export interface ExecutionView {enabled:boolean;reason:string;model:string;roots:RunRoot[];runs:OwnedRun[];totalRuns?:number;maxRuntimeSeconds:number;blockedByMeeting?:boolean;budget?:import('./owned-budget.ts').OwnedBudgetReport}
+export interface ExecutionView {enabled:boolean;reason:string;model:string;roots:RunRoot[];runs:OwnedRun[];totalRuns?:number;maxRuntimeSeconds:number;blockedByMeeting?:boolean;budget?:import('./owned-budget.ts').OwnedBudgetReport;budgetUnavailable?:boolean}

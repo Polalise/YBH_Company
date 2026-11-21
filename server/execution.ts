@@ -7,7 +7,7 @@ import {type ExecutionSettings,validateRunRoot} from './execution-config.ts';
 import {CodexDriver,type RuntimeDriver,type DriverFactory} from './codex-driver.ts';
 import {BoardError} from './board.ts';
 import {activeMeeting} from './meeting-lock.ts';
-import {OwnedBudgetManager} from './owned-budget.ts';
+import {isOwnedStorageBusy,BudgetSchemaUnavailable,OwnedBudgetManager} from './owned-budget.ts';
 const stamp=()=>new Date().toISOString();
 const id=(value:unknown)=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(value)?value:(()=>{throw new BoardError('실행 식별자를 확인해 주세요.');})();
 const alive=(pid?:number)=>{if(!pid)return false;try{process.kill(pid,0);return true;}catch(e){return (e as NodeJS.ErrnoException).code!=='ESRCH';}};
@@ -18,7 +18,7 @@ export class ExecutionManager {
  readonly budget:OwnedBudgetManager;
  private readinessGuard?: (taskId:string,taskRevision:number,root:string,meetingId?:string)=>Promise<void>;
  setReadinessGuard(guard:(taskId:string,taskRevision:number,root:string,meetingId?:string)=>Promise<void>){this.readinessGuard=guard;}
- private owner=randomUUID();private contexts=new Map<string,Context>();private results=new Map<string,string>();private closing=false;private reviews=new Map<string,{meetingId:string;instruction:string;schema:unknown}>();
+ private recoveryRetryAt=0;private owner=randomUUID();private contexts=new Map<string,Context>();private results=new Map<string,string>();private closing=false;private reviews=new Map<string,{meetingId:string;instruction:string;schema:unknown}>();
  constructor(private store:Store,private config:OfficeConfig,public settings:ExecutionSettings,private changed:()=>void=()=>{},private factory:DriverFactory=(bin,cwd,event,gone)=>new CodexDriver(bin,cwd,event,gone)){
   store.db.exec(`CREATE TABLE IF NOT EXISTS office_runs(id TEXT PRIMARY KEY,request_key TEXT UNIQUE NOT NULL,state TEXT NOT NULL,data TEXT NOT NULL);CREATE UNIQUE INDEX IF NOT EXISTS office_run_active ON office_runs((1)) WHERE state IN ('starting','running','cancelling','unconfirmed');`);
   this.budget=new OwnedBudgetManager(store,()=>this.settings.budget);
@@ -27,15 +27,15 @@ export class ExecutionManager {
  private rows(){return (this.store.db.prepare('SELECT data FROM office_runs ORDER BY rowid DESC').all() as {data:string}[]).map(r=>JSON.parse(r.data) as OwnedRun);}
  private get(runId:string){const row=this.store.db.prepare('SELECT data FROM office_runs WHERE id=?').get(runId) as {data:string}|undefined;if(!row)throw new BoardError('실행 기록을 찾을 수 없습니다.',404);return JSON.parse(row.data) as OwnedRun;}
  private save(run:OwnedRun){run.updatedAt=stamp();this.store.db.prepare('UPDATE office_runs SET state=?,data=? WHERE id=?').run(run.state,JSON.stringify({...run,resultAvailable:undefined}),run.id);this.changed();}
- private recover(){for(const run of this.rows()){if(!activeRunStates.includes(run.state)||this.contexts.has(run.id))continue;
+ private recover(){if(Date.now()<this.recoveryRetryAt)return;for(const run of this.rows()){if(!activeRunStates.includes(run.state)||this.contexts.has(run.id))continue;
    if(run.owner!==this.owner&&alive(run.ownerPid))continue; // Do not overwrite another live owner's state.
    // Missing worker PID means no RPC dispatch was permitted. Otherwise only
    // absence is proof: a reused/live PID stays quarantined and is never killed.
    if((run.owner===this.owner||!alive(run.ownerPid))&&(!run.workerPid||!alive(run.workerPid))){run.state='stopped';run.note='소유 실행 프로세스 종료 확인 · 원래 결과 미확인 · 자동 재실행하지 않음';}
    else {run.state='unconfirmed';run.note='다른 연결의 소유 실행이 남아 있습니다. 기존 PID를 제어하거나 재전송하지 않습니다.';}
-   this.save(run);
+   try{this.save(run);}catch(error){if(!isOwnedStorageBusy(error))throw error;this.recoveryRetryAt=Date.now()+5000;}
   }}
- view():ExecutionView{this.recover();const all=this.rows(),recent=all.slice(0,30),active=all.find(r=>activeRunStates.includes(r.state));if(active&&!recent.some(r=>r.id===active.id)){recent.unshift(active);recent.pop();}return {enabled:this.settings.enabled&&!this.closing,blockedByMeeting:!!activeMeeting(this.store),reason:this.settings.reason,model:this.settings.model||'Codex 로컬 기본 모델',roots:this.settings.roots,totalRuns:all.length,runs:recent.map(r=>({...r,...(activeRunStates.includes(r.state)&&r.owner!==this.owner?{state:'unconfirmed' as const,note:'현재 연결이 소유한 실행이 아닙니다. 종료 확인 전까지 새 실행을 막습니다.'}:{}),resultAvailable:this.results.has(r.id),controllable:r.owner===this.owner&&this.contexts.has(r.id)})),maxRuntimeSeconds:this.settings.budget?.runSeconds??RUN_TIMEOUT_MS/1000,budget:this.budget.report()};}
+ view():ExecutionView{this.recover();let budget:ExecutionView['budget'],budgetUnavailable=false,budgetReason='';try{budget=this.budget.report(false);}catch(error){if(!(error instanceof BudgetSchemaUnavailable))throw error;budgetUnavailable=true;budgetReason=error.message;}const all=this.rows(),recent=all.slice(0,30),active=all.find(r=>activeRunStates.includes(r.state));if(active&&!recent.some(r=>r.id===active.id)){recent.unshift(active);recent.pop();}return {enabled:this.settings.enabled&&!this.closing&&!budgetUnavailable,blockedByMeeting:!!activeMeeting(this.store),reason:budgetUnavailable?budgetReason:this.settings.reason,model:this.settings.model||'Codex 로컬 기본 모델',roots:this.settings.roots,totalRuns:all.length,runs:recent.map(r=>({...r,...(activeRunStates.includes(r.state)&&(r.owner!==this.owner||!this.contexts.has(r.id))?{state:'unconfirmed' as const,note:'현재 연결에서 실행의 종료와 제어를 확인할 수 없습니다. 종료 확인 전까지 새 실행을 막습니다.'}:{}),resultAvailable:this.results.has(r.id),controllable:r.owner===this.owner&&this.contexts.has(r.id)})),maxRuntimeSeconds:this.settings.budget?.runSeconds??RUN_TIMEOUT_MS/1000,budget,budgetUnavailable};}
  result(runId:string){this.get(runId);const text=this.results.get(runId);if(text===undefined)throw new BoardError('응답 본문은 현재 서버 메모리에 없습니다. 종료 근거와 해시만 보관합니다.',404);return {text};}
  private enabled(){if(!this.settings.enabled||this.closing)throw new BoardError('로컬 실행이 꺼져 있습니다.',403);}
  private task(run:Pick<OwnedRun,'taskId'|'taskRevision'|'projectId'>){const task=this.store.board().tasks.find(t=>t.id===run.taskId&&t.projectId===run.projectId);if(!task||task.revision!==run.taskRevision)throw new BoardError('작업 카드가 바뀌었습니다. 새 실행 내용을 확인해 주세요.',409);if(task.state==='completed'||!task.acceptanceCriteria.length||task.dependsOn.some(id=>this.store.board().tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('완료 기준과 선행 작업 상태를 확인해 주세요.');return task;}
