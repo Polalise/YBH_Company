@@ -11,15 +11,15 @@ function define(file, tags, role, boundary) {
 }
 define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/표시', '현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기·전체 U015 미완료');
 
-define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
+define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 선행·파일/검토/검사·slot dry-run과 선택적 새 소유 실행 게이트', '수동 완료·기록상 검사와 실제 업무 성공 분리. 자동 시작·기존 세션 제어·실기기 수용 아님');
 define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 허용5문서 제목·분류의 로컬 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');
 define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 선택 과거 근거 고정 사본의 수동 단계 검토', '실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료');
-define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U015 작업 초안·카드 탐색 범위·U017 동작·프로젝트/현재 목록 찾기·초점 이동', '자동 실행/저장·내구 캐시·전역 팔레트 아님. 실제 IME·NVDA·기기·전체 U015/U017 미완료');
-define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동', '지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료');
+define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U015 카드 탐색·U017 전역 명령 팔레트/5동작·프로젝트/목록 찾기·초점 이동', '자동 실행·원문 검색/조회 확장 아님. PC/터치 브라우저와 실제 IME·NVDA·실기기 수용 구분');
+define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 범위별 지속 핀/북마크·개인 이름/색·기록 checkout 구역', 'origin/workspace/자료세대는 머신 인증 아님. 손상 저장 덮어쓰기·서버/장치 동기화 없음');
 define('design/SESSION_TIMES.md', '현재 기준·검증 안내', 'U015 PC·모바일 수신 시각 정보 구분', '실제 작업 시간·시계 정확도·완료 인증 아님. Work 목록 시각과 턴 시작 대응 분리');
 define('design/TOOL_REQUEST_SUMMARY.md', '현재 기준·검증 안내', 'U015 PC·모바일 수신 도구 요청 표식 구성', '실제 동시 실행·전체 호출·직원 수·완료 판정 아님. 전체 U015·실기기 미완료');
 define('design/SESSION_TASK_LINKS.md', '현재 기준·검증 안내', 'U015 선택 세션의 단일·복수 수동 담당 카드와 버전 확인 이동', '실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료');
-define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 선택 세션 파일 대상의 식별/구간 미확인 설명', '실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료');
+define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 기본-off 물리 파일 ID·사건 binding·제한 기록상 겹침 advisory', '실제 쓰기 시간·충돌 인증·잠금·소유권·자동 중단 아님. 수동 선언/과거 복원과 분리');
 define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', '문서별 코드 대조 기준 참조. 후보 검증·기능 통합·실제 운영·장시간 후속 검증을 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('U011_VISUAL_REVIEW_2026-11-01.md', '검증 이력', '합성 데스크톱 12방 자동 검사와 직접 이미지 검토', '정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료');
@@ -76,10 +76,10 @@ define('에이전트세션_가상사무실_웹조사_통합로드맵.md', resear
 define('참조저장소_자료_출처목록.md', '연구·관리 안내', '외부 저장소·게시물·공식 문서·시각 자료의 출처 진입점', '자료 검토와 실제 코드·이미지 도입을 구분');
 
 const features = {
-  ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR의 검사·리뷰·머지 관측',
+  ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR 검사/주석·파일 hash/HEAD blob·수동 검토와 diff 연결',
   HISTORY_HANDOFF: '과거 활동 조회·인계·받은 목록 검색·관측 workspace 메모리 범위', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
-  USAGE_EVIDENCE: '로컬 사용량·한도 근거와 미확인 범위', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
+  USAGE_EVIDENCE: '로컬 사용량/한도·별도 기간 원장·사용자 버전 요율의 비용 시나리오', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',
 };
 for (const [name, role] of Object.entries(features)) define(`design/${name}.md`, current, role, runtime);

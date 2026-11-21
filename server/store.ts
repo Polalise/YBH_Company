@@ -9,6 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Observation,Session,OfficeBoard } from '../shared/contracts.ts';
 import { runMaintenance } from './maintenance.ts';
+import {UsageLedger} from './usage-ledger.ts';
 // PRAGMA user_version counts the one-time maintenance steps a database file has been through. It only ever moves up:
 // a later step must use a higher number and run only below it.
 export const WORK_PURGE_VERSION=1;
@@ -19,6 +20,7 @@ const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 export class Store {
   db:DatabaseSync;
+  usageLedger:UsageLedger;
   private directoryCache?:Directory;private directoryVersion?:number;private directoryReady=false;private directoryRetryAt=0;
   private boardCache?:OfficeBoard;private boardDataVersion?:number;
   constructor(file:string){if(file!==':memory:')mkdirSync(dirname(file),{recursive:true});this.db=new DatabaseSync(file,{timeout:SQLITE_BUSY_TIMEOUT_MS});
@@ -26,6 +28,7 @@ export class Store {
     // A database without tables is new: no older build wrote to it, so every one-time step is already satisfied.
     const fresh=!(this.db.prepare('SELECT count(*) AS n FROM sqlite_master').get() as {n:number}).n;
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS events_session ON events(session_id,seq); CREATE INDEX IF NOT EXISTS events_progress ON events(session_id,seq) WHERE json_extract(data,\'$.kind\')=\'agent.progress\'; CREATE TABLE IF NOT EXISTS office_board(id INTEGER PRIMARY KEY CHECK(id=1),data TEXT NOT NULL);');
+    this.usageLedger=new UsageLedger(this.db);
     this.prepareDirectory();
     prepareHistoryRevision(this.db);
     const latest=this.maintenanceSteps(()=>{},()=>{}).at(-1)?.version||0;
@@ -74,11 +77,13 @@ export class Store {
     return true;
   }
   save(session:Session){this.db.prepare('INSERT INTO sessions(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(session.id,JSON.stringify(session));}
-  append(event:Observation,session:Session,restoreProjection=false):number|undefined{
+  append(event:Observation,session:Session,restoreProjection=false,usageSource?:{pathKey:string;generation:string}):number|undefined{
     // Usage is a bounded latest sample, not an activity stream. Persist only
     // the session projection, so frequent token_count records cannot displace
     // activity history or grow the event table. A failed save still rewinds.
-    if(event.kind==='usage.observed'||event.kind==='quota.exceeded'){this.save(session);return this.seq;}
+    if(event.kind==='usage.observed'||event.kind==='quota.exceeded'){
+      this.db.exec('BEGIN');try{if(event.kind==='usage.observed')this.usageLedger.record(event,session,usageSource);this.save(session);this.db.exec('COMMIT');return this.seq;}catch(e){if(this.db.isTransaction)this.db.exec('ROLLBACK');throw e;}
+    }
     // INSERT OR IGNORE still writes sqlite_sequence for a duplicate. Ordinary
     // unchanged evidence needs no write; explicit projection replay still does.
     const find=()=>{const row=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;return row?JSON.parse(row.data) as Observation:undefined;};let previous=find();

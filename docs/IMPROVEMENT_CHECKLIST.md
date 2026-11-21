@@ -24,8 +24,8 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 8 | U002·U003·U005·U006·U007·U029·U030·U042. 최초 대조4개와 관제 후 머지된4개 |
-| 부분 구현 | 29 | 최초 대상33개 중 U005/U029/U030/U042 완료, 나머지는 잔여 기능/수용 진행 |
+| 완료 | 13 | U002·U003·U005·U006·U007·U013·U014·U016·U018·U026·U029·U030·U042. 최초 대조4개와 관제 후 머지된9개 |
+| 부분 구현 | 24 | 최초 대상33개 중9개 완료, 나머지24개는 잔여 기능/수용 진행 |
 | 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
@@ -48,18 +48,18 @@
 | 관찰·진단 | U001/U004 | PR #348 머지 · 부분 구현 유지 | 지원/건강도 계약과 단기 회귀를 먼저 통합. 실제 등록/기기·미측정 지표는 명시 |
 | 현행 계약 | U005 | root · 이슈 #345 · PR #346 머지 완료 | main `3057258` · 코드/설정·HTTP/원격 대조 완료 |
 | 배치 도구 | U029/U030 | PR #351 머지 · 완료 | 독립 배치 파일·시각 진단·프리셋/diff·탭 충돌 거부 검증 |
-| 파일·검토 근거 | U013/U014/U026 | evidence_completion · 이슈 #343 · 구현 중 | 관찰 PR 이후 머지. 과거 basename만으로 파일/실제 편집을 복원하지 않음 |
-| 관계·작업대 | U012/U015/U016/U017/U018/U048 | layout_completion · 이슈 #352 · 구현/수용 중 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
+| 파일·검토 근거 | U013/U014/U026 | PR #360 머지 · 완료 | 관찰 PR 이후 머지. 과거 basename만으로 파일/실제 편집을 복원하지 않음 |
+| 관계·작업대 | U012/U015/U016/U017/U018/U048 | PR #357 머지 · U016/U018 완료, U017 실환경 수용 잔여; #358 구현/수용 중 | 관찰/근거 계약 뒤 App·모바일 공통 UI를 한 묶음으로 직렬 통합 |
 | 검색·이력 | U019/U020/U021/U022/U023 | observer_completion · 이슈 #349 · U019/U021/U022/U023 진행, U020 대기 | 파일/호출 출처 경계 유지, 검색·재생·비교/보관 삭제 반영 |
-| 사용량·실행 | U024/U041 | 대기 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
-| 설정·입력 | U025/U033 | 대기 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
+| 사용량·실행 | U024/U041 | root #359 / evidence_completion #363 진행 | usage 표본 범위와 소유 실행 정책/예산 계약을 함께 대조 |
+| 설정·입력 | U025/U033 | layout_completion 다음 묶음 준비 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
 | 모바일·자원 | U031/U032/U039 | 대기 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
 | 직원 | U042 | PR #350 머지 · 완료 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
 | 출처·도입 | U008/U047 | 대기 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
 | 시각·시연 | U011/U050 | 대기 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
 | 신뢰·보안 | U009/U010 | 범위별 병행/장시간 후순위 | 모든 새 표면의 회귀/정보 경계. #332 장시간·시험 장치 수용은 기존 기능 목표 이후 |
 
-관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)은 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. 최초 대상33개 중 완료4개(U005/U029/U030/U042), 잔여29개다. U001/U004는 미확인 근거를 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
+관제 기반 PR #340(`362f872`), U005 PR #346(`3057258`), 관찰 확장 PR #348(`908b575`), U042 PR #350(`672f0bb`), U029/U030 PR #351(`1b06c61`)에 이어 #356(`debd901`)/#357(`12bdd084`)/#360(`e8c78ab`)도 해당 고정 head의 CI 성공과 검토를 확인한 뒤 머지했다. 최초 대상33개 중 완료9개(U005/U013/U014/U016/U018/U026/U029/U030/U042), 잔여24개다. U001/U004/U017은 미확인 근거/실환경 수용을 유지해 부분으로 남긴다. 작업 중 표시는 구현 완료·PR 머지·사용량 제한 중단의 증거가 아니다. 한도 조회/초기화·automation_update 도구가 없어 heartbeat는 사전 등록하지 못했으며 실제 한도 오류는 관측하지 않았다.
 
 <a id="p0"></a>
 
@@ -219,11 +219,11 @@
   - 완료 기준: 동명이인·역순·목록 밖 부모·팀/자식 차이가 정확; 자식 성공을 부모 완료로 승격하지 않음
   - 상세·출처: [U012](IMPROVEMENT_BACKLOG.md#u012)
 
-- [ ] **U013 — 작업–파일–버전–검증–PR 근거 연결**
+- [x] **U013 — 작업–파일–버전–검증–PR 근거 연결**
   - 현재 범위: 부분 구현 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 수동 산출물 버전과 PR head/검사 대상 SHA 문자열 비교, stale/미확인·merge 대상 구분과 검사 목록 표시가 있다. [src/artifact-pr-comparison.ts](../src/artifact-pr-comparison.ts) · [src/ArtifactPullRequestComparison.tsx](../src/ArtifactPullRequestComparison.tsx) · [server/github.ts](../server/github.ts) · [tests/artifact-pr-comparison.test.ts](../tests/artifact-pr-comparison.test.ts)
-  - 잔여 작업: 정규 파일 식별·실제 artifact/hash/commit·검증 근거·CI annotation/diff 연결을 구현한다. 문자열 일치를 파일 동일성/검증 성공으로 세지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 파일/checkout 물리 ID·SHA256/HEAD blob·동일 commit 검사/CI 위치·PR diff 연결을 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [tests/task-evidence.test.ts](../tests/task-evidence.test.ts)
+  - 완료/수용 근거: PR #360 main `e8c78ab2fd77a775164ed0093b4d08986c0509c3`. 전체1564·관련19/자원5·원격17·타입/빌드·PC1440/mobile390 합성 수용 및 exact-head CI 통과. 새 commit/파일/카드 drift는 미확인으로 되돌린다. 수동 완료/외부 검사·필수 검사 전체 인증을 분리한다.
 
   - 적용 내용: 정규 경로·checkout/common Git directory·artifact/hash/commit·현재 PR head·CI annotations와 diff 왕복
   - 우선 이유: 새 기능보다 결과 검토의 신뢰도를 높임
@@ -231,11 +231,11 @@
   - 완료 기준: 새 commit 뒤 옛 CI를 최신 성공으로 쓰지 않고 수동 완료와 외부 근거 분리
   - 상세·출처: [U013](IMPROVEMENT_BACKLOG.md#u013)
 
-- [ ] **U014 — 동일 파일 작업 겹침 안내**
+- [x] **U014 — 동일 파일 작업 겹침 안내**
   - 현재 범위: 신규 확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 대상 표시 기록의 유무와 사건 checkout/파일 정체성·구간·겹침 미확인을 안내한다. [src/file-identity-diagnostic.ts](../src/file-identity-diagnostic.ts) · [src/FileIdentityDiagnostic.tsx](../src/FileIdentityDiagnostic.tsx) · [tests/file-identity-diagnostic.test.ts](../tests/file-identity-diagnostic.test.ts)
-  - 잔여 작업: 사건 당시 checkout·정규 파일 ID·검증된 작업 구간 계약을 마련하고 실제 겹침 advisory를 구현한다. 현재 진단을 충돌 탐지 완료로 세지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 기본-off OFFICE_FILE_WORK의 수신 시점 물리 ID·checkout·사건 binding과 보관 도구 시작/종료 구간으로 제한 advisory를 구현했다. [server/file-work.ts](../server/file-work.ts) · [shared/file-work.ts](../shared/file-work.ts) · [tests/file-work.test.ts](../tests/file-work.test.ts)
+  - 완료/수용 근거: PR #360 main `e8c78ab`. 동일 파일명/다른 checkout·행 이식/과거 복원·기한 초과·입력2000/비교10000/출력100 상한 회귀 통과. 기록상 구간과 수동 선언을 구분하며 실제 쓰기/충돌·잠금·소유권·자동 중단으로 승격하지 않는다.
 
   - 적용 내용: 정규 파일 ID와 최근 작업 구간으로 가능한 충돌을 안내
   - 우선 이유: 여러 세션의 변경 충돌을 미리 파악
@@ -255,11 +255,11 @@
   - 완료 기준: PC·모바일이 같은 세션/근거를 열고 불완전·미관측 값을 명시
   - 상세·출처: [U015](IMPROVEMENT_BACKLOG.md#u015)
 
-- [ ] **U016 — 다음 주의 사건 이동·선택 포커스**
+- [x] **U016 — 다음 주의 사건 이동·선택 포커스**
   - 현재 범위: 부분 구현 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 이전/다음 사건·버튼 초점 안 N/P·보관 미확인 요약·프로젝트 표시 필터가 있다. [src/attention-navigation.ts](../src/attention-navigation.ts) · [src/attention-shortcuts.ts](../src/attention-shortcuts.ts) · [src/AttentionSummary.tsx](../src/AttentionSummary.tsx) · [tests/attention-navigation.test.ts](../tests/attention-navigation.test.ts) · [tests/attention-shortcuts.test.ts](../tests/attention-shortcuts.test.ts)
-  - 잔여 작업: 키보드/터치의 사건 이동과 카메라·근거 선택/사용자 초점 보존을 통합 수용하고 실제 IME·보조기술 조합을 확인한다. 요약은 현재 대기 수가 아니다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 기존 사건 N/P·목록·카메라를 재사용하고 명시적 열기 요청에만 최대2frame의 근거 초점을 적용했다. [src/attention-focus.ts](../src/attention-focus.ts) · [tests/attention-focus.test.ts](../tests/attention-focus.test.ts)
+  - 완료/수용 근거: PR #357 main `12bdd0840102c9286651b7f3b4e3f5dbb3b7956f`. 전체1556·관련95·원격17·빌드·PC/390px 키보드/터치·과거 알림 억제·화면전환/사용자 초점 보존과 exact-head CI 통과. 실제 IME/NVDA/실물 기기 수용은 별도 미검증이며 통과로 기록하지 않는다.
 
   - 적용 내용: 입력 요청·오류 신호에서 N/P·목록 이동·선택 카메라/알림·최근 사건 요약
   - 우선 이유: 여러 프로젝트에서 사용자가 필요한 순간을 찾기 쉽게 함
@@ -279,11 +279,11 @@
   - 완료 기준: 주요 관제 동작을 키보드/터치로 수행하고 장면만 보지 않아도 상태 확인
   - 상세·출처: [U017](IMPROVEMENT_BACKLOG.md#u017)
 
-- [ ] **U018 — 프로젝트/머신 범위·구역·즐겨찾기**
+- [x] **U018 — 프로젝트/머신 범위·구역·즐겨찾기**
   - 현재 범위: 부분 구현 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: common Git directory 프로젝트 매핑과 화면 메모리 최대20개 핀·후보 검색이 있다. [server/registry.ts](../server/registry.ts) · [src/project-pins.ts](../src/project-pins.ts) · [src/ProjectPins.tsx](../src/ProjectPins.tsx) · [tests/project-pins.test.ts](../tests/project-pins.test.ts)
-  - 잔여 작업: 지속 저장 즐겨찾기·머신 범위·세션 북마크를 확장하고 다른 호스트 식별을 U037과 분리한다. 현재 핀은 새로고침/기기 동기화 저장이 아니다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: common Git directory 묶음을 유지하고 origin/workspace/자료세대별 지속 핀·세션 북마크·개인 이름/색·기록상 checkout 구역을 구현했다. [src/project-favorites.ts](../src/project-favorites.ts) · [tests/project-favorites.test.ts](../tests/project-favorites.test.ts)
+  - 완료/수용 근거: PR #357 main `12bdd084`. PC/390px 재로딩·세대 교체·손상/차단 저장·필터/북마크 이동 수용과 CI 통과. 원래 ID/이름을 보존하며 다른 origin/범위를 이름으로 합치지 않는다. 자료세대는 머신 인증이 아니며 U037의 다중 호스트/장치 동기화와 구분한다.
 
   - 적용 내용: 저장소별 층·cwd 구역·프로젝트 칸막이·개인 자리·핀·북마크·지속 이름/색
   - 우선 이유: 이미 있는 프로젝트/직원 정체성을 탐색에 활용
@@ -375,11 +375,11 @@
   - 완료 기준: 본문 언급을 호출로 세지 않고 비밀 마스킹·설정 출처·해제 동작 설명
   - 상세·출처: [U025](IMPROVEMENT_BACKLOG.md#u025)
 
-- [ ] **U026 — 의존 작업 미리보기·검토 게이트**
+- [x] **U026 — 의존 작업 미리보기·검토 게이트**
   - 현재 범위: 기반 있음·확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 선행 수동 상태·카드별 기록/문제 필터와 검토 연결 산출물 표기 비교가 있다. [src/task-dependencies.ts](../src/task-dependencies.ts) · [src/manual-review-artifact.ts](../src/manual-review-artifact.ts) · [src/TaskDependencyPreview.tsx](../src/TaskDependencyPreview.tsx) · [tests/task-dependencies.test.ts](../tests/task-dependencies.test.ts)
-  - 잔여 작업: 산출물/검토/slot까지 포함한 전체 실행 가능 dry-run과 변경 후 재확인 게이트를 구현한다. 수동 completed나 문자열 일치를 실행 허가로 쓰지 않는다.
+  - 대조 판정 (2026-11-22): **완료**
+  - 구현 근거: 파일/산출물 버전·수동 검토 반영·동일 commit 수집 검사·선행/slot 전체 dry-run과 선택적 새 소유 실행 게이트를 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [src/TaskEvidencePanel.tsx](../src/TaskEvidencePanel.tsx) · [tests/execution.test.ts](../tests/execution.test.ts)
+  - 완료/수용 근거: PR #360 main `e8c78ab`. 준비/시작 시 재확인과 drift 거절·기본 opt-in·자동 시작 없음 검증. 수동 completed/문자열 일치를 검증 성공으로 바꾸지 않고 기존 관찰 세션을 제어하지 않는다. 로컬/원격·전체/관련·PC/모바일 수용과 exact-head CI 통과.
 
   - 적용 내용: 현재 수동 dependsOn/기준/revision/slot으로 실행 가능한 다음 작업·차단 사유 dry-run
   - 우선 이유: 자동 실행 없이 보드와 실행의 연결 효용 확인
@@ -1170,3 +1170,8 @@ node scripts/docs-register.mjs --check
 ```
 
 체크리스트 생성과 88개 개선의 실제 구현은 별개다. 우선순위·조건부 보류·기존 기능의 경계는 통합 대장을 따른다.
+
+
+## 2026-11-22 추가 머지·원래33개 관제 체크포인트
+
+PR #356 `debd901`의 apply CLI Git/worktree 경계, PR #357 `12bdd084`의 탐색/즐겨찾기, PR #360 `e8c78ab`의 파일/검토/게이트를 exact-head CI 성공과 불변 소스/검증 근거 검토 후 머지했다. 원래33개 중9개 완료/24개 진행이다. U017은 주요 키보드/터치 브라우저 흐름이 통과했으나 실제 IME/NVDA 수용은 미확인으로 유지한다. 새 사용량 원장 #359와 소유 실행 예산 #363은 진행 중이며 이 체크포인트에서 완료 처리하지 않는다. #361 검색/재생과 #362 이미지 export, #364 관계/작업대 후보도 머지 전이다. 앞선1544개 통합 검증은 당시1b06c61의 결과이며 새 후보의 현재 검증 수로 재사용하지 않는다.

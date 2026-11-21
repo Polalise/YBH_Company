@@ -182,7 +182,7 @@ export class Collector {
         const activityClock=changesActivity(event)&&metadataOnly(current)?{...current,lastEventAt:event.occurredAt}:current;
         let next:Session;try{next=reduce(activityClock,event);}catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'reduce',failureInfo(error));continue;}
         // Only the database write may throw out of here, so the tailer rewinds and retries it.
-        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY)!==undefined){this.sessions.set(id,next);if(replay){replay.state={...replay.state,usage:next.usage,quotaError:next.quotaError};if(changesActivity(event)){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
+        try{if(this.store.append(event,next,!!replay||current.projectionRecovery?.source===METADATA_RECOVERY,{pathKey:sourceKey,generation})!==undefined){this.sessions.set(id,next);if(replay){replay.state={...replay.state,usage:next.usage,quotaError:next.quotaError};if(changesActivity(event)){replay.state=next;if(next!==current)replay.hasActivity=true;}replay.published=next;}}if(replay)replay.keys.add(event.key);}
         catch(error){
           if(!rejectedRow(error)){this.rejectedWrites.delete(source.file);throw error;}
           const previous=this.rejectedWrites.get(source.file),attempts=previous?.offset===offset?previous.attempts+1:1;
@@ -199,6 +199,7 @@ export class Collector {
           const restored={...(replay.hasActivity?replay.state:this.sessions.get(id)!),projectionRecovery:undefined};this.store.save(restored);this.sessions.set(id,restored);this.projectionReplays.delete(source.file);
         }
       },()=>this.observer.parseErrors++,async()=>{
+        this.store.usageLedger.resetSource(sourceKey);
         let unconfirmed=false;
         if(provider!=='claude'){this.metadataCache.delete(source.file);const updated=await this.metadata(source.file);unconfirmed=!updated;if(updated&&(updated.meta.id!==id||(updated.meta.provider==='claude'?'claude':'codex')!==provider))throw new SourceRoutingChanged();}
         const s=this.sessions.get(id)!,shared=(this.sourceCounts.get(id)||1)>1;
