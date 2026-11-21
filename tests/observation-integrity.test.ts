@@ -44,6 +44,13 @@ test('wrapper conditional, shadowed, quoted and unreachable calls do not claim a
  for(const code of ['if(false){tools.read_file({})}','if(flag){tools.read_file({})}','flag && tools.read_file({})','flag ? tools.read_file({}) : null','for(;;){tools.read_file({})}','try{tools.read_file({})}catch{}','const tools={read_file(){}};tools.read_file({})','tools.read_file({});const tools=local','tools=local;tools.read_file({})','const {tools}=local;tools.read_file({})','throw Error();tools.read_file({})','"tools.read_file({})"','tools.read_file({'])assert.deepEqual(wrapperActivity(code,s.checkout),{activity:'executing'},code);
  assert.equal(wrapperActivity('await Promise.all([tools.read_file({}),tools.list_dir({})])',s.checkout).activity,'reading');
 });
+test('wrapper reassignment rejects destructuring targets before and after a syntactic tool request',()=>{
+ const call='await tools.read_file({path:"fixture.ts"});';
+ for(const target of ['({tools}=local);','[tools]=local;','({nested:{tools}}=local);','[first,...tools]=local;','({alias:tools}=local);','({value:tools=local}=other);','for(tools of local){}','for(tools in local){}','++tools;','tools--;','delete tools.read_file;'])for(const code of [target+call,call+target])assert.deepEqual(wrapperActivity(code,s.checkout),{activity:'executing'},code);
+ assert.equal(wrapperActivity('({other}=local);'+call,s.checkout).activity,'reading');
+ assert.equal(wrapperActivity('[other]=local;'+call,s.checkout).activity,'reading');
+ assert.equal(wrapperActivity('result=await tools.read_file({path:"fixture.ts"});',s.checkout).activity,'reading');
+});
 test('progress body is scoped before display, including unsupported/foreign evidence',()=>{
  const e=normalizeClaude(assistant,ctx)[0];assert.equal(progressHistory(s,[e]).length,1);
  for(const patch of [{projectId:'q'},{sessionId:'other'},{evidence:{...e.evidence,source:'rollout' as const}},{progress:{kind:'reasoning-summary' as const,text:'PRIVATE'}}])assert.deepEqual(progressHistory(s,[{...e,...patch}]),[]);

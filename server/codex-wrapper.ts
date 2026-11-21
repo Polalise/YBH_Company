@@ -30,10 +30,18 @@ export function wrapperActivity(code:unknown,checkout:string):{activity:Activity
   // Reject local bindings/reassignment before selecting a purpose, including later declarations.
   let unsafe=false,budget=0;
   const containsTools=(name:ts.Node,depth=0):boolean=>depth>=WRAPPER_DEPTH_LIMIT?true:ts.isIdentifier(name)?name.text==='tools':ts.isObjectBindingPattern(name)||ts.isArrayBindingPattern(name)?name.elements.some(e=>ts.isBindingElement(e)&&containsTools(e.name,depth+1)):false;
+  // Assignment targets also include nested object/array destructuring, rest and defaults.
+  // Inspect only the target; mentioning tools on the right does not itself rebind it.
+  const assignedTools=(node:ts.Node,depth=0):boolean=>{
+    if(depth>=WRAPPER_DEPTH_LIMIT)return true;
+    if(ts.isIdentifier(node))return node.text==='tools';
+    if(ts.isPropertyAccessExpression(node)||ts.isElementAccessExpression(node))return assignedTools(node.expression,depth+1);
+    let found=false;ts.forEachChild(node,child=>{if(!found)found=assignedTools(child,depth+1);});return found;
+  };
   const bindingScan=(node:ts.Node,depth=0)=>{
     if(unsafe||++budget>WRAPPER_NODE_LIMIT||depth>=WRAPPER_DEPTH_LIMIT){unsafe=true;return;}
     if((ts.isVariableDeclaration(node)||ts.isParameter(node)||ts.isFunctionDeclaration(node)||ts.isClassDeclaration(node)||ts.isImportClause(node)||ts.isImportSpecifier(node)||ts.isNamespaceImport(node))&&node.name&&containsTools(node.name)){unsafe=true;return;}
-    if(ts.isBinaryExpression(node)&&node.operatorToken.kind>=ts.SyntaxKind.FirstAssignment&&node.operatorToken.kind<=ts.SyntaxKind.LastAssignment){let left:ts.Node=node.left;while(ts.isPropertyAccessExpression(left)||ts.isElementAccessExpression(left))left=left.expression;if(ts.isIdentifier(left)&&left.text==='tools'){unsafe=true;return;}}
+    if(ts.isBinaryExpression(node)&&node.operatorToken.kind>=ts.SyntaxKind.FirstAssignment&&node.operatorToken.kind<=ts.SyntaxKind.LastAssignment&&assignedTools(node.left)||(ts.isForOfStatement(node)||ts.isForInStatement(node))&&assignedTools(node.initializer)||ts.isDeleteExpression(node)&&assignedTools(node.expression)||(ts.isPrefixUnaryExpression(node)||ts.isPostfixUnaryExpression(node))&&[ts.SyntaxKind.PlusPlusToken,ts.SyntaxKind.MinusMinusToken].includes(node.operator)&&assignedTools(node.operand)){unsafe=true;return;}
     ts.forEachChild(node,child=>bindingScan(child,depth+1));
   };
   bindingScan(file);if(unsafe)return fallback;
