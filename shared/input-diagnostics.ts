@@ -1,3 +1,4 @@
+import {unambiguousNamedRequests,type NamedRequest} from './tool-correspondence.ts';
 import type {Snapshot} from './contracts.ts';
 export const INPUT_REPORT_LIMIT=64*1024;
 export type InputSource='user'|'project'|'local'|'unclassified';
@@ -30,10 +31,11 @@ export function inputInvocationSummary(snapshot:Snapshot|null|undefined){
  if(!snapshot||!Array.isArray(snapshot.sessions)||snapshot.sessions.length>5000||!Array.isArray(snapshot.events)||snapshot.events.length>10000)return unknown;
  const owners=new Map<string,typeof snapshot.sessions>();for(const s of snapshot.sessions)if(s&&identity(s.id))owners.set(s.id,[...(owners.get(s.id)||[]),s]);
  const keys=new Map<string,number>();for(const e of snapshot.events)if(e&&identity(e.key))keys.set(e.key,(keys.get(e.key)||0)+1);
- const calls=new Map<string,Set<string>>();let excluded=0;
+ const calls:NamedRequest[]=[];let excluded=0;
  for(const e of snapshot.events){if(!e||e.kind!=='tool.started')continue;const owner=owners.get(e.sessionId);if(e.evidence?.source!=='claude')continue;if(owner?.length!==1||owner[0].provider!=='claude'||owner[0].projectId!==e.projectId){excluded++;continue;}
-  if(!identity(e.key)||keys.get(e.key)!==1||!identity(e.toolId)||!identity(e.tool)){excluded++;continue;}const key=JSON.stringify([e.sessionId,e.toolId]);const tools=calls.get(key)||new Set<string>();tools.add(e.tool);calls.set(key,tools);
+  if(!identity(e.toolId)||!identity(e.tool)){excluded++;continue;}
+  calls.push({scope:JSON.stringify([e.projectId,e.sessionId,'claude']),toolId:e.toolId,tool:e.tool,...(identity(e.turnId)?{turn:e.turnId}:{}),damaged:!identity(e.key)||keys.get(e.key)!==1||e.turnId!==undefined&&!identity(e.turnId)});
  }
- const tools=[...calls.values()].flatMap(names=>{if(names.size!==1){excluded++;return [];}return [...names];});
+ const grouped=unambiguousNamedRequests(calls);excluded+=grouped.excluded;const tools=grouped.accepted.map(row=>row.tool);
  if(!tools.length)return {...unknown,excluded};return {kind:'bounded-claude-requests' as const,skillRequests:tools.filter(t=>t==='Skill').length||null,agentRequests:tools.filter(t=>t==='Agent').length||null,legacyTaskRequests:tools.filter(t=>t==='Task').length||null,structuredRequests:tools.length,excluded};
 }
