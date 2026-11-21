@@ -10,6 +10,18 @@
 
 versionEvidence는 basis=session-metadata, compatibility=unverified, recorded/unknown 상태, 최대5개 version/lastObservedAt와 limited boolean만 재구성한다. local-log의 현재 선택 세션에서 숫자3부 semver(각1~4자리·선택 prerelease/build 최대40자)와 유효 수신 시각만 모은다. 버전별 최근 수신 순·문자열 순으로 정렬하며 동일 버전의 가장 최근 수신만 보관한다. Hook·Work는 생성기 버전의 신뢰 가능한 원본 계약이 없으므로 unknown이다. 외부 입력 앞5개만 처리하고 임의 필드·원문 경로·비정형 버전은 버린다. 버전 증거가 없는 구형 DTO는 필드를 추가하지 않는다. 현재 설치 버전·CLI/앱 출처·Hook 등록·버전별 신호 호환을 인증하지 않으며 화면도 그 구분을 표시한다.
 
+## 기록에 명시된 실행 표면 선언 (#387)
+
+선택한 Codex 원본의 첫 소유 session_meta에서만 source/originator의 정확한 허용 쌍을 검사한다. source=vscode와 originator=Codex Desktop의 조합은 앱 선언, source=cli와 originator=codex_cli_rs는 CLI 선언이다. vscode 단독은 앱/IDE가 공유하므로 앱으로 추정하지 않는다. 원본에 없는 source에 upstream의 기본값을 적용하지 않는다. 누락·낯선 값·허용 쌍의 모순·구조화/하위/비user thread 선언·동일 세션의 여러 원본 후보는 고정 사유의 미확인이다. 본문·후속 다른 소유 session_meta·이름·버전·설치 경로로 출처를 추정하지 않는다. Claude/Work의 이 필드는 지원하는 명시 선언 계약이 없으므로 미제공이며 화면은 미확인이다.
+
+선택 Session.declaredExecutionSurface는 kind=app/cli/unknown, basis=recorded-declaration, coverage=partial, runtimeBinding=unverified와 허용 reason만 재구성한다. 알려진 kind에는 explicit-pair만, unknown에는 missing-declaration/unsupported-declaration/contradictory-declaration/multiple-sources/non-root-source만 허용한다. 손상된 조합·실행 인증 주장·다른 provider·추가 ID/경로/원문 source/originator 값은 공개하지 않는다. 구형 Session에는 필드를 만들지 않는다. public JSON/초기·변경 SSE/원격 gateway와 PC/mobile 공통 상세에서 같은 계약을 사용한다. 선언만 바뀌어도 사건/lastSeq 증가 없이 기존 SSE session 갱신으로 전달한다.
+
+표시는 항상 **기록상 선언**이며 과거 복원에도 남는 부분 메타데이터다. 앱/CLI 실제 실행·현재 프로세스/연결·설치본 귀속·버전별 호환·팀/위임/수명을 인증하지 않는다. 기존25행의 어댑터 구현 지원표와 기록 생성기 버전·수신/복원 의미는 바꾸지 않는다.
+
+공식 원문은 openai/codex commit9302bb553e70512888a9053fd7aa52e23fa30d1e의 [SessionSource/SessionMeta](https://github.com/openai/codex/blob/9302bb553e70512888a9053fd7aa52e23fa30d1e/codex-rs/protocol/src/protocol.rs), [기본 originator](https://github.com/openai/codex/blob/9302bb553e70512888a9053fd7aa52e23fa30d1e/codex-rs/login/src/auth/default_client.rs), [Desktop 초기화 이름](https://github.com/openai/codex/blob/9302bb553e70512888a9053fd7aa52e23fa30d1e/codex-rs/app-server/src/request_processors/initialize_processor.rs)을 대조했다. source는 확장 가능한 enum이며 originator는 클라이언트가 선언하는 문자열이다. 공식 이름/enum과 실제 제한 선택 메타데이터의 대조는 런타임 진위 검증이 아니다. 현재 공식 commit이 설치 바이너리와 같은 빌드라는 주장도 하지 않는다.
+
+shared/declared-surface.mjs·server/collector.ts·src/ObservationEvidence.tsx → tests/declared-surface.test.ts·http.test.ts·scripts/remote-gateway.test.mjs·verify-declared-execution-surface.js 순서로 확인한다. 실제 키보드 IME/NVDA는 #384에서 소유 전경 창 확인 전에 중단했으므로 이 합성 브라우저 수용으로 완료 처리하지 않는다.
+
 2026-11-22 #341: local의 선택 pollFreshness는 assessedAt·staleAfterMs·마지막 완료 UTC 시각에서 fresh/stale/unknown/clock-ahead와 ageMs를 재계산한다. 유효한 평가/완료 시각·1~3,600,000ms 기준이 없으면 ageMs=null이며 미래 완료는 clock-ahead다. eventTiming은 latency/clockSkew=unmeasured와 event-clock-origin-unverified 고정 사유만 재구성한다. recentIssues는 앞20개 중 기존 고정 local issue code/유효 UTC observedAt만 보존한다. lastCompletedStageDurationsMs는 discovery/records/hooks의 안전한 비음수 정수 또는 null이며 완료 시각이 없으면 null이다. 세부 의미와 잔여 검증은 [건강도 계약](OBSERVER_HEALTH.md)의 #341 절을 따른다. 이 필드는 로컬·원격·doctor·화면/JSON에서 같은 생성기를 사용한다.
 
 `sessions[].observation`: surface/signal/basis/coverage/restoredOnly 및 lastOccurredAt/lastObservedAt/lastLiveObservedAt만 공개한다. 공급자·표면별 지원 신호만 허용하며 입력 앞 100개 중 출력 최대 5개, 중복 조합은 제외한다. 시간은 길이가 제한된 유효 UTC ISO 시각으로 정규화한다. 복원 이력, 수신 시각 누락, 마지막 수신보다 뒤인 live 시각은 live 근거로 공개하지 않는다. Work는 metadata/unknown 범위와 수신 시각만 유지한다.
