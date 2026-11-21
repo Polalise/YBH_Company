@@ -10,7 +10,7 @@ import {captureToStaging} from './capture-staging.mjs';
 import {fixtureOrigin} from './contact-capture.mjs';
 import {cliResult} from './run-contact-capture.mjs';
 import {stableVisualFile,visualSourceFingerprint} from './visual-build-source.mjs';
-import {VISUAL_CLOCK,VISUAL_PROFILES,VISUAL_LIMITS,visualFontEnvironment,environmentHash,readVisualRun} from './visual-regression.mjs';
+import {VISUAL_CLOCK,VISUAL_PROFILES,VISUAL_LIMITS,visualFontEnvironment,environmentHash,visualCoverage,readVisualRun} from './visual-regression.mjs';
 const exec=promisify(execFile),hash=b=>createHash('sha256').update(b).digest('hex');
 export async function runVisualCapture({root,base,cli}){
  root=realpathSync(root);base=fixtureOrigin(base);cli=realpathSync(cli);if(!lstatSync(cli).isFile())throw Error('Explicit CLI file required');
@@ -26,9 +26,10 @@ export async function runVisualCapture({root,base,cli}){
   let result;try{opened=true;await command(['open',base+'/demo.html']);await command(['snapshot']);const source=readFileSync(path.join(root,'scripts/capture-visual-regression.js'),'utf8');const code='async page => ('+source+')(page,'+JSON.stringify({base,fixtureId:marker.id,rooms:demoRooms,clock:VISUAL_CLOCK,profiles:VISUAL_PROFILES,saveUrl:'http://127.0.0.1:'+port+'/output',capability:token})+')';result=cliResult((await command(['run-code',code])).stdout);}finally{await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}
   if(failed||!result||result.apiRequests!==0||result.pageErrors!==0||!Array.isArray(result.cases)||result.cases.length!==19||images.size!==19||typeof result.browserVersion!=='string'){api.writeOutput('capture-failure.json',Buffer.from(JSON.stringify({failed:true,stage:['load','freeze','advance','screenshot'].includes(result?.stage)?result.stage:'matrix',caseId:/^[a-z][a-z0-9-]{1,79}$/.test(result?.caseId||'')?result.caseId:'unknown',imageCount:images.size})));return false;}
   const cases=result.cases.map(c=>{if(!images.has(c.id+'.png')||c.passed!==true)throw Error('Missing case image');return {id:c.id,file:c.id+'.png',...images.get(c.id+'.png'),passed:true};});
+  const after=visualSourceFingerprint(root);if(!after.sourceClean||after.sourceCommit!==build.sourceCommit||after.inputDigest!==build.inputDigest)throw Error('Source changed during capture');for(const f of build.files)if(hash(stableVisualFile(root,'dist/'+f.path))!==f.sha256)throw Error('Bundle changed during capture');
   const environment={...visualFontEnvironment(),browser:'chromium',browserVersion:result.browserVersion,locale:'ko-KR',timezone:'UTC',clock:VISUAL_CLOCK,clockMode:'playwright-controlled/v1',fixtureDigest:build.fixtureDigest,profiles:VISUAL_PROFILES,fontMetrics:result.fontMetrics};
   api.writeOutput('visual-manifest.json',Buffer.from(JSON.stringify({schema:'ybh-visual-run/v1',synthetic:true,passed:true,visualAcceptance:'pending-manual-review',environment,environmentHash:environmentHash(environment),build,cases},null,2)+'\n'));
-  api.writeOutput('coverage.json',Buffer.from(JSON.stringify({schema:'ybh-visual-coverage/v1',synthetic:true,cases:result.cases,meaning:'Synthetic authored station/species markers; no actual work or source rights claim.'},null,2)+'\n'));return true;
+  api.writeOutput('coverage.json',Buffer.from(JSON.stringify(visualCoverage(root,result.cases),null,2)+'\n'));return true;
  });}finally{if(opened)try{await command(['close']);}catch{throw Error('Owned visual CLI cleanup unconfirmed: '+session);}}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){try{const args=process.argv.slice(2),v={};if(args.length%2)throw Error('Arguments');for(let i=0;i<args.length;i+=2){if(!['--root','--base','--cli'].includes(args[i])||v[args[i]])throw Error('Arguments');v[args[i]]=args[i+1];}const result=await runVisualCapture({root:v['--root'],base:v['--base'],cli:v['--cli']});if(result.status==='recorded')await readVisualRun(v['--root'],result.runId);console.log(JSON.stringify(result));if(result.status!=='recorded')process.exitCode=1;}catch(error){console.error(error.message);process.exitCode=1;}}

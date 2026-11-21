@@ -8,7 +8,7 @@ async (ownedPage,options)=>{
   let stage='load';try{
    await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin!==base||descriptor.assetError&&/\.(png|webp|avif)(?:$|\?)/i.test(url.pathname)?route.abort():route.continue();});
    await page.clock.install({time:new Date(Date.parse(clock)-3600000)});await page.goto(base+'/demo.html');
-   if(descriptor.assetError){await page.getByRole('alert').waitFor();}else{await page.locator('.office-renderer[data-asset-status=ready]').waitFor();await page.getByRole('combobox',{name:'시연 장면',exact:true}).selectOption(String(descriptor.index));await page.locator('.office-renderer[data-asset-status=ready]').waitFor();await page.waitForFunction(n=>JSON.parse(document.querySelector('canvas.office-canvas')?.dataset.actors||'[]').length===n,descriptor.index===5?6:4);}
+   if(descriptor.assetError){await page.locator('.office-renderer[data-asset-status=degraded]').waitFor();await page.getByRole('alert').first().waitFor();}else{await page.locator('.office-renderer[data-asset-status=ready]').waitFor();await page.getByRole('combobox',{name:'시연 장면',exact:true}).selectOption(String(descriptor.index));await page.locator('.office-renderer[data-asset-status=ready]').waitFor();await page.waitForFunction(n=>JSON.parse(document.querySelector('canvas.office-canvas')?.dataset.actors||'[]').length===n,descriptor.index===5?6:4);}
    stage='freeze';await page.locator('.demo-canvas-card').scrollIntoViewIfNeeded();await page.clock.pauseAt(new Date(clock));
    if(descriptor.disconnected)await page.getByRole('checkbox',{name:'합성 연결 끊김 표시',exact:true}).check({force:true});
    if(descriptor.motion)await page.getByRole('checkbox',{name:'움직임 줄이기',exact:true}).uncheck({force:true});

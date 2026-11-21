@@ -2,6 +2,7 @@ export const VISUAL_LIMITS:{cases:number;imageBytes:number;pixels:number;jsonByt
 export const VISUAL_CLOCK:string;
 export const VISUAL_PROFILES:Record<string,unknown>[];
 export function environmentHash(value:unknown):string;
+export function visualCoverage(root:string,rows:unknown):Record<string,unknown>;
 export function visualFontEnvironment():Record<string,unknown>;
 export function pngDifference(a:Buffer,b:Buffer):Promise<{compatible:boolean;changedPixels:number|null;totalPixels:number|null;diff:Buffer|null}>;
 export function readVisualRun(root:string,runId:string):Promise<any>;
