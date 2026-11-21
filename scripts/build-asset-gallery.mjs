@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 await (async function buildGallery(){
 const fs=await import('node:fs/promises');const path=await import('node:path');
 const cat=JSON.parse(await fs.readFile('public/office-assets/v1/catalog.json','utf8'));

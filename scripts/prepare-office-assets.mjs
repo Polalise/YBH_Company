@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 const root=process.cwd(), sourceManifest=JSON.parse(await fs.readFile('assets/design-source/manifest.json','utf8'));
 const catalog={version:'first-two-rooms-v1',status:'key-pose-and-furniture-candidates',animationReady:false,bodyUnitMasterPx:256,unitDisplayCssPx:64,assets:[]};
 const reviews=JSON.parse(await fs.readFile('assets/design-source/reviews.json','utf8'));
