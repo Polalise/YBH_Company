@@ -5,7 +5,7 @@ import {LightOffice} from './LightOffice.tsx';
 import {ProjectWorkbench} from './ProjectWorkbench.tsx';
 import {SessionWorkbench} from './SessionWorkbench.tsx';
 import './session-workbench.css';
-import {readBaseline,applySnapshotDelta} from '../shared/snapshot-delta.ts';
+import {isSnapshotEnvelope,readBaseline,applySnapshotDelta} from '../shared/snapshot-delta.ts';
 import './command-palette.css';
 import {CommandPalette} from './CommandPalette.tsx';
 import {ProjectQuickFind} from './ProjectQuickFind.tsx';
@@ -102,7 +102,7 @@ export function App(){
     async function connect(){try{
       const receipt=snapshotOrder.current.beginRefresh();
       const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
-      const initial=await res.json() as Snapshot;if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(initial?.workspaceRoot,initial?.historyVersion,initial?.directory);projectPins.receive(initial);setData(current=>mergeDirectorySnapshot(current,initial));attention.receive(initial,false);}
+      const initial:unknown=await res.json();if(!isSnapshotEnvelope(initial))throw Error('snapshot envelope');if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(initial?.workspaceRoot,initial?.historyVersion,initial?.directory);projectPins.receive(initial);setData(current=>mergeDirectorySnapshot(current,initial));attention.receive(initial,false);}
       source=new EventSource(`/api/events?after=${initial.lastSeq}&delta=1`);
       let baseline:ReturnType<typeof readBaseline>|undefined;
       const receive=(next:Snapshot)=>{
@@ -120,7 +120,7 @@ export function App(){
           try{receive(decode((event as MessageEvent).data));}catch{recover();}
         });
       };
-      listen('snapshot',data=>{baseline=undefined;return JSON.parse(data) as Snapshot;});
+      listen('snapshot',data=>{const next:unknown=JSON.parse(data);if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');baseline=undefined;return next;});
       listen('baseline',data=>{baseline=readBaseline(data);return baseline.snapshot;});
       listen('delta',data=>{baseline=applySnapshotDelta(baseline,data);return baseline.snapshot;});
       source.onerror=()=>{if(stopped)return;baseline=undefined;clearTimeout(deadline);streamReady=false;projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);};
@@ -142,7 +142,7 @@ export function App(){
   const observing=connection==='connected'&&data?.observer.status==='watching';
   const storage=storageNotice(data);
   const visible=sceneSessions(sessions,actor?.id||null,view);
-  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next=await response.json() as Snapshot;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(next?.workspaceRoot,next?.historyVersion,next?.directory);projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,false);}};
+  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(next?.workspaceRoot,next?.historyVersion,next?.directory);projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,false);}};
   const receiveDirectory=(next:Directory)=>{if(typeof next.generation==='string'&&next.generation.length<=80&&Number.isSafeInteger(next.revision)&&next.revision>=0)historyHandoff.invalidateSourceContext();setData(current=>current?mergeDirectorySnapshot(current,{...current,directory:next}):current);};
 
   const staff=useDirectory(directory,receiveDirectory);
