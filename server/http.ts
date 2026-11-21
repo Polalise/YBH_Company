@@ -13,7 +13,7 @@ import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
 import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
-export type RequestHandlerOptions={port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+export type RequestHandlerOptions={usageLedger?:(input:unknown)=>unknown;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 
 // Each subscription starts with a fresh full baseline, independent of Last-Event-ID.
 const streamBases=new WeakMap<ServerResponse,Publication>();
@@ -95,7 +95,7 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
 const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.woff2':'font/woff2','.map':'application/json; charset=utf-8'};
 const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
 export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
+export function createRequestHandler({usageLedger,port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
     const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings';
@@ -106,6 +106,12 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
     const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];if(!hosts.includes(req.headers.host||'')){refuse(403,'Forbidden host',boardMessages.host);return;}
     const origin=req.headers.origin;if(origin&&!hosts.some(h=>origin===`http://${h}`)){refuse(403,'Forbidden origin',boardMessages.origin);return;}
     const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+    if(url.pathname==='/api/usage-ledger'&&usageLedger){
+      if(req.method!=='POST'){sendJson(res,405,{error:'명시적 로컬 POST 조회만 지원합니다.'},{Allow:'POST'});return;}
+      if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+      const body=await readBody(req,8192);if(!body){rejectTooLarge(req,res);return;}
+      try{sendJson(res,200,usageLedger(parseManualJson(body)));}catch(e){sendJson(res,400,{error:e instanceof BoardError?e.message:'기간·요율·프로젝트 범위를 확인해 주세요.'});}return;
+    }
     if(meetingRequest&&meetings){
       try{
         if(req.method==='GET'){const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');sendJson(res,200,preview?await meetings.preview(preview):result?meetings.result(result):meetings.view());return;}
