@@ -39,7 +39,7 @@ function environment(value){
 }
 function buildTrace(value){
  if(!object(value)||value.schema!=='ybh-visual-build/v1'||value.sourceClean!==true||value.bundleVerification!=='final-files'||!/^[a-f0-9]{40}$/.test(value.sourceCommit)||!hex(value.inputDigest)||!hex(value.fixtureDigest)||!Number.isSafeInteger(value.inputCount)||value.inputCount<1||value.inputCount>20000||!Number.isSafeInteger(value.inputBytes)||value.inputBytes<0||value.inputBytes>512*1024*1024||!Array.isArray(value.files)||!value.files.length||value.files.length>2000)fail();
- const files=value.files.map(f=>{if(!object(f)||typeof f.path!=='string'||!/^assets\/[A-Za-z0-9_.-]+\.(?:js|css)$/.test(f.path)||!hex(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<0||f.bytes>32*1024*1024)fail();return {path:f.path,sha256:f.sha256,bytes:f.bytes};});if(new Set(files.map(f=>f.path)).size!==files.length)fail();
+ const files=value.files.map(f=>{if(!object(f)||typeof f.path!=='string'||!(f.path==='office-shell-worker.js'||/^assets\/[A-Za-z0-9_.-]+\.(?:js|css)$/.test(f.path))||!hex(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<0||f.bytes>32*1024*1024)fail();return {path:f.path,sha256:f.sha256,bytes:f.bytes};});if(new Set(files.map(f=>f.path)).size!==files.length)fail();
  return {schema:value.schema,sourceCommit:value.sourceCommit,sourceClean:true,inputDigest:value.inputDigest,fixtureDigest:value.fixtureDigest,inputCount:value.inputCount,inputBytes:value.inputBytes,bundleVerification:'final-files',files};
 }
 export function visualFontEnvironment(){
