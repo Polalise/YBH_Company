@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
 import crypto from 'node:crypto';

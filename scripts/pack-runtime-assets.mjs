@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 // Separate process avoids mixing the project's and AssetPack's libvips versions.
 import fs from 'node:fs/promises';
 import path from 'node:path';

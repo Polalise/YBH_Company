@@ -622,3 +622,33 @@ src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-
 근거 src/review-link-policy.ts·ReviewLinkRow.tsx·TaskBoard.tsx, tests/review-link-policy.test.ts 및 scripts/link-edit-scope-probe.ts·verify-link-edit-scope.js. 별도 SQLite·임의 loopback PC/모바일 제한 표본이며 실제 host/DB 인증·관찰 이전 전환·실제 망/저장 장애·전역 idempotency·unmount/새로고침 초안·실기기/IME/NVDA·장시간·전체 U009/U015/#167 gate는 미완료다. 서버/API/DTO/DB·작업 카드·새 연결 생성·운영은 변경하지 않는다.
 
 산출물이 이미 제거된 작업도 현재 맥락을 명시 재열기하면 기존 서버 계약의 연결 종료/삭제를 계속 사용할 수 있다. 최초 대상의 산출물 제거는 먼저 보류하며, 원래 연결 산출물 표기는 자동 제거/갱신하지 않는다.
+
+## #385 보안 경계 재검증 (U010, 2026-11-22)
+
+검증 입력은 격리 임시 저장소·DB·random loopback 서버와 가짜 자격정보뿐이다. 실제 provider/model 호출, 운영 4310/4311·DB, OS 설정·Job Object는 사용하지 않는다. 아래는 도달시킨 표면의 검증이며 전체 snapshot의 모든 문자열에 대한 비밀 탐지나 외부 인증/암호화 인증이 아니다.
+
+| 표면 | 재현된 문제와 현재 경계 | 근거 |
+| --- | --- | --- |
+| 로컬 수동 POST | `application/jsonx`가 작업 callback으로 진입했다. 이제 단일 Content-Type 필드, `application/json` 및 선택적 UTF-8 charset만 허용하며 중복/다중값/+json/unknown parameter·charset·control을 거절한다. Host/Origin/intent, fatal UTF-8, 각 기존 byte cap도 callback 전에 검사한다. | security-surface-matrix, 기존 http tests |
+| HTTP/collector/startup 오류 | raw Error 메시지·원본 filename과 임의 `error.code`가 진단으로 나갔다. 고정 분류·원본 경로 SHA tag·known OS 코드와 SQLite primary만 남긴다. getter는 호출하지 않으며 registry JSON parse/migration 예외의 원문도 버린다. 공개 observer 오류는 기존 고정 문구를 유지한다. 실제 entry bootstrap 실패도 고정 startup code와 exit1로 처리하여 Node 기본 원문 stack을 출력하지 않는다. 정상 시작/종료와 실제 listen 후 주입 실패의 exit1·listener 종료를 별도로 확인했으며 static import/Node loader 실패를 모두 감싼다는 주장은 하지 않는다. | security-diagnostics, collector retry tests |
+| 프로젝트 설정 → JSON/SSE → gateway | 설정의 unknown credentials/token이 projects spread로 공개됐다. Project 명시 primitive 및 string[] Work 매핑만 새 사본으로 보존하며 중첩 객체·unknown 필드는 제거한다. 기존 정상 경로/표시 이름은 명시 공개 메타데이터로 유지한다. | 실제 config/Collector/HTTP JSON·SSE 및 독립 remote-gateway JSON·SSE canary |
+| source cwd/Git 메타데이터 | raw UNC/device/ADS/상대 cwd가 filesystem 함수에 도달했다. 순수 lexical 검사와 local ancestor lstat 뒤에만 해석한다. .git/commondir는 4KiB same-FD/UTF-8/안정성 검사로 읽고 대상도 다시 검사한다. raw cwd의 로컬 alias는 readlink target을 다시 lexical/ancestor 검사한 경우만 기존 canonical 관찰 매핑을 보존하며, Git 메타데이터 대상의 alias는 미확인으로 남긴다. | security-source-paths: FS fake로 거절 전 IO=0, 소유 local/Git relative pointer/junction fixture |
+| 소유 실행 root | 일반 폴더의 수동 `.git` 포인터만으로 별도 worktree 승인이 가능했다. 이제 실제 Git dir≠common dir, exact toplevel, worktree-list 등록, 역방향 gitdir 연결을 확인한다. Git 읽기는 기존 격리 환경·timeout/output cap을 사용한다. | security-runroot 및 기존 execution tests: 정상 linked WT·위조·환경 주입, 실제 factory/provider 호출0 |
+
+source grouping은 관찰 표시이며 실행 권한 인증이 아니다. mounted/network filesystem의 물리적 진위, 검사 후 교체되는 경로 전부, 다른 OS/사용자 권한을 인증하지 않는다. 명시 공개 이름·등록 경로에 사용자가 비밀을 직접 입력하는 경우까지 자동 DLP로 인증하지 않는다. native import는 #380의 별도 명시 CLI/FD/code-archive 계약을 유지하며 브라우저 cache는 #382의 opt-in·hash/allowlist·offline 계약을 따른다. 외부 서비스/ngrok의 실제 인증·TLS·토큰 발급 및 OS credential store 수용은 별도다.
+
+U009의 8–24시간 실시간 수용은 이 유한 회귀와 구분한다. #332의 과거 35분/2시간35분 실패·모델 검증을 새 장시간 성공으로 재사용하지 않는다. #381 최종 기능 통합 및 새 소유 single-leaf harness의 실행/중단·기록·안전 검토 전에는 장시간 시험을 시작하지 않는다.
+
+### #385 소유 single-leaf 짧은 실측 도구
+
+`scripts/observation-soak.mjs --short --sessions=10|30 --milliseconds=...`는 250–60000ms만 받는다. 8시간 입력·다른 시나리오·중복 인자는 거절하며 장시간 실행 진입점은 없다. `observation-soak-fixture.ts`를 사전 번들링하고 esbuild 서비스를 종료한 뒤, 단일 Node 프로세스 안의 제한된 WorkerThread만 실행한다. worker의 JS child_process API는 거절하고 환경은 합성 HOME/TEMP만 전달한다. 보안 sandbox나 OS 전체 프로세스 트리 실측 인증을 뜻하지 않는다.
+
+실제 Collector·Store·public snapshot boundary에 합성 Codex 10/30개를 연결한다. 매 cycle의 정확한 session/turn/event key 집합과 seq 단조 증가·중복 없음, 전용 fixture HTTP의 JSON/SSE baseline을 대조한다. 전용 transport는 제품 HTTP handler 전체와 다르며 제품 수동 쓰기/Origin/MIME 경계는 별도 보안 행렬로 검증한다. Claude·부분 JSONL·재시작·DB/망 실패 등의 전체 U009 조합이나 제품 FPS/F1·인과 지연 수용을 이 짧은 도구 하나로 인증하지 않는다.
+
+main thread는 nonce가 맞는 소유 stop과 실제 IPC disconnect/heartbeat 유실, RSS·자기 run/전체 output 크기·무료 RAM/디스크·시스템 CPU·실시간 간격을 감시한다. 정상 stop은 collector/서버/DB를 닫은 drain과 worker exit를 기록한다. 응답하지 않는 합성 worker는 자기 WorkerThread만 terminate하며 PID kill·다른 프로세스·Job Object를 조작하지 않는다. V8 resourceLimits는 worker JS heap에 한정된다. 원 #332의 5% OS CPU·process512MiB/job640MiB commit 제한 및 Windows 실제 write-I/O counter는 미확인이다. 기존 하드 보호를 softstop으로 대체해 장시간 수용을 통과시키지 않는다.
+
+각 UUID run 아래 frozen bundle SHA, build 후 source 파일 SHA 목록(소스/bundle 일치 인증으로 확대하지 않음), package/lock SHA·Node/esbuild/OS 버전, 실제 monotonic 경과·유한 표본·종료 사유·drain/exit/terminate 구분을 남긴다. 원문/실제 토큰·운영 DB는 입력하지 않는다. 실패한 사전 번들·런타임 시도 기록도 보존하며 자동 청소는 하지 않는다. 환경 의존 실제 검증은 `node --import tsx --test --test-concurrency=1 scripts/verify-observation-soak.ts`로 명시 실행한다. 일반 CI를 위해 자원 사전조건을 낮추거나 자원 미확인을 가용으로 해석하지 않는다.
+
+실제 짧은 10/30 세션·협조 stop·무응답 thread 종료·IPC disconnect·잘못된 nonce 거절과 long 입력 거절을 확인했다. 수초 표본은 `longAcceptance:false`다. #381 통합·소유 단일 leaf의 OS 하드 보호 보존 안전성·controller 상실/native block 등 남은 장기 진입 조건을 충족하기 전에는 8–24시간 완료 체크를 올리지 않는다.
+
+#381/#387 고정 의존 후보를 합친 표면도 따로 검증한다. cache-check/daily 두 POST의 단일 Content-Type·charset 검사까지 공통 게이트를 적용하고, 선언 실행 표면의 metadata-only 정제·session 갱신·JSON/SSE 공개 경계를 보존한다. 두 후보가 main에 확정되기 전의 검증을 main 통합 완료로 표시하지 않는다. 실제 소유 브라우저에서 11개 수동 POST의 MIME 3종·의도 누락 44개는 403/callback0, 정상 UTF-8 JSON 11개만 callback11을 확인했고 다른 소유 origin의 11개 요청도 callback 증가가 없었다. 합성 fixture·브라우저·포트는 검증 뒤 닫았다. 전체 수용은 최종 통합 head의 검증으로 구분한다.

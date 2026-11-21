@@ -87,12 +87,24 @@ export function publicSessionObservation(value, provider) {
   }
   return rows;
 }
+// Registry rows can carry local extension fields. They are not public DTOs.
+// Preserve valid declared metadata and omissions; never spread nested settings.
+function publicProject(project) {
+  const result={};
+  for(const key of ['id','name','root','color','commonGitDir'])if(Object.hasOwn(project,key)&&typeof project[key]==='string')result[key]=project[key];
+  for(const key of ['floor','sessionCount'])if(Object.hasOwn(project,key)&&typeof project[key]==='number'&&Number.isFinite(project[key]))result[key]=project[key];
+  for(const key of ['enabled','exists'])if(Object.hasOwn(project,key)&&typeof project[key]==='boolean')result[key]=project[key];
+  if(Object.hasOwn(project,'workProjectIds')&&Array.isArray(project.workProjectIds)&&project.workProjectIds.every(id=>typeof id==='string'))result.workProjectIds=[...project.workProjectIds];
+  return result;
+}
 export function publicObservation(event) {if(!object(event))return event;const {fileWork,...rest}=event;return rest;}
 export function publicHookInput(hooks){if(!object(hooks))return hooks;const {inputAdapter,...rest}=hooks,clean=publicHookAdapterState(inputAdapter);return {...rest,...(clean?{inputAdapter:clean}:{})};}
 export function snapshotObservationBoundary(snapshot) {
   if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
+  if(Object.hasOwn(snapshot,'projects')&&(!Array.isArray(snapshot.projects)||snapshot.projects.some(project=>!object(project))))throw new Error('Unsupported project metadata');
   return {
     ...snapshot,
+    ...(Array.isArray(snapshot.projects)?{projects:snapshot.projects.map(publicProject)}:{}),
     ...(Object.hasOwn(snapshot,'historyVersion')?{historyVersion:typeof snapshot.historyVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshot.historyVersion)?snapshot.historyVersion:undefined}:{}),
     ...(Array.isArray(snapshot.events)?{events:snapshot.events.map(publicObservation)}:{}),
     ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer,'hooks')?{hooks:publicHookInput(snapshot.observer.hooks)}:{}), ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),

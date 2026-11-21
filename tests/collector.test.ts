@@ -356,7 +356,7 @@ test('a failed event write is retried on the next poll without loss, duplicates,
     assert.equal(snapshot.observer.parseErrors,0);assert.equal(snapshot.lastSeq,0);assert.equal(store.after(0).length,0);assert.equal(collector.tailers.size,1);
     // A line stuck across polls logs its cause once, not on every poll.
     await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(retries().length,1);
-    assert.deepEqual(retries()[0].arguments.slice(1,3),[file,Buffer.byteLength(meta)]);assert.equal((retries()[0].arguments[3] as {name:string}).name,'Error');
+    assert.match(String(retries()[0].arguments[1]),/^[a-f0-9]{12}$/);assert.equal(retries()[0].arguments[2],Buffer.byteLength(meta));assert.equal((retries()[0].arguments[3] as {name:string}).name,'Error');assert(!JSON.stringify(retries()[0].arguments).includes(file));
     await collector.poll();snapshot=collector.snapshot();
     assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);assert.equal(snapshot.observer.parseErrors,0);
     assert.deepEqual(store.after(0).map(e=>[e.kind,e.evidence.historical]),[['turn.started',true],['tool.completed',true]]);
