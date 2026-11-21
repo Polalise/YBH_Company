@@ -14,7 +14,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
  const imageScope=JSON.stringify([c.historyVersion,c.scopeVersion,projectId,sessionId,provider,c.form.from,c.form.to]);
  const pending=useRef<{controller:AbortController;mode:Mode}|null>(null),receipt=useRef(0),latest=useRef({version:c.historyVersion,scope:c.scopeVersion,notes:c.sourceContextVersion,projectId,imageScope});latest.current={version:c.historyVersion,scope:c.scopeVersion,notes:c.sourceContextVersion,projectId,imageScope};
  useEffect(()=>{imagePending.current?.abort();imagePending.current=null;setImageProgress('');receipt.current++;if(pending.current?.mode!=='apply'){pending.current?.controller.abort();pending.current=null;setBusy(false);}setSearch(null);setReplay(null);setAnalysis(null);setPreview(null);setDocument(null);setPosition(0);setPlaying(false);setError('');},[c.historyVersion,c.scopeVersion,projectId,query,sessionId,otherSession,provider,otherProvider,c.form.from,c.form.to]);
- useEffect(()=>()=>{receipt.current++;pending.current?.controller.abort();imagePending.current?.abort();},[]);
+ useEffect(()=>()=>{receipt.current++;pending.current?.controller.abort();imagePending.current?.abort();imagePending.current=null;},[]);
  useEffect(()=>{setSearch(null);setDocument(null);if(pending.current&&['search','open-document'].includes(pending.current.mode)){receipt.current++;pending.current.controller.abort();pending.current=null;setBusy(false);}},[c.sourceContextVersion]);
  useEffect(()=>{if(!playing||!replay)return;if(position>=replay.frames.length-1){setPlaying(false);return;}const timer=setTimeout(()=>setPosition(index=>Math.min(index+1,replay.frames.length-1)),1000/speed);return()=>clearTimeout(timer);},[playing,replay,speed,position]);
  const enabled=!!c.historyVersion&&c.scopeAvailable!==false&&!c.busy&&!busy&&!!projectId;
@@ -48,7 +48,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
   if(!enabled||!replay||imagePending.current||replay.sourceVersion!==latest.current.version)return;
   const controller=new AbortController(),scope=latest.current.imageScope,report=replay;imagePending.current=controller;setPlaying(false);setError('');setImageProgress('이미지 준비 중');
   try{const blob=await replayImage(report,format,position,speed,controller.signal,(done,total)=>{if(!controller.signal.aborted)setImageProgress(`이미지 프레임 ${done}/${total}`);});
-   if(controller.signal.aborted||scope!==latest.current.imageScope||report!==replay||report.sourceVersion!==latest.current.version)return;
+   if(controller.signal.aborted||scope!==latest.current.imageScope||report.sourceVersion!==latest.current.version)return;
    const url=URL.createObjectURL(blob),link=globalThis.document.createElement('a');link.href=url;link.download=`history-readonly.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),0);setNotice(`${format.toUpperCase()} · 부분 이력과 자료 버전을 포함한 읽기 전용 이미지`);
   }catch(error){if(!controller.signal.aborted)setError(error instanceof Error?error.message:'이미지 생성 실패');}
   finally{if(imagePending.current===controller){imagePending.current=null;setImageProgress('');}}
