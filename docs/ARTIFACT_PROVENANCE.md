@@ -173,3 +173,19 @@ Recovering the 88 originals requires a concrete source location supplied or expl
 ## 기능 검증과 후속 장시간 시험의 기록 분리
 
 관찰 기능의 회귀·타입·통합 검증과 시험 장치의 순수 모델·실제 OS 안전성·장시간 수용은 각각 다른 실행 범위로 기록한다. 구체적인 결과와 미실행 항목은 [검증 상태 기록](READING_CURRENT_AND_HISTORY.md#재개-후-검증-상태와-기능-작업의-순서)에서 확인한다. 같은 결과의 재인용에 새 실행 시각을 부여하거나 실행별 수치를 합산하지 않는다. 기존 sidecar·과거 검증·중단 증거는 보존한다.
+
+## #393 모바일회전캡처
+
+현재 문서에 연결된 `scripts/verify-mobile-runtime-rotation.js` 한 개를 `scripts/run-mobile-runtime-capture.mjs` → `scripts/mobile-runtime-capture.mjs` → 기존 `captureToStaging`으로 이관했다. `yarn build` 후 `node scripts/run-mobile-runtime-capture.mjs --root . --cli <existing-playwright-cli.js>`를 등록된 linked checkout에서 실행한다. 직접 레거시 호출은 page 접근과 쓰기 전에 거절한다. 다른 verifier를 일괄 차단하거나 이미 이관한 것으로 표시하지 않는다.
+
+읽기 inventory에서 `verify-mobile-runtime.js`, `verify-mobile-runtime-errors.js`, `verify-mobile-assets.js`, `verify-mobile-layout-fix.js`, `verify-mobile-waiting.js`의 고정 문서 캡처와 `render-room-studies.mjs`, `render-room-studies-v2.mjs`, `verify-room-studies-v2.mjs`, `verify-contact-loading.mjs`, `verify-layout-phase1.mjs`, `verify-office-interactions.mjs`, `verify-office-proposal.mjs`, `verify-room-ergonomics.mjs`의 브라우저/이미지·JSON 경로를 확인했다. 특히 `verify-room-studies-v2.mjs`는 PNG/JSON 파일 검사 뒤 Chromium과 HTML 평가를 실행하므로 순수 파일 QA로 분류하지 않는다. 이들은 이번 실행 대상이 아니고 원본과 과거 산출물을 보존한다. 이 제한된 목록은 저장소 전체 export census가 아니다.
+
+새 adapter는 외부 base/identity/token 입력을 받지 않는다. 직접 만든 IPC 자식의 고유 nonce와 토큰, loopback 임의 포트(4310/4311 거절), 합성 memory Store, modelCalls=0을 대조한다. fixture import는 listen/DB/환경 쓰기를 하지 않으며 호출마다 상태가 독립적이다. 브라우저는 Playwright CLI의 고유 세션·새 touch/DPR2 context만 사용하고 service worker와 다른 origin 요청을 차단한다. 회전/선택 유지·30명 목록 페이지와 포커스·최대 확대 라벨·화면 밖 redraw 중지의 기존 네 조건을 유지한다.
+
+PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널로 보내며 이름·PNG 헤더·폭/높이를 제한한다. 이는 신뢰한 producer의 입력 제한이지 악성 PNG decoder 격리나 이미지 내용 검증이 아니다. JSON은 고정 schema/허용 값과 실패 코드만 기록한다. CLI 출력512KiB·fixture 출력256KiB를 제한하고 원문 오류/일시 capability를 로그에 보관하지 않는다. 실패 시 새 실행의 부분 파일과 고정 report를 보존하며 성공 sidecar를 만들지 않는다. 자체 fixture/CLI를 정리하고 정리 미확인도 실패로 남긴다.
+
+실행마다 선택 소스·프로젝트 설정·현재 JS/CSS 및 worker 빌드를 별도 입력 구역으로 복사하고 SHA를 보존한다. 빌드 sourceCommit/inputDigest와 현재 파일 지문 및 종료 시 선택 파일을 대조한다. CLI 버전·선택 entry/package SHA와 Node/플랫폼/아키텍처는 설치/실행 환경 메타데이터다. 전체 패키지 인증, 전체 의존성·에셋 원본 보존, 비협력 프로세스와의 원자적 잠금 또는 완전한 환경 재현을 주장하지 않는다. sidecar는 file-integrity-only이며 권리 unknown, 의미/시각 수용은 별도다. 기존 docs/public 이미지·과거 run은 변경하지 않고 실제 기기/운영/모델 수용이나 전체 U008 완료로 확대하지 않는다.
+
+#393 수용 기록: committed source `93fc23a91d9db0ebc70e35baea22c3338d6a906f`와 일치하는 빌드에서 Playwright CLI0.1.25/Chromium157.0.8103.80으로 네 조건을 확인했다. run607965ef-e479-4ec5-b9c8-7ad9af1cb4e6의 PNG1688×13848(1,183,885bytes)와 허용 JSON, valid/file-integrity-only sidecar64개 파일은 해당 worktree의 `output/capture-staging`에 보존한다. CLI 환경은 builder metadata 및 선택 CLI entry/package SHA로 구분하며 전체 설치 인증을 주장하지 않는다. 기존 문서 PNG/public과 실패 run을 보존했다. 원문 예외 대신 고정 step/failureKind와 소유 합성 화면의 허용 숫자/enum만 남긴다.
+
+낡은 canvas ready/animated/draw-count 및 옛 DOM label selector는 현재 공통 Office에 없다. 실제 캔버스를 화면에 넣고 현재 layout/actors를 확인한 뒤 실제 clearRect의 양성 증가→화면 밖0을 비교한다. 현재 이름·장소 DOM label의 비어 있지 않은 개수와 scene bounds, 실제 그린 overlay의 canvas bounds 및 camera/label 충돌을300%에서 확인한다. 소유 context의 계측은 복구 후 종료한다. 빌드와 source fingerprint가 모두 clean이어야 하며 테스트용 synthetic buildRoot도 이를 우회하지 못한다. 실제 CLI는 현재 checkout의 dist만 사용한다. 정리는 exit0에 더해 fixture TCP listener 거절과 생성한 이름 하나의 CLI registry/socket 비연결을 확인한다. 전역 list/다른 session 열거·시작·종료는 하지 않는다. 설치 CLI 내부 metadata helper가 바뀌거나 정리가 미확인이면 성공을 거절한다.
