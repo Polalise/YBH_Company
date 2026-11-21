@@ -1,0 +1,32 @@
+// Explicit synthetic local probe. Never starts the collector, model runtime or production database.
+import http from 'node:http';
+import path from 'node:path';
+import {mkdtemp,mkdir,writeFile,realpath} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {Store} from '../server/store.ts';
+import {createRequestHandler,createBroadcast} from '../server/http.ts';
+import {BoardError} from '../server/board.ts';
+import {TaskEvidenceManager} from '../server/task-evidence.ts';
+import type {OfficeConfig,OfficeTask,Session,Snapshot,Collaboration} from '../shared/contracts.ts';
+import type {GitHubObservation} from '../shared/github.ts';
+const exec=promisify(execFile),port=Number(process.env.OFFICE_PORT),db=process.env.OFFICE_STATE_FILE;
+if(!Number.isSafeInteger(port)||port<1024||[4310,4311].includes(port)||!db||!path.isAbsolute(db)||!path.resolve(db).startsWith(path.resolve('output/playwright/evidence-343')+path.sep))throw Error('Explicit isolated evidence-343 port/state required');
+const root=await mkdtemp(path.join(tmpdir(),'office-evidence-browser-')),repo=path.join(root,'repo'),work=path.join(root,'work');await mkdir(repo);await exec('git',['init','--initial-branch=main',repo]);await exec('git',['-C',repo,'config','core.autocrlf','false']);await writeFile(path.join(repo,'sample.txt'),'SYNTHETIC_SOURCE_NOT_IN_UI\n');await exec('git',['-C',repo,'add','sample.txt']);await exec('git',['-C',repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','synthetic']);await exec('git',['-C',repo,'worktree','add','-b','probe',work]);
+const head=(await exec('git',['-C',repo,'rev-parse','HEAD'])).stdout.trim(),at=new Date().toISOString(),checkout=await realpath(work),store=new Store(db),config:OfficeConfig={workspaceRoot:root,projects:[{id:'evidence-fixture',name:'합성 근거 검증',root:repo,floor:1,color:'#336ab1',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:1024}};
+const session:Session={id:'evidence-session',provider:'codex',projectId:'evidence-fixture',checkout,version:'synthetic',phase:'returned',activity:'neutral',summary:'합성 자료 · 실제 업무 아님',lastEventAt:at,lastObservedAt:at,activeTools:{}};
+const task:OfficeTask={id:'evidence-task',projectId:session.projectId,title:'합성 파일 근거와 실행 조건',ownerSessionId:session.id,dependsOn:[],stage:'review',state:'pending',acceptanceCriteria:['합성 파일과 저장된 검토/검사 버전 연결'],completionNote:'',artifact:{id:'synthetic-artifact',name:'합성 파일',version:head},pullRequestUrl:'https://github.com/synthetic/fixture/pull/1',studioSeat:'document',source:'manual',revision:1,updatedAt:at};
+const link:Collaboration={id:'evidence-review',projectId:session.projectId,taskId:task.id,requesterSessionId:session.id,reviewerSessionId:'evidence-reviewer',kind:'review-handoff',artifactId:task.artifact!.id,artifactVersion:head,state:'incorporated',note:'합성 검토 반환 및 반영 기록',updatedAt:at,source:'manual',revision:1,history:[{state:'returned',note:'합성 반환',occurredAt:at},{state:'incorporated',note:'합성 반영',occurredAt:at}]};store.saveBoard({tasks:[task],collaborations:[link],revision:1});
+const observation=():GitHubObservation=>({url:task.pullRequestUrl!,state:'ready',stale:false,checkedAt:new Date().toISOString(),attemptedAt:new Date().toISOString(),refreshAfter:new Date(Date.now()+60000).toISOString(),data:{url:task.pullRequestUrl!,number:1,repository:'synthetic/fixture',headSha:head,baseSha:head,baseBranch:'main',headBranch:'probe',state:'OPEN',draft:false,merged:false,checks:[{kind:'head',sha:head,verified:true,limited:false,entries:[{name:'합성 검사',status:'COMPLETED',conclusion:'SUCCESS',state:'passed',annotations:[{path:'sample.txt',startLine:1,endLine:1,level:'NOTICE',sourceUrl:`https://github.com/synthetic/fixture/blob/${head}/sample.txt#L1`}],annotationsLimited:false}]}],checksState:'passed',review:{decision:'APPROVED',requested:0,limited:false,currentApprovals:1,previousApprovals:0,changesRequested:0,previousChangesRequested:0}}});
+const execution=()=>({enabled:true,reason:'합성 실행 조건만 표시 · 모델 실행 없음',model:'synthetic',roots:[{id:'synthetic',projectId:session.projectId,path:checkout}],runs:[],maxRuntimeSeconds:120}),manager=new TaskEvidenceManager(store,config,{sessions:()=>[session],execution,github:async()=>observation()});
+const snapshot=():Snapshot=>({workspaceRoot:root,projects:[{...config.projects[0],exists:true,sessionCount:1}],sessions:[session],events:[],lastSeq:0,board:store.board(),observer:{mode:'rollout',status:'watching',files:1,parseErrors:0,unsupported:0,codexHome:'synthetic',scope:'explicit synthetic fixture'}});
+const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(snapshot,clients),handler=createRequestHandler({port,distRoot:path.resolve('dist'),snapshot,after:()=>[],clients,taskEvidence:manager,github:async()=>observation(),execution:{view:execution,mutate:async()=>{throw new BoardError('합성 fixture에서는 모델을 시작하지 않습니다.',403);},result:()=>{throw new BoardError('합성 결과 없음',404);}}});
+const server=http.createServer(async(req,res)=>{const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);if(url.pathname==='/__evidence-fixture'){
+ const name=url.searchParams.get('scenario');if(!['reset','change','restore','card-change'].includes(name||'')){res.writeHead(400).end();return;}
+ if(name==='reset'){store.db.exec('DELETE FROM office_task_evidence;DELETE FROM office_file_intervals;');store.saveBoard({tasks:[task],collaborations:[link],revision:1});await writeFile(path.join(work,'sample.txt'),'SYNTHETIC_SOURCE_NOT_IN_UI\n');}
+ if(name==='change')await writeFile(path.join(work,'sample.txt'),'SYNTHETIC_CHANGED\n');if(name==='restore')await writeFile(path.join(work,'sample.txt'),'SYNTHETIC_SOURCE_NOT_IN_UI\n');if(name==='card-change')store.saveBoard({tasks:[{...task,revision:2,artifact:{...task.artifact!,version:'changed'}}],collaborations:[link],revision:2});
+ broadcast(true);res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({synthetic:true,scenario:name}));return;
+ }await handler(req,res);});await new Promise<void>(r=>server.listen(port,'127.0.0.1',r));
+console.log(JSON.stringify({port,synthetic:true,root,taskId:task.id,file:'sample.txt'}));
+const stop=()=>{server.closeAllConnections();server.close(()=>{store.close();process.exit(0);});};process.once('SIGINT',stop);process.once('SIGTERM',stop);

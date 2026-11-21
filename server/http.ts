@@ -3,7 +3,7 @@ import type {HistoryWorkbench} from "./history-workbench.ts";
 import {Publication,SnapshotPublisher,eventFrame} from './snapshot-publisher.ts';
 import {getSseClient} from './sse-client.ts';
 import {isUtf8} from 'node:buffer';
-import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
+import {snapshotObservationBoundary,publicObservation} from '../shared/observation-boundary.mjs';
 import type {Directory} from '../shared/directory.ts';
 import type { IncomingMessage,ServerResponse } from 'node:http';
 import { readFile,stat } from 'node:fs/promises';
@@ -15,8 +15,8 @@ import type {GitHubObservation} from '../shared/github.ts';
 import { BoardError } from './board.ts';
 import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
-export type RequestHandlerOptions={historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
-
+import type {TaskEvidenceManager} from './task-evidence.ts';
+export type RequestHandlerOptions={historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 // Each subscription starts with a fresh full baseline, independent of Last-Event-ID.
 const streamBases=new WeakMap<ServerResponse,Publication>();
 const publishers=new WeakMap<Set<ServerResponse>,SnapshotPublisher>();
@@ -97,11 +97,11 @@ function rejectTooLarge(req:IncomingMessage,res:ServerResponse){
 const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.woff2':'font/woff2','.map':'application/json; charset=utf-8'};
 const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
 export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
-export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,historyWorkbench}:RequestHandlerOptions){
+export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,historyWorkbench,taskEvidence}:RequestHandlerOptions){
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
-    const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings';
-    const refuse=(status:number,text:string,message:string)=>{if(boardRequest||executionRequest||meetingRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
+    const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings',evidenceRequest=req.url?.split('?')[0]==='/api/task-evidence';
+    const refuse=(status:number,text:string,message:string)=>{if(boardRequest||executionRequest||meetingRequest||evidenceRequest)sendJson(res,status,{error:message});else res.writeHead(status).end(text);};
     try{
     // Set before any check so every response, refusals included, forbids framing (clickjacking on the board's edit and delete buttons), MIME sniffing and referrers.
     res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
@@ -115,6 +115,16 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       const body=await readBody(req,url.pathname==="/api/history/retention"?262144:16384);if(!body){rejectTooLarge(req,res);return;}
       try{const input=parseManualJson(body);const value=url.pathname==="/api/source-search"?await historyWorkbench.search(input):url.pathname==="/api/history/replay"?historyWorkbench.replay(input):historyWorkbench.retention(input);sendJson(res,200,value);}
       catch(error){sendJson(res,error instanceof BoardError?error.status:400,{error:error instanceof BoardError?error.message:"허용 자료의 범위·형식·버전을 확인하지 못했습니다."});}return;
+    }
+    if(evidenceRequest&&taskEvidence){
+      try{
+        if(req.method==='GET'){const taskId=url.searchParams.get('taskId');if(!taskId)throw new BoardError('작업 ID를 확인해 주세요.');sendJson(res,200,await taskEvidence.report(taskId,false));return;}
+        if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}
+        if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, HEAD, POST'});return;}
+        if(!origin||req.headers['x-office-intent']!=='manual'||!String(req.headers['content-type']).startsWith('application/json')){sendJson(res,403,{error:boardMessages.manual});return;}
+        const body=await readBody(req,32768);if(!body){rejectTooLarge(req,res);return;}
+        sendJson(res,200,await taskEvidence.mutate(parseManualJson(body)));return;
+      }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'파일 근거를 확인하지 못했습니다. 경로나 원문 오류는 표시하지 않습니다.'});return;}
     }
     if(meetingRequest&&meetings){
       try{
@@ -165,7 +175,7 @@ export function createRequestHandler({port,distRoot,vite,snapshot,after,clients,
       if(replay.length>1000){res.destroy();return;}
       const baseline=url.searchParams.get('delta')==='1'?publisher(clients).capture(current):undefined;
       if (baseline) streamBases.set(res,baseline);
-      function* initial(){let replayed=0;for(const event of replay){if(++replayed>1000)throw Error('SSE replay bound');yield 'event: observation\ndata: '+JSON.stringify(event)+'\n\n';}yield baseline?baseline.frameAfter():'id: '+current.lastSeq+'\nevent: snapshot\ndata: '+JSON.stringify(current)+'\n\n';}
+      function* initial(){let replayed=0;for(const event of replay){if(++replayed>1000)throw Error('SSE replay bound');yield 'event: observation\ndata: '+JSON.stringify(publicObservation(event))+'\n\n';}yield baseline?baseline.frameAfter():'id: '+current.lastSeq+'\nevent: snapshot\ndata: '+JSON.stringify(current)+'\n\n';}
       const client=getSseClient(res,()=>clients.delete(res));client.start(initial());
       if(!client.closed)clients.add(res);return;
     }
