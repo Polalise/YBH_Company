@@ -17,6 +17,7 @@ import { ClaudeSource,normalizeClaude } from './claude.ts';
 import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 import {HookInbox} from './hooks.ts';
+import {FileWorkReader} from './file-work.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number;sessionContext?:SessionContext};
 const candidateProvider=(candidate:Candidate):'codex'|'claude'=>candidate.meta.provider==='claude'?'claude':'codex';
 // 서브에이전트 판별의 단일 출처: Codex는 source/thread_source의 subagent, Claude는 subagents 경로에서 얻은 parent_thread_id.
@@ -41,6 +42,7 @@ const failureInfo=(error:unknown)=>{const e=error as {name?:unknown;code?:unknow
 // Only row-specific, deterministic SQLite failures may be skipped. Locks, full disks, I/O and unknown errors always retry.
 const rejectedRow=(error:unknown)=>{const code=failureInfo(error).sqliteCode;return code!==undefined&&[18,19,20].includes(code&255);};
 export class Collector {
+  private fileWork=new FileWorkReader();
   registry:Registry; sessions=new Map<string,Session>();tailers=new Map<string,JsonlTailer>();
   // Replaceable in tests to simulate a failing Work step.
   workCatalog=readWorkCatalog;
@@ -157,6 +159,7 @@ export class Collector {
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',basename(source.file),offset,'normalize',failureInfo(error));return;}
+        if(process.env.OFFICE_FILE_WORK==='1')events=await this.fileWork.read(record,events,replay?.state||live,this.config).catch(()=>events);
         if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is
           // consumed. Resumed files must all rebuild cached duplicate evidence.
