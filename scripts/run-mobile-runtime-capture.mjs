@@ -59,10 +59,12 @@ export async function runMobileRuntimeCaptureCli({root,cli,profile='rotation',si
  }finally{await session.close();}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{
+ // Finish module evaluation before loading the optional CLI adapter that imports this module.
+ void (async()=>{try{
   const args=process.argv.slice(2),values={};if(args.length!==4&&args.length!==6)throw Error('Use --root and --cli');
   for(let i=0;i<args.length;i+=2){if(!['--root','--cli','--case'].includes(args[i])||Object.hasOwn(values,args[i])||!args[i+1])throw Error('Explicit root/CLI only');values[args[i]]=args[i+1];}
   if(!values['--root']||!values['--cli'])throw Error('Explicit root/CLI only');
   const result=await runMobileRuntimeCaptureCli({root:values['--root'],cli:values['--cli'],profile:values['--case']??'rotation'});console.log(JSON.stringify(result));if(result.status!=='recorded')process.exitCode=1;
  }catch{console.error('{"error":"mobile-runtime-capture-failed","hint":"Use explicit --root <linked-worktree> --cli <existing-playwright-cli.js>; preserve any staging files."}');process.exitCode=1;}
+})();
 }
