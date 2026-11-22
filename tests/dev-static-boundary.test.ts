@@ -40,6 +40,8 @@ async function fixture(t:test.TestContext){
 }
 test('lexical static boundary rejects raw/encoded/private/device paths without filesystem access',()=>{
   for(const route of denied)assert.equal(staticRequestPath(route),null,route);
+  // Pure string tests only: do not send new device-name probes to HTTP or FS.
+  for(const route of ['/src/CONIN$','/src/conout$.txt','/src/CLOCK$.txt','/src/COM¹','/src/LPT².txt','/src/lpt³','/src/COM%C2%B9.txt','/src/a\u202e.ts'])assert.equal(staticRequestPath(route),null,route);
   for(const route of ['/','/src/main.tsx?import','/node_modules/.vite/deps/react.js?v=123','/office-assets/v1/catalog.json'])assert.notEqual(staticRequestPath(route),null,route);
 });
 test('actual Vite + Office handler block private files/aliases while frontend and public assets work',async t=>{
