@@ -12,6 +12,8 @@ U008 기계적 변환의 현재 등록31개 recipe와 `design:assets:prepare/pac
 
 별도4명 모바일 조합 시안은 [MOBILE_ASSETS #408](design/MOBILE_ASSETS.md)의 명시 `run-mobile-proof-capture.mjs`를 사용한다. 현재 App의 snapshot/SSE를 사용하는 [모바일 검증](design/mobile-runtime/README.md)과 별도 표면이다. 고정 docs PNG를 쓰던 직접 legacy verifier 호출은 거부하며 기존 산출물은 과거 기록으로 유지한다.
 
+현재 Chrome의 명시 파일 선택/소유 smoke는 [설치 도구 증빙 #412](provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md)의 `run-browser-pin.mjs`를 따른다. 기본은 읽기 전용이고 실제 실행은 expected pin·등록 worktree가 필요하다. 실제1회 보고 버전과 파일/설정 SHA는 과거 캡처·전체 browser/DLL·권리 인증을 뜻하지 않는다.
+
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.

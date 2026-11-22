@@ -1221,3 +1221,5 @@ PR #409 고정 `22ac408`은 CI 전체1857개/원격18개·관련13개·타입/�
 PR #410 고정 `a170850`의 최종 associated CI는 전체1875개/원격18개·실패/취소/skip0, 타입/빌드·문서 검사 성공이었다. 독립 검토 후 `0ab770f`로 머지했다. 앞선 로컬1863개/통합 관련22개는 각각의 tree 범위로 보존한다. 새 UUID의6개 recipe 성공7회는 원래 생성/권리 인증이나 공개 채택이 아니다.
 
 PR #411 고정 `4c711c1`은 associated CI 전체1882개/원격18개·실패/취소/skip0과 관련7개·타입/production build·문서 검사를 확인해 `0249174`로 머지했다. 실제 별도 모바일 시안8체크/PNG3장은 source `8b38e7b`에서 실행했고, 후속 head는 선택 권한 helper2개를 포함한14개 source 보관·끝 해시와 private/device 사전 거부를 보완했다. 두 범위를 합쳐 후속 head에서 UI를 다시 실행한 것으로 쓰지 않는다. 원래 U008/U047 전체 출처/권리와 U039 실기기 수용은 계속 미완료다.
+
+PR #414 고정 `e400ff1`은 associated CI 전체1891개/원격18개·실패/취소/skip0, 관련11개·타입/빌드·문서 검토 후 `098e254`로 머지했다. 실제 browser pin smoke는 clean `33ded72`의 run `70931174` 정확1회다. 보고 버전157.0.8103.80, 선택4,149,912바이트 launcher/metadata 전후 SHA·pin/plan/result 연결·소유 CLI와 listener 종료를 확인했다. 최종 main 통합 뒤 해당 helper/common CLI source는 같았고 실제 실행을 반복하지 않았다. CDP 실패 조건 변화 근거가 없어 재호출하지 않았으며 process image·과거 캡처 귀속·선택 밖 DLL/버전 폴더·전체 권리는 unknown이다. 준비 중 소스 편집과 겹친 4a localfull은 성공 수용으로 세지 않고 최종 exact CI와 분리했다. U047 전체 완료는 아니다.
