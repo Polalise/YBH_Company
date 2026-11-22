@@ -113,7 +113,7 @@ PC/모바일의 [표시 설정](../src/DisplayControls.tsx)은 같은 수신 기
 
 U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 형식·검사기·실행별 staging과 floor-v4/root/full-v3/mobile-v1/runtime-v1 등의 제한 legacy 반입을 제공한다. 미해결 native 참조와 권리/과거 실행 unknown을 보존하며 전체 이관·모든 재생성의 자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
 
-검토된25개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
+검토된31개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
 
 ## 기능 개발과 후속 검증
 
@@ -127,6 +127,6 @@ PR #372의 입력 진단은 선택 설정 파일의 값 없는 출처/정의와 
 
 PR #367의 선택 소유 예산은 UTC 일별 새 실행0–500회·회의0–200회·예약0–86400초·발언/실행1–120초 정책이다. 두 회의 역할은 같은 예약을 사용하고 취소/종료/사용량을 분리한다. 선택 원장이나 복구 쓰기가 잠기면 관제 조회는 유지하고 예산 미확인·새 실행 차단으로 표시한다. prepare/start는 재확인하며 금액 강제상한은 제공자 enforcement가 없어 보장하지 않는다.
 
-## 추가 확인 중인 개발 정적 파일 경계 (2026-11-22)
+## 개발 정적 파일 경계 보완 (2026-11-22, PR #405)
 
-합성 private canary만 있는 격리 Vite fixture에서 config와 .office의 GET 원문 반환을 재현했다. 실제 제품 개발 모드는 같은 middleware 경로를 사용하고 현재 vite.config.ts에 해당 fs deny가 없다. 이 경계는 기존 API/DTO·수동 JSON 검증 범위 밖이며 보완 중이다. 실제 운영 파일/자격 증명 누출을 확인한 결과는 아니고, production dist 및 별칭/중계 우회 수용은 별도 검증이 필요하다. U010 완료 판정은 부분으로 정정했다.
+합성 private canary로 발견한 개발 정적 파일 노출은 PR #405에서 보완했다. Office 개발 middleware와 독립 Vite 진입점에 경로·별칭·symlink/junction 검사를 적용하고, production 정적 경로와 원격 중계에도 공통 요청 경계를 적용했다. 고정 head `10a802e`의 CI·로컬 전체1848개/원격18개·관련32개·실제7개 진입점 검증 후 `a7ff8c1`로 머지했다. 합성 비밀 원문 반환과 우회 회귀의 수용이며 실제 운영 비밀 노출 조사·모든 문자열의 비밀 탐지·물리 소거 인증은 아니다. U010은 이 보완 근거로 완료로 복구한다.
