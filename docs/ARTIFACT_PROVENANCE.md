@@ -328,3 +328,5 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 기존 `verify-history-cancel.js`는 명시 `run-history-search-capture.mjs --case cancel`의 UUID staging adapter로 연결한다. 기본 loaded-search/factory/API는 유지하고 고유 writer/reader만 추가한다. realverifier VM 반환 envelope·실제 fetch callback과 기존 factory의 identity31/80·first50/stableversion/proof/close를 브라우저 실행 전에 검사한다. 논리 조회6회·원 AC는 유지하며 browser-forward/handler 수신 진단은 실제 backend 완료·취소나 새 count AC가 아니다.
 
 PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점이며 이미지당8MiB·합계16MiB·pixelcap/full decode, JSON2MiB/합계12MiB, input64/64MiB의 기존 경계를 적용한다. 입력/출력 bijection·같은 검증 JSON bytes·PNG 재해시·source/end·독립 소유 종료를 확인한다. 원 top-level probe/고정 output/playwright는 새 실행 경로로 사용하지 않으며 과거 자료는 보존한다. 새 실행이 실제 네트워크·SQL 취소·OS 클립보드·기기·공급자/모델·권리나 전체 의존성 archive를 인증하지 않는다.
+
+#460의 보관 `hiddenQueries:10`은 숨김 진입 전 누적 조회수이며 숨김 중 요청 수가 아니다. 원 비교에서 숨김 동안 증분0/복귀 뒤 누적11을 확인했다. 이 명칭 설명은 기존 run/JSON/코드 변경이나 추가 실행 없이 보완한 것이다.
