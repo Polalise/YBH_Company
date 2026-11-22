@@ -50,7 +50,7 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 추가로 source `f1e5c03`에서 standalone pack-office-v1(145항목)·asset-gallery(1항목)·verify-office-v1(1항목)도 각각 새 UUID·유효 sidecar·원본 입력 대조를 통과했다. [14개 recipe의 실행 요약](provenance/mechanical-transform-acceptance.json)은 각 source commit/input digest·실제 도구 metadata·시각/단계·snapshot 관계와 로컬 proof 문서 hash를 남긴 검증 이력이다. 원래 run은 ignored output에 보존하고 Git에는 대량 입력/출력을 복제하지 않는다. 이 요약은 각 실행 시 runner 검증과 문서 hash를 기록하며 모든 보존 산출물을 다시 해시 감사하거나 독립 실행한 결과가 아니다.
 
-추가5개 `runtime-v1`, `pack-runtime-v1`, `contact-chairs`, `room-study-assets`, `mobile-waiting`를 포함해 현재19개 recipe다. runtime-v1은 이전 생성기 내부의 패킹 spawn을 제거하고 실행기가 정규화→패킹→인덱스를 각각 별도 단계로 수행한다. 서로 다른 sharp/libvips를 한 프로세스에 섞지 않으며 각 단계의 종료/기한/실제 script hash를 기록한다. 별도 인덱스 단계는 pilot 페이지·cat/dog pivot을 보존하고 외부 atlas image 경로를 거절한다. standalone pack-runtime-v1은 atlas 패킹만 수행하며 완전한 인덱스 재계산은 runtime-v1 경로다.
+추가5개 `runtime-v1`, `pack-runtime-v1`, `contact-chairs`, `room-study-assets`, `mobile-waiting`를 포함해 당시19개 recipe였다. runtime-v1은 이전 생성기 내부의 패킹 spawn을 제거하고 실행기가 정규화→패킹→인덱스를 각각 별도 단계로 수행한다. 서로 다른 sharp/libvips를 한 프로세스에 섞지 않으며 각 단계의 종료/기한/실제 script hash를 기록한다. 별도 인덱스 단계는 pilot 페이지·cat/dog pivot을 보존하고 외부 atlas image 경로를 거절한다. standalone pack-runtime-v1은 atlas 패킹만 수행하며 완전한 인덱스 재계산은 runtime-v1 경로다.
 
 [추가5개 실행 요약](provenance/mechanical-transform-acceptance-2.json)은 source `de21eb3`의 각각 새 UUID·유효 sidecar·최종 입력 대조를 기록한다. runtime-v1은3단계/12개 snapshot, pack-runtime-v1은10개, contact-chairs는1262개, room-study-assets는11개, mobile-waiting은37개 snapshot이다. 기존 파일도 포함되며 공개 채택0·시각 미평가·권리 unknown이다. HTML gallery의 상대 자산 참조를 확인할 때는 입력이 보존된 격리 work 트리를 사용한다. 단일 outputs HTML snapshot을 독립 배포용 자산 bundle로 해석하지 않는다.
 
@@ -174,6 +174,14 @@ Recovering the 88 originals requires a concrete source location supplied or expl
 
 관찰 기능의 회귀·타입·통합 검증과 시험 장치의 순수 모델·실제 OS 안전성·장시간 수용은 각각 다른 실행 범위로 기록한다. 구체적인 결과와 미실행 항목은 [검증 상태 기록](READING_CURRENT_AND_HISTORY.md#재개-후-검증-상태와-기능-작업의-순서)에서 확인한다. 같은 결과의 재인용에 새 실행 시각을 부여하거나 실행별 수치를 합산하지 않는다. 기존 sidecar·과거 검증·중단 증거는 보존한다.
 
+## 파일 검증·production 격리 후속 (#379)
+
+추가6개 production-v2·verify-runtime-v1·verify-production-v2·verify-floor-v4·verify-full-v3·verify-mobile-v1을 포함해 등록 recipe는25개다. runtime-v1은 현재 정규화→패킹→인덱스→파일 검증4단계다. 새7회 실행은 각각 새 UUID·입력 대조·유효 sidecar를 통과했으며 [실행 요약](provenance/mechanical-transform-acceptance-3.json)에 source a5d7823/0dc8026과 도구/단계/해시를 보존했다. 앞선14+5 요약은 당시 실행으로 유지한다. 최초 verify-mobile-v1 실패 run b6cc6221도 성공 sidecar 없이 보존했다. Windows CRLF 체크아웃 SVG16개가 카탈로그의 LF 해시와 달랐으며, 새 격리 단계는 CRLF→LF만으로 기록 SHA가 정확히 일치할 때만 사본을 변환한다. 다른 바이트 변경은 거절하고 원래 체크아웃 입력은 보존한다. 최종 run34805267은2단계/19개 snapshot으로 통과했다.
+
+검증 보고서는 현재 시각·파일/hash 검사만 기록하며 과거 육안 검토를 새 검토로 표시하지 않는다. floor runtimeReady:false·원본 nativeIdentity:unverified·시각 미평가·권리 unknown을 유지한다. 공개 채택/원본 삭제는0이다. Manifest의 명시 참조만 허용 경로/파일 상한 안에서 반입하고 호출 간 입력 목록을 공유·누적하지 않는다.
+
+[88개 원본 basename의 로컬 Git 조사](provenance/native-source-history-audit.json)는 428개 refs/889개 reachable commit에서 정확 경로 이름 일치0·오류0을 기록한다. shallow/promisor는 확인 범위에서 false이며 조회는60초/32MiB로 제한했다. reflog·unreachable·삭제 refs·다른 사용자 폴더/Temp/첨부는 탐색하지 않았다. 원본 부재·창작 실행·권리 증명이 아니며 원본 위치 질문과 미등록 legacy 경로는 계속 미확인이다.
+
 ## #393 모바일회전캡처
 
 현재 문서에 연결된 `scripts/verify-mobile-runtime-rotation.js` 한 개를 `scripts/run-mobile-runtime-capture.mjs` → `scripts/mobile-runtime-capture.mjs` → 기존 `captureToStaging`으로 이관했다. `yarn build` 후 `node scripts/run-mobile-runtime-capture.mjs --root . --cli <existing-playwright-cli.js>`를 등록된 linked checkout에서 실행한다. 직접 레거시 호출은 page 접근과 쓰기 전에 거절한다. 다른 verifier를 일괄 차단하거나 이미 이관한 것으로 표시하지 않는다.
@@ -189,6 +197,8 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 #393 수용 기록: committed source `93fc23a91d9db0ebc70e35baea22c3338d6a906f`와 일치하는 빌드에서 Playwright CLI0.1.25/Chromium157.0.8103.80으로 네 조건을 확인했다. run607965ef-e479-4ec5-b9c8-7ad9af1cb4e6의 PNG1688×13848(1,183,885bytes)와 허용 JSON, valid/file-integrity-only sidecar64개 파일은 해당 worktree의 `output/capture-staging`에 보존한다. CLI 환경은 builder metadata 및 선택 CLI entry/package SHA로 구분하며 전체 설치 인증을 주장하지 않는다. 기존 문서 PNG/public과 실패 run을 보존했다. 원문 예외 대신 고정 step/failureKind와 소유 합성 화면의 허용 숫자/enum만 남긴다.
 
 낡은 canvas ready/animated/draw-count 및 옛 DOM label selector는 현재 공통 Office에 없다. 실제 캔버스를 화면에 넣고 현재 layout/actors를 확인한 뒤 실제 clearRect의 양성 증가→화면 밖0을 비교한다. 현재 이름·장소 DOM label의 비어 있지 않은 개수와 scene bounds, 실제 그린 overlay의 canvas bounds 및 camera/label 충돌을300%에서 확인한다. 소유 context의 계측은 복구 후 종료한다. 빌드와 source fingerprint가 모두 clean이어야 하며 테스트용 synthetic buildRoot도 이를 우회하지 못한다. 실제 CLI는 현재 checkout의 dist만 사용한다. 정리는 exit0에 더해 fixture TCP listener 거절과 생성한 이름 하나의 CLI registry/socket 비연결을 확인한다. 전역 list/다른 session 열거·시작·종료는 하지 않는다. 설치 CLI 내부 metadata helper가 바뀌거나 정리가 미확인이면 성공을 거절한다.
+
+최종 #393 수용 갱신: cleanup exit-code 확인을 보완한 committed source `a14bf53b74883a976e2c5d995a0a6108f03ca317`의 run `a023b68d-89d3-46dd-addb-632731f8cccb`가 네 조건/errors[]·PNG1,236,606bytes·유효 sidecar64파일을 통과했다. 소유 fixture58753의 정상 자식 종료/TCP 거절과 해당 이름의 CLI 연결 종료를 확인했다. source/clean/inputDigest·선택27개 SHA 사후 대조도 일치했다. 앞선 성공과 실패3개는 그대로 보존한다. 로컬 전체1832개/관련7개/원격18개·타입/빌드와 해당 PR head에 연결된 CI 성공(8분57초) 후 PR #398을 main `20a92bc`로 머지했다. 이는 관찰된 정리 신호이며 모든 OS 자손 프로세스의 독립 census나 실기기 수용 인증은 아니다.
 
 ## #399 room-studies 캡처와 갤러리 QA
 
