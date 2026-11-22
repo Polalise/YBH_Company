@@ -110,3 +110,7 @@ N/P는 명시적인 navigation 초점 정책으로 기존 onOpen을 호출하며
 attention은 원3프로젝트·8세션·7이벤트 및6모드의 사건·확인·reload 보존을 검사하고 reload 뒤 desktop1360×950/mobile390×844/landscape740×390 PNG3장을 기록한다. Notification/Audio/visibility/storage는 제어 대역이므로 OS 알림·소리·실기기 생존 수용은 아니다.
 
 소유 child의 HTTP finish channel은 자기 fixture port의 고정 endpoint 분류·상태·개수만 관측한다. 논리 동작/역할 수와 HTTP handler 관측 수는 다르며 SSE의 진행 중 응답은 finish 집계에 포함되지 않을 수 있다. 본문·헤더 값·원 URL·원문 오류는 보고하지 않는다. fixture의 기존 close가 Store/SSE/합성 실행을 캡슐화하므로 개별 Store 내부 검증으로 확대하지 않고, close 반환·직접 소유 child 정상 종료·TCP 종료와 writer/CLI의 독립 정리를 확인한다. 실패 staging과 당시 viewport/단계의 PNG는 보존하며 자동 재시도하지 않는다. 실제 브라우저 수용은 아직 수행하지 않았다.
+
+첫 실제 실행은 source `e58383f6f5ec1631e88889ecba75bcd714887ea6` / run `22ee99c3-a989-4511-bd4d-b60e26281a40`에서 실패했다. 성공 PNG0·desktop 실패 PNG1(1360×950, 109,076바이트)을 원 staging에 보존하고 전체 decode·source/config 전후 일치·소유 fixture/writer/CLI 종료를 확인했다. 완료응답 관측은91개이며 scenario8번째 disconnect 뒤 restore 전 중단됐다. 이미지에는 현재/과거 단절 행이 함께 있지만 원 예외를 기록하지 않아 strict 오류였다는 것은 추정으로 유지한다. 원 run/manifest를 변경하지 않는다.
+
+연결 단절/복구 wait locator는 실제 과거 표식 `과거 기록 · 알림 제외`가 없는 현재 행만 지정한다. 선택 의미인 aria-current나 임의 first는 사용하지 않는다. 현재+과거 행의 실제 컴포넌트 렌더링을 대조한 회귀와 고정 phase/mode/failureKind 진단만 추가하며 원16 assert·timeout·촬영 시점은 유지한다. 진단은 허용 enum만 반환하고 예외 원문/UI 본문을 보관하지 않는다. 이 교정의 실제 재실행은 별도 source 승인을 따른다.

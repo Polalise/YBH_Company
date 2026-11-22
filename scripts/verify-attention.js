@@ -6,8 +6,8 @@ async (page,adapter)=>{
  const assert=(ok,message)=>{if(!ok)throw Error(message);};
  const scenario=async(p,name)=>{const response=await p.request.get(base+'/__mobile/scenario?name='+name);assert(response.ok(),'fixture '+name);return response.json();};
  for(const mode of ['desktop','mobile','denied','unsupported','blocked-storage','delivery-failure']){
-  const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{Authorization:'Bearer '+adapter.fixtureToken},viewport:{width:mode==='mobile'?390:1360,height:mode==='mobile'?844:950}});let p;
-  try{p=await context.newPage();
+  let phase='context';const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{Authorization:'Bearer '+adapter.fixtureToken},viewport:{width:mode==='mobile'?390:1360,height:mode==='mobile'?844:950}});let p;
+  try{p=await context.newPage();phase='navigation';
    p.on('pageerror',()=>errors.push('page-error'));
    await p.addInitScript(({mode})=>{
     window.__notifications=[];window.__sounds=0;window.__permission='default';window.__hidden=false;
@@ -33,23 +33,23 @@ async (page,adapter)=>{
    await panel.getByRole('button',{name:'브라우저 알림 허용',exact:true}).click();
    await panel.getByRole('checkbox',{name:'입력 요청 브라우저 알림',exact:true}).check();await panel.getByRole('checkbox',{name:'입력 요청 소리',exact:true}).check();
    await panel.getByRole('checkbox',{name:'연결 단절 브라우저 알림',exact:true}).check();await panel.getByRole('checkbox',{name:'연결 복구 브라우저 알림',exact:true}).check();
-   const before=await p.request.get(base+'/api/snapshot').then(r=>r.json());await scenario(p,'attention-input');
+   phase='events';const before=await p.request.get(base+'/api/snapshot').then(r=>r.json());await scenario(p,'attention-input');
    const request=panel.locator('[data-incident-kind=input]').first();await request.waitFor();
    await p.waitForFunction(mode=>mode==='delivery-failure'?document.body.textContent.includes('알림을 표시하지 못했습니다'):window.__notifications.length===1,mode);
    assert(await p.evaluate(()=>window.__sounds===1),'selected sound');
    const initialCount=await panel.locator('li').count();await scenario(p,'attention-replay');await p.waitForTimeout(150);assert((await panel.locator('li').count())===initialCount,'replay duplicates');
    await scenario(p,'attention-failure');await panel.locator('[data-incident-kind=failure]').filter({hasText:'다른 검증 프로젝트'}).waitFor();
    assert(await p.evaluate(mode=>window.__notifications.length===(mode==='delivery-failure'?0:1),mode),'unselected failure must be quiet');
-   const input=panel.locator('[data-incident-kind=input]').first();await input.getByRole('button',{name:'세션·근거 보기'}).click();await surface.getByRole('region',{name:'선택한 사건 근거'}).waitFor();
+   phase='evidence';const input=panel.locator('[data-incident-kind=input]').first();await input.getByRole('button',{name:'세션·근거 보기'}).click();await surface.getByRole('region',{name:'선택한 사건 근거'}).waitFor();
    const after=await p.request.get(base+'/api/snapshot').then(r=>r.json());assert(after.sessions.find(s=>s.id===before.sessions[0].id).activity==='input','navigation cannot resolve input');
-   await input.getByRole('button',{name:'확인 처리',exact:true}).click();await panel.getByRole('checkbox',{name:'확인한 사건 포함',exact:true}).check();await panel.getByRole('button',{name:'미확인으로 되돌리기',exact:true}).waitFor();
-   await scenario(p,'attention-past');assert(await p.evaluate(mode=>window.__notifications.length===(mode==='delivery-failure'?0:1),mode),'historical must be quiet');
+   phase='confirmation';await input.getByRole('button',{name:'확인 처리',exact:true}).click();await panel.getByRole('checkbox',{name:'확인한 사건 포함',exact:true}).check();await panel.getByRole('button',{name:'미확인으로 되돌리기',exact:true}).waitFor();
+   phase='background';await scenario(p,'attention-past');assert(await p.evaluate(mode=>window.__notifications.length===(mode==='delivery-failure'?0:1),mode),'historical must be quiet');
    await p.evaluate(()=>{window.__hidden=true;document.dispatchEvent(new Event('visibilitychange'));});await scenario(p,'attention-input');await p.waitForTimeout(150);
    await p.evaluate(()=>{window.__hidden=false;document.dispatchEvent(new Event('visibilitychange'));});await scenario(p,'attention-replay');await p.waitForTimeout(150);
    assert(await p.evaluate(mode=>window.__notifications.length===(mode==='delivery-failure'?0:1),mode),'background and foreground catchup quiet');
    if(mode==='blocked-storage')assert((await panel.textContent()).includes('이번 화면에서만 유지'),'blocked storage fallback');
-   await scenario(p,'disconnect');await panel.locator('[data-incident-kind=disconnected]').waitFor();
-   await scenario(p,'restore');await panel.locator('[data-incident-kind=recovered]').waitFor({timeout:15000});
+   phase='connection';await scenario(p,'disconnect');await panel.locator('[data-incident-kind=disconnected]').filter({hasNotText:'과거 기록 · 알림 제외'}).waitFor();
+   await scenario(p,'restore');await panel.locator('[data-incident-kind=recovered]').filter({hasNotText:'과거 기록 · 알림 제외'}).waitFor({timeout:15000});
    const count=await p.evaluate(()=>window.__notifications.length);assert(count===(mode==='delivery-failure'?0:3),'connection transitions once');
    if(mode==='desktop'||mode==='mobile'){
     await p.evaluate(()=>{window.__hidden=true;document.dispatchEvent(new Event('visibilitychange'));});
@@ -58,16 +58,16 @@ async (page,adapter)=>{
     await surface.locator(mode==='mobile'?'.mo-connection[aria-label="관찰기 연결됨"]':'.connection.connected').waitFor({timeout:15000});
     assert(await p.evaluate(count=>window.__notifications.length===count,count),'background connection recovery must remain quiet');
    }
-   await p.reload();await panel.waitFor();await surface.locator(mode==='mobile'?'.mo-connection':'.connection.connected').waitFor();await panel.getByRole('button',{name:'사건 목록 열기',exact:true}).click();
+   phase='reload';await p.reload();await panel.waitFor();await surface.locator(mode==='mobile'?'.mo-connection':'.connection.connected').waitFor();await panel.getByRole('button',{name:'사건 목록 열기',exact:true}).click();
    assert(await p.evaluate(()=>window.__notifications.length===0),'reload quiet');
    if(mode!=='blocked-storage'){await panel.getByRole('checkbox',{name:'확인한 사건 포함',exact:true}).check();const expand=panel.getByRole('button',{name:/목록 펼치기/});if(await expand.count())await expand.click();await panel.getByRole('button',{name:'미확인으로 되돌리기',exact:true}).waitFor();}
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
    if(mode==='desktop'||mode==='mobile'){
-    await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();await adapter.writeOutput(`images/attention-${mode}.png`,await p.screenshot({fullPage:false}));
+    phase='image-write';await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();await adapter.writeOutput(`images/attention-${mode}.png`,await p.screenshot({fullPage:false}));
     if(mode==='mobile'){await p.setViewportSize({width:740,height:390});await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'landscape overflow');await adapter.writeOutput('images/attention-landscape.png',await p.screenshot({fullPage:false}));}
    }
    results.push({mode,selection:true,replayQuiet:true,confirmation:true,backgroundQuiet:true,connection:true,reloadQuiet:true});console.log(JSON.stringify({mode,passed:true}));
-  }catch(error){if(p)try{const v=p.viewportSize(),name=v?.width===740?'landscape':mode==='mobile'?'mobile':'desktop';await adapter.writeOutput('images/attention-'+name+'-failure.png',await p.screenshot({fullPage:false,timeout:5000}));}catch{}throw Error('Attention verification failed');}finally{await context.close();}
+  }catch(error){if(p)try{const v=p.viewportSize(),name=v?.width===740?'landscape':mode==='mobile'?'mobile':'desktop';await adapter.writeOutput('images/attention-'+name+'-failure.png',await p.screenshot({fullPage:false,timeout:5000}));}catch{}throw Object.assign(Error('Attention verification failed'),{capturePhase:phase,captureMode:mode,captureFailureKind:error?.name==='TimeoutError'?'timeout':typeof error?.message==='string'&&error.message.includes('strict mode violation')?'selector-strict':'verification'});}finally{await context.close();}
  }
  assert(errors.length===0,'page errors: '+errors.join('; '));return {passed:true,checks:results.map(r=>r.mode),errors:[]};
 }
