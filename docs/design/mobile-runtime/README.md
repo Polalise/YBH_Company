@@ -83,3 +83,16 @@ runtime은 합성 초기 preference를 light로 명시해 선택/상태 표시�
 기존 snapshot/SSE·처리/입력/실패/Work 의미·검색/선택/외형·실제 메모리 보드 POST·초안/뷰포트 보존, 이미지404/잘못된PNG/metadata503/대기시간초과와 명시 복구 의도를 유지한다. 표현이 바뀐 renderer/selector는 그 의도로 대조하며 빈 DOM 배열의 every만으로 통과하지 않는다. PNG/정제 report/source-trace/fixture identity/종료 상태는 새 capture-staging UUID에 남고 고정 docs PNG는 교체하지 않는다. 실패·부분 자료도 보존하며 서버/클라이언트 종료 확인 실패를 성공으로 세지 않는다.
 
 #401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.
+
+
+## #436 light/mobile lifecycle 캡처 경계
+
+현재 `verify-light-mobile-lifecycle.js` 한 개의 재현 진입은 `node --import tsx scripts/run-light-lifecycle-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`다. 명시 adapter 없는 legacy callback은 browser/고정 PNG 쓰기 전에 대체 명령을 안내하고 거절한다. `verify-mobile-lifecycle-resume.js`와 다른 기존 검증을 함께 비활성화하지 않는다. 정지 캡처/새 출처 연결은 실제 휴대폰·OS 설치·재부팅·네이티브 배경 수용의 완료가 아니다.
+
+기존 PC1440×1000/DPR1·모바일390×844/DPR2에서 light20개/widget5개 상한·선택 참조 유지·reload 선호·관찰 seq 불변/SSE1개·정적 캐시의 허용 파일·잘못된 네트워크/손상된 이전 cache bytes 거절·실패 업데이트의 현재 cache 보존·offline 실제 관측 데이터 없음·명시 cache 해제·작업 API 변경 없음·가로 넘침 없음 조건을 유지한다. 이 case의 새 own browser context에서만 `serviceWorkers: allow`를 선택한다. 공통 CLI의 기본 block/전용 빈 global 설정/child 환경 allowlist는 유지하고, 사용자 origin/cache·OS/전역 설정을 변경하지 않는다. API/관측 본문을 cache에 넣는 기능을 추가하지 않는다.
+
+기존 mobile runtime factory를 새 own child에서 직접 읽기 재사용한다. port0·UUID/token identity·메모리 Store·고유 state directory와 선택 배포 build를 사용하며 운영4310/4311/DB/실제 snapshot/collector/model/provider에 연결하지 않는다. owner disconnect/stop listener는 동적 import/fixture 생성 전에 등록한다. 생성 도중 취소·ready callback 실패는 own close를 시도한다. 종료 proof·자기 child exit·loopback listener 종료를 별도로 대조하고 실패/강제 종료를 cleanup 성공으로 바꾸지 않는다. child 출력은128KiB를 넘으면 거절하며 원문 stdout/stderr는 보관하지 않는다.
+
+성공 PNG는 desktop1440×1000과 mobile780×1688 각각1장이다. 별도 desktop/mobile failure PNG 허용 이름과 성공2장을 혼합하지 않는다. 개당8MiB·총40MiB·최대1440×1000 pixels 안에서 PNG 전체 decode·정확한 치수·SHA와 중복/경로/token을 검사한다. 원문 error/body/URL/session ID 대신 고정 phase·failureKind·bounded numeric diagnostics만 남긴다. 미완료 run과 부분 산출물을 보존하고 유효 sidecar 없는 실패를 성공으로 판정하지 않는다.
+
+선택 source·배포 JS/CSS/HTML·shell metadata를 개당16MiB/64개·합계64MiB 안에서 읽기 전 남은 예산으로 보존한다. 시작/종료 clean·동일 commit/inputDigest·선택 원본 SHA와 CLI launch config 실파일 전후 비교가 성공 조건이다. 전체 dependency/원본 자산 archive나 실행 바이너리 귀속/권리 인증이 아니다. 선택 config의 browserName chromium/channel chrome/headless/isolated와 실제 보고 browser version을 구분하며 processImage/binaryBinding·과거 parent·권리는 unknown이다. pure/fake 검사와 실제 built UI 수용은 source별로 별도 기록한다.
