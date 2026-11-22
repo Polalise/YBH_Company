@@ -32,7 +32,8 @@ export async function createMobileProofFixture({root,buildRoot,runId=randomUUID(
  check(uuid(runId)&&typeof writeOutput==='function');root=realpathSync(root);buildRoot=realpathSync(buildRoot);const build=buildFiles(buildRoot),token=randomBytes(32).toString('hex'),served=new Map(),names=new Set(),errors=[];let bytesTotal=0,port=0,closed=false,apiRequestAttempts=0;
  const server=http.createServer((req,res)=>{void(async()=>{
   const reject=status=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"error":"proof-request-refused"}');};
-  if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.headers.origin||req.headers.authorization!=='Bearer '+token)return reject(403);
+  const originAllowed=!req.headers.origin||(['GET','HEAD'].includes(req.method)&&req.headers.origin==='http://127.0.0.1:'+port),singleHeaders=['host','authorization','origin','content-type'].every(name=>req.rawHeaders.filter((value,index)=>index%2===0&&value.toLowerCase()===name).length<=1);
+  if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||!originAllowed||!singleHeaders||req.headers.authorization!=='Bearer '+token)return reject(403);
   if(req.method==='POST'){
    const image=MOBILE_PROOF_IMAGES.find(i=>req.url==='/output?name='+encodeURIComponent(i.name));if(!image||req.headers['content-type']!=='application/octet-stream'||names.has(image.name))return reject(400);
    let n=0;const parts=[];for await(const part of req){if((n+=part.length)>16*1024*1024){errors.push('image-budget');return reject(413);}parts.push(part);}const bytes=Buffer.concat(parts);if(!png(bytes,image)){errors.push('image-refused');return reject(400);}const output=writeOutput(image.name,bytes);names.add(image.name);res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({output}));return;
