@@ -62,13 +62,20 @@
 ## 재현과 경계
 
 ```powershell
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-characters
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-rooms
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-catalog
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe verify-full-v3
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-working-set
+$stageRoot = (Get-Location).Path
+if (-not (Test-Path -LiteralPath (Join-Path $stageRoot '.git') -PathType Leaf)) { throw '등록된 linked worktree에서 실행하세요.' }
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe full-characters
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe full-rooms
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe full-catalog
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe verify-full-v3
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe full-working-set
 yarn test
 yarn build
+```
+
+아래 브라우저 명령은 당시 검증 이력이다. 현재 격리 캡처 재현 명령으로 사용하지 않는다. 파일 검증 recipe의 성공과 이 브라우저 실행의 성공은 별개다.
+
+```powershell
 # 별도 터미널: yarn tsx scripts/library-runtime-probe.ts (격리 포트 4316)
 npx --yes --package @playwright/cli playwright-cli -s=ybh-full-art open http://127.0.0.1:4316
 npx --yes --package @playwright/cli playwright-cli -s=ybh-full-art run-code --filename scripts/verify-full-office.js

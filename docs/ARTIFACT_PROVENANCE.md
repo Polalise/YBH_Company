@@ -248,6 +248,30 @@ floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 �
 
 #408 경계·추적 보완: 공개 collection/확장자 확인 뒤 공통 assetRelativePath로 private/credentials 및 Windows device 이름을 파일 선택 전에 거절한다. 장치 반례는 문자열만 검사하고 소유한 가짜 private 파일은 고정404/본문 미노출로 검증한다. 선택 입력에는 CLI 권한 helper(native-local-file.ts)와 공개 자산 경로 helper(asset-stage.mjs)를 명시해 보관·끝 해시를 대조한다. 선택 source14개이며 전체 dependency closure 인증은 아니다. 기존8b38e7b 실제8체크/PNG3장과 이 후속 경로·추적 회귀/CI는 별도 범위다.
 
+## #416 단계별 검증과 남은 경로의 읽기 분류
+
+현재 task의 새 캡처·경계 수정·로컬 통합과 GitHub CI/머지 판정은 [체크리스트의 #416 기록](IMPROVEMENT_CHECKLIST.md)을 함께 읽는다. 계정 결제 또는 지출 한도 안내로 CI가 시작되지 않은 상태는 코드 검사 성공/실패와 별개다. 직접 확인한 저장소 필수 요건은 로컬 테스트·타입·빌드이며, hosted CI 미실행과 정상 권한의 실제 머지를 각각 기록한다. 과거 이미지를 새 실행으로 세지 않는다.
+
+main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 참조에서 관리 오탐·다른 담당 경로19행을 제외한75행을13가족으로 묶었다. **75개 미구현 task나 모든 간접 staging의 부재를 확정한 조사가 아니다.** room/rotation은 원94행부터 제외돼 중복 차감하지 않았다. 로컬 상세 행·현재 파일 SHA는 관제 검증 이력에 보존하며 이 요약은 source/fixture를 실행한 결과가 아니다.
+
+| 가족 | 정적 참조 행 | 취급 |
+| --- | ---: | --- |
+| 탐색·관계·포커스 | 9 | 가장 작은 프로젝트 탐색 묶음은 #417에서 분리 |
+| 보드·링크·근거 저장 | 7 | 기존 proof/ACK·409·초안 보존과 캡처 출처 연결을 구분 |
+| 이력·메모리 | 5 | 기존 읽기·범위·취소 fixture 재사용 여부부터 확인 |
+| 관측·세션·주의·상태 | 13 | 수집 범위 확대 없이 명시 합성 case의 소유권 조율 필요 |
+| 직원·실행·회의·GitHub | 5 | 현재 fixture의 역할과 실제 모델 실행을 구분 |
+| Office 공간·카메라·접점 | 9 | 현재 Office 회귀와 검증 자료 출처를 구분 |
+| 모바일 lifecycle 후속 | 2 | 이미 이관한 runtime6개와 중복 처리하지 않음 |
+| 실시간 Canvas 영상 | 3 | webm 기간·phase·해상도·바이트·부모 해시 보존 필요 |
+| 영상 디코딩·샘플 QA | 2 | 명시 원 영상과 도구 경로의 별도 계약 필요 |
+| 사후 합성·보고서 | 7 | 원 frame/video 부모를 연결하며 고정 과거 packet을 최신 실행으로 승격하지 않음 |
+| 역사 비교 전용 | 5 | 당시 입력에 한정하며 current build를 before로 바꾸지 않음 |
+| 설치 도구 종합검사 | 1 | 도구별 역할/명시 경로를 먼저 확인하며 설치·탐색을 자동 실행하지 않음 |
+| 정확한 문서 역할 미확인 | 7 | 정확 파일명 검색 부재를 미사용/폐기 근거로 세지 않음 |
+
+원94행 밖에서 현재 문서가 가리키는 별도 QA6개는 직접 image/video writer가 발견되지 않아75행에 더하지 않았다. 기능 미완료나 삭제 대상으로 판정한 것이 아니다. 원래 생성·권리와 미해결 원본, 실기기·장시간 수용의 미확인은 이 분류로 해소되지 않는다.
+
 ## #415 소규모 asset-lab 검증과 기록의 격리
 
 별도 합성 asset-lab.html의2개 해상도 audit/8개 고유 경우/9개 CSS-scale PNG를 `run-asset-lab-capture.mjs`의 정적 named profile로 이관한다. proof 기본 동작과 공통 stage core/CLI는 유지한다. 현재 명령과 aggregate36pose의 한계는 [검증실 후속 경로](design/ASSET_LAB.md#415-검증실의-명시-capture동일-run-결과-수용)를 따른다. 새 영상이나 모델/공급자 실행은 없다.
@@ -259,3 +283,9 @@ floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 �
 ## 422 History loaded-search capture family
 
 `run-history-search-capture.mjs` migrates only the maintained loaded50 metadata-search browser verifier/probe from fixed screenshots/manual ready-token files into owned staging. The static source/build selection, explicit existing isolated CLI, new synthetic SQLite/real HTTP, token-bound fixed PNG writer, parent nonce IPC closure/listener check and digest-only source/manual invariant are recorded per run. Successful output is exactly three CSS-scale viewport PNGs plus fixed normalized report/proof/trace/status. Result validation uses bounded no-alias reads, verified JSON buffers and SHA-checked full PNG decode; raw DB/source/token/PID are not execution outputs. This is integrity/procedure evidence with rights and actual browser executable binding unknown, not full U008 or device/provider/performance certification.
+
+## #425 공통 캡처 읽기 상한
+
+`captureToStaging`은 입력을 읽기 전에 같은 파일 descriptor의 정규 파일·크기를 확인하고, 입력별16MiB와 남은 합계64MiB 중 작은 값으로 읽는다. 읽기 전후 descriptor와 현재 경로의 크기·파일 식별·수정 시각을 비교해 교체·증가를 거부한다. 원본 끝 검사와 보관 입력·출력·요청·보고서 검사에도 이 읽기를 쓰며, 마지막 sidecar 검증은 이미 등록한 경로와 기록 당시 byte 길이만 허용한다. 요청·보고서는 각각2MiB, 출력은 기존32MiB/합계256MiB 제한을 유지한다.
+
+`readArtifactBytes`는 명시 상한이 필요한 동기 읽기 helper다. `writeExclusive`의 선택적 네 번째 reader는 기존 세 인자 호출을 유지하며 거부 후 기본 읽기로 돌아가지 않는다. 이 보강은 공통 캡처의 읽기/검증 경계에 한정된다. 다른 기본 `validate`/`fileRecord` 호출 전체가 새 상한으로 바뀐 것은 아니고, 임의 producer를 OS sandbox로 격리하거나 원본 생성·권리를 인증하지 않는다. 최종 sidecar 검증 실패 시 기존 보고서·부분 파일을 보존하고 성공 sidecar를 만들지 않는다.

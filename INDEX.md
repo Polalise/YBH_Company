@@ -8,11 +8,17 @@ U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_
 
 U047 채택 도구의 명시 설치 bytes·버전/lock·license/notice·native/driver 분리와 실행 미귀속은 [설치 도구 증빙](docs/provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md) → scripts/adoption-toolchain-receipt.mjs → tests/adoption-toolchain-receipt.test.ts 순서다. 설치 확인·실제 실행·권리 승인과 과거 실행 귀속을 구분한다.
 
+U047 현재 Chrome의 명시 파일/설정 선택과 소유 합성 smoke는 같은 증빙의 #412 절 → scripts/browser-pin.mjs·run-browser-pin.mjs → tests/browser-pin.test.ts 순서다. 기본 계획은 읽기 전용이며 실제 실행은 별도 expected pin이 필요하다. 보고 버전·파일 전후 SHA·declared-config-only를 실제 프로세스 image·전체 browser 권리·과거 캡처 귀속과 구분한다.
+
 U008 검토된 기계 변환31개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](docs/ARTIFACT_PROVENANCE.md)의 기계적 변환 절 → scripts/run-asset-stage.mjs·asset-stage.mjs → tests/asset-stage-runner.test.ts 순서다. 새 UUID 격리 실행이며 공개 자동 채택·전체 경로/권리 인증은 아니다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](docs/U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
+
+U008 별도4명 모바일 조합 시안의 현재 캡처는 [MOBILE_ASSETS](docs/design/MOBILE_ASSETS.md)의 #408 절 → scripts/run-mobile-proof-capture.mjs·mobile-proof-capture.mjs → tests/mobile-proof-capture.test.ts 순서다. 실제 App의 snapshot/SSE 검증은 mobile-runtime 문서와 run-mobile-runtime-capture의 명시 profile을 사용하며 두 표면을 혼동하지 않는다. 직접 legacy run-code는 현재 실행 경로가 아니다.
+
+후속 격리 경로는 [사무실 시안](docs/design/office-proposal/README.md)의 #413 → scripts/run-proposal-capture.mjs, [에셋 실험실](docs/design/ASSET_LAB.md)의 #415 → scripts/run-asset-lab-capture.mjs, [프로젝트 탐색](docs/design/NAVIGATION_HELP.md)의 #417 → scripts/run-project-quick-find-capture.mjs다. source별 실제 캡처·후속 경계 회귀, GitHub CI 상태와 실제 PR 머지 판정은 [체크리스트 #416](docs/IMPROVEMENT_CHECKLIST.md)을 따른다. 로컬 검증·GitHub CI 실행·실제 머지를 각각 기록한다.
 
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
