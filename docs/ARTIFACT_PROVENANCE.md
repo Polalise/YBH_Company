@@ -310,6 +310,8 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 
 ## #449 소유 실행·회의의 합성 예산 캡처
 
-기존 `verify-owned-budgets.js`의 고정 budgets-363 PNG 쓰기는 기존 runner의 명시 `--case owned-budget`와 UUID staging으로 연결한다. 실제 verifier의 반환 `{report}`와 runner 소비 계약을 VM 조기실패 검사로 직접 확인하고 source/end·정제 수치·독립 정리·bounded 동일 JSON/PNG reader를 사용한다. 기존10profile/factory/API/shared core는 유지한다.
+기존 `verify-owned-budgets.js`의 고정 budgets-363 PNG 쓰기는 기존 runner의 명시 `--case owned-budget`와 UUID staging으로 연결한다. 실제 verifier의 반환 `{report}`와 runner 소비 계약을 VM 조기실패 검사로 직접 확인하고 source/end·정제 수치·독립 정리·bounded 동일 JSON/PNG reader를 사용한다. 기존10profile 기본 경로와 생산API/shared core는 유지하고 capture전용 root옵션만 아래처럼 제한한다.
 
 두 화면 각각 fixture reset/seed4개와 HTTP POST7개를 구분하며 개별120+회의240=360은 예약 시간이다. fakeDriver 자체 close와 manager 종료 메타데이터를 실제 모델 worker/OS 종료 근거로 확대하지 않는다. PNG는 회의 후 reload에서360이 남은 시점이고, raw run/thread/PID·실경로·프롬프트/답변·token/설정·파일본문은 정제 report에 복제하지 않는다. 명시 thread 비용조회도 표본 부재를0으로 만들지 않는다. 실제 source/run·사후 reader·과거 U041 단위/실기동 검증과 한계를 각각 보존한다.
+
+#449 budget fixture의 capture전용 선택 실행root는 새UUID budget-fixture의 실등록 synthetic checkout으로만 제한한다. 기본10profile에 상속된 root/mode 환경변수가 유입되지 않게 제거하고 Store/listener 전 경로/등록을 확인한다. 사용자/YBH Git 등록 변경이나 Git 메타데이터 위조는 하지 않으며 새 합성 repo/worktree는 보존한다. source archive29개 선택 안에서 새helper·execution-config·registry·git-read-environment를 기록하고 App/Mobile/contracts/boundary 원문4개는 제외한다. 전체 source/end fingerprint와 builtbytes는 계속 묶지만 전체 dependency 원문 archive를 인증하지 않는다.

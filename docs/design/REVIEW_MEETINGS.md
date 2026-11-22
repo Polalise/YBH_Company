@@ -78,4 +78,6 @@ main 0c44b76에서 시작해 8순위 브랜치만 선행 통합했다. 9순위 �
 
 ## #449 합성 회의 예약 캡처 범위
 
-[소유 예산 캡처](OWNED_EXECUTION.md#449-u041-합성-예산-화면의-소유-캡처)의 `--case owned-budget`는 기존 fixture에 주입된 in-process fakeDriver로 두 순차 역할을 반환시킨다. 단일 회의240초와 개별 실행120초의 총360초 예약·reload 후 유지·manualHTTP 횟수와 빈 비용 출처를 검증한다. 실제 모델 발언·별도 OS worker 종료·유효 검토/합의·실제 청구나 카드 완료를 인증하지 않는다. 원회의/실행 API와 기존10profile·공통 fixture는 바꾸지 않는다.
+[소유 예산 캡처](OWNED_EXECUTION.md#449-u041-합성-예산-화면의-소유-캡처)의 `--case owned-budget`는 기존 fixture에 주입된 in-process fakeDriver로 두 순차 역할을 반환시킨다. 단일 회의240초와 개별 실행120초의 총360초 예약·reload 후 유지·manualHTTP 횟수와 빈 비용 출처를 검증한다. 실제 모델 발언·별도 OS worker 종료·유효 검토/합의·실제 청구나 카드 완료를 인증하지 않는다. 원회의/실행 API와 기존10profile 기본 경로는 유지한다. capture전용 root옵션은 아래 격리 전제로 제한한다.
+
+#449 budget case에 한해 별도 합성 Git repository/실linked checkout과 capture전용 root옵션을 사용한다. 이는 현행 root보호를 통과하기 위한 fixture 전제이며 생산 실행/API·기존10profile 기본경로를 바꾸지 않는다. 원 plain-folder 실행과 실패 PNG0/부분근거, 새 source/run은 구분한다.
