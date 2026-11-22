@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **895개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **897개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 189 |
+| .json | 191 |
 | .md | 108 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 895 |
+| 전체 | 897 |
 
 ## 전체 파일 목록
 
@@ -1230,9 +1230,11 @@ node scripts/docs-register.mjs --check
 | [docs/provenance/full-v3-import-audit.json](<provenance/full-v3-import-audit.json>) | 검증 이력 | full-v3 39레코드의 명시적 경로·선언 해시·누락 감사 | 176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/full-v3-legacy.json](<provenance/full-v3-legacy.json>) | 검증 이력 | full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입 | native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mechanical-transform-acceptance-2.json](<provenance/mechanical-transform-acceptance-2.json>) | 검증 이력 | 추가5개 runtime·가구·room-study·waiting 변환 UUID/도구/단계/해시 요약 | 앞선14개와 분리한 실행 이력. 원본 run은 ignored output이며 공개 채택·시각/권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mechanical-transform-acceptance-3.json](<provenance/mechanical-transform-acceptance-3.json>) | 검증 이력 | 추가6개 파일검증/production recipe와 runtime4단계의7회 UUID·도구·해시 요약 | 기계25개 recipe의 후속 이력. ignored 원본 run·기존 snapshot 포함. 공개 채택·시각/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mechanical-transform-acceptance.json](<provenance/mechanical-transform-acceptance.json>) | 검증 이력 | 검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약 | 원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-import-audit.json](<provenance/mobile-v1-import-audit.json>) | 검증 이력 | 기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계 | proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-legacy.json](<provenance/mobile-v1-legacy.json>) | 검증 이력 | 기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입 | 과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증 | [docs/README.md](<README.md>) |
+| [docs/provenance/native-source-history-audit.json](<provenance/native-source-history-audit.json>) | 검증 이력 | 원88개 basename의 명시 로컬 reachable Git 이력 조회·경계/한계 | 원본 부재·과거 창작 실행·권리 인증 아님. reflog/unreachable/다른 사용자 폴더는 범위 밖 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-import-audit.json](<provenance/root-design-source-import-audit.json>) | 검증 이력 | root manifest의 253참조·선언 해시·누락 감사 | 58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-legacy.json](<provenance/root-design-source-legacy.json>) | 검증 이력 | root design-source 58레코드의 원본·프롬프트·참조 120파일 해시 | sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/runtime-v1-legacy.json](<provenance/runtime-v1-legacy.json>) | 검증 이력 | runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입 | sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님 | [docs/README.md](<README.md>) |

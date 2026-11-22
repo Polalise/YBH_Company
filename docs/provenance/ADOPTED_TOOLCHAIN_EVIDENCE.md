@@ -35,3 +35,17 @@ node scripts/adoption-toolchain-receipt.mjs --root <명시-project-절대경로>
 회귀는 소유 임시 package/CLI/alias를 사용해 실행 금지 canary, 원문/절대경로 출력 배제, 외부 CLI 버전 분리, lock 정확 이름, 경로 거절과 argument 경계를 확인한다. 현재 설치 receipt는 ignored output에 보존하며 자동 public 채택·전체 U047 완료를 표시하지 않는다.
 
 공식 1차 자료: [Node license](https://github.com/nodejs/node/blob/main/LICENSE), [Sharp 설치·native 배포](https://sharp.pixelplumbing.com/install/), [AssetPack upstream](https://github.com/pixijs/assetpack), [Playwright CLI](https://github.com/microsoft/playwright-cli), [Playwright 브라우저](https://playwright.dev/docs/browsers), [Vite upstream](https://github.com/vitejs/vite). 공식 출처 확인과 로컬 설치 파일 해시는 서로 다른 근거다.
+
+## 버전별 공식 원문 추가 대조 (2026-11-22)
+
+위 로컬 읽기 receipt와 별도로 명시 HTTPS 주소3개를 제한 조회했다. 설치/브라우저/패키지 실행은 없으며, 설치 root에 LICENSE가 없었다는 관찰을 바꾸지 않는다. 원문은 로컬 ignored output에 보존하고 여기에는 읽은 버전·주소·바이트·SHA256만 기록한다.
+
+| 공식 자료 | 바이트 | 읽은 원문의 SHA256 |
+| --- | ---: | --- |
+| [node-shasums-v24.16.0.txt](https://nodejs.org/dist/v24.16.0/SHASUMS256.txt) | 2967 | `e20ebbf68d33f42d196a7a11b8a91d422fa37b759c0a51aa4857977135cc5e95` |
+| [node-license-v24.16.0.txt](https://raw.githubusercontent.com/nodejs/node/v24.16.0/LICENSE) | 156926 | `4573185d56580da2b890ba34a85a409257640f1c5632eade4300137266194d18` |
+| [assetpack-license-v1.7.0.txt](https://raw.githubusercontent.com/pixijs/assetpack/v1.7.0/LICENSE) | 1063 | `23d5e4dd11f4380d7666b4d69c301f947d8ad475a0cd9a6f04e2db890b48c414` |
+
+Node의 공식 v24.16.0 SHA 목록에 있는 win-x64/node.exe는 `b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3`이며, 현재 receipt에서 읽은 Node 실행 파일92,279,112바이트의 SHA와 일치했다. 이는 공개 배포 해시와의 파일 일치 확인이며, detached signature·전체 런타임/빌드·과거 실행·권리 승인 인증은 아니다. Node 버전별 LICENSE는 본체 및 포함 라이브러리의 고지를 함께 제공하며, AssetPack v1.7.0의 공식 LICENSE는 MIT 고지다.
+
+조회 시각은 `2026-11-21T23:46:39.357Z`이다. 이 별도3회 조회를 로컬 receipt의 networkRequests:0이나 실제 도구 실행 결과로 합치지 않는다. 원88이미지의 원본/창작 실행·권리, 선택하지 않은 browser binary 등 남은 unknown은 그대로다.

@@ -18,7 +18,7 @@ function exclusive(root,relative,bytes){assetRelativePath(relative);directory(ro
 const json=(root,file)=>JSON.parse(stableVisualFile(root,file,2*1024*1024).toString('utf8'));
 export function assetInputPlan(root,recipe){
  if(!Object.hasOwn(ASSET_STAGE_RECIPES,recipe))fail();let roots=[];
- if(ASSET_STAGE_RECIPES[recipe].inputs)roots=ASSET_STAGE_RECIPES[recipe].inputs;
+ if(ASSET_STAGE_RECIPES[recipe].inputs)roots=[...ASSET_STAGE_RECIPES[recipe].inputs];
  else if(recipe==='runtime-catalog')roots=['public/office-assets/full-v3/catalog.json','public/office-assets/full-v3/catalog.runtime.json'];
  else if(recipe==='full-catalog')roots=['assets/design-source','public/office-assets/full-v3','public/office-assets/production-v2/catalog.json','public/office-assets/v1/catalog.json'];
  else if(recipe==='mobile-webp')roots=['public/office-assets/mobile-v1'];
@@ -28,7 +28,8 @@ export function assetInputPlan(root,recipe){
   roots=['assets/design-source/manifest.json','assets/design-source/reviews.json','assets/design-source/selection.json','assets/design-source/batch-plan.json','assets/design-source/furniture-plan.json','public/office-assets/v1','assets/design-exports','docs/design/ASSET_GALLERY.html','docs/design/asset-verification.json'];
   for(const item of manifest.artifacts){if(typeof item.source!=='string'||!item.source.startsWith('assets/design-source/'))fail();roots.push(assetRelativePath(item.source));if(typeof item.prompt==='string'&&item.prompt.startsWith('assets/design-source/'))roots.push(assetRelativePath(item.prompt));for(const ref of item.references||[]){if(typeof ref.file!=='string'||!['assets/','docs/design/'].some(p=>ref.file.startsWith(p)))fail();roots.push(assetRelativePath(ref.file));}}
  }
- const scripts=['scripts/asset-stage.mjs','scripts/run-asset-stage.mjs','scripts/visual-build-source.mjs','scripts/artifact-provenance.mjs',...ASSET_STAGE_RECIPES[recipe].scripts.map(n=>'scripts/'+n)],files=[...new Set([...tracked(root,roots),...scripts,'package.json','yarn.lock'])].sort();
+ let references=0;for(const manifest of ASSET_STAGE_RECIPES[recipe].referenceManifests||[]){const value=json(root,manifest),rows=value.records||value.assets||value.artifacts;if(!Array.isArray(rows)||rows.length>4096)fail();for(const row of rows){if(row.references!==undefined&&!Array.isArray(row.references))fail();for(const ref of row.references||[]){if(++references>4096||!ref||typeof ref.file!=='string'||!['assets/design-source/','assets/design-exports/','public/office-assets/','docs/design/'].some(prefix=>ref.file.startsWith(prefix)))fail();roots.push(assetRelativePath(ref.file));}}}
+ const scripts=['scripts/asset-stage.mjs','scripts/run-asset-stage.mjs','scripts/visual-build-source.mjs','scripts/artifact-provenance.mjs',...ASSET_STAGE_RECIPES[recipe].scripts.map(n=>'scripts/'+n)],files=[...new Set([...tracked(root,[...new Set(roots)]),...scripts,'package.json','yarn.lock'])].sort();
  if(!files.length||files.length>ASSET_STAGE_LIMITS.files||new Set(files.map(f=>f.toLowerCase())).size!==files.length)fail();let total=0;
  const inputs=files.map(file=>{assetRelativePath(file);const bytes=stableVisualFile(root,file,ASSET_STAGE_LIMITS.fileBytes);total+=bytes.length;if(total>ASSET_STAGE_LIMITS.totalBytes)fail();return {path:file,bytes:bytes.length,sha256:hash(bytes)};});return {inputs,totalBytes:total};
 }
