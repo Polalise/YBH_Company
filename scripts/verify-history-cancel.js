@@ -25,6 +25,7 @@ async (page,options={})=>{
    const surface=p.locator(mobile?'.mobile-office':'.app');await surface.locator(mobile?'.mo-connection':'.connection.connected').waitFor();
    if(mobile)await surface.getByRole('navigation',{name:'모바일 화면',exact:true}).getByRole('button',{name:'기록',exact:true}).click();
    const panel=surface.getByRole('region',{name:'과거 활동 조회와 인계',exact:true});if(!mobile)await panel.locator('summary').first().click();
+   await panel.getByLabel('조회 종료',{exact:true}).fill(await p.evaluate(()=>{const d=new Date(Date.now()+60000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}));
    const apply=panel.locator('form button[type="submit"]'),cancel=panel.getByRole('button',{name:'조회 대기 취소',exact:true}),scope=panel.locator('.history-scope');
    const mode=async value=>p.evaluate(value=>window.__historyCancel.mode=value,value),frames=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const hold=async action=>{await mode('ignore');const n=await p.evaluate(()=>window.__historyCancel.entries.length);await action();await p.waitForFunction(n=>window.__historyCancel.entries.length===n+1,n);return n;};

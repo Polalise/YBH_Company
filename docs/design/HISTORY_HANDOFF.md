@@ -224,3 +224,5 @@ IDB pages/meta 같은 transaction의 지속 random epoch와 scope/version을 요
 성공 PNG2장은 최종 새 조회 성공 후 idle 취소 제어 시점의 PC1360×950와 모바일 가로740×390이다. 앞선 모바일 행동은390×844 터치 viewport로 검사하며 최종 PNG를 세로 화면으로 설명하지 않는다. 별도고정 writer는8MiB/장·16MiB합계·1360×950 pixelcap/full PNG decode로 제한하고 기존 search fixture의3이미지 허용 목록을 넓히지 않는다. 독립 writer/CLI/fixture/SQLite·TCP 종료와 hash/count proof·선택 source/end·동일 검증 JSON/PNG reader를 확인하며 자료는 보존한다. raw snapshot/경로/초안/토큰·원문은 report에 복사하지 않는다. 일부 실패는 고정 step/오류와 partial staging으로 보존하며 전체 성공으로 설명하지 않는다.
 
 작업공간 A/B 검증은 별개다. 이전 scope-only probe의 historyVersion 생략과 현재 source-version 변경 무효화의 우선순위를 후속 설계에서 대조한다. 버전을 같게 위조하거나 원 보관 assertion을 낮추지 않는다. 취소는 응답 채택 권한의 종료이며 실제 SQL/공급자 중단·실기기·물리 삭제·장기보관·전체 U008/U023 수용을 인증하지 않는다.
+
+#454의 조회 종료는 기존 loaded-search 검증처럼 최초 취소 전에 UI에서 현재보다1분 뒤의 분정밀도 시각으로 명시한다. 화면 기본값의 분절삭 때문에 now-10초 합성 사건을 우연히 제외하지 않게 하는 fixture 조회 전제이며 timeout·제품 기본값·원6회 논리조회 AC는 바꾸지 않는다. 이후 입력 보존 검사도 이 명시 값을 그대로 대조한다.
