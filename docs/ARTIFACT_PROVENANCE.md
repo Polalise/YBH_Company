@@ -217,3 +217,5 @@ U047 연결은 #396의 명시 설치 receipt를 사용한다. 선택 CLI/driver 
 실제 source/run은 v1 `2106fb10`/fe2f4248-d9ff-493d-a718-cdd18e41afa0, v2새렌더 `e784a2e8`/5f3be7b7-215e-491d-8831-b067f4d3e5e5, 보존v2검사 `e784a2e8`/15018d26-85c4-409c-8c8f-a59e7fe66674다. 모두 Chromium157의 갤러리/기하 조건과 own 정리가 통과했다. 앞선 v2 부족의존성 실패 df395da8은 부분 보존했다. 세 실행의 CDP 경로는 unavailable/unknown으로 남았고 browser executable은 선택하지 않았다. CLI/driver 등 알려진60파일 SHA 전후 일치는 전체 도구 인증이나 browser binary 인증으로 확대하지 않는다. sidecar는 file-integrity-only/권리unknown이며 전체 U008/U047 완료 판정은 이 세 실행만으로 대신하지 않는다.
 
 압축64MiB는 선택 묶음 집합과 core 입력 복사에 각각 적용되는 상한이다. 준비 구역과 capture inputs의 두 보관본이 공존하며, 과거 run 합계나 전체 작업공간/OS 디스크 quota를 뜻하지 않는다. 원문 자산·보존된 실패/성공 run의 정리는 이 실행기의 기능이 아니다.
+
+#404 검토 후 입력 경계는 공통 `assetRelativePath`를 재사용한다. 알려진 private/credentials/secrets/token·key 경로와 Windows device/trailing-dot 등을 파일을 열기 전에 거절하며, writer와 메모리 decoder에 같은 정책을 적용한다. 실제 private/device 파일을 읽지 않고 순수 경로 및 소유한 가짜 source/bundle 부정 회귀로 검증한다. 기존 세 actual source/run과 이미지 수용은 그대로 보존하고, 새 guard import가 선택 source 집합에 추가되는 차이만 별도 집계한다.

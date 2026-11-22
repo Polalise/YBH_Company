@@ -11,7 +11,7 @@ import sharp from 'sharp';
 import http from 'node:http';
 import {studies,inspectStudy} from '../src/office/room-design.ts';
 import {roomStudySet,roomV2BatchKeys} from '../scripts/room-study-set.ts';
-import {decodeRoomInputBundles,writeRoomInputBundles} from '../scripts/room-capture-inputs.mjs';
+import {decodeRoomInputBundles,writeRoomInputBundles,roomLogicalPath} from '../scripts/room-capture-inputs.mjs';
 import {createRoomCaptureFixture,validateRoomPng,closeRoomCaptureResources,roomListenerClosed} from '../scripts/room-capture-fixture.mjs';
 import {validateRoomRender,roomV2DependencyDeclarations} from '../scripts/room-capture-data.mjs';
 const root=path.resolve('.'),hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex'),PRIVATE='ROOM_CAPTURE_PRIVATE_FAILURE_CANARY';
@@ -74,4 +74,16 @@ test('v2 existing eager-key defaults keep exactly two explicit rear dependencies
 
 test('a failing Vite teardown still closes the owned HTTP listener and never upgrades an unconfirmed cleanup',async()=>{
  const server=http.createServer((_req,res)=>res.end('synthetic'));await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert(address&&typeof address!=='string');assert.equal(await closeRoomCaptureResources({close:async()=>{throw Error(PRIVATE);}},server,address.port),false);assert.equal(await roomListenerClosed(address.port),true);assert.equal(server.listening,false);
+});
+
+
+test('room paths share the known-private and Windows ambiguous-name boundary without filesystem access',()=>{
+ for(const value of ['assets/design-source/private-work.json','assets/credentials.json','assets/secrets/example.png','assets/.private/example.png','assets/.ssh/example.txt','assets/private/example.png','assets/private.json','assets/tokens.json','assets/auth.json','assets/key.pem','assets/key.pfx','assets/key.p12','assets/key.key','assets/input./example.png','assets/CON','assets/CON.png','assets/PRN.txt','assets/AUX','assets/NUL.bin','assets/COM1.png','assets/LPT9.png','assets/clock$','assets/COM¹.png','assets/input:stream','assets/../public/example.png','assets/.env.production'])assert.throws(()=>roomLogicalPath(value),error=>error instanceof Error&&error.message==='Room input bundle refused');
+ for(const value of ['assets/design-source/room-studies-v2/portable-board.png','public/office-assets/full-v3/characters/cat/sit-back@2x.png','docs/design/room-studies-v2/layout.json','scripts/room-capture.mjs','server/native-local-file.ts','package.json'])assert.equal(roomLogicalPath(value),value);
+});
+
+test('owned fake private sources cannot be bundled or decoded, and no canary reaches the staging output',async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),'room-private-boundary-'));const examples=['assets/design-source/private-work.json','assets/credentials.json','assets/secrets/example.png','assets/private/example.json'];
+ for(const logical of examples){await mkdir(path.dirname(path.join(directory,logical)),{recursive:true});await writeFile(path.join(directory,logical),PRIVATE);const runId=randomUUID();assert.throws(()=>writeRoomInputBundles({root:directory,sourceRoot:directory,runId,files:[{path:logical,roles:['declared-source']}]}),/Room input bundle refused/);assert.deepEqual(await readdir(path.join(directory,'output/room-capture-inputs/run-'+runId)),[]);assert.equal(await readFile(path.join(directory,logical),'utf8'),PRIVATE);assert.throws(()=>decodeRoomInputBundles([pack([{...row(logical,Buffer.from(PRIVATE)),roles:['declared-source']}])]),/Room input bundle refused/);}
+ const output=await readdir(path.join(directory,'output'),{recursive:true});assert(!output.some(name=>name.endsWith('.gz')||name.endsWith('.json')));
 });
