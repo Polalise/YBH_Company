@@ -1,0 +1,13 @@
+import type {CaptureResult} from './capture-staging.mjs';
+export type NavSummaryCase='action-search'|'tool-summary';
+export const NAV_SUMMARY_CASES:readonly NavSummaryCase[];
+export const NAV_SUMMARY_SOURCE_FILES:readonly string[];
+export function navSummaryImages(caseName:NavSummaryCase):{name:string;width:number;height:number;kind:string;landscape?:boolean}[];
+export function navSummaryReadLimit(total:number,count:number,max?:number):number;
+export function navSummarySourceMatches(before:Record<string,unknown>,end:Record<string,unknown>):boolean;
+export function normalizeNavSummaryReport(value:unknown,id:string,caseName:NavSummaryCase):any;
+export function navSummaryBrowserCode(value:{source:string;fixture:{id:string;base:string;token:string};writer:{endpoint:string;token:string};caseName:NavSummaryCase}):string;
+export function navSummaryFixture(state:string,id:string,buildRoot:string,signal?:AbortSignal):Promise<{id:string;base:string;token:string;close:()=>Promise<boolean>;outputBounded:()=>boolean;proofStatus:()=>{beforeDigest:string;afterDigest:string;unchanged:boolean}}>;
+export function navSummaryWriter(writeOutput:(name:string,bytes:Buffer)=>string,caseName:NavSummaryCase):Promise<{endpoint:string;token:string;names:Set<string>;images:{name:string;width:number;height:number;kind:string}[];errors:string[];close:()=>Promise<boolean>}>;
+export function captureNavSummary(options:{root:string;caseName:NavSummaryCase;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<CaptureResult>;
+export function readNavSummaryResult(value:{root:string;runId:string;sourceCommit:string;caseName:NavSummaryCase}):Promise<Record<string,unknown>>;
