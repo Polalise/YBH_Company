@@ -520,6 +520,8 @@ U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](d
 
 보드 편집의 현재 캡처는 [통합 검증 #481](docs/design/PRIORITY_RELEASE.md)의 `run-board-maintenance-capture.mjs`다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI> --case editing` 순서다. 의도된 편집/충돌 POST와 최종 빈 보드, 충돌 시점의 전체 페이지 PNG를 구분하며 task-evidence는 별도 경로다.
 
+작업 파일 증빙은 [파일 근거 계약 #487](docs/design/GITHUB_STATUS.md)의 `run-task-evidence-capture.mjs`다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI>` 네 개만 받으며 case 옵션은 없다. 기존 probe는 import 시 비활성인 소유 factory로 추출했고 직접 시작은 거절한다. 독립 Git/linked 작업 트리와 의도된 증빙 저장·파일/카드 변경을 전체 불변·실제 GitHub/모델 실행 수용과 구분한다.
+
 U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
 
 U015/U017 받은 수동 작업 카드 찾기는 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 해당 절 → src/task-quick-find.ts·TaskQuickFind.tsx·quick-task-focus.ts·TaskBoard.tsx를 따른다. 현재 보기/범위/버전을 확인해 기존 카드로만 즉시 초점을 옮기며 편집·선택·초안·조회는 바꾸지 않는다.
