@@ -67,3 +67,11 @@ npx --yes --package @playwright/cli playwright-cli -s=ybh-mobile-assets run-code
 픽셀 변화·연결/감소 모션 정지·오류 복구·작업실 변경은 합성 Chromium 검증 범위다. Safari/실제 Android·iPhone, 백그라운드 OS 복귀, 실제 관측 snapshot/SSE 연결은 아직 검증하지 않았다. 정밀한 캐릭터 손과 모니터 방향은 추가 작업석별 제작 보정 대상으로 남긴다.
 
 한도 조회는 일반 사용 가능을 반환했지만 모델별 한도와 보조 창이 null이었다. 자동 재개 초기화 조건을 확정할 수 없어 heartbeat는 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
+
+## #408 별도 mobile-proof 조합 캡처의 격리 경로
+
+`node scripts/run-mobile-proof-capture.mjs --root <등록 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`는 새 UUID의 전용 정적 fixture와 이름 있는 CLI 세션을 소유한다. source와 일치하는 clean build가 필요하며 외부 base/token/script/build 경로는 CLI 입력으로 받지 않는다. 고정 docs PNG를 쓰던 verify-mobile-assets.js의 직접 run-code는 page 접근 전에 거절한다. 위의 과거 제작 결과와 파일·원본 프롬프트·해시는 갱신하거나 새 실행으로 소급하지 않는다.
+
+이 표면은 현재 App 관측 UI가 아니라4명 합성 직원의 별도 조합 시안이다. 기존8개 체크(320/390/430/768 네 폭 포함)와 compact390/detail390/detail768 PNG3장을 명시 allowlist로 보존한다. 현재 MiniOffice는 공유 MobileScene/Office를 사용하므로 옛 canvas ready/animated 속성과 이름·방 버튼은 현행 계약이 아니다. 실제 양성 actor/픽셀 변화·clearRect와 독립 RAF 기회, 방 선택→같은 직원/장소,4카드/이미지 조합·글자/overflow, 위치 변경·끊김/복구·reduced 정지, 빈 상태·정확 catalog503 요청과 명시 재시도를 대조한다. 과거64 native frame의 직접 재생 인증으로 확대하지 않는다.
+
+fixture는 선택한 mobile-proof HTML·빌드 metadata의 해시가 맞는 JS/CSS 및 정해진 공개 office-assets 경로의 regular 파일만 제공한다. 모든 GET/HEAD와 이미지 출력은 token으로 한정하고 API·DB·소스·개발서버 fallback·디렉터리 탐색을 제공하지 않는다. 공개 자산은 실제 요청한 상대경로/바이트수/SHA를 bounded stable FD 읽기와 종료 대조로 기록하며 자산 전체 바이트를 archive했다는 뜻이 아니다. HTML·선택 소스·JS/CSS·설정은 별도 입력 사본으로 보존한다. PNG·정제 report·source/hash·종료 JSON은 새 capture-staging에 저장하며 실패/부분 출력도 보존한다. 서버/TCP/해당 CLI 이름의 종료와 전체 체크/PNG가 있어야 file-integrity-only sidecar를 기록한다. 권리 unknown·물리 휴대폰/Safari/배터리/FPS·실제 관측/작업 성과는 미확인이다.

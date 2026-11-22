@@ -207,3 +207,9 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
 
 #401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.
+
+## #408 독립 mobile-proof 조합 capture
+
+별도 합성 `/mobile-proof.html`과 verify-mobile-assets.js의 고정 docs PNG3개를 `run-mobile-proof-capture.mjs`의 단일 명시 profile로 옮긴다.8개 기존 의도는 현재 공유 scene의 실제 actor/픽셀/그리기·동일 직원/위치·4개 폭·연결/모션/빈 상태·catalog503/복구로 대조한다. App 모바일 profile/기존실행/기계recipe/원본은 바꾸지 않는다. 모바일 시안의 현재 측정 계약과 명령은 [후속 경로](design/MOBILE_ASSETS.md#408-별도-mobile-proof-조합-캡처의-격리-경로)에 있다.
+
+전용 정적 fixture는 built entry와 해시 검증 bundle·명시 공개 자산만 token GET/HEAD로 제공하며 앱 API/DB/소스/dev fallback이 없다. core runner와 CLI 세션 API는 변경하지 않는다. 실제 요청한 공개 자산의 hash-only 근거와 archived source/bundle을 구분하며 끝 입력 대조/전체8체크+PNG3+소유서버·CLI 종료가 성공 조건이다. 실패자료와 과거 고정산출물은 보존한다. 합성 touch/DPR2/file-integrity-only/rights unknown이며 실제 직원·실기기·전체 U008 수용이나 source 전체 보관을 주장하지 않는다.
