@@ -156,3 +156,23 @@ clean source `d42109983670e1f8efeb5b6fcbec0ebb5e9ada52`와 같은 sourceCommit/i
 #461 실제 수용: clean source `a40bdede20b9483dabfda6526855e1aff5ffb3bf` / run `46d31c5e-77c4-4938-9c9d-1793322e71c3`에서 session case의 소유 CLI 실제1회가 성공했다. 같은 strict reader가62입력·72sidecar파일·원 성공3PNG 전체 decode, 실제 project-find15/31/80 identity·p1 실제명/정확ID·viewport당history1/application write0·source/end clean/commit/digest/선택SHA·config전후·proof불변과 fixture/Store/listener·writer·named CLI 종료를 재확인했다. PNG3은 합성SSEerror 전 원시점이고 최종 선택 보류/초안 보존 검사 결과와 구분한다. 보고 browser.version157.0.8103.80은 binary/process 귀속이나 권리 승인 근거가 아니다. 옛3프로젝트 fixture·작업24카드·중복 source 주입·실제 IME/기기/망 수용으로 확대하지 않는다.
 
 실제 source는00f033d 구현에 root51e0c5a의 중앙3문서/self-eol1행만 의존 통합한 a40이다. 기존14 small/3 sourceClean 입구 거절과 LF 정상화 뒤3 fake pipeline 통과·pure/focus13·remote18, unionbootstrap/기존2상수/원AST/session적응AST4·타입/freshbuild32.96초·clean final-files62입력 검증은 실제1회와 합산하지 않는다. 초기 sourceCleanfalse 빌드는 실제 수용 근거에서 제외하고 보존했다. 이후 이 문장 추가는 doc-only이며 추가 capture는0이다.
+
+
+## #466 받은 작업 카드 빠른 찾기 명시 캡처
+
+현재 task 검증은 `node scripts/run-nav-summary-capture.mjs --case task-quick-find --root <현재 linked worktree> --cli <명시 기존 playwright-cli.js>`를 사용한다. 기존 NAV 두 case와 session case의 상수·선택source·이미지·report/reader/factory는 유지하고 task 전용 helper/identity/typed reader로 분기한다. 직접 legacy verifier는 명시 adapter/identity 검증 전 브라우저·네트워크·고정 PNG 쓰기를 거절한다.
+
+기존 task-quick-find-probe의 원 seed를 import 비활성 `createTaskQuickFindFixture` 안으로 옮겼다. 실제 데이터는3프로젝트(p0/p1/p2)·31세션·80이벤트·24manual카드, board7/taskrevision1·동명task5/6·task9 owner·완료기록6개 그대로다. 다른 factory에 카드를 주입하거나 project-find15프로젝트를 이 데이터라고 표시하지 않는다. 원 project/session/task seed 및 verifier assert 표현·순서는 AST로 비교한다. 제품 API·DTO·HTTP handler·제품 TSX·기존 factory는 수정하지 않는다.
+
+factory import는 argv 검사·DB/파일·listen·환경 변경을 일으키지 않는다. 새 capture-owned 모드는 자기 부모의 nonce IPC/새 UUID·Bearer·정확 loopback host/origin/identity에 묶고 외부 backend를 선택하지 않는다. 기존2위치인자 legacy-ready 진입의 ready 필드·UUID token·proof/replay/token POST stop은 보존하되 새 캡처와 구분한다. capture-owned는 proof와 API에도 Bearer를 요구한다. ready 실패/ownerloss를 시작 전부터 기록하고 ready callback 오류·종료 proof 오류에도 SSE client/server/listener/Store를 독립 정리한다. proof 전후 digest·실 TCP·닫힘 flags와 실패 근거는 보존하며 닫힘 미확인을 성공으로 표시하지 않는다.
+
+원 결과10/표시 밖14·실 카드24·task23·동명5/6 정확ID·수동 상태6·native Tab/Enter/포인터/mobile tap·입력Enter 비이동, stale card/board revision·duplicate DOM·hidden/inert/modal·modifier/합성IME 보류를 유지한다. 새/편집 form DOM과 입력·p1 보기 밖 기존 draft 저장 보류/돌아오면 해제·기존 session/project/tab/filter·인계/이력 scope/고정 검토 사본·서버 proof는 그대로 보존한다. 합성SSEerror 뒤에도 마지막 받은 보드의 원 카드로 초점을 옮길 수 있다는 원 조건을 유지한다. viewport당 명시 history GET1/application write0이며 편집 열기는 저장이 아니다. capture writer POST와 nonce stop은 제품 API 쓰기와 구분하고 원래 없던 snapshot/SSE 횟수 AC를 만들지 않는다. source 중복ID 제외의 순수/SSR 근거와 browser DOM clone 검사도 구분한다.
+
+성공3PNG는 task-find-desktop1360×950 → mobile390×844 → landscape740×390이며 동명 검색 화면·합성SSEerror 전 원 촬영 시점을 유지한다. 모바일은 촬영 뒤390×844로 돌아와 offline-focus 조건을 확인한다. 실패는 desktop/mobile 두 이름 중 해당 실제 viewport의 PNG만 전체 decode하며 raw 오류·본문 대신 고정 실패코드를 기록한다. 기존 문서 이미지·이전 run은 덮어쓰지 않는다.
+
+선택source28/project4/build metadata·index2/최대30chunks로 전체64파일, 파일16MiB·합계64MiB를 읽기 전 잔여 예산으로 제한한다. 선택 원본 SHA·UUID archive·request.original/inputs/reported·capture.request/inputs/outputs·report/sidecar 및 종료 source clean/commit/digest를 연결하고 typed/idempotent reader가 동일Buffer/PNG 전체 decode와 소유 CLI/config/fixture·writer 종료를 확인한다. 전체dependency/original-asset archive·binary/process 귀속·권리 승인·실제 IME/기기/망 수용이 아니며 U008 전체 완료로 표시하지 않는다. 이 절 작성 시 task actual은0회이고 고정 source별 수용은 별도로 기록한다.
+
+
+#466 실제 수용: clean source `eb857667c6613fe2aa54888197bb653d59932946` / run `4e535b41-5a26-479f-bb75-194139378637`의 task-quick-find 소유 CLI 실제1회가 성공했다. 같은 `readTaskFindResult`/`TASK_FIND_CASE`가62입력(1,587,114B)·72sidecar파일·8출력(성공3PNG+5JSON), PNG113,256B(desktop52,392/mobile37,609/landscape23,255)의 전체 decode를 재수용했다. 원3/31/80/24/board7 identity·revision/초안DOM/필터/최종offline-focus·고정 검토/서버proof·viewport당history1/application write0가 확인됐다. source/end clean·commit/digest·선택SHA·config전후가 일치하고 fixture/writer/namedCLI 종료와 Store/client/server/listener/proof/record flags 모두 true였다. PNG3은 합성SSEerror 전 원시점으로 최종 오류 뒤 초점 검사와 구분한다. 보고 browser157.0.8103.80은 binary/process/권리·실제 IME/기기/망 수용이 아니며 U008 전체 완료로 표시하지 않는다.
+
+5ddd723의관련9(실SSE close·ready/ownerloss/proof fault·원seed/모든assert/기존factory불변·실VM·typedreport·fakepipeline/일관SHA변조4종)와 main31efc 문서3개만 통합한 eb857667의 pure task/focus9·기존3case/bootstrap/AST4·remote18·문서898/2378·타입/freshbuild35.62초는 실제1회와 별도 근거다. 선택28 source/최대64파일은 전체 fixture-state·dependency/original-asset archive가 아니다. 이후 이 문장 추가는 doc-only이며 추가 capture는0이다.
