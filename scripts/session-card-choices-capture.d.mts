@@ -1,0 +1,11 @@
+export const CHOICES_IMAGES:readonly {name:string;width:number;height:number;minHeight:number;maxHeight:number;maxPixels:number}[];
+export const CHOICES_CHECKS:readonly string[];
+export const CHOICES_SOURCES:readonly string[];
+export function normalizeChoicesReport(value:any,id:string):any;
+export function choicesVerifierCode(verifier:string,options:{base:string;token:string;id:string;writer:{endpoint:string;token:string}}):string;
+export function readChoicesInput(root:string,logical:string,count:number,total:number,originalBytes?:number):Buffer;
+export function choicesClosedPort(port:number):Promise<boolean>;
+export function ownedChoicesFixture(options:{root:string;buildRoot:string;stateRoot:string;id:string;signal?:AbortSignal}):Promise<{base:string;token:string;id:string;close:()=>Promise<any>;listenerClosed:()=>Promise<boolean>}>;
+export function choicesWriter(writeOutput:(name:string,bytes:Buffer)=>unknown):Promise<{endpoint:string;port:number;token:string;names:Set<string>;errors:string[];close:()=>Promise<void>}>;
+export function captureSessionChoices(options:{root:string;invoke:(code:string)=>Promise<any>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<import('./capture-staging.mjs').CaptureResult>;
+export function readSessionChoicesResult(options:{root:string;runId:string;sourceCommit:string}):Promise<any>;
