@@ -653,6 +653,19 @@ main thread는 nonce가 맞는 소유 stop과 실제 IPC disconnect/heartbeat �
 
 #381/#387 고정 의존 후보를 합친 표면도 따로 검증한다. cache-check/daily 두 POST의 단일 Content-Type·charset 검사까지 공통 게이트를 적용하고, 선언 실행 표면의 metadata-only 정제·session 갱신·JSON/SSE 공개 경계를 보존한다. 두 후보가 main에 확정되기 전의 검증을 main 통합 완료로 표시하지 않는다. 실제 소유 브라우저에서 11개 수동 POST의 MIME 3종·의도 누락 44개는 403/callback0, 정상 UTF-8 JSON 11개만 callback11을 확인했고 다른 소유 origin의 11개 요청도 callback 증가가 없었다. 합성 fixture·브라우저·포트는 검증 뒤 닫았다. 전체 수용은 최종 통합 head의 검증으로 구분한다.
 
+### #402 개발 정적 파일 경계 후속
+
+Vite의 등록 string/regex alias도 실제 정적 fallback의 prefix 의미에 맞춰 결과 경로를 다시 검사한다. 내부 `/@fs/` client alias는 같은 root 안에서만 허용하며, customResolver·외부 root·비공개 대상으로 우회하는 alias는 거절한다. Vite 기본 client를 처음 잘못 차단한 7개 빈 화면 실패 기록과 수정 후 7개 정상 렌더 기록을 분리했다.
+
+Windows 예약명은 기존 관찰/명시 파일 선택 경계처럼 CONIN$/CONOUT$/CLOCK$·COM/LPT의 상첨자¹²³와 Unicode 제어/서식 문자도 URL 단계에서 거절한다. 새 장치명 반례는 순수 문자열 함수만 검사했으며 실제 장치 경로를 요청하거나 열지 않았다. 이 검토 보완 전 cbc8bb2 전체 실행은 중단 기록으로 남기고 새 head의 검증과 합산하지 않는다.
+
+격리된 가짜 root의 실제 Vite 7.3.7→Office HTTP 경로에서 `config/projects.json`, `config/execution.local.json`, `.office/private-canary.json`이 HTTP 200으로 가짜 canary를 반환했다. 운영 파일·실제 자격정보 유출을 관측했다는 뜻은 아니다. #385의 JSON/SSE 필드 정제와 별개로 발견한 정적 파일 표면이다.
+
+이제 원시 URL의 인코딩·구분자·dot traversal·장치/ADS·숨김/설정/작업 산출물 경로를 공통 순수 함수로 먼저 거절한다. Office HTTP는 Vite의 신뢰 root 안의 프런트엔드 `src/shared/node_modules`, 기존 HTML 7개, 명시 `scripts/room-studies-v2-layout.ts` 재export와 public 정적 파일만 전달한다. Vite public 우선 경로와 source 경로의 각 구성 요소를 lstat하여 symlink/junction을 따라가지 않는다. `@fs`도 같은 root·용도·별칭 검사를 거치며 외부 root를 열지 않는다. standalone design Vite에도 같은 middleware plugin을 적용하고 Vite fs.strict/deny를 함께 유지한다. production dist 정적 파일도 별칭을 거절한다. 원격 gateway는 비공개 lexical 경로를 upstream 호출 전에 거절하고, 실제 파일 별칭 경계는 로컬 서버가 담당한다.
+
+소유 가짜 config/public/src/dist junction, raw/encoded/case/query/raw/import·GET/HEAD 반례와 정상 정적 파일, 독립 Vite, gateway upstream0을 회귀로 확인한다. 실제 합성 API fixture의 Chromium에서 기존 7개 HTML 진입점과 개발 모듈이 렌더되는지 확인했다. 이는 전체 화면/물리 기기/모든 자산의 시각 수용은 아니다. URL 검사와 Vite의 파일 읽기 사이에 동시 교체되는 filesystem 전체의 same-FD 인증이나 신뢰 root의 운영체제 권한 인증으로 확대하지 않는다. frontend로 명시 공개하는 소스/자산에 비밀을 직접 넣는 경우까지 자동 DLP로 보장하지 않는다.
+
+기존 원격 installer는 entry만 설치 폴더 루트에 복사하여 이미 필요한 `../shared` 모듈을 신선한 가짜 설치에서 찾지 못했다. 이제 고정 7파일 closure를 설치 폴더 내부의 scripts/shared에 복사하고 run 경로를 맞춘다. 복사 대상의 기존 reparse alias는 거절한다. 가짜 폴더에서 이전 배치의 ERR_MODULE_NOT_FOUND와 새 배치의 실제 module import를 대조했으며 실제 installer·ngrok·로그인 작업·ACL·자격정보는 실행하거나 변경하지 않았다.
 ## U009 #394 소유 native controller의 설계·컴파일·순수 모델 검토
 
 이 절은 #332의 후속 검토물이다. `scripts/soak-owned-native.cs`의 실행 진입점은 `--models`와 `--plan`뿐이며 native/PID/Job명/장시간 인자는 거절한다. `scripts/compile-soak-owned-model.mjs`는 고정된 기존 Windows x64 csc로 격리 UUID 아래 소스 사본과 EXE를 만들고 선택적으로 순수 모델만 실행한다. 실제 Job 생성·편입·resume·종료, Node fixture 생성과 8시간 실행 경로는 열지 않는다. csc/모델 프로세스는 검증 setup이고 장시간 runtime의 자원 수용이나 설치·권리 보장이 아니다.

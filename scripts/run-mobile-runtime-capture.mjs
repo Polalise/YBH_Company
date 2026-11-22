@@ -6,7 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertNativeLocalSyntax} from '../server/native-local-file.ts';
 import {cliResult} from './run-contact-capture.mjs';
-import {captureMobileRuntimeRotation,mobileCaptureRoot} from './mobile-runtime-capture.mjs';
+import {captureMobileRuntimeProfile,MOBILE_CAPTURE_PROFILES,mobileCaptureRoot} from './mobile-runtime-capture.mjs';
 const exec=promisify(execFile);
 /** Existing CLI only. The returned session owns its commands and one cleanup attempt. */
 export function mobileRuntimeCliSession({root,cli,signal,execute=exec}){
@@ -48,19 +48,20 @@ export function mobileRuntimeCliSession({root,cli,signal,execute=exec}){
  return {ownedSession,cliEvidence,invoke,close,cleanupFailed:()=>closeFailed};
 }
 /** Only this registered linked checkout's build; no external base/token/build override. */
-export async function runMobileRuntimeCaptureCli({root,cli,signal,execute=exec}){
+export async function runMobileRuntimeCaptureCli({root,cli,profile='rotation',signal,execute=exec}){
+ if(typeof profile!=='string'||!Object.hasOwn(MOBILE_CAPTURE_PROFILES,profile))throw Error('Named mobile profile required');
  root=mobileCaptureRoot(root);
  const session=mobileRuntimeCliSession({root,cli,signal,execute});
  try{
-  const result=await captureMobileRuntimeRotation({root,signal,cliEvidence:session.cliEvidence,ownedSession:session.ownedSession,closeCli:session.close,invoke:session.invoke});
+  const result=await captureMobileRuntimeProfile({profile,root,signal,cliEvidence:session.cliEvidence,ownedSession:session.ownedSession,closeCli:session.close,invoke:session.invoke});
   return {...result,...(session.cleanupFailed()?{cleanup:'unconfirmed',ownedSession:session.ownedSession}:{})};
  }finally{await session.close();}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{
-  const args=process.argv.slice(2),values={};if(args.length!==4)throw Error('Use --root and --cli');
-  for(let i=0;i<args.length;i+=2){if(!['--root','--cli'].includes(args[i])||Object.hasOwn(values,args[i])||!args[i+1])throw Error('Explicit root/CLI only');values[args[i]]=args[i+1];}
+  const args=process.argv.slice(2),values={};if(args.length!==4&&args.length!==6)throw Error('Use --root and --cli');
+  for(let i=0;i<args.length;i+=2){if(!['--root','--cli','--case'].includes(args[i])||Object.hasOwn(values,args[i])||!args[i+1])throw Error('Explicit root/CLI only');values[args[i]]=args[i+1];}
   if(!values['--root']||!values['--cli'])throw Error('Explicit root/CLI only');
-  const result=await runMobileRuntimeCaptureCli({root:values['--root'],cli:values['--cli']});console.log(JSON.stringify(result));if(result.status!=='recorded')process.exitCode=1;
+  const result=await runMobileRuntimeCaptureCli({root:values['--root'],cli:values['--cli'],profile:values['--case']??'rotation'});console.log(JSON.stringify(result));if(result.status!=='recorded')process.exitCode=1;
  }catch{console.error('{"error":"mobile-runtime-capture-failed","hint":"Use explicit --root <linked-worktree> --cli <existing-playwright-cli.js>; preserve any staging files."}');process.exitCode=1;}
 }

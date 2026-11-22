@@ -10,7 +10,7 @@ import {deflateSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {visualSourceFingerprint} from '../scripts/visual-build-source.mjs';
 import {createMobileRuntimeFixture} from '../scripts/mobile-runtime-probe.ts';
-import {mobileCaptureWriter,ROTATION_CHECKS,captureMobileRuntimeRotation} from '../scripts/mobile-runtime-capture.mjs';
+import {mobileCaptureWriter,ROTATION_CHECKS,captureMobileRuntimeRotation,captureMobileRuntimeProfile,MOBILE_CAPTURE_PROFILES,type MobileCaptureProfile} from '../scripts/mobile-runtime-capture.mjs';
 import {mobileRuntimeCliSession} from '../scripts/run-mobile-runtime-capture.mjs';
 import {validate} from '../scripts/artifact-provenance.mjs';
 const root=path.resolve('.'),PRIVATE='MOBILE_CAPTURE_PRIVATE_FAILURE_CANARY';
@@ -72,4 +72,32 @@ test('CLI child output overflow is bounded and private error output is not recor
 test('an uncommitted build is refused before invoking a browser or trusting a supplied build directory',async()=>{
  const buildRoot=await syntheticBuild(),metadata=path.join(buildRoot,'visual-build.json'),value=JSON.parse(await readFile(metadata,'utf8'));value.sourceClean=false;await writeFile(metadata,JSON.stringify(value));const destination=await mkdtemp(path.join(tmpdir(),'mobile-uncommitted-'));let invoked=false;
  await assert.rejects(captureMobileRuntimeRotation({root:destination,buildRoot,ownedSession:'mobile-capture-'+crypto.randomUUID(),invoke:async()=>{invoked=true;throw Error(PRIVATE);},closeCli:async()=>{}}),/Mobile capture contract refused/);assert.equal(invoked,false);assert(!(await readdir(destination)).includes('docs'));
+});
+
+test('five named profiles refuse direct fixed-path calls and preserve nonempty complete check/image contracts',async()=>{
+ for(const name of ['runtime','runtime-errors','waiting','waiting-errors','layout'] as const){
+  const p=MOBILE_CAPTURE_PROFILES[name];assert(p.checks.length>=2&&p.images.length>=1);assert(Object.isFrozen(p)&&Object.isFrozen(p.checks)&&Object.isFrozen(p.images));
+  const source=await readFile(p.source,'utf8'),verifier=runInNewContext('('+source+')');let touched=false;const page=new Proxy({},{get(){touched=true;throw Error(PRIVATE);}});await assert.rejects(verifier(page),/run-mobile-runtime-capture/);assert.equal(touched,false);assert(!/screenshot\(\{path:/.test(source));assert(!source.includes('docs/design/'));assert(source.includes("report.step='completed'"));
+ }
+ for(const name of ['unknown','__proto__','constructor'])await assert.rejects(captureMobileRuntimeProfile({profile:name as MobileCaptureProfile,root,ownedSession:'mobile-capture-'+crypto.randomUUID(),invoke:async()=>{throw Error(PRIVATE)},closeCli:async()=>{}}),/contract refused/);
+});
+
+test('profile image capabilities accept exactly their fixed names and dimensions, never another profile',async()=>{
+ for(const name of ['runtime','runtime-errors','waiting','waiting-errors','layout'] as const){const p=MOBILE_CAPTURE_PROFILES[name],received:string[]=[],writer=await mobileCaptureWriter((name)=>{received.push(name);return 'unit/'+name},name);try{
+  const headers={Authorization:'Bearer '+writer.token,'Content-Type':'application/octet-stream'},send=(name:string,b:Buffer)=>fetch(writer.endpoint+'?name='+encodeURIComponent(name),{method:'POST',headers,body:new Uint8Array(b)});
+  assert.equal((await send('images/phone-landscape.png',png())).status,400);assert.equal(received.length,0);
+  for(const image of p.images){assert.equal((await send(image.name,png(image.width))).status,200);assert.equal((await send(image.name,png(image.width))).status,400);}
+  assert.deepEqual(received,p.images.map(i=>i.name));
+ }finally{await writer.close();}}
+});
+
+test('every profile stages its whole check/image set and closure; empty or partial checks cannot pass',async t=>{
+ const destination=await mkdtemp(path.join(tmpdir(),'mobile-profiles-')),buildRoot=await syntheticBuild();t.diagnostic(JSON.stringify({destination,synthetic:true,stubInvokersOnly:true,preserved:true}));
+ for(const name of ['runtime','runtime-errors','waiting','waiting-errors','layout'] as const){const p=MOBILE_CAPTURE_PROFILES[name],runId=crypto.randomUUID();let closed=false;const result=await captureMobileRuntimeProfile({profile:name,root:destination,buildRoot,runId,ownedSession:'mobile-capture-'+crypto.randomUUID(),closeCli:async()=>{closed=true},invoke:async code=>{
+  const endpoint=code.match(/fetch\(("[^"\r\n]+")\+/),capability=code.match(/Authorization:'Bearer '\+("[a-f0-9]{64}")/);assert(endpoint&&capability);
+  for(const image of p.images)assert.equal((await fetch(JSON.parse(endpoint[1])+'?name='+encodeURIComponent(image.name),{method:'POST',headers:{Authorization:'Bearer '+JSON.parse(capability[1]),'Content-Type':'application/octet-stream'},body:png(image.width)})).status,200);
+  return {report:{schema:p.schema,fixtureId:runId,synthetic:true,case:name,checks:[...p.checks],errors:[],step:'completed',browserVersion:'synthetic-unit',raw:PRIVATE}};
+ }});assert.equal(result.status,'recorded',name);assert(closed);assert(result.sidecarPath);assert.equal(validate(JSON.parse(await readFile(path.join(destination,result.sidecarPath),'utf8')),destination).status,'valid');
+ }
+ const runId=crypto.randomUUID(),partial=await captureMobileRuntimeProfile({profile:'waiting-errors',root:destination,buildRoot,runId,ownedSession:'mobile-capture-'+crypto.randomUUID(),closeCli:async()=>{},invoke:async()=>({report:{schema:MOBILE_CAPTURE_PROFILES['waiting-errors'].schema,fixtureId:runId,synthetic:true,case:'waiting-errors',checks:[],errors:[],step:'completed',browserVersion:'synthetic-unit'}})});assert.equal(partial.status,'failed');assert(!partial.sidecarPath);
 });

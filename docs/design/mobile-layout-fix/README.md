@@ -35,3 +35,9 @@
 - [필터 열림](filter-open-740.png), [검색 결과 없음](empty-landscape.png)
 
 독립 검토: finish-review.md. 현재 디자인 계약: src/mobile/DESIGN.md.
+
+## #401 layout capture profile
+
+verify-mobile-layout-fix.js는 `node scripts/run-mobile-runtime-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로> --case layout`으로 실행한다. 새 소유 메모리 fixture의 기존 layout scenario와 고유 CLI 세션을 사용하며 외부 base/token/임의 script를 받지 않는다. 직접 fixed-path run-code는 거절한다.
+
+DPR3의360/320 portrait,740/568 landscape와 빈 화면5 PNG를 UUID staging으로 기록한다. 카드 상단 정렬·44px target·필터/검색/선택/탭·회전/키보드 높이·desktop 왕복 의도를 유지하며 비어 있는 card 배열의 정렬 검사를 성공으로 세지 않는다. 고정 docs 이미지를 덮어쓰지 않고 실패·부분 자료·서버와 CLI 종료 확인을 보존한다. 합성 터치 검증이며 물리 기기/IME/NVDA 수용이 아니다.

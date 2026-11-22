@@ -219,3 +219,11 @@ U047 연결은 #396의 명시 설치 receipt를 사용한다. 선택 CLI/driver 
 압축64MiB는 선택 묶음 집합과 core 입력 복사에 각각 적용되는 상한이다. 준비 구역과 capture inputs의 두 보관본이 공존하며, 과거 run 합계나 전체 작업공간/OS 디스크 quota를 뜻하지 않는다. 원문 자산·보존된 실패/성공 run의 정리는 이 실행기의 기능이 아니다.
 
 #404 검토 후 입력 경계는 공통 `assetRelativePath`를 재사용한다. 알려진 private/credentials/secrets/token·key 경로와 Windows device/trailing-dot 등을 파일을 열기 전에 거절하며, writer와 메모리 decoder에 같은 정책을 적용한다. 실제 private/device 파일을 읽지 않고 순수 경로 및 소유한 가짜 source/bundle 부정 회귀로 검증한다. 기존 세 actual source/run과 이미지 수용은 그대로 보존하고, 새 guard import가 선택 source 집합에 추가되는 차이만 별도 집계한다.
+
+## #401 현재 모바일 App 5개 profile의 capture staging
+
+기존 rotation wrapper/export와 CLI 세션 소유권 계약을 유지하고 run-mobile-runtime-capture의 명시 case allowlist에 runtime/runtime-errors/waiting/waiting-errors/layout을 추가한다. 각 profile은 정해진 source·checklist·PNG 이름/폭·초기 viewport/DPR만 사용한다. 외부 base/token/script/build override는 CLI에서 거절한다. source-clean/build digest·고유 owned fixture/CLI·원문 오류 배제·종료/끝 입력 대조와 실패 보존은 기존 capture 계약을 따른다. 고정 docs PNG를 교체하지 않는다.
+
+runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
+
+#401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.

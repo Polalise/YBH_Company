@@ -4,7 +4,7 @@ $children = @()
 $records = @()
 try {
     $settings = Get-Content -LiteralPath (Join-Path $runtimeDir 'runtime-settings.json') -Raw | ConvertFrom-Json
-    $gateway = Start-Process -FilePath $settings.nodeExe -ArgumentList ('"' + (Join-Path $runtimeDir 'remote-gateway.mjs') + '"') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeDir 'gateway.log') -RedirectStandardError (Join-Path $runtimeDir 'gateway-error.log')
+    $gateway = Start-Process -FilePath $settings.nodeExe -ArgumentList ('"' + (Join-Path $runtimeDir 'scripts/remote-gateway.mjs') + '"') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeDir 'gateway.log') -RedirectStandardError (Join-Path $runtimeDir 'gateway-error.log')
     $children += $gateway
     $records += @{pid=$gateway.Id;path=$gateway.Path;startedAtTicks=$gateway.StartTime.ToUniversalTime().Ticks}
     $ngrokExe = $settings.ngrokExe
