@@ -53,3 +53,20 @@
 전체 영상·비교 갤러리는 채팅의 `output/playwright/action-cycles-final/index.html`에 보존한다. 모바일은 별도 간략 장면이므로 이 새 팔 연출을 그대로 적용한 것은 아니다.
 
 인계: INDEX·루트 지침 → #108 기록·scoped DESIGN → 접점/렌더러·에셋·선택 설명을 확인했다. 후속 기물/종 추가 시 상태 자격, 관절 등록, 소품 수, 영상 전체 주기를 함께 검사한다. 사용량은 ordinaryUsageAllowed=true/주간65%였으나 모델별 적용과 5시간 초기화 구간이 null이라 임의 heartbeat를 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
+
+
+## #431 U008 보관 영상 후속 QA의 현재 경계
+
+위 #111의 생성/Canvas 검증/권리 주장은 역사적 기록으로 보존한다. 현재 review-action-videos.js의 직접 page URL·fixed screenshot 쓰기와 action-filmstrips.mjs의 default/임의 폴더 열거 쓰기는 거절한다. 새 명시 진입점은 node --import tsx scripts/run-action-video-review.mjs --root <현재 linked worktree> --cli <명시 기존 CLI>다. 기존 보관 clips의 shelf/rack/search/board/bench/monitor/coffee7개만 현재 bounded same-FD로 읽고 각각의 bytes/SHA·현재 읽기 시각·선택 source/도구 버전과 새 UUID run을 연결한다. 원 생성 순간부터 불변이나 생성기의 실행 귀속/권리를 인증하지 않는다.
+
+소유 in-memory static gallery가 선택7 WebM과 정확한 단일 byte range만 응답하며 제품 HTTP/API/DB/운영 포트·기존 Office fixture는 사용하지 않는다. 기존 검토된 CLI의 빈 global/session registry·child 환경·명시 launch/global 설정과 선택 CLI source 전후 검사를 재사용한다. 각 영상의 현재 browser metadata duration과6시점0.5/1.7/3.3/5.1/7.1/9.1초의 실제 currentTime/decoded mediaTime을 검사한다. 무한 metadata duration은 현재 browser에서 한 번 끝 seek 후 finite duration을 확인하고, 확인되지 않으면 실패로 보존한다. 다른 codec/FFmpeg 설치·캐시 탐색이나 영상 재생성으로 우회하지 않는다. 현재 42PNG 전체 decode 후 같은6개를3×2·caption30px로 합성해7filmstrip을 새 run에 보존한다.
+
+빈/부분 결과·잘못된 시점·입력/도구 변경·PNG 실패·소유 CLI/gallery 종료 미확인은 성공 sidecar를 만들지 않는다. 선택 영상7SHA와 source/end 해시 및 정제된42frame/7filmstrip 연결을 함께 기록한다. 현재 decoder/Sharp의 표시 버전과 선택 설치 source는 실제 binary/전체 dependency/라이선스 인증과 구분한다. 원 Canvas/UI·기물 동작·실기기·새 영상·원 권리·장시간 수용을 재검증한 결과가 아니다. 이 세션의 시험/build/실제 QA 자식 명령 TEMP/TMP는 자기 F 드라이브 output의 전용 임시 폴더로 지정하며 OS/user/app 영구 환경은 바꾸지 않는다.
+
+첫 실제sourcea62c3e2의runa60617ff-6768-455f-937b-a82ba41616d2는 browser157.0.8103.80에서7영상×6seek/decoded mediaTime·42PNG fullDecode 및CLI/gallery 종료/source-end를 확인했지만 전체 capture는 실패/성공sidecar없음으로 보존한다. encoded media520×440과 CSS locator screenshot520×441을 같다고 본 Node 검사가 filmstrip 직전에 거절했기 때문이다. 이를 성공으로 바꾸거나 원 PNG를 덮어쓰지 않는다. 후속 검사는 native/media와 실제PNG를 분리하고 각 축0..1 outward rounding 및 key별6장 같은 실제geometry만 허용한다. 무제한 치수 완화·resize/crop은 하지 않는다.
+
+이 실패 자료의 후속은 node --import tsx scripts/action-video-postprocess.mjs --root <현재 worktree> --run <명시 원UUID> --source <원40자리SHA>다. 원request/capture/review/proof/status의 현재FD bytes SHA·기록된42PNG hash/전체decode·현재7WebM SHA와 원source/run을 연결한 새UUID에7filmstrip과 후처리 근거를 쓴다. 원 전체 capture의 실패/sidecar없음·원 실제 디코딩과 현재 사후 읽기/합성은 구분한다. 새processing observedAt 이후의 현재 일관성 증거일 뿐 과거 실행부터 변조 없었음을 소급 인증하지 않는다. UI/browser 재실행·영상 재생성은 없다.
+
+2026-11-22 사후 합성 1회는 sourcef31366157519d201810aa3ef2879b5e769cd4c66(clean), observedAt2026-11-22T04:08:41.228Z의 새run1e1ca110-40c8-4a15-a61e-cbf94da3d5b5/record742996df-6bfc-40ea-ae89-c61d965c9068다. 별도 bounded reader로 file-integrity-only valid/73files(입력63개10,606,246B·request/report·출력8개)를 확인했다. 원42PNG/현재7WebM/원metadata5/원decoder와gallery입력2개를 현재 읽어 연결한7filmstrip9,436,049B는 모두1560×942/fullDecode다. 7장 모두 원6프레임의RGBA 픽셀 행 전체가3×2의해당위치와일치했고 대표shelf1장은직접열람해6시점caption을확인했다. 원영상10.170285~10.171163초의7개metadata는이번실제읽기에서모두finite였으며Infinityfallback분기의실제검증으로세지않는다.
+
+원sourcea62c3e21e67149ec095ee20c18e0fa0dad90dcb3/runa60617ff-6768-455f-937b-a82ba41616d2는여전히전체capture실패/sidecar없음이며원reportSHA90ef6fca95c2790db8b57621ed2c383585b0c1d8053f63bebd96309a99eca4f6과42PNG를덮어쓰지않았다. 현재post-read/합성과원decoder실행은별개이며uiRerun=false/browserCalls=0다. sourcef313661의관련10/0fail0skip76.58s·타입build39.87s(Vite20.96s)·remote18·docs898/링크2340을확인했다. 초기a62의관련6/빌드통과는현재후속코드검증과구분한다. sourcef313661뒤EOF기록만추가한head를실제decoder재실행으로표시하지않는다. 개별full반복은관제의family통합full1회와구분해생략하며hostedCI사전계정실패를수동재실행하거나결제/한도를변경하지않는다.
