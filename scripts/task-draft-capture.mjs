@@ -12,7 +12,7 @@ import {validate} from './artifact-provenance.mjs';
 import {assetRelativePath} from './asset-stage.mjs';
 import {DRAFT_VERSION_SCOPE} from './task-draft-navigation-probe.ts';
 const sourceRoot=realpathSync(fileURLToPath(new URL('..',import.meta.url))),MiB=1024*1024,sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-const check=value=>{if(!value)throw Error('Task-find capture refused');};
+const check=value=>{if(!value)throw Error('Task-draft capture refused');};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 function directory(root,relative){let current=root;for(const part of relative.split('/')){check(/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(part));current=path.join(current,part);try{mkdirSync(current);}catch(error){if(error.code!=='EEXIST')throw error;}const stat=lstatSync(current);check(stat.isDirectory()&&!stat.isSymbolicLink()&&realpathSync(current).startsWith(root+path.sep));}return current;}
 function origin(value){const u=new URL(value);check(u.protocol==='http:'&&u.hostname==='127.0.0.1'&&u.port&&!['4310','4311'].includes(u.port)&&Number(u.port)>=1024&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash);return u.origin;}
@@ -106,5 +106,5 @@ export async function readTaskDraftResult({root,runId,sourceCommit,caseName=TASK
  check(sourceNames.size===28&&projectNames.size===4&&taskDraftSourceFiles(caseName).every(f=>sourceNames.has(f))&&selected.has('build/visual-build.json')&&selected.has('build/index.html'));
  check(fields(capture.request,['path','role','sha256'])&&capture.request.path===base+'/request.json'&&capture.request.role==='reference'&&capture.request.sha256===requestEntry?.sha256&&capture.request.sha256===sha(buffers.get(base+'/request.json'))&&Array.isArray(capture.inputs)&&capture.inputs.length===count&&capture.inputs.every((v,i)=>fields(v,['original','path','sha256'])&&['original','path','sha256'].every(k=>v[k]===request.inputs[i][k]))&&Array.isArray(capture.outputs)&&capture.outputs.length===8&&new Set(capture.outputs.map(o=>o.path)).size===8&&capture.outputs.every(o=>sidecar.files.some(f=>f.path===o.path&&f.role==='output'&&f.sha256===o.sha256)));
  phase='png-decode';for(const[logical,spec]of images)await png(buffers.get(logical),spec);return {schema:'ybh-task-draft-accepted/v1',runId,sourceCommit,caseName,inputs:count,images:3,fixture:{schema:identity.schema,projects:2,sessions:2,events:2,cases:3,initialBoardRevision:7},apiRequestsPerViewport:5,finalBoardRevision:11,versionScope:DRAFT_VERSION_SCOPE,browserVersion:report.browserVersion,sourceUnchanged:true,closureConfirmed:true,processImage:'unknown',binaryBinding:'unknown',rights:'unknown'};
- }catch{throw Error('Task-find result refused: '+phase);}
+ }catch{throw Error('Task-draft result refused: '+phase);}
 }
