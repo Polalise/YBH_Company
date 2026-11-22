@@ -42,3 +42,12 @@ PC와 모바일의 `SessionWorkbench`는 같은 선택 ID·공급자·프로젝�
 
 
 #475 실제 source `fc4fa997d6bc0c4f0934cdf30bd1462a916b6355` / run `e57f3fa3-3053-45db-bb55-a183c1c25775`는19.616초 한 번의PC/mobile 실행에서 원래 카드 왕복·5영역/관계·Work/Claude·이력조회0·UI nonGET0와sessions/board동일을 통과했다. 입력36/출력10/sidecar48와 원시점fullPage PNG2를 같은reader로 수용했다. 상세 치수·바이트·전체68/탐색65·events67/화면별seq88·169·setup/UI요청 구분과 한계는 SESSION_RELATIONS.md #475 실제 수용 절을 따른다. 새 실행의 소유 종료·출처 기록이며 실제 작업 성공·팀/참석·provider·실기기·원본 권리나 전체 U008 완료 인증은 아니다.
+## 복수 수동 담당 카드의 격리 캡처 (#474)
+
+현재 캡처 명령은 `node --import tsx scripts/run-session-card-choices-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js>`다. 원 probe는 import 때 서버·DB를 만들지 않는 공유 factory로 추출했다. 직접 legacy argv/output의 browser-ready·proof/replay/stop과 버전 미제공 snapshot은 호환 분기에 유지하며, 실제 캡처는 별도 소유 IPC·보호 identity/proof와 그 Store의 실제 stable `historyVersion`을 사용한다. 버전 전환 자체의 별도 수용은 #465이며 이 단위에서 추정 토큰이나 두 DB 동일 버전을 만들지 않는다.
+
+원 seed는 프로젝트3/세션31/사건80·보드 revision7/카드13이다. codex-0/p0에 active/blocked 대안12개를 부여하고10개만 표시·2개 생략하며, 동명 카드2/3은 ID/revision과 순번 접근성 이름으로 구분한다. 타깃2/3/10의 명시 키보드/터치 이동 뒤 정확한 카드 초점, 작업/인계 초안·조회 조건·선택1 보존을 유지한다. History는 화면별 명시1조회이며 앱 POST0이다. 캡처 전용 clock 조건은 minute 정밀도의 조회 종료를 now+60초로 채워 최근 seed80사건을 조회 범위에 넣는 것이며 검사·시간 상한 완화가 아니다. 입력한 종료 값도 이동 뒤 보존 검사에 포함한다.
+
+성공 PNG4개는 PC1360×950 상세(초안 생성 후 첫 이동 전)/타깃(10번 이동 후), 모바일390×844 상세/740×390 마지막 타깃이다. 가로 회전 뒤 작성 초안과 overflow를 확인한다. PNG가 모든12개 대안·수동 메모·선택을 한 프레임에서 동시에 보여 준다는 뜻은 아니며 각각의 DOM 단언/근거와 구분한다. 원 실패 화면은 부분실패 staging에만 보존한다. 원 관측/수동 상태의 전후 digest, 실제 stable version과 소유 child/SSE/listener/Store·writer/CLI 정리를 확인하며 공개 고정 이미지에 쓰지 않는다. 실제 공급자/모델·시스템 clipboard·장치·IME/NVDA·실제 작업 상태/권한·권리/바이너리 귀속 인증은 범위 밖이다.
+
+#474 실제 수용은 source `ae0cd911ffbc1129884fa1e9bb31d1ef0e772550` / run `b80d998e-ec88-4622-8f18-e3bee29c4a88`, 2026-11-22T07:59:13.078Z~07:59:29.640Z의 원 CLI120초 안 한 번이다. 명시12/10/2·동명2/3·타깃2/3/10의 정확한 초점/초안·선택 보존, 화면별 History1(합2)과 별도 handler수신2·앱 쓰기0, 실 stable Store 버전과 전후 digest·소유 정리를 확인하고 같은 strict reader/독립 관제 reader가 수용했다. 원4PNG는 PCdetail95378B/PCtarget44638B/mobileDetail28399B/mobileTarget20749B다. PC target은10번 카드 초점을 보여 주며 detail은 대안목록 일부를 보여 준다. 원 순서대로 회전한 mobile target에는 reflow 뒤 foreign-card가 보이고10번 카드는 프레임 밖이다. 정확한 타깃 초점은 회전 전 DOM, 회전 후는 초안·overflow 검사이며 이 PNG를 모든 타깃의 동시 시각 수용으로 해석하지 않는다. 다른 프로젝트 제목 제외는 선택 세션의 대안 영역에 한정하며 전체 보드 DOM에서 제목을 제거했다는 뜻이 아니다. 원 run/PNG는 보존했고 추가 framing 교정·촬영은 하지 않았다. 이후 수용/중앙 문서만의 변경은 실제 source와 구분한다.
