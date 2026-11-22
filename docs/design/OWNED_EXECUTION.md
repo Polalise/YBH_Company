@@ -84,3 +84,11 @@ GET `/api/execution`은 설정·실행 목록, result 쿼리는 메모리 답변
 구형 DB에서 선택 예산 테이블만 아직 없고 다른 SQLite writer가 잠금을 유지하면, SQLITE_BUSY/LOCKED에 한해서 새 예산 schema 설치를 지연한다. 이 상태는 budget 보고 자체를 생략하고 소유 실행/회의 enabled=false·예산 원장 미확인으로 표시하며0회/available=true로 채우지 않는다. 관찰 서버와 읽기 snapshot은 계속 시작할 수 있다. 조회 재설치는5초 간격으로 제한하고 명시 prepare/start는 원장을 먼저 확보해야 하며 실패 시 worker/모델을 만들지 않는다. 잠금 해제 뒤 다시 확인하면 정상 설치하며 설정이 꺼져 있던 기능을 자동으로 켜지 않는다. schema의 준비 여부는 매번 확인해 transaction rollback을 준비 완료로 캐시하지 않는다. busy 이외의 손상/입출력 오류는 성공으로 숨기지 않는다.
 
 과거 활성 소유 실행/회의의 복구 상태 쓰기가 같은 실제 writer 잠금에 막힌 경우도 busy에 한해5초 뒤로 미룬다. 저장된 활성 예약은 그대로 남아 새 실행을 막고, 다른 소유자의 실행/회의는 종료 미확인·제어 불가로 표시한다. 잠금 중 종료 성공이나 원장0을 만들지 않고, 관찰 snapshot 읽기는 유지한다. 저장된 과거 PID를 종료하거나 남은 발언을 재개하지 않는다. 예산 schema 지연과 이 복구 지연은 실제 임시 SQLite의 두 연결 BEGIN IMMEDIATE, 명시 prepare/start 무호출, HTTP snapshot/실행/회의 조회와 잠금 해제 후 재확인으로 검사한다.
+
+## #449 U041 합성 예산 화면의 소유 캡처
+
+`node --import tsx scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case owned-budget`는 기존 execution-seed/budget-seed/meeting-seed fixture의 명시 주입 driver를 재사용한다. 실제 Codex/model/provider worker를 만들지 않는다. fixture Node와 브라우저는 실제 소유 캡처 프로세스이며 전체 프로세스0이라는 의미가 아니다. fakeDriver의 thread/turn 반환·timer 종료와 manager의 started/closed3 메타데이터를 실제 OS worker3개 종료 인증으로 설명하지 않는다.
+
+PC1440×1000/터치390×844 각각 reset 및 세 가지 seed를 구분한다. 준비 미차감, 개별120초 예약과 동일 start 중복 미차감, 소진409, 두 회의 역할의240초 단일 예약, 총1run/1meeting/360초·reload후 미환급을 확인한다. seed가 보드를3개 카드→회의1개 pending카드로 바꾸는 것은 의도 주입이며 board 전체 불변으로 표현하지 않는다. 원 관측sessions/events/seq와 회의 후 카드 미완료를 별도 확인한다.
+
+화면별 executionPOST4(prepare/start/duplicate의200세 개+소진prepare409하나), meetingPOST2, 명시 usage-ledgerPOST1을 실제 계수한다. 내부 회의 prepareReview/startReview를 추가 HTTP로 세지 않는다. 비용 열기만으로 조회하지 않고 합성 driver 반환 thread/project로만 명시 조회하며 empty-source는 비용0이 아니다. usage-ledger seed는 쓰지 않는다. PNG2장은 회의 후 reload에서360초 예약이 유지된 시점이다. 선택 source/end·독립 종료·bounded 동일 JSON/PNG 무결성 근거이며 실제 계정/청구/CPU·토큰·wall-clock 강제상한, 실기기·디스크 지속성·권리 인증은 아니다.

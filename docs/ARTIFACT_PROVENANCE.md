@@ -307,3 +307,9 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 기존 `verify-memory.js`의 고정 output/playwright 쓰기는 `run-mobile-runtime-capture.mjs --case memory`의 명시 root/기존 CLI 경로와 UUID staging으로 대체한다. 제품/fixture API와 기존9profile은 유지한다. PC·모바일 각각 seed9노트/2직원/revision1 주입, 수동 note.save/delete2회/revision1→2→3, 실패·지연GET, stub 복사 수용/거절, 원관측 불변 및 삭제 후 PNG 시점을 구분한다. 원문/복사 내용은 report에 복제하지 않고 bounded 메타데이터·내용 해시만 기록한다.
 
 선택 source/build/archive manifest와 종료 시 fingerprint, 독립 writer/CLI/fixture 정리 및 같은 검증 JSON bytes·PNG 재해시/decode를 확인한다. 클립보드는 소유 브라우저 stub으로 OS 읽기/쓰기0이며 OS 복사 성공 인증이 아니다. 이 경로는 합성 메모리 서버의 규칙 기반 검토 검사다. 모델 호출/주입·자율 실행·원격 provider·사용자 기존 자료 변경은 수행하지 않으며 과거 평가/현재 source별 실제 실행/후속 reader 변경을 분리한다.
+
+## #449 소유 실행·회의의 합성 예산 캡처
+
+기존 `verify-owned-budgets.js`의 고정 budgets-363 PNG 쓰기는 기존 runner의 명시 `--case owned-budget`와 UUID staging으로 연결한다. 실제 verifier의 반환 `{report}`와 runner 소비 계약을 VM 조기실패 검사로 직접 확인하고 source/end·정제 수치·독립 정리·bounded 동일 JSON/PNG reader를 사용한다. 기존10profile/factory/API/shared core는 유지한다.
+
+두 화면 각각 fixture reset/seed4개와 HTTP POST7개를 구분하며 개별120+회의240=360은 예약 시간이다. fakeDriver 자체 close와 manager 종료 메타데이터를 실제 모델 worker/OS 종료 근거로 확대하지 않는다. PNG는 회의 후 reload에서360이 남은 시점이고, raw run/thread/PID·실경로·프롬프트/답변·token/설정·파일본문은 정제 report에 복제하지 않는다. 명시 thread 비용조회도 표본 부재를0으로 만들지 않는다. 실제 source/run·사후 reader·과거 U041 단위/실기동 검증과 한계를 각각 보존한다.
