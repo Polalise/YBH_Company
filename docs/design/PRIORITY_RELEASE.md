@@ -699,3 +699,12 @@ compile-soak-self-inspection.mjs의 기본 실행은 컴파일만 한다. 고정
 해당 조회 receipt의 source SHA는 11efbd20884e3427d82ec50c48f5e018ccb0698fa198e03250b4d4454cc544b3(raw LF와 Git blob 일치), 명시 Csc 4.8.9221.0/SHA46809206887326d2d24db1eff1f3064de972c3451abe766b49111450a5e08e00, 조회 EXE SHA a331fd2745003acdaf8952f12e6bf422d479a9ea19835da14dde3ae88663103d다. Node24.16.0/Windows10.0.26320/x64에서 얻은 단일 표본이다. 소유 UUID receipt는 output/soak-self-inspection-407 아래에 보존하며 compile-only와 query stage를 구분한다. 현 보수 controller plan의 inherited-Job 거절 조건이 이 검사기에서 관측됐고, 이를 이유로 breakaway/nested 지원을 자동 확대하지 않는다. 실패/unknown일 때도 같은 조건의 의미 없는 재시도는 하지 않는다.
 
 present/absent/unknown은 그 순간 새 검사기 자신의 소속 관측이다. caller App/PTY·ancestor·향후 controller의 소속/권한·부모 Job 상속 정책이나 전체 host의 준비 완료를 인증하지 않는다. 컴파일/해시도 모든 runtime/DLL·서명/권리·동시 교체의 원자적 실행 인증이 아니다. Node execFile의 deadline/output 한도는 해당 생성 자식에 적용하며 별도 PID/Job 종료 기능은 없다. 모든 결과에 osAdmission:false, longAcceptance:false를 유지하고 원래 #332의 hard/soft 보호 한도를 낮추지 않는다.
+
+
+### #421 U008 보드 응답·생성 재시도 캡처 유지 경계
+
+이 절은 위 #332/U009 결함 재현 기록을 지우거나 장시간 수용으로 승격하지 않는다. 과거 board-create-retry-fixture 직접 실행과 URL의 token/proofOut/baseline 입력은 보존된 역사적 명령이며 현재 직접 실행은 거절한다. 현재 진입점은 node --import tsx scripts/run-board-receipt-capture.mjs --root <현재 linked worktree> --cli <명시 기존 CLI>다. 새 설치·브라우저 탐색·모델 실행은 없다.
+
+호출 시에만 새 run 소유 SQLite/loopback 서버를 만들고, 중첩 응답 5종×PC/390px와 생성 재시도 4종×PC/390px의 원래18개 표본을 유지한다. 실제 임시 DB commit 후 응답만 합성 변조하며 잘못된 중첩 표시 응답·유실/JSON 오류·정상 ack 뒤 refresh 실패·닫은 폼의 늦은 ack를 구분한다. UI의 초안 보존·stale revision409·명시 새 초안만 revision1 사용·한 번 저장·관측 seq/session 불변을 대조한다. 보드 데이터는 원래 합성 fixture이며 실제 네트워크/OS 저장 실패·사용자 기록·실기기/IME·장시간 시험이 아니다.
+
+기존 검토된 single CLI adapter의 소유 빈 global/session registry·child allowlist environment·명시 chrome/headless/isolated·launch/global 설정 및 선택 CLI source의 전후 해시 검사를 재사용한다. IPC/외부 PID 제어 없이 같은 Node의 소유 fixture만 닫고, Store close와 TCP 거절을 확인한다. 기존 공통 한도 안에서 선택한 source/build 입력과 end SHA를 비교한다. 정확한18개 PNG capability·파일별16MiB/총128MiB·viewport 폭·전체 PNG decode를 검사하고,18개 결과/DB 표본 또는 종료/근거가 빠지면 성공 sidecar를 만들지 않는다. 출력은 새 UUID staging이며 docs/public 자동 쓰기는 없다. runtime browser binary 귀속·전체 dependency closure·그림 권리·전체 시각 QA는 미확인이다.
