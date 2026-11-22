@@ -65,3 +65,9 @@ yarn test 272개, yarn test:remote 6개, yarn build 타입 검사·Vite 빌드�
 2순위 [PR #128](https://github.com/Polalise/YBH_Company/pull/128), 3순위 [PR #130](https://github.com/Polalise/YBH_Company/pull/130), 4순위 [PR #133](https://github.com/Polalise/YBH_Company/pull/133)과 별개로 현재 main에서 구현했다. 2→3→4→5 순서로 합칠 때 저장·공유 계약·HTTP·App/모바일·문서의 각 기능을 보존해 갱신해야 한다. 이 작업은 앞선 PR의 머지나 운영 반영을 수행하지 않는다.
 
 한도 재개 예약은 모델별 적용 한도 식별이 불명확해 등록하지 않았다. 실제 한도 중단 오류는 없었다.
+
+## #433 직원 프로필의 소유 캡처
+
+`node scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case employee-profile`는 기존 memory directory/editor·HTTP/SSE fixture를 그대로 쓴다. factory/제품 API·기존7profile 촬영규격은 바꾸지 않는다. PC1440×1000에서 사용자기록 profile v1을 저장한 이미지와 mobile390×844에서 같은 서버발급 ID의 가상 profile v2로 수정한 이미지를 서로 다른 단계로 기록한다. 두 장을 같은 시점의 v2 화면으로 설명하지 않는다.
+
+정상 employee.save POST2회와 인증된 source spoof의400거절1회를 구분하고 directory revision0→1→2 및 거절 후2, ID/세대 유지, 관측sessions/events·board/notes/links 불변을 검사한다. 원문 이름/역할/경험/출처·snapshot·token/PID는 정제 report로 복사하지 않는다. 선택소스·빌드·시작/종료 hash, 격리 CLI 및 소유 writer/fixture/listener 종료와 bounded verified-JSON/PNG reader를 새case에 연결한다. 이 fixture는 메모리 저장소이며 브라우저 간 ID유지가 디스크 재시작 지속성을 인증하지 않는다. DB재열기는 기존 employee-profile 단위검사 근거이고, 실기기/모델 실행/실제경력·권리·전체U008 인증은 아니다.
