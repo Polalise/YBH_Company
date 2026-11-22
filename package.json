@@ -21,7 +21,7 @@
     "design:assets:pack": "node scripts/run-asset-stage.mjs --root . --recipe pack-office-v1",
     "design:assets:verify": "node scripts/run-asset-stage.mjs --root . --recipe verify-office-v1",
     "design:lab": "vite --host 127.0.0.1 --port 4318 --strictPort",
-    "design:lab:verify": "npx --yes --package @playwright/cli playwright-cli -s=ybh-asset-lab run-code --filename scripts/verify-asset-lab.js"
+    "design:lab:verify": "node scripts/run-asset-lab-capture.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

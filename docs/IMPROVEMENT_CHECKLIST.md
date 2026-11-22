@@ -1215,3 +1215,21 @@ PR #409 고정 `22ac408`은 CI 전체1857개/원격18개·관련13개·타입/�
 추가 생산자 독립 검토에서 경로 ID·device 토큰·prompt/reference hash 경계를 보완했다. source `b157759`의 등록 재검증은 새 UUID `4712172b`로 통과했으며 과거 source의 다른5회 및 최종 작업 집합과 구분한다. 이전 root head `202595d`의 로컬 전체는1855개 중1851개 통과/4개 시간 제한 실패였다. 동일 실패 검사4개를 포함한 관련32개는 별도 실행에서 통과했으며 이전 전체를 성공으로 바꾸지 않는다. 원래 timeout이나 제품 예산을 완화하지 않았다. 최종 head의 전체/CI 결과는 이후 확정 기록을 따른다.
 
 후속 source `4f4faa4`는 로컬 전체1863개가 동시성4로 통과했다(실패/취소/skip0,355초). 제품 timeout/예산과 test assertion은 유지했다. 이후 PR #404의 방 캡처 통합 main `bedb820`을 병합했다. #404 고정 `8bb05cb`의 associated CI는1863개/원격18개 성공이며 앞선 로컬 전체와 서로 다른 tree다. 방 캡처 실제3회의 source·브라우저 실행 파일 미귀속·과거38/현재40 작업점 구분은 해당 검증 기록을 유지한다. 통합 tree 관련22개·타입/production build(29.53초)·문서898개/링크2328개 검사는 통과했으며 최종 CI는 별도 결과를 따른다.
+
+## 2026-11-22 후속 실행 근거 통합 (#416)
+
+PR #410 고정 `a170850`의 최종 associated CI는 전체1875개/원격18개·실패/취소/skip0, 타입/빌드·문서 검사 성공이었다. 독립 검토 후 `0ab770f`로 머지했다. 앞선 로컬1863개/통합 관련22개는 각각의 tree 범위로 보존한다. 새 UUID의6개 recipe 성공7회는 원래 생성/권리 인증이나 공개 채택이 아니다.
+
+PR #411 고정 `4c711c1`은 associated CI 전체1882개/원격18개·실패/취소/skip0과 관련7개·타입/production build·문서 검사를 확인해 `0249174`로 머지했다. 실제 별도 모바일 시안8체크/PNG3장은 source `8b38e7b`에서 실행했고, 후속 head는 선택 권한 helper2개를 포함한14개 source 보관·끝 해시와 private/device 사전 거부를 보완했다. 두 범위를 합쳐 후속 head에서 UI를 다시 실행한 것으로 쓰지 않는다. 원래 U008/U047 전체 출처/권리와 U039 실기기 수용은 계속 미완료다.
+
+PR #414 고정 `e400ff1`은 associated CI 전체1891개/원격18개·실패/취소/skip0, 관련11개·타입/빌드·문서 검토 후 `098e254`로 머지했다. 실제 browser pin smoke는 clean `33ded72`의 run `70931174` 정확1회다. 보고 버전157.0.8103.80, 선택4,149,912바이트 launcher/metadata 전후 SHA·pin/plan/result 연결·소유 CLI와 listener 종료를 확인했다. 최종 main 통합 뒤 해당 helper/common CLI source는 같았고 실제 실행을 반복하지 않았다. CDP 실패 조건 변화 근거가 없어 재호출하지 않았으며 process image·과거 캡처 귀속·선택 밖 DLL/버전 폴더·전체 권리는 unknown이다. 준비 중 소스 편집과 겹친 4a localfull은 성공 수용으로 세지 않고 최종 exact CI와 분리했다. U047 전체 완료는 아니다.
+
+### GitHub CI 미실행의 범위와 로컬 통합
+
+PR #418 고정 `1c3bce3`의 CI run `44975919066`은 steps0·실행 전 중단이었다. GitHub check annotation은 최근 계정 결제 실패 **또는** 지출 한도 확인 필요를 안내했다. 둘 중 어느 원인인지 확정하거나 코드 검사 실패로 해석하지 않는다. 처음에는 담당자가 CI 성공을 필수 머지 조건으로 두고 보류했으나, main API의 `protected:false`, 필수 checks/context 없음·enforcement off와 AGENTS/CLAUDE의 로컬 테스트·타입·빌드 요건을 확인해 그 자체 기준을 정정했다. 사용자 결제 확인 요청은 철회했고 정상 위임 범위의 일반 PR·머지를 진행했다. 결제/한도 변경·수동 CI 반복 재실행·admin/skip/workflow/base 우회는 하지 않았다. 자동 workflow의 CI 미실행은 그대로 기록한다.
+
+통합 source는 PR #418 `1c3bce3`·#419 `42ef922`·#420 `8c9d0e7`이다. 실제 캡처는 각각 #413 `9f8115a`/run `67bee9ec`(12방·40작업점·47자산·18PNG), #415 `e63e1fc`/run `cfb7d369`(56/56 감사2개·8case·9PNG), #417 `d421099`/run `215f037a`(기존UI 단언34개·성공3PNG)였다. root가 sidecar 각각34/68/70파일의 유효성·source/해시·소유 자원 종료를 재대조했다. 다른 tree의 검사 수를 합산하거나 후속 코드에서 이미지를 다시 캡처했다고 쓰지 않는다.
+
+후속 수정은 reader의 실제 byte/누적 한도·검증된 JSON Buffer 재사용·PNG 해시 재대조, 검색 캡처의 실제 설정 파일 전후 대조·startup IPC 종료 손실 방지다. 공통 provenance 검증기는 명시적 네 번째 동기 reader를 지원하고 거절 시 무제한 읽기로 fallback하지 않는다. 기본 호출과 새 bounded reader의 범위는 별개다. 기존17개 provenance 회귀를 표준 CI 검색에도 연결했다. `design:lab:verify`의 기존 npx 직접 호출은 명시적 격리 runner로 전환했고 무인자 실패를 확인했다.
+
+clean 통합 `5ce5d37`에서 전체1937개(동시성4,327초,실패/취소/skip0)·원격18개·타입/production build34.52초·문서898개/링크2340개·대장88항목 검사를 통과했다. 이후 PR #418은 `bfd4134`, #419는 `3bc5469`, #420은 `ec52fe1`로 일반 머지됐다. 해당 main 통합 후 src/shared/server/scripts/tests/package/lock/빌드설정의 Git diff는 검증한5ce tree와 같았다. 문서 정정과 실제 머지의 변경만 별도 기록하며 hosted CI 성공으로 쓰지 않는다. U008/U009/U039/U047 전체 완료는 여전히 아니다.
