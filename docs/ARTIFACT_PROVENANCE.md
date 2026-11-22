@@ -195,3 +195,5 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 기존 rotation wrapper/export와 CLI 세션 소유권 계약을 유지하고 run-mobile-runtime-capture의 명시 case allowlist에 runtime/runtime-errors/waiting/waiting-errors/layout을 추가한다. 각 profile은 정해진 source·checklist·PNG 이름/폭·초기 viewport/DPR만 사용한다. 외부 base/token/script/build override는 CLI에서 거절한다. source-clean/build digest·고유 owned fixture/CLI·원문 오류 배제·종료/끝 입력 대조와 실패 보존은 기존 capture 계약을 따른다. 고정 docs PNG를 교체하지 않는다.
 
 runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
+
+#401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.

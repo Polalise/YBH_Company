@@ -81,3 +81,5 @@ node scripts/run-mobile-runtime-capture.mjs --root . --cli <existing-playwright-
 runtime은 합성 초기 preference를 light로 명시해 선택/상태 표시와 shared Office canvas 미생성·그리기0을 먼저 확인한다. 제품 DEFAULT_DISPLAY는 full이며 바꾸지 않았다. 이어 UI로 full을 선택해 shared renderer를 검사한다. 과거 모바일 전용 draw-count와2초10draw 기준은 현재 renderer에 적용되지 않는다. 실제 clearRect와 독립 RAF 기회를 세어 draw>0과 기회당1회(+경계3회) 한계를 검사하고, reduced motion/화면 밖 중지는 별도 의미로 보존한다. 이를5Hz 보장·실기기 배터리/FPS 인증으로 해석하지 않는다.
 
 기존 snapshot/SSE·처리/입력/실패/Work 의미·검색/선택/외형·실제 메모리 보드 POST·초안/뷰포트 보존, 이미지404/잘못된PNG/metadata503/대기시간초과와 명시 복구 의도를 유지한다. 표현이 바뀐 renderer/selector는 그 의도로 대조하며 빈 DOM 배열의 every만으로 통과하지 않는다. PNG/정제 report/source-trace/fixture identity/종료 상태는 새 capture-staging UUID에 남고 고정 docs PNG는 교체하지 않는다. 실패·부분 자료도 보존하며 서버/클라이언트 종료 확인 실패를 성공으로 세지 않는다.
+
+#401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.

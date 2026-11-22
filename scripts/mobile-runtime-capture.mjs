@@ -18,7 +18,7 @@ const profileDefinitions={
       "Explicit light preference keeps selectable state labels without mounting a shared Office canvas or drawing it",
       "Actual App snapshot/SSE: tool/processing/input/failure/unknown Work",
       "320/390/430/680px, search, SSE place/targets, all-species identity, desktop1280, one stream",
-      "Return is static; OS reduced motion; actual SSE disconnect/reconnect; mobile online resync",
+      "Returned actor work gesture is waiting; OS reduced motion; actual SSE disconnect/reconnect; mobile online resync",
       "Stale data, Work-only, empty, projection replay and collector failure do not claim live activity",
       "Mobile manual board: draft survives tabs and desktop/mobile boundary without autosave; actual POST/GET/SSE with in-memory store; primary button contrast"
     ],
