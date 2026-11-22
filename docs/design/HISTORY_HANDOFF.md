@@ -206,3 +206,11 @@ IDB pages/meta 같은 transaction의 지속 random epoch와 scope/version을 요
 로컬 manual POST /api/history/daily는 기존 project/session/time SQLite index로 활성 등록 범위를 LIMIT10001 전에 적용하고 최대10000 후보의 제한 metadata만 읽는다. summary/progress/본문을 Node 응답에 불러오지 않는다. canonical UTC clock의 유효 kind/source/ID/receipt 표식만 최대31개의 희소 UTC 날짜로 세고 제외·지원 밖 clock·Work·미제공/손상 outcome·뒤 후보·기간 보정을 표시한다. 자료 없는 날은 0으로 채우지 않는다. 이는 정규화되어 보관된 timestamp/도구 결과 표식이며 제공자 원래 clock·실제 활동량/성공률·사용량 원장·전체 이력을 인증하지 않는다. 세션별로 잘린/누락된 구간은 복원하지 않는다. expectedVersion을 일관된 read transaction에서 강제하고 stale409는 이전 작업대/페이지 근거를 비운다. 기간/필터/버전 변경 뒤 늦은 report는 채택하지 않는다. 보드/직원/노트/소유 실행/usage ledger의 저장/삭제·collector/App/Snapshot 필드는 추가하지 않는다.
 
 검증: tests/history-page-cache.test.ts·history-daily.test.ts·history-cache-http.test.ts·history-legacy-lock.test.ts 및 remote-gateway.test.mjs. 실제 격리 PC1440/mobile390에서 기본off·서버 재검증 hit·daily·memo/notes 미캐시/보존을 확인했다. 실제2탭에서 BroadcastChannel 없는 이전 writer가 clear 후 put을 복원하지 못했고 LRU10/TTL 경계를 확인했다. 실제5분 timer는 300003ms에 entries1→0을 관측했다. 실제 메모리 SQLite의 같은 seq 정정/retention과 SSE로 늦은 기존 valid cache 응답/이전 source 자료를 폐기했다. Directory note revision만 변경한 삭제 뒤 늦은 검색 응답도 폐기했고 별도 메모/노트는 보존했다. quota/HTTP503/표시 body tamper는 명시 fault injection이며 실제 장애·실기기·장시간 수용을 대신하지 않는다. 원래 조회 대기 중 새 메모가 사라지는 재현은 diagnostic 로그로 분리했고 수정 뒤 같은 지연 흐름에서 메모 보존을 재검증했다. 세부 소유 fixture/CLI·로그/스크린샷은 해당 세션 output/observer-completion과 output/playwright/cache-381에 보존한다.
+
+## 422: 불러온 History 검색의 소유 캡처
+
+현재 검색 회귀의 50건 범위·literal/종류 교집합·숨은 선택·작업/인계 초안·고정 검토 위치·실제 조회 조건 변경 시 잠금/무효화·추가 조회/쓰기 없음 검사를 보존하며, 고정 PNG 경로 대신 명시 실행의 staging에 데스크톱/모바일/모바일 가로 PNG 3개를 기록한다. 실행은 `node scripts/run-history-search-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js>`만 허용한다. 무인자 과거 probe/verifier 진입은 서버·고정 파일 쓰기 전에 거절한다.
+
+전용 nonce IPC로 시작/종료하는 새 임시 SQLite와 실제 HTTP History 조회를 사용한다. 토큰은 IPC/해당 소유 브라우저에만 전달하며 ready 파일·원시 세션/DB 내용은 archive하지 않는다. 상태 불변은 수/해시로만 보고하며, 24개 선택 소스·빌드 입력과 시작/종료 해시를 묶는다(전체 전이 의존성 인증 아님). 기존 격리 CLI 도우미를 읽기 재사용해 내부 `asset-lab-cli` 저장 namespace를 유지하지만 출처 family는 `history-loaded-search`로 명시한다. 실제 브라우저 실행 파일 binding은 미확인이다.
+
+수용기는 같은 run/source의 고정 이미지·역할·경로·완결/종료 상태와 파일별/합산 상한을 검증한다. JSON은 bounded reader가 해시를 확인한 동일 버퍼만 해석하고 PNG 재읽기는 sidecar SHA와 대조한 뒤 전체 디코딩한다. 실제 IME/보조기술/물리 기기/장기 성능·실제 공급자·권리 승인을 인증하지 않는다. hosted CI가 실행 전 계정 사유로 실패하면 재시도하지 않고 그 사실을 로컬 검증과 분리한다.

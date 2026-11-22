@@ -280,6 +280,9 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 
 #415의 atlas page JSON은 선택 index의 정확한 명시 명단10개로 한정한다. 새 runner의 빈 소유 registry/명시 child config와 source-contract 버전검사는 해당 실행부터 기록하며 기존 환경을 상속한78326f6의 실패를 새 경계 검증으로 소급하지 않는다. CLI/driver source SHA와 config SHA는 선택 근거이고 실제 browser binary binding은 unknown이다.
 
+## 422 History loaded-search capture family
+
+`run-history-search-capture.mjs` migrates only the maintained loaded50 metadata-search browser verifier/probe from fixed screenshots/manual ready-token files into owned staging. The static source/build selection, explicit existing isolated CLI, new synthetic SQLite/real HTTP, token-bound fixed PNG writer, parent nonce IPC closure/listener check and digest-only source/manual invariant are recorded per run. Successful output is exactly three CSS-scale viewport PNGs plus fixed normalized report/proof/trace/status. Result validation uses bounded no-alias reads, verified JSON buffers and SHA-checked full PNG decode; raw DB/source/token/PID are not execution outputs. This is integrity/procedure evidence with rights and actual browser executable binding unknown, not full U008 or device/provider/performance certification.
 
 ## #425 공통 캡처 읽기 상한
 
