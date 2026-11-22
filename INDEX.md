@@ -80,6 +80,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 자동 검토 회의는 [두 역할 제한 실험](docs/design/REVIEW_MEETINGS.md) → shared/meetings.ts·server/meeting-source.ts·meetings.ts → server/execution.ts·meeting-lock.ts → src/MeetingPanel.tsx → tests/meetings.test.ts 순서다. 8순위 소유 실행 기반의 opt-in 두 발언이며 전면 3D는 계속 보류한다.
 
+주의·회의의 현재 캡처는 [주의 계약 #483](docs/design/ATTENTION.md)·[회의 계약 #483](docs/design/REVIEW_MEETINGS.md)의 `run-attention-meetings-capture.mjs`에서 고정 attention/meetings case를 각각 선택한다. 현재/과거 사건 선택자 교정 전 실패 기록과 이후 성공을 구분하며, 회의의 소유 합성 Git 준비를 실제 모델·예산·장시간 수용으로 세지 않는다.
+
 사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
 
 프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. 5순위 수동 원문에 의존하며 모델 주입·자동 실행은 없다.
@@ -513,6 +515,12 @@ U015 프로젝트 보기 이동 중 작업 폼 입력·최초 저장 기준 유�
 U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 이동은 [탐색 도움 계약](docs/design/NAVIGATION_HELP.md)의 받은 프로젝트 빠른 찾기 절 → src/project-quick-find.ts·ProjectQuickFind.tsx·quick-project-focus.ts를 따른다. 명시 전환은 기존 세션 선택·검색어 초기화를 사용하며 작업/인계 초안은 유지한다.
 
 U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](docs/design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·server/claude.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.
+
+문맥·시각의 현재 합성 캡처는 [문맥 계약 #480](docs/design/SESSION_CONTEXT.md)·[시각 계약 #480](docs/design/SESSION_TIMES.md)의 `run-session-metadata-capture.mjs`를 사용한다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI> --case <case>` 순서이며 case는 session-context/claude-context/session-times 중 하나다. 세 case의 source·독립 run·PNG 시점을 구분한다.
+
+보드 편집의 현재 캡처는 [통합 검증 #481](docs/design/PRIORITY_RELEASE.md)의 `run-board-maintenance-capture.mjs`다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI> --case editing` 순서다. 의도된 편집/충돌 POST와 최종 빈 보드, 충돌 시점의 전체 페이지 PNG를 구분하며 task-evidence는 별도 경로다.
+
+작업 파일 증빙은 [파일 근거 계약 #487](docs/design/GITHUB_STATUS.md)의 `run-task-evidence-capture.mjs`다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI>` 네 개만 받으며 case 옵션은 없다. 기존 probe는 import 시 비활성인 소유 factory로 추출했고 직접 시작은 거절한다. 독립 Git/linked 작업 트리와 의도된 증빙 저장·파일/카드 변경을 전체 불변·실제 GitHub/모델 실행 수용과 구분한다.
 
 U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
 

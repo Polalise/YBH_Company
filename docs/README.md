@@ -82,6 +82,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 [두 역할 자동 검토 회의](design/REVIEW_MEETINGS.md): 10순위 첫 실험. 한 파일 버전·두 순차 발언·명시적 종료·미합의/부분 실패·수동 결론, 8순위 실행 슬롯 재사용. 전면 3D는 보류.
 
+주의·회의의 현재 합성 캡처는 [주의 #483](design/ATTENTION.md)·[회의 #483](design/REVIEW_MEETINGS.md)의 `run-attention-meetings-capture.mjs`를 따른다. 각 고정 case는 별도 run이며 원 PNG 시점·실패 기록·현재/과거 사건 구분과 소유 종료를 보존한다.
+
 [사용자 시작형 Codex 단일 실행](design/OWNED_EXECUTION.md): 8순위의 Windows 읽기 전용 소유 실행·실행 전 확인·중복/동시 1개·취소/복구·결과 연결과 검증 범위.
 
 [프로젝트 기억 검색과 확인 제안](design/MEMORY_RETRIEVAL.md): 9순위 첫 범위. 프로젝트별 수동 노트·출처 검색, 버전 확인·수정/삭제 반영, 규칙 기반 검토 제안과 기준선 평가.
@@ -260,6 +262,12 @@ U015 프로젝트 보기 이동 중 작업 폼 입력·최초 저장 기준 유�
 U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 이동은 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 받은 프로젝트 빠른 찾기 절 → src/project-quick-find.ts·ProjectQuickFind.tsx·quick-project-focus.ts를 따른다. 명시 전환은 기존 세션 선택·검색어 초기화를 사용하며 작업/인계 초안은 유지한다.
 
 U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·server/claude.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.
+
+문맥·시각의 현재 합성 캡처는 [문맥 계약 #480](design/SESSION_CONTEXT.md)·[시각 계약 #480](design/SESSION_TIMES.md)의 `run-session-metadata-capture.mjs`에서 고정 case 하나씩 실행한다. 세 독립 실행의 메타데이터·History 수치와 PNG 시점을 실제 공급자/시계/실기기 수용과 구분한다.
+
+보드 편집은 [통합 검증 #481](design/PRIORITY_RELEASE.md)의 `run-board-maintenance-capture.mjs --case editing`을 사용한다. 원 편집/동시 충돌과 handler 집계·최종 빈 보드·충돌 직후 PNG를 유지하며 작업 증빙 검증은 별도다.
+
+작업 파일 증빙의 현재 합성 캡처는 [파일 근거 #487](design/GITHUB_STATUS.md)의 `run-task-evidence-capture.mjs`다. tsx bootstrap과 root/CLI 네 인자를 명시하고, 옛 probe의 직접 시작은 사용하지 않는다. 성공 화면은 파일·카드 변경 전이며 이후 근거 무효화와 각 화면7POST를 별도 기록한다.
 
 U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
 
