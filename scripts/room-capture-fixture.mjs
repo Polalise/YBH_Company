@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import {roomSourceRoot,roomRequire,validateRoomRender} from './room-capture-data.mjs';
 const pngSignature=Buffer.from([137,80,78,71,13,10,26,10]);
 export async function roomListenerClosed(port){return new Promise(resolve=>{const socket=net.createConnection({host:'127.0.0.1',port});let done=false;const finish=value=>{if(done)return;done=true;socket.destroy();resolve(value);};socket.setTimeout(1000,()=>finish(false));socket.once('connect',()=>finish(false));socket.once('error',e=>finish(e.code==='ECONNREFUSED'));});}
+export async function closeRoomCaptureResources(vite,server,port){let confirmed=true;try{await vite.close();}catch{confirmed=false;}try{server.closeAllConnections();if(server.listening)await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}catch{confirmed=false;}return await roomListenerClosed(port)&&confirmed;}
 export async function validateRoomPng(bytes){roomRequire(Buffer.isBuffer(bytes)&&bytes.length>24&&bytes.length<=8*1024*1024&&bytes.subarray(0,8).equals(pngSignature)&&bytes.readUInt32BE(16)===1600&&bytes.readUInt32BE(20)===1200);const info=await sharp(bytes,{limitInputPixels:1600*1200}).metadata();roomRequire(info.format==='png'&&info.width===1600&&info.height===1200);}
 /** Own static/Vite proposal surface only: no collector, app API, database or provider. */
 export async function createRoomCaptureFixture({prepared,writeOutput,bindBrowser}){
@@ -48,8 +49,8 @@ export async function createRoomCaptureFixture({prepared,writeOutput,bindBrowser
   vite.middlewares(req,res,error=>fixed(res,error?500:404));
  })().catch(()=>{if(errors.length<16)errors.push('request-failed');if(!res.headersSent)fixed(res,400);else res.end();});});
  server.requestTimeout=30000;server.headersTimeout=10000;
- let closed=false;
- const close=async()=>{if(closed)return true;closed=true;await vite.close();server.closeAllConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));return roomListenerClosed(port);};
+ let closing;
+ const close=()=>closing??=closeRoomCaptureResources(vite,server,port);
  try{await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});port=server.address().port;roomRequire(port>=1024&&![4310,4311].includes(port));}catch{await close();throw Error('Owned room fixture unavailable');}
  return {base:'http://127.0.0.1:'+port,port,token,identity,images,errors,close,renderResult:()=>renderResult,browserBinding:()=>browserBinding};
 }

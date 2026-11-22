@@ -8,10 +8,11 @@ import {gzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
+import http from 'node:http';
 import {studies,inspectStudy} from '../src/office/room-design.ts';
 import {roomStudySet,roomV2BatchKeys} from '../scripts/room-study-set.ts';
 import {decodeRoomInputBundles,writeRoomInputBundles} from '../scripts/room-capture-inputs.mjs';
-import {createRoomCaptureFixture,validateRoomPng} from '../scripts/room-capture-fixture.mjs';
+import {createRoomCaptureFixture,validateRoomPng,closeRoomCaptureResources,roomListenerClosed} from '../scripts/room-capture-fixture.mjs';
 import {validateRoomRender,roomV2DependencyDeclarations} from '../scripts/room-capture-data.mjs';
 const root=path.resolve('.'),hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex'),PRIVATE='ROOM_CAPTURE_PRIVATE_FAILURE_CANARY';
 const snapshot=async()=>JSON.parse(await readFile('docs/design/room-studies-v2/layout.json','utf8'));
@@ -68,4 +69,9 @@ test('v2 existing eager-key defaults keep exactly two explicit rear dependencies
  const currentKeys=roomV2BatchKeys(studies),baseline=[...new Set(studies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/'))),...['cat','rabbit'].flatMap(s=>['idle-front','idle-back','sit','sit-back','read-0','type-0'].map(p=>`characters/${s}/${p}-v3`)),'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1'];assert.deepEqual(currentKeys,baseline);
  const extra=roomV2DependencyDeclarations(historical.studies,historical.assets,catalog,index);assert.deepEqual(extra.map(a=>a.key),['characters/cat/sit-back-v3','characters/rabbit/sit-back-v3']);assert.equal(new Set([...historical.assets,...extra].map(a=>a.key)).size,35);
  assert.throws(()=>roomV2DependencyDeclarations(historical.studies,[...historical.assets,historical.assets[0]],catalog,index));assert.throws(()=>roomV2DependencyDeclarations(historical.studies,historical.assets,{assets:[...catalog.assets,catalog.assets[0]]},index));
+});
+
+
+test('a failing Vite teardown still closes the owned HTTP listener and never upgrades an unconfirmed cleanup',async()=>{
+ const server=http.createServer((_req,res)=>res.end('synthetic'));await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert(address&&typeof address!=='string');assert.equal(await closeRoomCaptureResources({close:async()=>{throw Error(PRIVATE);}},server,address.port),false);assert.equal(await roomListenerClosed(address.port),true);assert.equal(server.listening,false);
 });
