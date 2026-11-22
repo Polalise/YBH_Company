@@ -6,3 +6,4 @@ assets/design-source/floor-v4/** -text
 assets/design-source/mobile-v1/** -text
 # Preserve exact native generation prompts, including original trailing spaces.
 assets/design-source/mobile-v1/**/*prompt.txt -whitespace
+scripts/soak-owned-native.cs text eol=lf
