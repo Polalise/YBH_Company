@@ -1,3 +1,5 @@
+import {assertAssetStage,assetRelativePath} from './asset-stage.mjs';
+const stage=assertAssetStage(import.meta.url),register=stage.recipe==='floor-runtime-register-v4';
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
@@ -7,7 +9,7 @@ import sharp from 'sharp';
 const base='assets/design-source/floor-v4',out='public/office-assets/full-v3';
 const manifest=JSON.parse(await fs.readFile(base+'/manifest.json','utf8'));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-// Carry the exact generation intent with each runtime PNG without changing its
+// Carry the retained prompt text (not proof of generation intent) with each runtime PNG without changing its
 // decoded pixels. Native source files remain byte-for-byte unchanged.
 function promptChunk(png,prompt){
  const payload=Buffer.from('impeccable:prompt\0'+prompt,'utf8'),type=Buffer.from('tEXt');
@@ -25,16 +27,19 @@ const widths={
  'outer-plinth-corner-v1':3.4,'elevator-entry-v1':2.6,
  'central-round-table-v1':2.8,'meeting-chair-front-v1':.8,'meeting-chair-back-v1':.8,'long-workbench-v1':3.4,
 };
+const sourcePath=value=>{if(typeof value!=='string'||!assetRelativePath(value).startsWith(base+'/'))throw Error('Floor source path refused');return value;};
+const referencePath=value=>{if(typeof value!=='string')throw Error('Floor reference refused');assetRelativePath(value);if(!value.startsWith(base+'/')&&value!=='docs/design/details/13-floor-layout/c-interaction-v2.png')throw Error('Floor reference refused');return value;};
+if(!Array.isArray(manifest.assets)||manifest.assets.length!==13||new Set(manifest.assets.map(a=>a.id)).size!==13||manifest.assets.some(a=>!Object.hasOwn(widths,a.id)))throw Error('Fixed floor inventory required');
 const assets=[];await fs.mkdir(out+'/floor',{recursive:true});
 for(const original of manifest.assets){
  let record=original;
  if(original.id==='central-round-table-v1'){
   const s=JSON.parse(await fs.readFile(base+'/runtime/central-round-table-v3.json','utf8'));
-  for(const ref of s.references)if(hash(await fs.readFile(ref.file))!==ref.sha256)throw Error('Table reference changed');
-  if(hash(await fs.readFile(s.prompt))!==s.promptSha256)throw Error('Table prompt changed');
+  for(const ref of s.references)if(hash(await fs.readFile(referencePath(ref.file)))!==ref.sha256)throw Error('Table reference changed');
+  if(hash(await fs.readFile(sourcePath(s.prompt)))!==s.promptSha256)throw Error('Table prompt changed');
   record={...original,id:s.id,source:s.source,sourceSha256:s.sha256,prompt:s.prompt,promptSha256:s.promptSha256,references:s.references};
  }
- const bytes=await fs.readFile(record.source);
+ const bytes=await fs.readFile(sourcePath(record.source));
  if(hash(bytes)!==record.sourceSha256)throw Error('Source hash '+record.id);
  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  let l=info.width,t=info.height,r=-1,b=-1;
@@ -48,7 +53,7 @@ for(const original of manifest.assets){
  const pivot=[left+w/2,top+h],files=[];
  for(const [resolution,factor] of [['1x',.25],['2x',.5]]){
   const file=`${out}/floor/${record.id}@${resolution}.png`,pixels=await sharp(master).resize(frame*factor,frame*factor).png().toBuffer();
-  const png=promptChunk(pixels,await fs.readFile(record.prompt,'utf8'));
+  const png=promptChunk(pixels,await fs.readFile(sourcePath(record.prompt),'utf8'));
   await fs.writeFile(file,png);files.push({file,width:frame*factor,height:frame*factor,pivot:pivot.map(n=>n*factor),sha256:hash(png)});
  }
  assets.push({key:'floor/'+record.id,kind:'floor-module',frame:[frame,frame],bounds:{left,top,width:w,height:h},pivot,
@@ -58,7 +63,7 @@ for(const original of manifest.assets){
 await fs.writeFile(out+'/floor-assets.json',JSON.stringify(assets,null,2)+'\n');
 // Only discard obsolete runtime copies; the reviewed v1/v2 native sources remain.
 for(const resolution of ['1x','2x'])await fs.rm(`${out}/floor/central-round-table-v1@${resolution}.png`,{force:true});
-if(process.argv.includes('--register')){
+if(register){
  const catalog=JSON.parse(await fs.readFile(out+'/catalog.json','utf8'));
  catalog.assets=[...catalog.assets.filter(a=>!a.key.startsWith('floor/')),...assets];
  const index=JSON.parse(await fs.readFile(out+'/atlas-index.json','utf8'));
@@ -66,4 +71,4 @@ if(process.argv.includes('--register')){
  await fs.writeFile(out+'/catalog.json',JSON.stringify(catalog,null,2)+'\n');
  await fs.writeFile(out+'/atlas-index.json',JSON.stringify(index,null,2)+'\n');
 }
-console.log(JSON.stringify({registered:process.argv.includes('--register'),assets:assets.length,files:assets.length*2,sourceAlpha:'preserved'}));
+console.log(JSON.stringify({registered:register,assets:assets.length,files:assets.length*2,sourceAlpha:'preserved'}));

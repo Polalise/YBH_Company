@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -37,6 +39,6 @@ for(const room of rooms){const file=path.join(src,'backgrounds',`${room}-backgro
 for(const room of rooms.filter(r=>r!=='unknown')){await fs.rm(path.join(out,'workstations',`${room}-rear.png`),{force:true});const file=path.join(src,'workstations',`${room}-front.png`);if(await exists(file))assets.push({key:`workstation/${room}/front`,kind:'workstation',room,layer:'front',...await normalizeObject(file,path.join(out,'workstations',`${room}-front.png`))});}
 const chair=path.join(src,'workstations','shared-chair.png');if(await exists(chair))assets.push({key:'workstation/shared/rear',kind:'workstation',room:'shared',layer:'rear',...await normalizeObject(chair,path.join(out,'workstations','shared-chair.png'))});
 const iconDir=path.join(out,'icons');if(await exists(iconDir))for(const name of (await fs.readdir(iconDir)).filter(n=>n.endsWith('.svg'))){const file=path.join(iconDir,name),buffer=await fs.readFile(file);assets.push({key:`icon/${name.slice(0,-4)}`,kind:'icon',file:rel(file),sha256:sha(buffer),width:24,height:24,origin:'lucide-react; ISC license'});}
-const catalog={version:'mobile-v1',generatedWith:'built-in image_gen',runtimeIntegrated:true,poses,species,rooms,assets,warnings};
+const catalog={version:'mobile-v1',schema:'ybh-mobile-mechanical-export/v2',recordedAt:new Date().toISOString(),generatedWith:'mechanical-export',claimedOriginalTool:'built-in image_gen',originalGeneration:'unverified',rights:'unknown',runtimeIntegration:'not-verified-this-run',poses,species,rooms,assets,warnings};
 await fs.writeFile(path.join(out,'catalog.json'),JSON.stringify(catalog,null,2)+'\n');
 console.log(JSON.stringify({assets:assets.length,byKind:Object.fromEntries([...new Set(assets.map(a=>a.kind))].map(k=>[k,assets.filter(a=>a.kind===k).length])),warnings},null,2));
