@@ -699,3 +699,24 @@ compile-soak-self-inspection.mjs의 기본 실행은 컴파일만 한다. 고정
 해당 조회 receipt의 source SHA는 11efbd20884e3427d82ec50c48f5e018ccb0698fa198e03250b4d4454cc544b3(raw LF와 Git blob 일치), 명시 Csc 4.8.9221.0/SHA46809206887326d2d24db1eff1f3064de972c3451abe766b49111450a5e08e00, 조회 EXE SHA a331fd2745003acdaf8952f12e6bf422d479a9ea19835da14dde3ae88663103d다. Node24.16.0/Windows10.0.26320/x64에서 얻은 단일 표본이다. 소유 UUID receipt는 output/soak-self-inspection-407 아래에 보존하며 compile-only와 query stage를 구분한다. 현 보수 controller plan의 inherited-Job 거절 조건이 이 검사기에서 관측됐고, 이를 이유로 breakaway/nested 지원을 자동 확대하지 않는다. 실패/unknown일 때도 같은 조건의 의미 없는 재시도는 하지 않는다.
 
 present/absent/unknown은 그 순간 새 검사기 자신의 소속 관측이다. caller App/PTY·ancestor·향후 controller의 소속/권한·부모 Job 상속 정책이나 전체 host의 준비 완료를 인증하지 않는다. 컴파일/해시도 모든 runtime/DLL·서명/권리·동시 교체의 원자적 실행 인증이 아니다. Node execFile의 deadline/output 한도는 해당 생성 자식에 적용하며 별도 PID/Job 종료 기능은 없다. 모든 결과에 osAdmission:false, longAcceptance:false를 유지하고 원래 #332의 hard/soft 보호 한도를 낮추지 않는다.
+
+
+### #421 U008 보드 응답·생성 재시도 캡처 유지 경계
+
+이 절은 위 #332/U009 결함 재현 기록을 지우거나 장시간 수용으로 승격하지 않는다. 과거 board-create-retry-fixture 직접 실행과 URL의 token/proofOut/baseline 입력은 보존된 역사적 명령이며 현재 직접 실행은 거절한다. 현재 진입점은 node --import tsx scripts/run-board-receipt-capture.mjs --root <현재 linked worktree> --cli <명시 기존 CLI>다. 새 설치·브라우저 탐색·모델 실행은 없다.
+
+호출 시에만 새 run 소유 SQLite/loopback 서버를 만들고, 중첩 응답 5종×PC/390px와 생성 재시도 4종×PC/390px의 원래18개 표본을 유지한다. 실제 임시 DB commit 후 응답만 합성 변조하며 잘못된 중첩 표시 응답·유실/JSON 오류·정상 ack 뒤 refresh 실패·닫은 폼의 늦은 ack를 구분한다. UI의 초안 보존·stale revision409·명시 새 초안만 revision1 사용·한 번 저장·관측 seq/session 불변을 대조한다. 보드 데이터는 원래 합성 fixture이며 실제 네트워크/OS 저장 실패·사용자 기록·실기기/IME·장시간 시험이 아니다.
+
+기존 검토된 single CLI adapter의 소유 빈 global/session registry·child allowlist environment·명시 chrome/headless/isolated·launch/global 설정 및 선택 CLI source의 전후 해시 검사를 재사용한다. IPC/외부 PID 제어 없이 같은 Node의 소유 fixture만 닫고, Store close와 TCP 거절을 확인한다. 기존 공통 한도 안에서 선택한 source/build 입력과 end SHA를 비교한다. 정확한18개 PNG capability·파일별16MiB/총128MiB·viewport 폭·전체 PNG decode를 검사하고,18개 결과/DB 표본 또는 종료/근거가 빠지면 성공 sidecar를 만들지 않는다. 출력은 새 UUID staging이며 docs/public 자동 쓰기는 없다. runtime browser binary 귀속·전체 dependency closure·그림 권리·전체 시각 QA는 미확인이다.
+
+2026-11-22 실제 1회는 source ccc7abe2829fa55374955ce141d12f3b14fc1709(clean, main d5345f6의 공통 bounded read 통합)의 run b6939e56-6595-425a-8b56-780a3d3e5424다. sidecar는 file-integrity-only valid/86files, 선택63입력/endMatched, nested10/retry8/DB18표본/PNG18개4,625,886B 전체 decode를 확인했다. 원래 잘못된 중첩 응답8개는 초안과 stale409를, 정상2개는 종료를 유지한다. abort/JSON의 재시도 요청 revision은0/0/0/1이며 명시 새 초안만 두 번째 task를 만든다. ack-refresh와 detached-ack는 요청1회/task1개이며 추가 자동 저장이 없다. CLI·fixture·Store 종료와 listener거절이 확인됐고 errors[]·model/provider0이다. PC와390px 대표2장은 직접 열람했으나 전체 시각 QA·실기기·원래 권리·8시간 수용은 미확인이다. CLI0.1.25/선택driver1.66.0-alpha-2026-11-18의5source SHA·child 환경/launch/global 설정 전후 검사를 기록했고 실제 browser binary 귀속은 unknown이다.
+
+동일 실제 source의 관련18/0fail0skip(49.36s), type/build38.32s(Vite18.70s), remote18, docs898/링크2340을 확인했다. 초기 import무효과 시험의 Node strip-only 로더 누락 실패는 명시 TSX loader로 교정하고 관련 전체를 다시 통과했다. 본 실행 뒤 EOF 기록 추가는 코드·실제 실행의 재검증으로 표시하지 않는다. 개별 전체 suite 반복은 생략하며 관제의 family 통합 전체 회귀와 구분한다. hosted CI는 필수 gate가 아니며 계정 사유의 실행 전 중단을 수동 재실행하거나 한도를 변경하지 않는다.
+
+실제 ccc7abe의 stateProof=true와18case count는 검사 당시의 일관성 결과이며, 당시 case별 numeric DB trace는 원86파일 sidecar 밖의 fixture-state에만 남았다. 후속 runner는 sanitizeBoardReceiptFixtureProof가 투영한18행 case/family/mobile/mode/seq/sessionCount/taskCount/notifications/requesttuples를 fixture-proof.json으로 sidecar에 추가한다. 이 후속 출력을 과거 UI 실행이 이미 생성한 근거로 표시하지 않는다.
+
+기존 보관 자료는 별도 명시 node --import tsx scripts/record-board-receipt-proof.mjs --root <현재 worktree> --run <원UUID> --source <원40자리SHA>로 읽는다. 원 sidecar/run/source/시각·UI 요약과18raw JSON의 같은 FD 제한 읽기·SHA/숫자 tuple을 대조하여 전혀 새 UUID에 입력 사본과 파생 fixture-proof를 기록한다. 원 UI/DB/sidecar는 재실행·덮어쓰기하지 않는다. 파생 observedAt은 현재 읽은 시각이며 원 실행 순간부터 raw18이 변조되지 않았다는 소급 불변/출처 인증은 불가능하다. 실제 생성과 현재 사후 읽기·투영 수용은 별개다.
+
+사후 읽기 1회는 source92b5f4bfb15eeebd2a1e70d513c4c330327aa90f에서 observedAt2026-11-22T03:38:13.621Z, 새 run88802c06-0bb0-465b-aeab-4cb3cf24d815/record22b856ee-7cc3-4f8f-ae6e-c6e5e7e2880e로 기록했다. file-integrity-only valid/33files(입력30·request/report·출력1), 원raw18개20,065B의 SHA·정제18행 tuple과 원sourceccc7abe/runb693/recorde8d8e1ce를 연결한다. 원 sidecar SHA는273dd45ff70c110be845db9473a5fdf6c88d5c465282d676c0dd70ec408acaa6이며 UI/browser/model 재실행0이다. 원86파일 sidecar와18PNG는 수정하지 않았다. 이는 현재 사후 읽기의 일관성 증거이며 원 실행 시각부터의 불변 인증이 아니다.
+
+후속source92b5f4b는 관련19/0fail0skip71.56s·타입build33.53s(Vite16.56s)·remote18·docs898/링크2340을 통과했다. 파생시험의 초기 자기참조 sidecar hash 요구 오류는 payload hash 결합을 유지하고 sidecar 자체는 새 input으로 별도 기록하도록 수정 후 관련 전체를 다시 통과했다. future fixture-proof 출력은 실제 합성DB+fake browser로 검증했고, 원 ccc7abe의 실제 UI가 이미 새 출력을 만들었다고 주장하지 않는다. 이후 EOF 실행 기록만 덧붙인 head와 실행 source를 구분한다.
