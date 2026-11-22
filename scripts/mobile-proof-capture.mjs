@@ -4,6 +4,7 @@ import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,lstatSync,realpathSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {assetRelativePath} from './asset-stage.mjs';
 import {captureToStaging} from './capture-staging.mjs';
 import {stableVisualFile,visualSourceFingerprint} from './visual-build-source.mjs';
 const sourceRoot=realpathSync(fileURLToPath(new URL('..',import.meta.url)));
@@ -12,7 +13,7 @@ const check=value=>{if(!value)throw Error('Mobile proof capture refused');};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export const MOBILE_PROOF_CHECKS=Object.freeze(['Shared scene has nonempty actors and changing pixels within independent RAF opportunities','Room selection opens the same employee card and location','320px no page/card overflow','390px no page/card overflow','430px no page/card overflow','768px no page/card overflow','Synthetic location change, disconnect, reconnect and reduced motion','Empty data, catalog503 and explicit retry recovery']);
 export const MOBILE_PROOF_IMAGES=Object.freeze([{name:'images/compact-390.png',width:780},{name:'images/detail-390.png',width:780},{name:'images/detail-768.png',width:1536}].map(Object.freeze));
-const sources=['scripts/verify-mobile-assets.js','scripts/mobile-proof-capture.mjs','scripts/run-mobile-proof-capture.mjs','scripts/capture-staging.mjs','scripts/artifact-provenance.mjs','scripts/visual-build-source.mjs','scripts/run-mobile-runtime-capture.mjs','scripts/mobile-runtime-capture.mjs','src/mobile-proof/main.tsx','src/mobile-proof/style.css','src/mobile/MobileScene.tsx','src/Office.tsx','server/native-local-file.ts'];
+const sources=['scripts/verify-mobile-assets.js','scripts/mobile-proof-capture.mjs','scripts/run-mobile-proof-capture.mjs','scripts/capture-staging.mjs','scripts/artifact-provenance.mjs','scripts/visual-build-source.mjs','scripts/run-mobile-runtime-capture.mjs','scripts/mobile-runtime-capture.mjs','src/mobile-proof/main.tsx','src/mobile-proof/style.css','src/mobile/MobileScene.tsx','src/Office.tsx','server/native-local-file.ts','scripts/asset-stage.mjs'];
 function buildFiles(buildRoot){
  const metadata=JSON.parse(stableVisualFile(buildRoot,'visual-build.json',1024*1024));
  check(metadata.schema==='ybh-visual-build/v1'&&metadata.bundleVerification==='final-files'&&metadata.sourceClean===true&&Array.isArray(metadata.files)&&metadata.files.length>0&&metadata.files.length<=30);
@@ -20,11 +21,12 @@ function buildFiles(buildRoot){
  for(const entry of metadata.files){check(entry&&/^(?:assets\/[A-Za-z0-9_.-]+\.(?:js|css)|office-shell-worker\.js)$/.test(entry.path)&&/^[a-f0-9]{64}$/.test(entry.sha256)&&Number.isSafeInteger(entry.bytes)&&entry.bytes>0&&entry.bytes<=16*1024*1024&&!files.has('/'+entry.path));const bytes=stableVisualFile(buildRoot,entry.path,16*1024*1024);check((total+=bytes.length)<=64*1024*1024);check(bytes.length===entry.bytes&&sha(bytes)===entry.sha256);files.set('/'+entry.path,{relative:entry.path,bytes});}
  return {metadata,files};
 }
-function publicRelative(url){
- if(url==='/office.svg')return 'public/office.svg';
+export function proofPublicAssetRelative(url){
+ if(typeof url!=='string'||url.length>512)return null;
+ if(url==='/office.svg')return assetRelativePath('public/office.svg');
  if(!/^\/office-assets\/(?:mobile-v1|v1|runtime-v1|full-v3|room-studies-v2)\/[A-Za-z0-9/@_.-]+\.(?:png|webp|json)$/.test(url)||url.split('/').some(p=>p==='.'||p==='..'||p.startsWith('.')))return null;
  if(url.endsWith('.json')&&!['catalog.json','catalog.runtime.json','atlas-index.json'].includes(path.posix.basename(url)))return null;
- return 'public'+url;
+ try{return assetRelativePath('public'+url);}catch{return null;}
 }
 function png(bytes,image){return bytes.length>=24&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.toString('ascii',12,16)==='IHDR'&&bytes.readUInt32BE(16)===image.width&&bytes.readUInt32BE(20)>0&&bytes.readUInt32BE(20)<=16000;}
 /** Trusted internal factory; no listener/filesystem activity occurs on import. No API, DB or dev fallback. */
@@ -42,7 +44,7 @@ export async function createMobileProofFixture({root,buildRoot,runId=randomUUID(
   if(req.url==='/__proof/identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(req.method==='HEAD'?'':JSON.stringify({kind:'ybh-mobile-proof/v1',id:runId,synthetic:true,api:false,database:false,modelCalls:0}));return;}
   const logical=req.url;if(typeof logical==='string'&&logical.startsWith('/api/'))apiRequestAttempts++;if(typeof logical!=='string'||logical.length>512||logical.includes('%')||logical.includes('?')||logical.includes('#')||logical.includes('\\'))return reject(404);
   let entry=build.files.get(logical);
-  if(!entry){const relative=publicRelative(logical);if(!relative)return reject(404);entry=served.get(logical);if(!entry){if(served.size>=256)return reject(413);const bytes=stableVisualFile(root,relative,16*1024*1024);if(bytesTotal+bytes.length>64*1024*1024)return reject(413);bytesTotal+=bytes.length;entry={relative,bytes,sha256:sha(bytes)};served.set(logical,entry);}}
+  if(!entry){const relative=proofPublicAssetRelative(logical);if(!relative)return reject(404);entry=served.get(logical);if(!entry){if(served.size>=256)return reject(413);const bytes=stableVisualFile(root,relative,16*1024*1024);if(bytesTotal+bytes.length>64*1024*1024)return reject(413);bytesTotal+=bytes.length;entry={relative,bytes,sha256:sha(bytes)};served.set(logical,entry);}}
   const type=logical.endsWith('.html')?'text/html; charset=utf-8':logical.endsWith('.js')?'text/javascript; charset=utf-8':logical.endsWith('.css')?'text/css; charset=utf-8':logical.endsWith('.json')?'application/json':logical.endsWith('.webp')?'image/webp':logical.endsWith('.svg')?'image/svg+xml':'image/png';
   res.writeHead(200,{'Content-Type':type,'Content-Length':entry.bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(req.method==='HEAD'?undefined:entry.bytes);
  })().catch(()=>{errors.push('request-failed');if(!res.headersSent)res.writeHead(404,{'Content-Type':'application/json'});res.end('{"error":"proof-request-failed"}');});});

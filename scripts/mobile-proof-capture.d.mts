@@ -6,3 +6,5 @@ export function createMobileProofFixture(options:{root:string;buildRoot:string;r
 export function captureMobileProof(options:{root?:string;buildRoot?:string;runId?:string;ownedSession:string;cliEvidence?:unknown;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;signal?:AbortSignal}):Promise<CaptureResult>;
 
 export function verifyProofInputHashes(entries:readonly {base:string;logical:string;sha256:string}[]):void;
+
+export function proofPublicAssetRelative(value:unknown):string|null;

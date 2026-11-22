@@ -245,3 +245,5 @@ floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 �
 별도 합성 `/mobile-proof.html`과 verify-mobile-assets.js의 고정 docs PNG3개를 `run-mobile-proof-capture.mjs`의 단일 명시 profile로 옮긴다.8개 기존 의도는 현재 공유 scene의 실제 actor/픽셀/그리기·동일 직원/위치·4개 폭·연결/모션/빈 상태·catalog503/복구로 대조한다. App 모바일 profile/기존실행/기계recipe/원본은 바꾸지 않는다. 모바일 시안의 현재 측정 계약과 명령은 [후속 경로](design/MOBILE_ASSETS.md#408-별도-mobile-proof-조합-캡처의-격리-경로)에 있다.
 
 전용 정적 fixture는 built entry와 해시 검증 bundle·명시 공개 자산만 token GET/HEAD로 제공하며 앱 API/DB/소스/dev fallback이 없다. core runner와 CLI 세션 API는 변경하지 않는다. 실제 요청한 공개 자산의 hash-only 근거와 archived source/bundle을 구분하며 끝 입력 대조/전체8체크+PNG3+소유서버·CLI 종료가 성공 조건이다. 실패자료와 과거 고정산출물은 보존한다. 합성 touch/DPR2/file-integrity-only/rights unknown이며 실제 직원·실기기·전체 U008 수용이나 source 전체 보관을 주장하지 않는다.
+
+#408 경계·추적 보완: 공개 collection/확장자 확인 뒤 공통 assetRelativePath로 private/credentials 및 Windows device 이름을 파일 선택 전에 거절한다. 장치 반례는 문자열만 검사하고 소유한 가짜 private 파일은 고정404/본문 미노출로 검증한다. 선택 입력에는 CLI 권한 helper(native-local-file.ts)와 공개 자산 경로 helper(asset-stage.mjs)를 명시해 보관·끝 해시를 대조한다. 선택 source14개이며 전체 dependency closure 인증은 아니다. 기존8b38e7b 실제8체크/PNG3장과 이 후속 경로·추적 회귀/CI는 별도 범위다.
