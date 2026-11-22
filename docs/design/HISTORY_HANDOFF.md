@@ -226,3 +226,13 @@ IDB pages/meta 같은 transaction의 지속 random epoch와 scope/version을 요
 작업공간 A/B 검증은 별개다. 이전 scope-only probe의 historyVersion 생략과 현재 source-version 변경 무효화의 우선순위를 후속 설계에서 대조한다. 버전을 같게 위조하거나 원 보관 assertion을 낮추지 않는다. 취소는 응답 채택 권한의 종료이며 실제 SQL/공급자 중단·실기기·물리 삭제·장기보관·전체 U008/U023 수용을 인증하지 않는다.
 
 #454의 조회 종료는 기존 loaded-search 검증처럼 최초 취소 전에 UI에서 현재보다1분 뒤의 분정밀도 시각으로 명시한다. 화면 기본값의 분절삭 때문에 now-10초 합성 사건을 우연히 제외하지 않게 하는 fixture 조회 전제이며 timeout·제품 기본값·원6회 논리조회 AC는 바꾸지 않는다. 이후 입력 보존 검사도 이 명시 값을 그대로 대조한다.
+
+## Workspace 범위와 자료 버전의 동시 변경 (#465)
+
+2026-11-22 판정: 앞의 workspace 범위 보류 계약은 **자료 버전이 달라지지 않는 scope-only 전환**에서 결과·선택·수동 메모를 읽기 보관한다. 수락한 snapshot의 `historyVersion`도 동시에 달라지면 후속 #349의 자료 버전 무효화가 우선한다. 이전 결과·선택·검토·커서 사용을 무효화하고 수동 인계 메모는 보존한다. 원래 범위/버전으로 돌아와도 삭제된 근거를 자동 복원하지 않으며 명시 조회와 기존 초안 교체 확인이 필요하다. 이 판정은 기존 삭제/Abort/세대/보호 동작을 바꾸지 않고, 동시 전환 뒤 잘못 나왔던 “결과·선택 보존” 안내를 실제 버전 무효화 안내와 일치시킨다. 버전은 DB/호스트 진위나 물리 소거 인증이 아니다.
+
+`node --import tsx scripts/run-history-search-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js> --case workspace-scope`는 한 고유 staging run 안에 미리 정한 legacy/versioned 두 단계를 순차 기록한다. 각 단계는 별도 소유 child/stateRoot와 신규 SQLite A/B 두 개를 사용하고 프로젝트/세션/사건 ID·anchor는 같게, 표시 이름/근거는 다르게 만든다. 기존 loaded-search 기본 경로와 cancel case는 유지한다. 단계별 CLI 호출은 기존 120초 상한이며 실패 뒤 자동 분할·재시도·시간 증액을 하지 않는다.
+
+legacy 단계는 snapshot 버전 미제공의 **명시적 과거 호환 검증**이다. 원 scope-only의 보존/잠금/확인 취소·승인/늦은 응답·busy/왕복·unknown/정상 다음 구간 단언과 화면별 명시 조회4회를 유지한다. 현재 버전 있는 두 DB 전환 수용으로 해석하지 않는다. versioned 단계는 두 SQLite에서 실제 얻은 서로 다른 버전을 snapshot과 History 응답에 그대로 사용하며 같게 만들거나 생략하지 않는다. 버전 전환의 결과·선택 무효화/메모 보존·정확한 안내, 같은 ID의 근거 혼입 방지, 늦은 이전 응답/clipboard 피드백 거절, A-B-A·unknown와 정상 같은 버전 append를 별도로 확인한다. 브라우저 논리 조회 수와 fixture handler 수신 수는 별도 계층이다.
+
+성공 PNG는 단계별 PC1360×950/모바일390×844/모바일 가로740×390의 총6개다. legacy는 마지막 B known 복귀 뒤 80건 보류·선택/메모 보존 시점이고, versioned는 B80건 뒤 실제 A 버전 전환으로 근거가 비워지고 B 메모만 보존된 시점이다. 실패 PNG는 단계/화면별 격리 진단에만 남으며 성공 reader가 채택하지 않는다. 양쪽 DB별 전후 digest/version·source/end·선택 입력의 일대일 대응과 검증한 동일 JSON bytes/PNG hash·decode·소유 정리를 확인한다. 실제 원격 호스트/통신 취소/시스템 clipboard·장치·IME/보조기술·원본 진위·전체 의존성/브라우저 실행 파일 귀속·장시간 수용은 범위 밖이다.

@@ -330,3 +330,9 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점이며 이미지당8MiB·합계16MiB·pixelcap/full decode, JSON2MiB/합계12MiB, input64/64MiB의 기존 경계를 적용한다. 입력/출력 bijection·같은 검증 JSON bytes·PNG 재해시·source/end·독립 소유 종료를 확인한다. 원 top-level probe/고정 output/playwright는 새 실행 경로로 사용하지 않으며 과거 자료는 보존한다. 새 실행이 실제 네트워크·SQL 취소·OS 클립보드·기기·공급자/모델·권리나 전체 의존성 archive를 인증하지 않는다.
 
 #460의 보관 `hiddenQueries:10`은 숨김 진입 전 누적 조회수이며 숨김 중 요청 수가 아니다. 원 비교에서 숨김 동안 증분0/복귀 뒤 누적11을 확인했다. 이 명칭 설명은 기존 run/JSON/코드 변경이나 추가 실행 없이 보완한 것이다.
+
+## U008 workspace 범위·자료 버전 캡처 (#465)
+
+명시 `node --import tsx scripts/run-history-search-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js> --case workspace-scope`만 사용한다. 기본 loaded-search와 cancel은 별개다. 한 고유 staging run의 legacy 단계는 버전 미제공 과거 호환으로 identity/report/source trace에 표시하며, versioned 단계는 실제 서로 다른 SQLite 버전을 그대로 사용한다. 두 단계의 child/stateRoot/DB2개씩은 분리하고 소유 사본을 보존한다. 성공6PNG의 시점/viewport와 scope-only 보존 대비 version-first 무효화는 HISTORY_HANDOFF #465를 따른다. 오류 화면은 단계별 desktop/mobile-failure 이름으로만 부분 실패에 보존하며 성공 수용 근거가 아니다.
+
+선택 source30개(고유27개+package/lock/Vite 설정)와 명시 build roster만 최대64입력/파일16MiB/합64MiB로 읽고 아카이브한다. 읽기 전 개수/잔여 예산, 기록한 원래 size를 적용한 end 재읽기, 요청/보고/sidecar index·경로·category/logical/SHA 일대일 연결과 검증한 동일 JSON bytes를 사용한다. 성공6PNG와 부분 실패 PNG는 개별16MiB/전체96MiB, JSON개별2MiB/합16MiB 상한이다. 완결성·버전/증거 불변·모든 소유 정리가 확인되어야 성공 sidecar를 수용한다. 바이트 무결성과 선택 범위 기록이며 전체 dependency closure·과거 원본 권리·실행 파일 귀속/호스트 인증은 unknown이다. 외부 모델/공급자·실 OS clipboard 쓰기·공개 고정 이미지 덮어쓰기를 수행하지 않는다. 실제 실행 결과는 해당 source/run 수용 기록과 구분한다.
