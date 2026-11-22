@@ -347,3 +347,10 @@ PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점�
 선택 source30개(고유27개+package/lock/Vite 설정)와 명시 build roster만 최대64입력/파일16MiB/합64MiB로 읽고 아카이브한다. 읽기 전 개수/잔여 예산, 기록한 원래 size를 적용한 end 재읽기, 요청/보고/sidecar index·경로·category/logical/SHA 일대일 연결과 검증한 동일 JSON bytes를 사용한다. 성공6PNG와 부분 실패 PNG는 개별16MiB/전체96MiB, JSON개별2MiB/합16MiB 상한이다. 완결성·버전/증거 불변·모든 소유 정리가 확인되어야 성공 sidecar를 수용한다. 바이트 무결성과 선택 범위 기록이며 전체 dependency closure·과거 원본 권리·실행 파일 귀속/호스트 인증은 unknown이다. 외부 모델/공급자·실 OS clipboard 쓰기·공개 고정 이미지 덮어쓰기를 수행하지 않는다. 실제 실행 결과는 해당 source/run 수용 기록과 구분한다.
 
 #465 실제 source/run: `d34ba2c84f61bd917d2f17125d2b993586711cd1` / `0114d014-e5f9-45c9-ab53-d41bbd44940c`, record `dc0ad929-01bd-4a4d-a7a9-38894a5626bf`. 선택 입력은 실제60개이고 성공6PNG는 legacy PC109169B/portrait47001B/landscape32467B, versioned PC82119B/portrait39253B/landscape22450B다. 단계별 논리 조회8/handler수신8은 별도 계층으로 확인했고 앱 쓰기0·모델/공급자0·각DB 전후digest/version 불변·writer/CLI/각child·listener·server·Store 정리를 확인했다. 원 viewport·최종시점 그대로의 PNG는 보류/버전무효화 안내를 중심으로 보여 준다. 특히 versioned 메모는 프레임 밖이므로 메모 보존/History0행/선택0은 별도 DOM 수용으로 기록하며 PNG가 모든 상태를 동시에 보여 주었다고 하지 않는다. 단일 실행 뒤 재촬영하지 않았다. 후속 수용 문서만의 변경은 실제 실행 source와 구분한다.
+
+
+## 관계 작업대 staging (#475)
+
+명시 `run-relation-workbench-capture.mjs`는 기존 exported memory fixture/capture identity/workbench-seed와 격리 CLI/child environment를 재사용한다. source44개는 기존 source-role pack으로만 보관하며 index/build metadata·선택 JS/CSS/worker·프로젝트 설정과 함께 입력64/16MiB개별/64MiB합계 pre-read를 유지한다. 기록한 실제 size 상한의 end 재읽기와 정확한 reported/request/staged-index/original/SHA/capture 입력 연결을 요구한다.
+
+원래 두 화면의 관계65/작업대5영역/수동카드/Work/Claude/불변 단언과 마지막 fullPage PNG2를 보존한다. fullPage 전 실DOM치수와 기존 page bytes/pixel한도를 검사하고 같은Buffer 전체 decode/치수로 대조한다. snapshot 원문은 보관하지 않고 전후 세션68·event/seq·수동board 지문4개를 정제한다. setup reset/seed GET2와 UI nonGET0·브라우저 snapshot/SSE 발행진단을 혼합하지 않는다. output은 정제proof4/PNG2/identity/report/trace/status이며 모든 소유 종료를 확인해야 성공 sidecar를 수용한다. 실제 검증 source/run·후속 문서·통합 head는 구분하며 원본권리·실기기·전체 dependency 또는 U008 완료 인증이 아니다.
