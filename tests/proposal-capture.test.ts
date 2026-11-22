@@ -14,6 +14,7 @@ import {capturePreparedProposal,proposalBrowserReport,proposalVerifierSource,PRO
 import {proposalImageNames,decodeProposalPng} from '../scripts/proposal-capture-fixture.mjs';
 import {visualSourceFingerprint} from '../scripts/visual-build-source.mjs';
 import {validate} from '../scripts/artifact-provenance.mjs';
+import {createProposalCliIsolation,proposalLaunchConfiguration} from '../scripts/proposal-cli-isolation.mjs';
 const bytes=Buffer.from('synthetic bytes');
 const asset={key:'furniture/one',kind:'furniture',frame:[512,512],pivot:[256,448],bounds:{left:0,top:0,width:512,height:512},files:[{file:'public/office-assets/v1/one@2x.png',sha256:proposalHash(bytes)}]};
 test('proposal inventory selects current loose images, includes every study, and keeps metadata unknown',()=>{
@@ -62,9 +63,9 @@ async function fakeFixture(){
 test('fake complete producer produces valid new-run proof; source mutation/cleanup/missing outputs never succeed',async()=>{
  const pixels=new Map<string,Buffer>();for(const [key,w,h]of [['desktop',1920,100],['room',300,200],['export',2560,1800],['mobile',390,100]] as const)pixels.set(key,await sharp({create:{width:w,height:h,channels:4,background:'#fff'}}).png().toBuffer());
  const binding=async()=>({receipt:{node:{file:'synthetic-node',sha256:'a'.repeat(64),bytes:1}},execution:{binarySha256:null},synthetic:true});
- for(const failure of ['none','source','cleanup','missing']){
-  const prepared=await fakeFixture();let closes=0;
-  const result=await capturePreparedProposal(prepared,{cliFile:'unused-fake',testExecutor:true,tools:()=>[{name:'fake'}],toolchain:binding,buildArtifacts:async()=>({standalone:Buffer.from('<html>owned fake, not browser evidence</html>'),http:Buffer.from('<html>fake</html>'),assets:Buffer.from('{}'),plan:Buffer.from('{}')}),closeCli:async()=>{closes++;if(failure==='cleanup')throw Error('fake close');},invoke:async(_code:string,fixture:any)=>{
+ for(const failure of ['none','source','cleanup','missing','policy']){
+  const prepared=await fakeFixture();let closes=0,policyReads=0;
+  const result=await capturePreparedProposal(prepared,{cliFile:'unused-fake',testExecutor:true,...(failure==='policy'?{cliIsolation:{record:{testExecutor:true},inputs:[],verify:async()=>++policyReads===1}}:{}),tools:()=>[{name:'fake'}],toolchain:binding,buildArtifacts:async()=>({standalone:Buffer.from('<html>owned fake, not browser evidence</html>'),http:Buffer.from('<html>fake</html>'),assets:Buffer.from('{}'),plan:Buffer.from('{}')}),closeCli:async()=>{closes++;if(failure==='cleanup')throw Error('fake close');},invoke:async(_code:string,fixture:any)=>{
    const post=async(route:string,b:Buffer)=>{const response=await fetch(fixture.base+route,{method:'POST',headers:{Authorization:'Bearer '+fixture.token,'Content-Type':'application/octet-stream'},body:new Uint8Array(b)});assert.equal(response.status,200);};
    await post('/__proposal/binding',Buffer.from(JSON.stringify({status:'unavailable',browserVersion:'Fake 1'})));
    const names=proposalImageNames(prepared.plan);for(const name of failure==='missing'?names.slice(1):names){const key=name==='floor-overview.png'?'export':name.startsWith('mobile')?'mobile':name.startsWith('rooms/')?'room':'desktop';await post('/__proposal/output?name='+encodeURIComponent(name),pixels.get(key)!);}
@@ -73,3 +74,15 @@ test('fake complete producer produces valid new-run proof; source mutation/clean
   assert.equal(closes,1);if(failure==='none'){assert.equal(result.status,'recorded');assert.equal((validate(JSON.parse(await readFile(path.join(prepared.root,result.sidecarPath),'utf8')),prepared.root) as any).status,'valid');}else{assert.notEqual(result.status,'recorded');assert.equal(result.sidecarPath,undefined);}
  }
 });
+test('new runner child policy uses owned empty configs and registry on every command without inherited credentials or raw paths in its report',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'proposal-cli-policy-')),runId=randomUUID(),calls:any[]=[],parent={PATH:'synthetic-path',TEMP:root,NODE_OPTIONS:'PRIVATE_CANARY',HTTP_PROXY:'PRIVATE_CANARY',OPENAI_API_KEY:'PRIVATE_CANARY',HOME:'PRIVATE_CANARY',USERPROFILE:'PRIVATE_CANARY',PWTEST_CLI_GLOBAL_CONFIG:'foreign',PWTEST_DAEMON_SESSION_DIR:'foreign'},before={...parent};
+ const scope=await createProposalCliIsolation({root,cli:'not-executed',runId,environment:parent},{inspect:async()=>({cliVersion:'synthetic',driverVersion:'synthetic',selected:[{role:'fake-source',sha256:'a'.repeat(64)}]}),execute:async(file,args,options)=>{calls.push({file,args,options});return {stdout:'owned fake'};}});
+ const opts={env:parent,maxBuffer:1024*1024,timeout:5000,cwd:root};
+ for(const args of [['/fake/playwright-cli.js','-s=owned','open','about:blank'],['/fake/playwright-cli.js','-s=owned','run-code','FAKE_ONLY'],['/fake/playwright-cli.js','-s=owned','close'],['--input-type=module','-e','FAKE_CLEANUP']])await scope.execute('never-executed',args,opts);
+ assert.deepEqual(parent,before);assert.equal(calls.length,4);for(const c of calls){assert.equal(c.options.maxBuffer,512*1024);for(const key of ['NODE_OPTIONS','HTTP_PROXY','OPENAI_API_KEY','HOME','USERPROFILE'])assert(!Object.hasOwn(c.options.env,key));assert(c.options.env.PWTEST_CLI_GLOBAL_CONFIG.includes(runId));assert(c.options.env.PWTEST_DAEMON_SESSION_DIR.includes(runId));assert.equal(c.options.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD,'1');}
+ assert.equal(calls[0].args.at(-2),'--config');assert(!calls[1].args.includes('--config'));assert.equal(await scope.verify(),true);assert.equal(scope.record.browserBinding,'declared-channel-config-only');assert.equal(scope.record.testExecutor,true);assert(!JSON.stringify(scope.record).includes(root));assert(!JSON.stringify(scope.record).includes('PRIVATE_CANARY'));
+ const config=proposalLaunchConfiguration();assert.equal(config.browser.launchOptions.channel,'chrome');assert.equal(config.browser.launchOptions.headless,true);assert.equal(config.browser.isolated,true);assert(!Object.hasOwn(config.browser.launchOptions,'executablePath'));
+ const global=calls[0].options.env.PWTEST_CLI_GLOBAL_CONFIG;assert.equal(await readFile(path.join(global,'.playwright/cli.config.json'),'utf8'),'{}');
+ await writeFile(calls[0].args.at(-1),'{}');assert.equal(await scope.verify(),false);
+});
+test('changed selected CLI source cannot satisfy the new policy comparison',async()=>{const root=await mkdtemp(path.join(tmpdir(),'proposal-cli-change-'));let hash='a';const scope=await createProposalCliIsolation({root,cli:'never-executed',runId:randomUUID()},{inspect:async()=>({selected:[{role:'synthetic',sha256:hash.repeat(64)}]})});assert.equal(await scope.verify(),true);hash='b';assert.equal(await scope.verify(),false);});

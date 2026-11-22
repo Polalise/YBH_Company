@@ -12,6 +12,10 @@
 
 전용 runner는 소유 loopback fixture와 현재 선택된 CLI session만 사용하며 운영/API/SSE/SQLite/provider를 열지 않는다. 알려진 CDP 미가용 조건의 변화 근거가 없어 command-line 조회를 반복하지 않고 browser version/선택 tool 파일의 기록과 실제 binary 귀속 미확인을 분리한다. source/선택 파일의 사후 hash, 출력 전체, CLI/fixture/TCP 정리가 미확인이면 성공 sidecar를 만들지 않고 부분 파일을 보존한다. 실제 실행 수용 기록은 해당 PR/run의 source와 결과로 따로 남긴다.
 
+실제 1회 기록: source 9f8115a397c5bc407b491db69a30faf63e8b7444의 run 67bee9ec-ec4d-4dbd-8174-ab15ece9a6b7은 선택91파일(그중PNG47개와경계helper)의사후SHA일치, 현재12방/40작업점/47이미지/합성24명·12방좌표·키보드변위-40을 확인했다. 18PNG 총20,137,868B와3,400,923B standalone을 새 UUID에 보존했으며 PNG는 staged bytes에서 전부 완전 디코딩했다. API/오프라인HTTP/OS다운로드0, fixture55309 정상닫힘/TCP거절과 해당CLI이름종료·오류0, valid/file-integrity-only sidecar를 확인했다. CLI0.1.25/driver1.66.0-alpha-2026-11-18/browser-reported157.0.8103.80, Vite7.3.7/tsx4.23.15 및 각 owner의 esbuild0.28.2 메타데이터를 기록했다. 실제 browser image 귀속·전체 설치/원본/권리·전체 시각 QA는 미확인이다.
+
+위 9f 실행은 당시 common CLI의 전역 설정·환경 상속을 유지한 자기 이름 session 검증이다. 후속 runner는 414의 순수 child-env/config executor를 읽기 재사용해 새 UUID의 빈 global config/session registry와 명시 chrome channel·headless·isolated 설정을 전달한다. 선택된 CLI source contract와 config SHA를 전후 검사하고, provider/proxy/NODE_OPTIONS/HOME 등 parent 값을 자식에 전달하지 않는 가짜 회귀를 추가했다. 이 정책 보완은 별도 source/CI 검증이며 같은 UI18개를 다시 캡처하거나 9f의 실행을 새 정책 실행으로 재인용하지 않는다. pin/설치 탐색·CDP·OS 설정 변경을 추가하지 않는다.
+
 이하 생성·브라우저 결과와 명령은 당시 기록이다.
 
 2026-10-26 · #61 / PR #63. [방별 v2 에셋과 배치](../room-studies-v2/README.md)를 하나의 층으로 연결한 **실행 가능한 사무실 시안**이다. 관측 화면의 운영 데이터와는 별도이며, 직원은 방마다 두 명씩 배치한 명시적인 합성 예시다.
