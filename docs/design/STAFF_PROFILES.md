@@ -71,3 +71,9 @@ yarn test 272개, yarn test:remote 6개, yarn build 타입 검사·Vite 빌드�
 `node scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case employee-profile`는 기존 memory directory/editor·HTTP/SSE fixture를 그대로 쓴다. factory/제품 API·기존7profile 촬영규격은 바꾸지 않는다. PC1440×1000에서 사용자기록 profile v1을 저장한 이미지와 mobile390×844에서 같은 서버발급 ID의 가상 profile v2로 수정한 이미지를 서로 다른 단계로 기록한다. 두 장을 같은 시점의 v2 화면으로 설명하지 않는다.
 
 정상 employee.save POST2회와 인증된 source spoof의400거절1회를 구분하고 directory revision0→1→2 및 거절 후2, ID/세대 유지, 관측sessions/events·board/notes/links 불변을 검사한다. 원문 이름/역할/경험/출처·snapshot·token/PID는 정제 report로 복사하지 않는다. 선택소스·빌드·시작/종료 hash, 격리 CLI 및 소유 writer/fixture/listener 종료와 bounded verified-JSON/PNG reader를 새case에 연결한다. 이 fixture는 메모리 저장소이며 브라우저 간 ID유지가 디스크 재시작 지속성을 인증하지 않는다. DB재열기는 기존 employee-profile 단위검사 근거이고, 실기기/모델 실행/실제경력·권리·전체U008 인증은 아니다.
+
+## #442 수동 노트·세션 연결의 소유 캡처
+
+`node --import tsx scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case staff`는 기존 reset/directory-reset/staff-new-session fixture와 실제 directory HTTP/SSE를 재사용한다. 동명이인 구분·명시 연결/해제와 기기별 외형 복원·평문 노트/출처·편집 경합/명시 최신 열기·재배정/연관자료 삭제 거절·commit 후 응답 누락의 재저장/중복 방지를 보존한다. PNG2개는 삭제/응답 누락 전 directory revision10의 PC1360×950/mobile390×844 화면이며 마지막 목록 시점으로 소급하지 않는다.
+
+예상13commit은 정상 ack12와 서버에 저장했지만 응답만 abort한1을 나누고, 재배정409·연관노트 직원삭제400 및 directory revision을 실제 확인한다. fixture 신규 세션1개는 명시 주입이며 원 관측 세션/사건·순번 불변과 구분한다. 원시 snapshot·노트/이름/본문/토큰·PID는 report에 복사하지 않는다. mock HTTPS는 브라우저 route의 가상 origin이며 허용 GET/HEAD만 소유 loopback으로 보내고 실제 mock 외부 HTTP/POST forward는0으로 제한한다. APIRequestContext나 Node 요청으로 가짜 외부 origin을 접속하지 않으며 실제 gateway/TLS/ngrok/인증 시험이 아니다. 기존8profile/factory/API/core는 유지하고 새case만 격리 CLI·독립 정리·선택 source/end·bounded 동일 JSON/PNG 수용을 연결한다. 메모리 서버의 절차·파일 무결성 근거이며 디스크 지속성/실제 경험/권리·전체U008 인증은 아니다.
