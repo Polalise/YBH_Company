@@ -1293,3 +1293,14 @@ PR #453 고정 `7794dba`는 관련10개·타입/빌드34.20초·문서 검사와
 
 
 #440의 고정 clean 통합 source `bdabb963200d2419d0a7a9f1bc2af6728b21b44b`에서 타입/production build39.06초·원격18개·전체2066개(동시성4,550.04초,실패/취소/skip0)를 통과했다. 시작 전에 새 소유 F 임시 경로가 어느 Git 저장소에도 속하지 않음을 exit128로 확인하고 TEMP/TMP를 그 child process에만 지정했다. 검증 중 추적 파일을 수정하지 않았고 종료 후 Git 상태도 clean이었다. 문서898개/링크2366개·대장88항목/체크33개·diff 검사를 통과했다. 이후 이 집계의 추가는 문서뿐이며 검증한 src/shared/server/scripts/tests/package/lock/빌드설정을 바꾸지 않는다. 개별 source의 실제 캡처·현재 저장 자료의 reader 검증·통합 회귀·정상 PR 머지는 각각의 근거로 유지한다. hosted CI 성공, 실제 휴대폰/장시간 시험·원본 권리/실행파일 귀속 또는 원래 잔여4항목의 완료로 바꾸지 않는다. 다음 탐색/요약·이력 취소·toolchain 계획 경로는 별도 후속 batch이며 이2066개 tree에서 검증했다고 쓰지 않는다.
+
+
+### #458 후속 유지 경로의 개별 근거
+
+PR #457 고정 `a089c72`는 source `9e4b0ad`의 탐색 동작/도구 요청 구성 실제 각1회·독립 reader 검토 후 `fc40ec9`로 일반 머지했다. action-search run `681d4df6-5382-4f83-a2e5-85b4e82f83a8`과 tool-summary run `0f00ea14-74d9-4924-9f55-ef65083a8262`는 각각 입력62/유효72파일·성공PNG3개(1360×950/390×844/740×390)·화면별 명시 이력 조회1/앱 쓰기0·실제 project-find identity15프로젝트/31세션/80이벤트·proof/초안 불변·source/end/config/소유 종료를 확인했다. agent와 root가 같은 staged JSON/PNG를 strict reader로 수용했다. 탐색 PNG는 합성 IME guard 뒤이고, 도구 요약 PC/mobile PNG는 합성 disconnect 이전·landscape는 이후 시점으로 구분한다. 실제 IME/보조기술/휴대폰/망 장애 인증은 아니다.
+
+최초 fake pipeline은 추가한 고정 CLI assurance를 자체 reader가 다시 거절해 실패했고, 그 정확한 필드만 허용해 정제 결과 재수용을 교정했다. 뒤이은 source join은 category/logical·선택 source28/project4/build 경로·unique 집합·request original/보관 index/SHA·capture inputs/request 동일 bytes/해시를 대조한다. 해시까지 일관되게 바꾼8개 반례도 거절하고 원복 자료를 수용했다. e958의 fake pipeline2개/관련18개·원격18개·문서 검사와 ac127의 해당 pipeline1개·8반례, main c628 통합9e의 진입점/AST2개·타입/빌드58.57초를 각각의 범위로 보존한다. 실제 뒤 최종 a089의 변경은 계약 문서4줄뿐이며 추가 촬영하지 않았다. #440의2066개 통합 tree는 이 새 실행/코드를 포함하지 않는다.
+
+PR #459 고정 `935df32`는 source `581581e`의 작은2개 인자/Node bootstrap/IO·child 실행 canary와 음성 대조 검사·타입/빌드31.41초·문서 검사와 독립 읽기 검토 뒤 `3092f7f`로 일반 머지했다. design:check는 무인자/--plan에서 plan-only/not-run 안내만 내고, receipt 자동 탐색·도구/브라우저 자동 실행·latest.json 쓰기를 수행하지 않는다. Node loader가 entry/builtin을 읽는 동작과 application 요청 IO0을 구분한다. 원 checker는 c628의 Git blob `8550aadc546d400f7e7ddf4503ac95e21b5ffdfd`/7157바이트/SHA256 `ed7a8a2d79aa18faadfe4729361af8ac71dcec87fedb2a922dd96ee3d86af47b`와 같은 비실행 텍스트로 보존했고 root도 직접 bytes/해시를 대조했다. 해당 archive 한 파일에만 LF checkout을 지정했다. 과거11항목9/2 결과·pack/render source는 변경하거나 재실행하지 않았다. 현재 Sharp/Atlas 기능을 새 probe로 복제하지 않고 기존 명시 receipt·pin·recipe를 안내한다. native3종/PW3엔진 현재 가용성과 원본 권리·U047 전체 수용은 미확인이다. TOOLCHAIN 역할/관리 대장도 현재 계획과 검증 이력을 구분하도록 갱신했다.
+
+원본 출처의 추가 로컬 대조는 제공된 저장소의 .codex-attachments 9파일/386067바이트에만 한정했다. 참조와 같은 형식의9개를 개당16MiB/총64MiB 상한·alias 제외·descriptor/path 전후 metadata 일치 조건으로 해시 비교했으며, 미해결 참조의 선언 SHA와 일치하지 않았다. 파일 내용 표시·기존 파일 수정·user home/temp/cache 확장 탐색은 없었다. 이 범위 밖의 원본 부재나 권리 해소를 주장하지 않으며 기존 unknown/부분 판정은 유지한다.
