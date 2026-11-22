@@ -37,11 +37,18 @@
 원탁은 높은 받침의 v1 대신 **짧은 다리의 v3**를 내장 ImageGen으로 추가 제작했다. `assets/design-source/floor-v4/runtime/`의 PNG·정확한 프롬프트·참조 해시를 보관하며 이전 원본은 보존했다. 별도 가림/리그를 생성한 것은 아니다. 배포 PNG 26개에는 원래 생성 프롬프트를 `impeccable:prompt` 텍스트 청크로 보존하며, 픽셀이나 네이티브 원본 바이트를 바꾸지 않는다.
 
 ```powershell
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe floor-runtime-register-v4
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe verify-full-v3
-node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-working-set
+$stageRoot = (Get-Location).Path
+if (-not (Test-Path -LiteralPath (Join-Path $stageRoot '.git') -PathType Leaf)) { throw '등록된 linked worktree에서 실행하세요.' }
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe floor-runtime-register-v4
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe verify-full-v3
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe full-working-set
 yarn test
 yarn build
+```
+
+아래 서버/브라우저 명령과 경로는 당시 검증 이력이며 현재 실행 절차가 아니다. 새 변환을 운영 화면에 반영하거나 재검증했다는 근거로 사용하지 않는다.
+
+```powershell
 # 별도 셸: 운영 수집기를 시작하거나 SQLite를 여는 서버가 아니다.
 $env:OFFICE_PORT='4398'
 $env:OFFICE_STATE_FILE='F:/DevSpace/YBH_Company-floor-assets/output/connected-floor/fixture.sqlite'
