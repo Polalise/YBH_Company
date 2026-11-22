@@ -100,3 +100,26 @@ Tab/Shift+Tab과 결과 버튼 Enter/Space 또는 터치로 명시 선택한다.
 실행은 dialog를 닫고 활성 표면의 지속되는 실행 버튼에 초점을 둔 다음 기존 프로젝트/세션/화면 이동 가드를 사용한다. 성공한 이동 뒤 dialog 닫기 콜백이 목적지 초점을 되가져오지 않는다. 변경된 자료·범위 등으로 거절하면 이동하지 않았다는 안내를 표시한다. 프로젝트 선택의 기존 검색어/선택 초기화는 유지하며 세션 선택은 현재 조건을 넓히지 않는다. 보드·인계 초안을 제출하거나 새 조회를 실행하지 않는다.
 
 구현: src/CommandPalette.tsx·command-palette.ts. 회귀: tests/command-palette.test.ts 및 기존 project/session-quick-find 테스트. 실제 브라우저 검사는 합성 자료의 desktop/mobile emulation이며 실제 IME·보조공학·물리 휴대폰·전체 U017 수용을 뜻하지 않는다.
+## #417 프로젝트 빠른 찾기 캡처 staging
+
+`node scripts/run-project-quick-find-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`는 현재 프로젝트 빠른 찾기 검사를 전용 합성 fixture·고유 CLI 세션으로 실행하고 새 UUID staging에만 기록한다. 이전 `verify-project-quick-find.js` 직접 run-code는 명시 adapter 없이 브라우저/파일을 건드리기 전에 이 대체 명령을 안내하고 거절한다. 제품 탐색 기능·TSX·기존 UI assertion을 바꾸는 작업이 아니다. 기존 PNG/과거 run/docs/public은 덮어쓰지 않는다.
+
+기존 probe의15프로젝트·31세션·80사건과 실제 임시 SQLite/HTTP/History, 동일 이름/명시 ID·표시10개/생략5개·초안/History 유지·Enter/포커스/합성IME/연결 보류 검사를 재사용한다. `createProjectQuickFindFixture` import는 DB/listen/write/환경 변경을 하지 않고 호출마다 새 state/DB/port0/token을 소유한다. identity/proof는 소유 token을 요구하며4310/4311·외부 주소·실제 snapshot을 받지 않는다. 기존 fixture CLI의 명시 output/build 진입은 유지하되 이 수동 fixture만으로 staging 수용을 뜻하지 않는다. ready 파일의 wx 충돌도 이미 연 서버/Store를 닫고 원 ready/부분 state를 보존하며 cleanup 결과를 남긴다.
+
+성공 이미지3개는 `images/project-find-desktop.png`1360×950, `project-find-mobile.png`390×844, `project-find-mobile-landscape.png`740×390이다. 실패 진단2개는 desktop-failure/mobile-failure의 별도 이름이며 성공 필수3개와 합산하지 않는다. 모바일 실패는 당시390×844 또는740×390만 허용한다. 각 PNG는8MiB·총40MiB 상한, 이름/폭/높이·전체 decode·중복/경로·token을 확인한다. 성공은 기존 PC/모바일 결과 전체와 필수3PNG·오류 없음·선택 입력 전후 SHA·fixture/writer listener 및 고유 CLI 종료가 모두 확인돼야 sidecar를 쓴다. 실패 시 부분 이미지·정제 보고서를 남기고 원문 예외/HTML/token/실제 경로를 보고서에 복사하지 않는다.
+
+code/build 선택은 커밋한 현재 clean source와 `visual-build.json`의 source/inputDigest·배포 JS/CSS SHA를 대조하며64개/합계64MiB·개당16MiB 안에서 원본을 복사한다. 선택 source·JS/CSS 범위의 추적이며 전체 의존성·원본 에셋 보관을 뜻하지 않는다. 각 run의 요청에는 명령·Node/platform/arch·선택 입력 SHA가 있고 source/config trace는 CLI0.1.25 및 driver1.66.0-alpha-2026-11-18의 지원 metadata/source SHA와 명시 설정을 연결한다. 다른 버전/driver shadow는 추정 지원하지 않고 거절한다.
+
+공통 CLI와 #414의 환경/명시 config pure wrapper만 읽기 재사용한다. 전용 빈 global config·session registry와 child allowlist를 open/close/소유 cleanup probe 모두에 적용하고 부모/사용자 설정은 바꾸지 않는다. 명시 browserName chromium/channel chrome/headless/isolated·serviceWorkers block과 자기 loopback만 허용하는 새 context를 사용한다. 실행 파일은 선택하지 않았으므로 processImage/binaryBinding unknown, declared-channel-only이며 CDP/설치/다운로드/모델 호출을 하지 않는다. 과거5개 고정 PNG가 이WT에 없다는 관찰을 과거 수용 부재나 부모 SHA 인증으로 해석하지 않고 parent unknown을 유지한다.
+
+fixture의 정상 IPC 종료도 기존 token stop처럼 before/after proof와 cleanup 파일을 보존한다. 공개 staging에는 원 proof 본문 대신 전후 digest·동일 여부만 기록하고 nonce 소유 채널의 종료 응답 및 listener 종료와 연결한다. 회귀의 명시 synthetic unit build/fake browser는 이 host 경로·유효 sidecar·부분 실패 보존만 검증하며 실제 빌드 UI/브라우저 수용으로 세지 않는다. 실제 runner는 외부 build 옵션 없이 현재 clean source의 프로젝트 dist를 사용한다.
+
+clean source `d42109983670e1f8efeb5b6fcbec0ebb5e9ada52`와 같은 sourceCommit/inputDigest의 실제 dist에서 캡처1회를 실행했다. run `215f037a-6479-4204-b6f0-b6860d034763`, 실제 시각 `2026-11-22T02:26:23.386Z`~`2026-11-22T02:26:38.379Z`, 보고 browser version `157.0.8103.80`이다. 기존34개 UI assertion의 AST가 원 main098e254와 같고 실제 PC·touch 모바일 결과가 전부 통과했다. 성공 PNG3개(1360×950/390×844/740×390)의 전체 decode/원 SHA와 sidecar70개 file integrity가 유효했으며 실패 PNG는0개였다. 실패2개는 별도의 허용 진단 이름/단위회귀 범위이고 실제 성공3개에 합산하지 않는다.
+
+선택 입력60개는 원본 SHA와 다시 일치했고 fixture 전후 proof digest·code/config support 전후 대조·고유 CLI(named registry/socket)/writer TCP/fixture TCP/Store 종료가 모두 확인됐다. 정제 JSON에 원문 예외/실제 경로/token이 없음을 대조했고 실제 이미지3개도 직접 확인했다. 로컬 근거는 `output/capture-staging/run-215f037a-6479-4204-b6f0-b6860d034763` 및 `output/mobile-runtime-capture/project-find-{actual-result,actual-audit,assertions-audit}.json`이다. 선언 channel만 선택했으므로 binaryBinding/processImage/과거 parent·권리는 unknown이며 실제IME/기기/네트워크 장애/보조기술 수용으로 확대하지 않는다. 추가 browser 실행은 하지 않았다.
+
+이후 코드 불변의 회귀·문서 갱신 head와 위 d421 실제 source를 구분한다. GitHub CI는 별도 계정 결제/지출 한도 annotation으로 시작 불가가 관측돼 새 PR/CI 시도와 merge를 보류한다. 로컬 검사와 검토용 branch/본문·compare URL은 준비하되 CI 성공이나 전체 U008 완료로 표현하지 않는다. 재개 조건은 계정의 CI 시작 가용 상태 변화이며 결제·증액·계정 전환·[skip ci]·workflow/base 우회는 하지 않는다.
+
+후속 독립 검토 보완은 PNG/UI 재실행과 구분한다. 명시 launch config는 open 전·실제 open 명령 직전·삭제 전에 bounded/noalias로 재읽고 선언 SHA와 비교하며, 전용 global config의 빈 값과 UUID 디렉터리 정체성도 확인한다. 변경/별칭이면 실행·matched 판정을 거절하고 다른 target을 unlink하지 않는다. trace의 선언 SHA·open 전 실파일 SHA·삭제 전 SHA와 configFileComparison을 분리하며, 이 대조는 각 검사 시점의 무결성이지 원자적 실행 인증이 아니다.
+
+또한 factory await 전에 sticky stop/disconnect를 등록하고 생성 후 소유 연결을 다시 검사한다. startup 중 소유권 상실 또는 ready 전송 callback 오류는 생성된 listener/Store를 닫으며 ready 성공으로 노출하지 않는다. 회귀는 소유 child의 실제 listen callback에서 stop/IPC 손실과 ready callback 오류를 재현해 cleanup/Store 해제/TCP 종료를 확인한다. 확인되지 않은 startup 정리는 true로 대체하지 않는다. 수정 전 동결9a의 local 전체1899/remote18 통과는 그 이전 source 범위로만 보존하고, 수정 뒤 별도 foreground 전체 검사는 반복하지 않는다. 최종 통합 local 전체 수용과 필수 GitHub CI도 서로 다른 근거다.
