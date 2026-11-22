@@ -34,6 +34,12 @@ test('owned writer rejects out-of-order/duplicate clips and unauthorized assets;
 test('raw callback has explicit full mobile scope, 10.5s recording, no OS download or automatic decoder chain',async()=>{
  const source=await readFile('scripts/verify-mobile-cycle.js','utf8');new Function('return ('+source+')');assert.match(source,/selectOption\('full'\)/);assert.match(source,/10500/);assert.match(source,/acceptDownloads:false/);assert.match(source,/getTracks\(\)\.forEach/);assert.match(source,/cancelAnimationFrame/);assert(!source.includes('saveAs')&&!source.includes('createObjectURL')&&!source.includes('FFmpeg'));
 });
+test('actual browser response callback stops allocating pending promises at 1000',async()=>{
+ const source=await readFile('scripts/verify-mobile-cycle.js','utf8'),start=source.indexOf('onResponse=response=>'),end=source.indexOf(';page.on(\'response\',onResponse)',start);assert(start>0&&end>start);
+ const create=new Function('options',`const errors=[],assets=new Set(),pending=[];let assetBytes=0;const check=v=>{if(!v)throw Error('Rejected');};const ${source.slice(start,end)};return {onResponse,pending,errors,assets};`);let reads=0;
+ const state=create({writeAsset:async()=>({bytes:5})}),response={url:()=> 'http://127.0.0.1:12345/office-assets/full-v3/test.png',ok:()=>true,headers:()=>({'content-length':'5'}),body:async()=>{reads++;return Buffer.alloc(5);}};
+ for(let i=0;i<2500;i++)state.onResponse(response);assert.equal(state.pending.length,1000);assert.equal(state.errors.length,16);assert(state.errors.every((e:string)=>e==='asset-response-budget'));await Promise.all(state.pending);assert.equal(state.pending.length,1000);assert.equal(state.assets.size,1);assert.equal(reads,1);
+});
 test('real owned fixture/staging with fake browser records exact13, dynamic asset pack, partial AC failure and close failure',async()=>{
  const root=process.cwd(),asset='office-assets/full-v3/catalog.runtime.json',body=await readFile(path.join(root,'dist',asset));let closes=0;
  for(const mode of ['pass','ac','cleanup']){let calls=0;const id=randomUUID(),result=await captureMobileCycles({root,runId:id,ownedSession:'mobile-capture-'+randomUUID(),closeCli:async()=>{closes++;if(mode==='cleanup')throw Error('PRIVATE_CANARY');},invoke:async code=>{
