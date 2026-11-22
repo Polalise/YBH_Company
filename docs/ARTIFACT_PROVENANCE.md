@@ -189,3 +189,9 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 #393 수용 기록: committed source `93fc23a91d9db0ebc70e35baea22c3338d6a906f`와 일치하는 빌드에서 Playwright CLI0.1.25/Chromium157.0.8103.80으로 네 조건을 확인했다. run607965ef-e479-4ec5-b9c8-7ad9af1cb4e6의 PNG1688×13848(1,183,885bytes)와 허용 JSON, valid/file-integrity-only sidecar64개 파일은 해당 worktree의 `output/capture-staging`에 보존한다. CLI 환경은 builder metadata 및 선택 CLI entry/package SHA로 구분하며 전체 설치 인증을 주장하지 않는다. 기존 문서 PNG/public과 실패 run을 보존했다. 원문 예외 대신 고정 step/failureKind와 소유 합성 화면의 허용 숫자/enum만 남긴다.
 
 낡은 canvas ready/animated/draw-count 및 옛 DOM label selector는 현재 공통 Office에 없다. 실제 캔버스를 화면에 넣고 현재 layout/actors를 확인한 뒤 실제 clearRect의 양성 증가→화면 밖0을 비교한다. 현재 이름·장소 DOM label의 비어 있지 않은 개수와 scene bounds, 실제 그린 overlay의 canvas bounds 및 camera/label 충돌을300%에서 확인한다. 소유 context의 계측은 복구 후 종료한다. 빌드와 source fingerprint가 모두 clean이어야 하며 테스트용 synthetic buildRoot도 이를 우회하지 못한다. 실제 CLI는 현재 checkout의 dist만 사용한다. 정리는 exit0에 더해 fixture TCP listener 거절과 생성한 이름 하나의 CLI registry/socket 비연결을 확인한다. 전역 list/다른 session 열거·시작·종료는 하지 않는다. 설치 CLI 내부 metadata helper가 바뀌거나 정리가 미확인이면 성공을 거절한다.
+
+## #401 현재 모바일 App 5개 profile의 capture staging
+
+기존 rotation wrapper/export와 CLI 세션 소유권 계약을 유지하고 run-mobile-runtime-capture의 명시 case allowlist에 runtime/runtime-errors/waiting/waiting-errors/layout을 추가한다. 각 profile은 정해진 source·checklist·PNG 이름/폭·초기 viewport/DPR만 사용한다. 외부 base/token/script/build override는 CLI에서 거절한다. source-clean/build digest·고유 owned fixture/CLI·원문 오류 배제·종료/끝 입력 대조와 실패 보존은 기존 capture 계약을 따른다. 고정 docs PNG를 교체하지 않는다.
+
+runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
