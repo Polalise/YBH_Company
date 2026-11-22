@@ -99,3 +99,22 @@ N/P는 명시적인 navigation 초점 정책으로 기존 onOpen을 호출하며
 중복 ID는 어느 사본도 선택하지 않고 모두 제외한다. 손상된 필수 필드와 함께 제외 건수를 표시하며 같은 ID의 확인/미확인 충돌도 추정해 합치지 않는다. 확인된 유효 항목은 집계하지 않는다. 원장 미연결은 0건으로 단정하지 않는다. 기존 원장 최대200건·퇴거·재생 억제 정책을 유지한다.
 
 요약은 고정 문구와 숫자만 반환/표시하며 이름·원문·파일 경로·인자를 추가 노출하지 않는다. 순수 계산과 일반 section/list로 구현하며 자동 선택·초점·확인·알림·실행·aria-live 갱신을 추가하지 않는다. 실제 IME·NVDA·실기기·장시간 및 U016 전체 수용은 별도 미완료다.
+
+
+## #483 소유 격리 캡처 진입점
+
+현재 재현은 `node scripts/run-attention-meetings-capture.mjs --case attention --root <현재 linked worktree> --cli <명시한 기존 playwright-cli.js>`를 사용한다. 위 과거 직접 verifier 명령은 고정 출력 경로를 쓰기 전에 거절하며 이 명령으로 대체한다. case마다 새 UUID·메모리 fixture·출력 staging과 별도 실행을 사용하고, 기존 120초 CLI 한도·원 단언·촬영 시점을 보존한다.
+
+선택 입력은 source28/project4 및 명시 빌드 metadata/index/files다. 읽기 전 64개·파일16MiB·합계64MiB를 적용하며, 실제 바이트 상한으로 종료 시 재확인한다. reader는 metadata의 전체 build roster와 request/original/archive index/SHA/bytes/capture/sidecar 대응 및 전후 clean source/commit/digest·실 launch config SHA·PNG 전체 decode를 검증한다. 이는 선택 코드·빌드 출처이며 전체 의존성·원본 자산·권리 승인이나 실행 바이너리 귀속의 인증은 아니다.
+
+attention은 원3프로젝트·8세션·7이벤트 및6모드의 사건·확인·reload 보존을 검사하고 reload 뒤 desktop1360×950/mobile390×844/landscape740×390 PNG3장을 기록한다. Notification/Audio/visibility/storage는 제어 대역이므로 OS 알림·소리·실기기 생존 수용은 아니다.
+
+소유 child의 HTTP finish channel은 자기 fixture port의 고정 endpoint 분류·상태·개수만 관측한다. 논리 동작/역할 수와 HTTP handler 관측 수는 다르며 SSE의 진행 중 응답은 finish 집계에 포함되지 않을 수 있다. 본문·헤더 값·원 URL·원문 오류는 보고하지 않는다. fixture의 기존 close가 Store/SSE/합성 실행을 캡슐화하므로 개별 Store 내부 검증으로 확대하지 않고, close 반환·직접 소유 child 정상 종료·TCP 종료와 writer/CLI의 독립 정리를 확인한다. 실패 staging과 당시 viewport/단계의 PNG는 보존하며 자동 재시도하지 않는다. 실제 브라우저 수용은 아래 고정 source/run 기록으로 구분한다.
+
+첫 실제 실행은 source `e58383f6f5ec1631e88889ecba75bcd714887ea6` / run `22ee99c3-a989-4511-bd4d-b60e26281a40`에서 실패했다. 성공 PNG0·desktop 실패 PNG1(1360×950, 109,076바이트)을 원 staging에 보존하고 전체 decode·source/config 전후 일치·소유 fixture/writer/CLI 종료를 확인했다. 완료응답 관측은91개이며 scenario8번째 disconnect 뒤 restore 전 중단됐다. 이미지에는 현재/과거 단절 행이 함께 있지만 원 예외를 기록하지 않아 strict 오류였다는 것은 추정으로 유지한다. 원 run/manifest를 변경하지 않는다.
+
+연결 단절/복구 wait locator는 실제 과거 표식 `과거 기록 · 알림 제외`가 없는 현재 행만 지정한다. 선택 의미인 aria-current나 임의 first는 사용하지 않는다. 현재+과거 행의 실제 컴포넌트 렌더링을 대조한 회귀와 고정 phase/mode/failureKind 진단만 추가하며 원16 assert·timeout·촬영 시점은 유지한다. 진단은 허용 enum만 반환하고 예외 원문/UI 본문을 보관하지 않는다. 이 교정의 실제 재실행은 별도 source 승인을 따른다.
+
+실제 수용 source는 `ac86270aa3bc562112726c515fd052675b65cc39`, 독립 attention run은 `3c7c645b-bc9c-49ab-aced-0442ec4ca933`이다. 같은 strict reader가 입력62개(1,590,630바이트), sidecar72파일, PNG 3장 총156,983바이트(desktop94,745/mobile37,719/landscape24,519)의 전체 decode·원본/빌드 roster·request/archive/capture 대응을 수용했다. 완료응답765개: snapshot25/events6/scenario44/other690, 상태200×510/304×255이며 이는 finish 관측량으로 논리 동작이나 SSE 처리 전체 수가 아니다. start/end clean·동일 commit/digest와 config 실파일 전후 SHA가 맞고 fixture/factory/child/TCP/writer/CLI 정리를 확인했다. 보고된 browser.version은157.0.8103.80이며 실행 image·binary binding·권리 승인·실기기 수용은 미확인이다. 모델/제공자 호출0. 원 자료는 `output/capture-staging/run-3c7c645b-bc9c-49ab-aced-0442ec4ca933`에 보존한다.
+원6모드·16 assert·reload 뒤3PNG를 완료했다. 현재/과거 사건 선택 교정 뒤의 성공이며 첫 e583/run22ee 실패를 성공으로 바꾸지 않는다. 교정 전 작은6검사의2실패는 LF/CRLF 비교와 새 HTTP 사전검사의 너무 짧은 polling 전제였고 해당2검사만 교정 후 통과했다. 605 fake는 attention 통과/meetings 자기 reader의 unique-output 상수 불일치 실패였으며 동적 출력 수 교정 후 meetings만 재검증해 통과했다. 각 로그는 별도 보존하고 합산된 전체 회귀 결과로 표현하지 않는다.
+실제 source의 타입/freshbuild32.61초 및 관련5검사가 통과했다. 원 관련37/remote18과 fake·bootstrap·API 검사는 앞서 기록한 각 source 범위의 근거다. 최신 main e096 통합은 ac862의 별도 union이며 실제 두 run은 그 clean source에서 수행했다. 이후 이 결과를 적는 최종 커밋은 문서만 변경하며 추가 촬영·중복 빌드·개별 전체 회귀를 수행하지 않는다. U008 전체 완료를 뜻하지 않는다.
