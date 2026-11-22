@@ -12,8 +12,10 @@ import {createRequestHandler,createBroadcast} from '../server/http.ts';
 import {speciesForSession,runtimeSpecies} from '../src/office/runtime.ts';
 import {nativeLocalDirectory,readNativeLocalFile} from '../server/native-local-file.ts';
 export const contactFixtureRoomIds=roomDefinitions.map(room=>room.id);
-export async function createLibraryRuntimeFixture(options:{port?:number;distRoot?:string;fixtureId?:string;capture?:boolean}={}){
+export async function createLibraryRuntimeFixture(options:{port?:number;distRoot?:string;fixtureId?:string;capture?:boolean;captureProfile?:'mobile-cycles'}={}){
 if(options.capture!==undefined&&typeof options.capture!=='boolean')throw Error('Explicit capture mode required');
+if(options.captureProfile!==undefined&&(options.capture!==true||options.captureProfile!=='mobile-cycles'))throw Error('Explicit capture profile refused');
+const mobileCycles=options.captureProfile==='mobile-cycles';
 let port=options.port??0;
 if(!Number.isInteger(port)||port<0||port>65535||[4310,4311].includes(port)||port>0&&port<1024)throw Error('Use an isolated verification port');
 const fixtureId=options.fixtureId??'office-'+randomUUID();if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(fixtureId))throw Error('Invalid fixture identity');
@@ -33,13 +35,13 @@ const server=http.createServer(async(req,res)=>{
   if(capture&&(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.headers.origin&&req.headers.origin!==local||req.headers.authorization!=='Bearer '+capture.token)){res.writeHead(403).end();return;}
   const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
   if(url.pathname.startsWith('/__probe/')){const origin='http://127.0.0.1:'+port;if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.method!=='GET'||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403).end();return;}}
-  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id:fixtureId,surface:'office-built-ui',scenarioProtocol:'contact-room/v1',rooms:contactFixtureRoomIds,...(capture?{captureMode:'office-camera/v1',state:'memory',database:false,modelCalls:0,cameraScenarios}:{} )}));return;}
+  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id:fixtureId,surface:'office-built-ui',scenarioProtocol:'contact-room/v1',rooms:contactFixtureRoomIds,...(capture?{captureMode:mobileCycles?'mobile-cycles/v1':'office-camera/v1',state:'memory',database:false,modelCalls:0,...(mobileCycles?{cycleRooms:['reading','executing','searching','testing','lounge','editing','production','meeting','quota']}:{cameraScenarios})}:{} )}));return;}
   if(url.pathname==='/__probe/scenario'){
     const action=url.searchParams.get('name');
-    if(capture&&(!action||!cameraScenarios.includes(action))){res.writeHead(400).end('{"error":"Unknown camera scenario"}');return;}
+    if(capture&&(!action||(mobileCycles?action!=='contact-room':!cameraScenarios.includes(action)))){res.writeHead(400).end('{"error":"Unknown camera scenario"}');return;}
     if(action==='reset')state=initial();
     else if(action==='contact-room'){
-      const room=url.searchParams.get('room');if(!room||!contactFixtureRoomIds.includes(room)){res.writeHead(400,{'Content-Type':'application/json'}).end('{"error":"Unknown synthetic contact room"}');return;}
+      const room=url.searchParams.get('room');if(!room||!contactFixtureRoomIds.includes(room)||mobileCycles&&!['reading','executing','searching','testing','lounge','editing','production','meeting','quota'].includes(room)){res.writeHead(400,{'Content-Type':'application/json'}).end('{"error":"Unknown synthetic contact room"}');return;}
       state.observer.status='watching';delete state.observer.error;
       const activity=(['reading','editing','input','planning','searching','executing'].includes(room)?room:'executing') as Session['activity'];
       state.sessions=Array.from({length:room==='executing'?6:4},(_,i)=>({...make('contact-'+i,activity),...(['testing','review','production'].includes(room)?{stage:{stage:room as 'testing'|'review'|'production',source:'command' as const,occurredAt:now()}}:{})}));
