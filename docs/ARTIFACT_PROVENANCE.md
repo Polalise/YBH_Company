@@ -365,4 +365,13 @@ PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점�
 
 #474 실제 source/run/record는 `ae0cd911ffbc1129884fa1e9bb31d1ef0e772550` / `b80d998e-ec88-4622-8f18-e3bee29c4a88` / `a2f09eaa-6eb3-400e-8115-7cb9a04bba2c`다. 실제 입력64/1,604,213B·출력9(성공4PNG+5JSON)·sidecar75파일과 source/end, 안정된 실제 Store 버전/전후 proof·소유 종료를 같은 reader로 재수용했다. PNG4는 1360×950/95378B,1360×950/44638B,390×844/28399B,740×390/20749B다. mobile target은 원 회전 후 촬영 순서의 결과로10번 카드가 프레임 밖이고 foreign-card가 보인다. 이는 회전 전 정확 focus/회전 후 초안·overflow DOM 수용과 구분하며 전역 private DOM 제거·모든 타깃의 동시 시각 수용이 아니다. 한 번의 실제 실행 뒤 retake0, 앱 POST/모델/공급자0이며 후속 문서/중앙 진입점 통합을 실제 재실행으로 세지 않는다.
 
+
+## board-maintenance editing staging (#481)
+
+명시 `run-board-maintenance-capture.mjs --case editing`은 기존receipt factory/newcase와격리CLI를재사용하며 기존18cases/제품/API는유지한다. 원두탭 manual변경/409·초안/최종tasks0와reload전fullPagePNG1을수용한다. 현재선택1440×1000/DPR1과실DOM치수·기존16MiB/16Mp/height16000 상한을기록하고역사적viewport규격으로주장하지않는다.
+
+source28개는기존source-role pack,build28/index/metadata/project는직접입력으로64/16MiB/64MiB pre-read·기록actualsizeend·전체reported/request/staged-index/original/SHA/capturejoin을사용한다. 원fixture의최종빈board·빈directory/numerictrace만허용한caseJSON과정제projection·cleanup을런타임output으로보관하며초기input으로소급하지않는다. 원소스의예상9성공+4091과실handler/primary-peer발행은구분하며새countgate·전체board불변/nonGET0을만들지않는다. 성공reader는같은Buffer재투영/PNG전체decode·writer/CLI/fixture/peer/context종료를요구한다. 실제source/run·후속문서/통합head는별도이며rights/실기기/장시간·전체U008인증은아니다. evidence case는이번지원에서제외한다.
+
+
+#481 실제source/run/record는 `2112fd3f06bb2fc2599e60d5ce54f5dd18c70bed` / `c7536e84-dc8a-4b45-bb10-94fe55761075` / `b3d3e22a-b1fc-483e-926b-c9ccb664543f`다. supported entry6args와실tryblock파싱을교차확인한뒤28.536초 실제1회로입력36/1,394,981B·출력10/sidecar48·source28·원시점fullPagePNG1(1440×6675/355812B)을수용했다. rawcase1375B의해시/정제handler10tuple/cleanup과원7checkpoint·모든소유종료·source/end를확인했다. browser primary3/peer7·responses9성공/4091과handler10·notifications9는분리된실측이며새countgate가아니다. setupnewcase POST1은별도이고boardr0→9/최종tasks0은원manual변경시나리오다. 옛f477에서actual0을유지했고교정된2112에서만촬영했다. 후속read receipt는현재읽기파생으로소급불변인증이아니며원PNG/자료/실행source는보존했다. 현재선택viewport·실제원DOM치수와전체PNGdecode를과거규격/전체UI·기기·권리·장시간/전체U008 인증으로확대하지않는다.
 #477 task-draft의 보고 명령 정정은 NAVIGATION_HELP #472의 후속 절을 따른다. 새 기록은 entry가 받는 root/CLI 옵션만 사용하고 경로를 가린다. 기존 fe566/run762aa의 논리 `--case` 표기는 실제 entry argv와 동일한 기록으로 세지 않으며 원 자료는 보존한다. 명령 필드·시각·성공값은 실행자가 보고한 자료이고 실제 OS argv/실행 image의 독립 인증과 구분한다.
