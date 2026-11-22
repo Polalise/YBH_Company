@@ -9,3 +9,16 @@ Work 목록·공급자/상태 미확인·복구 표식·손상 목록/활동/부
 최소 읽기: src/tool-request-summary.ts → src/ToolRequestSummary.tsx → tests/tool-request-summary.test.ts·tool-request-summary-integration.test.ts. 합성 Collector→실제 JSON→공통 SSR에서 요청3→결과 후2→반환 후0의 수신 표식과 원본 불변·비공개 키/인자 미출력을 확인한다. 실제 실행/공급자 호출이 아니다.
 
 재현용 scripts/tool-request-summary-probe.ts는 새 증거 폴더와 격리 빌드 폴더 인자로 시작하며, scripts/verify-tool-request-summary.js를 전용 Playwright CLI 세션에서 실행한다. TEMP/TMP·프로필은 전용 경로, 서버는 임의 loopback 포트만 사용한다. browser-ready.json의 소유 토큰으로 POST /__stop을 호출해 정상 종료하고 합성 DB·증거를 보존한다. 연결 오류 표본은 합성 EventSource 오류이며 실제 통신망 장애 수용과 구분한다.
+
+
+## #452 명시 실행별 캡처 경계
+
+현재 받은 도구 요청 구성 검증은 `node scripts/run-nav-summary-capture.mjs --case tool-summary --root <현재 linked worktree> --cli <명시 기존 playwright-cli.js>`를 사용한다. runner는 먼저 tsx loader를 등록하므로 bare Node와 `node --import tsx` 진입을 지원한다. 인자 없는 legacy run-code는 브라우저·네트워크·고정 PNG 쓰기 전에 거절한다. 제품 동작과 원 assertions는 유지하며 이 절은 새로운 UI 기능이나 실제 IME·보조기술·기기 수용을 추가하지 않는다.
+
+두 case는 기존 `project-quick-find-probe.ts --capture-owned`를 수정 없이 재사용한다. 실제 식별은 `ybh-project-find-fixture/v1`/SQLite 합성/15프로젝트·31세션·80이벤트이며 새 캡처 family(`action-search`/`tool-summary`)와 구분한다. 이전 tool-request-summary-probe의 top-level 서버를 import하거나 운영4310/4311·DB·provider·모델에 접속하지 않는다. 격리 child는 token/nonce·ready IPC·소유 stop·proof 전후 digest·listener 종료를 확인한다. CLI는 기존 projectFindCliSession의 child allowlist·빈 global·고유 session·명시 headless/isolated Chrome channel·SW block 및 실제 config 파일 전후 SHA 검사를 그대로 사용한다. 이 설정은 실행 binary 귀속 인증이 아니며 processImage/binaryBinding·권리는 unknown이다.
+
+각 실행은 고유 UUID의 inputs/staging에 선택28 source와 project4파일, build metadata/index 및 최대30 JS/CSS/worker를 보존한다(전체64파일, 파일16MiB·총64MiB 읽기 전 예산). source clean/commit/digest와 선택 파일 SHA를 종료 시 다시 대조한다. 전체 의존성·원본 자산 archive라고 주장하지 않는다. typed report·fixture identity/proof·source/config trace·실제 소유 close flags와 PNG 전체 decode를 같은 sidecar로 확인하며 실패 실행은 성공 sidecar 없이 보존한다. 기존 문서 이미지와 이전 run은 덮어쓰지 않는다. strict reader는 `readNavSummaryResult`다.
+
+원 PC→mobile 순서와 성공3 PNG(desktop1360×950, mobile390×844, landscape740×390)를 유지한다. 실패 이름은 desktop/mobile 두 종류이며 실패한 실제 viewport로 PNG를 검증한다. 실패 PNG2장을 강제로 만들지 않는다. viewport마다 명시 history 조회1회·application write0·source/manual proof 동일 및 작업/인계 초안·선택 근거 보존을 원 assertions로 확인한다. desktop/mobile 촬영은 합성 SSE error 전, mobile landscape는 마지막 받은 구성 유지 확인 뒤다. 합성 error는 실제 네트워크 단절 수용이 아니다.
+
+이 절 작성 시 실제 capture는 아직 실행하지 않았다. 실제 source/run 수용은 추후 고정 source별로 별도 기록한다.

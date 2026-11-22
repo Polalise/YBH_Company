@@ -123,3 +123,16 @@ clean source `d42109983670e1f8efeb5b6fcbec0ebb5e9ada52`와 같은 sourceCommit/i
 후속 독립 검토 보완은 PNG/UI 재실행과 구분한다. 명시 launch config는 open 전·실제 open 명령 직전·삭제 전에 bounded/noalias로 재읽고 선언 SHA와 비교하며, 전용 global config의 빈 값과 UUID 디렉터리 정체성도 확인한다. 변경/별칭이면 실행·matched 판정을 거절하고 다른 target을 unlink하지 않는다. trace의 선언 SHA·open 전 실파일 SHA·삭제 전 SHA와 configFileComparison을 분리하며, 이 대조는 각 검사 시점의 무결성이지 원자적 실행 인증이 아니다.
 
 또한 factory await 전에 sticky stop/disconnect를 등록하고 생성 후 소유 연결을 다시 검사한다. startup 중 소유권 상실 또는 ready 전송 callback 오류는 생성된 listener/Store를 닫으며 ready 성공으로 노출하지 않는다. 회귀는 소유 child의 실제 listen callback에서 stop/IPC 손실과 ready callback 오류를 재현해 cleanup/Store 해제/TCP 종료를 확인한다. 확인되지 않은 startup 정리는 true로 대체하지 않는다. 수정 전 동결9a의 local 전체1899/remote18 통과는 그 이전 source 범위로만 보존하고, 수정 뒤 별도 foreground 전체 검사는 반복하지 않는다. 최종 통합 local 전체 수용과 필수 GitHub CI도 서로 다른 근거다.
+
+
+## #452 명시 실행별 캡처 경계
+
+현재 탐색 동작 검색 검증은 `node scripts/run-nav-summary-capture.mjs --case action-search --root <현재 linked worktree> --cli <명시 기존 playwright-cli.js>`를 사용한다. runner는 먼저 tsx loader를 등록하므로 bare Node와 `node --import tsx` 진입을 지원한다. 인자 없는 legacy run-code는 브라우저·네트워크·고정 PNG 쓰기 전에 거절한다. 제품 동작과 원 assertions는 유지하며 이 절은 새로운 UI 기능이나 실제 IME·보조기술·기기 수용을 추가하지 않는다.
+
+두 case는 기존 `project-quick-find-probe.ts --capture-owned`를 수정 없이 재사용한다. 실제 식별은 `ybh-project-find-fixture/v1`/SQLite 합성/15프로젝트·31세션·80이벤트이며 새 캡처 family(`action-search`/`tool-summary`)와 구분한다. 이전 tool-request-summary-probe의 top-level 서버를 import하거나 운영4310/4311·DB·provider·모델에 접속하지 않는다. 격리 child는 token/nonce·ready IPC·소유 stop·proof 전후 digest·listener 종료를 확인한다. CLI는 기존 projectFindCliSession의 child allowlist·빈 global·고유 session·명시 headless/isolated Chrome channel·SW block 및 실제 config 파일 전후 SHA 검사를 그대로 사용한다. 이 설정은 실행 binary 귀속 인증이 아니며 processImage/binaryBinding·권리는 unknown이다.
+
+각 실행은 고유 UUID의 inputs/staging에 선택28 source와 project4파일, build metadata/index 및 최대30 JS/CSS/worker를 보존한다(전체64파일, 파일16MiB·총64MiB 읽기 전 예산). source clean/commit/digest와 선택 파일 SHA를 종료 시 다시 대조한다. 전체 의존성·원본 자산 archive라고 주장하지 않는다. typed report·fixture identity/proof·source/config trace·실제 소유 close flags와 PNG 전체 decode를 같은 sidecar로 확인하며 실패 실행은 성공 sidecar 없이 보존한다. 기존 문서 이미지와 이전 run은 덮어쓰지 않는다. strict reader는 `readNavSummaryResult`다.
+
+원 PC→mobile 순서와 성공3 PNG(desktop1360×950, mobile390×844, landscape740×390)를 유지한다. 실패 이름은 desktop/mobile 두 종류이며 실패한 실제 viewport로 PNG를 검증한다. 실패 PNG2장을 강제로 만들지 않는다. viewport마다 명시 history 조회1회·application write0·source/manual proof 동일 및 작업/인계 초안·선택 근거 보존을 원 assertions로 확인한다. 원 촬영 시점은 합성 composition guard 뒤이며 실제 IME 검증으로 표현하지 않는다.
+
+이 절 작성 시 실제 capture는 아직 실행하지 않았다. 실제 source/run 수용은 추후 고정 source별로 별도 기록한다.
