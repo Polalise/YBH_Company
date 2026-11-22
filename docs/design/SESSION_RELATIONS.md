@@ -76,3 +76,19 @@ PC는 기존 inspectSession의 상세/포커스 흐름, 모바일은 기존 choo
 ## 수동 완료 기록 카드 연결
 
 공통 세션 상세에는 진행/차단 지정과 별도로 수동 완료 기록 카드를 표시합니다. 같은 프로젝트의 유일한 세션 ID와 카드 ID, 수동 source, 보드·카드 revision, 명시적 ownerSessionId 및 completed 상태만 사용합니다. 받은 순서 최대 10개와 생략 수를 표시하며 최신 결과·실제 성공·검증·부모 완료를 추정하지 않습니다. 카드 선택은 기존 작업 보드의 해당 카드로만 이동하며 외부 PR/CI 조회나 저장을 하지 않습니다. 클릭 및 지연 초점 시 현재 선택·범위·버전·담당·상태를 재검증합니다. U013/U015 전체 완료를 뜻하지 않습니다.
+
+
+## U008 관계 작업대의 명시 staging 경로 (#475)
+
+현재 재현은 `node --import tsx scripts/run-relation-workbench-capture.mjs --root <전용 워크트리> --cli <명시 선택한 기존 CLI>`를 사용한다. 원 `verify-relation-workbench.js`의 고정4391/직접 PNG쓰기를 고유 adapter로 바꾸며, 기존 exported memory fixture와 capture identity/workbench-seed를 재사용한다. factory/API/기존 모바일 profile·executionRoot·합성 Git은 바꾸지 않는다. 위의 첫 단위/과거 output/playwright 검증 기록은 해당 당시 이력으로 보존한다.
+
+원 PC1360×950와390×844 touch 두 단계, 50→65 관계·wb63 깊은 선택·5영역 native 초점·수동 active/completed 카드 왕복·이력 준비만(조회0)·Work 위치 미관측/이력 미지원/단계필터 제외·Claude 문맥·sessions/board 불변·화면 nonGET0을 유지한다. 각 단계의 마지막 provider all→wb0 복귀 뒤 fullPage PNG를 한 장씩 기록한다. 실제 DOM 전체 치수를 먼저 검사하고 기존 page PNG 한도(높이16000, PC16M/mobile8M pixels, 개별16MiB)와 decode 치수가 맞아야 한다. 크기 초과 시 잘라내거나 timeout을 늘리지 않고 실패를 보존한다.
+
+합성 reset/workbench-seed GET2는 화면 변경 요청과 별도의 소유 setup이다. 받은 전체68세션(Codex65/Claude2/Work1)과 탐색65를 구분하며 실제 event count/seq와 수동 board revision4/card2/명단1은 정제한 전후 지문으로 기록한다. snapshot/SSE 요청 수는 브라우저 발행 진단이며 서버 처리·패킷 수·새 성공 AC로 사용하지 않는다. 원래 sessions/board 불변 단언을 보존하고 이벤트 수/seq를 사람/동시 작업이나 성공률로 바꾸지 않는다.
+
+선택 source44개는 기존 source 역할의 고정 pack, 빌드/entry/프로젝트 설정은 직접 입력으로 묶는다. 최대64개/개별16MiB/합64MiB를 읽기 전에 제한하며 end 재확인은 기록한 actual size를 상한으로 한다. reader는 pack·직접 입력의 정확한 순서/원 logical/category→reported.inputs→request original/path/index/SHA→sidecar→capture.inputs와 검증한 동일 JSON/PNG Buffer를 연결한다. context2/CLI/writer/fixture·SSE/server/Store와 TCP 종료가 확인돼야 성공을 수용한다. 단일 CLI120초, 자동 재시도/자동 분할은 없다. 전체 의존성 archive·실제 팀/수명·실기기/IME/NVDA·권리·운영 provider·장시간 수용은 아니다. 실제 촬영 결과는 고정 source/run별로 후속 기록하며 구현만으로 현재 성공이나 U008 전체 완료를 선언하지 않는다.
+
+
+#475 실제 수용은 clean `fc4fa997d6bc0c4f0934cdf30bd1462a916b6355` / run `e57f3fa3-3053-45db-bb55-a183c1c25775` / record `6f3317eb-2554-4224-a72b-f895802e6a5a`에서08:03:23.721–08:03:43.337 UTC(19.616초)에 한 번 수행했다. 입력36개/1,449,279B·선택source44개·출력10개·sidecar48개, PNG는1360×9056 948,116B와390×11228 706,719B이며 실DOM전체치수와 같고 전체 decode/원본 직접열람을 확인했다. 표시 도구는 높이6000px로 축소했으므로 모든 텍스트·미술 품질 QA로 세지 않는다. PNG는 마지막 provider all→wb0 시점이고 탐색65행·중간 깊은 선택을 모두 동시에 보여주는 자료는 아니다. 해당 동작은 원DOM단언/정제report로 별도 확인했다.
+
+각 화면은 원65관계/5영역/wb63/수동 active-completed 카드/Work·Claude/이력조회0/UI nonGET0·sessions/board 동일을 통과했다. 전체68세션/events67과 실seq PC88/mobile169를 분리했으며 각 화면 안에서 전후 seq가 같았다는 관측을 전체 이력 불변 보장으로 확대하지 않는다. setup GET2/화면과 browser snapshot/SSE 발행1/1은 별도 계층이다. context2/CLI/writer/fixture·TCP와 source/end가 모두 확인됐고 운영 DB/provider/모델/apply/OS다운로드는0이다. 같은-buffer reader가 이run을 수용했고 추가 촬영은 없었다. 관련34개·타입/build41.13초·remote18·문서898/2378은 해당 실행 source에서 통과했다. 후속 문서와 통합 head는 실제 촬영 source와 구분하며 원33개/실기기·권리·장시간 판정을 바꾸지 않는다.

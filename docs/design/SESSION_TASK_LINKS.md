@@ -29,6 +29,19 @@ PC와 모바일의 `SessionWorkbench`는 같은 선택 ID·공급자·프로젝�
 
 관측 단계 불변의 tests/manual-stage-identity.test.ts는 실제 합성 collector→JSON/SSE→공통 SSR에서 복수 수동 대안을 표시해도 관측 testing 단계·방·phase·도구·원본 세션/사건/보드/seq가 바뀌지 않는지 확인한다. 명시적인 수동 제목은 대안 영역에 표시하지만 비공개 명령 출력 canary는 계속 제외한다. 이전 단일 지정 UI의 제목/버튼 숨김 기대와 새 명시적 대안 표시를 구분한다.
 
+
+## U008 관계 작업대의 명시 staging 경로 (#475)
+
+현재 재현은 `node --import tsx scripts/run-relation-workbench-capture.mjs --root <전용 워크트리> --cli <명시 선택한 기존 CLI>`를 사용한다. 원 `verify-relation-workbench.js`의 고정4391/직접 PNG쓰기를 고유 adapter로 바꾸며, 기존 exported memory fixture와 capture identity/workbench-seed를 재사용한다. factory/API/기존 모바일 profile·executionRoot·합성 Git은 바꾸지 않는다. 위의 첫 단위/과거 output/playwright 검증 기록은 해당 당시 이력으로 보존한다.
+
+원 PC1360×950와390×844 touch 두 단계, 50→65 관계·wb63 깊은 선택·5영역 native 초점·수동 active/completed 카드 왕복·이력 준비만(조회0)·Work 위치 미관측/이력 미지원/단계필터 제외·Claude 문맥·sessions/board 불변·화면 nonGET0을 유지한다. 각 단계의 마지막 provider all→wb0 복귀 뒤 fullPage PNG를 한 장씩 기록한다. 실제 DOM 전체 치수를 먼저 검사하고 기존 page PNG 한도(높이16000, PC16M/mobile8M pixels, 개별16MiB)와 decode 치수가 맞아야 한다. 크기 초과 시 잘라내거나 timeout을 늘리지 않고 실패를 보존한다.
+
+합성 reset/workbench-seed GET2는 화면 변경 요청과 별도의 소유 setup이다. 받은 전체68세션(Codex65/Claude2/Work1)과 탐색65를 구분하며 실제 event count/seq와 수동 board revision4/card2/명단1은 정제한 전후 지문으로 기록한다. snapshot/SSE 요청 수는 브라우저 발행 진단이며 서버 처리·패킷 수·새 성공 AC로 사용하지 않는다. 원래 sessions/board 불변 단언을 보존하고 이벤트 수/seq를 사람/동시 작업이나 성공률로 바꾸지 않는다.
+
+선택 source44개는 기존 source 역할의 고정 pack, 빌드/entry/프로젝트 설정은 직접 입력으로 묶는다. 최대64개/개별16MiB/합64MiB를 읽기 전에 제한하며 end 재확인은 기록한 actual size를 상한으로 한다. reader는 pack·직접 입력의 정확한 순서/원 logical/category→reported.inputs→request original/path/index/SHA→sidecar→capture.inputs와 검증한 동일 JSON/PNG Buffer를 연결한다. context2/CLI/writer/fixture·SSE/server/Store와 TCP 종료가 확인돼야 성공을 수용한다. 단일 CLI120초, 자동 재시도/자동 분할은 없다. 전체 의존성 archive·실제 팀/수명·실기기/IME/NVDA·권리·운영 provider·장시간 수용은 아니다. 실제 촬영 결과는 고정 source/run별로 후속 기록하며 구현만으로 현재 성공이나 U008 전체 완료를 선언하지 않는다.
+
+
+#475 실제 source `fc4fa997d6bc0c4f0934cdf30bd1462a916b6355` / run `e57f3fa3-3053-45db-bb55-a183c1c25775`는19.616초 한 번의PC/mobile 실행에서 원래 카드 왕복·5영역/관계·Work/Claude·이력조회0·UI nonGET0와sessions/board동일을 통과했다. 입력36/출력10/sidecar48와 원시점fullPage PNG2를 같은reader로 수용했다. 상세 치수·바이트·전체68/탐색65·events67/화면별seq88·169·setup/UI요청 구분과 한계는 SESSION_RELATIONS.md #475 실제 수용 절을 따른다. 새 실행의 소유 종료·출처 기록이며 실제 작업 성공·팀/참석·provider·실기기·원본 권리나 전체 U008 완료 인증은 아니다.
 ## 복수 수동 담당 카드의 격리 캡처 (#474)
 
 현재 캡처 명령은 `node --import tsx scripts/run-session-card-choices-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js>`다. 원 probe는 import 때 서버·DB를 만들지 않는 공유 factory로 추출했다. 직접 legacy argv/output의 browser-ready·proof/replay/stop과 버전 미제공 snapshot은 호환 분기에 유지하며, 실제 캡처는 별도 소유 IPC·보호 identity/proof와 그 Store의 실제 stable `historyVersion`을 사용한다. 버전 전환 자체의 별도 수용은 #465이며 이 단위에서 추정 토큰이나 두 DB 동일 버전을 만들지 않는다.
