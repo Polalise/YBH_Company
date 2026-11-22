@@ -365,6 +365,8 @@ PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점�
 
 #474 실제 source/run/record는 `ae0cd911ffbc1129884fa1e9bb31d1ef0e772550` / `b80d998e-ec88-4622-8f18-e3bee29c4a88` / `a2f09eaa-6eb3-400e-8115-7cb9a04bba2c`다. 실제 입력64/1,604,213B·출력9(성공4PNG+5JSON)·sidecar75파일과 source/end, 안정된 실제 Store 버전/전후 proof·소유 종료를 같은 reader로 재수용했다. PNG4는 1360×950/95378B,1360×950/44638B,390×844/28399B,740×390/20749B다. mobile target은 원 회전 후 촬영 순서의 결과로10번 카드가 프레임 밖이고 foreign-card가 보인다. 이는 회전 전 정확 focus/회전 후 초안·overflow DOM 수용과 구분하며 전역 private DOM 제거·모든 타깃의 동시 시각 수용이 아니다. 한 번의 실제 실행 뒤 retake0, 앱 POST/모델/공급자0이며 후속 문서/중앙 진입점 통합을 실제 재실행으로 세지 않는다.
 
+#477 task-draft의 보고 명령 정정은 NAVIGATION_HELP #472의 후속 절을 따른다. 새 기록은 entry가 받는 root/CLI 옵션만 사용하고 경로를 가린다. 기존 fe566/run762aa의 논리 `--case` 표기는 실제 entry argv와 동일한 기록으로 세지 않으며 원 자료는 보존한다. 명령 필드·시각·성공값은 실행자가 보고한 자료이고 실제 OS argv/실행 image의 독립 인증과 구분한다.
+
 ## U008 문맥·시각의 독립 metadata case 캡처 (#480)
 
 `run-session-metadata-capture.mjs`는 명시 root/기존CLI/고정 `session-context|claude-context|session-times`만 받는다. 공통 helper/reader와 원 probe에서 추출한 한 seed/Store/server factory를 사용하고, 각 case의 freshchild/stateRoot/Store·identity/report·source roster·원 oracle/PNG 시점은 분리한다. 같은 고정 source에서 사전 계획한 독립3run(각 CLI120초/실제1회)이며 실행 도중 tracked source 변경·자동 retry/split·시간 증액·case 대체 수용은 하지 않는다. legacy direct wire와 capture-only actual stable Store version 사용을 분리한다.
