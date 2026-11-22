@@ -161,7 +161,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/STAFF_PROFILES.md](<design/STAFF_PROFILES.md>) | 현재 기준·검증 이력 | 직원 프로필·수동 프로젝트 노트 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/TASK_DEPENDENCIES.md](<design/TASK_DEPENDENCIES.md>) | 현재 기준·검증 안내 | U026 선행·파일/검토/검사·slot dry-run과 선택적 새 소유 실행 게이트 | 수동 완료·기록상 검사와 실제 업무 성공 분리. 자동 시작·기존 세션 제어·실기기 수용 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/THOUGHT_PROGRESS.md](<design/THOUGHT_PROGRESS.md>) | 현재 기준·검증 이력·제안 | 공개 생각·진행 요약의 허용 범위·구현 계획과 검증 | 비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 검증 이력 | 2026-10-25 도구 설치·실행 검사와 재현 절차 | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 현재 명시 계획·검증 이력 | design:check의 무실행 계획 안내와 2026-10-25 도구 설치·실행 이력 | 현재 checker는 plan-only. 과거 11항목9/2와 원문 보존, native/브라우저 현재 가용성·권리 미확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/TOOL_REQUEST_SUMMARY.md](<design/TOOL_REQUEST_SUMMARY.md>) | 현재 기준·검증 안내 | U015 PC·모바일 작업대의 수신 도구 요청 표식 구성 | 실제 동시 실행·전체 호출·직원 수·완료 판정 아님. 실기기 수용은 별도 미확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/USAGE_EVIDENCE.md](<design/USAGE_EVIDENCE.md>) | 현재 기준·검증 이력 | 로컬 사용량/한도·별도 기간 원장·사용자 버전 요율의 비용 시나리오 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) | 현재 기준·검증 이력 | 검증 전용 평면·서버실 다중 작업점·탭별 카메라 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
@@ -207,7 +207,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/server-room-concept-v1-prompt.txt](<design/server-room-concept-v1-prompt.txt>) | 제안 | server-room-concept-v1: 이미지 생성·편집 프롬프트 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/server-room-concept-v1.png](<design/server-room-concept-v1.png>) | 제안 | server-room-concept-v1.png: 디자인 생성 시안·수정 버전 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/staff-profiles-proof.json](<design/staff-profiles-proof.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (date, issue, unitTests, remoteTests, build) | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/STAFF_PROFILES.md](<design/STAFF_PROFILES.md>) |
-| [docs/design/toolchain-verification.json](<design/toolchain-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checkedAt, node, output, checks, errors) | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) |
+| [docs/design/toolchain-verification.json](<design/toolchain-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checkedAt, node, output, checks, errors) | 현재 checker는 plan-only. 과거 11항목9/2와 원문 보존, native/브라우저 현재 가용성·권리 미확인 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) |
 
 ### docs/design/2026-10-23-room-concepts
 
