@@ -1224,10 +1224,12 @@ PR #411 고정 `4c711c1`은 associated CI 전체1882개/원격18개·실패/취�
 
 PR #414 고정 `e400ff1`은 associated CI 전체1891개/원격18개·실패/취소/skip0, 관련11개·타입/빌드·문서 검토 후 `098e254`로 머지했다. 실제 browser pin smoke는 clean `33ded72`의 run `70931174` 정확1회다. 보고 버전157.0.8103.80, 선택4,149,912바이트 launcher/metadata 전후 SHA·pin/plan/result 연결·소유 CLI와 listener 종료를 확인했다. 최종 main 통합 뒤 해당 helper/common CLI source는 같았고 실제 실행을 반복하지 않았다. CDP 실패 조건 변화 근거가 없어 재호출하지 않았으며 process image·과거 캡처 귀속·선택 밖 DLL/버전 폴더·전체 권리는 unknown이다. 준비 중 소스 편집과 겹친 4a localfull은 성공 수용으로 세지 않고 최종 exact CI와 분리했다. U047 전체 완료는 아니다.
 
-### GitHub CI 차단과 로컬 통합 준비
+### GitHub CI 미실행의 범위와 로컬 통합
 
-PR #418 고정 `1c3bce3`의 CI run `44975919066`은 steps0·실행 전 중단이었다. GitHub check annotation은 최근 계정 결제 실패 **또는** 지출 한도 확인 필요를 안내했다. 둘 중 어느 원인인지 확정하거나 코드 검사 실패로 해석하지 않는다. 결제/한도 변경·CI 반복 재실행·skip/workflow/base 우회는 하지 않았다. #415/#417은 최종 feature branch와 PR 본문을 준비하되 새 PR·CI 시작과 머지를 보류한다. 기존 사용자의 구현·PR·머지 위임을 철회한 상태는 아니며 정상 CI 가용성 확인 후 필수 검사를 이어간다.
+PR #418 고정 `1c3bce3`의 CI run `44975919066`은 steps0·실행 전 중단이었다. GitHub check annotation은 최근 계정 결제 실패 **또는** 지출 한도 확인 필요를 안내했다. 둘 중 어느 원인인지 확정하거나 코드 검사 실패로 해석하지 않는다. 처음에는 담당자가 CI 성공을 필수 머지 조건으로 두고 보류했으나, main API의 `protected:false`, 필수 checks/context 없음·enforcement off와 AGENTS/CLAUDE의 로컬 테스트·타입·빌드 요건을 확인해 그 자체 기준을 정정했다. 사용자 결제 확인 요청은 철회했고 정상 위임 범위의 일반 PR·머지를 진행했다. 결제/한도 변경·수동 CI 반복 재실행·admin/skip/workflow/base 우회는 하지 않았다. 자동 workflow의 CI 미실행은 그대로 기록한다.
 
-통합 준비 source는 #418 `1c3bce3`, #415 `42ef922`, #417 `8c9d0e7`이다. 실제 캡처는 각각 #413 `9f8115a`/run `67bee9ec`(12방·40작업점·47자산·18PNG), #415 `e63e1fc`/run `cfb7d369`(56/56 감사2개·8case·9PNG), #417 `d421099`/run `215f037a`(기존UI 단언34개·성공3PNG)였다. root가 sidecar 각각34/68/70파일의 유효성·source/해시·소유 자원 종료를 재대조했다. 다른 tree의 검사 수를 합산하거나 후속 코드에서 이미지를 다시 캡처했다고 쓰지 않는다.
+통합 source는 PR #418 `1c3bce3`·#419 `42ef922`·#420 `8c9d0e7`이다. 실제 캡처는 각각 #413 `9f8115a`/run `67bee9ec`(12방·40작업점·47자산·18PNG), #415 `e63e1fc`/run `cfb7d369`(56/56 감사2개·8case·9PNG), #417 `d421099`/run `215f037a`(기존UI 단언34개·성공3PNG)였다. root가 sidecar 각각34/68/70파일의 유효성·source/해시·소유 자원 종료를 재대조했다. 다른 tree의 검사 수를 합산하거나 후속 코드에서 이미지를 다시 캡처했다고 쓰지 않는다.
 
-후속 수정은 reader의 실제 byte/누적 한도·검증된 JSON Buffer 재사용·PNG 해시 재대조, 검색 캡처의 실제 설정 파일 전후 대조·startup IPC 종료 손실 방지다. 공통 provenance 검증기는 명시적 네 번째 동기 reader를 지원하고 거절 시 무제한 읽기로 fallback하지 않는다. 기본 호출과 새 bounded reader의 범위는 별개다. 기존17개 provenance 회귀를 표준 CI 검색에도 연결했다. `design:lab:verify`의 기존 npx 직접 호출은 명시적 격리 runner로 전환했고 무인자 실패를 확인했다. 이 준비는 GitHub CI 성공이나 U008/U009/U039/U047 전체 완료가 아니다.
+후속 수정은 reader의 실제 byte/누적 한도·검증된 JSON Buffer 재사용·PNG 해시 재대조, 검색 캡처의 실제 설정 파일 전후 대조·startup IPC 종료 손실 방지다. 공통 provenance 검증기는 명시적 네 번째 동기 reader를 지원하고 거절 시 무제한 읽기로 fallback하지 않는다. 기본 호출과 새 bounded reader의 범위는 별개다. 기존17개 provenance 회귀를 표준 CI 검색에도 연결했다. `design:lab:verify`의 기존 npx 직접 호출은 명시적 격리 runner로 전환했고 무인자 실패를 확인했다.
+
+clean 통합 `5ce5d37`에서 전체1937개(동시성4,327초,실패/취소/skip0)·원격18개·타입/production build34.52초·문서898개/링크2340개·대장88항목 검사를 통과했다. 이후 PR #418은 `bfd4134`, #419는 `3bc5469`, #420은 `ec52fe1`로 일반 머지됐다. 해당 main 통합 후 src/shared/server/scripts/tests/package/lock/빌드설정의 Git diff는 검증한5ce tree와 같았다. 문서 정정과 실제 머지의 변경만 별도 기록하며 hosted CI 성공으로 쓰지 않는다. U008/U009/U039/U047 전체 완료는 여전히 아니다.
