@@ -2,6 +2,18 @@
 
 > 2026-11-09 현재 읽기 경계: 이 preview·floor-plan.json·PNG·해시·검증 결과는 2026-10-26 시안 묶음이다. 현재 원본 [room-designs.json](../../../src/office/room-designs.json)과 [공간 계약](../../CURRENT_CONTRACT.md)이 이 스냅샷보다 우선한다. 아래 재생성 명령은 당시 제작 절차이며 최신 데이터로 실행하면 이력 산출물을 바꿀 수 있다. 현행 검증은 별도 출력 경로에서 수행하고 기존 검토 산출물·해시는 보존한다.
 
+## U008 proposal 전용 격리 경로 (#413)
+
+현재 builder/verifier의 직접 실행은 고정 docs/public sidecar 및 `.impeccable/review`를 쓰지 않고 거절한다. 새 실행은 committed/clean linked checkout에서 `node --import tsx scripts/run-proposal-capture.mjs --root . --cli <기존-playwright-cli.js>`로 명시한다. 기존 38작업점/46이미지 문서·HTML·PNG는 역사로 보존한다. 현재 선택은 source에서 계산하며 초기 읽기 대조는 40작업점/47이미지였다. 기존 시안 UI의 38 표기도 수정하지 않고 현재 집계와 분리한다. 새 디자인이나 U011 재구현 작업이 아니다.
+
+선택한 소스·세 카탈로그·PNG·명시 프롬프트·실제 경계 helper는 새 UUID의 bounded 입력 묶음과 hash 목록으로 보존한다. root HTML은 office-proposal.html 정확히 하나만 논리 입력으로 허용하며 공통 root/private allowlist를 확대하지 않는다. builder는 단일 HTML과 JSON을 메모리로 만들고 새 `output/capture-staging` run에만 전달한다. 원래 생성기·native 원본/권리·전체 의존성은 미확인이다. 기존 public PNG와 prompt companion을 덮어쓰지 않는다.
+
+기존 전체/12방 좌표·확대/키보드·표시·합성 이동/정지/재개/도착·실제 이미지404/명시 재시도·390 viewport·파일 HTML 오프라인/모션 감소 검사를 유지한다. 키보드는 입력 전후 실제 변위를 비교한다. 저장 버튼의 PNG Blob을 소유 페이지 안에서 포착하고 native click/download를 억제하므로 OS 다운로드 동작의 검증은 아니다. 18개 PNG는 새 UUID 출력에서 헤더·크기·완전 디코딩을 확인한다. 화면 의미/원본 권리·물리 기기 수용으로 확대하지 않는다.
+
+전용 runner는 소유 loopback fixture와 현재 선택된 CLI session만 사용하며 운영/API/SSE/SQLite/provider를 열지 않는다. 알려진 CDP 미가용 조건의 변화 근거가 없어 command-line 조회를 반복하지 않고 browser version/선택 tool 파일의 기록과 실제 binary 귀속 미확인을 분리한다. source/선택 파일의 사후 hash, 출력 전체, CLI/fixture/TCP 정리가 미확인이면 성공 sidecar를 만들지 않고 부분 파일을 보존한다. 실제 실행 수용 기록은 해당 PR/run의 source와 결과로 따로 남긴다.
+
+이하 생성·브라우저 결과와 명령은 당시 기록이다.
+
 2026-10-26 · #61 / PR #63. [방별 v2 에셋과 배치](../room-studies-v2/README.md)를 하나의 층으로 연결한 **실행 가능한 사무실 시안**이다. 관측 화면의 운영 데이터와는 별도이며, 직원은 방마다 두 명씩 배치한 명시적인 합성 예시다.
 
 [시안 직접 열기 — 서버 없이 사용](preview.html) · [전체 층 원본 PNG](floor-overview.png) · [평면·가구·문·작업점·경로](floor-plan.json) · [검증 결과](verification.json) · [사용 에셋·출처 해시](assets.json)
