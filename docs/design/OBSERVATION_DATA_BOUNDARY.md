@@ -60,3 +60,9 @@ U004 선택 `local.lastLiveEventObservedAt`는 health 입력값을 전달하지 
 ## U015 문맥 메타데이터 추가
 
 sessions[].context의 모델100자·브랜치200자·고정 source·유효 UTC 시각은 [문맥 계약](SESSION_CONTEXT.md)을 따른다. 로컬/독립 원격 JSON·SSE에서 공통 allowlist로 재구성하고 unknown/prompt/도구 출력/git remote·임의 필드를 복사하지 않는다. 구형 부재·활동 시각·실행 권한 계약은 유지한다. 이 추가를 현재 모델/브랜치·비용/완료 인증이나 전체 공급자 검증으로 해석하지 않는다.
+
+## #430 기록상 실행 표면의 소유 캡처
+
+`node scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case declared-surface`는 기존 reset/선언 seed·change·invalid·legacy fixture를 그대로 사용한다. factory/제품 판정과 기존6profile 계약은 바꾸지 않는다. 데스크톱·모바일 각6case, support25행·공급자별 행 수·미인증 문구·키보드/tap·선언만 변경된 SSE의 사건/lastSeq 불변·손상 선언 제거·구형 미제공·쓰기 없음·overflow 검사를 보존한다.
+
+고정 문서/시각 파일명 대신 stage의 evidence crop/page PNG4개와 정제 report/source/종료를 수용한다. page 폭은 CSS1360/390·DPR1이고 crop은 DOM 실제 크기를 보고하는 폭/높이/픽셀 상한이며 viewport폭을 element폭으로 인증하지 않는다. 새 profile만 기존 격리 CLI helper와 bounded same-run reader를 사용한다. 선택26소스와 빌드 입력을 보관하고 검증 JSON 버퍼 재사용·PNG SHA/전체 decode를 적용한다. 전체 의존성/원본 생성/권리·실제 앱/CLI/브라우저 실행 파일 귀속·실기기/IME/NVDA 인증으로 확대하지 않는다.
