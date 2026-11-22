@@ -22,3 +22,5 @@ Work 목록·공급자/상태 미확인·복구 표식·손상 목록/활동/부
 원 PC→mobile 순서와 성공3 PNG(desktop1360×950, mobile390×844, landscape740×390)를 유지한다. 실패 이름은 desktop/mobile 두 종류이며 실패한 실제 viewport로 PNG를 검증한다. 실패 PNG2장을 강제로 만들지 않는다. viewport마다 명시 history 조회1회·application write0·source/manual proof 동일 및 작업/인계 초안·선택 근거 보존을 원 assertions로 확인한다. desktop/mobile 촬영은 합성 SSE error 전, mobile landscape는 마지막 받은 구성 유지 확인 뒤다. 합성 error는 실제 네트워크 단절 수용이 아니다.
 
 이 절 작성 시 실제 capture는 아직 실행하지 않았다. 실제 source/run 수용은 추후 고정 source별로 별도 기록한다.
+
+#452 실제 수용: source `9e4b0ad37149c0bbc16f7d4f6b9e213774d5564d` / case `tool-summary` / run `0f00ea14-74d9-4924-9f55-ef65083a8262`에서 소유 CLI 실제1회가 성공했다. strict reader가 동일Buffer의62입력·72sidecar파일·성공3PNG 전체 decode를 수용했고 start/end clean·commit/digest·선택SHA와 config전후 일치, fixture/proof·writer/TCP·named CLI 종료를 확인했다. 보고된 browser.version은157.0.8103.80이며 processImage/binaryBinding/권리는 unknown이다. 두 case 전체 실제2회 외 추가 capture는 없다. 이 source는 최신main c628aba 통합본이고, 이후 이 수용 문장 추가는 doc-only로 구분한다. 앞선 7b/36bd fake reader 실패와 e958 정제 교정·ac127 source-join/일관해시변조8종 거절, 최종union의 진입점/원assert AST·타입/build 수용을 실제 OS 실행과 합산하지 않는다.
