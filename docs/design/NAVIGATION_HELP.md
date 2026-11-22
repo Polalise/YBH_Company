@@ -151,3 +151,8 @@ clean source `d42109983670e1f8efeb5b6fcbec0ebb5e9ada52`와 같은 sourceCommit/i
 `quick-find-desktop.png`1360×950 → `quick-find-mobile.png`390×844 → `quick-find-mobile-landscape.png`740×390의 원 성공3장과 촬영 시점(잘못된 검색어 확인 뒤 비움, 합성SSE 오류 전)을 유지한다. desktop/mobile failure 두 이름은 실패한 실제 viewport로 전체 decode하고 필요한 실패 그림만 보존한다. 실행별 UUID inputs/staging·선택source28/총64파일·파일16MiB/총64MiB 읽기 전 예산·clean source/end commit/digest·선택 SHA·typed/idempotent report·원본/request/capture/sidecar 연결과 각 소유 fixture/Store/listener·writer·named CLI 종료는 기존 경계를 그대로 적용한다. processImage/binaryBinding/권리·실제IME/보조기술/기기/망 수용은 unknown 또는 미수용이다.
 
 작업 카드 빠른 찾기의 별도24카드·보드/카드 revision·실제 카드 초점/초안 DOM·연결 미확인 시 마지막 보드 탐색 조건은 이번 session case로 수용하지 않는다. 이 절 작성 시 session 실제 capture는 아직0회이며 고정 source별 수용은 별도 기록한다.
+
+
+#461 실제 수용: clean source `a40bdede20b9483dabfda6526855e1aff5ffb3bf` / run `46d31c5e-77c4-4938-9c9d-1793322e71c3`에서 session case의 소유 CLI 실제1회가 성공했다. 같은 strict reader가62입력·72sidecar파일·원 성공3PNG 전체 decode, 실제 project-find15/31/80 identity·p1 실제명/정확ID·viewport당history1/application write0·source/end clean/commit/digest/선택SHA·config전후·proof불변과 fixture/Store/listener·writer·named CLI 종료를 재확인했다. PNG3은 합성SSEerror 전 원시점이고 최종 선택 보류/초안 보존 검사 결과와 구분한다. 보고 browser.version157.0.8103.80은 binary/process 귀속이나 권리 승인 근거가 아니다. 옛3프로젝트 fixture·작업24카드·중복 source 주입·실제 IME/기기/망 수용으로 확대하지 않는다.
+
+실제 source는00f033d 구현에 root51e0c5a의 중앙3문서/self-eol1행만 의존 통합한 a40이다. 기존14 small/3 sourceClean 입구 거절과 LF 정상화 뒤3 fake pipeline 통과·pure/focus13·remote18, unionbootstrap/기존2상수/원AST/session적응AST4·타입/freshbuild32.96초·clean final-files62입력 검증은 실제1회와 합산하지 않는다. 초기 sourceCleanfalse 빌드는 실제 수용 근거에서 제외하고 보존했다. 이후 이 문장 추가는 doc-only이며 추가 capture는0이다.
