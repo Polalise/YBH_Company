@@ -1,4 +1,6 @@
 import {HistoryChangedError} from "./history.ts";
+import {createDevStaticGuard,unaliasedStaticPath} from './dev-static-boundary.ts';
+import {staticRequestPath} from '../shared/static-request-boundary.mjs';
 import type {HistoryWorkbench} from "./history-workbench.ts";
 import {Publication,SnapshotPublisher,eventFrame} from './snapshot-publisher.ts';
 import {getSseClient} from './sse-client.ts';
@@ -107,6 +109,7 @@ const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.j
 const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
 export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
 export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger,port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,historyWorkbench,taskEvidence}:RequestHandlerOptions){
+  const devGuard=vite?createDevStaticGuard(vite.config.root,vite.config.publicDir):undefined;
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
     const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings',evidenceRequest=req.url?.split('?')[0]==='/api/task-evidence';
@@ -203,10 +206,11 @@ export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger
       if(!client.closed)clients.add(res);return;
     }
     if(url.pathname.startsWith('/api/')){refuse(404,'','이 주소는 보드 변경 요청만 받습니다.');return;}
-    if(vite){vite.middlewares(req,res,()=>res.writeHead(404).end());return;}
-    const publicRoot=distRoot;const target=path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));if(!target.startsWith(publicRoot+path.sep)&&target!==publicRoot){res.writeHead(403).end();return;}
+    if(staticRequestPath(req.url)===null){res.writeHead(403,{'Cache-Control':'no-store'}).end();return;}
+    if(vite){if(!await devGuard!(req.url!)){res.writeHead(403,{'Cache-Control':'no-store'}).end();return;}vite.middlewares(req,res,()=>res.writeHead(404).end());return;}
+    const publicRoot=path.resolve(distRoot);const target=path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname));if(!target.startsWith(publicRoot+path.sep)&&target!==publicRoot){res.writeHead(403).end();return;}
     const ext=path.extname(target);const file=ext?target:path.join(publicRoot,'index.html');
-    try{const info=await stat(file);if(!info.isFile()){res.writeHead(404).end('Not found');return;}
+    try{if(!await unaliasedStaticPath(publicRoot,file)){res.writeHead(403,{'Cache-Control':'no-store'}).end();return;}const info=await stat(file);if(!info.isFile()){res.writeHead(404).end('Not found');return;}
       const etag=`W/"${info.size}-${Math.trunc(info.mtimeMs)}"`,headers={'Content-Type':STATIC_TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':file===target&&HASHED_ASSET.test(url.pathname)?'public, max-age=31536000, immutable':'no-cache',ETag:etag};
       if(etagMatches(req.headers['if-none-match'],etag)){res.writeHead(304,headers).end();return;}
       const content=await readFile(file);res.writeHead(200,headers);res.end(content);}catch{res.writeHead(404).end('Not found');}
