@@ -92,3 +92,5 @@ main 0c44b76에서 시작해 8순위 브랜치만 선행 통합했다. 9순위 �
 meetings는 원 seed 작업1개/revision1·동의 전 무호출·두 합성 발언·차이·수동 결론·reload 비재실행·카드 불변을 보존한다. 결론 저장 뒤 reload 전 desktop1440×1000/mobile390×844 PNG2장을 기록한다. 기존 createBudgetFixtureCheckout이 독립 합성 저장소와 실제 등록된 linked checkout을 준비하고 기존 guard로 검증한 executionRoot/executionMode만 factory에 전달한다. budget-mode는 checkout 준비 경계이며 #449 예산 재수용이나 실제 모델 발언 인증이 아니다. 생성 repo/등록은 고유 staging에 보존하고 제품 저장소 등록·사용자 Git 설정을 변경하지 않는다.
 
 소유 child의 HTTP finish channel은 자기 fixture port의 고정 endpoint 분류·상태·개수만 관측한다. 논리 동작/역할 수와 HTTP handler 관측 수는 다르며 SSE의 진행 중 응답은 finish 집계에 포함되지 않을 수 있다. 본문·헤더 값·원 URL·원문 오류는 보고하지 않는다. fixture의 기존 close가 Store/SSE/합성 실행을 캡슐화하므로 개별 Store 내부 검증으로 확대하지 않고, close 반환·직접 소유 child 정상 종료·TCP 종료와 writer/CLI의 독립 정리를 확인한다. 실패 staging과 당시 viewport/단계의 PNG는 보존하며 자동 재시도하지 않는다. 실제 브라우저 수용은 아직 수행하지 않았다.
+
+현재 서버가 고정 안내하는 `발언별 시간 경계에서 중단 요청`을 회의 패널 readiness 문구로 대조한다. 과거의 `각 발언 120초 뒤 중단 요청` exact 문자열만 현재 문구로 적응했으며 원8개 assert·CLI120초·실제 두 발언과 촬영 시점은 바꾸지 않았다.
