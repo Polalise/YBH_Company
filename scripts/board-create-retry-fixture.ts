@@ -42,7 +42,7 @@ export async function createBoardReceiptFixture({stateRoot,distRoot,id=randomUUI
  try{
   server.requestTimeout=10000;server.headersTimeout=10000;
   await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});port=(server.address() as net.AddressInfo).port;if([4310,4311].includes(port))return refuse();
-  handler=createRequestHandler({port,distRoot,snapshot,after:()=>[],clients,directory:()=>store!.directory(),editBoard:input=>{const before=store!.board().revision;try{const result=createBoardEditor(store!,config,()=>[],()=>{notifications++;broadcast(true);})(input);trace.push({before,after:result.revision,status:200});return result;}catch(error){trace.push({before,after:store!.board().revision,status:(error as any).status??500});throw error;}}});
+  handler=createRequestHandler({port,distRoot,snapshot,after:()=>[],clients,directory:()=>store!.directory(),editBoard:input=>{const before=store!.board().revision;try{const result=createBoardEditor(store!,config,()=>[],()=>{notifications++;broadcast(true);})(input);trace.push({before,requestRevision:(input as any)?.revision,after:result.revision,status:200});return result;}catch(error){trace.push({before,requestRevision:(input as any)?.revision,after:store!.board().revision,status:(error as any).status??500});throw error;}}});
   return {id,base:'http://127.0.0.1:'+port,token,root,close,records:()=>records,caseCount:()=>caseCount};
  }catch{await close();throw Error('Owned board receipt startup failed');}
 }
