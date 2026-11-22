@@ -80,6 +80,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 자동 검토 회의는 [두 역할 제한 실험](docs/design/REVIEW_MEETINGS.md) → shared/meetings.ts·server/meeting-source.ts·meetings.ts → server/execution.ts·meeting-lock.ts → src/MeetingPanel.tsx → tests/meetings.test.ts 순서다. 8순위 소유 실행 기반의 opt-in 두 발언이며 전면 3D는 계속 보류한다.
 
+주의·회의의 현재 캡처는 [주의 계약 #483](docs/design/ATTENTION.md)·[회의 계약 #483](docs/design/REVIEW_MEETINGS.md)의 `run-attention-meetings-capture.mjs`에서 고정 attention/meetings case를 각각 선택한다. 현재/과거 사건 선택자 교정 전 실패 기록과 이후 성공을 구분하며, 회의의 소유 합성 Git 준비를 실제 모델·예산·장시간 수용으로 세지 않는다.
+
 사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
 
 프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. 5순위 수동 원문에 의존하며 모델 주입·자동 실행은 없다.

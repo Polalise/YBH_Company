@@ -82,6 +82,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 [두 역할 자동 검토 회의](design/REVIEW_MEETINGS.md): 10순위 첫 실험. 한 파일 버전·두 순차 발언·명시적 종료·미합의/부분 실패·수동 결론, 8순위 실행 슬롯 재사용. 전면 3D는 보류.
 
+주의·회의의 현재 합성 캡처는 [주의 #483](design/ATTENTION.md)·[회의 #483](design/REVIEW_MEETINGS.md)의 `run-attention-meetings-capture.mjs`를 따른다. 각 고정 case는 별도 run이며 원 PNG 시점·실패 기록·현재/과거 사건 구분과 소유 종료를 보존한다.
+
 [사용자 시작형 Codex 단일 실행](design/OWNED_EXECUTION.md): 8순위의 Windows 읽기 전용 소유 실행·실행 전 확인·중복/동시 1개·취소/복구·결과 연결과 검증 범위.
 
 [프로젝트 기억 검색과 확인 제안](design/MEMORY_RETRIEVAL.md): 9순위 첫 범위. 프로젝트별 수동 노트·출처 검색, 버전 확인·수정/삭제 반영, 규칙 기반 검토 제안과 기준선 평가.
