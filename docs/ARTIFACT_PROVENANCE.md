@@ -301,3 +301,9 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 ## #442 staff notes/link capture
 
 기존 verify-staff의 fixed PNG2개를 기존 runner의 정적 staff case로 묶는다. 원 노트·링크·외형·경합·읽기전용 mock·응답 누락 AC를 유지하며 정상ack/commit후응답abort/semantic400·409를 구분한다. source와 원관측/fixture세션추가·pre-delete PNG시점을 명시하고, 원문 대신 정제 수치·boolean/known phase를 기록한다. mock 외부 HTTP forward0은 browser-route 구성 범위이며 모든 OS/network0이나 실제 gateway/auth 인증이 아니다. Node+tsx bootstrap/소유 fixture와 CLI·기존 bounded reader 패턴을 재사용하며 원8profile/factory/commoncore를 확장하지 않는다.
+
+## #446 수동 기억 검색의 격리 캡처
+
+기존 `verify-memory.js`의 고정 output/playwright 쓰기는 `run-mobile-runtime-capture.mjs --case memory`의 명시 root/기존 CLI 경로와 UUID staging으로 대체한다. 제품/fixture API와 기존9profile은 유지한다. PC·모바일 각각 seed9노트/2직원/revision1 주입, 수동 note.save/delete2회/revision1→2→3, 실패·지연GET, stub 복사 수용/거절, 원관측 불변 및 삭제 후 PNG 시점을 구분한다. 원문/복사 내용은 report에 복제하지 않고 bounded 메타데이터·내용 해시만 기록한다.
+
+선택 source/build/archive manifest와 종료 시 fingerprint, 독립 writer/CLI/fixture 정리 및 같은 검증 JSON bytes·PNG 재해시/decode를 확인한다. 클립보드는 소유 브라우저 stub으로 OS 읽기/쓰기0이며 OS 복사 성공 인증이 아니다. 이 경로는 합성 메모리 서버의 규칙 기반 검토 검사다. 모델 호출/주입·자율 실행·원격 provider·사용자 기존 자료 변경은 수행하지 않으며 과거 평가/현재 source별 실제 실행/후속 reader 변경을 분리한다.
