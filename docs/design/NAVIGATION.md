@@ -65,3 +65,16 @@ Canvas 2D가 이를 못 그리는 것은 아니다. 앞선 구현이 재사용 �
 한계: 열 개 방의 조립 가구는 여전히 한 장의 투명 이미지다. 방 사이/뒤쪽 복도의 앞뒤 합성은 보완했지만, 각 책상·팔걸이·손을 별도 레이어로 교차 합성한 상태는 아니다. 가구 안을 통과하지 않도록 현재 충돌 영역과 경로를 유지하며, 임의의 방 내부 위치에서 모든 개별 물체의 정확한 가림을 보장하지 않는다. 착석 시각 확인은 위 세 방의 곰 예시이며 16종×모든 방의 정밀 접점 전수 검수와 구분한다.
 
 탐색·인계: INDEX의 착석/카메라 경로와 관련 구현·테스트를 읽었다. 원인은 동적 이름 배치, 배경으로 고정된 벽/가구, 의자와 분리된 공통 착석 좌표였다. 한도 조회는 ordinaryUsageAllowed=true, 주간 사용 16%였으나 모델별 적용 매핑(normalModelSlug=null)이 불명확해 전역 규칙에 따라 한도 재개 예약을 만들지 않았다. 실제 한도 오류는 관측하지 않았다.
+## #424 Office camera 실행별 캡처
+
+상단의113/118개 검사·4×4 시안 비교 등은 당시 범위와 결과다. 현재 카메라 캡처 진입은 `node scripts/run-office-camera-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`이며 새 UUID staging에만 기록한다. 기존 `verify-office-camera.js` callback은 명시 adapter 없이는 브라우저/고정 PNG 쓰기 전에 이 대체 명령을 안내하고 거절한다. `verify-full-office.js`·contact 회귀와 그 수동 fixture 절차를 일괄 비활성화하지 않는다.
+
+원 카메라 검사의125% 버튼·150% 키보드·70px 드래그·100% 맞춤·110% Ctrl+휠과 SSE 배율 유지·확대된 직원 선택·문서 navigation1회·390px overflow 기준을 유지한다. 기본 가벼운 화면에서는 기존 사무실 그림을 명시 선택하며, 현재 모바일의 `둘러볼 방`과 공유 Office renderer를 사용한다. 제품 TSX나 카메라 알고리즘을 바꾸는 기능 개발이 아니다. 이 검사는50~300%의 모든 경계·모든 키·실제 터치/기기·전체 애니메이션/시각 수용을 인증하지 않는다.
+
+기존 library runtime factory의 메모리 상태·초기4종·24명 전체 층·port0·import 무활동·idempotent close를 재사용한다. 선택 capture mode만 각 호출의 token과 identity를 요구하며6개 카메라 scenario(reset/reverse/development/move/server/floor-24)를 허용한다. 기존 기본 contact identity/시나리오/CLI는 유지한다. 새 mode는 명시 dist의 regular/noalias index를 bounded read하고 운영4310/4311/실제 snapshot/DB/collector/model을 사용하지 않는다. SSE client.end 오류가 나도 destroy/listener close를 각각 시도하고 성공 flag를 보수적으로 기록한다.
+
+성공 필수5PNG는 `images/camera-desktop.png`, `camera-server.png`, `camera-floor.png`1440×1000과 `camera-mobile-zoom.png`, `camera-mobile.png`의 현재 모바일 renderer crop이다. 모바일은390×844 안의 양수 치수와 실제 target bounds를 확인한다. 각 PNG8MiB·총40MiB·1440×1000 pixels 상한, 고정 이름·중복·전체 decode와 metadata/SHA를 검사한다. 오류는 고정 step/failureKind와 정제 오류 enum만 기록하고 부분 이미지/실패 보고서를 보존한다. 과거 고정 출력·docs/public·이전 run은 교체하지 않는다.
+
+선택 code와 실제 배포 JS/CSS/index를64개·합계64MiB·개당16MiB 안에서 배타 보존하며 읽기 전에 남은 총 예산을 각 파일 cap에 적용한다. 시작/종료 source가 모두 clean이고 commit/inputDigest가 같으며 선택 원본 SHA까지 일치해야 성공한다. trace.end에 종료 관측과 범위를 구분한다. 전체 dependency/원본 에셋 보관·실행 바이너리/권리 인증은 아니다.
+
+이미 검토된 projectFindCliSession을 API 변경 없이 재사용하여 전용 빈 global/session 설정·child allowlist·명시 chromium/channel chrome/headless/isolated·serviceWorkers block과 open 전/삭제 전 실파일 검사를 적용한다. 새 context는 자기 loopback만 허용한다. CLI named registry/socket·writer/fixture TCP·각 자원 close를 확인하며 source/config/이미지 manifest·유효 sidecar를 연결한다. 실행 파일은 선택하지 않아 binaryBinding/processImage·과거 parent·권리는 unknown이다. fake producer 회귀와 실제 built UI 실행은 별도 기록하며 hosted CI의 계정 pre-start 실패를 로컬 성공이나 CI 성공으로 바꾸지 않는다.

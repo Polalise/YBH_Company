@@ -43,6 +43,6 @@ async(ownedPage,options={})=>{
  await page.getByRole('button',{name:'화면 맞춤',exact:true}).click();await shot(page.locator('.mo-scene .office-renderer'),'camera-mobile.png');report.checks.push({mobile});
  assert(!report.errors.length,'page errors');report.step='completed';
  }catch(error){report.failureKind=error?.name==='TimeoutError'?'timeout':'verification';report.errors.push('verification-failed');}
- finally{if(context)try{await context.close();}catch{report.errors.push('context-close-failed');}}
+ finally{if(context)try{await context.close();}catch{report.failureKind='verification';report.errors.push('context-close-failed');}}
  return {report};
 }
