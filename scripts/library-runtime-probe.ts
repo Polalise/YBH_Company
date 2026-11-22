@@ -3,19 +3,24 @@
 import http from 'node:http';
 import type {AddressInfo} from 'node:net';
 import {fileURLToPath} from 'node:url';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes} from 'node:crypto';
 import {roomDefinitions} from '../src/rooms.ts';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import type {Session,Snapshot} from '../shared/contracts.ts';
 import {createRequestHandler,createBroadcast} from '../server/http.ts';
 import {speciesForSession,runtimeSpecies} from '../src/office/runtime.ts';
+import {nativeLocalDirectory,readNativeLocalFile} from '../server/native-local-file.ts';
 export const contactFixtureRoomIds=roomDefinitions.map(room=>room.id);
-export async function createLibraryRuntimeFixture(options:{port?:number;distRoot?:string;fixtureId?:string}={}){
+export async function createLibraryRuntimeFixture(options:{port?:number;distRoot?:string;fixtureId?:string;capture?:boolean}={}){
+if(options.capture!==undefined&&typeof options.capture!=='boolean')throw Error('Explicit capture mode required');
 let port=options.port??0;
 if(!Number.isInteger(port)||port<0||port>65535||[4310,4311].includes(port)||port>0&&port<1024)throw Error('Use an isolated verification port');
 const fixtureId=options.fixtureId??'office-'+randomUUID();if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(fixtureId))throw Error('Invalid fixture identity');
-const distRoot=path.resolve(options.distRoot??'dist');if(!(await fs.stat(path.join(distRoot,'index.html'))).isFile())throw Error('Explicit built UI required');
+const cleanup={clientsClosed:false,listenerClosed:false};
+let distRoot=path.resolve(options.distRoot??'dist');const capture=options.capture===true?Object.freeze({token:randomBytes(32).toString('hex'),cleanupStatus:()=>({...cleanup})}):undefined;
+if(capture){distRoot=await nativeLocalDirectory(distRoot);await readNativeLocalFile(path.join(distRoot,'index.html'),1024*1024);}
+if(!(await fs.stat(path.join(distRoot,'index.html'))).isFile())throw Error('Explicit built UI required');
 const now=()=>new Date().toISOString();
 const ids=runtimeSpecies.map(species=>{for(let i=0;i<100;i++){const id=`fixture-${species}-${i}`;if(speciesForSession(id)===species)return id;}throw Error('No fixture ID');});
 function make(id:string,activity:Session['activity']='reading',projectId='probe'):Session{return{id,provider:'codex',projectId,checkout:'F:/example-only',version:'fixture',phase:'active',activity,summary:'검증 예시',lastEventAt:now(),lastObservedAt:now(),activeTools:activity==='neutral'?{}:{[activity]:activity},title:`검증 예시 ${speciesForSession(id)}`};}
@@ -23,9 +28,11 @@ const initial=()=>({workspaceRoot:'F:/example-only',projects:[{id:'probe',name:'
 let state=initial();const clients=new Set<http.ServerResponse>(),broadcast=createBroadcast(()=>state,clients);
 let handler:ReturnType<typeof createRequestHandler>;
 const server=http.createServer(async(req,res)=>{
+  const local='http://127.0.0.1:'+port;
+  if(capture&&(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.headers.origin&&req.headers.origin!==local||req.headers.authorization!=='Bearer '+capture.token)){res.writeHead(403).end();return;}
   const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
   if(url.pathname.startsWith('/__probe/')){const origin='http://127.0.0.1:'+port;if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||req.method!=='GET'||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403).end();return;}}
-  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id:fixtureId,surface:'office-built-ui',scenarioProtocol:'contact-room/v1',rooms:contactFixtureRoomIds}));return;}
+  if(url.pathname==='/__probe/capture-identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({kind:'ybh-contact-capture-fixture/v1',synthetic:true,id:fixtureId,surface:'office-built-ui',scenarioProtocol:'contact-room/v1',rooms:contactFixtureRoomIds,...(capture?{captureMode:'office-camera/v1',state:'memory',database:false,modelCalls:0,cameraScenarios:['reset','reverse','development','move','server','floor-24']}:{} )}));return;}
   if(url.pathname==='/__probe/scenario'){
     const action=url.searchParams.get('name');
     if(action==='reset')state=initial();
@@ -63,12 +70,20 @@ const server=http.createServer(async(req,res)=>{
     state.lastSeq++;state.observer.lastPollAt=now();broadcast();
     res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({ids,state:state.sessions.map(s=>({id:s.id,activity:s.activity,phase:s.phase}))}));return;
   }
-  await handler(req,res);
+  if(!handler){res.writeHead(503).end();return;}await handler(req,res);
 });
-await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
-port=(server.address() as AddressInfo).port;handler=createRequestHandler({port,distRoot,snapshot:()=>state,after:()=>[],clients});
-let closing:Promise<void>|undefined;const close=()=>closing??=new Promise<void>(resolve=>{for(const client of clients)client.end();clients.clear();server.close(()=>resolve());server.closeAllConnections();});
-return {id:fixtureId,base:'http://127.0.0.1:'+port,port,rooms:[...contactFixtureRoomIds],snapshot:()=>structuredClone(state),close};
+try{await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+port=(server.address() as AddressInfo).port;if(capture&&[4310,4311].includes(port))throw Error('Reserved capture port');handler=createRequestHandler({port,distRoot,snapshot:()=>state,after:()=>[],clients});
+}catch{let failed=false;cleanup.clientsClosed=true;for(const client of clients){try{client.end();}catch{failed=true;cleanup.clientsClosed=false;}try{client.destroy();}catch{failed=true;cleanup.clientsClosed=false;}}
+cleanup.listenerClosed=!server.listening;if(server.listening){const stopped=new Promise<boolean>(resolve=>{try{server.close(error=>resolve(!error));}catch{resolve(false);}});try{server.closeAllConnections();}catch{failed=true;}cleanup.listenerClosed=await Promise.race([stopped,new Promise<boolean>(resolve=>{const timer=setTimeout(()=>resolve(false),3000);timer.unref();})]);}
+throw Object.assign(Error('Owned library fixture startup refused'),{fixtureCleanup:{...cleanup},cleanupConfirmed:!failed&&cleanup.clientsClosed&&cleanup.listenerClosed});}
+let closing:Promise<void>|undefined;const close=()=>closing??=(async()=>{
+ let failed=false;cleanup.clientsClosed=true;for(const client of clients){try{client.end();}catch{failed=true;cleanup.clientsClosed=false;}try{client.destroy();}catch{failed=true;cleanup.clientsClosed=false;}}clients.clear();
+ const stopped=new Promise<boolean>(resolve=>{if(!server.listening){resolve(true);return;}try{server.close(error=>resolve(!error));}catch{resolve(false);}});
+ try{server.closeAllConnections();}catch{failed=true;}
+ cleanup.listenerClosed=await Promise.race([stopped,new Promise<boolean>(resolve=>{const timer=setTimeout(()=>resolve(false),3000);timer.unref();})]);if(failed||!cleanup.listenerClosed)throw Error('Library fixture cleanup unconfirmed');
+})();
+return {id:fixtureId,base:'http://127.0.0.1:'+port,port,rooms:[...contactFixtureRoomIds],snapshot:()=>structuredClone(state),close,...(capture?{capture}:{} )};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const fixture=await createLibraryRuntimeFixture({port:Number(process.env.OFFICE_PORT||4316),distRoot:process.env.OFFICE_DIST_ROOT});
