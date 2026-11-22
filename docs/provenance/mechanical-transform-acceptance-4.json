@@ -1,0 +1,392 @@
+{
+  "schema": "ybh-mechanical-stage-acceptance/v1",
+  "kind": "verification-history-summary",
+  "recordedAt": "2026-11-22T01:02:59.250Z",
+  "assurance": "file-integrity-only",
+  "scope": "six additional floor/mobile/demand-plan recipes across the stated source commits",
+  "rights": "unknown",
+  "publicAdoption": false,
+  "runs": [
+    {
+      "recipe": "floor-review-v4",
+      "runId": "1e897b9e-7cef-4720-8006-c7bbbd673b84",
+      "sourceCommit": "7225067ccf262ddd14f868f8167b9d7374bc3ffa",
+      "selectedSourceInputDigest": "d6b13779bb1b623cba80a96101c751359b9b727524c9d5f348f8c7d7d511469f",
+      "startedAt": "2026-11-22T00:27:40.097Z",
+      "endedAt": "2026-11-22T00:27:53.931Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"floor-review-v4\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "declaredLicense": "Apache-2.0",
+            "packageSha256": "ad4a2535d72eb638053a38867b1abf43c328cd1c1dbae5cf4172d498365a8b97",
+            "entry": "node_modules/sharp/dist/index.mjs",
+            "entrySha256": "0e8f955c68a1b0bccf0ba5343c924dbfa6a46a76a0d491ec27fe6b328311363e"
+          }
+        ],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "prepare-floor-assets.mjs",
+          "exitCode": 0
+        },
+        {
+          "script": "verify-floor-assets.mjs",
+          "exitCode": 0
+        }
+      ],
+      "inputs": {
+        "files": 74,
+        "bytes": 24336439
+      },
+      "outputs": {
+        "snapshotFiles": 29,
+        "bytes": 3652895,
+        "relations": {
+          "changed-from-input-snapshot": 3,
+          "same-bytes-as-input-snapshot": 26
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-1e897b9e-7cef-4720-8006-c7bbbd673b84",
+        "requestSha256": "5461c156a0090be6eeb89e620a4acdf695fff6b51287c08b79eb07986449553e",
+        "reportSha256": "c55aae54657b2204d79be19a8e2ed1c965fdbff63c54670cfa3b7fa5df2cddda",
+        "sidecarSha256": "6b0ecabea2cfe72a3884be79ca7b7264a211b867fd8617d49e0d9b4544c1b6e9",
+        "sidecarFiles": 106,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
+    },
+    {
+      "recipe": "floor-runtime-v4",
+      "runId": "f2a25b18-27fb-4518-8641-bfb8254593a7",
+      "sourceCommit": "7225067ccf262ddd14f868f8167b9d7374bc3ffa",
+      "selectedSourceInputDigest": "d6b13779bb1b623cba80a96101c751359b9b727524c9d5f348f8c7d7d511469f",
+      "startedAt": "2026-11-22T00:28:06.865Z",
+      "endedAt": "2026-11-22T00:29:00.533Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"floor-runtime-v4\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "declaredLicense": "Apache-2.0",
+            "packageSha256": "ad4a2535d72eb638053a38867b1abf43c328cd1c1dbae5cf4172d498365a8b97",
+            "entry": "node_modules/sharp/dist/index.mjs",
+            "entrySha256": "0e8f955c68a1b0bccf0ba5343c924dbfa6a46a76a0d491ec27fe6b328311363e"
+          }
+        ],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "prepare-floor-runtime.mjs",
+          "exitCode": 0
+        }
+      ],
+      "inputs": {
+        "files": 904,
+        "bytes": 43919656
+      },
+      "outputs": {
+        "snapshotFiles": 27,
+        "bytes": 1302633,
+        "relations": {
+          "same-bytes-as-input-snapshot": 26,
+          "changed-from-input-snapshot": 1
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-f2a25b18-27fb-4518-8641-bfb8254593a7",
+        "requestSha256": "54818060c3c3bcb03382df528d19d7009d890bab89858f692da8bc2177ee728a",
+        "reportSha256": "47854f9359ab52c74782d452a605baa25fd458b9f30be00fd95d95f5464f5eb1",
+        "sidecarSha256": "5179efa896212844d3eade061e55d4a6525aa060276e2151d9eaa707e10869a5",
+        "sidecarFiles": 934,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
+    },
+    {
+      "recipe": "floor-runtime-register-v4",
+      "runId": "b2763b31-6c10-4604-96a6-1f4e0d9bd1a4",
+      "sourceCommit": "7225067ccf262ddd14f868f8167b9d7374bc3ffa",
+      "selectedSourceInputDigest": "d6b13779bb1b623cba80a96101c751359b9b727524c9d5f348f8c7d7d511469f",
+      "startedAt": "2026-11-22T00:29:20.977Z",
+      "endedAt": "2026-11-22T00:30:37.462Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"floor-runtime-register-v4\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "declaredLicense": "Apache-2.0",
+            "packageSha256": "ad4a2535d72eb638053a38867b1abf43c328cd1c1dbae5cf4172d498365a8b97",
+            "entry": "node_modules/sharp/dist/index.mjs",
+            "entrySha256": "0e8f955c68a1b0bccf0ba5343c924dbfa6a46a76a0d491ec27fe6b328311363e"
+          }
+        ],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "prepare-floor-runtime.mjs",
+          "exitCode": 0
+        },
+        {
+          "script": "build-runtime-catalog.mjs",
+          "exitCode": 0
+        }
+      ],
+      "inputs": {
+        "files": 905,
+        "bytes": 43920881
+      },
+      "outputs": {
+        "snapshotFiles": 859,
+        "bytes": 23173462,
+        "relations": {
+          "same-bytes-as-input-snapshot": 855,
+          "changed-from-input-snapshot": 4
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-b2763b31-6c10-4604-96a6-1f4e0d9bd1a4",
+        "requestSha256": "b3f9a9c7efdbd504e24fb4bc319af409c4eefbb8393f83cd5e6db95c0f4416ae",
+        "reportSha256": "0c9504ebc8ac3d6c19c4ce85cd8c3c00439a75d7cafa70b8acbca7f8e5316944",
+        "sidecarSha256": "2d6945e1ac1ebee89543ce3d11f04ea450dc302d67db05407cc14ea1062cf6bd",
+        "sidecarFiles": 1767,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
+    },
+    {
+      "recipe": "mobile-png-v1",
+      "runId": "4678908f-5ec2-4c96-8943-2925e2277d73",
+      "sourceCommit": "7225067ccf262ddd14f868f8167b9d7374bc3ffa",
+      "selectedSourceInputDigest": "d6b13779bb1b623cba80a96101c751359b9b727524c9d5f348f8c7d7d511469f",
+      "startedAt": "2026-11-22T00:31:13.094Z",
+      "endedAt": "2026-11-22T00:32:09.122Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"mobile-png-v1\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "declaredLicense": "Apache-2.0",
+            "packageSha256": "ad4a2535d72eb638053a38867b1abf43c328cd1c1dbae5cf4172d498365a8b97",
+            "entry": "node_modules/sharp/dist/index.mjs",
+            "entrySha256": "0e8f955c68a1b0bccf0ba5343c924dbfa6a46a76a0d491ec27fe6b328311363e"
+          }
+        ],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "prepare-mobile-assets.mjs",
+          "exitCode": 0
+        }
+      ],
+      "inputs": {
+        "files": 404,
+        "bytes": 46180912
+      },
+      "outputs": {
+        "snapshotFiles": 318,
+        "bytes": 10069523,
+        "relations": {
+          "same-bytes-as-input-snapshot": 317,
+          "changed-from-input-snapshot": 1
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-4678908f-5ec2-4c96-8943-2925e2277d73",
+        "requestSha256": "37991a81978cd9bd07dcb31079c42ad6a79e8d1720186b0ad002108db5592fff",
+        "reportSha256": "ff4785359b447d1c9e20ac9d2b526a8583db84ccaa44050fc16a70cc77932a5a",
+        "sidecarSha256": "654eff713f7115ccfbf1b3028b813af2181e53ae8e4be0ef1686cea5939889ac",
+        "sidecarFiles": 725,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
+    },
+    {
+      "recipe": "mobile-documentation-v1",
+      "runId": "1d8bd1e1-29a8-49af-b68a-ab5b991ee654",
+      "sourceCommit": "7225067ccf262ddd14f868f8167b9d7374bc3ffa",
+      "selectedSourceInputDigest": "d6b13779bb1b623cba80a96101c751359b9b727524c9d5f348f8c7d7d511469f",
+      "startedAt": "2026-11-22T00:32:30.366Z",
+      "endedAt": "2026-11-22T00:33:12.253Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"mobile-documentation-v1\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "document-mobile-assets.mjs",
+          "exitCode": 0
+        }
+      ],
+      "inputs": {
+        "files": 405,
+        "bytes": 46183443
+      },
+      "outputs": {
+        "snapshotFiles": 398,
+        "bytes": 46019107,
+        "relations": {
+          "same-bytes-as-input-snapshot": 227,
+          "changed-from-input-snapshot": 171
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-1d8bd1e1-29a8-49af-b68a-ab5b991ee654",
+        "requestSha256": "b873d143fcd38d9336c1f71f73490b9092547e063d8716bc09cc1d511071eeda",
+        "reportSha256": "8fbc3acd1e878b655d2f01f0c2b592a8d7f3672948122421030d9de1f55d67c2",
+        "sidecarSha256": "d3768a6d336d3381cef4038a717656970375c121c2b69a9de9d92eb544583c11",
+        "sidecarFiles": 806,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
+    },
+    {
+      "recipe": "full-working-set",
+      "runId": "319584c7-5505-4855-83de-8ef0fb0e1a8e",
+      "sourceCommit": "42a728d77f80aa58938da95dedd5060d92eafc47",
+      "selectedSourceInputDigest": "bedbbf97ce119192d9c321a5a2f35485ef0f944f064908c87ddc1ffc46a80609",
+      "startedAt": "2026-11-22T01:01:00.206Z",
+      "endedAt": "2026-11-22T01:02:14.387Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"full-working-set\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [
+          {
+            "name": "tsx",
+            "version": "4.23.15",
+            "declaredLicense": "MIT",
+            "packageSha256": "ab5f14c4251638844ade3905d3cfc52fc1c833644694d655a05f6d0ca746b83c",
+            "entry": "node_modules/tsx/dist/loader.mjs",
+            "entrySha256": "17e2a92c5f1f70065b01c65d5ee9ac260839d4fc0ea78fdbb4db7b1155ccd32f"
+          },
+          {
+            "name": "tsx dependency esbuild",
+            "version": "0.28.2",
+            "declaredLicense": "MIT",
+            "packageSha256": "9d0bc453f4e791553c4cc2298ba023b409241fd9801e494741666eb0f6051490",
+            "entry": "node_modules/esbuild/lib/main.js",
+            "entrySha256": "61ec0ba144ff93f4bf0e96ad6fab6f430ede0aa13e27ace8063ed63ba416b3cd"
+          }
+        ],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "measure-full-working-set.ts",
+          "exitCode": 0,
+          "nodeImports": [
+            "tsx"
+          ]
+        }
+      ],
+      "inputs": {
+        "files": 2534,
+        "bytes": 292405670
+      },
+      "outputs": {
+        "snapshotFiles": 1,
+        "bytes": 893,
+        "relations": {
+          "changed-from-input-snapshot": 1
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-319584c7-5505-4855-83de-8ef0fb0e1a8e",
+        "requestSha256": "722109bb49e048858130f57397df6b2df461a06c856b8372408b0431c8ebc963",
+        "reportSha256": "85a56e888c07fd811954c6f2d13be329b68d291e20e17e03d8e88960baffea20",
+        "sidecarSha256": "06288cefd26988d1a4a3a9ab2d980f05cc3c83222398bd4a179e729c12a4902a",
+        "sidecarFiles": 2538,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
+    }
+  ],
+  "failedRuns": [
+    {
+      "recipe": "full-working-set",
+      "runId": "0e1d496c-57cc-458f-854f-d3e2b6caba3a",
+      "sourceCommit": "7225067ccf262ddd14f868f8167b9d7374bc3ffa",
+      "status": "failed",
+      "reason": "producer-or-output-failed",
+      "diagnosis": "Legacy calculator assumed all 141 demanded keys were in full catalogue; three study keys use separate always-2x catalogue.",
+      "sidecar": false,
+      "publicAdoption": false
+    },
+    {
+      "recipe": "full-working-set",
+      "runId": "f9f8bc5d-9917-42eb-ab22-43bbe38521f6",
+      "sourceCommit": "5240cdb412e9199dd06168aeced749f96f608225",
+      "status": "failed",
+      "reason": "producer-or-output-failed",
+      "diagnosis": "First repair correctly included study catalogue but too narrowly required full-v3 image prefix; full catalogue legitimately selects v1 loose images. Fixed explicit v1/full-v3 catalogue mapping, verified real catalogue/loader and kept original budgets.",
+      "sidecar": false,
+      "publicAdoption": false
+    }
+  ],
+  "limitations": [
+    "Output snapshots include unchanged existing files; counts are not newly created art.",
+    "Original run input/output archives remain local ignored output and are not copied into this Git summary.",
+    "Per-run validation is historical runner evidence; this summary is neither independent re-execution nor source/provider authentication.",
+    "The selected browser/tool source fingerprint does not certify an entirely clean repository or historical asset generation.",
+    "Original image creation, visual quality, rights and unregistered legacy producers/captures remain unverified.",
+    "Trusted-producer CWD/trace guards and post-execution bounds are not an OS sandbox or disk quota."
+  ]
+}

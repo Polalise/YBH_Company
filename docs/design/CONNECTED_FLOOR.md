@@ -37,10 +37,9 @@
 원탁은 높은 받침의 v1 대신 **짧은 다리의 v3**를 내장 ImageGen으로 추가 제작했다. `assets/design-source/floor-v4/runtime/`의 PNG·정확한 프롬프트·참조 해시를 보관하며 이전 원본은 보존했다. 별도 가림/리그를 생성한 것은 아니다. 배포 PNG 26개에는 원래 생성 프롬프트를 `impeccable:prompt` 텍스트 청크로 보존하며, 픽셀이나 네이티브 원본 바이트를 바꾸지 않는다.
 
 ```powershell
-node scripts/prepare-floor-runtime.mjs --register
-node scripts/build-full-catalog.mjs
-node scripts/verify-full-art.mjs
-yarn tsx scripts/measure-full-working-set.ts
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe floor-runtime-register-v4
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe verify-full-v3
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-working-set
 yarn test
 yarn build
 # 별도 셸: 운영 수집기를 시작하거나 SQLite를 여는 서버가 아니다.
@@ -50,7 +49,7 @@ yarn tsx scripts/library-runtime-probe.ts
 # Playwright CLI 세션에서 scripts/verify-connected-floor.js 실행
 ```
 
-`prepare-floor-runtime.mjs`는 `floor-assets.json`과 1x/2x 출력을 만든다. `build-full-catalog.mjs`는 #53의 `server-furniture.json`과 새 `floor-assets.json`을 모두 보존한다. 전체 목록은 292개·해상도별 584개 파일이다. 후보 시안/네이티브 원본/런타임 출력의 역할은 구분한다.
+현재 실행기는 새 UUID의 격리 work에서 `floor-assets.json`과 1x/2x 출력을 만들고 runtime catalog를 다시 계산한다. `floor-runtime-v4`는 catalog 등록 없는 내보내기이며 `floor-runtime-register-v4`도 공개 자산 자동 채택을 뜻하지 않는다. 원래 생성 metadata는 검증되지 않은 과거 주장으로 보존하고 현재 변환의 source/tool/hash·시각과 분리한다. 위 서버/브라우저 부분은 당시 검증 이력이며 새 변환을 운영 화면에 반영한 근거가 아니다. 원래 전체 목록292개·해상도별584개 수치는 당시 기록이다.
 
 ## 검증과 실제 한계
 

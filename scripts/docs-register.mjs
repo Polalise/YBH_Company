@@ -34,6 +34,7 @@ define('provenance/unresolved-reference-audit.json', '검증 이력', '미확인
 define('provenance/mechanical-transform-acceptance.json', '검증 이력', '검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약', '원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님');
 define('provenance/mechanical-transform-acceptance-2.json', '검증 이력', '추가5개 runtime·가구·room-study·waiting 변환 UUID/도구/단계/해시 요약', '앞선14개와 분리한 실행 이력. 원본 run은 ignored output이며 공개 채택·시각/권리 인증 아님');
 define('provenance/mechanical-transform-acceptance-3.json', '검증 이력', '추가6개 파일검증/production recipe와 runtime4단계의7회 UUID·도구·해시 요약', '기계25개 recipe의 후속 이력. ignored 원본 run·기존 snapshot 포함. 공개 채택·시각/권리 인증 아님');
+define('provenance/mechanical-transform-acceptance-4.json', '검증 이력', '추가6개 floor/mobile/작업 집합 recipe 실제 UUID·도구·해시·실패2회 요약', '총31개 recipe 중 후속6개 실행. 기존 snapshot 포함·원본 권리/시각/GPU 피크 인증·공개 채택 아님');
 define('provenance/native-source-history-audit.json', '검증 이력', '원88개 basename의 명시 로컬 reachable Git 이력 조회·경계/한계', '원본 부재·과거 창작 실행·권리 인증 아님. reflog/unreachable/다른 사용자 폴더는 범위 밖');
 define('provenance/mobile-v1-import-audit.json', '검증 이력', '기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계', 'proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님');
 define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입', 'sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님');
