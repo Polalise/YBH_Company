@@ -514,9 +514,9 @@ U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 
 
 U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](docs/design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·server/claude.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.
 
-문맥·시각의 현재 합성 캡처는 [문맥 계약 #480](docs/design/SESSION_CONTEXT.md)·[시각 계약 #480](docs/design/SESSION_TIMES.md)의 `node --import tsx scripts/run-session-metadata-capture.mjs --case session-context|claude-context|session-times` 중 한 case씩 명시한다. 실제 명령에는 root/CLI 옵션도 필요하며 세 case의 source·독립 run·PNG 시점을 구분한다.
+문맥·시각의 현재 합성 캡처는 [문맥 계약 #480](docs/design/SESSION_CONTEXT.md)·[시각 계약 #480](docs/design/SESSION_TIMES.md)의 `run-session-metadata-capture.mjs`를 사용한다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI> --case <case>` 순서이며 case는 session-context/claude-context/session-times 중 하나다. 세 case의 source·독립 run·PNG 시점을 구분한다.
 
-보드 편집의 현재 캡처는 [통합 검증 #481](docs/design/PRIORITY_RELEASE.md)의 `node --import tsx scripts/run-board-maintenance-capture.mjs --case editing`이다. 의도된 편집/충돌 POST와 최종 빈 보드, 충돌 시점의 전체 페이지 PNG를 구분하며 task-evidence는 별도 경로다.
+보드 편집의 현재 캡처는 [통합 검증 #481](docs/design/PRIORITY_RELEASE.md)의 `run-board-maintenance-capture.mjs`다. Node의 tsx bootstrap 뒤 인자는 `--root <저장소> --cli <기존CLI> --case editing` 순서다. 의도된 편집/충돌 POST와 최종 빈 보드, 충돌 시점의 전체 페이지 PNG를 구분하며 task-evidence는 별도 경로다.
 
 U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](docs/design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
 
