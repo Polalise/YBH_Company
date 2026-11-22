@@ -42,7 +42,7 @@ export const ASSET_STAGE_RECIPES={
  'floor-runtime-register-v4':{scripts:['prepare-floor-runtime.mjs','build-runtime-catalog.mjs'],packages:['sharp'],inputs:['assets/design-source/floor-v4','public/office-assets/full-v3','docs/design/details/13-floor-layout/c-interaction-v2.png'],outputs:['public/office-assets/full-v3']},
  'mobile-png-v1':{scripts:['prepare-mobile-assets.mjs'],packages:['sharp'],inputs:['assets/design-source/mobile-v1','public/office-assets/mobile-v1'],outputs:['public/office-assets/mobile-v1']},
  'mobile-documentation-v1':{scripts:['document-mobile-assets.mjs'],packages:[],inputs:['assets/design-source/mobile-v1','public/office-assets/mobile-v1','docs/design/mobile-v1/review-manifest.json'],outputs:['assets/design-source/mobile-v1','public/office-assets/mobile-v1','docs/design/mobile-v1/review-manifest.json']},
- 'full-working-set':{scripts:['measure-full-working-set.ts'],nodeImports:['tsx'],packages:['tsx'],inputs:['src','shared','assets/design-source','assets/design-exports','public/office-assets','docs/design/full-working-set.json'],outputs:['docs/design/full-working-set.json']},
+ 'full-working-set':{scripts:['measure-full-working-set.ts','working-set-plan.mjs'],commands:['measure-full-working-set.ts'],nodeImports:['tsx'],packages:['tsx'],inputs:['src','shared','assets/design-source','assets/design-exports','public/office-assets','docs/design/full-working-set.json'],outputs:['docs/design/full-working-set.json']},
 };
 export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
