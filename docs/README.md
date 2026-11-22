@@ -261,6 +261,10 @@ U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 
 
 U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·server/claude.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.
 
+문맥·시각의 현재 합성 캡처는 [문맥 계약 #480](design/SESSION_CONTEXT.md)·[시각 계약 #480](design/SESSION_TIMES.md)의 `run-session-metadata-capture.mjs`에서 고정 case 하나씩 실행한다. 세 독립 실행의 메타데이터·History 수치와 PNG 시점을 실제 공급자/시계/실기기 수용과 구분한다.
+
+보드 편집은 [통합 검증 #481](design/PRIORITY_RELEASE.md)의 `run-board-maintenance-capture.mjs --case editing`을 사용한다. 원 편집/동시 충돌과 handler 집계·최종 빈 보드·충돌 직후 PNG를 유지하며 작업 증빙 검증은 별도다.
+
 U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
 
 U015/U017 받은 수동 작업 카드 찾기는 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 해당 절 → src/task-quick-find.ts·TaskQuickFind.tsx·quick-task-focus.ts·TaskBoard.tsx를 따른다. 현재 보기/범위/버전을 확인해 기존 카드로만 즉시 초점을 옮기며 편집·선택·초안·조회는 바꾸지 않는다.
