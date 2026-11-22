@@ -31,3 +31,11 @@ ClaudeSource의 기존 첫 최대2MiB·기존 tail 상한 읽기에서만 user/a
 schema v1은 공급자별 source 허용 목록을 확장하며 이전 gateway는 Claude context를 생략할 수 있다. 로컬/독립 원격 JSON·SSE에서 같은 순수 allowlist로 재구성하고 원본 불변·활동/사건 시각/seq 보존·기존 저장 실패 재시도 계약을 유지한다. PC/모바일은 Claude 브랜치를 “읽은 기록의 브랜치”로, Codex는 “세션 헤더 브랜치”로 구분한다. 실제 Claude 런타임/버전·모든 모델/브랜치 전환 이력은 미검증이다.
 
 추가 검증: tests/claude-session-context.test.ts·claude-context-collector.test.ts와 확장된 session-context-network.test.ts → scripts/claude-context-probe.ts·verify-claude-context.js의 전용 Playwright CLI를 사용한다. 합성 SQLite·명시 필드/자식·혼합/중복 ID·메타데이터 저장 실패·PC/모바일 및 독립 원격 loopback만 확인하며 Work·실제 공급자/장치/IME/NVDA·전체 U015/#167 gate 완료와 구분한다.
+
+## 문맥 메타데이터의 명시 캡처 case (#480)
+
+`node --import tsx scripts/run-session-metadata-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js> --case session-context`와 같은 명령의 `--case claude-context`는 서로 독립된 원 검증이다. 같은 공유 factory의 고정3case 중 두 문맥 case이며, 각각 새 소유 child/Store/stateRoot·별도 run과 원 PNG3장을 기록한다. Claude가 Codex 검사를 포함해도 첫 case의 seed/선택/촬영을 대체하지 않는다. 세 legacy probe의 원 argv/browser-ready/proof/replay/stop은 import-inactive 공유 seed/server 뒤의 고정 case wrapper로 보존한다. 캡처만 actual stable Store `historyVersion`을 identity/report에 밝히며 이력 버전 전환 인증은 아니다.
+
+원3프로젝트/31세션/80사건·빈 보드 revision7과 context case의 동명 세션5/6,도구/복구/부분 표식·명시/잘못된/미지원 문맥 seed를 유지한다. 초기 JSON·SSE는 실제 소유 HTTP이고, 같은 seq의 Codex model-two/Claude model-two·독립 branch 갱신과 연결 오류는 브라우저의 합성 EventSource event다. Store/Collector/공급자/Git의 실제 변경을 실행한 것이 아니다. 실제 provider/문맥 전환 누락·시계/현재 실행을 인증하지 않는다. 본문/remote/token 등 알려진 context 스키마 외 canary의 HTTP/DOM 제외, source clock·미지원/선택 혼입 방지·읽기 전용/조회·쓰기 없음·오류 뒤 마지막 문맥 보존 단언을 유지한다. 임의 event 키의 전역 비밀 제거 주장과 구분한다.
+
+두 case의 PNG는 PC1360×950/모바일390×844/가로740×390이며 각각 최종 합성 문맥 갱신 뒤, 합성 error 전의 원시점이다. 그 뒤 error를 주입해 마지막 받은 문맥과 연결 미확인을 검사한다. 시각 case는 다른 seed와 촬영 시점이므로 같은 근거로 합치지 않는다. 각 case CLI 호출은 기존120초 상한/독립 run1회로 사전 계획하며 실패 뒤 자동 분할·증액·다른 case 대체 수용은 없다. source/end·case별 선택 입력·strict reader·소유 정리는 ARTIFACT_PROVENANCE #480을 따른다.
