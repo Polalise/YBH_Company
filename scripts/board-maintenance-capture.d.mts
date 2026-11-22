@@ -1,0 +1,12 @@
+export const BOARD_MAINTENANCE_CASES:readonly string[];
+export const BOARD_EDITING_IMAGE:{name:string;width:number;minHeight:number;maxHeight:number;maxPixels:number};
+export const BOARD_EDITING_CHECKS:readonly string[];
+export const BOARD_EDITING_PROOFS:readonly string[];
+export const BOARD_MAINTENANCE_SOURCES:readonly string[];
+export function boardEditingSnapshot(name:string,bytes:Buffer):any;
+export function boardEditingFixtureProof(bytes:Buffer,id:string):any;
+export function normalizeBoardEditingReport(value:any,id:string):any;
+export function boardMaintenanceWriter(writeOutput:(name:string,bytes:Buffer)=>unknown):Promise<any>;
+export function closeBoardMaintenanceOwners(options:{writer?:any;closeCli:()=>Promise<void>;fixture?:any}):Promise<any>;
+export function captureBoardMaintenance(options:{caseName:string;root?:string;runId?:string;buildRoot?:string;invoke:(code:string)=>Promise<any>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:any;signal?:AbortSignal}):Promise<{status:string;runId:string;sidecarPath?:string;reportPath:string;acceptance?:any}>;
+export function readBoardMaintenanceResult(options:{caseName:string;root:string;runId:string;sourceCommit:string}):Promise<any>;
