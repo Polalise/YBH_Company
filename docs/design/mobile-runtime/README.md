@@ -96,3 +96,8 @@ runtime은 합성 초기 preference를 light로 명시해 선택/상태 표시�
 성공 PNG는 desktop1440×1000과 mobile780×1688 각각1장이다. 별도 desktop/mobile failure PNG 허용 이름과 성공2장을 혼합하지 않는다. 개당8MiB·총40MiB·최대1440×1000 pixels 안에서 PNG 전체 decode·정확한 치수·SHA와 중복/경로/token을 검사한다. 원문 error/body/URL/session ID 대신 고정 phase·failureKind·bounded numeric diagnostics만 남긴다. 미완료 run과 부분 산출물을 보존하고 유효 sidecar 없는 실패를 성공으로 판정하지 않는다.
 
 선택 source·배포 JS/CSS/HTML·shell metadata를 개당16MiB/64개·합계64MiB 안에서 읽기 전 남은 예산으로 보존한다. 시작/종료 clean·동일 commit/inputDigest·선택 원본 SHA와 CLI launch config 실파일 전후 비교가 성공 조건이다. 전체 dependency/원본 자산 archive나 실행 바이너리 귀속/권리 인증이 아니다. 선택 config의 browserName chromium/channel chrome/headless/isolated와 실제 보고 browser version을 구분하며 processImage/binaryBinding·과거 parent·권리는 unknown이다. pure/fake 검사와 실제 built UI 수용은 source별로 별도 기록한다.
+
+
+초기 clean source `df22c83a180cabea8ba7858a267d0fe58c02f816`의 실제 실행 `886e5c79-2529-4224-9777-c95d54653e36`은 desktop install 단계에서 실패했다. 성공 PNG0·desktop failure PNG1·유효 sidecar 없음으로 보존하며, fixture/child/listener·writer·CLI 종료 및 선택 source 전후 일치는 모두 true였다. 이 자료만으로 서비스 워커 요청의 인증 누락이나 제품 오류를 확정하지 않는다.
+
+선택 Node24 내장 `_http_server` source의 `http.server.response.finish` channel과 request/response/socket/server 키를 읽기 확인한 후, 새 own child에서 자기 fixture localPort만 관찰한다. worker·manifest·offline HTML·두 아이콘의 고정 enum과 status/Authorization 존재 bool별 수만 남긴다. 응답 객체당1회·총256개 상한·subscriber 예외 격리·종료 시 구독 해제를 적용한다. 본문·헤더 값·원URL·세션 ID를 남기거나 HTTP 요청을 변경하지 않는다. 원문 오류 대신 고정 install 하위 단계와 안내 상태 enum을 추가해 이후 진단 실패와 실제 수용을 구분한다. factory/API/제품/전역 monkeypatch·권한 완화는 없다.
