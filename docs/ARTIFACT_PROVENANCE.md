@@ -315,3 +315,7 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 두 화면 각각 fixture reset/seed4개와 HTTP POST7개를 구분하며 개별120+회의240=360은 예약 시간이다. fakeDriver 자체 close와 manager 종료 메타데이터를 실제 모델 worker/OS 종료 근거로 확대하지 않는다. PNG는 회의 후 reload에서360이 남은 시점이고, raw run/thread/PID·실경로·프롬프트/답변·token/설정·파일본문은 정제 report에 복제하지 않는다. 명시 thread 비용조회도 표본 부재를0으로 만들지 않는다. 실제 source/run·사후 reader·과거 U041 단위/실기동 검증과 한계를 각각 보존한다.
 
 #449 budget fixture의 capture전용 선택 실행root는 새UUID budget-fixture의 실등록 synthetic checkout으로만 제한한다. 기본10profile에 상속된 root/mode 환경변수가 유입되지 않게 제거하고 Store/listener 전 경로/등록을 확인한다. 사용자/YBH Git 등록 변경이나 Git 메타데이터 위조는 하지 않으며 새 합성 repo/worktree는 보존한다. source archive29개 선택 안에서 새helper·execution-config·registry·git-read-environment를 기록하고 App/Mobile/contracts/boundary 원문4개는 제외한다. 전체 source/end fingerprint와 builtbytes는 계속 묶지만 전체 dependency 원문 archive를 인증하지 않는다.
+
+## #460 GitHub 합성 관측의 명시 capture profile
+
+`run-mobile-runtime-capture --case github`는 기존 메모리 fixture의 repository/read/clock 주입만 사용한다. 외부 fetch mock이나 실 GitHub/gh/origin/계정 조회가 아니며 원격 검사 성공으로 세지 않는다. 원8flag+기존 opt-in 단언을9×2로 명시하고 원 query·수동 완료·SSE 불변 및 merge/foreground-polling 뒤 PC/모바일/가로 PNG3시점을 보존한다. 기존11profile/factory/API/제품은 유지한다. 같은run request/identity/report/source/end/status·정확3PNG를 sidecar로 연결하며 bounded 검증에 읽은 동일Buffer로 JSON parse/PNG decode를 수행하고 추가/누락/다른 역할·해시·잘못된 단계는 거절한다. 현재source의 파일 검증·실제 브라우저 촬영·이후 문서 갱신은 따로 기록하며 실환경/권리/이전 실행 인증으로 확대하지 않는다. 자세한 범위는 [GitHub 계약 #460](design/GITHUB_STATUS.md)을 따른다.

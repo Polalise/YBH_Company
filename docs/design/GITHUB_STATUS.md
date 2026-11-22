@@ -117,3 +117,13 @@ head/가상 merge의 이미 받은 검사 목록을 각각 처음10개부터10�
 코드: [task-evidence DTO](../../shared/task-evidence.ts) → [로컬 근거 관리자](../../server/task-evidence.ts)·[HTTP](../../server/http.ts) → [공통 패널](../../src/TaskEvidencePanel.tsx). 회귀: [실제 임시 Git worktree/파일/버전/게이트](../../tests/task-evidence.test.ts), [GitHub 주석 정규화](../../tests/github.test.ts), [원격 차단](../../scripts/remote-gateway.test.mjs). 합성 PC/모바일 브라우저는 [전용 fixture](../../scripts/task-evidence-probe.ts)와 [CLI 검증](../../scripts/verify-task-evidence.js)을 사용한다. 실제 기기·보조기술·장시간·운영 배포를 합성 검증으로 대신하지 않는다.
 
 Git 읽기는 상속된 `GIT_*` 환경을 제거하고 등록 origin은 `config --local`에서 읽는다. 일반 환경과 GH 인증은 유지한다. replace object·프로토콜·lazy fetch를 차단하고 partial/promisor clone은 근거 미확인으로 거부한다. PR335 후보 `a65dbc051911e01cc956c01133ad56dd1787d3b9`의 `server/artifact-file-evidence.ts`·`server/artifact-file-diff.ts`를 대조해 이 격리 원칙을 적용했으며 후보 전체 구현을 병합하지 않았다. [환경 오염 회귀](../../tests/git-read-environment.test.ts)는 다른 Git directory와 config 주입이 등록 origin을 바꾸지 못하는지 검사한다.
+
+## #460 합성 GitHub PR 관측의 현재 staging 경계
+
+현재 명시 진입점은 `node --import tsx scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <명시 기존 CLI> --case github`다. `verify-github.js`는 adapter 없는 직접 callback을 context/브라우저/고정 PNG 쓰기 전에 거절한다. 기존11profile의 선택명·기본 명령·촬영 규격은 바꾸지 않는다. 원281시험·실PR124조회·과거 github-verification.json은 검증 이력이며 재실행하거나 현재 네트워크 인증으로 바꾸지 않는다.
+
+기존 factory의 `githubFixture`는 fetch mock이 아니라 `repository/read/now` 함수 주입이다. board URL 검증과 GitHubObserver 둘 다 이 경계를 사용하므로 Git origin 읽기·gh/API/계정/토큰 조회는 실행하지 않는다. scenario가 합성 시계를60,001ms씩 진행시키며 실제 대기/원격 제한 측정과 구분한다. GitHub fixture와 메모리 App/HTTP/SSE/factory/API/제품 코드는 변경하지 않는다. 이 case는 수동 카드의 PR 표시와 보드 불변을 검사하고 실제 파일·commit을 읽는 별도 U013 task-evidence/linked-worktree 전제를 요구하지 않는다.
+
+원 결과의8flag에 기존 `queries===0` opt-in 단언을 별도 flag로 명시해9×2를 기록한다. 잘못된 origin URL400/미저장→정규URL저장, head교체·이전성공 제거, 실패의 stale/checkedAt 보존·복구, 변경요청 후 재승인·현재/이전 SHA 승인 분리, closed/merged/배포 미연동, 수동 완료·board revision 불변, hidden polling 중지/visible 복귀와 overflow 단언을 유지한다. 각 reset 단계의 POST2회(거절400 한 번/정상저장 한 번), UI GitHub GET11회/주입read9회·SSE1개를 수치로 대조한다. 실제 필수검사/merge queue/업무/배포 성공은 인증하지 않는다.
+
+PNG3장은 PC1360×950·mobile390×844·가로740×390이다. merge 관측과 foreground polling 재개/해제 뒤 SHA세부를 연 시점의 수동 completed/board revision1을 기록하며 서로 다른 크기를 같은 기기로 소급하지 않는다. per-case context는 SWblock·외부origin abort·다운로드 거절·동일 token 인증을 적용하고 숨김/60000ms timer override를 finally 복원한다. 기존 격리 CLI/environment/registry·소유 writer/child/listener 종료·선택 source/build/end·3PNG 전체decode/같은 검증Buffer의 JSON/해시 bijection을 연결한다. raw 오류/응답/토큰·snapshot은 report에 복사하지 않고 partial 단계와 고정 오류만 보존한다. 입력64개/64MiB와 기존 출력 한도는 유지한다. 실GitHub·원격 인증·실기기·브라우저 실행 image·권리·과거 귀속 unknown은 해소하지 않는다.
