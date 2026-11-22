@@ -109,7 +109,7 @@ const STATIC_TYPES:Record<string,string>={'.html':'text/html; charset=utf-8','.j
 const HASHED_ASSET=/\/assets\/[^/]+-[\w-]{8,}\./;
 export function etagMatches(header:string|string[]|undefined,etag:string){const list=Array.isArray(header)?header.join(','):header;if(!list)return false;const weak=(v:string)=>v.trim().replace(/^W\//,'');return list.trim()==='*'||list.split(',').some(v=>weak(v)===weak(etag));}
 export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger,port,distRoot,vite,snapshot,after,clients,editBoard,execution,meetings,editDirectory,directory,validateBoard,github,history,historyWorkbench,taskEvidence}:RequestHandlerOptions){
-  const devGuard=vite?createDevStaticGuard(vite.config.root,vite.config.publicDir):undefined;
+  const devGuard=vite?createDevStaticGuard(vite.config.root,vite.config.publicDir,vite.config.resolve.alias):undefined;
   return async(req:IncomingMessage,res:ServerResponse)=>{
     // /api/board errors (refusals, body, validation, unexpected failures) are JSON so the board page can show the message; other paths keep their plain replies.
     const boardRequest=isBoardPath(req.url),executionRequest=req.url?.split('?')[0]==='/api/execution',meetingRequest=req.url?.split('?')[0]==='/api/meetings',evidenceRequest=req.url?.split('?')[0]==='/api/task-evidence';

@@ -655,6 +655,8 @@ main thread는 nonce가 맞는 소유 stop과 실제 IPC disconnect/heartbeat �
 
 ### #402 개발 정적 파일 경계 후속
 
+Vite의 등록 string/regex alias도 실제 정적 fallback의 prefix 의미에 맞춰 결과 경로를 다시 검사한다. 내부 `/@fs/` client alias는 같은 root 안에서만 허용하며, customResolver·외부 root·비공개 대상으로 우회하는 alias는 거절한다. Vite 기본 client를 처음 잘못 차단한 7개 빈 화면 실패 기록과 수정 후 7개 정상 렌더 기록을 분리했다.
+
 격리된 가짜 root의 실제 Vite 7.3.7→Office HTTP 경로에서 `config/projects.json`, `config/execution.local.json`, `.office/private-canary.json`이 HTTP 200으로 가짜 canary를 반환했다. 운영 파일·실제 자격정보 유출을 관측했다는 뜻은 아니다. #385의 JSON/SSE 필드 정제와 별개로 발견한 정적 파일 표면이다.
 
 이제 원시 URL의 인코딩·구분자·dot traversal·장치/ADS·숨김/설정/작업 산출물 경로를 공통 순수 함수로 먼저 거절한다. Office HTTP는 Vite의 신뢰 root 안의 프런트엔드 `src/shared/node_modules`, 기존 HTML 7개, 명시 `scripts/room-studies-v2-layout.ts` 재export와 public 정적 파일만 전달한다. Vite public 우선 경로와 source 경로의 각 구성 요소를 lstat하여 symlink/junction을 따라가지 않는다. `@fs`도 같은 root·용도·별칭 검사를 거치며 외부 root를 열지 않는다. standalone design Vite에도 같은 middleware plugin을 적용하고 Vite fs.strict/deny를 함께 유지한다. production dist 정적 파일도 별칭을 거절한다. 원격 gateway는 비공개 lexical 경로를 upstream 호출 전에 거절하고, 실제 파일 별칭 경계는 로컬 서버가 담당한다.
