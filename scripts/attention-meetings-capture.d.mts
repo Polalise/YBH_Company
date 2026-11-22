@@ -1,0 +1,13 @@
+import type {CaptureResult} from './capture-staging.mjs';
+export const ATTENTION_MEETINGS_CASES:readonly ('attention'|'meetings')[];
+export const ATTENTION_MEETINGS_SOURCE_FILES:readonly string[];
+export function attentionMeetingsImages(caseName:'attention'|'meetings'):{name:string;width:number;height:number;kind:string}[];
+export function attentionMeetingsReadLimit(total:number,count:number,max?:number):number;
+export function attentionMeetingsSourceMatches(before:Record<string,unknown>,end:Record<string,unknown>):boolean;
+export function normalizeAttentionMeetingsReport(value:unknown,id:string,caseName?:'attention'|'meetings'):any;
+export function normalizeFixtureProof(value:unknown,caseName:string):any;
+export function attentionMeetingsBrowserCode(value:{source:string;fixture:{id:string;base:string;token:string};writer:{endpoint:string;token:string};caseName:'attention'|'meetings'}):string;
+export function attentionMeetingsFixture(state:string,id:string,buildRoot:string,caseName:string,signal?:AbortSignal):Promise<{id:string;base:string;token:string;close:()=>Promise<boolean>;outputBounded:()=>boolean;closureStatus:()=>any}>;
+export function attentionMeetingsWriter(writeOutput:(name:string,bytes:Buffer)=>string,caseName?:'attention'|'meetings'):Promise<{endpoint:string;token:string;names:Set<string>;images:{name:string;width:number;height:number;kind:string}[];errors:string[];close:()=>Promise<boolean>}>;
+export function captureAttentionMeetings(options:{root:string;caseName?:'attention'|'meetings';invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<CaptureResult>;
+export function readAttentionMeetingsResult(value:{root:string;runId:string;sourceCommit:string;caseName?:'attention'|'meetings'}):Promise<Record<string,unknown>>;
