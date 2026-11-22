@@ -319,3 +319,5 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 ## #460 GitHub 합성 관측의 명시 capture profile
 
 `run-mobile-runtime-capture --case github`는 기존 메모리 fixture의 repository/read/clock 주입만 사용한다. 외부 fetch mock이나 실 GitHub/gh/origin/계정 조회가 아니며 원격 검사 성공으로 세지 않는다. 원8flag+기존 opt-in 단언을9×2로 명시하고 원 query·수동 완료·SSE 불변 및 merge/foreground-polling 뒤 PC/모바일/가로 PNG3시점을 보존한다. 기존11profile/factory/API/제품은 유지한다. 같은run request/identity/report/source/end/status·정확3PNG를 sidecar로 연결하며 bounded 검증에 읽은 동일Buffer로 JSON parse/PNG decode를 수행하고 추가/누락/다른 역할·해시·잘못된 단계는 거절한다. 현재source의 파일 검증·실제 브라우저 촬영·이후 문서 갱신은 따로 기록하며 실환경/권리/이전 실행 인증으로 확대하지 않는다. 자세한 범위는 [GitHub 계약 #460](design/GITHUB_STATUS.md)을 따른다.
+
+실제 source fa55d54/run3693f07f-3069-466e-a099-362f30947efd의1회/18.685초 기록은 입력64개·출력7개·73파일/3PNG를 같은 strict reader로 수용했다. 각 화면은 reset된 별도 메모리 단계에서 수동 POST2(정상1/거절1)·loopback 조회11/합성 read9·원 수동 완료/board revision1·관측 불변과 hidden/timer 복원·모든 소유 종료를 확인했다. 현재 계정/원격 조회는0이다. PNG는 원 scroll 위치의 heading/control/수동 카드이며 합성 시계와 미기록 artifact의 이전 조회/미확인 표시를 남긴다. 전체 facts 시각 수용·현재 wall-clock·실기기/권리 인증으로 확대하지 않는다. 원래8flag와 opt-in 단언의 명시9flag·이전 검사 source와 이후 문서 기록의 차이는 GitHub 계약의 #460 결과 절에 보존한다.
