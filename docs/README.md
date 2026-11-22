@@ -24,6 +24,12 @@ U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검
 
 세션 빠른 찾기는 [탐색 도움 #461](design/NAVIGATION_HELP.md)의 `run-nav-summary-capture.mjs --case session-quick-find`를 사용한다. 기존15프로젝트 fixture의 표시명과 정확한 프로젝트ID를 함께 대조하며 task24카드 검증은 별도다.
 
+작업 카드 빠른 찾기는 같은 [탐색 도움 #466](design/NAVIGATION_HELP.md)의 `run-nav-summary-capture.mjs --case task-quick-find`다. 원3프로젝트/31세션/80사건/24카드·board7 전용 fixture이며 기존 세션 찾기와 identity를 혼합하지 않는다.
+
+이력의 범위·버전 전환은 [이력 계약 #465](design/HISTORY_HANDOFF.md)의 `run-history-search-capture.mjs --case workspace-scope`를 사용한다. 버전 미제공 legacy 호환과 실제 서로 다른 두 DB 버전의 무효화를 별도 단계로 검증하며 수동 메모 보존과 이전 결과·선택 초기화를 구분한다.
+
+배치 편집기 검증은 [개발 도구 계약 #467](design/LAYOUT_EDITOR.md)의 `node --import tsx scripts/run-layout-editor-capture.mjs`다. UI export4개·원본 복원 뒤 PNG2장을 고유 run에 묶고 실제 Web Locks의 두 탭 경합을 검사한다. 운영 JSON/apply·DB는 변경하지 않는다.
+
 GitHub 화면의 합성 검증은 [GitHub 계약 #460](design/GITHUB_STATUS.md)의 `run-mobile-runtime-capture.mjs --case github`다. fixture에 repository/read/clock을 주입하며 실제 gh/origin/API·계정을 조회하지 않는다.
 
 현재 `design:check` 무인자/`--plan`은 [도구 계획 #455](design/TOOLCHAIN.md)의 실행 없는 계획만 출력한다. 옛 checker 원문·2026-10-25 검사 결과는 이력으로 보존하며 설치 receipt·browser-pin·기존 변환 recipe를 자동 호출하지 않는다. native3개/브라우저3종의 현재 가용성·권리는 미확인이다.
