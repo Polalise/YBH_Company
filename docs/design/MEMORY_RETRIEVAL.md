@@ -67,3 +67,11 @@ main 0c44b76에서 전용 worktree를 만들고 5순위 코드 a1f3d43을 **이 
 ## 로컬 출처 통합 검색 (#349)
 
 기존 노트 검색을 바꾸지 않고 로컬 이력 작업대에서 별도 본문 허용 문서·프로젝트 수동 노트·정제 이력을 함께 검색한다. 서버는 수동 노트 generation/revision과 이력 버전을 검색 전후 대조한다. 수동 노트 수정/삭제를 받은 앱은 즉시 검색/원문과 해당 inflight 응답을 무효화하고 수동 인계 초안은 보존한다. 노트 본문을 원본 대화나 비공개 추론으로 확대하지 않는다. 출처별 상한·미허용·기간 밖 자료는 검색 완료나 원본 부재로 단정하지 않는다. 상세 허용/원문 경계는 LOCAL_DOC_SEARCH 계약을 따른다.
+
+## #446 프로젝트 기억 검색·제안의 소유 캡처
+
+`node --import tsx scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case memory`는 기존 reset/memory-seed memory fixture와 실제 App/HTTP/SSE를 재사용한다. 데스크톱1440×1000/터치390×844에서 명시 프로젝트·AND/직원ID/공통/오래된 기록 범위, 평문 원문, 최신 근거 확인, 조회 실패·늦은 GET 이후 SSE 수정·원문 삭제 때 복사/제안 취소를 검증한다. factory/API/core와 기존9profile 규격은 바꾸지 않는다.
+
+각 화면은 별도 reset+seed로 합성9노트/2직원/revision1을 시작한다. 이 주입을 사용자의 저장으로 세지 않는다. 각 단계에서 의도한 note.save/delete POST2회가 revision1→2→3과 최종8노트로 이어지는지, 실패 GET1·지연 GET1·관측sessions/events/seq/board 불변을 확인한다. 두 단계는 서버를 재설정하므로 하나의 연속 revision1→5로 설명하지 않는다. PNG2장은 해당 화면에서 현재 노트 삭제 후 오래된 기록 검색을 복원한 revision3 시점이다.
+
+클립보드는 소유 컨텍스트의 init stub만 사용한다. 화면별 호출2회 중 수용1·denial1과 본문 SHA256/읽기 전용 fallback 동일성을 검증하며 OS 클립보드를 읽거나 덮어쓰지 않는다. 원문·복사 JSON·snapshot·토큰은 정제 report에 보관하지 않는다. 선택 source/end·격리 CLI·독립 종료와 bounded 동일 JSON/PNG 검증은 파일 무결성 근거이며 전체 의존성·실기기·OS 복사·디스크 지속성·모델 주입·실제 사용자 검색 품질이나 권리 인증은 아니다. 기능/지연의 과거 평가와 현재 캡처 실행은 별도 기록한다.

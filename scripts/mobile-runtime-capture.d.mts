@@ -1,5 +1,5 @@
 export const ROTATION_CHECKS:readonly string[];
-export type MobileCaptureProfile='rotation'|'runtime'|'runtime-errors'|'waiting'|'waiting-errors'|'layout'|'declared-surface'|'employee-profile'|'staff';
+export type MobileCaptureProfile='rotation'|'runtime'|'runtime-errors'|'waiting'|'waiting-errors'|'layout'|'declared-surface'|'employee-profile'|'staff'|'memory';
 export const MOBILE_CAPTURE_PROFILES:Readonly<Record<MobileCaptureProfile,{source:string;schema:string;checks:readonly string[];images:readonly {name:string;width:number}[];viewport:Readonly<{width:number;height:number;deviceScaleFactor:number}>}>>;
 export function captureMobileRuntimeProfile(options:{profile?:MobileCaptureProfile;root:string;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;runId?:string;signal?:AbortSignal;buildRoot?:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string}}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;recordId?:string;reasonCode?:string}>;
 export function mobileCaptureRoot(root:string):string;
