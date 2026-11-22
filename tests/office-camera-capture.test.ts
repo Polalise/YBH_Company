@@ -20,6 +20,10 @@ test('library import has no startup/write/environment changes even without legac
  const root=await mkdtemp(path.join(tmpdir(),'camera-import-'));
  try{const module=pathToFileURL(path.resolve('scripts/library-runtime-probe.ts')).href,loader=pathToFileURL(path.resolve('node_modules/tsx/dist/loader.mjs')).href;const result=await exec(process.execPath,['--import',loader,'--input-type=module','-e',`const before=JSON.stringify(process.env);await import(${JSON.stringify(module)});if(before!==JSON.stringify(process.env)||process._getActiveHandles().some(handle=>handle.constructor.name==='Server'))throw Error('Import side effect');console.log('import-ok');`],{cwd:root,windowsHide:true,timeout:10000,maxBuffer:65536});assert.equal(result.stdout.trim(),'import-ok');assert.deepEqual(await readdir(root),[]);}finally{await rm(root,{recursive:true,force:true});}
 });
+test('documented Node tsx entry reaches its fixed argument refusal without JSON import errors, writes or browser startup',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'camera-entry-'));
+ try{const loader=pathToFileURL(path.resolve('node_modules/tsx/dist/loader.mjs')).href;await assert.rejects(exec(process.execPath,['--import',loader,path.resolve('scripts/run-office-camera-capture.mjs')],{cwd:root,windowsHide:true,timeout:10000,maxBuffer:65536}),error=>{const result=error as Error&{code:number;stdout:string;stderr:string};assert.equal(result.code,1);assert.equal(result.stdout,'');const diagnostic=JSON.parse(result.stderr.trim());assert.equal(diagnostic.error,'office-camera-capture-failed');assert.ok(diagnostic.hint.includes('node --import tsx'));return true;});assert.deepEqual(await readdir(root),[]);}finally{await rm(root,{recursive:true,force:true});}
+});
 test('camera capture mode owns token/port/memory state and keeps the legacy contact factory independent',async()=>{
  const work=await workspace(),a=await createLibraryRuntimeFixture({distRoot:work.dist,capture:true}),b=await createLibraryRuntimeFixture({distRoot:work.dist});
  try{

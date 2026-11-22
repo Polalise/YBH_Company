@@ -67,7 +67,7 @@ Canvas 2D가 이를 못 그리는 것은 아니다. 앞선 구현이 재사용 �
 탐색·인계: INDEX의 착석/카메라 경로와 관련 구현·테스트를 읽었다. 원인은 동적 이름 배치, 배경으로 고정된 벽/가구, 의자와 분리된 공통 착석 좌표였다. 한도 조회는 ordinaryUsageAllowed=true, 주간 사용 16%였으나 모델별 적용 매핑(normalModelSlug=null)이 불명확해 전역 규칙에 따라 한도 재개 예약을 만들지 않았다. 실제 한도 오류는 관측하지 않았다.
 ## #424 Office camera 실행별 캡처
 
-상단의113/118개 검사·4×4 시안 비교 등은 당시 범위와 결과다. 현재 카메라 캡처 진입은 `node scripts/run-office-camera-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`이며 새 UUID staging에만 기록한다. 기존 `verify-office-camera.js` callback은 명시 adapter 없이는 브라우저/고정 PNG 쓰기 전에 이 대체 명령을 안내하고 거절한다. `verify-full-office.js`·contact 회귀와 그 수동 fixture 절차를 일괄 비활성화하지 않는다.
+상단의113/118개 검사·4×4 시안 비교 등은 당시 범위와 결과다. 현재 카메라 캡처 진입은 `node --import tsx scripts/run-office-camera-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`이며 새 UUID staging에만 기록한다. 기존 `verify-office-camera.js` callback은 명시 adapter 없이는 브라우저/고정 PNG 쓰기 전에 이 대체 명령을 안내하고 거절한다. `verify-full-office.js`·contact 회귀와 그 수동 fixture 절차를 일괄 비활성화하지 않는다.
 
 원 카메라 검사의125% 버튼·150% 키보드·70px 드래그·100% 맞춤·110% Ctrl+휠과 SSE 배율 유지·확대된 직원 선택·문서 navigation1회·390px overflow 기준을 유지한다. 기본 가벼운 화면에서는 기존 사무실 그림을 명시 선택하며, 현재 모바일의 `둘러볼 방`과 공유 Office renderer를 사용한다. 제품 TSX나 카메라 알고리즘을 바꾸는 기능 개발이 아니다. 이 검사는50~300%의 모든 경계·모든 키·실제 터치/기기·전체 애니메이션/시각 수용을 인증하지 않는다.
 
