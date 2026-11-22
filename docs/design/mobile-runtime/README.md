@@ -114,3 +114,14 @@ runtime은 합성 초기 preference를 light로 명시해 선택/상태 표시�
 
 
 최신 main `2f8f8a6`를 합친 union `e13b538`은 별도 source다. 우리 helper/runner/verifier의 실제 보관 bytes·공통 CLI 세션/root 검사 함수 본문과 배포28파일 SHA가 B5와 같음을 대조했다. union 관련25개·타입/build37.44초·remote18·문서898/링크2352 통과와 실제 B5 실행을 구분한다. 이 마지막 문서 기록 후 코드 수정·추가 실제 캡처·개별 전체 회귀 반복은 없다.
+
+
+## #447 복귀 회귀의 metadata/실패 경계
+
+`node --import tsx scripts/run-light-lifecycle-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로> --case resume`는 기존 실행기의 명시 case다. case를 생략한 cache 기본 흐름·원23개 검사·owncontext SWallow/정적 cookie bridge는 바꾸지 않는다. resume는 자기 context의 SWblock과 직접 생성/identity 확인한 메모리 fixture의 Bearer만 사용한다. cookie 쓰기·authbridge 호출은0이며 공유 factory/API·제품·다른 capture 프로필을 수정하지 않는다. legacy resume callback은 명시 adapter 없이는 browser/고정 failure PNG 쓰기 전에 대체 명령을 안내하고 거절한다.
+
+원래 PC1440×1000/모바일390×844에서 hidden/offline/403/응답 유실 동안 같은 미저장 보드 초안 유지, 주입60개 복귀 신호→fresh snapshot1/SSE1, 첫 bad-delta 기준선1회·반복 bad-delta 자동 요청0·수동 복구, 관찰 seq/작업 POST 불변을 유지한다. visibility/pageshow·응답 유실은 주입한 신호이며 실제 잠금/네이티브 background/LTE 복구 수용이 아니다. 성공 이미지를 만들지 않고 정제 결과·숫자 counter·source/end/config·종료 JSON5개와 sidecar만 남긴다. 성공 reader는 두 case·동일 seq·snapshot/protocol delta1/1/0·SSE1·성공PNG0과 허용 파일 역할/SHA/경로·예산·독립 종료를 다시 검사한다.
+
+실패 때만 `images/resume-failure.png`1장을 실제 page viewport/phase와 함께 보존한다. CSS scale1440×1000 또는390×844·개당8MiB·최대1440×1000 pixels 안에서 PNG 전체 decode/SHA와 실제 frame 치수 일치를 확인한다. 실패나 PNG 없는 미완료 run을 유효 sidecar 성공으로 바꾸지 않는다. raw error/body/URL/실제 session ID 대신 고정phase/failureKind·bounded numeric diagnostics만 기록한다. 합성 document.hidden override는 own page에서 복원하고 context/CLI/writer/child/listener 각각 종료를 확인한다.
+
+선택 source·실제 배포 JS/CSS/HTML은 입력64개/개당16MiB/총64MiB·읽기 전 잔여 예산으로 보존한다. 성공은 시작/종료 모두 clean·동일 commit/inputDigest·선택 원본 SHA 및 CLI 실파일 전후 match가 필요하다. 타입이 있는 reader는 JSON별2MiB·metadata합계12MiB·입력합계64MiB·중복/추가 PNG/범위 밖 경로를 거절한다. 전체 의존성 archive·실기기·사용자 인증·실제 업무 완료·binary/processImage·과거 parent·권리 인증을 뜻하지 않는다. fake/실제 built UI/후속 union 검증은 source별로 구분한다.
