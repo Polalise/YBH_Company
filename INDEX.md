@@ -22,6 +22,8 @@ U008 별도4명 모바일 조합 시안의 현재 캡처는 [MOBILE_ASSETS](docs
 
 U008 보드의 중첩 응답·재시도 캡처는 [통합 검증](docs/design/PRIORITY_RELEASE.md)의 #421 → scripts/run-board-receipt-capture.mjs, History의 불러온50건 검색은 [이력 계약](docs/design/HISTORY_HANDOFF.md)의 #422 → scripts/run-history-search-capture.mjs를 따른다. 원 UI 실행과 보드의 별도 사후 읽기 기록을 구분한다. 공통 캡처의 입력·끝 검사·sidecar 읽기 상한은 [출처 기록 #425](docs/ARTIFACT_PROVENANCE.md)을 참고한다.
 
+U008 관측 선언은 [관찰 경계 #430](docs/design/OBSERVATION_DATA_BOUNDARY.md)의 `run-mobile-runtime-capture --case=declared-surface`, Office 카메라는 [탐색 계약 #424](docs/design/NAVIGATION.md)의 `node --import tsx scripts/run-office-camera-capture.mjs`를 사용한다. 현재 보관7영상의 디코딩/필름스트립은 [동작 자료 #431](docs/design/action-cycles/README.md)의 명시 runner·사후 처리 경로를 따른다. 원 Canvas 촬영과 현재 디코딩·별도 합성은 서로 다른 실행 범위다.
+
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.

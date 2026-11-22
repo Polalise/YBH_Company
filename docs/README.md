@@ -259,3 +259,6 @@ U011 고정 환경 캡처·직접 검토/배타 baseline 승인·차이 판정�
 
 
 보드 중첩 응답·재시도와 History 불러온50건 검색의 현재 격리 캡처는 각각 [통합 검증 #421](design/PRIORITY_RELEASE.md), [이력 계약 #422](design/HISTORY_HANDOFF.md)에서 명시 runner와 범위를 확인한다. 보드의 원 UI 실행과 별도 사후 읽기 기록은 서로 다른 source/run이다. [공통 출처 기록 #425](ARTIFACT_PROVENANCE.md)의 읽기 상한 보강은 원 생성·권리 인증을 확대하지 않는다.
+
+
+관측 선언의 새 정적 capture case와 Office 카메라의 명시 Node+tsx 진입은 [관찰 경계 #430](design/OBSERVATION_DATA_BOUNDARY.md), [탐색 계약 #424](design/NAVIGATION.md)을 따른다. 보관7영상의 현재42프레임 디코딩과 별도 필름스트립 합성은 [동작 자료 #431](design/action-cycles/README.md)의 서로 다른 source/run 기록을 확인한다.
