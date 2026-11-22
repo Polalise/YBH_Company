@@ -21,9 +21,11 @@ export async function createProjectQuickFindFixture(options:{distRoot:string;sta
  const root=fs.mkdtempSync(path.join(parent,'office-project-find-'));
  const load=(p:string)=>import(pathToFileURL(path.join(sourceRoot,p)).href),{Store}=await load('server/store.ts'),{createRequestHandler,createBroadcast}=await load('server/http.ts'),{HistoryReader}=await load('server/history.ts');
  const store=new Store(path.join(root,'fixture.sqlite')),at=new Date(Date.now()-10000).toISOString(),clients=new Set<http.ServerResponse>(),token=randomBytes(32).toString('hex');
- let server:http.Server|undefined,port=0,closing:Promise<boolean>|undefined,storeClosed=false;
+ let server:http.Server|undefined,port=0,closing:Promise<boolean>|undefined,storeClosed=false,readProof:(()=>unknown)|undefined,beforeDigest='unknown',afterDigest='unknown';
  const close=()=>closing??=(async()=>{
-  let closed=true;for(const client of clients)client.destroy();
+  let closed=true;
+  if(readProof)try{const value=readProof(),text=JSON.stringify(value,null,2),file=path.join(root,'after.json');afterDigest=hash(value);try{fs.writeFileSync(file,text,{flag:'wx'});}catch(error){const stat=fs.lstatSync(file);if((error as NodeJS.ErrnoException).code!=='EEXIST'||!stat.isFile()||stat.isSymbolicLink()||stat.size>1024*1024||fs.readFileSync(file,'utf8')!==text)closed=false;}}catch{closed=false;}
+  for(const client of clients)client.destroy();
   if(server?.listening)try{await new Promise<void>((resolve,reject)=>{server!.close(error=>error?reject(error):resolve());server!.closeAllConnections();});}catch{closed=false;}
   try{store.close();storeClosed=true;}catch{closed=false;}
   const listener=port?await listenerClosed(port):true;closed=closed&&listener;
@@ -40,7 +42,7 @@ export async function createProjectQuickFindFixture(options:{distRoot:string;sta
   store.saveBoard({revision:7,tasks:[],collaborations:[],});
   const snapshot=()=>({workspaceRoot:root,projects,sessions:store.sessions(),events:store.after(0),lastSeq:store.seq,board:store.board(),directory:store.directory(),observer:{mode:'rollout',status:'watching',files:20,parseErrors:0,unsupported:0,codexHome:'합성 fixture',scope:'합성 30세션',lastPollAt:at}});
   const proof=()=>({sessions:store.sessions(),board:store.board(),directory:store.directory(),seq:store.seq,events:hash(store.after(0))});
-  const before=proof();fs.writeFileSync(path.join(root,'before.json'),JSON.stringify(before,null,2),{flag:'wx'});
+  const before=proof();readProof=proof;beforeDigest=hash(before);fs.writeFileSync(path.join(root,'before.json'),JSON.stringify(before,null,2),{flag:'wx'});
   let handler:any,broadcast:any;
   server=http.createServer((req,res)=>{
    if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port){res.writeHead(403).end();return;}
@@ -58,7 +60,7 @@ export async function createProjectQuickFindFixture(options:{distRoot:string;sta
   handler=createRequestHandler({port,distRoot:dist,snapshot,after:(n:number)=>store.after(n),clients,history:(params:URLSearchParams)=>history.read(params)});broadcast=createBroadcast(snapshot,clients);
   const ready={port,root,db:path.join(root,'fixture.sqlite'),pid:process.pid,token,before,dist,synthetic:true,actualProvider:false,id};
   fs.writeFileSync(path.join(options.readyRoot??root,'browser-ready.json'),JSON.stringify(ready,null,2),{flag:'wx'});
-  return {id,base:'http://127.0.0.1:'+port,token,root,close,proofDigest:()=>hash(proof()),counts:{projects:15,sessions:31,events:80}};
+  return {id,base:'http://127.0.0.1:'+port,token,root,close,proofDigest:()=>storeClosed?afterDigest:hash(proof()),proofStatus:()=>({beforeDigest,afterDigest,unchanged:beforeDigest===afterDigest&&/^[a-f0-9]{64}$/.test(beforeDigest)}),counts:{projects:15,sessions:31,events:80}};
  }catch{const cleanupConfirmed=await close();throw Object.assign(Error('Owned project-find fixture startup failed'),{cleanupConfirmed});}
 }
 
@@ -69,7 +71,7 @@ if(main){
    const nonce=process.env.OFFICE_PROJECT_FIND_OWNER,id=process.env.OFFICE_PROJECT_FIND_ID;
    if(!process.send||!nonce||!/^[a-f0-9]{64}$/.test(nonce)||!id)refuse();
    const fixture=await createProjectQuickFindFixture({distRoot:process.env.OFFICE_PROJECT_FIND_DIST!,stateParent:process.env.OFFICE_PROJECT_FIND_STATE!,id});
-   const finish=()=>{void fixture.close().then(closed=>{process.exitCode=closed?0:1;if(process.connected)process.disconnect();});};
+   const finish=()=>{void fixture.close().then(closed=>{process.exitCode=closed?0:1;if(process.connected)process.send!({type:'project-find-fixture-closed',nonce,id,closed,proof:fixture.proofStatus()},()=>{if(process.connected)process.disconnect();});});};
    process.on('message',value=>{if(value&&typeof value==='object'&&'type'in value&&'nonce'in value&&value.type==='stop'&&value.nonce===nonce)finish();});
    process.once('disconnect',finish);
    process.send!({type:'project-find-fixture-ready',nonce,id,base:fixture.base,token:fixture.token});

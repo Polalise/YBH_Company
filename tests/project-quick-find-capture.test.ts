@@ -10,9 +10,9 @@ import {createProjectQuickFindFixture} from '../scripts/project-quick-find-probe
 import {projectFindWriter,PROJECT_FIND_IMAGES,captureProjectQuickFind} from '../scripts/project-quick-find-capture.mjs';
 import {projectFindCliSession,projectFindCliSupport} from '../scripts/run-project-quick-find-capture.mjs';
 import sharp from 'sharp';
-import {build} from 'vite';
 import {createHash,randomUUID} from 'node:crypto';
 import {validate} from '../scripts/artifact-provenance.mjs';
+import {visualSourceFingerprint} from '../scripts/visual-build-source.mjs';
 const exec=promisify(execFile);
 async function workspace(){const root=await mkdtemp(path.join(tmpdir(),'project-find-capture-'));const dist=path.join(root,'dist'),state=path.join(root,'states');await mkdir(dist);await mkdir(state);await writeFile(path.join(dist,'index.html'),'<!doctype html><title>Synthetic project find</title>');return {root,dist,state};}
 test('probe import creates no state/listener and needs no CLI argv or environment mutation',async()=>{
@@ -38,7 +38,7 @@ test('two factory calls own distinct fresh 15/31/80 SQLite fixtures, identity/to
  assert.equal(await first.close(),true);assert.equal(await first.close(),true);await assert.rejects(fetch(first.base));assert.equal((await fetch(second.base+'/api/snapshot')).status,200);
  const ready=JSON.parse(await readFile(path.join(second.root,'browser-ready.json'),'utf8'));assert.equal(ready.token,second.token);assert.equal(ready.synthetic,true);
  assert.equal((await fetch(second.base+'/__stop?token='+second.token,{method:'POST'})).status,200);assert.equal(await second.close(),true);await assert.rejects(fetch(second.base));
- for(const fixture of [first,second]){const cleanup=JSON.parse(await readFile(path.join(fixture.root,'cleanup.json'),'utf8'));assert.equal(cleanup.closed,true);assert.equal(cleanup.storeClosed,true);assert.equal(cleanup.allConnectionsClosed,true);const db=path.join(fixture.root,'fixture.sqlite');await rename(db,db+'.closed');await rename(db+'.closed',db);}
+ for(const fixture of [first,second]){const cleanup=JSON.parse(await readFile(path.join(fixture.root,'cleanup.json'),'utf8'));assert.equal(cleanup.closed,true);assert.equal(cleanup.storeClosed,true);assert.equal(cleanup.allConnectionsClosed,true);assert.equal(fixture.proofStatus().unchanged,true);assert.deepEqual(JSON.parse(await readFile(path.join(fixture.root,'before.json'),'utf8')),JSON.parse(await readFile(path.join(fixture.root,'after.json'),'utf8')));const db=path.join(fixture.root,'fixture.sqlite');await rename(db,db+'.closed');await rename(db+'.closed',db);}
  }finally{await first?.close();await second?.close();await rm(work.root,{recursive:true,force:true});}
 });
 test('ready wx failure closes the already listening owned server and Store, preserving ready sentinel and partial state',async()=>{
@@ -90,10 +90,10 @@ test('unknown CLI/config canary metadata is rejected before input archive or bro
  const root=await mkdtemp(path.join(tmpdir(),'project-find-canary-'));let invoked=0;
  try{await assert.rejects(captureProjectQuickFind({root,invoke:async()=>{invoked++;},closeCli:async()=>{},ownedSession:'mobile-capture-00000000-0000-0000-0000-000000000000',cliEvidence:{name:'@playwright/cli',version:'0.1.25',entrySha256:'a'.repeat(64),packageSha256:'b'.repeat(64),secret:'PRIVATE_CANARY'} as any}));assert.equal(invoked,0);assert.deepEqual(await readdir(root),[]);}finally{await rm(root,{recursive:true,force:true});}
 });
-test('owned factory and fake browser producer record exact three PNGs and valid sidecar; failed partial run keeps separate failure PNG and no private error',async()=>{
+test('owned factory with explicit synthetic unit build/fake browser records three PNGs and sidecar; failure retains separate diagnostic without raw error',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'project-find-full-')),buildRoot=path.join(root,'build'),stage=path.join(root,'stage');await mkdir(stage);
  try{
- await build({root:process.cwd(),configFile:path.resolve('vite.config.ts'),logLevel:'silent',build:{outDir:buildRoot,emptyOutDir:false}});
+ await mkdir(path.join(buildRoot,'assets'),{recursive:true});const unitBytes=Buffer.from('/* explicit synthetic unit build; not browser acceptance */');await writeFile(path.join(buildRoot,'assets/unit.js'),unitBytes);await writeFile(path.join(buildRoot,'index.html'),'<title>Synthetic unit build only</title>');await writeFile(path.join(buildRoot,'visual-build.json'),JSON.stringify({schema:'ybh-visual-build/v1',...visualSourceFingerprint(process.cwd()),node:process.version,platform:process.platform,arch:process.arch,bundleVerification:'final-files',files:[{path:'assets/unit.js',sha256:createHash('sha256').update(unitBytes).digest('hex'),bytes:unitBytes.length}]}));
  const verifierSource=await readFile('scripts/verify-project-quick-find.js','utf8');let failure=false,closed=0;
  const flags=['bounded10','inputEnterNoSelection','keyboardAndPointerSelection','receivedOffscreenProject','sameNameExactIds','existingQueryReset','providerAndDraftsPreserved','historyPreserved','modifierAndSyntheticIMERefused','lateInputCancelsOnlyFocus','duplicateRegistryExcluded','syntheticDisconnectHolds','sourceUnchanged'];
  const invoke=async(code:string)=>{
@@ -113,6 +113,7 @@ test('owned factory and fake browser producer record exact three PNGs and valid 
  const report=JSON.parse(await readFile(path.join(stage,success.reportPath),'utf8'));const imageFiles=report.outputs.filter((f:any)=>f.path.endsWith('.png'));assert.equal(imageFiles.length,3);assert.ok(imageFiles.every((f:any)=>!f.path.includes('failure')));
  for(const image of imageFiles){const bytes=await readFile(path.join(stage,image.path)),metadata=await sharp(bytes).metadata();assert.equal(createHash('sha256').update(bytes).digest('hex'),image.sha256);assert.ok(PROJECT_FIND_IMAGES.some(i=>i.kind==='success'&&metadata.width===i.width&&metadata.height===i.height));}
  const status=JSON.parse(await readFile(path.join(stage,'output/capture-staging/run-'+success.runId+'/outputs/capture-status.json'),'utf8'));assert.equal(status.fixtureClosed,true);assert.equal(status.writerClosed,true);assert.equal(status.cliClosed,true);assert.equal(status.successImages,3);assert.equal(status.failureImages,0);
+ const proof=JSON.parse(await readFile(path.join(stage,'output/capture-staging/run-'+success.runId+'/outputs/fixture-proof.json'),'utf8'));assert.equal(proof.unchanged,true);assert.equal(proof.beforeDigest,proof.afterDigest);assert.match(proof.beforeDigest,/^[a-f0-9]{64}$/);
  failure=true;const failed=await captureProjectQuickFind({...options,ownedSession:'mobile-capture-'+randomUUID()});assert.equal(failed.status,'failed');assert.equal(failed.sidecarPath,undefined);assert.equal(closed,2);
  const failedReport=JSON.parse(await readFile(path.join(stage,failed.reportPath),'utf8'));assert.ok(failedReport.outputs.some((f:any)=>f.path.endsWith('project-find-desktop-failure.png')));
  for(const output of failedReport.outputs)if(output.path.endsWith('.json'))assert.ok(!(await readFile(path.join(stage,output.path),'utf8')).includes('PROJECT_FIND_PRIVATE_FAKE_ERROR'));
