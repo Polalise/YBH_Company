@@ -49,3 +49,17 @@ node scripts/adoption-toolchain-receipt.mjs --root <명시-project-절대경로>
 Node의 공식 v24.16.0 SHA 목록에 있는 win-x64/node.exe는 `b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3`이며, 현재 receipt에서 읽은 Node 실행 파일92,279,112바이트의 SHA와 일치했다. 이는 공개 배포 해시와의 파일 일치 확인이며, detached signature·전체 런타임/빌드·과거 실행·권리 승인 인증은 아니다. Node 버전별 LICENSE는 본체 및 포함 라이브러리의 고지를 함께 제공하며, AssetPack v1.7.0의 공식 LICENSE는 MIT 고지다.
 
 조회 시각은 `2026-11-21T23:46:39.357Z`이다. 이 별도3회 조회를 로컬 receipt의 networkRequests:0이나 실제 도구 실행 결과로 합치지 않는다. 원88이미지의 원본/창작 실행·권리, 선택하지 않은 browser binary 등 남은 unknown은 그대로다.
+
+## #412 명시 Chrome 파일 pin 계획과 선택 실행 경계
+
+`node --import tsx scripts/run-browser-pin.mjs --cli <기존-playwright-cli.js> --browser <명시-chrome.exe>`의 기본 동작은 읽기 전용 계획이다. 기존 CLI0.1.25와 직접 driver1.66.0-alpha-2026-11-18의 선택된 source에서 기본 `chrome` channel과 전용 global/session 설정 계약을 확인한다. 새 버전·지원 source 표식 미제공은 거절한다. registry 코드는 실행하지 않으며, 명시한 후보1개가 해당 Windows channel의 선언된 경로인지 비교한 뒤 그 파일만 읽는다. 다른 cache·후보·사용자 설정·version 폴더를 탐색하지 않고 설치·다운로드·프로세스 실행·출력 파일 쓰기도 하지 않는다.
+
+계획은 CLI entry/package, driver package/browsers.json/coreBundle.js/CLI session registry source6개와 명시 실행 파일의 SHA를 기록한다. 실행 파일 상한은16MiB, source16MiB, 그 외 entry2MiB와 metadata64/128KiB다. 같은 FD의 전후 stat(dev/ino/birth/size/mtime/ctime), 실제 읽은 크기 및 ancestor 별칭 검사를 적용한다. 이 선택6개는 driver 전체 의존성 인증이 아니다. 실행 파일 부모의 고정 이름 `LICENSE`, `LICENSE.txt`, `NOTICE`, `NOTICE.txt`, `COPYING`, `COPYING.txt`, `LICENSES.chromium.html`만 확인하며 개당2MiB·합계8MiB다. 존재하지만 상한 밖인 파일은 `present-uncovered`이고 디렉터리 나열이나 하위 폴더 탐색으로 보완하지 않는다. 고지 본문은 출력·보관하지 않는다.
+
+실제 읽기 전용 계획에서 명시된 Chrome launcher4,149,912바이트의 SHA는 `9827861428755ccfa7558d314e1de677a759be5054b684da0760fa84ba690c56`으로 기존 선택 파일과 일치했다. 위7개 고정 부모 파일은 모두 absent였다. 이는 해당7개에 한정된 관찰이며 하위 버전 폴더/DLL/기타 고지의 부재나 권리 승인을 뜻하지 않는다. 원 캡처의 관측 browser157, 프로젝트 선언156, CLI driver 선언159는 서로 다른 근거이며 과거 캡처 귀속은 계속 unknown이다.
+
+선택 실행 경로는 추가 `--execute --expected-pin <기본계획의-pinSha256> --root <등록된-linked-worktree>`가 있어야 한다. 기본 계획과 실행 직전의 두 번째 bounded read가 동일해야 CLI를 구성하며, 종료 후에도 다시 대조한다. 새 UUID 아래 `output/playwright/browser-pin/run-<UUID>`에만 전용 설정·빈 global config·독립 session registry·정제 결과를 쓴다. 각 child는 최소 Windows 실행 환경의 allowlist만 받으며 parent 환경은 바꾸지 않는다. 실제 사용자 global/project 설정·endpoint/proxy/provider/NODE_OPTIONS 등의 환경 override를 상속하지 않는다. 명시 config는 headless/isolated/executablePath와 service worker 차단을 지정한다. 실행 파일이나 시스템 Chrome 설정·기존 프로필은 수정하지 않는다.
+
+실행은 자기 생성 loopback port0·UUID capability·고정 합성 본문만 사용하고4310/4311은 거절한다. 별도 browser context의 요청은 해당 fixture URL만 허용하고 종료 때 context를 닫는다. 기존 CLI adapter의 고유 session명과 named registry/socket 종료 확인을 재사용하며, 자체 HTTP listener도 닫고 TCP refusal을 확인한다. child 출력512KiB·명령120초·close10초·cleanup probe5초 상한은 기존 adapter를 따른다. config는 자기 정확한 파일만 제거하고 실패/정제 결과는 보존한다. 실패 예외·HTML·전체 argv·profile 경로를 로그에 복사하지 않는다. 브라우저 자체의 native background 요청까지 packet capture로 검증한 것으로 주장하지 않는다.
+
+과거 `Browser.getBrowserCommandLine` 실패 조건이 바뀌었다는 증거가 없어 새 adapter는 해당 API를 호출하지 않는다. 실행 결과가 성공해도 `binding: declared-config-only`, `processImage: unknown`, `cdpCommandLine: not-retried`, `wholeBrowser: unselected-version-folders-and-dlls`, `rightsApproval: unknown`이다. 명시 launcher/config와 파일 전후 SHA는 실제 프로세스 image/전체 browser binary·권리 승인이 아니다. 현재 #412 수용은 fake 회귀와 읽기 전용 계획까지이며 실제 browser launch0, 설치0, 다운로드0이다. 별도 검토 전 실제 실행 옵션은 사용하지 않았다.
