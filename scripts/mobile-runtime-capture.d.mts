@@ -5,3 +5,5 @@ export function captureMobileRuntimeProfile(options:{profile?:MobileCaptureProfi
 export function mobileCaptureRoot(root:string):string;
 export function captureMobileRuntimeRotation(options:{root:string;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;runId?:string;signal?:AbortSignal;buildRoot?:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string}}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;recordId?:string;reasonCode?:string}>;
 export function mobileCaptureWriter(writeOutput:(name:string,bytes:Buffer)=>string,profile?:MobileCaptureProfile):Promise<{endpoint:string;token:string;names:Set<string>;errors:string[];close:()=>Promise<void>}>;
+
+export function closeMobileCaptureOwners(options:{writer?:{close:()=>Promise<void>;endpoint:string};closeCli:()=>Promise<void>;fixture?:{close:()=>Promise<boolean>;base:string}}):Promise<{writerClosed:boolean;cliClosed:boolean;fixtureClosed:boolean;errors:string[]}>;
