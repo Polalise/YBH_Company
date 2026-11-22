@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "scope": "local refs reachable commit histories, exact 88 basenames; no reflogs/unreachable objects/user folders/network fetch or source copying",
+  "auditSha256": "3e5bbce2e57e5322064e0aff0e46d6fc4f613f9560100d408d138cb60e36bd7f",
+  "head": "13deceaaa61699907679ae46acfcb07e322e74f3",
+  "limits": {
+    "gitCommandTimeoutMs": 60000,
+    "gitOutputBytes": 33554432,
+    "maxMatchingPaths": 1000,
+    "maxBlobBytes": 33554432
+  },
+  "shallow": false,
+  "promisor": false,
+  "refs": 428,
+  "reachableCommits": 889,
+  "complete": true,
+  "matches": [],
+  "failures": [],
+  "summary": {
+    "requestedBasenames": 88,
+    "matchedBasenames": 0,
+    "matchingCommitPaths": 0,
+    "reachableHistoryQueryComplete": true,
+    "checkedLocalConfigShallowOrPromisor": false
+  },
+  "kind": "verification-history-summary",
+  "summaryRecordedAt": "2026-11-21T23:29:32.819855+00:00",
+  "assurance": "local-reachable-path-search-only",
+  "rights": "unknown",
+  "nativeSourceIdentity": "unresolved",
+  "localReportSha256": "48d36e27c7958343e4f0c0f5f1fed46fca61c0e5d31be98f0145779bce3e8b73",
+  "limitations": [
+    "Exact basename path search of the stated local reachable refs; not an absence proof for original files.",
+    "Reflogs, unreachable objects, deleted refs, user folders, Temp and attachments were not searched.",
+    "No network fetch, native image copy, provider execution or rights authentication."
+  ]
+}

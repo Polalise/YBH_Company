@@ -10,7 +10,7 @@
 
 | 입력 경로 | 기준 코드의 지원·제한 | 설정·확인 경계 | 근거 |
 | --- | --- | --- | --- |
-| Codex 로컬 기록 | rollout의 지원되는 세션·턴·도구 사건과 제한된 메타데이터. CLI/앱 전체 버전의 완전 지원은 보장하지 않음 | 관찰 대상 프로젝트 수정 없이 기록 읽기. 실제 원본 버전과 부분/과거 기록을 구분 | [collector](../server/collector.ts), [normalize](../server/normalize.ts) |
+| Codex 로컬 기록 | rollout의 지원되는 세션·턴·도구 사건과 제한된 메타데이터. CLI/앱 전체 버전의 완전 지원은 보장하지 않음 | 관찰 대상 프로젝트 수정 없이 기록 읽기. 실제 원본 버전과 부분/과거 기록을 구분. 첫 owner session_meta의 명시 app/CLI 조합만 기록상 표면으로 표시하고 누락/충돌·설치본 연결은 unknown/unverified 유지 | [collector](../server/collector.ts), [normalize](../server/normalize.ts) |
 | Claude Code 기록 | JSONL 도구 요청·결과·턴과 부모/하위 세션 연결 | 제공자별 정확한 출처와 등록 checkout으로 연결 | [Claude 어댑터](../server/claude.ts) |
 | 선택 Hooks | Claude 권한 요청·세션 종료, Codex 메인 세션 종료 | 기본 꺼짐. 도구 활동은 기존 JSONL을 유지. 요청은 승인·실행 증거가 아니고 종료는 업무 완료가 아님 | [Hooks 계약](design/HOOK_OBSERVER.md), [수신함](../server/hooks.ts) |
 | Hooks 과거 조회 | permission.requested·session.ended를 저장→snapshot→History→TXT/JSON v2 인계에 연결. 기존 프로젝트·기간·커서·크기 제한 유지 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168) 병합 반영. v1 텍스트 읽기 호환을 유지하나 외부 JSON 소비자는 별도 확인. 배포/실사용 등록 완료가 아님 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |
@@ -59,9 +59,12 @@
 | 검토 회의 `/api/meetings` | 제한된 조회·사용자 시작 POST | 별도 opt-in·한 파일 버전·두 역할/두 순차 발언·수동 결론 |
 | 파일 근거 `/api/task-evidence` | 로컬 조회와 명시 POST | 파일20개/각1MiB/합계4MiB·선택 checkout/hash·수동 검토·dry-run/선택적 새 실행 게이트. 원격 차단 |
 | 기간 사용량 `/api/usage-ledger` | 로컬 수동 intent POST 조회 | 최대366일/10,000표본·별도100,000행 원장·사용자 요율 시나리오. 활동 seq 불변·원격 차단·실청구/금액 강제상한 미확인 |
+| 선택 이력 캐시·일별 집계 `/api/history/cache-check`, `/api/history/daily` | 로컬 수동 intent POST 조회 | 기본-off IndexedDB10페이지/8MiB/TTL10분·LRU/유휴5분·서버 HMAC 재검증. 일별 최대31일/10000후보·누락일/부분 범위 표시. 노트/보관/수정/삭제 버전 전파·새 메모 보존. 원격 차단·물리 소거/실기기·장시간 미인증 |
 | 출처/논리 재생/보관 `/api/source-search`, `/api/history/replay`, `/api/history/retention` | 로컬 수동 intent POST | 별도 허용 본문·수동 노트·정제 이력, 자료 버전·제한 논리 프레임/보고서·7형식 export. 보관은 기본 유지·30일보다 오래된 명시 프로젝트/최대10000건 preview/apply·보드/노트/실행 thread/백업 보존. 원격 차단 |
 
-개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
+개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`·`/api/history/cache-check`·`/api/history/daily`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
+
+PR #389 이후 모든 수동 JSON API는 Content-Type 한 필드의 application/json(선택 UTF-8)만 받는다. 중복/접두형식/다른 charset·손상 UTF8·외부 Origin은 콜백 전에 거절한다. 공개 Project는 선언 필드만 재구성하고 기본 오류 진단은 원문/임의 오류코드 대신 고정 범주만 기록한다. 실행 checkout은 실제 Git 등록·별도 common/git directory·역방향 연결을 확인하며 관찰 메타데이터만으로 실행 권한을 얻지 않는다.
 
 [소유 실행](design/OWNED_EXECUTION.md)의 read-only·networkAccess=false·approvalPolicy=never와 외부 도구 차단은 기존 범위다. 선택 worktree 밖 읽기까지 격리된다는 뜻은 아니다. 사용자의 이 저장소 개발 승인과 제품의 실행 권한·운영 배포 승인은 별개다.
 
@@ -110,7 +113,7 @@ PC/모바일의 [표시 설정](../src/DisplayControls.tsx)은 같은 수신 기
 
 U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 형식·검사기·실행별 staging과 floor-v4/root/full-v3/mobile-v1/runtime-v1 등의 제한 legacy 반입을 제공한다. 미해결 native 참조와 권리/과거 실행 unknown을 보존하며 전체 이관·모든 재생성의 자동 실행 기록은 후속이다. 이 문서를 과거 캡처 전체의 출처 검증 완료로 사용하지 않는다.
 
-검토된19개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
+검토된25개 기계 변환 recipe와 `design:assets:prepare/pack/verify`는 [격리 실행기](../scripts/run-asset-stage.mjs)를 사용한다. 원본 입력·실제 도구 버전/해시·새 UUID 출력 snapshot을 기록하고 공개 자산 자동 채택/원본 삭제를 제공하지 않는다. 등록하지 않은 legacy 경로·원본/권리 unknown은 남아 있으며 OS sandbox나 전체 U008/U047 완료가 아니다.
 
 ## 기능 개발과 후속 검증
 
@@ -123,3 +126,7 @@ U008의 [공통 출처 sidecar](ARTIFACT_PROVENANCE.md)는 형식·검사기·�
 PR #372의 입력 진단은 선택 설정 파일의 값 없는 출처/정의와 구조화 요청 표식을 대조한다. 실제 적용/모델 변경/정의 로드는 미확인이다. 기존 callback wire v1을 유지하고 v2는 명시 opt-in이다. PR #373의 같은 버전/기간 이력 분석은 명시 결과 분모·미확인·UTC 밀도/후속 요청·기록 pending·물리 세대 언급을 표시하며 실제 인과/업무 복구/동시 실행/파일 변경량을 인증하지 않는다.
 
 PR #367의 선택 소유 예산은 UTC 일별 새 실행0–500회·회의0–200회·예약0–86400초·발언/실행1–120초 정책이다. 두 회의 역할은 같은 예약을 사용하고 취소/종료/사용량을 분리한다. 선택 원장이나 복구 쓰기가 잠기면 관제 조회는 유지하고 예산 미확인·새 실행 차단으로 표시한다. prepare/start는 재확인하며 금액 강제상한은 제공자 enforcement가 없어 보장하지 않는다.
+
+## 추가 확인 중인 개발 정적 파일 경계 (2026-11-22)
+
+합성 private canary만 있는 격리 Vite fixture에서 config와 .office의 GET 원문 반환을 재현했다. 실제 제품 개발 모드는 같은 middleware 경로를 사용하고 현재 vite.config.ts에 해당 fs deny가 없다. 이 경계는 기존 API/DTO·수동 JSON 검증 범위 밖이며 보완 중이다. 실제 운영 파일/자격 증명 누출을 확인한 결과는 아니고, production dist 및 별칭/중계 우회 수용은 별도 검증이 필요하다. U010 완료 판정은 부분으로 정정했다.
