@@ -331,6 +331,15 @@ PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점�
 
 #460의 보관 `hiddenQueries:10`은 숨김 진입 전 누적 조회수이며 숨김 중 요청 수가 아니다. 원 비교에서 숨김 동안 증분0/복귀 뒤 누적11을 확인했다. 이 명칭 설명은 기존 run/JSON/코드 변경이나 추가 실행 없이 보완한 것이다.
 
+
+### 합성 layout-editor 실행 근거 (#467)
+
+`run-layout-editor-capture.mjs`는 명시 선택한 기존 격리 CLI와 guarded library fixture만 사용한다. source/catalog의 고정 35개 선택을 기존 room pack으로 묶고, 현재 빌드 entry/bundles·두 카탈로그·프로젝트 설정을 입력으로 보존한다. pre-read 한도는 64개/16MiB 개별/64MiB 합계이며 pack 역할이나 공통 한도를 확대하지 않는다. 출력은 원래 두 PNG와 네 UI JSON export, identity/report/trace/status이다. 네 export는 UI commit을 그대로 실행한 Blob의 바이트이며 OS 다운로드를 만들지 않는다.
+
+`readLayoutEditorResult`는 sidecar에서 허용 경로·역할·개수와 request/report/source/end의 일대일 연결을 검사한 뒤, 제한된 동일 FD Buffer를 provenance 검증과 pack decode/JSON/PNG 전체 decode에 재사용한다. 완료 상태는 원래 12방·두 탭 lock/revision·원래 단언과 필수 종료 근거를 모두 요구한다. 가짜 executor 검사는 기록 배선 검증이며 실제 브라우저 성공, 전체 dependency closure, 물리 기기 또는 원본 권리 인증으로 세지 않는다. 운영 배치/DB/apply 실행이나 외부 서비스는 이 재현 범위에 없다.
+
+
+#467 실제 수용은 clean `bc5ce5939d5decb99f38e0cff18598e6f64d2a11` / run `43e8f3ac-f402-4e83-82d8-91d732cc37eb` / record `59bc4740-2f3c-49ab-9518-57e6ca502588`의 18.283초 실행이다. 39 inputs/2,313,634B, 10 outputs, 51 sidecar files와 source/catalog35·원UI export4·PNG2·소유 종료를 same-buffer reader와 별도 관제 reader가 확인했다. 초기/원복 JSON은 바이트와 SHA가 같으며 네 JSON의 합은188,418B, PNG 합225,099B이다. 후속 read receipt는 현재 읽기 시점의 파생 기록이며 원실행 이후 모든 파일의 소급 불변 인증은 아니다. 원run·고정 PNG/JSON을 덮어쓰거나 추가 촬영하지 않았다. 운영 JSON/DB/apply·외부 API·OS 다운로드·모델 실행은 없으며 실기기/권리/전체 렌더 이미지 의존성은 수용 범위가 아니다.
 ## U008 workspace 범위·자료 버전 캡처 (#465)
 
 명시 `node --import tsx scripts/run-history-search-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js> --case workspace-scope`만 사용한다. 기본 loaded-search와 cancel은 별개다. 한 고유 staging run의 legacy 단계는 버전 미제공 과거 호환으로 identity/report/source trace에 표시하며, versioned 단계는 실제 서로 다른 SQLite 버전을 그대로 사용한다. 두 단계의 child/stateRoot/DB2개씩은 분리하고 소유 사본을 보존한다. 성공6PNG의 시점/viewport와 scope-only 보존 대비 version-first 무효화는 HISTORY_HANDOFF #465를 따른다. 오류 화면은 단계별 desktop/mobile-failure 이름으로만 부분 실패에 보존하며 성공 수용 근거가 아니다.
