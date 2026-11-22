@@ -3,6 +3,7 @@ const stage=assertAssetStage(import.meta.url),register=stage.recipe==='floor-run
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import path from 'node:path';
 
 // Sprite registration, not new artwork: retain originals and their alpha; crop
 // empty padding, resize proportionally, and record the measured content bounds.
@@ -30,17 +31,26 @@ const widths={
 const sourcePath=value=>{if(typeof value!=='string'||!assetRelativePath(value).startsWith(base+'/'))throw Error('Floor source path refused');return value;};
 const referencePath=value=>{if(typeof value!=='string')throw Error('Floor reference refused');assetRelativePath(value);if(!value.startsWith(base+'/')&&value!=='docs/design/details/13-floor-layout/c-interaction-v2.png')throw Error('Floor reference refused');return value;};
 if(!Array.isArray(manifest.assets)||manifest.assets.length!==13||new Set(manifest.assets.map(a=>a.id)).size!==13||manifest.assets.some(a=>!Object.hasOwn(widths,a.id)))throw Error('Fixed floor inventory required');
-const assets=[];await fs.mkdir(out+'/floor',{recursive:true});
+const replacement=JSON.parse(await fs.readFile(base+'/runtime/central-round-table-v3.json','utf8'));
+if(replacement?.id!=='central-round-table-v3')throw Error('Fixed table inventory required');
+// Resolve and validate every retained input before the first image/output.
+const prepared=[];
 for(const original of manifest.assets){
  let record=original;
  if(original.id==='central-round-table-v1'){
-  const s=JSON.parse(await fs.readFile(base+'/runtime/central-round-table-v3.json','utf8'));
-  for(const ref of s.references)if(hash(await fs.readFile(referencePath(ref.file)))!==ref.sha256)throw Error('Table reference changed');
-  if(hash(await fs.readFile(sourcePath(s.prompt)))!==s.promptSha256)throw Error('Table prompt changed');
+  const s=replacement;
   record={...original,id:s.id,source:s.source,sourceSha256:s.sha256,prompt:s.prompt,promptSha256:s.promptSha256,references:s.references};
  }
  const bytes=await fs.readFile(sourcePath(record.source));
  if(hash(bytes)!==record.sourceSha256)throw Error('Source hash '+record.id);
+ const promptBytes=await fs.readFile(sourcePath(record.prompt));
+ if(hash(promptBytes)!==record.promptSha256)throw Error('Floor prompt changed');
+ if(!Array.isArray(record.references)||record.references.length>16)throw Error('Floor references refused');
+ for(const ref of record.references)if(hash(await fs.readFile(referencePath(ref.file)))!==ref.sha256)throw Error('Floor reference changed');
+ prepared.push({original,record,bytes,promptBytes});
+}
+const assets=[];await fs.mkdir(out+'/floor',{recursive:true});
+for(const {original,record,bytes,promptBytes} of prepared){
  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  let l=info.width,t=info.height,r=-1,b=-1;
  for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++)if(data[(y*info.width+x)*4+3]>=200){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
@@ -53,7 +63,8 @@ for(const original of manifest.assets){
  const pivot=[left+w/2,top+h],files=[];
  for(const [resolution,factor] of [['1x',.25],['2x',.5]]){
   const file=`${out}/floor/${record.id}@${resolution}.png`,pixels=await sharp(master).resize(frame*factor,frame*factor).png().toBuffer();
-  const png=promptChunk(pixels,await fs.readFile(sourcePath(record.prompt),'utf8'));
+  assertAssetStage(import.meta.url,path.resolve(file));
+  const png=promptChunk(pixels,promptBytes.toString('utf8'));
   await fs.writeFile(file,png);files.push({file,width:frame*factor,height:frame*factor,pivot:pivot.map(n=>n*factor),sha256:hash(png)});
  }
  assets.push({key:'floor/'+record.id,kind:'floor-module',frame:[frame,frame],bounds:{left,top,width:w,height:h},pivot,
