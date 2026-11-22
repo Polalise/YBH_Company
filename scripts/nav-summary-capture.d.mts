@@ -1,6 +1,10 @@
 import type {CaptureResult} from './capture-staging.mjs';
-export type NavSummaryCase='action-search'|'tool-summary';
-export const NAV_SUMMARY_CASES:readonly NavSummaryCase[];
+export type NavSummaryCase='action-search'|'tool-summary'|'session-quick-find';
+export const NAV_SUMMARY_CASES:readonly ('action-search'|'tool-summary')[];
+export const SESSION_FIND_CASE:'session-quick-find';
+export const NAV_SUMMARY_SUPPORTED_CASES:readonly NavSummaryCase[];
+export const SESSION_FIND_SOURCE_FILES:readonly string[];
+export function navSummarySourceFiles(caseName:NavSummaryCase):readonly string[];
 export const NAV_SUMMARY_SOURCE_FILES:readonly string[];
 export function navSummaryImages(caseName:NavSummaryCase):{name:string;width:number;height:number;kind:string;landscape?:boolean}[];
 export function navSummaryReadLimit(total:number,count:number,max?:number):number;
