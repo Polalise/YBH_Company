@@ -137,3 +137,14 @@ PNG3장은 PC1360×950·mobile390×844·가로740×390이다. merge 관측과 fo
 후속 main e8d2585 통합 head `c83a768`은 실제 source와 별도다. ARTIFACT의 #454/#460 EOF 충돌은 두 원문 절을 모두 보존해 해결했다. 선택30개(verifier+29source)와 제품 src/shared/public/server의 Git diff가 없고 새 build의28개 배포 파일 SHA/바이트가 실제 fa55 기록과 모두 같음을 확인했다. 통합 뒤 영향6검사2.227초·타입/fresh build30.72초·remote18·문서898/2366을 통과했으며 실제 브라우저를 다시 실행하지 않았다. 이후 변경은 이 결과 문단뿐이다.
 
 수치 명칭 주의: 보관 phase의 `hiddenQueries:10`은 원 verifier의 `const count` 즉 **숨김 진입 전 누적 조회수10**이다. 숨김 중10회가 발생했다는 뜻이 아니다. 원 단언 `queries===count`로 숨김 신호/주입 timer 동안 증분0을 확인했고, visible 복귀 뒤 누적은11이었다. 원 fa55 run/정제 JSON·코드는 변경하지 않고 이 의미를 별도로 명시한다.
+
+
+## task-evidence 현재 재현의 격리 staging (#487)
+
+현재 명시 명령은 `node --import tsx scripts/run-task-evidence-capture.mjs --root <등록된 전용 워크트리> --cli <기존 명시 CLI>`의4개 옵션 인자뿐이다. 과거 task-evidence-probe의 top-level Git/DB/server 시작은 guarded exported factory로 바꾸고 직접 진입은 시작 전 거절한다. entry의 실제 tryblock과 Node argv를 통해 보고 명령을 교차검사하며 논리 case/owned-session을 실행 옵션인 것처럼 기록하지 않는다. 이전343 검증은 당시 이력으로 보존한다.
+
+매 runUUID/fixture-state 아래 새 독립 repository와 probe branch의 실등록 checkout·emptyconfig/template/hooks만 만든다. 상속 GIT_*·global/system 설정/속성/제외파일·프로토콜/replace/fsmonitor/gpg/자동maintenance를 격리하고 Git명령은10초/128KiB로 제한한다. UNC/device/relative/alias·기존 state 재사용을 거절하고 예상 gitdir pointer를 follow 전에 대조·backlink/실등록을 Store/listener 전 확인한다. 자기 Git/DB 자료는 삭제하지 않고 운영/사용자/YBH Git·예산helper·제품/API를 변경하지 않는다.
+
+원 sample/session1/task1/review1·실 TaskEvidenceManager·HEAD/blob/hash와 synthetic GitHub 함수/실행 view-only403을 유지한다. PC1440×1000/mobile390×844 touch/isMobile/reduced 두 단계의 원단언을 그대로 수행한다. 원PNG2는 검토연결/게이트/수동구간 종료 표시 뒤 **file/card변경 전** viewport 시점이다. 이후 file-change의 오래된 성공 무효화·cardr2의 명시 차단·executionPOST0을 검사한다. capture/review/gate/interval-start/interval-end/refresh/refresh의7POST/단계와 reset/change/card-change 소유제어·before/captured/after 진단GET·handler 기록을 분리하고 새 count AC/전체불변을 추정하지 않는다. 새12초 wait override 없이 원래 Playwright대기와 CLI120초를 유지하며 실패는 고유 partialPNG/고정오류로 보존하고 자동retry/fallback/시간증대하지 않는다.
+
+선택source38개는기존source-role boundedpack,build/index/project는직접입력으로64개/16MiB개별/64MiB합계 pre-read·actualsize end/fullmetadata roster·reported/request/index-original-SHA/capturejoin을사용한다. runtime Git HEAD/blob/파일SHA/버전·phaseproof6/handler closure는실행중관측 output이며초기input으로소급하지않는다. .git/SQLite/샘플본문을sidecar에복제하지않고정확allowlist/해시·정제metadata와같은Buffer JSON/PNG전체decode·Store/SSE/server/context/CLI/writer독립정리를연결한다. 성공은2PNG+phaseproof6+metadata7의15outputs이며실제결과는해당source/run으로후속기록한다. 실제GitHub/CI/모델/권한·물리파일의미래불변·바이너리귀속·전체dependency/권리/실기기/장시간/전체U008 인증이아니다.
