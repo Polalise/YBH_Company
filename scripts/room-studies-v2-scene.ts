@@ -1,3 +1,4 @@
+import {roomStudySet} from './room-study-set.ts';
 import {OfficeAssets,type Asset,type Sprite,type AssetBatch} from '../src/office/assets.ts';
 import {drawSprite,type FurnitureJob} from '../src/office/sprites.ts';
 import {roomArchitecture} from '../src/office/architecture.ts';
@@ -15,15 +16,16 @@ async function customSprites(batch:AssetBatch){
 }
 function registered(sprite:Sprite,pivot?:[number,number]):Sprite{return pivot?{...sprite,asset:{...sprite.asset,pivot},pivot:[pivot[0]/2,pivot[1]/2]}:sprite;}
 function polygon(ctx:CanvasRenderingContext2D,points:Point[],fill:string,stroke?:string){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
-export async function renderStudies(){
- const geometry=studies.map(inspectStudy);
- const existing=[...new Set(studies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/')))];
+export async function renderStudies(studySet=studies){
+ const selectedStudies=roomStudySet('v2',studySet);
+ const geometry=selectedStudies.map(inspectStudy);
+ const existing=[...new Set(selectedStudies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/')))];
  const characterKeys=['cat','rabbit'].flatMap(species=>['idle-front','idle-back','sit','sit-back','read-0','type-0'].map(p=>`characters/${species}/${p}-v3`));
  const keys=[...existing,...characterKeys,'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1'];
  const batch=await new OfficeAssets(undefined,'/office-assets/full-v3').batch(keys,'2x');
  if(batch.errors.size)throw Error(JSON.stringify([...batch.errors]));
  const custom=await customSprites(batch);const reports=[];
- for(const [index,r]of studies.entries())for(const variant of ['furniture','people','plan']){
+ for(const [index,r]of selectedStudies.entries())for(const variant of ['furniture','people','plan']){
   const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1200;canvas.dataset.room=r.id;canvas.dataset.variant=variant;document.body.append(canvas);
   const ctx=canvas.getContext('2d')!;ctx.fillStyle='#faf8f4';ctx.fillRect(0,0,1600,1200);
   ctx.fillStyle='#85745e';ctx.font='500 18px sans-serif';ctx.fillText(`YBH WORKS / ROOM STUDY V2 / ${String(index+1).padStart(2,'0')}`,75,64);
@@ -71,6 +73,6 @@ export async function renderStudies(){
   const clipped=itemBounds.filter(b=>b.x<35||b.x+b.width>1565||b.y<205||b.y+b.height>1050);
   reports.push({room:r.id,variant,itemBounds,actors,clipped});
  }
- return{keys:[...new Set([...keys,...custom.map(a=>a.key)])],studies,geometry,reports,custom};
+ return{keys:[...new Set([...keys,...custom.map(a=>a.key)])],studies:selectedStudies,geometry,reports,custom};
 }
 Object.assign(window,{renderStudies});
