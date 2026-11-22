@@ -23,5 +23,14 @@ export async function createActionVideoGallery({runId,clips,writeFrame}){
  })().catch(()=>{if(!res.headersSent)res.writeHead(400);res.end('{"error":"action-gallery-request-refused"}');});});
  server.requestTimeout=10000;server.headersTimeout=10000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});port=server.address().port;if([4310,4311].includes(port)){await new Promise(resolve=>server.close(resolve));check(false);}
- return {base:'http://127.0.0.1:'+port,token,port,requested,apiRequests:()=>apiRequests,close:()=>closing??=(async()=>{await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});return new Promise(resolve=>{const socket=net.createConnection({host:'127.0.0.1',port});let done=false;const finish=value=>{if(done)return;done=true;socket.destroy();resolve(value);};socket.setTimeout(1000,()=>finish(false));socket.once('connect',()=>finish(false));socket.once('error',e=>finish(e.code==='ECONNREFUSED'));});})()};
+ return {base:'http://127.0.0.1:'+port,token,port,requested,apiRequests:()=>apiRequests,close:()=>closing??=(async()=>{
+  let failed=false,confirm;const stopped=new Promise(resolve=>{confirm=resolve;});const callback=error=>{if(error)failed=true;confirm(!error);};
+  try{server.close(callback);}catch{failed=true;}
+  // A synchronous close failure must not skip destroying this server's own connections.
+  try{server.closeAllConnections();}catch{failed=true;}
+  if(server.listening)try{server.close(callback);}catch{failed=true;}
+  let timer;const completed=await Promise.race([stopped,new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1500);})]);clearTimeout(timer);
+  const listener=await new Promise(resolve=>{const socket=net.createConnection({host:'127.0.0.1',port});let done=false;const finish=value=>{if(done)return;done=true;socket.destroy();resolve(value);};socket.setTimeout(1000,()=>finish(false));socket.once('connect',()=>finish(false));socket.once('error',e=>finish(e.code==='ECONNREFUSED'));});
+  return !failed&&completed&&listener;
+ })()};
 }

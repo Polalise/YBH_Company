@@ -10,6 +10,12 @@ export async function decodeActionFrame(bytes){
  const {info}=await sharp(bytes,{limitInputPixels:4194304,failOn:'error'}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  check(info.width>0&&info.width<=2048&&info.height>0&&info.height<=2048&&info.width*info.height<=4194304);return {width:info.width,height:info.height,fullDecode:true};
 }
+/** CSS locator screenshots enclose a potentially fractional DOM box; encoded media pixels are distinct. */
+export function actionFrameGeometry(media,dimensions){
+ check(media&&Number.isSafeInteger(media.width)&&media.width>0&&media.width<=2048&&Number.isSafeInteger(media.height)&&media.height>0&&media.height<=2048&&Array.isArray(dimensions)&&dimensions.length===6);
+ const first=dimensions[0];check(first&&Number.isSafeInteger(first.width)&&Number.isSafeInteger(first.height)&&[first.width-media.width,first.height-media.height].every(n=>n===0||n===1)&&dimensions.every(d=>d.width===first.width&&d.height===first.height));
+ return {mediaWidth:media.width,mediaHeight:media.height,pngWidth:first.width,pngHeight:first.height,outwardX:first.width-media.width,outwardY:first.height-media.height,scope:'native media versus CSS-scale locator outward pixel rounding; no resize/crop'};
+}
 /** Six explicitly selected frames, in original order; the old 3×2 layout and 30px captions remain. */
 export async function actionFilmstrip(key,frames){
  check(ACTION_VIDEO_KEYS.includes(key)&&Array.isArray(frames)&&frames.length===6);const dimensions=await Promise.all(frames.map(decodeActionFrame)),{width,height}=dimensions[0];check(dimensions.every(m=>m.width===width&&m.height===height));
