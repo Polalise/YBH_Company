@@ -1,0 +1,2 @@
+export function roomBrowserReport(value:unknown,prepared:any):any;
+export function captureRoomStudies(options:{root:string;selectedCase:string;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliFile:string;cliEvidence?:unknown;runId?:string;signal?:AbortSignal}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;recordId?:string;reasonCode?:string}>;
