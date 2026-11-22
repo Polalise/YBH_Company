@@ -49,13 +49,19 @@ export async function inspectBrowserPin({cli,browser,environment=process.env}){
  const cliBytes=await readNativeLocalFile(cli,2*1024*1024);
  const modules=path.dirname(path.dirname(path.dirname(cli)));
  if(path.basename(path.dirname(cli))!=='cli'||path.basename(path.dirname(path.dirname(cli)))!=='@playwright'||path.basename(modules)!=='node_modules')return refuse();
+ // Node resolves these two nearer slots before the sibling dependency. Refuse
+ // shadow packages rather than treating a different installed driver as pinned.
+ for(const parent of [path.join(path.dirname(cli),'node_modules'),path.join(path.dirname(path.dirname(cli)),'node_modules')]){
+  await nativeLocalDirectory(parent,true);
+  try{await lstat(path.join(parent,'playwright-core'));return refuse();}catch(error){if(error.code!=='ENOENT')throw error;}
+ }
  const core=path.join(modules,'playwright-core');await nativeLocalDirectory(core);
  const selected=[['cli-entry',cli,2*1024*1024],['cli-package',path.join(path.dirname(cli),'package.json'),65536],
   ['driver-package',path.join(core,'package.json'),65536],['driver-registry',path.join(core,'browsers.json'),128*1024],
   ['driver-source',path.join(core,'lib/coreBundle.js'),16*1024*1024],['cli-session-source',path.join(core,'lib/tools/cli-client/registry.js'),128*1024]];
  const metadata=[],contents=new Map();for(const [role,file,max]of selected){const bytes=role==='cli-entry'?cliBytes:await readNativeLocalFile(file,max);contents.set(role,bytes);metadata.push({role,bytes:bytes.length,sha256:sha(bytes)});}
  const cliPackage=json(contents.get('cli-package')),driver=json(contents.get('driver-package'));
- if(cliPackage.name!=='@playwright/cli'||cliPackage.version!=='0.1.25'||driver.name!=='playwright-core'||driver.version!=='1.66.0-alpha-2026-11-18'||
+ if(cliPackage.name!=='@playwright/cli'||cliPackage.version!=='0.1.25'||cliPackage.dependencies?.['playwright-core']!=='1.66.0-alpha-2026-11-18'||driver.name!=='playwright-core'||driver.version!=='1.66.0-alpha-2026-11-18'||
   !browserPinSourceSupported(new TextDecoder('utf-8',{fatal:true}).decode(contents.get('driver-source')),new TextDecoder('utf-8',{fatal:true}).decode(contents.get('cli-session-source'))))return refuse();
  const exe=await readNativeLocalFile(browser,MAX_EXE);
  if(!exe.length)return refuse();

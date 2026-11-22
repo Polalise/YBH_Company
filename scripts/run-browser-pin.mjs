@@ -12,6 +12,7 @@ import {mobileCaptureRoot} from './mobile-runtime-capture.mjs';
 import {nativeLocalDirectory} from '../server/native-local-file.ts';
 const exec=promisify(execFile),sha=value=>createHash('sha256').update(value).digest('hex');
 const fail=()=>{throw Error('Browser pin run refused');};
+export function browserPinReportedVersion(value){return typeof value==='string'&&value.length<=32&&/^\d{1,4}(?:\.\d{1,6}){3}$/.test(value)?value:'unknown';}
 /** One owned HTTP fixture, no caller-supplied identity/base/token, no app/collector/DB imports. */
 export async function browserPinFixture(){
  const id=randomUUID(),target='/'+randomUUID(),body='browser-pin-synthetic-'+id;
@@ -34,6 +35,7 @@ export function browserPinExecutor({config,environment,execute=exec}){
 }
 /** Default path is read-only. Dependencies are injectable solely for isolated fake regression tests. */
 export async function runBrowserPin(options,dependencies={}){
+ const startedAt=new Date().toISOString();
  const inspect=dependencies.inspect??inspectBrowserPin;
  const plan=await inspect(options);
  if(options.execute!==true)return {status:'planned',pinSha256:plan.pinSha256,...plan.evidence};
@@ -41,6 +43,7 @@ export async function runBrowserPin(options,dependencies={}){
  const root=(dependencies.validateRoot??mobileCaptureRoot)(options.root),id=randomUUID(),directory=path.join(root,'output/playwright/browser-pin/run-'+id);
  const globalRoot=path.join(directory,'global'),sessionRoot=path.join(directory,'sessions'),config=path.join(directory,'launch.json');
  const parent=path.dirname(directory);await nativeLocalDirectory(parent,true);await mkdir(parent,{recursive:true});await nativeLocalDirectory(parent);await mkdir(directory);
+ await writeFile(path.join(directory,'plan.json'),JSON.stringify({schema:'ybh-browser-pin-plan-receipt/v1',pinSha256:plan.pinSha256,evidence:plan.evidence,node:process.version,platform:process.platform,arch:process.arch,startedAt},null,2)+'\n',{flag:'wx'});
  await mkdir(path.join(globalRoot,'.playwright'),{recursive:true});await mkdir(sessionRoot);
  const configBytes=JSON.stringify(browserPinConfig(plan.browser));
  await writeFile(path.join(globalRoot,'.playwright/cli.config.json'),'{}',{flag:'wx'});
@@ -52,10 +55,10 @@ export async function runBrowserPin(options,dependencies={}){
   if((await inspect(options)).pinSha256!==plan.pinSha256)return fail();
   fixture=await(dependencies.fixture??browserPinFixture)();
   session=(dependencies.session??mobileRuntimeCliSession)({root,cli:plan.cli,signal:options.signal,execute:browserPinExecutor({config,environment,execute:dependencies.execute})});
-  const code=`async page=>{const browser=page.context().browser(),context=await browser.newContext({serviceWorkers:'block'});try{await context.route('**/*',route=>route.request().url()===${JSON.stringify(fixture.url)}?route.continue():route.abort());const target=await context.newPage();await target.goto(${JSON.stringify(fixture.url)},{waitUntil:'load',timeout:10000});return {fixtureMatches:await target.locator('body').textContent()===${JSON.stringify(fixture.body)}};}finally{await context.close();}}`;
+  const code=`async page=>{const browser=page.context().browser(),context=await browser.newContext({serviceWorkers:'block'});try{await context.route('**/*',route=>route.request().url()===${JSON.stringify(fixture.url)}?route.continue():route.abort());const target=await context.newPage();await target.goto(${JSON.stringify(fixture.url)},{waitUntil:'load',timeout:10000});const version=browser.version();return {fixtureMatches:await target.locator('body').textContent()===${JSON.stringify(fixture.body)},reportedVersion:typeof version==='string'&&version.length<=32&&/^\\d{1,4}(?:\\.\\d{1,6}){3}$/.test(version)?version:'unknown'};}finally{await context.close();}}`;
   const result=await session.invoke(code);
   if(result?.fixtureMatches!==true)return fail();
-  outcome={fixtureMatches:true};
+  outcome={fixtureMatches:true,reportedVersion:browserPinReportedVersion(result.reportedVersion)};
  }catch{failed=true;}finally{
   if(session)try{await session.close();cliClosed=!session.cleanupFailed();}catch{cliClosed=false;}
   if(fixture)try{fixtureClosed=await fixture.close()===true;}catch{fixtureClosed=false;}
@@ -63,8 +66,9 @@ export async function runBrowserPin(options,dependencies={}){
   // Only our exact launch config is removed. UUID receipts and failures remain intact.
   try{await unlink(config);}catch{failed=true;}
  }
- const result={schema:'ybh-browser-pin-run/v1',status:!failed&&postMatched&&cliClosed&&fixtureClosed?'recorded':'failed',id,pinSha256:plan.pinSha256,
-  configSha256:sha(configBytes),config:{headless:true,isolated:true,executablePath:'explicit-selected-file',globalConfig:'owned-empty',environment:'child-allowlist'},
+ const sanitizedConfig=JSON.parse(configBytes);sanitizedConfig.browser.launchOptions.executablePath='explicit-selected-file';
+ const result={schema:'ybh-browser-pin-run/v1',status:!failed&&postMatched&&cliClosed&&fixtureClosed?'recorded':'failed',id,pinSha256:plan.pinSha256,evidenceFile:'plan.json',node:process.version,platform:process.platform,arch:process.arch,startedAt,endedAt:new Date().toISOString(),
+  configSha256:sha(configBytes),config:sanitizedConfig,selectedExecutable:plan.evidence.executable,globalConfig:'owned-empty',environment:'child-allowlist',
   prePostMatched:postMatched,cliClosed,fixtureClosed,...outcome,
   binding:'declared-config-only',processImage:'unknown',cdpCommandLine:'not-retried',
   pastCaptures:'unknown',wholeBrowser:'unselected-version-folders-and-dlls',rightsApproval:'unknown',synthetic:true,modelCalls:0};
