@@ -1,0 +1,1 @@
+export function runAssetLabCaptureCli(options:{root:string;cli:string;signal?:AbortSignal;execute?:(file:string,args:string[],options:unknown)=>Promise<{stdout:string;stderr?:string}>}):Promise<import('./capture-staging.mjs').CaptureResult>;

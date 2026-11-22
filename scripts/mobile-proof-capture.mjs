@@ -13,11 +13,15 @@ const check=value=>{if(!value)throw Error('Mobile proof capture refused');};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export const MOBILE_PROOF_CHECKS=Object.freeze(['Shared scene has nonempty actors and changing pixels within independent RAF opportunities','Room selection opens the same employee card and location','320px no page/card overflow','390px no page/card overflow','430px no page/card overflow','768px no page/card overflow','Synthetic location change, disconnect, reconnect and reduced motion','Empty data, catalog503 and explicit retry recovery']);
 export const MOBILE_PROOF_IMAGES=Object.freeze([{name:'images/compact-390.png',width:780},{name:'images/detail-390.png',width:780},{name:'images/detail-768.png',width:1536}].map(Object.freeze));
+const labImages=['lab-character-final','lab-space-library-final','lab-usage-library-final','lab-space-development-final','lab-usage-development-final','lab-fallback-final','lab-mobile-character-final','lab-mobile-space-final','lab-mobile-usage-final'].map(name=>Object.freeze({name:'images/'+name+'.png',width:name.startsWith('lab-mobile-')?390:1440}));
+export const STATIC_CAPTURE_PROFILES=Object.freeze({'mobile-proof':Object.freeze({entry:'mobile-proof.html',kind:'ybh-mobile-proof/v1',images:MOBILE_PROOF_IMAGES}),'asset-lab':Object.freeze({entry:'asset-lab.html',kind:'ybh-asset-lab/v1',images:Object.freeze(labImages)})});
+const staticProfile=name=>{check(typeof name==='string'&&Object.hasOwn(STATIC_CAPTURE_PROFILES,name));return STATIC_CAPTURE_PROFILES[name];};
 const sources=['scripts/verify-mobile-assets.js','scripts/mobile-proof-capture.mjs','scripts/run-mobile-proof-capture.mjs','scripts/capture-staging.mjs','scripts/artifact-provenance.mjs','scripts/visual-build-source.mjs','scripts/run-mobile-runtime-capture.mjs','scripts/mobile-runtime-capture.mjs','src/mobile-proof/main.tsx','src/mobile-proof/style.css','src/mobile/MobileScene.tsx','src/Office.tsx','server/native-local-file.ts','scripts/asset-stage.mjs'];
-function buildFiles(buildRoot){
+export function staticCaptureBuild(buildRoot,profile='mobile-proof'){
+ const selected=staticProfile(profile);
  const metadata=JSON.parse(stableVisualFile(buildRoot,'visual-build.json',1024*1024));
  check(metadata.schema==='ybh-visual-build/v1'&&metadata.bundleVerification==='final-files'&&metadata.sourceClean===true&&Array.isArray(metadata.files)&&metadata.files.length>0&&metadata.files.length<=30);
- let total=0;const files=new Map([['/mobile-proof.html',{relative:'mobile-proof.html',bytes:stableVisualFile(buildRoot,'mobile-proof.html',1024*1024)}]]);
+ let total=0;const files=new Map([['/'+selected.entry,{relative:selected.entry,bytes:stableVisualFile(buildRoot,selected.entry,1024*1024)}]]);
  for(const entry of metadata.files){check(entry&&/^(?:assets\/[A-Za-z0-9_.-]+\.(?:js|css)|office-shell-worker\.js)$/.test(entry.path)&&/^[a-f0-9]{64}$/.test(entry.sha256)&&Number.isSafeInteger(entry.bytes)&&entry.bytes>0&&entry.bytes<=16*1024*1024&&!files.has('/'+entry.path));const bytes=stableVisualFile(buildRoot,entry.path,16*1024*1024);check((total+=bytes.length)<=64*1024*1024);check(bytes.length===entry.bytes&&sha(bytes)===entry.sha256);files.set('/'+entry.path,{relative:entry.path,bytes});}
  return {metadata,files};
 }
@@ -29,22 +33,22 @@ export function proofPublicAssetRelative(url){
  try{return assetRelativePath('public'+url);}catch{return null;}
 }
 function png(bytes,image){return bytes.length>=24&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.toString('ascii',12,16)==='IHDR'&&bytes.readUInt32BE(16)===image.width&&bytes.readUInt32BE(20)>0&&bytes.readUInt32BE(20)<=16000;}
-/** Trusted internal factory; no listener/filesystem activity occurs on import. No API, DB or dev fallback. */
-export async function createMobileProofFixture({root,buildRoot,runId=randomUUID(),writeOutput}){
- check(uuid(runId)&&typeof writeOutput==='function');root=realpathSync(root);buildRoot=realpathSync(buildRoot);const build=buildFiles(buildRoot),token=randomBytes(32).toString('hex'),served=new Map(),names=new Set(),errors=[];let bytesTotal=0,port=0,closed=false,apiRequestAttempts=0;
+/** Trusted internal factory; no listener or file writes occur on import. No API, DB or dev fallback. */
+export async function createMobileProofFixture({root,buildRoot,runId=randomUUID(),writeOutput,profile='mobile-proof'}){
+ const selected=staticProfile(profile);check(uuid(runId)&&typeof writeOutput==='function');root=realpathSync(root);buildRoot=realpathSync(buildRoot);const build=staticCaptureBuild(buildRoot,profile),token=randomBytes(32).toString('hex'),served=new Map(),names=new Set(),errors=[];let bytesTotal=0,port=0,closed=false,apiRequestAttempts=0;
  const server=http.createServer((req,res)=>{void(async()=>{
   const reject=status=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"error":"proof-request-refused"}');};
   const originAllowed=!req.headers.origin||(['GET','HEAD'].includes(req.method)&&req.headers.origin==='http://127.0.0.1:'+port),singleHeaders=['host','authorization','origin','content-type'].every(name=>req.rawHeaders.filter((value,index)=>index%2===0&&value.toLowerCase()===name).length<=1);
   if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+port||!originAllowed||!singleHeaders||req.headers.authorization!=='Bearer '+token)return reject(403);
   if(req.method==='POST'){
-   const image=MOBILE_PROOF_IMAGES.find(i=>req.url==='/output?name='+encodeURIComponent(i.name));if(!image||req.headers['content-type']!=='application/octet-stream'||names.has(image.name))return reject(400);
+   const image=selected.images.find(i=>req.url==='/output?name='+encodeURIComponent(i.name));if(!image||req.headers['content-type']!=='application/octet-stream'||names.has(image.name))return reject(400);
    let n=0;const parts=[];for await(const part of req){if((n+=part.length)>16*1024*1024){errors.push('image-budget');return reject(413);}parts.push(part);}const bytes=Buffer.concat(parts);if(!png(bytes,image)){errors.push('image-refused');return reject(400);}const output=writeOutput(image.name,bytes);names.add(image.name);res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({output}));return;
   }
   if(!['GET','HEAD'].includes(req.method))return reject(405);
-  if(req.url==='/__proof/identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(req.method==='HEAD'?'':JSON.stringify({kind:'ybh-mobile-proof/v1',id:runId,synthetic:true,api:false,database:false,modelCalls:0}));return;}
+  if(req.url==='/__proof/identity'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(req.method==='HEAD'?'':JSON.stringify({kind:selected.kind,id:runId,synthetic:true,api:false,database:false,modelCalls:0}));return;}
   const logical=req.url;if(typeof logical==='string'&&logical.startsWith('/api/'))apiRequestAttempts++;if(typeof logical!=='string'||logical.length>512||logical.includes('%')||logical.includes('?')||logical.includes('#')||logical.includes('\\'))return reject(404);
   let entry=build.files.get(logical);
-  if(!entry){const relative=proofPublicAssetRelative(logical);if(!relative)return reject(404);entry=served.get(logical);if(!entry){if(served.size>=256)return reject(413);const bytes=stableVisualFile(root,relative,16*1024*1024);if(bytesTotal+bytes.length>64*1024*1024)return reject(413);bytesTotal+=bytes.length;entry={relative,bytes,sha256:sha(bytes)};served.set(logical,entry);}}
+  if(!entry){if(profile==='asset-lab'&&logical!=='/office.svg'&&!logical.startsWith('/office-assets/v1/'))return reject(404);const relative=proofPublicAssetRelative(logical);if(!relative)return reject(404);entry=served.get(logical);if(!entry){if(served.size>=256)return reject(413);const bytes=stableVisualFile(root,relative,16*1024*1024);if(bytesTotal+bytes.length>64*1024*1024)return reject(413);bytesTotal+=bytes.length;entry={relative,bytes,sha256:sha(bytes)};served.set(logical,entry);}}
   const type=logical.endsWith('.html')?'text/html; charset=utf-8':logical.endsWith('.js')?'text/javascript; charset=utf-8':logical.endsWith('.css')?'text/css; charset=utf-8':logical.endsWith('.json')?'application/json':logical.endsWith('.webp')?'image/webp':logical.endsWith('.svg')?'image/svg+xml':'image/png';
   res.writeHead(200,{'Content-Type':type,'Content-Length':entry.bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(req.method==='HEAD'?undefined:entry.bytes);
  })().catch(()=>{errors.push('request-failed');if(!res.headersSent)res.writeHead(404,{'Content-Type':'application/json'});res.end('{"error":"proof-request-failed"}');});});
@@ -56,7 +60,7 @@ export async function createMobileProofFixture({root,buildRoot,runId=randomUUID(
 }
 function directory(root,relative){let current=root;for(const part of relative.split('/')){check(/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(part));current=path.join(current,part);try{mkdirSync(current);}catch(e){if(e.code!=='EEXIST')throw e;}check(lstatSync(current).isDirectory()&&!lstatSync(current).isSymbolicLink()&&realpathSync(current)===current);}return current;}
 function prepare(root,buildRoot,id){
- const {metadata,files}=buildFiles(buildRoot),fingerprint=visualSourceFingerprint(sourceRoot);check(fingerprint.sourceClean&&metadata.sourceCommit===fingerprint.sourceCommit&&metadata.inputDigest===fingerprint.inputDigest);
+ const {metadata,files}=staticCaptureBuild(buildRoot),fingerprint=visualSourceFingerprint(sourceRoot);check(fingerprint.sourceClean&&metadata.sourceCommit===fingerprint.sourceCommit&&metadata.inputDigest===fingerprint.inputDigest);
  const relative='output/mobile-proof-inputs/run-'+id;directory(root,'output/mobile-proof-inputs');mkdirSync(path.join(root,relative));let total=0;const inputs=[],originals=[];
  const copy=(base,logical,kind)=>{const bytes=stableVisualFile(base,logical,16*1024*1024);check(inputs.length<64&&(total+=bytes.length)<=64*1024*1024);const target=relative+'/'+kind+'/'+logical;directory(root,path.posix.dirname(target));writeFileSync(path.join(root,target),bytes,{flag:'wx'});inputs.push(target);originals.push({base,logical,sha256:sha(bytes)});};
  copy(buildRoot,'visual-build.json','build');for(const entry of files.values())copy(buildRoot,entry.relative,'build');for(const file of [...sources,'package.json','yarn.lock','vite.config.ts','mobile-proof.html'])copy(sourceRoot,file,'source');

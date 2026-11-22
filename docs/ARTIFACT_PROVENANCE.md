@@ -247,3 +247,9 @@ floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 �
 전용 정적 fixture는 built entry와 해시 검증 bundle·명시 공개 자산만 token GET/HEAD로 제공하며 앱 API/DB/소스/dev fallback이 없다. core runner와 CLI 세션 API는 변경하지 않는다. 실제 요청한 공개 자산의 hash-only 근거와 archived source/bundle을 구분하며 끝 입력 대조/전체8체크+PNG3+소유서버·CLI 종료가 성공 조건이다. 실패자료와 과거 고정산출물은 보존한다. 합성 touch/DPR2/file-integrity-only/rights unknown이며 실제 직원·실기기·전체 U008 수용이나 source 전체 보관을 주장하지 않는다.
 
 #408 경계·추적 보완: 공개 collection/확장자 확인 뒤 공통 assetRelativePath로 private/credentials 및 Windows device 이름을 파일 선택 전에 거절한다. 장치 반례는 문자열만 검사하고 소유한 가짜 private 파일은 고정404/본문 미노출로 검증한다. 선택 입력에는 CLI 권한 helper(native-local-file.ts)와 공개 자산 경로 helper(asset-stage.mjs)를 명시해 보관·끝 해시를 대조한다. 선택 source14개이며 전체 dependency closure 인증은 아니다. 기존8b38e7b 실제8체크/PNG3장과 이 후속 경로·추적 회귀/CI는 별도 범위다.
+
+## #415 소규모 asset-lab 검증과 기록의 격리
+
+별도 합성 asset-lab.html의2개 해상도 audit/8개 고유 경우/9개 CSS-scale PNG를 `run-asset-lab-capture.mjs`의 정적 named profile로 이관한다. proof 기본 동작과 공통 stage core/CLI는 유지한다. 현재 명령과 aggregate36pose의 한계는 [검증실 후속 경로](design/ASSET_LAB.md#415-검증실의-명시-capture동일-run-결과-수용)를 따른다. 새 영상이나 모델/공급자 실행은 없다.
+
+기존 record-asset-lab-result.mjs는 무인자 고정 로그→현재 시각→고정 docs 덮어쓰기를 거절하고, 명시한 UUID/source의 완결 report/PNG/close/hash 검증 결과를 읽기 반환한다. 기존 실행시각·출력·실패자료를 소급 갱신하지 않는다. source18개/HTML/bundle의 선택 사본과 공개 자산 hash-only를 구분하며 전체 dependency/native binary/권리 인증으로 확대하지 않는다. file-integrity-only와 실제 합성 브라우저 검증·단위 mock을 별도 기록하고 전체 U008/실기기/미술 접점 수용을 주장하지 않는다.
