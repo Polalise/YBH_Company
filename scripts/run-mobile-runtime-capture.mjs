@@ -51,12 +51,13 @@ export function mobileRuntimeCliSession({root,cli,signal,execute=exec}){
 export async function runMobileRuntimeCaptureCli({root,cli,profile='rotation',signal,execute=exec}){
  if(typeof profile!=='string'||!Object.hasOwn(MOBILE_CAPTURE_PROFILES,profile))throw Error('Named mobile profile required');
  root=mobileCaptureRoot(root);
- const session=['declared-surface','employee-profile','staff'].includes(profile)?await (await import('./run-asset-lab-capture.mjs')).createAssetLabCliSession({root,cli,signal,execute}):mobileRuntimeCliSession({root,cli,signal,execute});
+ const session=['declared-surface','employee-profile','staff','memory'].includes(profile)?await (await import('./run-asset-lab-capture.mjs')).createAssetLabCliSession({root,cli,signal,execute}):mobileRuntimeCliSession({root,cli,signal,execute});
  try{
   const result=await captureMobileRuntimeProfile({profile,root,signal,cliEvidence:session.cliEvidence,ownedSession:session.ownedSession,closeCli:session.close,invoke:session.invoke});
   if(profile==='declared-surface'&&result.status==='recorded'){const {stableVisualFile}=await import('./visual-build-source.mjs'),{readDeclaredSurfaceResult}=await import('./declared-surface-capture.mjs');const request=JSON.parse(stableVisualFile(root,'output/capture-staging/run-'+result.runId+'/request.json',2*1024*1024));await readDeclaredSurfaceResult({root,runId:result.runId,sourceCommit:request.reported.sourceCommit});}
   if(profile==='employee-profile'&&result.status==='recorded'){const {stableVisualFile}=await import('./visual-build-source.mjs'),{readEmployeeProfileResult}=await import('./employee-profile-capture.mjs');const request=JSON.parse(stableVisualFile(root,'output/capture-staging/run-'+result.runId+'/request.json',2*1024*1024));await readEmployeeProfileResult({root,runId:result.runId,sourceCommit:request.reported.sourceCommit});}
   if(profile==='staff'&&result.status==='recorded'){const {stableVisualFile}=await import('./visual-build-source.mjs'),{readStaffCaptureResult}=await import('./staff-capture.mjs');const request=JSON.parse(stableVisualFile(root,'output/capture-staging/run-'+result.runId+'/request.json',2*1024*1024));await readStaffCaptureResult({root,runId:result.runId,sourceCommit:request.reported.sourceCommit});}
+  if(profile==='memory'&&result.status==='recorded'){const{stableVisualFile}=await import('./visual-build-source.mjs'),{readMemoryCaptureResult}=await import('./memory-capture.mjs');const request=JSON.parse(stableVisualFile(root,'output/capture-staging/run-'+result.runId+'/request.json',2*1024*1024));await readMemoryCaptureResult({root,runId:result.runId,sourceCommit:request.reported.sourceCommit});}
   return {...result,...(session.cleanupFailed()?{cleanup:'unconfirmed',ownedSession:session.ownedSession}:{})};
  }finally{await session.close();}
 }
