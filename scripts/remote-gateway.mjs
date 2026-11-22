@@ -1,5 +1,6 @@
 import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
+import {staticRequestPath} from '../shared/static-request-boundary.mjs';
 // Loopback-only, read-only bandwidth adapter. Authentication remains at ngrok.
 import http from 'node:http';
 import {createHash} from 'node:crypto';
@@ -29,6 +30,7 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
       if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host)||!req.url?.startsWith('/')||req.url.startsWith('//')){res.writeHead(403).end();return;}
       if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
       const url=new URL(req.url,'http://127.0.0.1');
+      if(staticRequestPath(req.url)===null){res.writeHead(403,{'Cache-Control':'no-store'}).end();return;}
       // Local source previews and model review bodies are not remote observation data.
       if(['/api/meetings','/api/execution','/api/task-evidence','/api/usage-ledger','/api/source-search','/api/history/replay','/api/history/retention','/api/history/cache-check','/api/history/daily'].includes(url.pathname)){res.writeHead(403,{'Cache-Control':'no-store'}).end('Local review only');return;}
       const encoding=encodingFor(req.headers['accept-encoding']);

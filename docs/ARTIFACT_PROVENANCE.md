@@ -199,3 +199,11 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 낡은 canvas ready/animated/draw-count 및 옛 DOM label selector는 현재 공통 Office에 없다. 실제 캔버스를 화면에 넣고 현재 layout/actors를 확인한 뒤 실제 clearRect의 양성 증가→화면 밖0을 비교한다. 현재 이름·장소 DOM label의 비어 있지 않은 개수와 scene bounds, 실제 그린 overlay의 canvas bounds 및 camera/label 충돌을300%에서 확인한다. 소유 context의 계측은 복구 후 종료한다. 빌드와 source fingerprint가 모두 clean이어야 하며 테스트용 synthetic buildRoot도 이를 우회하지 못한다. 실제 CLI는 현재 checkout의 dist만 사용한다. 정리는 exit0에 더해 fixture TCP listener 거절과 생성한 이름 하나의 CLI registry/socket 비연결을 확인한다. 전역 list/다른 session 열거·시작·종료는 하지 않는다. 설치 CLI 내부 metadata helper가 바뀌거나 정리가 미확인이면 성공을 거절한다.
 
 최종 #393 수용 갱신: cleanup exit-code 확인을 보완한 committed source `a14bf53b74883a976e2c5d995a0a6108f03ca317`의 run `a023b68d-89d3-46dd-addb-632731f8cccb`가 네 조건/errors[]·PNG1,236,606bytes·유효 sidecar64파일을 통과했다. 소유 fixture58753의 정상 자식 종료/TCP 거절과 해당 이름의 CLI 연결 종료를 확인했다. source/clean/inputDigest·선택27개 SHA 사후 대조도 일치했다. 앞선 성공과 실패3개는 그대로 보존한다. 로컬 전체1832개/관련7개/원격18개·타입/빌드와 해당 PR head에 연결된 CI 성공(8분57초) 후 PR #398을 main `20a92bc`로 머지했다. 이는 관찰된 정리 신호이며 모든 OS 자손 프로세스의 독립 census나 실기기 수용 인증은 아니다.
+
+## #401 현재 모바일 App 5개 profile의 capture staging
+
+기존 rotation wrapper/export와 CLI 세션 소유권 계약을 유지하고 run-mobile-runtime-capture의 명시 case allowlist에 runtime/runtime-errors/waiting/waiting-errors/layout을 추가한다. 각 profile은 정해진 source·checklist·PNG 이름/폭·초기 viewport/DPR만 사용한다. 외부 base/token/script/build override는 CLI에서 거절한다. source-clean/build digest·고유 owned fixture/CLI·원문 오류 배제·종료/끝 입력 대조와 실패 보존은 기존 capture 계약을 따른다. 고정 docs PNG를 교체하지 않는다.
+
+runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
+
+#401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.

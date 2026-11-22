@@ -100,8 +100,8 @@ test('host, origin, method, API and static path checks behave as before the move
   assert.equal((await request(port,'/deep/route')).body,'<p>office</p>');
   assert.equal((await request(port,'/app.js')).headers['content-type'],'text/javascript; charset=utf-8');
   assert.equal((await request(port,'/missing.js')).status,404);
-  // Encoded separators escape after decoding and are refused; dot segments are normalized back inside dist.
-  for(const [target,status] of [['/..%2fsecret.txt',403],['/%2e%2e%2fsecret.txt',403],['/..%2f..%2fsecret.txt',403],['/../secret.txt',404],['/%2e%2e/secret.txt',404],['/..%5csecret.txt',process.platform==='win32'?403:404]] as const){
+  // Raw and encoded traversal are refused before URL normalization or file access.
+  for(const [target,status] of [['/..%2fsecret.txt',403],['/%2e%2e%2fsecret.txt',403],['/..%2f..%2fsecret.txt',403],['/../secret.txt',403],['/%2e%2e/secret.txt',403],['/..%5csecret.txt',403]] as const){
     const reply=await request(port,target);assert.equal(reply.status,status,target);assert.ok(!reply.body.includes('TOP SECRET'),target);
   }
 });
@@ -154,11 +154,11 @@ test('an exception before headers are sent answers 500 and is logged',async t=>{
   const {port}=await serve(t,{snapshot:()=>{if(fail)throw new Error('snapshot failed');return fixture;}});
   await watchProcess(async()=>{
     assert.deepEqual(await request(port,'/api/snapshot').then(r=>[r.status,r.body]),[500,'Local observer error']);
-    // Malformed percent-encoding throws while resolving a static path.
-    assert.deepEqual(await request(port,'/%E0%A4%A').then(r=>[r.status,r.body]),[500,'Local observer error']);
+    // Malformed URL bytes are a refusal, not a server exception or diagnostic.
+    assert.deepEqual(await request(port,'/%E0%A4%A').then(r=>[r.status,r.body]),[403,'']);
     fail=false;assert.equal((await request(port,'/api/snapshot')).status,200);
   });
-  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,2);
+  assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] request failed').length,1);
 });
 
 test('projection changes broadcast even when event seq and activity time are unchanged',async t=>{
