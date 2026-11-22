@@ -39,3 +39,6 @@ PC와 모바일의 `SessionWorkbench`는 같은 선택 ID·공급자·프로젝�
 합성 reset/workbench-seed GET2는 화면 변경 요청과 별도의 소유 setup이다. 받은 전체68세션(Codex65/Claude2/Work1)과 탐색65를 구분하며 실제 event count/seq와 수동 board revision4/card2/명단1은 정제한 전후 지문으로 기록한다. snapshot/SSE 요청 수는 브라우저 발행 진단이며 서버 처리·패킷 수·새 성공 AC로 사용하지 않는다. 원래 sessions/board 불변 단언을 보존하고 이벤트 수/seq를 사람/동시 작업이나 성공률로 바꾸지 않는다.
 
 선택 source44개는 기존 source 역할의 고정 pack, 빌드/entry/프로젝트 설정은 직접 입력으로 묶는다. 최대64개/개별16MiB/합64MiB를 읽기 전에 제한하며 end 재확인은 기록한 actual size를 상한으로 한다. reader는 pack·직접 입력의 정확한 순서/원 logical/category→reported.inputs→request original/path/index/SHA→sidecar→capture.inputs와 검증한 동일 JSON/PNG Buffer를 연결한다. context2/CLI/writer/fixture·SSE/server/Store와 TCP 종료가 확인돼야 성공을 수용한다. 단일 CLI120초, 자동 재시도/자동 분할은 없다. 전체 의존성 archive·실제 팀/수명·실기기/IME/NVDA·권리·운영 provider·장시간 수용은 아니다. 실제 촬영 결과는 고정 source/run별로 후속 기록하며 구현만으로 현재 성공이나 U008 전체 완료를 선언하지 않는다.
+
+
+#475 실제 source `fc4fa997d6bc0c4f0934cdf30bd1462a916b6355` / run `e57f3fa3-3053-45db-bb55-a183c1c25775`는19.616초 한 번의PC/mobile 실행에서 원래 카드 왕복·5영역/관계·Work/Claude·이력조회0·UI nonGET0와sessions/board동일을 통과했다. 입력36/출력10/sidecar48와 원시점fullPage PNG2를 같은reader로 수용했다. 상세 치수·바이트·전체68/탐색65·events67/화면별seq88·169·setup/UI요청 구분과 한계는 SESSION_RELATIONS.md #475 실제 수용 절을 따른다. 새 실행의 소유 종료·출처 기록이며 실제 작업 성공·팀/참석·provider·실기기·원본 권리나 전체 U008 완료 인증은 아니다.
