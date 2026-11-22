@@ -20,6 +20,8 @@ U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위�
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
+소유 실행 예산의 합성 검증은 [소유 실행 #449](design/OWNED_EXECUTION.md)의 명시 `run-mobile-runtime-capture --case owned-budget`를 사용한다. 이 case만 별도 합성 저장소/실등록 linked checkout을 쓰며 실제 모델·계정 금액 강제를 검증하지 않는다.
+
 새13개 Canvas 동작 영상 생산은 [모바일 동작 #443](design/mobile-room-interactions/README.md)의 명시 `run-mobile-cycle-capture.mjs`를 사용한다. 기존 보관영상 디코딩 #437과 별개이며 고정 출력 legacy cycles 직접 쓰기는 거절한다.
 
 모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
