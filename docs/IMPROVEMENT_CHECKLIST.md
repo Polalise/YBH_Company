@@ -55,7 +55,7 @@
 | 설정·입력 | U025/U033 | PR #372 머지 · 완료 | 관찰 어댑터 후속. 설치/해제·버전·원본 보존 검증 |
 | 모바일·자원 | U031/U032/U039 | PR #382 머지 · U031/U032 완료, U039 실기 수용 잔여 | 공통 UI 통합 뒤 가벼운 보기/미니맵·성능·복귀. 실제 휴대폰 수용은 별도 근거 필요 |
 | 직원 | U042 | PR #350 머지 · 완료 | 지속ID·역할/약속·버전·수동/가상/관측 출처 분리 |
-| 출처·도입 | U008/U047 | PR #423/#426/#428/#429 머지 · 현재 캡처 근거 보강 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
+| 출처·도입 | U008/U047 | PR #423/#426/#428/#429/#439/#441/#444/#445/#448/#450/#451 머지 · 현재 캡처 근거 보강 | 기존 원본/권리 unknown은 해소 근거 없이 인증하지 않음 |
 | 시각·시연 | U011/U050 | PR #378 머지 · 완료 | 고정 baseline·차이 판정과 명시 시연/공유, 실제 로그와 분리 |
 | 신뢰·보안 | U009/U010 | PR #389 API 회귀 통과 · PR #405 U010 dev-static 보완 완료 · U009 장시간 후순위 | 모든 새 표면의 회귀/정보 경계. #332 장시간·시험 장치 수용은 기존 기능 목표 이후 |
 
@@ -1256,3 +1256,40 @@ PR #435 고정 `ed8811f`는 source `f313661`의 관련10개·타입/빌드39.87�
 
 
 #427의 clean 통합 source `36ecaed`는 타입/production build32.67초·원격18개를 통과했다. 첫 전체 검사는 워크트리 안의 TEMP 때문에 비 Git fixture가 상위 저장소를 상속해1997개 중1949통과/48실패(431.31초)였으며 성공 수용에서 제외했다. 담당자가 고른 임시 경로의 문제로, 제품 코드나 assertion은 바꾸지 않았다. Git 밖의 새 소유 F 임시 경로를 확인한 뒤 실패했던13개 파일의118개 검사를 통과했고(25.61초), 동일source의 전체1997개가421.64초에 실패/취소/skip0으로 통과했다. 이 두 전체 실행과 환경 교정 근거를 분리 보존한다. 문서898개/로컬 링크2352개·대장88개/체크33개 검사도 통과했고, 후속 문서 변경은 검증한src/shared/server/scripts/tests/package/lock/빌드설정의 바이트를 바꾸지 않는다. 로컬 검증을 hosted CI 성공이나 U008/U009/U039/U047 전체 완료로 승격하지 않는다.
+
+
+### 2026-11-22 #440 직원·보관 영상·PWA 실행 근거 통합
+
+PR #439 고정 `0a7baa2`는 관련20개·타입/빌드41.20초·원격18개·문서 검사와 동일 source의 실제 실행 후 `f4530f0`으로 일반 머지했다. run `ec11ca09-c8f8-4ff9-acf7-b51cad8c9d51`은 직원 프로필 수동 POST2회와 인증된 spoof400 한 번을 구분하고, profile v1/2·directory revision0/1/2/2·동일 소유 memory identity/generation·원관측 불변을 확인했다. PNG 두 장은 desktop v1/사용자 보고와 mobile v2/가상 표면이다. root의 bounded reader·전체 decode와 source/end·소유 종료 검증은 실제 외부 직원 자료·디스크 지속성 인증과 구분한다.
+
+PR #441 고정 `30618c5`는 관련6개·타입/빌드53.89초·원격18개·문서 검사 뒤 `2f8f8a6`으로 일반 머지했다. 실제 source `64bcc80`의 run `2de1f07f-19e1-4b13-8cd1-8f7de4551aca`는 현재 보관13영상의 고정6시점(0.5/1.7/3.3/5.1/7.1/9.1초)을 읽어 PNG78개, PNG 필름스트립13개·WebP13개를 별도 UUID에 만들었다. root가78개 원 frame의 SHA와 전체 RGBA·13장 합성의 정확한 셀 위치·WebP decode·원 영상/과거 검증 SHA 불변을 독립 확인했다. 새 Canvas 촬영이나 과거 FFmpeg 재실행·원 생성/권리 인증은 아니며, 과거 정적 예외와 현재 frame 차이도 별도 범위로 유지한다.
+
+PR #444 고정 `350bf56`은 관련25개·타입/빌드37.44초·원격18개·문서 검사·독립 검토 후 `2083dff`로 일반 머지했다. 실제 source `b5b9034`의 run `f0557f3c-bdca-44be-b263-efb5ee9a5746`은 기존 desktop/mobile 단언23개·PNG1440×1000/DPR1 및780×1688/DPR2·입력61/출력9/유효72파일·source/end/config·소유 종료를 확인했다. 각 phase의 sourceSeq41/75는 별도 의도한 fixture 주입 뒤 수치이며 전체 실행 중 seq가 한 번도 바뀌지 않았다는 뜻이 아니다. 최초 loader 실패와 worker script403 진단을 보존하고, 소유 컨텍스트 수명 동안 service worker의5개 허용 정적 GET 경로에만 제한된 인증 bridge를 적용했다. API/SSE/scenario의 Bearer 요건과 실제 worker/manifest/static bytes·변조/업데이트 거부는 유지했다. 후속 통합 tree에서는 선택 runner/runtime와 배포 bundle의 SHA 일치를 확인했으며 UI를 다시 실행한 것으로 세지 않는다. U039의 실제 Wi-Fi/LTE·잠금/재부팅 수용은 남아 있다.
+
+PR #445 고정 `dfc7309`는 관련16개·타입15.89초·빌드32.58초·원격18개·문서 검사와 동일 source의 실제1회 후 `79cbe1c`로 일반 머지했다. run `ddfd2bd8-cc4c-4837-96d2-555c07dd93d2`의12조건·POST15개는 정상 응답12/commit 뒤 응답 abort1/400한 번/409한 번으로 나뉜다. directory revision0/10/10/11/12/13/13과 원8세션·events/seq/board 불변, 별도 fixture 세션1개 주입을 확인했다. PNG2장은 삭제·응답 누락 이전 revision10 시점이다. mock HTTPS는 소유 browser route이며 알려진 GET/HEAD를 소유 base로만 읽었다(외부 HTTP0/쓰기 forward0). 실제 TLS/gateway 인증으로 설명하지 않는다. root가 같은 sidecar·정제 수치·PNG·source/end·종료를 독립 확인했다.
+
+위 네 PR의 로컬 검증을 hosted CI 성공이나 새로운 통합 전체 회귀로 합산하지 않는다. 최초 부분33개 중 완료29개와 잔여 U008/U009/U039/U047 네 개는 유지한다. 2026-11-22 14:18 KST의 읽기 전용 기기 확인에서는 PC의 기존 ADB listener에 `host:devices-l`만 요청해 연결0대를 받았다. daemon 실행/재시작·기기 명령·설정/자료 변경은 없었다. 이 인터페이스에서 사용할 연결이 없다는 관측이며 모든 휴대폰의 부재를 인증하지 않는다.
+
+
+PR #448 고정 `0677fdf`는 관련4개·fresh 타입/빌드36.31초와 실제 run `e8ee14b9-6edc-45d6-a562-a72ade491570`의 독립 수용 후 `08ef451`로 일반 머지했다. 최초 `3f6fddd`의 관련23개·타입14.09초·빌드31.80초·원격18개·문서 검사는 별도 범위다. 첫 run `d4dbe320-35a4-4bd0-80dd-51ff0e247bf0`은 verifier가 runner의 `{report}` 반환 계약을 빠뜨린 구현 오류로 producer-incomplete였고, 두 PNG·정상 종료와 sidecar 부재를 실패로 보존했다. raw CLI report가 보관되지 않았으므로 그 실행의 전체 조건 성공을 소급 주장하지 않는다. 실제 verifier의 조기 실패 반환 반례로 envelope를 교정한 뒤 새 source/run에서24조건을 확인했다. 각 reset/seed 단계는9노트·2직원·revision1에서 수동 POST2회로1→2→3/최종8노트가 됐고, 실패 GET1/지연 GET1·원관측 불변·소유 클립보드 stub 화면별 수용1/거절1(전체2/2)을 확인했다. 총 POST4회이며 OS 클립보드는 읽거나 쓰지 않았다. PNG 두 장은1440×1000/390×844의 삭제 후 revision3 시점이다. root가 같은63입력/6출력·source/end·해시·전체 PNG decode와 모든 소유 종료를 독립 수용했다. 합성 규칙 기반 검색 검증이며 모델 주입·실기기·OS 복사 성공·권리 인증은 아니다.
+
+
+PR #450 고정 `a36fd41`은 실제 source `4cd302f`의 원13단언·두 표면 수용과 독립 reader 검토 뒤 `8dcddad`로 일반 머지했다. run `1906b36b-3655-4b0f-a6f3-a67e1b0fa928`은 PC/mobile 각60개 주입 복귀 신호에서 snapshot 증분1·첫 protocol 복구1/반복 자동 요청0·SSE1을 확인했고, sourceSeq21→21/35→35·동일 미저장 초안·업무 POST 없음이 유지됐다. 성공 PNG0·출력JSON5·입력59·유효 sidecar66파일이며 SWblock/직접 Bearer·cookie 쓰기/authbridge0·hidden override 복원·context/writer/child/listener/named CLI 종료·source/end/config가 일치했다. 최초 `cda4469`의 관련22개는21통과/1실패였다. 정제 결과에 추가한 고정 scope를 reader가 다시 거절하던 오류를 교정하고 실패 pipeline과 typed 검사 두 개만 재실행해 통과했으며(32.74초), fresh 타입/빌드37.06초·원격18개·문서 검사 뒤 실제 실행했다. 최초 실패와 후속 두 검사를 합산하지 않는다. 최종 a36은 실제4cd 뒤 README 기록5줄만 추가했고 재촬영하지 않았다. root도 동일 저장 JSON의 strict reader를 직접 수용했다. 실제 휴대폰 잠금/네이티브 background/전파망 전환 수용은 아니므로 U039는 부분을 유지한다.
+
+
+PR #451 고정 `93541d4`는 main `8dcddad` 통합 뒤 관련7개·타입/빌드31.99초·원격18개·문서 검사와 독립 검토 후 `3efe629`로 일반 머지했다. 새 Canvas 생산의 실제 source는 `96e2323`/run `48455fd2-2a3b-4cc8-9a84-c86fbc92c988`다. 각 case10.5초·호출120초를 유지해13개를 총228.082초에 완료했다. 원AC 수치와 입력58/1,564,944바이트·출력31/유효 sidecar91파일·WebM13개/8,732,194바이트를 확인했다. 실제 요청된 선택 자산100개/4,322,135바이트는 응답·현재 dist/public·pack1개/4,051,457바이트·Git blob 및 종료 시 해시와 일치했다. 이 동적 자산은 실행 중 관측해 출력 pack으로 남겼으며 실행 전 입력 원본이나 창작/권리 인증으로 바꾸지 않는다. agent의 bounded EBML 검사는 VP9/680×620/각168blocks/최종 block시각10445~10452ms, root의 별도 검사는 header·동일 case 수치·해시·선택 pack·source/end·소유 종료를 확인했다. codec frame 전체 decode/새 시각 수용은 수행하지 않았다.
+
+첫 source `541730d`/run `820f93a3-8c7a-41f3-88cc-fae9572e4310`은 첫 shelf 영상 뒤 raw callback 직접 반환과 소비부/fake의 report 중첩 불일치로 실패했고, 원 영상·자료·sidecar 부재를 보존했다. 실제 callback의 조기 실패 반환을 실행하는 반례와 직접 DTO 소비로 교정했으며(관련6개·타입/빌드36.54초), 새96e 실행과 구분한다. Promise queue는 push 전1000개 상한을 실제 callback2500회 반례로 확인했다. 정확9방 제한은 원래 있었고 root가 이를 놓친 수정 요구는 철회해 불필요한 변경을 하지 않았다. 첫 ignored reader의 dist 거절은 공통 정책을 넓히지 않고 기존 stable same-FD reader로 정확 dist만 읽도록 교정했으며 영상 생산을 반복하지 않았다. 후속 main 통합에서는 제품·fixture/producer/rawcallback·재사용 CLI/checkout 함수와 배포 bundle28개의 SHA가 실제 source와 같았다. 마지막935는 문서 EOF뿐이다. 기존13영상/verification과 과거 FFmpeg·Canvas 기록은 변경하거나 소급 인증하지 않았고, 자동78프레임 decoder·운영DB/포트·모델/provider/OS 다운로드는 실행하지 않았다.
+
+
+캡처 경로의 후속 읽기 재분류는 고정 main `8dcddad`의 기존 선택75행에 한정했다. 이관된 격리 진입점의 범위 근거13행·현재 문서의 명시 실행20행·기능 검증 연결/이력12행·역사 비교/이전 기준24행·역할 미확인6행으로 구분했다. 이는 미완료75개 작업이나13가족 전체 수용을 뜻하지 않는다. 각 문서의 재현 명령·시제·현재 INDEX와 호출자를 대조했고, 파일 존재나 정확한 파일명 검색 실패만으로 유지/폐기를 결정하지 않았다. 뒤이은 #451의 명시 cycles 이관과 #449의 시험 전제 교정은 이 읽기 기준 이후의 별도 변경이다. 다음 유지 경로는 같은 소유 fixture를 쓰고 현재 재현 절차가 명시된 탐색 동작 검색·도구 요청 요약부터 정비하며, 역사 비교 자료를 자동 비활성화하거나 모두 새 촬영 작업으로 만들지 않는다.
+
+
+PR #453 고정 `7794dba`는 관련10개·타입/빌드34.20초·문서 검사와 독립 검토 뒤 `c628aba`로 일반 머지했다. 실제 source `4f204da`/run `e6a3af91-1db0-4ecf-8189-5d013ce6c2b3`는 PC/mobile20조건·PNG1440×1000/112323바이트와390×844/46040바이트·source/end·소유 종료를 확인했다. 화면별 seed4와 HTTP POST7(정상6/예산 소진409 한 번)을 구분해 전체 POST14/수용12/거절2로 기록한다. 예약 checkpoints0/120/120/120/360/360, 개별1회+회의1회/예약360초·관측 불변·주입 카드3개에서 회의 pending1개가 유지됐다. 기존 in-process fakeDriver의 started3/closed3/unconfirmed0은 합성 종료 메타데이터이며 실제 OS worker·모델 응답·CPU/토큰/계정 금액 상한을 인증하지 않는다. root의 동일 bounded reader와 추가 읽기 전용 linked 등록 대조도 통과했다. 그 사후 읽기는 새 Git/브라우저 실행이나 과거 시점 불변 인증이 아니다.
+
+최초 `9ac112b`/run `7e47e1dd-ecfc-45e9-b6bb-55954da06462`는 첫 조건 뒤 phase1 timeout·PNG0으로 실패했다. 원 partial report에 세부 DOM/HTTP가 없어 정확한 selector 위치는 복원하지 못했다. 다만 해당 plain fixture 폴더에 .git 파일이 없고 현재 실행 root 보호 검사에 직접 거절됨을 읽기로 확인했다. 보호를 완화하지 않고 budget case에만 별도 합성 저장소와 실제 detached linked checkout을 만들었다. 고정 UUID/path·noalias·Git pointer/common directory/backlink·실등록을 Store/listener 전에 검증하며, repository는 프로젝트 root/checkout은 허용 실행 root와 고정 회의 자료 위치다. Git 환경·빈 config/template/hooks·서명/monitor/protocol/replace/자동 maintenance를 격리하고 사용자 저장소의 등록이나 메타데이터를 바꾸지 않았다. 생성한 합성 저장소/checkout과 원 실패 자료는 삭제 없이 보존했다.
+
+기존10 profile의 기본 경로·생산 실행 보호/API는 유지했다. 새 옵션의 부모 환경 유입은 대소문자와 무관하게 제거했다. 검토에서 발견한 TS 정적 import의 기존 bare Node 진입 호환 문제는 budget 호출 내부 지연 import로, UI 지역 변수의 진단 report shadow는 이름 교정과 실제 callback 요청/응답 반례로 수정했다. 실제 실행 전의 관련46개·새 checkout/capture11개·Git보호3개·후속 bootstrap/callback 검사와 각 source별 타입/빌드 결과를 별도로 보존한다. 실제4f의 타입/빌드는31.31초이고 원격18개는 앞선1a 범위다. 최종 main 통합에서는 선택 source30개와 제공 JS/CSS/worker/index29개의 SHA가 실제 run과 모두 같고 visual-build source 메타데이터만 바뀌었다. 선택 입력64개 상한을 유지했고 전체 dependency archive나 새 head의 UI 재실행으로 설명하지 않는다. 권리·실기기·runtime binary 귀속과 U008/U009/U039/U047 전체 수용은 계속 미완료다.
+
+
+#440의 고정 clean 통합 source `bdabb963200d2419d0a7a9f1bc2af6728b21b44b`에서 타입/production build39.06초·원격18개·전체2066개(동시성4,550.04초,실패/취소/skip0)를 통과했다. 시작 전에 새 소유 F 임시 경로가 어느 Git 저장소에도 속하지 않음을 exit128로 확인하고 TEMP/TMP를 그 child process에만 지정했다. 검증 중 추적 파일을 수정하지 않았고 종료 후 Git 상태도 clean이었다. 문서898개/링크2366개·대장88항목/체크33개·diff 검사를 통과했다. 이후 이 집계의 추가는 문서뿐이며 검증한 src/shared/server/scripts/tests/package/lock/빌드설정을 바꾸지 않는다. 개별 source의 실제 캡처·현재 저장 자료의 reader 검증·통합 회귀·정상 PR 머지는 각각의 근거로 유지한다. hosted CI 성공, 실제 휴대폰/장시간 시험·원본 권리/실행파일 귀속 또는 원래 잔여4항목의 완료로 바꾸지 않는다. 다음 탐색/요약·이력 취소·toolchain 계획 경로는 별도 후속 batch이며 이2066개 tree에서 검증했다고 쓰지 않는다.
