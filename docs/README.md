@@ -26,6 +26,12 @@ U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검
 
 작업 카드 빠른 찾기는 같은 [탐색 도움 #466](design/NAVIGATION_HELP.md)의 `run-nav-summary-capture.mjs --case task-quick-find`다. 원3프로젝트/31세션/80사건/24카드·board7 전용 fixture이며 기존 세션 찾기와 identity를 혼합하지 않는다.
 
+선택 세션의 연결 카드 대안은 [세션·작업 연결 #474](design/SESSION_TASK_LINKS.md)의 `node --import tsx scripts/run-session-card-choices-capture.mjs`로 검증한다. 총13카드 중 해당 세션의 대안12/표시10/생략2와 명시2/3/10 이동을 검사하며, 모바일 회전 전 DOM 초점과 회전 뒤 PNG의 보이는 범위를 구분한다.
+
+관계 작업대는 [세션 관계 #475](design/SESSION_RELATIONS.md)의 `node --import tsx scripts/run-relation-workbench-capture.mjs`로 검증한다. 원65관계·5영역과 마지막 전체 페이지 PNG2를 유지하며 전체68세션/67사건·단계별 seq·소유 reset/seed GET과 화면 요청을 구분한다.
+
+탐색 중 작업 초안은 [탐색 도움 #472](design/NAVIGATION_HELP.md)의 `node scripts/run-task-draft-capture.mjs`로 검증한다. 원2프로젝트/2세션/2사건·화면별 저장 요청5회와 늦은 응답·범위 보류를 유지하며 버전 미제공 scope-only 호환임을 밝힌다. 현재 실제 버전 전환 수용은 #465와 별개다.
+
 이력의 범위·버전 전환은 [이력 계약 #465](design/HISTORY_HANDOFF.md)의 `run-history-search-capture.mjs --case workspace-scope`를 사용한다. 버전 미제공 legacy 호환과 실제 서로 다른 두 DB 버전의 무효화를 별도 단계로 검증하며 수동 메모 보존과 이전 결과·선택 초기화를 구분한다.
 
 배치 편집기 검증은 [개발 도구 계약 #467](design/LAYOUT_EDITOR.md)의 `node --import tsx scripts/run-layout-editor-capture.mjs`다. UI export4개·원본 복원 뒤 PNG2장을 고유 run에 묶고 실제 Web Locks의 두 탭 경합을 검사한다. 운영 JSON/apply·DB는 변경하지 않는다.
