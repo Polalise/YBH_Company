@@ -24,6 +24,10 @@ U008 보드의 중첩 응답·재시도 캡처는 [통합 검증](docs/design/PR
 
 U008 관측 선언은 [관찰 경계 #430](docs/design/OBSERVATION_DATA_BOUNDARY.md)의 `run-mobile-runtime-capture --case=declared-surface`, Office 카메라는 [탐색 계약 #424](docs/design/NAVIGATION.md)의 `node --import tsx scripts/run-office-camera-capture.mjs`를 사용한다. 현재 보관7영상의 디코딩/필름스트립은 [동작 자료 #431](docs/design/action-cycles/README.md)의 명시 runner·사후 처리 경로를 따른다. 원 Canvas 촬영과 현재 디코딩·별도 합성은 서로 다른 실행 범위다.
 
+현재 `design:check` 무인자/`--plan`은 [도구 계획 #455](docs/design/TOOLCHAIN.md)의 실행 없는 계획만 출력한다. 옛 checker 원문·2026-10-25 검사 결과는 이력으로 보존하며 설치 receipt·browser-pin·기존 변환 recipe를 자동 호출하지 않는다. native3개/브라우저3종의 현재 가용성·권리는 미확인이다.
+
+탐색 동작 검색·도구 요청 요약은 [탐색 도움 #452](docs/design/NAVIGATION_HELP.md)과 [도구 요청 구성 #452](docs/design/TOOL_REQUEST_SUMMARY.md)의 `run-nav-summary-capture.mjs`의 `--case action-search` 또는 `--case tool-summary`를 사용한다. 재사용 project-find fixture의 실제15프로젝트/31세션/80이벤트와 새 검증 family를 구분한다.
+
 소유 실행 예산의 합성 검증은 [소유 실행 #449](docs/design/OWNED_EXECUTION.md)의 명시 `run-mobile-runtime-capture --case owned-budget`를 사용한다. 이 case만 별도 합성 저장소/실등록 linked checkout을 쓰며 실제 모델·계정 금액 강제를 검증하지 않는다.
 
 새13개 Canvas 동작 영상 생산은 [모바일 동작 #443](docs/design/mobile-room-interactions/README.md)의 명시 `run-mobile-cycle-capture.mjs`를 사용한다. 기존 보관영상 디코딩 #437과 별개이며 고정 출력 legacy cycles 직접 쓰기는 거절한다.
@@ -138,7 +142,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 | SQLite·snapshot·SSE·재연결 | [README](README.md) `관찰 방식과 데이터`, [구현 명세](docs/이벤트_복구_실행관리_설계제안.md) §12 | [store](server/store.ts), [HTTP 서버](server/index.ts), `server/collector.ts`, `src/App.tsx`, `src/snapshot-order.ts`, `tests/observer.test.ts`, `tests/snapshot-order.test.ts`, `scripts/verify-snapshot-order.js` | 스키마 변경 시 `shared/contracts.ts`와 저장·복원 호출부를 함께 확인 |
 | 사무실·캐릭터·방 이동·모션 | [레퍼런스](docs/아이소메트릭_화면_공간_행동_기준.md) §5~7, [DESIGN](DESIGN.md) `Overview`, `Isometric Office` | [Canvas](src/Office.tsx), [화면 상태](src/office-state.ts), `src/style.css`, `tests/office-state.test.ts` | 실제 이동 검증 이력은 현황의 `실제 세션 기반 이동 검증`과 `실제 화면 후속 검증`; 미술 방향 탐색일 때만 귀여운 사무실 조사 |
 | UI·반응형·접근성·색상 | [DESIGN](DESIGN.md)의 변경할 항목: `Typography`, `Layout`, `Components`, `Do's and Don'ts` | [App](src/App.tsx), [CSS](src/style.css), 장면 변경 시 `src/Office.tsx` | 색·크기 변경 시 DESIGN 상단 토큰과 `Functional palette review`도 확인 |
-| 상세 시안 실제 반영·에셋 제작 준비 | [반영 실행 계획](docs/design/IMPLEMENTATION_PLAN.md) §2~6, [도구 설치·검증](docs/design/TOOLCHAIN.md) | `scripts/design-tools.lock.json`, `scripts/install-design-tools.ps1`, `scripts/check-design-toolchain.mjs`, `src/Office.tsx`, `src/rooms.ts` | Blender·Firefox는 실행 차단 기록이 있어 파일 설치와 사용 가능 여부를 구분. 앱 본 구현/제작 자산 완성으로 해석하지 않음 |
+| 상세 시안 실제 반영·에셋 제작 준비 | [반영 실행 계획](docs/design/IMPLEMENTATION_PLAN.md) §2~6, [도구 설치·검증](docs/design/TOOLCHAIN.md) | `scripts/design-tools.lock.json`, `scripts/install-design-tools.ps1`, `scripts/check-design-toolchain.mjs`, `src/Office.tsx`, `src/rooms.ts` | design:check는 현재 plan-only. Blender·Firefox 차단은 2026-10-25 이력이며 설치 파일·현재 가용성·앱/자산 완성을 구분 |
 | HTTP 경계·개인 휴대폰 관제 | [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) `개인 휴대폰 관제 검토 및 제안 로드맵`의 현재 상태·단계·한계 | `server/index.ts`, `src/App.tsx`, `tests/observer.test.ts` | 원격 접속·PWA는 제안 단계. 실제 기능·권한·기기 검증을 별도 확인 |
 | 로컬 LLM과 Codex 실행 분담 | [분담 조사](docs/AI직원_로컬LLM_Codex_분담설계_조사.md) §01, §03~04, §23~24 | 기존 관찰기와 접점이 생기면 `shared/contracts.ts`, `server/collector.ts` | 실행 연동 §12~16, 저장·복구 §21~22, 장비·비용 §18~20 중 필요한 묶음만 추가 |
 | 직원 성격·관계·기억·성장 설계 | [페르소나 연구·설계](docs/AI직원_성격_관계_기억_연구설계.md) `읽는 방법`, §01, §22.3 | §04~06 성격 / §07~08 감정·관계 / §09 기억 / §10~11 자발성·성장 중 해당 절 | 저장·출력 §15~16, 업무 연결 §17, 자원 §18, 평가·단계 §20~21. 연구·예시를 구현 완료로 해석하지 않음 |
