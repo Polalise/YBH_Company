@@ -279,3 +279,10 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 기존 record-asset-lab-result.mjs는 무인자 고정 로그→현재 시각→고정 docs 덮어쓰기를 거절하고, 명시한 UUID/source의 완결 report/PNG/close/hash 검증 결과를 읽기 반환한다. 기존 실행시각·출력·실패자료를 소급 갱신하지 않는다. source20개/HTML/bundle의 선택 사본과 공개 자산 hash-only를 구분하며 전체 dependency/native binary/권리 인증으로 확대하지 않는다. file-integrity-only와 실제 합성 브라우저 검증·단위 mock을 별도 기록하고 전체 U008/실기기/미술 접점 수용을 주장하지 않는다.
 
 #415의 atlas page JSON은 선택 index의 정확한 명시 명단10개로 한정한다. 새 runner의 빈 소유 registry/명시 child config와 source-contract 버전검사는 해당 실행부터 기록하며 기존 환경을 상속한78326f6의 실패를 새 경계 검증으로 소급하지 않는다. CLI/driver source SHA와 config SHA는 선택 근거이고 실제 browser binary binding은 unknown이다.
+
+
+## #425 공통 캡처 읽기 상한
+
+`captureToStaging`은 입력을 읽기 전에 같은 파일 descriptor의 정규 파일·크기를 확인하고, 입력별16MiB와 남은 합계64MiB 중 작은 값으로 읽는다. 읽기 전후 descriptor와 현재 경로의 크기·파일 식별·수정 시각을 비교해 교체·증가를 거부한다. 원본 끝 검사와 보관 입력·출력·요청·보고서 검사에도 이 읽기를 쓰며, 마지막 sidecar 검증은 이미 등록한 경로와 기록 당시 byte 길이만 허용한다. 요청·보고서는 각각2MiB, 출력은 기존32MiB/합계256MiB 제한을 유지한다.
+
+`readArtifactBytes`는 명시 상한이 필요한 동기 읽기 helper다. `writeExclusive`의 선택적 네 번째 reader는 기존 세 인자 호출을 유지하며 거부 후 기본 읽기로 돌아가지 않는다. 이 보강은 공통 캡처의 읽기/검증 경계에 한정된다. 다른 기본 `validate`/`fileRecord` 호출 전체가 새 상한으로 바뀐 것은 아니고, 임의 producer를 OS sandbox로 격리하거나 원본 생성·권리를 인증하지 않는다. 최종 sidecar 검증 실패 시 기존 보고서·부분 파일을 보존하고 성공 sidecar를 만들지 않는다.

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync, lstatSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, lstatSync, realpathSync, openSync, closeSync, fstatSync, readSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,27 @@ export function localFile(root, relative, allowMissingLeaf = false) {
   const resolved = realpathSync(current);
   requireValue(resolved.startsWith(base + path.sep) && lstatSync(resolved).isFile(), 'file outside root or not regular');
   return resolved;
+}
+// Read only the requested bounded regular file, and reject replacement or growth.
+export function readArtifactBytes(root, relative, maximum) {
+  requireValue(Number.isSafeInteger(maximum) && maximum >= 0 && maximum <= 1024 * 1024 * 1024, 'invalid artifact read bound');
+  const file = localFile(root, relative), descriptor = openSync(file, 'r');
+  try {
+    const before = fstatSync(descriptor);
+    requireValue(before.isFile() && Number.isSafeInteger(before.size) && before.size <= maximum, 'artifact read bound exceeded');
+    const bytes = Buffer.alloc(before.size + 1);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const count = readSync(descriptor, bytes, offset, bytes.length - offset, offset);
+      if (!count) break;
+      offset += count;
+    }
+    const after = fstatSync(descriptor), current = lstatSync(file);
+    requireValue(offset === before.size && !current.isSymbolicLink() && current.isFile()
+      && localFile(root, relative) === file
+      && ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].every(key => before[key] === after[key] && before[key] === current[key]), 'artifact changed during read');
+    return bytes.subarray(0, offset);
+  } finally { closeSync(descriptor); }
 }
 export function fileRecord(root, relative, role) {
   return { path: relative, role, sha256: hash(readFileSync(localFile(root, relative))) };
@@ -96,8 +117,8 @@ export function validate(record, root, ancestors = new Set(), readBytes = (base,
 export function legacyRecord(root, files) {
   return { schema, recordId: randomUUID(), recordedAt: new Date().toISOString(), kind: 'legacy-import', assurance: 'file-integrity-only', rights: { status: 'unknown' }, execution: null, parent: null, files: files.map(f => fileRecord(root, f.path, f.role)) };
 }
-export function writeExclusive(destination, record, root) {
-  validate(record, root);
+export function writeExclusive(destination, record, root, readBytes) {
+  validate(record, root, new Set(), readBytes);
   const relative = path.relative(path.resolve(root), path.resolve(destination)).split(path.sep).join('/');
   const target = localFile(root, relative, true);
   writeFileSync(target, JSON.stringify(record, null, 2) + '\n', { flag: 'wx' });
