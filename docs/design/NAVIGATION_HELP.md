@@ -138,3 +138,16 @@ clean source `d42109983670e1f8efeb5b6fcbec0ebb5e9ada52`와 같은 sourceCommit/i
 이 절 작성 시 실제 capture는 아직 실행하지 않았다. 실제 source/run 수용은 추후 고정 source별로 별도 기록한다.
 
 #452 실제 수용: source `9e4b0ad37149c0bbc16f7d4f6b9e213774d5564d` / case `action-search` / run `681d4df6-5382-4f83-a2e5-85b4e82f83a8`에서 소유 CLI 실제1회가 성공했다. strict reader가 동일Buffer의62입력·72sidecar파일·성공3PNG 전체 decode를 수용했고 start/end clean·commit/digest·선택SHA와 config전후 일치, fixture/proof·writer/TCP·named CLI 종료를 확인했다. 보고된 browser.version은157.0.8103.80이며 processImage/binaryBinding/권리는 unknown이다. 두 case 전체 실제2회 외 추가 capture는 없다. 이 source는 최신main c628aba 통합본이고, 이후 이 수용 문장 추가는 doc-only로 구분한다. 앞선 7b/36bd fake reader 실패와 e958 정제 교정·ac127 source-join/일관해시변조8종 거절, 최종union의 진입점/원assert AST·타입/build 수용을 실제 OS 실행과 합산하지 않는다.
+
+
+## #461 현재 목록 세션 빠른 찾기 명시 캡처
+
+세션 빠른 찾기의 현재 격리 실행은 `node scripts/run-nav-summary-capture.mjs --case session-quick-find --root <현재 linked worktree> --cli <명시 기존 playwright-cli.js>`다. 기존 action-search/tool-summary 두 case의 상수·이미지·선택28 source 계약은 유지하고, session case만 별도 정적28 source/report/이미지·reader 분기를 사용한다. bare Node의 tsx bootstrap과 고유 child/global/session·명시 headless/isolated Chrome channel·SW block·실제 config 파일 전후 SHA는 기존 runner/CLI 규격을 재사용한다. 직접 legacy verifier는 명시 adapter/identity 검증 전 브라우저·네트워크·고정 경로 쓰기를 거절한다.
+
+이번 재사용 fixture는 기존 `createProjectQuickFindFixture`/소유 IPC entry 그대로이며 실제 identity는 project-find/15프로젝트·31세션·80이벤트·SQLite·빈 수동 보드 revision7이다. 옛 session-quick-find-probe의3프로젝트를 그대로 실행했다고 주장하지 않는다. 특히 실제 p1/p2 이름은 모두 `동일 프로젝트`다. 따라서 옛 PC breadcrumb의 `합성 프로젝트 1` 기대1개를 실제 p1명과의 비교로 적응하고, 선택된 기존 프로젝트 제어의 `data-project-id`가 정확히 p1인지 추가 확인한다. 이름만 치환해 p2 오선택을 통과시키지 않는다. 나머지 원 assert 표현과 순서는 유지하며 이 한 기대 적응/ID 추가는 AST 회귀에서 분리한다. old top-level probe를 import/시작하거나 factory/HTTP/API/제품 동작을 수정하지 않는다.
+
+원 PC→mobile 흐름의 결과10·미확인 제외1·표시 밖20·모바일 첫8카드 밖 선택·동일제목codex5/6 정확ID·office/provider/project 필터·Work 목록 의미·native Tab/Enter/포인터·입력Enter 비선택·late input의 초점만 취소·합성IME/수정키 보류·합성SSE 오류 뒤 선택 보류를 유지한다. 작업/인계 초안·근거 선택·이력 조건·서버 관측/수동 proof는 전후 동일하며 viewport당 명시 History1회/application write0를 확인한다. snapshot/SSE 횟수처럼 원 verifier에 없는 새 count AC는 만들지 않는다. source/listed 중복ID 제외는 기존 순수/SSR 회귀의 별도 범위이며 이 browser가 중복 source를 주입했다고 주장하지 않는다.
+
+`quick-find-desktop.png`1360×950 → `quick-find-mobile.png`390×844 → `quick-find-mobile-landscape.png`740×390의 원 성공3장과 촬영 시점(잘못된 검색어 확인 뒤 비움, 합성SSE 오류 전)을 유지한다. desktop/mobile failure 두 이름은 실패한 실제 viewport로 전체 decode하고 필요한 실패 그림만 보존한다. 실행별 UUID inputs/staging·선택source28/총64파일·파일16MiB/총64MiB 읽기 전 예산·clean source/end commit/digest·선택 SHA·typed/idempotent report·원본/request/capture/sidecar 연결과 각 소유 fixture/Store/listener·writer·named CLI 종료는 기존 경계를 그대로 적용한다. processImage/binaryBinding/권리·실제IME/보조기술/기기/망 수용은 unknown 또는 미수용이다.
+
+작업 카드 빠른 찾기의 별도24카드·보드/카드 revision·실제 카드 초점/초안 DOM·연결 미확인 시 마지막 보드 탐색 조건은 이번 session case로 수용하지 않는다. 이 절 작성 시 session 실제 capture는 아직0회이며 고정 source별 수용은 별도 기록한다.
