@@ -297,3 +297,7 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 ## #433 employee-profile named capture
 
 직원 profile verifier의 고정 timestamp PNG2개를 기존runner의 정적 employee-profile case로 연결한다. PC사용자기록v1/mobile가상v2의 명시단계·정확manual저장2/위조400거절1·관측/별도수동자료불변과 소유실행 종료를 같은run에 묶는다. memory ID유지를disk persistence로승격하지 않고, report는내용을복사하지않는정제수치·출처제약으로기록한다. 새case만선택source/격리CLI·known-role/path bijection/bounded동일JSON버퍼·PNGexpectedSHA/전체decode를수용한다. 기존factory/commoncore/7profile규격은유지한다.
+
+## #442 staff notes/link capture
+
+기존 verify-staff의 fixed PNG2개를 기존 runner의 정적 staff case로 묶는다. 원 노트·링크·외형·경합·읽기전용 mock·응답 누락 AC를 유지하며 정상ack/commit후응답abort/semantic400·409를 구분한다. source와 원관측/fixture세션추가·pre-delete PNG시점을 명시하고, 원문 대신 정제 수치·boolean/known phase를 기록한다. mock 외부 HTTP forward0은 browser-route 구성 범위이며 모든 OS/network0이나 실제 gateway/auth 인증이 아니다. Node+tsx bootstrap/소유 fixture와 CLI·기존 bounded reader 패턴을 재사용하며 원8profile/factory/commoncore를 확장하지 않는다.
