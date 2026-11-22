@@ -111,3 +111,6 @@ runtime은 합성 초기 preference를 light로 명시해 선택/상태 표시�
 고정 clean source `b5b90342fa08b22cc30720754184d97e3d9897bc`의 원인 교정 실행 `f0557f3c-bdca-44be-b263-efb5ee9a5746`은 PC/mobile 원23개 assertion을 완료했다. 성공 PNG는1440×1000/DPR1과780×1688/DPR2 각각1장이며 전체 decode·SHA를 대조했다. 입력61개·출력9개·sidecar72파일 검사는 valid/file-integrity-only다. 양쪽 widget5개·offline 고정 안내·model0, 실제 보고 browser157.0.8103.80을 기록한다. bridge는 Bearer258건/static cookie4건·13,886,246bytes를 원바이트로 연결했고 거절/오류0이었다. backend의 선택 정적 finish16건은 모두200/Authorization 있음이며 예외/상한 초과0이다. 시작/종료 source clean·같은 commit/inputDigest·선택 원본 SHA와 CLI 설정 실파일 전후가 일치했다. proxy client/upstream/server/listener·backend child/listener·writer·named CLI의 종료 확인은 모두 true다.
 
 같은 source에서 전용16개+기존 offline-shell9개=관련25개·타입/build31.29초를 통과했다. 후속 변경은 이 source별 수용 문서 기록뿐이며 UI/응답 전달 코드를 바꾸거나 추가 실제 캡처를 하지 않는다. 최종 remote/문서 검사는 별도 기록한다. 앞선 두 실패와 그 failure PNG/sidecar 없음은 그대로 보존한다. 물리 기기·실제 사용자 인증/설치·전체 시각/권리·실행 binary/processImage·과거 parent는 미검증/unknown이다. hosted CI가 계정 사유로 시작하지 못하면 성공으로 표시하거나 재시도하지 않으며, 로컬 검사·PR 검토·일반 merge 판정을 구분한다.
+
+
+최신 main `2f8f8a6`를 합친 union `e13b538`은 별도 source다. 우리 helper/runner/verifier의 실제 보관 bytes·공통 CLI 세션/root 검사 함수 본문과 배포28파일 SHA가 B5와 같음을 대조했다. union 관련25개·타입/build37.44초·remote18·문서898/링크2352 통과와 실제 B5 실행을 구분한다. 이 마지막 문서 기록 후 코드 수정·추가 실제 캡처·개별 전체 회귀 반복은 없다.
