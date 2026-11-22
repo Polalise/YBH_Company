@@ -20,7 +20,8 @@ async function original(root,id,source){
  let remaining=320*1024*1024;validate(sidecar,root,new Set(),(r,file)=>{const bytes=readArtifactBytes(r,file,Math.min(16*1024*1024,remaining));remaining-=bytes.length;return bytes;});
  const request=json('request.json'),capture=json('capture-report.json'),trace=json('outputs/source-trace.json'),report=json('outputs/board-receipt-report.json');
  check(request.runId===id&&request.reported?.fixtureId==='board-receipt-'+id&&request.reported.synthetic===true&&request.reported.sourceCommit===source&&capture.runId===id&&capture.captureStatus==='completed'&&capture.startedAt===sidecar.execution.startedAt&&capture.finishedAt===sidecar.execution.endedAt&&trace.source?.sourceCommit===source&&trace.source.sourceClean===true&&trace.endMatched===true&&report.runId===id&&report.stateProof===true&&report.caseCount===18);
- for(const f of selected)check(sidecar.files.some(s=>s.path===f.relative&&s.sha256===f.sha256));
+ // A sidecar cannot contain its own hash; the new derivation archives that FD's bytes separately.
+ for(const f of selected.filter(f=>f.relative!==base+'/capture.provenance.json'))check(sidecar.files.some(s=>s.path===f.relative&&s.sha256===f.sha256));
  const state=base+'/fixture-state';await nativeLocalDirectory(path.join(root,state));const folders=readdirSync(path.join(root,state));check(folders.length===1&&/^office-board-create-retry-[A-Za-z0-9_-]{6}$/.test(folders[0]));const relative=state+'/'+folders[0];await nativeLocalDirectory(path.join(root,relative));
  check(readdirSync(path.join(root,relative)).filter(f=>/^case-[0-9]+\.json$/.test(f)).length===18);
  const rows=Array.from({length:18},(_,i)=>JSON.parse(decoder.decode(read(relative+'/case-'+(i+1)+'.json',256*1024))));
