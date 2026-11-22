@@ -14,6 +14,8 @@ U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위�
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
+U008 별도4명 모바일 조합 시안의 현재 캡처는 [MOBILE_ASSETS](docs/design/MOBILE_ASSETS.md)의 #408 절 → scripts/run-mobile-proof-capture.mjs·mobile-proof-capture.mjs → tests/mobile-proof-capture.test.ts 순서다. 실제 App의 snapshot/SSE 검증은 mobile-runtime 문서와 run-mobile-runtime-capture의 명시 profile을 사용하며 두 표면을 혼동하지 않는다. 직접 legacy run-code는 현재 실행 경로가 아니다.
+
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
