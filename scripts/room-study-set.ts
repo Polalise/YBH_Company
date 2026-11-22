@@ -29,3 +29,10 @@ export function roomStudySet<T>(version:'v1'|'v2',value:T):T{
  }
  return structuredClone(value);
 }
+
+/** Existing v2 eager-load keys; shared with the capture selector without changing drawing. */
+export function roomV2BatchKeys(studies:{items:{key:string}[]}[]){
+ const existing=[...new Set(studies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/')))];
+ const characterKeys=['cat','rabbit'].flatMap(species=>['idle-front','idle-back','sit','sit-back','read-0','type-0'].map(p=>`characters/${species}/${p}-v3`));
+ return [...existing,...characterKeys,'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1'];
+}

@@ -1,4 +1,4 @@
-import {roomStudySet} from './room-study-set.ts';
+import {roomStudySet,roomV2BatchKeys} from './room-study-set.ts';
 import {OfficeAssets,type Asset,type Sprite,type AssetBatch} from '../src/office/assets.ts';
 import {drawSprite,type FurnitureJob} from '../src/office/sprites.ts';
 import {roomArchitecture} from '../src/office/architecture.ts';
@@ -19,9 +19,7 @@ function polygon(ctx:CanvasRenderingContext2D,points:Point[],fill:string,stroke?
 export async function renderStudies(studySet=studies){
  const selectedStudies=roomStudySet('v2',studySet);
  const geometry=selectedStudies.map(inspectStudy);
- const existing=[...new Set(selectedStudies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/')))];
- const characterKeys=['cat','rabbit'].flatMap(species=>['idle-front','idle-back','sit','sit-back','read-0','type-0'].map(p=>`characters/${species}/${p}-v3`));
- const keys=[...existing,...characterKeys,'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1'];
+ const keys=roomV2BatchKeys(selectedStudies);
  const batch=await new OfficeAssets(undefined,'/office-assets/full-v3').batch(keys,'2x');
  if(batch.errors.size)throw Error(JSON.stringify([...batch.errors]));
  const custom=await customSprites(batch);const reports=[];

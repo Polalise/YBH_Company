@@ -9,10 +9,10 @@ import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
 import {studies,inspectStudy} from '../src/office/room-design.ts';
-import {roomStudySet} from '../scripts/room-study-set.ts';
+import {roomStudySet,roomV2BatchKeys} from '../scripts/room-study-set.ts';
 import {decodeRoomInputBundles,writeRoomInputBundles} from '../scripts/room-capture-inputs.mjs';
 import {createRoomCaptureFixture,validateRoomPng} from '../scripts/room-capture-fixture.mjs';
-import {validateRoomRender} from '../scripts/room-capture-data.mjs';
+import {validateRoomRender,roomV2DependencyDeclarations} from '../scripts/room-capture-data.mjs';
 const root=path.resolve('.'),hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex'),PRIVATE='ROOM_CAPTURE_PRIVATE_FAILURE_CANARY';
 const snapshot=async()=>JSON.parse(await readFile('docs/design/room-studies-v2/layout.json','utf8'));
 const row=(name:string,bytes=Buffer.from('synthetic'))=>({path:name,roles:['snapshot'],bytes:bytes.length,sha256:hash(bytes),base64:bytes.toString('base64')});
@@ -60,4 +60,12 @@ test('owned static fixture separates token/identity and refuses app APIs, source
 
 test('recorded v2 reports keep38 paths and36 reports; forged current40, clipped actors and unknown secrets cannot enter outputs',async()=>{
  const original=await snapshot(),selected=roomStudySet('v2',original.studies),geometry=selected.map(inspectStudy),reports=JSON.parse(await readFile('docs/design/room-studies-v2/render-check.json','utf8')).reports,prepared={version:'v2',snapshot:original,studies:selected,geometry};const value={keys:original.assets.map((a:any)=>a.key),studies:selected,geometry,reports};const accepted=validateRoomRender(value,prepared);assert.equal(accepted.reports.length,36);const extra=structuredClone(value);extra.reports[1].actors[0].secret=PRIVATE;assert(!JSON.stringify(validateRoomRender(extra,prepared)).includes(PRIVATE));assert.throws(()=>validateRoomRender({...value,studies},prepared));const clipped=structuredClone(value);clipped.reports[1].actors[0].rect.x=-1;assert.throws(()=>validateRoomRender(clipped,prepared));
+});
+
+
+test('v2 existing eager-key defaults keep exactly two explicit rear dependencies and reject ambiguous duplicate declarations',async()=>{
+ const historical=await snapshot(),catalog=JSON.parse(await readFile('public/office-assets/full-v3/catalog.json','utf8')),index=JSON.parse(await readFile('public/office-assets/full-v3/atlas-index.json','utf8'));
+ const currentKeys=roomV2BatchKeys(studies),baseline=[...new Set(studies.flatMap(r=>r.items.map(p=>p.key)).filter(k=>!k.startsWith('study/'))),...['cat','rabbit'].flatMap(s=>['idle-front','idle-back','sit','sit-back','read-0','type-0'].map(p=>`characters/${s}/${p}-v3`)),'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1'];assert.deepEqual(currentKeys,baseline);
+ const extra=roomV2DependencyDeclarations(historical.studies,historical.assets,catalog,index);assert.deepEqual(extra.map(a=>a.key),['characters/cat/sit-back-v3','characters/rabbit/sit-back-v3']);assert.equal(new Set([...historical.assets,...extra].map(a=>a.key)).size,35);
+ assert.throws(()=>roomV2DependencyDeclarations(historical.studies,[...historical.assets,historical.assets[0]],catalog,index));assert.throws(()=>roomV2DependencyDeclarations(historical.studies,historical.assets,{assets:[...catalog.assets,catalog.assets[0]]},index));
 });
