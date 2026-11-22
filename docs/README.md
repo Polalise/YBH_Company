@@ -10,6 +10,12 @@ U047 명시 설치 도구의 버전·파일/라이선스·native/CLI 분리와 �
 
 U008 기계적 변환의 현재 등록31개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](ARTIFACT_PROVENANCE.md)의 기계적 변환 절을 따른다. 새 UUID의 입력/출력 snapshot·도구 버전을 남기며 공개 자동 채택·전체 이관/권리 완료와 구분한다.
 
+별도4명 모바일 조합 시안은 [MOBILE_ASSETS #408](design/MOBILE_ASSETS.md)의 명시 `run-mobile-proof-capture.mjs`를 사용한다. 현재 App의 snapshot/SSE를 사용하는 [모바일 검증](design/mobile-runtime/README.md)과 별도 표면이다. 고정 docs PNG를 쓰던 직접 legacy verifier 호출은 거부하며 기존 산출물은 과거 기록으로 유지한다.
+
+현재 Chrome의 명시 파일 선택/소유 smoke는 [설치 도구 증빙 #412](provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md)의 `run-browser-pin.mjs`를 따른다. 기본은 읽기 전용이고 실제 실행은 expected pin·등록 worktree가 필요하다. 실제1회 보고 버전과 파일/설정 SHA는 과거 캡처·전체 browser/DLL·권리 인증을 뜻하지 않는다.
+
+후속 진입점은 [사무실 시안 #413](design/office-proposal/README.md), [에셋 실험실 #415](design/ASSET_LAB.md), [프로젝트 탐색 #417](design/NAVIGATION_HELP.md)의 명시 runner다. 각 문서는 실제 캡처 source와 후속 경계 수정의 검증 범위를 분리한다. `design:lab:verify`는 기존 CLI의 `--root`/`--cli`를 요구하며 설치를 실행하지 않는다. GitHub CI 상태·실제 머지와 항목 완료 판정은 [체크리스트](IMPROVEMENT_CHECKLIST.md)를 따른다.
+
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.

@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, truncateSync } from 'node:fs';
@@ -144,4 +145,13 @@ test('reuse chains beyond the declared depth fail', () => {
     current = { ...record, kind: 'reuse', recordId: randomUUID(), parent: fileRecord(root, name, 'reference') };
   }
   assert.throws(() => validate(current, root), /depth limit/);
+});
+
+test('stable artifact reads reject growth during the read and close the descriptor',()=>{
+ const child=`import fs from 'node:fs';import {syncBuiltinESMExports} from 'node:module';import assert from 'node:assert/strict';import path from 'node:path';import os from 'node:os';
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'office-stable-artifact-'));fs.mkdirSync(path.join(root,'docs'));const file=path.join(root,'docs/input.txt');fs.writeFileSync(file,'small');
+ const {readArtifactBytes}=await import(${JSON.stringify(new URL('./artifact-provenance.mjs',import.meta.url).href)});
+ const read=fs.readSync,close=fs.closeSync;let changed=false,closed=0;fs.readSync=function(...args){if(!changed){changed=true;fs.appendFileSync(file,'grew');}return read.apply(this,args);};fs.closeSync=function(...args){closed++;return close.apply(this,args);};syncBuiltinESMExports();
+ assert.throws(()=>readArtifactBytes(root,'docs/input.txt',32),/changed/);assert(changed);assert.equal(closed,1);`;
+ execFileSync(process.execPath,['--input-type=module','-e',child],{windowsHide:true,timeout:10000,maxBuffer:32768});
 });

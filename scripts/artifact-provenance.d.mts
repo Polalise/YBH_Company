@@ -4,8 +4,9 @@ export type ArtifactExecution={runId:string;startedAt:string;endedAt:string;comm
 export type ArtifactRecord={schema:'ybh-artifact-provenance/v1';recordId:string;recordedAt:string;kind:'legacy-import'|'execution-record'|'reuse';assurance:'file-integrity-only';rights:{status:'unknown'};execution:ArtifactExecution|null;parent:ArtifactFile|null;files:ArtifactFile[]};
 export const schema:'ybh-artifact-provenance/v1';
 export function localFile(root:string,relative:string,allowMissingLeaf?:boolean):string;
+export function readArtifactBytes(root:string,relative:string,maximum:number):Buffer;
 export function fileRecord(root:string,relative:string,role:ArtifactRole):ArtifactFile;
 export type ArtifactVerificationReader=(root:string,relative:string,role:ArtifactRole)=>Buffer;
 export function validate(record:unknown,root:string,ancestors?:Set<string>,readBytes?:ArtifactVerificationReader):{status:'valid';assurance:'file-integrity-only';files:number;execution:string;rights:'unknown'};
 export function legacyRecord(root:string,files:Array<{path:string;role:ArtifactRole}>):ArtifactRecord;
-export function writeExclusive(destination:string,record:ArtifactRecord,root:string):void;
+export function writeExclusive(destination:string,record:ArtifactRecord,root:string,readBytes?:ArtifactVerificationReader):void;
