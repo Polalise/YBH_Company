@@ -100,3 +100,14 @@ Tab/Shift+Tab과 결과 버튼 Enter/Space 또는 터치로 명시 선택한다.
 실행은 dialog를 닫고 활성 표면의 지속되는 실행 버튼에 초점을 둔 다음 기존 프로젝트/세션/화면 이동 가드를 사용한다. 성공한 이동 뒤 dialog 닫기 콜백이 목적지 초점을 되가져오지 않는다. 변경된 자료·범위 등으로 거절하면 이동하지 않았다는 안내를 표시한다. 프로젝트 선택의 기존 검색어/선택 초기화는 유지하며 세션 선택은 현재 조건을 넓히지 않는다. 보드·인계 초안을 제출하거나 새 조회를 실행하지 않는다.
 
 구현: src/CommandPalette.tsx·command-palette.ts. 회귀: tests/command-palette.test.ts 및 기존 project/session-quick-find 테스트. 실제 브라우저 검사는 합성 자료의 desktop/mobile emulation이며 실제 IME·보조공학·물리 휴대폰·전체 U017 수용을 뜻하지 않는다.
+## #417 프로젝트 빠른 찾기 캡처 staging
+
+`node scripts/run-project-quick-find-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`는 현재 프로젝트 빠른 찾기 검사를 전용 합성 fixture·고유 CLI 세션으로 실행하고 새 UUID staging에만 기록한다. 이전 `verify-project-quick-find.js` 직접 run-code는 명시 adapter 없이 브라우저/파일을 건드리기 전에 이 대체 명령을 안내하고 거절한다. 제품 탐색 기능·TSX·기존 UI assertion을 바꾸는 작업이 아니다. 기존 PNG/과거 run/docs/public은 덮어쓰지 않는다.
+
+기존 probe의15프로젝트·31세션·80사건과 실제 임시 SQLite/HTTP/History, 동일 이름/명시 ID·표시10개/생략5개·초안/History 유지·Enter/포커스/합성IME/연결 보류 검사를 재사용한다. `createProjectQuickFindFixture` import는 DB/listen/write/환경 변경을 하지 않고 호출마다 새 state/DB/port0/token을 소유한다. identity/proof는 소유 token을 요구하며4310/4311·외부 주소·실제 snapshot을 받지 않는다. 기존 fixture CLI의 명시 output/build 진입은 유지하되 이 수동 fixture만으로 staging 수용을 뜻하지 않는다. ready 파일의 wx 충돌도 이미 연 서버/Store를 닫고 원 ready/부분 state를 보존하며 cleanup 결과를 남긴다.
+
+성공 이미지3개는 `images/project-find-desktop.png`1360×950, `project-find-mobile.png`390×844, `project-find-mobile-landscape.png`740×390이다. 실패 진단2개는 desktop-failure/mobile-failure의 별도 이름이며 성공 필수3개와 합산하지 않는다. 모바일 실패는 당시390×844 또는740×390만 허용한다. 각 PNG는8MiB·총40MiB 상한, 이름/폭/높이·전체 decode·중복/경로·token을 확인한다. 성공은 기존 PC/모바일 결과 전체와 필수3PNG·오류 없음·선택 입력 전후 SHA·fixture/writer listener 및 고유 CLI 종료가 모두 확인돼야 sidecar를 쓴다. 실패 시 부분 이미지·정제 보고서를 남기고 원문 예외/HTML/token/실제 경로를 보고서에 복사하지 않는다.
+
+code/build 선택은 커밋한 현재 clean source와 `visual-build.json`의 source/inputDigest·배포 JS/CSS SHA를 대조하며64개/합계64MiB·개당16MiB 안에서 원본을 복사한다. 선택 source·JS/CSS 범위의 추적이며 전체 의존성·원본 에셋 보관을 뜻하지 않는다. 각 run의 요청에는 명령·Node/platform/arch·선택 입력 SHA가 있고 source/config trace는 CLI0.1.25 및 driver1.66.0-alpha-2026-11-18의 지원 metadata/source SHA와 명시 설정을 연결한다. 다른 버전/driver shadow는 추정 지원하지 않고 거절한다.
+
+공통 CLI와 #414의 환경/명시 config pure wrapper만 읽기 재사용한다. 전용 빈 global config·session registry와 child allowlist를 open/close/소유 cleanup probe 모두에 적용하고 부모/사용자 설정은 바꾸지 않는다. 명시 browserName chromium/channel chrome/headless/isolated·serviceWorkers block과 자기 loopback만 허용하는 새 context를 사용한다. 실행 파일은 선택하지 않았으므로 processImage/binaryBinding unknown, declared-channel-only이며 CDP/설치/다운로드/모델 호출을 하지 않는다. 과거5개 고정 PNG가 이WT에 없다는 관찰을 과거 수용 부재나 부모 SHA 인증으로 해석하지 않고 parent unknown을 유지한다.
