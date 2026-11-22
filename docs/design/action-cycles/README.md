@@ -53,3 +53,12 @@
 전체 영상·비교 갤러리는 채팅의 `output/playwright/action-cycles-final/index.html`에 보존한다. 모바일은 별도 간략 장면이므로 이 새 팔 연출을 그대로 적용한 것은 아니다.
 
 인계: INDEX·루트 지침 → #108 기록·scoped DESIGN → 접점/렌더러·에셋·선택 설명을 확인했다. 후속 기물/종 추가 시 상태 자격, 관절 등록, 소품 수, 영상 전체 주기를 함께 검사한다. 사용량은 ordinaryUsageAllowed=true/주간65%였으나 모델별 적용과 5시간 초기화 구간이 null이라 임의 heartbeat를 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
+
+
+## #431 U008 보관 영상 후속 QA의 현재 경계
+
+위 #111의 생성/Canvas 검증/권리 주장은 역사적 기록으로 보존한다. 현재 review-action-videos.js의 직접 page URL·fixed screenshot 쓰기와 action-filmstrips.mjs의 default/임의 폴더 열거 쓰기는 거절한다. 새 명시 진입점은 node --import tsx scripts/run-action-video-review.mjs --root <현재 linked worktree> --cli <명시 기존 CLI>다. 기존 보관 clips의 shelf/rack/search/board/bench/monitor/coffee7개만 현재 bounded same-FD로 읽고 각각의 bytes/SHA·현재 읽기 시각·선택 source/도구 버전과 새 UUID run을 연결한다. 원 생성 순간부터 불변이나 생성기의 실행 귀속/권리를 인증하지 않는다.
+
+소유 in-memory static gallery가 선택7 WebM과 정확한 단일 byte range만 응답하며 제품 HTTP/API/DB/운영 포트·기존 Office fixture는 사용하지 않는다. 기존 검토된 CLI의 빈 global/session registry·child 환경·명시 launch/global 설정과 선택 CLI source 전후 검사를 재사용한다. 각 영상의 현재 browser metadata duration과6시점0.5/1.7/3.3/5.1/7.1/9.1초의 실제 currentTime/decoded mediaTime을 검사한다. 무한 metadata duration은 현재 browser에서 한 번 끝 seek 후 finite duration을 확인하고, 확인되지 않으면 실패로 보존한다. 다른 codec/FFmpeg 설치·캐시 탐색이나 영상 재생성으로 우회하지 않는다. 현재 42PNG 전체 decode 후 같은6개를3×2·caption30px로 합성해7filmstrip을 새 run에 보존한다.
+
+빈/부분 결과·잘못된 시점·입력/도구 변경·PNG 실패·소유 CLI/gallery 종료 미확인은 성공 sidecar를 만들지 않는다. 선택 영상7SHA와 source/end 해시 및 정제된42frame/7filmstrip 연결을 함께 기록한다. 현재 decoder/Sharp의 표시 버전과 선택 설치 source는 실제 binary/전체 dependency/라이선스 인증과 구분한다. 원 Canvas/UI·기물 동작·실기기·새 영상·원 권리·장시간 수용을 재검증한 결과가 아니다. 이 세션의 시험/build/실제 QA 자식 명령 TEMP/TMP는 자기 F 드라이브 output의 전용 임시 폴더로 지정하며 OS/user/app 영구 환경은 바꾸지 않는다.
