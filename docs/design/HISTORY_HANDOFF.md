@@ -214,3 +214,13 @@ IDB pages/meta 같은 transaction의 지속 random epoch와 scope/version을 요
 전용 nonce IPC로 시작/종료하는 새 임시 SQLite와 실제 HTTP History 조회를 사용한다. 토큰은 IPC/해당 소유 브라우저에만 전달하며 ready 파일·원시 세션/DB 내용은 archive하지 않는다. 상태 불변은 수/해시로만 보고하며, 24개 선택 소스·빌드 입력과 시작/종료 해시를 묶는다(전체 전이 의존성 인증 아님). 기존 격리 CLI 도우미를 읽기 재사용해 내부 `asset-lab-cli` 저장 namespace를 유지하지만 출처 family는 `history-loaded-search`로 명시한다. 실제 브라우저 실행 파일 binding은 미확인이다.
 
 수용기는 같은 run/source의 고정 이미지·역할·경로·완결/종료 상태와 파일별/합산 상한을 검증한다. JSON은 bounded reader가 해시를 확인한 동일 버퍼만 해석하고 PNG 재읽기는 sidecar SHA와 대조한 뒤 전체 디코딩한다. 실제 IME/보조기술/물리 기기/장기 성능·실제 공급자·권리 승인을 인증하지 않는다. hosted CI가 실행 전 계정 사유로 실패하면 재시도하지 않고 그 사실을 로컬 검증과 분리한다.
+
+## #454 조회 대기 취소의 소유 캡처
+
+`node --import tsx scripts/run-history-search-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case cancel`은 기본 loaded-search 실행/exports를 유지하는 별도 정적 case다. 기존 `createHistorySearchFixture`의 실제 identity(fresh-owned-sqlite, 공급자/모델0)·31합성 세션/80사건·stable historyVersion과 인증 loopback/IPC 종료를 재사용하며 이전 top-level cancel probe를 import하거나 시작하지 않는다. factory/API/제품 계약을 바꾸지 않는다.
+
+초기/다음 페이지 취소·AbortSignal·키보드/터치 초점·늦은 성공/실패·새 busy 권한·결과/선택/초안/입력 보존·명시 새 조회의 확인 후 초기화와 화면별 논리 조회6회를 원 검증 그대로 확인한다. 브라우저 native 전달 횟수는 브라우저 계층 진단이고 fixture handler 수신 수는 별도 계층 메타데이터다. 둘을 SQL/실 backend/공급자 처리 완료·중단 인증으로 승격하거나 새 고정 count AC로 삼지 않는다.
+
+성공 PNG2장은 최종 새 조회 성공 후 idle 취소 제어 시점의 PC1360×950와 모바일 가로740×390이다. 앞선 모바일 행동은390×844 터치 viewport로 검사하며 최종 PNG를 세로 화면으로 설명하지 않는다. 별도고정 writer는8MiB/장·16MiB합계·1360×950 pixelcap/full PNG decode로 제한하고 기존 search fixture의3이미지 허용 목록을 넓히지 않는다. 독립 writer/CLI/fixture/SQLite·TCP 종료와 hash/count proof·선택 source/end·동일 검증 JSON/PNG reader를 확인하며 자료는 보존한다. raw snapshot/경로/초안/토큰·원문은 report에 복사하지 않는다. 일부 실패는 고정 step/오류와 partial staging으로 보존하며 전체 성공으로 설명하지 않는다.
+
+작업공간 A/B 검증은 별개다. 이전 scope-only probe의 historyVersion 생략과 현재 source-version 변경 무효화의 우선순위를 후속 설계에서 대조한다. 버전을 같게 위조하거나 원 보관 assertion을 낮추지 않는다. 취소는 응답 채택 권한의 종료이며 실제 SQL/공급자 중단·실기기·물리 삭제·장기보관·전체 U008/U023 수용을 인증하지 않는다.
