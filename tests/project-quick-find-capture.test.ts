@@ -62,6 +62,8 @@ test('PNG capability decodes exact success/failure names and bounds; traversal, 
  try{
  const png=await sharp({create:{width:1360,height:950,channels:4,background:'#fafafa'}}).png().toBuffer();
  assert.equal((await send('../private.png',png)).status,400);assert.equal((await send(PROJECT_FIND_IMAGES[0].name,png,'wrong')).status,403);assert.equal(outputs.size,0);
+ const wrongDimensions=await sharp({create:{width:1,height:1,channels:4,background:'#fafafa'}}).png().toBuffer();assert.equal((await send(PROJECT_FIND_IMAGES[0].name,wrongDimensions)).status,400);
+ assert.equal((await send(PROJECT_FIND_IMAGES[0].name,Buffer.concat([png.subarray(0,33),Buffer.from('truncated-image-data')]))).status,400);assert.equal(outputs.size,0);
  for(const image of PROJECT_FIND_IMAGES){const bytes=await sharp({create:{width:image.width,height:image.height,channels:4,background:'#fafafa'}}).png().toBuffer();assert.equal((await send(image.name,bytes)).status,200);}
  assert.equal(writer.names.size,5);assert.equal(PROJECT_FIND_IMAGES.filter(i=>i.kind==='success'&&writer.names.has(i.name)).length,3);assert.equal(PROJECT_FIND_IMAGES.filter(i=>i.kind==='failure'&&writer.names.has(i.name)).length,2);
  assert.equal((await send(PROJECT_FIND_IMAGES[0].name,png)).status,400);assert.equal((await send(PROJECT_FIND_IMAGES[0].name,Buffer.from('bad png'))).status,400);assert.equal((await send(PROJECT_FIND_IMAGES[0].name,new Uint8Array(8*1024*1024+1))).status,413);assert.equal(outputs.size,5);assert.ok(writer.errors.includes('image-refused'));assert.ok(writer.errors.includes('image-budget'));
