@@ -3,9 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {nativeLocalDirectory} from '../server/native-local-file.ts';
-import {readLocalGitMetadata,verifiedLocalGitDirectory} from '../server/registry.ts';
 import {isolatedGitReadEnvironment} from '../server/git-read-environment.ts';
-import {validateRunRoot} from '../server/execution-config.ts';
 const exec=promisify(execFile),fail=()=>{throw Error('Synthetic budget checkout refused');};
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 export function budgetFixturePaths(stateRoot,id){
@@ -20,6 +18,8 @@ export function budgetGitEnvironment(config){return {...isolatedGitReadEnvironme
 export async function verifyBudgetFixtureCheckout({stateRoot,id,checkout,mode,capture}){
  if(capture!==true||mode!=='synthetic-linked-v1')return fail();const expected=budgetFixturePaths(stateRoot,id);if(checkout!==expected.checkout)return fail();
  try{
+  // Existing bare-Node profiles load the pure MJS API; only budget's tsx bootstrap needs these TS modules.
+  const {readLocalGitMetadata,verifiedLocalGitDirectory}=await import('../server/registry.ts'),{validateRunRoot}=await import('../server/execution-config.ts');
   for(const folder of [expected.base,expected.repository,expected.checkout])await nativeLocalDirectory(folder);
   if(!await verifiedLocalGitDirectory(path.join(expected.repository,'.git')))return fail();
   // Reject a redirected gitdir before registry/production validation follows any backlink.
