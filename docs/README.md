@@ -20,6 +20,10 @@ U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위�
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
+현재 `design:check` 무인자/`--plan`은 [도구 계획 #455](design/TOOLCHAIN.md)의 실행 없는 계획만 출력한다. 옛 checker 원문·2026-10-25 검사 결과는 이력으로 보존하며 설치 receipt·browser-pin·기존 변환 recipe를 자동 호출하지 않는다. native3개/브라우저3종의 현재 가용성·권리는 미확인이다.
+
+탐색 동작 검색·도구 요청 요약은 [탐색 도움 #452](design/NAVIGATION_HELP.md)과 [도구 요청 구성 #452](design/TOOL_REQUEST_SUMMARY.md)의 `run-nav-summary-capture.mjs`의 `--case action-search` 또는 `--case tool-summary`를 사용한다. 재사용 project-find fixture의 실제15프로젝트/31세션/80이벤트와 새 검증 family를 구분한다.
+
 소유 실행 예산의 합성 검증은 [소유 실행 #449](design/OWNED_EXECUTION.md)의 명시 `run-mobile-runtime-capture --case owned-budget`를 사용한다. 이 case만 별도 합성 저장소/실등록 linked checkout을 쓰며 실제 모델·계정 금액 강제를 검증하지 않는다.
 
 새13개 Canvas 동작 영상 생산은 [모바일 동작 #443](design/mobile-room-interactions/README.md)의 명시 `run-mobile-cycle-capture.mjs`를 사용한다. 기존 보관영상 디코딩 #437과 별개이며 고정 출력 legacy cycles 직접 쓰기는 거절한다.
