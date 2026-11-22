@@ -28,3 +28,26 @@ PC와 모바일의 `SessionWorkbench`는 같은 선택 ID·공급자·프로젝�
 같은 제목의 카드도 받은 목록의 순번과 버튼의 접근성 이름으로 구분한다. 이 순번은 표시 위치이며 우선순위·실행 순서가 아니다. 명시적으로 고른 카드 ID와 버전만 이동에 사용한다.
 
 관측 단계 불변의 tests/manual-stage-identity.test.ts는 실제 합성 collector→JSON/SSE→공통 SSR에서 복수 수동 대안을 표시해도 관측 testing 단계·방·phase·도구·원본 세션/사건/보드/seq가 바뀌지 않는지 확인한다. 명시적인 수동 제목은 대안 영역에 표시하지만 비공개 명령 출력 canary는 계속 제외한다. 이전 단일 지정 UI의 제목/버튼 숨김 기대와 새 명시적 대안 표시를 구분한다.
+
+
+## U008 관계 작업대의 명시 staging 경로 (#475)
+
+현재 재현은 `node --import tsx scripts/run-relation-workbench-capture.mjs --root <전용 워크트리> --cli <명시 선택한 기존 CLI>`를 사용한다. 원 `verify-relation-workbench.js`의 고정4391/직접 PNG쓰기를 고유 adapter로 바꾸며, 기존 exported memory fixture와 capture identity/workbench-seed를 재사용한다. factory/API/기존 모바일 profile·executionRoot·합성 Git은 바꾸지 않는다. 위의 첫 단위/과거 output/playwright 검증 기록은 해당 당시 이력으로 보존한다.
+
+원 PC1360×950와390×844 touch 두 단계, 50→65 관계·wb63 깊은 선택·5영역 native 초점·수동 active/completed 카드 왕복·이력 준비만(조회0)·Work 위치 미관측/이력 미지원/단계필터 제외·Claude 문맥·sessions/board 불변·화면 nonGET0을 유지한다. 각 단계의 마지막 provider all→wb0 복귀 뒤 fullPage PNG를 한 장씩 기록한다. 실제 DOM 전체 치수를 먼저 검사하고 기존 page PNG 한도(높이16000, PC16M/mobile8M pixels, 개별16MiB)와 decode 치수가 맞아야 한다. 크기 초과 시 잘라내거나 timeout을 늘리지 않고 실패를 보존한다.
+
+합성 reset/workbench-seed GET2는 화면 변경 요청과 별도의 소유 setup이다. 받은 전체68세션(Codex65/Claude2/Work1)과 탐색65를 구분하며 실제 event count/seq와 수동 board revision4/card2/명단1은 정제한 전후 지문으로 기록한다. snapshot/SSE 요청 수는 브라우저 발행 진단이며 서버 처리·패킷 수·새 성공 AC로 사용하지 않는다. 원래 sessions/board 불변 단언을 보존하고 이벤트 수/seq를 사람/동시 작업이나 성공률로 바꾸지 않는다.
+
+선택 source44개는 기존 source 역할의 고정 pack, 빌드/entry/프로젝트 설정은 직접 입력으로 묶는다. 최대64개/개별16MiB/합64MiB를 읽기 전에 제한하며 end 재확인은 기록한 actual size를 상한으로 한다. reader는 pack·직접 입력의 정확한 순서/원 logical/category→reported.inputs→request original/path/index/SHA→sidecar→capture.inputs와 검증한 동일 JSON/PNG Buffer를 연결한다. context2/CLI/writer/fixture·SSE/server/Store와 TCP 종료가 확인돼야 성공을 수용한다. 단일 CLI120초, 자동 재시도/자동 분할은 없다. 전체 의존성 archive·실제 팀/수명·실기기/IME/NVDA·권리·운영 provider·장시간 수용은 아니다. 실제 촬영 결과는 고정 source/run별로 후속 기록하며 구현만으로 현재 성공이나 U008 전체 완료를 선언하지 않는다.
+
+
+#475 실제 source `fc4fa997d6bc0c4f0934cdf30bd1462a916b6355` / run `e57f3fa3-3053-45db-bb55-a183c1c25775`는19.616초 한 번의PC/mobile 실행에서 원래 카드 왕복·5영역/관계·Work/Claude·이력조회0·UI nonGET0와sessions/board동일을 통과했다. 입력36/출력10/sidecar48와 원시점fullPage PNG2를 같은reader로 수용했다. 상세 치수·바이트·전체68/탐색65·events67/화면별seq88·169·setup/UI요청 구분과 한계는 SESSION_RELATIONS.md #475 실제 수용 절을 따른다. 새 실행의 소유 종료·출처 기록이며 실제 작업 성공·팀/참석·provider·실기기·원본 권리나 전체 U008 완료 인증은 아니다.
+## 복수 수동 담당 카드의 격리 캡처 (#474)
+
+현재 캡처 명령은 `node --import tsx scripts/run-session-card-choices-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js>`다. 원 probe는 import 때 서버·DB를 만들지 않는 공유 factory로 추출했다. 직접 legacy argv/output의 browser-ready·proof/replay/stop과 버전 미제공 snapshot은 호환 분기에 유지하며, 실제 캡처는 별도 소유 IPC·보호 identity/proof와 그 Store의 실제 stable `historyVersion`을 사용한다. 버전 전환 자체의 별도 수용은 #465이며 이 단위에서 추정 토큰이나 두 DB 동일 버전을 만들지 않는다.
+
+원 seed는 프로젝트3/세션31/사건80·보드 revision7/카드13이다. codex-0/p0에 active/blocked 대안12개를 부여하고10개만 표시·2개 생략하며, 동명 카드2/3은 ID/revision과 순번 접근성 이름으로 구분한다. 타깃2/3/10의 명시 키보드/터치 이동 뒤 정확한 카드 초점, 작업/인계 초안·조회 조건·선택1 보존을 유지한다. History는 화면별 명시1조회이며 앱 POST0이다. 캡처 전용 clock 조건은 minute 정밀도의 조회 종료를 now+60초로 채워 최근 seed80사건을 조회 범위에 넣는 것이며 검사·시간 상한 완화가 아니다. 입력한 종료 값도 이동 뒤 보존 검사에 포함한다.
+
+성공 PNG4개는 PC1360×950 상세(초안 생성 후 첫 이동 전)/타깃(10번 이동 후), 모바일390×844 상세/740×390 마지막 타깃이다. 가로 회전 뒤 작성 초안과 overflow를 확인한다. PNG가 모든12개 대안·수동 메모·선택을 한 프레임에서 동시에 보여 준다는 뜻은 아니며 각각의 DOM 단언/근거와 구분한다. 원 실패 화면은 부분실패 staging에만 보존한다. 원 관측/수동 상태의 전후 digest, 실제 stable version과 소유 child/SSE/listener/Store·writer/CLI 정리를 확인하며 공개 고정 이미지에 쓰지 않는다. 실제 공급자/모델·시스템 clipboard·장치·IME/NVDA·실제 작업 상태/권한·권리/바이너리 귀속 인증은 범위 밖이다.
+
+#474 실제 수용은 source `ae0cd911ffbc1129884fa1e9bb31d1ef0e772550` / run `b80d998e-ec88-4622-8f18-e3bee29c4a88`, 2026-11-22T07:59:13.078Z~07:59:29.640Z의 원 CLI120초 안 한 번이다. 명시12/10/2·동명2/3·타깃2/3/10의 정확한 초점/초안·선택 보존, 화면별 History1(합2)과 별도 handler수신2·앱 쓰기0, 실 stable Store 버전과 전후 digest·소유 정리를 확인하고 같은 strict reader/독립 관제 reader가 수용했다. 원4PNG는 PCdetail95378B/PCtarget44638B/mobileDetail28399B/mobileTarget20749B다. PC target은10번 카드 초점을 보여 주며 detail은 대안목록 일부를 보여 준다. 원 순서대로 회전한 mobile target에는 reflow 뒤 foreign-card가 보이고10번 카드는 프레임 밖이다. 정확한 타깃 초점은 회전 전 DOM, 회전 후는 초안·overflow 검사이며 이 PNG를 모든 타깃의 동시 시각 수용으로 해석하지 않는다. 다른 프로젝트 제목 제외는 선택 세션의 대안 영역에 한정하며 전체 보드 DOM에서 제목을 제거했다는 뜻이 아니다. 원 run/PNG는 보존했고 추가 framing 교정·촬영은 하지 않았다. 이후 수용/중앙 문서만의 변경은 실제 source와 구분한다.
