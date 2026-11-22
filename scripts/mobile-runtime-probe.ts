@@ -1,3 +1,4 @@
+import {verifyBudgetFixtureCheckout} from './owned-budget-fixture.mjs';
 import {createDirectoryEditor} from '../server/directory.ts';
 import {observerHealth} from '../shared/observer-health.mjs';
 import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
@@ -29,16 +30,19 @@ import {normalize,reduce} from '../server/normalize.ts';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {ExecutionManager} from '../server/execution.ts';
 import type {DriverFactory} from '../server/codex-driver.ts';
-export interface MobileRuntimeFixtureOptions {port?:number;distRoot?:string;stateRoot?:string;capture?:boolean;captureId?:string}
+export interface MobileRuntimeFixtureOptions {port?:number;distRoot?:string;stateRoot?:string;capture?:boolean;captureId?:string;executionRoot?:string;executionMode?:string}
 /** Every call owns synthetic memory state, one loopback server and a new state directory. Import performs no startup. */
 export async function createMobileRuntimeFixture(options:MobileRuntimeFixtureOptions={}){
 let port=options.port??0;
 if(!Number.isInteger(port)||port<0||port>65535||port>0&&port<1024||[4310,4311].includes(port))throw Error('Use an isolated verification port.');
 if(options.captureId!==undefined&&(!options.capture||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(options.captureId)))throw Error('Invalid synthetic capture identity');
+if((options.executionRoot!==undefined||options.executionMode!==undefined)&&(!options.capture||!options.captureId||!options.stateRoot||!options.executionRoot||options.executionMode!=='synthetic-linked-v1'))throw Error('Capture-only synthetic execution root required');
 const distRoot=path.resolve(options.distRoot??'dist');
 let stateRoot:string;
 if(options.stateRoot!==undefined){stateRoot=await nativeLocalDirectory(options.stateRoot,true);await mkdir(stateRoot);}else stateRoot=await mkdtemp(path.join(tmpdir(),'office-mobile-fixture-'));
 const capture=options.capture?{id:options.captureId??randomUUID(),token:randomBytes(32).toString('hex')}:undefined;
+const syntheticCheckout=options.executionRoot!==undefined?await verifyBudgetFixtureCheckout({stateRoot,id:options.captureId!,checkout:options.executionRoot,mode:options.executionMode!,capture:options.capture===true}):undefined;
+const executionRoot=syntheticCheckout?.checkout??stateRoot;
 const stamp=()=>new Date().toISOString();
 const store=new Store(':memory:');
 const ids=Object.fromEntries(runtimeSpecies.map(animal=>{for(let i=0;i<1000;i++){const id=`mobile-${animal}-${i}`;if(speciesForSession(id)===animal)return [animal,id];}throw Error('Fixture identity');}));
@@ -65,9 +69,9 @@ const fakeDriver:DriverFactory=(_bin,cwd,event)=>{const threadId='fixture-'+rand
   return {};
  },async close(){closed=true;clearTimeout(timer);return true;}};
 };
-const runConfig={...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:stateRoot}:p)};
-await mkdir(path.join(stateRoot,'output/meeting'),{recursive:true});await writeFile(path.join(stateRoot,'output/meeting/ui-fixture.md'),'Two sequential review roles; returned speech is not task completion.\n',{flag:'wx'});
-const execution=new ExecutionManager(store,runConfig,{enabled:true,meetingsEnabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:stateRoot}]},()=>{},fakeDriver);
+const runConfig={...config,projects:config.projects.map(p=>p.id==='mobile-fixture'?{...p,root:syntheticCheckout?.repository??stateRoot}:p)};
+await mkdir(path.join(executionRoot,'output/meeting'),{recursive:true});await writeFile(path.join(executionRoot,'output/meeting/ui-fixture.md'),'Two sequential review roles; returned speech is not task completion.\n',{flag:'wx'});
+const execution=new ExecutionManager(store,runConfig,{enabled:true,meetingsEnabled:true,reason:'합성 실행 어댑터 · 실제 모델 호출 없음',bin:'synthetic.exe',roots:[{id:'fixture-root',projectId:'mobile-fixture',path:executionRoot}]},()=>{},fakeDriver);
 const meetings=new MeetingManager(store,runConfig,execution);
 const editBoard=createBoardEditor(store,config,()=>state.sessions,()=>{state.board=store.board();state.sessions=projectStages(state.sessions,state.board);broadcast();});
 const editDirectory=createDirectoryEditor(store,config,()=>state.sessions,()=>{state.directory=store.directory();broadcast();});
@@ -215,7 +219,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
  const owned=process.argv.includes('--capture-owned'),nonce=process.env.OFFICE_CAPTURE_OWNER;
  if(owned&&(!process.send||typeof nonce!=='string'||!/^[a-f0-9]{64}$/.test(nonce))){console.error('{"error":"owned-fixture-ipc-required"}');process.exitCode=1;}
  else try{
-  const fixture=await createMobileRuntimeFixture({port:owned?0:Number(process.env.OFFICE_PORT||4334),distRoot:owned?process.env.OFFICE_CAPTURE_DIST_ROOT:undefined,capture:owned,captureId:owned?process.env.OFFICE_CAPTURE_ID:undefined,stateRoot:owned?process.env.OFFICE_CAPTURE_STATE_ROOT:undefined});
+  const fixture=await createMobileRuntimeFixture({port:owned?0:Number(process.env.OFFICE_PORT||4334),distRoot:owned?process.env.OFFICE_CAPTURE_DIST_ROOT:undefined,capture:owned,captureId:owned?process.env.OFFICE_CAPTURE_ID:undefined,stateRoot:owned?process.env.OFFICE_CAPTURE_STATE_ROOT:undefined,executionRoot:owned?process.env.OFFICE_CAPTURE_BUDGET_ROOT:undefined,executionMode:owned?process.env.OFFICE_CAPTURE_BUDGET_MODE:undefined});
   const stop=()=>{void fixture.close().finally(()=>{if(process.connected)process.disconnect();});};process.once('SIGINT',stop);process.once('SIGTERM',stop);
   if(owned){process.on('message',value=>{if(value&&typeof value==='object'&&(value as any).nonce===nonce&&(value as any).type==='stop')stop();});process.once('disconnect',stop);process.send?.({type:'mobile-fixture-ready',nonce,base:fixture.base,id:fixture.capture!.id,token:fixture.capture!.token});}
   else console.log(`Isolated real HTTP/SSE mobile fixture: ${fixture.base}`);
