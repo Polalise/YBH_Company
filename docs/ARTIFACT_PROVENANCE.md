@@ -315,3 +315,9 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 두 화면 각각 fixture reset/seed4개와 HTTP POST7개를 구분하며 개별120+회의240=360은 예약 시간이다. fakeDriver 자체 close와 manager 종료 메타데이터를 실제 모델 worker/OS 종료 근거로 확대하지 않는다. PNG는 회의 후 reload에서360이 남은 시점이고, raw run/thread/PID·실경로·프롬프트/답변·token/설정·파일본문은 정제 report에 복제하지 않는다. 명시 thread 비용조회도 표본 부재를0으로 만들지 않는다. 실제 source/run·사후 reader·과거 U041 단위/실기동 검증과 한계를 각각 보존한다.
 
 #449 budget fixture의 capture전용 선택 실행root는 새UUID budget-fixture의 실등록 synthetic checkout으로만 제한한다. 기본10profile에 상속된 root/mode 환경변수가 유입되지 않게 제거하고 Store/listener 전 경로/등록을 확인한다. 사용자/YBH Git 등록 변경이나 Git 메타데이터 위조는 하지 않으며 새 합성 repo/worktree는 보존한다. source archive29개 선택 안에서 새helper·execution-config·registry·git-read-environment를 기록하고 App/Mobile/contracts/boundary 원문4개는 제외한다. 전체 source/end fingerprint와 builtbytes는 계속 묶지만 전체 dependency 원문 archive를 인증하지 않는다.
+
+## #454 History 취소 캡처의 범위
+
+기존 `verify-history-cancel.js`는 명시 `run-history-search-capture.mjs --case cancel`의 UUID staging adapter로 연결한다. 기본 loaded-search/factory/API는 유지하고 고유 writer/reader만 추가한다. realverifier VM 반환 envelope·실제 fetch callback과 기존 factory의 identity31/80·first50/stableversion/proof/close를 브라우저 실행 전에 검사한다. 논리 조회6회·원 AC는 유지하며 browser-forward/handler 수신 진단은 실제 backend 완료·취소나 새 count AC가 아니다.
+
+PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점이며 이미지당8MiB·합계16MiB·pixelcap/full decode, JSON2MiB/합계12MiB, input64/64MiB의 기존 경계를 적용한다. 입력/출력 bijection·같은 검증 JSON bytes·PNG 재해시·source/end·독립 소유 종료를 확인한다. 원 top-level probe/고정 output/playwright는 새 실행 경로로 사용하지 않으며 과거 자료는 보존한다. 새 실행이 실제 네트워크·SQL 취소·OS 클립보드·기기·공급자/모델·권리나 전체 의존성 archive를 인증하지 않는다.
