@@ -200,3 +200,7 @@ factory import는 argv 검사·DB/파일·listen·환경 변경을 일으키지 
 
 
 #472 보완 전 실패 로그 분류: 최초 작은 검사7pass/1fail은 Node 가짜 API 요청에 브라우저의 Origin/manual-intent 헤더가 빠져403을 받은 harness 원인이며 해당1건을 교정 후 재수용했다. 505 fake1fail은 bytes 변조를 올바르게 거절한 뒤 복제원 Task-find 오류명과 Task-draft 기대가 달랐던 label 원인이며6eda에서 교정했다. 별도로 root 읽기에서 발견한 build roster 연결 누락은 fe566의 정확집합/SHA/bytes·metadata 타입/1MiB bound와 정상 재수용·일관해시9반례로 보완했다. 이 로그들은 원래대로 보존하고 fe566 실제1run 성공과 구분한다.
+
+#472의 보고 명령 후속 정정 (#477): `run-task-draft-capture.mjs`의 실제 entry는 `--root <현재 워크트리> --cli <기존 CLI>` 네 인자만 받는다. 새 producer 기록에서 지원하지 않는 `--case task-draft-navigation`을 제거하고 case는 기존 fixture/report 필드에 유지한다. 경로를 가린 지원 옵션 기록이며 실제 OS argv의 독립 인증은 아니다.
+
+기존 source `fe566631`/run `762aa9e4-7d01-422a-90c2-e75cf36c2b2e`의 보관 manifest에는 논리 case를 argv처럼 확장한 `--case`가 남아 있다. 실행자는 당시 네 인자 entry를 사용했다고 확인했으며, 보관 stdout 자체에는 outer argv가 없다. 원 manifest/로그/PNG는 수정하지 않고 원 UI·소유 종료 수용과 보고 명령의 이 한계를 구분한다. 새 회귀는 실제 producer의 fake staging 기록을 실제 entry의 인자 처리 코드에 통과시켜 지원 옵션을 확인하고, 이전 논리 case 옵션은 진입 전에 거절됨을 확인한다. 새 브라우저 실행으로 과거 기록을 대체하지 않는다.
