@@ -1223,3 +1223,11 @@ PR #410 고정 `a170850`의 최종 associated CI는 전체1875개/원격18개·�
 PR #411 고정 `4c711c1`은 associated CI 전체1882개/원격18개·실패/취소/skip0과 관련7개·타입/production build·문서 검사를 확인해 `0249174`로 머지했다. 실제 별도 모바일 시안8체크/PNG3장은 source `8b38e7b`에서 실행했고, 후속 head는 선택 권한 helper2개를 포함한14개 source 보관·끝 해시와 private/device 사전 거부를 보완했다. 두 범위를 합쳐 후속 head에서 UI를 다시 실행한 것으로 쓰지 않는다. 원래 U008/U047 전체 출처/권리와 U039 실기기 수용은 계속 미완료다.
 
 PR #414 고정 `e400ff1`은 associated CI 전체1891개/원격18개·실패/취소/skip0, 관련11개·타입/빌드·문서 검토 후 `098e254`로 머지했다. 실제 browser pin smoke는 clean `33ded72`의 run `70931174` 정확1회다. 보고 버전157.0.8103.80, 선택4,149,912바이트 launcher/metadata 전후 SHA·pin/plan/result 연결·소유 CLI와 listener 종료를 확인했다. 최종 main 통합 뒤 해당 helper/common CLI source는 같았고 실제 실행을 반복하지 않았다. CDP 실패 조건 변화 근거가 없어 재호출하지 않았으며 process image·과거 캡처 귀속·선택 밖 DLL/버전 폴더·전체 권리는 unknown이다. 준비 중 소스 편집과 겹친 4a localfull은 성공 수용으로 세지 않고 최종 exact CI와 분리했다. U047 전체 완료는 아니다.
+
+### GitHub CI 차단과 로컬 통합 준비
+
+PR #418 고정 `1c3bce3`의 CI run `44975919066`은 steps0·실행 전 중단이었다. GitHub check annotation은 최근 계정 결제 실패 **또는** 지출 한도 확인 필요를 안내했다. 둘 중 어느 원인인지 확정하거나 코드 검사 실패로 해석하지 않는다. 결제/한도 변경·CI 반복 재실행·skip/workflow/base 우회는 하지 않았다. #415/#417은 최종 feature branch와 PR 본문을 준비하되 새 PR·CI 시작과 머지를 보류한다. 기존 사용자의 구현·PR·머지 위임을 철회한 상태는 아니며 정상 CI 가용성 확인 후 필수 검사를 이어간다.
+
+통합 준비 source는 #418 `1c3bce3`, #415 `42ef922`, #417 `8c9d0e7`이다. 실제 캡처는 각각 #413 `9f8115a`/run `67bee9ec`(12방·40작업점·47자산·18PNG), #415 `e63e1fc`/run `cfb7d369`(56/56 감사2개·8case·9PNG), #417 `d421099`/run `215f037a`(기존UI 단언34개·성공3PNG)였다. root가 sidecar 각각34/68/70파일의 유효성·source/해시·소유 자원 종료를 재대조했다. 다른 tree의 검사 수를 합산하거나 후속 코드에서 이미지를 다시 캡처했다고 쓰지 않는다.
+
+후속 수정은 reader의 실제 byte/누적 한도·검증된 JSON Buffer 재사용·PNG 해시 재대조, 검색 캡처의 실제 설정 파일 전후 대조·startup IPC 종료 손실 방지다. 공통 provenance 검증기는 명시적 네 번째 동기 reader를 지원하고 거절 시 무제한 읽기로 fallback하지 않는다. 기본 호출과 새 bounded reader의 범위는 별개다. 기존17개 provenance 회귀를 표준 CI 검색에도 연결했다. `design:lab:verify`의 기존 npx 직접 호출은 명시적 격리 runner로 전환했고 무인자 실패를 확인했다. 이 준비는 GitHub CI 성공이나 U008/U009/U039/U047 전체 완료가 아니다.

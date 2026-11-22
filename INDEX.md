@@ -18,6 +18,8 @@ U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검
 
 U008 별도4명 모바일 조합 시안의 현재 캡처는 [MOBILE_ASSETS](docs/design/MOBILE_ASSETS.md)의 #408 절 → scripts/run-mobile-proof-capture.mjs·mobile-proof-capture.mjs → tests/mobile-proof-capture.test.ts 순서다. 실제 App의 snapshot/SSE 검증은 mobile-runtime 문서와 run-mobile-runtime-capture의 명시 profile을 사용하며 두 표면을 혼동하지 않는다. 직접 legacy run-code는 현재 실행 경로가 아니다.
 
+후속 격리 경로는 [사무실 시안](docs/design/office-proposal/README.md)의 #413 → scripts/run-proposal-capture.mjs, [에셋 실험실](docs/design/ASSET_LAB.md)의 #415 → scripts/run-asset-lab-capture.mjs, [프로젝트 탐색](docs/design/NAVIGATION_HELP.md)의 #417 → scripts/run-project-quick-find-capture.mjs다. source별 실제 캡처·후속 경계 회귀와 GitHub CI/머지 대기 상태는 [체크리스트 #416](docs/IMPROVEMENT_CHECKLIST.md)을 따른다. 계정 CI 차단 상태에서 로컬 검증을 머지 완료로 세지 않는다.
+
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
