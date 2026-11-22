@@ -1,13 +1,14 @@
 // Playwright CLI run-code against scripts/mobile-runtime-probe.ts, never production.
-async page=>{
- const base=new URL(page.url()).origin,browser=page.context().browser(),results=[],errors=[];
+async (page,adapter)=>{
+ if(!adapter||adapter.adapter!=='ybh-attention-meetings-capture/v1'||adapter.caseName!=='attention'||!/^http:\/\/127\.0\.0\.1:[0-9]+$/.test(adapter.base)||!/^([a-f0-9]{8}-){0}[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(adapter.fixtureId)||!/^[a-f0-9]{64}$/.test(adapter.fixtureToken)||typeof adapter.writeOutput!=='function')throw Error('Direct fixed-path capture is disabled; use node scripts/run-attention-meetings-capture.mjs --case attention --root <owned-worktree> --cli <existing-cli>');
+ const base=adapter.base,browser=page.context().browser(),results=[],errors=[];
  if(new URL(base).port==='4310'||!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw Error('Use an isolated loopback fixture.');
  const assert=(ok,message)=>{if(!ok)throw Error(message);};
  const scenario=async(p,name)=>{const response=await p.request.get(base+'/__mobile/scenario?name='+name);assert(response.ok(),'fixture '+name);return response.json();};
  for(const mode of ['desktop','mobile','denied','unsupported','blocked-storage','delivery-failure']){
-  const context=await browser.newContext({viewport:{width:mode==='mobile'?390:1360,height:mode==='mobile'?844:950}}),p=await context.newPage();
-  try{
-   p.on('pageerror',e=>errors.push(e.message));
+  const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{Authorization:'Bearer '+adapter.fixtureToken},viewport:{width:mode==='mobile'?390:1360,height:mode==='mobile'?844:950}});let p;
+  try{p=await context.newPage();
+   p.on('pageerror',()=>errors.push('page-error'));
    await p.addInitScript(({mode})=>{
     window.__notifications=[];window.__sounds=0;window.__permission='default';window.__hidden=false;
     Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});
@@ -62,11 +63,11 @@ async page=>{
    if(mode!=='blocked-storage'){await panel.getByRole('checkbox',{name:'확인한 사건 포함',exact:true}).check();const expand=panel.getByRole('button',{name:/목록 펼치기/});if(await expand.count())await expand.click();await panel.getByRole('button',{name:'미확인으로 되돌리기',exact:true}).waitFor();}
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
    if(mode==='desktop'||mode==='mobile'){
-    await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();await p.screenshot({path:`output/playwright/attention-${mode}.png`,fullPage:false});
-    if(mode==='mobile'){await p.setViewportSize({width:740,height:390});await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'landscape overflow');await p.screenshot({path:'output/playwright/attention-landscape.png',fullPage:false});}
+    await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();await adapter.writeOutput(`images/attention-${mode}.png`,await p.screenshot({fullPage:false}));
+    if(mode==='mobile'){await p.setViewportSize({width:740,height:390});await panel.getByRole('heading',{name:/확인이 필요한 사건/}).scrollIntoViewIfNeeded();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'landscape overflow');await adapter.writeOutput('images/attention-landscape.png',await p.screenshot({fullPage:false}));}
    }
    results.push({mode,selection:true,replayQuiet:true,confirmation:true,backgroundQuiet:true,connection:true,reloadQuiet:true});console.log(JSON.stringify({mode,passed:true}));
-  }finally{await context.close();}
+  }catch(error){if(p)try{const v=p.viewportSize(),name=v?.width===740?'landscape':mode==='mobile'?'mobile':'desktop';await adapter.writeOutput('images/attention-'+name+'-failure.png',await p.screenshot({fullPage:false,timeout:5000}));}catch{}throw Error('Attention verification failed');}finally{await context.close();}
  }
- assert(errors.length===0,'page errors: '+errors.join('; '));return {results,errors};
+ assert(errors.length===0,'page errors: '+errors.join('; '));return {passed:true,checks:results.map(r=>r.mode),errors:[]};
 }

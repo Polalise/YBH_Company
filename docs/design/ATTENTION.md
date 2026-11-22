@@ -99,3 +99,14 @@ N/P는 명시적인 navigation 초점 정책으로 기존 onOpen을 호출하며
 중복 ID는 어느 사본도 선택하지 않고 모두 제외한다. 손상된 필수 필드와 함께 제외 건수를 표시하며 같은 ID의 확인/미확인 충돌도 추정해 합치지 않는다. 확인된 유효 항목은 집계하지 않는다. 원장 미연결은 0건으로 단정하지 않는다. 기존 원장 최대200건·퇴거·재생 억제 정책을 유지한다.
 
 요약은 고정 문구와 숫자만 반환/표시하며 이름·원문·파일 경로·인자를 추가 노출하지 않는다. 순수 계산과 일반 section/list로 구현하며 자동 선택·초점·확인·알림·실행·aria-live 갱신을 추가하지 않는다. 실제 IME·NVDA·실기기·장시간 및 U016 전체 수용은 별도 미완료다.
+
+
+## #483 소유 격리 캡처 진입점
+
+현재 재현은 `node scripts/run-attention-meetings-capture.mjs --case attention --root <현재 linked worktree> --cli <명시한 기존 playwright-cli.js>`를 사용한다. 위 과거 직접 verifier 명령은 고정 출력 경로를 쓰기 전에 거절하며 이 명령으로 대체한다. case마다 새 UUID·메모리 fixture·출력 staging과 별도 실행을 사용하고, 기존 120초 CLI 한도·원 단언·촬영 시점을 보존한다.
+
+선택 입력은 source28/project4 및 명시 빌드 metadata/index/files다. 읽기 전 64개·파일16MiB·합계64MiB를 적용하며, 실제 바이트 상한으로 종료 시 재확인한다. reader는 metadata의 전체 build roster와 request/original/archive index/SHA/bytes/capture/sidecar 대응 및 전후 clean source/commit/digest·실 launch config SHA·PNG 전체 decode를 검증한다. 이는 선택 코드·빌드 출처이며 전체 의존성·원본 자산·권리 승인이나 실행 바이너리 귀속의 인증은 아니다.
+
+attention은 원3프로젝트·8세션·7이벤트 및6모드의 사건·확인·reload 보존을 검사하고 reload 뒤 desktop1360×950/mobile390×844/landscape740×390 PNG3장을 기록한다. Notification/Audio/visibility/storage는 제어 대역이므로 OS 알림·소리·실기기 생존 수용은 아니다.
+
+소유 child의 HTTP finish channel은 자기 fixture port의 고정 endpoint 분류·상태·개수만 관측한다. 논리 동작/역할 수와 HTTP handler 관측 수는 다르며 SSE의 진행 중 응답은 finish 집계에 포함되지 않을 수 있다. 본문·헤더 값·원 URL·원문 오류는 보고하지 않는다. fixture의 기존 close가 Store/SSE/합성 실행을 캡슐화하므로 개별 Store 내부 검증으로 확대하지 않고, close 반환·직접 소유 child 정상 종료·TCP 종료와 writer/CLI의 독립 정리를 확인한다. 실패 staging과 당시 viewport/단계의 PNG는 보존하며 자동 재시도하지 않는다. 실제 브라우저 수용은 아직 수행하지 않았다.

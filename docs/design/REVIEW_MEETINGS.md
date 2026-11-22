@@ -81,3 +81,14 @@ main 0c44b76에서 시작해 8순위 브랜치만 선행 통합했다. 9순위 �
 [소유 예산 캡처](OWNED_EXECUTION.md#449-u041-합성-예산-화면의-소유-캡처)의 `--case owned-budget`는 기존 fixture에 주입된 in-process fakeDriver로 두 순차 역할을 반환시킨다. 단일 회의240초와 개별 실행120초의 총360초 예약·reload 후 유지·manualHTTP 횟수와 빈 비용 출처를 검증한다. 실제 모델 발언·별도 OS worker 종료·유효 검토/합의·실제 청구나 카드 완료를 인증하지 않는다. 원회의/실행 API와 기존10profile 기본 경로는 유지한다. capture전용 root옵션은 아래 격리 전제로 제한한다.
 
 #449 budget case에 한해 별도 합성 Git repository/실linked checkout과 capture전용 root옵션을 사용한다. 이는 현행 root보호를 통과하기 위한 fixture 전제이며 생산 실행/API·기존10profile 기본경로를 바꾸지 않는다. 원 plain-folder 실행과 실패 PNG0/부분근거, 새 source/run은 구분한다.
+
+
+## #483 소유 격리 캡처 진입점
+
+현재 재현은 `node scripts/run-attention-meetings-capture.mjs --case meetings --root <현재 linked worktree> --cli <명시한 기존 playwright-cli.js>`를 사용한다. 위 과거 직접 verifier 명령은 고정 출력 경로를 쓰기 전에 거절하며 이 명령으로 대체한다. case마다 새 UUID·메모리 fixture·출력 staging과 별도 실행을 사용하고, 기존 120초 CLI 한도·원 단언·촬영 시점을 보존한다.
+
+선택 입력은 source28/project4 및 명시 빌드 metadata/index/files다. 읽기 전 64개·파일16MiB·합계64MiB를 적용하며, 실제 바이트 상한으로 종료 시 재확인한다. reader는 metadata의 전체 build roster와 request/original/archive index/SHA/bytes/capture/sidecar 대응 및 전후 clean source/commit/digest·실 launch config SHA·PNG 전체 decode를 검증한다. 이는 선택 코드·빌드 출처이며 전체 의존성·원본 자산·권리 승인이나 실행 바이너리 귀속의 인증은 아니다.
+
+meetings는 원 seed 작업1개/revision1·동의 전 무호출·두 합성 발언·차이·수동 결론·reload 비재실행·카드 불변을 보존한다. 결론 저장 뒤 reload 전 desktop1440×1000/mobile390×844 PNG2장을 기록한다. 기존 createBudgetFixtureCheckout이 독립 합성 저장소와 실제 등록된 linked checkout을 준비하고 기존 guard로 검증한 executionRoot/executionMode만 factory에 전달한다. budget-mode는 checkout 준비 경계이며 #449 예산 재수용이나 실제 모델 발언 인증이 아니다. 생성 repo/등록은 고유 staging에 보존하고 제품 저장소 등록·사용자 Git 설정을 변경하지 않는다.
+
+소유 child의 HTTP finish channel은 자기 fixture port의 고정 endpoint 분류·상태·개수만 관측한다. 논리 동작/역할 수와 HTTP handler 관측 수는 다르며 SSE의 진행 중 응답은 finish 집계에 포함되지 않을 수 있다. 본문·헤더 값·원 URL·원문 오류는 보고하지 않는다. fixture의 기존 close가 Store/SSE/합성 실행을 캡슐화하므로 개별 Store 내부 검증으로 확대하지 않고, close 반환·직접 소유 child 정상 종료·TCP 종료와 writer/CLI의 독립 정리를 확인한다. 실패 staging과 당시 viewport/단계의 PNG는 보존하며 자동 재시도하지 않는다. 실제 브라우저 수용은 아직 수행하지 않았다.

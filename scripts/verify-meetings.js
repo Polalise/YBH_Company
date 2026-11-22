@@ -1,11 +1,12 @@
 // Playwright CLI integration against synthetic in-memory fixture; no model calls.
-async page=>{
- const base=new URL(page.url()).origin,browser=page.context().browser(),errors=[];
+async (page,adapter)=>{
+ if(!adapter||adapter.adapter!=='ybh-attention-meetings-capture/v1'||adapter.caseName!=='meetings'||!/^http:\/\/127\.0\.0\.1:[0-9]+$/.test(adapter.base)||!/^([a-f0-9]{8}-){0}[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(adapter.fixtureId)||!/^[a-f0-9]{64}$/.test(adapter.fixtureToken)||typeof adapter.writeOutput!=='function')throw Error('Direct fixed-path capture is disabled; use node scripts/run-attention-meetings-capture.mjs --case meetings --root <owned-worktree> --cli <existing-cli>');
+ const base=adapter.base,browser=page.context().browser(),errors=[];
  if(!['127.0.0.1','localhost'].includes(new URL(base).hostname)||['4310','4311'].includes(new URL(base).port))throw Error('Isolated fixture required');
  const assert=(condition,message)=>{if(!condition)throw Error(message);};
  for(const mobile of [false,true]){
-  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
-  try{
+  const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{Authorization:'Bearer '+adapter.fixtureToken},viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});let p;
+  try{p=await context.newPage();p.on('pageerror',()=>errors.push('page-error'));
    await p.request.get(base+'/__mobile/scenario?name=reset');await p.request.get(base+'/__mobile/scenario?name=meeting-seed');await p.goto(base);
    const surface=p.locator(mobile?'.mobile-office':'.app');
    const open=async()=>{if(mobile)await p.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();const summary=surface.locator('.meeting-panel>summary');await summary.focus();await summary.press('Enter');await surface.getByText('실험 · AI 검토 역할 2개 · 한 파일 버전 · 최대 2발언 · 각 발언 120초 뒤 중단 요청',{exact:true}).waitFor();};await open();
@@ -16,9 +17,9 @@ async page=>{
    const post=body=>p.request.post(base+'/api/meetings',{headers:{Origin:base,'X-Office-Intent':'manual'},data:body});await Promise.all([post({type:'start',meetingId:draft.id,confirmHash:draft.hash}),post({type:'start',meetingId:draft.id,confirmHash:draft.hash})]);const after=await p.request.get(base+'/api/meetings').then(r=>r.json()),current=after.meetings.find(m=>m.id===draft.id);assert(current.roles.filter(r=>r.runId).length===2,'exactly two role runs');assert(!current.conclusion,'no automatic conclusion');
    await row.getByText('사용자 결론 기록',{exact:true}).click();await row.getByLabel('결정',{exact:true}).selectOption('hold');await row.getByLabel('직접 확인한 근거',{exact:true}).fill('의견 차이를 원문에서 추가 확인합니다.');await row.getByRole('button',{name:'결론 저장',exact:true}).click();await row.getByText('사용자 결론 · 보류 · 의견 차이를 원문에서 추가 확인합니다.',{exact:true}).waitFor();
    const snapshot=await p.request.get(base+'/api/snapshot').then(r=>r.json());assert(snapshot.board.tasks[0].state==='pending'&&!snapshot.board.collaborations.length,'manual board unchanged');
-   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');await row.scrollIntoViewIfNeeded();await p.screenshot({path:`output/playwright/meetings-${mobile?'mobile':'desktop'}.png`});
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');await row.scrollIntoViewIfNeeded();await adapter.writeOutput(`images/meetings-${mobile?'mobile':'desktop'}.png`,await p.screenshot());
    await p.reload();await open();await panel.locator(`[data-meeting-id="${draft.id}"]`).getByText('사용자 결론 · 보류 · 의견 차이를 원문에서 추가 확인합니다.',{exact:true}).waitFor();const final=await p.request.get(base+'/api/meetings').then(r=>r.json());assert(final.meetings.find(m=>m.id===draft.id).roles[0].runId===current.roles[0].runId,'reload cannot replay');
-  }finally{await context.close();}
+  }catch(error){if(p)try{await adapter.writeOutput(`images/meetings-${mobile?'mobile':'desktop'}-failure.png`,await p.screenshot({timeout:5000}));}catch{}throw Error('Meeting verification failed');}finally{await context.close();}
  }
- assert(!errors.length,errors.join('\n'));console.log(JSON.stringify({desktop:true,touchMobile:true,consent:true,twoRoles:true,disagreement:true,manualConclusion:true,reloadNoReplay:true,pageErrors:errors,modelCalls:0}));
+ assert(!errors.length,errors.join('\n'));return {passed:true,checks:['desktop','mobile'],errors:[]};
 }
