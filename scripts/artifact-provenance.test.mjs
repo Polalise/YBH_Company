@@ -1,9 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, truncateSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { legacyRecord, validate, writeExclusive, fileRecord } from './artifact-provenance.mjs';
+import {stableVisualFile} from './visual-build-source.mjs';
+
+test('explicit bounded reader is used and refusal never falls back to an unbounded payload read',()=>{
+ const {root,record}=fixture(),calls=[];
+ assert.equal(validate(record,root,new Set(),(base,relative,role)=>{calls.push({relative,role});return stableVisualFile(base,relative,32);}).status,'valid');
+ assert.deepEqual(calls,[{relative:'docs/input.txt',role:'reference'}]);
+ truncateSync(path.join(root,'docs/input.txt'),8*1024*1024);
+ assert.throws(()=>validate(record,root,new Set(),(base,relative)=>stableVisualFile(base,relative,32)),/size exceeded/);
+});
+
+test('bounded reader aggregate reservation covers every file and rejects non-byte adapters',()=>{
+ const {root,record}=fixture();writeFileSync(path.join(root,'docs/second.txt'),'another');
+ record.files.push(fileRecord(root,'docs/second.txt','input'));let remaining=10;
+ assert.throws(()=>validate(record,root,new Set(),(base,relative)=>{const bytes=stableVisualFile(base,relative,remaining);remaining-=bytes.length;return bytes;}),/size exceeded/);
+ assert.equal(remaining,2);
+ assert.throws(()=>validate(record,root,new Set(),()=> 'not raw bytes'),/must return bytes/);
+});
+
+test('reuse parent and recursive files use the same bounded reader with no default read path',()=>{
+ const {root,record}=fixture();writeFileSync(path.join(root,'docs/parent.json'),JSON.stringify(record));
+ const reuse={...record,recordId:randomUUID(),kind:'reuse',parent:fileRecord(root,'docs/parent.json','reference')},calls=[];
+ assert.equal(validate(reuse,root,new Set(),(base,relative)=>{calls.push(relative);return stableVisualFile(base,relative,2048);}).status,'valid');
+ assert.deepEqual(calls,['docs/input.txt','docs/parent.json','docs/input.txt']);
+ assert.throws(()=>validate(reuse,root,new Set(),(base,relative)=>stableVisualFile(base,relative,relative.endsWith('.json')?32:2048)),/size exceeded/);
+});
 
 // Fixtures remain under ignored output; never touch historic reports or shared DBs.
 const output = path.resolve('output');
