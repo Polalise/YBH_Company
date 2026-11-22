@@ -176,3 +176,27 @@ factory import는 argv 검사·DB/파일·listen·환경 변경을 일으키지 
 #466 실제 수용: clean source `eb857667c6613fe2aa54888197bb653d59932946` / run `4e535b41-5a26-479f-bb75-194139378637`의 task-quick-find 소유 CLI 실제1회가 성공했다. 같은 `readTaskFindResult`/`TASK_FIND_CASE`가62입력(1,587,114B)·72sidecar파일·8출력(성공3PNG+5JSON), PNG113,256B(desktop52,392/mobile37,609/landscape23,255)의 전체 decode를 재수용했다. 원3/31/80/24/board7 identity·revision/초안DOM/필터/최종offline-focus·고정 검토/서버proof·viewport당history1/application write0가 확인됐다. source/end clean·commit/digest·선택SHA·config전후가 일치하고 fixture/writer/namedCLI 종료와 Store/client/server/listener/proof/record flags 모두 true였다. PNG3은 합성SSEerror 전 원시점으로 최종 오류 뒤 초점 검사와 구분한다. 보고 browser157.0.8103.80은 binary/process/권리·실제 IME/기기/망 수용이 아니며 U008 전체 완료로 표시하지 않는다.
 
 5ddd723의관련9(실SSE close·ready/ownerloss/proof fault·원seed/모든assert/기존factory불변·실VM·typedreport·fakepipeline/일관SHA변조4종)와 main31efc 문서3개만 통합한 eb857667의 pure task/focus9·기존3case/bootstrap/AST4·remote18·문서898/2378·타입/freshbuild35.62초는 실제1회와 별도 근거다. 선택28 source/최대64파일은 전체 fixture-state·dependency/original-asset archive가 아니다. 이후 이 문장 추가는 doc-only이며 추가 capture는0이다.
+
+
+## #472 작업 초안 탐색 캡처 경계
+
+현재 명시 실행은 `node scripts/run-task-draft-capture.mjs --root <현재 linked worktree> --cli <명시 기존 playwright-cli.js>`다. 별도 import-inactive factory/helper/runner/typed reader를 사용하며 기존 NAV/session/task-find/cancel/loaded/shared core·제품 HTTP/API/TSX를 수정하지 않는다. 직접 legacy verifier는 adapter/ownidentity 검증 전 브라우저·네트워크·고정 PNG 쓰기를 거절하고, 원2인자 probe ready/stats/control/archive wire는 legacy-ready로 보존한다. 새 capture-owned만 UUID/Bearer·정확 loopback Host/Origin·nonce IPC ready/stop/ownerloss와 닫힘 관측을 더한다.
+
+원 seed는2프로젝트·2세션·2이벤트, 새 SQLite마다 board7/seed-p0·seed-p1이다. bootstrap DB1+PC2+mobile3의 실제 case3개를 구분한다. snapshot은 원래처럼 historyVersion을 생략하므로 `snapshot-version-omitted; compatibility-scope-only`로만 기록하고 #471의 현재 real-version 수용과 섞지 않는다. 이 경로의 source proof는 sessions/events/seq/directory를 비교하며 의도된 수동 board 변경·합성 workspace/registry 변경을 source불변에 넣지 않는다.
+
+각 화면에서 실제 UI boardPOST5를 원순서대로 검증한다: 요청 revision[7,7,8,10,10]/응답[200,409,200,200,409]·최종11. 첫 실제200 commit의 응답만 route mock으로 유실시키고 같은 form DOM/모든 값/대상p0·다른 보기 submit0·원revision 재시도를 보존한다. 명시 새 p1 작성·seed-p0 편집/동시 편집 뒤 입력 유지·명시 최신 교체·scope-change/empty/restore·registry remove/restore·실제 commit 뒤 late ACK가 다른 범위의 폼을 닫지 못함·복귀409를 그대로 확인한다. controlled concurrent-edit의9→10은 별도 실제관측 trace이며 UI API5와 합산하지 않는다. fixture control/stats·writer POST/IPC도 제품 boardPOST5와 구분한다. 모든 원 assert 표현/순서 및 originalCLI120초 제한을 유지한다.
+
+성공3PNG는 editValues를 가진 다른 프로젝트 보기 PC1360×950/mobile390×844(동시 편집 전), 마지막 late-ACK/retry 상태의 mobilelandscape740×390이다. 실패2개 이름은 해당 실제 viewport만 전체 decode하며 raw 오류/본문 대신 고정 실패코드를 쓴다. ACK gate는 정상 시 원시점에 해제하고 실패 finally에서도 남은 gate를 해제한 뒤 context를 닫는다. ready/startup ownerloss/ACK callback/archive 실패에도 Store·SSE·서버·TCP·writer·고유 CLI를 독립 정리하며 원실패 자료를 보존한다. 원 before/after archive는 합성 case 전용 상태 폴더에 남기고 공개 typed report의 DB 표시는 owned-case-2/3으로 정제한다.
+
+선택source28/project4/build metadata·index2/최대30chunks를 UUID별로 보존한다. 입력64개·개별16MiB·합계64MiB는 읽기 전 잔여 예산으로 제한하고 관측 실제 bytes를 기록하여 종료 재읽기의 상한으로 쓴다. reported inputs/request.original/archive index/category/logical/bytes/SHA·capture.request/inputs/outputs·report/sidecar와 종료 source clean/commit/digest를 완전 연결한다. case별 source 전후 hash와 실제 API revision/status·concurrent edit·최종 board를 각각 연결한다. 전체 dependency/fixture-state/original-asset archive·권리·실행 image 귀속·실제 IME/기기/망 수용 또는 U008 전체 완료를 뜻하지 않는다. 이 절 작성 시 draft actual은0회이며 고정source별 실제수용은 별도 기록한다.
+
+
+#472 실제 수용: clean source `fe566631579d1c1618b36cecf6b865b11ee9d948` / run `762aa9e4-7d01-422a-90c2-e75cf36c2b2e`에서 원CLI120초 제한의 소유 실제1run이 성공했다. 동일 strict reader가62입력(1,567,408B)·72sidecar파일·8출력(성공3PNG+5JSON), PNG133,276B(PC77,878/mobile29,975/landscape25,423)를 전체 decode하고 archived build metadata/roster/SHA/bytes와 실제 입력 집합을 정확히 대조했다. bootstrap case1은board7/API0, PC2/mobile3은 각각 실제API5·status[200,409,200,200,409]/basis[7,7,8,10,10]·별도 concurrent9→10·최종11이며 각 case source 전후 hash는 같다. source/end clean·commit/digest·선택actualbytes/SHA·config가 일치하고 3Store/client/server/TCP/archive/record·writer·namedCLI 종료가 확인됐다. 원3PNG의 편집/late-ACK 시점은 유지한다.
+
+이 수용은 `snapshot-version-omitted; compatibility-scope-only`이며 #471 현재real-version 수용·실제 망/IME/기기·실행 image/권리 승인 또는 U008 전체 완료가 아니다. 보고 browser.version은157.0.8103.80이다. 원 작은7건+manual-header harness 교정1건, 오류 family label 교정과 fake roundtrip, 마지막 metadata1MiB·roster·count·SHA/bytes·실제size endbound와 일관해시변조9종 거절/원복수용은 source별로 보존한다. 마지막fe566 타입/freshbuild32.22초, 기존scope/board recovery/revisions14·remote18·문서898/2378은 실제1run과 별도 근거다. 이후 EOF 또는 최신main 통합은 후속범위이며 추가 capture는0이다.
+
+
+#472 후속 통합 범위: 원 실제fe566 이후 수용문장54585c6과 mainad174c1(중앙3docs·474/475 고유script/EOF)만 통합한 ac24e9d는 제품/ownruntime 변경0이다. 최종 union build 전 원source28/project4/buildmetadata·index·28chunks의62관측 bytes/SHA를 직접 모두 대조해 일치했다. union 타입/build30.95초·문서898/2384를 통과했고 새 metadata는ac24 clean/final-files를 가리키며 index+28chunks29개·source/project32개의 bytes/SHA는 원실행과 같다. 이 metadata header 차이는 실제source fe566과 구분하고 현재 문장만의 후속head에 추가capture를 귀속하지 않는다. 원run과 실패·교정 근거를 모두 보존하며 재촬영은0이다.
+
+
+#472 보완 전 실패 로그 분류: 최초 작은 검사7pass/1fail은 Node 가짜 API 요청에 브라우저의 Origin/manual-intent 헤더가 빠져403을 받은 harness 원인이며 해당1건을 교정 후 재수용했다. 505 fake1fail은 bytes 변조를 올바르게 거절한 뒤 복제원 Task-find 오류명과 Task-draft 기대가 달랐던 label 원인이며6eda에서 교정했다. 별도로 root 읽기에서 발견한 build roster 연결 누락은 fe566의 정확집합/SHA/bytes·metadata 타입/1MiB bound와 정상 재수용·일관해시9반례로 보완했다. 이 로그들은 원래대로 보존하고 fe566 실제1run 성공과 구분한다.
