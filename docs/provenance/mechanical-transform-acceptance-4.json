@@ -3,7 +3,7 @@
   "kind": "verification-history-summary",
   "recordedAt": "2026-11-22T01:02:59.250Z",
   "assurance": "file-integrity-only",
-  "scope": "six additional floor/mobile/demand-plan recipes across the stated source commits",
+  "scope": "six additional floor/mobile/demand-plan recipes with seven successful executions, including a separately sourced hardened floor registration",
   "rights": "unknown",
   "publicAdoption": false,
   "runs": [
@@ -357,6 +357,67 @@
         "sidecarFiles": 2538,
         "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
       }
+    },
+    {
+      "recipe": "floor-runtime-register-v4",
+      "runId": "4712172b-7e74-4318-ab93-d007bcaac65e",
+      "sourceCommit": "b15775909a0b655d1858660a79a260f33dea0d22",
+      "selectedSourceInputDigest": "e9ce2950bdedaeb8363ade1b3824c0a591d284d5db81fda4fed9ea44f1136997",
+      "startedAt": "2026-11-22T01:15:12.039Z",
+      "endedAt": "2026-11-22T01:16:05.470Z",
+      "command": "[\"node\",\"scripts/run-asset-stage.mjs\",\"--recipe\",\"floor-runtime-register-v4\",\"--root\",\"explicit-worktree-path-not-recorded\"]",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "osRelease": "10.0.26320",
+        "packages": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "declaredLicense": "Apache-2.0",
+            "packageSha256": "ad4a2535d72eb638053a38867b1abf43c328cd1c1dbae5cf4172d498365a8b97",
+            "entry": "node_modules/sharp/dist/index.mjs",
+            "entrySha256": "0e8f955c68a1b0bccf0ba5343c924dbfa6a46a76a0d491ec27fe6b328311363e"
+          }
+        ],
+        "meaning": "Installed package metadata, not licence approval or historical generation authentication."
+      },
+      "steps": [
+        {
+          "script": "prepare-floor-runtime.mjs",
+          "exitCode": 0
+        },
+        {
+          "script": "build-runtime-catalog.mjs",
+          "exitCode": 0
+        }
+      ],
+      "inputs": {
+        "files": 905,
+        "bytes": 43921543
+      },
+      "outputs": {
+        "snapshotFiles": 859,
+        "bytes": 23173462,
+        "relations": {
+          "same-bytes-as-input-snapshot": 855,
+          "changed-from-input-snapshot": 4
+        },
+        "removedFromIsolatedWork": 0
+      },
+      "sourceCheck": "matched-checked-inputs-at-end",
+      "publicAdoption": false,
+      "rights": "unknown",
+      "visualAcceptance": "not-evaluated",
+      "localProof": {
+        "root": "output/artifact-staging/run-4712172b-7e74-4318-ab93-d007bcaac65e",
+        "requestSha256": "35ee92412e5cc773d47c7d9276d908aced148d46be77d25469a6839f8cccfbb6",
+        "reportSha256": "32ae5daf5d033dacbd5949a113e5ed5eba1016292df11746bf4499ce37a5b71b",
+        "sidecarSha256": "9be3830aa69e5d9bb48afb7b6ee41d7ba1e34bcea54c85d54b24c53f1bf5b511",
+        "sidecarFiles": 1767,
+        "validationBasis": "runner validated the complete sidecar at creation; summary captures proof-document hashes, not a repeat hash audit of every archived asset"
+      }
     }
   ],
   "failedRuns": [
@@ -388,5 +449,12 @@
     "The selected browser/tool source fingerprint does not certify an entirely clean repository or historical asset generation.",
     "Original image creation, visual quality, rights and unregistered legacy producers/captures remain unverified.",
     "Trusted-producer CWD/trace guards and post-execution bounds are not an OS sandbox or disk quota."
-  ]
+  ],
+  "hardeningReview": {
+    "replacementId": "exact preflight before first output",
+    "promptAndReferenceHashes": "all 13 inputs checked before image processing and same prompt bytes embedded",
+    "outputDestination": "explicit stage destination check per PNG",
+    "deviceAliases": "pure-token rejection; no device filesystem probe",
+    "laterInventoryShapeGuard": "non-string/array IDs rejected before Set/property coercion; fake-decoder regression, no new actual image run for this filter-only refinement"
+  }
 }

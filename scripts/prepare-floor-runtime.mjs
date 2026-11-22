@@ -30,7 +30,7 @@ const widths={
 };
 const sourcePath=value=>{if(typeof value!=='string'||!assetRelativePath(value).startsWith(base+'/'))throw Error('Floor source path refused');return value;};
 const referencePath=value=>{if(typeof value!=='string')throw Error('Floor reference refused');assetRelativePath(value);if(!value.startsWith(base+'/')&&value!=='docs/design/details/13-floor-layout/c-interaction-v2.png')throw Error('Floor reference refused');return value;};
-if(!Array.isArray(manifest.assets)||manifest.assets.length!==13||new Set(manifest.assets.map(a=>a.id)).size!==13||manifest.assets.some(a=>!Object.hasOwn(widths,a.id)))throw Error('Fixed floor inventory required');
+if(!Array.isArray(manifest.assets)||manifest.assets.length!==13||manifest.assets.some(a=>!a||typeof a!=='object'||Array.isArray(a)||typeof a.id!=='string'||!Object.hasOwn(widths,a.id))||new Set(manifest.assets.map(a=>a.id)).size!==13)throw Error('Fixed floor inventory required');
 const replacement=JSON.parse(await fs.readFile(base+'/runtime/central-round-table-v3.json','utf8'));
 if(replacement?.id!=='central-round-table-v3')throw Error('Fixed table inventory required');
 // Resolve and validate every retained input before the first image/output.

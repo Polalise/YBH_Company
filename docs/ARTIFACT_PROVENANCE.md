@@ -218,3 +218,5 @@ floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 �
 작업 집합은 현재 OfficeAssets의 loose-image 선택과 별도 study catalogue(always2x)를 대조한다. 처음은 study3개 누락, 첫 보완은 full catalogue의 v1 재사용 경로를 과도하게 거부해 실패했다. 두 UUID와 sidecar 없음 상태를 보존하고, 실제 loader/현재 전체 catalogue 회귀 후 수정했다. 최종141파일의 encoded/decoded 계획은1x 1,736,621/20,807,680B, 2x5,426,139/61,997,056B로 기존8MiB/64MiB 제한을 유지한다. 실제 GPU/브라우저 순간 최대 메모리 측정은 아니다.
 
 `.ts` 생산자는 runner의 명시 `nodeImports:['tsx']`만 허용하고 현재 선택된 tsx entry를 절대경로로 전달한다. 실제 tsx와 그 해석 결과인 esbuild의 metadata/hash를 남긴다. 신뢰 생산자의 CWD·추적·사후 출력 한계이며 OS sandbox·의존성 전체 인증·과거 실행/권리 승인은 아니다. U008/U047 전체 완료는 계속 보류한다.
+
+독립 검토에서 runtime 치환 ID의 출력 경로 삽입, 일부 Windows device 토큰 허용, 일반 floor prompt/hash 미대조를 발견해 수정했다. 치환 ID와 모든13개 source/prompt/reference를 첫 이미지 처리 전에 확인하고 동일 prompt bytes를 PNG에 넣으며 각 PNG에 destination guard를 적용한다. source `b157759`의 별도 등록 run `4712172b-7e74-4318-ab93-d007bcaac65e`는2단계/859snapshot·유효 sidecar·입력 최종 대조·공개 채택0으로 통과했다. 위 요약에는6개 recipe의 성공7회를 각각의 source로 보존한다. 후속 inventory의 non-string/배열 ID 거부는 fake decoder 회귀로 별도 확인했으며 이 단순 필터 보완 뒤 이미지를 다시 생성했다고 주장하지 않는다. 원래 정상 자료에서 경로 이탈 쓰기나 device 접근을 관측한 것은 아니다.

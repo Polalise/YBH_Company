@@ -23,6 +23,7 @@ test('real floor producer rejects replacement IDs before any image processing or
  await put(path.join(work,base,'manifest.json'),JSON.stringify({assets:ids.map(id=>({id,...metadata}))}));
  const sentinel=path.join(run,'escaped@1x.png');await put(sentinel,'OUTSIDE_WORK_SENTINEL');
  const invoke=()=>spawnSync(process.execPath,[path.join(root,'scripts/prepare-floor-runtime.mjs')],{cwd:work,windowsHide:true,encoding:'utf8',timeout:5000});
+ await put(path.join(work,base,'manifest.json'),JSON.stringify({assets:ids.map(()=>({id:['wall-axis-ne-v1'],...metadata}))}));const arrayIds=invoke();assert.match(arrayIds.stderr,/Fixed floor inventory required/);assert.doesNotMatch(arrayIds.stderr,/OWNED_FAKE_SHARP_CALLED/);assert.deepEqual(await readdir(path.join(work,'public')).catch(()=>[]),[]);await put(path.join(work,base,'manifest.json'),JSON.stringify({assets:ids.map(id=>({id,...metadata}))}));
  for(const id of ['wrong','../../../../../escaped','C:/outside','CON','central-round-table-v3.']){
   await put(path.join(work,base,'runtime/central-round-table-v3.json'),JSON.stringify({...metadata,id,sha256:metadata.sourceSha256}));const result=invoke();
   assert.notEqual(result.status,0);assert.match(result.stderr,/Fixed table inventory required/);assert.doesNotMatch(result.stderr,/OWNED_FAKE_SHARP_CALLED/);assert.equal(await readFile(sentinel,'utf8'),'OUTSIDE_WORK_SENTINEL');
