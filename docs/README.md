@@ -20,6 +20,8 @@ U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위�
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
+기억 검색·제안의 격리 캡처는 [기억 계약 #446](design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
+
 U008 직원 프로필·수동 노트/링크는 [직원 계약 #433/#442](design/STAFF_PROFILES.md)의 employee-profile/staff case를 사용한다. 보관13영상의 현재 디코딩·합성은 [모바일 동작 #437](design/mobile-room-interactions/README.md), PWA 캐시의 소유 브라우저 검증은 [모바일 실행 #436](design/mobile-runtime/README.md)의 명시 runner를 따른다. 실제 source별 실행·사후 처리·후속 코드 검증을 구분하며 실기기·원 생성/권리 완료로 세지 않는다.
 
 U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보 최소화 계약은 [주의 사건·선택 알림](design/ATTENTION.md)을 따른다.
