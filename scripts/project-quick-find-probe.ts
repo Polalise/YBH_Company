@@ -70,11 +70,21 @@ if(main){
   if(process.argv[2]==='--capture-owned'){
    const nonce=process.env.OFFICE_PROJECT_FIND_OWNER,id=process.env.OFFICE_PROJECT_FIND_ID;
    if(!process.send||!nonce||!/^[a-f0-9]{64}$/.test(nonce)||!id)refuse();
-   const fixture=await createProjectQuickFindFixture({distRoot:process.env.OFFICE_PROJECT_FIND_DIST!,stateParent:process.env.OFFICE_PROJECT_FIND_STATE!,id});
-   const finish=()=>{void fixture.close().then(closed=>{process.exitCode=closed?0:1;if(process.connected)process.send!({type:'project-find-fixture-closed',nonce,id,closed,proof:fixture.proofStatus()},()=>{if(process.connected)process.disconnect();});});};
-   process.on('message',value=>{if(value&&typeof value==='object'&&'type'in value&&'nonce'in value&&value.type==='stop'&&value.nonce===nonce)finish();});
-   process.once('disconnect',finish);
-   process.send!({type:'project-find-fixture-ready',nonce,id,base:fixture.base,token:fixture.token});
+   let fixture:Awaited<ReturnType<typeof createProjectQuickFindFixture>>|undefined,ownerLost=!process.connected,finishing:Promise<void>|undefined;
+   const finish=()=>{if(!fixture)return Promise.resolve();return finishing??=(async()=>{
+    const closed=await fixture!.close();process.exitCode=closed?0:1;
+    if(process.connected)await new Promise<void>(resolve=>{try{process.send!({type:'project-find-fixture-closed',nonce,id,closed,proof:fixture!.proofStatus()},()=>{if(process.connected)process.disconnect();resolve();});}catch{if(process.connected)process.disconnect();resolve();}});
+   })();};
+   // Register before any dynamic import/Store/listen await. Startup cancellation is
+   // sticky even when no fixture handle has been returned yet.
+   const lost=()=>{ownerLost=true;void finish();};
+   process.on('message',value=>{if(value&&typeof value==='object'&&'type'in value&&'nonce'in value&&value.type==='stop'&&value.nonce===nonce)lost();});
+   process.once('disconnect',lost);
+   if(ownerLost)return;
+   try{fixture=await createProjectQuickFindFixture({distRoot:process.env.OFFICE_PROJECT_FIND_DIST!,stateParent:process.env.OFFICE_PROJECT_FIND_STATE!,id});}catch{if(process.connected)process.disconnect();throw Error('Owned project-find startup failed');}
+   if(ownerLost||!process.connected){await finish();return;}
+   try{await new Promise<void>((resolve,reject)=>{try{process.send!({type:'project-find-fixture-ready',nonce,id,base:fixture!.base,token:fixture!.token},error=>error?reject(error):resolve());}catch{reject(Error('Ready send failed'));}});}catch{ownerLost=true;await finish();throw Error('Owned project-find ready delivery failed');}
+   if(ownerLost||!process.connected)await finish();
   }else{
    if(process.argv.length!==4)refuse();const fixture=await createProjectQuickFindFixture({readyRoot:path.resolve(process.argv[2]),distRoot:path.resolve(process.argv[3])});
    console.log(JSON.stringify({port:Number(new URL(fixture.base).port),synthetic:true}));

@@ -29,16 +29,29 @@ export async function projectFindCliSession({root,cli,runId=randomUUID(),signal,
  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(runId))return fail();
  const support=await projectFindCliSupport(cli),parent=path.join(root,'output/project-find-cli'),directory=path.join(parent,'run-'+runId);
  await nativeLocalDirectory(parent,true);await mkdir(parent,{recursive:true});await nativeLocalDirectory(parent);await mkdir(directory);
- const global=path.join(directory,'global'),sessions=path.join(directory,'sessions'),config=path.join(directory,'launch.json');
+ const allocation=await lstat(directory,{bigint:true}),global=path.join(directory,'global'),sessions=path.join(directory,'sessions'),config=path.join(directory,'launch.json');
  await mkdir(path.join(global,'.playwright'),{recursive:true});await mkdir(sessions);await writeFile(path.join(global,'.playwright/cli.config.json'),'{}',{flag:'wx'});
  const values={browser:{browserName:'chromium',isolated:true,launchOptions:{channel:'chrome',headless:true},contextOptions:{serviceWorkers:'block'}},timeouts:{navigation:15000,action:10000}},configBytes=JSON.stringify(values);
  await writeFile(config,configBytes,{flag:'wx'});
- const environment=browserPinChildEnvironment(process.env,global,sessions),session=mobileRuntimeCliSession({root,cli,signal,execute:browserPinExecutor({config,environment,execute})});
+ const environment=browserPinChildEnvironment(process.env,global,sessions),expectedConfigSha256=sha(configBytes);
+ const configEvidence={schema:'ybh-project-find-cli-config/v1',values,declaredConfigSha256:expectedConfigSha256,actualConfigSha256:'unknown',configBeforeDeleteSha256:'unknown',configFileComparison:'pending',support:support.evidence,globalConfig:'owned-empty',environment:'child-allowlist',binding:'declared-channel-only',processImage:'unknown',binaryBinding:'unknown',endComparison:'pending'};
+ let requestedOpen=false;
+ const ownedAllocation=async()=>{await nativeLocalDirectory(directory);const current=await lstat(directory,{bigint:true});if(current.dev!==allocation.dev||current.ino!==allocation.ino||current.birthtimeNs!==allocation.birthtimeNs)fail();};
+ const readConfig=async()=>{await ownedAllocation();if((await readNativeLocalFile(path.join(global,'.playwright/cli.config.json'),2)).toString('utf8')!=='{}')fail();return sha(await readNativeLocalFile(config,65536));};
+ const beforeOpen=async()=>{requestedOpen=true;try{const observed=await readConfig();configEvidence.actualConfigSha256=observed;if(observed!==expectedConfigSha256)throw Error('Changed');}catch{configEvidence.configFileComparison='unconfirmed';throw Error('Owned launch config changed before open');}};
+ const isolatedExecute=browserPinExecutor({config,environment,execute});
+ const session=mobileRuntimeCliSession({root,cli,signal,execute:async(file,args,options)=>{if(args[0]?.endsWith('playwright-cli.js')&&args[2]==='open')await beforeOpen();return isolatedExecute(file,args,options);}});
  if(session.cliEvidence.entrySha256!==support.evidence.entrySha256||session.cliEvidence.packageSha256!==support.evidence.packageSha256){await unlink(config);return fail();}
- const configEvidence={schema:'ybh-project-find-cli-config/v1',values,actualConfigSha256:sha(configBytes),support:support.evidence,globalConfig:'owned-empty',environment:'child-allowlist',binding:'declared-channel-only',processImage:'unknown',binaryBinding:'unknown',endComparison:'pending'};
- let closing;
- const close=()=>closing??=(async()=>{let failed=false;try{await session.close();if(session.cleanupFailed())failed=true;}catch{failed=true;}try{configEvidence.endComparison=(await projectFindCliSupport(cli)).digest===support.digest?'matched':'unconfirmed';}catch{configEvidence.endComparison='unconfirmed';}try{await unlink(config);}catch{failed=true;}if(failed||configEvidence.endComparison!=='matched')throw Error('Owned project-find CLI cleanup unconfirmed');})();
- return {ownedSession:session.ownedSession,cliEvidence:session.cliEvidence,configEvidence,invoke:session.invoke,close,cleanupFailed:()=>session.cleanupFailed()};
+ let closing,closeFailed=false;
+ const close=()=>closing??=(async()=>{
+  let failed=false;try{await session.close();if(session.cleanupFailed())failed=true;}catch{failed=true;}
+  try{configEvidence.endComparison=(await projectFindCliSupport(cli)).digest===support.digest?'matched':'unconfirmed';}catch{configEvidence.endComparison='unconfirmed';}
+  try{const observed=await readConfig();configEvidence.configBeforeDeleteSha256=observed;configEvidence.configFileComparison=observed===expectedConfigSha256&&(!requestedOpen||configEvidence.actualConfigSha256===expectedConfigSha256)?requestedOpen?'matched':'not-opened':'unconfirmed';}catch{configEvidence.configFileComparison='unconfirmed';}
+  // Aliases/replaced directories remain for inspection; never unlink their target.
+  try{await ownedAllocation();const file=await lstat(config);if(!file.isFile()||file.isSymbolicLink())fail();await unlink(config);}catch{failed=true;}
+  closeFailed=failed||configEvidence.endComparison!=='matched'||!['matched','not-opened'].includes(configEvidence.configFileComparison);if(closeFailed)throw Error('Owned project-find CLI cleanup unconfirmed');
+ })();
+ return {ownedSession:session.ownedSession,cliEvidence:session.cliEvidence,configEvidence,invoke:async code=>{await beforeOpen();return session.invoke(code);},close,cleanupFailed:()=>closeFailed||session.cleanupFailed()};
 }
 export async function runProjectQuickFindCaptureCli({root,cli,signal,execute=exec}){
  root=mobileCaptureRoot(root);const runId=randomUUID(),session=await projectFindCliSession({root,cli,runId,signal,execute});

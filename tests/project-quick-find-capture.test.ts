@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,readdir,rm,rename} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,rm,rename,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {execFile} from 'node:child_process';
+import {execFile,fork} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createProjectQuickFindFixture} from '../scripts/project-quick-find-probe.ts';
 import {projectFindWriter,PROJECT_FIND_IMAGES,captureProjectQuickFind} from '../scripts/project-quick-find-capture.mjs';
 import {projectFindCliSession,projectFindCliSupport} from '../scripts/run-project-quick-find-capture.mjs';
 import sharp from 'sharp';
-import {createHash,randomUUID} from 'node:crypto';
+import {createHash,randomUUID,randomBytes} from 'node:crypto';
 import {validate} from '../scripts/artifact-provenance.mjs';
 import {visualSourceFingerprint} from '../scripts/visual-build-source.mjs';
 const exec=promisify(execFile);
@@ -80,13 +80,47 @@ test('single CLI wrapper excludes external/global/Node canaries; identical own e
  try{
  for(const key of keys)process.env[key]='CANARY_'+key;
  const session=await projectFindCliSession({root,cli,execute:async(file,args,options)=>{calls.push({file,args,options});return {stdout:args[0]==='--input-type=module'?'{"closed":true}':args[2]==='run-code'?'### Result\n{"fake":true}\n':''};}});
- assert.deepEqual(await session.invoke('async page=>({fake:true})'),{fake:true});await session.close();await session.close();assert.equal(session.configEvidence.endComparison,'matched');assert.equal(session.configEvidence.binaryBinding,'unknown');
+ assert.deepEqual(await session.invoke('async page=>({fake:true})'),{fake:true});await session.close();await session.close();assert.equal(session.configEvidence.endComparison,'matched');assert.equal(session.configEvidence.binaryBinding,'unknown');assert.equal(session.configEvidence.configFileComparison,'matched');assert.equal(session.configEvidence.actualConfigSha256,session.configEvidence.declaredConfigSha256);assert.equal(session.configEvidence.configBeforeDeleteSha256,session.configEvidence.declaredConfigSha256);
  const open=calls.find(call=>call.args[2]==='open');assert.ok(open);const config=open.args[open.args.indexOf('--config')+1];await assert.rejects(readFile(config));
  const global=open.options.env.PWTEST_CLI_GLOBAL_CONFIG;assert.deepEqual(JSON.parse(await readFile(path.join(global,'.playwright/cli.config.json'),'utf8')),{});
  for(const call of calls){assert.equal(call.options.env.PWTEST_CLI_GLOBAL_CONFIG,global);assert.equal(call.options.env.PWTEST_DAEMON_SESSION_DIR,open.options.env.PWTEST_DAEMON_SESSION_DIR);for(const key of ['PLAYWRIGHT_MCP_CDP_ENDPOINT','NODE_OPTIONS','OPENAI_API_KEY','HTTPS_PROXY'])assert.equal(call.options.env[key],undefined);assert.ok(!Object.values(call.options.env).some(value=>typeof value==='string'&&value.startsWith('CANARY_')));assert.ok(call.options.maxBuffer<=512*1024);}
  assert.equal(calls.filter(call=>call.args[2]==='open').length,1);assert.equal(calls.filter(call=>call.args[2]==='close').length,1);assert.equal(calls.filter(call=>call.args[0]==='--input-type=module').length,1);
  await writeFile(path.join(path.dirname(cli),'package.json'),JSON.stringify({name:'@playwright/cli',version:'0.1.24'}));await assert.rejects(projectFindCliSupport(cli));assert.equal(calls.length,4);
  }finally{for(const [key,value]of before)value===undefined?delete process.env[key]:process.env[key]=value;await rm(root,{recursive:true,force:true});}
+});
+test('launch/global config tampering before open or before delete and allocation aliases never report matched or delete a foreign target',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'project-find-config-')),cli=await fakeCli(root);
+ const execute=async(_file:string,args:string[])=>({stdout:args[0]==='--input-type=module'?'{"closed":true}':args[2]==='run-code'?'### Result\n{"fake":true}\n':''});
+ try{
+ for(const mode of ['before-open','before-delete','global','alias']){
+  const runId=randomUUID(),directory=path.join(root,'output/project-find-cli/run-'+runId),config=path.join(directory,'launch.json');let commands=0;
+  const session=await projectFindCliSession({root,cli,runId,execute:async(file,args)=>{commands++;return execute(file,args);}});
+  if(mode==='before-delete')await session.invoke('async page=>({fake:true})');
+  if(mode==='global')await writeFile(path.join(directory,'global/.playwright/cli.config.json'),'PRIVATE_GLOBAL_CANARY');
+  else if(mode==='alias'){const foreign=path.join(root,'foreign-'+runId);await mkdir(foreign);await writeFile(path.join(foreign,'launch.json'),'FOREIGN_CONFIG_SENTINEL');await rename(directory,directory+'-owned-backup');await symlink(foreign,directory,'junction');}
+  else await writeFile(config,'{"browser":{"cdpEndpoint":"PRIVATE_ENDPOINT_CANARY"}}');
+  if(mode!=='before-delete'){await assert.rejects(session.invoke('async page=>({fake:true})'));assert.equal(commands,0);}
+  await assert.rejects(session.close());assert.equal(session.cleanupFailed(),true);assert.equal(session.configEvidence.configFileComparison,'unconfirmed');assert.ok(!JSON.stringify(session.configEvidence).includes('PRIVATE_'));
+  if(mode==='before-delete'){assert.equal(commands,4);assert.notEqual(session.configEvidence.configBeforeDeleteSha256,session.configEvidence.declaredConfigSha256);}
+  if(mode==='alias')assert.equal(await readFile(path.join(root,'foreign-'+runId,'launch.json'),'utf8'),'FOREIGN_CONFIG_SENTINEL');else await assert.rejects(readFile(config));
+ }
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+test('owned startup stop, IPC loss after actual listen, and ready-send callback errors close the listener/Store without exposing ready',async()=>{
+ for(const mode of ['stop','disconnect','ready-error']){
+  const work=await workspace(),preload=path.join(work.root,'startup.cjs'),marker=path.join(work.root,'listener.json'),nonce=randomBytes(32).toString('hex'),id=randomUUID();
+  const code=`const fs=require('node:fs'),http=require('node:http'),mode=${JSON.stringify(mode)},send=process.send.bind(process);if(mode==='ready-error'){process.send=function(message,...args){if(message?.type==='project-find-fixture-ready'){const callback=args.find(arg=>typeof arg==='function');queueMicrotask(()=>callback?.(Error('OWNED_SEND_FAILURE')));return false;}return send(message,...args);};}const original=http.Server.prototype.listen;http.Server.prototype.listen=function(...args){const callback=args.at(-1);args[args.length-1]=function(...values){fs.writeFileSync(${JSON.stringify(marker)},JSON.stringify({port:this.address().port}),{flag:'wx'});if(mode==='disconnect'){if(process.connected)process.disconnect();callback.apply(this,values);}else if(mode==='stop'){const owner=this,release=value=>{if(value?.type==='test-release-listen'){process.removeListener('message',release);callback.apply(owner,values);}};process.on('message',release);send({type:'test-listener-bound'});}else callback.apply(this,values);};return original.apply(this,args);};`;
+  await writeFile(preload,code);let child:ReturnType<typeof fork>|undefined,exited=false,readySeen=false,output=0,overflow=false;
+  try{
+   child=fork(path.resolve('scripts/project-quick-find-probe.ts'),['--capture-owned'],{cwd:process.cwd(),execArgv:['--require',preload,'--import',pathToFileURL(path.resolve('node_modules/tsx/dist/loader.mjs')).href],silent:true,windowsHide:true,env:{...process.env,OFFICE_PROJECT_FIND_OWNER:nonce,OFFICE_PROJECT_FIND_ID:id,OFFICE_PROJECT_FIND_STATE:work.state,OFFICE_PROJECT_FIND_DIST:work.dist}});
+   for(const stream of [child.stdout!,child.stderr!])stream.on('data',part=>{output+=part.length;if(output>65536){overflow=true;child!.kill();}});
+   child.on('message',(value:any)=>{if(value?.type==='test-listener-bound'){child!.send({type:'stop',nonce});child!.send({type:'test-release-listen'});}if(value?.type==='project-find-fixture-ready'){readySeen=true;child!.send({type:'stop',nonce});}});
+   const exit=await new Promise<number|null>((resolve,reject)=>{const timer=setTimeout(()=>{child!.kill();reject(Error('Owned startup cleanup timed out'));},15000);child!.once('error',error=>{clearTimeout(timer);reject(error);});child!.once('exit',code=>{exited=true;clearTimeout(timer);resolve(code);});});
+   assert.equal(overflow,false);assert.equal(readySeen,false);assert.equal(exit,mode==='ready-error'?1:0);
+   const listener=JSON.parse(await readFile(marker,'utf8'));assert.ok(![4310,4311].includes(listener.port));await assert.rejects(fetch('http://127.0.0.1:'+listener.port));
+   const children=await readdir(work.state);assert.equal(children.length,1);const state=path.join(work.state,children[0]),cleanup=JSON.parse(await readFile(path.join(state,'cleanup.json'),'utf8'));assert.equal(cleanup.closed,true);assert.equal(cleanup.storeClosed,true);assert.equal(cleanup.allConnectionsClosed,true);assert.equal(cleanup.port,listener.port);const db=path.join(state,'fixture.sqlite');await rename(db,db+'.closed');await rename(db+'.closed',db);
+  }finally{if(child&&!exited){child.kill();await new Promise(resolve=>{child!.once('exit',resolve);const timer=setTimeout(resolve,2000);timer.unref();});}await rm(work.root,{recursive:true,force:true});}
+ }
 });
 test('unknown CLI/config canary metadata is rejected before input archive or browser invocation',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'project-find-canary-'));let invoked=0;
@@ -109,14 +143,16 @@ test('owned factory with explicit synthetic unit build/fake browser records thre
   };
   return Function('fakeVerifier','return ('+modified+')')(fakeVerifier)({context:()=>({browser:()=>({version:()=> 'unknown'})})});
  };
- const options={root:stage,buildRoot,invoke,closeCli:async()=>{closed++;},ownedSession:'mobile-capture-'+randomUUID()};
- const success=await captureProjectQuickFind(options);assert.equal(success.status,'recorded');assert.ok(success.sidecarPath);assert.equal(closed,1);
+ const cli=await fakeCli(path.join(root,'fake-cli-install'));
+ const options=async()=>{const session=await projectFindCliSession({root:stage,cli,execute:async(_file,args)=>({stdout:args[0]==='--input-type=module'?'{"closed":true}':args[2]==='run-code'?'### Result\n'+JSON.stringify(await invoke(args[3]))+'\n':''})});return {root:stage,buildRoot,invoke:session.invoke,closeCli:async()=>{closed++;await session.close();},ownedSession:session.ownedSession,cliEvidence:session.cliEvidence,configEvidence:session.configEvidence};};
+ const success=await captureProjectQuickFind(await options());assert.equal(success.status,'recorded');assert.ok(success.sidecarPath);assert.equal(closed,1);
  const sidecarBefore=await readFile(path.join(stage,success.sidecarPath!),'utf8'),record=JSON.parse(sidecarBefore);assert.equal(validate(record,stage).status,'valid');
  const report=JSON.parse(await readFile(path.join(stage,success.reportPath),'utf8'));const imageFiles=report.outputs.filter((f:any)=>f.path.endsWith('.png'));assert.equal(imageFiles.length,3);assert.ok(imageFiles.every((f:any)=>!f.path.includes('failure')));
  for(const image of imageFiles){const bytes=await readFile(path.join(stage,image.path)),metadata=await sharp(bytes).metadata();assert.equal(createHash('sha256').update(bytes).digest('hex'),image.sha256);assert.ok(PROJECT_FIND_IMAGES.some(i=>i.kind==='success'&&metadata.width===i.width&&metadata.height===i.height));}
  const status=JSON.parse(await readFile(path.join(stage,'output/capture-staging/run-'+success.runId+'/outputs/capture-status.json'),'utf8'));assert.equal(status.fixtureClosed,true);assert.equal(status.writerClosed,true);assert.equal(status.cliClosed,true);assert.equal(status.successImages,3);assert.equal(status.failureImages,0);
  const proof=JSON.parse(await readFile(path.join(stage,'output/capture-staging/run-'+success.runId+'/outputs/fixture-proof.json'),'utf8'));assert.equal(proof.unchanged,true);assert.equal(proof.beforeDigest,proof.afterDigest);assert.match(proof.beforeDigest,/^[a-f0-9]{64}$/);
- failure=true;const failed=await captureProjectQuickFind({...options,ownedSession:'mobile-capture-'+randomUUID()});assert.equal(failed.status,'failed');assert.equal(failed.sidecarPath,undefined);assert.equal(closed,2);
+ const trace=JSON.parse(await readFile(path.join(stage,'output/capture-staging/run-'+success.runId+'/outputs/source-trace.json'),'utf8'));assert.equal(trace.config.configFileComparison,'matched');assert.equal(trace.config.actualConfigSha256,trace.config.declaredConfigSha256);assert.equal(trace.config.configBeforeDeleteSha256,trace.config.declaredConfigSha256);
+ failure=true;const failed=await captureProjectQuickFind(await options());assert.equal(failed.status,'failed');assert.equal(failed.sidecarPath,undefined);assert.equal(closed,2);
  const failedReport=JSON.parse(await readFile(path.join(stage,failed.reportPath),'utf8'));assert.ok(failedReport.outputs.some((f:any)=>f.path.endsWith('project-find-desktop-failure.png')));
  for(const output of failedReport.outputs)if(output.path.endsWith('.json'))assert.ok(!(await readFile(path.join(stage,output.path),'utf8')).includes('PROJECT_FIND_PRIVATE_FAKE_ERROR'));
  assert.equal(await readFile(path.join(stage,success.sidecarPath!),'utf8'),sidecarBefore);
