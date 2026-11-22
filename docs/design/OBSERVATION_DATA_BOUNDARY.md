@@ -66,3 +66,5 @@ sessions[].context의 모델100자·브랜치200자·고정 source·유효 UTC �
 `node scripts/run-mobile-runtime-capture.mjs --root <등록-linked-worktree> --cli <기존-playwright-cli.js> --case declared-surface`는 기존 reset/선언 seed·change·invalid·legacy fixture를 그대로 사용한다. factory/제품 판정과 기존6profile 계약은 바꾸지 않는다. 데스크톱·모바일 각6case, support25행·공급자별 행 수·미인증 문구·키보드/tap·선언만 변경된 SSE의 사건/lastSeq 불변·손상 선언 제거·구형 미제공·쓰기 없음·overflow 검사를 보존한다.
 
 고정 문서/시각 파일명 대신 stage의 evidence crop/page PNG4개와 정제 report/source/종료를 수용한다. page 폭은 CSS1360/390·DPR1이고 crop은 DOM 실제 크기를 보고하는 폭/높이/픽셀 상한이며 viewport폭을 element폭으로 인증하지 않는다. 새 profile만 기존 격리 CLI helper와 bounded same-run reader를 사용한다. 선택26소스와 빌드 입력을 보관하고 검증 JSON 버퍼 재사용·PNG SHA/전체 decode를 적용한다. 전체 의존성/원본 생성/권리·실제 앱/CLI/브라우저 실행 파일 귀속·실기기/IME/NVDA 인증으로 확대하지 않는다.
+
+#430 crop 촬영은 원 테스트 viewport(PC1360×950/mobile390×844)와 분리한다. 같은 폭에서 요소 높이+256px 여유의 임시 높이(최대8256)를 사용하고 상·하 고정 chrome 여유를 확인한 뒤 원 viewport로 복원한다. 실제 tested/capture viewport·crop clearance·복원 여부를 이미지별 framing metadata에 기록한다. full-page는 원 viewport와 scrollTop0을 확인한다. header 숨김·style 마스킹은 하지 않는다.
