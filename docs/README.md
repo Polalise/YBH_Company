@@ -256,3 +256,6 @@ U013/U014/U026 선택 파일의 물리 ID/해시·HEAD blob·검사/수동 검�
 U012/U015/U048 받은 관계 최대5000개 전체 탐색·동일 부모 cluster·공통5영역 작업대·업무/수동 협업/가용성 경계는 [관계 계약](design/SESSION_RELATIONS.md)과 SESSION_TASK_LINKS.md → src/SessionWorkbench.tsx·relation-explorer.ts·session-spatial-evidence.ts를 따른다. U019 별도 본문 허용 검색·명시 원문, U021 논리 타임라인/PNG·GIF·JSON·TXT·MD·CSV·HTML과 삭제 후 버전 무효화는 LOCAL_DOC_SEARCH.md·HISTORY_REVIEW.md·HISTORY_HANDOFF.md의 후속 절을 따른다.
 
 U011 고정 환경 캡처·직접 검토/배타 baseline 승인·차이 판정과 U050 민감 로그 없는12방 시연은 [시각 회귀·합성 시연 계약](design/VISUAL_REGRESSION.md)을 따른다. 시연은 실제 관측/권리/실기기 증거가 아니다.
+
+
+보드 중첩 응답·재시도와 History 불러온50건 검색의 현재 격리 캡처는 각각 [통합 검증 #421](design/PRIORITY_RELEASE.md), [이력 계약 #422](design/HISTORY_HANDOFF.md)에서 명시 runner와 범위를 확인한다. 보드의 원 UI 실행과 별도 사후 읽기 기록은 서로 다른 source/run이다. [공통 출처 기록 #425](ARTIFACT_PROVENANCE.md)의 읽기 상한 보강은 원 생성·권리 인증을 확대하지 않는다.
