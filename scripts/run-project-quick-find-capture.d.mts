@@ -1,0 +1,4 @@
+import type {CaptureResult} from './capture-staging.mjs';
+export function projectFindCliSupport(cli:string):Promise<{evidence:{cliVersion:string;driverVersion:string;entrySha256:string;packageSha256:string;driverPackageSha256:string;driverSourceSha256:string;registrySourceSha256:string};digest:string}>;
+export function projectFindCliSession(options:{root:string;cli:string;runId?:string;signal?:AbortSignal;execute?:(file:string,args:string[],options:any)=>Promise<{stdout:string;stderr?:string}>}):Promise<{ownedSession:string;cliEvidence:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence:Record<string,unknown>;invoke:(code:string)=>Promise<unknown>;close:()=>Promise<void>;cleanupFailed:()=>boolean}>;
+export function runProjectQuickFindCaptureCli(options:{root:string;cli:string;signal?:AbortSignal;execute?:(file:string,args:string[],options:any)=>Promise<{stdout:string;stderr?:string}>}):Promise<CaptureResult>;
