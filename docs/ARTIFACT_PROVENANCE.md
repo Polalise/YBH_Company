@@ -227,3 +227,23 @@ U047 연결은 #396의 명시 설치 receipt를 사용한다. 선택 CLI/driver 
 runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
 
 #401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.
+
+## #403 floor/mobile 변환과 작업 집합의 격리 재현
+
+추가6개 recipe는 `floor-review-v4`, `floor-runtime-v4`, `floor-runtime-register-v4`, `mobile-png-v1`, `mobile-documentation-v1`, `full-working-set`이다. 앞선25개를 포함해 총31개다. [실제 실행 요약](provenance/mechanical-transform-acceptance-4.json)에 source별 UUID·도구·단계·입력/출력·sidecar 문서 hash와 실패2회를 보존했다. 앞선5개는 source `7225067`, 최종 작업 집합은 `42a728d`다. 기존 snapshot도 포함하고 공개 채택은0이다.
+
+floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 복사하지 않는다. 원래 생성기/시각/권리·runtime 통합은 미확인으로 표시하며 이번 변환 시각과 원본/출력/프롬프트/참조/부모 manifest SHA를 따로 기록한다. floor 검토는 runtimeReady false를 유지하며 등록 recipe의 catalog 선택은 배포나 운영 채택을 뜻하지 않는다. 기존 고정 경로의 직접 실행과 `--register` 임의 인자는 거부한다.
+
+작업 집합은 현재 OfficeAssets의 loose-image 선택과 별도 study catalogue(always2x)를 대조한다. 처음은 study3개 누락, 첫 보완은 full catalogue의 v1 재사용 경로를 과도하게 거부해 실패했다. 두 UUID와 sidecar 없음 상태를 보존하고, 실제 loader/현재 전체 catalogue 회귀 후 수정했다. 최종141파일의 encoded/decoded 계획은1x 1,736,621/20,807,680B, 2x5,426,139/61,997,056B로 기존8MiB/64MiB 제한을 유지한다. 실제 GPU/브라우저 순간 최대 메모리 측정은 아니다.
+
+`.ts` 생산자는 runner의 명시 `nodeImports:['tsx']`만 허용하고 현재 선택된 tsx entry를 절대경로로 전달한다. 실제 tsx와 그 해석 결과인 esbuild의 metadata/hash를 남긴다. 신뢰 생산자의 CWD·추적·사후 출력 한계이며 OS sandbox·의존성 전체 인증·과거 실행/권리 승인은 아니다. U008/U047 전체 완료는 계속 보류한다.
+
+독립 검토에서 runtime 치환 ID의 출력 경로 삽입, 일부 Windows device 토큰 허용, 일반 floor prompt/hash 미대조를 발견해 수정했다. 치환 ID와 모든13개 source/prompt/reference를 첫 이미지 처리 전에 확인하고 동일 prompt bytes를 PNG에 넣으며 각 PNG에 destination guard를 적용한다. source `b157759`의 별도 등록 run `4712172b-7e74-4318-ab93-d007bcaac65e`는2단계/859snapshot·유효 sidecar·입력 최종 대조·공개 채택0으로 통과했다. 위 요약에는6개 recipe의 성공7회를 각각의 source로 보존한다. 후속 inventory의 non-string/배열 ID 거부는 fake decoder 회귀로 별도 확인했으며 이 단순 필터 보완 뒤 이미지를 다시 생성했다고 주장하지 않는다. 원래 정상 자료에서 경로 이탈 쓰기나 device 접근을 관측한 것은 아니다.
+
+## #408 독립 mobile-proof 조합 capture
+
+별도 합성 `/mobile-proof.html`과 verify-mobile-assets.js의 고정 docs PNG3개를 `run-mobile-proof-capture.mjs`의 단일 명시 profile로 옮긴다.8개 기존 의도는 현재 공유 scene의 실제 actor/픽셀/그리기·동일 직원/위치·4개 폭·연결/모션/빈 상태·catalog503/복구로 대조한다. App 모바일 profile/기존실행/기계recipe/원본은 바꾸지 않는다. 모바일 시안의 현재 측정 계약과 명령은 [후속 경로](design/MOBILE_ASSETS.md#408-별도-mobile-proof-조합-캡처의-격리-경로)에 있다.
+
+전용 정적 fixture는 built entry와 해시 검증 bundle·명시 공개 자산만 token GET/HEAD로 제공하며 앱 API/DB/소스/dev fallback이 없다. core runner와 CLI 세션 API는 변경하지 않는다. 실제 요청한 공개 자산의 hash-only 근거와 archived source/bundle을 구분하며 끝 입력 대조/전체8체크+PNG3+소유서버·CLI 종료가 성공 조건이다. 실패자료와 과거 고정산출물은 보존한다. 합성 touch/DPR2/file-integrity-only/rights unknown이며 실제 직원·실기기·전체 U008 수용이나 source 전체 보관을 주장하지 않는다.
+
+#408 경계·추적 보완: 공개 collection/확장자 확인 뒤 공통 assetRelativePath로 private/credentials 및 Windows device 이름을 파일 선택 전에 거절한다. 장치 반례는 문자열만 검사하고 소유한 가짜 private 파일은 고정404/본문 미노출로 검증한다. 선택 입력에는 CLI 권한 helper(native-local-file.ts)와 공개 자산 경로 helper(asset-stage.mjs)를 명시해 보관·끝 해시를 대조한다. 선택 source14개이며 전체 dependency closure 인증은 아니다. 기존8b38e7b 실제8체크/PNG3장과 이 후속 경로·추적 회귀/CI는 별도 범위다.

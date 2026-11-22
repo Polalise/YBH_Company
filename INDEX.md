@@ -8,7 +8,7 @@ U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_
 
 U047 채택 도구의 명시 설치 bytes·버전/lock·license/notice·native/driver 분리와 실행 미귀속은 [설치 도구 증빙](docs/provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md) → scripts/adoption-toolchain-receipt.mjs → tests/adoption-toolchain-receipt.test.ts 순서다. 설치 확인·실제 실행·권리 승인과 과거 실행 귀속을 구분한다.
 
-U008 검토된 기계 변환25개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](docs/ARTIFACT_PROVENANCE.md)의 기계적 변환 절 → scripts/run-asset-stage.mjs·asset-stage.mjs → tests/asset-stage-runner.test.ts 순서다. 새 UUID 격리 실행이며 공개 자동 채택·전체 경로/권리 인증은 아니다.
+U008 검토된 기계 변환31개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](docs/ARTIFACT_PROVENANCE.md)의 기계적 변환 절 → scripts/run-asset-stage.mjs·asset-stage.mjs → tests/asset-stage-runner.test.ts 순서다. 새 UUID 격리 실행이며 공개 자동 채택·전체 경로/권리 인증은 아니다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](docs/U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
@@ -24,7 +24,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
-개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366/#370/#372/#373/#367/#378/#376/#382/#390/#392/#389 및 원본 AC 재대조·U010 개발 정적 경계 재개 반영: 완료32개(U001/U002/U003/U004/U005/U006/U007/U011/U012/U013/U014/U015/U016/U017/U018/U019/U020/U021/U022/U023/U024/U025/U026/U029/U030/U031/U032/U033/U041/U042/U048/U050)·부분5개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다.
+개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-22 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366/#370/#372/#373/#367/#378/#376/#382/#390/#392/#389 및 원본 AC 재대조·PR #405 U010 개발 정적 경계 보완 반영: 완료33개(U001/U002/U003/U004/U005/U006/U007/U010/U011/U012/U013/U014/U015/U016/U017/U018/U019/U020/U021/U022/U023/U024/U025/U026/U029/U030/U031/U032/U033/U041/U042/U048/U050)·부분4개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다.
 
 지금까지의 개선 제안과 적용 순서는 [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)을 우선한다. 감사·18개 후보·73개 참고자료·통합 연구·기존 로드맵을 88개 적용 항목으로 중복 통합했으며, [JSON](docs/IMPROVEMENT_BACKLOG.json)에 원본 항목 대응·선행 조건·완료 기준을 보존한다. `node scripts/improvement-backlog.mjs --check`로 대응 누락·의존성·출처 변경·생성 문서를 검사한다. 과거 조사와 제한된 첫 구현을 보존하며 우선순위는 구현 승인과 구분한다.
 

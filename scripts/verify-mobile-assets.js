@@ -1,59 +1,27 @@
-// Playwright CLI: run-code --filename scripts/verify-mobile-assets.js
-async page=>{
- const assert=(condition,message)=>{if(!condition)throw Error(message);};
- const errors=[],badRequests=[],checks=[];
- page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)badRequests.push(`${r.status()} ${r.url()}`);});
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});
- await page.goto('http://127.0.0.1:4327/mobile-proof.html');
- await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.ready==='true');
- const canvas=page.locator('canvas');const first=await canvas.evaluate(c=>c.toDataURL());
- await page.waitForFunction(first=>document.querySelector('canvas').toDataURL()!==first,first);
- checks.push('Native read/type frame pixels change');
- await page.screenshot({path:'docs/design/mobile-v1/compact-390.png',fullPage:true});
- await page.getByRole('button',{name:'루나 · 서버실 상세 보기',exact:true}).click();
- assert(await page.getByRole('button',{name:'상세 보기',exact:true}).getAttribute('aria-pressed')==='true','actor click did not open details');
- assert(await page.locator('.employee[aria-pressed=true]').getAttribute('data-species')==='rabbit','actor/card identity mismatch');
- await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0));
- assert(await page.locator('.employee').count()===4,'expected four employee cards');
- assert(await page.locator('.bottom-nav .active').textContent()==='직원','detail mode bottom navigation mismatch');
- assert((await page.locator('.selected-work').textContent()).includes('서버실 · 빌드 실행'),'selected location/work mismatch');
- checks.push('Actor click opens same employee and location');
- await page.screenshot({path:'docs/design/mobile-v1/detail-390.png',fullPage:true});
- for(const width of [320,390,430,768]){
-  await page.setViewportSize({width,height:900});
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px page overflows`);
-  assert(await page.evaluate(()=>Array.from(document.querySelectorAll('.employee')).every(el=>el.scrollWidth<=el.clientWidth+1)),`${width}px card content overflows`);
-  assert(await page.locator('.employee .location').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=13),`${width}px location text too small`);
-  checks.push(`${width}px no page/card overflow`);
- }
- await page.screenshot({path:'docs/design/mobile-v1/detail-768.png',fullPage:true});
- await page.setViewportSize({width:390,height:844});
- await page.getByText('조합 검증 도구',{exact:true}).click();
- await page.getByRole('button',{name:'코코 작업실 변경',exact:true}).click();
- const cat=page.locator('.employee[data-species=cat]');
- assert((await cat.textContent()).includes('서버실에서 작업 중'),'roomId update did not reach card');
- await cat.click();assert((await page.locator('.selected-work').textContent()).includes('서버실 · 빌드 실행'),'selected detail did not track location');
- await page.getByRole('button',{name:'연결 끊김 예시',exact:true}).click();
- assert(await page.locator('.employee .waiting').count()===4,'disconnected employees incorrectly active');
- assert((await page.locator('h1').textContent()).includes('확인'),'disconnected headline still claims active workers');
- await page.getByRole('button',{name:'간략 보기',exact:true}).click();await page.locator('canvas[data-ready=true]').waitFor();
- assert(await page.locator('canvas').getAttribute('data-animated')==='false','disconnection did not stop motion');
- await page.getByRole('button',{name:'연결 복구 예시',exact:true}).click();
- await page.getByRole('button',{name:'초기화',exact:true}).click();await page.evaluate(()=>scrollTo(0,0));
- await page.emulateMedia({reducedMotion:'reduce'});await page.locator('canvas[data-animated=false]').waitFor();
- const paused=await page.locator('canvas').evaluate(c=>c.toDataURL());await page.waitForTimeout(550);
- assert(paused===await page.locator('canvas').evaluate(c=>c.toDataURL()),'reduced motion canvas changed');
- checks.push('Location change, disconnection, reconnection, reduced motion');
- await page.getByRole('button',{name:'빈 화면 예시',exact:true}).click();assert(await page.getByText('관측된 직원이 없습니다',{exact:true}).count()===1,'empty view missing');
- assert((await page.locator('h1').textContent()).includes('없어요'),'empty headline still claims active workers');
- await page.getByRole('button',{name:'직원 복원',exact:true}).click();
- await page.route('**/office-assets/mobile-v1/catalog.json',route=>route.fulfill({status:503,body:'asset unavailable'}));
- await page.reload();await page.getByRole('alert').waitFor();
- assert(await page.getByRole('button',{name:'다시 불러오기',exact:true}).count()===1,'asset failure retry missing');
- await page.unroute('**/office-assets/mobile-v1/catalog.json');await page.getByRole('button',{name:'다시 불러오기',exact:true}).click();await page.locator('canvas[data-ready=true]').waitFor();
- checks.push('Empty data, catalog503, explicit retry recovery');
- assert(errors.length===0,`page errors: ${errors.join(';')}`);
- assert(badRequests.every(r=>r.startsWith('503 ')),`unexpected request failures: ${badRequests.join(';')}`);
- const result={checks,errors,expectedFailureRequests:badRequests,scope:'Synthetic mobile composition, Chromium only; no production DB/server or actual device performance claim'};
- return result;
+async(ownedPage,options={})=>{
+ if(options.adapter!=='ybh-mobile-proof/v1'||typeof options.writeOutput!=='function'||typeof options.fixtureId!=='string'||typeof options.fixtureToken!=='string')throw Error('Use the explicit owned mobile-proof capture runner');
+ const parsed=new URL(options.base);if(parsed.protocol!=='http:'||parsed.hostname!=='127.0.0.1'||!parsed.port||['4310','4311'].includes(parsed.port)||parsed.pathname!=='/'||parsed.username||parsed.password||parsed.search||parsed.hash)throw Error('Owned loopback fixture required');
+ const base=parsed.origin,auth={Authorization:'Bearer '+options.fixtureToken},identity=await ownedPage.request.get(base+'/__proof/identity',{headers:auth,maxRedirects:0}),assert=(ok,message)=>{if(!ok)throw Error(message);};
+ const value=await identity.json();assert(identity.ok()&&value.kind==='ybh-mobile-proof/v1'&&value.id===options.fixtureId&&value.synthetic===true&&value.api===false&&value.database===false&&value.modelCalls===0,'Identity refused');
+ const context=await ownedPage.context().browser().newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block',extraHTTPHeaders:auth});
+ let blockedRequests=0;await context.route('**/*',route=>{try{if(new URL(route.request().url()).origin===base)return route.continue();}catch{}blockedRequests++;return route.abort();});
+ await context.addInitScript(()=>{const original=CanvasRenderingContext2D.prototype.clearRect,counts=new WeakMap(),wrapped=function(...args){counts.set(this.canvas,(counts.get(this.canvas)||0)+1);return original.apply(this,args);};CanvasRenderingContext2D.prototype.clearRect=wrapped;globalThis.__proofDraws=c=>counts.get(c)||0;globalThis.__proofRestore=()=>{if(CanvasRenderingContext2D.prototype.clearRect===wrapped)CanvasRenderingContext2D.prototype.clearRect=original;delete globalThis.__proofDraws;delete globalThis.__proofRestore;};});
+ const page=await context.newPage();page.setDefaultTimeout(15000);await page.emulateMedia({reducedMotion:'no-preference'});
+ const report={schema:'ybh-mobile-proof-report/v1',fixtureId:options.fixtureId,step:'bootstrap',failureKind:'none',checks:[],errors:[],browserVersion:ownedPage.context().browser().version(),expectedFailureRequests:0};let unexpectedFailures=0;
+ page.on('pageerror',()=>{if(!report.errors.includes('page-error'))report.errors.push('page-error');});page.on('response',response=>{if(response.status()<400)return;const url=new URL(response.url());if(url.origin===base&&url.pathname==='/office-assets/mobile-v1/catalog.json'&&response.status()===503)report.expectedFailureRequests++;else unexpectedFailures++;});
+ const ready=async()=>{await page.locator('.mo-scene .office-renderer[data-asset-status=ready]').waitFor();await page.locator('.mo-scene canvas').scrollIntoViewIfNeeded();};
+ const drawCount=()=>page.locator('.mo-scene canvas').evaluate(c=>globalThis.__proofDraws(c));
+ const assertStopped=async()=>{await ready();await page.waitForTimeout(350);const count=await drawCount(),pixels=await page.locator('.mo-scene canvas').evaluate(c=>c.toDataURL());await page.waitForTimeout(550);assert(await drawCount()===count,'Stopped renderer drew');assert(await page.locator('.mo-scene canvas').evaluate(c=>c.toDataURL())===pixels,'Stopped pixels changed');};
+ try{
+  report.step='phase-1';await page.goto(base+'/mobile-proof.html');report.step='phase-6';await page.getByText('합성 데이터 · 모바일 에셋 조합 검증',{exact:true}).waitFor();report.step='phase-7';await ready();report.step='phase-8';await page.waitForFunction(()=>JSON.parse(document.querySelector('.mo-scene canvas').dataset.actors||'[]').length>0);
+  const initial=await page.locator('.mo-scene canvas').evaluate(c=>c.toDataURL());await page.waitForFunction(pixels=>document.querySelector('.mo-scene canvas').toDataURL()!==pixels,initial,{timeout:10000});
+  const measured=await page.locator('.mo-scene canvas').evaluate(async canvas=>{const before=globalThis.__proofDraws(canvas),start=performance.now();let frames=0,raf;await new Promise(resolve=>{const timer=setTimeout(()=>{cancelAnimationFrame(raf);resolve();},3000);const next=()=>{frames++;if(performance.now()-start>=1500){clearTimeout(timer);resolve();}else raf=requestAnimationFrame(next);};raf=requestAnimationFrame(next);});return {draws:globalThis.__proofDraws(canvas)-before,frames};});assert(measured.draws>0&&measured.draws<=measured.frames+3,'RAF drawing bound failed');report.checks.push('Shared scene has nonempty actors and changing pixels within independent RAF opportunities');await options.writeOutput('images/compact-390.png',await page.screenshot({fullPage:false}));
+  report.step='phase-2';await page.getByRole('combobox',{name:'둘러볼 방',exact:true}).selectOption('executing');const luna=page.locator('.mo-room-roster').getByRole('button').filter({hasText:'루나'});assert(await luna.count()===1,'Expected one rabbit scene reference');await luna.click();assert(await page.getByRole('button',{name:'상세 보기',exact:true}).getAttribute('aria-pressed')==='true','No detail mode');assert(await page.locator('.employee[aria-pressed=true]').getAttribute('data-species')==='rabbit','Employee identity changed');assert(await page.locator('.employee[aria-pressed=true] h2').innerText()==='루나','Selected employee changed');assert(await page.locator('.employee').count()===4,'Expected four cards');assert(await page.locator('.bottom-nav .active').innerText()==='직원','Wrong navigation');assert((await page.locator('.selected-work').innerText()).includes('서버실 · 빌드 실행'),'Selected work changed');
+  const images=page.locator('.employee img');assert(await images.count()===8,'Expected four composed image pairs');for(let i=0;i<8;i++){const image=images.nth(i);await image.scrollIntoViewIfNeeded();await page.waitForFunction(img=>img.complete&&img.naturalWidth>0,await image.elementHandle(),{timeout:15000});}await page.locator('.employee').first().scrollIntoViewIfNeeded();await options.writeOutput('images/detail-390.png',await page.screenshot({fullPage:false}));report.checks.push('Room selection opens the same employee card and location');
+  report.step='phase-3';for(const width of [320,390,430,768]){await page.setViewportSize({width,height:900});assert(await page.locator('.employee').count()===4,'Responsive cards missing');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflow');assert(await page.locator('.employee').evaluateAll(xs=>xs.length===4&&xs.every(el=>el.scrollWidth<=el.clientWidth+1)),'Card overflow');assert(await page.locator('.employee .location').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=13),'Location text shrank');report.checks.push(`${width}px no page/card overflow`);}await page.locator('.employee').first().scrollIntoViewIfNeeded();await options.writeOutput('images/detail-768.png',await page.screenshot({fullPage:false}));
+  report.step='phase-4';await page.setViewportSize({width:390,height:844});await page.getByText('조합 검증 도구',{exact:true}).click();await page.getByRole('button',{name:'코코 작업실 변경',exact:true}).click();const cat=page.locator('.employee[data-species=cat]');assert((await cat.innerText()).includes('서버실에서 작업 중'),'Location did not update');await cat.click();assert((await page.locator('.selected-work').innerText()).includes('서버실 · 빌드 실행'),'Selected work did not update');await page.getByRole('button',{name:'연결 끊김 예시',exact:true}).click();assert(await page.locator('.employee .waiting').count()===4,'Disconnected employees active');assert((await page.locator('h1').innerText()).includes('확인'),'Disconnected headline active');await page.getByRole('button',{name:'간략 보기',exact:true}).click();await assertStopped();await page.getByRole('button',{name:'연결 복구 예시',exact:true}).click();await page.getByRole('button',{name:'초기화',exact:true}).click();await page.emulateMedia({reducedMotion:'reduce'});await assertStopped();report.checks.push('Synthetic location change, disconnect, reconnect and reduced motion');
+  report.step='phase-5';await page.getByRole('button',{name:'빈 화면 예시',exact:true}).click();assert(await page.getByText('관측된 직원이 없습니다',{exact:true}).count()===1,'Empty view missing');assert((await page.locator('h1').innerText()).includes('없어요'),'Empty headline active');await page.getByRole('button',{name:'직원 복원',exact:true}).click();const selected=url=>url.origin===base&&url.pathname==='/office-assets/mobile-v1/catalog.json',broken=route=>route.fulfill({status:503,body:'synthetic asset unavailable'});await page.route(selected,broken);await page.reload();await page.getByRole('alert').waitFor();assert(report.expectedFailureRequests>0,'Selected catalog was not requested');assert(await page.getByRole('button',{name:'다시 불러오기',exact:true}).count()===1,'Retry missing');await page.unroute(selected,broken);await page.getByRole('button',{name:'다시 불러오기',exact:true}).click();await ready();report.checks.push('Empty data, catalog503 and explicit retry recovery');assert(unexpectedFailures===0&&blockedRequests===0,'Unexpected asset response or blocked external request');assert(report.errors.length===0,'Page error');report.step='completed';
+ }catch(error){report.failureKind=error?.name==='TimeoutError'?'timeout':String(error?.message).includes('strict mode violation')?'selector-strict':'verification';report.errors.push('verification-failed');}
+ finally{try{await page.evaluate(()=>globalThis.__proofRestore?.());await context.close();}catch{report.errors.push('context-close-failed');}}
+ return {report};
 }
