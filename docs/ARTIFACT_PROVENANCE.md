@@ -316,8 +316,17 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 
 #449 budget fixture의 capture전용 선택 실행root는 새UUID budget-fixture의 실등록 synthetic checkout으로만 제한한다. 기본10profile에 상속된 root/mode 환경변수가 유입되지 않게 제거하고 Store/listener 전 경로/등록을 확인한다. 사용자/YBH Git 등록 변경이나 Git 메타데이터 위조는 하지 않으며 새 합성 repo/worktree는 보존한다. source archive29개 선택 안에서 새helper·execution-config·registry·git-read-environment를 기록하고 App/Mobile/contracts/boundary 원문4개는 제외한다. 전체 source/end fingerprint와 builtbytes는 계속 묶지만 전체 dependency 원문 archive를 인증하지 않는다.
 
+## #460 GitHub 합성 관측의 명시 capture profile
+
+`run-mobile-runtime-capture --case github`는 기존 메모리 fixture의 repository/read/clock 주입만 사용한다. 외부 fetch mock이나 실 GitHub/gh/origin/계정 조회가 아니며 원격 검사 성공으로 세지 않는다. 원8flag+기존 opt-in 단언을9×2로 명시하고 원 query·수동 완료·SSE 불변 및 merge/foreground-polling 뒤 PC/모바일/가로 PNG3시점을 보존한다. 기존11profile/factory/API/제품은 유지한다. 같은run request/identity/report/source/end/status·정확3PNG를 sidecar로 연결하며 bounded 검증에 읽은 동일Buffer로 JSON parse/PNG decode를 수행하고 추가/누락/다른 역할·해시·잘못된 단계는 거절한다. 현재source의 파일 검증·실제 브라우저 촬영·이후 문서 갱신은 따로 기록하며 실환경/권리/이전 실행 인증으로 확대하지 않는다. 자세한 범위는 [GitHub 계약 #460](design/GITHUB_STATUS.md)을 따른다.
+
+실제 source fa55d54/run3693f07f-3069-466e-a099-362f30947efd의1회/18.685초 기록은 입력64개·출력7개·73파일/3PNG를 같은 strict reader로 수용했다. 각 화면은 reset된 별도 메모리 단계에서 수동 POST2(정상1/거절1)·loopback 조회11/합성 read9·원 수동 완료/board revision1·관측 불변과 hidden/timer 복원·모든 소유 종료를 확인했다. 현재 계정/원격 조회는0이다. PNG는 원 scroll 위치의 heading/control/수동 카드이며 합성 시계와 미기록 artifact의 이전 조회/미확인 표시를 남긴다. 전체 facts 시각 수용·현재 wall-clock·실기기/권리 인증으로 확대하지 않는다. 원래8flag와 opt-in 단언의 명시9flag·이전 검사 source와 이후 문서 기록의 차이는 GitHub 계약의 #460 결과 절에 보존한다.
+
+
 ## #454 History 취소 캡처의 범위
 
 기존 `verify-history-cancel.js`는 명시 `run-history-search-capture.mjs --case cancel`의 UUID staging adapter로 연결한다. 기본 loaded-search/factory/API는 유지하고 고유 writer/reader만 추가한다. realverifier VM 반환 envelope·실제 fetch callback과 기존 factory의 identity31/80·first50/stableversion/proof/close를 브라우저 실행 전에 검사한다. 논리 조회6회·원 AC는 유지하며 browser-forward/handler 수신 진단은 실제 backend 완료·취소나 새 count AC가 아니다.
 
 PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점이며 이미지당8MiB·합계16MiB·pixelcap/full decode, JSON2MiB/합계12MiB, input64/64MiB의 기존 경계를 적용한다. 입력/출력 bijection·같은 검증 JSON bytes·PNG 재해시·source/end·독립 소유 종료를 확인한다. 원 top-level probe/고정 output/playwright는 새 실행 경로로 사용하지 않으며 과거 자료는 보존한다. 새 실행이 실제 네트워크·SQL 취소·OS 클립보드·기기·공급자/모델·권리나 전체 의존성 archive를 인증하지 않는다.
+
+#460의 보관 `hiddenQueries:10`은 숨김 진입 전 누적 조회수이며 숨김 중 요청 수가 아니다. 원 비교에서 숨김 동안 증분0/복귀 뒤 누적11을 확인했다. 이 명칭 설명은 기존 run/JSON/코드 변경이나 추가 실행 없이 보완한 것이다.
