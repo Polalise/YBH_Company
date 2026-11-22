@@ -293,3 +293,7 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 ## #430 declared-surface named capture profile
 
 기존 mobile-runtime runner의 정적 `declared-surface` case만 실행 표면 선언 회귀의 12case/4PNG와 소유 fixture/CLI·선택 source·동일 run 수용을 연결한다. 기존6profile과 factory/API는 유지한다. crop은 bounded element dimensions, page는 실제 CSS viewport폭으로 분리하며 timestamp 고정 경로 쓰기는 거절한다. 새 case의 JSON은 검증한 같은 버퍼만 해석하고 PNG는 expectedSHA 후 전체 디코딩한다. 과거 선언/실제 런타임 인증과 file-integrity-only를 혼동하지 않는다.
+
+## #433 employee-profile named capture
+
+직원 profile verifier의 고정 timestamp PNG2개를 기존runner의 정적 employee-profile case로 연결한다. PC사용자기록v1/mobile가상v2의 명시단계·정확manual저장2/위조400거절1·관측/별도수동자료불변과 소유실행 종료를 같은run에 묶는다. memory ID유지를disk persistence로승격하지 않고, report는내용을복사하지않는정제수치·출처제약으로기록한다. 새case만선택source/격리CLI·known-role/path bijection/bounded동일JSON버퍼·PNGexpectedSHA/전체decode를수용한다. 기존factory/commoncore/7profile규격은유지한다.
