@@ -37,6 +37,12 @@ export const ASSET_STAGE_RECIPES={
  'verify-floor-v4':{scripts:['verify-floor-assets.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/floor-asset-verification.json'],referenceManifests:['assets/design-source/floor-v4/manifest.json'],outputs:['docs/design/floor-asset-verification.json']},
  'verify-full-v3':{scripts:['verify-full-art.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/full-art-verification.json'],referenceManifests:['assets/design-source/full-v3/manifest.json'],outputs:['docs/design/full-art-verification.json']},
  'verify-mobile-v1':{scripts:['normalize-mobile-svg-inputs.mjs','verify-mobile-pack.mjs'],packages:['sharp'],inputs:['assets/design-source','assets/design-exports','public/office-assets','docs/design/mobile-v1/asset-verification.json'],outputs:['public/office-assets/mobile-v1/icons','docs/design/mobile-v1/svg-normalization.json','docs/design/mobile-v1/asset-verification.json']},
+ 'floor-review-v4':{scripts:['prepare-floor-assets.mjs','verify-floor-assets.mjs'],packages:['sharp'],inputs:['assets/design-source/floor-v4','assets/design-exports/floor-v4','docs/design/details/13-floor-layout/c-interaction-v2.png','docs/design/FLOOR_ASSET_GALLERY.html','docs/design/floor-asset-verification.json'],outputs:['assets/design-source/floor-v4/manifest.json','assets/design-exports/floor-v4','docs/design/FLOOR_ASSET_GALLERY.html','docs/design/floor-asset-verification.json']},
+ 'floor-runtime-v4':{scripts:['prepare-floor-runtime.mjs'],packages:['sharp'],inputs:['assets/design-source/floor-v4','public/office-assets/full-v3','docs/design/details/13-floor-layout/c-interaction-v2.png'],outputs:['public/office-assets/full-v3/floor','public/office-assets/full-v3/floor-assets.json']},
+ 'floor-runtime-register-v4':{scripts:['prepare-floor-runtime.mjs','build-runtime-catalog.mjs'],packages:['sharp'],inputs:['assets/design-source/floor-v4','public/office-assets/full-v3','docs/design/details/13-floor-layout/c-interaction-v2.png'],outputs:['public/office-assets/full-v3']},
+ 'mobile-png-v1':{scripts:['prepare-mobile-assets.mjs'],packages:['sharp'],inputs:['assets/design-source/mobile-v1','public/office-assets/mobile-v1'],outputs:['public/office-assets/mobile-v1']},
+ 'mobile-documentation-v1':{scripts:['document-mobile-assets.mjs'],packages:[],inputs:['assets/design-source/mobile-v1','public/office-assets/mobile-v1','docs/design/mobile-v1/review-manifest.json'],outputs:['assets/design-source/mobile-v1','public/office-assets/mobile-v1','docs/design/mobile-v1/review-manifest.json']},
+ 'full-working-set':{scripts:['measure-full-working-set.ts','working-set-plan.mjs'],commands:['measure-full-working-set.ts'],nodeImports:['tsx'],packages:['tsx'],inputs:['src','shared','assets/design-source','assets/design-exports','public/office-assets','docs/design/full-working-set.json'],outputs:['docs/design/full-working-set.json']},
 };
 export const ASSET_STAGE_LIMITS={files:4096,fileBytes:32*1024*1024,totalBytes:512*1024*1024,contextBytes:64*1024};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -44,7 +50,7 @@ const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f
 const fail=()=>{throw Error('Run this producer through the explicit artifact staging runner; fixed source/public writes are disabled.');};
 const privateAssetSegment=value=>/^(?:\.office|\.private|\.ssh|(?:private|secrets?|credentials?|tokens?)(?:\.json)?|auth\.json|private-work\.json)$/i.test(value)||/\.(?:pem|pfx|p12|key)$/i.test(value);
 export function assetRelativePath(value){
- if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||privateAssetSegment(p)||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))fail();
+ if(typeof value!=='string'||!value||value.length>1000||/[\p{Cc}\p{Cf}\\:]/u.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'||privateAssetSegment(p)||/[. ]$|[<>"|?*]/.test(p)||/^(?:\.git|\.codex-attachments|\.env(?:\..*)?|con|prn|aux|nul|clock\$|conin\$|conout\$|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)/i.test(p)))fail();
  return value;
 }
 function checkedDirectory(root,relative){

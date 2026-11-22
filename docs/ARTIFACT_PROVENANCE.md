@@ -200,6 +200,26 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 
 최종 #393 수용 갱신: cleanup exit-code 확인을 보완한 committed source `a14bf53b74883a976e2c5d995a0a6108f03ca317`의 run `a023b68d-89d3-46dd-addb-632731f8cccb`가 네 조건/errors[]·PNG1,236,606bytes·유효 sidecar64파일을 통과했다. 소유 fixture58753의 정상 자식 종료/TCP 거절과 해당 이름의 CLI 연결 종료를 확인했다. source/clean/inputDigest·선택27개 SHA 사후 대조도 일치했다. 앞선 성공과 실패3개는 그대로 보존한다. 로컬 전체1832개/관련7개/원격18개·타입/빌드와 해당 PR head에 연결된 CI 성공(8분57초) 후 PR #398을 main `20a92bc`로 머지했다. 이는 관찰된 정리 신호이며 모든 OS 자손 프로세스의 독립 census나 실기기 수용 인증은 아니다.
 
+## #399 room-studies 캡처와 갤러리 QA
+
+`run-room-capture.mjs --root <linked-worktree> --cli <existing-playwright-cli.js> --case render-v1|render-v2|verify-v2`는 `node --import tsx`로 실행한다. 세 구형 `.mjs` 진입점은 고정 docs 쓰기/브라우저 시작 전에 이 대체 명령을 안내하고 거절한다. root stage core와 기존 PNG/public/과거 run은 변경하지 않는다. 다른 capture/export 전체의 이관으로 확대하지 않는다.
+
+render-v1은24PNG+overview와 layout/verification/review-manifest/review-board, render-v2는36PNG+overview와 layout/geometry/render-check/review-manifest/review-board/verification을 새 UUID에 보존한다. 둘 다 새 이미지의 실제1440/390px decode·깨짐0·넘침없음을 검사한다. verify-v2는 명시적으로 기존 docs의36PNG/36reports/38작업점·선언된 원본/배포/참조 SHA를 독립 검사하고 새 verification을 기록한다. current 공통40과 버전고정legacy layout38을 분리하며 renderer의 기본 동작을38로 바꾸지 않는다. 현재 v2 renderer가 eager-load하는 sit-back2개는 역사적33과 별도 실제35 의존성으로 기록하고 해당 배포/선언source 바이트도 선택한다. 과거 픽셀 동일성이나 운영 통합/실제 좌석 물리 수용은 미확인이다.
+
+선택 입력은 logicalpath·roles·원바이트 수·SHA·canonical base64를 gzip NDJSON 묶음으로 보존한다. 선택파일256개, 개별 원문8MiB/전체 원문64MiB, 묶음 serialized12MiB/전체 serialized96MiB, 압축파일16MiB/전체 압축64MiB 및32묶음 상한은 서로 다른 의미다. `captureToStaging`의 파일16MiB/총64MiB 상한을 완화하지 않는다. gzip의 base64 증가분·복원 원문·실제 디스크 압축량을 각각 센다. 작성한 디스크 묶음을 maxOutputLength로 해제한 뒤 strict UTF8/정형 JSON/canonical base64/SHA·전역 예산·경로/중복을 검사하고 선택 원본을 다시 대조한다. decoder는 메모리 검증만 하며 logicalpath로 파일을 추출하지 않는다. canonical 경로는 선택한 저장소 코드/프로젝트/시안/자산만 허용한다. 이 선택은 전체 저장소·전이 의존성·미확인 native 원본/권리의 보존이 아니다.
+
+실제 실행에서 v1은103선택파일37.91MB raw/50.56MB serialized/35.88MB 압축, v2새렌더는116개31.20/41.62/28.95MB, 보존v2검사는151개60.62/80.85/57.79MB였다. 입력 수는 각각 core6/5/9개(선택 index와 gzip 묶음)다. 이 값은 해당 source/run의 측정이며 미래 파일 증가를 자동 승인하지 않는다. 상한을 넘으면 일부 입력을 빼지 않고 실패·부분 파일을 보존하며 sidecar 성공을 거절한다.
+
+fixture는 직접 생성한 token·임의127.0.0.1 포트·선택 모듈/자산 allowlist만 사용한다. Vite config/env 파일·public 자동 제공·watch/HMR를 끄고 소유 staging cache만 사용한다. 운영4310/4311·수집기·SQLite·provider/model은 사용하지 않는다. 브라우저는 고유 CLI session/fresh context·same-origin route·service-worker 차단을 사용한다. PNG1600×1200/파일8MiB, renderer JSON2MiB, binding memory sink8KiB, 공통 CLI child512KiB와 기존 output 총상한을 지킨다. 실패는 고정 stage/code만 보존하며 raw 예외·arguments·일시 capability는 기록하지 않는다. own CLI 이름 하나의 registry/socket 비연결과 TCP listener 종료를 확인하며, Vite teardown이 실패해도 HTTP 종료를 수행하고 미확인은 실패로 남긴다.
+
+U047 연결은 #396의 명시 설치 receipt를 사용한다. 선택 CLI/driver source·Node/직접 패키지의 알려진 파일 SHA를 실행 전/후 대조한다. 설치 protocol의 Browser.getBrowserCommandLine 선언은 enable-automation 조건이며 성공 관측이 아니다. own browser에서 사용할 수 있으면 arguments의 argv0만 메모리 sink에서 선택해 현재 파일 SHA/receipt에 연결하며 raw argv/profilepath는 저장하지 않는다. 이 경로도 OS에 매핑된 실행 이미지·서명/전체 패키지 인증이나 법적 권리 승인을 뜻하지 않는다. 미지원/불가이면 browser binding unknown을 보존하고 driver revision·버전·캐시 경로로 채우지 않는다. receipt의 singular LICENSE/NOTICE/COPYING 이름과2MiB text 한계를 명시하며, 선택 폴더에서 LICENSES.chromium.html 고정 이름을 확인한 경우에만 별도 presence/size 한계를 기록한다. receipt에 없다는 이유로 license 미존재를 주장하지 않는다.
+
+실제 source/run은 v1 `2106fb10`/fe2f4248-d9ff-493d-a718-cdd18e41afa0, v2새렌더 `e784a2e8`/5f3be7b7-215e-491d-8831-b067f4d3e5e5, 보존v2검사 `e784a2e8`/15018d26-85c4-409c-8c8f-a59e7fe66674다. 모두 Chromium157의 갤러리/기하 조건과 own 정리가 통과했다. 앞선 v2 부족의존성 실패 df395da8은 부분 보존했다. 세 실행의 CDP 경로는 unavailable/unknown으로 남았고 browser executable은 선택하지 않았다. CLI/driver 등 알려진60파일 SHA 전후 일치는 전체 도구 인증이나 browser binary 인증으로 확대하지 않는다. sidecar는 file-integrity-only/권리unknown이며 전체 U008/U047 완료 판정은 이 세 실행만으로 대신하지 않는다.
+
+압축64MiB는 선택 묶음 집합과 core 입력 복사에 각각 적용되는 상한이다. 준비 구역과 capture inputs의 두 보관본이 공존하며, 과거 run 합계나 전체 작업공간/OS 디스크 quota를 뜻하지 않는다. 원문 자산·보존된 실패/성공 run의 정리는 이 실행기의 기능이 아니다.
+
+#404 검토 후 입력 경계는 공통 `assetRelativePath`를 재사용한다. 알려진 private/credentials/secrets/token·key 경로와 Windows device/trailing-dot 등을 파일을 열기 전에 거절하며, writer와 메모리 decoder에 같은 정책을 적용한다. 실제 private/device 파일을 읽지 않고 순수 경로 및 소유한 가짜 source/bundle 부정 회귀로 검증한다. 기존 세 actual source/run과 이미지 수용은 그대로 보존하고, 새 guard import가 선택 source 집합에 추가되는 차이만 별도 집계한다.
+
 ## #401 현재 모바일 App 5개 profile의 capture staging
 
 기존 rotation wrapper/export와 CLI 세션 소유권 계약을 유지하고 run-mobile-runtime-capture의 명시 case allowlist에 runtime/runtime-errors/waiting/waiting-errors/layout을 추가한다. 각 profile은 정해진 source·checklist·PNG 이름/폭·초기 viewport/DPR만 사용한다. 외부 base/token/script/build override는 CLI에서 거절한다. source-clean/build digest·고유 owned fixture/CLI·원문 오류 배제·종료/끝 입력 대조와 실패 보존은 기존 capture 계약을 따른다. 고정 docs PNG를 교체하지 않는다.
@@ -207,6 +227,18 @@ PNG는 경로 없는 screenshot에서 최대16MiB의 토큰 한정 출력 채널
 runtime은 명시 light preference의 선택/상태·Office canvas/그리기0을 먼저 확인하고 UI full 선택 뒤 실제 clearRect를 RAF 기회와 대조한다. 제품 기본값 full을 변경하지 않고 옛 전용 모바일5Hz draw 정책을 공유 Office에 재인증하지 않는다. rotation 동작·mobileRuntimeCliSession/mobileCaptureRoot export 호환은 유지한다. 다른 미이관 writer는 자동 비활성화하지 않는다. profile별 정제 report/source-trace/identity/종료 JSON과 PNG는 새 UUID의 실행 근거이며 합성 자료·물리기기/권리/전체 U008 수용과 구분한다.
 
 #401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.
+
+## #403 floor/mobile 변환과 작업 집합의 격리 재현
+
+추가6개 recipe는 `floor-review-v4`, `floor-runtime-v4`, `floor-runtime-register-v4`, `mobile-png-v1`, `mobile-documentation-v1`, `full-working-set`이다. 앞선25개를 포함해 총31개다. [실제 실행 요약](provenance/mechanical-transform-acceptance-4.json)에 source별 UUID·도구·단계·입력/출력·sidecar 문서 hash와 실패2회를 보존했다. 앞선5개는 source `7225067`, 최종 작업 집합은 `42a728d`다. 기존 snapshot도 포함하고 공개 채택은0이다.
+
+floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 복사하지 않는다. 원래 생성기/시각/권리·runtime 통합은 미확인으로 표시하며 이번 변환 시각과 원본/출력/프롬프트/참조/부모 manifest SHA를 따로 기록한다. floor 검토는 runtimeReady false를 유지하며 등록 recipe의 catalog 선택은 배포나 운영 채택을 뜻하지 않는다. 기존 고정 경로의 직접 실행과 `--register` 임의 인자는 거부한다.
+
+작업 집합은 현재 OfficeAssets의 loose-image 선택과 별도 study catalogue(always2x)를 대조한다. 처음은 study3개 누락, 첫 보완은 full catalogue의 v1 재사용 경로를 과도하게 거부해 실패했다. 두 UUID와 sidecar 없음 상태를 보존하고, 실제 loader/현재 전체 catalogue 회귀 후 수정했다. 최종141파일의 encoded/decoded 계획은1x 1,736,621/20,807,680B, 2x5,426,139/61,997,056B로 기존8MiB/64MiB 제한을 유지한다. 실제 GPU/브라우저 순간 최대 메모리 측정은 아니다.
+
+`.ts` 생산자는 runner의 명시 `nodeImports:['tsx']`만 허용하고 현재 선택된 tsx entry를 절대경로로 전달한다. 실제 tsx와 그 해석 결과인 esbuild의 metadata/hash를 남긴다. 신뢰 생산자의 CWD·추적·사후 출력 한계이며 OS sandbox·의존성 전체 인증·과거 실행/권리 승인은 아니다. U008/U047 전체 완료는 계속 보류한다.
+
+독립 검토에서 runtime 치환 ID의 출력 경로 삽입, 일부 Windows device 토큰 허용, 일반 floor prompt/hash 미대조를 발견해 수정했다. 치환 ID와 모든13개 source/prompt/reference를 첫 이미지 처리 전에 확인하고 동일 prompt bytes를 PNG에 넣으며 각 PNG에 destination guard를 적용한다. source `b157759`의 별도 등록 run `4712172b-7e74-4318-ab93-d007bcaac65e`는2단계/859snapshot·유효 sidecar·입력 최종 대조·공개 채택0으로 통과했다. 위 요약에는6개 recipe의 성공7회를 각각의 source로 보존한다. 후속 inventory의 non-string/배열 ID 거부는 fake decoder 회귀로 별도 확인했으며 이 단순 필터 보완 뒤 이미지를 다시 생성했다고 주장하지 않는다. 원래 정상 자료에서 경로 이탈 쓰기나 device 접근을 관측한 것은 아니다.
 
 ## #408 독립 mobile-proof 조합 capture
 

@@ -56,12 +56,9 @@
 - 판정은 **수정 시안으로 검토 가능**이다. 선언된 영역 기준의 경로 검사이며 모든 래스터 발/그림자/내부 소품의 정확한 물리 점유, 실제 동시 보행, 16종 착석, 뒤를 보는 착석, 손끝/상판 가림 마스크·연속 동작, 앱 이벤트 연결을 완료했다는 뜻은 아니다. 관측 없는 휴식/한도 상태도 만들지 않았다.
 
 ```powershell
-node scripts/prepare-room-study-assets.mjs
-node scripts/render-room-studies-v2.mjs
-# Creative Production 0.1.25의 scripts/review_renderer.py에
-# --out-dir docs/design/room-studies-v2 --manifest docs/design/room-studies-v2/review-manifest.json
-# --preset detail-review --show-captions 전달. 보존된 review-board.html도 사용 가능.
-node scripts/verify-room-studies-v2.mjs
+node --import tsx scripts/run-room-capture.mjs --root . --cli <existing-playwright-cli.js> --case render-v2
+# 보존된 docs의38작업점/36이미지를 독립 재검사할 때:
+node --import tsx scripts/run-room-capture.mjs --root . --cli <existing-playwright-cli.js> --case verify-v2
 yarn test
 yarn build
 ```
@@ -71,3 +68,12 @@ yarn build
 작업: 방별 시안 재작업 / 읽음: INDEX·CLAUDE, 기존 시안 심사·COMMON·IMPLEMENTATION_PLAN §2~6, 실제 Sprite/건축/좌표 계약, imagegen 스킬 / 확인: 독립 에셋·위 결과 / 미확인: 위 경계 / 다음 조건: 운영 통합 요청 시 현행 전체 층·예약·충돌 계약을 다시 대조한다.
 
 한도는 사용 가능으로 조회됐으나 모델별 적용 한도와 secondary가 null이어서 모든 초기화 조건을 확정하지 못했다. 전역 지침에 따라 임의 heartbeat를 등록하지 않았으며 실제 한도 오류도 관측하지 않았다.
+
+
+## #399 실행별 캡처와 역사적 표본
+
+`render-v2`는 이 문서의 보존 layout.studies38개 작업점을 명시적으로 선택하고 현재 렌더러로36장1600×1200 PNG·overview·layout/geometry/render-check/review-manifest·review-board·verification을 새 UUID staging에 만든다. 생성한36장의1440/390px decode·깨짐0·넘침없음을 검사한 뒤에만 완료 후보로 기록한다. `verify-v2`는 새 렌더 run을 자동 선택하지 않고 기존 docs의 보존 layout/36PNG/36reports/38경로·선언한 원본/배포/참조 SHA를 독립 검사한다. 두 명령의 입력/출력 UUID와 source를 구분한다. 기존 docs/public와 옛 검토 수치는 바꾸지 않는다.
+
+현재 공통 기본40개 작업점은 그대로다. 명시된legacy38과 현재40을 같은 수용으로 세지 않는다. 현재 v2 렌더러는 cat/rabbit sit-back 두 자산을 추가로 로드하므로 새 렌더의 실제 선택 자산은35개다. 역사적layout33개와 이2개현재렌더 의존성을 별도 필드로 기록하고 추가 원본 참조/배포 바이트도 SHA·입력 상한에 포함한다. 구형 render/verify 두 진입점은 고정 docs 쓰기 전에 대체 명령을 안내하고 거절한다.
+
+위 명령은 이미 있는 자산을 읽는다. 자산 재생성·공개 채택은 별도 기계 recipe의 범위다. 실행은 소유 static/Vite·고유 Playwright CLI·임의loopback만 사용하며 수집기/DB/provider/model0이다. 직접 고정4399나 운영4310/4311을 사용하지 않는다. CDP 실행 파일 근거가 없으면 browser binding은unknown이며 설치 메타데이터나 과거 성공을 대신 붙이지 않는다. 입력 보존/권리/재현 한계는 [출처 계약 #399](../../ARTIFACT_PROVENANCE.md#399-room-studies-캡처와-갤러리-qa)를 따른다.

@@ -38,13 +38,12 @@
 
 의존성은 해당 worktree에서 `yarn install --frozen-lockfile`로 설치한다. 다른 checkout의 node_modules를 링크하지 않는다.
 
-현재 아이콘 내보내기는 [U008 staging 절차](../ARTIFACT_PROVENANCE.md)의 명시적 격리 출력 명령만 사용한다. 아래는 과거 제작 이력이며 현재 실행 절차가 아니다. 고정 공개 경로의 무인자 아이콘 명령은 차단됐고, 후속 준비·문서화·검사 명령은 기존 공개 파일/sidecar 쓰기와 삭제가 있으므로 이번 격리 시험에서 실행하지 않는다.
+현재 아이콘 내보내기는 [U008 staging 절차](../ARTIFACT_PROVENANCE.md)의 명시적 격리 출력 명령만 사용한다. PNG 내보내기·문서화·파일 검사는 아래 새 UUID recipe를 사용하며 기존 고정 경로의 무인자 명령은 거부한다. 뒤의 정적 서버/브라우저는 과거 제작 이력이다. 각 recipe는 기존 입력을 보존하고 공개 자동 채택을 하지 않으며 원래 생성/권리 unknown과 현재 변환을 구분한다.
 
 ```powershell
-yarn tsx scripts/export-mobile-icons.tsx
-node scripts/prepare-mobile-assets.mjs
-node scripts/verify-mobile-pack.mjs
-node scripts/document-mobile-assets.mjs
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe mobile-png-v1
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe verify-mobile-v1
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe mobile-documentation-v1
 yarn build
 yarn test
 # 운영 관제 서버와 DB를 사용하지 않는 정적 Vite 서버

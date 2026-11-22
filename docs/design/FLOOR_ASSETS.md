@@ -19,7 +19,7 @@
 - `assets/design-exports/floor-v4/`: 가로 384/768px 검토 이미지 26개. 비율을 유지해 축소하며 원본 RGBA를 덮어쓰거나 알파를 잘라내지 않는다. 런타임의 1u·좌석 배율로 정규화한 출력이 아니다.
 - [파일 검사](floor-asset-verification.json): 누락/중복, 원본·프롬프트·참조·출력 해시, RGBA·투명 영역·물체 영역, 축소 비율, 검토 기록 및 미보정 상태 검사.
 
-저장소 루트에서 `node scripts/prepare-floor-assets.mjs`, 이어서 `node scripts/verify-floor-assets.mjs`로 검토 출력·갤러리·검사 결과를 재현한다. 이미지 생성 자체를 재실행하지 않는다. 운영 앱은 이 목록을 읽지 않는다.
+현재 재현은 `node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe floor-review-v4`를 사용한다. 새 UUID의 격리 work에서 준비·검사를 실행하고 입력과 출력 snapshot을 보존한다. 기존 무인자 고정 경로 명령은 거부한다. 이미지 생성 자체를 재실행하지 않으며 운영 앱은 이 검토 목록을 읽지 않는다. 원래 생성·권리와 현재 변환 실행을 구분한다.
 
 ## 확인한 품질과 남은 문제
 

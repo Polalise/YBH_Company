@@ -62,11 +62,11 @@
 ## 재현과 경계
 
 ```powershell
-node scripts/prepare-full-characters.mjs
-node scripts/prepare-full-rooms.mjs
-node scripts/build-full-catalog.mjs
-node scripts/verify-full-art.mjs
-node --import tsx scripts/measure-full-working-set.ts
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-characters
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-rooms
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-catalog
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe verify-full-v3
+node scripts/run-asset-stage.mjs --root <현재-linked-worktree-절대경로> --recipe full-working-set
 yarn test
 yarn build
 # 별도 터미널: yarn tsx scripts/library-runtime-probe.ts (격리 포트 4316)
