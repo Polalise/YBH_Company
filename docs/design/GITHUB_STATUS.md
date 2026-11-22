@@ -137,3 +137,24 @@ PNG3장은 PC1360×950·mobile390×844·가로740×390이다. merge 관측과 fo
 후속 main e8d2585 통합 head `c83a768`은 실제 source와 별도다. ARTIFACT의 #454/#460 EOF 충돌은 두 원문 절을 모두 보존해 해결했다. 선택30개(verifier+29source)와 제품 src/shared/public/server의 Git diff가 없고 새 build의28개 배포 파일 SHA/바이트가 실제 fa55 기록과 모두 같음을 확인했다. 통합 뒤 영향6검사2.227초·타입/fresh build30.72초·remote18·문서898/2366을 통과했으며 실제 브라우저를 다시 실행하지 않았다. 이후 변경은 이 결과 문단뿐이다.
 
 수치 명칭 주의: 보관 phase의 `hiddenQueries:10`은 원 verifier의 `const count` 즉 **숨김 진입 전 누적 조회수10**이다. 숨김 중10회가 발생했다는 뜻이 아니다. 원 단언 `queries===count`로 숨김 신호/주입 timer 동안 증분0을 확인했고, visible 복귀 뒤 누적은11이었다. 원 fa55 run/정제 JSON·코드는 변경하지 않고 이 의미를 별도로 명시한다.
+
+
+## task-evidence 현재 재현의 격리 staging (#487)
+
+현재 명시 명령은 `node --import tsx scripts/run-task-evidence-capture.mjs --root <등록된 전용 워크트리> --cli <기존 명시 CLI>`의4개 옵션 인자뿐이다. 과거 task-evidence-probe의 top-level Git/DB/server 시작은 guarded exported factory로 바꾸고 직접 진입은 시작 전 거절한다. entry의 실제 tryblock과 Node argv를 통해 보고 명령을 교차검사하며 논리 case/owned-session을 실행 옵션인 것처럼 기록하지 않는다. 이전343 검증은 당시 이력으로 보존한다.
+
+매 runUUID/fixture-state 아래 새 독립 repository와 probe branch의 실등록 checkout·emptyconfig/template/hooks만 만든다. 상속 GIT_*·global/system 설정/속성/제외파일·프로토콜/replace/fsmonitor/gpg/자동maintenance를 격리하고 Git명령은10초/128KiB로 제한한다. UNC/device/relative/alias·기존 state 재사용을 거절하고 예상 gitdir pointer를 follow 전에 대조·backlink/실등록을 Store/listener 전 확인한다. 자기 Git/DB 자료는 삭제하지 않고 운영/사용자/YBH Git·예산helper·제품/API를 변경하지 않는다.
+
+원 sample/session1/task1/review1·실 TaskEvidenceManager·HEAD/blob/hash와 synthetic GitHub 함수/실행 view-only403을 유지한다. PC1440×1000/mobile390×844 touch/isMobile/reduced 두 단계의 원단언을 그대로 수행한다. 원PNG2는 검토연결/게이트/수동구간 종료 표시 뒤 **file/card변경 전** viewport 시점이다. 이후 file-change의 오래된 성공 무효화·cardr2의 명시 차단·executionPOST0을 검사한다. capture/review/gate/interval-start/interval-end/refresh/refresh의7POST/단계와 reset/change/card-change 소유제어·before/captured/after 진단GET·handler 기록을 분리하고 새 count AC/전체불변을 추정하지 않는다. 새12초 wait override 없이 원래 Playwright대기와 CLI120초를 유지하며 실패는 고유 partialPNG/고정오류로 보존하고 자동retry/fallback/시간증대하지 않는다.
+
+선택source38개는기존source-role boundedpack,build/index/project는직접입력으로64개/16MiB개별/64MiB합계 pre-read·actualsize end/fullmetadata roster·reported/request/index-original-SHA/capturejoin을사용한다. runtime Git HEAD/blob/파일SHA/버전·phaseproof6/handler closure는실행중관측 output이며초기input으로소급하지않는다. .git/SQLite/샘플본문을sidecar에복제하지않고정확allowlist/해시·정제metadata와같은Buffer JSON/PNG전체decode·Store/SSE/server/context/CLI/writer독립정리를연결한다. 성공은2PNG+phaseproof6+metadata7의15outputs이며실제결과는해당source/run으로후속기록한다. 실제GitHub/CI/모델/권한·물리파일의미래불변·바이너리귀속·전체dependency/권리/실기기/장시간/전체U008 인증이아니다.
+
+
+#487 실제1회는 clean `71773dde61a525901e8822a4176bae868e19eec7`, run `2668bee7-c1c2-4648-bf71-da8e6470d818`/record `32c5dc31-a3cc-417e-a40f-36b495ab0c6e`에서2026-11-22T09:27:02.394Z–09:27:33.167Z(30.773초)에 완료했다. 입력36개/1,439,054B·선택source38·출력15개·sidecar53파일이며 원변경전 PNG는1440×1000/126,154B·390×844/56,560B다. 동일/관제 strict reader의 해시/전체decode와 두 이미지 직접 열람을 확인했고 추가 촬영하지 않았다. desktop은SHA/HEADblob·검토/게이트·종료interval를 보여주고 mobile은ready/hash/review/gate·구간설명까지 보여주며 종료interval은 하단프레임 밖이다. 원viewport/스크롤시점은 그대로이며 모든DOM상태의 화면전체 동시시각수용이 아니다. 구간종료는 DOM단언/정제proof와 구분한다.
+
+각phase의 UI7POST/200과handler총14개·reset/change/card-change6개·before/captured/after6진단은 별도 기록이다. 파일변경 뒤 fresh/eligible false, 카드r2 뒤 명시 task/artifact/files/review 차단을 확인했다. 마지막refresh도HTTP200과차단근거이며409가 아니다. 각단계의session1/event0/seq0은 이 합성fixture의 측정값이며 모든현실관측의 불변을 뜻하지 않는다. 독립Git/등록WT와27B샘플의 SHA/HEADblob 일치를 확인한 뒤 수동검토/게이트·종료구간을 연결했다. 마지막샘플은 의도된18B변경으로 남고 board/task revision2·eligiblefalse이며, 이소유Git/SQLite는 삭제하지 않았다. executionPOST/모델/provider/실GitHub/gh/origin/API조회0,contextclose2와Store/fixture/SSE/TCP/writer/CLI종료·source/end가 모두true다. 실제브라우저 함수는 합성GitHub/review/403실행표면과 실로컬파일·Git근거의 조합이며 실CI·실행권한·원본권리·실기기 인증으로 바꾸지 않는다.
+
+작은검증은 factory4(불변1d2116d)·capture6(546a83b, 후속타입주석만변경)·기존근거/Git환경15, 타입/freshbuild17.79초·remote18·문서898/2390을 통과했다. 초기 fake의 고정샘플bytes25와 실제27 불일치로 브라우저 전 실패한자료는 그대로 보존했고 fake가 실제Git값을 사용하도록 교정했다. 이어 테스트타입 두곳을 보완했다. 이실패를 실제UI실패로 세거나 서로 다른source의 검사를 새전체결과로 합산하지 않는다. 신규12초 대기override는 실제실행 전에 제거해 원대기/CLI120초를 유지했다.
+
+
+후속 main `b9a53b6`의 attention/meetings staging 통합은 원실행과 별도다. union `d989dbd5a37fdc70eb98eb9204349f1c664a00ef`에서 원 actual archive를 다시 decode해 선택source38개, project4개, index+배포28개(합29)의 현재bytes/SHA가 모두 같음을 확인했다. source identity를 담은 visual-build.json은 이 바이트동일 비교에서 제외하고 새commit/inputDigest·final-files28 일치를 별도 확인했다. 통합 타입/freshbuild16.07초·문서898/2390을 통과했고 helper/factory변경·fake/full중복·UI재실행은 없다. 이후 변경은 이결과 문단뿐이며 원717/run2668의 재실행이나 전체dependency/실GitHub/권리 수용으로 설명하지 않는다.
