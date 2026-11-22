@@ -10,6 +10,8 @@
 
 원 checker의 고정 [legacy 원문](../../scripts/legacy/check-design-toolchain.mjs.txt)은 실행/import하지 않는 텍스트로 보존했다. 원 commit `c628aba2ef91fc080a7d5e76c0010edf82d91145`, Git blob `8550aadc546d400f7e7ddf4503ac95e21b5ffdfd`,7,157바이트/SHA256 `ed7a8a2d79aa18faadfe4729361af8ac71dcec87fedb2a922dd96ee3d86af47b`다. Git 원문 bytes의 보존이며 과거 Windows 작업 폴더 raw bytes를 소급 인증하지 않는다. 아래 설치/재현 명령·11항목 중9통과/2실패·Blender/Firefox 차단 및90개 회귀 검사는 **2026-10-25의 이력** 그대로다. 이를 현재 실행 성공으로 바꾸거나 자동 재실행하지 않는다.
 
+검증 source `581581e`는 명시 Node entry import/무인자/--plan/거절 인자·원 Git blob bytes/SHA·application IO/child 실행 canary와 음성 대조의 작은2검사를 통과했다(1.074초). 같은 source의 타입·fresh production build는31.41초에 통과했다. 최초 canary는 Node loader의 entry 읽기까지 막아 실패했으므로, 정확한 entry/소유 음성 대조 파일의 `getSourceSync` 읽기만 분리 허용한 뒤 application IO/실행 canary가 계속 거절되는지 확인했다. 이 검사에서 기존 디자인 도구·브라우저·변환 probe는 실행하지 않았고, 의존성의 독립 frozen install은 package lifecycle을 막는 `--ignore-scripts`로 수행했다. 이후 변경은 이 결과 문단뿐이며 과거 도구 가용성/권리 성공으로 세지 않는다.
+
 ## 설치 위치와 실행
 
 데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. 현재 PC의 실제 위치는 `C:/Users/user/AppData/Local/YBH-DesignTools`다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.
