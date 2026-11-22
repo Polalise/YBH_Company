@@ -17,9 +17,13 @@ async(ownedPage,options={})=>{
  await page.getByRole('button',{name:'사무실 확대',exact:true}).click();assert(await page.locator('.office-camera output').innerText()==='125%','zoom');
  await canvas.focus();await page.keyboard.press('+');assert(await page.locator('.office-camera output').innerText()==='150%','keyboard zoom');
  const box=await canvas.boundingBox();assert(box,'canvas bounds');
- report.step='pan';const beforePan=await canvas.getAttribute('data-actors').then(s=>JSON.parse(s)[0]);
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+70,box.y+box.height/2+35,{steps:6});await page.mouse.up();
- await page.waitForFunction(a=>JSON.parse(document.querySelector('canvas').dataset.actors||'[]').some(b=>b.id===a.id&&Math.abs(b.rect.x-a.rect.x-70)<2),beforePan,{timeout:15000});
+ report.step='pan';await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const drag=await canvas.evaluate(element=>{const b=element.getBoundingClientRect(),v={width:innerWidth,height:innerHeight},left=Math.max(0,b.left)+8,top=Math.max(0,b.top)+8,right=Math.min(v.width,b.right)-78,bottom=Math.min(v.height,b.bottom)-43;
+ const center={x:b.x+b.width/2,y:b.y+b.height/2},candidates=[center,{x:(left+right)/2,y:(top+bottom)/2},{x:left,y:top},{x:right,y:bottom}];const hit=p=>document.elementFromPoint(p.x,p.y)===element;
+ const index=candidates.findIndex(p=>p.x>=left&&p.x<=right&&p.y>=top&&p.y<=bottom&&hit(p)&&hit({x:p.x+70,y:p.y+35}));const p=candidates[index];return {rafBarrier:true,pointSelection:index===0?'center':index>0?'visible':'unavailable',startHit:!!p&&hit(p),endHit:!!p&&hit({x:p.x+70,y:p.y+35}),viewportWidth:v.width,viewportHeight:v.height,canvasX:b.x,canvasY:b.y,canvasWidth:b.width,canvasHeight:b.height,startX:p?.x??0,startY:p?.y??0,deltaX:70,deltaY:35,zoom:150,actorCount:JSON.parse(element.dataset.actors||'[]').length,actorDeltaX:null,actorDeltaY:null};});report.pan=drag;
+ if(!drag.startHit||!drag.endHit)throw Error('Visible owned canvas drag unavailable');const beforePan=await canvas.getAttribute('data-actors').then(s=>JSON.parse(s)[0]);
+ await page.mouse.move(drag.startX,drag.startY);await page.mouse.down();await page.mouse.move(drag.startX+70,drag.startY+35,{steps:6});await page.mouse.up();
+ try{await page.waitForFunction(a=>JSON.parse(document.querySelector('canvas').dataset.actors||'[]').some(b=>b.id===a.id&&Math.abs(b.rect.x-a.rect.x-70)<2),beforePan,{timeout:15000});}finally{const after=await canvas.getAttribute('data-actors').then(s=>JSON.parse(s).find(a=>a.id===beforePan.id));if(after){report.pan.actorDeltaX=after.rect.x-beforePan.rect.x;report.pan.actorDeltaY=after.rect.y-beforePan.rect.y;}}
  await page.getByRole('button',{name:'화면 맞춤',exact:true}).click();assert(await page.locator('.office-camera output').innerText()==='100%','reset');
  report.step='wheel';await page.keyboard.down('Control');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,-100);await page.keyboard.up('Control');
  await page.waitForFunction(()=>document.querySelector('.office-camera output')?.textContent==='110%');

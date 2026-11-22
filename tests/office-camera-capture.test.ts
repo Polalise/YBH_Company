@@ -10,7 +10,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
 import sharp from 'sharp';
 import {createLibraryRuntimeFixture} from '../scripts/library-runtime-probe.ts';
-import {cameraImageWriter,OFFICE_CAMERA_IMAGES,captureOfficeCamera,cameraInputReadLimit,cameraSourceEndMatches} from '../scripts/office-camera-capture.mjs';
+import {cameraImageWriter,OFFICE_CAMERA_IMAGES,captureOfficeCamera,cameraInputReadLimit,cameraPanDiagnostic,cameraSourceEndMatches} from '../scripts/office-camera-capture.mjs';
 import {projectFindCliSession} from '../scripts/run-project-quick-find-capture.mjs';
 import {visualSourceFingerprint} from '../scripts/visual-build-source.mjs';
 import {validate} from '../scripts/artifact-provenance.mjs';
@@ -77,4 +77,15 @@ test('explicit synthetic unit build/fake browser produces five validated PNGs an
  const complete=await captureOfficeCamera(await options());assert.equal(complete.status,'recorded');assert.ok(complete.sidecarPath);const sidecar=await readFile(path.join(stage,complete.sidecarPath!),'utf8');assert.equal(validate(JSON.parse(sidecar),stage).status,'valid');const report=JSON.parse(await readFile(path.join(stage,complete.reportPath),'utf8'));assert.equal(report.outputs.filter((file:any)=>file.path.endsWith('.png')).length,5);const out=path.join(stage,'output/capture-staging/run-'+complete.runId+'/outputs');const status=JSON.parse(await readFile(path.join(out,'capture-status.json'),'utf8'));assert.equal(status.fixtureClosed,true);assert.equal(status.fixtureListenerClosed,true);assert.equal(status.fixtureCleanup.clientsClosed,true);assert.equal(status.writerClosed,true);assert.equal(status.cliClosed,true);assert.equal(status.images,5);const trace=JSON.parse(await readFile(path.join(out,'source-trace.json'),'utf8'));assert.equal(trace.end.sourceClean,true);assert.equal(trace.end.sourceCommit,trace.sourceCommit);assert.equal(trace.end.inputDigest,trace.inputDigest);assert.equal(trace.end.originalsMatched,true);assert.equal(trace.end.sourceMatched,true);assert.equal(trace.config.configFileComparison,'matched');
  failure=true;const partial=await captureOfficeCamera(await options());assert.equal(partial.status,'failed');assert.equal(partial.sidecarPath,undefined);assert.equal(closed,2);const failed=JSON.parse(await readFile(path.join(stage,partial.reportPath),'utf8'));assert.equal(failed.outputs.filter((file:any)=>file.path.endsWith('.png')).length,1);for(const file of [...report.outputs,...failed.outputs])if(file.path.endsWith('.json'))assert.ok(!(await readFile(path.join(stage,file.path),'utf8')).includes('CAMERA_PRIVATE_FAKE_CANARY'));assert.equal(await readFile(path.join(stage,complete.sidecarPath!),'utf8'),sidecar);assert.equal(await readFile(path.join(legacy,'camera-desktop.png'),'utf8'),'LEGACY_CAMERA_SENTINEL');
  }finally{await rm(work.root,{recursive:true,force:true});}
+});
+
+test('pan diagnostics preserve original drag and fixed numeric evidence, refuse raw/ID fields and invalid values',()=>{
+ const value={rafBarrier:true,pointSelection:'visible',startHit:true,endHit:true,viewportWidth:1440,viewportHeight:1000,canvasX:100,canvasY:200,canvasWidth:800,canvasHeight:540,startX:500,startY:500,deltaX:70,deltaY:35,zoom:150,actorCount:4,actorDeltaX:70,actorDeltaY:35};assert.deepEqual(cameraPanDiagnostic(value),value);assert.equal(cameraPanDiagnostic(undefined),undefined);
+ for(const bad of [{...value,raw:'PRIVATE_CAMERA_CANARY'},{...value,actorId:'fixture-id'},{...value,deltaX:69},{...value,actorDeltaX:Infinity},{...value,rafBarrier:false}])assert.throws(()=>cameraPanDiagnostic(bad));
+});
+
+test('real verifier drag setup selects only visible owned-canvas start/end points after the RAF barrier',async()=>{
+ const source=await readFile('scripts/verify-office-camera.js','utf8'),begin=source.indexOf('const drag=await canvas.evaluate('),end=source.indexOf(');report.pan=drag;',begin),callback=source.slice(begin+'const drag=await canvas.evaluate('.length,end);assert.ok(begin>source.indexOf('requestAnimationFrame(()=>requestAnimationFrame(resolve))'));
+ const element={getBoundingClientRect:()=>({x:100,y:-300,left:100,top:-300,right:900,bottom:240,width:800,height:540}),dataset:{actors:'[{},{},{},{}]'}};let blocked=false;const document={elementFromPoint:(x:number,y:number)=>!blocked&&x>=100&&x<=900&&y>=0&&y<=240?element:null};const run=()=>Function('element','document','innerWidth','innerHeight','return ('+callback+')(element)')(element,document,1440,1000);
+ const visible=run();assert.equal(visible.pointSelection,'visible');assert.equal(visible.startHit,true);assert.equal(visible.endHit,true);assert.ok(visible.startY>=8&&visible.startY+35<=240);assert.equal(visible.deltaX,70);assert.equal(visible.deltaY,35);assert.equal(visible.actorCount,4);blocked=true;const unavailable=run();assert.equal(unavailable.pointSelection,'unavailable');assert.equal(unavailable.startHit,false);assert.equal(unavailable.endHit,false);
 });
