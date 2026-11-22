@@ -28,3 +28,11 @@ PC와 모바일의 `SessionWorkbench`는 같은 선택 ID·공급자·프로젝�
 같은 제목의 카드도 받은 목록의 순번과 버튼의 접근성 이름으로 구분한다. 이 순번은 표시 위치이며 우선순위·실행 순서가 아니다. 명시적으로 고른 카드 ID와 버전만 이동에 사용한다.
 
 관측 단계 불변의 tests/manual-stage-identity.test.ts는 실제 합성 collector→JSON/SSE→공통 SSR에서 복수 수동 대안을 표시해도 관측 testing 단계·방·phase·도구·원본 세션/사건/보드/seq가 바뀌지 않는지 확인한다. 명시적인 수동 제목은 대안 영역에 표시하지만 비공개 명령 출력 canary는 계속 제외한다. 이전 단일 지정 UI의 제목/버튼 숨김 기대와 새 명시적 대안 표시를 구분한다.
+
+## 복수 수동 담당 카드의 격리 캡처 (#474)
+
+현재 캡처 명령은 `node --import tsx scripts/run-session-card-choices-capture.mjs --root <등록된-linked-worktree> --cli <기존-playwright-cli.js>`다. 원 probe는 import 때 서버·DB를 만들지 않는 공유 factory로 추출했다. 직접 legacy argv/output의 browser-ready·proof/replay/stop과 버전 미제공 snapshot은 호환 분기에 유지하며, 실제 캡처는 별도 소유 IPC·보호 identity/proof와 그 Store의 실제 stable `historyVersion`을 사용한다. 버전 전환 자체의 별도 수용은 #465이며 이 단위에서 추정 토큰이나 두 DB 동일 버전을 만들지 않는다.
+
+원 seed는 프로젝트3/세션31/사건80·보드 revision7/카드13이다. codex-0/p0에 active/blocked 대안12개를 부여하고10개만 표시·2개 생략하며, 동명 카드2/3은 ID/revision과 순번 접근성 이름으로 구분한다. 타깃2/3/10의 명시 키보드/터치 이동 뒤 정확한 카드 초점, 작업/인계 초안·조회 조건·선택1 보존을 유지한다. History는 화면별 명시1조회이며 앱 POST0이다. 캡처 전용 clock 조건은 minute 정밀도의 조회 종료를 now+60초로 채워 최근 seed80사건을 조회 범위에 넣는 것이며 검사·시간 상한 완화가 아니다. 입력한 종료 값도 이동 뒤 보존 검사에 포함한다.
+
+성공 PNG4개는 PC1360×950 상세(초안 생성 후 첫 이동 전)/타깃(10번 이동 후), 모바일390×844 상세/740×390 마지막 타깃이다. 가로 회전 뒤 작성 초안과 overflow를 확인한다. PNG가 모든12개 대안·수동 메모·선택을 한 프레임에서 동시에 보여 준다는 뜻은 아니며 각각의 DOM 단언/근거와 구분한다. 원 실패 화면은 부분실패 staging에만 보존한다. 원 관측/수동 상태의 전후 digest, 실제 stable version과 소유 child/SSE/listener/Store·writer/CLI 정리를 확인하며 공개 고정 이미지에 쓰지 않는다. 실제 공급자/모델·시스템 clipboard·장치·IME/NVDA·실제 작업 상태/권한·권리/바이너리 귀속 인증은 범위 밖이다.
