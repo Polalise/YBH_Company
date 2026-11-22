@@ -5,3 +5,5 @@ export const DECLARED_SURFACE_SOURCES:readonly string[];
 export function normalizeDeclaredSurfaceReport(value:unknown,id:string):any;
 export function decodeDeclaredSurfacePng(bytes:Buffer,spec:DeclaredSurfaceImage):Promise<{width:number;height:number;bytes:number;framing:string}>;
 export function readDeclaredSurfaceResult(options:{root:string;runId:string;sourceCommit:string}):Promise<any>;
+
+export function validateDeclaredSurfaceFraming(dimensions:{width:number;height:number},frame:any,spec:DeclaredSurfaceImage):true;
