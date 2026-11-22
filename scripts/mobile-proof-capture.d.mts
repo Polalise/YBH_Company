@@ -12,3 +12,5 @@ export function proofPublicAssetRelative(value:unknown):string|null;
 export type StaticCaptureProfile='mobile-proof'|'asset-lab';
 export const STATIC_CAPTURE_PROFILES:Readonly<Record<StaticCaptureProfile,{readonly entry:string;readonly kind:string;readonly images:readonly {name:string;width:number}[]}>>;
 export function staticCaptureBuild(buildRoot:string,profile?:StaticCaptureProfile):{metadata:Record<string,unknown>;files:Map<string,{relative:string;bytes:Buffer}>};
+
+export function assetLabAtlasPagePaths(value:unknown):Set<string>;

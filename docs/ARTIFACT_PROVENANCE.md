@@ -252,4 +252,6 @@ floor/mobile metadata는 과거 생성기 주장을 검증된 현재 사실로 �
 
 별도 합성 asset-lab.html의2개 해상도 audit/8개 고유 경우/9개 CSS-scale PNG를 `run-asset-lab-capture.mjs`의 정적 named profile로 이관한다. proof 기본 동작과 공통 stage core/CLI는 유지한다. 현재 명령과 aggregate36pose의 한계는 [검증실 후속 경로](design/ASSET_LAB.md#415-검증실의-명시-capture동일-run-결과-수용)를 따른다. 새 영상이나 모델/공급자 실행은 없다.
 
-기존 record-asset-lab-result.mjs는 무인자 고정 로그→현재 시각→고정 docs 덮어쓰기를 거절하고, 명시한 UUID/source의 완결 report/PNG/close/hash 검증 결과를 읽기 반환한다. 기존 실행시각·출력·실패자료를 소급 갱신하지 않는다. source18개/HTML/bundle의 선택 사본과 공개 자산 hash-only를 구분하며 전체 dependency/native binary/권리 인증으로 확대하지 않는다. file-integrity-only와 실제 합성 브라우저 검증·단위 mock을 별도 기록하고 전체 U008/실기기/미술 접점 수용을 주장하지 않는다.
+기존 record-asset-lab-result.mjs는 무인자 고정 로그→현재 시각→고정 docs 덮어쓰기를 거절하고, 명시한 UUID/source의 완결 report/PNG/close/hash 검증 결과를 읽기 반환한다. 기존 실행시각·출력·실패자료를 소급 갱신하지 않는다. source20개/HTML/bundle의 선택 사본과 공개 자산 hash-only를 구분하며 전체 dependency/native binary/권리 인증으로 확대하지 않는다. file-integrity-only와 실제 합성 브라우저 검증·단위 mock을 별도 기록하고 전체 U008/실기기/미술 접점 수용을 주장하지 않는다.
+
+#415의 atlas page JSON은 선택 index의 정확한 명시 명단10개로 한정한다. 새 runner의 빈 소유 registry/명시 child config와 source-contract 버전검사는 해당 실행부터 기록하며 기존 환경을 상속한78326f6의 실패를 새 경계 검증으로 소급하지 않는다. CLI/driver source SHA와 config SHA는 선택 근거이고 실제 browser binary binding은 unknown이다.

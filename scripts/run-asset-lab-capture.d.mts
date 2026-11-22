@@ -1,1 +1,4 @@
 export function runAssetLabCaptureCli(options:{root:string;cli:string;signal?:AbortSignal;execute?:(file:string,args:string[],options:unknown)=>Promise<{stdout:string;stderr?:string}>}):Promise<import('./capture-staging.mjs').CaptureResult>;
+
+export function assetLabCliContract(cli:string):Promise<{cli:string;evidence:{cliVersion:string;driverVersion:string;hashes:Record<string,string>;scope:string;actualBinaryBinding:string}}>;
+export function createAssetLabCliSession(options:{root:string;cli:string;signal?:AbortSignal;execute?:(file:string,args:string[],options:unknown)=>Promise<{stdout:string;stderr?:string}>;parentEnvironment?:NodeJS.ProcessEnv}):Promise<{ownedSession:string;ownerDirectory:string;cliEvidence:Record<string,unknown>;invoke:(code:string)=>Promise<unknown>;close:()=>Promise<void>;cleanupFailed:()=>boolean}>;
