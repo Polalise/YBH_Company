@@ -24,6 +24,16 @@ U008 보드의 중첩 응답·재시도 캡처는 [통합 검증](docs/design/PR
 
 U008 관측 선언은 [관찰 경계 #430](docs/design/OBSERVATION_DATA_BOUNDARY.md)의 `run-mobile-runtime-capture --case=declared-surface`, Office 카메라는 [탐색 계약 #424](docs/design/NAVIGATION.md)의 `node --import tsx scripts/run-office-camera-capture.mjs`를 사용한다. 현재 보관7영상의 디코딩/필름스트립은 [동작 자료 #431](docs/design/action-cycles/README.md)의 명시 runner·사후 처리 경로를 따른다. 원 Canvas 촬영과 현재 디코딩·별도 합성은 서로 다른 실행 범위다.
 
+소유 실행 예산의 합성 검증은 [소유 실행 #449](docs/design/OWNED_EXECUTION.md)의 명시 `run-mobile-runtime-capture --case owned-budget`를 사용한다. 이 case만 별도 합성 저장소/실등록 linked checkout을 쓰며 실제 모델·계정 금액 강제를 검증하지 않는다.
+
+새13개 Canvas 동작 영상 생산은 [모바일 동작 #443](docs/design/mobile-room-interactions/README.md)의 명시 `run-mobile-cycle-capture.mjs`를 사용한다. 기존 보관영상 디코딩 #437과 별개이며 고정 출력 legacy cycles 직접 쓰기는 거절한다.
+
+모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](docs/design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
+
+기억 검색·제안의 격리 캡처는 [기억 계약 #446](docs/design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
+
+U008 직원 프로필·수동 노트/링크는 [직원 계약 #433/#442](docs/design/STAFF_PROFILES.md)의 employee-profile/staff case를 사용한다. 보관13영상의 현재 디코딩·합성은 [모바일 동작 #437](docs/design/mobile-room-interactions/README.md), PWA 캐시의 소유 브라우저 검증은 [모바일 실행 #436](docs/design/mobile-runtime/README.md)의 명시 runner를 따른다. 실제 source별 실행·사후 처리·후속 코드 검증을 구분하며 실기기·원 생성/권리 완료로 세지 않는다.
+
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](docs/design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](docs/design/OBSERVER_HEALTH.md)를 따른다.
