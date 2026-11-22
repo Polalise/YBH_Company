@@ -20,6 +20,12 @@ U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위�
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
+이력 취소는 [이력 계약 #454](design/HISTORY_HANDOFF.md)의 `run-history-search-capture.mjs --case cancel`을 사용한다. 논리 조회·브라우저 전달·handler 수신을 구분하며 source80사건과 취소 뒤 보이는50건을 혼동하지 않는다.
+
+세션 빠른 찾기는 [탐색 도움 #461](design/NAVIGATION_HELP.md)의 `run-nav-summary-capture.mjs --case session-quick-find`를 사용한다. 기존15프로젝트 fixture의 표시명과 정확한 프로젝트ID를 함께 대조하며 task24카드 검증은 별도다.
+
+GitHub 화면의 합성 검증은 [GitHub 계약 #460](design/GITHUB_STATUS.md)의 `run-mobile-runtime-capture.mjs --case github`다. fixture에 repository/read/clock을 주입하며 실제 gh/origin/API·계정을 조회하지 않는다.
+
 현재 `design:check` 무인자/`--plan`은 [도구 계획 #455](design/TOOLCHAIN.md)의 실행 없는 계획만 출력한다. 옛 checker 원문·2026-10-25 검사 결과는 이력으로 보존하며 설치 receipt·browser-pin·기존 변환 recipe를 자동 호출하지 않는다. native3개/브라우저3종의 현재 가용성·권리는 미확인이다.
 
 탐색 동작 검색·도구 요청 요약은 [탐색 도움 #452](design/NAVIGATION_HELP.md)과 [도구 요청 구성 #452](design/TOOL_REQUEST_SUMMARY.md)의 `run-nav-summary-capture.mjs`의 `--case action-search` 또는 `--case tool-summary`를 사용한다. 재사용 project-find fixture의 실제15프로젝트/31세션/80이벤트와 새 검증 family를 구분한다.
