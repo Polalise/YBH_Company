@@ -1,10 +1,5 @@
-import fs from 'node:fs/promises';
-const log = await fs.readFile('output/playwright/lab-verification.log', 'utf8');
-const row = log.split(/\r?\n/).find(line => line.startsWith('{') && line.includes('"assets":'));
-if (!row) throw Error('No successful CLI result in lab-verification.log');
-const report = JSON.parse(row);
-if (report.errors?.length || report.cases?.length !== 8) throw Error('Incomplete browser verification');
-report.checkedAt = new Date().toISOString();
-report.scope = 'implementation lab only; production seating, general occlusion and live-session integration incomplete';
-await fs.writeFile('docs/design/asset-lab-verification.json', JSON.stringify(report, null, 2) + '\n');
-console.log(JSON.stringify({ resolutions: report.assets, cases: report.cases.length, errors: report.errors }));
+import path from 'node:path';import {fileURLToPath} from 'node:url';
+import {readAssetLabResult} from './asset-lab-capture.mjs';
+import {mobileCaptureRoot} from './mobile-runtime-capture.mjs';
+export {readAssetLabResult};
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){try{const args=process.argv.slice(2);if(args.length!==6||args[0]!=='--root'||args[2]!=='--run'||args[4]!=='--source')throw Error('Explicit same-run source required');const result=await readAssetLabResult({root:mobileCaptureRoot(args[1]),runId:args[3],sourceCommit:args[5]});console.log(JSON.stringify(result));}catch{console.error('Explicit complete staged asset lab result required');process.exitCode=1;}}
