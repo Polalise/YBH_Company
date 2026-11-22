@@ -83,3 +83,50 @@ runtime은 합성 초기 preference를 light로 명시해 선택/상태 표시�
 기존 snapshot/SSE·처리/입력/실패/Work 의미·검색/선택/외형·실제 메모리 보드 POST·초안/뷰포트 보존, 이미지404/잘못된PNG/metadata503/대기시간초과와 명시 복구 의도를 유지한다. 표현이 바뀐 renderer/selector는 그 의도로 대조하며 빈 DOM 배열의 every만으로 통과하지 않는다. PNG/정제 report/source-trace/fixture identity/종료 상태는 새 capture-staging UUID에 남고 고정 docs PNG는 교체하지 않는다. 실패·부분 자료도 보존하며 서버/클라이언트 종료 확인 실패를 성공으로 세지 않는다.
 
 #401 측정 범위 보완: lazy 이미지는 실제 대상 카드/이미지를 스크롤한 뒤 complete/naturalWidth를15초 상한으로 확인한다. 상세·작업 캡처는 검사한 대상을 포함하는 viewport이며 긴 전체 문서를 상한 없이 저장하지 않는다. 반환 검사는 특정 sprite 이름 대신 양성 actor의 work gesture wait/idle/progress0을 확인하고, reduced/disconnect/stale/수집오류는 실제 clearRect 정지로 별도 대조한다. 이 값은 보관·합성 UI 신호이며 실제 업무 완료/성과 인증이 아니다.
+
+
+## #436 light/mobile lifecycle 캡처 경계
+
+현재 `verify-light-mobile-lifecycle.js` 한 개의 재현 진입은 `node --import tsx scripts/run-light-lifecycle-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`다. 명시 adapter 없는 legacy callback은 browser/고정 PNG 쓰기 전에 대체 명령을 안내하고 거절한다. `verify-mobile-lifecycle-resume.js`와 다른 기존 검증을 함께 비활성화하지 않는다. 정지 캡처/새 출처 연결은 실제 휴대폰·OS 설치·재부팅·네이티브 배경 수용의 완료가 아니다.
+
+기존 PC1440×1000/DPR1·모바일390×844/DPR2에서 light20개/widget5개 상한·선택 참조 유지·reload 선호·관찰 seq 불변/SSE1개·정적 캐시의 허용 파일·잘못된 네트워크/손상된 이전 cache bytes 거절·실패 업데이트의 현재 cache 보존·offline 실제 관측 데이터 없음·명시 cache 해제·작업 API 변경 없음·가로 넘침 없음 조건을 유지한다. 이 case의 새 own browser context에서만 `serviceWorkers: allow`를 선택한다. 공통 CLI의 기본 block/전용 빈 global 설정/child 환경 allowlist는 유지하고, 사용자 origin/cache·OS/전역 설정을 변경하지 않는다. API/관측 본문을 cache에 넣는 기능을 추가하지 않는다.
+
+기존 mobile runtime factory를 새 own child에서 직접 읽기 재사용한다. port0·UUID/token identity·메모리 Store·고유 state directory와 선택 배포 build를 사용하며 운영4310/4311/DB/실제 snapshot/collector/model/provider에 연결하지 않는다. owner disconnect/stop listener는 동적 import/fixture 생성 전에 등록한다. 생성 도중 취소·ready callback 실패는 own close를 시도한다. 종료 proof·자기 child exit·loopback listener 종료를 별도로 대조하고 실패/강제 종료를 cleanup 성공으로 바꾸지 않는다. child 출력은128KiB를 넘으면 거절하며 원문 stdout/stderr는 보관하지 않는다.
+
+성공 PNG는 desktop1440×1000과 mobile780×1688 각각1장이다. 별도 desktop/mobile failure PNG 허용 이름과 성공2장을 혼합하지 않는다. 개당8MiB·총40MiB·최대1440×1000 pixels 안에서 PNG 전체 decode·정확한 치수·SHA와 중복/경로/token을 검사한다. 원문 error/body/URL/session ID 대신 고정 phase·failureKind·bounded numeric diagnostics만 남긴다. 미완료 run과 부분 산출물을 보존하고 유효 sidecar 없는 실패를 성공으로 판정하지 않는다.
+
+선택 source·배포 JS/CSS/HTML·shell metadata를 개당16MiB/64개·합계64MiB 안에서 읽기 전 남은 예산으로 보존한다. 시작/종료 clean·동일 commit/inputDigest·선택 원본 SHA와 CLI launch config 실파일 전후 비교가 성공 조건이다. 전체 dependency/원본 자산 archive나 실행 바이너리 귀속/권리 인증이 아니다. 선택 config의 browserName chromium/channel chrome/headless/isolated와 실제 보고 browser version을 구분하며 processImage/binaryBinding·과거 parent·권리는 unknown이다. pure/fake 검사와 실제 built UI 수용은 source별로 별도 기록한다.
+
+
+초기 clean source `df22c83a180cabea8ba7858a267d0fe58c02f816`의 실제 실행 `886e5c79-2529-4224-9777-c95d54653e36`은 desktop install 단계에서 실패했다. 성공 PNG0·desktop failure PNG1·유효 sidecar 없음으로 보존하며, fixture/child/listener·writer·CLI 종료 및 선택 source 전후 일치는 모두 true였다. 이 자료만으로 서비스 워커 요청의 인증 누락이나 제품 오류를 확정하지 않는다.
+
+선택 Node24 내장 `_http_server` source의 `http.server.response.finish` channel과 request/response/socket/server 키를 읽기 확인한 후, 새 own child에서 자기 fixture localPort만 관찰한다. worker·manifest·offline HTML·두 아이콘의 고정 enum과 status/Authorization 존재 bool별 수만 남긴다. 응답 객체당1회·총256개 상한·subscriber 예외 격리·종료 시 구독 해제를 적용한다. 본문·헤더 값·원URL·세션 ID를 남기거나 HTTP 요청을 변경하지 않는다. 원문 오류 대신 고정 install 하위 단계와 안내 상태 enum을 추가해 이후 진단 실패와 실제 수용을 구분한다. factory/API/제품/전역 monkeypatch·권한 완화는 없다.
+
+
+진단 source `661e39e251b4fe46c0cbe9b8f3c0aa9b00edc038`의 실행 `a40a01cc-5cf1-4382-89db-74bc0d4b9543`도 install/enable-status에서 실패했다. own HTTP finish는 manifest200/Authorization 있음1건과 worker403/Authorization 없음1건, preload0건으로 관측됐고 예외/상한 초과는0이었다. native 서비스 워커 등록 파일 요청이 context extra headers를 전달하지 않는 경계가 확인됐다. 성공 PNG0·failure PNG1·sidecar 없음과 모든 소유 종료/source 전후 일치를 보존한다.
+
+이 case 전용 auth bridge는 방금 직접 생성·identity 검증한 backend handle만 내부 WeakMap으로 허용한다. 자기127.0.0.1 host/port/origin과 nonce를 검사하고, 새 own context의 HttpOnly session cookie는 고정worker·manifest·offline HTML·두 아이콘 GET에만 허용한다. API/SSE/scenario는 여전히 명시 Bearer가 필요하며 cookie만으로는403이다. GET/HEAD 이외·범위 밖 쿠키 요청·외부 target·HTTP redirect는 거절하고 Cookie를 backend로 전달하지 않는다. worker/manifest/static 응답 바이트를 수정하거나 선행 integrity로 차단하지 않아 tamper·bad-update·기존 cache 보존 검사는 원래 브라우저에서 수행한다. client/upstream 각각64개·요청4096개·응답당16MiB/전체64MiB 상한과 독립 close/관측/TCP 종료를 기록한다. 공통 factory/API/제품/CLI default block은 변경하지 않는다. 이 추가 fixture 인증 연결은 실제 사용자 인증·설치 수용의 증명이 아니다.
+
+
+고정 clean source `b5b90342fa08b22cc30720754184d97e3d9897bc`의 원인 교정 실행 `f0557f3c-bdca-44be-b263-efb5ee9a5746`은 PC/mobile 원23개 assertion을 완료했다. 성공 PNG는1440×1000/DPR1과780×1688/DPR2 각각1장이며 전체 decode·SHA를 대조했다. 입력61개·출력9개·sidecar72파일 검사는 valid/file-integrity-only다. 양쪽 widget5개·offline 고정 안내·model0, 실제 보고 browser157.0.8103.80을 기록한다. bridge는 Bearer258건/static cookie4건·13,886,246bytes를 원바이트로 연결했고 거절/오류0이었다. backend의 선택 정적 finish16건은 모두200/Authorization 있음이며 예외/상한 초과0이다. 시작/종료 source clean·같은 commit/inputDigest·선택 원본 SHA와 CLI 설정 실파일 전후가 일치했다. proxy client/upstream/server/listener·backend child/listener·writer·named CLI의 종료 확인은 모두 true다.
+
+같은 source에서 전용16개+기존 offline-shell9개=관련25개·타입/build31.29초를 통과했다. 후속 변경은 이 source별 수용 문서 기록뿐이며 UI/응답 전달 코드를 바꾸거나 추가 실제 캡처를 하지 않는다. 최종 remote/문서 검사는 별도 기록한다. 앞선 두 실패와 그 failure PNG/sidecar 없음은 그대로 보존한다. 물리 기기·실제 사용자 인증/설치·전체 시각/권리·실행 binary/processImage·과거 parent는 미검증/unknown이다. hosted CI가 계정 사유로 시작하지 못하면 성공으로 표시하거나 재시도하지 않으며, 로컬 검사·PR 검토·일반 merge 판정을 구분한다.
+
+
+최신 main `2f8f8a6`를 합친 union `e13b538`은 별도 source다. 우리 helper/runner/verifier의 실제 보관 bytes·공통 CLI 세션/root 검사 함수 본문과 배포28파일 SHA가 B5와 같음을 대조했다. union 관련25개·타입/build37.44초·remote18·문서898/링크2352 통과와 실제 B5 실행을 구분한다. 이 마지막 문서 기록 후 코드 수정·추가 실제 캡처·개별 전체 회귀 반복은 없다.
+
+
+## #447 복귀 회귀의 metadata/실패 경계
+
+`node --import tsx scripts/run-light-lifecycle-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로> --case resume`는 기존 실행기의 명시 case다. case를 생략한 cache 기본 흐름·원23개 검사·owncontext SWallow/정적 cookie bridge는 바꾸지 않는다. resume는 자기 context의 SWblock과 직접 생성/identity 확인한 메모리 fixture의 Bearer만 사용한다. cookie 쓰기·authbridge 호출은0이며 공유 factory/API·제품·다른 capture 프로필을 수정하지 않는다. legacy resume callback은 명시 adapter 없이는 browser/고정 failure PNG 쓰기 전에 대체 명령을 안내하고 거절한다.
+
+원래 PC1440×1000/모바일390×844에서 hidden/offline/403/응답 유실 동안 같은 미저장 보드 초안 유지, 주입60개 복귀 신호→fresh snapshot1/SSE1, 첫 bad-delta 기준선1회·반복 bad-delta 자동 요청0·수동 복구, 관찰 seq/작업 POST 불변을 유지한다. visibility/pageshow·응답 유실은 주입한 신호이며 실제 잠금/네이티브 background/LTE 복구 수용이 아니다. 성공 이미지를 만들지 않고 정제 결과·숫자 counter·source/end/config·종료 JSON5개와 sidecar만 남긴다. 성공 reader는 두 case·동일 seq·snapshot/protocol delta1/1/0·SSE1·성공PNG0과 허용 파일 역할/SHA/경로·예산·독립 종료를 다시 검사한다.
+
+실패 때만 `images/resume-failure.png`1장을 실제 page viewport/phase와 함께 보존한다. CSS scale1440×1000 또는390×844·개당8MiB·최대1440×1000 pixels 안에서 PNG 전체 decode/SHA와 실제 frame 치수 일치를 확인한다. 실패나 PNG 없는 미완료 run을 유효 sidecar 성공으로 바꾸지 않는다. raw error/body/URL/실제 session ID 대신 고정phase/failureKind·bounded numeric diagnostics만 기록한다. 합성 document.hidden override는 own page에서 복원하고 context/CLI/writer/child/listener 각각 종료를 확인한다.
+
+선택 source·실제 배포 JS/CSS/HTML은 입력64개/개당16MiB/총64MiB·읽기 전 잔여 예산으로 보존한다. 성공은 시작/종료 모두 clean·동일 commit/inputDigest·선택 원본 SHA 및 CLI 실파일 전후 match가 필요하다. 타입이 있는 reader는 JSON별2MiB·metadata합계12MiB·입력합계64MiB·중복/추가 PNG/범위 밖 경로를 거절한다. 전체 의존성 archive·실기기·사용자 인증·실제 업무 완료·binary/processImage·과거 parent·권리 인증을 뜻하지 않는다. fake/실제 built UI/후속 union 검증은 source별로 구분한다.
+
+
+수용 source `4cd302f3c5620a03d131f7f60150b1a5e274cf25`의 실제 실행 `1906b36b-3655-4b0f-a6f3-a67e1b0fa928`은 원13개 assertion을 PC/mobile 두 표면에서 완료했다. 각60개 주입 신호의 fresh snapshot delta1·첫 protocol 복구1/반복 자동 요청0·SSE1, sourceSeq21→21/35→35와 같은 초안 보존을 확인했다. 성공PNG0·입력59개·출력JSON5개·유효 sidecar66파일이며 같은 strict reader를 저장된 JSON에 다시 적용해 통과했다. source 시작/종료 clean·동일 commit/inputDigest·선택 원본 SHA와 CLI 실파일 전후 match, document.hidden override 복원·두 context·writer·child/listener·named CLI 종료는 모두 true였다. SWblock·직접Bearer·cookie 쓰기/authbridge 호출/model0이며 실제 보고 browser157.0.8103.80이다. 실제 잠금/네이티브 background/통신망 전환·사용자 인증·업무 완료·전체 권리·binary/processImage/과거 parent는 미검증/unknown을 유지한다.
+
+최초 union `cda4469` 관련22개는21통과/1실패였고, 정제된 scope를 reader가 다시 unknown 필드로 거절한 실제 pipeline 실패를 보존했다. `4cd302f`는 고정 scope만 허용하고 정제→재정제 동등·임의 scope 거절을 확인했으며, 실패 pipeline1개와 typed 검사1개만 다시 실행해 통과했다. 이 두 실행의 수를 합산해 새 전체 검사 수로 표시하지 않는다. 같은 fixed source의 타입/build37.06초·remote18·문서898/링크2352 통과 뒤 실제 실행했고, 이 마지막 기록은 문서 변경뿐이다. 추가 실제 캡처·개별 전체 회귀 반복은 없다. 근거는 각 UUID `output/capture-staging`과 `output/mobile-runtime-capture/mobile-resume-final-reader-audit.json`, `mobile-resume-union-related.log`/`mobile-resume-idempotent-fixed.log`에 보존한다.
