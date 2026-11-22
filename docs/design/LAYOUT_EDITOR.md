@@ -95,3 +95,12 @@ yarn test 268개, yarn build의 타입 검사·Vite 빌드가 통과했다. 이�
 최소 읽기: 공통 JSON·room-design.ts → [자리 변환](../../src/office/station-model.ts) → [검증](../../src/layout-editor/validation.ts)·[묶음 변환](../../src/layout-editor/transforms.ts) → [개발 화면](../../src/layout-editor/main.tsx)·[CLI](../../scripts/apply-room-layout.ts) → [테스트](../../tests/layout-editor.test.ts)·[브라우저 재현](../../scripts/verify-layout-editor.js).
 
 이 변경은 현재 main에서 독립 구현했다. 앞선 PR #128·#130·#133·#136을 머지하거나 운영 반영하지 않았으며, 함께 합칠 때 공통 계약·모바일·문서 변경을 보존해 갱신해야 한다. 한도 재개 예약은 모델별 적용 한도 식별이 불명확해 등록하지 않았고 실제 한도 중단 오류는 없었다.
+
+
+### 2026-11-22 명시적 합성 편집기 캡처 staging (#467)
+
+현재 재현 진입점은 `node --import tsx scripts/run-layout-editor-capture.mjs --root <전용 워크트리> --cli <명시 선택한 기존 CLI>`이다. `verify-layout-editor.js`를 단독 실행하거나 고정 문서 PNG/내보내기 파일에 직접 쓰지 않는다. 기존 guarded library fixture의 capture identity와 정적 빌드를 재사용하며, 운영 JSON·DB·관측 API·apply CLI는 호출하지 않는다.
+
+원래 12방의 데스크톱/모바일 공통 렌더러 비교, 유효 이동·반전·접촉 거부·겹침·잘못된 가져오기/되돌리기·프리셋·필드 차이·두 탭 충돌과 동시 적용의 revision 단일 승자를 유지한다. 실제 `navigator.locks.request`가 필수이며 대체 lock은 없다. UI 내보내기의 commit/revision을 그대로 실행하고, 제한된 JSON Blob/anchor 훅이 native 다운로드만 억제한다. 초기/반전/원본 복원/프리셋 재로딩 네 번의 실제 JSON bytes·SHA를 같은 run에 보관한다. 입력 파일 선택은 합성 메모리 Buffer이며 사용자 파일을 읽지 않는다. 훅과 Blob URL은 finally에서 복원/정리한다.
+
+PNG는 원본 복원 후 reading의 공통 렌더러 1440×1000, 편집 평면 390×844 두 시점이다. 740×390은 원래 가로 넘침 검사만 유지한다. 선택 소스 33개와 현재 공개 카탈로그 2개는 기존 source/catalog 역할의 bounded pack으로 보관하고, 빌드 entry/bundle·도구 설정을 합쳐 입력 64개/개별16MiB/합64MiB 전에 읽기를 제한한다. 엄격 reader는 검증한 동일 Buffer의 pack/path/hash·네 JSON·PNG 전체 decode·source/end와 소유 context/CLI/fixture/writer 종료를 연결한다. 전체 의존성·렌더 이미지 아카이브 또는 원본 권리 인증은 아니다. 실제 브라우저 수용 결과는 실행 후 별도로 기록하며, 이 구현 자체를 현재 실행 성공으로 세지 않는다.

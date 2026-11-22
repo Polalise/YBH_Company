@@ -330,3 +330,10 @@ main `0249174`/분석 source `e400ff1`의 읽기 분류는 기존94개 정적 �
 PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점이며 이미지당8MiB·합계16MiB·pixelcap/full decode, JSON2MiB/합계12MiB, input64/64MiB의 기존 경계를 적용한다. 입력/출력 bijection·같은 검증 JSON bytes·PNG 재해시·source/end·독립 소유 종료를 확인한다. 원 top-level probe/고정 output/playwright는 새 실행 경로로 사용하지 않으며 과거 자료는 보존한다. 새 실행이 실제 네트워크·SQL 취소·OS 클립보드·기기·공급자/모델·권리나 전체 의존성 archive를 인증하지 않는다.
 
 #460의 보관 `hiddenQueries:10`은 숨김 진입 전 누적 조회수이며 숨김 중 요청 수가 아니다. 원 비교에서 숨김 동안 증분0/복귀 뒤 누적11을 확인했다. 이 명칭 설명은 기존 run/JSON/코드 변경이나 추가 실행 없이 보완한 것이다.
+
+
+### 합성 layout-editor 실행 근거 (#467)
+
+`run-layout-editor-capture.mjs`는 명시 선택한 기존 격리 CLI와 guarded library fixture만 사용한다. source/catalog의 고정 35개 선택을 기존 room pack으로 묶고, 현재 빌드 entry/bundles·두 카탈로그·프로젝트 설정을 입력으로 보존한다. pre-read 한도는 64개/16MiB 개별/64MiB 합계이며 pack 역할이나 공통 한도를 확대하지 않는다. 출력은 원래 두 PNG와 네 UI JSON export, identity/report/trace/status이다. 네 export는 UI commit을 그대로 실행한 Blob의 바이트이며 OS 다운로드를 만들지 않는다.
+
+`readLayoutEditorResult`는 sidecar에서 허용 경로·역할·개수와 request/report/source/end의 일대일 연결을 검사한 뒤, 제한된 동일 FD Buffer를 provenance 검증과 pack decode/JSON/PNG 전체 decode에 재사용한다. 완료 상태는 원래 12방·두 탭 lock/revision·원래 단언과 필수 종료 근거를 모두 요구한다. 가짜 executor 검사는 기록 배선 검증이며 실제 브라우저 성공, 전체 dependency closure, 물리 기기 또는 원본 권리 인증으로 세지 않는다. 운영 배치/DB/apply 실행이나 외부 서비스는 이 재현 범위에 없다.
