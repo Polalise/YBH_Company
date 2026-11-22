@@ -364,3 +364,10 @@ PNG는 최종 새 조회 성공 뒤 PC1360×950/모바일 가로740×390 시점�
 선택 source31개와 package/lock/Vite3, 현재 build28chunks+index/visual metadata2의 명시 roster는 합64입력 상한 안에서만 허용한다. source 선택은 전체 dependency closure가 아니며 새 source/청크 증가 때 상한을 늘리지 않는다. 읽기 전 count/remaining·파일16MiB/합64MiB와 원래 기록 size의 end 재읽기, 전체 source/build 전후 지문, reported/request/capture/index-original/category/logical/SHA 일대일 대응·동일 검증 JSON bytes를 사용한다. JSON개별2MiB/합12MiB·PNG개별16MiB/합64MiB와 실제 디코딩 상한을 적용하고 성공 reader는 원4PNG만 수용한다. 실패 PNG는 고정 이름과 실제 PC/모바일 portrait/landscape 규격의 부분진단이며 성공을 대신하지 않는다. handler 수신과 브라우저의 명시 조회 수를 별도 계층으로 기록한다. 소유 종료/근거 불변이 확인돼야 성공 sidecar를 만들며 source hash는 권리·실행 파일·원격 호스트 진위 인증이 아니다.
 
 #474 실제 source/run/record는 `ae0cd911ffbc1129884fa1e9bb31d1ef0e772550` / `b80d998e-ec88-4622-8f18-e3bee29c4a88` / `a2f09eaa-6eb3-400e-8115-7cb9a04bba2c`다. 실제 입력64/1,604,213B·출력9(성공4PNG+5JSON)·sidecar75파일과 source/end, 안정된 실제 Store 버전/전후 proof·소유 종료를 같은 reader로 재수용했다. PNG4는 1360×950/95378B,1360×950/44638B,390×844/28399B,740×390/20749B다. mobile target은 원 회전 후 촬영 순서의 결과로10번 카드가 프레임 밖이고 foreign-card가 보인다. 이는 회전 전 정확 focus/회전 후 초안·overflow DOM 수용과 구분하며 전역 private DOM 제거·모든 타깃의 동시 시각 수용이 아니다. 한 번의 실제 실행 뒤 retake0, 앱 POST/모델/공급자0이며 후속 문서/중앙 진입점 통합을 실제 재실행으로 세지 않는다.
+
+
+## board-maintenance editing staging (#481)
+
+명시 `run-board-maintenance-capture.mjs --case editing`은 기존receipt factory/newcase와격리CLI를재사용하며 기존18cases/제품/API는유지한다. 원두탭 manual변경/409·초안/최종tasks0와reload전fullPagePNG1을수용한다. 현재선택1440×1000/DPR1과실DOM치수·기존16MiB/16Mp/height16000 상한을기록하고역사적viewport규격으로주장하지않는다.
+
+source28개는기존source-role pack,build28/index/metadata/project는직접입력으로64/16MiB/64MiB pre-read·기록actualsizeend·전체reported/request/staged-index/original/SHA/capturejoin을사용한다. 원fixture의최종빈board·빈directory/numerictrace만허용한caseJSON과정제projection·cleanup을런타임output으로보관하며초기input으로소급하지않는다. 원소스의예상9성공+4091과실handler/primary-peer발행은구분하며새countgate·전체board불변/nonGET0을만들지않는다. 성공reader는같은Buffer재투영/PNG전체decode·writer/CLI/fixture/peer/context종료를요구한다. 실제source/run·후속문서/통합head는별도이며rights/실기기/장시간·전체U008인증은아니다. evidence case는이번지원에서제외한다.

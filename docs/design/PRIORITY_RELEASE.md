@@ -720,3 +720,16 @@ present/absent/unknown은 그 순간 새 검사기 자신의 소속 관측이다
 사후 읽기 1회는 source92b5f4bfb15eeebd2a1e70d513c4c330327aa90f에서 observedAt2026-11-22T03:38:13.621Z, 새 run88802c06-0bb0-465b-aeab-4cb3cf24d815/record22b856ee-7cc3-4f8f-ae6e-c6e5e7e2880e로 기록했다. file-integrity-only valid/33files(입력30·request/report·출력1), 원raw18개20,065B의 SHA·정제18행 tuple과 원sourceccc7abe/runb693/recorde8d8e1ce를 연결한다. 원 sidecar SHA는273dd45ff70c110be845db9473a5fdf6c88d5c465282d676c0dd70ec408acaa6이며 UI/browser/model 재실행0이다. 원86파일 sidecar와18PNG는 수정하지 않았다. 이는 현재 사후 읽기의 일관성 증거이며 원 실행 시각부터의 불변 인증이 아니다.
 
 후속source92b5f4b는 관련19/0fail0skip71.56s·타입build33.53s(Vite16.56s)·remote18·docs898/링크2340을 통과했다. 파생시험의 초기 자기참조 sidecar hash 요구 오류는 payload hash 결합을 유지하고 sidecar 자체는 새 input으로 별도 기록하도록 수정 후 관련 전체를 다시 통과했다. future fixture-proof 출력은 실제 합성DB+fake browser로 검증했고, 원 ccc7abe의 실제 UI가 이미 새 출력을 만들었다고 주장하지 않는다. 이후 EOF 실행 기록만 덧붙인 head와 실행 source를 구분한다.
+
+
+## U008 보드 동시 편집의 명시 staging (#481)
+
+현재 `node --import tsx scripts/run-board-maintenance-capture.mjs --root <전용 워크트리> --cli <명시 기존 CLI> --case editing`만 지원한다. 기존 createBoardReceiptFixture/newcase를 그대로 재사용하며 421의18case/기존 sanitizer/factory/API/제품은 바꾸지 않는다. 원 `verify-board-editing.js`의 고정4312/직접 PNG쓰기는 명시 adapter로 연결한다. legacy script는 viewport를 지정하지 않았으므로1440×1000/DPR1은 현재 명시 선택이며 과거 규격 인증이 아니다.
+
+원 primary+peer 두 탭과 실제 수동POST/SSE, unrelated변경의 초안/저장가능 보존·같은카드충돌/저장차단·명시reload/정상save·submit직전peer변경으로409·삭제후초안보존/저장차단·cancel→빈neweditor·새저장/최종tasks0을 유지한다. PNG는 같은카드SSE충돌 뒤 명시reload 전 fullPage1장이다. 실DOM전체치수를 먼저 검사하고1440폭/높이1000~16000·16Mp·PNG16MiB와 decode치수가 맞아야 한다. crop/자동retry/단일CLI120초 증대는 없다.
+
+의도된 manual변경이므로 nonGET0이나 board전체불변은 oracle이 아니다. 소스 예상 성공9/409거절1, 실제 브라우저 primary/peer 발행/response, 실제 handler의 before/requestRevision/after/status·notifications/boardrevision은 별도 계층으로 정제기록한다. 기대 횟수와 다르다는 이유만으로 새 count AC를 만들지 않는다. 소유 newcase POST1은 UI 변경과 별도 setup이고 sessions/seq0은 합성 fixture 범위다. 원 초기tasks/collaborations0·최종tasks0와 각 초안/가드 단언을 그대로 사용한다.
+
+선택 source28개는 기존 source-role boundedpack, 현재 build/index/프로젝트 입력과 함께64개/개별16MiB/합64MiB pre-read와 actualsize end재읽기를 유지한다. 같은 run의 원fixture case JSON(최종빈board/빈directory·numeric trace만 허용)·정제projection·정리 확인을 보관하고 reader는 해당 동일Buffer 지문/재투영, fullreported-request-index-original-SHA-capture join·PNG전체decode·각owner독립boundedcleanup을 확인한다. 과거421사후읽기나원production시험을 이 실행으로 대체하지 않으며 실제 실행 source/run은 후속 결과로 구분한다. 운영 DB/provider/실기기·권리·장시간/전체U008 수용이 아니다.
+
+후속 미구현: task-evidence 재현은 현재top-level Git/DB/server 시작을 guarded factory로 추출하고 새자기repo/실등록linkedWT·Git환경/기한/소유정리를 별도 검토해야 한다. 이번 entry는 evidence case를 실행 전 거부하며 해당파일/fixture/샘플/기존 검증을 변경하거나 실행하지 않는다.
