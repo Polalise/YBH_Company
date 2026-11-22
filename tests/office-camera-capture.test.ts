@@ -10,7 +10,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
 import sharp from 'sharp';
 import {createLibraryRuntimeFixture} from '../scripts/library-runtime-probe.ts';
-import {cameraImageWriter,OFFICE_CAMERA_IMAGES,captureOfficeCamera,cameraInputReadLimit,cameraPanDiagnostic,cameraSourceEndMatches} from '../scripts/office-camera-capture.mjs';
+import {cameraImageWriter,OFFICE_CAMERA_IMAGES,captureOfficeCamera,cameraInputReadLimit,cameraPanDiagnostic,cameraMobileDiagnostic,cameraSourceEndMatches} from '../scripts/office-camera-capture.mjs';
 import {projectFindCliSession} from '../scripts/run-project-quick-find-capture.mjs';
 import {visualSourceFingerprint} from '../scripts/visual-build-source.mjs';
 import {validate} from '../scripts/artifact-provenance.mjs';
@@ -88,4 +88,14 @@ test('real verifier drag setup selects only visible owned-canvas start/end point
  const source=await readFile('scripts/verify-office-camera.js','utf8'),begin=source.indexOf('const drag=await canvas.evaluate('),end=source.indexOf(');report.pan=drag;',begin),callback=source.slice(begin+'const drag=await canvas.evaluate('.length,end);assert.ok(begin>source.indexOf('requestAnimationFrame(()=>requestAnimationFrame(resolve))'));
  const element={getBoundingClientRect:()=>({x:100,y:-300,left:100,top:-300,right:900,bottom:240,width:800,height:540}),dataset:{actors:'[{},{},{},{}]'}};let blocked=false;const document={elementFromPoint:(x:number,y:number)=>!blocked&&x>=100&&x<=900&&y>=0&&y<=240?element:null};const run=()=>Function('element','document','innerWidth','innerHeight','return ('+callback+')(element)')(element,document,1440,1000);
  const visible=run();assert.equal(visible.pointSelection,'visible');assert.equal(visible.startHit,true);assert.equal(visible.endHit,true);assert.ok(visible.startY>=8&&visible.startY+35<=240);assert.equal(visible.deltaX,70);assert.equal(visible.deltaY,35);assert.equal(visible.actorCount,4);blocked=true;const unavailable=run();assert.equal(unavailable.pointSelection,'unavailable');assert.equal(unavailable.startHit,false);assert.equal(unavailable.endHit,false);
+});
+
+test('real ready callback scopes active surfaces when React Activity preserves a hidden desktop renderer',async()=>{
+ const source=await readFile('scripts/verify-office-camera.js','utf8'),begin=source.indexOf('const ready='),end=source.indexOf(';',begin),expression=source.slice(begin+'const ready='.length,end),calls:string[]=[];
+ const surface=(name:string)=>({locator:(selector:string)=>({waitFor:async()=>{calls.push(name+' '+selector);assert.equal(selector,'.office-renderer[data-asset-status=ready]');}})}),desktop=surface('desktop'),mobile=surface('mobile'),page={locator:(selector:string)=>{assert.equal(selector,'.app:visible');return desktop;}};
+ const ready=Function('page','return ('+expression+')')(page);await ready();await ready(mobile);assert.deepEqual(calls,['desktop .office-renderer[data-asset-status=ready]','mobile .office-renderer[data-asset-status=ready]']);assert.ok(source.includes('await ready(mobileScene);await mobileCanvas.scrollIntoViewIfNeeded()'));assert.ok(source.includes("document.querySelector('.mobile-office .mo-scene canvas.office-canvas')"));
+});
+
+test('mobile diagnostics expose fixed subphase/counts/bounds without private raw values',()=>{
+ const value={phase:'room',selectorStrict:true,pageWidth:390,viewportWidth:390,viewportHeight:844,canvasWidth:354,canvasHeight:350,canvasCount:1,visibleCanvasCount:1,zoomButtonCount:1};assert.deepEqual(cameraMobileDiagnostic(value),value);assert.equal(cameraMobileDiagnostic(undefined),undefined);for(const bad of [{...value,raw:'PRIVATE_CAMERA_CANARY'},{...value,phase:'raw-error'},{...value,canvasWidth:NaN}])assert.throws(()=>cameraMobileDiagnostic(bad));
 });

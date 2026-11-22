@@ -7,3 +7,4 @@ export function cameraImageWriter(writeOutput:(name:string,bytes:Buffer)=>string
 export function captureOfficeCamera(options:{root:string;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<CaptureResult>;
 
 export function cameraPanDiagnostic(value:unknown):Record<string,string|number|boolean|null>|undefined;
+export function cameraMobileDiagnostic(value:unknown):Record<string,string|number|boolean>|undefined;
