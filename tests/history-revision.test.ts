@@ -37,3 +37,52 @@ test('failed Store construction closes its owned connection and preserves the pr
  const later=new DatabaseSync(file);later.exec('CREATE TABLE reopened(id INTEGER)');later.close();
  t.diagnostic(JSON.stringify({root,synthetic:true,preserved:true,primaryErrorPreserved:true,failedConnectionClosed:true}));
 });
+for (const deleteBeforeAbort of [false,true]) {
+ test('History read failure and HTTP cancellation across deletion, deleteBeforeAbort='+deleteBeforeAbort,{timeout:15000},async t=>{
+  const {store,reader}=fixture(t);
+  store.append({...event(71),outcome:'failed'},session);
+  store.append({...event(72),kind:'turn.interrupted',outcome:undefined},session);
+  const invariant={board:store.board(),sessions:store.sessions(),directory:store.directory()};
+  const server=http.createServer();
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  t.after(()=>{server.closeAllConnections();server.close();});
+  const addr=server.address();assert(addr&&typeof addr==='object');
+  const port=addr.port,url='http://127.0.0.1:'+port+'/api/history?';
+  const pageUrl=url+params();
+  const handler=createRequestHandler({port,distRoot:'fixture',snapshot:()=>{throw Error('unused');},clients:new Set(),after:()=>[],history:p=>reader.read(p)});
+  // Hold one request before dispatch. The close signal proves HTTP transport cancellation,
+  // without claiming that an already running synchronous SQLite query can be interrupted.
+  let hold=false,arrived!:()=>void,disconnected!:()=>void;
+  const pending=new Promise<void>(r=>{arrived=r;}),closed=new Promise<void>(r=>{disconnected=r;});
+  server.on('request',(req,res)=>{
+   if(hold){hold=false;res.once('close',disconnected);arrived();return;}
+   void handler(req,res);
+  });
+  const first=await (await fetch(pageUrl)).json();
+  assert(first.nextCursor);assert(first.records.some((r:Observation)=>r.key==='event-70'));
+  const cursorUrl=url+next(first.nextCursor);
+  const fault=t.mock.method(store,'historyVersion',()=>{throw Error('PRIVATE_STORAGE');},{times:1});
+  const unavailable=await fetch(cursorUrl);
+  assert.equal(unavailable.status,503);assert.doesNotMatch(await unavailable.text(),/PRIVATE/);
+  fault.mock.restore();assert.equal(store.db.isTransaction,false);
+  const controller=new AbortController();
+  hold=true;
+  const aborted=assert.rejects(fetch(cursorUrl,{signal:controller.signal}),{name:'AbortError'});
+  await pending;
+  const remove=()=>assert.equal(store.db.prepare('DELETE FROM events WHERE event_key=?').run('event-70').changes,1);
+  if(deleteBeforeAbort)remove();
+  controller.abort();await aborted;await closed;
+  if(!deleteBeforeAbort)remove();
+  const stale=await fetch(cursorUrl);
+  assert.equal(stale.status,409);assert.equal((await stale.json()).code,'history-changed');
+  const fresh=await (await fetch(pageUrl)).json();
+  assert.notEqual(fresh.sourceVersion,first.sourceVersion);
+  const remaining=await (await fetch(url+next(fresh.nextCursor))).json();
+  const records:Observation[]=[...fresh.records,...remaining.records];
+  assert.equal(records.length,71);assert.equal(new Set(records.map(r=>r.key)).size,71);
+  assert(!records.some(r=>r.key==='event-70'));
+  assert(records.some(r=>r.key==='event-71'&&r.outcome==='failed'));
+  assert(records.some(r=>r.key==='event-72'&&r.kind==='turn.interrupted'));
+  assert.deepEqual({board:store.board(),sessions:store.sessions(),directory:store.directory()},invariant);
+ });
+}
