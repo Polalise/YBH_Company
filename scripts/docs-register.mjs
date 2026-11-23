@@ -31,6 +31,7 @@ define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 �
 define('provenance/full-v3-import-audit.json', '검증 이력', 'full-v3 39레코드의 명시적 경로·선언 해시·누락 감사', '176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님');
 define('provenance/mobile-v1-legacy.json', '검증 이력', '기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입', '과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증');
 define('provenance/unresolved-reference-audit.json', '검증 이력', '미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시', '88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지');
+define('provenance/current-source-reference-mapping.json', '현재 기준·검증 이력', '기존88개 이미지 참조의 선언SHA 동일 보존별칭·사용자 ChatGPT창작 확인과 root proof 메타데이터 연결', '옛audit/manifest 불변. exec원본·과거모델/시각 미확인, 검색2GiB중단·부분범위 및 user-attested와 법적감사 구분');
 define('provenance/mechanical-transform-acceptance.json', '검증 이력', '검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약', '원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님');
 define('provenance/mechanical-transform-acceptance-2.json', '검증 이력', '추가5개 runtime·가구·room-study·waiting 변환 UUID/도구/단계/해시 요약', '앞선14개와 분리한 실행 이력. 원본 run은 ignored output이며 공개 채택·시각/권리 인증 아님');
 define('provenance/mechanical-transform-acceptance-3.json', '검증 이력', '추가6개 파일검증/production recipe와 runtime4단계의7회 UUID·도구·해시 요약', '기계25개 recipe의 후속 이력. ignored 원본 run·기존 snapshot 포함. 공개 채택·시각/권리 인증 아님');
