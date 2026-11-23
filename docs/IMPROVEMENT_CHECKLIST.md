@@ -24,8 +24,8 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 33 | U001·U002·U003·U004·U005·U006·U007·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U048·U050. 최초 대조4개와 관제 후 완료 판정29개 |
-| 부분 구현 | 4 | 최초 대상33개 중29개 완료, 나머지4개는 잔여 기능/수용 진행 |
+| 완료 | 35 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U047·U048·U050. 최초 대조4개와 관제 후 완료 판정31개 |
+| 부분 구현 | 2 | 원래 부분33개 중31개 완료, U009 장시간·U039 실기 수용 잔여 |
 | 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
@@ -33,7 +33,7 @@
 
 기존 1~10순위 제한 기능의 구현과 88개 확장의 완료는 다르다. 예를 들어 U017에는 검색 가능한 명령 팔레트, U021에는 보관 DB 논리 재생 CLI, U030에는 undo/redo가 이미 있으므로 재구축하지 않는다. 반면 전체 작업대·의미 검색·자동 DAG/큐·직원 메시지 버스·지속 인지는 해당 범위의 잔여/조건부 작업이다. 개발 채팅에서 사용 가능한 서브에이전트 도구는 이 제품의 오케스트레이션 구현으로 세지 않는다.
 
-현재 잔여 조건: 이번 범위의 U008 유지 캡처 경로 보강과 U047 설치·선택 기록을 보존하되, 원본 출처·버전·권리 unknown과 과거 실행 미귀속은 해소 근거 없이 완료 처리하지 않는다. U039의 실기기 Wi-Fi/LTE/잠금/재부팅과 U009 장시간 수용은 각각 별도 증거가 필요하다. U009 시험 장치의 안전한 실행 진입은 [#332](https://github.com/Polalise/YBH_Company/issues/332)의 보호 조건을 유지하며, 2026-11-22 17:57 KST의 C 여유27.28GiB는 원30GiB 시작 조건에 미달했다. 이미 완료한 기능을 다시 선행 작업으로 만들거나 같은 차단 조건을 반복 조회하지 않는다. 원래 부분33개 중29완료/4부분이며 전체 완료가 아니다.
+현재 잔여 조건(2026-11-23): U008/U047은 사용자 ChatGPT 생성 확인·PR #499의88개 현재 동일 바이트 참조 연결과 기존 실행별 기록을 원 완료 기준에 대조해 완료했다. 원래 부분33개 중31완료/2부분(U009/U039)이다. U039는 여유 휴대폰 없음에 따라 Android 에뮬레이터로 가능한 추가 검증과 실제 AP/모뎀·OEM 한계를 분리한다. U009는 사용자가 지정한 현재 PC를 대상으로 하되 17:45 KST C23.83GiB가 원30GiB 시작 조건에 미달하며 실제 native controller의 안전 종료 연결도 미구현이다. 공간 확보만으로 장시간 시험이 준비됐다고 판단하지 않고 #332의 보호 조건을 유지한다.
 
 검증 결과는 이 문서 끝의 이번 실행 기록을 따른다. 테스트 파일 링크는 대조한 회귀 정의이며 실행 통과 여부·범위는 그 기록과 구분한다. 로컬 사용량/모델 한도·초기화 조회 및 automation_update 도구가 제공되지 않아 heartbeat는 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
 
@@ -155,11 +155,11 @@
   - 상세·출처: [U007](IMPROVEMENT_BACKLOG.md#u007)
   - 진행 메모 (2026-10-31, #164): 현행 main b541145의 계약·공간 표와 A07/A09/A10 읽기 경계를 정비 중. PR #168·실제 운영·전체 출처 검증과 구분하며 완료 체크는 보류한다.
 
-- [ ] **U008 — 캡처·생성 원본·에셋 출처/검증 manifest**
-  - 현재 범위: 부분 구현 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+- [x] **U008 — 캡처·생성 원본·에셋 출처/검증 manifest**
+  - 현재 범위: 현재 원본·버전 추적 완료 · 상대 규모 M
+  - 대조 판정 (2026-11-23): **완료**
   - 구현 근거: 공통 sidecar·해시 검사, 실행별 staging과 여러 legacy 묶음의 제한 반입이 있다. [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [scripts/capture-staging.mjs](../scripts/capture-staging.mjs) · [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [docs/provenance/unresolved-reference-audit.json](provenance/unresolved-reference-audit.json)
-  - 잔여 작업: 모든 반입/재생성 경로에 출처 기록을 적용하고 미해결 참조·native 원본·권리 unknown을 해소한다. 해시 일치를 생성 실행/시각/권리 인증으로 승격하지 않는다.
+  - 완료 근거 (2026-11-23): PR #499의 [현재 참조 매핑](provenance/current-source-reference-mapping.json)에서88개 선언 SHA와 보존 파일 SHA/크기·manifest/pointer/원 basename을 연결했고 관제도88개를 독립 대조했다. 사용자의 본인 ChatGPT 생성 확인을 user-attested 출처로 수용했다. proof HTML은 현재 위치/해시만 연결했다. 기존 캡처/기계 변환의 실행별 source·입출력 기록과 함께 재사용/새 실행 및 현재 원본·버전 추적을 충족한다. 옛 exec basename 발견·과거 모델/시각·전체 권리 감사로 확대하지 않으며 이전 미해결 audit는 당시 이력으로 보존한다.
 
   - 적용 내용: run/commit/시각/명령/환경/fixture/hash·공통 sidecar·재생성 덮어쓰기·원작/라이선스 연결
   - 우선 이유: 중복 캡처를 독립 실행으로 세거나 최신 자산을 덮어쓰는 위험 방지
@@ -171,7 +171,7 @@
   - 현재 범위: 회귀 기반 있음 · 상대 규모 M
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts)
-  - 잔여 작업: 각 변경 범위의 실패·복구 회귀를 유지하고 실제 저장/망/전원 장애와 장시간 수용을 분리한다. 장시간 지속시험·시험 장치 안전 종료는 #332에서 기존 기능 목표 달성 뒤 진행하며 모든 기능의 선행으로 삼지 않는다.
+  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-23 사용자가 현재 PC를 지정했으며17:45 KST의 C23.83GiB<30GiB·F239.19GiB≥20GiB·가용 RAM16.18GiB≥6GiB를 확인했다. 현재 runner는 --short/최대60초이며 native Main은 모델/계획만 허용한다. 실제 controller–Node IPC/소유권·owner-loss/armed 최종 종료와 원 자원 한도의 OS 집행 연결이 남아 있다. 이는 담당자의 구현·검증 작업이며 공간 확보만으로 완료되지 않는다. #332 보호 조건을 유지하고 장시간 시험/전원 설정 변경은 하지 않았다.
 
   - 적용 내용: 일반 상태/공간 참조·재시작·부분 JSONL·응답 유실·DB/망/모델 실패·10/30명·8~24시간·속성 검사
   - 우선 이유: 새 수집/실행 기능의 신뢰를 뒷받침
@@ -552,7 +552,7 @@
   - 대조 판정 (2026-11-22): **부분 구현**
   - 구현 근거: 모바일 화면과 개인 원격 중계, SSE 오류/복귀 재조회 경로가 있다. [src/App.tsx](../src/App.tsx) · [src/mobile/state.ts](../src/mobile/state.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [tests/mobile-state.test.ts](../tests/mobile-state.test.ts)
   - 추가 구현 (2026-11-22): PR #382 `d2dc7c2`로 manifest/원본 SVG 기계 변환 아이콘·명시 opt-in 제한 정적 캐시·고정 offline 안내·snapshot/SSE 복귀를 통합했다. API/SSE/인증 HTML은 캐시하지 않으며 완전한 오프라인 관제 앱이 아니다. 브라우저 합성403/재연결과 실제 offline 전환은 실기 수용과 구분한다.
-  - 잔여 작업: 실기 Wi-Fi/LTE·잠금·앱 전환·재부팅·접근 거부 복귀를 검증한다. ADB/PnP 연결0대이며 사용 가능 장치 확인 답변을 기다린다. 브라우저 합성을 실기 수용으로 세지 않는다.
+  - 잔여 작업: 2026-11-23 사용자는 여유 휴대폰이 없다고 확인했다. [에뮬레이터 판정](design/mobile-runtime/README.md#휴대폰-없는-환경의-에뮬레이터-판정-497)에 따라 Android PWA/가상 OS 복귀·403/SSE는 추가 검증할 수 있지만 실제 AP/모뎀 전환·OEM 정책을 대체하지 않는다. 한정 경로 관측에서 SDK/AVD는 없으며 설치/기동0이다. 휴대폰 확인 답변 대기로 남기지 않고 에뮬레이터 가능 범위와 남은 원 실기 기준을 구분한다.
 
   - 적용 내용: manifest·아이콘·정적 shell 선택 캐시·snapshot/SSE 재동기화·상시 서버 재시작 복구
   - 우선 이유: 휴대폰 실제 사용의 연결 안정성 개선
@@ -646,12 +646,12 @@
   - 완료 기준: 실제 호출만 집계·추정 비용/성공률의 범위 표시·단어 언급은 제외
   - 상세·출처: [U046](IMPROVEMENT_BACKLOG.md#u046)
 
-- [ ] **U047 — 도구·모델·자산 도입 전 버전/권리 확인**
-  - 현재 범위: 절차 보강 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+- [x] **U047 — 도구·모델·자산 도입 전 버전/권리 확인**
+  - 현재 범위: 채택 대상의 범위별 기록 완료 · 상대 규모 M
+  - 대조 판정 (2026-11-23): **완료**
   - 구현 근거: 파일 해시·원본/프롬프트·일부 도구 설치/실행 이력과 고정 의존 버전이 있다. [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [docs/design/TOOLCHAIN.md](design/TOOLCHAIN.md) · [package.json](../package.json)
   - 추가 근거 (2026-11-22): PR #396 `9da9327`은 명시 설치 receipt를 추가했다. 로컬 branch901의1802개/원격17개와 PR merge checkout CI1831개/원격18개를 구분한다. 실제 선택58파일/약132MB·같은FD SHA·Node/Sharp/native/libvips/AssetPack/CLI/driver·license/notice/lock 선언을 읽었으며 도구/브라우저/패키지 실행0이다. 현재 설치가 과거 실행·원88이미지 권리·선택하지 않은 browser binary를 소급 인증하지 않으므로 전체 U047은 부분 유지한다.
-  - 잔여 작업: 실제 채택 파일/모델별 권리·플랫폼·설치/해제·실행 근거를 보완하고 unknown을 해소한다. 과거 도구 실패/README 검토를 현재 실행 판정으로 재사용하지 않는다.
+  - 완료 근거 (2026-11-23): 사용자 ChatGPT 창작 확인과 PR #499의88개 현재 에셋 매핑을 [채택 도구 기록](provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md)에 연결했다. 기존 선택58파일의 버전/lock/platform·라이선스 및 공식 원문3건, 현재 browser pin의 선택 파일/설정 전후 SHA·소유 smoke와 실행별 기록을 각각 구분해 원 완료 기준을 충족한다. README를 실행 성공으로 세지 않고 미채택/실행 불가 도구와 과거 실행 미귀속은 해당 기록의 한계로 보존한다. 과거 OS image/모델 시각·전체 DLL·전수 법률 감사를 추가 완료 조건으로 요구하지 않는다.
 
   - 적용 내용: 공개 자료/포크 고유 기능·라이선스·설치/해제·하드웨어·원본 에셋 권리 재검증
   - 우선 이유: 실제 반입 대상만 확인해 비용과 유지 부담 제한
