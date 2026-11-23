@@ -1,5 +1,13 @@
 # 실제 모바일 관측 화면
 
+## 휴대폰 없는 환경의 에뮬레이터 판정 (#497)
+
+2026-11-23 사용자는 여유 휴대폰이 없으므로 에뮬레이터 대체 가능성을 판단하도록 지시했다. Android 에뮬레이터의 지원 Chrome에서는 PWA/SW·정적 캐시/오프라인 안내·가상 OS 잠금/앱 전환/게스트 재부팅 뒤 snapshot/SSE 재동기화·403/오래된 상태 처리를 추가 검증할 수 있다. 실제 PWA 설치와 단순 바로가기는 구분한다. 가상 OS의 관측을 물리 기기/OEM 절전·메모리 정책이나 실제 AP/모뎀/통신사 handover 수용으로 올리지 않는다. 원 U039의 실기 완료 기준은 변경하지 않는다.
+
+[Android 네트워크 문서](https://developer.android.com/studio/run/emulator-networking)는 가상 네트워크·Wi-Fi AP를, [Extended controls](https://developer.android.com/studio/run/emulator-extended-controls)는 셀룰러 상태/속도·지연 시뮬레이션을 설명한다. [로컬 서버 접근](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)의 localhost/adb reverse는 SW 시험에 사용할 수 있으나 실제 Wi-Fi/LTE 전환 경로를 우회할 수 있다. [Apple 공식 Simulator](https://developer.apple.com/documentation/Xcode/running-your-app-on-simulated-or-physical-devices)는 Mac/Xcode 경로여서 현재 Windows의 iOS 검증 수단으로 세지 않는다.
+
+2026-11-23 17:44–17:46 KST의 한정 관측에서 PATH와 명시 SDK/Studio/AVD 기본 경로에는 emulator/sdkmanager/avdmanager/Studio/AVD가 없고 ADB만 있었다. 모든 사용자 폴더를 검색한 결과는 아니다. Windows Hypervisor Platform 활성과 hypervisor 존재는 확인했지만 [실제 에뮬레이터 가속](https://developer.android.com/studio/run/emulator-acceleration) 사용 가능 여부는 미확인이다. 이번에는 SDK/AVD 설치·기동·daemon/가상화/전원 설정 변경을 하지 않았다. 후속 준비안은 F 드라이브의 전용 SDK와 새 AVD 하나이며, 이 문단 자체를 에뮬레이터 실행/실기 성공 기록으로 세지 않는다.
+
 2026-11-22 · #369 후속: PC·모바일에 같은 수신 기록과 선택을 사용하는 `사무실 그림 / 가벼운 지도·목록 / 작은 관제`를 추가했다. 기존 공통 방·좌석·Work/위치 미확인 분류와 상세 접근을 재사용한다. 가벼운 목록은20개, 작은 관제는5개를 우선 표시하며 선택 참조를 유지한다. 전체 참조는 기존 목록에서 확인한다. 작은 관제는 앱 안의 작은 영역이며 OS 상시 위젯이나 별도 창을 만들지 않는다. 지도 방 선택도 기존 보기 상태를 공유한다. 표시/절전 설정만 이 브라우저에 저장하며 작업 상태나 관측 사건을 쓰지 않는다.
 
 숨김·오프라인·pagehide는 fetch/SSE를 중지하고 마지막 화면/기존 보드 초안을 유지한다. 복귀 신호는 합쳐 새 snapshot→SSE 기준선을 받으며 소스의 순서/범위 검사를 유지한다. 손상 스트림은 기준선 복구1회 뒤 자동 반복을 멈추고 명시 재시도를 제공한다. 페이지 새로고침·기기 재부팅까지 초안을 저장한다는 계약은 아니다. Office는 document.hidden과 unmount에서 backing canvas를1×1로 줄이며, document.hidden/숨김 Activity/unmount에서는 장면/에셋 owner의 이미지·JSON·pending 작업 참조를 해제한다. 화면 밖·오프라인·절전은 지속 그리기를 멈추지만 마지막 그림과 backing buffer를 유지한다. hidden 중 실제 viewport resize와 처음 hidden mount에서도1×1을 유지하고 유효 bounds만 기억해 foreground에서 현재 크기로 복구한다. 숨김 Activity/재진입은 새 owner를 사용하고 완료가 늦은 작업이 폐기된 cache를 다시 채우지 못한다. JSON64·이미지512·batch512개의 논리 상한과 이미지/요청 기한은 실제 전체 프로세스/GPU 메모리 상한을 보장하지 않는다.
