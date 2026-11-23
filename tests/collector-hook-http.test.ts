@@ -11,7 +11,8 @@ import path from 'node:path';
 import { Collector } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import { HistoryReader } from '../server/history.ts';
-import { createRequestHandler } from '../server/http.ts';
+import { readBaseline, applySnapshotDelta } from '../shared/snapshot-delta.ts';
+import { createBroadcast, createRequestHandler } from '../server/http.ts';
 type TestGateway = http.Server & {
     stop: () => Promise<void>;
 };
@@ -35,7 +36,7 @@ async function listen(server: http.Server) {
     await new Promise<void>((resolve, reject) => { const done = (error?: Error) => { clearTimeout(timer); server.off('error', failed); error ? reject(error) : resolve(); }; const failed = (error: Error) => done(error), timer = setTimeout(() => done(Error('fixture listen deadline')), 5000); server.once('error', failed); server.listen(0, '127.0.0.1', () => done()); });
     return (server.address() as AddressInfo).port;
 }
-async function stream(port: number, after: number, encoding: string) {
+async function stream(port: number, after: number, encoding: string, delta = false) {
     type Frame = {
         event: string;
         id: string;
@@ -60,7 +61,7 @@ async function stream(port: number, after: number, encoding: string) {
         }
         resolveClosed();
     };
-    const req = http.get({ hostname: '127.0.0.1', port, path: '/api/events?after=' + after, agent: false, headers: { 'Accept-Encoding': encoding } }, res => {
+    const req = http.get({ hostname: '127.0.0.1', port, path: '/api/events?after=' + after + (delta ? '&delta=1' : ''), agent: false, headers: { 'Accept-Encoding': encoding } }, res => {
         try {
             assert.equal(res.statusCode, 200);
             assert.equal(res.headers['content-encoding'], encoding === 'identity' ? undefined : encoding);
@@ -180,7 +181,7 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                     res.writeHead(503, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: PRIVATE + ' injected unavailable' }));
                     return;
                 } void handler(req, res); }); gateway = createRemoteGateway({ upstreamPort: localPort, intervalMs: 40, upstreamTimeoutMs: 1000 }); const gatewayPort = await listen(gateway); services.push({ local: upstream, gateway, localPort, gatewayPort }); return { localPort, gatewayPort }; };
-                const attach = async (port: number, after: number, requestedEncoding: string = 'identity') => { const request = await stream(port, after, requestedEncoding); requests.push(request); return request; }, waitSnapshot = async (request: Awaited<ReturnType<typeof stream>>, seq: number) => {
+                const attach = async (port: number, after: number, requestedEncoding: string = 'identity', delta = false) => { const request = await stream(port, after, requestedEncoding, delta); requests.push(request); return request; }, waitSnapshot = async (request: Awaited<ReturnType<typeof stream>>, seq: number) => {
                     for (let n = 0; n < 8; n++) {
                         const ready = request.frames.find(f => f.event === 'snapshot' && f.data.lastSeq === seq);
                         if (ready)
@@ -192,6 +193,13 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 let ports = await startServices();
                 const remoteLive = await attach(ports.gatewayPort, initialSeq, encoding);
                 assert.equal((await remoteLive.next(1))[0].data.lastSeq, initialSeq);
+                const liveDelta = await attach(ports.localPort, initialSeq, 'identity', true);
+                const liveFull = await attach(ports.localPort, initialSeq);
+                const [initialFrame] = await liveDelta.next(1);
+                assert.equal(initialFrame.event, 'baseline');
+                const baseline = readBaseline(JSON.stringify(initialFrame.data));
+                assert.equal(baseline.snapshot.lastSeq, initialSeq);
+                assert.equal((await liveFull.next(1))[0].event, 'snapshot');
                 const template = hookEnvelope({ session_id: 'target', hook_event_name: hookKind, cwd: path.join(root, 'p'), transcript_path: fileOf('target'), tool_name: 'Read', tool_use_id: 'call' }, provider, new Date(now - 120000))!, packet = (n: number, extra: Record<string, unknown> = {}) => ({ ...template, id: fixtureId(n), private: PRIVATE, ...extra }), known = [packet(1), packet(300), packet(301)], unknown = Array.from({ length: 101 }, (_, i) => packet(10 + i, { sessionId: 'missing-' + i })), expired = packet(2, { receivedAt: new Date(now - HOOK_TTL - 1).toISOString() });
                 for (const p of [...known, ...unknown, expired]) {
                     originals[p.id] = JSON.stringify(p) + '\n';
@@ -212,6 +220,23 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 const expected = new Set(known.map(p => 'hook:' + p.id)), receipts = wire(store.after(0).filter(e => e.evidence.source === 'hook'));
                 assert.deepEqual(new Set(receipts.map(e => e.key)), expected);
                 assert(receipts.every(e => e.evidence.historical));
+                // Publish one collector sample to both peers so clock-dependent health fields are comparable.
+                createBroadcast(() => collector!.snapshot(), clients)(true);
+                const [, patch] = await liveDelta.next(2);
+                const [, full] = await liveFull.next(2);
+                assert.equal(patch.event, 'delta');
+                assert.equal(full.event, 'snapshot');
+                const applied = applySnapshotDelta(baseline, JSON.stringify(patch.data)).snapshot;
+                assert.deepEqual(applied, full.data);
+                assert.equal(applied.lastSeq, initialSeq + 3);
+                assert.deepEqual(applied.board, board);
+                const appliedHooks = applied.events.filter(e => e.evidence.source === 'hook');
+                assert.equal(appliedHooks.length, known.length);
+                assert.deepEqual(new Set(appliedHooks.map(e => e.key)), expected);
+                assert(appliedHooks.every(e => e.evidence.historical));
+                assert.doesNotMatch(JSON.stringify([initialFrame, patch]), new RegExp(PRIVATE));
+                await liveFull.stop();
+                await liveDelta.stop();
                 const remoteHookFrame = await waitSnapshot(remoteLive, store.seq);
                 assert(remoteLive.frames.every(f => f.event === 'snapshot'));
                 assert.doesNotMatch(JSON.stringify(remoteLive.frames), new RegExp(PRIVATE));
@@ -279,6 +304,20 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 assert.equal(replayFrames[3].data.outcome, 'failed');
                 assert.doesNotMatch(JSON.stringify(replayFrames), new RegExp(PRIVATE));
                 await replay.stop();
+                // Reconnect from the cursor actually applied by the negotiated client before the outage.
+                const resumed = await attach(ports.localPort, applied.lastSeq, 'identity', true);
+                const resumedFrames = await resumed.next(4);
+                assert.deepEqual(resumedFrames.map(f => f.event), ['observation', 'observation', 'observation', 'baseline']);
+                assert.deepEqual(resumedFrames.slice(0, 3).map(f => f.data), replayFrames.slice(3, 6).map(f => f.data));
+                const restored = readBaseline(JSON.stringify(resumedFrames[3].data)).snapshot;
+                assert.equal(restored.lastSeq, store.seq);
+                assert.deepEqual(restored.events, replayFrames[6].data.events);
+                assert.deepEqual(restored.sessions, replayFrames[6].data.sessions);
+                assert.deepEqual(restored.board, board);
+                assert.deepEqual(new AttentionLedger().snapshot(restored, false, now), []);
+                assert.doesNotMatch(JSON.stringify(resumedFrames), new RegExp(PRIVATE));
+                steps.push({ stage: 'negotiated-hook-delta-and-reconnect', appliedSeq: applied.lastSeq, restoredSeq: restored.lastSeq, resumedEvents: 3 });
+                await resumed.stop();
                 const recovered = await attach(ports.gatewayPort, initialSeq, encoding), remoteFrames = await recovered.next(1);
                 assert.equal(remoteFrames[0].event, 'snapshot');
                 assert.equal(remoteFrames[0].data.lastSeq, initialSeq + 6);
