@@ -156,7 +156,7 @@
   - 진행 메모 (2026-10-31, #164): 현행 main b541145의 계약·공간 표와 A07/A09/A10 읽기 경계를 정비 중. PR #168·실제 운영·전체 출처 검증과 구분하며 완료 체크는 보류한다.
 
 - [x] **U008 — 캡처·생성 원본·에셋 출처/검증 manifest**
-  - 현재 범위: 현재 원본·버전 추적 완료 · 상대 규모 M
+  - 현재 범위: 부분 구현 · 상대 규모 M
   - 대조 판정 (2026-11-23): **완료**
   - 구현 근거: 공통 sidecar·해시 검사, 실행별 staging과 여러 legacy 묶음의 제한 반입이 있다. [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [scripts/capture-staging.mjs](../scripts/capture-staging.mjs) · [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [docs/provenance/unresolved-reference-audit.json](provenance/unresolved-reference-audit.json)
   - 완료 근거 (2026-11-23): PR #499의 [현재 참조 매핑](provenance/current-source-reference-mapping.json)에서88개 선언 SHA와 보존 파일 SHA/크기·manifest/pointer/원 basename을 연결했고 관제도88개를 독립 대조했다. 사용자의 본인 ChatGPT 생성 확인을 user-attested 출처로 수용했다. proof HTML은 현재 위치/해시만 연결했다. 기존 캡처/기계 변환의 실행별 source·입출력 기록과 함께 재사용/새 실행 및 현재 원본·버전 추적을 충족한다. 옛 exec basename 발견·과거 모델/시각·전체 권리 감사로 확대하지 않으며 이전 미해결 audit는 당시 이력으로 보존한다.
@@ -647,7 +647,7 @@
   - 상세·출처: [U046](IMPROVEMENT_BACKLOG.md#u046)
 
 - [x] **U047 — 도구·모델·자산 도입 전 버전/권리 확인**
-  - 현재 범위: 채택 대상의 범위별 기록 완료 · 상대 규모 M
+  - 현재 범위: 절차 보강 · 상대 규모 M
   - 대조 판정 (2026-11-23): **완료**
   - 구현 근거: 파일 해시·원본/프롬프트·일부 도구 설치/실행 이력과 고정 의존 버전이 있다. [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [docs/design/TOOLCHAIN.md](design/TOOLCHAIN.md) · [package.json](../package.json)
   - 추가 근거 (2026-11-22): PR #396 `9da9327`은 명시 설치 receipt를 추가했다. 로컬 branch901의1802개/원격17개와 PR merge checkout CI1831개/원격18개를 구분한다. 실제 선택58파일/약132MB·같은FD SHA·Node/Sharp/native/libvips/AssetPack/CLI/driver·license/notice/lock 선언을 읽었으며 도구/브라우저/패키지 실행0이다. 현재 설치가 과거 실행·원88이미지 권리·선택하지 않은 browser binary를 소급 인증하지 않으므로 전체 U047은 부분 유지한다.
