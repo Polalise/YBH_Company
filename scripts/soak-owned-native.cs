@@ -381,7 +381,7 @@ internal static class OwnedSoakReview {
    if(args.Length==2&&(args[0]=="--run"||args[0]=="--admission"))return RunNative(args[1],args[0]=="--admission");
    if(args.Length==1&&args[0]=="--models"){RunModels();return 0;}
    if(args.Length==1&&args[0]=="--plan"){Console.WriteLine("{\"schema\":1,\"mode\":\"plan-only\",\"nativeEntry\":true,\"osAdmission\":false,\"longAcceptance\":false,\"variants\":[\"fresh-self-frozen-runtime\"],\"requiredReadback\":{\"cpuFlags\":5,\"cpuRate\":500,\"processMiB\":512,\"jobMiB\":640,\"selfVariantActiveProcesses\":2},\"unverified\":[\"actual-kernel-enforcement\",\"actual-ownerloss-and-terminal-close\",\"long-acceptance\"]}");return 0;}
-   Console.Error.WriteLine("{\"schema\":1,\"code\":\"compile-model-review-only\",\"nativeEntry\":false}");return 2;
-  }catch{Console.Error.WriteLine("{\"schema\":1,\"code\":\"model-review-failed\",\"nativeEntry\":false,\"check\":\""+failedModelCheck+"\",\"case\":"+cases+"}");return 3;}
+   Console.Error.WriteLine("{\"schema\":1,\"code\":\"owned-controller-arguments-refused\",\"nativeEntry\":true}");return 2;
+  }catch{Console.Error.WriteLine("{\"schema\":1,\"code\":\"owned-controller-input-or-model-failed\",\"nativeEntry\":true,\"check\":\""+failedModelCheck+"\",\"case\":"+cases+"}");return 3;}
  }
 }
