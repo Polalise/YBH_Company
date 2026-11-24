@@ -84,9 +84,12 @@ export async function executeNativeSoak(id,{signal,safetyRunId,onEvent,admission
     await new Promise(resolve=>{child.once('error',()=>{spawnError=true;resolve();});child.once('close',code=>{exitCode=code;resolve();});});
   }finally{clearInterval(heartbeat);signal?.removeEventListener('abort',stop);}
   let native=null,leaf=null,admission=null;try{native=JSON.parse((await regular(path.join(root,'native-result.json'),1048576)).toString());}catch{}try{leaf=JSON.parse((await regular(path.join(root,'leaf-result.json'),4096)).toString());}catch{}if(admissionOnly)try{admission=JSON.parse((await regular(path.join(root,'admission-result.json'),4096)).toString());}catch{}
-  const completed=!admissionOnly&&!spawnError&&!overflow&&!signal?.aborted&&native?.hardPolicyVerified===true&&native?.childExitConfirmed===true&&native?.drained===true&&native?.closed===true&&native?.workerExitCode===0&&native?.terminalClosePrepared===true&&native?.reason==='duration-complete'&&native?.durationReached===true&&leaf?.closed===true&&leaf?.cycles>0&&leaf?.events===leaf.cycles*manifest.sessions&&leaf?.frames===leaf.cycles;
+  // A watchdog failure may race a normal result flush. Only verified absence of
+  // its separate failure marker is eligible; malformed/unreadable also fails.
+  const watchdogFailure=await lstat(path.join(root,'native-watchdog-result.json')).then(()=>true,error=>error?.code!=='ENOENT');
+  const completed=!admissionOnly&&!watchdogFailure&&!spawnError&&!overflow&&!signal?.aborted&&native?.hardPolicyVerified===true&&native?.childExitConfirmed===true&&native?.drained===true&&native?.closed===true&&native?.workerExitCode===0&&native?.terminalClosePrepared===true&&native?.reason==='duration-complete'&&native?.durationReached===true&&leaf?.closed===true&&leaf?.cycles>0&&leaf?.events===leaf.cycles*manifest.sessions&&leaf?.frames===leaf.cycles;
   const elapsedMs=Math.round(performance.now()-start),longAcceptance=completed&&manifest.longRequested&&native?.readyElapsedMs>=manifest.durationMs&&elapsedMs>=manifest.durationMs;
-  const report={schema:1,id,completed,elapsedMs,exitCode,spawnError,overflow,native,leaf,admissionOnly,admission,longAcceptance,scope:admissionOnly?'read-only-native-admission':'synthetic-native-owned',modelCalls:0};
+  const report={schema:1,id,completed,elapsedMs,exitCode,spawnError,overflow,watchdogFailure,native,leaf,admissionOnly,admission,longAcceptance,scope:admissionOnly?'read-only-native-admission':'synthetic-native-owned',modelCalls:0};
   await writeFile(path.join(root,'controller-output.jsonl'),output,{flag:'wx'});await writeFile(path.join(root,'owner-result.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});return {root,report};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
