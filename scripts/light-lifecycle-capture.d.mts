@@ -5,7 +5,7 @@ export function lifecycleInputReadLimit(perFile:number,total:number,count:number
 export function lifecycleSourceEndMatches(start:{sourceCommit:string;sourceClean:boolean;inputDigest:string|null},end:{sourceCommit:string;sourceClean:boolean;inputDigest:string|null}):boolean;
 export function normalizeLifecycleReport(value:unknown,id:string):Record<string,any>;
 export function lifecycleImageWriter(writeOutput:(name:string,bytes:Buffer)=>string):Promise<{endpoint:string;token:string;images:Map<string,{name:string;width:number;height:number;sha256:string;bytes:number}>;errors:string[];close:()=>Promise<boolean>}>;
-export function startLifecycleFixture(options:{stateRoot:string;id:string;buildRoot:string;signal?:AbortSignal;entry?:string}):Promise<{base:string;id:string;token:string;close:()=>Promise<boolean>;httpObservation:()=>unknown}>;
+export function startLifecycleFixture(options:{stateRoot:string;id:string;buildRoot:string;signal?:AbortSignal;temporaryRoot?:string;entry?:string}):Promise<{base:string;id:string;token:string;close:()=>Promise<boolean>;httpObservation:()=>unknown}>;
 export function captureLightLifecycle(options:{root:string;invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<CaptureResult>;
 export function normalizeLifecycleHttp(value:unknown):Record<string,any>;
 export function observeLifecycleHttp(options:{port:number;source?:{subscribe:(fn:(value:any)=>void)=>void;unsubscribe:(fn:(value:any)=>void)=>void}}):{snapshot:()=>Record<string,any>;close:()=>Record<string,any>};

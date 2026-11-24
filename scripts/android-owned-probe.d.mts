@@ -7,4 +7,6 @@ export function androidProbePlan(parameters:AndroidProbeParameters):AndroidProbe
 export function androidProbeEnvironment(plan:AndroidProbePlan,environment?:Record<string,string|undefined>):Record<string,string>;
 export function androidAvdConfig(plan:AndroidProbePlan):string;
 export function androidAdbService(plan:AndroidProbePlan,service:string,timeout?:number):Promise<string>;
-export function runAndroidOwnedProbe(plan:AndroidProbePlan):Promise<AndroidProbeReport>;
+export interface AndroidOwnedAccess {assertOwned:()=>Promise<void>;foregroundChrome:()=>Promise<void>}
+export type AndroidLifecyclePhase='booted'|'locked'|'unlocked'|'app-backgrounded'|'before-reboot'|'rebooted'|'closing';
+export function runAndroidOwnedProbe(plan:AndroidProbePlan,options?:{onPhase?:(phase:AndroidLifecyclePhase,access:AndroidOwnedAccess)=>Promise<void>}):Promise<AndroidProbeReport>;

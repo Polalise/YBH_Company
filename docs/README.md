@@ -50,7 +50,7 @@ GitHub 화면의 합성 검증은 [GitHub 계약 #460](design/GITHUB_STATUS.md)�
 
 모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
 
-U039 Android 준비는 같은 [모바일 실행 #503](design/mobile-runtime/README.md)의 `android-owned-probe.mjs --plan`을 따른다. 새 F 전용 SDK/AVD·private ADB의 OS probe와 PWA 추가 검증·원 실기 수용을 구분한다. 새 SDK 약관 수락은 사용자 결정 뒤 진행한다.
+U039 Android 준비·CDP/PWA 연결은 같은 [모바일 실행 #503](design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan`을 따른다. 새 F 전용 SDK/AVD·private ADB의 OS probe, 합성 protocol 검사, 실제 PWA 추가 검증과 원 실기 수용을 구분한다. 새 SDK 약관 수락은 사용자 결정 뒤 진행한다.
 
 기억 검색·제안의 격리 캡처는 [기억 계약 #446](design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
 
