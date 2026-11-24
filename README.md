@@ -55,6 +55,10 @@ yarn build
 yarn start
 ```
 
+Windows 로컬 테스트는 `F:\YBH_Company-test-temp`를 사용한다. F 드라이브를 사용할 수 없으면 실행을 중단한다. GitHub Actions에서는 러너의 임시 공간을 사용한다. Yarn 자체의 시작 임시 파일까지 피하려면 `node scripts/run-tests.mjs`를 사용한다. 기본 테스트는 `yarn test`, 원격 게이트웨이는 `yarn test:remote`, 개별 파일은 `yarn test tests/history-project-index.test.ts`처럼 실행한다. JS 테스트도 같은 명령으로 지정할 수 있다.
+
+이력 테스트는 파일명과 테스트 조건별로 `history` 아래에 실행 폴더를 만든다. 정상 종료한 실행은 조건별 최신 성공본 1개와 모든 실패본을 남긴다. 강제 종료되어 결과를 기록하지 못한 폴더는 진단을 위해 보존한다. 기존 C 드라이브 자료는 소급 정리하지 않는다.
+
 ### 운영 서버 시작·종료
 
 Windows 전용입니다(Windows PowerShell 5.1). `scripts/server-start.cmd` 또는 `scripts/server-stop.cmd`를 더블클릭하면 이 checkout의 서버를 시작·종료하고 결과를 보여 줍니다. 명령줄에서는 다음을 사용합니다.
