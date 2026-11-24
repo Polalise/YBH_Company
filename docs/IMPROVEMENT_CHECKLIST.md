@@ -549,9 +549,10 @@
 
 - [ ] **U039 — 모바일 설치·잠금/통신망 복귀**
   - 현재 범위: 모바일/개인 중계 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+  - 대조 판정 (2026-11-25): **부분 구현**
   - 구현 근거: 모바일 화면과 개인 원격 중계, SSE 오류/복귀 재조회 경로가 있다. [src/App.tsx](../src/App.tsx) · [src/mobile/state.ts](../src/mobile/state.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [tests/mobile-state.test.ts](../tests/mobile-state.test.ts)
   - 추가 구현 (2026-11-22): PR #382 `d2dc7c2`로 manifest/원본 SVG 기계 변환 아이콘·명시 opt-in 제한 정적 캐시·고정 offline 안내·snapshot/SSE 복귀를 통합했다. API/SSE/인증 HTML은 캐시하지 않으며 완전한 오프라인 관제 앱이 아니다. 브라우저 합성403/재연결과 실제 offline 전환은 실기 수용과 구분한다.
+  - 추가 구현 (2026-11-25): [Android CDP/PWA 배선](design/mobile-runtime/README.md#503-후속-android-cdppwa-연결-2026-11-25)은 새 AVD/private ADB의 실제 OS 단계와 앱 manifest/SW/cache/snapshot/SSE/403/오래된 상태 검사 경로를 연결한다. fake protocol·gate·HTTP observer·기존 관련 회귀35개/타입/build33.17초를 통과했으며 SDK 약관·설치·실제 Android/PWA 수용은 아직 없다. 원 실기 기준과 checkbox는 유지한다.
   - 잔여 작업: 2026-11-23 사용자는 여유 휴대폰이 없다고 확인했다. [에뮬레이터 판정](design/mobile-runtime/README.md#휴대폰-없는-환경의-에뮬레이터-판정-497)에 따라 Android PWA/가상 OS 복귀·403/SSE는 추가 검증할 수 있지만 실제 AP/모뎀 전환·OEM 정책을 대체하지 않는다. 한정 경로 관측에서 SDK/AVD는 없으며 설치/기동0이다. 휴대폰 확인 답변 대기로 남기지 않고 에뮬레이터 가능 범위와 남은 원 실기 기준을 구분한다.
 
   - 적용 내용: manifest·아이콘·정적 shell 선택 캐시·snapshot/SSE 재동기화·상시 서버 재시작 복구

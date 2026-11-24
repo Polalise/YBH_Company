@@ -26,6 +26,22 @@
 
 명령은 private server에 직접 ADB protocol로 연결해 정확한 serial을 선택하며 server 소실 시 adb CLI의 daemon 자동 재기동을 하지 않는다. 종료는 `ro.boot.qemu.avd_name`/가상 OS identity를 확인한 자기 emulator만 `reboot -p`로 끄고 보유 server child handle을 종료한 뒤 exit와 세 port 폐쇄를 확인한다. identity 미확인 또는 종료 증거 누락은 quarantine이며 임의 tree kill/다른 daemon 종료/재귀 삭제로 정리하지 않는다. 급작스러운 부모 프로세스 강제 종료에 대한 OS 수준 소유 종료 보장은 아직 없다. 출력은 bounded 정제 JSON이며 원문 log를 보관하지 않는다. 이 도구의 성공 명칭은 `os-probe-passed`로, Chrome/PWA 설치·SW 캐시·실제 App snapshot/SSE/403/stale 수용은 별도 추가 검증이 필요하다. **아직 실제 OS 실행은 없으며 U039 실기 기준은 미완료다.**
 
+### #503 후속 Android CDP/PWA 연결 (2026-11-25)
+
+`node --import tsx scripts/android-pwa-runtime.mjs --plan --sdk <설치된-F-SDK> --run-root <새-F-디렉터리>`는 실행 없는 계획이다. `--run`은 앞의 설치/약관과 WHPX 전제를 그대로 요구하며 현재 작업의 설치·실제 Android 실행은 아직0이다. 기본 OS probe에는 선택 callback만 추가했으며 기존 무인자 동작을 PWA 성공으로 바꾸지 않는다. 새 경로는 가상 OS boot/화면꺼짐/복귀/Settings·Home 전환/재부팅의 실제 단계에 앱 검사를 연결한다. Chrome package·전경 activity가 미확인되거나 FirstRun/Terms/Consent가 보이면 실패하며 guest 약관·로그인을 자동 수락하지 않는다.
+
+`android-cdp.mjs`는 소유 AVD identity와 private ADB의 정확한 serial만 사용한다. ADB CLI나 전역5037 daemon을 호출하지 않고 포트0 forward, `norebind` reverse와 정확한 mapping 종료를 직접 protocol로 처리한다. 근거는 [ADB service 계약](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/dev/services.md)과 [Chrome Target 계약](https://chromedevtools.github.io/devtools-protocol/tot/Target/)이다. 자기 생성 about:blank target만 attach/close하고 기존 target·전역 browser/cache 종료는 거절한다. 응답 ID/session 일치·요청512개/동시16개·메시지512KiB/총16MiB·deadline을 검사하며 외부 WebSocket/HTTP·손상 응답·소유권 변경은 fail-close한다. Fetch guard는 자기 origin 요청만 계속하고 외부 요청을 차단한다.
+
+합성 fixture와 기존 정적 cookie bridge를 재사용한다. cookie 한 개는 이 실행이 새로 만든 전용 AVD profile 안에서만 사용하는 고유 HttpOnly/Strict 이름이며 사용자 기존 기기/profile에는 쓰지 않는다. native SW 파일 등의 고정5개 GET만 cookie로 허용하고 API/SSE/scenario는 Bearer를 요구한다. localhost reverse는 SW 보안 origin을 위한 통로이며 실제 AP/모뎀 handover가 아니다. [Chrome Network](https://chromedevtools.github.io/devtools-protocol/tot/Network/)의 network emulation을 이용한 offline 검사도 가상 통신망 전환으로 세지 않는다.
+
+새 앱 검사는 manifest, 서비스 워커의 정적-only cache, 가상 화면꺼짐의 실제 document.hidden/SSE 해제, 복귀·앱 전환·재부팅의 fresh snapshot/SSE1개, 게스트 재부팅 뒤 cache 보존, 고정 offline 안내/API snapshot 미캐시,403,오래된 작업 신호의0표시와 관찰 seq 불변에 연결돼 있다. Android Chrome 안에서 DOM 명령으로 UI를 조작하며 desktop viewport나 주입 visibility 이벤트를 Android OS 증거로 바꾸지 않는다. WebAPK/홈화면 설치를 수행하거나 설치 성공으로 기록하지 않는다.
+
+실제 실행은 clean source와 같은 fresh build를 요구한다. 선택 source/배포 JS·CSS·worker/manifest/정적 shell의64파일/총64MiB 내 SHA와 끝의 동일 source를 확인하며 전체 의존성 archive로 해석하지 않는다. fixture child TEMP/TMP만 Git 밖 소유 run의 tmp로 지정한다. target/socket/정확한 forward·reverse/bridge/fixture/OS 각각의 종료 확인이 있어야 성공할 수 있고 생성 요청 뒤 미확인·근거 JSON 저장 실패는 성공을 차단한다. `pwa-inputs.json`·`pwa-probe.json`을 flush한 뒤 SHA receipt를 마지막에 기록한다. receipt의 파일 무결성은 실제 실행이나 원 실기 수용을 독립 인증하지 않는다.
+
+이 배선의 fake ADB/CDP·gate·HTTP observer 검사와 실제 Android/PWA 실행은 별개다. SDK 약관 결정이 대기 중이므로 실물 Android OS·Chrome/PWA 수용은 아직 없고 U039 및 원래 부분33개 중 남은2개는 미완료를 유지한다.
+
+통합 clean source `c162cd7`의 관련4파일35개(34.75초)·타입/production build33.17초·문서899/링크2408·대장88/체크35를 통과했다. 기존 lifecycle fake UI는 자기 합성 unit build/PNG와 임시 메모리 fixture를 사용했으며 실제 browser/Android 캡처를 다시 수행하지 않았다. 생성 실패 때 cleanup 오표시와 근거 저장 실패 뒤 성공 반환을 검토에서 찾아 수정하고 각각의 반례를 검사했다. 마지막 읽기 검토에서 해당 문제의 해결과 추가 high severity 없음이 확인됐다. 이 결과 문단/체크리스트 날짜는 검증 source 뒤 문서만의 변경이며 전체 전수 회귀나 실제 emulator 성공으로 합산하지 않는다. TEMP/TMP는 Git 밖 marker가 있는 새 F 폴더를 해당 process에만 적용했다.
+
 2026-11-22 · #369 후속: PC·모바일에 같은 수신 기록과 선택을 사용하는 `사무실 그림 / 가벼운 지도·목록 / 작은 관제`를 추가했다. 기존 공통 방·좌석·Work/위치 미확인 분류와 상세 접근을 재사용한다. 가벼운 목록은20개, 작은 관제는5개를 우선 표시하며 선택 참조를 유지한다. 전체 참조는 기존 목록에서 확인한다. 작은 관제는 앱 안의 작은 영역이며 OS 상시 위젯이나 별도 창을 만들지 않는다. 지도 방 선택도 기존 보기 상태를 공유한다. 표시/절전 설정만 이 브라우저에 저장하며 작업 상태나 관측 사건을 쓰지 않는다.
 
 숨김·오프라인·pagehide는 fetch/SSE를 중지하고 마지막 화면/기존 보드 초안을 유지한다. 복귀 신호는 합쳐 새 snapshot→SSE 기준선을 받으며 소스의 순서/범위 검사를 유지한다. 손상 스트림은 기준선 복구1회 뒤 자동 반복을 멈추고 명시 재시도를 제공한다. 페이지 새로고침·기기 재부팅까지 초안을 저장한다는 계약은 아니다. Office는 document.hidden과 unmount에서 backing canvas를1×1로 줄이며, document.hidden/숨김 Activity/unmount에서는 장면/에셋 owner의 이미지·JSON·pending 작업 참조를 해제한다. 화면 밖·오프라인·절전은 지속 그리기를 멈추지만 마지막 그림과 backing buffer를 유지한다. hidden 중 실제 viewport resize와 처음 hidden mount에서도1×1을 유지하고 유효 bounds만 기억해 foreground에서 현재 크기로 복구한다. 숨김 Activity/재진입은 새 owner를 사용하고 완료가 늦은 작업이 폐기된 cache를 다시 채우지 못한다. JSON64·이미지512·batch512개의 논리 상한과 이미지/요청 기한은 실제 전체 프로세스/GPU 메모리 상한을 보장하지 않는다.
