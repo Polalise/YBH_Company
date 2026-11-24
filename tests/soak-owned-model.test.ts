@@ -18,8 +18,11 @@ describe('compiled Windows x64 compile wrapper does not execute the native runti
  test('frozen runtime refuses malformed and long configs before owner or native admission',async()=>{
   const directory=path.join(root,'invalid-frozen-config');await mkdir(directory);const executable=path.join(root,'review.exe');
   for(const config of ['invalid\n','owned-soak-v1\n'+'a'.repeat(64)+'\nmissing.exe\n'+'0'.repeat(64)+'\nmissing.mjs\n'+'0'.repeat(64)+'\n28800000\n'+'0'.repeat(64)+'\n'+'0'.repeat(64)+'\n']){
-   await writeFile(path.join(directory,'native.config'),config);for(const mode of ['--run','--admission'])await assert.rejects(exec(executable,[mode,directory],{timeout:2000,maxBuffer:8192,windowsHide:true}),error=>{assert.equal((error as {code:number}).code,3);assert.equal((error as {stdout:string}).stdout,'');return true;});
+   await writeFile(path.join(directory,'native.config'),config);await assert.rejects(exec(executable,['--admission',directory],{timeout:2000,maxBuffer:8192,windowsHide:true}),error=>{assert.equal((error as {code:number}).code,3);assert.equal((error as {stdout:string}).stdout,'');return true;});
   }
   assert.deepEqual(await readdir(directory),['native.config']);
+ });
+ test('direct native Job entry cannot bypass original caller provenance gate',async()=>{
+  await assert.rejects(exec(path.join(root,'review.exe'),['--run','DO_NOT_OPEN_PRIVATE_CANARY'],{timeout:2000,maxBuffer:8192,windowsHide:true}),error=>{const result=error as {code:number;stdout:string;stderr:string};assert.equal(result.code,2);assert.equal(result.stdout,'');const parsed=JSON.parse(result.stderr);assert.equal(parsed.reason,'caller-provenance-unverified');assert.equal(parsed.nativeJobCalls,0);assert.equal(parsed.nativeProcessCreates,0);assert(!result.stderr.includes('PRIVATE_CANARY'));return true;});
  });
 });

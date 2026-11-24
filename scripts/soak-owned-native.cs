@@ -378,9 +378,13 @@ internal static class OwnedSoakReview {
  }
  public static int Main(string[] args){
   try{
-   if(args.Length==2&&(args[0]=="--run"||args[0]=="--admission"))return RunNative(args[1],args[0]=="--admission");
+   // Frozen bytes and heartbeat prove neither ExistingOperatorHost provenance nor
+   // inclusion of a newly created owner helper in the original aggregate budget.
+   // Reject before opening config or calling any Job API; keep wiring reviewable.
+   if(args.Length==2&&args[0]=="--run"){Console.Error.WriteLine("{\"type\":\"refused\",\"reason\":\"caller-provenance-unverified\",\"nativeJobCalls\":0,\"nativeProcessCreates\":0}");return 2;}
+   if(args.Length==2&&args[0]=="--admission")return RunNative(args[1],true);
    if(args.Length==1&&args[0]=="--models"){RunModels();return 0;}
-   if(args.Length==1&&args[0]=="--plan"){Console.WriteLine("{\"schema\":1,\"mode\":\"plan-only\",\"nativeEntry\":true,\"osAdmission\":false,\"longAcceptance\":false,\"variants\":[\"fresh-self-frozen-runtime\"],\"requiredReadback\":{\"cpuFlags\":5,\"cpuRate\":500,\"processMiB\":512,\"jobMiB\":640,\"selfVariantActiveProcesses\":2},\"unverified\":[\"actual-kernel-enforcement\",\"actual-ownerloss-and-terminal-close\",\"long-acceptance\"]}");return 0;}
+   if(args.Length==1&&args[0]=="--plan"){Console.WriteLine("{\"schema\":1,\"mode\":\"plan-only\",\"nativeEntry\":true,\"nativeJobEntryEnabled\":false,\"runtimeWired\":true,\"callerProvenanceVerified\":false,\"osAdmission\":false,\"longAcceptance\":false,\"variants\":[\"fresh-self-frozen-runtime\"],\"requiredReadback\":{\"cpuFlags\":5,\"cpuRate\":500,\"processMiB\":512,\"jobMiB\":640,\"selfVariantActiveProcesses\":2},\"unverified\":[\"actual-kernel-enforcement\",\"actual-ownerloss-and-terminal-close\",\"long-acceptance\"]}");return 0;}
    Console.Error.WriteLine("{\"schema\":1,\"code\":\"owned-controller-arguments-refused\",\"nativeEntry\":true}");return 2;
   }catch{Console.Error.WriteLine("{\"schema\":1,\"code\":\"owned-controller-input-or-model-failed\",\"nativeEntry\":true,\"check\":\""+failedModelCheck+"\",\"case\":"+cases+"}");return 3;}
  }

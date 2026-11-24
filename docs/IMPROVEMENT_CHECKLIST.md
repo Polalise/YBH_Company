@@ -33,7 +33,7 @@
 
 기존 1~10순위 제한 기능의 구현과 88개 확장의 완료는 다르다. 예를 들어 U017에는 검색 가능한 명령 팔레트, U021에는 보관 DB 논리 재생 CLI, U030에는 undo/redo가 이미 있으므로 재구축하지 않는다. 반면 전체 작업대·의미 검색·자동 DAG/큐·직원 메시지 버스·지속 인지는 해당 범위의 잔여/조건부 작업이다. 개발 채팅에서 사용 가능한 서브에이전트 도구는 이 제품의 오케스트레이션 구현으로 세지 않는다.
 
-현재 잔여 조건(2026-11-23): U008/U047은 사용자 ChatGPT 생성 확인·PR #499의88개 현재 동일 바이트 참조 연결과 기존 실행별 기록을 원 완료 기준에 대조해 완료했다. 원래 부분33개 중31완료/2부분(U009/U039)이다. U039는 여유 휴대폰 없음에 따라 Android 에뮬레이터로 가능한 추가 검증과 실제 AP/모뎀·OEM 한계를 분리한다. U009는 사용자가 지정한 현재 PC를 대상으로 하되 17:45 KST C23.83GiB가 원30GiB 시작 조건에 미달하며 실제 native controller의 안전 종료 연결도 미구현이다. 공간 확보만으로 장시간 시험이 준비됐다고 판단하지 않고 #332의 보호 조건을 유지한다.
+현재 잔여 조건(2026-11-24): U008/U047은 사용자 ChatGPT 생성 확인·PR #499의88개 현재 동일 바이트 참조 연결과 기존 실행별 기록을 원 완료 기준에 대조해 완료했다. 원래 부분33개 중31완료/2부분(U009/U039)이다. U039는 여유 휴대폰 없음에 따라 Android 에뮬레이터로 가능한 추가 검증과 실제 AP/모뎀·OEM 한계를 분리한다. U009의 현재 PC 시작 자원은 원 기준을 넘었고 native/Node 배선을 추가했지만, 새 controller의 읽기 전용 admission은 자기 상속 Job present로 거절했다(Job/Node 생성0). 실제 Job 집행·startup/controller-loss/native-block 검증 행렬·8–24시간 수용은 남아 있으며 #332 보호 조건과 장기 진입 차단을 유지한다.
 
 검증 결과는 이 문서 끝의 이번 실행 기록을 따른다. 테스트 파일 링크는 대조한 회귀 정의이며 실행 통과 여부·범위는 그 기록과 구분한다. 로컬 사용량/모델 한도·초기화 조회 및 automation_update 도구가 제공되지 않아 heartbeat는 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
 
@@ -169,9 +169,9 @@
 
 - [ ] **U009 — 중복·역순·복구·불변 조건과 지속 시험**
   - 현재 범위: 회귀 기반 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts)
-  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-23 사용자가 현재 PC를 지정했으며17:45 KST의 C23.83GiB<30GiB·F239.19GiB≥20GiB·가용 RAM16.18GiB≥6GiB를 확인했다. 현재 runner는 --short/최대60초이며 native Main은 모델/계획만 허용한다. 실제 controller–Node IPC/소유권·owner-loss/armed 최종 종료와 원 자원 한도의 OS 집행 연결이 남아 있다. 이는 담당자의 구현·검증 작업이며 공간 확보만으로 완료되지 않는다. #332 보호 조건을 유지하고 장시간 시험/전원 설정 변경은 하지 않았다.
+  - 대조 판정 (2026-11-24): **부분 구현**
+  - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts) · [native 배선·진입 검사 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)
+  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-24 새 동결 controller의 admission은 자기 Job present·safeToMutate:false·Job/Node 생성0이었다. CPU/commit/IO 등 원 hard/soft 한도의 실제 집행、caller 입장·startup/controller-loss/native-block 실제 검증과 8–24시간 수용이 남는다. 기존 short runner는 최대60초이며 새 native Job 실행은 단기/장기 모두 caller 입장 증명 전 거절한다. 부모/기존 Job·운영4310/4311/DB·사용자 자료·전원 설정은 변경하지 않았다.
 
   - 적용 내용: 일반 상태/공간 참조·재시작·부분 JSONL·응답 유실·DB/망/모델 실패·10/30명·8~24시간·속성 검사
   - 우선 이유: 새 수집/실행 기능의 신뢰를 뒷받침

@@ -2,6 +2,8 @@
 
 기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
 
+U009의 후속 동결 native/Node 배선과 읽기 전용 진입 검사는 [통합 검증 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)을 따른다. 구현·컴파일/모델·OS admission·실제 Job 집행·8–24시간은 별도 판정이며 원 보호 수치를 유지한다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
