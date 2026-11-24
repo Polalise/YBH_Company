@@ -700,6 +700,8 @@ native config는 nonce, 동결 Node/worker/controller/leaf 설정의 SHA와 기�
 
 2026-11-24 23:36 KST의 별도 실제 admission run `fa54324d-2059-490a-af53-e7a937ef92d8`은611ms/exit0으로 자기 Job membership `present`, reason `inherited-job-refused`, safeToMutate:false·nativeJobCalls0·nativeProcessCreates0을 기록했다. 준비 시 C35,186,663,424bytes/F250,250,985,472bytes/가용RAM17,237,295,104bytes는 시작 기준을 넘었다. 동결 controller SHA `3f7994b0b241c79b927a3eebda7fd32edc5288d681d1e73af5cbb2145d9af60c`와 worker SHA `e603b2ac0847b25130285c6bf3dceee95c222a860d83a78c838544412db74e3d`는 run의 prepared/compile receipt에 연결된다. 당시 소스는 이 문서의 후속 문구 수정과 구분한다. 이는 자기 소속 읽기만의 실제 OS 결과이고 Job 정책 집행/Node fixture/안전 종료·장시간 성공은0회다. 같은 상속 조건을 반복 조회하거나 breakaway/ancestor Job 변경으로 우회하지 않는다.
 
+통합 source `eb74be9`와 체크리스트 문장부호 수정 상태에서 관련4파일15개, 타입검사·production build47.91초, 문서899개/로컬링크2408개·대장88/체크35·diff 검사를 통과했다. native 컴파일/순수 모델은301개/1927 assertion이며 모델만으로 OS 입장을 열지 않는다. TEMP/TMP는 marker가 있고 Git 밖임을 확인한 새 F 폴더를 해당 process에만 지정했다. 이 후속 결과 문단은 문서만의 변경이다. 이전 전체2199/1 및 실패파일 재검사 이력을 새 전수 통과로 치환하지 않았고 UI/실기 재촬영·운영 재시작은0이다. Android 약관 승인·SDK 설치·WHPX/실제 OS·PWA 추가 검증과 원 실기 수용은 별도 잔여다. 원래 부분33개는31완료/2부분을 유지한다.
+
 ## U009 #407 별도 자기 Job 소속 읽기 검사기
 
 soak-self-inspection.cs의 명시 native 선언·호출은 GetCurrentProcess와 IsProcessInJob 두 개뿐이다. 외부 PID·Job 이름·process 열거 입력은 없으며 pseudo current handle과 null Job만 사용한다. GetCurrentProcess의 pseudo handle은 닫거나 외부로 전달하지 않는다. 무인수/--plan 경로는 API를 호출하지 않고, 정확한 단일 --self-query만 자기 소속을 한 번 조회한다. API 실패·예외·기대하지 않은 handle은 absent로 간주하지 않고 unknown이다. [GetCurrentProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocess)와 [IsProcessInJob](https://learn.microsoft.com/en-us/windows/win32/api/jobapi/nf-jobapi-isprocessinjob)의 공식 계약을 따른다.

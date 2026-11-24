@@ -171,7 +171,7 @@
   - 현재 범위: 회귀 기반 있음 · 상대 규모 M
   - 대조 판정 (2026-11-24): **부분 구현**
   - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts) · [native 배선·진입 검사 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)
-  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-24 새 동결 controller의 admission은 자기 Job present·safeToMutate:false·Job/Node 생성0이었다. CPU/commit/IO 등 원 hard/soft 한도의 실제 집행、caller 입장·startup/controller-loss/native-block 실제 검증과 8–24시간 수용이 남는다. 기존 short runner는 최대60초이며 새 native Job 실행은 단기/장기 모두 caller 입장 증명 전 거절한다. 부모/기존 Job·운영4310/4311/DB·사용자 자료·전원 설정은 변경하지 않았다.
+  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-24 새 동결 controller의 admission은 자기 Job present·safeToMutate:false·Job/Node 생성0이었다. CPU/commit/IO 등 원 hard/soft 한도의 실제 집행, caller 입장·startup/controller-loss/native-block 실제 검증과 8–24시간 수용이 남는다. 기존 short runner는 최대60초이며 새 native Job 실행은 단기/장기 모두 caller 입장 증명 전 거절한다. 부모/기존 Job·운영4310/4311/DB·사용자 자료·전원 설정은 변경하지 않았다.
 
   - 적용 내용: 일반 상태/공간 참조·재시작·부분 JSONL·응답 유실·DB/망/모델 실패·10/30명·8~24시간·속성 검사
   - 우선 이유: 새 수집/실행 기능의 신뢰를 뒷받침
