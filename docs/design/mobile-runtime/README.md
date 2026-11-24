@@ -40,6 +40,8 @@
 
 이 배선의 fake ADB/CDP·gate·HTTP observer 검사와 실제 Android/PWA 실행은 별개다. SDK 약관 결정이 대기 중이므로 실물 Android OS·Chrome/PWA 수용은 아직 없고 U039 및 원래 부분33개 중 남은2개는 미완료를 유지한다.
 
+통합 clean source `c162cd7`의 관련4파일35개(34.75초)·타입/production build33.17초·문서899/링크2408·대장88/체크35를 통과했다. 기존 lifecycle fake UI는 자기 합성 unit build/PNG와 임시 메모리 fixture를 사용했으며 실제 browser/Android 캡처를 다시 수행하지 않았다. 생성 실패 때 cleanup 오표시와 근거 저장 실패 뒤 성공 반환을 검토에서 찾아 수정하고 각각의 반례를 검사했다. 마지막 읽기 검토에서 해당 문제의 해결과 추가 high severity 없음이 확인됐다. 이 결과 문단/체크리스트 날짜는 검증 source 뒤 문서만의 변경이며 전체 전수 회귀나 실제 emulator 성공으로 합산하지 않는다. TEMP/TMP는 Git 밖 marker가 있는 새 F 폴더를 해당 process에만 적용했다.
+
 2026-11-22 · #369 후속: PC·모바일에 같은 수신 기록과 선택을 사용하는 `사무실 그림 / 가벼운 지도·목록 / 작은 관제`를 추가했다. 기존 공통 방·좌석·Work/위치 미확인 분류와 상세 접근을 재사용한다. 가벼운 목록은20개, 작은 관제는5개를 우선 표시하며 선택 참조를 유지한다. 전체 참조는 기존 목록에서 확인한다. 작은 관제는 앱 안의 작은 영역이며 OS 상시 위젯이나 별도 창을 만들지 않는다. 지도 방 선택도 기존 보기 상태를 공유한다. 표시/절전 설정만 이 브라우저에 저장하며 작업 상태나 관측 사건을 쓰지 않는다.
 
 숨김·오프라인·pagehide는 fetch/SSE를 중지하고 마지막 화면/기존 보드 초안을 유지한다. 복귀 신호는 합쳐 새 snapshot→SSE 기준선을 받으며 소스의 순서/범위 검사를 유지한다. 손상 스트림은 기준선 복구1회 뒤 자동 반복을 멈추고 명시 재시도를 제공한다. 페이지 새로고침·기기 재부팅까지 초안을 저장한다는 계약은 아니다. Office는 document.hidden과 unmount에서 backing canvas를1×1로 줄이며, document.hidden/숨김 Activity/unmount에서는 장면/에셋 owner의 이미지·JSON·pending 작업 참조를 해제한다. 화면 밖·오프라인·절전은 지속 그리기를 멈추지만 마지막 그림과 backing buffer를 유지한다. hidden 중 실제 viewport resize와 처음 hidden mount에서도1×1을 유지하고 유효 bounds만 기억해 foreground에서 현재 크기로 복구한다. 숨김 Activity/재진입은 새 owner를 사용하고 완료가 늦은 작업이 폐기된 cache를 다시 채우지 못한다. JSON64·이미지512·batch512개의 논리 상한과 이미지/요청 기한은 실제 전체 프로세스/GPU 메모리 상한을 보장하지 않는다.
