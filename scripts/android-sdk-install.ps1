@@ -37,14 +37,14 @@ function Read-Package($Xml,[string]$Id,[string]$Base,[string]$Target){
  $revision=$node.SelectSingleNode('*[local-name()="revision"]');$version=(@($revision.ChildNodes|ForEach-Object {$_.InnerText}) -join '.')
  return [ordered]@{id=$Id;revision=$version;license=$license;url=$Base+$url;bytes=[long]$complete.SelectSingleNode('*[local-name()="size"]').InnerText;sha1=$checksum.InnerText;extractTo=$Target}
 }
-function Expand-BoundedArchive([string]$Zip,[string]$Destination){
+function Expand-BoundedArchive([string]$Zip,[string]$Destination,[long]$RemainingBytes){
  $archive=[IO.Compression.ZipFile]::OpenRead($Zip);$total=[long]0
  try{
   if($archive.Entries.Count -gt 100000){throw 'Archive entry budget exceeded'}
   foreach($entry in $archive.Entries){
    if($entry.FullName -match '(^[\\/]|(^|[\\/])\.\.([\\/]|$)|:)'){throw 'Archive path refused'}
    if((($entry.ExternalAttributes -shr 16) -band 0xF000) -eq 0xA000){throw 'Archive symlink refused'}
-   $total+=$entry.Length;if($entry.Length -gt 8GB -or $total -gt 10GB){throw 'Expanded byte budget exceeded'}
+   $total+=$entry.Length;if($entry.Length -gt 8GB -or $total -gt $RemainingBytes){throw 'Expanded byte budget exceeded'}
    $target=[IO.Path]::GetFullPath((Join-Path $Destination $entry.FullName));if(!$target.StartsWith($Destination.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Archive escaped destination'}
    if($entry.FullName.EndsWith('/')){[IO.Directory]::CreateDirectory($target)|Out-Null;continue}
    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))|Out-Null
@@ -85,7 +85,8 @@ try{
   [IO.Directory]::CreateDirectory($SdkRoot)|Out-Null;[IO.File]::WriteAllText((Join-Path $SdkRoot '.ybh-android-owner'),$plan.owner)
   $receipt=[ordered]@{schema='ybh-android-sdk-install/v1';owner=$plan.owner;planSha256=$PlanSha256;approvedLicenseSha256=$ApprovedLicenseSha256;status='partial';packages=@();avdCreated=$false;daemonStarted=$false}
   $receiptFile=Join-Path $EvidenceRoot 'installation.json';Write-NewJson $receiptFile $receipt
-  foreach($package in $plan.packages){$zip=Join-Path $EvidenceRoot ([IO.Path]::GetFileName($package.url));if(Test-Path -LiteralPath $zip){throw 'Existing archive refused; preserve partial run and inspect it'};Invoke-WebRequest -Uri $package.url -OutFile $zip;if((Get-Item -LiteralPath $zip).Length -ne $package.bytes -or (Get-FileHash -LiteralPath $zip -Algorithm SHA1).Hash.ToLowerInvariant() -ne $package.sha1){throw 'Official archive byte/checksum mismatch'};$destination=if($package.extractTo){Join-Path $SdkRoot $package.extractTo}else{$SdkRoot};[IO.Directory]::CreateDirectory($destination)|Out-Null;$expanded=Expand-BoundedArchive $zip $destination;$receipt.packages+=@{id=$package.id;revision=$package.revision;sha1=$package.sha1;sha256=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant();archiveBytes=$package.bytes;expandedBytes=$expanded};Write-NewJson $receiptFile $receipt}
+  $expandedTotal=[long]0
+  foreach($package in $plan.packages){$zip=Join-Path $EvidenceRoot ([IO.Path]::GetFileName($package.url));if(Test-Path -LiteralPath $zip){throw 'Existing archive refused; preserve partial run and inspect it'};Invoke-WebRequest -Uri $package.url -OutFile $zip;if((Get-Item -LiteralPath $zip).Length -ne $package.bytes -or (Get-FileHash -LiteralPath $zip -Algorithm SHA1).Hash.ToLowerInvariant() -ne $package.sha1){throw 'Official archive byte/checksum mismatch'};$destination=if($package.extractTo){Join-Path $SdkRoot $package.extractTo}else{$SdkRoot};[IO.Directory]::CreateDirectory($destination)|Out-Null;$expanded=Expand-BoundedArchive $zip $destination (10GB-$expandedTotal);$expandedTotal+=$expanded;$receipt.packages+=@{id=$package.id;revision=$package.revision;sha1=$package.sha1;sha256=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant();archiveBytes=$package.bytes;expandedBytes=$expanded};Write-NewJson $receiptFile $receipt}
   foreach($required in @('emulator/emulator.exe','platform-tools/adb.exe','system-images/android-35/google_apis/x86_64/system.img')){if(!(Test-Path -LiteralPath (Join-Path $SdkRoot $required) -PathType Leaf)){throw 'Installed SDK layout mismatch'}}
   [IO.Directory]::CreateDirectory((Join-Path $SdkRoot 'licenses'))|Out-Null;[IO.File]::WriteAllText((Join-Path $SdkRoot 'licenses/android-sdk-license'),"`n"+$plan.license.sdkmanagerSha1+"`n",[Text.UTF8Encoding]::new($false));$receipt.status='installed-not-executed';Write-NewJson $receiptFile $receipt;$receipt|ConvertTo-Json -Depth 8
  }

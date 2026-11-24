@@ -18,6 +18,8 @@
 
 사용자가 해당 약관 수락/설치를 결정한 뒤에만 같은 helper의 `-Mode Install -PlanFile <고정-plan> -PlanSha256 <plan-SHA256> -ApprovedLicenseSha256 <승인한-약관-SHA256>`을 사용한다. 승인 digest 누락·다른 plan/약관·기존 SDK 경로를 거절하며 archive bytes/공식 SHA1을 확인한 뒤 ZIP traversal/symlink/개당8GiB·총10GiB 상한 안에서 새 F SDK에만 푼다. 다운로드의 SHA256·버전·확장 바이트와 승인 digest는 설치 receipt에 별도 기록한다. metadata/약관/실행 성공을 혼동하지 않으며 실패한 partial SDK/근거를 자동 삭제하거나 기존 설치로 재시도하지 않는다. `installed-not-executed`는 emulator 실행·가속·U039 수용이 아니다.
 
+최종 읽기 검토에서 확장10GiB가 ZIP마다 초기화되는 불일치를 찾아3패키지 합계의 잔여 예산을 다음 ZIP에 넘기도록 보완했다. 관련6개 재검사와 실제 작은 ZIP의6bytes/예산10bytes→다음 예산4bytes 거절·두 번째 파일 생성0을 확인했다. 이는 추출기 한도 검증이며 SDK 다운로드/설치/OS 실행은 아니다. 통합15개·타입/build47.91초는 이 tooling 보완 전 source의 별도 결과다. PR CI는 payment/spending 사유로 job 시작 전에 실패했고 재실행/결제 변경은 하지 않았다.
+
 `node scripts/android-owned-probe.mjs --plan --sdk <설치된-F-SDK> --run-root <새-F-디렉터리>`는 디렉터리 생성·프로세스 실행 없는 계획이다. 명시 `--run`은 이미 설치된 패키지와 license 기록만 읽고 F의 Git 밖 새 run 디렉터리에 UUID AVD를 만든다. SDK 다운로드·약관 수락·기존 AVD 수정·기존 daemon 종료·가상화/전원 설정 변경은 수행하지 않는다. 새 AVD config를 직접 기록하므로 sdkmanager/avdmanager/Java에 의존하지 않는다.
 
 실제 실행 경로는 WHPX `-accel-check`→private loopback ADB server→고유 emulator serial/AVD 이름·`ro.kernel.qemu=1`→가상 OS sleep/wake→Settings/Home 전환→boot_count 증가를 동반한 게스트 재부팅이다. 기본 console5580/ADB5581/server5041의 점유를 먼저 거절하며 server5037/운영4310/4311을 쓰지 않는다. child의 Android/User/AppData/TEMP/키 경로는 새 run 안에 둔다. ADB의 자동 emulator port scan/mDNS 연결은 끄고 USB는 존재하지 않는 UUID 필터로 제한한다. 근거는 [ADB 공식 명령 계약](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md)과 [port scan 구현](https://android.googlesource.com/platform/system/core/+/c08fd35976a3ab841c07694503a40e5487c75d74/adb/transport_local.cpp)이다.
