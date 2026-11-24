@@ -2,6 +2,8 @@
 
 기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
 
+U009 후속 native 배선은 [통합 검증 #503](docs/design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사) → `scripts/soak-native-owner.mjs`·`soak-native-fixture.ts`·`soak-owned-native.cs` 순서다. 동결 준비·읽기 전용 admission·실제 Job 집행·장시간 수용을 구분하며 장기 진입은 실제 controller-loss/native-block 검증 전 닫혀 있다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](docs/ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
@@ -51,6 +53,8 @@ GitHub 화면의 합성 검증은 [GitHub 계약 #460](docs/design/GITHUB_STATUS
 새13개 Canvas 동작 영상 생산은 [모바일 동작 #443](docs/design/mobile-room-interactions/README.md)의 명시 `run-mobile-cycle-capture.mjs`를 사용한다. 기존 보관영상 디코딩 #437과 별개이며 고정 출력 legacy cycles 직접 쓰기는 거절한다.
 
 모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](docs/design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
+
+U039 Android 에뮬레이터 준비는 같은 [모바일 실행 #503](docs/design/mobile-runtime/README.md)의 `android-owned-probe.mjs --plan` → `tests/android-owned-probe.test.ts`다. 기본 계획은 무실행이며 실제 OS probe·PWA 추가 검증·원 실기 Wi-Fi/LTE 수용을 구분한다. 새 SDK 약관은 명시 사용자 결정이 필요하다.
 
 기억 검색·제안의 격리 캡처는 [기억 계약 #446](docs/design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
 
