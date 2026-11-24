@@ -117,13 +117,38 @@ internal static class OwnedSoakReview {
   internal bool Close(object owner){if(!Usable(owner))return false;closed=true;return true;}
  }
  internal sealed class OwnerLease {
-  readonly string nonce;readonly long startupDeadline;readonly object gate=new object();long sequence=-1,lastAt;volatile bool stopped;
-  internal bool Stopped{get{return stopped;}}
+  readonly string nonce;readonly long startupDeadline;readonly object gate=new object();long sequence=-1,lastAt;int stopped;
+  internal bool Stopped{get{return Interlocked.CompareExchange(ref stopped,0,0)!=0;}}
   internal OwnerLease(string ownerNonce,long now,long startupMs){nonce=ownerNonce;lastAt=now;startupDeadline=checked(now+startupMs);}
-  internal bool Heartbeat(string incoming,long next,long now){lock(gate){if(stopped||incoming!=nonce||next<=sequence||next<0||now<lastAt)return false;sequence=next;lastAt=now;return true;}}
-  internal void Stop(){lock(gate){stopped=true;}}
-  internal bool Alive(long now,bool ready){lock(gate){if(now<lastAt||now-lastAt>15000||(!ready&&now>startupDeadline))stopped=true;return !stopped;}}
+  internal bool Heartbeat(string incoming,long next,long now){lock(gate){if(Stopped||incoming!=nonce||next<=sequence||next<0||now<Interlocked.Read(ref lastAt))return false;sequence=next;Interlocked.Exchange(ref lastAt,now);return !Stopped;}}
+  // Cancellation publication never waits for a gate held by an in-flight Win32 call.
+  internal void Stop(){Interlocked.Exchange(ref stopped,1);}
+  // A concurrent heartbeat may publish a timestamp newer than the observer's
+  // already captured 'now'. Stopwatch is monotonic; this is not a clock rollback.
+  internal bool Alive(long now,bool ready){long last=Interlocked.Read(ref lastAt);if(now-last>15000||(!ready&&now>startupDeadline))Stop();return !Stopped;}
+  // The delegate may already be in flight when Stop arrives. Publication remains
+  // bounded; containment then uses the retained capability, not this lease gate.
   internal bool WithAlivePermit(long now,Func<bool> action){lock(gate){return Alive(now,false)&&action();}}
+ }
+ internal enum WatchdogPhase { Unarmed,Arming,Armed,Creating,Published,Flushing,Quarantine,TerminalClaimed }
+ internal enum WatchdogDecision { Wait,Quarantine,ContainRetained,CloseSelfOnly }
+ internal sealed class PhaseWatchdog {
+  int phase=(int)WatchdogPhase.Unarmed,stopped;object child;long pulse,stopAt=-1;
+  internal WatchdogPhase Phase{get{return (WatchdogPhase)Interlocked.CompareExchange(ref phase,0,0);}}
+  internal object Child{get{return Interlocked.CompareExchange(ref child,null,null);}}
+  internal bool Stopped{get{return Interlocked.CompareExchange(ref stopped,0,0)!=0;}}
+  internal long LastPulse{get{return Interlocked.Read(ref pulse);}}
+  internal long StopAt{get{return Interlocked.Read(ref stopAt);}}
+  internal void Pulse(long now){Interlocked.Exchange(ref pulse,now);}
+  internal void Stop(long now){Interlocked.CompareExchange(ref stopAt,now,-1);Interlocked.Exchange(ref stopped,1);}
+  internal bool Advance(WatchdogPhase from,WatchdogPhase to){return Interlocked.CompareExchange(ref phase,(int)to,(int)from)==(int)from;}
+  internal bool BeginCreate(){return !Stopped&&Advance(WatchdogPhase.Armed,WatchdogPhase.Creating);}
+  // Publish the immutable retained capability before any pipe/console work can throw.
+  // A late return cannot erase an already sticky quarantine decision.
+  internal bool Publish(object retained){if(retained==null||Interlocked.CompareExchange(ref child,retained,null)!=null)return false;return Advance(WatchdogPhase.Creating,WatchdogPhase.Published);}
+  internal void Quarantine(){for(;;){var current=Phase;if(current==WatchdogPhase.TerminalClaimed||current==WatchdogPhase.Quarantine)return;if(Advance(current,WatchdogPhase.Quarantine))return;}}
+  internal WatchdogDecision Decide(){switch(Phase){case WatchdogPhase.Armed:return Child==null?WatchdogDecision.CloseSelfOnly:WatchdogDecision.Quarantine;case WatchdogPhase.Published:case WatchdogPhase.Flushing:return Child!=null?WatchdogDecision.ContainRetained:WatchdogDecision.Quarantine;case WatchdogPhase.TerminalClaimed:return WatchdogDecision.Wait;default:return WatchdogDecision.Quarantine;}}
+  internal bool ClaimTerminal(WatchdogPhase expected){if(expected!=WatchdogPhase.Armed&&expected!=WatchdogPhase.Published&&expected!=WatchdogPhase.Flushing)return false;return Advance(expected,WatchdogPhase.TerminalClaimed);}
  }
   const uint ResumeOwner=1,ResumePolicy=2,ResumeCensus=4,ResumeMembership=8,ResumeSelf=16,ResumeLease=32,ResumeStopClear=64,ResumeOpen=128,AllResumeFacts=255;
  static bool RunningWaitStatus(uint status){return status==258;}
@@ -138,6 +163,20 @@ internal static class OwnedSoakReview {
   private VerifiedResumePermit(PrivateJob job,CreatedChild node){owner=job;child=node;core=new ResumePermitCore(job,node,delegate{return node.CurrentResumeFacts(job);});}
   internal static VerifiedResumePermit Grant(PrivateJob job,CreatedChild node){if(job==null||node==null||!CompleteResumeFacts(node.CurrentResumeFacts(job)))return null;return new VerifiedResumePermit(job,node);}
   internal bool ConsumeFor(CreatedChild node){return Object.ReferenceEquals(child,node)&&core.Consume(owner,node);}
+ }
+ static void RunWatchdogModels(){
+  foreach(WatchdogPhase phase in Enum.GetValues(typeof(WatchdogPhase))){var control=new PhaseWatchdog();object retained=new object();
+   if(phase==WatchdogPhase.Published||phase==WatchdogPhase.Flushing){control.Advance(WatchdogPhase.Unarmed,WatchdogPhase.Creating);Assert(control.Publish(retained),"model-retained-publication");if(phase==WatchdogPhase.Flushing)control.Advance(WatchdogPhase.Published,phase);}else if(phase!=WatchdogPhase.Unarmed)control.Advance(WatchdogPhase.Unarmed,phase);
+   control.Stop(100);control.Stop(200);cases++;Assert(control.Stopped&&control.StopAt==100,"first-stop-sticky-in-every-phase");
+   var decision=control.Decide();if(phase==WatchdogPhase.Armed)Assert(decision==WatchdogDecision.CloseSelfOnly,"armed-zero-child-eligible-for-exact-claim");else if(phase==WatchdogPhase.Published||phase==WatchdogPhase.Flushing)Assert(decision==WatchdogDecision.ContainRetained&&Object.ReferenceEquals(control.Child,retained),"observer-retains-same-capability-through-flush");else if(phase==WatchdogPhase.TerminalClaimed)Assert(decision==WatchdogDecision.Wait,"single-terminal-owner");else Assert(decision==WatchdogDecision.Quarantine,"unknown-or-inflight-never-close");
+   if(phase==WatchdogPhase.Arming||phase==WatchdogPhase.Creating||phase==WatchdogPhase.Quarantine)Assert(!control.ClaimTerminal(phase),"no-terminal-authority-for-unknown-phase");
+  }
+  var late=new PhaseWatchdog();late.Advance(WatchdogPhase.Unarmed,WatchdogPhase.Armed);Assert(late.BeginCreate(),"creation-phase-published-before-call");late.Stop(1);late.Quarantine();object lateHandle=new object();Assert(!late.Publish(lateHandle)&&Object.ReferenceEquals(late.Child,lateHandle),"late-native-return-retained-without-erasing-quarantine");Assert(!late.BeginCreate()&&!late.ClaimTerminal(WatchdogPhase.Published)&&late.Decide()==WatchdogDecision.Quarantine,"late-return-never-resume-or-close");cases++;
+  var raced=new PhaseWatchdog();raced.Advance(WatchdogPhase.Unarmed,WatchdogPhase.Armed);WatchdogPhase observed=raced.Phase;Assert(raced.BeginCreate()&&raced.Publish(new object()),"creation-wins-race-after-stale-self-census");Assert(!raced.ClaimTerminal(observed),"stale-phase-cannot-authorize-close-after-create");cases++;
+  var claimed=new PhaseWatchdog();claimed.Advance(WatchdogPhase.Unarmed,WatchdogPhase.Armed);Assert(claimed.ClaimTerminal(WatchdogPhase.Armed)&&!claimed.BeginCreate(),"terminal-winner-excludes-future-creation");claimed.Quarantine();Assert(claimed.Phase==WatchdogPhase.TerminalClaimed,"terminal-claim-never-regresses");cases++;
+  var closing=new PhaseWatchdog();closing.Advance(WatchdogPhase.Unarmed,WatchdogPhase.Creating);object sameHandle=new object();closing.Publish(sameHandle);closing.Advance(WatchdogPhase.Published,WatchdogPhase.Flushing);var start=new ManualResetEvent(false);int winners=0;ThreadStart claim=delegate{start.WaitOne();if(closing.ClaimTerminal(WatchdogPhase.Flushing))Interlocked.Increment(ref winners);};var first=new Thread(claim);var second=new Thread(claim);first.Start();second.Start();start.Set();bool joined=first.Join(1000)&&second.Join(1000);Assert(joined&&winners==1&&Object.ReferenceEquals(closing.Child,sameHandle),"main-and-observer-one-terminal-claim-no-handle-retirement");start.Dispose();cases++;
+  var lease=new OwnerLease("blocked-expiry",0,10000);var inAction=new ManualResetEvent(false);var release=new ManualResetEvent(false);var holding=new Thread(delegate(){lease.WithAlivePermit(1,delegate{inAction.Set();release.WaitOne();return true;});});holding.Start();bool reached=inAction.WaitOne(1000);bool expired=!lease.Alive(15001,true);release.Set();bool ended=holding.Join(1000);Assert(reached&&expired&&ended&&lease.Stopped,"lease-expiry-observable-with-native-action-gate-held");inAction.Dispose();release.Dispose();cases++;
+  var concurrentHeartbeat=new OwnerLease("snapshot",0,10000);Assert(concurrentHeartbeat.Heartbeat("snapshot",1,101)&&concurrentHeartbeat.Alive(100,true),"new-heartbeat-after-observer-time-sample-is-not-clock-rollback");Assert(!concurrentHeartbeat.Alive(15102,true),"concurrent-heartbeat-still-has-bounded-expiry");cases++;
  }
  static int assertions,cases;static string failedModelCheck="unknown-model-check";
  static void Assert(bool condition,string code){assertions++;if(!condition){failedModelCheck=code;throw new InvalidOperationException("model-invariant");}}
@@ -176,7 +215,8 @@ internal static class OwnedSoakReview {
   object ownerIdentity=new object(),otherIdentity=new object();var capability=new ModelCapability(ownerIdentity);Assert(!capability.Usable(otherIdentity),"foreign-domain-refused");Assert(capability.Close(ownerIdentity),"first-capability-close");Assert(!capability.Close(ownerIdentity)&&!capability.Usable(ownerIdentity),"closed-capability-cannot-be-reused");
   var lease=new OwnerLease("owned-model-nonce",0,10000);Assert(lease.Alive(1,false),"startup-lease-starts-before-ready");Assert(!lease.Heartbeat("wrong",1,2),"nonce-mismatch-no-renewal");Assert(lease.Heartbeat("owned-model-nonce",1,3),"first-fresh-heartbeat");Assert(!lease.Heartbeat("owned-model-nonce",1,9000),"replayed-sequence-no-renewal");Assert(!lease.Alive(10001,false),"startup-deadline-is-real");Assert(!lease.Heartbeat("owned-model-nonce",2,10002),"stop-is-sticky");
   var atomicLease=new OwnerLease("atomic",0,10000);int actions=0;Assert(atomicLease.WithAlivePermit(1,delegate{actions++;return true;}),"live-lease-action");atomicLease.Stop();Assert(!atomicLease.WithAlivePermit(2,delegate{actions++;return true;})&&actions==1,"stopped-lease-cannot-enter-resume");
-  var serialLease=new OwnerLease("serial",0,10000);var entered=new ManualResetEvent(false);var release=new ManualResetEvent(false);var stopStarted=new ManualResetEvent(false);bool stopReturned=false;var active=new Thread(delegate(){serialLease.WithAlivePermit(1,delegate{entered.Set();release.WaitOne();return true;});});active.Start();Assert(entered.WaitOne(1000),"resume-linearization-entered");var stopping=new Thread(delegate(){stopStarted.Set();serialLease.Stop();stopReturned=true;});stopping.Start();Assert(stopStarted.WaitOne(1000)&&!stopReturned,"stop-serialized-with-action");release.Set();Assert(active.Join(1000)&&stopping.Join(1000)&&stopReturned&&!serialLease.Alive(2,false),"stop-takes-effect-after-action-linearization");entered.Dispose();release.Dispose();stopStarted.Dispose();
+  var serialLease=new OwnerLease("serial",0,10000);var entered=new ManualResetEvent(false);var release=new ManualResetEvent(false);var stopCompleted=new ManualResetEvent(false);var active=new Thread(delegate(){serialLease.WithAlivePermit(1,delegate{entered.Set();release.WaitOne();return true;});});active.Start();bool enteredOnTime=entered.WaitOne(1000);var stopping=new Thread(delegate(){serialLease.Stop();stopCompleted.Set();});stopping.Start();bool stopWithoutGate=stopCompleted.WaitOne(1000);bool visibleWhileBlocked=serialLease.Stopped;release.Set();Assert(active.Join(1000)&&stopping.Join(1000),"managed-contention-threads-quiesce");Assert(enteredOnTime&&stopWithoutGate&&visibleWhileBlocked,"stop-publication-independent-of-native-delegate-gate");Assert(!serialLease.Alive(2,false),"already-inflight-action-does-not-clear-stop");entered.Dispose();release.Dispose();stopCompleted.Dispose();
+  RunWatchdogModels();
   for(int duplicate=0;duplicate<100;duplicate++){var item=new OwnerLease("n",100,10000);Assert(item.Heartbeat("n",1,101),"fresh-sequence");Assert(!item.Heartbeat("n",1,102),"duplicate-does-not-renew");Assert(!item.Alive(15102,true),"stale-heartbeat-expires");item.Stop();Assert(!item.Alive(15103,true),"duplicate-stop-stays-stopped");}
   var policyGate=new PolicyLifecycle();Assert(policyGate.BeginBase(true,true)&&policyGate.FinishBase(true)&&policyGate.BeginSelf()&&policyGate.FinishSelf(true)&&policyGate.BeginArm(true,true)&&policyGate.FinishArm(true),"monotonic-base-self-arm");Assert(!policyGate.BeginBase(true,true)&&!policyGate.BeginArm(true,true),"armed-cannot-disarm-or-rearm");Assert(policyGate.ReserveNode(true)&&!policyGate.BeginBase(true,true)&&!policyGate.BeginArm(true,true)&&!policyGate.ReserveNode(true),"post-create-cannot-reconfigure-or-recreate");Assert(!policyGate.CloseUnarmed(),"armed-is-not-unarmed-close");
   var failedArm=new PolicyLifecycle();Assert(failedArm.BeginBase(true,true)&&failedArm.FinishBase(true)&&failedArm.BeginSelf()&&failedArm.FinishSelf(true)&&failedArm.BeginArm(true,true),"failed-arm-setup");Assert(!failedArm.FinishArm(false)&&failedArm.MayHaveKillOnClose&&!failedArm.BeginArm(true,true)&&!failedArm.BeginBase(true,true)&&!failedArm.CloseUnarmed(),"failed-arm-is-sticky-no-retry-or-disarm");
@@ -233,19 +273,18 @@ internal static class OwnedSoakReview {
  }
  // Capability constructors are private and never accept external PIDs or persisted integer HANDLEs.
  private sealed class CreatedChild {
-  private readonly NativeProcessInfo info;private readonly PrivateJob owner;private readonly OwnerLease lease;private readonly Func<long> clock;private readonly object gate=new object();private bool closed,resumeAttempted;private volatile bool terminateRequested;
+  private readonly NativeProcessInfo info;private readonly PrivateJob owner;private readonly OwnerLease lease;private readonly Func<long> clock;private readonly object gate=new object();private bool resumeAttempted;private volatile bool terminateRequested;
   private CreatedChild(NativeProcessInfo value,PrivateJob job,OwnerLease ownerLease,Func<long> monotonicClock){info=value;owner=job;lease=ownerLease;clock=monotonicClock;}
   internal PrivateJob Owner{get{return owner;}}
   internal NativeProcessInfo CreatedInfo{get{return info;}}
-  internal uint CurrentResumeFacts(PrivateJob expectedOwner){lock(gate){if(closed||resumeAttempted||terminateRequested||expectedOwner==null||!Object.ReferenceEquals(owner,expectedOwner)||lease.Stopped||!lease.Alive(clock(),false)||!RunningWaitStatus(Native.WaitForSingleObject(info.Process,0)))return 0;uint facts=expectedOwner.FactsFor(this);if(lease.Alive(clock(),false))facts|=ResumeLease;if(!lease.Stopped)facts|=ResumeStopClear;facts|=ResumeOpen;return facts;}}
-  internal bool ResumeOnce(VerifiedResumePermit permit){lock(gate){if(closed||resumeAttempted||terminateRequested||permit==null||!permit.ConsumeFor(this))return false;return lease.WithAlivePermit(clock(),delegate{if(terminateRequested)return false;resumeAttempted=true;return Native.ResumeThread(info.Thread)==1;});}}
-  internal bool ExitConfirmed(uint timeout){lock(gate){return timeout<=5000&&!closed&&Native.WaitForSingleObject(info.Process,timeout)==0;}}
-  internal bool TerminateAndConfirm(uint timeout){lock(gate){if(closed||timeout>5000)return false;if(ExitConfirmed(0))return true;if(!terminateRequested){terminateRequested=true;Native.TerminateProcess(info.Process,2);}return ExitConfirmed(timeout);}}
-  internal bool TryIo(out NativeIo io){lock(gate){io=new NativeIo();return !closed&&Native.GetProcessIoCounters(info.Process,out io);}}
+  internal uint CurrentResumeFacts(PrivateJob expectedOwner){lock(gate){if(resumeAttempted||terminateRequested||expectedOwner==null||!Object.ReferenceEquals(owner,expectedOwner)||lease.Stopped||!lease.Alive(clock(),false)||!RunningWaitStatus(Native.WaitForSingleObject(info.Process,0)))return 0;uint facts=expectedOwner.FactsFor(this);if(lease.Alive(clock(),false))facts|=ResumeLease;if(!lease.Stopped)facts|=ResumeStopClear;facts|=ResumeOpen;return facts;}}
+  internal bool ResumeOnce(VerifiedResumePermit permit){lock(gate){if(resumeAttempted||terminateRequested||permit==null||!permit.ConsumeFor(this))return false;return lease.WithAlivePermit(clock(),delegate{if(terminateRequested)return false;resumeAttempted=true;return Native.ResumeThread(info.Thread)==1;});}}
+  internal bool ExitConfirmed(uint timeout){lock(gate){return timeout<=5000&&Native.WaitForSingleObject(info.Process,timeout)==0;}}
+  internal bool TerminateAndConfirm(uint timeout){lock(gate){if(timeout>5000)return false;if(ExitConfirmed(0))return true;if(!terminateRequested){terminateRequested=true;Native.TerminateProcess(info.Process,2);}return ExitConfirmed(timeout);}}
+  internal bool TryIo(out NativeIo io){lock(gate){io=new NativeIo();return Native.GetProcessIoCounters(info.Process,out io);}}
   // Independent watchdog never waits for gate, which the main native path may hold.
-  // Its thread must be joined before retained HANDLEs can be closed.
+  // Both immutable HANDLEs remain retained until terminal process exit.
   internal bool WatchdogTerminateAndConfirm(){terminateRequested=true;if(Native.WaitForSingleObject(info.Process,0)==0)return true;Native.TerminateProcess(info.Process,2);return Native.WaitForSingleObject(info.Process,5000)==0;}
-  internal void CloseAfterConfirmedExit(){lock(gate){if(closed||!ExitConfirmed(0))throw new InvalidOperationException("child-exit-unconfirmed");closed=true;Native.CloseHandle(info.Thread);Native.CloseHandle(info.Process);}}
   // Only the frozen runtime constructs a child; no external PID/HANDLE constructor exists.
   internal static CreatedChild CreateSuspended(PrivateJob owner,OwnerLease lease,Func<long> clock,string executable,string command,string directory,IntPtr scrubbedEnvironment,ChildPipes pipes){
    if(owner==null||lease==null||clock==null||!lease.Alive(clock(),false)||scrubbedEnvironment==IntPtr.Zero||!Path.IsPathRooted(executable)||!Path.IsPathRooted(directory)||!owner.ReserveOnlyNode())return null;
@@ -259,7 +298,8 @@ internal static class OwnedSoakReview {
   bool closed{get{return lifecycle.Phase==PolicyPhase.Closed;}}
   private PrivateJob(IntPtr value){handle=value;fresh=true;}
   internal static PrivateJob CreateEmpty(){var h=Native.CreateJobObjectW(IntPtr.Zero,IntPtr.Zero);if(h==IntPtr.Zero)return null;uint flags;if(!Native.GetHandleInformation(h,out flags)||flags!=0){Native.CloseHandle(h);return null;}var result=new PrivateJob(h);if(!result.Census(new uint[0])){Native.CloseHandle(h);return null;}return result;}
-  internal bool Census(uint[] expected){lock(gate){if(closed||expected.Length>2)return false;const int bytes=64;IntPtr data=Marshal.AllocHGlobal(bytes);try{uint returned;if(!Native.QueryInformationJobObject(handle,3,data,bytes,out returned)||returned>bytes||returned<8)return false;uint assigned=(uint)Marshal.ReadInt32(data),listed=(uint)Marshal.ReadInt32(data,4);if(assigned!=expected.Length||listed!=expected.Length||returned<8+expected.Length*IntPtr.Size)return false;var actual=new HashSet<ulong>();for(int i=0;i<expected.Length;i++)actual.Add((ulong)Marshal.ReadIntPtr(data,8+i*IntPtr.Size).ToInt64());if(actual.Count!=expected.Length)return false;foreach(uint id in expected)if(!actual.Contains(id))return false;return true;}finally{Marshal.FreeHGlobal(data);}}}
+  internal bool Census(uint[] expected){lock(gate){return !closed&&RawCensus(expected);}}
+  bool RawCensus(uint[] expected){if(expected.Length>2)return false;const int bytes=64;IntPtr data=Marshal.AllocHGlobal(bytes);try{uint returned;if(!Native.QueryInformationJobObject(handle,3,data,bytes,out returned)||returned>bytes||returned<8)return false;uint assigned=(uint)Marshal.ReadInt32(data),listed=(uint)Marshal.ReadInt32(data,4);if(assigned!=expected.Length||listed!=expected.Length||returned<8+expected.Length*IntPtr.Size)return false;var actual=new HashSet<ulong>();for(int i=0;i<expected.Length;i++)actual.Add((ulong)Marshal.ReadIntPtr(data,8+i*IntPtr.Size).ToInt64());if(actual.Count!=expected.Length)return false;foreach(uint id in expected)if(!actual.Contains(id))return false;return true;}finally{Marshal.FreeHGlobal(data);}}
   internal bool ConfigureFreshBase(){lock(gate){if(lifecycle.Phase!=PolicyPhase.Fresh)return false;if(!lifecycle.BeginBase(fresh,Census(new uint[0])))return false;return lifecycle.FinishBase(ApplyPolicy(new Policy(Variant.FreshSelf,false)));}}
   bool ApplyPolicy(Policy policy){
    bool wantsArm=(policy.Flags&KillOnClose)!=0;if(!Exact(policy,Variant.FreshSelf,wantsArm)||(wantsArm?lifecycle.Phase!=PolicyPhase.ArmAttempted:lifecycle.Phase!=PolicyPhase.BaseAttempted))return false;
@@ -284,12 +324,16 @@ internal static class OwnedSoakReview {
   internal bool PossiblyArmed{get{return lifecycle.MayHaveKillOnClose;}}
   internal bool SelfOnly(){return Census(new[]{Native.GetCurrentProcessId()});}
   internal bool RuntimeProof(CreatedChild child,bool exited){if(exited)return SelfOnly();return (FactsFor(child)&(ResumeOwner|ResumePolicy|ResumeCensus|ResumeMembership|ResumeSelf))==(ResumeOwner|ResumePolicy|ResumeCensus|ResumeMembership|ResumeSelf);}
-  internal void TerminalClose(){lock(gate){if(!lifecycle.MayHaveKillOnClose||!SelfOnly())Quarantine();Native.CloseHandle(handle);Quarantine();}}
+  // No private Job handle is closed while main/observer code can reuse it. The
+  // single terminal claim ends this process (self is a member); no code follows it.
+  internal void TerminalClose(PhaseWatchdog watchdog){var expected=watchdog.Phase;if(!watchdog.ClaimTerminal(expected)||!SelfOnly())Quarantine();Native.CloseHandle(handle);Quarantine();}
+  internal bool WatchdogSelfOnly(){return RawCensus(new[]{Native.GetCurrentProcessId()});}
+  internal void WatchdogTerminalClose(PhaseWatchdog watchdog,WatchdogPhase expected){uint flags;if(!watchdog.ClaimTerminal(expected)||!Native.GetHandleInformation(handle,out flags)||flags!=0||!WatchdogSelfOnly())Quarantine();Native.CloseHandle(handle);Quarantine();}
  }
  static bool CurrentImageIsOwnExecutable(){var file=new StringBuilder(32768);uint count=Native.GetModuleFileNameW(IntPtr.Zero,file,(uint)file.Capacity);if(count==0||count>=file.Capacity)return false;string image=Path.GetFullPath(file.ToString()),assembly=Path.GetFullPath(typeof(OwnedSoakReview).Assembly.Location);return String.Equals(image,assembly,StringComparison.OrdinalIgnoreCase)&&String.Equals(Path.GetExtension(image),".exe",StringComparison.OrdinalIgnoreCase);}
  // A quarantine deliberately holds the private Job HANDLE. Returning/last-close here could
  // kill a member whose identity has not been proved. No external PID or Job is reacquired.
- static void Quarantine(){try{Console.WriteLine("{\"type\":\"quarantine\",\"reason\":\"ownership-or-exit-unconfirmed\"}");Console.Out.Flush();}catch{}for(;;)Thread.Sleep(1000);}
+ static void Quarantine(){for(;;)Thread.Sleep(1000);}
  private sealed class ChildPipes : IDisposable {
   internal NativeStartupEx Startup;internal IntPtr ParentInput,ParentOutput,ParentError;
   IntPtr input,output,error,attributes,list;bool initialized;
@@ -316,16 +360,36 @@ internal static class OwnedSoakReview {
   public void Dispose(){foreach(var file in pins)file.Dispose();pins.Clear();}
  }
  private sealed class RuntimeState {
-  internal readonly Stopwatch Clock=Stopwatch.StartNew();internal readonly OwnerLease Lease;internal readonly FrozenRun Run;
-  internal volatile bool Ready,Drained,Closed,OutputFailed,OwnerSeen,Finished;internal long OutputBytes,LastMonitor,ReadyAt=-1,LastProgress=-1;internal string StopReason;internal bool DurationReached;long lastCycles=-1,lastEvents=-1,lastFrames=-1,lastSeq=-1;
+  internal readonly Stopwatch Clock=Stopwatch.StartNew();internal readonly OwnerLease Lease;internal readonly FrozenRun Run;internal readonly PhaseWatchdog Watchdog=new PhaseWatchdog();
+  internal volatile bool Ready,Drained,Closed,OutputFailed,OwnerSeen;internal long OutputBytes,ReadyAt=-1,LastProgress=-1;internal string StopReason;internal bool DurationReached;long lastCycles=-1,lastEvents=-1,lastFrames=-1,lastSeq=-1;
   internal RuntimeState(FrozenRun run){Run=run;Lease=new OwnerLease(run.Nonce,0,10000);}
-  internal void Stop(string reason){lock(this){if(StopReason==null)StopReason=reason;Lease.Stop();}}
+  internal void Stop(string reason){Interlocked.CompareExchange(ref StopReason,reason,null);Watchdog.Stop(Clock.ElapsedMilliseconds);Lease.Stop();}
   static long Counter(Dictionary<string,object> value,string key){object item;if(!value.TryGetValue(key,out item)||!(item is int||item is long))throw new InvalidOperationException("worker-counter-type");long counter=Convert.ToInt64(item);if(counter<0)throw new InvalidOperationException("worker-counter-negative");return counter;}
   internal void Event(string line){try{var parser=new JavaScriptSerializer{MaxJsonLength=65536,RecursionLimit=8};var value=parser.DeserializeObject(line) as Dictionary<string,object>;object nonce,type;if(value==null||!value.TryGetValue("nonce",out nonce)||!(nonce is string)||(string)nonce!=Run.Nonce||!value.TryGetValue("type",out type)||!(type is string))throw new InvalidOperationException("worker-event-envelope");string kind=(string)type;long now=Clock.ElapsedMilliseconds;if(kind=="ready"){if(Ready)throw new InvalidOperationException("worker-ready-replay");Interlocked.Exchange(ref ReadyAt,now);Interlocked.Exchange(ref LastProgress,now);Ready=true;}else if(kind=="sample"){if(!Ready||Drained||Closed)throw new InvalidOperationException("worker-sample-order");long cycles=Counter(value,"cycles"),events=Counter(value,"events"),frames=Counter(value,"frames"),seq=Counter(value,"lastSeq");if(cycles<lastCycles||events<lastEvents||frames<lastFrames||seq<lastSeq||cycles==lastCycles&&frames==lastFrames)throw new InvalidOperationException("worker-progress-replay");lastCycles=cycles;lastEvents=events;lastFrames=frames;lastSeq=seq;Interlocked.Exchange(ref LastProgress,now);}else if(kind=="drained"){if(!Ready||Drained||Closed)throw new InvalidOperationException("worker-drain-order");Drained=true;}else if(kind=="closed"){if(!Drained||Closed)throw new InvalidOperationException("worker-close-order");Closed=true;}else throw new InvalidOperationException("worker-event-type");}catch{OutputFailed=true;Stop("worker-protocol");}}
   internal void OwnerInput(){try{var line=new StringBuilder();for(;;){int next=Console.In.Read();if(next<0){Stop("owner-eof");return;}if(next=='\n'){string input=line.ToString().TrimEnd('\r');line.Length=0;string[] parts=input.Split(' ');long seq;if(parts.Length==3&&parts[0]=="HB"&&parts[1]==Run.Nonce&&Int64.TryParse(parts[2],out seq)){if(Lease.Heartbeat(parts[1],seq,Clock.ElapsedMilliseconds))OwnerSeen=true;}else if(parts.Length==2&&parts[0]=="STOP"&&parts[1]==Run.Nonce)Stop("owner-stop");else Stop("owner-protocol");}else if(next<32&&next!='\r'||next>126||line.Length>=256){Stop("owner-input-bound");return;}else line.Append((char)next);}}catch{Stop("owner-input-failure");}}
   internal void Pump(FileStream input,string target,bool events){try{using(input)using(var output=new FileStream(target,FileMode.CreateNew,FileAccess.Write,FileShare.Read)){byte[] buffer=new byte[4096];var line=new StringBuilder();int count;while((count=input.Read(buffer,0,buffer.Length))>0){long total=Interlocked.Add(ref OutputBytes,count);if(total>16*(long)MiB){OutputFailed=true;Stop("stdout-limit");continue;}output.Write(buffer,0,count);if(events){for(int i=0;i<count;i++){char c=(char)buffer[i];if(c=='\n'){string text=line.ToString();line.Length=0;Event(text);}else if(line.Length<65536)line.Append(c);else{OutputFailed=true;Stop("worker-line-bound");}}}}output.Flush(true);}}catch{OutputFailed=true;Stop("worker-output-failure");}}
  }
  static Thread Background(ThreadStart action){var thread=new Thread(action);thread.IsBackground=true;thread.Start();return thread;}
+ // The observer never acquires lease/job/child/main gates. It can contain a known
+ // retained child even if the main thread is blocked inside a native call. A
+ // creation/arm still in flight is unknown, not a zero-child proof. Kernel calls
+ // and filesystem flush themselves remain potentially uninterruptible.
+ static void ObserveRuntime(RuntimeState state,PrivateJob job){
+  try{for(;;){Thread.Sleep(250);long now=state.Clock.ElapsedMilliseconds;
+   if(!state.Lease.Alive(now,state.Ready))state.Stop("owner-lease");
+   bool stale=now-state.Watchdog.LastPulse>15000,stopExpired=state.Watchdog.Stopped&&now-state.Watchdog.StopAt>=5000;
+   if(!stale&&!stopExpired)continue;state.Stop("controller-watchdog");
+   var observed=state.Watchdog.Phase;var decision=state.Watchdog.Decide();if(decision==WatchdogDecision.Wait)return;
+   if(decision==WatchdogDecision.Quarantine){state.Watchdog.Quarantine();Quarantine();}
+   var retained=state.Watchdog.Child as CreatedChild;bool exited=false;
+   if(decision==WatchdogDecision.ContainRetained){if(retained==null||!retained.WatchdogTerminateAndConfirm()){state.Watchdog.Quarantine();Quarantine();}exited=true;}
+   // Separate failure evidence cannot overwrite a concurrently flushing normal
+   // result. Do not claim the main drain/flush or controller exit was observed.
+   string json="{\"schema\":1,\"mode\":\"native-watchdog\",\"reason\":\"controller-watchdog\",\"childExitConfirmed\":"+exited.ToString().ToLowerInvariant()+",\"mainResultFlushConfirmed\":false,\"terminalClosePrepared\":false,\"controllerExitObserved\":false,\"longAcceptance\":false}\n";
+   using(var file=new FileStream(Path.Combine(state.Run.Root,"native-watchdog-result.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){byte[] bytes=Encoding.UTF8.GetBytes(json);file.Write(bytes,0,bytes.Length);file.Flush(true);}
+   job.WatchdogTerminalClose(state.Watchdog,observed);return;
+  }}catch{state.Stop("watchdog-unconfirmed");state.Watchdog.Quarantine();Quarantine();}
+ }
  static ulong FreeRam(){var value=new MemoryStatus{Length=(uint)Marshal.SizeOf(typeof(MemoryStatus))};if(!Native.GlobalMemoryStatusEx(ref value))throw new InvalidOperationException("ram-unverified");return value.AvailablePhysical;}
  static long DirectoryBytes(string root,long limit){long total=0;var pending=new Stack<string>();pending.Push(FrozenRun.RegularPath(root,true));int entries=0;while(pending.Count>0){string directory=pending.Pop();foreach(string path in Directory.EnumerateFileSystemEntries(directory)){if(++entries>50000)throw new InvalidOperationException("output-entry-bound");var attributes=File.GetAttributes(path);if((attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidOperationException("output-reparse");if((attributes&FileAttributes.Directory)!=0)pending.Push(path);else{total=checked(total+new FileInfo(path).Length);if(total>limit)return total;}}}return total;}
  static void WriteResult(FrozenRun run,string reason,long elapsed,long readyElapsed,bool durationReached,bool exited,bool drained,bool closed,uint code,bool hard,bool terminal){string json="{\"schema\":1,\"mode\":\"native-owned\",\"reason\":\""+reason+"\",\"elapsedMs\":"+elapsed+",\"readyElapsedMs\":"+readyElapsed+",\"durationReached\":"+durationReached.ToString().ToLowerInvariant()+",\"childExitConfirmed\":"+exited.ToString().ToLowerInvariant()+",\"drained\":"+drained.ToString().ToLowerInvariant()+",\"closed\":"+closed.ToString().ToLowerInvariant()+",\"workerExitCode\":"+code+",\"hardPolicyVerified\":"+hard.ToString().ToLowerInvariant()+",\"terminalClosePrepared\":"+terminal.ToString().ToLowerInvariant()+",\"longAcceptance\":false}";using(var file=new FileStream(Path.Combine(run.Root,"native-result.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){byte[] bytes=Encoding.UTF8.GetBytes(json+"\n");file.Write(bytes,0,bytes.Length);file.Flush(true);}}
@@ -341,17 +405,24 @@ internal static class OwnedSoakReview {
     if(admissionOnly){string membership=membershipKnown?(inherited?"present":"absent"):"unknown";string json="{\"schema\":1,\"mode\":\"admission-only\",\"jobMembership\":\""+membership+"\",\"safeToMutate\":false,\"nativeJobCalls\":0,\"nativeProcessCreates\":0,\"longAcceptance\":false,\"reason\":\""+(membership=="present"?"inherited-job-refused":membership=="unknown"?"membership-unverified":"safety-matrix-unverified")+"\"}";using(var file=new FileStream(Path.Combine(run.Root,"admission-result.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){byte[] bytes=Encoding.UTF8.GetBytes(json+"\n");file.Write(bytes,0,bytes.Length);file.Flush(true);}Console.WriteLine(json);Console.Out.Flush();return 0;}
     if(!membershipKnown||inherited)throw new InvalidOperationException("inherited-or-unknown-job");
     pipes=new ChildPipes();environment=Marshal.StringToHGlobalUni("HOME="+run.Root+"\0NODE_NO_WARNINGS=1\0SystemRoot=C:\\Windows\0TEMP="+run.Root+"\0TMP="+run.Root+"\0USERPROFILE="+run.Root+"\0WINDIR=C:\\Windows\0\0");
-    job=PrivateJob.CreateEmpty();if(job==null||!job.ConfigureFreshBase()||!state.Lease.Alive(state.Clock.ElapsedMilliseconds,false)||!job.AssignVerifiedSelf()||!job.ArmForVerifiedSelf())throw new InvalidOperationException("native-policy-admission");
-    child=CreatedChild.CreateSuspended(job,state.Lease,delegate{return state.Clock.ElapsedMilliseconds;},run.Node,"\""+run.Node+"\" \""+run.Worker+"\" --owned-native \""+run.Root+"\" "+run.Nonce,run.Root,environment,pipes);if(child==null)throw new InvalidOperationException("child-create");pipes.AfterCreate();
+    job=PrivateJob.CreateEmpty();if(job==null||!job.ConfigureFreshBase()||!state.Lease.Alive(state.Clock.ElapsedMilliseconds,false)||!job.AssignVerifiedSelf())throw new InvalidOperationException("native-policy-admission");
+    state.Watchdog.Pulse(state.Clock.ElapsedMilliseconds);if(!state.Watchdog.Advance(WatchdogPhase.Unarmed,WatchdogPhase.Arming))Quarantine();
+    // Publish/start the phase observer before the arm attempt, not after resume or stdout.
+    Background(delegate{ObserveRuntime(state,job);});
+    if(!job.ArmForVerifiedSelf()||!state.Watchdog.Advance(WatchdogPhase.Arming,WatchdogPhase.Armed))throw new InvalidOperationException("native-arm-unconfirmed");
+    if(!state.Lease.Alive(state.Clock.ElapsedMilliseconds,false)||!state.Watchdog.BeginCreate())throw new InvalidOperationException("stop-before-create");
+    child=CreatedChild.CreateSuspended(job,state.Lease,delegate{return state.Clock.ElapsedMilliseconds;},run.Node,"\""+run.Node+"\" \""+run.Worker+"\" --owned-native \""+run.Root+"\" "+run.Nonce,run.Root,environment,pipes);
+    if(child==null){state.Watchdog.Quarantine();Quarantine();}
+    if(!state.Watchdog.Publish(child)){child.WatchdogTerminateAndConfirm();Quarantine();}
+    if(state.Watchdog.Stopped||!state.Lease.Alive(state.Clock.ElapsedMilliseconds,false))throw new InvalidOperationException("stop-after-create");pipes.AfterCreate();
     var childInput=pipes.TakeInput();var outStream=pipes.TakeOutput(false);var errStream=pipes.TakeOutput(true);
     Thread stdout=Background(delegate{state.Pump(outStream,Path.Combine(run.Root,"native-worker.stdout"),true);});Thread stderr=Background(delegate{state.Pump(errStream,Path.Combine(run.Root,"native-worker.stderr"),false);});
     var permit=VerifiedResumePermit.Grant(job,child);if(permit==null||!child.ResumeOnce(permit))throw new InvalidOperationException("resume-proof");
     Console.WriteLine("{\"type\":\"admitted\",\"hardPolicyVerified\":true}");Console.Out.Flush();
-    state.LastMonitor=state.Clock.ElapsedMilliseconds;
-    Thread watchdog=Background(delegate{while(!state.Finished){Thread.Sleep(250);if(state.Clock.ElapsedMilliseconds-Interlocked.Read(ref state.LastMonitor)>15000){state.Stop("controller-watchdog");if(!child.WatchdogTerminateAndConfirm())Quarantine();return;}}});
+    state.Watchdog.Pulse(state.Clock.ElapsedMilliseconds);
     long lowRam=-1,highWrite=-1,highCpu=-1,lastAt=state.Clock.ElapsedMilliseconds,lastDirectory=-10000;ulong lastWrite=0;long idle,kernel,user;if(!Native.GetSystemTimes(out idle,out kernel,out user))throw new InvalidOperationException("system-cpu-unverified");
     Thread.Sleep(500);while(!child.ExitConfirmed(0)){
-     long now=state.Clock.ElapsedMilliseconds;Interlocked.Exchange(ref state.LastMonitor,now);
+     long now=state.Clock.ElapsedMilliseconds;state.Watchdog.Pulse(now);
      if(!job.RuntimeProof(child,false))Quarantine();
      if(!state.Lease.Alive(now,state.Ready))state.Stop("owner-lease");if(!state.Ready&&now>10000)state.Stop("worker-ready-deadline");if(state.Ready&&now-Interlocked.Read(ref state.LastProgress)>20000)state.Stop("worker-progress-deadline");if(state.Ready&&now-Interlocked.Read(ref state.ReadyAt)>=run.Duration){state.DurationReached=true;state.Stop("duration-complete");}if(now-lastAt>5000)state.Stop("monitor-gap");
      NativeIo selfIo,childIo;if(!Native.GetProcessIoCounters(Native.GetCurrentProcess(),out selfIo)||!child.TryIo(out childIo))state.Stop("write-io-unverified");else{ulong write=checked(selfIo.WriteBytes+childIo.WriteBytes);if(write>8UL*1024*MiB)state.Stop("write-total");double rate=lastAt<now?(double)(write-lastWrite)*1000/(now-lastAt):0;if(rate>MiB){if(highWrite<0)highWrite=now;else if(now-highWrite>=10000)state.Stop("write-rate");}else highWrite=-1;lastWrite=write;}
@@ -364,15 +435,19 @@ internal static class OwnedSoakReview {
     }
     byte[] stop=Encoding.ASCII.GetBytes("STOP "+run.Nonce+"\n");try{childInput.Write(stop,0,stop.Length);childInput.Flush();}catch{}childInput.Dispose();
     bool exited=child.ExitConfirmed(5000);if(!exited){state.Stop("drain-timeout");exited=child.TerminateAndConfirm(5000);}if(!exited)Quarantine();
-    state.Finished=true;if(!watchdog.Join(6000))Quarantine();bool pumped=stdout.Join(5000)&&stderr.Join(5000);uint exitCode;if(!Native.GetExitCodeProcess(child.CreatedInfo.Process,out exitCode))throw new InvalidOperationException("exit-code-unverified");
-    if(!job.RuntimeProof(child,true))Quarantine();child.CloseAfterConfirmedExit();
+    if(!state.Watchdog.Advance(WatchdogPhase.Published,WatchdogPhase.Flushing))Quarantine();state.Watchdog.Pulse(state.Clock.ElapsedMilliseconds);
+    bool pumped=stdout.Join(5000)&&stderr.Join(5000);uint exitCode;if(!Native.GetExitCodeProcess(child.CreatedInfo.Process,out exitCode))throw new InvalidOperationException("exit-code-unverified");
+    if(!job.RuntimeProof(child,true))Quarantine();
+    // Retire logically, retaining both immutable HANDLEs until terminal process
+    // exit. The observer can still wait/contain through result and stdout flush;
+    // no native HANDLE is closed/recycled underneath it on success or failure.
     string reason=state.StopReason??"worker-early-exit";if(!pumped||state.OutputFailed)reason="output-unconfirmed";else if(exitCode!=0||!state.Drained||!state.Closed)reason="worker-not-drained";
-    WriteResult(run,reason,state.Clock.ElapsedMilliseconds,state.ReadyAt<0?0:state.Clock.ElapsedMilliseconds-state.ReadyAt,state.DurationReached,true,state.Drained,state.Closed,exitCode,true,true);Console.WriteLine("{\"type\":\"terminal-close\",\"reason\":\""+reason+"\"}");Console.Out.Flush();job.TerminalClose();return 0;
+    WriteResult(run,reason,state.Clock.ElapsedMilliseconds,state.ReadyAt<0?0:state.Clock.ElapsedMilliseconds-state.ReadyAt,state.DurationReached,true,state.Drained,state.Closed,exitCode,true,true);Console.WriteLine("{\"type\":\"terminal-close\",\"reason\":\""+reason+"\"}");Console.Out.Flush();job.TerminalClose(state.Watchdog);return 0;
    }catch(InvalidOperationException error){
     if(state!=null)state.Stop("native-runtime-failure");
-    if(job!=null&&job.PossiblyArmed){if(child!=null&&!child.TerminateAndConfirm(5000))Quarantine();if(!job.SelfOnly())Quarantine();try{WriteResult(run,"native-runtime-failure",state.Clock.ElapsedMilliseconds,0,false,child!=null,false,false,2,false,true);}catch{Quarantine();}job.TerminalClose();Quarantine();}
+    if(job!=null&&state.Watchdog.Phase!=WatchdogPhase.Unarmed){if(child!=null&&!child.WatchdogTerminateAndConfirm())Quarantine();if(state.Watchdog.Decide()==WatchdogDecision.Quarantine||!job.SelfOnly())Quarantine();try{WriteResult(run,"native-runtime-failure",state.Clock.ElapsedMilliseconds,0,false,child!=null,false,false,2,false,true);}catch{Quarantine();}job.TerminalClose(state.Watchdog);Quarantine();}
     if(job!=null)job.CloseUnarmedOnly();Console.Error.WriteLine("{\"type\":\"refused\",\"reason\":\""+error.Message+"\"}");return 2;
-   }catch{if(job!=null&&job.PossiblyArmed)Quarantine();if(job!=null)job.CloseUnarmedOnly();Console.Error.WriteLine("{\"type\":\"refused\",\"reason\":\"native-runtime-failure\"}");return 2;}
+   }catch{if(state!=null)state.Stop("native-runtime-failure");if(job!=null&&(job.PossiblyArmed||state.Watchdog.Phase!=WatchdogPhase.Unarmed))Quarantine();if(job!=null)job.CloseUnarmedOnly();Console.Error.WriteLine("{\"type\":\"refused\",\"reason\":\"native-runtime-failure\"}");return 2;}
    finally{if(pipes!=null)pipes.Dispose();if(environment!=IntPtr.Zero)Marshal.FreeHGlobal(environment);}
   }
  }
