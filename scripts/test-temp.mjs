@@ -2,6 +2,14 @@ import { lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+export const historyDirectoryName = 'history';
+export const historyGroupKeyLength = 50;
+export const historyRunPrefix = 'run-';
+
+// The current History capture fixtures need up to 125 characters below TEMP,
+// including SQLite's -wal filename. Keep the complete path below 255 units.
+const windowsHistoryTempLimit = 128;
+
 export function directoryIdentity(directory) {
   const stat = lstatSync(directory, { bigint: true });
   if (!stat.isDirectory() || realpathSync.native(directory) !== directory) {
@@ -25,14 +33,21 @@ export function testTempRoot() {
   if (hosted && !path.isAbsolute(process.env.RUNNER_TEMP || '')) {
     throw new Error('GitHub Actions requires an absolute RUNNER_TEMP');
   }
-  const name = 'YBH_Company-test-temp';
-  const localWindows = process.platform === 'win32' && !hosted;
+  const windows = process.platform === 'win32';
+  const name = windows && hosted ? 'ybh-t' : 'YBH_Company-test-temp';
+  const localWindows = windows && !hosted;
   const base = path.resolve(hosted ? process.env.RUNNER_TEMP : localWindows ? 'F:/' : tmpdir());
   // The OS temp path can have a platform-defined alias (for example /var on macOS).
   // An explicit runner base or the fixed Windows volume must already be canonical.
   const parent = hosted || localWindows || path.basename(base) === name ? base : realpathSync.native(base);
-  directoryIdentity(parent);
   const root = !hosted && !localWindows && path.basename(parent) === name ? parent : path.join(parent, name);
+  if (windows) {
+    const sample = path.join(root, historyDirectoryName, '0'.repeat(historyGroupKeyLength), historyRunPrefix + 'XXXXXX');
+    if (sample.length > windowsHistoryTempLimit) {
+      throw new Error(`Windows History test TEMP would be ${sample.length} characters (maximum ${windowsHistoryTempLimit}). Use a shorter ${hosted ? 'RUNNER_TEMP' : 'test storage path'}.`);
+    }
+  }
+  directoryIdentity(parent);
   ensureDirectory(root);
   return root;
 }

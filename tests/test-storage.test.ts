@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const launcher = 'scripts/run-tests.mjs';
-const storageName = 'YBH_Company-test-temp';
+const storageName = process.platform === 'win32' ? 'ybh-t' : 'YBH_Company-test-temp';
 const probe = `
   import { after, test } from 'node:test';
   import { tmpdir } from 'node:os';
@@ -41,7 +41,10 @@ const probe = `
 `;
 
 function fixture(t: TestContext) {
-  const root = mkdtempSync(path.join(realpathSync.native(tmpdir()), 'retention-test-'));
+  // Avoid spending a second storage path prefix when this suite launches its own runner.
+  const base = process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true'
+    ? process.env.RUNNER_TEMP || tmpdir() : tmpdir();
+  const root = mkdtempSync(path.join(realpathSync.native(base), 't-'));
   assert.equal(realpathSync.native(root), root);
   t.after(() => {
     assert.equal(realpathSync.native(root), root);
@@ -118,6 +121,18 @@ test('refuses an aliased storage root before launching any tests', t => {
   assert.equal(result.status, 1, result.stderr + result.stdout);
   assert.match(result.stderr, /Aliased test storage directory/);
   assert.deepEqual(readdirSync(outside), []);
+});
+
+test('rejects a Windows runner root that cannot leave room for History fixtures', { skip: process.platform !== 'win32' }, t => {
+  const f = fixture(t);
+  const longRunner = path.join(f.root, 'x'.repeat(120));
+  const result = spawnSync(process.execPath, [launcher, f.file], {
+    env: { ...f.environment('too-long'), RUNNER_TEMP: longRunner }, encoding: 'utf8', timeout: 20000,
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Windows History test TEMP would be \d+ characters \(maximum 128\).*shorter RUNNER_TEMP/);
+  assert(!existsSync(longRunner));
+  assert(!existsSync(f.storage));
 });
 
 test('preserves staged failures replayed under a later successful invocation', t => {
@@ -277,7 +292,7 @@ test('preserves complete artifacts when Node reports skipped, TODO or unverified
         const staged = JSON.parse(readFileSync(marker, 'utf8'));
         const group = path.dirname(staged.directory);
         const relative = path.relative(${JSON.stringify(f.root)}, group);
-        if (!relative.startsWith(path.join('YBH_Company-test-temp', 'history') + path.sep) ||
+        if (!relative.startsWith(path.join(${JSON.stringify(storageName)}, 'history') + path.sep) ||
             relative.split(path.sep).length !== 3) throw Error('Unexpected synthetic group');
         directoryIdentity(group);
         const owner = JSON.parse(readFileSync(path.join(staged.directory, 'owner.json'), 'utf8'));
@@ -468,13 +483,13 @@ test('prunes only intact owned successes and preserves conflicts, unknown marker
     },
     (directory: string) => symlinkSync(outside, path.join(directory, 'external'), process.platform === 'win32' ? 'junction' : 'dir'),
     (directory: string) => linkSync(canary, path.join(directory, 'external-file')),
-    ...['v1', 'v2', 'v3', 'v4', 'v5'].map(version => (directory: string) => {
+    ...['v1', 'v2', 'v3', 'v4', 'v5', 'v6'].map(version => (directory: string) => {
       for (const name of ['owner.json', 'success.json']) {
         const marker = path.join(directory, name);
         const data = JSON.parse(readFileSync(marker, 'utf8'));
         if (version === 'v1') delete data.invocationId;
-        if (!['v4', 'v5'].includes(version)) delete data.completed;
-        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v6', '/' + version) }));
+        if (['v1', 'v2', 'v3'].includes(version)) delete data.completed;
+        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v7', '/' + version) }));
       }
     }),
   ];

@@ -55,7 +55,7 @@ yarn build
 yarn start
 ```
 
-Windows 로컬 테스트는 `F:\YBH_Company-test-temp`를 사용한다. F 드라이브를 사용할 수 없으면 실행을 중단한다. GitHub Actions에서는 러너의 임시 공간을 사용한다. Yarn 자체의 시작 임시 파일까지 피하려면 `node scripts/run-tests.mjs`를 사용한다. 기본 테스트는 `yarn test`, 원격 게이트웨이는 `yarn test:remote`, 개별 파일은 `yarn test tests/history-project-index.test.ts`처럼 실행한다. JS 테스트도 같은 명령으로 지정할 수 있다.
+Windows 로컬 테스트는 `F:\YBH_Company-test-temp`를 사용한다. F 드라이브를 사용할 수 없으면 실행을 중단한다. GitHub Actions의 Windows 러너는 `RUNNER_TEMP\ybh-t`를 사용한다. History 실행 폴더가 128자를 넘을 예정이면 SQLite 파일과 WAL 경로를 위한 공간을 확보할 수 있도록 테스트 시작 전에 더 짧은 루트를 요구한다. Yarn 자체의 시작 임시 파일까지 피하려면 `node scripts/run-tests.mjs`를 사용한다. 기본 테스트는 `yarn test`, 원격 게이트웨이는 `yarn test:remote`, 개별 파일은 `yarn test tests/history-project-index.test.ts`처럼 실행한다. JS 테스트도 같은 명령으로 지정할 수 있다.
 
 래퍼를 쓰는 `yarn test`와 `node scripts/run-tests.mjs [파일 ...]`는 기본 프로세스 격리에서 파일명에 `history`가 들어간 JS·TS 파일의 최상위 `test()`를 보존 단위로 사용한다. 부모의 비동기 작업, 서브테스트, 종료 훅은 같은 임시 폴더를 사용한다. 최상위 테스트는 직렬로 실행하고 파일 간 병렬 실행은 지원한다. `describe()` 안의 케이스 및 이름·건너뛰기 패턴 등으로 좁힌 실행의 산출물은 별도 임시 폴더에 남기며 성공 마커와 자동 정리에서 제외한다. `node --import tsx --test`로 직접 호출하면 Node가 상속받은 임시 경로를 사용하며 이력 결과를 게시하거나 정리하지 않는다.
 

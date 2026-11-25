@@ -5,7 +5,9 @@ import {
   realpathSync, rmdirSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
-import { directoryIdentity, ensureDirectory, tempEnvironment } from './test-temp.mjs';
+import {
+  directoryIdentity, ensureDirectory, historyDirectoryName, historyGroupKeyLength, historyRunPrefix, tempEnvironment,
+} from './test-temp.mjs';
 import {
   historyInvocationEnv, historyInvocationIdEnv, historyOwnerDiagnostic, historyOwnerProof, isHistoryFile,
 } from './history-test-report.mjs';
@@ -13,7 +15,8 @@ import {
 const ownerName = 'owner.json';
 const successName = 'success.json';
 const failedName = 'failed.json';
-const runPattern = /^run-[a-zA-Z0-9]{6}$/;
+const runPattern = new RegExp(`^${historyRunPrefix}[a-zA-Z0-9]{6}$`);
+const groupPattern = new RegExp(`^[a-z0-9]{${historyGroupKeyLength}}$`);
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 function warn(operation, location, error) {
@@ -30,13 +33,22 @@ function readMarker(location) {
 }
 
 function groupDirectory(root, file, condition) {
-  const key = createHash('sha256').update(JSON.stringify([file, condition])).digest('hex');
-  return path.join(root, 'history', key);
+  const digest = createHash('sha256').update(JSON.stringify([file, condition])).digest('hex');
+  // Base 36 preserves all 256 bits without relying on case-sensitive paths.
+  const key = BigInt('0x' + digest).toString(36).padStart(historyGroupKeyLength, '0');
+  return path.join(root, historyDirectoryName, key);
+}
+
+function isRunDirectory(root, directory) {
+  if (typeof directory !== 'string' || !path.isAbsolute(directory)) return false;
+  const parts = path.relative(root, directory).split(path.sep);
+  return parts.length === 3 && parts[0] === historyDirectoryName &&
+    groupPattern.test(parts[1]) && runPattern.test(parts[2]);
 }
 
 function checkOwner(root, rootIdentity, directory, owner) {
   if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
-  if (owner?.schema !== 'ybh-history-test-owner/v6' || owner.root !== root ||
+  if (owner?.schema !== 'ybh-history-test-owner/v7' || owner.root !== root ||
       owner.rootIdentity !== rootIdentity || typeof owner.file !== 'string' ||
       !path.isAbsolute(owner.file) || path.normalize(owner.file) !== owner.file ||
       typeof owner.condition !== 'string' || !owner.condition ||
@@ -50,7 +62,7 @@ function checkOwner(root, rootIdentity, directory, owner) {
 }
 
 function checkCompletion(data, owner) {
-  if (data?.schema !== 'ybh-history-test-result/v6' || data.token !== owner.token ||
+  if (data?.schema !== 'ybh-history-test-result/v7' || data.token !== owner.token ||
       data.invocationId !== owner.invocationId ||
       typeof data.passed !== 'boolean' || typeof data.conditionPassed !== 'boolean' ||
       typeof data.completed !== 'boolean' || !Number.isInteger(data.exitCode) ||
@@ -94,12 +106,12 @@ function collectRuns(file, invocation, invocationId) {
       Object.assign(process.env, tempEnvironment(untracked));
       return;
     }
-    ensureDirectory(path.join(root, 'history'));
+    ensureDirectory(path.join(root, historyDirectoryName));
     const group = groupDirectory(root, file, t.fullName);
     ensureDirectory(group);
-    const directory = mkdtempSync(path.join(group, 'run-'));
+    const directory = mkdtempSync(path.join(group, historyRunPrefix));
     const owner = {
-      schema: 'ybh-history-test-owner/v6', root, rootIdentity, file, condition: t.fullName, invocationId,
+      schema: 'ybh-history-test-owner/v7', root, rootIdentity, file, condition: t.fullName, invocationId,
       run: path.basename(directory), token: randomUUID(), directoryIdentity: directoryIdentity(directory),
     };
     writeFileSync(path.join(directory, ownerName), JSON.stringify(owner), { flag: 'wx' });
@@ -127,7 +139,7 @@ function collectRuns(file, invocation, invocationId) {
       try {
         if (directoryIdentity(invocation) !== invocationIdentity) throw new Error('Invocation changed');
         writeFileSync(path.join(invocation, `${token}.json`), JSON.stringify({
-          schema: 'ybh-history-test-staged/v6', directory, token, invocationId, passed: t.passed === true,
+          schema: 'ybh-history-test-staged/v7', directory, token, invocationId, passed: t.passed === true,
           error: t.error?.message,
         }), { flag: 'wx' });
       } catch (error) {
@@ -160,9 +172,8 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
     try {
       const { data } = readMarker(staged);
       const { directory, token, passed, error } = data;
-      if (data.schema !== 'ybh-history-test-staged/v6' || data.invocationId !== invocationId ||
-          name !== `${token}.json` || typeof directory !== 'string' || !path.isAbsolute(directory) ||
-          !path.relative(root, directory).match(/^history[/\\][a-f0-9]{64}[/\\]run-[a-zA-Z0-9]{6}$/) ||
+      if (data.schema !== 'ybh-history-test-staged/v7' || data.invocationId !== invocationId ||
+          name !== `${token}.json` || !isRunDirectory(root, directory) ||
           typeof passed !== 'boolean') throw new Error('Invalid staged result');
       directoryIdentity(directory);
       const { data: owner } = readMarker(path.join(directory, ownerName));
@@ -174,7 +185,7 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
       const completed = !collision && evidence.has(JSON.stringify([owner.file, owner.condition, historyOwnerProof(directory, owner)]));
       if (passed && exitCode === 0 && !completed) continue;
       const result = {
-        schema: 'ybh-history-test-result/v6', token, invocationId, passed: passed && completed && exitCode === 0,
+        schema: 'ybh-history-test-result/v7', token, invocationId, passed: passed && completed && exitCode === 0,
         conditionPassed: passed, completed, exitCode, error,
       };
       checkCompletion(result, owner);
