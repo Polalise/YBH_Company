@@ -56,6 +56,8 @@ GitHub 화면의 합성 검증은 [GitHub 계약 #460](docs/design/GITHUB_STATUS
 
 U039 Android 에뮬레이터 준비와 CDP/PWA 연결은 같은 [모바일 실행 #503](docs/design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan` → 해당 typed tests 순서다. 기본 계획은 무실행이며 합성 protocol 검사·실제 Android OS/PWA·원 실기 Wi-Fi/LTE 수용을 구분한다. 새 SDK 약관은 명시 사용자 결정이 필요하다.
 
+U039의 고정 SDK 설치, Windows ADB 루프백과 실제 실행 결과는 [11월 26일 근거](docs/design/mobile-runtime/README.md#503-전용-sdk-설치-및-android-실행-대조-2026-11-26)에서 확인한다.
+
 기억 검색·제안의 격리 캡처는 [기억 계약 #446](docs/design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
 
 U008 직원 프로필·수동 노트/링크는 [직원 계약 #433/#442](docs/design/STAFF_PROFILES.md)의 employee-profile/staff case를 사용한다. 보관13영상의 현재 디코딩·합성은 [모바일 동작 #437](docs/design/mobile-room-interactions/README.md), PWA 캐시의 소유 브라우저 검증은 [모바일 실행 #436](docs/design/mobile-runtime/README.md)의 명시 runner를 따른다. 실제 source별 실행·사후 처리·후속 코드 검증을 구분하며 실기기·원 생성/권리 완료로 세지 않는다.

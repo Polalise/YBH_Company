@@ -68,6 +68,27 @@ U039는 **실기기 수용 미완료**다. 직접 연결 확인에서 사용 가
 
 2026-10-27 · #67 / PR #70. 별도 시안 경로 대신 앱 `/`에서 모바일 UI를 사용한다. `src/App.tsx`의 기존 snapshot/SSE와 필터·외형 상태를 공유한다. 너비 680px 이하, 또는 터치/coarse 입력이고 1024px 이하이면 모바일 화면을 선택한다. 그 밖의 데스크톱은 기존 화면을 사용한다.
 
+## #503 전용 SDK 설치 및 Android 실행 대조 (2026-11-26)
+
+[GitHub #503](https://github.com/Polalise/YBH_Company/issues/503)의 11월 24~25일 기록은 약관 동의 전의 준비와 합성 검증 이력이다. 이후 사용자가 SDK 약관에 동의했다. `F:/CodexTools/ybh-android-503-sdk`의 소유자 marker, 고정 plan 및 약관 SHA256을 `F:/CodexTemp/ybh-android-install-plan-503-final/installation.json`과 대조했다. 설치 receipt는 emulator 37.3.10, platform-tools 37.0.3, Android 35 Google APIs x86_64 r9을 기록한다. receipt의 SHA256은 `5cdc60581411552751f8ce97433d5bcfda3ff761f092df2de0f146ac75a6deff`다.
+
+기존 실행은 main `4599d70791126e7c48841bd7dbcae6a48b811e7f`에서 수행했다. 최초 PWA 및 OS 진단은 boot에서 실패했다. 이어 `node --import file:///F:/CodexTemp/ybh-u039-loopback-diagnostic-20261126.mjs --input-type=module`로 `runAndroidOwnedProbe`를 호출한 run `13d83549-d164-4a28-9d28-ce4ee5d7299e`는 Android 15 부팅·절전·깨우기를 통과하고 앱 전환에서 제한 시간에 도달했다. `F:/CodexTemp/ybh-u039-android-os-loopback-20261126/os-probe.json`의 전체 상태는 `failed`다. 같은 로더를 `node --import tsx --import file:///F:/CodexTemp/ybh-u039-loopback-diagnostic-20261126.mjs scripts/android-pwa-runtime.mjs --run --sdk F:/CodexTools/ybh-android-503-sdk --run-root F:/CodexTemp/ybh-u039-android-pwa-loopback-20261126`에 적용한 run `0972767f-b00b-46f6-b977-3568f100b25a`도 실패했고 Chrome 검사 결과는 비어 있다. 해당 `pwa-receipt.json`의 입력·결과 SHA256은 실제 두 파일과 일치한다. 이 실행들의 JSON과 receipt를 보존했다.
+
+main에 빠져 있던 리스너 변경을 실행 source [`806bb29`](https://github.com/Polalise/YBH_Company/commit/806bb2924e17fa48b32faa977f9192988a40934e)의 공식 probe에 반영했다. Windows ADB는 `-L tcp:localhost:<전용 포트>`의 `localhost`를 IPv4 루프백으로 해석한다. 클라이언트는 `127.0.0.1`에 직접 연결한다. 전용 5046 실행에서 Windows 리스너 목록에 `127.0.0.1:5046`만 확인했고 소유 SDK의 ADB 명령행과 대조했다. 루프백 접속은 성공했고 같은 PC의 비루프백 IPv4 주소 세 곳의 접속은 응답 제한 시간에 도달했다. [ADB 소켓 구현](https://android.googlesource.com/platform/packages/modules/adb/+/30e74acef93318b07a2de7ffca5086dde868ad01/socket_spec.cpp)
+
+| 실행 명령과 근거 | 판정 |
+| --- | --- |
+| `node scripts/android-owned-probe.mjs --run --sdk F:/CodexTools/ybh-android-503-sdk --run-root F:/CodexTemp/ybh-u039-official-os-806bb29` · `454cb7d1-638b-445a-8f4b-db318735dd5e` · `os-probe.json` SHA256 `a9b1026baf54edb031944d8627cd7b73ce5a33eadf31d615c94f955258337509` | WHPX, Android 15/API 35 부팅·절전·깨우기 통과. Settings→Home 전환 시간 초과. 게스트 재부팅에 도달하기 전에 종료. |
+| `node --import tsx scripts/android-pwa-runtime.mjs --run --sdk F:/CodexTools/ybh-android-503-sdk --run-root F:/CodexTemp/ybh-u039-official-pwa-806bb29` · `bbc64630-774a-4864-9df1-3149946dfb36` | 게스트 부팅 단계에서 실패. `sourceMatched=true`, PWA 검사 0개. receipt의 report SHA256 `43b370dfdf00f2214e660070b070e9878c954538c2a557f1211d4281030f30c3` 일치. |
+| `node --import tsx --input-type=module`로 `runAndroidPwaProbe(androidProbePlan({...}))` 호출 · SDK 동일 · `F:/CodexTemp/ybh-u039-official-pwa-alt-806bb29` · console 5584, private ADB 5046 · `bfd3183a-13b8-49f8-81ea-b88a76ef9334` | Android 15/API 35 부팅과 소유 AVD 확인 후 booted 콜백을 마치기 전에 실패. `sourceMatched=true`, PWA 검사 0개. `pwa-receipt.json`의 input SHA256 `9c40ec596792147fa2ad9efa7a19fe97ce8114fe695127f7d71d3b9fc7f715b0` 및 report SHA256 `d7dacbc41e11fd4ebb2eefdc5668923b8d0f3c59f8a5718d1928dfa54ac11692`를 실제 두 파일과 대조했다. |
+| `node --input-type=module`로 동일 source의 `runAndroidOwnedProbe` 호출 · SDK 동일 · `F:/CodexTemp/ybh-u039-launcher-ready-806bb29` · console 5586, private ADB 5047 · `f6b7a8d6-2ab7-4559-9a78-8511e89dddad` | **`os-probe-passed`**. Android 15/API 35에서 WHPX·부팅·가상 절전·깨우기·Settings→Home 전환·`boot_count` 증가를 동반한 게스트 재부팅 통과. `os-probe.json` SHA256 `6fb158a2dfeed42b28b15822336810f8e7d2f078863bdf90d8cda0fc3281fd1c`. |
+
+OS 통과 실행은 booted 콜백에서 Nexus Launcher 전경을 기다린 뒤 공식 probe의 OS 검사를 수행했다. 실행 명령 전문은 `F:/CodexTemp/ybh-u039-launcher-ready-806bb29-command.ps1`에 있다. OS probe는 별도 receipt를 생성하지 않아 결과 JSON의 SHA256을 대조했다. 소유 emulator와 ADB 종료, 전용 포트 폐쇄는 각 `os-probe.json`의 `emulatorExited`, `adbServerExited`, `portsClosed`를 확인했다. 마지막 진단 뒤 전용 SDK 실행 프로세스와 검사 포트의 리스너가 사라진 것도 확인했다.
+
+마지막 진단의 종료 단계에서 Chrome 전경 확인을 시도했을 때 전경 activity는 `com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity`였다. `launcher-chrome-diagnostic.json`의 SHA256은 `af22d830aeb4b431d3bc3dc23b5df2a8df13751e214aa97a03c68ff696afaf15`다. Chrome 약관 화면은 확인되지 않았으며 Chrome 설정이나 동의 입력 없이 종료했다. 미검증 항목은 매니페스트, 서비스 워커의 정적 캐시와 재부팅 후 보존, 오프라인 고정 안내, 화면 꺼짐 시 SSE 해제, 복귀·앱 전환·재부팅 후 snapshot/SSE 재동기화, 403 접근 거부, 오래된 상태 표시다.
+
+U039는 부분 구현이다. 실기에서 PWA 홈 화면 설치·실행 및 인증, 실제 Wi‑Fi↔LTE 전환, 제조사 절전 정책, 잠금·앱 전환·재부팅 후 연결 복귀, 403·오래된 상태 표시를 확인해야 한다.
+
 ## 동작
 
 - 간략 보기는 관측된 직원·작업실 최대 3곳을 조합한 Canvas와 직원 목록, 최근 이력을 표시한다. 직원 선택과 장소 설명은 HTML 버튼으로도 제공한다. 고정 배너 속 가짜 직원은 없다.
