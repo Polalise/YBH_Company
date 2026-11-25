@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { directoryIdentity, historyRunPathLength, windowsHistoryTempLimit } from '../scripts/test-temp.mjs';
 
 const launcher = 'scripts/run-tests.mjs';
 const storageName = process.platform === 'win32' ? 'ybh-t' : 'YBH_Company-test-temp';
@@ -41,13 +42,24 @@ const probe = `
 `;
 
 function fixture(t: TestContext) {
-  // Avoid spending a second storage path prefix when this suite launches its own runner.
-  const base = process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true'
+  const runnerBase = process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true'
     ? process.env.RUNNER_TEMP || tmpdir() : tmpdir();
-  const root = mkdtempSync(path.join(realpathSync.native(base), 't-'));
-  assert.equal(realpathSync.native(root), root);
+  let base = realpathSync.native(runnerBase);
+  // A nested runner needs room for its own fixture prefix. Use a fresh sibling
+  // under the nearest physical ancestor that can leave that room.
+  if (process.platform === 'win32') {
+    while (historyRunPathLength(path.join(base, 't-XXXXXX', storageName)) > windowsHistoryTempLimit) {
+      const parent = path.dirname(base);
+      if (parent === base) throw new Error('No physical ancestor can fit a nested History test fixture');
+      base = parent;
+    }
+  }
+  directoryIdentity(base);
+  const root = mkdtempSync(path.join(base, 't-'));
+  assert.equal(path.dirname(root), base);
+  const rootIdentity = directoryIdentity(root);
   t.after(() => {
-    assert.equal(realpathSync.native(root), root);
+    assert.equal(directoryIdentity(root), rootIdentity);
     rmSync(root, { recursive: true, force: true, maxRetries: 3 });
   });
   const inherited = path.join(root, 'inherited');

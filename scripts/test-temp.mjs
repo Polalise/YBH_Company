@@ -8,7 +8,11 @@ export const historyRunPrefix = 'run-';
 
 // The current History capture fixtures need up to 125 characters below TEMP,
 // including SQLite's -wal filename. Keep the complete path below 255 units.
-const windowsHistoryTempLimit = 128;
+export const windowsHistoryTempLimit = 128;
+
+export function historyRunPathLength(root) {
+  return path.join(root, historyDirectoryName, '0'.repeat(historyGroupKeyLength), historyRunPrefix + 'XXXXXX').length;
+}
 
 export function directoryIdentity(directory) {
   const stat = lstatSync(directory, { bigint: true });
@@ -42,9 +46,9 @@ export function testTempRoot() {
   const parent = hosted || localWindows || path.basename(base) === name ? base : realpathSync.native(base);
   const root = !hosted && !localWindows && path.basename(parent) === name ? parent : path.join(parent, name);
   if (windows) {
-    const sample = path.join(root, historyDirectoryName, '0'.repeat(historyGroupKeyLength), historyRunPrefix + 'XXXXXX');
-    if (sample.length > windowsHistoryTempLimit) {
-      throw new Error(`Windows History test TEMP would be ${sample.length} characters (maximum ${windowsHistoryTempLimit}). Use a shorter ${hosted ? 'RUNNER_TEMP' : 'test storage path'}.`);
+    const length = historyRunPathLength(root);
+    if (length > windowsHistoryTempLimit) {
+      throw new Error(`Windows History test TEMP would be ${length} characters (maximum ${windowsHistoryTempLimit}). Use a shorter ${hosted ? 'RUNNER_TEMP' : 'test storage path'}.`);
     }
   }
   directoryIdentity(parent);
