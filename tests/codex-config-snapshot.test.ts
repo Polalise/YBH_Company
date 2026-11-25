@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {test, type TestContext} from 'node:test';
+import {pathToFileURL} from 'node:url';
+import {stripVTControlCharacters} from 'node:util';
 import WebSocket, {WebSocketServer} from 'ws';
 import {compareConfigSnapshots, configSnapshotPair, localCodexConfigReader, readConfigFromAppServer} from '../server/codex-config-snapshot.ts';
 
@@ -123,6 +126,60 @@ test('selects an enabled registered cwd only, refuses UNC and junctions, and ref
 });
 
 const binary = process.env.U046_TEST_CODEX_BINARY;
+const conptyModule = process.env.U046_TEST_NODE_PTY;
+
+type ConPty = {
+  write(input: string): void;
+  kill(): void;
+  onData(listener: (output: string) => void): void;
+  onExit(listener: (result: {exitCode: number}) => void): void;
+  _agent: {inSocket: {destroy(): void}; _conoutSocketWorker: {dispose(): void}};
+};
+
+async function runInteractiveConfig(base: string, socket: string, key: string, update?: () => Promise<void>) {
+  const pty = createRequire(import.meta.url)(conptyModule!) as {
+    spawn(command: string, args: string[], options: {cwd: string; env: NodeJS.ProcessEnv; cols: number; rows: number; useConpty: boolean}): ConPty;
+  };
+  const cli = path.join(base, 'scripts', 'compare-codex-config.ts');
+  const terminal = pty.spawn(process.execPath, [
+    '--import', import.meta.resolve('tsx'), '--import', pathToFileURL(path.join(base, 'watch-proxy-cleanup.mjs')).href,
+    cli, '--project', 'selected', '--codex', binary!, '--socket', socket,
+  ], {cwd: base, env: {SystemRoot: process.env.SystemRoot, TEMP: base, TMP: base}, cols: 160, rows: 100, useConpty: true});
+  let output = '';
+  let exited = false;
+  let prompted!: () => void;
+  const ready = new Promise<void>(resolve => { prompted = resolve; });
+  terminal.onData(chunk => {
+    output += chunk;
+    if (stripVTControlCharacters(output).includes('Press Enter to read the second snapshot.')) prompted();
+  });
+  const closed = new Promise<number>(resolve => terminal.onExit(({exitCode}) => { exited = true; resolve(exitCode); }));
+  try {
+    await Promise.race([ready, closed.then(() => assert.fail('CLI exited before the prompt')),
+      delay(12000, undefined, {ref: false}).then(() => assert.fail('CLI did not print the first snapshot prompt'))]);
+    await update?.();
+    terminal.write(key);
+    const exitCode = await Promise.race([closed,
+      delay(10000, undefined, {ref: false}).then(() => assert.fail('CLI did not exit naturally after terminal input'))]);
+    assert.deepEqual((await readdir(base)).filter(name => name.startsWith('office-config-proxy-')), []);
+    const plain = stripVTControlCharacters(output);
+    assert.equal(plain.includes(base), false);
+    assert.equal(plain.includes(secret), false);
+    assert.equal(plain.includes('proxy needed forced shutdown'), false);
+    const jsonStart = plain.indexOf('{');
+    const jsonEnd = plain.lastIndexOf('}');
+    return {exitCode, comparison: jsonStart < 0 ? undefined : JSON.parse(plain.slice(jsonStart, jsonEnd + 1))};
+  } finally {
+    if (!exited) {
+      terminal.kill();
+    } else {
+      // Orca's node-pty keeps its input socket and relay worker after the CLI exits.
+      terminal._agent.inSocket.destroy();
+      terminal._agent._conoutSocketWorker.dispose();
+    }
+  }
+}
+
 test('installed app-server resolves the registered cwd and rereads project disk config through the local proxy',
   {skip: (process.platform !== 'win32' || !binary) && 'Requires Windows and U046_TEST_CODEX_BINARY set to Codex 0.172.0'}, async t => {
     const base = await tempBase(t);
@@ -132,7 +189,8 @@ test('installed app-server resolves the registered cwd and rereads project disk 
     const dotCodex = path.join(project, '.codex');
     const socket = path.join(base, 'ipc', 's');
     await Promise.all([mkdir(home), mkdir(startup), mkdir(dotCodex, {recursive: true})]);
-    const registry = path.join(base, 'registry.json');
+    await mkdir(path.join(base, 'config'));
+    const registry = path.join(base, 'config', 'projects.json');
     await writeFile(registry, JSON.stringify({projects: [{id: 'selected', enabled: true, root: project}]}));
     const projectConfig = path.join(dotCodex, 'config.toml');
     await writeFile(path.join(home, 'config.toml'), [
@@ -167,6 +225,39 @@ test('installed app-server resolves the registered cwd and rereads project disk 
       assert.deepEqual(before.fields.model_verbosity, {value: 'low', state: 'reported', source: 'user'});
       assert.deepEqual(after.fields.model_verbosity, {value: 'high', state: 'reported', source: 'project'});
       assert.doesNotMatch(JSON.stringify(compareConfigSnapshots(before, after)), /synthetic-private-canary|never-execute-this/);
+
+      if (conptyModule) {
+        await Promise.all([mkdir(path.join(base, 'scripts')), mkdir(path.join(base, 'server'))]);
+        await writeFile(path.join(base, 'package.json'), '{"type":"module"}\n');
+        await writeFile(path.join(base, 'watch-proxy-cleanup.mjs'), `
+          import {ChildProcess} from 'node:child_process';
+          const kill = ChildProcess.prototype.kill;
+          ChildProcess.prototype.kill = function (...args) {
+            if (this.spawnargs.includes('proxy')) process.stderr.write('proxy needed forced shutdown\\n');
+            return kill.apply(this, args);
+          };
+        `);
+        await copyFile(new URL('../scripts/compare-codex-config.ts', import.meta.url), path.join(base, 'scripts', 'compare-codex-config.ts'));
+        await writeFile(path.join(base, 'server', 'codex-config-snapshot.ts'),
+          `export * from ${JSON.stringify(import.meta.resolve('../server/codex-config-snapshot.ts'))};\n`);
+      }
+      for (const [name, key, code] of [['Enter', '\r', 0], ['Ctrl+C', '\x03', 1], ['Ctrl+D (EOF)', '\x04', 1], ['RPC error', '\r', 1]] as const) {
+        await t.test(`ConPTY ${name} produces the expected output and exits without a kill`, {skip: !conptyModule}, async () => {
+          await writeFile(projectConfig, '# First capture uses the user-layer enum.\n');
+          const update = name === 'Enter' ? () => writeFile(projectConfig, 'model_verbosity = "high"\n')
+            : name === 'RPC error' ? () => writeFile(projectConfig, `model_verbosity = "${secret}\n`) : undefined;
+          const result = await runInteractiveConfig(base, socket, key, update);
+          assert.equal(result.exitCode, code);
+          if (name === 'Enter') {
+            assert.equal(result.comparison.state, 'compared');
+            assert.equal(result.comparison.before.fields.model_verbosity.value, 'low');
+            assert.equal(result.comparison.after.fields.model_verbosity.value, 'high');
+          } else if (name === 'RPC error') {
+            assert.equal(result.comparison.state, 'unavailable');
+            assert.deepEqual(result.comparison.after, {state: 'unavailable', reason: 'config-read-failed'});
+          } else assert.equal(result.comparison, undefined);
+        });
+      }
     } finally {
       child.kill();
       await closed;

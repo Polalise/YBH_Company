@@ -209,8 +209,10 @@ async function readUsingLocalProxy(executable: string, endpoint: string, cwd: st
     return await readConfigFromAppServer(connection, cwd);
   } finally {
     stream.destroy();
-    child.kill();
-    await closed;
+    // Closing the pipes lets the proxy drain and exit. Bound a stuck proxy separately.
+    const fallback = setTimeout(() => child.kill(), 1000);
+    try { await closed; }
+    finally { clearTimeout(fallback); }
   }
 }
 

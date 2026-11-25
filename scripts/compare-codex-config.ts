@@ -3,6 +3,28 @@ import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {compareConfigSnapshots, configSnapshotPair, localCodexConfigReader} from '../server/codex-config-snapshot.ts';
 
+async function waitForSecondSnapshot() {
+  const input = process.stdin;
+  const prompt = createInterface({input, output: process.stdout});
+  let confirmed = false;
+  try {
+    return await new Promise<boolean>((resolve, reject) => {
+      prompt.once('close', () => resolve(confirmed));
+      prompt.once('error', reject);
+      prompt.once('SIGINT', () => prompt.close());
+      prompt.on('line', line => {
+        if (line !== '') return;
+        confirmed = true;
+        prompt.close();
+      });
+      console.log('First disk configuration snapshot captured. Press Enter to read the second snapshot.');
+    });
+  } finally {
+    prompt.close();
+    input.pause();
+  }
+}
+
 async function main() {
   const {values: {project, codex, socket}} = parseArgs({options: {
     project: {type: 'string'}, codex: {type: 'string'}, socket: {type: 'string'},
@@ -18,18 +40,13 @@ async function main() {
     return;
   }
 
-  const prompt = createInterface({input: process.stdin, output: process.stdout});
-  prompt.once('SIGINT', () => prompt.close());
-  console.log('First disk configuration snapshot captured. Press Enter to read the second snapshot.');
-  for await (const line of prompt) {
-    if (line === '') {
-      const after = await capture();
-      console.log(JSON.stringify(compareConfigSnapshots(before, after), null, 2));
-      if (after.state === 'unavailable') process.exitCode = 1;
-      return;
-    }
+  if (!await waitForSecondSnapshot()) {
+    process.exitCode = 1;
+    return;
   }
-  process.exitCode = 1;
+  const after = await capture();
+  console.log(JSON.stringify(compareConfigSnapshots(before, after), null, 2));
+  if (after.state === 'unavailable') process.exitCode = 1;
 }
 
 try {
