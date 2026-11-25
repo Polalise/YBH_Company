@@ -7,7 +7,7 @@ import {
 import path from 'node:path';
 import { directoryIdentity, ensureDirectory, tempEnvironment } from './test-temp.mjs';
 import {
-  completionName, completionSchema, historyInvocationEnv, historyInvocationIdEnv, isHistoryFile,
+  historyInvocationEnv, historyInvocationIdEnv, historyOwnerDiagnostic, historyOwnerProof, isHistoryFile,
 } from './history-test-report.mjs';
 
 const ownerName = 'owner.json';
@@ -36,7 +36,7 @@ function groupDirectory(root, file, condition) {
 
 function checkOwner(root, rootIdentity, directory, owner) {
   if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
-  if (owner?.schema !== 'ybh-history-test-owner/v4' || owner.root !== root ||
+  if (owner?.schema !== 'ybh-history-test-owner/v5' || owner.root !== root ||
       owner.rootIdentity !== rootIdentity || typeof owner.file !== 'string' ||
       !path.isAbsolute(owner.file) || path.normalize(owner.file) !== owner.file ||
       typeof owner.condition !== 'string' || !owner.condition ||
@@ -50,7 +50,7 @@ function checkOwner(root, rootIdentity, directory, owner) {
 }
 
 function checkCompletion(data, owner) {
-  if (data?.schema !== 'ybh-history-test-result/v4' || data.token !== owner.token ||
+  if (data?.schema !== 'ybh-history-test-result/v5' || data.token !== owner.token ||
       data.invocationId !== owner.invocationId ||
       typeof data.passed !== 'boolean' || typeof data.conditionPassed !== 'boolean' ||
       typeof data.completed !== 'boolean' || !Number.isInteger(data.exitCode) ||
@@ -99,10 +99,11 @@ function collectRuns(file, invocation, invocationId) {
     ensureDirectory(group);
     const directory = mkdtempSync(path.join(group, 'run-'));
     const owner = {
-      schema: 'ybh-history-test-owner/v4', root, rootIdentity, file, condition: t.fullName, invocationId,
+      schema: 'ybh-history-test-owner/v5', root, rootIdentity, file, condition: t.fullName, invocationId,
       run: path.basename(directory), token: randomUUID(), directoryIdentity: directoryIdentity(directory),
     };
     writeFileSync(path.join(directory, ownerName), JSON.stringify(owner), { flag: 'wx' });
+    t.diagnostic(historyOwnerDiagnostic + historyOwnerProof(directory, owner));
     active = t;
     Object.assign(process.env, tempEnvironment(directory));
     runs.push({ t, directory, token: owner.token });
@@ -126,7 +127,7 @@ function collectRuns(file, invocation, invocationId) {
       try {
         if (directoryIdentity(invocation) !== invocationIdentity) throw new Error('Invocation changed');
         writeFileSync(path.join(invocation, `${token}.json`), JSON.stringify({
-          schema: 'ybh-history-test-staged/v4', directory, token, invocationId, passed: t.passed === true,
+          schema: 'ybh-history-test-staged/v5', directory, token, invocationId, passed: t.passed === true,
           error: t.error?.message,
         }), { flag: 'wx' });
       } catch (error) {
@@ -146,33 +147,20 @@ if (invocation && process.execArgv.includes(import.meta.url) &&
   collectRuns(realpathSync.native(entry), invocation, invocationId);
 }
 
-function readCompletion(location, invocationId) {
-  try {
-    const { data } = readMarker(location);
-    if (data?.schema !== completionSchema || data.invocationId !== invocationId ||
-        !Array.isArray(data.complete) || data.complete.some(pair =>
-          !Array.isArray(pair) || pair.length !== 2 || !pair.every(value => typeof value === 'string' && value))) {
-      throw new Error('Invalid completion receipt');
-    }
-    return new Set(data.complete.map(pair => JSON.stringify(pair)));
-  } catch (error) {
-    warn('read completion evidence', location, error);
-  }
-}
-
-export function finishHistoryInvocation(root, rootIdentity, invocation, invocationIdentity, invocationId, exitCode, collectEvidence) {
+export function finishHistoryInvocation(root, rootIdentity, invocation, invocationIdentity, invocationId, exitCode, evidence) {
   if (directoryIdentity(root) !== rootIdentity ||
       directoryIdentity(invocation) !== invocationIdentity) throw new Error('Storage directory changed');
-  const evidencePath = path.join(invocation, completionName);
-  const evidence = collectEvidence ? readCompletion(evidencePath, invocationId) : undefined;
+  const entries = readdirSync(invocation);
+  const collision = entries.some(name => name.toLowerCase() === 'history-completion.json');
+  if (collision) console.error('History storage found a conflicting completion file:', invocation);
   const groups = new Set();
-  for (const name of readdirSync(invocation)) {
+  for (const name of entries) {
     if (!name.endsWith('.json') || !uuidPattern.test(name.slice(0, -5))) continue;
     const staged = path.join(invocation, name);
     try {
       const { data } = readMarker(staged);
       const { directory, token, passed, error } = data;
-      if (data.schema !== 'ybh-history-test-staged/v4' || data.invocationId !== invocationId ||
+      if (data.schema !== 'ybh-history-test-staged/v5' || data.invocationId !== invocationId ||
           name !== `${token}.json` || typeof directory !== 'string' || !path.isAbsolute(directory) ||
           !path.relative(root, directory).match(/^history[/\\][a-f0-9]{64}[/\\]run-[a-zA-Z0-9]{6}$/) ||
           typeof passed !== 'boolean') throw new Error('Invalid staged result');
@@ -183,10 +171,10 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
         throw new Error('Run ownership or result marker conflicts');
       }
 
-      const completed = evidence?.has(JSON.stringify([owner.file, owner.condition])) === true;
+      const completed = !collision && evidence.has(JSON.stringify([owner.file, owner.condition, historyOwnerProof(directory, owner)]));
       if (passed && exitCode === 0 && !completed) continue;
       const result = {
-        schema: 'ybh-history-test-result/v4', token, invocationId, passed: passed && completed && exitCode === 0,
+        schema: 'ybh-history-test-result/v5', token, invocationId, passed: passed && completed && exitCode === 0,
         conditionPassed: passed, completed, exitCode, error,
       };
       checkCompletion(result, owner);
@@ -208,13 +196,7 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
       warn('prune completed results', group, error);
     }
   }
-  const remaining = readdirSync(invocation);
-  if (evidence && remaining.length === 1 && remaining[0] === completionName) {
-    unlinkSync(evidencePath);
-    rmdirSync(invocation);
-  } else if (!remaining.length) {
-    rmdirSync(invocation);
-  }
+  if (!readdirSync(invocation).length) rmdirSync(invocation);
 }
 
 function verifiedSuccess(root, rootIdentity, directory) {

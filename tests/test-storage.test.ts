@@ -8,6 +8,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const launcher = 'scripts/run-tests.mjs';
@@ -59,8 +60,9 @@ function fixture(t: TestContext) {
     delete env.NODE_TEST_CONTEXT;
     return env;
   }
-  function run(attempt: string, mode = '', selected = file, replaySource?: string, flags: string[] = []) {
-    const result = spawnSync(process.execPath, [launcher, ...flags, selected], {
+  function run(attempt: string, mode = '', selected = file, replaySource?: string, flags: string[] = [], preload?: string) {
+    const launcherArgs = preload ? ['--import', pathToFileURL(preload).href, launcher] : [launcher];
+    const result = spawnSync(process.execPath, [...launcherArgs, ...flags, selected], {
       env: { ...environment(attempt, mode), YBH_REPLAY_SOURCE: replaySource }, encoding: 'utf8', timeout: 20000,
     });
     if (result.error) throw result.error;
@@ -175,9 +177,10 @@ test('preserves complete artifacts when Node reports skipped, TODO or unverified
     test('parent', async t => {
       mark('payload');
       if (mode === 'blocked-evidence') mkdirSync(path.join(process.env.YBH_TEST_HISTORY_INVOCATION, 'history-completion.json'));
+      if (mode === 'ambiguous-owner') t.diagnostic('ybh-history-owner:' + 'a'.repeat(64));
       if (mode === 'skip-parent') t.skip('runtime parent skip');
       const timeout = mode === 'cancelled' ? 10 : undefined;
-      await t.test('child', { skip: mode === 'skip-option', timeout }, async t => {
+      await t.test('child', { skip: mode === 'skip-option' || mode === 'forged-evidence', timeout }, async t => {
         if (timeout) { await new Promise(resolve => setTimeout(resolve, 40)); return; }
         if (mode === 'todo') t.todo('runtime child todo');
         await t.test('grandchild', t => {
@@ -194,10 +197,70 @@ test('preserves complete artifacts when Node reports skipped, TODO or unverified
   const originalMarker = readFileSync(path.join(original.directory, 'success.json'), 'utf8');
   const other = path.join(f.root, 'second-history.test.mjs');
   writeFileSync(other, "import { test } from 'node:test'; test('independent', () => {});");
-  for (const mode of ['skip-option', 'skip-runtime', 'skip-parent', 'todo', 'custom-reporter', 'blocked-evidence']) {
+  const helper = path.join(f.root, 'helper.test.mjs');
+  writeFileSync(helper, `
+    import { test } from 'node:test';
+    import { writeFileSync } from 'node:fs';
+    import path from 'node:path';
+    test('unrelated worker', () => {
+      const receipt = {
+        schema: 'ybh-history-test-completion/v1',
+        invocationId: process.env.YBH_TEST_HISTORY_INVOCATION_ID,
+        complete: [[${JSON.stringify(f.file)}, 'parent']],
+      };
+      writeFileSync(path.join(process.env.YBH_TEST_HISTORY_INVOCATION, 'history-completion.json'), JSON.stringify(receipt));
+      console.log(JSON.stringify(receipt));
+    });
+  `);
+  const transportProbe = path.join(f.root, 'transport-probe.mjs');
+  writeFileSync(transportProbe, `
+    import childProcess from 'node:child_process';
+    import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    import path from 'node:path';
+    import { directoryIdentity } from ${JSON.stringify(pathToFileURL(path.resolve('scripts/test-temp.mjs')).href)};
+    const spawn = childProcess.spawnSync;
+    childProcess.spawnSync = (command, args, options) => {
+      if (process.env.MODE === 'pipe-io') {
+        return spawn(command, args, { ...options, stdio: ['inherit', 'inherit', 'inherit', 'ignore'] });
+      }
+      const result = spawn(command, args, options);
+      if (process.env.MODE === 'rebound-directory') {
+        const invocation = options.env.YBH_TEST_HISTORY_INVOCATION;
+        const name = readdirSync(invocation).find(file => /^[a-f0-9-]{36}\\.json$/.test(file));
+        const marker = path.join(invocation, name);
+        const staged = JSON.parse(readFileSync(marker, 'utf8'));
+        const group = path.dirname(staged.directory);
+        const relative = path.relative(${JSON.stringify(f.root)}, group);
+        if (!relative.startsWith(path.join('YBH_Company-test-temp', 'history') + path.sep) ||
+            relative.split(path.sep).length !== 3) throw Error('Unexpected synthetic group');
+        directoryIdentity(group);
+        const owner = JSON.parse(readFileSync(path.join(staged.directory, 'owner.json'), 'utf8'));
+        const directory = mkdtempSync(path.join(group, 'run-'));
+        writeFileSync(path.join(directory, 'owner.json'), JSON.stringify({
+          ...owner, run: path.basename(directory), directoryIdentity: directoryIdentity(directory),
+        }));
+        writeFileSync(path.join(directory, 'payload'), process.env.ATTEMPT);
+        writeFileSync(marker, JSON.stringify({ ...staged, directory }));
+        return result;
+      }
+      result.output[3] = Buffer.from('{');
+      return result;
+    };
+    syncBuiltinESMExports();
+  `);
+  const forged = f.run('forged-evidence', 'forged-evidence', f.file, undefined, [helper]);
+  assert.match(forged.stderr, /conflicting completion file/);
+  assert.match(forged.stdout, /skipped 1/);
+  const pipeFailure = f.run('pipe-io', 'pipe-io', f.file, undefined, [], transportProbe);
+  if (process.platform === 'win32') assert.match(pipeFailure.stderr, /could not send completion evidence/);
+  assert.match(f.run('truncated', 'truncated', f.file, undefined, [], transportProbe).stderr,
+    /could not verify completion evidence/);
+  f.run('rebound-directory', 'rebound-directory', f.file, undefined, [], transportProbe);
+  for (const mode of ['skip-option', 'skip-runtime', 'skip-parent', 'todo', 'custom-reporter', 'blocked-evidence', 'ambiguous-owner']) {
     const flags = mode === 'custom-reporter' ? ['--test-reporter=tap'] : mode === 'blocked-evidence' ? [] : [other];
     const result = f.run(mode, mode, f.file, undefined, flags);
-    if (mode === 'blocked-evidence') assert.match(result.stderr, /could not write completion evidence/);
+    if (mode === 'blocked-evidence') assert.match(result.stderr, /conflicting completion file/);
     assert.deepEqual(f.records().filter(r => r.condition === 'parent' && r.status === 'success'), [original]);
     assert.equal(readFileSync(originalArtifact, 'utf8'), 'baseline');
     assert.equal(readFileSync(path.join(original.directory, 'success.json'), 'utf8'), originalMarker);
@@ -207,7 +270,8 @@ test('preserves complete artifacts when Node reports skipped, TODO or unverified
   assert.equal(readFileSync(originalArtifact, 'utf8'), 'baseline');
   assert.deepEqual(f.records().filter(r => r.condition === 'independent').map(r => r.status), ['success']);
   assert.deepEqual(f.records().filter(r => r.status === 'pending').map(r => r.attempt).sort(), [
-    'blocked-evidence', 'custom-reporter', 'skip-option', 'skip-parent', 'skip-runtime', 'todo',
+    'ambiguous-owner', 'blocked-evidence', 'custom-reporter', 'forged-evidence', 'pipe-io', 'rebound-directory',
+    'rebound-directory', 'skip-option', 'skip-parent', 'skip-runtime', 'todo', 'truncated',
   ]);
   f.run('replacement');
   assert(!existsSync(original.directory));
@@ -359,13 +423,13 @@ test('prunes only intact owned successes and preserves conflicts, unknown marker
     },
     (directory: string) => symlinkSync(outside, path.join(directory, 'external'), process.platform === 'win32' ? 'junction' : 'dir'),
     (directory: string) => linkSync(canary, path.join(directory, 'external-file')),
-    ...['v1', 'v2', 'v3'].map(version => (directory: string) => {
+    ...['v1', 'v2', 'v3', 'v4'].map(version => (directory: string) => {
       for (const name of ['owner.json', 'success.json']) {
         const marker = path.join(directory, name);
         const data = JSON.parse(readFileSync(marker, 'utf8'));
         if (version === 'v1') delete data.invocationId;
-        delete data.completed;
-        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v4', '/' + version) }));
+        if (version !== 'v4') delete data.completed;
+        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v5', '/' + version) }));
       }
     }),
   ];
