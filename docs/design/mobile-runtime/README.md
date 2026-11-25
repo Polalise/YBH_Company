@@ -24,11 +24,13 @@
 
 실제 실행 경로는 WHPX `-accel-check`→private loopback ADB server→고유 emulator serial/AVD 이름·`ro.kernel.qemu=1`→가상 OS sleep/wake→Settings/Home 전환→boot_count 증가를 동반한 게스트 재부팅이다. 기본 console5580/ADB5581/server5041의 점유를 먼저 거절하며 server5037/운영4310/4311을 쓰지 않는다. child의 Android/User/AppData/TEMP/키 경로는 새 run 안에 둔다. ADB의 자동 emulator port scan/mDNS 연결은 끄고 USB는 존재하지 않는 UUID 필터로 제한한다. 근거는 [ADB 공식 명령 계약](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md)과 [port scan 구현](https://android.googlesource.com/platform/system/core/+/c08fd35976a3ab841c07694503a40e5487c75d74/adb/transport_local.cpp)이다.
 
-명령은 private server에 직접 ADB protocol로 연결해 정확한 serial을 선택하며 server 소실 시 adb CLI의 daemon 자동 재기동을 하지 않는다. 종료는 `ro.boot.qemu.avd_name`/가상 OS identity를 확인한 자기 emulator만 `reboot -p`로 끄고 보유 server child handle을 종료한 뒤 exit와 세 port 폐쇄를 확인한다. identity 미확인 또는 종료 증거 누락은 quarantine이며 임의 tree kill/다른 daemon 종료/재귀 삭제로 정리하지 않는다. 급작스러운 부모 프로세스 강제 종료에 대한 OS 수준 소유 종료 보장은 아직 없다. 출력은 bounded 정제 JSON이며 원문 log를 보관하지 않는다. 이 도구의 성공 명칭은 `os-probe-passed`로, Chrome/PWA 설치·SW 캐시·실제 App snapshot/SSE/403/stale 수용은 별도 추가 검증이 필요하다. **아직 실제 OS 실행은 없으며 U039 실기 기준은 미완료다.**
+명령은 private server에 직접 ADB protocol로 연결해 정확한 serial을 선택하며 server 소실 시 adb CLI의 daemon 자동 재기동을 하지 않는다. 부팅과 게스트 재부팅 뒤 소유 AVD를 확인하고 Nexus Launcher 전경을 각각 최대 90초 기다린 뒤 다음 단계에 진입한다. Settings→Home 전환에서는 같은 런처를 최대 15초 기다린다. 종료 직전 `ro.boot.qemu.avd_name`/가상 OS identity를 다시 확인한 자기 emulator만 `reboot -p`로 끄고 보유 server child handle을 종료한 뒤 exit와 세 port 폐쇄를 확인한다. 종료 증거 누락은 quarantine이며 임의 tree kill/다른 daemon 종료/재귀 삭제로 정리하지 않는다. 급작스러운 부모 프로세스 강제 종료에 대한 OS 수준 소유 종료 보장은 아직 없다. 출력은 bounded 정제 JSON이며 원문 log를 보관하지 않는다. 이 도구의 성공 명칭은 `os-probe-passed`다. 실제 OS 실행 이력은 아래 11월 26일 기록을 참고한다. Chrome/PWA 설치·SW 캐시·실제 App snapshot/SSE/403/stale 및 U039 실기 수용은 남아 있다.
 
 ### #503 후속 Android CDP/PWA 연결 (2026-11-25)
 
-`node --import tsx scripts/android-pwa-runtime.mjs --plan --sdk <설치된-F-SDK> --run-root <새-F-디렉터리>`는 실행 없는 계획이다. `--run`은 앞의 설치/약관과 WHPX 전제를 그대로 요구하며 현재 작업의 설치·실제 Android 실행은 아직0이다. 기본 OS probe에는 선택 callback만 추가했으며 기존 무인자 동작을 PWA 성공으로 바꾸지 않는다. 새 경로는 가상 OS boot/화면꺼짐/복귀/Settings·Home 전환/재부팅의 실제 단계에 앱 검사를 연결한다. Chrome package·전경 activity가 미확인되거나 FirstRun/Terms/Consent가 보이면 실패하며 guest 약관·로그인을 자동 수락하지 않는다.
+`node --import tsx scripts/android-pwa-runtime.mjs --plan --sdk <설치된-F-SDK> --run-root <새-F-디렉터리>`는 실행 없는 계획이다. `--run`은 앞의 설치/약관과 WHPX 전제를 요구하며, OS probe의 callback으로 부팅·화면 꺼짐·복귀·Settings→Home 전환·재부팅 단계에 앱 검사를 연결한다. 소유 게스트에서 Chrome APK를 확인한 뒤 패키지를 고정한 launcher intent를 요청한다. 요청 성공과 준비된 Chrome 전경 activity를 모두 확인해야 CDP를 진행하며, 대기는 소유 확인부터 최종 전경 확인까지 최대 15초다. FirstRun/Terms/Consent 등의 전경은 중단으로 기록하며 guest 약관·로그인을 자동 수락하지 않는다.
+
+OS 보고서의 `chromeForeground`는 마지막 Chrome 관측 상태와 확인된 activity를 기록한다. 선택 진단에서 오류를 처리하면 OS의 `status`와 `failure`는 완료한 OS 검사와 정리 결과를 따른다. 필수 PWA callback에서 오류가 전파되면 라이프사이클 실행이 중단되고 PWA 성공 판정도 닫힌다.
 
 `android-cdp.mjs`는 소유 AVD identity와 private ADB의 정확한 serial만 사용한다. ADB CLI나 전역5037 daemon을 호출하지 않고 포트0 forward, `norebind` reverse와 정확한 mapping 종료를 직접 protocol로 처리한다. 근거는 [ADB service 계약](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/dev/services.md)과 [Chrome Target 계약](https://chromedevtools.github.io/devtools-protocol/tot/Target/)이다. 자기 생성 about:blank target만 attach/close하고 기존 target·전역 browser/cache 종료는 거절한다. 응답 ID/session 일치·요청512개/동시16개·메시지512KiB/총16MiB·deadline을 검사하며 외부 WebSocket/HTTP·손상 응답·소유권 변경은 fail-close한다. Fetch guard는 자기 origin 요청만 계속하고 외부 요청을 차단한다.
 
@@ -38,7 +40,7 @@
 
 실제 실행은 clean source와 같은 fresh build를 요구한다. 선택 source/배포 JS·CSS·worker/manifest/정적 shell의64파일/총64MiB 내 SHA와 끝의 동일 source를 확인하며 전체 의존성 archive로 해석하지 않는다. fixture child TEMP/TMP만 Git 밖 소유 run의 tmp로 지정한다. target/socket/정확한 forward·reverse/bridge/fixture/OS 각각의 종료 확인이 있어야 성공할 수 있고 생성 요청 뒤 미확인·근거 JSON 저장 실패는 성공을 차단한다. `pwa-inputs.json`·`pwa-probe.json`을 flush한 뒤 SHA receipt를 마지막에 기록한다. receipt의 파일 무결성은 실제 실행이나 원 실기 수용을 독립 인증하지 않는다.
 
-이 배선의 fake ADB/CDP·gate·HTTP observer 검사와 실제 Android/PWA 실행은 별개다. SDK 약관 결정이 대기 중이므로 실물 Android OS·Chrome/PWA 수용은 아직 없고 U039 및 원래 부분33개 중 남은2개는 미완료를 유지한다.
+2026-11-25 합성 검증 당시에는 SDK 약관 결정이 대기 중이었다. fake ADB/CDP·gate·HTTP observer 검사의 범위는 합성 데이터와 프로토콜이다. 이후 SDK 설치와 Android 실행은 아래 11월 26일 이력에 기록했으며, U039와 원래 부분33개 중 남은2개는 미완료다.
 
 통합 clean source `c162cd7`의 관련4파일35개(34.75초)·타입/production build33.17초·문서899/링크2408·대장88/체크35를 통과했다. 기존 lifecycle fake UI는 자기 합성 unit build/PNG와 임시 메모리 fixture를 사용했으며 실제 browser/Android 캡처를 다시 수행하지 않았다. 생성 실패 때 cleanup 오표시와 근거 저장 실패 뒤 성공 반환을 검토에서 찾아 수정하고 각각의 반례를 검사했다. 마지막 읽기 검토에서 해당 문제의 해결과 추가 high severity 없음이 확인됐다. 이 결과 문단/체크리스트 날짜는 검증 source 뒤 문서만의 변경이며 전체 전수 회귀나 실제 emulator 성공으로 합산하지 않는다. TEMP/TMP는 Git 밖 marker가 있는 새 F 폴더를 해당 process에만 적용했다.
 
@@ -89,7 +91,7 @@ OS 통과 실행의 종료 단계에서 Chrome 전경 확인을 시도했을 때
 
 후속 Chrome 전경 진단은 source `d2d542066d0990d7fba19de34fc06d37087aacf0`의 소유 AVD에서 run `d1fd83b9-9e64-409c-892a-0d38cad98803`으로 실행했다. Nexus Launcher 준비 뒤 `pm path com.android.chrome`로 패키지를 확인하고 private ADB 5048 / emulator 5588에서 `am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.android.chrome`를 실행했다. 시스템 응답 `Status: ok`와 전경 창이 모두 `com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity`를 가리켰다. 화면 문구는 캡처하지 않았으며 초기 설정 입력 전에 전용 에뮬레이터와 ADB를 종료하고 포트 폐쇄를 확인했다.
 
-명령 전문은 `F:/CodexTemp/ybh-u039-chrome-launch-diagnostic-d2d5420-command.ps1`에 있다. 같은 이름의 디렉터리 안 `chrome-launch-diagnostic.json`의 SHA256은 `3ea790ed1272dbf6a3e7b74001cba355910d70d9bf00abcb4f9566e1e311528f`다. 콜백이 OS 단계 전에 의도적으로 종료하므로 이 run의 `os-probe.json`에는 `failed`가 기록된다. 앞선 Android OS PASS는 별도 run의 결과다. PWA 검증은 Chrome 초기 설정 단계에서 멈췄다. 미검증 항목은 매니페스트, 서비스 워커의 정적 캐시와 재부팅 후 보존, 오프라인 고정 안내, 화면 꺼짐 시 SSE 해제, 복귀·앱 전환·재부팅 후 snapshot/SSE 재동기화, 403 접근 거부, 오래된 상태 표시다.
+명령 전문은 `F:/CodexTemp/ybh-u039-chrome-launch-diagnostic-d2d5420-command.ps1`에 있다. 같은 이름의 디렉터리 안 `chrome-launch-diagnostic.json`의 SHA256은 `3ea790ed1272dbf6a3e7b74001cba355910d70d9bf00abcb4f9566e1e311528f`다. 콜백이 OS 단계 전에 의도적으로 종료하므로 이 run의 `os-probe.json`에는 `failed`가 기록된다. 앞선 Android OS PASS는 별도 run의 결과다. 당시 PWA 보고서 3건은 모두 boot 또는 booted 단계 실패, PWA 검사 0개, `actualAndroidAcceptance=false`를 기록했다. `FirstRunActivity`는 위의 별도 Chrome 런처 진단에서 관측했다. 미검증 항목은 매니페스트, 서비스 워커의 정적 캐시와 재부팅 후 보존, 오프라인 고정 안내, 화면 꺼짐 시 SSE 해제, 복귀·앱 전환·재부팅 후 snapshot/SSE 재동기화, 403 접근 거부, 오래된 상태 표시다.
 
 U039는 부분 구현이다. 실기에서 PWA 홈 화면 설치·실행 및 인증, 실제 Wi‑Fi↔LTE 전환, 제조사 절전 정책, 잠금·앱 전환·재부팅 후 연결 복귀, 403·오래된 상태 표시를 확인해야 한다.
 
