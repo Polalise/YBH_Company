@@ -42,26 +42,56 @@ export function recordedModelSignal(record: unknown, session: Pick<Session, 'pro
   if (ledgerTime(at)) return {provider: 'claude', id, model, at};
 }
 
-export function recordUsageModel(db: DatabaseSync, signal: ModelSignal, session: Pick<Session, 'id' | 'projectId'>) {
-  if (!preparedModelStores.has(db)) {
-    db.exec(`CREATE TABLE IF NOT EXISTS usage_model_records (
+function prepareModelStore(db: DatabaseSync) {
+  db.exec(`CREATE TABLE IF NOT EXISTS usage_model_records (
     id TEXT PRIMARY KEY, project_id TEXT NOT NULL, session_id TEXT NOT NULL, provider TEXT NOT NULL,
     model TEXT NOT NULL, at TEXT NOT NULL, ambiguous INTEGER NOT NULL DEFAULT 0);
     CREATE INDEX IF NOT EXISTS usage_model_records_period ON usage_model_records(at, id);
     CREATE INDEX IF NOT EXISTS usage_model_records_project ON usage_model_records(project_id, at, id);
     CREATE TABLE IF NOT EXISTS usage_model_state (id INTEGER PRIMARY KEY CHECK(id=1), admitted INTEGER NOT NULL, limited INTEGER NOT NULL);
     INSERT OR IGNORE INTO usage_model_state VALUES(1, 0, 0);`);
-    preparedModelStores.add(db);
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name='usage_model_legacy_projects'").get()) {
+    db.exec(`CREATE TABLE usage_model_legacy_projects (
+      session_id TEXT NOT NULL, project_id TEXT NOT NULL, PRIMARY KEY(session_id, project_id));
+      INSERT INTO usage_model_legacy_projects
+      SELECT DISTINCT session_id, project_id FROM usage_model_records WHERE provider='codex';`);
   }
+}
+
+function restoreLegacyCodexModel(db: DatabaseSync, id: string, turnId: string, sessionId: string): ModelRow | undefined {
+  // The old digest includes the project and cannot be reversed. Probe the old
+  // project scopes only when the native turn ID is observed again.
+  const projects = db.prepare('SELECT project_id FROM usage_model_legacy_projects WHERE session_id=?').all(sessionId);
+  if (!projects.length) return;
+  const find = db.prepare('SELECT *, rowid AS stored_order FROM usage_model_records WHERE id=?');
+  const matches = projects.flatMap(({project_id}) => {
+    const legacy = find.get(digest(JSON.stringify(['codex', project_id, sessionId, turnId])));
+    return legacy ? [legacy as ModelRow & {stored_order: number}] : [];
+  }).sort((a,b) => a.stored_order - b.stored_order);
+  const first = matches[0];
+  if (!first) return;
+  const duplicates = matches.slice(1);
+  const ambiguous = first.ambiguous || duplicates.some(row => row.ambiguous || row.model !== first.model) ? 1 : 0;
+  db.prepare('UPDATE usage_model_records SET id=?,ambiguous=? WHERE id=?').run(id,ambiguous,first.id);
+  if (duplicates.length) {
+    const remove = db.prepare('DELETE FROM usage_model_records WHERE id=?');
+    for (const row of duplicates) remove.run(row.id);
+    db.prepare('UPDATE usage_model_state SET admitted=admitted-? WHERE id=1').run(duplicates.length);
+  }
+  return {...first,id,ambiguous};
+}
+
+export function recordUsageModel(db: DatabaseSync, signal: ModelSignal, session: Pick<Session, 'id' | 'projectId'>) {
   // Claude's message ID is provider-wide. Codex turn IDs only identify local context.
   const id = digest(JSON.stringify(signal.provider === 'claude'
-    ? [signal.provider, signal.id] : [signal.provider, session.projectId, session.id, signal.id]));
+    ? [signal.provider, signal.id] : [signal.provider, session.id, signal.id]));
   db.exec('BEGIN IMMEDIATE');
   try {
-    const old = db.prepare('SELECT * FROM usage_model_records WHERE id=?').get(id) as ModelRow | undefined;
+    if (!preparedModelStores.has(db)) prepareModelStore(db);
+    let old = db.prepare('SELECT * FROM usage_model_records WHERE id=?').get(id) as ModelRow | undefined;
+    if (!old && signal.provider === 'codex') old = restoreLegacyCodexModel(db,id,signal.id,session.id);
     if (old) {
-      // The same Claude response can be read again after its session changes project.
-      // Its first recorded project remains the owner of that evidence.
+      // Reassignment does not change the first recorded project of a model record.
       if (old.model !== signal.model || old.session_id !== session.id) {
         db.prepare('UPDATE usage_model_records SET ambiguous=1 WHERE id=? AND ambiguous=0').run(id);
       } else if (old.project_id === session.projectId && signal.at < old.at) {
@@ -78,6 +108,7 @@ export function recordUsageModel(db: DatabaseSync, signal: ModelSignal, session:
       }
     }
     db.exec('COMMIT');
+    preparedModelStores.add(db);
   } catch (error) {
     if (db.isTransaction) db.exec('ROLLBACK');
     throw error;

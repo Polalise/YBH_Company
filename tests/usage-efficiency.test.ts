@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {mkdtemp, mkdir, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {appendFile, mkdtemp, mkdir, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
@@ -197,3 +198,69 @@ test('Historical tools, models and token intervals remain in their recorded proj
   assert.deepEqual([other.groups,other.efficiency?.tools,other.efficiency?.models],[[],[],[]]);
   assert.throws(()=>store.usageLedger.read(scope,['new-project']));
 });
+
+for(const version of ['current','legacy','legacy with duplicate'] as const) {
+  test(`Codex model context retains its project across Collector restart with ${version} storage`, async t => {
+    const root=await mkdtemp(path.join(tmpdir(),'u046-model-restart-'));
+    const home=path.join(root,'codex'),logs=path.join(home,'sessions'),database=path.join(root,'state.sqlite');
+    const checkoutA=path.join(root,'project-a'),checkoutB=path.join(root,'project-b');
+    await Promise.all([mkdir(logs,{recursive:true}),mkdir(checkoutA),mkdir(checkoutB)]);
+    const projects=['a','b'];
+    const config:OfficeConfig={workspaceRoot:root,projects:[checkoutA,checkoutB].map((checkout,index)=>({
+      id:projects[index],name:projects[index],root:checkout,floor:index+1,color:'#336ab1',enabled:true,
+    })),observer:{mode:'rollout',pollMs:1000,discoveryMs:0,maxSessionsPerProject:8,maxInitialBytes:200000}};
+    const sessionId='fixture-session',file=path.join(logs,'rollout-fixture.jsonl');
+    const line=(record:object)=>JSON.stringify(record)+'\n';
+    const turn=(second:number,turnId:string,cwd:string)=>line({type:'turn_context',timestamp:at(second),
+      payload:{cwd,turn_id:turnId,model:'gpt-a'}});
+    await writeFile(file,line({type:'session_meta',payload:{id:sessionId,cwd:checkoutA,timestamp:at(0)}})+turn(1,'turn-a',checkoutA));
+
+    let store:Store|undefined,collector:Collector|undefined;
+    const stop=async()=>{
+      await collector?.stop();
+      collector=undefined;
+      store?.close();
+      store=undefined;
+    };
+    t.after(stop);
+    const start=async()=>{
+      store=new Store(database);
+      collector=new Collector(config,store,()=>{},home,path.join(root,'claude'),path.join(root,'inbox'));
+      await collector.poll();
+      assert.equal(collector.snapshot().observer.status,'watching');
+    };
+    const modelCounts=(projectId?:string)=>store!.usageLedger
+      .read({...scope,projectId},projects).efficiency!.models.map(row=>row.count);
+    const legacyId=(projectId:string)=>createHash('sha256').update(JSON.stringify(['codex',projectId,sessionId,'turn-a'])).digest('hex');
+    await start();
+    assert.deepEqual([modelCounts('a'),modelCounts('b'),modelCounts()],[[1],[],[1]]);
+    await appendFile(file,line({type:'event_msg',timestamp:at(2),payload:{type:'thread_settings_applied',thread_settings:{cwd:checkoutB}}}));
+    await collector!.discover();
+    assert.equal(collector!.snapshot().sessions[0].projectId,'b');
+    assert.deepEqual([modelCounts('a'),modelCounts('b'),modelCounts()],[[1],[],[1]]);
+
+    if(version!=='current'){
+      store!.db.exec('DROP TABLE usage_model_legacy_projects');
+      store!.db.prepare('UPDATE usage_model_records SET id=?').run(legacyId('a'));
+      if(version==='legacy with duplicate'){
+        store!.db.prepare(`INSERT INTO usage_model_records(id,project_id,session_id,provider,model,at,ambiguous)
+          SELECT ?,'b',session_id,provider,model,at,ambiguous FROM usage_model_records WHERE id=?`).run(legacyId('b'),legacyId('a'));
+        store!.db.exec('UPDATE usage_model_state SET admitted=2');
+        assert.deepEqual(modelCounts(),[2]);
+      }
+    }
+    await stop();
+    await start();
+    assert.equal(collector!.snapshot().sessions[0].projectId,'b');
+    assert.deepEqual([modelCounts('a'),modelCounts('b'),modelCounts()],[[1],[],[1]]);
+    assert.equal(store!.db.prepare('SELECT admitted FROM usage_model_state WHERE id=1').get()?.admitted,1);
+    await appendFile(file,turn(3,'turn-b',checkoutB));
+    await collector!.poll();
+    assert.deepEqual([modelCounts('a'),modelCounts('b'),modelCounts()],[[1],[1],[2]]);
+
+    await stop();
+    await start();
+    assert.deepEqual([modelCounts('a'),modelCounts('b'),modelCounts()],[[1],[1],[2]]);
+    assert.equal(store!.db.prepare('SELECT admitted FROM usage_model_state WHERE id=1').get()?.admitted,2);
+  });
+}
