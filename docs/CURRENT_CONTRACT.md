@@ -38,7 +38,7 @@
 | 지속 즐겨찾기 | 브라우저 localStorage, origin/workspace/자료세대별 핀20·북마크30·개인 표시100개/64KiB | 손상 저장은 덮어쓰지 않고 메모리로 대체. 이름만으로 다른 범위를 합치지 않으며 머신 인증/서버·장치 동기화 아님 |
 | 주의 사건·알림 | 브라우저별 원장, 종류별 browser/sound 기본 꺼짐 | 권한 요청도 별도 꺼짐. 전경 새 사건 후보만 전달·과거/재연결/복귀 중복 억제. 원장 확인은 실행 승인 응답이 아님 |
 | GitHub 상태 | 수동 PR URL과 서버의 기존 gh 인증 | 명시 조회·화면이 보일 때60초 polling은 기본 꺼짐. 대상 origin을 재확인하고 결과는 메모리 캐시. 사용자 토큰/권한을 새로 만들지 않음 |
-| 직원·노트/기억 검색 | 서버 directory의 명시 수동 기록, 선택 profile의 서버 발급 version·원칙/약속/경험/출처 | 가상 설정/사용자 확인 기록을 구분하며 관측 사실·실행 권한으로 사용하지 않음. generation/revision·원문 선택 확인, 강제 ACL·모델 주입/자동 경험은 없음 |
+| 직원·노트/기억 검색 | 서버 directory의 명시 수동 기록, 선택 profile의 서버 발급 version·원칙/약속/경험/출처, 선택적 노트 유형·확인 상태·날짜·정정 이력 | 가상 설정/사용자 확인 기록과 미확인 제보를 구분하며 관측 사실·실행 권한으로 사용하지 않음. generation/revision·원문 선택 확인, 강제 ACL·모델 주입/자동 경험은 없음 |
 | 소유 실행 | Git 제외 `config/execution.local.json`, `enabled` 기본 false | 등록된 별도 linked worktree·Windows native Codex·read-only·networkAccess=false·approvalPolicy=never·동시1개. 준비15분·연결 포함120초 뒤 중단 요청은 금액 상한이 아님 |
 | 두 역할 회의 | 같은 실행 설정의 `meetingsEnabled=true`, 기본 꺼짐 | 한 파일 버전·두 순차 발언·기존 소유 실행 slot·수동 결론. 실시간 관찰 세션을 제어하지 않음 |
 | 배치 편집·시연 | [개발 도구](design/LAYOUT_EDITOR.md)의 파일/합성 미리보기·진단 레이어·undo/redo·프리셋5개/필드diff | 운영/DB와 분리·검증 후 JSON 왕복/적용. 같은 origin+공통 SHA의 참여 탭/CLI lock 충돌 거부이며 worktree 인증/비협력 쓰기 원자 차단은 아님. 합성은 업무 근거가 아님 |

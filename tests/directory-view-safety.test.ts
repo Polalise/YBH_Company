@@ -30,4 +30,16 @@ test('U009 view guard is pure, bounded and accepts valid empty/unknown-time meta
     assert.equal(directoryViewIssue(d), undefined);
     assert.match(staff(d), /시각 미확인/);
 } });
-test('U009 unsafe source hides editing surface without discarding controller draft or invoking actions', () => { const d = fixture(); (d.notes[0] as any).text = { PRIVATE_BODY_CANARY: 1 }; const c = controller(d); c.draft = { kind: 'note', generation: d.generation, revision: 7, dirty: true, value: { id: 'note', projectId: 'p', employeeId: '', title: 'PRESERVED_EDITOR_DRAFT', text: 'PRESERVED_TEXT', provenance: 'fixture' } }; let actions = 0; c.cancel = () => { actions++; }; c.change = () => { actions++; }; const before = structuredClone(c.draft), html = renderToStaticMarkup(createElement(StaffPanel, { controller: c, projects, sessions: [] })); assert.match(html, /hidden=""/); assert.match(html, /PRESERVED_EDITOR_DRAFT/); assert.match(html, /<fieldset disabled=""/); assert.doesNotMatch(html, /PRIVATE_BODY_CANARY/); assert.deepEqual(c.draft, before); assert.equal(actions, 0); });
+test('U009 unsafe source hides editing surface without discarding controller draft or invoking actions', () => {
+    const d = fixture(); (d.notes[0] as any).text = { PRIVATE_BODY_CANARY: 1 };
+    const c = controller(d);
+    c.draft = { kind: 'note', generation: d.generation, revision: 7, dirty: true, value: {
+        id: 'note', projectId: 'p', employeeId: '', title: 'PRESERVED_EDITOR_DRAFT', text: 'PRESERVED_TEXT', provenance: 'fixture',
+        memoryKind: '', memorySubject: '', memoryCheck: 'reported', occurredOn: '', learnedOn: '',
+        validFrom: '', validThrough: '', correction: '', correcting: false,
+    } };
+    let actions = 0; c.cancel = () => { actions++; }; c.change = () => { actions++; };
+    const before = structuredClone(c.draft), html = renderToStaticMarkup(createElement(StaffPanel, { controller: c, projects, sessions: [] }));
+    assert.match(html, /hidden=""/); assert.match(html, /PRESERVED_EDITOR_DRAFT/); assert.match(html, /<fieldset disabled=""/);
+    assert.doesNotMatch(html, /PRIVATE_BODY_CANARY/); assert.deepEqual(c.draft, before); assert.equal(actions, 0);
+});

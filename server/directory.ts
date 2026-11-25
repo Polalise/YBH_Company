@@ -3,8 +3,9 @@ import type {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../shared/appearance.ts';
-import {DIRECTORY_LIMITS,type Directory} from '../shared/directory.ts';
+import {DIRECTORY_LIMITS,type Directory,type ProjectNote} from '../shared/directory.ts';
 import {EMPLOYEE_PROFILE_LIMITS,employeeProfileIssue,type EmployeeProfile} from '../shared/employee-profile.ts';
+import {MEMORY_CORRECTION_LIMIT,memoryHistoryIssue,memoryRecordIssue,memorySuccessors,type MemoryRecord} from '../shared/memory-record.ts';
 const text=(v:unknown,max:number,optional=false)=>{if(optional&&(v===undefined||v===''))return '';if(typeof v!=='string'||!v.trim()||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError('입력 내용·길이·제어 문자를 확인해 주세요.');return v.normalize('NFC').trim();};
 const id=(v:unknown)=>{if(typeof v!=='string'||!v||v.length>500||/[\s\p{Cf}\p{Cc}]/u.test(v))throw new BoardError('식별자를 확인해 주세요.');return v;};
 // Refuse ambiguous stored identities before selecting or filtering any record.
@@ -19,6 +20,42 @@ function assertDirectoryIdentities(directory:Directory){
   }
  }
  for(const e of directory.employees)if(e.profile!==undefined&&employeeProfileIssue(e.profile))return invalid();
+ const historyIssue=memoryHistoryIssue(directory.notes);
+ if(historyIssue)throw new BoardError(historyIssue,409);
+}
+
+function readMemory(data:Record<string,unknown>,previous?:ProjectNote):MemoryRecord{
+ const record:MemoryRecord={
+  kind:data.memoryKind as MemoryRecord['kind'],
+  subject:data.memorySubject as MemoryRecord['subject'],
+  check:data.memoryCheck as MemoryRecord['check'],
+  learnedOn:data.learnedOn as string,
+ };
+ for(const field of ['occurredOn','validFrom','validThrough'] as const){
+  if(data[field]!==undefined&&data[field]!=='')record[field]=data[field] as string;
+ }
+ if(previous){
+  record.supersedes=previous.id;
+  record.correction=text(data.correction,MEMORY_CORRECTION_LIMIT);
+ }
+ const issue=memoryRecordIssue(record);
+ if(issue)throw new BoardError(issue);
+ return record;
+}
+
+function removeNote(notes:ProjectNote[],noteId:string,series:boolean){
+ const byId=new Map(notes.map(note=>[note.id,note]));
+ let note=byId.get(noteId);
+ if(!note)throw new BoardError('노트를 찾을 수 없습니다.',404);
+ const successors=memorySuccessors(notes);
+ if(!series){
+  if(note.memory?.supersedes||successors.has(noteId))throw new BoardError('정정 연결이 있는 노트는 정정 이력 전체 삭제를 선택해 주세요.',409);
+  return notes.filter(entry=>entry.id!==noteId);
+ }
+ while(note.memory?.supersedes)note=byId.get(note.memory.supersedes)!;
+ const removed=new Set([note.id]);
+ for(let next=successors.get(note.id);next;next=successors.get(next.id))removed.add(next.id);
+ return notes.filter(entry=>!removed.has(entry.id));
 }
 export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):Directory{
  if(!store.directory().generation)throw new BoardError('직원 저장소를 준비하고 있습니다. 잠시 후 최신 목록을 확인해 주세요.',503);
@@ -28,7 +65,7 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   const request=input as Record<string,any>,directory=store.directory();if(!Number.isSafeInteger(request.revision)||request.revision<0||request.generation!==directory.generation||request.revision!==directory.revision)throw new BoardError('다른 변경이 먼저 저장되었습니다. 입력은 유지됩니다. 최신 목록을 확인한 뒤 다시 열어 주세요.',409);
   assertDirectoryIdentities(directory);
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
-  if((request.type==='employee.save'||request.type==='note.save')&&data.id!==undefined&&typeof data.id!=='string')throw new BoardError('저장 대상 식별자를 확인해 주세요.');
+  if((request.type==='employee.save'||request.type==='note.save'||request.type==='note.correct')&&data.id!==undefined&&typeof data.id!=='string')throw new BoardError('저장 대상 식별자를 확인해 주세요.');
   const at=new Date().toISOString();
   const project=(value:unknown)=>{const projectId=id(value);if(!config.projects.some(p=>p.enabled&&p.id===projectId))throw new BoardError('등록·활성 프로젝트를 선택해 주세요.');return projectId;};
   const employee=(value:unknown)=>{const employeeId=id(value),found=directory.employees.find(e=>e.id===employeeId);if(!found)throw new BoardError('직원을 찾을 수 없습니다.',404);return found;};
@@ -57,14 +94,28 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
    directory.links.push({sessionId,employeeId:entry.id,projectId,provider,source:'manual',updatedAt:at});
   }else if(request.type==='session.unlink'){
    const sessionId=id(data.sessionId);if(!directory.links.some(l=>l.sessionId===sessionId))throw new BoardError('연결을 찾을 수 없습니다.',404);directory.links=directory.links.filter(l=>l.sessionId!==sessionId);
-  }else if(request.type==='note.save'){
-   const previous=data.id?directory.notes.find(n=>n.id===id(data.id)):undefined;if(data.id&&!previous)throw new BoardError('노트를 찾을 수 없습니다.',404);
+  }else if(request.type==='note.save'||request.type==='note.correct'){
+   const correcting=request.type==='note.correct';
+   const previous=data.id?directory.notes.find(n=>n.id===id(data.id)):undefined;
+   if((data.id||correcting)&&!previous)throw new BoardError('노트를 찾을 수 없습니다.',404);
    const projectId=project(data.projectId);if(previous&&previous.projectId!==projectId)throw new BoardError('노트 프로젝트를 바꾸려면 새 노트를 만들어 주세요.');
    if(data.employeeId!==undefined&&typeof data.employeeId!=='string')throw new BoardError('관련 직원 식별자를 확인해 주세요.');
    const employeeId=data.employeeId?employee(data.employeeId).id:undefined;
-   const note={id:previous?.id||randomUUID(),projectId,employeeId,title:text(data.title,120),text:text(data.text,4000),provenance:text(data.provenance,300),source:'manual' as const,updatedAt:at};directory.notes=[...directory.notes.filter(n=>n.id!==note.id),note];
-  }else if(request.type==='note.delete'){
-   const noteId=id(data.id);if(!directory.notes.some(n=>n.id===noteId))throw new BoardError('노트를 찾을 수 없습니다.',404);directory.notes=directory.notes.filter(n=>n.id!==noteId);
+   let memory:MemoryRecord|undefined;
+   if(correcting){
+    if(!previous?.memory||memorySuccessors(directory.notes).has(previous.id))throw new BoardError('대체되지 않은 유형 지정 노트만 정정할 수 있습니다.',409);
+    if((previous.employeeId||undefined)!==employeeId)throw new BoardError('정정하는 노트는 기존 직원 분류를 유지해야 합니다.');
+    memory=readMemory(data,previous);
+    if(memory.learnedOn<previous.memory.learnedOn)throw new BoardError('정정 내용을 알게 된 날짜는 원래 기록보다 빠를 수 없습니다.');
+   }else{
+    if(previous?.memory)throw new BoardError('유형을 지정한 노트는 새 정정을 작성해 주세요.',409);
+    if(data.memoryKind!==undefined&&data.memoryKind!=='')memory=readMemory(data);
+   }
+   const note:ProjectNote={id:correcting?randomUUID():previous?.id||randomUUID(),projectId,employeeId,
+    title:text(data.title,120),text:text(data.text,4000),provenance:text(data.provenance,300),source:'manual',updatedAt:at,...(memory?{memory}:{})};
+   directory.notes=[...directory.notes.filter(n=>n.id!==note.id),note];
+  }else if(request.type==='note.delete'||request.type==='note.delete-series'){
+   directory.notes=removeNote(directory.notes,id(data.id),request.type==='note.delete-series');
   }else throw new BoardError('지원하지 않는 변경입니다.');
   if(directory.employees.length>DIRECTORY_LIMITS.employees||directory.links.length>DIRECTORY_LIMITS.links||directory.notes.length>DIRECTORY_LIMITS.notes)throw new BoardError('직원 100명·연결 1,000개·노트 200개 한도를 확인해 주세요.');
   directory.revision++;if(!Number.isSafeInteger(directory.revision))throw new BoardError('다른 변경이 먼저 저장되었습니다. 입력은 유지됩니다. 최신 목록을 확인한 뒤 다시 열어 주세요.',409);if(Buffer.byteLength(JSON.stringify(directory))>DIRECTORY_LIMITS.bytes)throw new BoardError('직원·노트 저장은 총 512 KiB까지 가능합니다. 오래된 노트나 연결을 정리해 주세요.',413);

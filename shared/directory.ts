@@ -1,9 +1,10 @@
 import {allSpecies,type Species} from './appearance.ts';
 import type {Session} from './contracts.ts';
 import {employeeProfileIssue,type EmployeeProfile} from './employee-profile.ts';
+import type {MemoryRecord} from './memory-record.ts';
 export interface Employee {id:string;name:string;role:string;species:Species;source:'manual';updatedAt:string;profile?:EmployeeProfile}
 export interface EmployeeLink {sessionId:string;employeeId:string;projectId:string;provider:'codex'|'claude';source:'manual';updatedAt:string}
-export interface ProjectNote {id:string;projectId:string;employeeId?:string;title:string;text:string;provenance:string;source:'manual';updatedAt:string}
+export interface ProjectNote {id:string;projectId:string;employeeId?:string;title:string;text:string;provenance:string;source:'manual';updatedAt:string;memory?:MemoryRecord}
 export interface Directory {generation:string;revision:number;employees:Employee[];links:EmployeeLink[];notes:ProjectNote[]}
 export const EMPTY_DIRECTORY:Directory={generation:'',revision:0,employees:[],links:[],notes:[]};
 export const DIRECTORY_LIMITS={employees:100,links:1000,notes:200,bytes:512*1024} as const;

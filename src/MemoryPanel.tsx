@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Project} from '../shared/contracts.ts';
 import type {DirectoryController} from './use-directory.ts';
 import {memoryProposal,searchMemory,selectMemory,validateMemory,type MemoryScope,type MemorySelection} from '../shared/memory.ts';
+import {memoryChecks,memoryKinds,memorySubjects} from '../shared/memory-record.ts';
 import './memory.css';
 const ageLabel={current:'90일 이내 수정',old:'90일 이상 지난 기록 · 현재 기준 재확인', 'unknown-time':'수정 시각 확인 필요'};
 const fieldLabel={title:'제목',text:'본문',provenance:'출처'};
@@ -29,14 +30,16 @@ export function MemoryPanel({controller:c,projects}:{controller:DirectoryControl
    <label>기억 직원 분류<select aria-label="기억 직원 분류" value={scope.employeeId} onChange={e=>change({employeeId:e.target.value})}><option value="all">프로젝트 전체 노트</option><option value="common">프로젝트 공통 노트만</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label>
    <label>기억 검색어<input aria-label="기억 검색어" maxLength={200} value={scope.query} placeholder="예: 배포 검증 · 최대 8단어" onChange={e=>change({query:e.target.value})}/></label>
   </div><label className="memory-check"><input type="checkbox" checked={scope.includeOld} onChange={e=>change({includeOld:e.target.checked})}/>오래된 기록·시각 미확인 기록 포함</label></fieldset>
-  <p>제목·출처·본문의 모든 검색어 일치 순서 · 최대 20개 표시 · 이 관제 서버에서 받은 저장 목록 기준</p>
+  <p>제목·출처·본문의 모든 검색어 일치 순서 · 최대 20개 표시. 대체되었거나 유효 기간 밖인 기록은 수동 노트 목록에서 확인하세요.</p>
   {(c.error||c.uncertain)&&<p className="staff-warning">저장 목록 확인 필요 · 받은 원문을 표시하며 제안 복사는 최신 확인을 통과해야 합니다.</p>}
   {result.error?<p role="status">{result.error}</p>:<p role="status">검색 결과 {result.total}개{result.total>20?' · 앞선 20개만 표시, 검색어를 좁혀 주세요.':''}</p>}
   <ul className="memory-results">{result.hits.map(h=><li key={h.note.id} data-memory-note-id={h.note.id}>
    <label className="memory-check"><input type="checkbox" disabled={busy||c.busy} aria-label={`${h.note.title} 근거 선택`} checked={!!(selectionValid&&selection?.ids.includes(h.note.id))} onChange={e=>choose(h.note.id,e.target.checked)}/><strong>{h.note.title}</strong></label>
-   <p>사용자 작성 · {ageLabel[h.age]}</p><p>원문 출처: {h.note.provenance}</p><p>수정 {h.note.updatedAt} · 노트 ID {h.note.id}</p><p>{h.note.employeeId?`직원 분류 ${d.employees.find(e=>e.id===h.note.employeeId)?.name||h.note.employeeId}`:'프로젝트 공통'}{h.fields.length?` · 일치: ${h.fields.map(f=>fieldLabel[f]).join('·')}`:''}</p>
+   <p>사용자 작성 · {ageLabel[h.age]}</p>
+   {h.note.memory&&<p>{memoryKinds[h.note.memory.kind]} · {memorySubjects[h.note.memory.subject]} · {memoryChecks[h.note.memory.check]} · 알게 된 날짜 {h.note.memory.learnedOn}</p>}
+   <p>원문 출처: {h.note.provenance}</p><p>수정 {h.note.updatedAt} · 노트 ID {h.note.id}</p><p>{h.note.employeeId?`직원 분류 ${d.employees.find(e=>e.id===h.note.employeeId)?.name||h.note.employeeId}`:'프로젝트 공통'}{h.fields.length?` · 일치: ${h.fields.map(f=>fieldLabel[f]).join('·')}`:''}</p>
    <p className="memory-preview">{h.preview}{Array.from(h.note.text).length>220?'…':''}</p><details><summary>현재 원문 전체</summary><p className="memory-source">{h.note.text}</p></details>
-   <button type="button" disabled={!c.canEdit||c.busy||c.uncertain||!projects.some(p=>p.id===h.note.projectId)} onClick={()=>c.openNote(h.note.projectId,h.note)}>원문 노트 수정</button>
+   <button type="button" disabled={!c.canEdit||c.busy||c.uncertain||!projects.some(p=>p.id===h.note.projectId)} onClick={()=>c.openNote(h.note.projectId,h.note)}>{h.note.memory?'원문 정정 작성':'원문 노트 수정'}</button>
   </li>)}</ul>
   {selection&&!selectionValid&&<p className="staff-warning" role="status">선택 뒤 저장 목록이나 검색 조건이 바뀌었습니다. 현재 원문을 다시 선택해야 합니다.</p>}
   <p>선택 근거 {selectionValid?selection?.ids.length:0}/5 · 수정·삭제된 원문으로 만든 제안은 다시 확인합니다.</p>

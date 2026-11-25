@@ -4,8 +4,9 @@ import {MemoryPanel} from './MemoryPanel.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
 import {allSpecies,appearanceNames} from '../shared/appearance.ts';
-import type {DirectoryController} from './use-directory.ts';
+import type {DirectoryController,NoteInput} from './use-directory.ts';
 import type {EmployeeProfile} from '../shared/employee-profile.ts';
+import {MEMORY_CORRECTION_LIMIT,memoryChecks,memoryKinds,memorySubjects,memorySuccessors} from '../shared/memory-record.ts';
 import './staff-panel.css';
 const date=(at:unknown)=>typeof at==='string'&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'시각 미확인';
 function ProfileDetails({profile}:{profile?:EmployeeProfile}){
@@ -15,9 +16,34 @@ function ProfileDetails({profile}:{profile?:EmployeeProfile}){
   <dl className="staff-profile-facts"><dt>업무 원칙</dt><dd>{profile.principles||'미작성'}</dd><dt>약속</dt><dd>{profile.commitments||'미작성'}</dd><dt>{profile.basis==='fictional'?'가상 경험':'사용자 기록 경험'}</dt><dd>{profile.experience||'미작성'}</dd><dt>출처</dt><dd>{profile.provenance||'미작성'}</dd></dl>
  </details>;
 }
+function MemoryFields({value,change}:{value:NoteInput;change:DirectoryController['change']}){
+ return <>
+  <label>기억 유형<select value={value.memoryKind} required={value.correcting} onChange={e=>change('memoryKind',e.target.value)}>
+   {!value.correcting&&<option value="">유형 미지정 · 수동 노트</option>}
+   {Object.entries(memoryKinds).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+  </select></label>
+  {value.memoryKind&&<>
+   <div className="staff-grid">
+    <label>내용 분류<select value={value.memorySubject} required onChange={e=>change('memorySubject',e.target.value)}>
+     <option value="">내용 분류 선택</option>
+     {Object.entries(memorySubjects).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+    </select></label>
+    <label>출처 확인 상태<select value={value.memoryCheck} onChange={e=>change('memoryCheck',e.target.value)}>
+     {Object.entries(memoryChecks).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+    </select></label>
+    <label>발생일<input type="date" value={value.occurredOn} max={value.learnedOn||undefined} onChange={e=>change('occurredOn',e.target.value)}/></label>
+    <label>알게 된 날짜<input type="date" required value={value.learnedOn} min={value.occurredOn||undefined} onChange={e=>change('learnedOn',e.target.value)}/></label>
+    <label>유효 시작일 (UTC)<input type="date" value={value.validFrom} max={value.validThrough||undefined} onChange={e=>change('validFrom',e.target.value)}/></label>
+    <label>유효 종료일 (UTC)<input type="date" value={value.validThrough} min={value.validFrom||undefined} onChange={e=>change('validThrough',e.target.value)}/></label>
+   </div>
+   {value.correcting&&<label>정정 사유<textarea maxLength={MEMORY_CORRECTION_LIMIT} required rows={2} value={value.correction} onChange={e=>change('correction',e.target.value)}/></label>}
+  </>}
+ </>;
+}
 export function StaffPanel({controller:c,projects,sessions,mobile=false}:{controller:DirectoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
  const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[sessionId,setSession]=useState('');
  const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>projectId==='all'||n.projectId===projectId),linkable=sessions.filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
+ const successors=memorySuccessors(d.notes);
  const editor=useRef<HTMLFormElement>(null);useEffect(()=>{if(!draft)return;const frame=requestAnimationFrame(()=>{const node=editor.current;if(!node||node.offsetParent===null)return;node.querySelector<HTMLElement>('input:enabled,select:enabled,textarea:enabled')?.focus({preventScroll:true});node.scrollIntoView({block:'nearest',behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[draft?.kind,draft?.value.id]);
  const remove=async(type:string,data:unknown,message:string)=>{if(confirm(message))await c.mutate(type,data);};
  return <section className={'staff-panel'+(mobile?' staff-mobile':'')} aria-label="직원 프로필과 수동 프로젝트 노트"><details open={open} onToggle={event=>setOpen(event.currentTarget.open)}><summary>직원 프로필 · 프로젝트 노트</summary>
@@ -33,7 +59,25 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
   <h3>세션 연결 · 자동 병합 없음</h3><form onSubmit={e=>{e.preventDefault();void c.mutate('session.link',{employeeId,sessionId});}}><fieldset disabled={locked}><div className="staff-grid"><label>연결할 직원<select aria-label="연결할 직원" value={employeeId} onChange={e=>setEmployee(e.target.value)} required><option value="">직원을 선택하세요</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label><label>연결할 관측 세션<select aria-label="연결할 관측 세션" value={sessionId} onChange={e=>setSession(e.target.value)} required><option value="">세션을 선택하세요</option>{linkable.map(s=><option key={s.id} value={s.id}>{s.title||'제목 없음'} · {s.provider||'codex'} · {s.projectId} · {s.id}</option>)}</select></label></div><button type="submit">선택 세션 연결</button></fieldset></form>
   <ul className="staff-list">{d.links.filter(l=>projectId==='all'||l.projectId===projectId).map(l=><li key={l.sessionId}><strong>{d.employees.find(e=>e.id===l.employeeId)?.name||'직원 미확인'}</strong><code>{l.provider} · {l.projectId} · {l.sessionId}</code><small>수동 연결 · {date(l.updatedAt)}{!sessions.some(s=>s.id===l.sessionId&&s.projectId===l.projectId&&(s.provider||'codex')===l.provider)?' · 현재 관측 목록 밖 · 연결 기록만 유지':''}</small><button type="button" disabled={locked} onClick={()=>void remove('session.unlink',{sessionId:l.sessionId},'이 세션과 직원의 연결을 해제할까요? 관측 기록과 브라우저의 기존 외형 설정은 유지됩니다.')}>세션 연결 해제</button></li>)}</ul>
   <MemoryPanel controller={c} projects={projects}/><div className="staff-heading"><h3>수동 프로젝트 노트 {notes.length}</h3><button type="button" disabled={locked||!projects.length} onClick={()=>c.openNote(projectId==='all'?projects[0]?.id||'':projectId)}>노트 작성</button></div><p className="staff-caption">직접 확인한 결정·메모를 출처와 함께 작성합니다. 관측 이벤트나 직원의 실제 경험으로 처리하지 않습니다.</p>
-  <ul className="staff-list">{notes.map(n=><li key={n.id} data-note-id={n.id}><strong>{n.title}</strong><span>{projects.find(p=>p.id===n.projectId)?.name||n.projectId}{n.employeeId?' · '+(d.employees.find(e=>e.id===n.employeeId)?.name||'직원 미확인'):''} · 사용자 작성</span><p className="staff-note-text">{n.text}</p><small>수동 출처: {n.provenance}<br/>수정 {date(n.updatedAt)}</small><div className="staff-actions"><button type="button" disabled={locked||!projects.some(p=>p.id===n.projectId)} onClick={()=>c.openNote(n.projectId,n)}>노트 수정</button><button type="button" disabled={locked} onClick={()=>void remove('note.delete',{id:n.id},'이 수동 노트를 삭제할까요? 되돌릴 수 없습니다.')}>노트 삭제</button></div></li>)}</ul>
+  <ul className="staff-list">{notes.map(n=>{
+   const record=n.memory,successor=successors.get(n.id),hasHistory=!!(record?.supersedes||successor);
+   return <li key={n.id} data-note-id={n.id}><strong>{n.title}</strong><span>{projects.find(p=>p.id===n.projectId)?.name||n.projectId}{n.employeeId?' · '+(d.employees.find(e=>e.id===n.employeeId)?.name||'직원 미확인'):''} · 사용자 작성</span><p className="staff-note-text">{n.text}</p><small>수동 출처: {n.provenance}<br/>수정 {date(n.updatedAt)}</small>
+    {record&&<details>
+     <summary>{memoryKinds[record.kind]} · {memorySubjects[record.subject]} · {memoryChecks[record.check]}{successor?' · 정정됨':''}</summary>
+     <dl className="staff-profile-facts">
+      <dt>발생일</dt><dd>{record.occurredOn||'미확인'}</dd><dt>알게 된 날짜</dt><dd>{record.learnedOn}</dd>
+      <dt>유효 기간 (UTC)</dt><dd>{record.validFrom||'시작일 미지정'} ~ {record.validThrough||'종료일 미지정'}</dd>
+      <dt>노트 ID</dt><dd>{n.id}</dd>
+      {record.supersedes&&<><dt>이전 노트 ID</dt><dd>{record.supersedes}</dd><dt>정정 사유</dt><dd>{record.correction}</dd></>}
+      {successor&&<><dt>정정 노트 ID</dt><dd>{successor.id}</dd></>}
+     </dl>
+    </details>}
+    <div className="staff-actions">
+     {!successor&&<button type="button" disabled={locked||!projects.some(p=>p.id===n.projectId)} onClick={()=>c.openNote(n.projectId,n)}>{record?'정정 작성':'노트 수정'}</button>}
+     <button type="button" disabled={locked} onClick={()=>void remove(hasHistory?'note.delete-series':'note.delete',{id:n.id},hasHistory?'원래 노트와 모든 정정을 삭제할까요? 되돌릴 수 없습니다.':'이 수동 노트를 삭제할까요? 되돌릴 수 없습니다.')}>{hasHistory?'정정 이력 전체 삭제':'노트 삭제'}</button>
+    </div>
+   </li>;
+  })}</ul>
   {draft&&<form ref={editor} className="staff-editor" aria-label={draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'} onSubmit={e=>{e.preventDefault();void c.save();}}><h3>{draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'}</h3>
    {c.conflict&&<p className="staff-warning" role="alert">다른 창에서 저장 목록이 바뀌었습니다. 내 입력은 유지되지만 저장은 중단했습니다. 위 최신 목록과 비교해 주세요.<button type="button" disabled={c.busy} onClick={c.reopen}>내 입력 버리고 최신 항목 열기</button></p>}
    <fieldset disabled={locked}>{draft.kind==='employee'?<><label>직원 이름<input aria-label="직원 이름" maxLength={80} required value={draft.value.name} onChange={e=>c.change('name',e.target.value)}/></label><label>수동 역할<input aria-label="수동 역할" maxLength={200} value={draft.value.role} onChange={e=>c.change('role',e.target.value)}/></label><label>공유 직원 외형<select aria-label="공유 직원 외형" value={draft.value.species} onChange={e=>c.change('species',e.target.value)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><details className="staff-profile-editor"><summary>업무 원칙·약속·경험 기록</summary>
@@ -43,7 +87,15 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     <label>약속<textarea aria-label="약속" maxLength={2000} rows={3} value={draft.value.commitments||''} onChange={e=>c.change('commitments',e.target.value)}/></label>
     <label>{draft.value.profileBasis==='fictional'?'가상 경험':'사용자 기록 경험'}<textarea aria-label="프로필 경험" maxLength={4000} rows={3} value={draft.value.experience||''} onChange={e=>c.change('experience',e.target.value)}/></label>
     <label>경험의 출처<input aria-label="경험의 출처" maxLength={300} required={draft.value.profileBasis!=='fictional'&&!!draft.value.experience?.trim()} value={draft.value.provenance||''} onChange={e=>c.change('provenance',e.target.value)}/></label>
-   </details></>:<><label>노트 프로젝트<select aria-label="노트 프로젝트" value={draft.value.projectId} disabled={!!draft.value.id} required onChange={e=>c.change('projectId',e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>관련 직원 · 선택 사항<select aria-label="관련 직원" value={draft.value.employeeId} onChange={e=>c.change('employeeId',e.target.value)}><option value="">프로젝트 공통</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label><label>노트 제목<input aria-label="노트 제목" maxLength={120} required value={draft.value.title} onChange={e=>c.change('title',e.target.value)}/></label><label>수동 노트 내용<textarea aria-label="수동 노트 내용" maxLength={4000} rows={4} required value={draft.value.text} onChange={e=>c.change('text',e.target.value)}/></label><label>직접 확인한 출처<input aria-label="직접 확인한 출처" maxLength={300} required placeholder="예: 직접 확인한 파일·회의·결정 문서" value={draft.value.provenance} onChange={e=>c.change('provenance',e.target.value)}/></label></>}
+   </details></>:<>
+    {draft.value.correcting&&<p className="staff-caption">정정은 새 노트를 만들고 원래 노트를 이력에 남깁니다. 확인 상태와 정정 출처를 직접 입력해 주세요.</p>}
+    <label>노트 프로젝트<select aria-label="노트 프로젝트" value={draft.value.projectId} disabled={!!draft.value.id} required onChange={e=>c.change('projectId',e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <label>관련 직원 · 선택 사항<select aria-label="관련 직원" value={draft.value.employeeId} disabled={draft.value.correcting} onChange={e=>c.change('employeeId',e.target.value)}><option value="">프로젝트 공통</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label>
+    <label>노트 제목<input aria-label="노트 제목" maxLength={120} required value={draft.value.title} onChange={e=>c.change('title',e.target.value)}/></label>
+    <label>수동 노트 내용<textarea aria-label="수동 노트 내용" maxLength={4000} rows={4} required value={draft.value.text} onChange={e=>c.change('text',e.target.value)}/></label>
+    <label>{draft.value.memoryKind?'기록 출처':'직접 확인한 출처'}<input maxLength={300} required placeholder="파일·회의·결정 문서 등" value={draft.value.provenance} onChange={e=>c.change('provenance',e.target.value)}/></label>
+    <MemoryFields value={draft.value} change={c.change}/>
+   </>}
    <div className="staff-actions"><button type="submit" disabled={c.conflict}>{c.busy?'저장 중…':'수동 기록 저장'}</button><button type="button" onClick={c.cancel}>편집 닫기</button></div></fieldset></form>}
  </div></details></section>;
 }
