@@ -57,7 +57,8 @@ export async function runAndroidOwnedProbe(plan,{onPhase}={}){
   await writeFile(path.join(plan.avdPath,'config.ini'),androidAvdConfig(plan),{flag:'wx'});await writeFile(path.join(plan.avdHome,plan.avdName+'.ini'),'avd.ini.encoding=UTF-8\npath='+plan.avdPath+'\ntarget=android-35\n',{flag:'wx'});
   report.binarySha256={emulator:createHash('sha256').update(await readFile(plan.emulator)).digest('hex'),adb:createHash('sha256').update(await readFile(plan.adb)).digest('hex')};
   report.phase='acceleration';const acceleration=await command(plan.emulator,['-accel-check'],environment);if(!/WHPX|Windows Hypervisor Platform/i.test(acceleration)||!/usable|installed/i.test(acceleration))throw Error('WHPX acceleration unavailable');report.checks.whpxAvailable=true;
-  report.phase='boot';adbServer=start(plan.adb,['-L','tcp:127.0.0.1:'+plan.adbServerPort,'--one-device','ybh-no-physical-usb-'+plan.id,'server','nodaemon'],environment);
+  // Windows ADB recognizes the literal localhost as a loopback listener.
+  report.phase='boot';adbServer=start(plan.adb,['-L','tcp:localhost:'+plan.adbServerPort,'--one-device','ybh-no-physical-usb-'+plan.id,'server','nodaemon'],environment);
   await poll(async()=>!(await portClosed(plan.adbServerPort)),v=>v===true,{timeout:15000,stopped:()=>adbServer.done||cancelled});
   emulator=start(plan.emulator,['-avd',plan.avdName,'-port',String(plan.consolePort),'-no-window','-no-audio','-no-snapshot','-no-boot-anim','-accel','on','-gpu','swiftshader','-memory','2048','-cores','2'],environment);
   const adb=(args,timeout)=>{if(adbServer.done)throw Error('Owned ADB server stopped');if(args[0]==='reboot')return androidAdbService(plan,'reboot:',timeout);if(args[0]!=='shell'||args.slice(1).some(value=>!/^[a-zA-Z0-9._:/-]+$/.test(value)))throw Error('Fixed owned Android command required');return androidAdbService(plan,'shell:'+args.slice(1).join(' '),timeout);};
@@ -65,18 +66,33 @@ export async function runAndroidOwnedProbe(plan,{onPhase}={}){
   await poll(()=>adb(['shell','getprop','sys.boot_completed']),v=>v?.trim()==='1',{stopped});
   const name=(await adb(['shell','getprop','ro.boot.qemu.avd_name'])).trim();if(name!==plan.avdName||(await adb(['shell','getprop','ro.kernel.qemu'])).trim()!=='1')throw Error('Owned emulator identity mismatch');identityVerified=true;report.checks.ownedVirtualOs=true;
   const assertOwned=async()=>{if(stopped()||!identityVerified||JSON.parse(await readFile(path.join(plan.runRoot,'.ybh-android-owner'),'utf8')).id!==plan.id||(await adb(['shell','getprop','ro.boot.qemu.avd_name'])).trim()!==plan.avdName||(await adb(['shell','getprop','ro.kernel.qemu'])).trim()!=='1')throw Error('Owned Android identity lost');};
-  access=Object.freeze({assertOwned,foregroundChrome:async()=>{await assertOwned();if(!/^package:\/[^\r\n]+\.apk/m.test(await adb(['shell','pm','path','com.android.chrome'])))throw Error('Guest Chrome unavailable');await adb(['shell','am','start','-n','com.android.chrome/com.google.android.apps.chrome.Main','-a','android.intent.action.MAIN']);await poll(()=>adb(['shell','dumpsys','window']),v=>/mCurrentFocus=.*com\.android\.chrome/.test(v||''),{timeout:15000,stopped});const focus=await adb(['shell','dumpsys','window']);if(/mCurrentFocus=.*(?:FirstRun|Terms|Consent|SetupWizard)/i.test(focus)||!/mCurrentFocus=.*com\.android\.chrome\/com\.google\.android\.apps\.chrome\.Main/.test(focus))throw Error('Guest browser requires user consent or has unknown foreground activity');}});
+  const windowFocus=()=>adb(['shell','dumpsys','window','displays']);
+  access=Object.freeze({assertOwned,foregroundChrome:async()=>{
+   await assertOwned();
+   if(!/^package:\/[^\r\n]+\.apk/m.test(await adb(['shell','pm','path','com.android.chrome'])))throw Error('Guest Chrome unavailable');
+   await adb(['shell','am','start','-n','com.android.chrome/com.google.android.apps.chrome.Main','-a','android.intent.action.MAIN']);
+   let activity;
+   await poll(async()=>{
+    activity=(await windowFocus()).match(/mCurrentFocus=[^\r\n]*?\b(com\.android\.chrome\/[A-Za-z0-9_.$]{1,160})(?=[\s}])/)?.[1];
+    return activity;
+   },Boolean,{timeout:15000,stopped});
+   report.chromeForegroundActivity=activity;
+   if(activity!=='com.android.chrome/com.google.android.apps.chrome.Main'){
+    report.failure=/(?:FirstRun|Terms|Consent|SetupWizard)/i.test(activity)?'guest-chrome-consent-required':'guest-chrome-foreground-unverified';
+    throw Error('Guest browser foreground is not ready');
+   }
+  }});
   report.os={sdk:Number((await adb(['shell','getprop','ro.build.version.sdk'])).trim()),release:(await adb(['shell','getprop','ro.build.version.release'])).trim()};if(report.os.sdk!==35)throw Error('Unexpected Android API');
   await onPhase?.('booted',access);
   report.phase='lock';await adb(['shell','input','keyevent','223']);await poll(()=>adb(['shell','dumpsys','power']),v=>/mWakefulness=Asleep/.test(v||''),{timeout:15000,stopped});report.checks.virtualOsSleep=true;
   await onPhase?.('locked',access);
   await adb(['shell','input','keyevent','224']);await adb(['shell','wm','dismiss-keyguard']);await poll(()=>adb(['shell','dumpsys','power']),v=>/mWakefulness=Awake/.test(v||''),{timeout:15000,stopped});report.checks.virtualOsWake=true;
   await onPhase?.('unlocked',access);
-  report.phase='app-switch';await adb(['shell','am','start','-a','android.settings.SETTINGS']);await poll(()=>adb(['shell','dumpsys','window']),v=>/mCurrentFocus=.*com\.android\.settings/.test(v||''),{timeout:15000,stopped});await adb(['shell','input','keyevent','3']);await poll(()=>adb(['shell','dumpsys','window']),v=>/mCurrentFocus=.*(?:launcher|nexuslauncher)/i.test(v||''),{timeout:15000,stopped});report.checks.virtualOsAppSwitch=true;
+  report.phase='app-switch';await adb(['shell','am','start','-a','android.settings.SETTINGS']);await poll(windowFocus,v=>/mCurrentFocus=.*com\.android\.settings/.test(v||''),{timeout:15000,stopped});await adb(['shell','input','keyevent','3']);await poll(windowFocus,v=>/mCurrentFocus=.*(?:launcher|nexuslauncher)/i.test(v||''),{timeout:15000,stopped});report.checks.virtualOsAppSwitch=true;
   await onPhase?.('app-backgrounded',access);await onPhase?.('before-reboot',access);
   report.phase='reboot';const before=Number((await adb(['shell','settings','get','global','boot_count'])).trim());if(!Number.isSafeInteger(before)||before<1)throw Error('Boot count unavailable');await adb(['reboot']);await poll(async()=>{const boot=(await adb(['shell','getprop','sys.boot_completed'])).trim(),count=Number((await adb(['shell','settings','get','global','boot_count'])).trim());return boot==='1'&&count>before?count:undefined;},v=>Number.isSafeInteger(v),{stopped});report.checks.virtualOsReboot=true;report.phase='completed';report.status='os-probe-passed';
   await onPhase?.('rebooted',access);
- }catch{report.status='failed';report.failure='android-owned-probe-failed';}
+ }catch{report.status='failed';report.failure??='android-owned-probe-failed';}
  finally{
   if(access&&onPhase)try{await onPhase('closing',access);}catch{report.status='failed';report.failure='android-lifecycle-cleanup-unverified';}
   if(emulator&&!emulator.done&&identityVerified&&adbServer&&!adbServer.done)try{await androidAdbService(plan,'shell:reboot -p',10000);}catch{}
