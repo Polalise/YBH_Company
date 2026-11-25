@@ -1,5 +1,6 @@
 import {execFile, spawn} from 'node:child_process';
-import {lstat, realpath} from 'node:fs/promises';
+import {lstat, mkdtemp, realpath, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {Duplex} from 'node:stream';
 import {promisify} from 'node:util';
@@ -188,6 +189,31 @@ async function isLocalSocket(endpoint: string) {
   return /^[^\r\n]*:\s*0x80000023\s*$/im.test(stdout);
 }
 
+async function readUsingLocalProxy(executable: string, endpoint: string, cwd: string, scratch: string): Promise<Snapshot> {
+  // Codex initializes its CLI environment before handling --version or proxy.
+  // Keep that bootstrap away from the user's Codex home and the selected project.
+  const env = {...windowsEnv(), CODEX_HOME: scratch, TEMP: scratch, TMP: scratch};
+  const version = await exec(executable, ['--version'], {cwd: scratch, env, windowsHide: true, timeout: 3000, maxBuffer: 4096});
+  if (version.stdout.trim() !== `codex-cli ${supportedVersion}`) return failure('unsupported-version-or-contract');
+  const child = spawn(executable, ['app-server', 'proxy', '--sock', endpoint], {
+    cwd: scratch, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
+  const stream = Duplex.from({readable: child.stdout, writable: child.stdin});
+  child.on('error', () => stream.destroy());
+  try {
+    // The URL is only the WebSocket Host header. The pinned proxy supplies the entire transport.
+    const connection = new WebSocket('ws://localhost/', {
+      createConnection: () => stream, perMessageDeflate: false, maxPayload: maxResponseBytes,
+    });
+    return await readConfigFromAppServer(connection, cwd);
+  } finally {
+    stream.destroy();
+    child.kill();
+    await closed;
+  }
+}
+
 export function localCodexConfigReader(binary: string, socket: string): RequestConfig {
   return async cwd => {
     if (process.platform !== 'win32') return failure('unsupported-platform');
@@ -203,25 +229,11 @@ export function localCodexConfigReader(binary: string, socket: string): RequestC
         !await isLocalSocket(endpoint)) {
         return failure('local-transport-unavailable');
       }
-      const env = windowsEnv();
-      const version = await exec(executable, ['--version'], {cwd, env, windowsHide: true, timeout: 3000, maxBuffer: 4096});
-      if (version.stdout.trim() !== `codex-cli ${supportedVersion}`) return failure('unsupported-version-or-contract');
-      const child = spawn(executable, ['app-server', 'proxy', '--sock', endpoint], {
-        cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
-      });
-      const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
-      const stream = Duplex.from({readable: child.stdout, writable: child.stdin});
-      child.on('error', () => stream.destroy());
+      const scratch = await mkdtemp(path.join(await localDirectory(tmpdir()), 'office-config-proxy-'));
       try {
-        // The URL is only the WebSocket Host header. The pinned proxy supplies the entire transport.
-        const connection = new WebSocket('ws://localhost/', {
-          createConnection: () => stream, perMessageDeflate: false, maxPayload: maxResponseBytes,
-        });
-        return await readConfigFromAppServer(connection, cwd);
+        return await readUsingLocalProxy(executable, endpoint, cwd, scratch);
       } finally {
-        stream.destroy();
-        child.kill();
-        await closed;
+        await rm(scratch, {recursive: true, force: true});
       }
     } catch {
       return failure('local-transport-unavailable');

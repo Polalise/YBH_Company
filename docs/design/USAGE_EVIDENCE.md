@@ -91,7 +91,7 @@ Windows 로컬 터미널에서 `node --import tsx scripts/compare-codex-config.t
 
 이 비교는 두 시점에 `config/read`가 지정 `cwd`의 디스크 레이어를 해석한 결과다. 활성 세션이나 턴의 override, 모델 선택·재라우팅, 실제 호출 및 적용된 관리 요구 사항 전체는 별도 근거가 필요하다. [공식 App Server 문서](https://learn.chatgpt.com/docs/app-server) 및 [Codex 0.172.0 프로토콜](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-protocol/src/protocol/v2/config.rs)을 따른다.
 
-- Codex 실행 파일과 접속한 App Server가 모두 `0.172.0`을 보고해야 한다. 서버의 로컬 제어 소켓 위에 WebSocket 연결을 열어 `initialize`, `initialized`, `config/read`만 보낸다. `includeLayers: false` 응답에서는 `layers`가 생략되거나 `null`일 수 있다. 버전 불일치, 예상과 다른 응답 계약, 소켓 연결 실패와 조회 실패는 각각 확인 가능한 상태까지만 표시한다. [0.172.0 소켓 전송 구현](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-transport/src/transport/unix_socket.rs)
+- Codex 실행 파일과 접속한 App Server가 모두 `0.172.0`을 보고해야 한다. 버전 확인과 프록시에는 빈 임시 홈과 작업 디렉터리를 사용한다. 서버의 로컬 제어 소켓 위에 WebSocket 연결을 열어 `initialize`, `initialized`, `config/read`만 보낸다. `includeLayers: false` 응답에서는 `layers`가 생략되거나 `null`일 수 있다. 버전 불일치, 예상과 다른 응답 계약, 소켓 연결 실패와 조회 실패는 각각 확인 가능한 상태까지만 표시한다. [0.172.0 소켓 전송 구현](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-transport/src/transport/unix_socket.rs)
 - `model_reasoning_effort`, `model_reasoning_summary`, `model_verbosity`, `web_search`의 고정 열거값과 각 필드의 `origins` 종류만 표시한다. 명시 `null`은 보고된 설정값 없음, 키 생략과 미지원 값은 조회 불가다. 출처가 누락되면 출처 비교는 불가하며, 미지원 출처 또는 `sessionFlags`의 값은 디스크 값으로 채택하지 않는다. 같은 출처 종류는 같은 파일이나 같은 정책 개정을 뜻하지 않는다.
 - UNC, 매핑된 네트워크 드라이브, junction, 활성 등록 없는 선택은 로컬 프로젝트로 사용하지 않는다. 원문 응답, layer payload, 파일 경로, 환경변수 값, 임의의 문자열 값 및 서버 오류 본문은 출력이나 파일·Office API·원격 gateway에 싣지 않는다.
 
