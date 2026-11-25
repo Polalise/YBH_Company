@@ -64,7 +64,7 @@ function fixture(t: TestContext) {
       env: { ...environment(attempt, mode), YBH_REPLAY_SOURCE: replaySource }, encoding: 'utf8', timeout: 20000,
     });
     if (result.error) throw result.error;
-    const expected = ['case-error', 'file-error', 'exit-17', 'child-error'].includes(mode) ? 1 : 0;
+    const expected = ['case-error', 'file-error', 'exit-17', 'child-error', 'cancelled'].includes(mode) ? 1 : 0;
     assert.equal(result.status, expected, result.stderr + result.stdout);
     return result;
   }
@@ -127,14 +127,14 @@ test('preserves staged failures replayed under a later successful invocation', t
     import path from 'node:path';
     const invocation = process.env.YBH_TEST_HISTORY_INVOCATION;
     const source = process.env.YBH_REPLAY_SOURCE;
-    test('target', { skip: !!source }, () => {
+    if (!source) test('target', () => {
       writeFileSync(path.join(tmpdir(), 'payload'), process.env.ATTEMPT);
       if (process.env.MODE !== 'file-error') return;
       const { token } = JSON.parse(readFileSync(path.join(tmpdir(), 'owner.json'), 'utf8'));
       writeFileSync(path.join(invocation, 'publish-' + token + '.tmp'), 'block publication');
       after(() => { throw Error('probe file teardown'); });
     });
-    test('copy prior result', { skip: !source }, () => {
+    if (source) test('copy prior result', () => {
       const bytes = readFileSync(source);
       const staged = JSON.parse(bytes);
       staged.invocationId = process.env.YBH_TEST_HISTORY_INVOCATION_ID;
@@ -146,7 +146,8 @@ test('preserves staged failures replayed under a later successful invocation', t
   f.run('failed', 'file-error');
   const pendingFiles = () => readdirSync(f.storage).filter(name => name.startsWith('history-invocation-')).flatMap(name => {
     const invocation = path.join(f.storage, name);
-    return readdirSync(invocation).filter(marker => marker.endsWith('.json')).map(marker => path.join(invocation, marker));
+    return readdirSync(invocation).filter(marker => /^[a-f0-9-]{36}\.json$/.test(marker))
+      .map(marker => path.join(invocation, marker));
   });
   const [prior] = pendingFiles();
   assert(prior);
@@ -160,6 +161,58 @@ test('preserves staged failures replayed under a later successful invocation', t
   const retained = pendingFiles().map(marker => readFileSync(marker, 'utf8'));
   assert.equal(retained.length, 3);
   assert.equal(retained.filter(bytes => bytes === raw).length, 2);
+});
+
+test('preserves complete artifacts when Node reports skipped, TODO or unverified execution', t => {
+  const f = fixture(t);
+  writeFileSync(f.file, `
+    import { test } from 'node:test';
+    import { tmpdir } from 'node:os';
+    import { mkdirSync, writeFileSync } from 'node:fs';
+    import path from 'node:path';
+    const mode = process.env.MODE;
+    const mark = name => writeFileSync(path.join(tmpdir(), name), process.env.ATTEMPT);
+    test('parent', async t => {
+      mark('payload');
+      if (mode === 'blocked-evidence') mkdirSync(path.join(process.env.YBH_TEST_HISTORY_INVOCATION, 'history-completion.json'));
+      if (mode === 'skip-parent') t.skip('runtime parent skip');
+      const timeout = mode === 'cancelled' ? 10 : undefined;
+      await t.test('child', { skip: mode === 'skip-option', timeout }, async t => {
+        if (timeout) { await new Promise(resolve => setTimeout(resolve, 40)); return; }
+        if (mode === 'todo') t.todo('runtime child todo');
+        await t.test('grandchild', t => {
+          if (mode === 'skip-runtime') { t.skip('runtime grandchild skip'); return; }
+          mark('child-only-artifact');
+        });
+      });
+    });
+  `);
+  f.run('baseline');
+  const [original] = f.records();
+  const originalArtifact = path.join(original.directory, 'child-only-artifact');
+  assert.equal(original.status, 'success');
+  const originalMarker = readFileSync(path.join(original.directory, 'success.json'), 'utf8');
+  const other = path.join(f.root, 'second-history.test.mjs');
+  writeFileSync(other, "import { test } from 'node:test'; test('independent', () => {});");
+  for (const mode of ['skip-option', 'skip-runtime', 'skip-parent', 'todo', 'custom-reporter', 'blocked-evidence']) {
+    const flags = mode === 'custom-reporter' ? ['--test-reporter=tap'] : mode === 'blocked-evidence' ? [] : [other];
+    const result = f.run(mode, mode, f.file, undefined, flags);
+    if (mode === 'blocked-evidence') assert.match(result.stderr, /could not write completion evidence/);
+    assert.deepEqual(f.records().filter(r => r.condition === 'parent' && r.status === 'success'), [original]);
+    assert.equal(readFileSync(originalArtifact, 'utf8'), 'baseline');
+    assert.equal(readFileSync(path.join(original.directory, 'success.json'), 'utf8'), originalMarker);
+  }
+  assert.match(f.run('cancelled', 'cancelled').stdout, /cancelled [1-9]/);
+  assert.deepEqual(f.records().filter(r => r.condition === 'parent' && r.status === 'success'), [original]);
+  assert.equal(readFileSync(originalArtifact, 'utf8'), 'baseline');
+  assert.deepEqual(f.records().filter(r => r.condition === 'independent').map(r => r.status), ['success']);
+  assert.deepEqual(f.records().filter(r => r.status === 'pending').map(r => r.attempt).sort(), [
+    'blocked-evidence', 'custom-reporter', 'skip-option', 'skip-parent', 'skip-runtime', 'todo',
+  ]);
+  f.run('replacement');
+  assert(!existsSync(original.directory));
+  const [replacement] = f.records().filter(r => r.condition === 'parent' && r.status === 'success');
+  assert.equal(readFileSync(path.join(replacement.directory, 'child-only-artifact'), 'utf8'), 'replacement');
 });
 
 test('stores descendants and overlapping parent callbacks in the owning top-level run', t => {
@@ -306,12 +359,13 @@ test('prunes only intact owned successes and preserves conflicts, unknown marker
     },
     (directory: string) => symlinkSync(outside, path.join(directory, 'external'), process.platform === 'win32' ? 'junction' : 'dir'),
     (directory: string) => linkSync(canary, path.join(directory, 'external-file')),
-    ...['v1', 'v2'].map(version => (directory: string) => {
+    ...['v1', 'v2', 'v3'].map(version => (directory: string) => {
       for (const name of ['owner.json', 'success.json']) {
         const marker = path.join(directory, name);
         const data = JSON.parse(readFileSync(marker, 'utf8'));
         if (version === 'v1') delete data.invocationId;
-        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v3', '/' + version) }));
+        delete data.completed;
+        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v4', '/' + version) }));
       }
     }),
   ];
