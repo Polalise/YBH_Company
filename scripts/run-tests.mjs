@@ -9,6 +9,21 @@ import {
 } from './history-test-report.mjs';
 import { directoryIdentity, testTempRoot, tempEnvironment } from './test-temp.mjs';
 
+// Node understands aliases. Check every argument for forms that could change
+// the runner or reporter, including tokens after a file selector.
+function usesStandardTestArguments(args) {
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (!arg) return false;
+    if (!arg.startsWith('-')) continue;
+    const concurrency = /^--test[-_]concurrency(?:=(.*))?$/.exec(arg);
+    if (!concurrency || concurrency[0] !== arg) return false;
+    const value = concurrency[1] ?? args[++index];
+    if (!value || /\D/.test(value) || !Number.isSafeInteger(Number(value))) return false;
+  }
+  return true;
+}
+
 const args = process.argv.slice(2);
 const root = testTempRoot();
 const rootIdentity = directoryIdentity(root);
@@ -17,9 +32,7 @@ const invocationIdentity = directoryIdentity(invocation);
 const invocationId = randomUUID();
 const setup = new URL('./history-test-storage.mjs', import.meta.url);
 const reporter = new URL('./history-test-report.mjs', import.meta.url);
-// Caller-provided code or configuration can change the runner or its isolation.
-const customRunner = /^(?:-r|--(?:test-(?:reporter(?:-destination)?|global-setup|isolation)|experimental-(?:test-isolation|(?:default-)?config-file|loader)|import|require|loader)(?:=|$))/;
-const collectEvidence = !args.some(arg => customRunner.test(arg)) && !process.env.NODE_OPTIONS?.trim();
+const collectEvidence = usesStandardTestArguments(args) && !process.env.NODE_OPTIONS?.trim();
 const reporterArgs = collectEvidence ? [
   '--test-isolation=process',
   '--test-reporter=spec', '--test-reporter-destination=stdout',

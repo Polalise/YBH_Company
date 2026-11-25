@@ -165,6 +165,51 @@ test('preserves staged failures replayed under a later successful invocation', t
   assert.equal(retained.filter(bytes => bytes === raw).length, 2);
 });
 
+test('keeps automatic cleanup limited to standard selectors and concurrency options', t => {
+  const f = fixture(t);
+  f.run('baseline');
+  const original = f.records().sort((a, b) => a.condition.localeCompare(b.condition));
+  const setup = path.join(f.root, 'custom-setup.mjs');
+  writeFileSync(setup, "export function globalSetup() { console.log('custom setup ran'); }");
+
+  const custom = [
+    ['--test-reporter=tap', '--test-reporter-destination=stdout'],
+    ['--test_reporter', 'tap', '--test_reporter_destination', 'stdout'],
+    ['--test_reporter=tap', '--test_reporter_destination=stdout'],
+    ['--test-global-setup', setup],
+    ['--test_global_setup=' + setup],
+    ['--test_global_setup', setup],
+    ['--no-warnings'],
+    // An option-shaped argument after a selector also makes the run ineligible.
+    [f.file, '--test_reporter=tap'],
+  ];
+  for (const [index, args] of custom.entries()) {
+    const positionalFirst = args[0] === f.file;
+    const selectors = positionalFirst ? args.slice(0, -1) : args;
+    const selected = positionalFirst ? args.at(-1) : f.file;
+    const result = f.run('custom-' + index, '', selected, undefined, selectors);
+    if (!positionalFirst && args.some(arg => /reporter/.test(arg))) assert.match(result.stdout, /TAP version/);
+    if (args.some(arg => /setup/.test(arg))) assert.match(result.stdout, /custom setup ran/);
+    assert.deepEqual(f.records().filter(r => r.status === 'success').sort((a, b) => a.condition.localeCompare(b.condition)), original);
+    assert.equal(f.records().filter(r => r.attempt === 'custom-' + index && r.status === 'pending').length, 2);
+  }
+
+  const standard = [
+    [], ['--test-concurrency=0'], ['--test-concurrency', '1'],
+    ['--test_concurrency=2'], ['--test_concurrency', '2'],
+  ];
+  let previous = original;
+  for (const [index, flags] of standard.entries()) {
+    const attempt = 'standard-' + index;
+    f.run(attempt, '', f.file, undefined, flags);
+    assert(previous.every(record => !existsSync(record.directory)));
+    previous = f.records().filter(r => r.status === 'success');
+    assert.equal(previous.length, 2);
+    assert(previous.every(record => record.attempt === attempt));
+  }
+  assert.equal(f.records().filter(r => r.status === 'pending').length, 2 * custom.length);
+});
+
 test('preserves complete artifacts when Node reports skipped, TODO or unverified execution', t => {
   const f = fixture(t);
   writeFileSync(f.file, `
@@ -423,13 +468,13 @@ test('prunes only intact owned successes and preserves conflicts, unknown marker
     },
     (directory: string) => symlinkSync(outside, path.join(directory, 'external'), process.platform === 'win32' ? 'junction' : 'dir'),
     (directory: string) => linkSync(canary, path.join(directory, 'external-file')),
-    ...['v1', 'v2', 'v3', 'v4'].map(version => (directory: string) => {
+    ...['v1', 'v2', 'v3', 'v4', 'v5'].map(version => (directory: string) => {
       for (const name of ['owner.json', 'success.json']) {
         const marker = path.join(directory, name);
         const data = JSON.parse(readFileSync(marker, 'utf8'));
         if (version === 'v1') delete data.invocationId;
-        if (version !== 'v4') delete data.completed;
-        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v5', '/' + version) }));
+        if (!['v4', 'v5'].includes(version)) delete data.completed;
+        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v6', '/' + version) }));
       }
     }),
   ];

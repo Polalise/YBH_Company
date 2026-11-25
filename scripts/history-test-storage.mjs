@@ -36,7 +36,7 @@ function groupDirectory(root, file, condition) {
 
 function checkOwner(root, rootIdentity, directory, owner) {
   if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
-  if (owner?.schema !== 'ybh-history-test-owner/v5' || owner.root !== root ||
+  if (owner?.schema !== 'ybh-history-test-owner/v6' || owner.root !== root ||
       owner.rootIdentity !== rootIdentity || typeof owner.file !== 'string' ||
       !path.isAbsolute(owner.file) || path.normalize(owner.file) !== owner.file ||
       typeof owner.condition !== 'string' || !owner.condition ||
@@ -50,7 +50,7 @@ function checkOwner(root, rootIdentity, directory, owner) {
 }
 
 function checkCompletion(data, owner) {
-  if (data?.schema !== 'ybh-history-test-result/v5' || data.token !== owner.token ||
+  if (data?.schema !== 'ybh-history-test-result/v6' || data.token !== owner.token ||
       data.invocationId !== owner.invocationId ||
       typeof data.passed !== 'boolean' || typeof data.conditionPassed !== 'boolean' ||
       typeof data.completed !== 'boolean' || !Number.isInteger(data.exitCode) ||
@@ -99,7 +99,7 @@ function collectRuns(file, invocation, invocationId) {
     ensureDirectory(group);
     const directory = mkdtempSync(path.join(group, 'run-'));
     const owner = {
-      schema: 'ybh-history-test-owner/v5', root, rootIdentity, file, condition: t.fullName, invocationId,
+      schema: 'ybh-history-test-owner/v6', root, rootIdentity, file, condition: t.fullName, invocationId,
       run: path.basename(directory), token: randomUUID(), directoryIdentity: directoryIdentity(directory),
     };
     writeFileSync(path.join(directory, ownerName), JSON.stringify(owner), { flag: 'wx' });
@@ -127,7 +127,7 @@ function collectRuns(file, invocation, invocationId) {
       try {
         if (directoryIdentity(invocation) !== invocationIdentity) throw new Error('Invocation changed');
         writeFileSync(path.join(invocation, `${token}.json`), JSON.stringify({
-          schema: 'ybh-history-test-staged/v5', directory, token, invocationId, passed: t.passed === true,
+          schema: 'ybh-history-test-staged/v6', directory, token, invocationId, passed: t.passed === true,
           error: t.error?.message,
         }), { flag: 'wx' });
       } catch (error) {
@@ -160,7 +160,7 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
     try {
       const { data } = readMarker(staged);
       const { directory, token, passed, error } = data;
-      if (data.schema !== 'ybh-history-test-staged/v5' || data.invocationId !== invocationId ||
+      if (data.schema !== 'ybh-history-test-staged/v6' || data.invocationId !== invocationId ||
           name !== `${token}.json` || typeof directory !== 'string' || !path.isAbsolute(directory) ||
           !path.relative(root, directory).match(/^history[/\\][a-f0-9]{64}[/\\]run-[a-zA-Z0-9]{6}$/) ||
           typeof passed !== 'boolean') throw new Error('Invalid staged result');
@@ -174,7 +174,7 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
       const completed = !collision && evidence.has(JSON.stringify([owner.file, owner.condition, historyOwnerProof(directory, owner)]));
       if (passed && exitCode === 0 && !completed) continue;
       const result = {
-        schema: 'ybh-history-test-result/v5', token, invocationId, passed: passed && completed && exitCode === 0,
+        schema: 'ybh-history-test-result/v6', token, invocationId, passed: passed && completed && exitCode === 0,
         conditionPassed: passed, completed, exitCode, error,
       };
       checkCompletion(result, owner);
