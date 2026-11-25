@@ -85,7 +85,11 @@ main에 빠져 있던 리스너 변경을 실행 source [`806bb29`](https://gith
 
 OS 통과 실행은 booted 콜백에서 Nexus Launcher 전경을 기다린 뒤 공식 probe의 OS 검사를 수행했다. 실행 명령 전문은 `F:/CodexTemp/ybh-u039-launcher-ready-806bb29-command.ps1`에 있다. OS probe는 별도 receipt를 생성하지 않아 결과 JSON의 SHA256을 대조했다. 소유 emulator와 ADB 종료, 전용 포트 폐쇄는 각 `os-probe.json`의 `emulatorExited`, `adbServerExited`, `portsClosed`를 확인했다. 마지막 진단 뒤 전용 SDK 실행 프로세스와 검사 포트의 리스너가 사라진 것도 확인했다.
 
-마지막 진단의 종료 단계에서 Chrome 전경 확인을 시도했을 때 전경 activity는 `com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity`였다. `launcher-chrome-diagnostic.json`의 SHA256은 `af22d830aeb4b431d3bc3dc23b5df2a8df13751e214aa97a03c68ff696afaf15`다. Chrome 약관 화면은 확인되지 않았으며 Chrome 설정이나 동의 입력 없이 종료했다. 미검증 항목은 매니페스트, 서비스 워커의 정적 캐시와 재부팅 후 보존, 오프라인 고정 안내, 화면 꺼짐 시 SSE 해제, 복귀·앱 전환·재부팅 후 snapshot/SSE 재동기화, 403 접근 거부, 오래된 상태 표시다.
+OS 통과 실행의 종료 단계에서 Chrome 전경 확인을 시도했을 때 전경 activity는 `com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity`였다. 당시 `launcher-chrome-diagnostic.json`의 SHA256은 `af22d830aeb4b431d3bc3dc23b5df2a8df13751e214aa97a03c68ff696afaf15`다. Chrome 설정이나 동의 입력 없이 종료했다.
+
+후속 Chrome 전경 진단은 source `d2d542066d0990d7fba19de34fc06d37087aacf0`의 소유 AVD에서 run `d1fd83b9-9e64-409c-892a-0d38cad98803`으로 실행했다. Nexus Launcher 준비 뒤 `pm path com.android.chrome`로 패키지를 확인하고 private ADB 5048 / emulator 5588에서 `am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.android.chrome`를 실행했다. 시스템 응답 `Status: ok`와 전경 창이 모두 `com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity`를 가리켰다. 화면 문구는 캡처하지 않았으며 초기 설정 입력 전에 전용 에뮬레이터와 ADB를 종료하고 포트 폐쇄를 확인했다.
+
+명령 전문은 `F:/CodexTemp/ybh-u039-chrome-launch-diagnostic-d2d5420-command.ps1`에 있다. 같은 이름의 디렉터리 안 `chrome-launch-diagnostic.json`의 SHA256은 `3ea790ed1272dbf6a3e7b74001cba355910d70d9bf00abcb4f9566e1e311528f`다. 콜백이 OS 단계 전에 의도적으로 종료하므로 이 run의 `os-probe.json`에는 `failed`가 기록된다. 앞선 Android OS PASS는 별도 run의 결과다. PWA 검증은 Chrome 초기 설정 단계에서 멈췄다. 미검증 항목은 매니페스트, 서비스 워커의 정적 캐시와 재부팅 후 보존, 오프라인 고정 안내, 화면 꺼짐 시 SSE 해제, 복귀·앱 전환·재부팅 후 snapshot/SSE 재동기화, 403 접근 거부, 오래된 상태 표시다.
 
 U039는 부분 구현이다. 실기에서 PWA 홈 화면 설치·실행 및 인증, 실제 Wi‑Fi↔LTE 전환, 제조사 절전 정책, 잠금·앱 전환·재부팅 후 연결 복귀, 403·오래된 상태 표시를 확인해야 한다.
 
