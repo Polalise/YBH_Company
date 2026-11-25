@@ -1,50 +1,225 @@
 import { after, beforeEach } from 'node:test';
-import { createHash } from 'node:crypto';
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  realpathSync, rmdirSync, unlinkSync, writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
-import { testTempRoot, tempEnvironment } from './test-temp.mjs';
+import { directoryIdentity, ensureDirectory, tempEnvironment } from './test-temp.mjs';
 
-// File workers run independently. The history suite uses serial top-level cases.
-const filename = path.basename(process.argv[1] || '');
-if (/history.*\.test\.[cm]?[jt]s$/.test(filename)) {
-  const root = testTempRoot();
+const ownerName = 'owner.json';
+const successName = 'success.json';
+const failedName = 'failed.json';
+const runPattern = /^run-[a-zA-Z0-9]{6}$/;
+const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+
+export const historyInvocationEnv = 'YBH_TEST_HISTORY_INVOCATION';
+
+function warn(operation, location, error) {
+  console.error(`History storage could not ${operation} at ${location}: ${error.message}`);
+}
+
+function readMarker(location) {
+  const stat = lstatSync(location, { bigint: true });
+  if (!stat.isFile() || stat.nlink !== 1n || stat.size > 65536n ||
+      realpathSync.native(location) !== location) {
+    throw new Error('Unexpected marker type or location');
+  }
+  return { data: JSON.parse(readFileSync(location, 'utf8')), time: stat.mtimeNs };
+}
+
+function groupDirectory(root, file, condition) {
+  const key = createHash('sha256').update(JSON.stringify([file, condition])).digest('hex');
+  return path.join(root, 'history', key);
+}
+
+function checkOwner(root, rootIdentity, directory, owner) {
+  if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
+  if (owner?.schema !== 'ybh-history-test-owner/v1' || owner.root !== root ||
+      owner.rootIdentity !== rootIdentity || typeof owner.file !== 'string' ||
+      !path.isAbsolute(owner.file) || path.normalize(owner.file) !== owner.file ||
+      typeof owner.condition !== 'string' || !owner.condition ||
+      typeof owner.token !== 'string' || !uuidPattern.test(owner.token) ||
+      typeof owner.run !== 'string' || !runPattern.test(owner.run) ||
+      directory !== path.join(groupDirectory(root, owner.file, owner.condition), owner.run) ||
+      directoryIdentity(directory) !== owner.directoryIdentity) {
+    throw new Error('Unverified run ownership');
+  }
+}
+
+function checkCompletion(data, token) {
+  if (data?.schema !== 'ybh-history-test-result/v1' || data.token !== token ||
+      typeof data.passed !== 'boolean' || typeof data.conditionPassed !== 'boolean' ||
+      !Number.isInteger(data.exitCode) || data.passed !== (data.conditionPassed && data.exitCode === 0) ||
+      (data.error !== undefined && typeof data.error !== 'string')) {
+    throw new Error('Unverified run completion');
+  }
+}
+
+function statusFiles(directory) {
+  return readdirSync(directory).filter(name => /^(?:success|failed)(?:\.|$)/i.test(name));
+}
+
+function collectRuns(file, invocation) {
+  const root = path.dirname(invocation);
+  const rootIdentity = directoryIdentity(root);
+  const invocationIdentity = directoryIdentity(invocation);
   const runs = [];
+
   beforeEach(t => {
-    const key = createHash('sha256').update(filename + '\n' + t.fullName).digest('hex').slice(0, 20);
-    const group = path.join(root, 'history', key);
-    mkdirSync(group, { recursive: true });
-    if (realpathSync.native(group) !== group) throw new Error('Aliased history storage: ' + group);
+    if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
+    ensureDirectory(path.join(root, 'history'));
+    const group = groupDirectory(root, file, t.fullName);
+    ensureDirectory(group);
     const directory = mkdtempSync(path.join(group, 'run-'));
+    const owner = {
+      schema: 'ybh-history-test-owner/v1', root, rootIdentity, file, condition: t.fullName,
+      run: path.basename(directory), token: randomUUID(), directoryIdentity: directoryIdentity(directory),
+    };
+    writeFileSync(path.join(directory, ownerName), JSON.stringify(owner), { flag: 'wx' });
     Object.assign(process.env, tempEnvironment(directory));
-    runs.push({ t, directory });
+    runs.push({ t, directory, token: owner.token });
   });
-  // TestContext.passed now includes failures from per-test teardown hooks.
-  after(() => {
-    Object.assign(process.env, tempEnvironment(root));
-    for (const { t, directory } of runs) {
-      const result = { file: filename, condition: t.fullName, error: t.error?.message };
-      writeFileSync(path.join(directory, t.passed ? 'success.json' : 'failed.json'),
-        JSON.stringify(result), { flag: 'wx' });
-      if (t.passed) pruneSuccesses(path.dirname(directory));
+  after(() => Object.assign(process.env, tempEnvironment(root)));
+
+  // Natural worker shutdown follows the file's hooks. The launcher still checks the
+  // actual runner exit before treating any of these staged results as successful.
+  process.once('beforeExit', () => {
+    for (const { t, directory, token } of runs) {
+      try {
+        if (directoryIdentity(invocation) !== invocationIdentity) throw new Error('Invocation changed');
+        writeFileSync(path.join(invocation, `${token}.json`), JSON.stringify({
+          directory, token, passed: t.passed === true,
+          error: t.error?.message,
+        }), { flag: 'wx' });
+      } catch (error) {
+        warn('stage a result', directory, error);
+      }
     }
   });
 }
 
-function pruneSuccesses(group) {
+const entry = process.argv[1];
+const invocation = process.env[historyInvocationEnv];
+if (invocation && process.execArgv.includes(import.meta.url) &&
+    process.env.NODE_TEST_CONTEXT === 'child-v8' &&
+    /history.*\.test\.[cm]?[jt]s$/.test(path.basename(entry || ''))) {
+  collectRuns(realpathSync.native(entry), invocation);
+}
+
+export function finishHistoryInvocation(root, rootIdentity, invocation, invocationIdentity, exitCode) {
+  if (directoryIdentity(root) !== rootIdentity ||
+      directoryIdentity(invocation) !== invocationIdentity) throw new Error('Storage directory changed');
+  const groups = new Set();
+  for (const name of readdirSync(invocation)) {
+    if (!name.endsWith('.json') || !uuidPattern.test(name.slice(0, -5))) continue;
+    const staged = path.join(invocation, name);
+    try {
+      const { data } = readMarker(staged);
+      const { directory, token, passed, error } = data;
+      if (name !== `${token}.json` || typeof directory !== 'string' || !path.isAbsolute(directory) ||
+          !path.relative(root, directory).match(/^history[/\\][a-f0-9]{64}[/\\]run-[a-zA-Z0-9]{6}$/) ||
+          typeof passed !== 'boolean') throw new Error('Invalid staged result');
+      directoryIdentity(directory);
+      const { data: owner } = readMarker(path.join(directory, ownerName));
+      checkOwner(root, rootIdentity, directory, owner);
+      if (owner.token !== token || statusFiles(directory).length) {
+        throw new Error('Run ownership or result marker conflicts');
+      }
+
+      const result = {
+        schema: 'ybh-history-test-result/v1', token, passed: passed && exitCode === 0,
+        conditionPassed: passed, exitCode, error,
+      };
+      checkCompletion(result, owner.token);
+      const pending = path.join(invocation, `publish-${token}.tmp`);
+      writeFileSync(pending, JSON.stringify(result), { flag: 'wx' });
+      // Linking a complete file publishes it atomically without overwriting a marker.
+      linkSync(pending, path.join(directory, result.passed ? successName : failedName));
+      unlinkSync(pending);
+      if (result.passed) groups.add(path.dirname(directory));
+      unlinkSync(staged);
+    } catch (error) {
+      warn('publish a result', staged, error);
+    }
+  }
+  for (const group of groups) {
+    try {
+      pruneSuccesses(root, rootIdentity, group);
+    } catch (error) {
+      warn('prune completed results', group, error);
+    }
+  }
+  if (readdirSync(invocation).length === 0) rmdirSync(invocation);
+}
+
+function verifiedSuccess(root, rootIdentity, directory) {
+  directoryIdentity(directory);
+  const markers = statusFiles(directory);
+  if (markers.length !== 1 || markers[0] !== successName) return;
+  const { data: owner } = readMarker(path.join(directory, ownerName));
+  checkOwner(root, rootIdentity, directory, owner);
+  const { data: result, time } = readMarker(path.join(directory, successName));
+  checkCompletion(result, owner.token);
+  if (result.passed) return { directory, owner, time };
+}
+
+function pruneSuccesses(root, rootIdentity, group) {
+  if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
+  directoryIdentity(group);
   const completed = [];
   for (const entry of readdirSync(group, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !/^run-[a-zA-Z0-9]{6}$/.test(entry.name)) continue;
+    if (!entry.isDirectory() || !runPattern.test(entry.name)) continue;
     const directory = path.join(group, entry.name);
     try {
-      if (realpathSync.native(directory) !== directory) continue;
-      const marker = lstatSync(path.join(directory, 'success.json'), { bigint: true });
-      if (marker.isFile()) completed.push({ directory, time: marker.mtimeNs });
+      const result = verifiedSuccess(root, rootIdentity, directory);
+      if (result) completed.push(result);
     } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
+      if (error.code !== 'ENOENT') warn('verify a completed run', directory, error);
     }
   }
   completed.sort((a, b) => a.time === b.time ? b.directory.localeCompare(a.directory) : a.time > b.time ? -1 : 1);
-  for (const { directory } of completed.slice(1)) {
-    rmSync(directory, { recursive: true, force: true, maxRetries: 3 });
+  for (const { directory, owner } of completed.slice(1)) {
+    try {
+      const checked = verifiedSuccess(root, rootIdentity, directory);
+      if (checked?.owner.token === owner.token) removeCompletedRun(root, rootIdentity, directory, owner.token);
+    } catch (error) {
+      if (error.code !== 'ENOENT') warn('prune a completed run', directory, error);
+    }
   }
+}
+
+function payloadTree(directory, run, entries = []) {
+  directoryIdentity(directory);
+  for (const name of readdirSync(directory)) {
+    if (directory === run && (name === ownerName || name === successName)) continue;
+    const location = path.join(directory, name);
+    const stat = lstatSync(location, { bigint: true });
+    if (realpathSync.native(location) !== location ||
+        !(stat.isDirectory() || (stat.isFile() && stat.nlink === 1n))) {
+      throw new Error(`Unexpected payload type or location: ${location}`);
+    }
+    if (stat.isDirectory()) payloadTree(location, run, entries);
+    entries.push({ location, stat });
+  }
+  return entries;
+}
+
+function removeCompletedRun(root, rootIdentity, directory, token) {
+  // Check the whole payload before any removal. Keep the markers until payload
+  // removal finishes so a Windows sharing violation can be retried on the next run.
+  for (const { location, stat } of payloadTree(directory, directory)) {
+    const current = lstatSync(location, { bigint: true });
+    if (current.dev !== stat.dev || current.ino !== stat.ino ||
+        current.mode !== stat.mode || (stat.isFile() && current.nlink !== 1n) ||
+        realpathSync.native(location) !== location) throw new Error('Payload changed during cleanup');
+    if (stat.isDirectory()) rmdirSync(location);
+    else unlinkSync(location);
+  }
+  if (verifiedSuccess(root, rootIdentity, directory)?.owner.token !== token) {
+    throw new Error('Result changed during cleanup');
+  }
+  unlinkSync(path.join(directory, successName));
+  unlinkSync(path.join(directory, ownerName));
+  rmdirSync(directory);
 }

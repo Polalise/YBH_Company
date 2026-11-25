@@ -1,4 +1,3 @@
-import '../scripts/history-test-storage.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile } from 'node:fs/promises';
