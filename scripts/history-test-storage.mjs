@@ -36,7 +36,7 @@ function groupDirectory(root, file, condition) {
 
 function checkOwner(root, rootIdentity, directory, owner) {
   if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
-  if (owner?.schema !== 'ybh-history-test-owner/v2' || owner.root !== root ||
+  if (owner?.schema !== 'ybh-history-test-owner/v3' || owner.root !== root ||
       owner.rootIdentity !== rootIdentity || typeof owner.file !== 'string' ||
       !path.isAbsolute(owner.file) || path.normalize(owner.file) !== owner.file ||
       typeof owner.condition !== 'string' || !owner.condition ||
@@ -50,7 +50,7 @@ function checkOwner(root, rootIdentity, directory, owner) {
 }
 
 function checkCompletion(data, owner) {
-  if (data?.schema !== 'ybh-history-test-result/v2' || data.token !== owner.token ||
+  if (data?.schema !== 'ybh-history-test-result/v3' || data.token !== owner.token ||
       data.invocationId !== owner.invocationId ||
       typeof data.passed !== 'boolean' || typeof data.conditionPassed !== 'boolean' ||
       !Number.isInteger(data.exitCode) || data.passed !== (data.conditionPassed && data.exitCode === 0) ||
@@ -63,122 +63,69 @@ function statusFiles(directory) {
   return readdirSync(directory).filter(name => /^(?:success|failed)(?:\.|$)/i.test(name));
 }
 
-// Observe a nested test before starting it. An unobserved child must never
-// switch the process-wide temp path while its parent continues synchronously.
-class ObservedSubtest extends Promise {
-  #start;
-
-  constructor(run) {
-    let start;
-    super((resolve, reject) => {
-      start = () => Promise.resolve().then(run).then(resolve, reject);
-    });
-    this.#start = start;
-  }
-
-  static get [Symbol.species]() {
-    return Promise;
-  }
-
-  then(...args) {
-    const start = this.#start;
-    this.#start = undefined;
-    start?.();
-    return super.then(...args);
-  }
-}
-
 function collectRuns(file, invocation, invocationId) {
   const root = path.dirname(invocation);
   const rootIdentity = directoryIdentity(root);
   const invocationIdentity = directoryIdentity(invocation);
   const runs = [];
+  const unconfirmed = new Set();
+  const partial = process.execArgv.some(arg =>
+    /^--(?:test-(?:name-pattern|skip-pattern|only|rerun-failures)|experimental-test-tag-filter)(?:=|$)/.test(arg));
   let active;
-  let unsafe = false;
-
-  function concurrentTests() {
-    if (!unsafe) console.error('History storage requires serial tests and awaited subtests:', file);
-    unsafe = true;
-    return new Error('Overlapping or unawaited history tests');
-  }
-
-  function setScope(scope) {
-    active = scope;
-    Object.assign(process.env, tempEnvironment(scope?.directory ?? root));
-  }
+  let untracked;
+  let overlapping = false;
 
   beforeEach(t => {
-    const parent = active;
-    if (unsafe || (parent && (!parent.childRunning || t.fullName !== `${parent.condition} > ${t.name}`))) {
-      throw concurrentTests();
-    }
     if (directoryIdentity(root) !== rootIdentity) throw new Error('Storage root changed');
+    // Descendants share their owning test's directory and never change TEMP.
+    if (active && t.fullName !== t.name) {
+      unconfirmed.add(t);
+      return;
+    }
+    if (active) {
+      overlapping = true;
+      throw new Error('History storage requires serial top-level tests');
+    }
+    // Suite-only cases and filtered runs have no independently prunable record.
+    if (partial || t.fullName !== t.name) {
+      untracked ??= mkdtempSync(path.join(root, 'history-untracked-'));
+      directoryIdentity(untracked);
+      Object.assign(process.env, tempEnvironment(untracked));
+      return;
+    }
     ensureDirectory(path.join(root, 'history'));
     const group = groupDirectory(root, file, t.fullName);
     ensureDirectory(group);
     const directory = mkdtempSync(path.join(group, 'run-'));
     const owner = {
-      schema: 'ybh-history-test-owner/v2', root, rootIdentity, file, condition: t.fullName, invocationId,
+      schema: 'ybh-history-test-owner/v3', root, rootIdentity, file, condition: t.fullName, invocationId,
       run: path.basename(directory), token: randomUUID(), directoryIdentity: directoryIdentity(directory),
     };
     writeFileSync(path.join(directory, ownerName), JSON.stringify(owner), { flag: 'wx' });
-    const scope = {
-      directory, condition: t.fullName, context: t, parent, confirmed: !parent,
-      unobserved: 0, childRunning: undefined,
-    };
-    setScope(scope);
-    runs.push({ scope, token: owner.token });
-
-    // A matching name is only a candidate. The actual parent's Node hook
-    // confirms the relationship before the child's result can be staged.
-    t.beforeEach(child => {
-      if (active?.context === child && active.parent === scope) active.confirmed = true;
-    });
-
-    const runChild = t.test.bind(t);
-    t.test = (...args) => {
-      scope.unobserved++;
-      return new ObservedSubtest(async () => {
-        scope.unobserved--;
-        if (scope.childRunning) {
-          const error = concurrentTests();
-          await scope.childRunning;
-          throw error;
-        }
-        if (unsafe || active !== scope) throw concurrentTests();
-        const done = Promise.withResolvers();
-        scope.childRunning = done.promise;
-        try {
-          return await runChild(...args);
-        } finally {
-          scope.childRunning = undefined;
-          if (!t.signal.aborted) setScope(scope);
-          done.resolve();
-        }
-      });
-    };
-    t.after(() => {
-      if (scope.unobserved || scope.childRunning) throw concurrentTests();
-    });
-    // Node aborts this signal when the test and its hooks finish. Child scopes
-    // are restored by the awaited child promise, including its teardown.
+    active = t;
+    Object.assign(process.env, tempEnvironment(directory));
+    runs.push({ t, directory, token: owner.token });
+    // The owning test's inherited hook confirms membership by context identity.
+    t.beforeEach(child => unconfirmed.delete(child));
     t.signal.addEventListener('abort', () => {
-      if (scope.childRunning) concurrentTests();
-      if (!parent && active === scope) setScope(undefined);
+      active = undefined;
+      Object.assign(process.env, tempEnvironment(root));
     }, { once: true });
   });
-  after(() => setScope(undefined));
+  after(() => Object.assign(process.env, tempEnvironment(root)));
 
   // Natural worker shutdown follows the file's hooks. The launcher still checks the
   // actual runner exit before treating any of these staged results as successful.
   process.once('beforeExit', () => {
-    if (runs.some(({ scope }) => !scope.confirmed)) concurrentTests();
-    if (unsafe) return;
-    for (const { scope: { context: t, directory }, token } of runs) {
+    if (overlapping || unconfirmed.size) {
+      console.error('History storage could not verify top-level test ownership:', file);
+      return;
+    }
+    for (const { t, directory, token } of runs) {
       try {
         if (directoryIdentity(invocation) !== invocationIdentity) throw new Error('Invocation changed');
         writeFileSync(path.join(invocation, `${token}.json`), JSON.stringify({
-          schema: 'ybh-history-test-staged/v2', directory, token, invocationId, passed: t.passed === true,
+          schema: 'ybh-history-test-staged/v3', directory, token, invocationId, passed: t.passed === true,
           error: t.error?.message,
         }), { flag: 'wx' });
       } catch (error) {
@@ -208,7 +155,7 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
     try {
       const { data } = readMarker(staged);
       const { directory, token, passed, error } = data;
-      if (data.schema !== 'ybh-history-test-staged/v2' || data.invocationId !== invocationId ||
+      if (data.schema !== 'ybh-history-test-staged/v3' || data.invocationId !== invocationId ||
           name !== `${token}.json` || typeof directory !== 'string' || !path.isAbsolute(directory) ||
           !path.relative(root, directory).match(/^history[/\\][a-f0-9]{64}[/\\]run-[a-zA-Z0-9]{6}$/) ||
           typeof passed !== 'boolean') throw new Error('Invalid staged result');
@@ -220,7 +167,7 @@ export function finishHistoryInvocation(root, rootIdentity, invocation, invocati
       }
 
       const result = {
-        schema: 'ybh-history-test-result/v2', token, invocationId, passed: passed && exitCode === 0,
+        schema: 'ybh-history-test-result/v3', token, invocationId, passed: passed && exitCode === 0,
         conditionPassed: passed, exitCode, error,
       };
       checkCompletion(result, owner);

@@ -59,12 +59,12 @@ function fixture(t: TestContext) {
     delete env.NODE_TEST_CONTEXT;
     return env;
   }
-  function run(attempt: string, mode = '', selected = file, replaySource?: string) {
-    const result = spawnSync(process.execPath, [launcher, selected], {
+  function run(attempt: string, mode = '', selected = file, replaySource?: string, flags: string[] = []) {
+    const result = spawnSync(process.execPath, [launcher, ...flags, selected], {
       env: { ...environment(attempt, mode), YBH_REPLAY_SOURCE: replaySource }, encoding: 'utf8', timeout: 20000,
     });
     if (result.error) throw result.error;
-    const expected = ['case-error', 'file-error', 'exit-17', 'parallel', 'unawaited', 'suite-parallel'].includes(mode) ? 1 : 0;
+    const expected = ['case-error', 'file-error', 'exit-17', 'child-error'].includes(mode) ? 1 : 0;
     assert.equal(result.status, expected, result.stderr + result.stdout);
     return result;
   }
@@ -162,10 +162,10 @@ test('preserves staged failures replayed under a later successful invocation', t
   assert.equal(retained.filter(bytes => bytes === raw).length, 2);
 });
 
-test('restores each serial parent after nested bodies and child teardown finish', t => {
+test('stores descendants and overlapping parent callbacks in the owning top-level run', t => {
   const f = fixture(t);
   writeFileSync(f.file, `
-    import { test } from 'node:test';
+    import { describe, test } from 'node:test';
     import assert from 'node:assert/strict';
     import { tmpdir } from 'node:os';
     import { writeFileSync } from 'node:fs';
@@ -176,42 +176,63 @@ test('restores each serial parent after nested bodies and child teardown finish'
       }
       writeFileSync(path.join(directory, name), process.env.ATTEMPT);
     }
-    test('parent', async t => {
+    if (process.env.MODE === 'suite-child') {
+      describe('parent', () => test('child', () => mark('child-artifact', tmpdir())));
+    } else test('parent', async t => {
       const parent = tmpdir();
       mark('before-child', parent);
       t.after(() => mark('parent-teardown', parent));
-      await t.test('child', async t => {
-        const child = tmpdir();
-        assert.notEqual(child, parent);
-        mark('child-artifact', child);
-        t.after(() => mark('child-teardown', child));
-        await t.test('grandchild', () => mark('grandchild-artifact', tmpdir()));
-        mark('after-grandchild', child);
+      const entered = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      const callback = entered.promise.then(() => {
+        try { mark('parent-during-child', parent); }
+        finally { release.resolve(); }
       });
+      await t.test('child', async t => {
+        mark('child-artifact', parent);
+        t.after(() => mark('child-teardown', parent));
+        entered.resolve();
+        await release.promise;
+        await t.test('grandchild', () => mark('grandchild-artifact', parent));
+        mark('after-grandchild', parent);
+      });
+      await callback;
       mark('after-child', parent);
-      await t.test('sibling', () => mark('sibling-artifact', tmpdir()));
+      await t.test('sibling', () => mark('sibling-artifact', parent));
       mark('after-sibling', parent);
     });
   `);
   f.run('old');
+  const [baseline] = f.records();
+  assert.deepEqual(f.records().map(r => [r.condition, r.status]), [['parent', 'success']]);
+  const artifacts = [
+    'after-child', 'after-grandchild', 'after-sibling', 'before-child', 'child-artifact',
+    'child-teardown', 'grandchild-artifact', 'parent-during-child', 'parent-teardown', 'sibling-artifact',
+  ];
+  const assertArtifacts = (directory: string, attempt: string) => {
+    assert.deepEqual(readdirSync(directory).filter(name => !['owner.json', 'success.json'].includes(name)).sort(), artifacts);
+    for (const file of artifacts) assert.equal(readFileSync(path.join(directory, file), 'utf8'), attempt);
+  };
+  assertArtifacts(baseline.directory, 'old');
+
+  f.run('suite', 'suite-child');
+  f.run('filtered', '', f.file, undefined, ['--test-name-pattern=parent', '--test-skip-pattern=sibling']);
+  assert.deepEqual(f.records(), [baseline]);
+  assertArtifacts(baseline.directory, 'old');
+  const untracked = readdirSync(f.storage).filter(name => name.startsWith('history-untracked-')).map(name => path.join(f.storage, name));
+  assert.equal(untracked.length, 2);
+  assert.deepEqual(untracked.map(dir => readFileSync(path.join(dir, 'child-artifact'), 'utf8')).sort(), ['filtered', 'suite']);
+  for (const dir of untracked) assert(!existsSync(path.join(dir, 'sibling-artifact')));
+
   f.run('new');
-  const expected = new Map([
-    ['parent', ['after-child', 'after-sibling', 'before-child', 'parent-teardown']],
-    ['parent > child', ['after-grandchild', 'child-artifact', 'child-teardown']],
-    ['parent > child > grandchild', ['grandchild-artifact']],
-    ['parent > sibling', ['sibling-artifact']],
-  ]);
-  const runs = f.records();
-  assert.equal(runs.length, expected.size);
-  for (const run of runs) {
-    assert.equal(run.status, 'success');
-    const files = readdirSync(run.directory).filter(name => !['owner.json', 'success.json'].includes(name));
-    assert.deepEqual(files.sort(), expected.get(run.condition));
-    for (const file of files) assert.equal(readFileSync(path.join(run.directory, file), 'utf8'), 'new');
-  }
+  const [recovered] = f.records();
+  assert.equal(f.records().length, 1);
+  assert.equal(recovered.status, 'success');
+  assert(!existsSync(baseline.directory));
+  assertArtifacts(recovered.directory, 'new');
 });
 
-test('leaves overlapping suites and unsupported subtest scheduling without published results', t => {
+test('keeps native child scheduling and preserves successes after suite-only or failed child runs', t => {
   const f = fixture(t);
   writeFileSync(f.file, `
     import { describe, test } from 'node:test';
@@ -227,37 +248,39 @@ test('leaves overlapping suites and unsupported subtest scheduling without publi
         test('second', () => mark('second-artifact'));
       });
     } else {
-      test('parent', async t => {
+      test('parent', { concurrency: mode === 'parallel' }, async t => {
         const parent = tmpdir();
         mark('payload');
-        const child = () => mark('child-artifact');
-        if (mode === 'unawaited') { t.test('unobserved', child); return; }
+        if (mode === 'unawaited') {
+          t.test('unobserved', async () => { await setTimeout(30); mark('completed-child'); });
+          return;
+        }
+        if (mode === 'child-error') await t.test('failed child', () => { throw Error('child failed'); });
         if (mode === 'parallel') {
-          const { promise: entered, resolve: ready } = Promise.withResolvers();
-          const first = t.test('first', async () => { ready(); await setTimeout(30); child(); }).then(() => {});
-          await entered;
-          try {
-            await Promise.all([first, t.test('second', child)]);
-          } finally {
-            if (tmpdir() !== parent) throw Error('parent scope was not restored');
-            mark('after-overlap');
-          }
+          await Promise.all([
+            t.test('first', async () => { await setTimeout(30); mark('first-child'); }),
+            t.test('second', () => mark('second-child')),
+          ]);
+          if (tmpdir() !== parent) throw Error('parent scope changed');
         }
       });
     }
   `);
   f.run('baseline');
-  for (const mode of ['unawaited', 'parallel', 'suite-parallel']) {
-    const result = f.run(mode, mode);
-    assert.match(result.stdout + result.stderr, /requires serial tests and awaited subtests/, mode);
-  }
+  f.run('unawaited', 'unawaited');
+  const completed = f.records().find(r => r.status === 'success')!;
+  assert.equal(completed.attempt, 'unawaited');
+  assert(existsSync(path.join(completed.directory, 'completed-child')));
+  f.run('child-error', 'child-error');
+  f.run('suite-parallel', 'suite-parallel');
+  assert.deepEqual(f.records().filter(r => r.status === 'success'), [completed]);
+  f.run('parallel', 'parallel');
   const runs = f.records();
-  assert.deepEqual(runs.filter(r => r.status !== 'pending').map(r => [r.status, r.attempt]), [['success', 'baseline']]);
-  for (const run of runs) {
-    if (run.condition === 'parent') assert(!existsSync(path.join(run.directory, 'child-artifact')));
-  }
-  const parent = runs.find(run => run.condition === 'parent' && run.attempt === 'parallel');
-  assert(parent && existsSync(path.join(parent.directory, 'after-overlap')));
+  assert.deepEqual(runs.map(r => [r.condition, r.status, r.attempt]).sort(), [
+    ['parent', 'failed', 'child-error'], ['parent', 'success', 'parallel'],
+  ]);
+  const parent = runs.find(run => run.status === 'success')!;
+  for (const file of ['first-child', 'second-child']) assert(existsSync(path.join(parent.directory, file)));
 });
 
 test('prunes only intact owned successes and preserves conflicts, unknown markers, and external links', t => {
@@ -283,13 +306,14 @@ test('prunes only intact owned successes and preserves conflicts, unknown marker
     },
     (directory: string) => symlinkSync(outside, path.join(directory, 'external'), process.platform === 'win32' ? 'junction' : 'dir'),
     (directory: string) => linkSync(canary, path.join(directory, 'external-file')),
-    (directory: string) => {
+    ...['v1', 'v2'].map(version => (directory: string) => {
       for (const name of ['owner.json', 'success.json']) {
         const marker = path.join(directory, name);
-        const { invocationId, ...data } = JSON.parse(readFileSync(marker, 'utf8'));
-        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v2', '/v1') }));
+        const data = JSON.parse(readFileSync(marker, 'utf8'));
+        if (version === 'v1') delete data.invocationId;
+        writeFileSync(marker, JSON.stringify({ ...data, schema: data.schema.replace('/v3', '/' + version) }));
       }
-    },
+    }),
   ];
   for (const [index, change] of changes.entries()) {
     const attempt = String(index);
