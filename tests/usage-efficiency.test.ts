@@ -7,6 +7,7 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Collector} from '../server/collector.ts';
 import {Store} from '../server/store.ts';
+import {normalize} from '../server/normalize.ts';
 import {recordedModelSignal, recordUsageModel} from '../server/usage-efficiency.ts';
 import type {Observation, OfficeConfig, Session} from '../shared/contracts.ts';
 import {compareInputDiagnostics, type InputDiagnosticsReport} from '../shared/input-diagnostics.ts';
@@ -123,10 +124,76 @@ test('Selected settings comparisons require matching provider and classified rea
   const after:InputDiagnosticsReport = {...before,generatedAt:at(2),layers:[{...layer,id:'layer-2',modelSetting:'absent'}],
     definitions:[{id:'definition-0',kind:'skill',source:'project',read:'absent',format:'unknown',declaredVersion:'unknown',runtimeLoaded:'unknown'}]};
   assert.deepEqual(compareInputDiagnostics(before,after),{
-    layers:[{source:'user',model:true,disableAllHooks:false,events:[]}],
+    layers:[{source:'user',model:true,disableAllHooks:false,events:[{event:'SessionEnd',changed:false}]}],
     skills:{before:{readable:0,absent:0,unknown:0},after:{readable:0,absent:1,unknown:0}},
   });
   assert.equal(compareInputDiagnostics(after,before),undefined);
   assert.equal(compareInputDiagnostics(before,{...after,provider:'claude'}),undefined);
   assert.deepEqual(compareInputDiagnostics(before,{...after,layers:[...after.layers,layer]})?.layers,[]);
+});
+
+test('Native tool clocks can equal receipt time and fallback clocks stay excluded after replay', t => {
+  const store = new Store(':memory:');
+  t.after(()=>store.close());
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(at(2))});
+  const session = {id:'clock',projectId:'fixture',provider:'codex',checkout:'F:/fixture'} as Session;
+  const command=(key:string, phase:'started'|'completed', timestamp?:string, call='verified')=>normalize({
+    type:'event_msg',timestamp,payload:{type:'item_'+phase,turn_id:'turn',item:{type:'CommandExecution',id:call,exitCode:0,status:'Completed'}},
+  },{session,key,file:'fixture.jsonl',offset:1,historical:false})!;
+  const start=command('start','started',at(2)), end=command('end','completed',at(2));
+  const missing=command('missing','started',undefined,'fallback'),invalid=command('invalid','started','bad','invalid');
+  assert.equal(start.occurredAt,start.observedAt);
+  assert.equal(end.occurredAt,end.observedAt);
+  for(const event of [start,end,missing,invalid]){
+    store.append({...event,evidence:{...event.evidence,occurredAtSource:undefined}},session);
+  }
+  assert.deepEqual(store.usageLedger.read(scope,['fixture']).efficiency?.tools,[]);
+  t.mock.timers.setTime(Date.parse(at(3)));
+  store.append(command('start','started',at(2)),session,true);
+  store.append(command('end','completed',at(2)),session,true);
+  store.append(command('missing','started',undefined,'fallback'),session,true);
+  store.append(command('invalid','started','bad','invalid'),session,true);
+  assert.equal(store.after(0).find(row=>row.key==='missing')?.occurredAt,at(2));
+  const report=store.usageLedger.read(scope,['fixture']).efficiency!;
+  assert.deepEqual(report.tools,[{provider:'codex',tool:'command',requests:1,succeeded:1,failed:0,unknown:0}]);
+  assert.equal(report.excludedToolRequests,2);
+});
+
+test('Historical tools, models and token intervals remain in their recorded project after reassignment', t => {
+  const store = new Store(':memory:');
+  t.after(()=>store.close());
+  const codex = {id:'codex-fixture',projectId:'fixture',provider:'codex',checkout:'F:/fixture'} as Session;
+  const claude = {id:'claude:fixture',projectId:'fixture',provider:'claude'} as Session;
+  store.save(codex);
+  store.save(claude);
+  const ownerB = {...codex,projectId:'new-project'};
+  const model=recordedModelSignal({type:'turn_context',timestamp:at(1),payload:{turn_id:'turn',model:'gpt-fixture'}},codex)!;
+  const response=recordedModelSignal({type:'assistant',sessionId:'fixture',timestamp:at(1),message:{role:'assistant',id:'msg_keep',model:'claude-fixture'}},claude)!;
+  recordUsageModel(store.db,model,codex);
+  recordUsageModel(store.db,response,claude);
+  const add=(second:number,payload:object,owner=codex)=>{
+    const event=normalize({type:'event_msg',timestamp:at(second),payload},{session:owner,key:'record-'+second,
+      file:'fixture.jsonl',offset:second,historical:false})!;
+    store.append(event,owner,false,{pathKey:'a'.repeat(64),generation:'fixture'});
+    return event;
+  };
+  add(2,{type:'token_count',info:{total_token_usage:{input_tokens:10}}});
+  add(3,{type:'token_count',info:{total_token_usage:{input_tokens:20}}});
+  const base={turn_id:'turn',item:{type:'CommandExecution',id:'call',exitCode:0,status:'Completed'}};
+  const start=add(4,{...base,type:'item_started'});
+  add(5,{...base,type:'item_completed'});
+  const before=store.usageLedger.read(scope,['fixture','new-project']);
+  assert.equal(before.groups[0].tokens.input,10);
+  assert.equal(before.efficiency?.tools[0].succeeded,1);
+  assert.equal(before.efficiency?.models.length,2);
+
+  store.save(ownerB);
+  const movedClaude={...claude,projectId:'new-project'};
+  store.save(movedClaude);
+  recordUsageModel(store.db,response,movedClaude);
+  store.append({...start,projectId:ownerB.projectId,detail:{label:'Changed projection after replay',targets:[]}},ownerB,true);
+  assert.deepEqual(store.usageLedger.read(scope,['fixture','new-project']),before);
+  const other=store.usageLedger.read({...scope,projectId:'new-project'},['fixture','new-project']);
+  assert.deepEqual([other.groups,other.efficiency?.tools,other.efficiency?.models],[[],[],[]]);
+  assert.throws(()=>store.usageLedger.read(scope,['new-project']));
 });

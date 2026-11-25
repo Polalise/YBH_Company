@@ -19,7 +19,7 @@ type Provider = 'claude' | 'codex';
 type ModelSignal = {model: string; id: string; at: string; provider: Provider};
 type ModelRow = {id: string; project_id: string; session_id: string; provider: Provider; model: string; at: string; ambiguous: number};
 type ToolRow = {seq: number; key: string; project: string; session: string; source: string; kind: string;
-  tool: unknown; call: unknown; turn: unknown; outcome: unknown; at: string; observed: string};
+  tool: unknown; call: unknown; turn: unknown; outcome: unknown; at: string; observed: string; clock: unknown};
 
 export function recordedModelSignal(record: unknown, session: Pick<Session, 'provider' | 'id' | 'parentSessionId'>): ModelSignal | undefined {
   if (!record || typeof record !== 'object') return;
@@ -60,9 +60,11 @@ export function recordUsageModel(db: DatabaseSync, signal: ModelSignal, session:
   try {
     const old = db.prepare('SELECT * FROM usage_model_records WHERE id=?').get(id) as ModelRow | undefined;
     if (old) {
-      if (old.model !== signal.model || old.project_id !== session.projectId || old.session_id !== session.id) {
+      // The same Claude response can be read again after its session changes project.
+      // Its first recorded project remains the owner of that evidence.
+      if (old.model !== signal.model || old.session_id !== session.id) {
         db.prepare('UPDATE usage_model_records SET ambiguous=1 WHERE id=? AND ambiguous=0').run(id);
-      } else if (signal.at < old.at) {
+      } else if (old.project_id === session.projectId && signal.at < old.at) {
         db.prepare('UPDATE usage_model_records SET at=? WHERE id=?').run(signal.at, id);
       }
     } else {
@@ -87,8 +89,10 @@ function summarizeTools(rows: ToolRow[]) {
   const scopes = new Map<string, ToolRow[]>();
   for (const row of rows) {
     const start = row.kind === 'tool.started';
-    if (!identity(row.call) || row.call === row.key || !ledgerTime(row.at) ||
-        row.source === 'rollout' && row.observed === row.at) {
+    // Legacy matching clocks have no provenance. A replay can supply the explicit source.
+    const hasRecordedClock = row.source === 'claude' || row.clock === 'recorded' ||
+      row.clock === null && row.at !== row.observed;
+    if (!identity(row.call) || row.call === row.key || !ledgerTime(row.at) || !hasRecordedClock) {
       if (start) excluded++;
       continue;
     }
@@ -172,11 +176,11 @@ export function readUsageEfficiency(db: DatabaseSync, query: UsageLedgerQuery, a
     json_extract(e.data,'$.projectId') AS project, json_extract(e.data,'$.evidence.source') AS source,
     json_extract(e.data,'$.kind') AS kind, json_extract(e.data,'$.tool') AS tool, json_extract(e.data,'$.toolId') AS call,
     json_extract(e.data,'$.turnId') AS turn, json_extract(e.data,'$.outcome') AS outcome,
-    json_extract(e.data,'$.occurredAt') AS at, json_extract(e.data,'$.observedAt') AS observed
+    json_extract(e.data,'$.occurredAt') AS at, json_extract(e.data,'$.observedAt') AS observed,
+    json_extract(e.data,'$.evidence.occurredAtSource') AS clock
     FROM events e JOIN sessions s ON s.id=e.session_id
     WHERE json_extract(e.data,'$.occurredAt')>=? AND json_extract(e.data,'$.occurredAt')<?
       AND json_extract(e.data,'$.projectId') ${allowed} ${query.sessionId ? 'AND e.session_id=?' : ''}
-      AND json_extract(e.data,'$.projectId')=json_extract(s.data,'$.projectId')
       AND json_extract(e.data,'$.kind') IN ('tool.started','tool.completed')
       AND ((json_extract(e.data,'$.evidence.source')='claude' AND json_extract(s.data,'$.provider')='claude')
         OR (json_extract(e.data,'$.evidence.source')='rollout' AND json_extract(s.data,'$.provider')='codex'))
@@ -184,7 +188,7 @@ export function readUsageEfficiency(db: DatabaseSync, query: UsageLedgerQuery, a
   const modelTable = db.prepare("SELECT 1 FROM sqlite_master WHERE name='usage_model_records'").get();
   const models = modelTable ? db.prepare(`SELECT m.* FROM usage_model_records m JOIN sessions s ON s.id=m.session_id
     WHERE m.at>=? AND m.at<? AND m.project_id ${allowed} ${query.sessionId ? 'AND m.session_id=?' : ''}
-      AND m.project_id=json_extract(s.data,'$.projectId') AND m.provider=json_extract(s.data,'$.provider')
+      AND m.provider=json_extract(s.data,'$.provider')
     ORDER BY m.at, m.id LIMIT ?`).all(...params) as ModelRow[] : [];
   const toolWindowLimited = rows.length > WINDOW_LIMIT, modelWindowLimited = models.length > WINDOW_LIMIT;
   const tools = summarizeTools(toolWindowLimited ? [] : rows);

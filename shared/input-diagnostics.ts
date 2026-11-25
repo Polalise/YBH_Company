@@ -28,15 +28,19 @@ export function parseInputDiagnosticsReport(raw:string):InputDiagnosticsReport{
 
 export function compareInputDiagnostics(before:InputDiagnosticsReport, after:InputDiagnosticsReport) {
  if(before.provider!==after.provider || before.generatedAt>=after.generatedAt) return;
+ const changed=(a:string,b:string)=>a==='unknown'||b==='unknown'?null:a!==b;
  const comparableSources=['user','project','local'] as const;
  const layers=comparableSources.flatMap(source=>{
   const previous=before.layers.filter(layer=>layer.source===source);
   const current=after.layers.filter(layer=>layer.source===source);
   if(previous.length!==1||current.length!==1||previous[0].format!=='json-hooks'||current[0].format!=='json-hooks')return [];
   const [a]=previous,[b]=current;
-  return [{source,model:a.modelSetting!==b.modelSetting,disableAllHooks:a.disableAllHooks!==b.disableAllHooks,
-   events:a.events.filter(event=>b.events.some(next=>next.event===event.event&&
-    (next.observer!==event.observer||next.otherHandlers!==event.otherHandlers))).map(event=>event.event)}];
+  const events=a.events.map(event=>{
+   const next=b.events.find(item=>item.event===event.event);
+   const observer=next?changed(event.observer,next.observer):null;
+   return {event:event.event,changed:observer===null?null:observer||event.otherHandlers!==next?.otherHandlers};
+  });
+  return [{source,model:changed(a.modelSetting,b.modelSetting),disableAllHooks:changed(a.disableAllHooks,b.disableAllHooks),events}];
  });
  const definitionCounts=(report:InputDiagnosticsReport)=>report.definitions.reduce((counts,row)=>{
   if(row.kind==='skill')counts[row.read]++;
