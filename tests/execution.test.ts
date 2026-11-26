@@ -137,6 +137,13 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
    t.after(() => manager.stop());
    return manager;
   };
+  const assertNoResult = (manager: ExecutionManager, runId: string) => {
+   assert.equal(manager['results'].size, 0);
+   const run = manager.view().runs.find(record => record.id === runId);
+   assert.ok(run);
+   assert.equal(run.resultAvailable, false);
+   assert.throws(() => manager.result(runId), {status: 404});
+  };
   const assertCancellationUnconfirmed = async (manager: ExecutionManager) => {
    const {runs, totalRuns} = manager.view();
    assert.equal(totalRuns, 1);
@@ -151,7 +158,9 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
    assert.deepEqual(run.commandResults, []);
    assert.throws(() => manager.result(run.id), {status: 404});
    await assert.rejects(manager.mutate({type: 'cancel', runId: run.id}), {status: 409});
+   assertNoResult(manager, run.id);
    await manager.mutate({type: 'start', runId: run.id});
+   assertNoResult(manager, run.id);
    assert.deepEqual(
     {...store.db.prepare('SELECT state, data FROM office_runs WHERE id=?').get(run.id)},
     {state: 'cancelling', data},
@@ -164,7 +173,13 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
 
   const resumedEdit = createBoardEditor(store, f.config, () => [], () => boardNotifications++);
   if (!committed) assert.deepEqual(resumedEdit(request), deleted);
-  assert.throws(() => resumedEdit(request), {status: 409});
+  const staleSave = t.mock.method(store, 'saveBoard');
+  try {
+   assert.throws(() => resumedEdit(request), {status: 409});
+   assert.equal(staleSave.mock.callCount(), 0);
+  } finally {
+   staleSave.mock.restore();
+  }
   assert.equal(boardNotifications, committed ? 0 : 1);
   await recovered.stop();
   const restarted = reopen();
