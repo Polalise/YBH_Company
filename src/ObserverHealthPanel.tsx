@@ -1,4 +1,5 @@
 import type {Snapshot} from '../shared/contracts.ts';
+import {CodexDiskComparisonPanel} from './CodexDiskComparisonPanel.tsx';
 import {InputDiagnosticsPanel} from './InputDiagnosticsPanel.tsx';
 import {healthForDisplay,healthStates,healthIssues,healthCount,healthTime,healthDuration,healthReportJson,healthReceiptStatus,healthPollFreshness} from './observer-health-view.ts';
 export function ObserverHealthPanel({snapshot}:{snapshot:Snapshot|null|undefined}){
@@ -34,5 +35,6 @@ export function ObserverHealthPanel({snapshot}:{snapshot:Snapshot|null|undefined
    <p>수신 시각 판단은 보관 자료의 판단 결과와 미확인 사유입니다. 기록 없음은 연결 정상이나 0ms를 뜻하지 않습니다. 순서 불일치만으로 기기 시계차·수집 지연·실제 활동을 확정하지 않습니다.</p>
    <p>신선도는 표시된 평가 시각과 마지막 완료 poll의 벽시계 차이이며 수신 지연·현재 실행이 아닙니다. 사건 시계의 출처·정확성을 검증하지 못해 사건 수신 지연과 기기 시계차는 측정하지 않았습니다.</p>
   </>}
- <InputDiagnosticsPanel snapshot={snapshot}/></details>;
+ <InputDiagnosticsPanel snapshot={snapshot}/>
+ <CodexDiskComparisonPanel/></details>;
 }
