@@ -435,6 +435,8 @@ U009/U010 Hook stdin·큐의 손상 UTF-8 거절과 정상 문자·I/O 재시도
 
 U024/U009 Codex 사용량·한도 메타데이터의 문자열 시각 근거와 이전 표본 보존·일반 사건 fallback 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 문자열 시각 절과 `tests/usage-time-types.test.ts`에서 확인한다.
 
+U046의 [Codex 디스크 설정 비교](docs/design/USAGE_EVIDENCE.md#u046-codex-디스크-설정-비교)는 `scripts/compare-codex-config.ts` → `server/codex-config-snapshot.ts` → `tests/codex-config-snapshot.test.ts` 순서로 확인한다. Windows 로컬 제어 소켓과 명시 등록 프로젝트의 디스크 설정 두 시점을 다룬다.
+
 U009/U004 손상 Hook packet의 실제 Windows 삭제 거절·pending·혼합 큐 회복 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 형식 손상 삭제 절과 `tests/hook-reject-ack-sharing.test.ts`에서 확인한다. 전체 I/O·실제 장애 수용을 대신하지 않는다.
 
 U009/U004 Hook packet 읽기 I/O 실패 뒤 정상 큐 진행·보존 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 읽기 불가 packet 절과 `tests/hook-read-progress.test.ts`에서 확인한다. 실제 Windows 공유 거절의 제한 표본이다.

@@ -97,3 +97,15 @@ Codex event_msg의 token_count와 error 메타데이터는 timestamp가 문자�
 검증은 tests/usage-time-types.test.ts의 합성 4건이다. 수정 전 배열 timestamp가 메타데이터로 채택되고 기존 토큰120/한도 시각을 토큰999/배열 미래 시각으로 덮는 2건 실패를 재현했다. 수정 후 비문자열13종·강제 변환 객체·정상 문자열/복원·0·원본 불변·canary·일반 도구 fallback을 검사한다. 임시 Collector/SQLite 표본은 잘못된 후속 자료가 기존 usage/quota·활동·이력/seq·보드·직원·주의 원장을 바꾸지 않고, 정상 후속 표본만 갱신하며 중복 poll·재시작에서 최초 근거를 보존하는지 확인한다. History/인계에 메타데이터를 활동 사건으로 추가하지 않으며 원문 비밀을 추가 노출하지 않는다. 합성 원본·최종 로그·실패 DB·trace를 고유 Temp/출력 경로에 남긴다.
 
 실제 공급자·계정/청구 대조·기간별 합산/비용·기존 잘못된 DB 복구·전체 손상 조합·실제 장애·브라우저/기기·IME/NVDA·장시간·전체 U024/U009/U020 및 #167 수용은 미완료다. 별도 코드 검토는 동일 에이전트의 검토이며 외부 독립 승인·CI와 구분한다.
+
+## U046 Codex 디스크 설정 비교
+
+Windows 로컬 터미널에서 `node --import tsx scripts/compare-codex-config.ts --project <등록-ID> --codex <절대-네이티브-exe> --socket <절대-로컬-소켓>`을 실행한다. 경로에 공백이 있으면 각각 인용한다. `config/projects.json`의 활성 ID가 지정한 고정 로컬 드라이브의 실제 디렉터리만 조회한다. 이미 실행 중인 신뢰할 수 있는 로컬 Codex App Server의 제어 소켓이 필요하다. 첫 조회가 성공하면 Enter를 눌렀을 때 같은 등록 경로를 다시 확인하고 두 번째 조회를 수행한다. 스냅샷은 해당 실행 중에만 메모리에 유지하고 결과를 터미널에 표시한다.
+
+이 비교는 두 시점에 `config/read`가 지정 `cwd`의 디스크 레이어를 해석한 결과다. 활성 세션이나 턴의 override, 모델 선택·재라우팅, 실제 호출 및 적용된 관리 요구 사항 전체는 별도 근거가 필요하다. [공식 App Server 문서](https://learn.chatgpt.com/docs/app-server) 및 [Codex 0.172.0 프로토콜](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-protocol/src/protocol/v2/config.rs)을 따른다.
+
+- Codex 실행 파일과 접속한 App Server가 모두 `0.172.0`을 보고해야 한다. 버전 확인과 프록시에는 빈 임시 홈과 작업 디렉터리를 사용한다. 서버의 로컬 제어 소켓 위에 WebSocket 연결을 열어 `initialize`, `initialized`, `config/read`만 보낸다. `includeLayers: false` 응답에서는 `layers`가 생략되거나 `null`일 수 있다. 버전 불일치, 예상과 다른 응답 계약, 소켓 연결 실패와 조회 실패는 각각 확인 가능한 상태까지만 표시한다. [0.172.0 소켓 전송 구현](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-transport/src/transport/unix_socket.rs)
+- `model_reasoning_effort`, `model_reasoning_summary`, `model_verbosity`, `web_search`의 고정 열거값과 각 필드의 `origins` 종류만 표시한다. 명시 `null`은 보고된 설정값 없음, 키 생략과 미지원 값은 조회 불가다. 출처가 누락되면 출처 비교는 불가하며, 미지원 출처 또는 `sessionFlags`의 값은 디스크 값으로 채택하지 않는다. 같은 출처 종류는 같은 파일이나 같은 정책 개정을 뜻하지 않는다.
+- UNC, 매핑된 네트워크 드라이브, junction, 활성 등록 없는 선택은 로컬 프로젝트로 사용하지 않는다. 원문 응답, layer payload, 파일 경로, 환경변수 값, 임의의 문자열 값 및 서버 오류 본문은 출력이나 파일·Office API·원격 gateway에 싣지 않는다.
+
+검증의 실제 RPC 케이스는 `U046_TEST_CODEX_BINARY`에 네이티브 실행 파일을 명시하고 `node --import tsx --test tests/codex-config-snapshot.test.ts`로 실행한다. 임시 Codex 홈, 등록 프로젝트와 별도의 App Server 시작 디렉터리를 만들고, 합성 프로젝트 파일 수정 전후에 사용자 출처 `low`에서 프로젝트 출처 `high`로 바뀌는지 확인한다. 실제 사용자 설정이나 모델 호출을 검증 입력으로 사용하지 않는다. 일반 테스트는 미지원 응답과 출처, 비밀 값 폐기, 턴 알림 무시, 로컬 프로젝트 경계를 합성 응답으로 확인한다. Windows 터미널 회귀를 함께 실행하려면 `U046_TEST_NODE_PTY`에 Orca의 `node-pty` 모듈 경로를 지정한다. 동일한 합성 RPC에서 Enter 성공, Ctrl+C 취소, Ctrl+D EOF, 두 번째 RPC 오류의 출력과 종료 코드를 확인하며 CLI와 프록시가 자연 종료해야 통과한다. [비교 코드](../../server/codex-config-snapshot.ts) · [테스트](../../tests/codex-config-snapshot.test.ts)
