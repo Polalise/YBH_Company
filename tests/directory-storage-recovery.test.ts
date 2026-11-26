@@ -164,6 +164,57 @@ for (const failure of ['constraint', 'commit'] as const)
             store.close();
         }
     });
+test('selected U009 note.delete rolls back after UPDATE and retries using the original revision', async (t) => {
+    const { root, db, store, config } = await fixture('office-directory-delete-rollback-');
+    let current = store, notifications = 0;
+    const edit = () => createDirectoryEditor(current, config, () => [], () => notifications++);
+    const privateText = 'NOTE_DELETE_PRIVATE_CANARY';
+    t.diagnostic(JSON.stringify({ root, syntheticCommitFailure: true }));
+    try {
+        const initial = current.directory();
+        edit()({ generation: initial.generation, revision: initial.revision, type: 'note.save', data: { projectId: 'p', title: 'Fixture note', text: privateText, provenance: 'Synthetic fixture' } });
+        const before = current.directory();
+        const request = { generation: before.generation, revision: before.revision, type: 'note.delete', data: { id: before.notes[0].id } };
+        const fault = Error('Synthetic failure after directory UPDATE');
+        const exec = current.db.exec.bind(current.db);
+        current.db.exec = sql => {
+            if (sql === 'COMMIT') {
+                assert(current.db.isTransaction);
+                const row = current.db.prepare('SELECT data FROM office_directory WHERE id=1').get();
+                assert.equal(typeof row?.data, 'string');
+                const pending = JSON.parse(row!.data as string);
+                assert.equal(pending.revision, before.revision + 1);
+                assert.deepEqual(pending.notes, []);
+                throw fault;
+            }
+            return exec(sql);
+        };
+        try {
+            assert.throws(() => edit()(request), error => error === fault);
+        }
+        finally {
+            current.db.exec = exec;
+        }
+        assert.equal(notifications, 1);
+        assert.equal(current.db.isTransaction, false);
+        assert.deepEqual(current.directory(), before);
+        current.close();
+        current = new Store(db);
+        assert.deepEqual(current.directory(), before);
+        const deleted = edit()(request);
+        assert.deepEqual(deleted, { ...before, revision: before.revision + 1, notes: [] });
+        assert.throws(() => edit()(request), error => error instanceof BoardError && error.status === 409);
+        assert.equal(notifications, 2);
+        assert.deepEqual(current.directory(), deleted);
+        current.close();
+        current = new Store(db);
+        assert.deepEqual(current.directory(), deleted);
+        assert.equal(current.seq, 0);
+    }
+    finally {
+        current.close();
+    }
+});
 test('directory refuses missing and unsafe manual revisions without repairing legacy data', async (t) => {
     const { root, store, config } = await fixture('office-directory-legacy-');
     let notified = 0;

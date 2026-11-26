@@ -216,6 +216,10 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 
 `tests/collector-hook-ack-recovery.test.ts`는 Claude PermissionRequest·SessionEnd와 Codex SessionEnd 세 종류에 대해 실제 임시 SQLite append가 commit된 직후 합성 예외를 주입한다. 큐 바이트가 남은 상태에서 같은 Collector로 재시도하거나 Collector/Store를 닫아 다시 여는 두 방식, 총 6개 조합을 검사한다. 최초 수신 사건의 key·seq·시각·historical과 한 번뿐인 History/인계 근거, 세션 투영·수동 보드·노트 저장소 불변, 과거 주의 사건의 재알림 억제 및 민감값 제외를 대조한다. 처리 수는 재전달 횟수일 수 있으며 새 사건 수가 아니다.
 
+#166과 Draft #167의 Claude PermissionRequest 재개 검증은 두 경우 모두 도구 결과 JSONL의 다중 바이트 문자 중간에서 입력을 끊는다. 저장 전 실패를 일곱 번째 조합으로 추가하여 commit 직후 실패와 비교한다. 재개와 Hook 중복 전달 후에만 JSONL의 나머지 바이트를 추가한다. 잘린 동안에는 기존 세션 상태와 파싱 오류 0건을, 완성 후에는 도구 결과가 한 번만 저장되고 그 상태가 재시작 후에도 유지됨을 확인한다. 별도로 완결된 손상 행은 파싱 오류로 집계되며 snapshot과 인계에 합성 민감값이 노출되지 않는다.
+
+`tests/directory-storage-recovery.test.ts`는 같은 리뷰의 `note.delete`에서 SQL UPDATE 직후 COMMIT 전에 발생한 합성 실패를 검증한다. DB를 다시 열어 기존 노트와 revision을 확인하고 같은 요청을 명시적으로 재시도한다. 성공 뒤 같은 revision으로 재전송하면 409이며 추가 알림이나 변경이 없고, 다시 열어도 삭제가 유지된다. 실제 SQLite 쓰기 잠금은 `tests/directory-contention-recovery.test.ts`에서 검증한다.
+
 기존 잠금 시험의 저장 전 실패와 달리 commit 뒤 ACK 전 간격을 재현한다. 합성 로그와 주입 예외, 명시적 객체 종료·재생성이며 실제 Hook 등록·프로세스 crash·unlink/파일시스템 장애·전원/디스크 장애·OS 알림·장시간·실기기 또는 전체 U002/U009 수용의 증거가 아니다. 제품 코드는 변경하지 않는다. 임시 DB·큐 원본·성공/실패 기록은 보존한다.
 
 
