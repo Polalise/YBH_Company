@@ -109,3 +109,13 @@ Windows 로컬 터미널에서 `node --import tsx scripts/compare-codex-config.t
 - UNC, 매핑된 네트워크 드라이브, junction, 활성 등록 없는 선택은 로컬 프로젝트로 사용하지 않는다. 원문 응답, layer payload, 파일 경로, 환경변수 값, 임의의 문자열 값 및 서버 오류 본문은 출력이나 파일·Office API·원격 gateway에 싣지 않는다.
 
 검증의 실제 RPC 케이스는 `U046_TEST_CODEX_BINARY`에 네이티브 실행 파일을 명시하고 `node --import tsx --test tests/codex-config-snapshot.test.ts`로 실행한다. 임시 Codex 홈, 등록 프로젝트와 별도의 App Server 시작 디렉터리를 만들고, 합성 프로젝트 파일 수정 전후에 사용자 출처 `low`에서 프로젝트 출처 `high`로 바뀌는지 확인한다. 실제 사용자 설정이나 모델 호출을 검증 입력으로 사용하지 않는다. 일반 테스트는 미지원 응답과 출처, 비밀 값 폐기, 턴 알림 무시, 로컬 프로젝트 경계를 합성 응답으로 확인한다. Windows 터미널 회귀를 함께 실행하려면 `U046_TEST_NODE_PTY`에 Orca의 `node-pty` 모듈 경로를 지정한다. 동일한 합성 RPC에서 Enter 성공, Ctrl+C 취소, Ctrl+D EOF, 두 번째 RPC 오류의 출력과 종료 코드를 확인하며 CLI와 프록시가 자연 종료해야 통과한다. [비교 코드](../../server/codex-config-snapshot.ts) · [테스트](../../tests/codex-config-snapshot.test.ts)
+
+## U046 Office의 Codex 디스크 설정 비교 가져오기
+
+PC와 모바일의 **관찰 상태·진단 → Codex 디스크 설정 비교**에서 정제 JSON 파일 한 개를 선택한다. 생산 기준은 [#517의 고정 커밋 `2606cf2`](https://github.com/Polalise/YBH_Company/tree/2606cf2b0b9ae443a1b4c63d71b74d940ac0ba58)의 Windows 대화형 CLI와 Codex App Server `0.172.0`이다. CLI 안내에 따라 첫 조회 뒤 Enter로 두 번째 조회를 진행하고, 터미널이 출력한 정제 JSON 객체만 수동으로 UTF-8 `.json` 파일에 저장한다. 첫 조회 실패와 두 번째 조회 실패의 JSON도 읽을 수 있다. 취소나 EOF로 결과 JSON이 없으면 가져올 자료도 없다. CLI는 대화형 TTY를 요구하므로 출력을 파일로 리디렉션하는 방식 대신 JSON 객체를 복사한다.
+
+브라우저 메모리에서 최대 8 KiB의 JSON을 검사한다. 두 시점의 수집 시각과 지원 버전, 네 개 설정의 허용값과 출처 종류를 확인하고 값·출처 변화 판정을 각각 대조한다. 미지원 키, 값, 버전이나 불일치하는 판정은 거절한다. 실패 보고서는 해당 조회 단계에 고정 사유를 표시한다. 표시할 수 있는 범위는 과거 디스크 조회 결과이며, 스키마 일치로 보고서 발행자나 현재 세션·턴 적용을 인증할 수 없다. 브라우저는 네이티브 CLI나 제어 소켓에 연결할 수 있는 입력을 받지 않는다. 선택 파일명과 원문을 화면에 싣지 않으며 Office API·서버·원격 gateway·브라우저 저장소로 보내지 않는다.
+
+#511의 **설정 출처·입력 어댑터 진단**에서 설정 파일의 선언 보고서를 비교한다. Office 디스크 설정 비교에는 #517 CLI가 출력한 정제 JSON을 사용한다. 실제 모델 호출 수, 호출별 비용, 개별 Skill 퇴역은 U046의 잔여 범위다.
+
+[브라우저 형식 검증](../../shared/codex-disk-comparison.ts) · [Office 패널](../../src/CodexDiskComparisonPanel.tsx) · [합성 결과 회귀](../../tests/codex-disk-comparison.test.ts)
