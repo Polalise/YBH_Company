@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {mkdtempSync} from 'node:fs';
+import http from 'node:http';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test, {type TestContext} from 'node:test';
 import {createDirectoryEditor,expireDirectoryMemory,searchEmployeeMemory} from '../server/directory.ts';
+import {createMemoryHttp} from '../server/memory-http.ts';
 import {Store} from '../server/store.ts';
-import type {OfficeConfig,Session} from '../shared/contracts.ts';
+import type {OfficeConfig,Session,Snapshot} from '../shared/contracts.ts';
 import {memoryDirectoryFor} from '../shared/memory-read.ts';
 import {memoryProposal,searchMemory,selectMemory} from '../shared/memory.ts';
 
@@ -107,4 +109,46 @@ test('U044 fails closed if a stored correction crosses policy boundaries',t=>{
  assert.deepEqual(memoryDirectoryFor(store.directory(),{kind:'remote'}).notes,[]);
  assert.equal(searchMemory(store.directory(),scope).total,0);
  assert.throws(()=>change('note.delete-series',{id:root.id}),/정정 이력/);
+});
+
+test('U044 origin protects private and team notes in default upstream reads and SSE broadcasts',{timeout:15000},async t=>{
+ const {store,change,add}=fixture(t),employeeId=add('owner');
+ const policy={visibility:'private'};
+ const privateNote=change('note.save',{...body,title:'PRIVATE_NOTE_CANARY',employeeId,policy}).notes[0];
+ change('note.save',{...body,title:'TEAM_NOTE_CANARY'});
+ change('note.save',{...body,title:'public',policy:{visibility:'public'}});
+ let router:ReturnType<typeof createMemoryHttp>;
+ const server=http.createServer((req,res)=>void router.handle(req,res));
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const address=server.address();assert(address&&typeof address==='object');
+ const origin=`http://127.0.0.1:${address.port}`,read=store.directory.bind(store);
+ router=createMemoryHttp({port:address.port,distRoot:'unused',directory:read,after:()=>[],
+  snapshot:()=>({lastSeq:0,sessions:[],events:[],observer:{status:'watching'},directory:read()}) as unknown as Snapshot});
+ const control=new AbortController(),sameOrigin={'Sec-Fetch-Site':'same-origin'};
+ t.after(()=>{control.abort();router.closeClients();server.closeAllConnections();return new Promise<void>(resolve=>server.close(()=>resolve()));});
+ for(const route of ['/api/directory','/api/snapshot']){
+  const behindOldGateway=await fetch(origin+route+'?view=operator',{headers:{'Accept-Encoding':'identity'}});
+  assert.equal(behindOldGateway.status,200);
+  assert.doesNotMatch(await behindOldGateway.text(),/NOTE_CANARY/);
+  const local=await fetch(origin+route,{headers:sameOrigin});
+  assert.match(await local.text(),/PRIVATE_NOTE_CANARY/);
+ }
+ async function stream(headers:HeadersInit){
+  const response=await fetch(origin+'/api/events',{headers,signal:control.signal});
+  assert.equal(response.status,200);
+  const reader=response.body!.getReader(),decode=new TextDecoder();
+  let pending='';
+  return async()=>{
+   while(!pending.includes('\n\n')){
+    const {done,value}=await reader.read();assert(!done);pending+=decode.decode(value,{stream:true});
+   }
+   const end=pending.indexOf('\n\n'),frame=pending.slice(0,end);pending=pending.slice(end+2);return frame;
+  };
+ }
+ const [remote,local]=await Promise.all([stream({}),stream(sameOrigin)]);
+ assert.doesNotMatch(await remote(),/NOTE_CANARY/);
+ assert.match(await local(),/PRIVATE_NOTE_CANARY/);
+ change('note.delete',{id:privateNote.id});router.broadcast(true);
+ assert.doesNotMatch(await remote(),/NOTE_CANARY/);
+ assert.doesNotMatch(await local(),/PRIVATE_NOTE_CANARY/);
 });
