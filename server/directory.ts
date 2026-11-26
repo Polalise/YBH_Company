@@ -3,9 +3,12 @@ import type {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../shared/appearance.ts';
-import {DIRECTORY_LIMITS,type Directory,type ProjectNote} from '../shared/directory.ts';
+import {DIRECTORY_LIMITS,employeeForSession,type Directory,type ProjectNote} from '../shared/directory.ts';
 import {EMPLOYEE_PROFILE_LIMITS,employeeProfileIssue,type EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryHistoryIssue,memoryRecordIssue,memorySuccessors,type MemoryRecord} from '../shared/memory-record.ts';
+import {memoryDue,memoryPolicyIssue,type MemoryPolicy} from '../shared/memory-policy.ts';
+import {memoryDirectoryFor} from '../shared/memory-read.ts';
+import {searchMemory,type MemoryScope} from '../shared/memory.ts';
 const text=(v:unknown,max:number,optional=false)=>{if(optional&&(v===undefined||v===''))return '';if(typeof v!=='string'||!v.trim()||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError('입력 내용·길이·제어 문자를 확인해 주세요.');return v.normalize('NFC').trim();};
 const id=(v:unknown)=>{if(typeof v!=='string'||!v||v.length>500||/[\s\p{Cf}\p{Cc}]/u.test(v))throw new BoardError('식별자를 확인해 주세요.');return v;};
 // Refuse ambiguous stored identities before selecting or filtering any record.
@@ -43,19 +46,48 @@ function readMemory(data:Record<string,unknown>,previous?:ProjectNote):MemoryRec
  return record;
 }
 
-function removeNote(notes:ProjectNote[],noteId:string,series:boolean){
+function noteSeries(notes:ProjectNote[],noteId:string){
  const byId=new Map(notes.map(note=>[note.id,note]));
  let note=byId.get(noteId);
  if(!note)throw new BoardError('노트를 찾을 수 없습니다.',404);
  const successors=memorySuccessors(notes);
- if(!series){
-  if(note.memory?.supersedes||successors.has(noteId))throw new BoardError('정정 연결이 있는 노트는 정정 이력 전체 삭제를 선택해 주세요.',409);
-  return notes.filter(entry=>entry.id!==noteId);
- }
  while(note.memory?.supersedes)note=byId.get(note.memory.supersedes)!;
- const removed=new Set([note.id]);
- for(let next=successors.get(note.id);next;next=successors.get(next.id))removed.add(next.id);
- return notes.filter(entry=>!removed.has(entry.id));
+ const series=new Set([note.id]);
+ for(let next=successors.get(note.id);next;next=successors.get(next.id))series.add(next.id);
+ return series;
+}
+
+function readPolicy(value:unknown,employeeId:string|undefined,now:number):MemoryPolicy{
+ const issue=memoryPolicyIssue(value,employeeId);if(issue)throw new BoardError(issue);
+ const {visibility,forgetOn}=value as MemoryPolicy;
+ if(forgetOn&&Date.parse(forgetOn)<=now)throw new BoardError('현재 이후의 UTC 삭제 예정일을 선택해 주세요.');
+ return {visibility,...(forgetOn?{forgetOn}:{})};
+}
+
+export function expireDirectoryMemory(store:Store,now=Date.now()){
+ const due=(directory:Directory)=>Array.isArray(directory.notes)&&directory.notes.some(note=>note&&memoryDue(note,now));
+ if(!due(store.directory()))return false;
+ store.db.exec('BEGIN IMMEDIATE');
+ try{
+  const directory=store.directory();
+  assertDirectoryIdentities(directory);
+  const notes=directory.notes.filter(note=>!memoryDue(note,now));
+  const changed=notes.length!==directory.notes.length;
+  if(changed){directory.notes=notes;bumpRevision(directory);store.saveDirectory(directory);}
+  store.db.exec('COMMIT');return changed;
+ }catch(error){if(store.db.isTransaction)store.db.exec('ROLLBACK');throw error;}
+}
+
+// Caller supplies the current server-owned observation, never a claimed employee in a request body.
+export function searchEmployeeMemory(store:Store,config:OfficeConfig,session:Session,scope:MemoryScope,now=Date.now()){
+ const directory=store.directory(),employee=employeeForSession(directory,session);
+ if(!employee||scope.projectId!==session.projectId||!config.projects.some(p=>p.enabled&&p.id===session.projectId))return {hits:[],total:0};
+ return searchMemory(memoryDirectoryFor(directory,{kind:'employee',projectId:session.projectId,employeeId:employee.id},now),scope,now);
+}
+
+function bumpRevision(directory:Directory){
+ directory.revision++;
+ if(!Number.isSafeInteger(directory.revision))throw new BoardError('다른 변경이 먼저 저장되었습니다. 입력은 유지됩니다. 최신 목록을 확인한 뒤 다시 열어 주세요.',409);
 }
 export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session[],input:unknown):Directory{
  if(!store.directory().generation)throw new BoardError('직원 저장소를 준비하고 있습니다. 잠시 후 최신 목록을 확인해 주세요.',503);
@@ -66,7 +98,7 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   assertDirectoryIdentities(directory);
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
   if((request.type==='employee.save'||request.type==='note.save'||request.type==='note.correct')&&data.id!==undefined&&typeof data.id!=='string')throw new BoardError('저장 대상 식별자를 확인해 주세요.');
-  const at=new Date().toISOString();
+  const now=Date.now(),at=new Date(now).toISOString();
   const project=(value:unknown)=>{const projectId=id(value);if(!config.projects.some(p=>p.enabled&&p.id===projectId))throw new BoardError('등록·활성 프로젝트를 선택해 주세요.');return projectId;};
   const employee=(value:unknown)=>{const employeeId=id(value),found=directory.employees.find(e=>e.id===employeeId);if(!found)throw new BoardError('직원을 찾을 수 없습니다.',404);return found;};
   if(request.type==='employee.save'){
@@ -101,24 +133,38 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
    const projectId=project(data.projectId);if(previous&&previous.projectId!==projectId)throw new BoardError('노트 프로젝트를 바꾸려면 새 노트를 만들어 주세요.');
    if(data.employeeId!==undefined&&typeof data.employeeId!=='string')throw new BoardError('관련 직원 식별자를 확인해 주세요.');
    const employeeId=data.employeeId?employee(data.employeeId).id:undefined;
-   let memory:MemoryRecord|undefined;
+   if(previous&&memoryDue(previous,now))throw new BoardError('보존 기간이 종료된 기억입니다.',409);
+   let memory:MemoryRecord|undefined,policy=previous?.policy;
    if(correcting){
     if(!previous?.memory||memorySuccessors(directory.notes).has(previous.id))throw new BoardError('대체되지 않은 유형 지정 노트만 정정할 수 있습니다.',409);
     if((previous.employeeId||undefined)!==employeeId)throw new BoardError('정정하는 노트는 기존 직원 분류를 유지해야 합니다.');
     memory=readMemory(data,previous);
     if(memory.learnedOn<previous.memory.learnedOn)throw new BoardError('정정 내용을 알게 된 날짜는 원래 기록보다 빠를 수 없습니다.');
+    if(data.policy!==undefined)throw new BoardError('정정 이력의 공개·보존 범위는 기억 정책에서 변경해 주세요.');
    }else{
     if(previous?.memory)throw new BoardError('유형을 지정한 노트는 새 정정을 작성해 주세요.',409);
     if(data.memoryKind!==undefined&&data.memoryKind!=='')memory=readMemory(data);
+    if(data.policy!==undefined)policy=readPolicy(data.policy,employeeId,now);
+    else if(!previous)policy={visibility:'team'};
+    if(policy){const issue=memoryPolicyIssue(policy,employeeId);if(issue)throw new BoardError(issue);}
    }
    const note:ProjectNote={id:correcting?randomUUID():previous?.id||randomUUID(),projectId,employeeId,
-    title:text(data.title,120),text:text(data.text,4000),provenance:text(data.provenance,300),source:'manual',updatedAt:at,...(memory?{memory}:{})};
+    title:text(data.title,120),text:text(data.text,4000),provenance:text(data.provenance,300),source:'manual',updatedAt:at,...(memory?{memory}:{}),...(policy?{policy}:{})};
    directory.notes=[...directory.notes.filter(n=>n.id!==note.id),note];
+  }else if(request.type==='note.policy'){
+   const noteId=id(data.id),series=noteSeries(directory.notes,noteId);
+   const note=directory.notes.find(entry=>entry.id===noteId)!;
+   project(note.projectId);
+   if(memoryDue(note,now))throw new BoardError('보존 기간이 종료된 기억입니다.',409);
+   const policy=readPolicy(data.policy,note.employeeId,now);
+   directory.notes=directory.notes.map(entry=>series.has(entry.id)?{...entry,policy}:entry);
   }else if(request.type==='note.delete'||request.type==='note.delete-series'){
-   directory.notes=removeNote(directory.notes,id(data.id),request.type==='note.delete-series');
+   const removed=noteSeries(directory.notes,id(data.id));
+   if(request.type==='note.delete'&&removed.size!==1)throw new BoardError('정정 연결이 있는 노트는 정정 이력 전체 삭제를 선택해 주세요.',409);
+   directory.notes=directory.notes.filter(entry=>!removed.has(entry.id));
   }else throw new BoardError('지원하지 않는 변경입니다.');
   if(directory.employees.length>DIRECTORY_LIMITS.employees||directory.links.length>DIRECTORY_LIMITS.links||directory.notes.length>DIRECTORY_LIMITS.notes)throw new BoardError('직원 100명·연결 1,000개·노트 200개 한도를 확인해 주세요.');
-  directory.revision++;if(!Number.isSafeInteger(directory.revision))throw new BoardError('다른 변경이 먼저 저장되었습니다. 입력은 유지됩니다. 최신 목록을 확인한 뒤 다시 열어 주세요.',409);if(Buffer.byteLength(JSON.stringify(directory))>DIRECTORY_LIMITS.bytes)throw new BoardError('직원·노트 저장은 총 512 KiB까지 가능합니다. 오래된 노트나 연결을 정리해 주세요.',413);
+  bumpRevision(directory);if(Buffer.byteLength(JSON.stringify(directory))>DIRECTORY_LIMITS.bytes)throw new BoardError('직원·노트 저장은 총 512 KiB까지 가능합니다. 오래된 노트나 연결을 정리해 주세요.',413);
   store.saveDirectory(directory);store.db.exec('COMMIT');return directory;
  }catch(error){
   // SQLite may already have rolled back on FULL. Preserve the original error.

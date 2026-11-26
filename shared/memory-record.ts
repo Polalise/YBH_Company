@@ -1,4 +1,5 @@
 import type {ProjectNote} from './directory.ts';
+import {calendarDay,memoryPolicyIssue,sameMemoryPolicy} from './memory-policy.ts';
 
 export const memoryKinds={
  working:'작업 중',episodic:'일화',semantic:'지식',procedural:'절차',shared:'공유',social:'사회',
@@ -17,12 +18,6 @@ export interface MemoryRecord {
  validThrough?:string;
  supersedes?:string;
  correction?:string;
-}
-
-function calendarDay(value:unknown):value is string{
- if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value.startsWith('0000'))return false;
- const at=new Date(value);
- return Number.isFinite(at.getTime())&&at.toISOString().slice(0,10)===value;
 }
 
 export function memoryRecordIssue(record:MemoryRecord):string|undefined{
@@ -52,6 +47,7 @@ export function memoryHistoryIssue(notes:readonly ProjectNote[]):string|undefine
  const byId=new Map(notes.map(note=>[note.id,note])),successors=memorySuccessors(notes);
  let links=0;
  for(const note of notes){
+  if(note.policy!==undefined){const policyIssue=memoryPolicyIssue(note.policy,note.employeeId);if(policyIssue)return policyIssue;}
   const record=note.memory;
   if(record===undefined)continue;
   if(memoryRecordIssue(record))return issue;
@@ -59,7 +55,7 @@ export function memoryHistoryIssue(notes:readonly ProjectNote[]):string|undefine
   links++;
   const previous=byId.get(record.supersedes);
   if(!previous?.memory||previous.projectId!==note.projectId||
-   (previous.employeeId||'')!==(note.employeeId||'')||record.learnedOn<previous.memory.learnedOn)return issue;
+   (previous.employeeId||'')!==(note.employeeId||'')||record.learnedOn<previous.memory.learnedOn||!sameMemoryPolicy(previous.policy,note.policy))return issue;
  }
  if(links!==successors.size)return issue;
  let visited=0;

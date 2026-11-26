@@ -54,7 +54,7 @@
 | --- | --- | --- |
 | snapshot·SSE·History·GitHub 상태·directory | 조회 | 지원 경로/조회 상한 적용. PR 상태 관찰은 PR 작성·승인·병합 기능이 아님 |
 | 작업 보드 `/api/board` | 수동 POST 편집 | Origin·`X-Office-Intent: manual`·JSON·본문 상한·revision 등 입력 검사 |
-| 직원/노트 `/api/directory` | 수동 POST 편집 | 동일한 로컬 변경 경계. 수동 프로필·노트와 관측 사실은 분리 |
+| 직원/노트 `/api/directory` | 수동 POST 편집 | 원격 GET·snapshot·SSE는 공개 노트만 반환. 직원 조회는 명시 프로젝트와 직원 연결을 사용. [접근·삭제·보존 정책](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) |
 | 소유 실행 `/api/execution` | 조회와 prepare/start/cancel POST | 기본 꺼짐·사용자 확인·별도 linked worktree·읽기 전용·동시 1개. 기존 세션 제어/자동 재개 아님 |
 | 검토 회의 `/api/meetings` | 제한된 조회·사용자 시작 POST | 별도 opt-in·한 파일 버전·두 역할/두 순차 발언·수동 결론 |
 | 파일 근거 `/api/task-evidence` | 로컬 조회와 명시 POST | 파일20개/각1MiB/합계4MiB·선택 checkout/hash·수동 검토·dry-run/선택적 새 실행 게이트. 원격 차단 |

@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mutateDirectory,createDirectoryEditor} from '../server/directory.ts';
 import {DIRECTORY_LIMITS,employeeForSession,type Directory} from '../shared/directory.ts';
 import {directoryViewIssue} from '../shared/directory-view.ts';
-import {profileSessions,mergeDirectorySnapshot,directoryEditable} from '../src/directory-state.ts';
+import {profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion} from '../src/directory-state.ts';
 import type {OfficeConfig,Session,Snapshot} from '../shared/contracts.ts';
 const config:OfficeConfig={workspaceRoot:'F:/fixture',projects:['p','q','disabled'].map((id,i)=>({id,name:id,root:'F:/'+id,floor:i+1,enabled:id!=='disabled',color:'#123456'})),observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
 const s:Session={id:'session-one',projectId:'p',provider:'codex',checkout:'F:/p',version:'fixture',phase:'active',activity:'executing',summary:'observed',title:'observed title',activeTools:{call:'executing'},lastEventAt:'2026-10-28T00:00:00Z',lastObservedAt:'2026-10-28T00:00:00Z'};
@@ -100,4 +100,19 @@ test('client revision guard preserves newer manual data but accepts a new databa
  const {store}=fixture(t),d=store.directory(),snapshot={workspaceRoot:'fixture',directory:{...d,revision:2}} as Snapshot,older={...snapshot,directory:{...d,revision:1}};
  assert.equal(mergeDirectorySnapshot(snapshot,older).directory?.revision,2);assert.equal(mergeDirectorySnapshot(snapshot,{...older,directory:{...d,generation:'new-db'}}).directory?.generation,'new-db');assert.equal(mergeDirectorySnapshot(snapshot,{...older,workspaceRoot:'other'}).directory?.revision,1);
  assert.equal(directoryEditable('127.0.0.1'),true);assert.equal(directoryEditable('localhost'),true);assert.equal(directoryEditable('example.ngrok.app'),false);assert.equal(directoryEditable('localhost.evil.example'),false);
+});
+test('U044 same-revision omission survives late snapshots even when the client clock is behind',t=>{
+ const {store}=fixture(t),base={...store.directory(),revision:4};
+ const note={id:'expires',projectId:'p',title:'Synthetic note',text:'Synthetic body',provenance:'fixture',source:'manual' as const,updatedAt:'2026-01-01',policy:{visibility:'team' as const,forgetOn:'2026-12-01'}};
+ const live={workspaceRoot:'fixture',directory:{...base,notes:[note]}} as Snapshot;
+ const projected={...live,directory:base},cutoff=Date.parse(note.policy.forgetOn);
+ const omitted=mergeDirectorySnapshot(live,projected,cutoff-1);
+ const late=mergeDirectorySnapshot(omitted,live,cutoff-1);
+ assert.deepEqual(late.directory?.notes,[]);
+ assert.notEqual(directoryMemoryVersion(live.directory!),directoryMemoryVersion(omitted.directory!));
+ assert.equal(directoryMemoryVersion(late.directory!),directoryMemoryVersion(omitted.directory!));
+ assert.deepEqual(mergeDirectorySnapshot(null,live,cutoff).directory?.notes,[]);
+ const changed={...live,directory:{...live.directory!,revision:5}};
+ assert.deepEqual(mergeDirectorySnapshot(omitted,changed,cutoff-1).directory?.notes,[note]);
+ assert.deepEqual(live.directory?.notes,[note]);
 });

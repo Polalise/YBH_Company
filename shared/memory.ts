@@ -1,5 +1,6 @@
 import {DIRECTORY_LIMITS,type Directory,type ProjectNote} from './directory.ts';
 import {memoryHistoryIssue,memorySuccessors,memoryValidity,type MemoryRecord} from './memory-record.ts';
+import {memoryDue} from './memory-policy.ts';
 export const MEMORY_LIMITS={query:200,terms:8,results:20,selected:5,oldDays:90} as const;
 export interface MemoryScope {projectId:string;employeeId:string;query:string;includeOld:boolean}
 export type MemoryAge='current'|'old'|'unknown-time';
@@ -26,7 +27,7 @@ export function searchMemory(directory:Directory,scope:MemoryScope,now=Date.now(
  if(!['all','common'].includes(scope.employeeId)&&!directory.employees.some(e=>e.id===scope.employeeId))return fail('현재 저장 목록의 직원 분류를 선택하세요.');
  const successors=memorySuccessors(directory.notes),day=new Date(now).toJSON()?.slice(0,10);
  const matches=directory.notes.filter(note=>note.source==='manual'&&note.projectId===scope.projectId&&(scope.employeeId==='all'||(scope.employeeId==='common'?!note.employeeId:note.employeeId===scope.employeeId))).flatMap(note=>{
-  if(successors.has(note.id)||note.memory&&(!day||memoryValidity(note.memory,day)!=='current'))return [];
+  if(memoryDue(note,now)||successors.has(note.id)||note.memory&&(!day||memoryValidity(note.memory,day)!=='current'))return [];
   const age=memoryAge(note,now);if(!scope.includeOld&&age!=='current')return [];
   const fields={title:memoryFold(note.title),text:memoryFold(note.text),provenance:memoryFold(note.provenance)},all=Object.values(fields).join('\n');if(!terms.every(t=>all.includes(t)))return [];
   const score=terms.reduce((sum,t)=>sum+(fields.title.includes(t)?3:fields.provenance.includes(t)?2:1),0);

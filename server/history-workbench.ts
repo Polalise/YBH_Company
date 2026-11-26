@@ -8,6 +8,7 @@ import {recordedReplay,type ReplayScope,type ReplayRow} from './recorded-replay.
 import {inspectRecordedToolPairs} from './recorded-tool-pairs.ts';
 import {searchMemory} from '../shared/memory.ts';
 import {memoryChecks} from '../shared/memory-record.ts';
+import {memoryDue} from '../shared/memory-policy.ts';
 import {redactPublicText} from './progress.ts';
 import {searchDocumentContent,openDocumentContent,queryTerms} from '../scripts/doc-search.mjs';
 import {WORKBENCH_LIMITS,type ReplayReport,type AnalysisReport,type AnalysisSession,type ContentSearchReport,type ContentSearchHit,type RetentionPreview} from '../shared/history-workbench.ts';
@@ -60,13 +61,15 @@ export class HistoryWorkbench {
   for(const doc of docs.hits)hits.push({kind:'document',id:doc.id,title:redactPublicText(doc.title),classification:doc.tags,source:doc.path,excerpt:snippet(doc.excerpt,500),hash:doc.sha256,line:doc.line,section:redactPublicText(doc.section)});
   for(const {note,preview} of notes.hits){
    const confirmation=note.memory?memoryChecks[note.memory.check]:'출처 확인 상태 미기록';
-   hits.push({kind:'note',id:note.id,title:snippet(note.title),classification:['사용자 수동 기록',confirmation],source:snippet(note.provenance,2000),excerpt:snippet(preview,500)});
+   hits.push({kind:'note',id:note.id,title:snippet(note.title),classification:['사용자 수동 기록',confirmation],source:snippet(note.provenance,2000),excerpt:snippet(preview,500),...(note.policy?.forgetOn?{forgetOn:note.policy.forgetOn}:{})});
   }
   let page=this.history.read(new URLSearchParams({projectId:input.projectId as string,sessionId:typeof input.sessionId==='string'?input.sessionId:'',...period,failuresOnly:'false'})),loaded=0,pages=0,matched=0;
   do{loaded+=page.records.length;for(const e of page.records){const text=[e.projectName,e.sessionName,e.kind,e.tool,...e.targets.map(t=>t.name)].filter(Boolean).join(' ');if(!terms.every(term=>fold(text).includes(term)))continue;matched++;if(matched<=20)hits.push({kind:'history',id:`${e.seq}:${e.key}`,title:redactPublicText(e.sessionName),classification:['보관 관측 메타데이터',e.source.historical?'과거 복원':'수신 기록'],source:`${e.source.kind} · ${e.source.file} · ${e.seq}`,excerpt:redactPublicText(text).slice(0,500)});}pages++;if(!page.nextCursor||pages>=10||matched>=20)break;page=this.history.read(new URLSearchParams({cursor:page.nextCursor}));}while(true);
   const latest=this.store.directory();if(sourceVersion!==this.store.historyVersion()||latest.generation!==directory.generation||latest.revision!==directory.revision)return fail();
   const generation=createHash('sha256').update(JSON.stringify([sourceVersion,docs.generation,directory.generation,directory.revision,input.projectId,period])).digest('hex');
-  return {version:1,sourceVersion,generatedAt:new Date(this.now()).toISOString(),projectId:input.projectId as string,generation,hits:hits.slice(0,60),coverage:{documents:docs.available,documentExcluded:docs.excluded.length,notes:directory.notes.filter(n=>n.projectId===input.projectId).length,historyLoaded:loaded,historyMore:!!page.nextCursor,truncated:docs.truncated||notes.total>notes.hits.length||matched>20},partial:docs.truncated||notes.total>notes.hits.length||matched>20||docs.status==='partial'||!!notes.error||!!page.nextCursor||page.coverage.skipped>0||page.coverage.byteLimited,meaning:'별도 로컬 본문 허용 문서·수동 노트·정제 이력만 검색 · 미허용 원본/전체 사용자 홈/비공개 추론 검색 아님'};
+  const now=this.now();
+  if(notes.hits.some(({note})=>memoryDue(note,now)))return fail();
+  return {version:1,sourceVersion,generatedAt:new Date(now).toISOString(),projectId:input.projectId as string,generation,hits:hits.slice(0,60),coverage:{documents:docs.available,documentExcluded:docs.excluded.length,notes:notes.error?0:directory.notes.filter(n=>n.projectId===input.projectId&&!memoryDue(n,now)).length,historyLoaded:loaded,historyMore:!!page.nextCursor,truncated:docs.truncated||notes.total>notes.hits.length||matched>20},partial:docs.truncated||notes.total>notes.hits.length||matched>20||docs.status==='partial'||!!notes.error||!!page.nextCursor||page.coverage.skipped>0||page.coverage.byteLimited,meaning:'별도 로컬 본문 허용 문서·수동 노트·정제 이력만 검색 · 미허용 원본/전체 사용자 홈/비공개 추론 검색 아님'};
  }
  retention(value:unknown):RetentionPreview|{version:1;sourceVersion:string;deleted:number;preserved:true}{
   const input=this.input(value);if(!utc(input.before)||Date.parse(input.before)>this.now()-30*DAY)return fail();
