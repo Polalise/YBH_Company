@@ -5,22 +5,23 @@ import type {Project} from '../shared/contracts.ts';
 import type {DirectoryController} from './use-directory.ts';
 import {memoryProposal,searchMemory,selectMemory,validateMemory,type MemoryScope,type MemorySelection} from '../shared/memory.ts';
 import {memoryChecks,memoryKinds,memorySubjects} from '../shared/memory-record.ts';
+import {directoryMemoryVersion} from './directory-state.ts';
 import './memory.css';
 const ageLabel={current:'90일 이내 수정',old:'90일 이상 지난 기록 · 현재 기준 재확인', 'unknown-time':'수정 시각 확인 필요'};
 const fieldLabel={title:'제목',text:'본문',provenance:'출처'};
 export function MemoryPanel({controller:c,projects}:{controller:DirectoryController;projects:Project[]}){
- const sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,[open,setOpen]=useState(false),[scope,setScope]=useState<MemoryScope>({projectId:'',employeeId:'all',query:'',includeOld:true}),[selection,setSelection]=useState<MemorySelection|null>(null),[verified,setVerified]=useState<{selection:MemorySelection;at:number}|null>(null),[feedback,setFeedback]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now);
- const pending=useRef(false),epoch=useRef(0);useEffect(()=>{epoch.current++;},[d.generation,d.revision]);
+ const sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,[open,setOpen]=useState(false),[scope,setScope]=useState<MemoryScope>({projectId:'',employeeId:'all',query:'',includeOld:true}),[selection,setSelection]=useState<MemorySelection|null>(null),[verified,setVerified]=useState<{selection:MemorySelection;at:number;version:string}|null>(null),[feedback,setFeedback]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now);
+ const version=directoryMemoryVersion(d),pending=useRef(false),epoch=useRef(0);useEffect(()=>{epoch.current++;},[version]);
  useEffect(()=>{if(!open||sourceIssue)return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(timer);},[open,d.generation,d.revision,sourceIssue]);
  useEffect(()=>{if(sourceIssue){epoch.current++;setSelection(null);setVerified(null);setFeedback('');}},[sourceIssue]);
  if(sourceIssue)return null;
  const result=searchMemory(d,scope,now),sameScope=(s:MemorySelection)=>JSON.stringify(s.scope)===JSON.stringify(scope);
  let selectionValid=false,proposal:ReturnType<typeof memoryProposal>|undefined;
- try{if(selection&&sameScope(selection)){validateMemory(d,selection,now);selectionValid=true;}if(verified&&sameScope(verified.selection)&&!c.error&&!c.uncertain){validateMemory(d,verified.selection,now);proposal=memoryProposal(d,verified.selection,verified.at);}}catch{/* Source changes revoke derived proposals rather than retaining deleted text. */}
+ try{if(selection&&sameScope(selection)){validateMemory(d,selection,now);selectionValid=true;}if(verified?.version===version&&sameScope(verified.selection)&&!c.error&&!c.uncertain){validateMemory(d,verified.selection,now);proposal=memoryProposal(d,verified.selection,verified.at);}}catch{/* Source changes revoke derived proposals rather than retaining deleted text. */}
  const projectChoices=[...projects.map(p=>({id:p.id,name:p.name})),...[...new Set(d.notes.map(n=>n.projectId))].filter(id=>!projects.some(p=>p.id===id)).map(id=>({id,name:`미등록·비활성 ${id}`}))];
  const change=(patch:Partial<MemoryScope>)=>{epoch.current++;setScope(old=>({...old,...patch}));setSelection(null);setVerified(null);setFeedback('');};
  const choose=(noteId:string,checked:boolean)=>{try{const ids=selectionValid?selection!.ids:[];setSelection(selectMemory(d,scope,checked?[...ids,noteId]:ids.filter(v=>v!==noteId),Date.now()));setVerified(null);setFeedback('');}catch(e){if(!checked&&selection?.ids.length===1){setSelection(null);setVerified(null);setFeedback('');}else setFeedback(e instanceof Error?e.message:'선택을 확인해 주세요.');}};
- async function verify(copy:boolean){if(pending.current||c.busy||!selectionValid||!selection)return;pending.current=true;setBusy(true);setFeedback('');const startEpoch=epoch.current;try{const fresh=await c.refresh();if(!fresh)throw Error('최신 저장 목록을 확인하지 못해 제안 확인을 중단했습니다.');if(startEpoch!==epoch.current)throw Error('검색 범위나 저장 목록이 바뀌어 제안 확인을 중단했습니다.');const at=Date.now(),value=memoryProposal(fresh,selection,at);setVerified({selection,at});
+ async function verify(copy:boolean){if(pending.current||c.busy||!selectionValid||!selection)return;pending.current=true;setBusy(true);setFeedback('');const startEpoch=epoch.current;try{const fresh=await c.refresh();if(startEpoch!==epoch.current||fresh&&directoryMemoryVersion(fresh)!==version)throw Error('검색 범위나 저장 목록이 바뀌어 제안 확인을 중단했습니다.');if(!fresh)throw Error('최신 저장 목록을 확인하지 못해 제안 확인을 중단했습니다.');const at=Date.now(),value=memoryProposal(fresh,selection,at);setVerified({selection,at,version});
    if(copy){try{await navigator.clipboard.writeText(JSON.stringify(value,null,2));setFeedback('확인한 버전의 제안을 복사했습니다. 실행은 별도 작업 카드에서 직접 검토하세요.');}catch{setFeedback('클립보드에 쓸 수 없습니다. 아래 확인 제안 텍스트를 직접 복사할 수 있습니다.');}}
    else setFeedback('최신 저장 목록의 버전과 선택 근거를 확인했습니다. 자동 실행하지 않습니다.');
   }catch(e){setVerified(null);setFeedback(e instanceof Error?e.message:'확인 제안을 만들 수 없습니다.');}finally{pending.current=false;setBusy(false);}}

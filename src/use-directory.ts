@@ -22,7 +22,7 @@ function noteInput(projectId:string,entry?:ProjectNote,policyOnly=false):NoteInp
  };
 }
 type Draft=({kind:'employee';value:EmployeeInput}|{kind:'note';value:NoteInput;sourceForgetOn?:string})&{generation:string;revision:number;dirty:boolean};
-export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>void){
+export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>Directory|undefined){
  const [draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[uncertain,setUncertain]=useState(false);
  const pending=useRef<AbortController|null>(null);useEffect(()=>()=>pending.current?.abort(),[]);
  const canEdit=directoryEditable(location.hostname)&&!!directory.generation,conflict=!!draft&&(draft.generation!==directory.generation||draft.revision!==directory.revision);
@@ -52,7 +52,7 @@ export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>
   setDraft({kind:'note',value:noteInput(current?.projectId??projectId,current,policyOnly),sourceForgetOn:current?.policy?.forgetOn,generation:directory.generation,revision:directory.revision,dirty:false});setError('');setFeedback('');
  };
 
- const refresh=async()=>{if(busy)return;setBusy(true);setError('');pending.current=new AbortController();try{const response=await fetch('/api/directory',{signal:AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)])});if(!response.ok)throw Error();const saved=receiveDirectory(await response.json());onSaved(saved);setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');return saved;}catch{setError('최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}};
+ const refresh=async()=>{if(busy)return;setBusy(true);setError('');pending.current=new AbortController();try{const response=await fetch('/api/directory',{signal:AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)])});if(!response.ok)throw Error();const saved=receiveDirectory(await response.json()),accepted=onSaved(saved);setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');if(accepted?.generation===saved.generation&&accepted.revision===saved.revision)return accepted;}catch{setError('최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}};
  const mutate=async(type:string,data:unknown,version?:{generation:string;revision:number})=>{
   if(!canEdit||busy||uncertain)return false;setBusy(true);setError('');setFeedback('');pending.current=new AbortController();
   const request={type,data,generation:version?.generation??directory.generation,revision:version?.revision??directory.revision};

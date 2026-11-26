@@ -25,6 +25,10 @@ export function noteDraftUnavailable(directory:Directory,source:{id?:string;gene
  return !note||memoryDue(note,now);
 }
 
+export function directoryMemoryVersion(directory:Directory){
+ return JSON.stringify([directory.generation,directory.revision,directory.notes.map(note=>note.id).sort()]);
+}
+
 // A complete HTTP response is not proof of a usable saved directory.
 export function receiveDirectory(value:unknown):Directory{
  if(directoryViewIssue(value as Directory))throw Error('저장 응답을 확인하지 못했습니다.');
