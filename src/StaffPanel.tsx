@@ -8,6 +8,7 @@ import type {DirectoryController,NoteInput} from './use-directory.ts';
 import type {EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryChecks,memoryKinds,memorySubjects,memorySuccessors} from '../shared/memory-record.ts';
 import {memoryDue,memoryVisibility} from '../shared/memory-policy.ts';
+import {noteDraftUnavailable} from './directory-state.ts';
 import './staff-panel.css';
 const date=(at:unknown)=>typeof at==='string'&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'시각 미확인';
 function ProfileDetails({profile}:{profile?:EmployeeProfile}){
@@ -87,7 +88,7 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     </div>
    </li>;
   })}</ul>
-  {draft&&!(draft.kind==='note'&&d.notes.some(note=>note.id===draft.value.id&&memoryDue(note,now)))&&<form ref={editor} className="staff-editor" aria-label={draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'} onSubmit={e=>{e.preventDefault();void c.save();}}><h3>{draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'}</h3>
+  {draft&&!(draft.kind==='note'&&noteDraftUnavailable(d,{id:draft.value.id,generation:draft.generation,revision:draft.revision,forgetOn:draft.sourceForgetOn},now))&&<form ref={editor} className="staff-editor" aria-label={draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'} onSubmit={e=>{e.preventDefault();void c.save();}}><h3>{draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'}</h3>
    {c.conflict&&<p className="staff-warning" role="alert">다른 창에서 저장 목록이 바뀌었습니다. 내 입력은 유지되지만 저장은 중단했습니다. 위 최신 목록과 비교해 주세요.<button type="button" disabled={c.busy} onClick={c.reopen}>내 입력 버리고 최신 항목 열기</button></p>}
    <fieldset disabled={locked}>{draft.kind==='employee'?<><label>직원 이름<input aria-label="직원 이름" maxLength={80} required value={draft.value.name} onChange={e=>c.change('name',e.target.value)}/></label><label>수동 역할<input aria-label="수동 역할" maxLength={200} value={draft.value.role} onChange={e=>c.change('role',e.target.value)}/></label><label>공유 직원 외형<select aria-label="공유 직원 외형" value={draft.value.species} onChange={e=>c.change('species',e.target.value)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><details className="staff-profile-editor"><summary>업무 원칙·약속·경험 기록</summary>
     <p className="staff-caption">직원이 자동으로 경험한 기록이 아닙니다. 가상 설정과 사용자 확인 내용을 구분해 적습니다. 저장된 내용은 모델 지시나 실행 권한으로 사용하지 않습니다.</p>

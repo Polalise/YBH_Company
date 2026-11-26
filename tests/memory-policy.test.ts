@@ -94,6 +94,10 @@ test('U044 hides expired content at the UTC boundary and removes it durably as o
  assert.equal(memoryDirectoryFor(before,{kind:'remote'},cutoff-1).notes.length,2);
  assert.equal(memoryDirectoryFor(before,{kind:'remote'},cutoff).notes.length,0);
  assert.throws(()=>memoryProposal(before,selection,cutoff),/검색 조건/);
+ t.mock.method(Date,'now',()=>cutoff);
+ const storedBefore=store.directory();
+ assert.throws(()=>change('note.correct',{...typed,id:before.notes.at(-1)!.id,correction:'late correction'}),/보존 기간/);
+ assert.deepEqual(store.directory(),storedBefore);
  assert.equal(expireDirectoryMemory(store,cutoff),true);
  assert.equal(expireDirectoryMemory(store,cutoff),false);
  const reopened=new Store(file);

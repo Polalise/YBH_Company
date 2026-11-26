@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import type {Directory,Employee,ProjectNote} from '../shared/directory.ts';
 import type {Species} from '../shared/appearance.ts';
-import {directoryEditable,receiveDirectory,receiveDirectoryMutation} from './directory-state.ts';
+import {directoryEditable,noteDraftUnavailable,receiveDirectory,receiveDirectoryMutation} from './directory-state.ts';
+import {memoryDue} from '../shared/memory-policy.ts';
 type EmployeeInput={id?:string;name:string;role:string;species:Species;profileBasis?:'fictional'|'user-reported';principles?:string;commitments?:string;experience?:string;provenance?:string};
 const employeeInput=(entry?:Employee):EmployeeInput=>({...(entry?{id:entry.id,name:entry.name,role:entry.role,species:entry.species}:{name:'',role:'',species:'cat' as const}),profileBasis:entry?.profile?.basis??'user-reported',principles:entry?.profile?.principles??'',commitments:entry?.profile?.commitments??'',experience:entry?.profile?.experience??'',provenance:entry?.profile?.provenance??''});
 export type NoteInput={
@@ -20,16 +21,36 @@ function noteInput(projectId:string,entry?:ProjectNote,policyOnly=false):NoteInp
   visibility:entry?.policy?.visibility??(entry?'public':'team'),forgetOn:entry?.policy?.forgetOn??'',policyOnly,
  };
 }
-type Draft=({kind:'employee';value:EmployeeInput}|{kind:'note';value:NoteInput})&{generation:string;revision:number;dirty:boolean};
+type Draft=({kind:'employee';value:EmployeeInput}|{kind:'note';value:NoteInput;sourceForgetOn?:string})&{generation:string;revision:number;dirty:boolean};
 export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>void){
  const [draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[uncertain,setUncertain]=useState(false);
  const pending=useRef<AbortController|null>(null);useEffect(()=>()=>pending.current?.abort(),[]);
  const canEdit=directoryEditable(location.hostname)&&!!directory.generation,conflict=!!draft&&(draft.generation!==directory.generation||draft.revision!==directory.revision);
- const removed=draft?.kind==='note'&&!!draft.value.id&&draft.generation===directory.generation&&directory.revision>draft.revision&&!directory.notes.some(n=>n.id===draft.value.id);
- useEffect(()=>{if(removed)setDraft(null);},[removed]);
+ const unavailable=(candidate:Draft|null)=>candidate?.kind==='note'&&noteDraftUnavailable(directory,{
+  id:candidate.value.id,generation:candidate.generation,revision:candidate.revision,forgetOn:candidate.sourceForgetOn,
+ });
+ const removed=unavailable(draft);
+ useEffect(()=>{if(removed)setDraft(current=>current===draft?null:current);},[removed,draft]);
+ const deadline=draft?.kind==='note'&&draft.sourceForgetOn;
+ useEffect(()=>{
+  if(!deadline||removed)return;
+  let timer:ReturnType<typeof setTimeout>;
+  const expire=()=>{
+   const remaining=Date.parse(deadline)-Date.now();
+   if(remaining>0){timer=setTimeout(expire,Math.min(remaining,2147483647));return;}
+   setDraft(current=>current?.kind==='note'&&current.sourceForgetOn===deadline?null:current);
+  };
+  expire();
+  return()=>clearTimeout(timer);
+ },[deadline,removed]);
  const discard=()=>!draft?.dirty||confirm('작성 중인 수동 입력을 버리고 다른 항목을 열까요?');
  const openEmployee=(entry?:Employee)=>{if(!canEdit||busy||!discard())return;setDraft({kind:'employee',value:employeeInput(entry),generation:directory.generation,revision:directory.revision,dirty:false});setError('');setFeedback('');};
- const openNote=(projectId:string,entry?:ProjectNote,policyOnly=false)=>{if(!canEdit||busy||!discard())return;setDraft({kind:'note',value:noteInput(projectId,entry,policyOnly),generation:directory.generation,revision:directory.revision,dirty:false});setError('');setFeedback('');};
+ const openNote=(projectId:string,entry?:ProjectNote,policyOnly=false)=>{
+  if(!canEdit||busy)return;
+  const current=entry&&directory.notes.find(note=>note.id===entry.id);
+  if(entry&&(!current||memoryDue(current,Date.now()))||!discard())return;
+  setDraft({kind:'note',value:noteInput(current?.projectId??projectId,current,policyOnly),sourceForgetOn:current?.policy?.forgetOn,generation:directory.generation,revision:directory.revision,dirty:false});setError('');setFeedback('');
+ };
 
  const refresh=async()=>{if(busy)return;setBusy(true);setError('');pending.current=new AbortController();try{const response=await fetch('/api/directory',{signal:AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)])});if(!response.ok)throw Error();const saved=receiveDirectory(await response.json());onSaved(saved);setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');return saved;}catch{setError('최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}};
  const mutate=async(type:string,data:unknown,version?:{generation:string;revision:number})=>{
@@ -46,7 +67,7 @@ export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>
   change:(field:string,value:string)=>setDraft(current=>current?{...current,dirty:true,value:{...current.value,[field]:value}} as Draft:null),
   cancel:()=>{if(!busy&&discard())setDraft(null);},
   reopen:()=>{
-   if(!draft)return;
+   if(!draft||unavailable(draft))return;
    const version={generation:directory.generation,revision:directory.revision,dirty:false};
    if(draft.kind==='employee'){
     const current=directory.employees.find(e=>e.id===draft.value.id);
@@ -54,11 +75,11 @@ export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>
    }else{
     const current=directory.notes.find(n=>n.id===draft.value.id);
     const successor=current&&directory.notes.some(n=>n.memory?.supersedes===current.id);
-    setDraft(current&&(!successor||draft.value.policyOnly)?{kind:'note',value:noteInput(current.projectId,current,draft.value.policyOnly),...version}:null);
+    setDraft(current&&!memoryDue(current,Date.now())&&(!successor||draft.value.policyOnly)?{kind:'note',value:noteInput(current.projectId,current,draft.value.policyOnly),sourceForgetOn:current.policy?.forgetOn,...version}:null);
    }
   },
   save:async()=>{
-   if(!draft||conflict)return;
+   if(!draft||conflict||unavailable(draft))return;
    if(draft.kind==='employee'){if(await mutate('employee.save',draft.value,draft))setDraft(null);return;}
    const {visibility,forgetOn,policyOnly,...value}=draft.value;
    const policy={visibility,...(forgetOn?{forgetOn}:{})};

@@ -101,3 +101,15 @@ test('client revision guard preserves newer manual data but accepts a new databa
  assert.equal(mergeDirectorySnapshot(snapshot,older).directory?.revision,2);assert.equal(mergeDirectorySnapshot(snapshot,{...older,directory:{...d,generation:'new-db'}}).directory?.generation,'new-db');assert.equal(mergeDirectorySnapshot(snapshot,{...older,workspaceRoot:'other'}).directory?.revision,1);
  assert.equal(directoryEditable('127.0.0.1'),true);assert.equal(directoryEditable('localhost'),true);assert.equal(directoryEditable('example.ngrok.app'),false);assert.equal(directoryEditable('localhost.evil.example'),false);
 });
+test('U044 same-revision omission survives late snapshots even when the client clock is behind',t=>{
+ const {store}=fixture(t),base={...store.directory(),revision:4};
+ const note={id:'expires',projectId:'p',title:'Synthetic note',text:'Synthetic body',provenance:'fixture',source:'manual' as const,updatedAt:'2026-01-01',policy:{visibility:'team' as const,forgetOn:'2026-12-01'}};
+ const live={workspaceRoot:'fixture',directory:{...base,notes:[note]}} as Snapshot;
+ const projected={...live,directory:base},cutoff=Date.parse(note.policy.forgetOn);
+ const omitted=mergeDirectorySnapshot(live,projected,cutoff-1);
+ assert.deepEqual(mergeDirectorySnapshot(omitted,live,cutoff-1).directory?.notes,[]);
+ assert.deepEqual(mergeDirectorySnapshot(null,live,cutoff).directory?.notes,[]);
+ const changed={...live,directory:{...live.directory!,revision:5}};
+ assert.deepEqual(mergeDirectorySnapshot(omitted,changed,cutoff-1).directory?.notes,[note]);
+ assert.deepEqual(live.directory?.notes,[note]);
+});

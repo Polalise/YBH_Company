@@ -1,11 +1,28 @@
 import {directoryViewIssue} from '../shared/directory-view.ts';
 import type {Session,Snapshot} from '../shared/contracts.ts';
 import {employeeForSession,type Directory} from '../shared/directory.ts';
+import {memoryDue} from '../shared/memory-policy.ts';
 export const directoryEditable=(hostname:string)=>hostname==='localhost'||hostname==='127.0.0.1';
 export function profileSessions(sessions:Session[],directory:Directory):Session[]{return sessions.map(s=>{const employee=employeeForSession(directory,s);if(employee)return {...s,manualProfile:{id:employee.id,name:employee.name,role:employee.role,source:'manual'}};if(s.manualProfile!==undefined){const {manualProfile,...observed}=s;return observed;}return s;});}
-export function mergeDirectorySnapshot(previous:Snapshot|null,next:Snapshot):Snapshot{
+export function mergeDirectorySnapshot(previous:Snapshot|null,next:Snapshot,now=Date.now()):Snapshot{
  const before=previous?.directory,after=next.directory;
- return previous?.workspaceRoot===next.workspaceRoot&&before&&after&&before.generation===after.generation&&before.revision>after.revision?{...next,directory:before}:next;
+ if(!after)return next;
+ const sameStore=previous?.workspaceRoot===next.workspaceRoot&&before?.generation===after.generation;
+ const current=sameStore&&before.revision>after.revision?before:after;
+ if(directoryViewIssue(current))return current===after?next:{...next,directory:current};
+ // Server reads can remove expired notes before the durable revision advances.
+ const visible=sameStore&&before.revision===after.revision&&!directoryViewIssue(before)?new Set(before.notes.map(note=>note.id)):undefined;
+ const notes=current.notes.filter(note=>!memoryDue(note,now)&&(!visible||visible.has(note.id)));
+ const directory=notes.length===current.notes.length?current:{...current,notes};
+ return directory===after?next:{...next,directory};
+}
+
+export function noteDraftUnavailable(directory:Directory,source:{id?:string;generation:string;revision:number;forgetOn?:string},now=Date.now()){
+ if(!source.id)return false;
+ if(source.forgetOn&&Date.parse(source.forgetOn)<=now)return true;
+ if(directory.generation!==source.generation||directory.revision<source.revision||directoryViewIssue(directory))return false;
+ const note=directory.notes.find(note=>note.id===source.id);
+ return !note||memoryDue(note,now);
 }
 
 // A complete HTTP response is not proof of a usable saved directory.
