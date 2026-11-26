@@ -8,11 +8,10 @@ export function InputDiagnosticsComparison({current}: {current: InputDiagnostics
   const [before,setBefore] = useState<InputDiagnosticsReport>();
   const [status,setStatus] = useState('');
   const request = useRef(0);
-  const load = async (file?:File) => {
+  const load = async (file:File) => {
     const receipt = ++request.current;
     setBefore(undefined);
     setStatus('');
-    if (!file) return;
     if (file.size > INPUT_REPORT_LIMIT) {
       setStatus('64KiB 이하의 진단 보고서를 선택하세요.');
       return;
@@ -29,7 +28,13 @@ export function InputDiagnosticsComparison({current}: {current: InputDiagnostics
   return <details>
     <summary>이전 선택 설정 보고서와 비교</summary>
     <label>이전 설정 출처 진단 보고서<input type="file" accept="application/json,.json"
-      onChange={event=>void load(event.target.files?.[0])}/></label>
+      onChange={({currentTarget})=>{
+        const file = currentTarget.files?.[0];
+        if (!file) return;
+        // Clear the native selection so a corrected file at the same path can be selected again.
+        currentTarget.value = '';
+        void load(file);
+      }}/></label>
     <p role="status" aria-atomic="true">{announcement}</p>
     {comparison && <>
       <p>같은 로컬 환경에서 검사한 보고서끼리 비교하세요. 양쪽에서 읽은 단일 설정 계층의 선언 상태를 비교합니다.</p>
