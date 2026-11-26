@@ -192,7 +192,7 @@ export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger
     if(url.pathname==='/api/directory'&&directory){if(req.method==='HEAD'){res.writeHead(200,JSON_HEADERS).end();return;}sendJson(res,200,directory());return;}
     if(url.pathname==='/api/snapshot'){const body=JSON.stringify(snapshotObservationBoundary(snapshot()));res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(body);return;}
     if(url.pathname==='/api/events'){
-      res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
+      res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
       // HEAD describes the stream; it must not create a live subscription or timer.
       if(req.method==='HEAD'){res.end();return;}
       const current=snapshotObservationBoundary(snapshot());const cursor=Number(req.headers['last-event-id']||url.searchParams.get('after')||0);

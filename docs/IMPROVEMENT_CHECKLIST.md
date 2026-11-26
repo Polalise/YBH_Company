@@ -26,8 +26,8 @@
 | --- | ---: | --- |
 | 완료 | 35 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U047·U048·U050. 최초 대조4개와 관제 후 완료 판정31개 |
 | 부분 구현 | 2 | 원래 부분33개 중31개 완료, U009 장시간·U039 실기 수용 잔여 |
-| 검토 단계 | 1 | U043 구현 및 검증을 [#507](https://github.com/Polalise/YBH_Company/issues/507)에서 추적 |
-| 미착수 | 3 | U027·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
+| 검토 단계 | 2 | U043 [#507](https://github.com/Polalise/YBH_Company/issues/507) · U044 [#520](https://github.com/Polalise/YBH_Company/issues/520) |
+| 미착수 | 2 | U027·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
 아래 **현재 범위** 필드는 2026-10-29 통합 대장의 작성 당시 분류를 보존한다. 최신 상태는 날짜가 있는 **대조 판정 / 구현 근거 / 잔여 작업**을 우선한다. 기준 JSON의 원문·선행·완료 기준과 연구 출처 hash를 이번 실행 상태 갱신으로 바꾸지 않는다. U005~U007의 과거 진행 메모도 당시 이력이며 최신 판정을 대신하지 않는다.
@@ -616,9 +616,9 @@
 
 - [ ] **U044 — 직원 기억의 접근·삭제·보존 정책**
   - 현재 범위: 직원 분류는 필터뿐 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 프로젝트/직원 분류는 검색 필터이며 직원별 강제 ACL이 아니다. [shared/memory.ts](../shared/memory.ts) · [server/directory.ts](../server/directory.ts) · [docs/design/MEMORY_RETRIEVAL.md](design/MEMORY_RETRIEVAL.md)
-  - 잔여 작업: private/team/public 강제 접근, 삭제/망각과 색인·요약·캐시 전파 정책을 구현한다. 현재 필터를 정보 격리로 표현하지 않는다.
+  - 대조 판정 (2026-11-26): **검토 단계** · [#520](https://github.com/Polalise/YBH_Company/issues/520)
+  - 구현 근거: U043 [#508](https://github.com/Polalise/YBH_Company/pull/508)의 `dac4f4d` 기반 후속에서 공개 정책·서버 직원 기억 조회·선택 삭제·보존 만료를 적용했다. [현재 기억 계약](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) · [정책 회귀](../tests/memory-policy.test.ts) · [중계 회귀](../scripts/remote-gateway.test.mjs)
+  - 잔여 작업: 선행 PR 및 후속의 검토·병합 뒤 완료 판정을 갱신한다. 현재 모델 호출에는 기억 조회를 연결하지 않는다. 백업·외부 복사본은 활성 원문의 삭제 범위 밖이다.
 
   - 적용 내용: private/team/public·프로젝트/직원별 강제 접근·삭제·선택 망각·캐시 취소
   - 우선 이유: 개인 기억을 만들기 전에 정보 누출을 막음

@@ -36,7 +36,7 @@ test('U009 unsafe source hides editing surface without discarding controller dra
     c.draft = { kind: 'note', generation: d.generation, revision: 7, dirty: true, value: {
         id: 'note', projectId: 'p', employeeId: '', title: 'PRESERVED_EDITOR_DRAFT', text: 'PRESERVED_TEXT', provenance: 'fixture',
         memoryKind: '', memorySubject: '', memoryCheck: 'reported', occurredOn: '', learnedOn: '',
-        validFrom: '', validThrough: '', correction: '', correcting: false,
+        validFrom: '', validThrough: '', correction: '', correcting: false, visibility: 'team', forgetOn: '', policyOnly: false,
     } };
     let actions = 0; c.cancel = () => { actions++; }; c.change = () => { actions++; };
     const before = structuredClone(c.draft), html = renderToStaticMarkup(createElement(StaffPanel, { controller: c, projects, sessions: [] }));

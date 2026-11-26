@@ -7,6 +7,7 @@ import {allSpecies,appearanceNames} from '../shared/appearance.ts';
 import type {DirectoryController,NoteInput} from './use-directory.ts';
 import type {EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryChecks,memoryKinds,memorySubjects,memorySuccessors} from '../shared/memory-record.ts';
+import {memoryDue,memoryVisibility} from '../shared/memory-policy.ts';
 import './staff-panel.css';
 const date=(at:unknown)=>typeof at==='string'&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'시각 미확인';
 function ProfileDetails({profile}:{profile?:EmployeeProfile}){
@@ -40,9 +41,16 @@ function MemoryFields({value,change}:{value:NoteInput;change:DirectoryController
   </>}
  </>;
 }
+function PolicyFields({value,change}:{value:NoteInput;change:DirectoryController['change']}){
+ return <div className="staff-grid">
+  <label>공개 범위<select value={value.visibility} onChange={e=>change('visibility',e.target.value)}>{Object.entries(memoryVisibility).map(([key,label])=><option key={key} value={key} disabled={key==='private'&&!value.employeeId}>{label}</option>)}</select></label>
+  <label>삭제 예정일 (UTC)<input type="date" value={value.forgetOn} onChange={e=>change('forgetOn',e.target.value)}/></label>
+ </div>;
+}
 export function StaffPanel({controller:c,projects,sessions,mobile=false}:{controller:DirectoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
- const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[sessionId,setSession]=useState('');
- const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>projectId==='all'||n.projectId===projectId),linkable=sessions.filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
+ const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[sessionId,setSession]=useState(''),[now,setNow]=useState(Date.now);
+ const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>!memoryDue(n,now)&&(projectId==='all'||n.projectId===projectId)),linkable=sessions.filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
+ useEffect(()=>{if(!open||!d.notes.some(note=>note.policy?.forgetOn))return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[open,d.notes]);
  const successors=memorySuccessors(d.notes);
  const editor=useRef<HTMLFormElement>(null);useEffect(()=>{if(!draft)return;const frame=requestAnimationFrame(()=>{const node=editor.current;if(!node||node.offsetParent===null)return;node.querySelector<HTMLElement>('input:enabled,select:enabled,textarea:enabled')?.focus({preventScroll:true});node.scrollIntoView({block:'nearest',behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[draft?.kind,draft?.value.id]);
  const remove=async(type:string,data:unknown,message:string)=>{if(confirm(message))await c.mutate(type,data);};
@@ -61,7 +69,7 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
   <MemoryPanel controller={c} projects={projects}/><div className="staff-heading"><h3>수동 프로젝트 노트 {notes.length}</h3><button type="button" disabled={locked||!projects.length} onClick={()=>c.openNote(projectId==='all'?projects[0]?.id||'':projectId)}>노트 작성</button></div><p className="staff-caption">직접 확인한 결정·메모를 출처와 함께 작성합니다. 관측 이벤트나 직원의 실제 경험으로 처리하지 않습니다.</p>
   <ul className="staff-list">{notes.map(n=>{
    const record=n.memory,successor=successors.get(n.id),hasHistory=!!(record?.supersedes||successor);
-   return <li key={n.id} data-note-id={n.id}><strong>{n.title}</strong><span>{projects.find(p=>p.id===n.projectId)?.name||n.projectId}{n.employeeId?' · '+(d.employees.find(e=>e.id===n.employeeId)?.name||'직원 미확인'):''} · 사용자 작성</span><p className="staff-note-text">{n.text}</p><small>수동 출처: {n.provenance}<br/>수정 {date(n.updatedAt)}</small>
+   return <li key={n.id} data-note-id={n.id}><strong>{n.title}</strong><span>{projects.find(p=>p.id===n.projectId)?.name||n.projectId}{n.employeeId?' · '+(d.employees.find(e=>e.id===n.employeeId)?.name||'직원 미확인'):''} · 사용자 작성</span><p className="staff-note-text">{n.text}</p><small>{n.policy?memoryVisibility[n.policy.visibility]:'기존 공개 범위'} · {n.policy?.forgetOn?`${n.policy.forgetOn} 삭제 (UTC)`:'직접 삭제할 때까지 보존'}<br/>수동 출처: {n.provenance}<br/>수정 {date(n.updatedAt)}</small>
     {record&&<details>
      <summary>{memoryKinds[record.kind]} · {memorySubjects[record.subject]} · {memoryChecks[record.check]}{successor?' · 정정됨':''}</summary>
      <dl className="staff-profile-facts">
@@ -74,11 +82,12 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     </details>}
     <div className="staff-actions">
      {!successor&&<button type="button" disabled={locked||!projects.some(p=>p.id===n.projectId)} onClick={()=>c.openNote(n.projectId,n)}>{record?'정정 작성':'노트 수정'}</button>}
+     {!successor&&record&&<button type="button" disabled={locked||!projects.some(p=>p.id===n.projectId)} onClick={()=>c.openNote(n.projectId,n,true)}>기억 정책 변경</button>}
      <button type="button" disabled={locked} onClick={()=>void remove(hasHistory?'note.delete-series':'note.delete',{id:n.id},hasHistory?'원래 노트와 모든 정정을 삭제할까요? 되돌릴 수 없습니다.':'이 수동 노트를 삭제할까요? 되돌릴 수 없습니다.')}>{hasHistory?'정정 이력 전체 삭제':'노트 삭제'}</button>
     </div>
    </li>;
   })}</ul>
-  {draft&&<form ref={editor} className="staff-editor" aria-label={draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'} onSubmit={e=>{e.preventDefault();void c.save();}}><h3>{draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'}</h3>
+  {draft&&!(draft.kind==='note'&&d.notes.some(note=>note.id===draft.value.id&&memoryDue(note,now)))&&<form ref={editor} className="staff-editor" aria-label={draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'} onSubmit={e=>{e.preventDefault();void c.save();}}><h3>{draft.kind==='employee'?'직원 프로필 편집':'수동 노트 편집'}</h3>
    {c.conflict&&<p className="staff-warning" role="alert">다른 창에서 저장 목록이 바뀌었습니다. 내 입력은 유지되지만 저장은 중단했습니다. 위 최신 목록과 비교해 주세요.<button type="button" disabled={c.busy} onClick={c.reopen}>내 입력 버리고 최신 항목 열기</button></p>}
    <fieldset disabled={locked}>{draft.kind==='employee'?<><label>직원 이름<input aria-label="직원 이름" maxLength={80} required value={draft.value.name} onChange={e=>c.change('name',e.target.value)}/></label><label>수동 역할<input aria-label="수동 역할" maxLength={200} value={draft.value.role} onChange={e=>c.change('role',e.target.value)}/></label><label>공유 직원 외형<select aria-label="공유 직원 외형" value={draft.value.species} onChange={e=>c.change('species',e.target.value)}>{allSpecies.map(s=><option key={s} value={s}>{appearanceNames[s]}</option>)}</select></label><details className="staff-profile-editor"><summary>업무 원칙·약속·경험 기록</summary>
     <p className="staff-caption">직원이 자동으로 경험한 기록이 아닙니다. 가상 설정과 사용자 확인 내용을 구분해 적습니다. 저장된 내용은 모델 지시나 실행 권한으로 사용하지 않습니다.</p>
@@ -87,7 +96,10 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     <label>약속<textarea aria-label="약속" maxLength={2000} rows={3} value={draft.value.commitments||''} onChange={e=>c.change('commitments',e.target.value)}/></label>
     <label>{draft.value.profileBasis==='fictional'?'가상 경험':'사용자 기록 경험'}<textarea aria-label="프로필 경험" maxLength={4000} rows={3} value={draft.value.experience||''} onChange={e=>c.change('experience',e.target.value)}/></label>
     <label>경험의 출처<input aria-label="경험의 출처" maxLength={300} required={draft.value.profileBasis!=='fictional'&&!!draft.value.experience?.trim()} value={draft.value.provenance||''} onChange={e=>c.change('provenance',e.target.value)}/></label>
-   </details></>:<>
+   </details></>:draft.value.policyOnly?<>
+    <p className="staff-caption">공개 범위와 삭제 예정일을 이 기억과 정정 이력 전체에 적용합니다.</p>
+    <PolicyFields value={draft.value} change={c.change}/>
+   </>:<>
     {draft.value.correcting&&<p className="staff-caption">정정은 새 노트를 만들고 원래 노트를 이력에 남깁니다. 확인 상태와 정정 출처를 직접 입력해 주세요.</p>}
     <label>노트 프로젝트<select aria-label="노트 프로젝트" value={draft.value.projectId} disabled={!!draft.value.id} required onChange={e=>c.change('projectId',e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <label>관련 직원 · 선택 사항<select aria-label="관련 직원" value={draft.value.employeeId} disabled={draft.value.correcting} onChange={e=>c.change('employeeId',e.target.value)}><option value="">프로젝트 공통</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label>
@@ -95,6 +107,7 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     <label>수동 노트 내용<textarea aria-label="수동 노트 내용" maxLength={4000} rows={4} required value={draft.value.text} onChange={e=>c.change('text',e.target.value)}/></label>
     <label>{draft.value.memoryKind?'기록 출처':'직접 확인한 출처'}<input maxLength={300} required placeholder="파일·회의·결정 문서 등" value={draft.value.provenance} onChange={e=>c.change('provenance',e.target.value)}/></label>
     <MemoryFields value={draft.value} change={c.change}/>
+    {!draft.value.correcting&&<PolicyFields value={draft.value} change={c.change}/>}
    </>}
    <div className="staff-actions"><button type="submit" disabled={c.conflict}>{c.busy?'저장 중…':'수동 기록 저장'}</button><button type="button" onClick={c.cancel}>편집 닫기</button></div></fieldset></form>}
  </div></details></section>;

@@ -25,7 +25,7 @@ export function MemoryPanel({controller:c,projects}:{controller:DirectoryControl
    else setFeedback('최신 저장 목록의 버전과 선택 근거를 확인했습니다. 자동 실행하지 않습니다.');
   }catch(e){setVerified(null);setFeedback(e instanceof Error?e.message:'확인 제안을 만들 수 없습니다.');}finally{pending.current=false;setBusy(false);}}
  return <details className="memory-panel" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>프로젝트 기억 검색 · 확인 제안</summary>
-  <p>수동 노트를 원문으로 검색합니다. 직원 분류는 검색 필터이며 접근 권한이나 실제 경험을 뜻하지 않습니다. 모델 호출·벡터 검색은 사용하지 않습니다.</p>
+  <p>이 연결에서 볼 수 있는 수동 노트의 원문을 검색합니다. 직원 분류는 검색 결과를 좁힙니다.</p>
   <fieldset disabled={busy||c.busy}><div className="memory-fields"><label>기억 프로젝트<select aria-label="기억 프로젝트" value={scope.projectId} onChange={e=>change({projectId:e.target.value})}><option value="">프로젝트 선택</option>{projectChoices.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
    <label>기억 직원 분류<select aria-label="기억 직원 분류" value={scope.employeeId} onChange={e=>change({employeeId:e.target.value})}><option value="all">프로젝트 전체 노트</option><option value="common">프로젝트 공통 노트만</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label>
    <label>기억 검색어<input aria-label="기억 검색어" maxLength={200} value={scope.query} placeholder="예: 배포 검증 · 최대 8단어" onChange={e=>change({query:e.target.value})}/></label>
