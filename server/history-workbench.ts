@@ -7,6 +7,7 @@ import {HistoryReader} from './history.ts';
 import {recordedReplay,type ReplayScope,type ReplayRow} from './recorded-replay.ts';
 import {inspectRecordedToolPairs} from './recorded-tool-pairs.ts';
 import {searchMemory} from '../shared/memory.ts';
+import {memoryChecks} from '../shared/memory-record.ts';
 import {redactPublicText} from './progress.ts';
 import {searchDocumentContent,openDocumentContent,queryTerms} from '../scripts/doc-search.mjs';
 import {WORKBENCH_LIMITS,type ReplayReport,type AnalysisReport,type AnalysisSession,type ContentSearchReport,type ContentSearchHit,type RetentionPreview} from '../shared/history-workbench.ts';
@@ -57,7 +58,10 @@ export class HistoryWorkbench {
   if(input.action!=='search'||typeof input.query!=='string')return fail();const terms=queryTerms(input.query),period=this.period(input),hits:ContentSearchHit[]=[];
   const docs=await searchDocumentContent({root:this.root,projectId:input.projectId as string,query:input.query,limit:20}),directory=this.store.directory(),notes=searchMemory(directory,{projectId:input.projectId as string,query:input.query,employeeId:'all',includeOld:true},this.now());
   for(const doc of docs.hits)hits.push({kind:'document',id:doc.id,title:redactPublicText(doc.title),classification:doc.tags,source:doc.path,excerpt:snippet(doc.excerpt,500),hash:doc.sha256,line:doc.line,section:redactPublicText(doc.section)});
-  for(const hit of notes.hits)hits.push({kind:'note',id:hit.note.id,title:snippet(hit.note.title),classification:['사용자 수동 기록'],source:snippet(hit.note.provenance,2000),excerpt:snippet(hit.preview,500)});
+  for(const {note,preview} of notes.hits){
+   const confirmation=note.memory?memoryChecks[note.memory.check]:'출처 확인 상태 미기록';
+   hits.push({kind:'note',id:note.id,title:snippet(note.title),classification:['사용자 수동 기록',confirmation],source:snippet(note.provenance,2000),excerpt:snippet(preview,500)});
+  }
   let page=this.history.read(new URLSearchParams({projectId:input.projectId as string,sessionId:typeof input.sessionId==='string'?input.sessionId:'',...period,failuresOnly:'false'})),loaded=0,pages=0,matched=0;
   do{loaded+=page.records.length;for(const e of page.records){const text=[e.projectName,e.sessionName,e.kind,e.tool,...e.targets.map(t=>t.name)].filter(Boolean).join(' ');if(!terms.every(term=>fold(text).includes(term)))continue;matched++;if(matched<=20)hits.push({kind:'history',id:`${e.seq}:${e.key}`,title:redactPublicText(e.sessionName),classification:['보관 관측 메타데이터',e.source.historical?'과거 복원':'수신 기록'],source:`${e.source.kind} · ${e.source.file} · ${e.seq}`,excerpt:redactPublicText(text).slice(0,500)});}pages++;if(!page.nextCursor||pages>=10||matched>=20)break;page=this.history.read(new URLSearchParams({cursor:page.nextCursor}));}while(true);
   const latest=this.store.directory();if(sourceVersion!==this.store.historyVersion()||latest.generation!==directory.generation||latest.revision!==directory.revision)return fail();

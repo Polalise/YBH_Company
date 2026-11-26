@@ -1,4 +1,4 @@
-import {readAnalysisReport} from '../src/history-workbench-state.ts';
+import {readAnalysisReport,readContentSearch} from '../src/history-workbench-state.ts';
 import {createServer} from 'node:http';
 import {createRequestHandler} from '../server/http.ts';
 import {test,type TestContext} from 'node:test';
@@ -9,9 +9,11 @@ import path from 'node:path';
 import {Store} from '../server/store.ts';
 import {HistoryWorkbench} from '../server/history-workbench.ts';
 import {HistoryReader} from '../server/history.ts';
+import {mutateDirectory} from '../server/directory.ts';
 import {Publication} from '../server/snapshot-publisher.ts';
 import {readBaseline,applySnapshotDelta} from '../shared/snapshot-delta.ts';
 import type {OfficeConfig,Session,Observation,Snapshot} from '../shared/contracts.ts';
+import type {ContentSearchReport} from '../shared/history-workbench.ts';
 const now=Date.UTC(2026,10,22,3),stamp=(ms=0)=>new Date(now+ms).toISOString(),DAY=86400000;
 async function fixture(t:TestContext){
  const root=await mkdtemp(path.join(tmpdir(),'history-workbench-'));await mkdir(path.join(root,'config'));await mkdir(path.join(root,'docs'));
@@ -44,6 +46,43 @@ test('body search has independent local permission, snippets/classification/hash
 });
 test('unified search includes only manual notes and sanitized retained metadata, never original tool text',async t=>{
  const f=await fixture(t),directory=f.store.directory();directory.notes.push({id:'note',projectId:'office',title:'메모 한글',text:'수동 기록 한글',provenance:'사용자 출처',source:'manual',updatedAt:stamp()});f.store.saveDirectory(directory);const note=await f.workbench.search({...f.input(),action:'search',query:'한글'});assert('hits'in note);assert(note.hits.some(h=>h.kind==='note'));const history=await f.workbench.search({...f.input(),action:'search',query:'alpha.ts'});assert('hits'in history);assert(history.hits.some(h=>h.kind==='history'));assert.doesNotMatch(JSON.stringify(history),/PRIVATE_CANARY|F:\\/);
+});
+test('source search JSON and client parsing preserve distinct note confirmation labels for identical evidence',async t=>{
+ const f=await fixture(t);
+ const content={projectId:'office',title:'동일 근거',text:'동일 본문',provenance:'동일 출처'};
+ const save=(data:object)=>{
+  const {generation,revision}=f.store.directory();
+  return mutateDirectory(f.store,f.config,[],{type:'note.save',generation,revision,data}).notes.at(-1)!;
+ };
+ const legacy=save(content);
+ const typed={...content,memoryKind:'episodic',memorySubject:'event',learnedOn:'2026-11-22'};
+ const reported=save({...typed,memoryCheck:'reported'});
+ const verified=save({...typed,memoryCheck:'verified'});
+ const snapshot=():Snapshot=>({workspaceRoot:f.root,projects:[],sessions:[],events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'synthetic',scope:'synthetic'}});
+ let handler:ReturnType<typeof createRequestHandler>;
+ const server=createServer((req,res)=>handler(req,res));
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise<void>(resolve=>{server.closeAllConnections();server.close(()=>resolve());}));
+ const address=server.address();assert(address&&typeof address==='object');
+ const base=`http://127.0.0.1:${address.port}`;
+ handler=createRequestHandler({port:address.port,distRoot:f.root,snapshot,after:()=>[],clients:new Set(),historyWorkbench:f.workbench});
+ const input={...f.input(),action:'search',query:'동일 출처'};
+ const response=await fetch(base+'/api/source-search',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual',Origin:base},body:JSON.stringify(input)});
+ assert.equal(response.status,200);
+ const raw:ContentSearchReport=await response.json();
+ for(const report of [raw,readContentSearch(raw,input)]){
+  const hits=report.hits.filter(hit=>hit.kind==='note');
+  assert.equal(hits.length,3);
+  for(const [note,label] of [[reported,'제보 · 미확인'],[verified,'사용자가 출처를 직접 확인'],[legacy,'출처 확인 상태 미기록']] as const){
+   const hit=hits.find(item=>item.id===note.id);
+   assert(hit);
+   assert.deepEqual(hit.classification,['사용자 수동 기록',label]);
+   assert.equal(hit.title,content.title);
+   assert.equal(hit.excerpt,content.text);
+   assert.equal(hit.source,content.provenance);
+  }
+ }
+ assert.equal(f.store.directory().notes[0].memory,undefined);
 });
 test('retention defaults to preservation and requires current signed preview, confirmation and old period',async t=>{
  const f=await fixture(t);f.append('old','turn.returned',-40*DAY);f.append('other-old','turn.returned',-40*DAY,{},'other');const board=f.store.board(),directory=f.store.directory(),sessions=f.store.sessions(),before=f.store.after(0);assert.throws(()=>f.workbench.retention({...f.input(),action:'preview',before:stamp(-DAY)}));
