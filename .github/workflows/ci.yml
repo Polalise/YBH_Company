@@ -23,7 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Preservation tests read pinned files from earlier commits.
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -32,6 +33,10 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+
+      # yarn build가 tsc --noEmit을 먼저 실행하므로 별도 타입체크 단계는 두지 않는다.
+      - name: Build
+        run: yarn build
 
       # 러너 기본 TEMP는 8.3 짧은 이름(RUNNER~1)이라 실제 경로 비교 테스트가 실패한다.
       - name: Unit tests
@@ -42,10 +47,6 @@ jobs:
 
       - name: Remote gateway tests
         run: yarn test:remote
-
-      # yarn build가 tsc --noEmit을 먼저 실행하므로 별도 타입체크 단계는 두지 않는다.
-      - name: Build
-        run: yarn build
 
       - name: Docs register check
         run: node scripts/docs-register.mjs --check
