@@ -2,6 +2,8 @@
 
 기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
 
+U009의 후속 동결 native/Node 배선과 읽기 전용 진입 검사는 [통합 검증 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)을 따른다. 구현·컴파일/모델·OS admission·실제 Job 집행·8–24시간은 별도 판정이며 원 보호 수치를 유지한다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
@@ -48,6 +50,8 @@ GitHub 화면의 합성 검증은 [GitHub 계약 #460](design/GITHUB_STATUS.md)�
 
 모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
 
+U039 Android 준비·CDP/PWA 연결은 같은 [모바일 실행 #503](design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan`을 따른다. 새 F 전용 SDK/AVD·private ADB의 OS probe, 합성 protocol 검사, 실제 PWA 추가 검증과 원 실기 수용을 구분한다. 새 SDK 약관 수락은 사용자 결정 뒤 진행한다.
+
 기억 검색·제안의 격리 캡처는 [기억 계약 #446](design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
 
 U008 직원 프로필·수동 노트/링크는 [직원 계약 #433/#442](design/STAFF_PROFILES.md)의 employee-profile/staff case를 사용한다. 보관13영상의 현재 디코딩·합성은 [모바일 동작 #437](design/mobile-room-interactions/README.md), PWA 캐시의 소유 브라우저 검증은 [모바일 실행 #436](design/mobile-runtime/README.md)의 명시 runner를 따른다. 실제 source별 실행·사후 처리·후속 코드 검증을 구분하며 실기기·원 생성/권리 완료로 세지 않는다.
@@ -79,6 +83,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 [2~10순위 통합 기준과 검증](design/PRIORITY_RELEASE.md): 원본 PR head 보존, 서버/화면 조합, 전체 검증, 운영 갱신·개별 opt-in·후속 범위 구분.
 
 [사용량·한도 근거 표시](design/USAGE_EVIDENCE.md): 7순위의 지원 가능한 rollout 수치·출처·시각 표시, 오류 연결과 미확인 범위, 충전실 판정 보류·검증 경계.
+
+[Codex 디스크 설정 비교](design/USAGE_EVIDENCE.md#u046-codex-디스크-설정-비교)는 Windows 로컬 App Server와 등록 프로젝트에서 두 시점을 조회하는 CLI의 사용법과 검증 범위를 설명한다.
 
 [두 역할 자동 검토 회의](design/REVIEW_MEETINGS.md): 10순위 첫 실험. 한 파일 버전·두 순차 발언·명시적 종료·미합의/부분 실패·수동 결론, 8순위 실행 슬롯 재사용. 전면 3D는 보류.
 

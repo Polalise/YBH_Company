@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {Observation,Session} from '../shared/contracts.ts';
 import {ledgerTime,parseUsageLedgerQuery,summarizeUsageLedger,usageCount,type UsageLedgerRow} from '../shared/usage-ledger.ts';
+import {readUsageEfficiency} from './usage-efficiency.ts';
 
 export const USAGE_LEDGER_LIMIT=100000,USAGE_QUERY_LIMIT=10000;
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
@@ -64,6 +65,8 @@ export class UsageLedger {
     const ambiguous=new Set<UsageLedgerRow>(intervals.filter((_,index)=>rows[index].ambiguous).map(i=>i.row));let active:typeof ranges=[];let comparisons=0,budgetHit=false;
     for(const range of ranges){active=active.filter(a=>a.owner===range.owner&&a.end>range.start);for(const a of active){if(++comparisons>100000){budgetHit=true;break;}if(a.item.row.stream!==range.item.row.stream&&range.end>a.start){ambiguous.add(a.item.row);ambiguous.add(range.item.row);}}if(budgetHit)break;active.push(range);}
     if(budgetHit)for(const i of intervals)delete i.previous;else for(const i of intervals)if(ambiguous.has(i.row))delete i.previous;
-    return summarizeUsageLedger(intervals,query,rows.length>USAGE_QUERY_LIMIT||budgetHit,!!this.db.prepare('SELECT limited FROM usage_ledger_state WHERE id=1').get()!.limited);
+    const report=summarizeUsageLedger(intervals,query,rows.length>USAGE_QUERY_LIMIT||budgetHit,!!this.db.prepare('SELECT limited FROM usage_ledger_state WHERE id=1').get()!.limited);
+    if(query.efficiency)report.efficiency=readUsageEfficiency(this.db,query,allowedProjects);
+    return report;
   }
 }

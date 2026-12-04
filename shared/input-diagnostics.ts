@@ -25,6 +25,29 @@ export function parseInputDiagnosticsReport(raw:string):InputDiagnosticsReport{
  for(const d of value.definitions){if(!object(d)||!keys(d,['id','kind','source','read','format','declaredVersion','runtimeLoaded'])||typeof d.id!=='string'||!/^definition-\d{1,2}$/.test(d.id)||ids.has(d.id)||!member(d.kind,['skill','agent'])||!source(d.source)||!read(d.read)||!member(d.format,['markdown-frontmatter','unknown'])||d.runtimeLoaded!=='unknown'||typeof d.declaredVersion!=='string'||d.declaredVersion!=='unknown'&&!/^\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][A-Za-z0-9.-]{1,40})?$/.test(d.declaredVersion)||(d.read!=='readable'||d.format==='unknown')&&d.declaredVersion!=='unknown'||d.read!=='readable'&&d.format!=='unknown')fail();ids.add(d.id);}
  return value;
 }
+
+export function compareInputDiagnostics(before:InputDiagnosticsReport, after:InputDiagnosticsReport) {
+ if(before.provider!==after.provider || before.generatedAt>=after.generatedAt) return;
+ const changed=(a:string,b:string)=>a==='unknown'||b==='unknown'?null:a!==b;
+ const comparableSources=['user','project','local'] as const;
+ const layers=comparableSources.flatMap(source=>{
+  const previous=before.layers.filter(layer=>layer.source===source);
+  const current=after.layers.filter(layer=>layer.source===source);
+  if(previous.length!==1||current.length!==1||previous[0].format!=='json-hooks'||current[0].format!=='json-hooks')return [];
+  const [a]=previous,[b]=current;
+  const events=a.events.map(event=>{
+   const next=b.events.find(item=>item.event===event.event);
+   const observer=next?changed(event.observer,next.observer):null;
+   return {event:event.event,changed:observer===null?null:observer||event.otherHandlers!==next?.otherHandlers};
+  });
+  return [{source,model:changed(a.modelSetting,b.modelSetting),disableAllHooks:changed(a.disableAllHooks,b.disableAllHooks),events}];
+ });
+ const definitionCounts=(report:InputDiagnosticsReport)=>report.definitions.reduce((counts,row)=>{
+  if(row.kind==='skill')counts[row.read]++;
+  return counts;
+ },{readable:0,absent:0,unknown:0});
+ return {layers,skills:{before:definitionCounts(before),after:definitionCounts(after)}};
+}
 const identity=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=1000&&v.trim()===v&&!/[\p{Cc}\p{Cf}]/u.test(v);
 export function inputInvocationSummary(snapshot:Snapshot|null|undefined){
  const unknown={kind:'unknown' as const,skillRequests:null,agentRequests:null,legacyTaskRequests:null,structuredRequests:null,excluded:0};

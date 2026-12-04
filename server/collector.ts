@@ -19,6 +19,7 @@ import { projectStages } from './board.ts';
 import { readWorkCatalog } from './work.ts';
 import {HookInbox} from './hooks.ts';
 import {FileWorkReader} from './file-work.ts';
+import {recordedModelSignal,recordUsageModel} from './usage-efficiency.ts';
 type Candidate={file:string;meta:Record<string,any>;mtime:number;cwdAt:number;sessionContext?:SessionContext};
 const candidateProvider=(candidate:Candidate):'codex'|'claude'=>candidate.meta.provider==='claude'?'claude':'codex';
 // 서브에이전트 판별의 단일 출처: Codex는 source/thread_source의 subagent, Claude는 subagents 경로에서 얻은 parent_thread_id.
@@ -167,11 +168,13 @@ export class Collector {
           }
         }
         // Normalizing and reducing are deterministic: a record they reject would fail on every retry, so it is a parse error and is skipped.
-        let events:Observation[];
+        let events:Observation[],modelSignal:ReturnType<typeof recordedModelSignal>;
         try{
           const current=replay?.state||live;const key=createHash('sha256').update(`${source.file}:${generation}:${offset}:`).update(JSON.stringify(record)).digest('hex');const context={session:current,key,file:basename(source.file),offset,historical};
           events=current.provider==='claude'?normalizeClaude(record,context):[normalize(record,context)].filter(e=>e!==undefined);
+          modelSignal=recordedModelSignal(record,current);
         }catch(error){this.observer.parseErrors++;console.error('[office] record rejected',sourceKey.slice(0,12),offset,'normalize',failureInfo(error));return;}
+        if(modelSignal)recordUsageModel(this.store.db,modelSignal,live);
         if(process.env.OFFICE_FILE_WORK==='1')events=await this.fileWork.read(record,events,replay?.state||live,this.config).catch(()=>events);
         if(metadataOnly(live)&&!live.projectionRecovery&&events.some(e=>changesActivity(e))){
           // Keep a durable group marker until every source's initial window is

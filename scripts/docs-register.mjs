@@ -121,6 +121,7 @@ const groups = {
   'mobile-room-interactions': ['모바일 12개 방·공유 가구·16종 기물 상호작용', '이전 간략 3종 작업석을 대체. 데스크톱·수집기·운영 DB 변경과 구분'],
 };
 for (const [folder, [role, boundary]] of Object.entries(groups)) define(`design/${folder}/README.md`, current, role, boundary);
+define('design/mobile-runtime/README.md', current, '실제 App 모바일 관측 화면·snapshot/SSE·상태 보존·명시 Android OS/CDP/PWA 연결', '초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분');
 for (const folder of ['room-studies', 'room-studies-v2', 'office-proposal']) {
   define(`design/${folder}/README.md`, '제안·검증 이력', `${folder}: 실제 에셋 기반 배치·동선 시안`, folder === 'room-studies' ? '이전 비교안. room-studies-v2로 보완했으며 운영 적용 결과가 아님' : '시안·합성 예시의 검사. 운영 관측·예약 연결 완료와 구분');
 }

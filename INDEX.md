@@ -2,6 +2,8 @@
 
 기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
 
+U009 후속 native 배선은 [통합 검증 #503](docs/design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사) → `scripts/soak-native-owner.mjs`·`soak-native-fixture.ts`·`soak-owned-native.cs` 순서다. 동결 준비·읽기 전용 admission·실제 Job 집행·장시간 수용을 구분하며 장기 진입은 실제 controller-loss/native-block 검증 전 닫혀 있다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](docs/ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](docs/ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
@@ -52,6 +54,8 @@ GitHub 화면의 합성 검증은 [GitHub 계약 #460](docs/design/GITHUB_STATUS
 
 모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](docs/design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
 
+U039 Android 에뮬레이터 준비와 CDP/PWA 연결은 같은 [모바일 실행 #503](docs/design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan` → 해당 typed tests 순서다. 기본 계획은 무실행이며 합성 protocol 검사·실제 Android OS/PWA·원 실기 Wi-Fi/LTE 수용을 구분한다. 새 SDK 약관은 명시 사용자 결정이 필요하다.
+
 기억 검색·제안의 격리 캡처는 [기억 계약 #446](docs/design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
 
 U008 직원 프로필·수동 노트/링크는 [직원 계약 #433/#442](docs/design/STAFF_PROFILES.md)의 employee-profile/staff case를 사용한다. 보관13영상의 현재 디코딩·합성은 [모바일 동작 #437](docs/design/mobile-room-interactions/README.md), PWA 캐시의 소유 브라우저 검증은 [모바일 실행 #436](docs/design/mobile-runtime/README.md)의 명시 runner를 따른다. 실제 source별 실행·사후 처리·후속 코드 검증을 구분하며 실기기·원 생성/권리 완료로 세지 않는다.
@@ -84,7 +88,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
 
-프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. 5순위 수동 원문에 의존하며 모델 주입·자동 실행은 없다.
+프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. U044 [접근·보존](docs/design/MEMORY_RETRIEVAL.md#u044-접근과-보존)은 shared/memory-read.ts·server/directory.ts·scripts/remote-gateway.mjs와 tests/memory-policy.test.ts를 따른다. 수동 원문은 검색과 검토에 사용한다.
 
 에이전트 세션 가상 사무실의 외부 구현·공식 수집 경로를 비교할 때는 [광범위 웹 조사와 통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md) §1~4 → 공급자별 §5~6 → 현재 코드 대응·단계별 완료 조건 §11~12 순으로 확인한다. 2026-10-28에 선별한 공개 저장소 28개와 핵심 소스 6개의 고정 커밋을 포함하며, 외부 문서 확인과 실제 실행 검증·후속 제안을 구분한다.
 
@@ -430,6 +434,8 @@ U020 Codex folder-routing timestamp type boundary for turn_context and thread_se
 U009/U010 Hook stdin·큐의 손상 UTF-8 거절과 정상 문자·I/O 재시도 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 UTF-8 절과 `tests/hook-utf8-integrity.test.ts`에서 확인한다. 합성 표본이며 실제 runtime·장애·전체 수용을 대신하지 않는다.
 
 U024/U009 Codex 사용량·한도 메타데이터의 문자열 시각 근거와 이전 표본 보존·일반 사건 fallback 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 문자열 시각 절과 `tests/usage-time-types.test.ts`에서 확인한다.
+
+U046의 [Codex 디스크 설정 비교](docs/design/USAGE_EVIDENCE.md#u046-codex-디스크-설정-비교)는 `scripts/compare-codex-config.ts` → `server/codex-config-snapshot.ts` → `tests/codex-config-snapshot.test.ts` 순서로 확인한다. Windows 로컬 제어 소켓과 명시 등록 프로젝트의 디스크 설정 두 시점을 다룬다.
 
 U009/U004 손상 Hook packet의 실제 Windows 삭제 거절·pending·혼합 큐 회복 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 형식 손상 삭제 절과 `tests/hook-reject-ack-sharing.test.ts`에서 확인한다. 전체 I/O·실제 장애 수용을 대신하지 않는다.
 

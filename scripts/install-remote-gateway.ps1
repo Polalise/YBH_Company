@@ -24,7 +24,10 @@ $gatewayFiles = @(
     'shared/declared-surface.mjs',
     'shared/input-adapters.mjs',
     'shared/observer-health.mjs',
-    'shared/static-request-boundary.mjs'
+    'shared/static-request-boundary.mjs',
+    'shared/memory-read.ts',
+    'shared/memory-record.ts',
+    'shared/memory-policy.ts'
 )
 $sourceRoot = Split-Path -Parent $PSScriptRoot
 foreach ($relative in $gatewayFiles) {

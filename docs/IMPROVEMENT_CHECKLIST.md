@@ -26,14 +26,15 @@
 | --- | ---: | --- |
 | 완료 | 35 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U047·U048·U050. 최초 대조4개와 관제 후 완료 판정31개 |
 | 부분 구현 | 2 | 원래 부분33개 중31개 완료, U009 장시간·U039 실기 수용 잔여 |
-| 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
+| 검토 단계 | 2 | U043 [#507](https://github.com/Polalise/YBH_Company/issues/507) · U044 [#520](https://github.com/Polalise/YBH_Company/issues/520) |
+| 미착수 | 2 | U027·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
 아래 **현재 범위** 필드는 2026-10-29 통합 대장의 작성 당시 분류를 보존한다. 최신 상태는 날짜가 있는 **대조 판정 / 구현 근거 / 잔여 작업**을 우선한다. 기준 JSON의 원문·선행·완료 기준과 연구 출처 hash를 이번 실행 상태 갱신으로 바꾸지 않는다. U005~U007의 과거 진행 메모도 당시 이력이며 최신 판정을 대신하지 않는다.
 
 기존 1~10순위 제한 기능의 구현과 88개 확장의 완료는 다르다. 예를 들어 U017에는 검색 가능한 명령 팔레트, U021에는 보관 DB 논리 재생 CLI, U030에는 undo/redo가 이미 있으므로 재구축하지 않는다. 반면 전체 작업대·의미 검색·자동 DAG/큐·직원 메시지 버스·지속 인지는 해당 범위의 잔여/조건부 작업이다. 개발 채팅에서 사용 가능한 서브에이전트 도구는 이 제품의 오케스트레이션 구현으로 세지 않는다.
 
-현재 잔여 조건(2026-11-23): U008/U047은 사용자 ChatGPT 생성 확인·PR #499의88개 현재 동일 바이트 참조 연결과 기존 실행별 기록을 원 완료 기준에 대조해 완료했다. 원래 부분33개 중31완료/2부분(U009/U039)이다. U039는 여유 휴대폰 없음에 따라 Android 에뮬레이터로 가능한 추가 검증과 실제 AP/모뎀·OEM 한계를 분리한다. U009는 사용자가 지정한 현재 PC를 대상으로 하되 17:45 KST C23.83GiB가 원30GiB 시작 조건에 미달하며 실제 native controller의 안전 종료 연결도 미구현이다. 공간 확보만으로 장시간 시험이 준비됐다고 판단하지 않고 #332의 보호 조건을 유지한다.
+현재 잔여 조건(2026-11-24): U008/U047은 사용자 ChatGPT 생성 확인·PR #499의88개 현재 동일 바이트 참조 연결과 기존 실행별 기록을 원 완료 기준에 대조해 완료했다. 원래 부분33개 중31완료/2부분(U009/U039)이다. U039는 여유 휴대폰 없음에 따라 Android 에뮬레이터로 가능한 추가 검증과 실제 AP/모뎀·OEM 한계를 분리한다. U009의 현재 PC 시작 자원은 원 기준을 넘었고 native/Node 배선을 추가했지만, 새 controller의 읽기 전용 admission은 자기 상속 Job present로 거절했다(Job/Node 생성0). 실제 Job 집행·startup/controller-loss/native-block 검증 행렬·8–24시간 수용은 남아 있으며 #332 보호 조건과 장기 진입 차단을 유지한다.
 
 검증 결과는 이 문서 끝의 이번 실행 기록을 따른다. 테스트 파일 링크는 대조한 회귀 정의이며 실행 통과 여부·범위는 그 기록과 구분한다. 로컬 사용량/모델 한도·초기화 조회 및 automation_update 도구가 제공되지 않아 heartbeat는 등록하지 않았다. 실제 한도 오류는 관측하지 않았다.
 
@@ -169,9 +170,10 @@
 
 - [ ] **U009 — 중복·역순·복구·불변 조건과 지속 시험**
   - 현재 범위: 회귀 기반 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
-  - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts)
-  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-23 사용자가 현재 PC를 지정했으며17:45 KST의 C23.83GiB<30GiB·F239.19GiB≥20GiB·가용 RAM16.18GiB≥6GiB를 확인했다. 현재 runner는 --short/최대60초이며 native Main은 모델/계획만 허용한다. 실제 controller–Node IPC/소유권·owner-loss/armed 최종 종료와 원 자원 한도의 OS 집행 연결이 남아 있다. 이는 담당자의 구현·검증 작업이며 공간 확보만으로 완료되지 않는다. #332 보호 조건을 유지하고 장시간 시험/전원 설정 변경은 하지 않았다.
+  - 대조 판정 (2026-11-25): **부분 구현**
+  - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts) · [native 배선·진입 검사 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)
+  - 추가 구현 (2026-11-25): native watchdog의 잠금 없는 STOP·arm 전 시작·flush까지 관측·생성 unknown quarantine·단일 terminal claim과 HANDLE 수명 보유를 보강했다. 별도 watchdog 실패 기록은 정상 결과와 경합해도 owner 완료를 막는다. 컴파일·순수 모델과 실제 OS 집행은 구분하며 공개 Job 실행 차단을 유지한다.
+  - 잔여 작업: 실패·복구 회귀와 실제 장애/장시간 수용을 분리한다. 2026-11-24 새 동결 controller의 admission은 자기 Job present·safeToMutate:false·Job/Node 생성0이었다. CPU/commit/IO 등 원 hard/soft 한도의 실제 집행, caller 입장·startup/controller-loss/native-block 실제 검증과 8–24시간 수용이 남는다. 기존 short runner는 최대60초이며 새 native Job 실행은 단기/장기 모두 caller 입장 증명 전 거절한다. 부모/기존 Job·운영4310/4311/DB·사용자 자료·전원 설정은 변경하지 않았다.
 
   - 적용 내용: 일반 상태/공간 참조·재시작·부분 JSONL·응답 유실·DB/망/모델 실패·10/30명·8~24시간·속성 검사
   - 우선 이유: 새 수집/실행 기능의 신뢰를 뒷받침
@@ -549,9 +551,10 @@
 
 - [ ] **U039 — 모바일 설치·잠금/통신망 복귀**
   - 현재 범위: 모바일/개인 중계 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **부분 구현**
+  - 대조 판정 (2026-11-25): **부분 구현**
   - 구현 근거: 모바일 화면과 개인 원격 중계, SSE 오류/복귀 재조회 경로가 있다. [src/App.tsx](../src/App.tsx) · [src/mobile/state.ts](../src/mobile/state.ts) · [scripts/remote-gateway.mjs](../scripts/remote-gateway.mjs) · [tests/mobile-state.test.ts](../tests/mobile-state.test.ts)
   - 추가 구현 (2026-11-22): PR #382 `d2dc7c2`로 manifest/원본 SVG 기계 변환 아이콘·명시 opt-in 제한 정적 캐시·고정 offline 안내·snapshot/SSE 복귀를 통합했다. API/SSE/인증 HTML은 캐시하지 않으며 완전한 오프라인 관제 앱이 아니다. 브라우저 합성403/재연결과 실제 offline 전환은 실기 수용과 구분한다.
+  - 추가 구현 (2026-11-25): [Android CDP/PWA 배선](design/mobile-runtime/README.md#503-후속-android-cdppwa-연결-2026-11-25)은 새 AVD/private ADB의 실제 OS 단계와 앱 manifest/SW/cache/snapshot/SSE/403/오래된 상태 검사 경로를 연결한다. fake protocol·gate·HTTP observer·기존 관련 회귀35개/타입/build33.17초를 통과했으며 SDK 약관·설치·실제 Android/PWA 수용은 아직 없다. 원 실기 기준과 checkbox는 유지한다.
   - 잔여 작업: 2026-11-23 사용자는 여유 휴대폰이 없다고 확인했다. [에뮬레이터 판정](design/mobile-runtime/README.md#휴대폰-없는-환경의-에뮬레이터-판정-497)에 따라 Android PWA/가상 OS 복귀·403/SSE는 추가 검증할 수 있지만 실제 AP/모뎀 전환·OEM 정책을 대체하지 않는다. 한정 경로 관측에서 SDK/AVD는 없으며 설치/기동0이다. 휴대폰 확인 답변 대기로 남기지 않고 에뮬레이터 가능 범위와 남은 원 실기 기준을 구분한다.
 
   - 적용 내용: manifest·아이콘·정적 shell 선택 캐시·snapshot/SSE 재동기화·상시 서버 재시작 복구
@@ -600,9 +603,10 @@
 
 - [ ] **U043 — 기억 유형·출처·시간·정정 상태**
   - 현재 범위: 수동 노트만 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 수동 프로젝트 노트의 source/provenance/updatedAt 기반만 있다. [shared/directory.ts](../shared/directory.ts) · [shared/memory.ts](../shared/memory.ts) · [docs/design/STAFF_PROFILES.md](design/STAFF_PROFILES.md)
-  - 잔여 작업: 기억 유형·occurred/learned·reported/verified·validity/supersession·정정 원천 계약을 새로 설계하고 구현한다. 기존 노트를 다시 만드는 작업과 구분한다.
+  - 대조 판정 (2026-11-26): **검토 단계** · [#507](https://github.com/Polalise/YBH_Company/issues/507)
+  - 선정 근거: 최신 main에 별도 TODO.md가 없어 이 대장을 확인했다. 더 높은 P1 U027은 U009의 장시간 수용이 남았고, U043의 U042·U013은 완료됐다. U044는 U043을 선행 조건으로 둔다. 열린 관련 PR과 구현 범위를 대조했다.
+  - 구현 근거: [기억 계약](design/MEMORY_RETRIEVAL.md#유형-지정-노트와-정정-이력) · [기억 기록](../shared/memory-record.ts) · [저장 검증](../tests/directory.test.ts) · [검색 검증](../tests/memory.test.ts)
+  - 잔여 작업: PR 검토와 병합을 확인한 뒤 완료 상태를 확정한다. 직원별 강제 접근·보존 정책은 U044에서 다룬다.
 
   - 적용 내용: working/episodic/semantic/procedural/shared/social·사건/관찰/해석/관계 분리·reported/verified·시간/대체
   - 우선 이유: 자동 추출·인지가 신뢰할 저장 계약을 필요로 함
@@ -612,9 +616,9 @@
 
 - [ ] **U044 — 직원 기억의 접근·삭제·보존 정책**
   - 현재 범위: 직원 분류는 필터뿐 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 프로젝트/직원 분류는 검색 필터이며 직원별 강제 ACL이 아니다. [shared/memory.ts](../shared/memory.ts) · [server/directory.ts](../server/directory.ts) · [docs/design/MEMORY_RETRIEVAL.md](design/MEMORY_RETRIEVAL.md)
-  - 잔여 작업: private/team/public 강제 접근, 삭제/망각과 색인·요약·캐시 전파 정책을 구현한다. 현재 필터를 정보 격리로 표현하지 않는다.
+  - 대조 판정 (2026-11-26): **검토 단계** · [#520](https://github.com/Polalise/YBH_Company/issues/520)
+  - 구현 근거: U043 [#508](https://github.com/Polalise/YBH_Company/pull/508)의 `dac4f4d` 기반 후속에서 공개 정책·서버 직원 기억 조회·선택 삭제·보존 만료를 적용했다. [현재 기억 계약](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) · [정책 회귀](../tests/memory-policy.test.ts) · [중계 회귀](../scripts/remote-gateway.test.mjs)
+  - 잔여 작업: 선행 PR 및 후속의 검토·병합 뒤 완료 판정을 갱신한다. 현재 모델 호출에는 기억 조회를 연결하지 않는다. 백업·외부 복사본은 활성 원문의 삭제 범위 밖이다.
 
   - 적용 내용: private/team/public·프로젝트/직원별 강제 접근·삭제·선택 망각·캐시 취소
   - 우선 이유: 개인 기억을 만들기 전에 정보 누출을 막음
@@ -636,9 +640,9 @@
 
 - [ ] **U046 — 모델·도구·Skill 사용과 효율 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 보관 호출 대응·사용량 표본·기록 모델 표시라는 기반은 있다. [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [server/usage.ts](../server/usage.ts) · [src/SessionContextDetails.tsx](../src/SessionContextDetails.tsx)
-  - 잔여 작업: 기간별 실제 모델/도구/Skill 호출·성공률·추정 비용·설정 차이 분석을 결합한다. 기록된 모델 이름과 본문 언급을 실제 호출 집계로 세지 않는다.
+  - 대조 판정 (2026-11-26, #510): **부분 구현**
+  - 구현 근거: 로컬 사용량 원장에서 기간·프로젝트·세션의 Claude 고유 모델 응답, Codex 턴 모델 문맥, 구조화 도구/Skill 요청, 확인 결과의 성공률과 미확인 분모를 조회한다. 같은 기간에 기존 캐시/명시 요율 추정을 표시하고, 입력 진단에서는 사용자가 선택한 두 설정 보고서의 선언 차이를 비교한다. [근거 계약](design/USAGE_EVIDENCE.md#기간별-모델도구skill-호출-근거--u046-510) · [합성 검증](../tests/usage-efficiency.test.ts)
+  - 잔여 작업: Codex/Work 실호출 수와 호출별 토큰·비용 귀속, 개별 Skill의 실행·퇴역과 실효 설정 차이는 출처가 확인되는 신호가 필요하다. 본문 언급이나 파일 부재는 호출 또는 퇴역에 포함하지 않는다.
 
   - 적용 내용: 실제 호출/모델 변경·기간 성공률·cache·능력 사용·퇴역 스킬/설정 차이
   - 우선 이유: 설정/usage의 근거가 갖춰진 뒤

@@ -8,6 +8,40 @@
 
 2026-11-23 17:44–17:46 KST의 한정 관측에서 PATH와 명시 SDK/Studio/AVD 기본 경로에는 emulator/sdkmanager/avdmanager/Studio/AVD가 없고 ADB만 있었다. 모든 사용자 폴더를 검색한 결과는 아니다. Windows Hypervisor Platform 활성과 hypervisor 존재는 확인했지만 [실제 에뮬레이터 가속](https://developer.android.com/studio/run/emulator-acceleration) 사용 가능 여부는 미확인이다. 이번에는 SDK/AVD 설치·기동·daemon/가상화/전원 설정 변경을 하지 않았다. 후속 준비안은 F 드라이브의 전용 SDK와 새 AVD 하나이며, 이 문단 자체를 에뮬레이터 실행/실기 성공 기록으로 세지 않는다.
 
+## #503 Android OS 준비 probe
+
+2026-11-24 새 전용 worktree에서 PATH와 위 명시 SDK/AVD 경로를 다시 확인했다. SDK/에뮬레이터/AVD는 없고 기존 `F:/platform-tools/adb.exe`만 있었다. 실행 중인 emulator/qemu/adb 프로세스는 없었다. 다른 사용자 폴더를 전수 검색하거나 기존 ADB를 실행하지 않았다. 독립 `yarn install --frozen-lockfile`은 exit0이며 선택 cpu-features 컴파일 경고가 있었다.
+
+[공식 SDK repository](https://dl.google.com/android/repository/repository2-3.xml)와 [Google APIs image repository](https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml)의 안정 후보는 emulator·platform-tools·`system-images;android-35;google_apis;x86_64`이고 모두 `android-sdk-license`(Android Software Development Kit License Agreement)를 참조한다. cmdline-tools/latest를 포함한 압축 합계는 약2.36GB다. preview emulator는 별도 preview 약관을 참조해 후보에서 제외했다. 이 조회는 약관 수락·설치·실제 가속 확인이 아니다. 새 계약은 사용자 결정 뒤 진행한다. 최신 command-line tools의 Java 요구와 현재 확인한 Java8/11을 구분하며 추가 JDK를 자동 설치하지 않는다.
+
+`pwsh -NoProfile -File scripts/android-sdk-install.ps1 -Mode Plan -SdkRoot <새-F-SDK> -EvidenceRoot <새-F-근거디렉터리>`는 두 공식 repository XML·약관 원문·버전/URL/bytes/공식 SHA1을 고정한 `install-plan.json`과 SHA256을 만든다. plan은 metadata만 내려받고 약관을 수락하지 않는다. config 직접 생성 경로에서는 cmdline-tools를 제외해 압축2,203,617,852bytes의3패키지(emulator37.3.10/platform-tools37.0.3/Android35 Google APIs x86_64 r9)로 줄였다. 이번 계획은 `F:/CodexTemp/ybh-android-install-plan-503-final/install-plan.json`, SHA256 `77434858f441be7a88794358b48acd83475f83e3e67f809f5230bb9c947978b5`, 약관 원문 SHA256 `1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16`이다.
+
+사용자가 해당 약관 수락/설치를 결정한 뒤에만 같은 helper의 `-Mode Install -PlanFile <고정-plan> -PlanSha256 <plan-SHA256> -ApprovedLicenseSha256 <승인한-약관-SHA256>`을 사용한다. 승인 digest 누락·다른 plan/약관·기존 SDK 경로를 거절하며 archive bytes/공식 SHA1을 확인한 뒤 ZIP traversal/symlink/개당8GiB·총10GiB 상한 안에서 새 F SDK에만 푼다. 다운로드의 SHA256·버전·확장 바이트와 승인 digest는 설치 receipt에 별도 기록한다. metadata/약관/실행 성공을 혼동하지 않으며 실패한 partial SDK/근거를 자동 삭제하거나 기존 설치로 재시도하지 않는다. `installed-not-executed`는 emulator 실행·가속·U039 수용이 아니다.
+
+최종 읽기 검토에서 확장10GiB가 ZIP마다 초기화되는 불일치를 찾아3패키지 합계의 잔여 예산을 다음 ZIP에 넘기도록 보완했다. 관련6개 재검사와 실제 작은 ZIP의6bytes/예산10bytes→다음 예산4bytes 거절·두 번째 파일 생성0을 확인했다. 이는 추출기 한도 검증이며 SDK 다운로드/설치/OS 실행은 아니다. 통합15개·타입/build47.91초는 이 tooling 보완 전 source의 별도 결과다. PR CI는 payment/spending 사유로 job 시작 전에 실패했고 재실행/결제 변경은 하지 않았다.
+
+`node scripts/android-owned-probe.mjs --plan --sdk <설치된-F-SDK> --run-root <새-F-디렉터리>`는 디렉터리 생성·프로세스 실행 없는 계획이다. 명시 `--run`은 이미 설치된 패키지와 license 기록만 읽고 F의 Git 밖 새 run 디렉터리에 UUID AVD를 만든다. SDK 다운로드·약관 수락·기존 AVD 수정·기존 daemon 종료·가상화/전원 설정 변경은 수행하지 않는다. 새 AVD config를 직접 기록하므로 sdkmanager/avdmanager/Java에 의존하지 않는다.
+
+실제 실행 경로는 WHPX `-accel-check`→private loopback ADB server→고유 emulator serial/AVD 이름·`ro.kernel.qemu=1`→가상 OS sleep/wake→Settings/Home 전환→boot_count 증가를 동반한 게스트 재부팅이다. 기본 console5580/ADB5581/server5041의 점유를 먼저 거절하며 server5037/운영4310/4311을 쓰지 않는다. child의 Android/User/AppData/TEMP/키 경로는 새 run 안에 둔다. ADB의 자동 emulator port scan/mDNS 연결은 끄고 USB는 존재하지 않는 UUID 필터로 제한한다. 근거는 [ADB 공식 명령 계약](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md)과 [port scan 구현](https://android.googlesource.com/platform/system/core/+/c08fd35976a3ab841c07694503a40e5487c75d74/adb/transport_local.cpp)이다.
+
+명령은 private server에 직접 ADB protocol로 연결해 정확한 serial을 선택하며 server 소실 시 adb CLI의 daemon 자동 재기동을 하지 않는다. 종료는 `ro.boot.qemu.avd_name`/가상 OS identity를 확인한 자기 emulator만 `reboot -p`로 끄고 보유 server child handle을 종료한 뒤 exit와 세 port 폐쇄를 확인한다. identity 미확인 또는 종료 증거 누락은 quarantine이며 임의 tree kill/다른 daemon 종료/재귀 삭제로 정리하지 않는다. 급작스러운 부모 프로세스 강제 종료에 대한 OS 수준 소유 종료 보장은 아직 없다. 출력은 bounded 정제 JSON이며 원문 log를 보관하지 않는다. 이 도구의 성공 명칭은 `os-probe-passed`로, Chrome/PWA 설치·SW 캐시·실제 App snapshot/SSE/403/stale 수용은 별도 추가 검증이 필요하다. **아직 실제 OS 실행은 없으며 U039 실기 기준은 미완료다.**
+
+### #503 후속 Android CDP/PWA 연결 (2026-11-25)
+
+`node --import tsx scripts/android-pwa-runtime.mjs --plan --sdk <설치된-F-SDK> --run-root <새-F-디렉터리>`는 실행 없는 계획이다. `--run`은 앞의 설치/약관과 WHPX 전제를 그대로 요구하며 현재 작업의 설치·실제 Android 실행은 아직0이다. 기본 OS probe에는 선택 callback만 추가했으며 기존 무인자 동작을 PWA 성공으로 바꾸지 않는다. 새 경로는 가상 OS boot/화면꺼짐/복귀/Settings·Home 전환/재부팅의 실제 단계에 앱 검사를 연결한다. Chrome package·전경 activity가 미확인되거나 FirstRun/Terms/Consent가 보이면 실패하며 guest 약관·로그인을 자동 수락하지 않는다.
+
+`android-cdp.mjs`는 소유 AVD identity와 private ADB의 정확한 serial만 사용한다. ADB CLI나 전역5037 daemon을 호출하지 않고 포트0 forward, `norebind` reverse와 정확한 mapping 종료를 직접 protocol로 처리한다. 근거는 [ADB service 계약](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/dev/services.md)과 [Chrome Target 계약](https://chromedevtools.github.io/devtools-protocol/tot/Target/)이다. 자기 생성 about:blank target만 attach/close하고 기존 target·전역 browser/cache 종료는 거절한다. 응답 ID/session 일치·요청512개/동시16개·메시지512KiB/총16MiB·deadline을 검사하며 외부 WebSocket/HTTP·손상 응답·소유권 변경은 fail-close한다. Fetch guard는 자기 origin 요청만 계속하고 외부 요청을 차단한다.
+
+합성 fixture와 기존 정적 cookie bridge를 재사용한다. cookie 한 개는 이 실행이 새로 만든 전용 AVD profile 안에서만 사용하는 고유 HttpOnly/Strict 이름이며 사용자 기존 기기/profile에는 쓰지 않는다. native SW 파일 등의 고정5개 GET만 cookie로 허용하고 API/SSE/scenario는 Bearer를 요구한다. localhost reverse는 SW 보안 origin을 위한 통로이며 실제 AP/모뎀 handover가 아니다. [Chrome Network](https://chromedevtools.github.io/devtools-protocol/tot/Network/)의 network emulation을 이용한 offline 검사도 가상 통신망 전환으로 세지 않는다.
+
+새 앱 검사는 manifest, 서비스 워커의 정적-only cache, 가상 화면꺼짐의 실제 document.hidden/SSE 해제, 복귀·앱 전환·재부팅의 fresh snapshot/SSE1개, 게스트 재부팅 뒤 cache 보존, 고정 offline 안내/API snapshot 미캐시,403,오래된 작업 신호의0표시와 관찰 seq 불변에 연결돼 있다. Android Chrome 안에서 DOM 명령으로 UI를 조작하며 desktop viewport나 주입 visibility 이벤트를 Android OS 증거로 바꾸지 않는다. WebAPK/홈화면 설치를 수행하거나 설치 성공으로 기록하지 않는다.
+
+실제 실행은 clean source와 같은 fresh build를 요구한다. 선택 source/배포 JS·CSS·worker/manifest/정적 shell의64파일/총64MiB 내 SHA와 끝의 동일 source를 확인하며 전체 의존성 archive로 해석하지 않는다. fixture child TEMP/TMP만 Git 밖 소유 run의 tmp로 지정한다. target/socket/정확한 forward·reverse/bridge/fixture/OS 각각의 종료 확인이 있어야 성공할 수 있고 생성 요청 뒤 미확인·근거 JSON 저장 실패는 성공을 차단한다. `pwa-inputs.json`·`pwa-probe.json`을 flush한 뒤 SHA receipt를 마지막에 기록한다. receipt의 파일 무결성은 실제 실행이나 원 실기 수용을 독립 인증하지 않는다.
+
+이 배선의 fake ADB/CDP·gate·HTTP observer 검사와 실제 Android/PWA 실행은 별개다. SDK 약관 결정이 대기 중이므로 실물 Android OS·Chrome/PWA 수용은 아직 없고 U039 및 원래 부분33개 중 남은2개는 미완료를 유지한다.
+
+통합 clean source `c162cd7`의 관련4파일35개(34.75초)·타입/production build33.17초·문서899/링크2408·대장88/체크35를 통과했다. 기존 lifecycle fake UI는 자기 합성 unit build/PNG와 임시 메모리 fixture를 사용했으며 실제 browser/Android 캡처를 다시 수행하지 않았다. 생성 실패 때 cleanup 오표시와 근거 저장 실패 뒤 성공 반환을 검토에서 찾아 수정하고 각각의 반례를 검사했다. 마지막 읽기 검토에서 해당 문제의 해결과 추가 high severity 없음이 확인됐다. 이 결과 문단/체크리스트 날짜는 검증 source 뒤 문서만의 변경이며 전체 전수 회귀나 실제 emulator 성공으로 합산하지 않는다. TEMP/TMP는 Git 밖 marker가 있는 새 F 폴더를 해당 process에만 적용했다.
+
 2026-11-22 · #369 후속: PC·모바일에 같은 수신 기록과 선택을 사용하는 `사무실 그림 / 가벼운 지도·목록 / 작은 관제`를 추가했다. 기존 공통 방·좌석·Work/위치 미확인 분류와 상세 접근을 재사용한다. 가벼운 목록은20개, 작은 관제는5개를 우선 표시하며 선택 참조를 유지한다. 전체 참조는 기존 목록에서 확인한다. 작은 관제는 앱 안의 작은 영역이며 OS 상시 위젯이나 별도 창을 만들지 않는다. 지도 방 선택도 기존 보기 상태를 공유한다. 표시/절전 설정만 이 브라우저에 저장하며 작업 상태나 관측 사건을 쓰지 않는다.
 
 숨김·오프라인·pagehide는 fetch/SSE를 중지하고 마지막 화면/기존 보드 초안을 유지한다. 복귀 신호는 합쳐 새 snapshot→SSE 기준선을 받으며 소스의 순서/범위 검사를 유지한다. 손상 스트림은 기준선 복구1회 뒤 자동 반복을 멈추고 명시 재시도를 제공한다. 페이지 새로고침·기기 재부팅까지 초안을 저장한다는 계약은 아니다. Office는 document.hidden과 unmount에서 backing canvas를1×1로 줄이며, document.hidden/숨김 Activity/unmount에서는 장면/에셋 owner의 이미지·JSON·pending 작업 참조를 해제한다. 화면 밖·오프라인·절전은 지속 그리기를 멈추지만 마지막 그림과 backing buffer를 유지한다. hidden 중 실제 viewport resize와 처음 hidden mount에서도1×1을 유지하고 유효 bounds만 기억해 foreground에서 현재 크기로 복구한다. 숨김 Activity/재진입은 새 owner를 사용하고 완료가 늦은 작업이 폐기된 cache를 다시 채우지 못한다. JSON64·이미지512·batch512개의 논리 상한과 이미지/요청 기한은 실제 전체 프로세스/GPU 메모리 상한을 보장하지 않는다.
