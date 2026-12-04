@@ -260,12 +260,18 @@ function Get-JobPaths {
         $env:GITHUB_JOB -notmatch '^[A-Za-z0-9_-]{1,50}$') {
         throw 'Missing or invalid GitHub job identity.'
     }
-    $null = Assert-LocalDirectory $env:RUNNER_TEMP -Ntfs
-    $null = Assert-LocalDirectory $env:GITHUB_WORKSPACE
+    $runnerTempDrive = Assert-LocalDirectory $env:RUNNER_TEMP
     $temp = $env:RUNNER_TEMP.TrimEnd('\')
+    # Hosted Windows images can put RUNNER_TEMP on a ReFS Dev Drive.
+    if ($runnerTempDrive.DriveFormat -eq 'ReFS') {
+        $windowsDirectory = [Environment]::GetFolderPath([Environment+SpecialFolder]::Windows)
+        $temp = Join-Path $windowsDirectory 'Temp'
+    }
+    $null = Assert-LocalDirectory $temp -Ntfs
+    $null = Assert-LocalDirectory $env:GITHUB_WORKSPACE
     $workspace = $env:GITHUB_WORKSPACE.TrimEnd('\') + '\'
     if (($temp + '\').StartsWith($workspace, [StringComparison]::OrdinalIgnoreCase)) {
-        throw 'Runner temp must be outside the workspace.'
+        throw 'Fixture temp must be outside the workspace.'
     }
     $job = "$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$env:GITHUB_JOB"
     return @{
