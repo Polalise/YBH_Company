@@ -32,6 +32,7 @@ function Import-FixtureNativeMethods {
     Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
@@ -116,14 +117,26 @@ public static class UnitFixtureNative
     public sealed class Entry : IDisposable
     {
         private readonly SafeFileHandle handle;
+        private readonly FileStream records;
         public string Id { get; private set; }
 
         public Entry(string path, bool directory, bool delete)
+            : this(path, directory, delete, false, false) {}
+
+        public static Entry OpenRecords(string path, bool create, bool delete)
+        {
+            return new Entry(path, false, delete, true, create);
+        }
+
+        private Entry(string path, bool directory, bool delete, bool recordFile, bool create)
         {
             const uint readAttributes = 0x80, deleteAccess = 0x10000, shareReadWrite = 3;
-            const uint openExisting = 3, openReparsePoint = 0x200000, backupSemantics = 0x2000000;
-            handle = CreateFile(path, readAttributes | (delete ? deleteAccess : 0), shareReadWrite,
-                IntPtr.Zero, openExisting, openReparsePoint | backupSemantics, IntPtr.Zero);
+            const uint readWrite = 0xc0000000, shareRead = 1, writeThrough = 0x80000000;
+            const uint createNew = 1, openExisting = 3, openReparsePoint = 0x200000, backupSemantics = 0x2000000;
+            uint access = (recordFile ? readWrite : readAttributes) | (delete ? deleteAccess : 0);
+            uint flags = openReparsePoint | backupSemantics | (recordFile ? writeThrough : 0);
+            handle = CreateFile(path, access, recordFile ? shareRead : shareReadWrite,
+                IntPtr.Zero, create ? createNew : openExisting, flags, IntPtr.Zero);
             try {
                 if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), "Cannot open " + path);
                 FileInfo info;
@@ -140,10 +153,46 @@ public static class UnitFixtureNative
                 if (info.IndexHigh == 0 && info.IndexLow == 0)
                     throw new InvalidOperationException("Missing file ID: " + path);
                 Id = String.Format("{0:x8}:{1:x8}{2:x8}", info.Volume, info.IndexHigh, info.IndexLow);
+                if (recordFile)
+                    records = new FileStream(handle, FileAccess.ReadWrite);
             } catch {
                 handle.Dispose();
                 throw;
             }
+        }
+
+        private byte[] RecordBytes()
+        {
+            if (records.Length > 262144)
+                throw new InvalidDataException("Fixture records exceed the job metadata limit.");
+            records.Position = 0;
+            var data = new byte[(int)records.Length];
+            int offset = 0;
+            while (offset < data.Length) {
+                int count = records.Read(data, offset, data.Length - offset);
+                if (count == 0) throw new EndOfStreamException("Fixture records changed while reading.");
+                offset += count;
+            }
+            return data;
+        }
+
+        public string ReadRecords()
+        {
+            byte[] data = RecordBytes();
+            // A truncated final append has no committed frame.
+            int length = Array.LastIndexOf(data, (byte)10) + 1;
+            return new UTF8Encoding(false, true).GetString(data, 0, length);
+        }
+
+        public void AppendRecord(string json)
+        {
+            byte[] data = RecordBytes();
+            int length = Array.LastIndexOf(data, (byte)10) + 1;
+            records.Position = length;
+            byte[] line = new UTF8Encoding(false, true).GetBytes(json + "\n");
+            records.Write(line, 0, line.Length);
+            records.SetLength(length + line.Length);
+            records.Flush(true);
         }
 
         public void Delete()
@@ -154,7 +203,11 @@ public static class UnitFixtureNative
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "Cannot delete owned entry");
         }
 
-        public void Dispose() { handle.Dispose(); }
+        public void Dispose()
+        {
+            if (records != null) records.Dispose();
+            handle.Dispose();
+        }
     }
 }
 '@
@@ -215,66 +268,102 @@ function Get-JobPaths {
         throw 'Runner temp must be outside the workspace.'
     }
     $job = "$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$env:GITHUB_JOB"
-    if ($Mode -eq 'Preflight') {
-        $nonce = [guid]::NewGuid().ToString('N')
-    } elseif ($env:CI_F_FIXTURE_NONCE -cmatch '^[0-9a-f]{32}$') {
-        $nonce = $env:CI_F_FIXTURE_NONCE
-    } else {
-        throw 'The preflight nonce is missing or invalid.'
+    return @{
+        Job = $job
+        Temp = $temp
+        Receipt = (Join-Path $temp "ybh-ci-f-$job.receipt.jsonl")
     }
-    $directory = Join-Path $temp "ybh-ci-f-$job-$nonce"
+}
+
+function Set-FixturePaths($Paths, [string] $Nonce) {
+    if ($Nonce -cnotmatch '^[0-9a-f]{32}$') { throw 'Invalid job fixture nonce.' }
+    $directory = Join-Path $Paths.Temp "ybh-ci-f-$($Paths.Job)-$Nonce"
     $image = Join-Path $directory 'fixture.vhdx'
     if ($image -notmatch '^[A-Za-z]:\\[A-Za-z0-9_ .\\-]+\.vhdx$' -or $image.Length -ge 240) {
         throw 'The VHDX path cannot be represented unambiguously in DiskPart.'
     }
-    return @{
-        Job = $job
-        Nonce = $nonce
-        Temp = $temp
-        Directory = $directory
-        Image = $image
-        Script = (Join-Path $directory 'create.txt')
-        Journal = (Join-Path $directory 'owner.jsonl')
-    }
+    $Paths.Nonce = $Nonce
+    $Paths.Directory = $directory
+    $Paths.Image = $image
+    $Paths.Script = Join-Path $directory 'create.txt'
+    $Paths.Journal = Join-Path $directory 'owner.jsonl'
 }
 
-function Save-FixtureState($Paths, $State, [string] $Phase) {
+function Save-Receipt($Receipt, $State, [string] $Phase) {
     $State.Phase = $Phase
-    $line = ($State | ConvertTo-Json -Compress -Depth 5) + [Environment]::NewLine
-    $fileMode = if ($Phase -eq 'owned') { [IO.FileMode]::CreateNew } else { [IO.FileMode]::Append }
-    $stream = [IO.FileStream]::new($Paths.Journal, $fileMode, [IO.FileAccess]::Write,
-        [IO.FileShare]::Read, 4096, [IO.FileOptions]::WriteThrough)
-    try {
-        $stream.Write([Text.Encoding]::UTF8.GetBytes($line))
-        $stream.Flush($true)
-    } finally {
-        $stream.Dispose()
+    $Receipt.AppendRecord(($State | ConvertTo-Json -Compress -Depth 6))
+    Write-Host "Windows unit fixture receipt: $Phase"
+}
+
+function Read-Receipt($Paths, $Receipt) {
+    $transitions = @{
+        start = @('reserved')
+        reserved = @('holder', 'cleaned')
+        holder = @('journal', 'retiring')
+        journal = @('active', 'retiring')
+        active = @('retiring')
+        retiring = @('cleaned')
+        cleaned = @()
     }
+    $state = $null
+    $phase = 'start'
+    foreach ($line in $Receipt.ReadRecords().Split([char[]] @(10), [StringSplitOptions]::RemoveEmptyEntries)) {
+        $next = ConvertFrom-Json -InputObject $line -AsHashtable
+        if ($next.Job -cne $Paths.Job -or $next.ReceiptId -cne $Receipt.Id -or
+            $next.Nonce -cnotmatch '^[0-9a-f]{32}$' -or $next.Phase -cnotin $transitions[$phase] -or
+            ($state -and ($next.Nonce -cne $state.Nonce -or
+                ($state.DirectoryId -and $next.DirectoryId -cne $state.DirectoryId) -or
+                ($state.JournalId -and $next.JournalId -cne $state.JournalId)))) {
+            throw 'Job fixture receipt identity or phase is inconsistent.'
+        }
+        if (($next.Phase -in @('holder', 'journal', 'active', 'retiring') -and -not $next.DirectoryId) -or
+            ($next.Phase -in @('journal', 'active') -and -not $next.JournalId) -or
+            ($next.Phase -eq 'retiring' -and $phase -eq 'active' -and -not $next.Detached)) {
+            throw 'Job fixture receipt lacks the identities required for its phase.'
+        }
+        $state = $next
+        $phase = $next.Phase
+    }
+    if (-not $state) { throw 'No durable job fixture receipt was committed.' }
+    Set-FixturePaths $Paths $state.Nonce
+    return $state
+}
+
+function Open-FixtureJournal($Paths, $Owner) {
+    $journal = [UnitFixtureNative+Entry]::OpenRecords($Paths.Journal, $false, $true)
+    if ($journal.Id -cne $Owner.JournalId) {
+        $journal.Dispose()
+        throw 'The job fixture journal was replaced.'
+    }
+    return $journal
+}
+
+function Save-FixtureState($Journal, $State, [string] $Phase) {
+    if ($Journal.Id -cne $State.JournalId) { throw 'Cannot write a replaced fixture journal.' }
+    $State.Phase = $Phase
+    $Journal.AppendRecord(($State | ConvertTo-Json -Compress -Depth 5))
     Write-Host "Windows unit fixture phase: $Phase"
 }
 
-function Read-FixtureState($Paths, [string] $DirectoryId) {
-    $journal = [UnitFixtureNative+Entry]::new($Paths.Journal, $false, $false)
-    try {
-        $state = $null
-        $phases = @('owned', 'create', 'command', 'file', 'mount', 'initialize', 'partition',
-            'format', 'assign', 'assigned', 'ready', 'detaching', 'detached')
-        $previousPhase = -1
-        foreach ($line in [IO.File]::ReadLines($Paths.Journal)) {
-            $state = ConvertFrom-Json -InputObject $line -AsHashtable
-            $phaseIndex = [array]::IndexOf($phases, $state.Phase)
-            if ($state.Job -cne $Paths.Job -or $state.Nonce -cne $Paths.Nonce -or
-                $state.DirectoryId -cne $DirectoryId -or $state.ImagePath -ine $Paths.Image -or
-                ($previousPhase -eq -1 -and $phaseIndex -ne 0) -or $phaseIndex -le $previousPhase) {
-                throw 'The fixture journal has inconsistent ownership or phase evidence.'
-            }
-            $previousPhase = $phaseIndex
+function Read-FixtureState($Paths, $Owner, $Journal) {
+    if ($Journal.Id -cne $Owner.JournalId) { throw 'Cannot read a replaced fixture journal.' }
+    $state = $null
+    $phases = @('owned', 'create', 'command', 'file', 'mount', 'initialize', 'partition',
+        'format', 'assign', 'assigned', 'ready', 'detaching', 'detached')
+    $previousPhase = -1
+    foreach ($line in $Journal.ReadRecords().Split([char[]] @(10), [StringSplitOptions]::RemoveEmptyEntries)) {
+        $state = ConvertFrom-Json -InputObject $line -AsHashtable
+        $phaseIndex = [array]::IndexOf($phases, $state.Phase)
+        if ($state.Job -cne $Paths.Job -or $state.Nonce -cne $Paths.Nonce -or
+            $state.DirectoryId -cne $Owner.DirectoryId -or $state.JournalId -cne $Owner.JournalId -or
+            $state.ImagePath -ine $Paths.Image -or
+            ($previousPhase -eq -1 -and $phaseIndex -ne 0) -or $phaseIndex -le $previousPhase) {
+            throw 'The fixture journal has inconsistent ownership or phase evidence.'
         }
-        if ($null -eq $state) { throw 'The fixture journal is empty.' }
-        return $state
-    } finally {
-        $journal.Dispose()
+        $previousPhase = $phaseIndex
     }
+    if ($null -eq $state) { throw 'The fixture journal is empty.' }
+    return $state
 }
 
 function Get-ExactImage($Paths) {
@@ -389,7 +478,7 @@ function Assert-DetachedVolume($State) {
     }
 }
 
-function Dismount-OwnedImage($Paths, $State, $Image) {
+function Dismount-OwnedImage($Paths, $State, $Image, $Journal) {
     if (-not $State.MountRequested -or $State.Phase -eq 'detached') {
         throw 'Unexpected attachment of the job-owned VHDX.'
     }
@@ -416,95 +505,143 @@ function Dismount-OwnedImage($Paths, $State, $Image) {
             throw 'An unrecorded drive letter appeared on the owned partition.'
         }
     }
-    if ($State.Phase -ne 'detaching') { Save-FixtureState $Paths $State 'detaching' }
+    if ($State.Phase -ne 'detaching') { Save-FixtureState $Journal $State 'detaching' }
     # Select the exact owned image by path. Never select a disk by the letter F.
     Dismount-DiskImage -ImagePath $Paths.Image -StorageType VHDx
 }
 
-function Clear-Fixture($Paths) {
-    if (-not (Test-EntryPresent $Paths.Directory)) {
-        throw 'The registered fixture holder disappeared before cleanup was verified.'
+function Clear-OwnedStorage($Paths, $State, $Journal) {
+    if (Test-EntryPresent $Paths.Image) {
+        $file = [UnitFixtureNative+Entry]::new($Paths.Image, $false, $false)
+        try {
+            if ($file.Id -cne $State.FileId) { throw 'VHDX file ownership cannot be proved.' }
+            $image = Get-ExactImage $Paths
+            if ($image.Attached) {
+                Dismount-OwnedImage $Paths $State $image $Journal
+                if ((Get-ExactImage $Paths).Attached) { throw 'The owned VHDX is still attached.' }
+            }
+            Assert-DetachedVolume $State
+            if ($State.Phase -ne 'detached') { Save-FixtureState $Journal $State 'detached' }
+        } finally {
+            $file.Dispose()
+        }
+        Remove-ExactEntry $Paths.Image $State.FileId $false
+    } else {
+        Assert-DetachedVolume $State
+        if ($State.FileId -and $State.Phase -ne 'detached') {
+            throw 'The image disappeared without a verified detach record.'
+        }
     }
+    if (Test-EntryPresent $Paths.Script) {
+        $command = [UnitFixtureNative+Entry]::new($Paths.Script, $false, $false)
+        try {
+            $commandId = $command.Id
+            if ($commandId -cne $State.CommandId -or
+                [IO.File]::ReadAllText($Paths.Script).TrimEnd() -cne (Get-CreateCommand $Paths)) {
+                throw 'DiskPart command file ownership cannot be proved.'
+            }
+        } finally {
+            $command.Dispose()
+        }
+        Remove-ExactEntry $Paths.Script $commandId $false
+    }
+}
+
+function Clear-Fixture($Paths, $Receipt) {
+    $owner = Read-Receipt $Paths $Receipt
+    if ($owner.Detached) { Assert-DetachedVolume $owner.Detached }
+    $holderPresent = Test-EntryPresent $Paths.Directory
+    if ($owner.Phase -eq 'cleaned') {
+        if ($holderPresent) { throw 'A fixture holder appeared after verified cleanup.' }
+        return
+    }
+    if (-not $holderPresent) {
+        if ($owner.Phase -notin @('reserved', 'retiring')) {
+            throw 'The recorded job holder disappeared before verified retirement.'
+        }
+        Save-Receipt $Receipt $owner 'cleaned'
+        return
+    }
+    if (-not $owner.DirectoryId) { throw 'The fixture holder was created without a recorded identity.' }
     $directory = [UnitFixtureNative+Entry]::new($Paths.Directory, $true, $false)
     try {
-        $state = Read-FixtureState $Paths $directory.Id
-        if (Test-EntryPresent $Paths.Image) {
-            $file = [UnitFixtureNative+Entry]::new($Paths.Image, $false, $false)
-            try {
-                if ($file.Id -cne $state.FileId) { throw 'VHDX file ownership cannot be proved.' }
-                $image = Get-ExactImage $Paths
-                if ($image.Attached) {
-                    Dismount-OwnedImage $Paths $state $image
-                    if ((Get-ExactImage $Paths).Attached) { throw 'The owned VHDX is still attached.' }
-                }
-                Assert-DetachedVolume $state
-                if ($state.Phase -ne 'detached') { Save-FixtureState $Paths $state 'detached' }
-            } finally {
-                $file.Dispose()
+        if ($directory.Id -cne $owner.DirectoryId) { throw 'The job fixture holder was replaced.' }
+        $journal = $null
+        try {
+            if (Test-EntryPresent $Paths.Journal) {
+                $journal = Open-FixtureJournal $Paths $owner
+            } elseif ($owner.Phase -in @('journal', 'active')) {
+                throw 'The recorded job journal disappeared before verified retirement.'
             }
-            Remove-ExactEntry $Paths.Image $state.FileId $false
-        } else {
-            Assert-DetachedVolume $state
-            if ($state.FileId -and $state.Phase -ne 'detached') {
-                throw 'The image disappeared without a verified detach record.'
+            if ($owner.Phase -eq 'active') {
+                $state = Read-FixtureState $Paths $owner $journal
+                Clear-OwnedStorage $Paths $state $journal
+                # Both the absence before any mount and the detached state after
+                # a mount are checked above, before journal retirement.
+                $owner.Detached = $state
             }
-        }
-        if (Test-EntryPresent $Paths.Script) {
-            $command = [UnitFixtureNative+Entry]::new($Paths.Script, $false, $false)
-            try {
-                $commandId = $command.Id
-                if ($commandId -cne $state.CommandId -or
-                    [IO.File]::ReadAllText($Paths.Script).TrimEnd() -cne (Get-CreateCommand $Paths)) {
-                    throw 'DiskPart command file ownership cannot be proved.'
-                }
-            } finally {
-                $command.Dispose()
+            $unexpected = @([IO.Directory]::EnumerateFileSystemEntries($Paths.Directory) |
+                Where-Object { -not $journal -or $_ -ine $Paths.Journal })
+            if ($unexpected.Count) { throw 'Unexpected entries remain in the job-owned directory.' }
+            if ($owner.Phase -ne 'retiring') {
+                # Durable outside the holder, even after both owned entries are gone.
+                Save-Receipt $Receipt $owner 'retiring'
             }
-            Remove-ExactEntry $Paths.Script $commandId $false
+            if ($journal) { $journal.Delete() }
+        } finally {
+            if ($journal) { $journal.Dispose() }
         }
-        $entries = @([IO.Directory]::EnumerateFileSystemEntries($Paths.Directory))
-        if ($entries.Count -ne 1 -or $entries[0] -ine $Paths.Journal) {
-            throw 'Unexpected entries remain in the job-owned directory.'
-        }
-        $journal = [UnitFixtureNative+Entry]::new($Paths.Journal, $false, $false)
-        $journalId = $journal.Id
-        $journal.Dispose()
-        Remove-ExactEntry $Paths.Journal $journalId $false
     } finally {
         $directory.Dispose()
     }
-    Remove-ExactEntry $Paths.Directory $state.DirectoryId $true
+    Remove-ExactEntry $Paths.Directory $owner.DirectoryId $true
+    Save-Receipt $Receipt $owner 'cleaned'
     Write-Host 'Windows unit fixture cleaned up.'
 }
 
-function New-FixtureHolder($Paths) {
+function New-FixtureHolder($Paths, $Receipt, $Owner) {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     try {
-        $sid = $identity.User.Value
-        [UnitFixtureNative]::CreatePrivateDirectory($Paths.Directory, $sid)
+        [UnitFixtureNative]::CreatePrivateDirectory($Paths.Directory, $identity.User.Value)
     } finally {
         $identity.Dispose()
     }
     $directory = [UnitFixtureNative+Entry]::new($Paths.Directory, $true, $false)
     try {
-        $state = @{
-            Job = $Paths.Job; Nonce = $Paths.Nonce; DirectoryId = $directory.Id; ImagePath = $Paths.Image
-            CommandId = ''; FileId = ''; MountRequested = $false; DiskPath = ''; DiskId = ''; DevicePath = ''
-            DiskNumber = $null; GptId = ''; PartitionRequested = $false; PartitionId = ''
-            PartitionNumber = $null; PartitionOffset = $null
-            VolumePath = ''; VolumeTarget = ''
+        $Owner.DirectoryId = $directory.Id
+        Save-Receipt $Receipt $Owner 'holder'
+        $journal = [UnitFixtureNative+Entry]::OpenRecords($Paths.Journal, $true, $false)
+        try {
+            $Owner.JournalId = $journal.Id
+            Save-Receipt $Receipt $Owner 'journal'
+            $state = @{
+                Job = $Paths.Job; Nonce = $Paths.Nonce; DirectoryId = $directory.Id; ImagePath = $Paths.Image
+                JournalId = $journal.Id; CommandId = ''; FileId = ''; MountRequested = $false
+                DiskPath = ''; DiskId = ''; DevicePath = ''; DiskNumber = $null; GptId = ''
+                PartitionRequested = $false; PartitionId = ''; PartitionNumber = $null; PartitionOffset = $null
+                VolumePath = ''; VolumeTarget = ''
+            }
+            Save-FixtureState $journal $state 'owned'
+            Save-Receipt $Receipt $Owner 'active'
+        } finally {
+            $journal.Dispose()
         }
-        Save-FixtureState $Paths $state 'owned'
     } finally {
         $directory.Dispose()
     }
 }
 
-function New-Fixture($Paths, [string] $DiskPart) {
+function New-Fixture($Paths, [string] $DiskPart, $Receipt) {
     Assert-FAbsent
+    $owner = Read-Receipt $Paths $Receipt
+    if ($owner.Phase -ne 'reserved') { throw 'The job fixture receipt has already been used.' }
+    New-FixtureHolder $Paths $Receipt $owner
     $directory = [UnitFixtureNative+Entry]::new($Paths.Directory, $true, $false)
+    $journal = $null
     try {
-        $state = Read-FixtureState $Paths $directory.Id
+        if ($directory.Id -cne $owner.DirectoryId) { throw 'The job fixture holder was replaced.' }
+        $journal = Open-FixtureJournal $Paths $owner
+        $state = Read-FixtureState $Paths $owner $journal
         if ($state.Phase -ne 'owned') { throw 'The job fixture holder has already been used.' }
         $before = @(Get-Disk)
         if ($before.Count -eq 0 -or (Test-EntryPresent $Paths.Image)) {
@@ -513,7 +650,7 @@ function New-Fixture($Paths, [string] $DiskPart) {
         $state.PriorDiskPaths = @($before.Path)
         $state.PriorDiskNumbers = @($before.Number)
         $state.PriorDiskIds = @($before.UniqueId)
-        Save-FixtureState $Paths $state 'create'
+        Save-FixtureState $journal $state 'create'
         $command = [IO.FileStream]::new($Paths.Script, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
         try {
             $command.Write([Text.Encoding]::ASCII.GetBytes((Get-CreateCommand $Paths) + [Environment]::NewLine))
@@ -523,7 +660,7 @@ function New-Fixture($Paths, [string] $DiskPart) {
         $commandEntry = [UnitFixtureNative+Entry]::new($Paths.Script, $false, $false)
         try {
             $state.CommandId = $commandEntry.Id
-            Save-FixtureState $Paths $state 'command'
+            Save-FixtureState $journal $state 'command'
             & $DiskPart /s $Paths.Script
             if ($LASTEXITCODE -ne 0) { throw "DiskPart create failed with exit $LASTEXITCODE." }
         } finally {
@@ -532,13 +669,13 @@ function New-Fixture($Paths, [string] $DiskPart) {
         $file = [UnitFixtureNative+Entry]::new($Paths.Image, $false, $false)
         try {
             $state.FileId = $file.Id
-            Save-FixtureState $Paths $state 'file'
+            Save-FixtureState $journal $state 'file'
             $image = Get-ExactImage $Paths
             if ($image.Attached -or $image.FileSize -le 0 -or $image.FileSize -ge $image.Size) {
                 throw 'The newly created VHDX is not an unattached dynamic image.'
             }
             $state.MountRequested = $true
-            Save-FixtureState $Paths $state 'mount'
+            Save-FixtureState $journal $state 'mount'
             Mount-DiskImage -ImagePath $Paths.Image -StorageType VHDx -Access ReadWrite -NoDriveLetter | Out-Null
             $image = Get-ExactImage $Paths
             $disk = Get-ExactDisk $image $state
@@ -550,7 +687,7 @@ function New-Fixture($Paths, [string] $DiskPart) {
             $state.DiskId = $disk.UniqueId
             $state.DiskNumber = $disk.Number
             $state.DevicePath = $image.DevicePath
-            Save-FixtureState $Paths $state 'initialize'
+            Save-FixtureState $journal $state 'initialize'
             Initialize-Disk -InputObject $disk -PartitionStyle GPT
             $disk = Get-ExactDisk (Get-ExactImage $Paths) $state
             if ($disk.PartitionStyle -ne 'GPT' -or [string]::IsNullOrWhiteSpace($disk.Guid) -or
@@ -559,7 +696,7 @@ function New-Fixture($Paths, [string] $DiskPart) {
             }
             $state.GptId = $disk.Guid
             $state.PartitionRequested = $true
-            Save-FixtureState $Paths $state 'partition'
+            Save-FixtureState $journal $state 'partition'
             $created = New-Partition -InputObject $disk -UseMaximumSize
             $partition = Get-DataPartition (Get-ExactDisk (Get-ExactImage $Paths) $state) $state
             if (-not $partition -or $created.Guid -ine $partition.Guid -or
@@ -569,7 +706,7 @@ function New-Fixture($Paths, [string] $DiskPart) {
             $state.PartitionId = $partition.Guid
             $state.PartitionNumber = $partition.PartitionNumber
             $state.PartitionOffset = $partition.Offset
-            Save-FixtureState $Paths $state 'format'
+            Save-FixtureState $journal $state 'format'
             Format-Volume -Partition $partition -FileSystem NTFS -NewFileSystemLabel 'YBH CI fixture' -Confirm:$false | Out-Null
             $partition = Get-DataPartition (Get-ExactDisk (Get-ExactImage $Paths) $state) $state
             $volume = Get-PartitionVolume $partition
@@ -578,12 +715,12 @@ function New-Fixture($Paths, [string] $DiskPart) {
             }
             $state.VolumePath = $volume.Path
             $state.VolumeTarget = Get-VolumeTarget $volume.Path
-            Save-FixtureState $Paths $state 'assign'
+            Save-FixtureState $journal $state 'assign'
             Assert-FAbsent
             Add-PartitionAccessPath -InputObject $partition -AccessPath 'F:\'
             $partition = Get-DataPartition (Get-ExactDisk (Get-ExactImage $Paths) $state) $state
             Assert-AssignedVolume $state $partition
-            Save-FixtureState $Paths $state 'assigned'
+            Save-FixtureState $journal $state 'assigned'
             # Write through the proved volume path, even if the DOS letter changes.
             $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
             try {
@@ -594,26 +731,28 @@ function New-Fixture($Paths, [string] $DiskPart) {
             $parent = [UnitFixtureNative+Entry]::new('F:\CodexTemp', $true, $false)
             $parent.Dispose()
             Assert-AssignedVolume $state $partition
-            Save-FixtureState $Paths $state 'ready'
+            Save-FixtureState $journal $state 'ready'
         } finally {
             $file.Dispose()
         }
     } finally {
+        if ($journal) { $journal.Dispose() }
         $directory.Dispose()
     }
 }
 
-function Set-FixtureStepOutput($Paths, [string] $Value) {
-    $outputPath = $env:GITHUB_OUTPUT
-    $outputRoot = Join-Path $Paths.Temp '_runner_file_commands'
-    if ([IO.Path]::GetDirectoryName($outputPath) -ine $outputRoot) {
-        throw 'The GitHub step output file is outside its runner temp directory.'
-    }
-    $output = [UnitFixtureNative+Entry]::new($outputPath, $false, $false)
+function Register-Fixture($Paths) {
+    $nonce = [guid]::NewGuid().ToString('N')
+    Set-FixturePaths $Paths $nonce
+    $receipt = [UnitFixtureNative+Entry]::OpenRecords($Paths.Receipt, $true, $false)
     try {
-        Add-Content -LiteralPath $outputPath -Value $Value -Encoding utf8
+        $owner = @{
+            Job = $Paths.Job; Nonce = $nonce; ReceiptId = $receipt.Id
+            DirectoryId = ''; JournalId = ''; Detached = $null
+        }
+        Save-Receipt $receipt $owner 'reserved'
     } finally {
-        $output.Dispose()
+        $receipt.Dispose()
     }
 }
 
@@ -624,12 +763,14 @@ Import-FixtureNativeMethods
 Import-Module Storage -SkipEditionCheck
 $paths = Get-JobPaths
 $tempHandle = [UnitFixtureNative+Entry]::new($paths.Temp, $true, $false)
+$receipt = $null
 try {
     if ($Mode -eq 'Cleanup') {
         try {
-            Clear-Fixture $paths
+            $receipt = [UnitFixtureNative+Entry]::OpenRecords($paths.Receipt, $false, $false)
+            Clear-Fixture $paths $receipt
         } catch {
-            Write-Host "::error::Windows unit fixture cleanup failed. Owned directory: $($paths.Directory)"
+            Write-Host "::error::Windows unit fixture cleanup failed. Job receipt: $($paths.Receipt)"
             throw
         }
         return
@@ -645,25 +786,24 @@ try {
     }
     if ($Mode -eq 'Preflight') {
         Assert-FAbsent
-        New-FixtureHolder $paths
-        Set-FixtureStepOutput $paths "nonce=$($paths.Nonce)"
+        Register-Fixture $paths
         return
     }
 
+    $receipt = [UnitFixtureNative+Entry]::OpenRecords($paths.Receipt, $false, $false)
     $unitExit = $null
     $failure = $null
     try {
-        New-Fixture $paths $diskPart
+        New-Fixture $paths $diskPart $receipt
         yarn test
         $unitExit = $LASTEXITCODE
     } catch {
         $failure = $_
     } finally {
         try {
-            Clear-Fixture $paths
-            Set-FixtureStepOutput $paths 'cleaned=true'
+            Clear-Fixture $paths $receipt
         } catch {
-            Write-Host "::error::Windows unit fixture cleanup failed. Owned directory: $($paths.Directory)"
+            Write-Host "::error::Windows unit fixture cleanup failed. Job receipt: $($paths.Receipt)"
             if ($failure -or ($null -ne $unitExit -and $unitExit -ne 0)) {
                 Write-Error -ErrorRecord $_ -ErrorAction Continue
             } else {
@@ -674,5 +814,6 @@ try {
     if ($failure) { throw $failure }
     exit $unitExit
 } finally {
+    if ($receipt) { $receipt.Dispose() }
     $tempHandle.Dispose()
 }

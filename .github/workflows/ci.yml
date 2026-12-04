@@ -44,18 +44,14 @@ jobs:
 
       # 러너 기본 TEMP는 8.3 짧은 이름(RUNNER~1)이라 실제 경로 비교 테스트가 실패한다.
       - name: Unit tests
-        id: unit
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
-          CI_F_FIXTURE_NONCE: ${{ steps.f_fixture.outputs.nonce }}
         run: ./.github/workflows/windows-unit-fixture.ps1 -Mode Run
 
       - name: Reconcile Windows unit fixture cleanup
-        if: ${{ always() && steps.f_fixture.outputs.nonce != '' && steps.unit.outputs.cleaned != 'true' }}
+        if: ${{ always() && steps.f_fixture.outcome != '' && steps.f_fixture.outcome != 'skipped' }}
         timeout-minutes: 2
-        env:
-          CI_F_FIXTURE_NONCE: ${{ steps.f_fixture.outputs.nonce }}
         run: ./.github/workflows/windows-unit-fixture.ps1 -Mode Cleanup
 
       - name: Remote gateway tests
