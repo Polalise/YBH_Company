@@ -710,6 +710,12 @@ native config는 nonce, 동결 Node/worker/controller/leaf 설정의 SHA와 기�
 
 독립 검토에서 watchdog 실패 파일 생성 전 지연과 정상 terminal 경합을 추가 발견해 `2ad0c16`에서 수정했다. observer는 retained 자식 종료·실패 파일 IO 전에 정확 phase CAS로 `WatchdogClaimed`를 취득한다. 정상 terminal 경로는 이 실패 소유권을 가져갈 수 없으며 observer만 이를 소비한 뒤 최종 census/close한다. 정상 terminal이 먼저 소유권을 얻었다면 observer는 실패를 발행하지 않고 양보한다. 파일 쓰기가 막힌 managed 반례와 두 thread의 정상/실패 claim 경합을 제어 class로 검사했다. 최종 C# SHA256 `986a9408f156d360211b317294d7c613894a91f397d716846c5c2175d96b394e`의 컴파일·순수 모델328개/1983 assertion·관련5개와 타입/production build27.67초를 통과했고 후속 읽기 검토의 추가 high 지적은 없었다. 앞선9개와 후속5개는 별도 실행이며 합산하지 않는다. 이후 결과 문구만 추가했고 실제 OS/장시간 수용 및 공개 실행 gate는 바뀌지 않았다.
 
+### U009 #514 최종 종료 증거
+
+기존 `native-result.json`의 `terminalClosePrepared`와 `terminal-close` stdout은 마지막 Job census와 핸들 닫기 전에 기록하는 준비 증거다. 실패 마커가 없는 경우에도 준비 증거만으로는 완료를 판정하지 않는다. Node owner는 자신이 시작한 controller의 stdout 마지막 줄에 고정 필드 순서의 `{"type":"terminal-final","schema":1,"runId":"<실행 UUID>","finalCensusConfirmed":true,"jobHandleClosed":true}`가 줄바꿈으로 끝나고 한 번만 나올 때 해당 실행의 최종 증거로 읽는다. 같은 controller의 `close`에서 종료 코드 0과 신호 없음도 요구한다. 누락, 부분·중복 레코드, UUID 불일치, 비정상·신호 종료는 `completed:false`와 `longAcceptance:false`다. 기존 watchdog 실패와 drain·계수·기간 검사도 계속 적용한다.
+
+현재 controller는 자신이 포함된 Job의 마지막 핸들을 닫으므로 정상 종료를 동반한 닫기 후 증거를 발행하는 경로가 입증되지 않았다. 최종 프레임 생산 경로는 별도의 설계와 실제 OS 확인이 필요하다. 공개 실행 차단과 #332의 리소스 한도를 유지한다. 합성 프레임에서의 판정 성공은 실제 종료·장시간 수용 근거에 포함하지 않는다.
+
 ## U009 #407 별도 자기 Job 소속 읽기 검사기
 
 soak-self-inspection.cs의 명시 native 선언·호출은 GetCurrentProcess와 IsProcessInJob 두 개뿐이다. 외부 PID·Job 이름·process 열거 입력은 없으며 pseudo current handle과 null Job만 사용한다. GetCurrentProcess의 pseudo handle은 닫거나 외부로 전달하지 않는다. 무인수/--plan 경로는 API를 호출하지 않고, 정확한 단일 --self-query만 자기 소속을 한 번 조회한다. API 실패·예외·기대하지 않은 handle은 absent로 간주하지 않고 unknown이다. [GetCurrentProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocess)와 [IsProcessInJob](https://learn.microsoft.com/en-us/windows/win32/api/jobapi/nf-jobapi-isprocessinjob)의 공식 계약을 따른다.

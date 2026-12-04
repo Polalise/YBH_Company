@@ -5,6 +5,7 @@ import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {mkdtemp,mkdir,writeFile,readFile,rm,symlink,copyFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {spawnSync} from 'node:child_process';
 import {createServer} from 'vite';
 import {createRequestHandler} from '../server/http.ts';
 import {createDevStaticGuard,devStaticBoundaryPlugin,unaliasedStaticPath} from '../server/dev-static-boundary.ts';
@@ -90,8 +91,11 @@ test('fresh fake gateway installation contains its complete static module closur
   await assert.rejects(import(pathToFileURL(path.join(root,'remote-gateway.mjs')).href),{code:'ERR_MODULE_NOT_FOUND'});
   const source=await readFile('scripts/install-remote-gateway.ps1','utf8');
   const block=source.match(/\$gatewayFiles = @\(([\s\S]*?)\n\)/)![1];
-  const files=[...block.matchAll(/'([^']+)'/g)].map(m=>m[1]);assert.equal(files.length,7);
-  for(const file of files){assert.match(file,/^(scripts|shared)\/[\w-]+\.mjs$/);await mkdir(path.dirname(path.join(root,file)),{recursive:true});await copyFile(file,path.join(root,file));}
-  const module=await import(pathToFileURL(path.join(root,'scripts/remote-gateway.mjs')).href);assert.equal(typeof module.createRemoteGateway,'function');
+  const files=[...block.matchAll(/'([^']+)'/g)].map(m=>m[1]);assert.equal(new Set(files).size,files.length);
+  for(const file of files){assert.match(file,/^(scripts|shared)\/[\w-]+\.(mjs|ts)$/);await mkdir(path.dirname(path.join(root,file)),{recursive:true});await copyFile(file,path.join(root,file));}
+  const entry=pathToFileURL(path.join(root,'scripts/remote-gateway.mjs')).href;
+  const module=await import(entry);assert.equal(typeof module.createRemoteGateway,'function');
+  const loaded=spawnSync(process.execPath,['--input-type=module','-e',`await import(${JSON.stringify(entry)})`],{cwd:root,encoding:'utf8',windowsHide:true,timeout:15000});
+  assert.equal(loaded.status,0,loaded.stderr);
   assert.match(await readFile('scripts/remote-run.ps1','utf8'),/scripts\/remote-gateway\.mjs/);
 });

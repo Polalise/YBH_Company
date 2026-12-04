@@ -48,7 +48,7 @@ SQLite의 office_directory에 직원·연결·수동 노트를 저장한다. 직
 
 저장 응답이 끊기거나 해석되지 않으면 실제 저장 여부가 불확실하다. 이 경우 **최신 저장 목록 확인** 전에는 재저장을 막고 초안을 유지한다. 목록 확인 후 이미 저장된 경우에는 버전 충돌로 중복 생성을 막는다. 편집 입력은 화면 메모리에 있으며 새로고침하면 사라진다. 저장한 항목은 서버 재시작과 별개로 유지된다.
 
-API는 /api/directory GET/HEAD와 로컬 수동 POST다. 변경 종류는 employee.save/delete, session.link/unlink, note.save/delete이며 generation·revision·data를 받는다. GET과 응답은 no-store다. HEAD는 목록을 읽지 않는다. 수동 변경은 observation 순번을 증가시키지 않고 directory 버전 변경으로 SSE snapshot을 갱신한다. 일반 활동 근거·재연결 조회의 개수 제한은 유지한다.
+API는 `/api/directory` GET/HEAD와 로컬 수동 POST다. 변경 종류는 `employee.save/delete`, `session.link/unlink`, `note.save/correct/policy/delete/delete-series`이며 `generation`·`revision`·`data`를 받는다. 조회 JSON은 `no-store`다. 변경은 directory 버전으로 전달되고 관측 순번은 유지된다. 노트 공개·삭제 예정일·정정 정책은 [기억 계약](MEMORY_RETRIEVAL.md#u044-접근과-보존)을 따른다.
 
 클라이언트는 같은 저장소 세대에서 낮은 버전의 응답이 늦게 도착해도 더 최신인 수동 목록을 보존한다. 새 DB 세대로 바뀌면 새 목록을 받아들이고 이전 세대의 편집 요청은 거부한다. 관측 세션에 붙이는 manualProfile은 화면용 투영이며 관찰기가 저장하는 원본 세션과 구분한다.
 

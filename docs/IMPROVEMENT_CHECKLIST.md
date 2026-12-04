@@ -26,7 +26,8 @@
 | --- | ---: | --- |
 | 완료 | 35 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U047·U048·U050. 최초 대조4개와 관제 후 완료 판정31개 |
 | 부분 구현 | 2 | 원래 부분33개 중31개 완료, U009 장시간·U039 실기 수용 잔여 |
-| 미착수 | 4 | U027·U043·U044·U046의 대상 확장은 미구현. 관련 기반과 구분 |
+| 검토 단계 | 2 | U043 [#507](https://github.com/Polalise/YBH_Company/issues/507) · U044 [#520](https://github.com/Polalise/YBH_Company/issues/520) |
+| 미착수 | 2 | U027·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
 아래 **현재 범위** 필드는 2026-10-29 통합 대장의 작성 당시 분류를 보존한다. 최신 상태는 날짜가 있는 **대조 판정 / 구현 근거 / 잔여 작업**을 우선한다. 기준 JSON의 원문·선행·완료 기준과 연구 출처 hash를 이번 실행 상태 갱신으로 바꾸지 않는다. U005~U007의 과거 진행 메모도 당시 이력이며 최신 판정을 대신하지 않는다.
@@ -602,9 +603,10 @@
 
 - [ ] **U043 — 기억 유형·출처·시간·정정 상태**
   - 현재 범위: 수동 노트만 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 수동 프로젝트 노트의 source/provenance/updatedAt 기반만 있다. [shared/directory.ts](../shared/directory.ts) · [shared/memory.ts](../shared/memory.ts) · [docs/design/STAFF_PROFILES.md](design/STAFF_PROFILES.md)
-  - 잔여 작업: 기억 유형·occurred/learned·reported/verified·validity/supersession·정정 원천 계약을 새로 설계하고 구현한다. 기존 노트를 다시 만드는 작업과 구분한다.
+  - 대조 판정 (2026-11-26): **검토 단계** · [#507](https://github.com/Polalise/YBH_Company/issues/507)
+  - 선정 근거: 최신 main에 별도 TODO.md가 없어 이 대장을 확인했다. 더 높은 P1 U027은 U009의 장시간 수용이 남았고, U043의 U042·U013은 완료됐다. U044는 U043을 선행 조건으로 둔다. 열린 관련 PR과 구현 범위를 대조했다.
+  - 구현 근거: [기억 계약](design/MEMORY_RETRIEVAL.md#유형-지정-노트와-정정-이력) · [기억 기록](../shared/memory-record.ts) · [저장 검증](../tests/directory.test.ts) · [검색 검증](../tests/memory.test.ts)
+  - 잔여 작업: PR 검토와 병합을 확인한 뒤 완료 상태를 확정한다. 직원별 강제 접근·보존 정책은 U044에서 다룬다.
 
   - 적용 내용: working/episodic/semantic/procedural/shared/social·사건/관찰/해석/관계 분리·reported/verified·시간/대체
   - 우선 이유: 자동 추출·인지가 신뢰할 저장 계약을 필요로 함
@@ -614,9 +616,9 @@
 
 - [ ] **U044 — 직원 기억의 접근·삭제·보존 정책**
   - 현재 범위: 직원 분류는 필터뿐 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 프로젝트/직원 분류는 검색 필터이며 직원별 강제 ACL이 아니다. [shared/memory.ts](../shared/memory.ts) · [server/directory.ts](../server/directory.ts) · [docs/design/MEMORY_RETRIEVAL.md](design/MEMORY_RETRIEVAL.md)
-  - 잔여 작업: private/team/public 강제 접근, 삭제/망각과 색인·요약·캐시 전파 정책을 구현한다. 현재 필터를 정보 격리로 표현하지 않는다.
+  - 대조 판정 (2026-11-26): **검토 단계** · [#520](https://github.com/Polalise/YBH_Company/issues/520)
+  - 구현 근거: U043 [#508](https://github.com/Polalise/YBH_Company/pull/508)의 `dac4f4d` 기반 후속에서 공개 정책·서버 직원 기억 조회·선택 삭제·보존 만료를 적용했다. [현재 기억 계약](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) · [정책 회귀](../tests/memory-policy.test.ts) · [중계 회귀](../scripts/remote-gateway.test.mjs)
+  - 잔여 작업: 선행 PR 및 후속의 검토·병합 뒤 완료 판정을 갱신한다. 현재 모델 호출에는 기억 조회를 연결하지 않는다. 백업·외부 복사본은 활성 원문의 삭제 범위 밖이다.
 
   - 적용 내용: private/team/public·프로젝트/직원별 강제 접근·삭제·선택 망각·캐시 취소
   - 우선 이유: 개인 기억을 만들기 전에 정보 누출을 막음
@@ -638,9 +640,9 @@
 
 - [ ] **U046 — 모델·도구·Skill 사용과 효율 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 보관 호출 대응·사용량 표본·기록 모델 표시라는 기반은 있다. [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [server/usage.ts](../server/usage.ts) · [src/SessionContextDetails.tsx](../src/SessionContextDetails.tsx)
-  - 잔여 작업: 기간별 실제 모델/도구/Skill 호출·성공률·추정 비용·설정 차이 분석을 결합한다. 기록된 모델 이름과 본문 언급을 실제 호출 집계로 세지 않는다.
+  - 대조 판정 (2026-11-26, #510): **부분 구현**
+  - 구현 근거: 로컬 사용량 원장에서 기간·프로젝트·세션의 Claude 고유 모델 응답, Codex 턴 모델 문맥, 구조화 도구/Skill 요청, 확인 결과의 성공률과 미확인 분모를 조회한다. 같은 기간에 기존 캐시/명시 요율 추정을 표시하고, 입력 진단에서는 사용자가 선택한 두 설정 보고서의 선언 차이를 비교한다. [근거 계약](design/USAGE_EVIDENCE.md#기간별-모델도구skill-호출-근거--u046-510) · [합성 검증](../tests/usage-efficiency.test.ts)
+  - 잔여 작업: Codex/Work 실호출 수와 호출별 토큰·비용 귀속, 개별 Skill의 실행·퇴역과 실효 설정 차이는 출처가 확인되는 신호가 필요하다. 본문 언급이나 파일 부재는 호출 또는 퇴역에 포함하지 않는다.
 
   - 적용 내용: 실제 호출/모델 변경·기간 성공률·cache·능력 사용·퇴역 스킬/설정 차이
   - 우선 이유: 설정/usage의 근거가 갖춰진 뒤

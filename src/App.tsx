@@ -92,6 +92,14 @@ export function App(){
   const [mobileTab,setMobileTab]=useState<MobileTab>('office');
   const [listProvider,setListProvider]=useState<SessionProviderFilter>('all');
   const [view,setView]=useState<OfficeView>('all'),[data,setData]=useState<Snapshot|null>(null),[connection,setConnection]=useState<'connecting'|'connected'|'error'>('connecting'),[floor,setFloor]=useState('all'),[selected,setSelected]=useState<string|null>(null),[query,setQuery]=useState(''),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[inspector,setInspector]=useState(true),[retry,setRetry]=useState(0);
+  // Accept network updates immediately so a pending GET sees the same projection as the next render.
+  const latestSnapshot=useRef<Snapshot|null>(null);
+  const acceptSnapshot=(next:Snapshot)=>{
+    const accepted=mergeDirectorySnapshot(latestSnapshot.current,next);
+    latestSnapshot.current=accepted;
+    setData(accepted);
+    return accepted;
+  };
   useEffect(()=>{protocolRecoveries.current=0;},[lifecycle.revision]);
   useEffect(()=>{
     snapshotOrder.current.invalidate();
@@ -103,13 +111,13 @@ export function App(){
     async function connect(){try{
       const receipt=snapshotOrder.current.beginRefresh();
       const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
-      const initial:unknown=await res.json();if(!isSnapshotEnvelope(initial))throw Error('snapshot envelope');if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(initial?.workspaceRoot,initial?.historyVersion,initial?.directory);projectPins.receive(initial);setData(current=>mergeDirectorySnapshot(current,initial));attention.receive(initial,false);}
+      const initial:unknown=await res.json();if(!isSnapshotEnvelope(initial))throw Error('snapshot envelope');if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){const accepted=acceptSnapshot(initial);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);}
       source=new EventSource(`/api/events?after=${initial.lastSeq}&delta=1`);
       let baseline:ReturnType<typeof readBaseline>|undefined;
       const receive=(next:Snapshot)=>{
-        clearTimeout(deadline);snapshotOrder.current.received();historyHandoff.receiveScope(next.workspaceRoot,next.historyVersion,next.directory);
-        projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));
-        attention.receive(next,streamReady,true);streamReady=true;setConnection('connected');finishRefresh(true);
+        clearTimeout(deadline);snapshotOrder.current.received();const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);
+        projectPins.receive(accepted);
+        attention.receive(accepted,streamReady,true);streamReady=true;setConnection('connected');finishRefresh(true);
       };
       const recover=()=>{
         if(stopped)return;
@@ -142,8 +150,13 @@ export function App(){
   const observing=connection==='connected'&&data?.observer.status==='watching';
   const storage=storageNotice(data);
   const visible=sceneSessions(sessions,actor?.id||null,view);
-  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');if(snapshotOrder.current.acceptRefresh(receipt)){historyHandoff.receiveScope(next?.workspaceRoot,next?.historyVersion,next?.directory);projectPins.receive(next);setData(current=>mergeDirectorySnapshot(current,next));attention.receive(next,false);}};
-  const receiveDirectory=(next:Directory)=>{if(typeof next.generation==='string'&&next.generation.length<=80&&Number.isSafeInteger(next.revision)&&next.revision>=0)historyHandoff.invalidateSourceContext();setData(current=>current?mergeDirectorySnapshot(current,{...current,directory:next}):current);};
+  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');if(snapshotOrder.current.acceptRefresh(receipt)){const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);}};
+  const receiveDirectory=(next:Directory)=>{
+    const current=latestSnapshot.current;
+    if(!current)return;
+    historyHandoff.invalidateSourceContext();
+    return acceptSnapshot({...current,directory:next}).directory;
+  };
 
   const staff=useDirectory(directory,receiveDirectory);
   const events=ownedSessionEvents(allSessions,data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))).slice(-35).reverse();
