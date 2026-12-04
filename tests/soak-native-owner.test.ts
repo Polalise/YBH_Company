@@ -3,7 +3,50 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
 import {randomUUID,createHash} from 'node:crypto';
 import path from 'node:path';
-import {validateNativeRequest,verifyNativeStage,executeNativeSoak} from '../scripts/soak-native-owner.mjs';
+import {validateNativeRequest,verifyNativeStage,executeNativeSoak,assessNativeSoakCompletion} from '../scripts/soak-native-owner.mjs';
+
+test('native owner completion requires a final frame for this run and a normal controller exit',()=>{
+  const id='2055cc62-06cf-4de9-9474-ef016ff99626';
+  const prepared='{"type":"terminal-close","reason":"duration-complete"}\r\n';
+  const frame={type:'terminal-final',schema:1,runId:id,finalCensusConfirmed:true,jobHandleClosed:true};
+  const final=JSON.stringify(frame);
+  const evidence:Parameters<typeof assessNativeSoakCompletion>[0]={
+    id,output:prepared+final+'\r\n',exitCode:0,exitSignal:null,
+    admissionOnly:false,watchdogFailure:false,spawnError:false,overflow:false,
+    native:{hardPolicyVerified:true,childExitConfirmed:true,drained:true,closed:true,workerExitCode:0,terminalClosePrepared:true,reason:'duration-complete',durationReached:true,readyElapsedMs:28800000},
+    leaf:{closed:true,cycles:5760,events:57600,frames:5760},
+    manifest:{sessions:10,longRequested:true,durationMs:28800000},elapsedMs:28800000,
+  };
+  assert.deepEqual(assessNativeSoakCompletion(evidence),{terminalEvidenceVerified:true,completed:true,longAcceptance:true});
+  const invalidTerminal: Array<[string,Partial<typeof evidence>]>=[
+    ['pre-close result only',{output:prepared}],
+    ['absent frame',{output:''}],
+    ['truncated JSON',{output:prepared+final.slice(0,-1)+'\n'}],
+    ['missing line terminator',{output:prepared+final}],
+    ['missing close proof',{output:JSON.stringify({...frame,jobHandleClosed:undefined})+'\n'}],
+    ['unconfirmed census',{output:JSON.stringify({...frame,finalCensusConfirmed:false})+'\n'}],
+    ['mismatched run ID',{output:JSON.stringify({...frame,runId:'ea5ded88-8740-4cd5-9119-cad55ce08dbd'})+'\n'}],
+    ['mismatched schema',{output:JSON.stringify({...frame,schema:2})+'\n'}],
+    ['duplicate field',{output:final.replace('"schema":1','"schema":2,"schema":1')+'\n'}],
+    ['duplicate frame',{output:final+'\n'+final+'\n'}],
+    ['followed by another record',{output:final+'\n'+prepared}],
+    ['abnormal exit before any failure marker',{exitCode:77,output:prepared}],
+    ['nonzero exit despite final frame',{exitCode:77}],
+    ['signal exit despite final frame',{exitCode:null,exitSignal:'SIGTERM'}],
+    ['zero exit code accompanied by a signal',{exitSignal:'SIGTERM'}],
+    ['no controller close status',{exitCode:null}],
+    ['spawn failure',{spawnError:true}],
+    ['overflow',{overflow:true}],
+    ['admission only',{admissionOnly:true}],
+  ];
+  for(const [name,patch] of invalidTerminal){
+    assert.deepEqual(assessNativeSoakCompletion({...evidence,...patch}),{terminalEvidenceVerified:false,completed:false,longAcceptance:false},name);
+  }
+  for(const patch of [{watchdogFailure:true},{aborted:true},{native:null},{leaf:null}]){
+    assert.deepEqual(assessNativeSoakCompletion({...evidence,...patch}),{terminalEvidenceVerified:true,completed:false,longAcceptance:false});
+  }
+  assert.deepEqual(assessNativeSoakCompletion({...evidence,elapsedMs:28799999}),{terminalEvidenceVerified:true,completed:true,longAcceptance:false});
+});
 
 test('native owner admits only declared short or real 8–24h durations and 10/30 sessions',()=>{
   for(const durationMs of [250,60000,28800000,86400000])for(const sessions of [10,30])assert.equal(validateNativeRequest({sessions,durationMs}).longRequested,durationMs>=28800000);
