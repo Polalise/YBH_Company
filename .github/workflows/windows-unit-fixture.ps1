@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Preflight', 'Run', 'Cleanup')][string] $Mode)
+param([Parameter(Mandatory)][ValidateSet('Preflight', 'Register', 'Run', 'Cleanup')][string] $Mode)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -776,6 +776,11 @@ try {
         return
     }
 
+    if ($Mode -eq 'Register') {
+        Register-Fixture $paths
+        return
+    }
+
     $diskPart = Join-Path ([Environment]::SystemDirectory) 'diskpart.exe'
     $null = Get-Command -CommandType Application -Name $diskPart
     $null = Get-Command -Name Get-Disk, Get-DiskImage, Get-Partition, Get-Volume, Mount-DiskImage,
@@ -785,8 +790,6 @@ try {
         throw 'The VHDX requires 2 GiB of capacity plus 2 GiB of free host reserve.'
     }
     if ($Mode -eq 'Preflight') {
-        Assert-FAbsent
-        Register-Fixture $paths
         return
     }
 
