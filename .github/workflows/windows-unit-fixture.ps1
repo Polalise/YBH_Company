@@ -275,14 +275,14 @@ function Get-JobPaths {
     }
 }
 
-function Set-FixturePaths($Paths, [string] $Nonce) {
-    if ($Nonce -cnotmatch '^[0-9a-f]{32}$') { throw 'Invalid job fixture nonce.' }
-    $directory = Join-Path $Paths.Temp "ybh-ci-f-$($Paths.Job)-$Nonce"
+function Set-FixturePaths($Paths) {
+    # Run, attempt and job already identify the holder path. Keep the random
+    # nonce in the ownership records so preflight can validate the exact path.
+    $directory = Join-Path $Paths.Temp "ybh-ci-f-$($Paths.Job)"
     $image = Join-Path $directory 'fixture.vhdx'
     if ($image -notmatch '^[A-Za-z]:\\[A-Za-z0-9_ .\\-]+\.vhdx$' -or $image.Length -ge 240) {
         throw 'The VHDX path cannot be represented unambiguously in DiskPart.'
     }
-    $Paths.Nonce = $Nonce
     $Paths.Directory = $directory
     $Paths.Image = $image
     $Paths.Script = Join-Path $directory 'create.txt'
@@ -325,7 +325,8 @@ function Read-Receipt($Paths, $Receipt) {
         $phase = $next.Phase
     }
     if (-not $state) { throw 'No durable job fixture receipt was committed.' }
-    Set-FixturePaths $Paths $state.Nonce
+    Set-FixturePaths $Paths
+    $Paths.Nonce = $state.Nonce
     return $state
 }
 
@@ -742,8 +743,9 @@ function New-Fixture($Paths, [string] $DiskPart, $Receipt) {
 }
 
 function Register-Fixture($Paths) {
+    Set-FixturePaths $Paths
     $nonce = [guid]::NewGuid().ToString('N')
-    Set-FixturePaths $Paths $nonce
+    $Paths.Nonce = $nonce
     $receipt = [UnitFixtureNative+Entry]::OpenRecords($Paths.Receipt, $true, $false)
     try {
         $owner = @{
@@ -790,6 +792,7 @@ try {
         throw 'The VHDX requires 2 GiB of capacity plus 2 GiB of free host reserve.'
     }
     if ($Mode -eq 'Preflight') {
+        Set-FixturePaths $paths
         return
     }
 
