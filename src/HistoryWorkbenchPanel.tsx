@@ -10,6 +10,7 @@ import {readReplayReport,readAnalysisReport,readContentSearch,readRetentionPrevi
 import {replayImage,REPLAY_IMAGE_LIMITS} from './history-replay-image.ts';
 type Mode='daily'|'search'|'replay'|'compare'|'open-document'|'preview'|'apply';
 const date=(value:string)=>new Date(value).toISOString();
+const expired=(search:ContentSearchReport,now=Date.now())=>search.hits.some(hit=>hit.forgetOn&&Date.parse(hit.forgetOn)<=now);
 export function HistoryWorkbenchPanel({controller:c,projects}:{controller:HistoryController;projects:Project[]}){
  const [projectInput,setProject]=useState(''),[query,setQuery]=useState(''),[session,setSession]=useState(''),[otherSession,setOtherSession]=useState(''),[provider,setProvider]=useState('codex'),[otherProvider,setOtherProvider]=useState('codex');
  const [search,setSearch]=useState<ContentSearchReport|null>(null),[replay,setReplay]=useState<ReplayReport|null>(null),[analysis,setAnalysis]=useState<AnalysisReport|null>(null),[preview,setPreview]=useState<RetentionPreview|null>(null),[document,setDocument]=useState<{title:string;text:string;hash:string}|null>(null),[notice,setNotice]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[position,setPosition]=useState(0),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(2),[before,setBefore]=useState(()=>new Date(Date.now()-31*86400000).toISOString().slice(0,10));
@@ -22,6 +23,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
  useEffect(()=>{imagePending.current?.abort();imagePending.current=null;setImageProgress('');receipt.current++;if(pending.current?.mode!=='apply'){pending.current?.controller.abort();pending.current=null;setBusy(false);}setDaily(null);setSearch(null);setReplay(null);setAnalysis(null);setPreview(null);setDocument(null);setPosition(0);setPlaying(false);setError('');},[c.historyVersion,c.scopeVersion,projectId,query,sessionId,otherSession,provider,otherProvider,c.form.from,c.form.to,c.form.failuresOnly]);
  useEffect(()=>()=>{receipt.current++;pending.current?.controller.abort();imagePending.current?.abort();imagePending.current=null;},[]);
  useEffect(()=>{setSearch(null);setDocument(null);if(pending.current&&['search','open-document'].includes(pending.current.mode)){receipt.current++;pending.current.controller.abort();pending.current=null;setBusy(false);}},[c.sourceContextVersion]);
+ useEffect(()=>{if(!search?.hits.some(hit=>hit.forgetOn))return;const timer=setInterval(()=>{if(expired(search))setSearch(null);},30000);return()=>clearInterval(timer);},[search]);
  useEffect(()=>{if(!playing||!replay)return;if(position>=replay.frames.length-1){setPlaying(false);return;}const timer=setTimeout(()=>setPosition(index=>Math.min(index+1,replay.frames.length-1)),1000/speed);return()=>clearTimeout(timer);},[playing,replay,speed,position]);
  const enabled=!!c.historyVersion&&c.scopeAvailable!==false&&!c.busy&&!busy&&!!projectId;
  const request=async(mode:Mode,extra:Record<string,unknown>={})=>{
@@ -42,7 +44,7 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
    }
    if(controller.signal.aborted||ticket!==receipt.current||!sameScope||startScope!==latest.current.requestScope||expectedVersion!==latest.current.version||['search','open-document'].includes(mode)&&notesVersion!==latest.current.notes)return;
    if(mode==='daily')setDaily(readHistoryDaily(value,input));
-   else if(mode==='search'){setSearch(readContentSearch(value,input));setDocument(null);}
+   else if(mode==='search'){const result=readContentSearch(value,input);if(expired(result))throw Error('검색 중 기억 보존 기간이 종료되었습니다. 다시 검색해 주세요.');setSearch(result);setDocument(null);}
    else if(mode==='replay'){setReplay(readReplayReport(value,input));setAnalysis(null);setPosition(0);}
    else if(mode==='compare'){setAnalysis(readAnalysisReport(value,input));setReplay(null);}
    else if(mode==='preview')setPreview(readRetentionPreview(value,input as typeof input&{before:string}));

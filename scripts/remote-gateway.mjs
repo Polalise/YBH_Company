@@ -1,6 +1,7 @@
 import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
 import {staticRequestPath} from '../shared/static-request-boundary.mjs';
+import {memoryDirectoryFor} from '../shared/memory-read.ts';
 // Loopback-only, read-only bandwidth adapter. Authentication remains at ngrok.
 import http from 'node:http';
 import {createHash} from 'node:crypto';
@@ -11,7 +12,9 @@ const limit=16*1024*1024;
 // Decode snapshot JSON only after byte validation; replacement characters must not invent IDs.
 function parseSnapshot(body){
   if(!isUtf8(body))throw Error('Unsupported snapshot encoding');
-  return snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
+  const snapshot=snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
+  if(snapshot.directory)snapshot.directory=memoryDirectoryFor(snapshot.directory,{kind:'remote'});
+  return snapshot;
 }
 export function encodingFor(header=''){
   const offered=new Map(header.split(',').map(part=>{const [name,...params]=part.trim().split(';');const q=params.find(p=>p.trim().startsWith('q='));return [name,q?Number(q.trim().slice(2)):1];}));
@@ -55,7 +58,7 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
             const snapshot=parseSnapshot(body);
             if(!Array.isArray(snapshot.sessions)||!Number.isSafeInteger(snapshot.lastSeq))throw Error('Unsupported snapshot');
             if(closed)return;
-            if(!res.headersSent){onStream(encoding??'identity');res.writeHead(200,{...headers,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no',...(encoding?{'Content-Encoding':encoding}:{})});
+            if(!res.headersSent){onStream(encoding??'identity');res.writeHead(200,{...headers,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store, no-transform','X-Accel-Buffering':'no',...(encoding?{'Content-Encoding':encoding}:{})});
               if(encoding){stream=compressor(encoding);stream.on('error',()=>res.destroy());stream.pipe(res);}}
             if(res.writableLength>limit||(stream?.writableLength??0)>limit)throw Error('Slow client');
             const frame=`id: ${snapshot.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`;
@@ -71,6 +74,10 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
         // Never forward an upstream snapshot error body (it can contain raw diagnostic data).
         if(!reply.ok)throw Error('Upstream unavailable');
         body=Buffer.from(JSON.stringify(parseSnapshot(body)));
+      }
+      if(url.pathname==='/api/directory'){
+        if(!reply.ok||!isUtf8(body))throw Error('Directory unavailable');
+        body=Buffer.from(JSON.stringify(memoryDirectoryFor(JSON.parse(body.toString('utf8')),{kind:'remote'})));
       }
       const type=reply.headers.get('content-type')??'application/octet-stream';
       const api=url.pathname.startsWith('/api/');

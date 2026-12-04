@@ -1,4 +1,5 @@
 import {readAnalysisDiagnostics} from './history-analysis-state.ts';
+import {calendarDay} from '../shared/memory-policy.ts';
 import type {ReplayReport,AnalysisReport,ContentSearchReport,RetentionPreview} from '../shared/history-workbench.ts';
 const object=(v:unknown):v is Record<string,any>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const text=(v:unknown,max=2000):v is string=>typeof v==='string'&&v.length<=max&&!/[\p{Cc}\p{Cf}]/u.test(v);
@@ -27,7 +28,8 @@ export function readContentSearch(value:unknown,input:{projectId:string;expected
  for(const key of ['documents','documentExcluded','notes','historyLoaded'])if(!integer(v.coverage[key],50000))return fail();for(const key of ['historyMore','truncated'])if(typeof v.coverage[key]!=='boolean')return fail();
  const hits=v.hits.map((h:unknown)=>{if(!object(h)||!['document','note','history'].includes(h.kind)||!text(h.id,1500)||!text(h.title,1000)||!text(h.source,2000)||!text(h.excerpt,2000)||!Array.isArray(h.classification)||h.classification.length>4||!h.classification.every((x:unknown)=>text(x,100)))return fail();
   if(h.kind==='document'&&(!hash(h.hash)||!integer(h.line,300000)||!text(h.section,180)||!/^docs\/[A-Za-z0-9_./-]+\.md$/.test(h.source)))return fail();
-  return {kind:h.kind,id:h.id,title:h.title,source:h.source,excerpt:h.excerpt,classification:[...h.classification],...(h.kind==='document'?{hash:h.hash,line:h.line,section:h.section}:{})};
+  if(h.forgetOn!==undefined&&(h.kind!=='note'||!calendarDay(h.forgetOn)))return fail();
+  return {kind:h.kind,id:h.id,title:h.title,source:h.source,excerpt:h.excerpt,classification:[...h.classification],...(h.kind==='document'?{hash:h.hash,line:h.line,section:h.section}:{}),...(h.forgetOn?{forgetOn:h.forgetOn}:{})};
  });
  return {version:1,sourceVersion:input.expectedVersion,generatedAt:v.generatedAt,projectId:input.projectId,generation:v.generation,hits,coverage:{documents:v.coverage.documents,documentExcluded:v.coverage.documentExcluded,notes:v.coverage.notes,historyLoaded:v.coverage.historyLoaded,historyMore:v.coverage.historyMore,truncated:v.coverage.truncated},partial:v.partial,meaning:'별도 로컬 본문 허용 문서·수동 노트·정제 이력만 검색 · 미허용 원본/전체 사용자 홈/비공개 추론 검색 아님'};
 }
