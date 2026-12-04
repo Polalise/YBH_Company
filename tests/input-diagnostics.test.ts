@@ -8,7 +8,7 @@ import {execFile} from 'node:child_process';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {inspectOfficeInputs,manageHooks,hookFragment} from '../scripts/manage-office-hooks.mjs';
-import {parseInputDiagnosticsReport,inputInvocationSummary} from '../shared/input-diagnostics.ts';
+import {compareInputDiagnostics,parseInputDiagnosticsReport,inputInvocationSummary} from '../shared/input-diagnostics.ts';
 import {InputDiagnosticsPanel} from '../src/InputDiagnosticsPanel.tsx';
 import {normalizeClaude} from '../server/claude.ts';
 import {hookEnvelope,enqueueHook} from '../scripts/office-hook.mjs';
@@ -20,6 +20,28 @@ const run=promisify(execFile),at='2026-11-22T00:00:00.000Z';
 async function fixture(t:{after:(fn:()=>Promise<void>)=>void}){const root=await mkdtemp(path.join(tmpdir(),'office-input-diagnostics-'));t.after(async()=>{assert(path.resolve(root).startsWith(path.resolve(tmpdir())+path.sep));await rm(root,{recursive:true,force:true});});const home=path.join(root,'home'),project=path.join(root,'project'),inbox=path.join(root,'inbox');await Promise.all([mkdir(home),mkdir(project)]);return {root,home,project,inbox};}
 const session=(extra:Partial<Session>={}):Session=>({id:'claude:s',provider:'claude',projectId:'p',checkout:'fixture',title:'Skill Agent Task mentioned only',version:'fixture',phase:'active',activity:'neutral',summary:'SECRET_BODY',lastEventAt:at,lastObservedAt:at,activeTools:{},...extra});
 const snap=(sessions:Session[],events:Observation[]):Snapshot=>({workspaceRoot:'fixture',projects:[],sessions,events:events.map((e,n)=>({...e,seq:n+1})),lastSeq:events.length,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'synthetic'}});
+test('Inspect comparisons keep malformed settings unavailable even when both reports are unknown',async t=>{
+ const {project,inbox}=await fixture(t),file=path.join(project,'.claude','settings.json');
+ await mkdir(path.dirname(file),{recursive:true});
+ t.mock.timers.enable({apis:['Date'],now:Date.parse(at)});
+ const inspect=async (data:object)=>{
+  await writeFile(file,JSON.stringify(data));
+  const report=parseInputDiagnosticsReport(JSON.stringify(await inspectOfficeInputs('claude',[file],inbox,{projectRoot:project})));
+  t.mock.timers.tick(1000);
+  return report;
+ };
+ const known=await inspect({disableAllHooks:true,hooks:{SessionEnd:[]}});
+ const malformed={disableAllHooks:'maybe',hooks:{SessionEnd:[{hooks:'broken'}],PermissionRequest:[{hooks:[{type:'command',command:'fixture'}]}]}};
+ const first=await inspect(malformed),second=await inspect(malformed);
+ for(const [before,after] of [[known,first],[first,second]]){
+  assert.equal(after.layers[0].disableAllHooks,'unknown');
+  assert.equal(after.layers[0].events.find(event=>event.event==='SessionEnd')?.observer,'unknown');
+  const layer=compareInputDiagnostics(before,after)?.layers[0];
+  assert.equal(layer?.disableAllHooks,null);
+  assert.equal(layer?.events.find(event=>event.event==='SessionEnd')?.changed,null);
+  assert.equal(layer?.events.find(event=>event.event==='PermissionRequest')?.changed,before===known);
+ }
+});
 test('explicit selected user/project/local files expose location/declarations only and never values, commands, paths or bodies',async t=>{
  const {root,home,project,inbox}=await fixture(t),user=path.join(home,'.claude/settings.json'),shared=path.join(project,'.claude/settings.json'),local=path.join(project,'.claude/settings.local.json'),skill=path.join(project,'.claude/skills/private/SKILL.md');await Promise.all([mkdir(path.dirname(user),{recursive:true}),mkdir(path.dirname(shared),{recursive:true}),mkdir(path.dirname(skill),{recursive:true})]);
  await writeFile(user,JSON.stringify({model:'SECRET_MODEL',env:{TOKEN:'SECRET_ENV'},hooks:{SessionEnd:[{hooks:[{type:'command',command:'SECRET_COMMAND'}]}]}}));await writeFile(shared,JSON.stringify({disableAllHooks:true}));await writeFile(local,JSON.stringify({disableAllHooks:false}));await writeFile(skill,'---\nname: SECRET_SKILL_NAME\nversion: "1.2.3"\n---\nSECRET_DEFINITION_BODY');

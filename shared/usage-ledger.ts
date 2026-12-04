@@ -1,4 +1,5 @@
 import type {TokenUsage} from './usage.ts';
+import type {UsageEfficiency} from './usage-efficiency.ts';
 
 /** A recorded counter interval, never an invoice or an authenticated model/account scope. */
 export interface UsageLedgerRow {
@@ -11,7 +12,7 @@ export interface UsageRate {
   version:string;currency:string;source:string;model:string;from:string;until:string;
   inputPerMillion:number;cachedInputPerMillion:number;outputPerMillion:number;
 }
-export interface UsageLedgerQuery {from:string;until:string;projectId?:string;sessionId?:string;rate?:UsageRate;budget?:number}
+export interface UsageLedgerQuery {from:string;until:string;projectId?:string;sessionId?:string;rate?:UsageRate;budget?:number;efficiency?:true}
 export interface UsageLedgerGroup {
   projectId:string;sessionId:string;provider:'codex';parentSessionId?:string;turnId?:string;contextModel?:string;
   intervals:number;unallocated:number;tokens:TokenUsage;covered:Record<keyof TokenUsage,number>;estimate?:number;unpriced:number;
@@ -19,7 +20,7 @@ export interface UsageLedgerGroup {
 export interface UsageLedgerReport {
   schema:'ybh-usage-ledger/v1';query:UsageLedgerQuery;rows:number;limited:boolean;storageLimited:boolean;
   groups:UsageLedgerGroup[];estimate?:number;budgetExceeded?:boolean;
-  limitations:string[];
+  limitations:string[];efficiency?:UsageEfficiency;
 }
 const keys=['input','cachedInput','output','reasoningOutput','total'] as const;
 const text=(v:unknown,max=300):v is string=>typeof v==='string'&&v.length>0&&v.length<=max&&v===v.trim()&&!/[\p{Cc}\p{Cf}]/u.test(v);
@@ -27,7 +28,8 @@ const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&
 export const usageCount=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
 export function ledgerTime(v:unknown):v is string{return typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;}
 export function parseUsageLedgerQuery(value:unknown):UsageLedgerQuery{
-  if(!object(value)||Object.keys(value).some(k=>!['from','until','projectId','sessionId','rate','budget'].includes(k))||!ledgerTime(value.from)||!ledgerTime(value.until)||value.from>=value.until||Date.parse(value.until)-Date.parse(value.from)>366*86400000)throw Error('조회 기간은 ISO UTC 기준 최대366일입니다.');
+  if(!object(value)||Object.keys(value).some(k=>!['from','until','projectId','sessionId','rate','budget','efficiency'].includes(k))||!ledgerTime(value.from)||!ledgerTime(value.until)||value.from>=value.until||Date.parse(value.until)-Date.parse(value.from)>366*86400000)throw Error('조회 기간은 ISO UTC 기준 최대366일입니다.');
+  if(value.efficiency!==undefined&&value.efficiency!==true)throw Error('호출 분석 조회 옵션을 확인해 주세요.');
   if(value.projectId!==undefined&&!text(value.projectId,200)||value.sessionId!==undefined&&!text(value.sessionId,1000))throw Error('조회 범위를 확인해 주세요.');
   if(value.budget!==undefined&&(typeof value.budget!=='number'||!Number.isFinite(value.budget)||value.budget<0||value.budget>1e12))throw Error('예산은 유한한 0 이상 숫자입니다.');
   let rate:UsageRate|undefined;
@@ -36,7 +38,7 @@ export function parseUsageLedgerQuery(value:unknown):UsageLedgerQuery{
     rate={version:r.version,currency:r.currency,source:r.source,model:r.model,from:r.from,until:r.until,inputPerMillion:r.inputPerMillion as number,cachedInputPerMillion:r.cachedInputPerMillion as number,outputPerMillion:r.outputPerMillion as number};
   }
   if(value.budget!==undefined&&!rate)throw Error('예산 비교에는 명시적인 요율·통화가 필요합니다.');
-  return {from:value.from,until:value.until,...(value.projectId?{projectId:value.projectId as string}:{}),...(value.sessionId?{sessionId:value.sessionId as string}:{}),...(rate?{rate}:{}),...(value.budget!==undefined?{budget:value.budget as number}:{})};
+  return {from:value.from,until:value.until,...(value.projectId?{projectId:value.projectId as string}:{}),...(value.sessionId?{sessionId:value.sessionId as string}:{}),...(rate?{rate}:{}),...(value.budget!==undefined?{budget:value.budget as number}:{}),...(value.efficiency===true?{efficiency:true as const}:{})};
 }
 /** Subtract only adjacent compatible counters. A baseline, reset or time gap is unallocated. */
 export function usageCounterDelta({row,previous}:UsageInterval,query:UsageLedgerQuery):TokenUsage|undefined{

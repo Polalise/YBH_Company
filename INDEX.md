@@ -88,7 +88,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 사용자가 시작하는 단일 실행은 [소유권·권한·복구 계약](docs/design/OWNED_EXECUTION.md) → shared/execution.ts·server/execution-config.ts → server/execution.ts·codex-driver.ts·scripts/codex-job.ps1 → server/http.ts·src/ExecutionPanel.tsx → tests/execution.test.ts·scripts/verify-execution.js 순서다. 기존 관찰 세션을 제어하지 않으며 기본값은 꺼짐이다.
 
-프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. 5순위 수동 원문에 의존하며 모델 주입·자동 실행은 없다.
+프로젝트 기억 검색·확인 제안은 [지원 범위·평가·검증](docs/design/MEMORY_RETRIEVAL.md) → shared/directory.ts·shared/memory.ts → src/MemoryPanel.tsx·use-directory.ts → tests/memory.test.ts·scripts/evaluate-memory.ts·verify-memory.js 순서다. U044 [접근·보존](docs/design/MEMORY_RETRIEVAL.md#u044-접근과-보존)은 shared/memory-read.ts·server/directory.ts·scripts/remote-gateway.mjs와 tests/memory-policy.test.ts를 따른다. 수동 원문은 검색과 검토에 사용한다.
 
 에이전트 세션 가상 사무실의 외부 구현·공식 수집 경로를 비교할 때는 [광범위 웹 조사와 통합 로드맵](docs/에이전트세션_가상사무실_웹조사_통합로드맵.md) §1~4 → 공급자별 §5~6 → 현재 코드 대응·단계별 완료 조건 §11~12 순으로 확인한다. 2026-10-28에 선별한 공개 저장소 28개와 핵심 소스 6개의 고정 커밋을 포함하며, 외부 문서 확인과 실제 실행 검증·후속 제안을 구분한다.
 
@@ -434,6 +434,8 @@ U020 Codex folder-routing timestamp type boundary for turn_context and thread_se
 U009/U010 Hook stdin·큐의 손상 UTF-8 거절과 정상 문자·I/O 재시도 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 UTF-8 절과 `tests/hook-utf8-integrity.test.ts`에서 확인한다. 합성 표본이며 실제 runtime·장애·전체 수용을 대신하지 않는다.
 
 U024/U009 Codex 사용량·한도 메타데이터의 문자열 시각 근거와 이전 표본 보존·일반 사건 fallback 경계는 [사용량 계약](docs/design/USAGE_EVIDENCE.md)의 문자열 시각 절과 `tests/usage-time-types.test.ts`에서 확인한다.
+
+U046의 [Codex 디스크 설정 비교](docs/design/USAGE_EVIDENCE.md#u046-codex-디스크-설정-비교)는 `scripts/compare-codex-config.ts` → `server/codex-config-snapshot.ts` → `tests/codex-config-snapshot.test.ts` 순서로 확인한다. Windows 로컬 제어 소켓과 명시 등록 프로젝트의 디스크 설정 두 시점을 다룬다.
 
 U009/U004 손상 Hook packet의 실제 Windows 삭제 거절·pending·혼합 큐 회복 경계는 [Hook 관찰 계약](docs/design/HOOK_OBSERVER.md)의 형식 손상 삭제 절과 `tests/hook-reject-ack-sharing.test.ts`에서 확인한다. 전체 I/O·실제 장애 수용을 대신하지 않는다.
 

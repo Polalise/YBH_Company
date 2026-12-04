@@ -16,7 +16,7 @@ export const WORK_PURGE_VERSION=1;
 export const SQLITE_BUSY_TIMEOUT_MS=1000;
 // Storage-level optimistic conflict; the board boundary maps this to its existing 409.
 export class BoardRevisionConflict extends Error {}
-const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress]);
+const eventMeaning=(e:Observation)=>JSON.stringify([e.kind,e.activity,e.outcome,e.tool,e.toolId,e.detail,e.progress,e.evidence.occurredAtSource]);
 const userVersion=(db:DatabaseSync)=>Number((db.prepare('PRAGMA user_version').get() as {user_version:number}).user_version);
 const optionalSetupBusy=(error:unknown)=>{const e=error as {errcode?:number;code?:string};return [5,6].includes(e?.errcode||0)||['SQLITE_BUSY','SQLITE_LOCKED'].includes(e?.code||'');};
 export class Store {
@@ -100,7 +100,12 @@ export class Store {
       // Another writer may have inserted after the preflight. Roll back rather
       // than assigning its evidence to this session; retry resolves the key.
       if(previous.sessionId!==event.sessionId)throw new Error('Event key ownership changed; retry required');
-      if(eventMeaning(previous)!==eventMeaning(event)){this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...event,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}}),event.key);this.save(session);this.db.exec('COMMIT');return old.seq;}
+      if(eventMeaning(previous)!==eventMeaning(event)){
+        const updated={...event,projectId:previous.projectId,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}};
+        if(event.evidence.occurredAtSource==='observed')updated.occurredAt=previous.occurredAt;
+        this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify(updated),event.key);
+        this.save(session);this.db.exec('COMMIT');return old.seq;
+      }
       // A replaced/truncated source must rebuild state even when its evidence is
       // already stored. Keep the original row, seq and observation provenance.
       if(restoreProjection){this.save(session);this.db.exec('COMMIT');return old.seq;}
