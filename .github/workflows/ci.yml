@@ -38,12 +38,25 @@ jobs:
       - name: Build
         run: yarn build
 
+      - name: Check Windows unit fixture prerequisites
+        id: f_fixture
+        run: ./.github/workflows/windows-unit-fixture.ps1 -Mode Preflight
+
       # 러너 기본 TEMP는 8.3 짧은 이름(RUNNER~1)이라 실제 경로 비교 테스트가 실패한다.
       - name: Unit tests
+        id: unit
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
-        run: yarn test
+          CI_F_FIXTURE_NONCE: ${{ steps.f_fixture.outputs.nonce }}
+        run: ./.github/workflows/windows-unit-fixture.ps1 -Mode Run
+
+      - name: Reconcile Windows unit fixture cleanup
+        if: ${{ always() && steps.f_fixture.outputs.nonce != '' && steps.unit.outputs.cleaned != 'true' }}
+        timeout-minutes: 2
+        env:
+          CI_F_FIXTURE_NONCE: ${{ steps.f_fixture.outputs.nonce }}
+        run: ./.github/workflows/windows-unit-fixture.ps1 -Mode Cleanup
 
       - name: Remote gateway tests
         run: yarn test:remote
