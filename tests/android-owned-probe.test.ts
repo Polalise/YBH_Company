@@ -44,6 +44,10 @@ test('direct ADB selects only the explicit serial, bounds replies and fails when
 
 test('partial ADB replies cannot keep the command alive past its deadline',{skip:!windows},async()=>{
  const server=net.createServer(socket=>{
+  // The client destroys its socket at the deadline while replies are still arriving.
+  socket.on('error',(error:NodeJS.ErrnoException)=>{
+   if(error.code!=='ECONNRESET')throw error;
+  });
   socket.once('data',()=>{
    socket.write('OKAY');
    socket.once('data',()=>{
