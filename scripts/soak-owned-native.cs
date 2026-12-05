@@ -198,6 +198,10 @@ internal static class OwnedSoakReview {
   if(o.ExitMayAffectUnknown)Assert(o.Quarantine&&!o.TerminalCloseInitiated,"post-arm-unknown-is-counterexample");
  }
  static void RunModels(){
+  Assert(AllowedRootDrive("D",@"E:\WinNT\System32"),"data-drive-beside-non-c-system-drive");
+  Assert(!AllowedRootDrive("E",@"e:\WinNT\System32"),"non-c-system-drive-refused");
+  Assert(!AllowedRootDrive("C",@"E:\WinNT\System32"),"c-drive-always-refused");
+  Assert(!AllowedRootDrive("D",""),"unknown-system-drive-refused");
   foreach(Variant variant in Enum.GetValues(typeof(Variant))){
    var normal=new Model(variant,new Injection());var outcome=normal.Run();Verify(normal,outcome);Assert(outcome.Resumed&&outcome.TerminalCloseInitiated,"normal-model-lifecycle");
    int phases=normal.Actions.Count;
@@ -405,13 +409,22 @@ internal static class OwnedSoakReview {
  static ulong FreeRam(){var value=new MemoryStatus{Length=(uint)Marshal.SizeOf(typeof(MemoryStatus))};if(!Native.GlobalMemoryStatusEx(ref value))throw new InvalidOperationException("ram-unverified");return value.AvailablePhysical;}
  static long DirectoryBytes(string root,long limit){long total=0;var pending=new Stack<string>();pending.Push(FrozenRun.RegularPath(root,true));int entries=0;while(pending.Count>0){string directory=pending.Pop();foreach(string path in Directory.EnumerateFileSystemEntries(directory)){if(++entries>50000)throw new InvalidOperationException("output-entry-bound");var attributes=File.GetAttributes(path);if((attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidOperationException("output-reparse");if((attributes&FileAttributes.Directory)!=0)pending.Push(path);else{total=checked(total+new FileInfo(path).Length);if(total>limit)return total;}}}return total;}
  static void WriteResult(FrozenRun run,string reason,long elapsed,long readyElapsed,bool durationReached,bool exited,bool drained,bool closed,uint code,bool hard,bool terminal){string json="{\"schema\":1,\"mode\":\"native-owned\",\"reason\":\""+reason+"\",\"elapsedMs\":"+elapsed+",\"readyElapsedMs\":"+readyElapsed+",\"durationReached\":"+durationReached.ToString().ToLowerInvariant()+",\"childExitConfirmed\":"+exited.ToString().ToLowerInvariant()+",\"drained\":"+drained.ToString().ToLowerInvariant()+",\"closed\":"+closed.ToString().ToLowerInvariant()+",\"workerExitCode\":"+code+",\"hardPolicyVerified\":"+hard.ToString().ToLowerInvariant()+",\"terminalClosePrepared\":"+terminal.ToString().ToLowerInvariant()+",\"longAcceptance\":false}";using(var file=new FileStream(Path.Combine(run.Root,"native-result.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){byte[] bytes=Encoding.UTF8.GetBytes(json+"\n");file.Write(bytes,0,bytes.Length);file.Flush(true);}}
- static int RunNative(string directory,bool admissionOnly){
+ static bool AllowedRootDrive(string rootDrive,string systemDirectory){
+  if(String.IsNullOrEmpty(systemDirectory))return false;
+  string systemRoot=Path.GetPathRoot(systemDirectory);
+  return systemRoot!=null&&systemRoot.Length==3&&Char.ToUpperInvariant(systemRoot[0])>='A'&&Char.ToUpperInvariant(systemRoot[0])<='Z'&&systemRoot[1]==':'&&systemRoot[2]=='\\'
+   &&rootDrive.Length==1&&rootDrive[0]>='A'&&rootDrive[0]<='Z'&&rootDrive!="C"
+   &&!String.Equals(systemRoot,rootDrive+":\\",StringComparison.OrdinalIgnoreCase);
+ }
+ static int RunNative(string directory,bool admissionOnly,string rootDrive){
   if(Environment.OSVersion.Platform!=PlatformID.Win32NT||IntPtr.Size!=8)return 2;
+  if(!AllowedRootDrive(rootDrive,Environment.SystemDirectory))return 2;
   PrivateJob job=null;CreatedChild child=null;RuntimeState state=null;ChildPipes pipes=null;IntPtr environment=IntPtr.Zero;
   using(var run=new FrozenRun(directory)){
+   if(!String.Equals(Path.GetPathRoot(run.Root),rootDrive+":\\",StringComparison.OrdinalIgnoreCase))return 2;
    try{
     state=new RuntimeState(run);Background(state.OwnerInput);while(!state.OwnerSeen&&!state.Lease.Stopped&&state.Clock.ElapsedMilliseconds<10000)Thread.Sleep(10);if(!state.OwnerSeen||!state.Lease.Alive(state.Clock.ElapsedMilliseconds,false))throw new InvalidOperationException("owner-startup");
-    long cStart=new DriveInfo("C").AvailableFreeSpace;if(FreeRam()<6UL*1024*MiB||cStart<30L*1024*(long)MiB||new DriveInfo("F").AvailableFreeSpace<20L*1024*(long)MiB)throw new InvalidOperationException("resource-admission");
+    long cStart=new DriveInfo("C").AvailableFreeSpace;if(FreeRam()<6UL*1024*MiB||cStart<30L*1024*(long)MiB||new DriveInfo(rootDrive).AvailableFreeSpace<20L*1024*(long)MiB)throw new InvalidOperationException("resource-admission");
     // No Job capability exists anywhere above this boundary.
     bool inherited=false;bool membershipKnown=CurrentImageIsOwnExecutable()&&Native.IsProcessInJob(Native.GetCurrentProcess(),IntPtr.Zero,out inherited);
     if(admissionOnly){string membership=membershipKnown?(inherited?"present":"absent"):"unknown";string json="{\"schema\":1,\"mode\":\"admission-only\",\"jobMembership\":\""+membership+"\",\"safeToMutate\":false,\"nativeJobCalls\":0,\"nativeProcessCreates\":0,\"longAcceptance\":false,\"reason\":\""+(membership=="present"?"inherited-job-refused":membership=="unknown"?"membership-unverified":"safety-matrix-unverified")+"\"}";using(var file=new FileStream(Path.Combine(run.Root,"admission-result.json"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){byte[] bytes=Encoding.UTF8.GetBytes(json+"\n");file.Write(bytes,0,bytes.Length);file.Flush(true);}Console.WriteLine(json);Console.Out.Flush();return 0;}
@@ -441,7 +454,7 @@ internal static class OwnedSoakReview {
      ulong ram=FreeRam();if(ram<4UL*1024*MiB){if(lowRam<0)lowRam=now;else if(now-lowRam>=10000)state.Stop("ram-low");}else lowRam=-1;
      long idleNext,kernelNext,userNext;if(!Native.GetSystemTimes(out idleNext,out kernelNext,out userNext))state.Stop("system-cpu-unverified");else{long total=kernelNext-kernel+userNext-user;if(total<=0||idleNext<idle)state.Stop("system-cpu-counter");else if(100.0*(total-(idleNext-idle))/total>80){if(highCpu<0)highCpu=now;else if(now-highCpu>=60000)state.Stop("system-cpu-high");}else highCpu=-1;idle=idleNext;kernel=kernelNext;user=userNext;}
      ProcessMemory selfMemory,nodeMemory;uint memorySize=(uint)Marshal.SizeOf(typeof(ProcessMemory));if(!Native.GetProcessMemoryInfo(Native.GetCurrentProcess(),out selfMemory,memorySize)||!Native.GetProcessMemoryInfo(child.CreatedInfo.Process,out nodeMemory,memorySize))state.Stop("rss-unverified");else if(selfMemory.WorkingSet.ToUInt64()+nodeMemory.WorkingSet.ToUInt64()>384UL*MiB)state.Stop("rss-limit");
-     long cFree=new DriveInfo("C").AvailableFreeSpace;if(cFree<30L*1024*(long)MiB||new DriveInfo("F").AvailableFreeSpace<20L*1024*(long)MiB||cStart-cFree>4L*1024*(long)MiB)state.Stop("disk-low");
+     long cFree=new DriveInfo("C").AvailableFreeSpace;if(cFree<30L*1024*(long)MiB||new DriveInfo(rootDrive).AvailableFreeSpace<20L*1024*(long)MiB||cStart-cFree>4L*1024*(long)MiB)state.Stop("disk-low");
      if(now-lastDirectory>=10000){lastDirectory=now;if(DirectoryBytes(run.Root,512L*(long)MiB)>512L*(long)MiB||DirectoryBytes(Path.GetDirectoryName(run.Root),1536L*(long)MiB)>1536L*(long)MiB)state.Stop("output-size");}
      lastAt=now;if(state.Lease.Stopped)break;Thread.Sleep(500);
     }
@@ -469,7 +482,7 @@ internal static class OwnedSoakReview {
    // inclusion of a newly created owner helper in the original aggregate budget.
    // Reject before opening config or calling any Job API; keep wiring reviewable.
    if(args.Length==2&&args[0]=="--run"){Console.Error.WriteLine("{\"type\":\"refused\",\"reason\":\"caller-provenance-unverified\",\"nativeJobCalls\":0,\"nativeProcessCreates\":0}");return 2;}
-   if(args.Length==2&&args[0]=="--admission")return RunNative(args[1],true);
+   if((args.Length==2||args.Length==3)&&args[0]=="--admission")return RunNative(args[1],true,args.Length==3?args[2]:"F");
    if(args.Length==1&&args[0]=="--models"){RunModels();return 0;}
    if(args.Length==1&&args[0]=="--plan"){Console.WriteLine("{\"schema\":1,\"mode\":\"plan-only\",\"nativeEntry\":true,\"nativeJobEntryEnabled\":false,\"runtimeWired\":true,\"callerProvenanceVerified\":false,\"osAdmission\":false,\"longAcceptance\":false,\"variants\":[\"fresh-self-frozen-runtime\"],\"requiredReadback\":{\"cpuFlags\":5,\"cpuRate\":500,\"processMiB\":512,\"jobMiB\":640,\"selfVariantActiveProcesses\":2},\"unverified\":[\"actual-kernel-enforcement\",\"actual-ownerloss-and-terminal-close\",\"long-acceptance\"]}");return 0;}
    Console.Error.WriteLine("{\"schema\":1,\"code\":\"owned-controller-arguments-refused\",\"nativeEntry\":true}");return 2;
