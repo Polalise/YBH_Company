@@ -1,5 +1,5 @@
 export function validateNativeRequest(options?:{sessions?:number;durationMs?:number}):{sessions:number;durationMs:number;longRequested:boolean};
-export function selectNativeRootDrive(rootDrive?:string,host?:{systemDrive?:string;systemRoot?:string;checkout?:string}):string;
+export function selectNativeRootDrive(rootDrive?:string,host?:{systemDirectory?:string;checkout?:string}):string;
 export function readNativeStartSample(rootDrive:string,resources:{free:(root:string)=>Promise<number>;availableRam?:()=>number}):Promise<{
   at:string;cFreeBytes:number;availableRamBytes:number;
 } & ({fFreeBytes:number}|{rootDrive:string;rootFreeBytes:number})>;

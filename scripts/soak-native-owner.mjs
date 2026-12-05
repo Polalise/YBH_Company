@@ -16,27 +16,46 @@ const refuse=()=>{throw Error('Owned native soak admission refused');};
 async function regular(file,max){const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size>max)refuse();return readFile(file);}
 async function directory(file){const resolved=path.resolve(file);let current=path.parse(resolved).root;for(const part of resolved.slice(current.length).split(path.sep).filter(Boolean)){current=path.join(current,part);const info=await lstat(current);if(!info.isDirectory()||info.isSymbolicLink())refuse();}}
 async function outsideGit(file){try{await exec('git',['-C',file,'rev-parse','--is-inside-work-tree'],{windowsHide:true,timeout:10000,maxBuffer:4096});}catch(error){if(error.code===128)return;throw error;}refuse();}
-export function selectNativeRootDrive(rootDrive,{systemDrive,systemRoot,checkout}={}){
+export function selectNativeRootDrive(rootDrive,{systemDirectory,checkout}={}){
   const requested=rootDrive===undefined?defaultRootDrive:rootDrive;
   if(typeof requested!=='string'||requested.length!==1||!/[a-z]/i.test(requested))refuse();
   const drive=requested.toUpperCase();
-  const protectedDrives=['C:',systemDrive,path.win32.parse(systemRoot??'').root];
+  const protectedDrives=['C:',path.win32.parse(systemDirectory??'').root];
   // The existing F default can coexist with the primary checkout on F.
   if(rootDrive!==undefined&&checkout)protectedDrives.push(path.win32.parse(checkout).root);
   if(protectedDrives.some(root=>root?.slice(0,2).toUpperCase()===drive+':'))refuse();
   return drive;
 }
+function windowsSystemDirectory(){
+  // Node gets loaded module paths from Windows. The two core DLLs must agree on a local System32.
+  const directories=new Map();
+  for(const file of process.report.getReport().sharedObjects??[]){
+    const modulePath=path.win32.normalize(file);
+    if(!/^[a-z]:\\.+\\system32\\(?:kernel32|ntdll)\.dll$/i.test(modulePath))continue;
+    const name=path.win32.basename(modulePath).toLowerCase(),directory=path.win32.dirname(modulePath).toUpperCase();
+    if(directories.has(name)&&directories.get(name)!==directory)refuse();
+    directories.set(name,directory);
+  }
+  const system=directories.get('kernel32.dll');
+  if(!system||system!==directories.get('ntdll.dll'))refuse();
+  return system;
+}
 async function resolveNativeRootDrive(rootDrive){
-  const host={systemDrive:process.env.SystemDrive,systemRoot:process.env.SystemRoot};
-  const drive=selectNativeRootDrive(rootDrive,host);
+  const systemDirectory=process.platform==='win32'?windowsSystemDirectory():undefined;
+  const drive=selectNativeRootDrive(rootDrive,{systemDirectory});
+  if(systemDirectory){
+    await lstat(path.win32.join(drive+':\\','Windows','System32')).then(refuse,error=>{
+      if(error?.code!=='ENOENT')refuse();
+    });
+  }
   if(rootDrive===undefined)return drive;
   const {stdout}=await exec('git',['-C',repo,'worktree','list','--porcelain','-z'],{windowsHide:true,timeout:10000,maxBuffer:1048576});
   const primary=stdout.split('\0',1)[0];
   if(!primary.startsWith('worktree ')||!path.win32.isAbsolute(primary.slice(9)))refuse();
-  selectNativeRootDrive(drive,{...host,checkout:primary.slice(9)});
+  selectNativeRootDrive(drive,{systemDirectory,checkout:primary.slice(9)});
   const volume=path.win32.resolve(drive+':/');
   if((await realpath(volume)).toUpperCase()!==volume)refuse();
-  return selectNativeRootDrive(drive,{...host,checkout:await realpath(primary.slice(9))});
+  return selectNativeRootDrive(drive,{systemDirectory,checkout:await realpath(primary.slice(9))});
 }
 export async function readNativeStartSample(rootDrive,{free,availableRam=freemem}){
   const cFreeBytes=await free('C:/'),rootFreeBytes=await free(`${rootDrive}:/`);
