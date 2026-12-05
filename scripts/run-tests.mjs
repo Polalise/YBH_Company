@@ -11,17 +11,21 @@ import { directoryIdentity, testTempRoot, tempEnvironment } from './test-temp.mj
 
 // Node understands aliases. Check every argument for forms that could change
 // the runner or reporter, including tokens after a file selector.
-function usesStandardTestArguments(args) {
+function standardTestFileSelection(args) {
+  let hasFileSelector = false;
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
-    if (!arg) return false;
-    if (!arg.startsWith('-')) continue;
+    if (!arg) return undefined;
+    if (!arg.startsWith('-')) {
+      hasFileSelector = true;
+      continue;
+    }
     const concurrency = /^--test[-_]concurrency(?:=(.*))?$/.exec(arg);
-    if (!concurrency || concurrency[0] !== arg) return false;
+    if (!concurrency || concurrency[0] !== arg) return undefined;
     const value = concurrency[1] ?? args[++index];
-    if (!value || /\D/.test(value) || !Number.isSafeInteger(Number(value))) return false;
+    if (!value || /\D/.test(value) || !Number.isSafeInteger(Number(value))) return undefined;
   }
-  return true;
+  return hasFileSelector;
 }
 
 const args = process.argv.slice(2);
@@ -32,7 +36,8 @@ const invocationIdentity = directoryIdentity(invocation);
 const invocationId = randomUUID();
 const setup = new URL('./history-test-storage.mjs', import.meta.url);
 const reporter = new URL('./history-test-report.mjs', import.meta.url);
-const collectEvidence = usesStandardTestArguments(args) && !process.env.NODE_OPTIONS?.trim();
+const hasFileSelector = standardTestFileSelection(args);
+const collectEvidence = hasFileSelector !== undefined && !process.env.NODE_OPTIONS?.trim();
 const reporterArgs = collectEvidence ? [
   '--test-isolation=process',
   '--test-reporter=spec', '--test-reporter-destination=stdout',
@@ -41,7 +46,8 @@ const reporterArgs = collectEvidence ? [
 const result = spawnSync(process.execPath, [
   '--import', setup.href, '--import', 'tsx', '--test',
   ...reporterArgs,
-  ...(args.length ? args : ['tests/*.test.ts']),
+  ...args,
+  ...(hasFileSelector === false ? ['tests/*.test.ts'] : []),
 ], {
   cwd: fileURLToPath(new URL('../', import.meta.url)),
   env: {

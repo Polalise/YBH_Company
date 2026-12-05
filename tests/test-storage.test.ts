@@ -237,6 +237,28 @@ test('keeps automatic cleanup limited to standard selectors and concurrency opti
   assert.equal(f.records().filter(r => r.status === 'pending').length, 2 * custom.length);
 });
 
+test('keeps the default test files when only concurrency is specified', t => {
+  const f = fixture(t);
+  const preload = path.join(f.root, 'runner-arguments.mjs');
+  writeFileSync(preload, `
+    import childProcess from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
+    childProcess.spawnSync = (_command, args) => {
+      console.log(JSON.stringify(args));
+      return { status: 23, signal: null };
+    };
+    syncBuiltinESMExports();
+  `);
+  for (const flags of [['--test-concurrency=4'], ['--test_concurrency', '4']]) {
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, launcher, ...flags], {
+      env: f.environment('default-selection'), encoding: 'utf8', timeout: 20000,
+    });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 23, result.stderr + result.stdout);
+    assert.deepEqual(JSON.parse(result.stdout).slice(-flags.length - 1), [...flags, 'tests/*.test.ts']);
+  }
+});
+
 test('preserves complete artifacts when Node reports skipped, TODO or unverified execution', t => {
   const f = fixture(t);
   writeFileSync(f.file, `
