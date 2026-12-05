@@ -1,14 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {access,mkdtemp,readdir,rm,writeFile,readFile} from 'node:fs/promises';
-import {execFile} from 'node:child_process';
+import {access,mkdtemp,mkdir,readdir,rm,writeFile,readFile} from 'node:fs/promises';
+import childProcess,{execFile} from 'node:child_process';
+import {EventEmitter} from 'node:events';
+import {syncBuiltinESMExports} from 'node:module';
+import {PassThrough} from 'node:stream';
 import {promisify} from 'node:util';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import net from 'node:net';
 import {tempEnvironment,windowsAndroidTestTempRoot} from '../scripts/test-temp.mjs';
 import {androidProbePlan,androidProbeEnvironment,androidAvdConfig,androidAdbService,runAndroidOwnedProbe,ANDROID_PROBE_SCOPE} from '../scripts/android-owned-probe.mjs';
+import type {AndroidLifecyclePhase} from '../scripts/android-owned-probe.mjs';
 const exec=promisify(execFile),windows=process.platform==='win32';
 const parameters=()=>({sdk:'F:/CodexTools/ybh-android-unit-'+randomUUID(),runRoot:'F:/CodexTemp/ybh-android-unit-'+randomUUID()});
 test('Android preparation rejects system disk, shared directories and reserved or ambiguous ports',{skip:!windows},()=>{
@@ -36,4 +40,153 @@ test('direct ADB selects only the explicit serial, bounds replies and fails when
  const requests:string[]=[];let overflow=false;const server=net.createServer(socket=>{let buffer=Buffer.alloc(0);socket.on('error',()=>{});socket.on('data',data=>{buffer=Buffer.concat([buffer,data]);while(buffer.length>=4){const length=Number.parseInt(buffer.subarray(0,4).toString(),16);if(buffer.length<4+length)return;const service=buffer.subarray(4,4+length).toString();buffer=buffer.subarray(4+length);requests.push(service);socket.write('OKAY');if(service.startsWith('shell:'))socket.end(overflow?'x'.repeat(65537):'1\n');}});});
  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const port=(server.address() as net.AddressInfo).port,plan=androidProbePlan({...parameters(),adbServerPort:port});
  try{assert.equal(await androidAdbService(plan,'shell:getprop sys.boot_completed'),'1\n');assert.deepEqual(requests,['host:transport:emulator-5580','shell:getprop sys.boot_completed']);await assert.rejects(androidAdbService(plan,'shell:getprop; arbitrary'),/Explicit/);overflow=true;await assert.rejects(androidAdbService(plan,'shell:getprop sys.boot_completed'),/protocol/);}finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}await assert.rejects(androidAdbService(plan,'shell:getprop sys.boot_completed',1000),/protocol/);
+});
+
+test('partial ADB replies cannot keep the command alive past its deadline',{skip:!windows},async()=>{
+ const server=net.createServer(socket=>{
+  // The client destroys its socket at the deadline while replies are still arriving.
+  socket.on('error',(error:NodeJS.ErrnoException)=>{
+   if(error.code!=='ECONNRESET')throw error;
+  });
+  socket.once('data',()=>{
+   socket.write('OKAY');
+   socket.once('data',()=>{
+    socket.write('OKAY');
+    const interval=setInterval(()=>socket.write('x'),25);
+    const end=setTimeout(()=>socket.end(),1000);
+    socket.once('close',()=>{clearInterval(interval);clearTimeout(end);});
+   });
+  });
+ });
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const plan=androidProbePlan({...parameters(),adbServerPort:(server.address() as net.AddressInfo).port});
+ try{await assert.rejects(androidAdbService(plan,'shell:getprop sys.boot_completed',350),/protocol/);}
+ finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
+
+test('owned probe waits for Home and separates optional Chrome observation from its OS verdict',{skip:!windows,timeout:30000},async t=>{
+ const root=await mkdtemp('F:/CodexTemp/ybh-android-lifecycle-');
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ const home='com.google.android.apps.nexuslauncher/.NexusLauncherActivity';
+ const firstRun='com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity';
+ const tabbed='com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity';
+ const launch='shell:am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.android.chrome';
+
+ for(const mode of ['os-only','caught','propagated','ready','launch-refused','identity-lost'] as const)await t.test(mode,async t=>{
+  const requests:string[]=[],phases:AndroidLifecyclePhase[]=[];
+  let focus=home,homeReads=0,count=1,asleep=false,identityLost=false,foreignIdentityReads=0;
+  const server=net.createServer(socket=>{
+   let buffer=Buffer.alloc(0),selected=false;
+   socket.on('error',()=>{});
+   socket.on('data',data=>{
+    buffer=Buffer.concat([buffer,data]);
+    while(buffer.length>=4){
+     const length=Number.parseInt(buffer.subarray(0,4).toString(),16);
+     if(buffer.length<4+length)return;
+     const service=buffer.subarray(4,4+length).toString();
+     buffer=buffer.subarray(4+length);
+     requests.push(service);
+     if(!selected){
+      assert.equal(service,'host:transport:'+plan.serial);
+      selected=true;
+      socket.write('OKAY');
+      continue;
+     }
+     let reply='';
+     switch(service){
+      case 'shell:getprop sys.boot_completed': reply='1';break;
+      case 'shell:getprop ro.boot.qemu.avd_name':
+       reply=identityLost?'foreign-avd':plan.avdName;
+       if(identityLost&&++foreignIdentityReads===2)setImmediate(()=>emulator.emit('exit',0,null));
+       break;
+      case 'shell:getprop ro.kernel.qemu': reply='1';break;
+      case 'shell:getprop ro.build.version.sdk': reply='35';break;
+      case 'shell:getprop ro.build.version.release': reply='15';break;
+      case 'shell:dumpsys window displays':
+       // A launcher-looking overlay must not enable the first callback or sleep.
+       reply='  mCurrentFocus=Window{abc u0 '+(focus===home&&homeReads++===0?'com.example.launcher/.Overlay':focus)+'}\n';
+       if(mode==='identity-lost')identityLost=true;
+       break;
+      case 'shell:dumpsys power': reply='mWakefulness='+(asleep?'Asleep':'Awake');break;
+      case 'shell:input keyevent 223': asleep=true;break;
+      case 'shell:input keyevent 224': asleep=false;break;
+      case 'shell:wm dismiss-keyguard': break;
+      case 'shell:am start -a android.settings.SETTINGS': focus='com.android.settings/.Settings';break;
+      case 'shell:input keyevent 3': focus=home;break;
+      case 'shell:settings get global boot_count': reply=String(count);break;
+      case 'reboot:': count++;focus=home;homeReads=0;break;
+      case 'shell:pm path com.android.chrome': reply='package:/fake/base.apk';break;
+      case launch:
+       focus=mode==='ready'||mode==='launch-refused'?tabbed:firstRun;
+       reply=mode==='launch-refused'?'Error: Activity not started':'Status: ok\r\n';
+       break;
+      case 'shell:reboot -p': emulator.emit('exit',0,null);break;
+      default: assert.fail('Unexpected fake ADB command '+service);
+     }
+     socket.end('OKAY'+reply);
+    }
+   });
+  });
+  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const port=(server.address() as net.AddressInfo).port;
+  await new Promise<void>(resolve=>server.close(()=>resolve()));
+  const plan=androidProbePlan({sdk:path.join(root,mode+'-sdk'),runRoot:path.join(root,mode+'-run'),adbServerPort:port});
+  for(const file of [plan.emulator,plan.adb,path.join(plan.imagePath,'system.img'),path.join(plan.sdk,'licenses/android-sdk-license')]){
+   await mkdir(path.dirname(file),{recursive:true});
+   await writeFile(file,'fake SDK marker');
+  }
+  const fakeChild=()=>Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough()});
+  const emulator=fakeChild();
+  const adbServer=Object.assign(fakeChild(),{kill:()=>{
+   server.close(()=>adbServer.emit('exit',0,null));return true;
+  }});
+  const spawn=t.mock.method(childProcess,'spawn',(file:string,args:string[])=>{
+   if(file===plan.emulator&&args[0]==='-accel-check'){
+    const child=fakeChild();
+    setImmediate(()=>{child.stdout.write('WHPX installed and usable');child.emit('exit',0,null);});
+    return child;
+   }
+   if(file===plan.adb){
+    assert.deepEqual(args,['-L','tcp:localhost:'+port,'--one-device','ybh-no-physical-usb-'+plan.id,'server','nodaemon']);
+    server.listen(port,'127.0.0.1');
+    return adbServer;
+   }
+   assert.equal(file,plan.emulator);
+   assert.deepEqual(args.slice(0,4),['-avd',plan.avdName,'-port',String(plan.consolePort)]);
+   return emulator;
+  });
+  syncBuiltinESMExports();
+  t.after(()=>{spawn.mock.restore();syncBuiltinESMExports();});
+
+  const report=await runAndroidOwnedProbe(plan,mode==='os-only'?undefined:{onPhase:async(phase,access)=>{
+   phases.push(phase);
+   if(phase==='booted'){
+    assert.ok(homeReads>=2);
+    if(mode==='propagated'||mode==='ready'||mode==='launch-refused')await access.foregroundChrome();
+   }
+   if(phase==='rebooted')assert.ok(homeReads>=2);
+   if(phase==='closing'&&mode==='caught')await assert.rejects(access.foregroundChrome(),/guest-chrome-consent-required/);
+  }});
+  assert.deepEqual(report.cleanup,{emulatorExited:true,adbServerExited:true,portsClosed:true});
+  assert.deepEqual(JSON.parse(await readFile(path.join(plan.runRoot,'os-probe.json'),'utf8')),report);
+  if(mode==='propagated'||mode==='launch-refused'||mode==='identity-lost'){
+   assert.equal(report.status,'failed');
+   assert.equal(report.failure,'android-owned-probe-failed');
+   assert.equal(report.phase,'launcher-ready');
+   assert.deepEqual(phases,mode==='identity-lost'?['closing']:['booted','closing']);
+   assert.ok(!requests.includes('shell:input keyevent 223'));
+  }else{
+   assert.equal(report.status,'os-probe-passed');
+   assert.equal(report.failure,undefined);
+   assert.equal(report.checks.guestLauncherReady,true);
+   assert.equal(report.checks.virtualOsReboot,true);
+   assert.equal(homeReads,2);
+  }
+  if(mode==='caught'||mode==='propagated')assert.deepEqual(report.chromeForeground,{status:'guest-chrome-consent-required',activity:firstRun});
+  else if(mode==='ready')assert.deepEqual(report.chromeForeground,{status:'ready',activity:tabbed});
+  else if(mode==='launch-refused')assert.deepEqual(report.chromeForeground,{status:'guest-chrome-foreground-unverified'});
+  else assert.equal(report.chromeForeground,undefined);
+  assert.equal(requests.filter(value=>value===launch).length,mode==='os-only'||mode==='identity-lost'?0:1);
+  assert.equal(requests.includes('shell:reboot -p'),mode!=='identity-lost');
+ });
 });

@@ -54,7 +54,9 @@ GitHub 화면의 합성 검증은 [GitHub 계약 #460](docs/design/GITHUB_STATUS
 
 모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](docs/design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
 
-U039 Android 에뮬레이터 준비와 CDP/PWA 연결은 같은 [모바일 실행 #503](docs/design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan` → 해당 typed tests 순서다. 기본 계획은 무실행이며 합성 protocol 검사·실제 Android OS/PWA·원 실기 Wi-Fi/LTE 수용을 구분한다. 새 SDK 약관은 명시 사용자 결정이 필요하다.
+U039 Android 에뮬레이터 준비와 CDP/PWA 연결은 같은 [모바일 실행 #503](docs/design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan` → 해당 typed tests 순서다. 기본 계획은 무실행이다. 공식 OS probe는 소유 Nexus Launcher를 기다리며 Chrome 전경 관측은 별도 상태로 기록한다. 합성 protocol 검사·실제 Android OS와 PWA·원 실기 Wi-Fi/LTE 수용을 구분한다. 새 SDK 약관은 명시 사용자 결정이 필요하다.
+
+U039의 고정 SDK 설치, Windows ADB 루프백과 실제 실행 결과는 [11월 26일 근거](docs/design/mobile-runtime/README.md#503-전용-sdk-설치-및-android-실행-대조-2026-11-26)에서 확인한다.
 
 기억 검색·제안의 격리 캡처는 [기억 계약 #446](docs/design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
 
