@@ -24,9 +24,9 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 35 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U047·U048·U050. 최초 대조4개와 관제 후 완료 판정31개 |
+| 완료 | 37 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U043·U044·U047·U048·U050. 최초 대조4개, 관제 후 완료 판정31개, 기억 정책 대조2개 |
 | 부분 구현 | 2 | 원래 부분33개 중31개 완료, U009 장시간·U039 실기 수용 잔여 |
-| 검토 단계 | 2 | U043 [#507](https://github.com/Polalise/YBH_Company/issues/507) · U044 [#520](https://github.com/Polalise/YBH_Company/issues/520) |
+| 검토 단계 | 0 | — |
 | 미착수 | 2 | U027·U046의 대상 확장은 미구현. 관련 기반과 구분 |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
@@ -601,12 +601,11 @@
   - 완료 기준: 재연결/모델 변경에도 명시적 ID 유지; 가상 설정/수동 사실/관측을 별도 표시
   - 상세·출처: [U042](IMPROVEMENT_BACKLOG.md#u042)
 
-- [ ] **U043 — 기억 유형·출처·시간·정정 상태**
+- [x] **U043 — 기억 유형·출처·시간·정정 상태**
   - 현재 범위: 수동 노트만 있음 · 상대 규모 M
-  - 대조 판정 (2026-11-26): **검토 단계** · [#507](https://github.com/Polalise/YBH_Company/issues/507)
-  - 선정 근거: 최신 main에 별도 TODO.md가 없어 이 대장을 확인했다. 더 높은 P1 U027은 U009의 장시간 수용이 남았고, U043의 U042·U013은 완료됐다. U044는 U043을 선행 조건으로 둔다. 열린 관련 PR과 구현 범위를 대조했다.
-  - 구현 근거: [기억 계약](design/MEMORY_RETRIEVAL.md#유형-지정-노트와-정정-이력) · [기억 기록](../shared/memory-record.ts) · [저장 검증](../tests/directory.test.ts) · [검색 검증](../tests/memory.test.ts)
-  - 잔여 작업: PR 검토와 병합을 확인한 뒤 완료 상태를 확정한다. 직원별 강제 접근·보존 정책은 U044에서 다룬다.
+  - 대조 판정 (2026-12-06): **완료** · [#508](https://github.com/Polalise/YBH_Company/pull/508), 2026-11-26 UTC main 머지 `bb2ab97` · [#507](https://github.com/Polalise/YBH_Company/issues/507) 종료
+  - 구현 근거: `reported`는 검색·확인 제안에서도 미확인으로 유지되고 `verified`는 사용자의 출처 확인으로 기록된다. `occurredOn`과 `learnedOn`을 독립 검증하며, 검색·제안은 유효 기간 밖 기록과 대체된 기록을 제외한다. 정정은 새 ID에 `supersedes`·사유·정정 출처를 저장하고 기존 ID·본문·출처를 보존한다. 머지된 코드와 로컬 합성 회귀로 확인했다. [기억 기록](../shared/memory-record.ts) · [저장·정정 회귀](../tests/directory.test.ts) · [검색·제안 회귀](../tests/memory.test.ts)
+  - 잔여 작업: 없음.
 
   - 적용 내용: working/episodic/semantic/procedural/shared/social·사건/관찰/해석/관계 분리·reported/verified·시간/대체
   - 우선 이유: 자동 추출·인지가 신뢰할 저장 계약을 필요로 함
@@ -614,11 +613,11 @@
   - 완료 기준: 소문 자동 사실 승격 금지·occurred/learned·validity/supersession·정정 원천 추적
   - 상세·출처: [U043](IMPROVEMENT_BACKLOG.md#u043)
 
-- [ ] **U044 — 직원 기억의 접근·삭제·보존 정책**
+- [x] **U044 — 직원 기억의 접근·삭제·보존 정책**
   - 현재 범위: 직원 분류는 필터뿐 · 상대 규모 M
-  - 대조 판정 (2026-11-26): **검토 단계** · [#520](https://github.com/Polalise/YBH_Company/issues/520)
-  - 구현 근거: U043 [#508](https://github.com/Polalise/YBH_Company/pull/508)의 `dac4f4d` 기반 후속에서 공개 정책·서버 직원 기억 조회·선택 삭제·보존 만료를 적용했다. [현재 기억 계약](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) · [정책 회귀](../tests/memory-policy.test.ts) · [중계 회귀](../scripts/remote-gateway.test.mjs)
-  - 잔여 작업: 선행 PR 및 후속의 검토·병합 뒤 완료 판정을 갱신한다. 현재 모델 호출에는 기억 조회를 연결하지 않는다. 백업·외부 복사본은 활성 원문의 삭제 범위 밖이다.
+  - 대조 판정 (2026-12-06): **완료** · [#521](https://github.com/Polalise/YBH_Company/pull/521), 2026-11-26 UTC main 머지 `ffd9aae` · [#520](https://github.com/Polalise/YBH_Company/issues/520) 종료
+  - 구현 근거: 서버 직원 조회는 관측 세션의 프로젝트·공급자·직원 연결과 공개 정책을 검색 전에 검사한다. 원격 GET·snapshot·SSE는 공개 기억만 노출하고, 불허 ID의 확인 근거 선택도 거부한다. 모델 입력에는 기억 주입 경로가 없다. 선택 삭제·UTC 만료는 활성 DB 원문과 연결된 정정을 제거하고, 현재 목록을 읽는 검색과 출처 결과에서 제외하며 확인 제안·복사 상태를 무효화한다. 별도 영속 색인·요약 저장소 없이 목록 변경을 반영하며, 지연 응답의 원문 복원 차단과 원격 응답의 `no-store`를 머지된 코드와 로컬 합성 회귀로 확인했다. [접근·보존 계약](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) · [정책 회귀](../tests/memory-policy.test.ts) · [목록 회귀](../tests/directory.test.ts) · [중계 회귀](../scripts/remote-gateway.test.mjs)
+  - 잔여 작업: 현재 범위 내 없음. 삭제는 활성 DB에 적용되며, 백업·외부 복사본은 각 저장소의 보존 정책을 따른다.
 
   - 적용 내용: private/team/public·프로젝트/직원별 강제 접근·삭제·선택 망각·캐시 취소
   - 우선 이유: 개인 기억을 만들기 전에 정보 누출을 막음
