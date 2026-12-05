@@ -59,3 +59,19 @@ export function testTempRoot() {
 export function tempEnvironment(directory) {
   return { TEMP: directory, TMP: directory, TMPDIR: directory };
 }
+
+export function windowsAndroidTestTempRoot() {
+  const temp = path.resolve(tmpdir());
+  if (path.parse(temp).root.toUpperCase() === 'F:\\') {
+    directoryIdentity(temp);
+    return temp;
+  }
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_OS === 'Windows' &&
+      process.env.GITHUB_WORKFLOW === 'CI' && process.env.GITHUB_JOB === 'verify') {
+    // The verify job mounts a private NTFS F: volume for its Windows tests.
+    const fixtureRoot = 'F:\\CodexTemp';
+    directoryIdentity(fixtureRoot);
+    return fixtureRoot;
+  }
+  throw new Error('Windows Android tests require a dedicated F: TEMP directory.');
+}

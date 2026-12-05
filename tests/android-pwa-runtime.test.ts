@@ -8,6 +8,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {tempEnvironment,windowsAndroidTestTempRoot} from '../scripts/test-temp.mjs';
 import {ANDROID_PWA_SCOPE,ANDROID_PWA_PHASES,androidPwaCompleted,androidSnapshotObserver,androidBoundedJson,androidCreationFailure,persistAndroidPwaReport} from '../scripts/android-pwa-runtime.mjs';
 import type {AndroidProbeReport} from '../scripts/android-owned-probe.mjs';
 const exec=promisify(execFile);
@@ -25,9 +26,9 @@ test('snapshot observer counts only completed GET200 snapshot replies on its own
  try{for(const [target,method] of [['/api/snapshot','GET'],['/api/snapshot?PRIVATE_URL_CANARY','GET'],['/api/snapshot','POST'],['/forbidden','GET'],['/api/snapshot','GET']])await fetch(`http://127.0.0.1:${port}${target}`,{method});assert.deepEqual(observe.snapshot(),{count:2,bounded:true});assert(!JSON.stringify(observe.snapshot()).includes('PRIVATE_URL_CANARY'));observe.close();await fetch(`http://127.0.0.1:${port}/api/snapshot`);assert.deepEqual(observe.snapshot(),{count:2,bounded:true});}finally{observe.close();server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });
 
-test('Android PWA CLI plan creates no SDK, AVD or run directory',{skip:process.platform!=='win32'},async()=>{
- const directory=await mkdtemp('F:/CodexTemp/ybh-pwa-plan-');await writeFile(path.join(directory,'.owner'),'android-pwa-plan-test');const runRoot=path.join(directory,'new-run'),sdk=path.join(directory,'new-sdk');
- const result=await exec(process.execPath,[path.resolve('scripts/android-pwa-runtime.mjs'),'--plan','--sdk',sdk,'--run-root',runRoot],{windowsHide:true,timeout:10000,maxBuffer:16384});const plan=JSON.parse(result.stdout);assert.equal(plan.acceptance,false);assert.equal(plan.pwaScope.physicalDevice,false);assert.deepEqual(plan.phases,ANDROID_PWA_PHASES);await assert.rejects(access(runRoot));await assert.rejects(access(sdk));assert.deepEqual(await readdir(directory),['.owner']);
+test('Android PWA CLI plan creates no SDK, AVD or run directory',{skip:process.platform!=='win32'},async t=>{
+ const directory=await mkdtemp(path.join(windowsAndroidTestTempRoot(),'ybh-pwa-plan-'));t.after(()=>rm(directory,{recursive:true,force:true}));await writeFile(path.join(directory,'.owner'),'android-pwa-plan-test');const runRoot=path.join(directory,'new-run'),sdk=path.join(directory,'new-sdk');
+ const result=await exec(process.execPath,[path.resolve('scripts/android-pwa-runtime.mjs'),'--plan','--sdk',sdk,'--run-root',runRoot],{env:{...process.env,...tempEnvironment(directory)},windowsHide:true,timeout:10000,maxBuffer:16384});const plan=JSON.parse(result.stdout);assert.equal(plan.acceptance,false);assert.equal(plan.pwaScope.physicalDevice,false);assert.deepEqual(plan.phases,ANDROID_PWA_PHASES);await assert.rejects(access(runRoot));await assert.rejects(access(sdk));assert.deepEqual(await readdir(directory),['.owner']);
 });
 
 test('bounded JSON rejects overflowing or refused replies and cannot store raw diagnostics',async()=>{

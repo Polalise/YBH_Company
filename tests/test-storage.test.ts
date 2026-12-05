@@ -44,18 +44,15 @@ const probe = `
 function fixture(t: TestContext) {
   const runnerBase = process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true'
     ? process.env.RUNNER_TEMP || tmpdir() : tmpdir();
-  let base = realpathSync.native(runnerBase);
-  // A nested runner needs room for its own fixture prefix. Use a fresh sibling
-  // under the nearest physical ancestor that can leave that room.
-  if (process.platform === 'win32') {
-    while (historyRunPathLength(path.join(base, 't-XXXXXX', storageName)) > windowsHistoryTempLimit) {
-      const parent = path.dirname(base);
-      if (parent === base) throw new Error('No physical ancestor can fit a nested History test fixture');
-      base = parent;
-    }
+  const windows = process.platform === 'win32';
+  const base = windows ? path.resolve(runnerBase) : realpathSync.native(runnerBase);
+  // Windows needs the shortest mkdtemp prefix to fit a second runner.
+  const prefix = windows ? path.join(base, path.sep) : path.join(base, 't-');
+  if (windows && historyRunPathLength(path.join(prefix + 'XXXXXX', storageName)) > windowsHistoryTempLimit) {
+    throw new Error('Nested History tests need a shorter temporary root.');
   }
   directoryIdentity(base);
-  const root = mkdtempSync(path.join(base, 't-'));
+  const root = mkdtempSync(prefix);
   assert.equal(path.dirname(root), base);
   const rootIdentity = directoryIdentity(root);
   t.after(() => {

@@ -8,3 +8,4 @@ export function directoryIdentity(directory: string): string;
 export function ensureDirectory(directory: string): void;
 export function testTempRoot(): string;
 export function tempEnvironment(directory: string): { TEMP: string; TMP: string; TMPDIR: string };
+export function windowsAndroidTestTempRoot(): string;

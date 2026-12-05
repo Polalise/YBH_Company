@@ -7,6 +7,7 @@ import {promisify} from 'node:util';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import net from 'node:net';
+import {tempEnvironment,windowsAndroidTestTempRoot} from '../scripts/test-temp.mjs';
 import {androidProbePlan,androidProbeEnvironment,androidAvdConfig,androidAdbService,runAndroidOwnedProbe,ANDROID_PROBE_SCOPE} from '../scripts/android-owned-probe.mjs';
 const exec=promisify(execFile),windows=process.platform==='win32';
 const parameters=()=>({sdk:'F:/CodexTools/ybh-android-unit-'+randomUUID(),runRoot:'F:/CodexTemp/ybh-android-unit-'+randomUUID()});
@@ -26,9 +27,9 @@ test('CLI plan is read only and missing arguments fail without side effects',{sk
  const directory=await mkdtemp(path.join(tmpdir(),'android-plan-'));try{const plan=parameters();const result=await exec(process.execPath,[path.resolve('scripts/android-owned-probe.mjs'),'--plan','--sdk',plan.sdk,'--run-root',plan.runRoot],{cwd:directory,windowsHide:true,maxBuffer:16384});assert.equal(JSON.parse(result.stdout).scope.physicalDevice,false);await assert.rejects(access(plan.runRoot));assert.deepEqual(await readdir(directory),[]);await assert.rejects(exec(process.execPath,[path.resolve('scripts/android-owned-probe.mjs')],{cwd:directory,windowsHide:true,maxBuffer:16384}),error=>{assert.match((error as Error&{stderr:string}).stderr,/android-owned-probe-refused/);return true;});assert.deepEqual(await readdir(directory),[]);}finally{await rm(directory,{recursive:true,force:true});}
 });
 test('SDK installer requires an immutable plan digest and exact license approval before creating the SDK',{skip:!windows},async()=>{
- const directory=await mkdtemp('F:/CodexTemp/android-license-');const sdk=path.join(directory,'sdk'),file=path.join(directory,'install-plan.json'),helper=path.resolve('scripts/android-sdk-install.ps1');
+ const directory=await mkdtemp(path.join(windowsAndroidTestTempRoot(),'android-license-'));const sdk=path.join(directory,'sdk'),file=path.join(directory,'install-plan.json'),helper=path.resolve('scripts/android-sdk-install.ps1');
  try{const document={schema:'ybh-android-sdk-install-plan/v1',sdkRoot:sdk,evidenceRoot:directory,license:{id:'android-sdk-license',sha256:'a'.repeat(64)}};await writeFile(file,JSON.stringify(document));const {createHash}=await import('node:crypto');const sha=createHash('sha256').update(await readFile(file)).digest('hex');
- for(const args of [[],['-PlanSha256','0'.repeat(64),'-ApprovedLicenseSha256','a'.repeat(64)],['-PlanSha256',sha,'-ApprovedLicenseSha256','b'.repeat(64)]]){await assert.rejects(exec('pwsh',['-NoProfile','-File',helper,'-Mode','Install','-PlanFile',file,...args],{windowsHide:true,maxBuffer:16384,timeout:10000}),error=>{assert.match((error as Error&{stderr:string}).stderr,/android-sdk-preparation-refused/);return true;});await assert.rejects(access(sdk));assert.deepEqual(await readdir(directory),['install-plan.json']);}
+ for(const args of [[],['-PlanSha256','0'.repeat(64),'-ApprovedLicenseSha256','a'.repeat(64)],['-PlanSha256',sha,'-ApprovedLicenseSha256','b'.repeat(64)]]){await assert.rejects(exec('pwsh',['-NoProfile','-File',helper,'-Mode','Install','-PlanFile',file,...args],{env:{...process.env,...tempEnvironment(directory)},windowsHide:true,maxBuffer:16384,timeout:10000}),error=>{assert.match((error as Error&{stderr:string}).stderr,/android-sdk-preparation-refused/);return true;});await assert.rejects(access(sdk));assert.deepEqual(await readdir(directory),['install-plan.json']);}
  }finally{await rm(directory,{recursive:true,force:true});}
 });
 test('direct ADB selects only the explicit serial, bounds replies and fails when its server disappears without launching a daemon',{skip:!windows},async()=>{
