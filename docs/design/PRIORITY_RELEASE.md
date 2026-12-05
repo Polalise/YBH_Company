@@ -132,6 +132,8 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
 
 
+이전 인스턴스가 취소 중이던 실행과 같은 수동 카드의 삭제는 `tests/execution.test.ts`에서 함께 검증한다. 두 합성 실패 모두 원래 CAS revision을 사용한다. 저장 전 실패는 재개 후 명시적으로 삭제할 수 있고, 커밋 후 응답 유실은 재개 후에도 삭제가 남으며 이전 revision의 재전송은 409로 거부된다. 두 경우 모두 취소 의도는 유지되고 복구된 실행은 `unconfirmed` 및 제어 불가 상태이며 런타임 생성·취소 재전송·실행 결과는 0건이다. 실제 취소 RPC와 실제 저장장치·네트워크 장애는 별도 수용 범위다. [#167 합성 fixture](https://github.com/Polalise/YBH_Company/blob/e8f475e992f2a559709efde9f766fd6777a99e2b/tests/p0-mutation-recovery.test.ts)
+
 ## U009 디렉터리 transaction 오류·수동 노트 검색 정합성
 
 `tests/directory-storage-recovery.test.ts`는 임시 SQLite의 제한된 페이지 한도로 노트 생성/수정의 native SQLITE_FULL을 재현한다. transaction이 자동 취소된 뒤 중복 ROLLBACK이 원래 오류13을 오류1로 가리던 경로를 활성 transaction 검사로 수정한다. 누락·null·음수·문자열·소수·안전 범위 초과·다음 증분이 불안전한 최대 revision도 원본을 덮지 않도록 기존409로 거절한다. generation과 revision을 자동 초기화/복구하지 않는다. 제품 수정은 server/directory.ts의 검사/정리 경로이며 외부 endpoint·schema·권한·의존성을 추가하지 않는다.
