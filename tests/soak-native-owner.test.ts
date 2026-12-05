@@ -3,7 +3,44 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
 import {randomUUID,createHash} from 'node:crypto';
 import path from 'node:path';
-import {validateNativeRequest,verifyNativeStage,executeNativeSoak,assessNativeSoakCompletion} from '../scripts/soak-native-owner.mjs';
+import {validateNativeRequest,verifyNativeStage,executeNativeSoak,assessNativeSoakCompletion,selectNativeRootDrive,readNativeStartSample} from '../scripts/soak-native-owner.mjs';
+
+test('native owner keeps the omitted F default and restricts explicit choices to unprotected drive letters',()=>{
+  const host={systemDrive:'E:',systemRoot:'E:/Windows',checkout:'F:/DevSpace/YBH_Company'};
+  assert.equal(selectNativeRootDrive(undefined,host),'F');
+  assert.equal(selectNativeRootDrive('d',host),'D');
+  for(const value of ['','DD','D:','D:/','../D','D\n','1','Ｄ','C','c','e','F']){
+    assert.throws(()=>selectNativeRootDrive(value,host),/admission refused/);
+  }
+  assert.throws(()=>selectNativeRootDrive('e',{systemRoot:host.systemRoot}),/admission refused/);
+  assert.throws(()=>selectNativeRootDrive(undefined,{systemDrive:'F:'}),/admission refused/);
+});
+
+test('native owner samples C and the selected volume with the original disk and RAM thresholds',async()=>{
+  const GiB=1024**3,cFreeBytes=30*GiB,rootFreeBytes=20*GiB,availableRamBytes=6*GiB;
+  const reads:string[]=[];
+  const resources=(c:number,volume:number,ram=availableRamBytes)=>({
+    free:async (root:string)=>{
+      reads.push(root);
+      return root==='C:/'?c:volume;
+    },
+    availableRam:()=>ram,
+  });
+  const {at:defaultAt,...legacy}=await readNativeStartSample(selectNativeRootDrive(),resources(cFreeBytes,rootFreeBytes));
+  assert(Number.isFinite(Date.parse(defaultAt)));
+  assert.deepEqual(legacy,{cFreeBytes,fFreeBytes:rootFreeBytes,availableRamBytes});
+  assert.deepEqual(reads.splice(0),['C:/','F:/']);
+
+  const {at,...selected}=await readNativeStartSample(selectNativeRootDrive('D'),resources(cFreeBytes,rootFreeBytes));
+  assert(Number.isFinite(Date.parse(at)));
+  assert.deepEqual(selected,{cFreeBytes,rootDrive:'D',rootFreeBytes,availableRamBytes});
+  assert.deepEqual(reads.splice(0),['C:/','D:/']);
+
+  await assert.rejects(readNativeStartSample('D',resources(cFreeBytes-1,rootFreeBytes)),/admission refused/);
+  await assert.rejects(readNativeStartSample('D',resources(cFreeBytes,rootFreeBytes-1)),/admission refused/);
+  await assert.rejects(readNativeStartSample('D',resources(cFreeBytes,rootFreeBytes,availableRamBytes-1)),/admission refused/);
+  assert.deepEqual(reads,['C:/','D:/','C:/','D:/','C:/','D:/']);
+});
 
 test('native owner completion requires a final frame for this run and a normal controller exit',()=>{
   const id='2055cc62-06cf-4de9-9474-ef016ff99626';
