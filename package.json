@@ -10,8 +10,8 @@
     "dev": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
     "start": "tsx server/index.ts --production",
-    "test": "tsx --test tests/*.test.ts",
-    "test:remote": "node --test scripts/remote-gateway.test.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "test:remote": "node scripts/run-tests.mjs scripts/remote-gateway.test.mjs",
     "inspect:runtime": "node scripts/inspect-runtime.mjs",
     "design:tools:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-design-tools.ps1",
     "design:browsers:install": "playwright install chromium firefox webkit",
@@ -27,7 +27,8 @@
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "@assetpack/core": "1.7.0",
@@ -35,6 +36,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/ws": "8.18.2",
     "@vitejs/plugin-react": "^5.0.0",
     "sharp": "0.35.5",
     "tsx": "^4.20.0",

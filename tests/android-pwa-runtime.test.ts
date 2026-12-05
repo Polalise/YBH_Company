@@ -1,12 +1,14 @@
 import {test} from 'node:test';
+import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import type {AddressInfo} from 'node:net';
-import {access,mkdtemp,mkdir,readdir,writeFile} from 'node:fs/promises';
+import {access,mkdtemp,mkdir,readdir,rm,writeFile} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {tempEnvironment,windowsAndroidTestTempRoot} from '../scripts/test-temp.mjs';
 import {ANDROID_PWA_SCOPE,ANDROID_PWA_PHASES,androidPwaCompleted,androidSnapshotObserver,androidBoundedJson,androidCreationFailure,persistAndroidPwaReport} from '../scripts/android-pwa-runtime.mjs';
 import type {AndroidProbeReport} from '../scripts/android-owned-probe.mjs';
 const exec=promisify(execFile);
@@ -24,9 +26,9 @@ test('snapshot observer counts only completed GET200 snapshot replies on its own
  try{for(const [target,method] of [['/api/snapshot','GET'],['/api/snapshot?PRIVATE_URL_CANARY','GET'],['/api/snapshot','POST'],['/forbidden','GET'],['/api/snapshot','GET']])await fetch(`http://127.0.0.1:${port}${target}`,{method});assert.deepEqual(observe.snapshot(),{count:2,bounded:true});assert(!JSON.stringify(observe.snapshot()).includes('PRIVATE_URL_CANARY'));observe.close();await fetch(`http://127.0.0.1:${port}/api/snapshot`);assert.deepEqual(observe.snapshot(),{count:2,bounded:true});}finally{observe.close();server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });
 
-test('Android PWA CLI plan creates no SDK, AVD or run directory',{skip:process.platform!=='win32'},async()=>{
- const directory=await mkdtemp('F:/CodexTemp/ybh-pwa-plan-');await writeFile(path.join(directory,'.owner'),'android-pwa-plan-test');const runRoot=path.join(directory,'new-run'),sdk=path.join(directory,'new-sdk');
- const result=await exec(process.execPath,[path.resolve('scripts/android-pwa-runtime.mjs'),'--plan','--sdk',sdk,'--run-root',runRoot],{windowsHide:true,timeout:10000,maxBuffer:16384});const plan=JSON.parse(result.stdout);assert.equal(plan.acceptance,false);assert.equal(plan.pwaScope.physicalDevice,false);assert.deepEqual(plan.phases,ANDROID_PWA_PHASES);await assert.rejects(access(runRoot));await assert.rejects(access(sdk));assert.deepEqual(await readdir(directory),['.owner']);
+test('Android PWA CLI plan creates no SDK, AVD or run directory',{skip:process.platform!=='win32'},async t=>{
+ const directory=await mkdtemp(path.join(windowsAndroidTestTempRoot(),'ybh-pwa-plan-'));t.after(()=>rm(directory,{recursive:true,force:true}));await writeFile(path.join(directory,'.owner'),'android-pwa-plan-test');const runRoot=path.join(directory,'new-run'),sdk=path.join(directory,'new-sdk');
+ const result=await exec(process.execPath,[path.resolve('scripts/android-pwa-runtime.mjs'),'--plan','--sdk',sdk,'--run-root',runRoot],{env:{...process.env,...tempEnvironment(directory)},windowsHide:true,timeout:10000,maxBuffer:16384});const plan=JSON.parse(result.stdout);assert.equal(plan.acceptance,false);assert.equal(plan.pwaScope.physicalDevice,false);assert.deepEqual(plan.phases,ANDROID_PWA_PHASES);await assert.rejects(access(runRoot));await assert.rejects(access(sdk));assert.deepEqual(await readdir(directory),['.owner']);
 });
 
 test('bounded JSON rejects overflowing or refused replies and cannot store raw diagnostics',async()=>{
@@ -37,8 +39,9 @@ test('forward creation uncertainty and failed retained-target cleanup remain sti
  const cleanup={targets:true,forwards:true};androidCreationFailure(cleanup,{cleanup:{targetClosed:true,webSocketClosed:true,forwardRemoved:false}},'cdp');assert.deepEqual(cleanup,{targets:true,forwards:false});androidCreationFailure(cleanup,{cleanup:{targetClosed:true,webSocketClosed:true,forwardRemoved:true}},'cdp');assert.equal(cleanup.forwards,false);androidCreationFailure(cleanup,{},'cdp');assert.equal(cleanup.targets,false);const reverse={forwards:true};androidCreationFailure(reverse,{},'reverse');assert.equal(reverse.forwards,false);
 });
 
-test('missing ownership or failed report write cannot retain success or emit a final receipt',{skip:process.platform!=='win32'},async()=>{
- const runRoot=await mkdtemp('F:/CodexTemp/ybh-pwa-evidence-'),id=randomUUID(),report:Record<string,unknown>={status:'emulator-pwa-verified',actualAndroidAcceptance:true,source:{}};
+test('missing ownership or failed report write cannot retain success or emit a final receipt',{skip:process.platform!=='win32'},async t=>{
+ const runRoot=await mkdtemp(path.join(tmpdir(),'ybh-pwa-evidence-')),id=randomUUID(),report:Record<string,unknown>={status:'emulator-pwa-verified',actualAndroidAcceptance:true,source:{}};
+ t.after(()=>rm(runRoot,{recursive:true,force:true}));
  assert.equal(await persistAndroidPwaReport({runRoot,id},report,[]),false);assert.equal(report.actualAndroidAcceptance,false);assert.equal(report.status,'failed');assert.deepEqual(await readdir(runRoot),[]);
  await writeFile(path.join(runRoot,'.ybh-android-owner'),JSON.stringify({id}));await mkdir(path.join(runRoot,'pwa-probe.json'));report.status='emulator-pwa-verified';report.actualAndroidAcceptance=true;assert.equal(await persistAndroidPwaReport({runRoot,id},report,[]),false);assert.equal(report.actualAndroidAcceptance,false);await assert.rejects(access(path.join(runRoot,'pwa-receipt.json')));await access(path.join(runRoot,'pwa-inputs.json'));
 });
