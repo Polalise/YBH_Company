@@ -132,6 +132,8 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
 
 
+이전 인스턴스가 취소 중이던 실행과 같은 수동 카드의 삭제는 `tests/execution.test.ts`에서 함께 검증한다. 두 합성 실패 모두 원래 CAS revision을 사용한다. 저장 전 실패는 재개 후 명시적으로 삭제할 수 있고, 커밋 후 응답 유실은 재개 후에도 삭제가 남으며 이전 revision의 재전송은 409로 거부된다. 두 경우 모두 취소 의도는 유지되고 복구된 실행은 `unconfirmed` 및 제어 불가 상태이며 런타임 생성·취소 재전송·실행 결과는 0건이다. 실제 취소 RPC와 실제 저장장치·네트워크 장애는 별도 수용 범위다. [#167 합성 fixture](https://github.com/Polalise/YBH_Company/blob/e8f475e992f2a559709efde9f766fd6777a99e2b/tests/p0-mutation-recovery.test.ts)
+
 ## U009 디렉터리 transaction 오류·수동 노트 검색 정합성
 
 `tests/directory-storage-recovery.test.ts`는 임시 SQLite의 제한된 페이지 한도로 노트 생성/수정의 native SQLITE_FULL을 재현한다. transaction이 자동 취소된 뒤 중복 ROLLBACK이 원래 오류13을 오류1로 가리던 경로를 활성 transaction 검사로 수정한다. 누락·null·음수·문자열·소수·안전 범위 초과·다음 증분이 불안전한 최대 revision도 원본을 덮지 않도록 기존409로 거절한다. generation과 revision을 자동 초기화/복구하지 않는다. 제품 수정은 server/directory.ts의 검사/정리 경로이며 외부 endpoint·schema·권한·의존성을 추가하지 않는다.
@@ -215,6 +217,10 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 ### U002/U009 Hook commit 뒤 큐 확인 전 실패의 제한 회복 시험
 
 `tests/collector-hook-ack-recovery.test.ts`는 Claude PermissionRequest·SessionEnd와 Codex SessionEnd 세 종류에 대해 실제 임시 SQLite append가 commit된 직후 합성 예외를 주입한다. 큐 바이트가 남은 상태에서 같은 Collector로 재시도하거나 Collector/Store를 닫아 다시 여는 두 방식, 총 6개 조합을 검사한다. 최초 수신 사건의 key·seq·시각·historical과 한 번뿐인 History/인계 근거, 세션 투영·수동 보드·노트 저장소 불변, 과거 주의 사건의 재알림 억제 및 민감값 제외를 대조한다. 처리 수는 재전달 횟수일 수 있으며 새 사건 수가 아니다.
+
+#166과 Draft #167의 Claude PermissionRequest 재개 검증은 두 경우 모두 도구 결과 JSONL의 다중 바이트 문자 중간에서 입력을 끊는다. 저장 전 실패를 일곱 번째 조합으로 추가하여 commit 직후 실패와 비교한다. 재개와 Hook 중복 전달 후에만 JSONL의 나머지 바이트를 추가한다. 잘린 동안에는 기존 세션 상태와 파싱 오류 0건을, 완성 후에는 도구 결과가 한 번만 저장되고 그 상태가 재시작 후에도 유지됨을 확인한다. 별도로 완결된 손상 행은 파싱 오류로 집계되며 snapshot과 인계에 합성 민감값이 노출되지 않는다.
+
+`tests/directory-storage-recovery.test.ts`는 같은 리뷰의 `note.delete`에서 SQL UPDATE 직후 COMMIT 전에 발생한 합성 실패를 검증한다. DB를 다시 열어 기존 노트와 revision을 확인하고 같은 요청을 명시적으로 재시도한다. 성공 뒤 같은 revision으로 재전송하면 409이며 추가 알림이나 변경이 없고, 다시 열어도 삭제가 유지된다. 실제 SQLite 쓰기 잠금은 `tests/directory-contention-recovery.test.ts`에서 검증한다.
 
 기존 잠금 시험의 저장 전 실패와 달리 commit 뒤 ACK 전 간격을 재현한다. 합성 로그와 주입 예외, 명시적 객체 종료·재생성이며 실제 Hook 등록·프로세스 crash·unlink/파일시스템 장애·전원/디스크 장애·OS 알림·장시간·실기기 또는 전체 U002/U009 수용의 증거가 아니다. 제품 코드는 변경하지 않는다. 임시 DB·큐 원본·성공/실패 기록은 보존한다.
 
