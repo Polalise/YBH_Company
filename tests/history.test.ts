@@ -42,6 +42,24 @@ test('same-project candidate scan limit supports an empty matching window follow
  const page=reader.read(params({projectId:'p'}));assert.equal(page.records.length,0);assert.equal(page.coverage.scanned,5000);assert.ok(page.nextCursor);
  const next=reader.read(new URLSearchParams({cursor:page.nextCursor!}));assert.equal(next.records.length,1);assert.equal(next.nextCursor,undefined);
 });
+test('history lookahead reports continuation only when the page boundary has another candidate',t=>{
+ const {store,reader}=fixture(t),query=params({projectId:'p'});
+ for(let i=1;i<=50;i++)store.append(event(i),session());
+ const exact=reader.read(query);
+ assert.equal(exact.records.length,50);
+ assert.equal(exact.coverage.scanned,50);
+ assert.equal(exact.nextCursor,undefined);
+
+ store.append(event(51),session());
+ const first=reader.read(query);
+ assert.equal(first.records.length,50);
+ assert.equal(first.coverage.scanned,50);
+ assert.ok(first.nextCursor);
+ const next=reader.read(new URLSearchParams({cursor:first.nextCursor}));
+ assert.deepEqual(next.records.map(record=>record.seq),[1]);
+ assert.equal(next.coverage.scanned,1);
+ assert.equal(next.nextCursor,undefined);
+});
 test('handoff keeps observed outcomes, identities and manual contradictions separate and rejects out of scope evidence',t=>{
  const {store,reader}=fixture(t);store.append(event(1),session());store.append(event(2,{kind:'turn.returned',sessionId:'other'}),session('other'));
  const page=reader.read(params()),selected=page.records.map(e=>`${e.seq}:${e.key}`),manual={...emptyHandoffNotes(),notes:'수동 주장: 모두 성공했다'};

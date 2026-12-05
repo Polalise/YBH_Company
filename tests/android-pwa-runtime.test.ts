@@ -1,8 +1,9 @@
 import {test} from 'node:test';
+import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import type {AddressInfo} from 'node:net';
-import {access,mkdtemp,mkdir,readdir,writeFile} from 'node:fs/promises';
+import {access,mkdtemp,mkdir,readdir,rm,writeFile} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import path from 'node:path';
@@ -37,8 +38,9 @@ test('forward creation uncertainty and failed retained-target cleanup remain sti
  const cleanup={targets:true,forwards:true};androidCreationFailure(cleanup,{cleanup:{targetClosed:true,webSocketClosed:true,forwardRemoved:false}},'cdp');assert.deepEqual(cleanup,{targets:true,forwards:false});androidCreationFailure(cleanup,{cleanup:{targetClosed:true,webSocketClosed:true,forwardRemoved:true}},'cdp');assert.equal(cleanup.forwards,false);androidCreationFailure(cleanup,{},'cdp');assert.equal(cleanup.targets,false);const reverse={forwards:true};androidCreationFailure(reverse,{},'reverse');assert.equal(reverse.forwards,false);
 });
 
-test('missing ownership or failed report write cannot retain success or emit a final receipt',{skip:process.platform!=='win32'},async()=>{
- const runRoot=await mkdtemp('F:/CodexTemp/ybh-pwa-evidence-'),id=randomUUID(),report:Record<string,unknown>={status:'emulator-pwa-verified',actualAndroidAcceptance:true,source:{}};
+test('missing ownership or failed report write cannot retain success or emit a final receipt',{skip:process.platform!=='win32'},async t=>{
+ const runRoot=await mkdtemp(path.join(tmpdir(),'ybh-pwa-evidence-')),id=randomUUID(),report:Record<string,unknown>={status:'emulator-pwa-verified',actualAndroidAcceptance:true,source:{}};
+ t.after(()=>rm(runRoot,{recursive:true,force:true}));
  assert.equal(await persistAndroidPwaReport({runRoot,id},report,[]),false);assert.equal(report.actualAndroidAcceptance,false);assert.equal(report.status,'failed');assert.deepEqual(await readdir(runRoot),[]);
  await writeFile(path.join(runRoot,'.ybh-android-owner'),JSON.stringify({id}));await mkdir(path.join(runRoot,'pwa-probe.json'));report.status='emulator-pwa-verified';report.actualAndroidAcceptance=true;assert.equal(await persistAndroidPwaReport({runRoot,id},report,[]),false);assert.equal(report.actualAndroidAcceptance,false);await assert.rejects(access(path.join(runRoot,'pwa-receipt.json')));await access(path.join(runRoot,'pwa-inputs.json'));
 });

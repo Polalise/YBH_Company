@@ -132,6 +132,8 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
 
 
+이전 인스턴스가 취소 중이던 실행과 같은 수동 카드의 삭제는 `tests/execution.test.ts`에서 함께 검증한다. 두 합성 실패 모두 원래 CAS revision을 사용한다. 저장 전 실패는 재개 후 명시적으로 삭제할 수 있고, 커밋 후 응답 유실은 재개 후에도 삭제가 남으며 이전 revision의 재전송은 409로 거부된다. 두 경우 모두 취소 의도는 유지되고 복구된 실행은 `unconfirmed` 및 제어 불가 상태이며 런타임 생성·취소 재전송·실행 결과는 0건이다. 실제 취소 RPC와 실제 저장장치·네트워크 장애는 별도 수용 범위다. [#167 합성 fixture](https://github.com/Polalise/YBH_Company/blob/e8f475e992f2a559709efde9f766fd6777a99e2b/tests/p0-mutation-recovery.test.ts)
+
 ## U009 디렉터리 transaction 오류·수동 노트 검색 정합성
 
 `tests/directory-storage-recovery.test.ts`는 임시 SQLite의 제한된 페이지 한도로 노트 생성/수정의 native SQLITE_FULL을 재현한다. transaction이 자동 취소된 뒤 중복 ROLLBACK이 원래 오류13을 오류1로 가리던 경로를 활성 transaction 검사로 수정한다. 누락·null·음수·문자열·소수·안전 범위 초과·다음 증분이 불안전한 최대 revision도 원본을 덮지 않도록 기존409로 거절한다. generation과 revision을 자동 초기화/복구하지 않는다. 제품 수정은 server/directory.ts의 검사/정리 경로이며 외부 endpoint·schema·권한·의존성을 추가하지 않는다.
@@ -711,6 +713,12 @@ native config는 nonce, 동결 Node/worker/controller/leaf 설정의 SHA와 기�
 통합 clean source `6f2234e`의 C# SHA256 `a9ee715e3cc6317ab6ed1641c64ffe5ceefa94fa08379e9286e7678e57fa2fc2`를 Windows x64에서 컴파일하고 순수 모델315개/1959 assertion·관련3파일9개 검사를 통과했다. 잠금을 보유한 managed delegate 중 STOP/만료 관측, 늦은 생성 게시, 오래된 phase 거절과 두 thread의 단일 terminal claim을 실제 제어 class로 검사하며 native Job/자식 생성은0이다. 타입/production build28.61초, 문서899개/링크2408개·대장88/체크35도 통과했다. 새 F 임시 폴더는 marker·Git 밖 검사를 거쳐 해당 process에만 적용했다. 이 결과 문단은 문서 변경뿐이며 실제 OS 장애 행렬·8–24시간 시험·Android SDK 약관 승인/OS 수용은 여전히 없다. 원래 부분33개는31완료/2부분을 유지한다.
 
 독립 검토에서 watchdog 실패 파일 생성 전 지연과 정상 terminal 경합을 추가 발견해 `2ad0c16`에서 수정했다. observer는 retained 자식 종료·실패 파일 IO 전에 정확 phase CAS로 `WatchdogClaimed`를 취득한다. 정상 terminal 경로는 이 실패 소유권을 가져갈 수 없으며 observer만 이를 소비한 뒤 최종 census/close한다. 정상 terminal이 먼저 소유권을 얻었다면 observer는 실패를 발행하지 않고 양보한다. 파일 쓰기가 막힌 managed 반례와 두 thread의 정상/실패 claim 경합을 제어 class로 검사했다. 최종 C# SHA256 `986a9408f156d360211b317294d7c613894a91f397d716846c5c2175d96b394e`의 컴파일·순수 모델328개/1983 assertion·관련5개와 타입/production build27.67초를 통과했고 후속 읽기 검토의 추가 high 지적은 없었다. 앞선9개와 후속5개는 별도 실행이며 합산하지 않는다. 이후 결과 문구만 추가했고 실제 OS/장시간 수용 및 공개 실행 gate는 바뀌지 않았다.
+
+### U009 #514 최종 종료 증거
+
+기존 `native-result.json`의 `terminalClosePrepared`와 `terminal-close` stdout은 마지막 Job census와 핸들 닫기 전에 기록하는 준비 증거다. 실패 마커가 없는 경우에도 준비 증거만으로는 완료를 판정하지 않는다. Node owner는 자신이 시작한 controller의 stdout 마지막 줄에 고정 필드 순서의 `{"type":"terminal-final","schema":1,"runId":"<실행 UUID>","finalCensusConfirmed":true,"jobHandleClosed":true}`가 줄바꿈으로 끝나고 한 번만 나올 때 해당 실행의 최종 증거로 읽는다. 같은 controller의 `close`에서 종료 코드 0과 신호 없음도 요구한다. 누락, 부분·중복 레코드, UUID 불일치, 비정상·신호 종료는 `completed:false`와 `longAcceptance:false`다. 기존 watchdog 실패와 drain·계수·기간 검사도 계속 적용한다.
+
+현재 controller는 자신이 포함된 Job의 마지막 핸들을 닫으므로 정상 종료를 동반한 닫기 후 증거를 발행하는 경로가 입증되지 않았다. 최종 프레임 생산 경로는 별도의 설계와 실제 OS 확인이 필요하다. 공개 실행 차단과 #332의 리소스 한도를 유지한다. 합성 프레임에서의 판정 성공은 실제 종료·장시간 수용 근거에 포함하지 않는다.
 
 ## U009 #407 별도 자기 Job 소속 읽기 검사기
 
