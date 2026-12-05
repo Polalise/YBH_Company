@@ -64,7 +64,7 @@ export async function executeNativeSoak(id,{signal,safetyRunId,onEvent,admission
   if(manifest.longRequested&&!admissionOnly){
     if(!safetyRunId||safetyRunId===id)refuse();const safety=await verifyNativeStage(safetyRunId);
     const proof=JSON.parse((await regular(path.join(safety.root,'owner-result.json'),1048576)).toString());
-    if(safety.manifest.longRequested||proof.completed!==true||proof.native?.hardPolicyVerified!==true||proof.native?.childExitConfirmed!==true||proof.native?.terminalClosePrepared!==true||safety.manifest.controllerSha256!==manifest.controllerSha256||safety.manifest.workerSha256!==manifest.workerSha256||safety.manifest.nodeSha256!==manifest.nodeSha256)refuse();
+    if(safety.manifest.longRequested||proof.completed!==true||proof.terminalEvidenceVerified!==true||proof.exitCode!==0||proof.exitSignal!==null||proof.native?.hardPolicyVerified!==true||proof.native?.childExitConfirmed!==true||proof.native?.terminalClosePrepared!==true||safety.manifest.controllerSha256!==manifest.controllerSha256||safety.manifest.workerSha256!==manifest.workerSha256||safety.manifest.nodeSha256!==manifest.nodeSha256)refuse();
     // A normal short run alone cannot prove controller-loss/native-block cleanup.
     // Until those actual OS proofs exist for these frozen bytes, long admission is closed.
     // Models and an author-written matrix declaration cannot grant this capability.
@@ -73,7 +73,7 @@ export async function executeNativeSoak(id,{signal,safetyRunId,onEvent,admission
   const sample=await preflight();if(signal?.aborted)refuse();
   // Exclusive file blocks accidental replay even after a crash. Preserve all failed stages.
   await writeFile(path.join(root,'execution-started.json'),JSON.stringify({at:new Date().toISOString(),sample})+'\n',{flag:'wx'});
-  let child,heartbeat,seq=0,bytes=0,overflow=false,output='',pending='',spawnError=false,exitCode=null;
+  let child,heartbeat,seq=0,bytes=0,overflow=false,output='',pending='',spawnError=false,exitCode=null,exitSignal=null;
   const start=performance.now(),stop=()=>{if(child?.stdin.writable)child.stdin.end('STOP '+manifest.nonce+'\n');};
   try{
     child=spawn(path.join(root,'controller.exe'),[admissionOnly?'--admission':'--run',root],{cwd:root,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{SystemRoot:'C:/Windows',WINDIR:'C:/Windows',HOME:root,USERPROFILE:root,TEMP:root,TMP:root}});
@@ -81,16 +81,35 @@ export async function executeNativeSoak(id,{signal,safetyRunId,onEvent,admission
     signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
     child.stdout.on('data',chunk=>{bytes+=chunk.length;if(bytes>1048576){overflow=true;stop();return;}const text=chunk.toString('utf8');output+=text;pending+=text;let end;while((end=pending.indexOf('\n'))>=0){const line=pending.slice(0,end);pending=pending.slice(end+1);try{onEvent?.(JSON.parse(line));}catch{/* diagnostics never grant admission */}}});
     child.stderr.on('data',chunk=>{bytes+=chunk.length;if(bytes>1048576){overflow=true;stop();}});
-    await new Promise(resolve=>{child.once('error',()=>{spawnError=true;resolve();});child.once('close',code=>{exitCode=code;resolve();});});
+    await new Promise(resolve=>{child.once('error',()=>{spawnError=true;resolve();});child.once('close',(code,signal)=>{exitCode=code;exitSignal=signal;resolve();});});
   }finally{clearInterval(heartbeat);signal?.removeEventListener('abort',stop);}
   let native=null,leaf=null,admission=null;try{native=JSON.parse((await regular(path.join(root,'native-result.json'),1048576)).toString());}catch{}try{leaf=JSON.parse((await regular(path.join(root,'leaf-result.json'),4096)).toString());}catch{}if(admissionOnly)try{admission=JSON.parse((await regular(path.join(root,'admission-result.json'),4096)).toString());}catch{}
   // A watchdog failure may race a normal result flush. Only verified absence of
   // its separate failure marker is eligible; malformed/unreadable also fails.
   const watchdogFailure=await lstat(path.join(root,'native-watchdog-result.json')).then(()=>true,error=>error?.code!=='ENOENT');
-  const completed=!admissionOnly&&!watchdogFailure&&!spawnError&&!overflow&&!signal?.aborted&&native?.hardPolicyVerified===true&&native?.childExitConfirmed===true&&native?.drained===true&&native?.closed===true&&native?.workerExitCode===0&&native?.terminalClosePrepared===true&&native?.reason==='duration-complete'&&native?.durationReached===true&&leaf?.closed===true&&leaf?.cycles>0&&leaf?.events===leaf.cycles*manifest.sessions&&leaf?.frames===leaf.cycles;
-  const elapsedMs=Math.round(performance.now()-start),longAcceptance=completed&&manifest.longRequested&&native?.readyElapsedMs>=manifest.durationMs&&elapsedMs>=manifest.durationMs;
-  const report={schema:1,id,completed,elapsedMs,exitCode,spawnError,overflow,watchdogFailure,native,leaf,admissionOnly,admission,longAcceptance,scope:admissionOnly?'read-only-native-admission':'synthetic-native-owned',modelCalls:0};
+  const elapsedMs=Math.round(performance.now()-start);
+  const verdict=assessNativeSoakCompletion({id,output,exitCode,exitSignal,admissionOnly,watchdogFailure,spawnError,overflow,aborted:signal?.aborted,native,leaf,manifest,elapsedMs});
+  const report={schema:1,id,...verdict,elapsedMs,exitCode,exitSignal,spawnError,overflow,watchdogFailure,native,leaf,admissionOnly,admission,scope:admissionOnly?'read-only-native-admission':'synthetic-native-owned',modelCalls:0};
   await writeFile(path.join(root,'controller-output.jsonl'),output,{flag:'wx'});await writeFile(path.join(root,'owner-result.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});return {root,report};
+}
+
+function hasTerminalEvidence(output,id){
+  // The controller's final stdout frame must be canonical, complete and unique.
+  // The existing terminal-close frame is emitted before the final census/close.
+  const expected=JSON.stringify({type:'terminal-final',schema:1,runId:id,finalCensusConfirmed:true,jobHandleClosed:true});
+  const lines=output.split(/\r?\n/);
+  if(lines.pop()!==''||lines.pop()!==expected)return false;
+  try{return lines.every(line=>JSON.parse(line)?.type!=='terminal-final');}catch{return false;}
+}
+
+export function assessNativeSoakCompletion({id,output,exitCode,exitSignal,admissionOnly,watchdogFailure,spawnError,overflow,aborted,native,leaf,manifest,elapsedMs}){
+  const terminalEvidenceVerified=!admissionOnly&&!spawnError&&!overflow&&exitCode===0&&exitSignal===null&&hasTerminalEvidence(output,id);
+  const completed=terminalEvidenceVerified&&!watchdogFailure&&!aborted
+    &&native?.hardPolicyVerified===true&&native?.childExitConfirmed===true&&native?.drained===true&&native?.closed===true
+    &&native?.workerExitCode===0&&native?.terminalClosePrepared===true&&native?.reason==='duration-complete'&&native?.durationReached===true
+    &&leaf?.closed===true&&leaf?.cycles>0&&leaf?.events===leaf.cycles*manifest.sessions&&leaf?.frames===leaf.cycles;
+  const longAcceptance=completed&&manifest.longRequested&&native?.readyElapsedMs>=manifest.durationMs&&elapsedMs>=manifest.durationMs;
+  return {terminalEvidenceVerified,completed,longAcceptance};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const args=process.argv.slice(2);

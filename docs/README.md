@@ -84,6 +84,8 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 [사용량·한도 근거 표시](design/USAGE_EVIDENCE.md): 7순위의 지원 가능한 rollout 수치·출처·시각 표시, 오류 연결과 미확인 범위, 충전실 판정 보류·검증 경계.
 
+[Codex 디스크 설정 비교](design/USAGE_EVIDENCE.md#u046-codex-디스크-설정-비교)는 Windows 로컬 App Server와 등록 프로젝트에서 두 시점을 조회하는 CLI의 사용법과 검증 범위를 설명한다.
+
 [두 역할 자동 검토 회의](design/REVIEW_MEETINGS.md): 10순위 첫 실험. 한 파일 버전·두 순차 발언·명시적 종료·미합의/부분 실패·수동 결론, 8순위 실행 슬롯 재사용. 전면 3D는 보류.
 
 주의·회의의 현재 합성 캡처는 [주의 #483](design/ATTENTION.md)·[회의 #483](design/REVIEW_MEETINGS.md)의 `run-attention-meetings-capture.mjs`를 따른다. 각 고정 case는 별도 run이며 원 PNG 시점·실패 기록·현재/과거 사건 구분과 소유 종료를 보존한다.

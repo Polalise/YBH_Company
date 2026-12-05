@@ -13,8 +13,16 @@ import {createRemoteGateway,compressor,flushStream,encodingFor} from './remote-g
 
 async function fixture(t){
   let seq=1,directoryRevision=0,fail=false,calls=0;
+  const legacy={id:'legacy',projectId:'project',text:'수동 노트',source:'manual'};
+  const publicNote={...legacy,id:'published',text:'PUBLIC_MEMORY',policy:{visibility:'public'}};
+  const directory=()=>({generation:'fixture',revision:directoryRevision,employees:[],links:[],notes:[legacy,
+    {...legacy,id:'team',text:'TEAM_MEMORY_CANARY',policy:{visibility:'team'}},
+    {...legacy,id:'private',employeeId:'owner',title:'PRIVATE_TITLE_CANARY',text:'PRIVATE_BODY_CANARY',provenance:'PRIVATE_SOURCE_CANARY',policy:{visibility:'private'}},
+    {...legacy,id:'expired',text:'EXPIRED_MEMORY_CANARY',policy:{visibility:'public',forgetOn:'2020-01-01'}},
+    ...(directoryRevision?[]:[publicNote])]});
   const upstream=http.createServer((req,res)=>{calls++;if(fail){res.writeHead(503).end();return;}
-    if(req.url==='/api/snapshot'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sessions:[],lastSeq:seq,directory:{generation:'fixture',revision:directoryRevision,employees:[],links:[],notes:[{text:'수동 노트',source:'manual'}]},padding:'same state '.repeat(15000)}));}
+    if(req.url==='/api/snapshot'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sessions:[],lastSeq:seq,directory:directory(),padding:'same state '.repeat(15000)}));}
+    else if(req.url==='/api/directory'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(directory()));}
     else if(req.url==='/catalog.json'){res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({assets:Array.from({length:400},(_,i)=>({key:'asset/'+i,frame:[1024,1024]}))}));}
     else if(req.url==='/octet.json'){res.setHeader('Content-Type','application/octet-stream');res.end('x'.repeat(5000));}
     else{res.setHeader('Content-Type',req.url==='/'?'text/html':'image/png');res.end(req.url==='/'?'<html>current office</html>':'image-'+seq);}});
@@ -35,9 +43,33 @@ test('SSE delivers current full snapshots on a bounded cadence and closes on ups
   assert.equal((await request(f.port,'/api/snapshot')).status,503);f.recover();const recovered=await request(f.port,'/api/snapshot');assert.equal(recovered.status,200);assert.equal(JSON.parse(recovered.body).lastSeq,2);
 });
 
-test('remote snapshots expose manual notes and SSE updates directory revisions without new observations',async t=>{
- const f=await fixture(t),get=await request(f.port,'/api/snapshot');assert.equal(JSON.parse(get.body).directory.notes[0].source,'manual');
- await new Promise((resolve,reject)=>{let text='',changed=false;const req=http.get({hostname:'127.0.0.1',port:f.port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(!changed&&text.includes('"revision":0')){changed=true;f.changeDirectory();}if(text.includes('"revision":1')){clearTimeout(timer);req.destroy();assert.equal((text.match(/"lastSeq":1/g)||[]).length,2);resolve();}});});const timer=setTimeout(()=>{req.destroy();reject(Error('Manual directory update missing'));},2500);req.on('error',error=>{clearTimeout(timer);reject(error);});});
+test('remote directory, snapshot and SSE expose public memories only and revoke a deleted note without a new observation',async t=>{
+ const f=await fixture(t);
+ for(const route of ['/api/snapshot','/api/directory']){
+  const get=await request(f.port,route),parsed=JSON.parse(get.body);
+  assert.equal(get.headers['cache-control'],'no-store');
+  assert.deepEqual((parsed.directory??parsed).notes.map(note=>note.id),['legacy','published']);
+  assert.doesNotMatch(get.body.toString(),/CANARY/);
+ }
+ await new Promise((resolve,reject)=>{
+  let text='',changed=false;const frames=[];
+  const req=http.get({hostname:'127.0.0.1',port:f.port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{
+   text+=chunk.toString();let index;
+   while((index=text.indexOf('\n\n'))>=0){frames.push(text.slice(0,index));text=text.slice(index+2);}
+   if(!changed&&frames.length){changed=true;f.changeDirectory();}
+   if(frames.length<2)return;
+   clearTimeout(timer);req.destroy();
+   try{
+    assert.doesNotMatch(frames.join(''),/CANARY/);
+    const snapshots=frames.map(frame=>JSON.parse(frame.split('\n').find(line=>line.startsWith('data: ')).slice(6)));
+    assert.deepEqual(snapshots.map(item=>item.lastSeq),[1,1]);
+    assert.deepEqual(snapshots.map(item=>item.directory.notes.map(note=>note.id)),[['legacy','published'],['legacy']]);
+    resolve();
+   }catch(error){reject(error);}
+  });});
+  const timer=setTimeout(()=>{req.destroy();reject(Error('Manual directory update missing'));},2500);
+  req.on('error',error=>{clearTimeout(timer);reject(error);});
+ });
 });
 
 test('local review and search/replay/retention bodies never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id','/api/task-evidence?taskId=id','/api/usage-ledger','/api/source-search','/api/history/replay','/api/history/retention','/api/history/cache-check','/api/history/daily']){assert.equal((await request(f.port,route)).status,403);assert.equal((await request(f.port,route,{},'HEAD')).status,403);}assert.equal(f.calls(),0);});
