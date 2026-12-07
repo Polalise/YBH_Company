@@ -1,0 +1,62 @@
+name: U009 synthetic Windows soak
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: 'Whole minutes to run (1–340). Default duration is about $3.30 of compute before setup.'
+        type: number
+        default: 330
+        required: true
+      sessions:
+        description: 'Synthetic Codex sessions'
+        type: choice
+        options: ['10', '30']
+        default: '10'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: u009-synthetic-soak
+  cancel-in-progress: false
+
+jobs:
+  soak:
+    runs-on: windows-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        timeout-minutes: 7
+        run: yarn install --frozen-lockfile
+      - name: Run frozen synthetic fixture
+        timeout-minutes: 344
+        env:
+          SOAK_MINUTES: ${{ inputs.duration_minutes }}
+          SOAK_SESSIONS: ${{ inputs.sessions }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "u009-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          node scripts/soak-ci-runner.mjs $root $env:SOAK_MINUTES $env:SOAK_SESSIONS
+      - name: Publish job summary
+        if: always()
+        run: |
+          $summary = Join-Path $env:RUNNER_TEMP "u009-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT\reports\summary.md"
+          if (Test-Path -LiteralPath $summary -PathType Leaf) {
+            Get-Content -LiteralPath $summary -Raw | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          }
+      - name: Upload soak evidence
+        if: always()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: u009-synthetic-soak-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/u009-${{ github.run_id }}-${{ github.run_attempt }}/reports/
+          if-no-files-found: warn
+          retention-days: 14
