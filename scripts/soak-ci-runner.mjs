@@ -68,14 +68,16 @@ async function runSoak(root, durationMinutes, sessions) {
   const periodicSamples = [];
   let child, bundleSha256, initialDirectoryBytes, closed, drained, receipt, exitCode = null, exitSignal = null;
   let monitor, deadline, killTimer, readyAt, rssAt, leafRssBytes, lastCycleAt, lastSequence = 0;
+  let childClosed = false, finalRssReported = false;
   let stopRequested = false, stopReason, durationReached = false, killed = false, stopAt;
   let cycles = 0, checkedCycles = 0, events = 0, frames = 0, outputBytes = 0, peakRssBytes = null, finalRssBytes = null;
   let lowRamSince, lastReportAt = -minuteMs;
 
   function stop(reason, evidence = {}) {
-    const logStop = !stopRequested || (stopReason === undefined && reason !== undefined);
-    stopReason ??= reason;
-    if (child && !stopRequested) {
+    const newReason = reason !== undefined && (stopReason === undefined || (limits.has(reason) && !limits.has(stopReason)));
+    const logStop = childClosed ? newReason : !stopRequested || newReason;
+    if (newReason) stopReason = reason;
+    if (child && !childClosed && !stopRequested) {
       stopRequested = true;
       stopAt = elapsed();
       child.stdin.end(`STOP ${nonce}\n`, 'ascii');
@@ -90,35 +92,42 @@ async function runSoak(root, durationMinutes, sessions) {
     }
   }
 
-  function resourceSample(type, sizes = directorySizes(root)) {
+  function resourceSample(type, sizes, availableRamBytes) {
     const runnerRssBytes = process.memoryUsage.rss();
     const combinedRssBytes = leafRssBytes === undefined ? null : runnerRssBytes + leafRssBytes;
     const sample = { elapsedMs: elapsed(), runnerRssBytes, leafRssBytes: leafRssBytes ?? null,
       combinedRssBytes, leafRssAgeMs: rssAt === undefined ? null : elapsed() - rssAt,
-      availableRamBytes: freemem(), ...sizes, cycles, events, frames, lastSequence, integrity: { ...integrity } };
+      availableRamBytes, ...sizes, cycles, events, frames, lastSequence, integrity: { ...integrity } };
     record(type, sample);
     if (type === 'resources' && combinedRssBytes !== null) periodicSamples.push(sample);
     return sample;
   }
 
-  function tick() {
-    const now = elapsed();
+  function sampleResources(type) {
     const availableRam = freemem();
+    if (!Number.isSafeInteger(availableRam) || availableRam < 0 || initialDirectoryBytes === undefined) throw new Error('Resource sample unavailable');
+    const sizes = directorySizes(root);
+    const now = elapsed();
     if (availableRam < SOAK_GUARDS.stopRamBytes) {
       lowRamSince ??= now;
       if (now - lowRamSince >= SOAK_GUARDS.lowRamDurationMs) stop('low-available-ram', { availableRamBytes: availableRam, lowRamMs: now - lowRamSince });
     } else lowRamSince = undefined;
+    const directoryGrowthBytes = sizes.directoryBytes - initialDirectoryBytes;
+    if (directoryGrowthBytes > SOAK_GUARDS.cumulativeWriteBytes) stop('directory-growth-limit', { directoryGrowthBytes, ...sizes });
+    if (type === 'final-resources' || (rssAt !== undefined && now - lastReportAt >= minuteMs)) {
+      const sample = resourceSample(type, sizes, availableRam);
+      lastReportAt = now;
+      return sample;
+    }
+  }
+
+  function tick() {
     try {
-      const sizes = directorySizes(root);
-      const directoryGrowthBytes = sizes.directoryBytes - initialDirectoryBytes;
-      if (directoryGrowthBytes > SOAK_GUARDS.cumulativeWriteBytes) stop('directory-growth-limit', { directoryGrowthBytes, ...sizes });
+      sampleResources('resources');
+      const now = elapsed();
       if (readyAt === undefined && now - launchAt >= minuteMs) stop('fixture-ready-timeout');
       if (readyAt !== undefined && !stopRequested && (
         now - (rssAt ?? readyAt) >= 5_000 || now - lastCycleAt >= 30_000)) stop('fixture-telemetry-timeout');
-      if (rssAt !== undefined && now - lastReportAt >= minuteMs) {
-        resourceSample('resources', sizes);
-        lastReportAt = now;
-      }
     } catch {
       stop('resource-monitor-failed');
     }
@@ -129,7 +138,8 @@ async function runSoak(root, durationMinutes, sessions) {
     if (frameNonce !== nonce || closed) throw new Error('Unexpected fixture frame');
     switch (type) {
       case 'rss': {
-        if (!Number.isSafeInteger(data.rssBytes) || data.rssBytes <= 0) throw new Error('Invalid RSS');
+        if (!Number.isSafeInteger(data.rssBytes) || data.rssBytes <= 0 || typeof data.final !== 'boolean' || finalRssReported) throw new Error('Invalid RSS');
+        finalRssReported = data.final;
         leafRssBytes = data.rssBytes;
         rssAt = elapsed();
         finalRssBytes = process.memoryUsage.rss() + leafRssBytes;
@@ -223,6 +233,7 @@ async function runSoak(root, durationMinutes, sessions) {
     child.on('error', () => stop('fixture-launch-failed'));
     monitor = setInterval(tick, 1000);
     [exitCode, exitSignal] = await new Promise(resolve => child.once('close', (...status) => resolve(status)));
+    childClosed = true;
     if (pending) stopReason ??= 'fixture-protocol-failed';
     try { receipt = JSON.parse(readFileSync(path.join(root, 'leaf-result.json'), 'utf8')); } catch { /* Early exit leaves no receipt. */ }
   } catch (error) {
@@ -235,7 +246,13 @@ async function runSoak(root, durationMinutes, sessions) {
   }
 
   let final;
-  try { final = resourceSample('final-resources'); } catch { stopReason ??= 'resource-monitor-failed'; }
+  try {
+    final = sampleResources('final-resources');
+    if (!finalRssReported) stop('final-rss-unavailable');
+    if (final.combinedRssBytes > SOAK_GUARDS.rssBytes) stop('rss-limit', {
+      combinedRssBytes: final.combinedRssBytes, leafRssBytes: final.leafRssBytes,
+    });
+  } catch { stopReason ??= 'resource-monitor-failed'; }
   const sameCounts = report => report?.cycles === cycles && report.events === events && report.frames === frames;
   const normalExit = exitCode === 0 && !exitSignal && !killed && cycles > 0 && cycles === checkedCycles &&
     sameCounts(closed) && closed.success === true && sameCounts(drained) && drained.lastSeq === lastSequence &&

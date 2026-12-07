@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { promisify } from 'node:util';
 // @ts-expect-error plain .mjs runner without type declarations
 import { assessSoak, rssSlopeBytesPerHour } from '../scripts/soak-ci-runner.mjs';
 
@@ -27,5 +32,58 @@ test('an integrity mismatch or incomplete shutdown fails the run', () => {
 test('resource stops fail even if the requested duration elapsed and the leaf drained', () => {
   for (const reason of ['rss-limit', 'low-available-ram', 'directory-growth-limit']) {
     assert.deepEqual(assessSoak({ ...complete, stopReason: reason }), { verdict: 'FAIL', reason, limitStop: true });
+  }
+});
+
+test('final resource check fails a drained runner on late growth or missing data', { skip: process.platform !== 'win32' }, async t => {
+  const parent = await realpath(await mkdtemp(path.join(tmpdir(), 'soak-final-')));
+  t.after(() => rm(parent, { recursive: true, force: true }));
+  const execute = promisify(execFile);
+  for (const defect of ['late-growth', 'unavailable']) {
+    await t.test(defect, async () => {
+      const root = path.join(parent, defect);
+      const preload = `
+        import cp from 'node:child_process';
+        import fs from 'node:fs';
+        import path from 'node:path';
+        import { syncBuiltinESMExports } from 'node:module';
+        const spawn = cp.spawn, lstat = fs.lstatSync, timeout = globalThis.setTimeout;
+        let closed = false;
+        cp.spawn = (file, args, options) => {
+          const child = spawn(file, args, options);
+          if (path.basename(args?.[0] ?? '') === 'leaf.mjs') {
+            child.prependOnceListener('close', () => { closed = true; });
+          }
+          return child;
+        };
+        fs.lstatSync = (file, options) => {
+          const stat = lstat(file, options);
+          if (closed && file === ${JSON.stringify(path.join(root, 'leaf.config'))}) {
+            ${defect === 'late-growth' ? 'stat.size += 9 * 1024 ** 3;' : "throw new Error('Injected missing final measurement');"}
+          }
+          return stat;
+        };
+        globalThis.setTimeout = (fn, ms, ...args) => timeout(fn, ms === 60_000 ? 3_000 : ms, ...args);
+        syncBuiltinESMExports();
+      `;
+      await assert.rejects(execute(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload),
+        path.resolve('scripts/soak-ci-runner.mjs'), root, '1', '10'], {
+        env: { ...process.env, GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', RUNNER_TEMP: parent },
+        timeout: 30_000, windowsHide: true,
+      }), { code: 1 });
+      const reports = path.join(root, 'reports');
+      const summary = JSON.parse(await readFile(path.join(reports, 'summary.json'), 'utf8'));
+      assert.equal(summary.normalExit, true);
+      assert.equal(summary.durationReached, true);
+      assert.equal(summary.verdict, 'FAIL');
+      assert.equal(summary.limitStop, defect === 'late-growth');
+      assert.equal(summary.reason, defect === 'late-growth' ? 'directory-growth-limit' : 'resource-monitor-failed');
+      if (defect === 'late-growth') {
+        const metrics = (await readFile(path.join(reports, 'metrics.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+        assert.ok(summary.directoryGrowthBytes > 8 * 1024 ** 3);
+        assert.equal(metrics.at(-1).type, 'final-resources');
+        assert.equal(metrics.at(-1).directoryBytes, summary.finalDirectoryBytes);
+      }
+    });
   }
 });

@@ -8,7 +8,7 @@ import {performance} from 'node:perf_hooks';
 import {Collector} from '../server/collector.ts';
 import {Store} from '../server/store.ts';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
-import type {OfficeConfig} from '../shared/contracts.ts';
+import type {OfficeConfig,Snapshot} from '../shared/contracts.ts';
 
 for(const key of ['spawn','spawnSync','exec','execSync','execFile','execFileSync','fork'] as const)
   (cp as unknown as Record<string,unknown>)[key]=()=>{throw Error('Native soak leaf cannot create processes');};
@@ -24,7 +24,7 @@ const ciTelemetry=process.env.YBH_SOAK_CI_TELEMETRY==='1';
 const expectedSessions=new Set(Array.from({length:sessions},(_,i)=>`synthetic-${i}`));
 let stop=false,input='',cycles=0,events=0,frames=0,previousSeq=0;
 const send=(type:string,fields:Record<string,unknown>={})=>process.stdout.write(JSON.stringify({type,nonce,...fields})+'\n');
-const reportRss=()=>send('rss',{rssBytes:process.memoryUsage.rss()});
+const reportRss=(final=false)=>send('rss',{rssBytes:process.memoryUsage.rss(),final});
 const rssTimer=ciTelemetry?setInterval(reportRss,1000).unref():undefined;
 // EOF, malformed frames and overflow are sticky stop, never permission to continue.
 process.stdin.setEncoding('ascii');
@@ -35,6 +35,24 @@ await mkdir(path.join(home,'sessions'),{recursive:true});await mkdir(project);aw
 const office:OfficeConfig={workspaceRoot:root,projects:[{id:'synthetic',name:'Synthetic owned soak',root:project,floor:1,color:'#123456',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:30,maxInitialBytes:1048576}};
 const store=new Store(path.join(root,'fixture.sqlite'));let collector:Collector|undefined,server:http.Server|undefined;
 const files:string[]=[];let failure=false,outputMismatch=false;
+function checkOutput(value:unknown,previousCycleSeq:number,lastSeq:number,cycleTurnId:string,rows:ReturnType<Store['after']>){
+  if(!value||typeof value!=='object')throw Error('Invalid output');
+  const {sessions:projectedSessions,events:projectedEvents,lastSeq:projectedSeq}=value as Partial<Snapshot>;
+  if(projectedSeq!==lastSeq||!Array.isArray(projectedSessions)||!Array.isArray(projectedEvents))throw Error('Output continuity');
+  const remainingSessions=new Set(expectedSessions);
+  for(const session of projectedSessions){if(!remainingSessions.delete(session?.id))throw Error('Unexpected or duplicate output session');}
+  if(remainingSessions.size)throw Error('Missing output session');
+  const expectedEvents=new Map(rows.map(row=>[row.key,row])),seenEvents=new Set<string>();
+  for(const event of projectedEvents){
+    if(!event||!Number.isSafeInteger(event.seq))throw Error('Invalid output event');
+    if(event.seq<=previousCycleSeq&&event.turnId!==cycleTurnId&&!expectedEvents.has(event.key))continue;
+    const expected=expectedEvents.get(event.key);
+    if(!expected||seenEvents.has(event.key)||event.seq!==expected.seq||event.sessionId!==expected.sessionId||event.turnId!==cycleTurnId||
+        event.kind!==expected.kind||event.projectId!==expected.projectId)throw Error('Unexpected or duplicate output cycle key');
+    seenEvents.add(event.key);
+  }
+  if(seenEvents.size!==expectedEvents.size)throw Error('Missing output cycle key');
+}
 try{
   for(let i=0;i<sessions;i++){const file=path.join(home,'sessions',`rollout-synthetic-${i}.jsonl`);files.push(file);await writeFile(file,JSON.stringify({type:'session_meta',payload:{id:`synthetic-${i}`,cwd:project,timestamp:new Date().toISOString(),cli_version:'synthetic-native-fixture'}})+'\n',{flag:'wx'});}
   collector=new Collector(office,store,()=>{},home,claude,path.join(root,'inbox'));await collector.poll();
@@ -43,14 +61,14 @@ try{
   send('ready',{sessions,cadenceMs:5000});
   if(ciTelemetry)reportRss();
   while(!stop){
-    const at=new Date().toISOString();for(const file of files)await appendFile(file,JSON.stringify({type:'event_msg',timestamp:at,payload:{type:'task_started',turn_id:`synthetic-turn-${cycles}`}})+'\n');
+    const at=new Date().toISOString(),cycleTurnId=`synthetic-turn-${cycles}`;for(const file of files)await appendFile(file,JSON.stringify({type:'event_msg',timestamp:at,payload:{type:'task_started',turn_id:cycleTurnId}})+'\n');
     await collector.poll();const snapshot=collector.snapshot();
     // Exact expected cycle identities plus strictly increasing global seq prove no repeats
     // without retaining an unbounded all-run Set in memory.
-    const rows=store.after(previousSeq),cycleSessions=new Set<string>(),cycleKeys=new Set<string>();
+    const previousCycleSeq=previousSeq,rows=store.after(previousCycleSeq),cycleSessions=new Set<string>(),cycleKeys=new Set<string>();
     let duplicate=0,invalidKeys=0,outOfOrder=0,lastRowSeq=previousSeq;
     for(const row of rows){
-      if(row.kind!=='turn.started'||row.projectId!=='synthetic'||!expectedSessions.has(row.sessionId)||row.turnId!==`synthetic-turn-${cycles}`||(ciTelemetry&&!/^[a-f0-9]{64}$/.test(row.key)))invalidKeys++;
+      if(row.kind!=='turn.started'||row.projectId!=='synthetic'||!expectedSessions.has(row.sessionId)||row.turnId!==cycleTurnId||(ciTelemetry&&!/^[a-f0-9]{64}$/.test(row.key)))invalidKeys++;
       else if(cycleSessions.has(row.sessionId)||(ciTelemetry&&cycleKeys.has(row.key)))duplicate++;
       else cycleSessions.add(row.sessionId);
       if(ciTelemetry)cycleKeys.add(row.key);
@@ -63,9 +81,11 @@ try{
     if(rows.length!==sessions||missing||duplicate||invalidKeys||outOfOrder||(ciTelemetry&&sequenceMismatch))throw Error('Cycle identity or sequence');
     previousSeq=snapshot.lastSeq;events+=rows.length;
     outputMismatch=true;
-    const response=await fetch(`http://127.0.0.1:${port}/api/snapshot`,{signal:AbortSignal.timeout(2000)}),json=await response.json() as {lastSeq:number;sessions:unknown[]};if(!response.ok||json.lastSeq!==previousSeq||json.sessions.length!==sessions)throw Error('Snapshot continuity');
-    const abort=new AbortController(),sse=await fetch(`http://127.0.0.1:${port}/api/events`,{signal:abort.signal}),reader=sse.body!.getReader();let frame='';
-    try{while(!frame.endsWith('\n\n')){const next=await reader.read();if(next.done)throw Error('SSE baseline absent');frame+=Buffer.from(next.value).toString('utf8');if(frame.length>2097152)throw Error('SSE bound');}const data=JSON.parse(frame.split('data: ')[1]) as {lastSeq:number};if(!sse.ok||!frame.startsWith('event: snapshot\n')||data.lastSeq!==previousSeq)throw Error('SSE continuity');frames++;}finally{abort.abort();await reader.cancel().catch(()=>{});}
+    const response=await fetch(`http://127.0.0.1:${port}/api/snapshot`,{signal:AbortSignal.timeout(2000)});
+    if(!response.ok)throw Error('Snapshot continuity');
+    checkOutput(await response.json(),previousCycleSeq,previousSeq,cycleTurnId,rows);
+    const abort=new AbortController(),sse=await fetch(`http://127.0.0.1:${port}/api/events`,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(2000)])}),reader=sse.body!.getReader();let frame='';
+    try{while(!frame.endsWith('\n\n')){const next=await reader.read();if(next.done)throw Error('SSE baseline absent');frame+=Buffer.from(next.value).toString('utf8');if(frame.length>2097152)throw Error('SSE bound');}const prefix='event: snapshot\ndata: ';if(!sse.ok||!frame.startsWith(prefix))throw Error('SSE continuity');checkOutput(JSON.parse(frame.slice(prefix.length,-2)),previousCycleSeq,previousSeq,cycleTurnId,rows);frames++;}finally{abort.abort();await reader.cancel().catch(()=>{});}
     outputMismatch=false;cycles++;send('sample',{cycles,events,frames,lastSeq:previousSeq});
     const next=performance.now()+5000;while(!stop&&performance.now()<next)await new Promise(resolve=>setTimeout(resolve,100));
   }
@@ -74,6 +94,6 @@ try{
 finally{
   try{await collector?.stop();server?.closeAllConnections();if(server)await new Promise<void>(resolve=>server!.close(()=>resolve()));store.close();}catch{failure=true;}
   await writeFile(path.join(root,'leaf-result.json'),JSON.stringify({schema:1,scope:'synthetic-node-leaf',sessions,cadenceMs:5000,cycles,events,frames,lastSeq:previousSeq,closed:!failure,longAcceptance:false,modelCalls:0})+'\n',{flag:'wx'});
-  if(rssTimer){clearInterval(rssTimer);reportRss();}
+  if(rssTimer){clearInterval(rssTimer);reportRss(true);}
   send('closed',{cycles,events,frames,success:!failure});process.stdin.destroy();if(failure)process.exitCode=2;
 }

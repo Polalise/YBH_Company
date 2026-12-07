@@ -1,12 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {execFile,spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {once} from 'node:events';
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createInterface} from 'node:readline';
+import {promisify} from 'node:util';
 import * as nativeSoakOwner from '../scripts/soak-native-owner.mjs';
 
 type LeafFrame={type:string;nonce:string;[field:string]:unknown};
@@ -60,6 +61,69 @@ test('frozen Node leaf survives the Hook deadline with an open stdin and drains 
     if(child.exitCode===null&&child.signalCode===null){
       child.kill();
       await closed.catch(()=>{});
+    }
+  }
+});
+
+test('frozen leaf refuses missing, extra and duplicate IDs and cycle keys on JSON and SSE', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'soak-output-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const leaf = path.join(root, 'leaf.mjs');
+  assert('bundleNativeSoakLeaf' in nativeSoakOwner && typeof nativeSoakOwner.bundleNativeSoakLeaf === 'function');
+  await nativeSoakOwner.bundleNativeSoakLeaf(leaf);
+  const execute = promisify(execFile);
+  for (const surface of ['snapshot', 'events']) {
+    for (const field of ['sessions', 'events']) {
+      for (const defect of ['missing', 'extra', 'duplicate']) {
+        const label = `${surface}-${field}-${defect}`;
+        await t.test(label, async () => {
+          const owned = await mkdtemp(path.join(root, label + '-'));
+          const nonce = randomBytes(32).toString('hex');
+          await writeFile(path.join(owned, 'leaf.config'), JSON.stringify({ nonce, sessions: 10 }));
+          const property = field === 'sessions' ? 'id' : 'key';
+          const preload = `
+            const fetchOriginal = globalThis.fetch;
+            const prefix = 'event: snapshot\\ndata: ';
+            globalThis.fetch = async (input, options) => {
+              const response = await fetchOriginal(input, options);
+              if (new URL(input).pathname !== ${JSON.stringify('/api/' + surface)}) return response;
+              let snapshot;
+              if (${surface === 'events'}) {
+                const reader = response.body.getReader();
+                let frame = '';
+                try {
+                  do {
+                    const part = await reader.read();
+                    if (part.done) throw new Error('No baseline');
+                    frame += Buffer.from(part.value).toString('utf8');
+                  } while (!frame.endsWith('\\n\\n'));
+                } finally { await reader.cancel(); }
+                snapshot = JSON.parse(frame.slice(prefix.length, -2));
+              } else snapshot = await response.json();
+              const rows = snapshot.${field};
+              ${defect === 'missing' ? `delete rows[0].${property};`
+                : defect === 'extra' ? `rows.push({ ...rows[0], ${property}: 'unexpected' });`
+                : 'rows[rows.length - 1] = rows[0];'}
+              process.stderr.write('injected\\n');
+              const body = JSON.stringify(snapshot);
+              return new Response(${surface === 'events'} ? prefix + body + '\\n\\n' : body);
+            };
+          `;
+          await assert.rejects(execute(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload),
+            leaf, '--owned-native', owned, nonce], {
+            cwd: owned, env: { SystemRoot: process.env.SystemRoot, USERPROFILE: owned,
+              TEMP: owned, TMP: owned, TMPDIR: owned, NODE_DISABLE_COMPILE_CACHE: '1', YBH_SOAK_CI_TELEMETRY: '1' },
+            timeout: 30_000, windowsHide: true,
+          }), (error: Error & { code: number; stdout: string; stderr: string }) => {
+            assert.equal(error.code, 2);
+            assert.match(error.stderr, /^injected$/m);
+            const frames: LeafFrame[] = error.stdout.trim().split('\n').map(line => JSON.parse(line));
+            assert.equal(frames.find(frame => frame.type === 'failure')?.outputMismatch, true);
+            assert.equal(frames.some(frame => frame.type === 'sample'), false);
+            return true;
+          });
+        });
+      }
     }
   }
 });
