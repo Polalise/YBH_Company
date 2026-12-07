@@ -72,6 +72,11 @@ async function preflight(rootDrive){
 export function validateNativeRequest({sessions=10,durationMs=3000}={}){
   if(![10,30].includes(sessions)||!Number.isSafeInteger(durationMs)||!(durationMs>=250&&durationMs<=60000||durationMs>=8*3600000&&durationMs<=24*3600000))refuse();return {sessions,durationMs,longRequested:durationMs>=8*3600000};
 }
+export async function bundleNativeSoakLeaf(outfile){
+  const build=await import('esbuild');
+  try{return await build.build({absWorkingDir:repo,entryPoints:[path.join(repo,'scripts','soak-native-fixture.ts')],outfile,bundle:true,platform:'node',format:'esm',target:'node24',metafile:true,define:{__YBH_SOAK_LEAF_BUNDLE__:'true'},banner:{js:"import {createRequire} from 'node:module';import {fileURLToPath as bundleFile} from 'node:url';import {dirname as bundleDir} from 'node:path';const require=createRequire(import.meta.url),__filename=bundleFile(import.meta.url),__dirname=bundleDir(__filename);"},logLevel:'silent'});}finally{build.stop();}
+}
+
 /** Setup is separate from runtime. esbuild/csc finish before the controller starts. */
 export async function prepareNativeSoak(options={}){
   const request=validateNativeRequest(options),drive=await resolveNativeRootDrive(options.rootDrive),parent=ownedParent(drive);
@@ -80,8 +85,7 @@ export async function prepareNativeSoak(options={}){
   await writeFile(path.join(root,'.owner'),JSON.stringify({schema:1,id,scope:'owned-soak-503',nonce})+'\n',{flag:'wx'});
   const pins=[],pin=async(file,max)=>{const bytes=await regular(file,max);pins.push({file:path.relative(repo,file).replaceAll('\\','/'),sha256:sha(bytes)});return bytes;};
   for(const name of ['package.json','yarn.lock','scripts/soak-native-owner.mjs','scripts/soak-owned-native.cs','scripts/soak-native-fixture.ts'])await pin(path.join(repo,name),16*1048576);
-  const build=await import('esbuild');let compiled;
-  try{compiled=await build.build({absWorkingDir:repo,entryPoints:[path.join(repo,'scripts','soak-native-fixture.ts')],outfile:path.join(root,'leaf.mjs'),bundle:true,platform:'node',format:'esm',target:'node24',metafile:true,banner:{js:"import {createRequire} from 'node:module';import {fileURLToPath as bundleFile} from 'node:url';import {dirname as bundleDir} from 'node:path';const require=createRequire(import.meta.url),__filename=bundleFile(import.meta.url),__dirname=bundleDir(__filename);"},logLevel:'silent'});}finally{build.stop();}
+  const compiled=await bundleNativeSoakLeaf(path.join(root,'leaf.mjs'));
   for(const name of Object.keys(compiled.metafile.inputs).sort())if(!pins.some(p=>p.file===name.replaceAll('\\','/')))await pin(path.resolve(repo,name),16*1048576);
   const {compileOwnedSoakReview}=await import('./compile-soak-owned-model.mjs');const compile=await compileOwnedSoakReview({models:true});
   const controller=path.join(root,'controller.exe'),node=path.join(root,'node.exe'),worker=path.join(root,'leaf.mjs');

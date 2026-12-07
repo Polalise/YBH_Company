@@ -37,4 +37,5 @@ async function main(){
   if(envelope&&wireVersion===1){const {adapter,...legacy}=envelope;envelope={...legacy,version:1};}await enqueueHook(inbox,envelope);
  }catch{/* Observation must never change the original task's control flow. */}finally{clearTimeout(deadline);process.exit(0);}
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))void main();
+// A single-file soak bundle gives this import the leaf's entry URL.
+if(typeof __YBH_SOAK_LEAF_BUNDLE__==='undefined'&&process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))void main();
