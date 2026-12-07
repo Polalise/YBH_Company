@@ -718,6 +718,12 @@ native config는 nonce, 동결 Node/worker/controller/leaf 설정의 SHA와 기�
 
 기존 `native-result.json`의 `terminalClosePrepared`와 `terminal-close` stdout은 마지막 Job census와 핸들 닫기 전에 기록하는 준비 증거다. 실패 마커가 없는 경우에도 준비 증거만으로는 완료를 판정하지 않는다. Node owner는 자신이 시작한 controller의 stdout 마지막 줄에 고정 필드 순서의 `{"type":"terminal-final","schema":1,"runId":"<실행 UUID>","finalCensusConfirmed":true,"jobHandleClosed":true}`가 줄바꿈으로 끝나고 한 번만 나올 때 해당 실행의 최종 증거로 읽는다. 같은 controller의 `close`에서 종료 코드 0과 신호 없음도 요구한다. 누락, 부분·중복 레코드, UUID 불일치, 비정상·신호 종료는 `completed:false`와 `longAcceptance:false`다. 기존 watchdog 실패와 drain·계수·기간 검사도 계속 적용한다.
 
+### U009 #503 CI 소크 대체 증거
+
+GitHub Actions의 `U009 synthetic Windows soak`는 `main` 반영 후 Actions 탭에서 수동 실행한다. `windows-latest` 일회용 러너에서 10세션 또는 30세션을 선택한다. 기본은 10세션과 330분이며 기간은 최대 340분이다. 동결 번들의 단일 Node leaf에서 cycle별 키·seq·출력 계수와 누락·중복·역순을 검사한다. 러너와 leaf의 합산 RSS, 가용 RAM, 작업 디렉터리·SQLite·합성 기록 크기를 1분마다 기록한다. 합산 RSS 384 MiB 초과, 가용 RAM 4 GiB 미만 10초, 디렉터리 증가량 8 GiB 초과 시 STOP을 보낸다. 결과와 자원 로그는 Actions 산출물에 남긴다.
+
+기본 330분의 컴퓨팅 예상액은 분당 $0.010 기준 약 $3.30이며 준비·업로드 시간과 계정 포함 사용량에 따라 실제 청구액이 달라진다. 이 워크플로의 PASS는 지정 기간 동안 합성 정합성 불일치 없이 한도 중단 없이 정상 종료했다는 대체 증거다. U009 8–24시간 수용과 보호 Job의 실제 집행은 미검증 상태로 남는다. [GitHub Actions 러너 요금](https://docs.github.com/en/billing/reference/actions-runner-pricing)
+
 현재 controller는 자신이 포함된 Job의 마지막 핸들을 닫으므로 정상 종료를 동반한 닫기 후 증거를 발행하는 경로가 입증되지 않았다. 최종 프레임 생산 경로는 별도의 설계와 실제 OS 확인이 필요하다. 공개 실행 차단과 #332의 리소스 한도를 유지한다. 합성 프레임에서의 판정 성공은 실제 종료·장시간 수용 근거에 포함하지 않는다.
 
 ## U009 #407 별도 자기 Job 소속 읽기 검사기
