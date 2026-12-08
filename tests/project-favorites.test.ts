@@ -4,12 +4,82 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {favoriteScope,favoriteStorageKey,emptyFavorites,parseFavorites,cleanFavorites,bookmarkAvailable,toggleBookmark,setProjectAppearance,checkoutZones,type FavoriteSnapshot} from '../src/project-favorites.ts';
 import {ProjectFavorites} from '../src/ProjectFavorites.tsx';
-import type {ProjectPinsController} from '../src/use-project-pins.ts';
+import {useProjectPins,type ProjectPinsController} from '../src/use-project-pins.ts';
 import type {Project,Session} from '../shared/contracts.ts';
 const at='2026-11-22T00:00:00Z',project=(id:string):Project=>({id,name:'같은 이름',root:'F:/private/'+id,floor:1,enabled:true,color:'#336ab1',exists:true,sessionCount:1});
 const session=(id:string,projectId='p',provider:Session['provider']='codex'):Session=>({id,projectId,provider,title:'현재 표시 제목',checkout:'F:/private/checkout',phase:'active',activity:'reading',summary:'BODY_CANARY',version:'fixture',lastEventAt:at,lastObservedAt:at,activeTools:{}});
 const snapshot=():FavoriteSnapshot=>({workspaceRoot:'F:/fixture',projects:[project('p'),project('q')],sessions:[session('s'),session('other','q','claude')],directory:{generation:'g1',revision:1,employees:[],links:[],notes:[]}});
 const origin='http://127.0.0.1:4350',scope=favoriteScope(snapshot(),origin)!;
+const storageKey=favoriteStorageKey(scope),bookmark={id:'s',provider:'codex',projectId:'p'} as const;
+
+function withFavoriteStorage(run:(storage:Map<string,string>,failNextWrite:()=>void)=>void){
+ const keys=['location','localStorage'] as const;
+ const descriptors=keys.map(key=>Object.getOwnPropertyDescriptor(globalThis,key));
+ const storage=new Map([[storageKey,JSON.stringify(emptyFavorites(scope))]]);
+ let failWrite=false;
+ Object.defineProperty(globalThis,'location',{configurable:true,value:{origin}});
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+  getItem:(key:string)=>storage.get(key)??null,
+  setItem:(key:string,value:string)=>{
+   if(failWrite){failWrite=false;throw Error('write blocked');}
+   storage.set(key,value);
+  },
+ }});
+ try{run(storage,()=>{failWrite=true;});}
+ finally{
+  for(const [index,key] of keys.entries()){
+   const descriptor=descriptors[index];
+   if(descriptor)Object.defineProperty(globalThis,key,descriptor);
+   else Reflect.deleteProperty(globalThis,key);
+  }
+ }
+}
+
+function loadedPins(data:FavoriteSnapshot){
+ let controller:ProjectPinsController|undefined;
+ function Probe(){controller=useProjectPins();return null;}
+ renderToStaticMarkup(createElement(Probe));
+ assert(controller);
+ controller.receive(data);
+ return controller;
+}
+
+test('a failed pin write survives a snapshot and is saved with the next bookmark edit',()=>withFavoriteStorage((storage,failNextWrite)=>{
+ const data=snapshot(),pins=loadedPins(data);
+ failNextWrite();
+ assert(pins.toggle('p',data));
+ assert(pins.canOpen('p',data));
+ assert.deepEqual(parseFavorites(storage.get(storageKey)??null,scope).pins,[]);
+ pins.receive(snapshot());
+ assert(pins.canOpen('p',data));
+ assert(pins.bookmark(bookmark,data));
+ assert(pins.canOpen('p',data));
+ assert(pins.canOpenBookmark(bookmark,data));
+ const restored=loadedPins(data);
+ assert(restored.canOpen('p',data));
+ assert(restored.canOpenBookmark(bookmark,data));
+}));
+
+test('a newer valid tab save is the base for the next edit after a failed pin write',()=>withFavoriteStorage((storage,failNextWrite)=>{
+ const data=snapshot(),pins=loadedPins(data);
+ failNextWrite();
+ assert(pins.toggle('p',data));
+ storage.set(storageKey,JSON.stringify({...emptyFavorites(scope),pins:['q']}));
+ assert(pins.bookmark(bookmark,data));
+ assert.deepEqual(parseFavorites(storage.get(storageKey)??null,scope),{...emptyFavorites(scope),pins:['q'],bookmarks:[bookmark]});
+}));
+
+test('corrupt storage stays untouched while the tab keeps its unsaved edits',()=>withFavoriteStorage((storage,failNextWrite)=>{
+ const data=snapshot(),pins=loadedPins(data);
+ failNextWrite();
+ assert(pins.toggle('p',data));
+ storage.set(storageKey,'{');
+ pins.receive(snapshot());
+ assert(pins.bookmark(bookmark,data));
+ assert(pins.canOpen('p',data));
+ assert(pins.canOpenBookmark(bookmark,data));
+ assert.equal(storage.get(storageKey),'{');
+}));
 test('favorite scopes separate exact origins/workspaces/generations and never use display names as identity',()=>{
  const base=snapshot();assert(scope);assert.notEqual(scope,favoriteScope(base,'http://127.0.0.1:4351'));assert.notEqual(scope,favoriteScope({...base,workspaceRoot:'F:/other'},origin));assert.notEqual(scope,favoriteScope({...base,directory:{...base.directory!,generation:'g2'}},origin));
  const named=structuredClone(base);named.projects.forEach(p=>p.name='renamed');assert.equal(favoriteScope(named,origin),scope);assert.equal(favoriteScope(base,'javascript:bad'),undefined);assert.equal(favoriteScope(base,origin+'/path'),undefined);assert.equal(favoriteScope({...base,workspaceRoot:'bad\u200b'},origin),undefined);assert.equal(favoriteScope({...base,directory:undefined},origin),undefined);
