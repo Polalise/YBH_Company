@@ -288,17 +288,28 @@ async function runSoak(root, durationMinutes, sessions) {
   return summary.verdict === 'PASS' ? 0 : 1;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [rootArg, minutesArg, sessionsArg, ...extra] = process.argv.slice(2);
-  const hosted = process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted';
+export function parseSoakArgs(args, env = process.env, platform = process.platform) {
+  const [rootArg, minutesArg, sessionsArg, mode, ...extra] = args;
+  const hosted = env.GITHUB_ACTIONS === 'true' && env.RUNNER_ENVIRONMENT === 'github-hosted';
+  const isolatedVm = mode === '--isolated-vm' && env.GITHUB_ACTIONS !== 'true';
   const durationMinutes = Number(minutesArg), sessions = Number(sessionsArg);
-  if (process.platform !== 'win32' || !rootArg || !/^[a-z]:\\/i.test(rootArg) || extra.length ||
-      !/^[1-9]\d{0,2}$/.test(minutesArg ?? '') || durationMinutes > (hosted ? 340 : 5) ||
-      !(sessionsArg === '10' || (hosted && sessionsArg === '30')) || (!hosted && !/^D:\\/i.test(rootArg))) {
-    throw new Error('Expected a new Windows root, duration from 1 to 340 minutes and 10 or 30 sessions. Local runs require D:, 1–5 minutes and 10 sessions.');
+  if (platform !== 'win32' || !rootArg || !/^[a-z]:\\/i.test(rootArg) || extra.length ||
+      (mode !== undefined && !isolatedVm) || !/^[1-9]\d{0,2}$/.test(minutesArg ?? '') ||
+      durationMinutes > (hosted ? 340 : isolatedVm ? 500 : 5) ||
+      !(sessionsArg === '10' || (hosted && sessionsArg === '30')) ||
+      (!hosted && !isolatedVm && !/^D:\\/i.test(rootArg))) {
+    throw new Error('Hosted CI allows 1–340 minutes and 10 or 30 sessions. Local runs require D:, 1–5 minutes and 10 sessions. The --isolated-vm mode allows 1–500 minutes and 10 sessions under C:\\U009\\runs in the guest.');
   }
-  const root = path.resolve(rootArg);
-  const parent = path.dirname(root);
+  const root = path.win32.resolve(rootArg);
+  const parent = path.win32.dirname(root);
+  if (isolatedVm && parent.toLowerCase() !== 'c:\\u009\\runs') {
+    throw new Error('The isolated VM soak root must be a direct child of C:\\U009\\runs.');
+  }
+  return { root, parent, durationMinutes, sessions, hosted };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { root, parent, durationMinutes, sessions, hosted } = parseSoakArgs(process.argv.slice(2));
   if (realpathSync.native(parent).toLowerCase() !== parent.toLowerCase() ||
       (hosted && parent.toLowerCase() !== path.resolve(process.env.RUNNER_TEMP).toLowerCase())) {
     throw new Error('The soak root must be under the canonical owned parent.');

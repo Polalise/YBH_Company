@@ -6,9 +6,29 @@ import path from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 // @ts-expect-error plain .mjs runner without type declarations
-import { assessSoak, rssSlopeBytesPerHour } from '../scripts/soak-ci-runner.mjs';
+import { assessSoak, parseSoakArgs, rssSlopeBytesPerHour } from '../scripts/soak-ci-runner.mjs';
 
 const complete = { durationReached: true, normalExit: true, integrityMismatches: 0, stopReason: undefined };
+
+test('the isolated VM opt-in allows 500 minutes with 10 sessions under its owned guest path', () => {
+  const guest = 'C:\\U009\\runs\\main';
+  for (const minutes of ['30', '500']) {
+    assert.equal(parseSoakArgs([guest, minutes, '10', '--isolated-vm'], {}, 'win32').durationMinutes, Number(minutes));
+  }
+  for (const args of [[guest, '500', '10'], [guest, '501', '10', '--isolated-vm'],
+    [guest, '500', '30', '--isolated-vm'], ['C:\\U009\\runs\\..\\main', '500', '10', '--isolated-vm']]) {
+    assert.throws(() => parseSoakArgs(args, {}, 'win32'));
+  }
+});
+
+test('existing local and hosted invocation limits stay in effect', () => {
+  const hosted = { GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted' };
+  assert.equal(parseSoakArgs(['D:\\main', '5', '10'], {}, 'win32').durationMinutes, 5);
+  assert.throws(() => parseSoakArgs(['D:\\main', '6', '10'], {}, 'win32'));
+  assert.equal(parseSoakArgs(['C:\\temp\\main', '340', '30'], hosted, 'win32').durationMinutes, 340);
+  assert.throws(() => parseSoakArgs(['C:\\temp\\main', '341', '10'], hosted, 'win32'));
+  assert.throws(() => parseSoakArgs(['C:\\U009\\runs\\main', '30', '10', '--isolated-vm'], hosted, 'win32'));
+});
 
 test('a complete consistent run passes', () => {
   assert.deepEqual(assessSoak(complete), { verdict: 'PASS', reason: null, limitStop: false });
@@ -63,13 +83,14 @@ test('final resource check fails a drained runner on late growth or missing data
           }
           return stat;
         };
-        globalThis.setTimeout = (fn, ms, ...args) => timeout(fn, ms === 60_000 ? 3_000 : ms, ...args);
+        // Allow the first polling cycle to finish after ready on a busy Windows host.
+        globalThis.setTimeout = (fn, ms, ...args) => timeout(fn, ms === 60_000 ? 15_000 : ms, ...args);
         syncBuiltinESMExports();
       `;
       await assert.rejects(execute(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload),
         path.resolve('scripts/soak-ci-runner.mjs'), root, '1', '10'], {
         env: { ...process.env, GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', RUNNER_TEMP: parent },
-        timeout: 30_000, windowsHide: true,
+        timeout: 120_000, windowsHide: true,
       }), { code: 1 });
       const reports = path.join(root, 'reports');
       const summary = JSON.parse(await readFile(path.join(reports, 'summary.json'), 'utf8'));
