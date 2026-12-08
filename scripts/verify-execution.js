@@ -3,12 +3,58 @@ async page=>{
  const base=new URL(page.url()).origin,browser=page.context().browser(),errors=[];if(!['127.0.0.1','localhost'].includes(new URL(base).hostname)||['4310','4311'].includes(new URL(base).port))throw Error('Isolated fixture required');
  const assert=(v,m)=>{if(!v)throw Error(m);};
  for(const mobile of [false,true]){
-  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
+  const context=await browser.newContext({serviceWorkers:'block',viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
   try{
    await p.request.get(base+'/__mobile/scenario?name=reset');await p.request.get(base+'/__mobile/scenario?name=execution-seed');await p.goto(base);
    const surface=p.locator(mobile?'.mobile-office':'.app');
-   const open=async()=>{if(mobile)await p.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();const summary=surface.locator('.execution-panel>summary');await summary.focus();await summary.press('Enter');await surface.getByText('합성 실행 어댑터 · 실제 모델 호출 없음',{exact:true}).waitFor();};await open();
    const panel=surface.locator('.execution-panel');
+   const ready=panel.getByText('합성 실행 어댑터 · 실제 모델 호출 없음',{exact:true});
+   const open=async(waitForView=true)=>{if(mobile)await p.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();const summary=panel.locator(':scope>summary');await summary.focus();await summary.press('Enter');if(waitForView)await ready.waitFor();};
+   const endpoint=base+'/api/execution',pollAlert=panel.getByRole('alert').filter({hasText:'실행 상태를 읽지 못했습니다.'});
+   const actionMessage='합성 상태 변경 실패',actionAlert=panel.getByRole('alert').filter({hasText:actionMessage});
+   let failPoll=true,posts=0,pollGate;
+   const isPoll=r=>r.url()===endpoint&&r.method()==='GET';
+   await p.route(endpoint,async route=>{
+    if(route.request().method()==='POST'){
+     posts++;
+     return route.fulfill({status:409,json:{error:actionMessage}});
+    }else if(isPoll(route.request())){
+     if(pollGate)await pollGate.promise;
+     if(failPoll)return route.fulfill({status:503,json:{}});
+    }
+    return route.continue();
+   });
+   await open(false);await pollAlert.waitFor({timeout:10000});
+   failPoll=false;
+   await ready.waitFor({timeout:10000});
+   await pollAlert.waitFor({state:'hidden',timeout:10000});
+   if(posts!==0)throw Error('poll recovery cannot send a POST');
+
+   const staleGate=Promise.withResolvers();
+   pollGate=staleGate;
+   await p.waitForRequest(isPoll,{timeout:10000});
+   await panel.getByLabel('작업 카드',{exact:true}).selectOption('run-task-0');
+   failPoll=true;
+   const staleResponse=p.waitForResponse(r=>isPoll(r.request())&&r.status()===503,{timeout:10000});
+   staleGate.resolve();
+   await staleResponse;
+   const nextGate=Promise.withResolvers();
+   pollGate=nextGate;
+   try{
+    await p.waitForRequest(isPoll,{timeout:10000});
+    if(await pollAlert.isVisible())throw Error('obsolete poll failure must be ignored');
+    failPoll=false;
+   }finally{nextGate.resolve();pollGate=undefined;}
+
+   await panel.getByLabel('허용된 별도 worktree',{exact:true}).selectOption('fixture-root');await panel.getByRole('button',{name:'실행 내용 확인',exact:true}).click();
+   await actionAlert.waitFor({timeout:10000});
+   failPoll=true;
+   await pollAlert.waitFor({timeout:10000});
+   failPoll=false;
+   await pollAlert.waitFor({state:'hidden',timeout:10000});
+   if(!await actionAlert.isVisible())throw Error('poll recovery must preserve the action failure');
+   if(posts!==1)throw Error('only the explicit action can send a POST');
+   await p.unroute(endpoint);
    const prepare=async(task)=>{await panel.getByLabel('작업 카드',{exact:true}).selectOption(task);await panel.getByLabel('허용된 별도 worktree',{exact:true}).selectOption('fixture-root');await panel.getByRole('button',{name:'실행 내용 확인',exact:true}).click();await panel.getByRole('region',{name:'실행 전 확인'}).waitFor();return (await p.request.get(base+'/api/execution').then(r=>r.json())).runs.find(r=>r.taskId===task&&r.state==='prepared');};
    const draft=await prepare('run-task-0');assert(!draft.threadId,'prepare must not dispatch');await p.reload();await open();
    await panel.locator(`[data-run-id="${draft.id}"]`).getByRole('button',{name:'이 준비 내용 확인',exact:true}).click();await panel.getByRole('button',{name:'읽기 전용 Codex 실행 시작',exact:true}).click();

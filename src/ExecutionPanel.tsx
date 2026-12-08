@@ -7,11 +7,17 @@ import {UsageLedgerPanel} from './UsageLedgerPanel.tsx';
 export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[];projectId:string;idPrefix?:string}){
  const [open,setOpen]=useState(false),[view,setView]=useState<ExecutionView|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[taskId,setTaskId]=useState(''),[rootId,setRootId]=useState(''),[review,setReview]=useState<OwnedRun|null>(null),[answers,setAnswers]=useState<Record<string,string>>({});
  const [usageRunId,setUsageRunId]=useState<string|null>(null);
+ const [pollError,setPollError]=useState('');
  const requestKey=useRef<string|null>(null),inFlight=useRef(false),generation=useRef(0);
  useEffect(()=>setUsageRunId(null),[projectId]);
  useEffect(()=>{requestKey.current=null;setReview(null);generation.current++;},[taskId,rootId,projectId,tasks.find(t=>t.id===taskId)?.revision]);
  useEffect(()=>{if(!open)return;let stopped=false,loading=false,controller:AbortController|undefined;
-  const load=async()=>{if(stopped||loading||inFlight.current)return;loading=true;const own=generation.current;controller=new AbortController();try{const r=await fetch('/api/execution',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});if(!r.ok)throw Error();const data=await r.json() as ExecutionView;if(!stopped&&own===generation.current)setView(data);}catch{if(!stopped)setError('실행 상태를 읽지 못했습니다. 로컬 관제에서 새로고침해 주세요. 새 시작 요청은 자동으로 보내지 않습니다.');}finally{loading=false;}};
+  const load=async()=>{if(stopped||loading||inFlight.current)return;loading=true;const own=generation.current;controller=new AbortController();
+   try{const r=await fetch('/api/execution',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});if(!r.ok)throw Error();
+    const data=await r.json() as ExecutionView;if(!Array.isArray(data?.runs)||!Array.isArray(data.roots))throw Error();
+    if(!stopped&&own===generation.current){setView(data);setPollError('');}
+   }catch{if(!stopped&&own===generation.current)setPollError('실행 상태를 읽지 못했습니다. 로컬 관제에서 새로고침해 주세요. 새 시작 요청은 자동으로 보내지 않습니다.');}finally{loading=false;}
+  };
   void load();const timer=setInterval(()=>void load(),2500);return()=>{stopped=true;controller?.abort();clearInterval(timer);};
  },[open]);
  async function mutate(body:unknown){if(inFlight.current)return;inFlight.current=true;setBusy(true);setError('');const own=++generation.current;
@@ -26,6 +32,7 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
  async function answer(run:OwnedRun){try{const response=await fetch('/api/execution?result='+encodeURIComponent(run.id));const value=await response.json();if(!response.ok)throw Error(value.error||'응답을 읽을 수 없습니다.');setAnswers(old=>({...old,[run.id]:value.text}));}catch(e){setError(e instanceof Error?e.message:'응답을 읽을 수 없습니다.');}}
  return <details className="execution-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>사용자 시작형 단일 실행</summary>
   <p>관제 앱이 새로 만든 Codex 실행만 관리합니다. 기존 세션에는 명령을 보내지 않습니다.</p>
+  {pollError&&<p className="execution-error" role="alert">{pollError}</p>}
   {error&&<p className="execution-error" role="alert">{error}</p>}
   {!view?<p>열면 로컬 실행 설정과 기록을 확인합니다.</p>:<>
    <p>{view.reason}</p>
