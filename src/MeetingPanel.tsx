@@ -16,12 +16,17 @@ function Conclusion({meeting,busy,onSave}:{meeting:ReviewMeeting;busy:boolean;on
 }
 export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:string}){
  const [open,setOpen]=useState(false),[view,setView]=useState<MeetingView|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState(false);
+ const [pollError,setPollError]=useState('');
  const [taskId,setTaskId]=useState(''),[rootId,setRootId]=useState(''),[relativePath,setPath]=useState(''),[preview,setPreview]=useState<{meeting:ReviewMeeting;text:string;hash:string}|null>(null),[consent,setConsent]=useState(false),[responses,setResponses]=useState<Record<string,ReviewSpeech[]>>({});
  const inFlight=useRef(false),epoch=useRef(0),requestKey=useRef<string|null>(null);
  const task=tasks.find(t=>t.id===taskId);
  useEffect(()=>{epoch.current++;requestKey.current=null;setPreview(null);setConsent(false);},[projectId,taskId,rootId,relativePath,task?.revision]);
  useEffect(()=>{if(!open)return;let stopped=false,loading=false;
-  async function load(){if(loading||inFlight.current)return;loading=true;const own=epoch.current;try{const data=await request('/api/meetings') as MeetingView;if(!stopped&&own===epoch.current){setView(data);setFresh(true);}}catch{if(!stopped){setFresh(false);setError('회의 상태를 읽지 못했습니다. 시작 요청을 재전송하지 않습니다.');}}finally{loading=false;}}
+  async function load(){if(stopped||loading||inFlight.current)return;loading=true;const own=epoch.current;
+   try{const data=await request('/api/meetings') as MeetingView;if(!Array.isArray(data?.meetings)||!Array.isArray(data.roots))throw Error();
+    if(!stopped&&own===epoch.current){setView(data);setFresh(true);setPollError('');}
+   }catch{if(!stopped&&own===epoch.current){setFresh(false);setPollError('회의 상태를 읽지 못했습니다. 시작 요청을 재전송하지 않습니다.');}}finally{loading=false;}
+  }
   void load();const timer=setInterval(()=>void load(),2000);return()=>{stopped=true;clearInterval(timer);};
  },[open]);
  async function action(body:unknown){if(inFlight.current)return;inFlight.current=true;setBusy(true);setError('');const own=++epoch.current;
@@ -39,6 +44,7 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
  const current=preview&&(view?.meetings.find(m=>m.id===preview.meeting.id)||preview.meeting);
  return <details className="meeting-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>자동 검토 회의 · 2역할 실험</summary>
   <p>요구사항 검토 → 반례·대안 검토, 최대 두 발언으로 종료합니다. AI 역할이며 관찰 중인 직원의 참석이나 독립된 사람의 검증을 뜻하지 않습니다.</p>
+  {pollError&&<p className="execution-error" role="alert">{pollError}</p>}
   {error&&<p className="execution-error" role="alert">{error}</p>}
   {!view?<p>열면 로컬 회의 설정과 기록을 확인합니다.</p>:<>
    <p>{view.reason}</p><OwnedBudgetSummary report={view.budget}/>{!view.enabled&&<p>기본값은 꺼짐입니다. 로컬 실행 설정의 enabled와 meetingsEnabled를 모두 켜야 시작할 수 있습니다.</p>}

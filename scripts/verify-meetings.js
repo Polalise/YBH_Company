@@ -9,8 +9,55 @@ async (page,adapter)=>{
   try{p=await context.newPage();p.on('pageerror',()=>errors.push('page-error'));
    await p.request.get(base+'/__mobile/scenario?name=reset');await p.request.get(base+'/__mobile/scenario?name=meeting-seed');await p.goto(base);
    const surface=p.locator(mobile?'.mobile-office':'.app');
-   const open=async()=>{if(mobile)await p.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();const summary=surface.locator('.meeting-panel>summary');await summary.focus();await summary.press('Enter');await surface.getByText('실험 · AI 검토 역할 2개 · 한 파일 버전 · 최대 2발언 · 발언별 시간 경계에서 중단 요청',{exact:true}).waitFor();};await open();
-   const panel=surface.locator('.meeting-panel');await panel.getByLabel('산출물이 있는 작업',{exact:true}).selectOption('meeting-task');await panel.getByLabel('검토 위치',{exact:true}).selectOption('fixture-root');await panel.getByLabel('파일 상대 경로',{exact:true}).fill('output/meeting/ui-fixture.md');await panel.getByRole('button',{name:'파일 내용 확인 · 모델 호출 없음',exact:true}).click();
+   const panel=surface.locator('.meeting-panel');
+   const ready=panel.getByText('실험 · AI 검토 역할 2개 · 한 파일 버전 · 최대 2발언 · 발언별 시간 경계에서 중단 요청',{exact:true});
+   const open=async(waitForView=true)=>{if(mobile)await p.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'작업',exact:true}).click();const summary=panel.locator(':scope>summary');await summary.focus();await summary.press('Enter');if(waitForView)await ready.waitFor();};
+   const endpoint=base+'/api/meetings',pollAlert=panel.getByRole('alert').filter({hasText:'회의 상태를 읽지 못했습니다.'});
+   const actionMessage='합성 상태 변경 실패',actionAlert=panel.getByRole('alert').filter({hasText:actionMessage});
+   let failPoll=true,posts=0,pollGate;
+   const isPoll=r=>r.url()===endpoint&&r.method()==='GET';
+   await p.route(endpoint,async route=>{
+    if(route.request().method()==='POST'){
+     posts++;
+     return route.fulfill({status:409,json:{error:actionMessage}});
+    }else if(isPoll(route.request())){
+     if(pollGate)await pollGate.promise;
+     if(failPoll)return route.fulfill({status:503,json:{}});
+    }
+    return route.continue();
+   });
+   await open(false);await pollAlert.waitFor({timeout:10000});
+   failPoll=false;
+   await ready.waitFor({timeout:10000});
+   await pollAlert.waitFor({state:'hidden',timeout:10000});
+   if(posts!==0)throw Error('poll recovery cannot send a POST');
+
+   const staleGate=Promise.withResolvers();
+   pollGate=staleGate;
+   await p.waitForRequest(isPoll,{timeout:10000});
+   await panel.getByLabel('산출물이 있는 작업',{exact:true}).selectOption('meeting-task');
+   failPoll=true;
+   const staleResponse=p.waitForResponse(r=>isPoll(r.request())&&r.status()===503,{timeout:10000});
+   staleGate.resolve();
+   await staleResponse;
+   const nextGate=Promise.withResolvers();
+   pollGate=nextGate;
+   try{
+    await p.waitForRequest(isPoll,{timeout:10000});
+    if(await pollAlert.isVisible())throw Error('obsolete poll failure must be ignored');
+    failPoll=false;
+   }finally{nextGate.resolve();pollGate=undefined;}
+
+   await panel.getByLabel('검토 위치',{exact:true}).selectOption('fixture-root');await panel.getByLabel('파일 상대 경로',{exact:true}).fill('output/meeting/ui-fixture.md');await panel.getByRole('button',{name:'파일 내용 확인 · 모델 호출 없음',exact:true}).click();
+   await actionAlert.waitFor({timeout:10000});
+   failPoll=true;
+   await pollAlert.waitFor({timeout:10000});
+   failPoll=false;
+   await pollAlert.waitFor({state:'hidden',timeout:10000});
+   if(!await actionAlert.isVisible())throw Error('poll recovery must preserve the action failure');
+   if(posts!==1)throw Error('only the explicit action can send a POST');
+   await p.unroute(endpoint);
+   await panel.getByLabel('검토 위치',{exact:true}).selectOption('fixture-root');await panel.getByLabel('파일 상대 경로',{exact:true}).fill('output/meeting/ui-fixture.md');await panel.getByRole('button',{name:'파일 내용 확인 · 모델 호출 없음',exact:true}).click();
    await panel.getByRole('region',{name:'회의 시작 전 확인'}).waitFor();const before=await p.request.get(base+'/api/meetings').then(r=>r.json()),draft=before.meetings.find(m=>m.state==='prepared');assert(draft&&draft.roles.every(r=>!r.runId),'prepare cannot dispatch');assert(await panel.getByRole('button',{name:'두 역할 검토 시작',exact:true}).isDisabled(),'consent required');
    await p.reload();await open();const row=panel.locator(`[data-meeting-id="${draft.id}"]`);await row.getByRole('button',{name:'이 파일 버전 확인',exact:true}).click();await panel.getByRole('checkbox').check();await panel.getByRole('button',{name:'두 역할 검토 시작',exact:true}).click();
    await row.getByRole('heading',{name:'합성 문서 자동 검토 · 두 발언 반환',exact:true}).waitFor();await row.getByRole('button',{name:'반환된 발언 보기',exact:true}).click();await row.getByText('앞선 발언과 의견 차이',{exact:false}).waitFor();await row.getByText('원문 1줄 · 합성 반례: 추가 기준을 확인해 주세요.',{exact:true}).waitFor();
