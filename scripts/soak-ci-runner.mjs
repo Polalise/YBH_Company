@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createWriteStream, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { lstat, readdir } from 'node:fs/promises';
 import { freemem } from 'node:os';
 import path from 'node:path';
+import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { bundleNativeSoakLeaf } from './soak-native-owner.mjs';
 import { SOAK_GUARDS } from './observation-soak.mjs';
@@ -29,14 +31,19 @@ export function assessSoak({ durationReached, normalExit, integrityMismatches, s
   return { verdict: reason ? 'FAIL' : 'PASS', reason, limitStop };
 }
 
-function directorySizes(root) {
+async function directorySizes(root) {
   const totals = { directoryBytes: 0, sqliteBytes: 0, recordsBytes: 0 };
-  function visit(directory) {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+  async function visit(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
       const file = path.join(directory, entry.name);
-      const info = lstatSync(file, { throwIfNoEntry: false });
-      if (!info) continue; // SQLite can remove its WAL/SHM as the leaf drains.
-      if (info.isDirectory()) visit(file);
+      let info;
+      try {
+        info = await lstat(file);
+      } catch (error) {
+        if (error.code === 'ENOENT') continue; // SQLite can remove its WAL/SHM as the leaf drains.
+        throw error;
+      }
+      if (info.isDirectory()) await visit(file);
       else if (info.isFile()) {
         totals.directoryBytes += info.size;
         if (/^fixture\.sqlite(?:-(?:wal|shm|journal))?$/.test(entry.name)) totals.sqliteBytes += info.size;
@@ -44,7 +51,7 @@ function directorySizes(root) {
       } else throw new Error('Unexpected owned directory entry');
     }
   }
-  visit(root);
+  await visit(root);
   return totals;
 }
 
@@ -57,7 +64,9 @@ async function runSoak(root, durationMinutes, sessions) {
   writeFileSync(stderrFile, '');
   const begin = performance.now();
   const elapsed = () => Math.round(performance.now() - begin);
-  const record = (type, fields = {}) => appendFileSync(metricsFile,
+  const metrics = createWriteStream(metricsFile, { flags: 'wx' });
+  const metricsDone = finished(metrics).catch(() => stop('report-write-failed'));
+  const record = (type, fields = {}) => metrics.write(
     JSON.stringify({ type, at: new Date().toISOString(), elapsedMs: elapsed(), ...fields }) + '\n');
   const nonce = randomBytes(32).toString('hex');
   const worker = path.join(root, 'leaf.mjs');
@@ -71,7 +80,7 @@ async function runSoak(root, durationMinutes, sessions) {
   let childClosed = false, finalRssReported = false;
   let stopRequested = false, stopReason, durationReached = false, killed = false, stopAt;
   let cycles = 0, checkedCycles = 0, events = 0, frames = 0, outputBytes = 0, peakRssBytes = null, finalRssBytes = null;
-  let lowRamSince, lastReportAt = -minuteMs;
+  let lowRamSince, lastReportAt = -minuteMs, directoryScan;
 
   function stop(reason, evidence = {}) {
     const newReason = reason !== undefined && (stopReason === undefined || (limits.has(reason) && !limits.has(stopReason)));
@@ -103,15 +112,20 @@ async function runSoak(root, durationMinutes, sessions) {
     return sample;
   }
 
-  function sampleResources(type) {
+  function sampleRam() {
     const availableRam = freemem();
     if (!Number.isSafeInteger(availableRam) || availableRam < 0 || initialDirectoryBytes === undefined) throw new Error('Resource sample unavailable');
-    const sizes = directorySizes(root);
     const now = elapsed();
     if (availableRam < SOAK_GUARDS.stopRamBytes) {
       lowRamSince ??= now;
       if (now - lowRamSince >= SOAK_GUARDS.lowRamDurationMs) stop('low-available-ram', { availableRamBytes: availableRam, lowRamMs: now - lowRamSince });
     } else lowRamSince = undefined;
+    return availableRam;
+  }
+
+  async function sampleResources(type, availableRam) {
+    const sizes = await directorySizes(root);
+    const now = elapsed();
     const directoryGrowthBytes = sizes.directoryBytes - initialDirectoryBytes;
     if (directoryGrowthBytes > SOAK_GUARDS.cumulativeWriteBytes) stop('directory-growth-limit', { directoryGrowthBytes, ...sizes });
     if (type === 'final-resources' || (rssAt !== undefined && now - lastReportAt >= minuteMs)) {
@@ -123,11 +137,20 @@ async function runSoak(root, durationMinutes, sessions) {
 
   function tick() {
     try {
-      sampleResources('resources');
+      const availableRam = sampleRam();
+      // Let stdout and watchdog timers run while the guest disk is busy.
+      if (!directoryScan) {
+        directoryScan = sampleResources('resources', availableRam)
+          .catch(() => stop('resource-monitor-failed'))
+          .finally(() => { directoryScan = undefined; });
+      }
       const now = elapsed();
       if (readyAt === undefined && now - launchAt >= minuteMs) stop('fixture-ready-timeout');
-      if (readyAt !== undefined && !stopRequested && (
-        now - (rssAt ?? readyAt) >= 5_000 || now - lastCycleAt >= 30_000)) stop('fixture-telemetry-timeout');
+      if (readyAt !== undefined && !stopRequested) {
+        const rssAgeMs = now - (rssAt ?? readyAt);
+        const cycleAgeMs = now - lastCycleAt;
+        if (rssAgeMs >= 5_000 || cycleAgeMs >= 30_000) stop('fixture-telemetry-timeout', { rssAgeMs, cycleAgeMs });
+      }
     } catch {
       stop('resource-monitor-failed');
     }
@@ -192,8 +215,9 @@ async function runSoak(root, durationMinutes, sessions) {
     await bundleNativeSoakLeaf(worker);
     bundleSha256 = createHash('sha256').update(readFileSync(worker)).digest('hex');
     writeFileSync(path.join(root, 'leaf.config'), JSON.stringify({ nonce, sessions }), { flag: 'wx' });
-    initialDirectoryBytes = directorySizes(root).directoryBytes;
+    initialDirectoryBytes = (await directorySizes(root)).directoryBytes;
     record('baseline', { initialDirectoryBytes, bundleSha256 });
+    if (stopReason) throw new Error('Cannot write the soak metrics');
     launchAt = elapsed();
     child = spawn(process.execPath, [worker, '--owned-native', root, nonce], {
       cwd: root, windowsHide: true, env: {
@@ -247,12 +271,15 @@ async function runSoak(root, durationMinutes, sessions) {
 
   let final;
   try {
-    final = sampleResources('final-resources');
+    await directoryScan;
+    final = await sampleResources('final-resources', sampleRam());
     if (!finalRssReported) stop('final-rss-unavailable');
     if (final.combinedRssBytes > SOAK_GUARDS.rssBytes) stop('rss-limit', {
       combinedRssBytes: final.combinedRssBytes, leafRssBytes: final.leafRssBytes,
     });
   } catch { stopReason ??= 'resource-monitor-failed'; }
+  metrics.end();
+  await metricsDone;
   const sameCounts = report => report?.cycles === cycles && report.events === events && report.frames === frames;
   const normalExit = exitCode === 0 && !exitSignal && !killed && cycles > 0 && cycles === checkedCycles &&
     sameCounts(closed) && closed.success === true && sameCounts(drained) && drained.lastSeq === lastSequence &&

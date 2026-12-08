@@ -55,47 +55,68 @@ test('resource stops fail even if the requested duration elapsed and the leaf dr
   }
 });
 
-test('final resource check fails a drained runner on late growth or missing data', { skip: process.platform !== 'win32' }, async t => {
+test('slow resource scans leave telemetry responsive and final resource checks still apply', { skip: process.platform !== 'win32' }, async t => {
   const parent = await realpath(await mkdtemp(path.join(tmpdir(), 'soak-final-')));
   t.after(() => rm(parent, { recursive: true, force: true }));
   const execute = promisify(execFile);
-  for (const defect of ['late-growth', 'unavailable']) {
+  for (const defect of ['slow-scan', 'late-growth', 'unavailable']) {
     await t.test(defect, async () => {
       const root = path.join(parent, defect);
       const preload = `
         import cp from 'node:child_process';
-        import fs from 'node:fs';
+        import syncFs from 'node:fs';
+        import fs from 'node:fs/promises';
         import path from 'node:path';
         import { syncBuiltinESMExports } from 'node:module';
-        const spawn = cp.spawn, lstat = fs.lstatSync, timeout = globalThis.setTimeout;
-        let closed = false;
+        const spawn = cp.spawn, lstat = fs.lstat, timeout = globalThis.setTimeout;
+        let launched = false, closed = false, delayed = false;
         cp.spawn = (file, args, options) => {
           const child = spawn(file, args, options);
           if (path.basename(args?.[0] ?? '') === 'leaf.mjs') {
+            launched = true;
             child.prependOnceListener('close', () => { closed = true; });
           }
           return child;
         };
-        fs.lstatSync = (file, options) => {
-          const stat = lstat(file, options);
+        fs.lstat = async (file, options) => {
+          if (${defect === 'slow-scan'} && launched && !closed && !delayed) {
+            delayed = true;
+            await new Promise(resolve => timeout(resolve, 6_000));
+          }
+          const stat = await lstat(file, options);
           if (closed && file === ${JSON.stringify(path.join(root, 'leaf.config'))}) {
-            ${defect === 'late-growth' ? 'stat.size += 9 * 1024 ** 3;' : "throw new Error('Injected missing final measurement');"}
+            ${defect === 'late-growth' ? 'stat.size += 9 * 1024 ** 3;' : defect === 'unavailable' ? "throw new Error('Injected missing final measurement');" : ''}
           }
           return stat;
+        };
+        const syncStat = syncFs.lstatSync;
+        syncFs.lstatSync = (file, options) => {
+          if (${defect === 'slow-scan'} && launched && !closed && !delayed) {
+            delayed = true;
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 6_000);
+          }
+          return syncStat(file, options);
         };
         // Allow the first polling cycle to finish after ready on a busy Windows host.
         globalThis.setTimeout = (fn, ms, ...args) => timeout(fn, ms === 60_000 ? 15_000 : ms, ...args);
         syncBuiltinESMExports();
       `;
-      await assert.rejects(execute(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload),
+      const run = execute(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload),
         path.resolve('scripts/soak-ci-runner.mjs'), root, '1', '10'], {
         env: { ...process.env, GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', RUNNER_TEMP: parent },
         timeout: 120_000, windowsHide: true,
-      }), { code: 1 });
+      });
+      if (defect === 'slow-scan') await run;
+      else await assert.rejects(run, { code: 1 });
       const reports = path.join(root, 'reports');
       const summary = JSON.parse(await readFile(path.join(reports, 'summary.json'), 'utf8'));
       assert.equal(summary.normalExit, true);
       assert.equal(summary.durationReached, true);
+      if (defect === 'slow-scan') {
+        assert.equal(summary.verdict, 'PASS');
+        assert.ok(summary.cycles >= 2);
+        return;
+      }
       assert.equal(summary.verdict, 'FAIL');
       assert.equal(summary.limitStop, defect === 'late-growth');
       assert.equal(summary.reason, defect === 'late-growth' ? 'directory-growth-limit' : 'resource-monitor-failed');
