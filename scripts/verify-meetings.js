@@ -64,9 +64,48 @@ async (page,adapter)=>{
    const post=body=>p.request.post(base+'/api/meetings',{headers:{Origin:base,'X-Office-Intent':'manual'},data:body});await Promise.all([post({type:'start',meetingId:draft.id,confirmHash:draft.hash}),post({type:'start',meetingId:draft.id,confirmHash:draft.hash})]);const after=await p.request.get(base+'/api/meetings').then(r=>r.json()),current=after.meetings.find(m=>m.id===draft.id);assert(current.roles.filter(r=>r.runId).length===2,'exactly two role runs');assert(!current.conclusion,'no automatic conclusion');
    await row.getByText('사용자 결론 기록',{exact:true}).click();await row.getByLabel('결정',{exact:true}).selectOption('hold');await row.getByLabel('직접 확인한 근거',{exact:true}).fill('의견 차이를 원문에서 추가 확인합니다.');await row.getByRole('button',{name:'결론 저장',exact:true}).click();await row.getByText('사용자 결론 · 보류 · 의견 차이를 원문에서 추가 확인합니다.',{exact:true}).waitFor();
    const snapshot=await p.request.get(base+'/api/snapshot').then(r=>r.json());assert(snapshot.board.tasks[0].state==='pending'&&!snapshot.board.collaborations.length,'manual board unchanged');
-   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');await row.scrollIntoViewIfNeeded();await adapter.writeOutput(`images/meetings-${mobile?'mobile':'desktop'}.png`,await p.screenshot());
+
+   const speechButton=row.getByRole('button',{name:'반환된 발언 보기',exact:true});
+   const findings=row.getByText(/^원문 \d+줄 · /);
+   await speechButton.waitFor({timeout:10000});
+   assert(await findings.count()===2,'fixture must show both speech bodies before expiry');
+   assert(current.note&&current.hash&&current.roles.every(role=>role.hash),'fixture must have terminal evidence and hashes');
+   const resultUrl=endpoint+'?result='+encodeURIComponent(draft.id);
+   const captured=Promise.withResolvers(),release=Promise.withResolvers();
+   await p.route(resultUrl,async route=>{
+    const response=await route.fetch({timeout:5000}).catch(()=>null);
+    captured.resolve(response?.ok());
+    if(!response)return route.abort();
+    await release.promise;
+    await route.fulfill({response});
+   });
+   await speechButton.click();
+   try{
+    assert(await captured.promise,'the delayed GET must have a successful response before expiry');
+    await p.route(endpoint,async route=>{
+     const response=await route.fetch(),view=await response.json();
+     view.meetings.find(meeting=>meeting.id===draft.id).responsesAvailable=false;
+     await route.fulfill({status:response.status(),json:view});
+    });
+    await speechButton.waitFor({state:'hidden',timeout:10000});
+    assert(await findings.count()===0,'expired speech bodies must be removed from the DOM');
+    await row.getByText(current.note,{exact:true}).waitFor();
+    await row.getByText('버전·실행 근거',{exact:true}).click();
+    await row.getByText('SHA-256 '+current.hash,{exact:true}).waitFor();
+    for(const role of current.roles)await row.getByText('응답 해시 '+role.hash).waitFor();
+    const delivered=p.waitForEvent('requestfinished',{predicate:r=>r.url()===resultUrl,timeout:10000});
+    release.resolve();
+    await delivered;
+    assert(await findings.count()===0,'delayed speech bodies must stay absent');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+    await row.scrollIntoViewIfNeeded();await adapter.writeOutput(`images/meetings-${mobile?'mobile':'desktop'}.png`,await p.screenshot());
+    // Restore only the synthetic status flag to expose any stale client cache.
+    await p.unroute(endpoint);
+    await speechButton.waitFor({timeout:10000});
+    assert(await findings.count()===0,'speech bodies must require a fresh GET after expiry');
+   }finally{release.resolve();await p.unroute(resultUrl);}
    await p.reload();await open();await panel.locator(`[data-meeting-id="${draft.id}"]`).getByText('사용자 결론 · 보류 · 의견 차이를 원문에서 추가 확인합니다.',{exact:true}).waitFor();const final=await p.request.get(base+'/api/meetings').then(r=>r.json());assert(final.meetings.find(m=>m.id===draft.id).roles[0].runId===current.roles[0].runId,'reload cannot replay');
-  }catch(error){if(p)try{await adapter.writeOutput(`images/meetings-${mobile?'mobile':'desktop'}-failure.png`,await p.screenshot({timeout:5000}));}catch{}throw Error('Meeting verification failed');}finally{await context.close();}
+  }catch(error){if(p)try{await adapter.writeOutput(`images/meetings-${mobile?'mobile':'desktop'}-failure.png`,await p.screenshot({timeout:5000}));}catch{}throw Error('Meeting verification failed',{cause:error});}finally{await context.close();}
  }
  assert(!errors.length,errors.join('\n'));return {passed:true,checks:['desktop','mobile'],errors:[]};
 }

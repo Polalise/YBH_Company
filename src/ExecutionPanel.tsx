@@ -9,13 +9,19 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
  const [usageRunId,setUsageRunId]=useState<string|null>(null);
  const [pollError,setPollError]=useState('');
  const requestKey=useRef<string|null>(null),inFlight=useRef(false),generation=useRef(0);
+ const pendingAnswers=useRef(new Map<string,symbol>());
  useEffect(()=>setUsageRunId(null),[projectId]);
  useEffect(()=>{requestKey.current=null;setReview(null);generation.current++;},[taskId,rootId,projectId,tasks.find(t=>t.id===taskId)?.revision]);
  useEffect(()=>{if(!open)return;let stopped=false,loading=false,controller:AbortController|undefined;
   const load=async()=>{if(stopped||loading||inFlight.current)return;loading=true;const own=generation.current;controller=new AbortController();
    try{const r=await fetch('/api/execution',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});if(!r.ok)throw Error();
     const data=await r.json() as ExecutionView;if(!Array.isArray(data?.runs)||!Array.isArray(data.roots))throw Error();
-    if(!stopped&&own===generation.current){setView(data);setPollError('');}
+    if(!stopped&&own===generation.current){
+     const available=new Set(data.runs.filter(run=>run.resultAvailable).map(run=>run.id));
+     for(const id of pendingAnswers.current.keys())if(!available.has(id))pendingAnswers.current.delete(id);
+     setAnswers(old=>Object.fromEntries(Object.entries(old).filter(([id])=>available.has(id))));
+     setView(data);setPollError('');
+    }
    }catch{if(!stopped&&own===generation.current)setPollError('실행 상태를 읽지 못했습니다. 로컬 관제에서 새로고침해 주세요. 새 시작 요청은 자동으로 보내지 않습니다.');}finally{loading=false;}
   };
   void load();const timer=setInterval(()=>void load(),2500);return()=>{stopped=true;controller?.abort();clearInterval(timer);};
@@ -29,7 +35,16 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
  const choices=tasks.filter(t=>t.state!=='completed'&&(projectId==='all'||t.projectId===projectId));
  const task=choices.find(t=>t.id===taskId),roots=view?.roots.filter(r=>r.projectId===task?.projectId)||[],shown=view?.runs.filter(r=>projectId==='all'||r.projectId===projectId)||[],active=view?.blockedByMeeting||view?.runs.some(r=>activeRunStates.includes(r.state));
  const currentReview=review&&view?.runs.find(r=>r.id===review.id)||review;
- async function answer(run:OwnedRun){try{const response=await fetch('/api/execution?result='+encodeURIComponent(run.id));const value=await response.json();if(!response.ok)throw Error(value.error||'응답을 읽을 수 없습니다.');setAnswers(old=>({...old,[run.id]:value.text}));}catch(e){setError(e instanceof Error?e.message:'응답을 읽을 수 없습니다.');}}
+ async function answer(run:OwnedRun){
+  const request=Symbol();
+  pendingAnswers.current.set(run.id,request);
+  try{
+   const response=await fetch('/api/execution?result='+encodeURIComponent(run.id));
+   const value=await response.json();if(!response.ok)throw Error(value.error||'응답을 읽을 수 없습니다.');
+   if(pendingAnswers.current.get(run.id)===request)setAnswers(old=>({...old,[run.id]:value.text}));
+  }catch(e){if(pendingAnswers.current.get(run.id)===request)setError(e instanceof Error?e.message:'응답을 읽을 수 없습니다.');}
+  finally{if(pendingAnswers.current.get(run.id)===request)pendingAnswers.current.delete(run.id);}
+ }
  return <details className="execution-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>사용자 시작형 단일 실행</summary>
   <p>관제 앱이 새로 만든 Codex 실행만 관리합니다. 기존 세션에는 명령을 보내지 않습니다.</p>
   {pollError&&<p className="execution-error" role="alert">{pollError}</p>}
@@ -46,7 +61,7 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
     {run.state==='prepared'&&<button type="button" className="board-button" disabled={busy} onClick={()=>setReview(run)}>이 준비 내용 확인</button>}
     {view.enabled&&activeRunStates.includes(run.state)&&run.state!=='unconfirmed'&&run.controllable&&<button type="button" className="board-button" disabled={busy||run.state==='cancelling'} onClick={()=>void mutate({type:'cancel',runId:run.id})}>이 소유 실행 중단 요청</button>}
     {run.resultAvailable&&<button type="button" className="board-button" onClick={()=>void answer(run)}>이 실행의 응답 보기</button>}
-    {answers[run.id]&&<pre className="execution-answer">{answers[run.id]}</pre>}
+    {run.resultAvailable!==false&&answers[run.id]&&<pre className="execution-answer">{answers[run.id]}</pre>}
     <details><summary>실행 근거와 식별자</summary><p>위치 {run.cwd}</p><p>실행 ID <code>{run.id}</code></p><p>thread <code>{run.threadId||'미제공'}</code></p><p>turn <code>{run.turnId||'미제공'}</code></p><p>모델 {run.model||'실행 전 · 로컬 기본값'}</p><p>명령 결과 {run.commandResults.length}개 · 실패 {run.commandResults.filter(v=>v.exitCode!==null&&v.exitCode!==0).length}개 · 결과 미확인 {run.commandResults.filter(v=>v.exitCode===null).length}개</p>{run.commandResultsLimited&&<p>앞선 20개 이후의 명령 결과는 보관 상한으로 제외되었습니다. 전체 검증 결과가 아닙니다.</p>}{run.resultHash&&<p>응답 SHA-256 <code>{run.resultHash}</code></p>}</details>
     {run.threadId?<><p>이 실행의 실제 공급자 thread ID로 보관 원장을 명시 조회합니다. 표본 부재는 비용 0이 아니며 계정 청구·부모/자식 합계와 예산 허가로 사용하지 않습니다.</p><button type="button" className="board-button" onClick={()=>setUsageRunId(run.id)}>이 소유 스레드의 사용량 근거 보기</button>{usageRunId===run.id&&<UsageLedgerPanel key={`${run.id}:${run.threadId}`} session={{id:run.threadId,provider:'codex',projectId:run.projectId}}/>}</>:<p>공급자 thread ID 미제공 · 이 소유 실행의 사용량·비용 미확인</p>}
    </article>)}{!shown.length&&<p>현재 조회 범위에 소유 실행이 없습니다. 완료 기준이 있는 작업 카드를 준비하고 허용된 위치를 선택하세요.</p>}<p>전체 최근 30개 범위와 진행 중 실행을 프로젝트로 거릅니다. 서버는 최대 500개 기록을 보관합니다.</p></div>
