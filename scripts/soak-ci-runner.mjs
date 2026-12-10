@@ -4,6 +4,7 @@ import { appendFileSync, createWriteStream, mkdirSync, readFileSync, realpathSyn
 import { lstat, readdir } from 'node:fs/promises';
 import { freemem } from 'node:os';
 import path from 'node:path';
+import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { bundleNativeSoakLeaf } from './soak-native-owner.mjs';
@@ -12,6 +13,24 @@ import { SOAK_GUARDS } from './observation-soak.mjs';
 const minuteMs = 60_000;
 const integrityFields = ['missing', 'duplicate', 'invalidKeys', 'outOfOrder', 'sequenceMismatch'];
 const limits = new Set(['rss-limit', 'low-available-ram', 'directory-growth-limit', 'output-limit']);
+const watchdogIntervalMs = 1_000;
+const timingCapacity = 256;
+
+function timingBuffer() {
+  const entries = new Array(timingCapacity);
+  let count = 0;
+  return {
+    add(entry) { entries[count++ % timingCapacity] = entry; },
+    snapshot() {
+      const end = count % timingCapacity;
+      return count < timingCapacity ? entries.slice(0, count) : entries.slice(end).concat(entries.slice(0, end));
+    },
+  };
+}
+
+function timestamp() {
+  return { monoMs: performance.now(), utcMs: Date.now() };
+}
 
 export function rssSlopeBytesPerHour(samples) {
   if (samples.length < 2) return null;
@@ -66,8 +85,19 @@ async function runSoak(root, durationMinutes, sessions) {
   const elapsed = () => Math.round(performance.now() - begin);
   const metrics = createWriteStream(metricsFile, { flags: 'wx' });
   const metricsDone = finished(metrics).catch(() => stop('report-write-failed'));
-  const record = (type, fields = {}) => metrics.write(
-    JSON.stringify({ type, at: new Date().toISOString(), elapsedMs: elapsed(), ...fields }) + '\n');
+  const timings = timingBuffer();
+  const loopDelay = monitorEventLoopDelay({ resolution: 20 });
+  const lastFrame = {};
+  let timeoutTimings, nextWatchdogAt, scanStartedAt;
+  const record = (type, fields = {}) => {
+    const queuedAt = timestamp();
+    const queuedBytes = metrics.writableLength;
+    return metrics.write(
+      JSON.stringify({ type, at: new Date().toISOString(), elapsedMs: elapsed(), ...fields }) + '\n', () => {
+        timings.add({ type: 'metrics-write', recordType: type, queuedAt, queuedBytes,
+          callbackMs: performance.now() - queuedAt.monoMs });
+      });
+  };
   const nonce = randomBytes(32).toString('hex');
   const worker = path.join(root, 'leaf.mjs');
   const temp = path.join(root, 'process-temp');
@@ -124,7 +154,15 @@ async function runSoak(root, durationMinutes, sessions) {
   }
 
   async function sampleResources(type, availableRam) {
-    const sizes = await directorySizes(root);
+    const startedAt = timestamp();
+    scanStartedAt = startedAt.monoMs;
+    let sizes;
+    try {
+      sizes = await directorySizes(root);
+    } finally {
+      timings.add({ type: 'directory-scan', recordType: type, startedAt, durationMs: performance.now() - startedAt.monoMs });
+      scanStartedAt = undefined;
+    }
     const now = elapsed();
     const directoryGrowthBytes = sizes.directoryBytes - initialDirectoryBytes;
     if (directoryGrowthBytes > SOAK_GUARDS.cumulativeWriteBytes) stop('directory-growth-limit', { directoryGrowthBytes, ...sizes });
@@ -136,6 +174,14 @@ async function runSoak(root, durationMinutes, sessions) {
   }
 
   function tick() {
+    const tickAt = timestamp();
+    const scheduledMonoMs = nextWatchdogAt;
+    const tickDelayMs = Math.max(0, tickAt.monoMs - scheduledMonoMs);
+    nextWatchdogAt = tickAt.monoMs + watchdogIntervalMs;
+    timings.add({ type: 'watchdog', tickAt, scheduledMonoMs, tickDelayMs, loopDelayMaxMs: loopDelay.count ? loopDelay.max / 1e6 : null,
+      rssSequence: lastFrame.rss?.sequence ?? null, sampleSequence: lastFrame.sample?.sequence ?? null,
+      pendingScanMs: scanStartedAt === undefined ? null : tickAt.monoMs - scanStartedAt });
+    loopDelay.reset();
     try {
       const availableRam = sampleRam();
       // Let stdout and watchdog timers run while the guest disk is busy.
@@ -149,14 +195,36 @@ async function runSoak(root, durationMinutes, sessions) {
       if (readyAt !== undefined && !stopRequested) {
         const rssAgeMs = now - (rssAt ?? readyAt);
         const cycleAgeMs = now - lastCycleAt;
-        if (rssAgeMs >= 5_000 || cycleAgeMs >= 30_000) stop('fixture-telemetry-timeout', { rssAgeMs, cycleAgeMs });
+        if (rssAgeMs >= 5_000 || cycleAgeMs >= 30_000) {
+          timeoutTimings = timings.snapshot();
+          stop('fixture-telemetry-timeout', { rssAgeMs, cycleAgeMs });
+        }
       }
     } catch {
       stop('resource-monitor-failed');
     }
   }
 
-  function handleFrame(line) {
+  function recordFrame(type, data, arrivedAt, processedMonoMs) {
+    const { timing, phase, stages, loopDelayMaxMs, rssTimerDelayMs, cycleStartDelayMs } = data;
+    if (!timing) return;
+    const [sequence, generatedMonoMs, generatedUtcMs, timeOriginUtcMs, stdoutQueuedBytes, writtenSequence, callbackMs] = timing;
+    const generation = { generatedMonoMs, generatedUtcMs, timeOriginUtcMs, stdoutQueuedBytes,
+      previousWrite: writtenSequence === null ? null : { sequence: writtenSequence, callbackMs } };
+    const previous = lastFrame[type];
+    const generatedEpochMs = timeOriginUtcMs + generatedMonoMs;
+    const processingMs = processedMonoMs - arrivedAt.monoMs;
+    const entry = { type, sequence, generation, arrivedAt,
+      processedAt: { monoMs: processedMonoMs, utcMs: Date.now() },
+      generationGapMs: previous ? generatedMonoMs - previous.generation.generatedMonoMs : null,
+      arrivalDelayMs: performance.timeOrigin - generatedEpochMs + arrivedAt.monoMs,
+      processingMs, phase: phase && { name: phase[0], startedMonoMs: phase[1] },
+      stages, loopDelayMaxMs, rssTimerDelayMs, cycleStartDelayMs };
+    lastFrame[type] = entry;
+    timings.add(entry);
+  }
+
+  function handleFrame(line, arrivedAt) {
     const { type, nonce: frameNonce, ...data } = JSON.parse(line);
     if (frameNonce !== nonce || closed) throw new Error('Unexpected fixture frame');
     switch (type) {
@@ -165,6 +233,7 @@ async function runSoak(root, durationMinutes, sessions) {
         finalRssReported = data.final;
         leafRssBytes = data.rssBytes;
         rssAt = elapsed();
+        recordFrame(type, data, arrivedAt, performance.now());
         finalRssBytes = process.memoryUsage.rss() + leafRssBytes;
         peakRssBytes = Math.max(peakRssBytes ?? 0, finalRssBytes);
         if (finalRssBytes > SOAK_GUARDS.rssBytes) stop('rss-limit', { combinedRssBytes: finalRssBytes, leafRssBytes });
@@ -190,6 +259,7 @@ async function runSoak(root, durationMinutes, sessions) {
             data.frames !== data.cycles || data.lastSeq !== lastSequence) throw new Error('Invalid output counts');
         ({ cycles, events, frames } = data);
         lastCycleAt = elapsed();
+        recordFrame(type, data, arrivedAt, performance.now());
         break;
       case 'drained':
         if (!stopRequested || drained) throw new Error('Unexpected drain');
@@ -202,7 +272,10 @@ async function runSoak(root, durationMinutes, sessions) {
         break;
       default: throw new Error('Unknown fixture frame');
     }
-    record(type, data);
+    if (type === 'sample') {
+      const { cycles, events, frames, lastSeq } = data;
+      record(type, { cycles, events, frames, lastSeq });
+    } else record(type, data);
   }
 
   let launchAt;
@@ -234,6 +307,8 @@ async function runSoak(root, durationMinutes, sessions) {
       return false;
     }
     child.stdout.setEncoding('utf8').on('data', chunk => {
+      // This is when the chunk containing the frame's newline reaches the JS callback.
+      const arrivedAt = timestamp();
       if (!accountOutput(Buffer.byteLength(chunk))) return;
       pending += chunk;
       let end;
@@ -242,7 +317,7 @@ async function runSoak(root, durationMinutes, sessions) {
           if (end > 4096) throw new Error('Oversized fixture frame');
           const line = pending.slice(0, end);
           pending = pending.slice(end + 1);
-          handleFrame(line);
+          handleFrame(line, arrivedAt);
         }
         if (pending.length > 4096) throw new Error('Oversized fixture frame');
       } catch {
@@ -255,7 +330,9 @@ async function runSoak(root, durationMinutes, sessions) {
       try { appendFileSync(stderrFile, chunk); } catch { stop('report-write-failed'); }
     });
     child.on('error', () => stop('fixture-launch-failed'));
-    monitor = setInterval(tick, 1000);
+    loopDelay.enable();
+    nextWatchdogAt = performance.now() + watchdogIntervalMs;
+    monitor = setInterval(tick, watchdogIntervalMs);
     [exitCode, exitSignal] = await new Promise(resolve => child.once('close', (...status) => resolve(status)));
     childClosed = true;
     if (pending) stopReason ??= 'fixture-protocol-failed';
@@ -265,6 +342,7 @@ async function runSoak(root, durationMinutes, sessions) {
     console.error(error);
   } finally {
     clearInterval(monitor);
+    loopDelay.disable();
     clearTimeout(deadline);
     clearTimeout(killTimer);
   }
@@ -311,6 +389,16 @@ async function runSoak(root, durationMinutes, sessions) {
     `- Normal exit: ${normalExit}`, '',
   ].join('\n');
   writeFileSync(path.join(reports, 'summary.md'), markdown);
+  try {
+    writeFileSync(path.join(reports, 'timing.json'), JSON.stringify({
+      schema: 1, runnerSha256: createHash('sha256').update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
+      bundleSha256, runnerTimeOriginUtcMs: performance.timeOrigin, capacityPerWindow: timingCapacity,
+      timeout: timeoutTimings ?? null, tail: timings.snapshot(),
+    }) + '\n', { flags: 'wx' });
+  } catch (error) {
+    // Diagnostic output cannot alter the existing acceptance verdict.
+    console.error('Could not save soak timing diagnostics:', error.message);
+  }
   console.log(markdown);
   return summary.verdict === 'PASS' ? 0 : 1;
 }
