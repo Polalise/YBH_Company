@@ -60,12 +60,50 @@ async page=>{
    await panel.locator(`[data-run-id="${draft.id}"]`).getByRole('button',{name:'이 준비 내용 확인',exact:true}).click();await panel.getByRole('button',{name:'읽기 전용 Codex 실행 시작',exact:true}).click();
    const completed=panel.locator(`[data-run-id="${draft.id}"]`);await completed.getByRole('heading',{name:'합성 실행 결과 확인 · 응답 반환',exact:true}).waitFor();
    const post=()=>p.request.post(base+'/api/execution',{headers:{Origin:base,'X-Office-Intent':'manual'},data:{type:'start',runId:draft.id}});await Promise.all([post(),post()]);
-   await completed.getByRole('button',{name:'이 실행의 응답 보기',exact:true}).click();await completed.getByText('합성 검증 답변 · 실제 모델 호출 없음',{exact:true}).waitFor();assert((await p.request.get(base+'/api/snapshot').then(r=>r.json())).board.tasks[0].state==='pending','manual card unchanged');
+   const answerButton=completed.getByRole('button',{name:'이 실행의 응답 보기',exact:true});
+   const answer=completed.getByText('합성 검증 답변 · 실제 모델 호출 없음',{exact:true});
+   await answerButton.click();await answer.waitFor();assert((await p.request.get(base+'/api/snapshot').then(r=>r.json())).board.tasks[0].state==='pending','manual card unchanged');
+
+   const terminal=(await p.request.get(endpoint).then(r=>r.json())).runs.find(run=>run.id===draft.id);
+   assert(terminal.note&&terminal.resultHash,'fixture must have terminal evidence and a hash');
+   const resultUrl=endpoint+'?result='+encodeURIComponent(draft.id);
+   const captured=Promise.withResolvers(),release=Promise.withResolvers();
+   await p.route(resultUrl,async route=>{
+    const response=await route.fetch({timeout:5000}).catch(()=>null);
+    captured.resolve(response?.ok());
+    if(!response)return route.abort();
+    await release.promise;
+    await route.fulfill({response});
+   });
+   await answerButton.click();
+   try{
+    assert(await captured.promise,'the delayed GET must have a successful response before expiry');
+    await p.route(endpoint,async route=>{
+     const response=await route.fetch(),view=await response.json();
+     view.runs.find(run=>run.id===draft.id).resultAvailable=false;
+     await route.fulfill({status:response.status(),json:view});
+    });
+    await answerButton.waitFor({state:'hidden',timeout:10000});
+    assert(await answer.count()===0,'expired execution answer must be removed from the DOM');
+    await completed.getByText(terminal.note,{exact:true}).waitFor();
+    await completed.getByText('실행 근거와 식별자',{exact:true}).click();
+    await completed.getByText(terminal.resultHash,{exact:true}).waitFor();
+    const delivered=p.waitForEvent('requestfinished',{predicate:r=>r.url()===resultUrl,timeout:10000});
+    release.resolve();
+    await delivered;
+    assert(await answer.count()===0,'delayed execution answer must stay absent');
+    await completed.scrollIntoViewIfNeeded();
+    await p.screenshot({path:`output/playwright/execution-expired-${mobile?'mobile':'desktop'}.png`});
+    // Restore only the synthetic status flag to expose any stale client cache.
+    await p.unroute(endpoint);
+    await answerButton.waitFor({timeout:10000});
+    assert(await answer.count()===0,'execution answer must require a fresh GET after expiry');
+   }finally{release.resolve();await p.unroute(resultUrl);}
    const cancel=await prepare('run-task-1');await panel.getByRole('button',{name:'읽기 전용 Codex 실행 시작',exact:true}).click();const cancelling=panel.locator(`[data-run-id="${cancel.id}"]`);await cancelling.getByRole('button',{name:'이 소유 실행 중단 요청',exact:true}).click();await cancelling.getByRole('heading',{name:'합성 중단 검증 · 중단 요청 중',exact:true}).waitFor();await cancelling.getByRole('heading',{name:'합성 중단 검증 · 중단 확인',exact:true}).waitFor();
    const fail=await prepare('run-task-2');await panel.getByRole('button',{name:'읽기 전용 Codex 실행 시작',exact:true}).click();const failed=panel.locator(`[data-run-id="${fail.id}"]`);await failed.getByRole('heading',{name:'합성 실패 검증 · 실행 실패',exact:true}).waitFor();await failed.getByText('실행 근거와 식별자',{exact:true}).click();await failed.getByText('명령 결과 1개 · 실패 1개 · 결과 미확인 0개',{exact:true}).waitFor();
    const before=await p.request.get(base+'/api/execution').then(r=>r.json());await p.reload();await open();const after=await p.request.get(base+'/api/execution').then(r=>r.json());assert(before.runs.length===after.runs.length,'reload cannot create work');assert(after.runs.find(r=>r.id===draft.id).threadId===before.runs.find(r=>r.id===draft.id).threadId,'idempotent original id');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');await panel.scrollIntoViewIfNeeded();await p.screenshot({path:`output/playwright/execution-${mobile?'mobile':'desktop'}.png`});
   }finally{await context.close();}
  }
- assert(!errors.length,errors.join('\n'));console.log(JSON.stringify({desktop:true,mobile:true,pageErrors:errors,modelCalls:0}));
+ assert(!errors.length,errors.join('\n'));console.log(JSON.stringify({desktop:true,mobile:true,expiredBodyRemoved:true,lateBodyIgnored:true,pageErrors:errors,modelCalls:0}));
 }

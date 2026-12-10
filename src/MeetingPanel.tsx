@@ -19,12 +19,18 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
  const [pollError,setPollError]=useState('');
  const [taskId,setTaskId]=useState(''),[rootId,setRootId]=useState(''),[relativePath,setPath]=useState(''),[preview,setPreview]=useState<{meeting:ReviewMeeting;text:string;hash:string}|null>(null),[consent,setConsent]=useState(false),[responses,setResponses]=useState<Record<string,ReviewSpeech[]>>({});
  const inFlight=useRef(false),epoch=useRef(0),requestKey=useRef<string|null>(null);
+ const pendingResponses=useRef(new Map<string,symbol>());
  const task=tasks.find(t=>t.id===taskId);
  useEffect(()=>{epoch.current++;requestKey.current=null;setPreview(null);setConsent(false);},[projectId,taskId,rootId,relativePath,task?.revision]);
  useEffect(()=>{if(!open)return;let stopped=false,loading=false;
   async function load(){if(stopped||loading||inFlight.current)return;loading=true;const own=epoch.current;
    try{const data=await request('/api/meetings') as MeetingView;if(!Array.isArray(data?.meetings)||!Array.isArray(data.roots))throw Error();
-    if(!stopped&&own===epoch.current){setView(data);setFresh(true);setPollError('');}
+    if(!stopped&&own===epoch.current){
+     const available=new Set(data.meetings.filter(meeting=>meeting.responsesAvailable).map(meeting=>meeting.id));
+     for(const id of pendingResponses.current.keys())if(!available.has(id))pendingResponses.current.delete(id);
+     setResponses(old=>Object.fromEntries(Object.entries(old).filter(([id])=>available.has(id))));
+     setView(data);setFresh(true);setPollError('');
+    }
    }catch{if(!stopped&&own===epoch.current){setFresh(false);setPollError('회의 상태를 읽지 못했습니다. 시작 요청을 재전송하지 않습니다.');}}finally{loading=false;}
   }
   void load();const timer=setInterval(()=>void load(),2000);return()=>{stopped=true;clearInterval(timer);};
@@ -39,7 +45,15 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
  }
  async function showPreview(m:ReviewMeeting){if(inFlight.current)return;inFlight.current=true;setBusy(true);setConsent(false);setPreview(null);setError('');const own=++epoch.current;
   try{const data=await request('/api/meetings?preview='+encodeURIComponent(m.id));if(own===epoch.current)setPreview(data);}catch(e){setError(e instanceof Error?e.message:'파일 확인 실패');}finally{inFlight.current=false;setBusy(false);}}
- async function showResponses(m:ReviewMeeting){try{const data=await request('/api/meetings?result='+encodeURIComponent(m.id));setResponses(old=>({...old,[m.id]:data.responses}));}catch(e){setError(e instanceof Error?e.message:'발언 읽기 실패');}}
+ async function showResponses(m:ReviewMeeting){
+  const own=Symbol();
+  pendingResponses.current.set(m.id,own);
+  try{
+   const data=await request('/api/meetings?result='+encodeURIComponent(m.id));
+   if(pendingResponses.current.get(m.id)===own)setResponses(old=>({...old,[m.id]:data.responses}));
+  }catch(e){if(pendingResponses.current.get(m.id)===own)setError(e instanceof Error?e.message:'발언 읽기 실패');}
+  finally{if(pendingResponses.current.get(m.id)===own)pendingResponses.current.delete(m.id);}
+ }
  const choices=tasks.filter(t=>t.artifact&&t.state!=='completed'&&(projectId==='all'||t.projectId===projectId)),shown=view?.meetings.filter(m=>projectId==='all'||m.projectId===projectId)||[];
  const current=preview&&(view?.meetings.find(m=>m.id===preview.meeting.id)||preview.meeting);
  return <details className="meeting-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>자동 검토 회의 · 2역할 실험</summary>
@@ -59,7 +73,7 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
     <button type="button" className="board-button" disabled={busy||!fresh||!consent||view.busy||!view.enabled||current.state!=='prepared'} onClick={()=>void action({type:'start',meetingId:current.id,confirmHash:preview.hash})}>두 역할 검토 시작</button>
    </section>}
    <div className="meeting-records" aria-label="자동 검토 회의 기록">{shown.map(m=><article key={m.id} data-meeting-id={m.id}><h3>{m.title} · {meetingLabels[m.state]}</h3><p>{m.artifact.name} @ {m.artifact.version} · {m.relativePath}</p><p>{m.note}</p>
-    <ol>{m.roles.map((role,i)=><li key={role.name}><strong>{role.name}</strong> · {role.state==='waiting'?'발언 전':role.state==='running'?'실행 중':role.state==='failed'?'발언 실패':'발언 반환'}{role.position&&<p>{positionLabels[role.position]} · {peerLabels[role.peerResponse!]}</p>}{responses[m.id]?.[i]?.findings.map((f,j)=><p key={j}>원문 {f.line}줄 · {f.note}</p>)}</li>)}</ol>
+    <ol>{m.roles.map((role,i)=><li key={role.name}><strong>{role.name}</strong> · {role.state==='waiting'?'발언 전':role.state==='running'?'실행 중':role.state==='failed'?'발언 실패':'발언 반환'}{role.position&&<p>{positionLabels[role.position]} · {peerLabels[role.peerResponse!]}</p>}{m.responsesAvailable!==false&&responses[m.id]?.[i]?.findings.map((f,j)=><p key={j}>원문 {f.line}줄 · {f.note}</p>)}</li>)}</ol>
     {m.state==='prepared'&&<button type="button" className="board-button" disabled={busy} onClick={()=>void showPreview(m)}>이 파일 버전 확인</button>}
     {m.controllable&&activeMeetingStates.includes(m.state)&&<button type="button" className="board-button" disabled={busy||m.state==='cancelling'} onClick={()=>void action({type:'cancel',meetingId:m.id})}>남은 발언 중단 요청</button>}
     {m.responsesAvailable&&<button type="button" className="board-button" onClick={()=>void showResponses(m)}>반환된 발언 보기</button>}
