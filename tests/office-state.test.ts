@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Observation, Session } from '../shared/contracts.ts';
+import { normalize, reduce } from '../server/normalize.ts';
 import { actorBob,visibleSessions,processingState,processingMotion,sessionActivity,sessionActivityEvidence } from '../src/office-state.ts';
 const now=Date.parse('2026-10-21T05:00:00Z');
 const session=(id:string,phase:Session['phase'],age=0):Session=>({id,phase,projectId:'office',checkout:'office',version:'test',activity:'reading',summary:'',lastEventAt:new Date(now-age).toISOString(),lastObservedAt:new Date(now).toISOString(),activeTools:{}});
@@ -65,14 +66,63 @@ test('session strip shows reading, editing, execution, processing and structured
 
 test('session strip handles Work, recovery, disconnect, stale failures and end states',()=>{
   const failure: Session = {...stripSession,lastOutcome:'failed'};
+  const result: Observation = {...toolRequest('executing'),kind:'tool.completed',outcome:'failed'};
   assert.equal(sessionActivity({...failure,provider:'work'},false,now,[]).kind,'metadata');
   assert.equal(sessionActivity({...failure,projectionRecovery:{source:'synthetic',untilOffset:10,untilAt:failure.lastEventAt}},true,now,[]).kind,'recovering');
   assert.equal(sessionActivity(failure,false,now,[]).kind,'unconfirmed');
   assert.equal(sessionActivity(failure,true,now+120000,[]).kind,'history');
-  assert.equal(sessionActivity(failure,true,now,[]).kind,'failed');
-  assert.equal(sessionActivity({...failure,phase:'returned'},true,now,[]).kind,'returned');
+  assert.equal(sessionActivity(failure,true,now,[result]).kind,'failed');
   assert.equal(sessionActivity({...failure,phase:'interrupted'},true,now,[]).kind,'interrupted');
   assert.equal(sessionActivity({...failure,phase:'unknown'},true,now,[]).kind,'unconfirmed');
+});
+
+test('session strip shows waiting after a recent return and preserves the return as evidence',()=>{
+  const returned: Observation = {...toolRequest('neutral'),kind:'turn.returned'};
+  const finished = reduce(stripSession,returned);
+  assert.deepEqual(sessionActivity(finished,true,now,[returned]),{
+    kind:'waiting',label:'대기',symbol:'○',summary:'응답 반환이 기록됨',
+  });
+  assert.equal(sessionActivity(finished,true,now+120000,[returned]).kind,'history');
+});
+
+function codexRequest(code: string, id = 'outer') {
+  const request = normalize({
+    type:'response_item',timestamp:stripSession.lastEventAt,
+    payload:{type:'custom_tool_call',namespace:'functions',name:'exec',call_id:id,input:code},
+  },{session:stripSession,key:id,file:'sample.jsonl',offset:0,historical:false});
+  assert.ok(request);
+  return request;
+}
+
+test('session strip recognizes normalized Codex wrapper reading and input requests outside activeTools',()=>{
+  const read = codexRequest('await tools.exec_command({cmd:"Get-Content README.md"})');
+  const reading = reduce(stripSession,read);
+  assert.deepEqual(reading.activeTools,{});
+  const readState = sessionActivity(reading,true,now,[read]);
+  assert.equal(readState.label,'읽기 요청');
+  assert.match(readState.summary,/README\.md/);
+
+  const input = codexRequest('await tools.request_user_input({questions:[]})','input');
+  const asking = reduce(reading,input);
+  assert.deepEqual(asking.activeTools,{});
+  assert.equal(sessionActivity(asking,true,now,[read,input]).label,'입력 요청');
+
+  const completion: Observation = {...input,kind:'tool.completed',outcome:'unknown'};
+  assert.notEqual(sessionActivity(reduce(asking,completion),true,now,[read,input,completion]).kind,'input');
+  assert.equal(sessionActivity(reading,true,now+120000,[read]).kind,'history');
+});
+
+test('session strip does not revive a failure 124 seconds later when fresh reading evidence arrives',()=>{
+  const failedAt = new Date(now-124000).toISOString();
+  const result: Observation = {
+    ...toolRequest('executing'),kind:'tool.completed',outcome:'failed',occurredAt:failedAt,
+  };
+  const failed = reduce({...stripSession,lastEventAt:failedAt},result);
+  const read = codexRequest('await tools.exec_command({cmd:"Get-Content README.md"})');
+  const reading = reduce(failed,read);
+  assert.equal(reading.lastOutcome,'failed');
+  assert.equal(sessionActivity(reading,true,now,[result,read]).label,'읽기 요청');
+  assert.equal(sessionActivity(reading,true,now,[result]).kind,'processing');
 });
 
 test('session strip preserves concurrent calls and uses only an evidenced target for the current request',()=>{

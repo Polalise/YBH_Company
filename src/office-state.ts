@@ -1,9 +1,11 @@
 import type { Activity, Observation, Session } from '../shared/contracts.ts';
 import { ownedSessionEvents } from './session-events.ts';
 
+const RECENT_ACTIVITY_MS = 120000;
+
 export function recentActivity(session:Session,now=Date.now()){
   if(session.provider==='work')return false;
-  const age=now-Date.parse(session.lastEventAt);return age>=0&&age<120000;
+  const age=now-Date.parse(session.lastEventAt);return age>=0&&age<RECENT_ACTIVITY_MS;
 }
 // A live turn between tools is observable; its private reasoning is not.
 export function processingState(session:Session,now=Date.now(),observing=true):'processing'|'unconfirmed'|undefined{
@@ -39,7 +41,7 @@ const stripStates = {
   recovering: {label:'기록 재확인 중', symbol:'○'},
   metadata: {label:'실행 미확인', symbol:'○'},
   history: {label:'과거 기록', symbol:'◷'},
-  returned: {label:'응답 반환', symbol:'↩'},
+  waiting: {label:'대기', symbol:'○'},
   interrupted: {label:'중단 기록', symbol:'■'},
   failed: {label:'마지막 작업 실패', symbol:'!'},
   processing: {label:'요청 처리 중', symbol:'…'},
@@ -61,9 +63,13 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
   if (!Number.isFinite(eventTime) || eventTime > now) return stripState('unconfirmed', '활동 시각 미확인');
   if (!recentActivity(session, now)) return stripState('history', '최근 2분 내 활동 기록 없음');
   if (session.phase === 'interrupted') return stripState('interrupted', '요청 중단이 기록됨');
-  if (session.phase === 'returned') return stripState('returned', '응답 반환이 기록됨');
+  if (session.phase === 'returned') return stripState('waiting', '응답 반환이 기록됨');
   if (session.phase !== 'active') return stripState('unconfirmed', '작업 근거 미제공');
 
+  const toolEvents = events.filter(event => (event.kind === 'tool.started' || event.kind === 'tool.completed') &&
+    Date.parse(event.occurredAt) <= eventTime &&
+    (!session.turnStartedAt || Date.parse(event.occurredAt) >= Date.parse(session.turnStartedAt)) &&
+    (!session.turnId || !event.turnId || session.turnId === event.turnId));
   const tools = Object.entries(session.activeTools);
   const input = tools.some(([,activity]) => activity === 'input');
   if (tools.length > 1) {
@@ -72,17 +78,24 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
   }
   if (tools.length === 1) {
     const [[toolId,activity]] = tools;
-    const last = events.filter(event => event.toolId === toolId &&
-      (event.kind === 'tool.started' || event.kind === 'tool.completed') &&
-      Date.parse(event.occurredAt) <= eventTime &&
-      (!session.turnStartedAt || Date.parse(event.occurredAt) >= Date.parse(session.turnStartedAt)) &&
-      (!session.turnId || !event.turnId || session.turnId === event.turnId))
+    const last = toolEvents.filter(event => event.toolId === toolId)
       .reduce<Observation | undefined>((latest,event) => !latest || Date.parse(event.occurredAt) >= Date.parse(latest.occurredAt) ? event : latest, undefined);
     const detail = last?.kind === 'tool.started' && last.activity === activity ? last.detail : undefined;
     const summary = detail?.targets.length ? detail.label : '대상 미제공';
     return stripState(input ? 'input' : 'requesting', summary, input ? requestLabels.input : requestLabels[activity]);
   }
-  if (session.lastOutcome === 'failed') return stripState('failed', '도구 실패가 기록됨');
+  // Wrapper calls are omitted from activeTools. Only the current request record
+  // can supply its purpose, since the wrapper result may never be retained.
+  const current = toolEvents.findLast(event => Date.parse(event.occurredAt) === eventTime);
+  const wrapper = session.provider === 'codex' && current?.tool === 'exec';
+  if (current?.kind === 'tool.started' && current.activity === session.activity && (wrapper || current.activity === 'input')) {
+    return stripState(current.activity === 'input' ? 'input' : 'requesting',
+      current.detail?.targets.length ? current.detail.label : '대상 미제공', requestLabels[current.activity]);
+  }
+  if (session.lastOutcome === 'failed' && toolEvents.some(event =>
+    event.kind === 'tool.completed' && event.outcome === 'failed' && now - Date.parse(event.occurredAt) < RECENT_ACTIVITY_MS)) {
+    return stripState('failed', '도구 실패가 기록됨');
+  }
   if (processingState(session, now, observing) === 'processing') return stripState('processing', '도구 사이 · 작업 대상 미확인');
   return stripState('unconfirmed', '작업 근거 미제공');
 }
