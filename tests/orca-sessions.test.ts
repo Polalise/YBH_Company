@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {basename, dirname, join} from 'node:path';
+import {mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import test, {type TestContext} from 'node:test';
 import {createMemoryHttp} from '../server/memory-http.ts';
@@ -92,17 +92,46 @@ test('Orca catalog pages only local Bot and dispatch records without private fie
   assert.deepEqual(filesBefore.map(name => readFileSync(join(f.root, name))), sourceBefore);
 });
 
-test('Orca catalog reads committed live WAL records and reports missing inputs', t => {
+test('Orca catalog refuses an alias in a parent directory', t => {
+  const f = fixture(t);
+  f.record.run('bot', metadata('claude', timestamp));
+  f.bot.run('bot');
+  f.close();
+  const aliasRoot = mkdtempSync(join(tmpdir(), 'office-orca-alias-'));
+  t.after(() => rmSync(aliasRoot, {recursive: true, force: true}));
+  const parentAlias = join(aliasRoot, 'alias');
+  symlinkSync(dirname(f.root), parentAlias, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.equal(readOrcaSessions(f.root, 1).status, 'available');
+  assert.deepEqual(readOrcaSessions(join(parentAlias, basename(f.root)), 1), {status: 'unavailable'});
+});
+
+test('Orca catalog refuses a Windows root without a drive', {skip: process.platform !== 'win32'}, t => {
+  const f = fixture(t);
+  f.close();
+  const cwd = process.cwd();
+  try {
+    process.chdir(f.root);
+    const driveLessRoot = f.root.slice(2);
+    assert.ok(readdirSync(driveLessRoot).includes('agent-session-domain.db'));
+    assert.deepEqual(readOrcaSessions(driveLessRoot, 1), {status: 'unavailable'});
+  } finally {
+    process.chdir(cwd);
+  }
+});
+
+test('Orca catalog reads committed live WAL records without changing either source SHM', t => {
   const f = fixture(t);
   f.sessions.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   f.orchestration.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   f.record.run('live-bot', metadata('claude', timestamp));
   f.bot.run('live-bot');
-  const before = [f.sessionFile, f.orchestrationFile].flatMap(file => [file, file + '-wal']);
+  const directoryBefore = readdirSync(f.root);
+  const before = [f.sessionFile, f.orchestrationFile].flatMap(file => [file, file + '-wal', file + '-shm']);
   const bytes = before.map(file => readFileSync(file));
   const result = readOrcaSessions(f.root, 1);
   assert.equal(result.status, 'available');
   assert.equal(result.sessions.length, 1);
+  assert.deepEqual(readdirSync(f.root), directoryBefore);
   assert.deepEqual(before.map(file => readFileSync(file)), bytes);
   assert.deepEqual(readOrcaSessions(join(f.root, 'missing'), 1), {status: 'unavailable'});
 });

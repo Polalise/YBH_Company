@@ -1,27 +1,96 @@
-import {lstatSync} from 'node:fs';
-import {isAbsolute, join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {closeSync, fstatSync, lstatSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, writeFileSync, type BigIntStats} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {isAbsolute, join, relative, resolve} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {pathToFileURL} from 'node:url';
 import {ORCA_SESSIONS_PAGE_SIZE, type OrcaObservedSession, type OrcaSessionPage} from '../shared/orca-sessions.ts';
+import {assertNativeLocalSyntax, sameNativeStat} from './native-local-file.ts';
 
 export function orcaDataRoot() {
   return process.env.ORCA_USER_DATA_PATH ||
     (process.platform === 'win32' && process.env.APPDATA ? join(process.env.APPDATA, 'orca') : undefined);
 }
 
+const sessionDatabase = 'agent-session-domain.db';
+const orchestrationDatabase = 'orchestration.db';
+type SourceFile = {name: string; stat: BigIntStats};
+
+function canonicalRoot(root: string) {
+  assertNativeLocalSyntax(root);
+  if (!isAbsolute(root) || (process.platform === 'win32' && !/^[a-z]:[\\/]/i.test(root))) {
+    throw Error('Invalid Orca directory');
+  }
+  const selected = resolve(root);
+  const physical = realpathSync.native(selected);
+  if (relative(selected, physical) || !lstatSync(selected).isDirectory()) {
+    throw Error('Aliased Orca directory');
+  }
+  return physical;
+}
+
+function selectedFiles(root: string): SourceFile[] {
+  const files: SourceFile[] = [];
+  for (const name of [sessionDatabase, orchestrationDatabase]) {
+    const file = join(root, name);
+    const stat = lstatSync(file, {bigint: true});
+    const wal = lstatSync(file + '-wal', {bigint: true, throwIfNoEntry: false});
+    const shared = lstatSync(file + '-shm', {throwIfNoEntry: false});
+    if (!stat.isFile() || lstatSync(file + '-journal', {throwIfNoEntry: false}) ||
+      ((wal || shared) && (!wal?.isFile() || !shared?.isFile()))) {
+      throw Error('Unexpected Orca database files');
+    }
+    files.push({name, stat});
+    if (wal) files.push({name: name + '-wal', stat: wal});
+  }
+  return files;
+}
+
+function fingerprint(root: string, source: SourceFile, destination?: string) {
+  const file = join(root, source.name);
+  const input = openSync(file, 'r');
+  let output: number | undefined;
+  try {
+    if (!sameNativeStat(source.stat, fstatSync(input, {bigint: true})) ||
+      relative(file, realpathSync.native(file))) throw Error('Orca source changed');
+    if (destination) output = openSync(join(destination, source.name), 'wx', 0o600);
+    const hash = createHash('sha256');
+    const buffer = Buffer.allocUnsafe(1024 * 1024);
+    const size = Number(source.stat.size);
+    let offset = 0;
+    while (offset < size) {
+      const bytes = readSync(input, buffer, 0, Math.min(buffer.length, size - offset), offset);
+      if (!bytes) throw Error('Orca source truncated');
+      const chunk = buffer.subarray(0, bytes);
+      hash.update(chunk);
+      if (output !== undefined) writeFileSync(output, chunk);
+      offset += bytes;
+    }
+    if (!sameNativeStat(source.stat, fstatSync(input, {bigint: true}))) throw Error('Orca source changed');
+    return hash.digest('hex');
+  } finally {
+    try { if (output !== undefined) closeSync(output); }
+    finally { closeSync(input); }
+  }
+}
+
+function copyDatabases(root: string, destination: string, files: SourceFile[]) {
+  // Match two observations across both databases. The second pass also catches
+  // writes that have yet to update the modification time on Windows.
+  const copies = files.map(file => fingerprint(root, file, destination));
+  for (const [index, file] of files.entries()) {
+    if (copies[index] !== fingerprint(root, file)) throw Error('Orca source changed');
+  }
+  const after = selectedFiles(canonicalRoot(root));
+  if (files.length !== after.length ||
+    files.some((file, index) => file.name !== after[index].name || !sameNativeStat(file.stat, after[index].stat))) {
+    throw Error('Orca source set changed');
+  }
+}
+
 function readOnlyDatabase(root: string, name: string) {
-  const file = join(root, name);
-  if (!lstatSync(file, {throwIfNoEntry: false})?.isFile()) return;
-  const wal = lstatSync(file + '-wal', {throwIfNoEntry: false});
-  const shared = lstatSync(file + '-shm', {throwIfNoEntry: false});
-  if (wal || shared) {
-    if (!wal?.isFile() || !shared?.isFile()) return;
-  } else if (lstatSync(file + '-journal', {throwIfNoEntry: false})) return;
-  const url = pathToFileURL(file);
+  const url = pathToFileURL(join(root, name));
   url.searchParams.set('mode', 'ro');
-  // Opening a closed WAL database in normal read-only mode can create sidecars.
-  // An open database needs normal locking to include its current WAL records.
-  if (!wal) url.searchParams.set('immutable', '1');
   return url.href;
 }
 
@@ -74,17 +143,19 @@ type CatalogRow = Pick<OrcaObservedSession, 'kind' | 'provider'> & {created: num
 
 export function readOrcaSessions(root: string | undefined, page: number): OrcaSessionPage {
   let database: DatabaseSync | undefined;
+  let temporary: string | undefined;
   try {
-    if (!root || !isAbsolute(root) || !lstatSync(root, {throwIfNoEntry: false})?.isDirectory()) {
-      return {status: 'unavailable'};
-    }
-    const sessions = readOnlyDatabase(root, 'agent-session-domain.db');
-    const orchestration = readOnlyDatabase(root, 'orchestration.db');
-    if (!sessions || !orchestration) return {status: 'unavailable'};
+    if (!root) return {status: 'unavailable'};
+    const source = canonicalRoot(root);
+    const files = selectedFiles(source);
+    temporary = mkdtempSync(join(tmpdir(), 'office-orca-read-'));
+    copyDatabases(source, temporary, files);
 
-    database = new DatabaseSync(sessions, {readOnly: true, timeout: 150});
+    // SQLite can rebuild its WAL index and update read marks in this copy.
+    // The source SHM is never opened by SQLite or copied.
+    database = new DatabaseSync(readOnlyDatabase(temporary, sessionDatabase), {readOnly: true, timeout: 150});
     database.exec('PRAGMA query_only = ON');
-    database.prepare('ATTACH DATABASE ? AS orchestration').run(orchestration);
+    database.prepare('ATTACH DATABASE ? AS orchestration').run(readOnlyDatabase(temporary, orchestrationDatabase));
     const rows = database.prepare(catalog).all(ORCA_SESSIONS_PAGE_SIZE + 1, (page - 1) * ORCA_SESSIONS_PAGE_SIZE) as CatalogRow[];
     return {
       status: 'available',
@@ -99,6 +170,7 @@ export function readOrcaSessions(root: string | undefined, page: number): OrcaSe
   } catch {
     return {status: 'unavailable'};
   } finally {
-    database?.close();
+    try { database?.close(); }
+    finally { if (temporary) rmSync(temporary, {recursive: true, force: true}); }
   }
 }
