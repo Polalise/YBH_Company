@@ -419,6 +419,21 @@ Context 두 case는 마지막 클라이언트 합성 metadata 갱신 뒤/error�
 
 기존 참조 매핑의 현재 바이트 검증과 사용자 ChatGPT 생성 확인은 각 근거 범위를 유지한다. 원 실행 입력이나 원본 경로·해시, 재사용 권리, 채택 도구의 버전·플랫폼·실행 근거를 확인하지 못하면 해당 원본의 재생성·신규 반입·공개 채택을 보류한다. basename, 일치하는 사본의 해시, 과거 README나 도구 영수증으로 빠진 근거를 채우지 않는다. 원본 미확인 상태에서도 기존 보존본의 읽기 검사와 권리 `unknown`을 명시한 격리 변환 기록은 가능하다.
 
+## #164 반입·재생성과 소비자 적용 범위
+
+**U008 격리 재생성에는 적용, 전체 반입·재생성 추적은 미충족.** [PR #542](https://github.com/Polalise/YBH_Company/pull/542)가 병합된 `7db092c`에서 다시 대조했다. 등록된 31개 기계 변환은 성공 시 공통 sidecar에 실행 ID와 입력·출력의 파일별 SHA-256을 남기고 도구 버전·소스 커밋을 담은 `request.json`과 실행 결과를 담은 `report.json`을 연결한다. 지원하는 캡처도 공통 staging으로 입력·출력과 실행별 근거를 기록한다. [변환 실행기](../scripts/run-asset-stage.mjs) · [변환 수용 기록](provenance/mechanical-transform-acceptance-4.json) · [캡처 staging](../scripts/capture-staging.mjs)
+
+**신규 반입은 보류.** #542 이후 `full-v3`와 `runtime-v1` 반입 명령은 고정 경로에 쓰기 전에 종료한다. 차단 회귀는 기존 파일 바이트와 디렉터리 목록을 대조한다. 두 반입 경로의 대체 격리 절차와 원본·생성 버전을 연결한 새 반입 기록은 확인되지 않았다. 보류 해제에는 원본 경로·해시, 생성 버전, 재사용 권리를 남기는 격리 반입 근거가 필요하다. [full-v3 반입](../scripts/record-full-art.mjs) · [runtime-v1 반입](../scripts/record-runtime-source.mjs) · [차단 회귀](../tests/fixed-artifact-writes.test.ts)
+
+**기존 보존본은 제한적으로 추적 가능.** 현재 참조 매핑은 88개 이미지의 manifest 선언 SHA-256과 보존 사본, 사용자가 확인한 생성 출처를 연결한다. proof HTML은 현재 위치와 해시가 기록돼 있다. 과거 exec 원본 경로와 생성 모델·시각은 여전히 미확인이다. [현재 참조 매핑](provenance/current-source-reference-mapping.json)
+
+| 소비자 | 현재 적용 판정과 근거 |
+| --- | --- |
+| U009 합성 CI 소크 | **공통 manifest 미적용, 제외 제안.** `schema: 1`인 `summary.json`은 부하·정합성·종료 지표를 담는다. `bundleSha256`은 실행 직전 빌드한 Node leaf 파일의 SHA-256이다. 워크플로는 실행 ID·시도 번호로 구분한 `reports/`를 Actions에 14일 보존한다. 이 범위는 합성 시험의 운영 지표와 종료 증거이므로 CI의 실행 식별과 자체 형식을 사용한다. 번들 해시의 검증 대상은 leaf 하나로, 보고서의 파일별 무결성과 U009 장시간·보호 Job 수용은 별도 근거가 필요하다. [소크 실행기](../scripts/soak-ci-runner.mjs) · [워크플로](../.github/workflows/soak.yml) · [수용 범위](design/PRIORITY_RELEASE.md#u009-503-ci-소크-대체-증거) |
+| U021 논리 replay | **공통 manifest 미적용, 제외 제안.** `version: 1`은 결과 형식이고 `inputDigest`는 선택 범위와 정제한 저장 순번 사건의 SHA-256이다. 앱의 `sourceVersion`은 현재 자료와 결과의 일치 여부를 확인하고 자료가 바뀌면 결과를 무효화하는 데 쓰인다. 읽기 전용 논리 투영과 사용자가 내려받는 파생 파일은 같은 결과 형식에서 기간·버전·digest를 보존하므로 이 범위의 식별에는 자체 계약을 적용한다. `inputDigest`의 검증 범위는 논리 입력이며 DB 원본이나 PNG·GIF 등 출력 파일의 바이트를 검증하려면 별도 파일 해시가 필요하다. [논리 계산](../server/recorded-replay.ts) · [앱 응답](../server/history-workbench.ts) · [내보내기 계약](design/HISTORY_REVIEW.md#로컬-논리-재생비교-349) |
+
+U011 시각 회귀 캡처와 U013 파일 근거 캡처는 공통 sidecar를 사용한다. U009·U021도 결과를 별도 실행에서 검증 자료로 반입하거나 재생성해 보존할 때에는 U008의 파일 단위 기록을 적용한다. 위 제외 제안은 합성 CI 보고서와 논리 replay의 기본 출력에 한정하며 소비자 합의는 미확인이다. **#164 종료는 보류한다.** 전체 반입·재생성 추적과 두 소비자의 적용 범위 합의가 남았다. [시각 캡처 실행기](../scripts/run-visual-capture.mjs) · [파일 근거 캡처](../scripts/task-evidence-capture.mjs) · [이슈 #164](https://github.com/Polalise/YBH_Company/issues/164)
+
 ## task-evidence 현재 재현의 격리 staging (#487)
 
 현재 명시 명령은 `node --import tsx scripts/run-task-evidence-capture.mjs --root <등록된 전용 워크트리> --cli <기존 명시 CLI>`의4개 옵션 인자뿐이다. 과거 task-evidence-probe의 top-level Git/DB/server 시작은 guarded exported factory로 바꾸고 직접 진입은 시작 전 거절한다. entry의 실제 tryblock과 Node argv를 통해 보고 명령을 교차검사하며 논리 case/owned-session을 실행 옵션인 것처럼 기록하지 않는다. 이전343 검증은 당시 이력으로 보존한다.
