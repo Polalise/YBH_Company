@@ -411,7 +411,8 @@ Context 두 case는 마지막 클라이언트 합성 metadata 갱신 뒤/error�
 | 차단 | `record-full-art.mjs`, `record-runtime-source.mjs` | `assets/design-source/full-v3/`·`runtime-v1/`의 직접 반입을 거절한다. 원본 이미지의 배타 복사만으로는 같은 디렉터리의 메타데이터·프롬프트·manifest를 보호할 수 없다. |
 | 차단 | `audit-docs.mjs --publish` | 고정 `docs/DOCS_AUDIT_EVIDENCE.json` 및 대응 계획 문서를 보호한다. 기본 조사와 `--probe-history`의 로컬 `output/docs-audit/` 결과 경로는 유지한다. |
 | 해당 없음 | `artifact-provenance.mjs --check`, `adoption-toolchain-receipt.mjs`, `check-design-toolchain.mjs` | 파일 읽기 검사 또는 표준출력 영수증·계획이다. |
-| 해당 없음 | `verify-room-ergonomics.mjs`, `verify-mobile-rooms.js`의 레거시 비영상 분기, `save-action-cycles.mjs`, `save-contact-verification.mjs`, `design-render-probe.py` | 로컬 검토 출력이나 명시 경로의 보조 작업이다. 저장소의 고정 문서·배포 경로를 생산하는 명령으로 등록되어 있지 않으며 그 로컬 출력은 반입 근거로 쓰지 않는다. |
+| 차단 | `verify-room-ergonomics.mjs`의 `OFFICE_CAPTURE_DIR` | 임의 경로 지정은 브라우저 시작 전에 거절한다. 기본 실행은 심볼릭 링크·정션을 거절하고 새 `output/room-ergonomics/run-*`에 로컬 자료를 남긴다. 실패 시에도 해당 실행에만 검증 JSON을 쓰며 로컬 결과는 반입 근거로 쓰지 않는다. |
+| 해당 없음 | `verify-mobile-rooms.js`의 레거시 비영상 분기, `save-action-cycles.mjs`, `save-contact-verification.mjs`, `design-render-probe.py` | 로컬 검토 출력이나 명시 경로의 보조 작업이다. 저장소의 고정 문서·배포 경로를 생산하는 명령으로 등록되어 있지 않으며 그 로컬 출력은 반입 근거로 쓰지 않는다. |
 | 해당 없음 | `office-shell-build.ts`를 사용하는 `yarn build`, `apply-room-layout.ts`, `docs-register.mjs`, `improvement-backlog.mjs` | 각각 빌드 디렉터리, 제품 배치 소스, Markdown 문서 관리가 쓰기 대상이다. |
 
 고정 경로 차단 회귀는 보호 대상의 합성 바이트를 둔 별도 작업 디렉터리에서 진입점을 실행한다. 거절 메시지·비정상 종료와 파일·디렉터리 목록 및 기존 바이트 불변을 대조한다. 차단된 브라우저 검증은 브라우저나 fixture를 시작하지 않는다.
