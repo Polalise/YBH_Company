@@ -395,6 +395,29 @@ Context 두 case는 마지막 클라이언트 합성 metadata 갱신 뒤/error�
 로컬 파일의 현재 SHA/크기 및 선언된 SHA와의 일치는 파일 대조 근거이고, 사용자 확인은 생성 출처 근거다. 두 근거를 연결하되 실제로 찾지 않은 과거 exec basename·생성 모델/시각·프롬프트·원 실행 파일을 발견했다고 적지 않는다. 기존 파일과 정확히 같은 바이트로 확인된 보존본은 현재 참조 대상으로 명시할 수 있으며 새 생성이나 과거 생성 실행의 재현으로 세지 않는다. 이전 audit/sidecar는 당시의 관측 이력으로 보존하고 후속 연결 결과를 별도로 남긴다.
 
 
+## #379 고정 산출물 쓰기 진입점
+
+`scripts/`의 실행 명령과 호출되는 writer에서 저장소 고정 `docs/` 검증·디자인 자료, `public/` 배포 에셋, `assets/design-source/`·`assets/design-exports/`의 원본·내보내기 경로를 확인했다. 표의 쓰기 차단은 과거 문서에 남아 있는 명령을 직접 실행해도 적용된다.
+
+| 분류 | 진입점 | 대상과 근거 |
+| --- | --- | --- |
+| staging 적용 | `run-asset-stage.mjs`, `design:assets:prepare/pack/verify` | `asset-stage.mjs`의 31개 recipe가 생성·카탈로그·패킹·파일 검증을 실행별 `work/` 사본에 한정한다. 고정 문서 갤러리·검증 JSON의 생산자는 `build-asset-gallery.mjs`, `prepare-floor-assets.mjs`, `verify-office-assets.mjs`, `verify-runtime-assets.mjs`, `verify-floor-assets.mjs`, `verify-full-art.mjs`, `normalize-mobile-svg-inputs.mjs`, `verify-mobile-pack.mjs`, `document-mobile-assets.mjs`, `measure-full-working-set.ts`다. 성공 시 입력·출력 기록과 sidecar를 남기고 공개 채택은 별도다. |
+| staging 적용 | `export-mobile-icons.tsx`, `stage-office-install-icons.mjs` | 모바일 아이콘 SVG와 설치 아이콘 PNG는 명시 staging 내보내기만 지원한다. |
+| staging 적용 | `run-room-capture.mjs`, `run-proposal-capture.mjs`, `run-mobile-runtime-capture.mjs`, `run-mobile-proof-capture.mjs`, `run-contact-capture.mjs`, `run-mobile-cycle-capture.mjs`, `run-mobile-video-review.mjs`, `run-action-video-review.mjs`, `action-video-postprocess.mjs`, 나머지 명시 캡처 runner | 캡처·갤러리 검증·영상 후처리의 결과를 고유 실행의 `output/capture-staging/`에 기록한다. 보존 영상의 디코딩과 새 Canvas 영상 생산에는 각각 별도 실행 기록이 생긴다. |
+| 기존 차단 유지 | `render-room-studies.mjs`, `render-room-studies-v2.mjs`, `verify-room-studies-v2.mjs`, `build-office-proposal.ts`, `verify-office-proposal.mjs` 직접 실행과 기존 모바일 adapter의 레거시 호출 | 고정 경로 실행을 거절한다. 위 runner가 명시 case의 격리 캡처를 제공한다. |
+| 차단 | `build-mobile-room-evidence.ts`, `collect-mobile-room-verification.mjs` | `docs/design/mobile-room-interactions/`의 전후 PNG, 접점 WebP, 검증 JSON, WebM, 갤러리 및 고정 로컬 인덱스 쓰기를 거절한다. 보관된 비교 자료를 다시 출판하려면 전후 캡처와 원 실행의 출처를 확인해야 한다. 새 동작 캡처와 보존 영상 검토는 위 runner를 쓴다. |
+| 차단 | `verify-room-studies.mjs` | 기존 v1 리뷰 보드의 `gallery-verification.json`을 보호한다. 새 v1 갤러리 QA는 `run-room-capture.mjs --case render-v1` 실행에 포함된다. |
+| 차단 | `verify-contact-loading.mjs`, `verify-office-interactions.mjs`, `verify-layout-phase1.mjs`, `save-contact-surfaces.mjs` | `docs/design/` 아래 `interactions`, `layout-phase1`, `contact-surfaces`의 이미지·검증 JSON·HTML을 보호한다. 비교 묶음의 재발행 또는 같은 검증의 재개에는 원 입력을 명시한 격리 실행이 필요하다. 새 접점 캡처는 `run-contact-capture.mjs`에서 별도로 지원한다. |
+| 차단 | `record-full-art.mjs`, `record-runtime-source.mjs` | `assets/design-source/full-v3/`·`runtime-v1/`의 직접 반입을 거절한다. 원본 이미지의 배타 복사만으로는 같은 디렉터리의 메타데이터·프롬프트·manifest를 보호할 수 없다. |
+| 차단 | `audit-docs.mjs --publish` | 고정 `docs/DOCS_AUDIT_EVIDENCE.json` 및 대응 계획 문서를 보호한다. 기본 조사와 `--probe-history`의 로컬 `output/docs-audit/` 결과 경로는 유지한다. |
+| 해당 없음 | `artifact-provenance.mjs --check`, `adoption-toolchain-receipt.mjs`, `check-design-toolchain.mjs` | 파일 읽기 검사 또는 표준출력 영수증·계획이다. |
+| 해당 없음 | `verify-room-ergonomics.mjs`, `verify-mobile-rooms.js`의 레거시 비영상 분기, `save-action-cycles.mjs`, `save-contact-verification.mjs`, `design-render-probe.py` | 로컬 검토 출력이나 명시 경로의 보조 작업이다. 저장소의 고정 문서·배포 경로를 생산하는 명령으로 등록되어 있지 않으며 그 로컬 출력은 반입 근거로 쓰지 않는다. |
+| 해당 없음 | `office-shell-build.ts`를 사용하는 `yarn build`, `apply-room-layout.ts`, `docs-register.mjs`, `improvement-backlog.mjs` | 각각 빌드 디렉터리, 제품 배치 소스, Markdown 문서 관리가 쓰기 대상이다. |
+
+고정 경로 차단 회귀는 보호 대상의 합성 바이트를 둔 별도 작업 디렉터리에서 진입점을 실행한다. 거절 메시지·비정상 종료와 파일·디렉터리 목록 및 기존 바이트 불변을 대조한다. 차단된 브라우저 검증은 브라우저나 fixture를 시작하지 않는다.
+
+기존 참조 매핑의 현재 바이트 검증과 사용자 ChatGPT 생성 확인은 각 근거 범위를 유지한다. 원 실행 입력이나 원본 경로·해시, 재사용 권리, 채택 도구의 버전·플랫폼·실행 근거를 확인하지 못하면 해당 원본의 재생성·신규 반입·공개 채택을 보류한다. basename, 일치하는 사본의 해시, 과거 README나 도구 영수증으로 빠진 근거를 채우지 않는다. 원본 미확인 상태에서도 기존 보존본의 읽기 검사와 권리 `unknown`을 명시한 격리 변환 기록은 가능하다.
+
 ## task-evidence 현재 재현의 격리 staging (#487)
 
 현재 명시 명령은 `node --import tsx scripts/run-task-evidence-capture.mjs --root <등록된 전용 워크트리> --cli <기존 명시 CLI>`의4개 옵션 인자뿐이다. 과거 task-evidence-probe의 top-level Git/DB/server 시작은 guarded exported factory로 바꾸고 직접 진입은 시작 전 거절한다. entry의 실제 tryblock과 Node argv를 통해 보고 명령을 교차검사하며 논리 case/owned-session을 실행 옵션인 것처럼 기록하지 않는다. 이전343 검증은 당시 이력으로 보존한다.

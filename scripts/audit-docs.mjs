@@ -4,6 +4,9 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+if (process.argv.includes('--publish')) {
+  throw Error('Direct artifact writes are disabled. Preserve the fixed documentation audit snapshot.');
+}
 const baseline='f2c15a8be76507e1a46115e0fcf85a022ccb10ba';
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:20*1024*1024});
 const files=git('ls-tree','-r','-z','--name-only',baseline,'--','docs').split('\0').filter(Boolean);
@@ -74,25 +77,4 @@ if(process.argv.includes('--probe-history')){
   const probe={scope:'메모리 DB·합성 사건만 사용. 수집기·운영 포트·모델 호출 없음',stored:store.forSessions([session.id]).map(e=>e.key),history:page.records.map(e=>e.key),skipped:page.coverage.skipped};
   writeFileSync(path.join(target,'history-hook-probe.json'),JSON.stringify(probe,null,2)+'\n');console.log(JSON.stringify(probe));
  }finally{store.close();}
-}
-if(process.argv.includes('--publish')){
- const probeFile=path.join(target,'history-hook-probe.json');if(!existsSync(probeFile))throw Error('먼저 --probe-history로 합성 재현 결과를 생성하세요.');
- const decisions=JSON.parse(readFileSync(path.join(root,'scripts/docs-audit-decisions.json'),'utf8'));
- const mdFiles=entries.filter(e=>e.extension==='.md').map(e=>e.file);
- if(JSON.stringify(mdFiles.toSorted())!==JSON.stringify(Object.keys(decisions).toSorted()))throw Error('본문83개와 수동 처분표가 일치하지 않습니다.');
- for(const [file,values] of Object.entries(decisions)){
-  if(!Array.isArray(values)||values.length!==3)throw Error(`잘못된 처분: ${file}`);
-  for(const source of values[1].split('; '))if(!existsSync(path.join(root,source)))throw Error(`없는 코드 근거: ${source}`);
- }
- const evidence={baseline,scope:result.scope,hashPolicy:'기준 Git blob의 바이트 SHA-256. 텍스트는 Git의 LF 원본. 바이너리 checkout은 Git blob SHA-1으로 동일성 확인하며 변경됐으면 기준 blob에서 읽는다.',summary:{files:entries.length,markdown:entries.filter(e=>e.extension==='.md').length,text:textual.length,pdf:entries.filter(e=>e.extension==='.pdf').length,pdfPages:42,media:entries.filter(e=>['.png','.webp','.webm'].includes(e.extension)).length,missingLocalLinks:entries.reduce((n,e)=>n+(e.missingLocalLinks?.length??0),0),missingCodePathCandidates:entries.reduce((n,e)=>n+(e.missingCodePaths?.length??0),0),duplicateGroups:result.exactDuplicateFiles.length,duplicateFiles:result.exactDuplicateFiles.reduce((n,g)=>n+g.length,0)},historyHookProbe:JSON.parse(readFileSync(probeFile,'utf8')),entries:entries.map(e=>({file:e.file,extension:e.extension,bytes:e.bytes,sha256:e.sha256,...(e.lines?{lines:e.lines}:{}),...(e.claimCandidates?{claimCandidateCount:e.claimCandidates.length}:{}),...(e.missingLocalLinks?.length?{missingLocalLinks:e.missingLocalLinks}:{}),...(e.missingCodePaths?.length?{missingCodePaths:e.missingCodePaths}:{})})),exactDuplicateFiles:result.exactDuplicateFiles,repeatedProse:result.repeatedProse};
- evidence.documentDecisions=decisions;
- writeFileSync(path.join(root,'docs/DOCS_AUDIT_EVIDENCE.json'),JSON.stringify(evidence,null,2)+'\n');
- const relativeLink=p=>`[${p}](<${path.posix.relative('docs',p)}>)`;
- const table=['| 문서 | 처분 계획 | 코드·자료 대조 범위 | 근거와 필요한 정리 |','| --- | --- | --- | --- |',...mdFiles.map(file=>{const [action,sources,reason]=decisions[file];return `| ${relativeLink(file)} | ${action} | ${sources.split('; ').map(relativeLink).join(' · ')} | ${reason} |`;} )].join('\n');
- const planPath=path.join(root,'docs/DOCS_AUDIT_PLAN.md');let plan=readFileSync(planPath,'utf8');
- const begin='<!-- DOCUMENT_DECISIONS:BEGIN -->',end='<!-- DOCUMENT_DECISIONS:END -->';
- if(plan.includes('<!-- DOCUMENT_DECISIONS -->'))plan=plan.replace('<!-- DOCUMENT_DECISIONS -->',`${begin}\n${table}\n${end}`);
- else {const a=plan.indexOf(begin),b=plan.indexOf(end);if(a<0||b<a)throw Error('처분표 경계가 없습니다.');plan=plan.slice(0,a)+`${begin}\n${table}\n${end}`+plan.slice(b+end.length);}
- writeFileSync(planPath,plan);
- console.log('기준 852개 파일의 조사 스냅샷을 docs/DOCS_AUDIT_EVIDENCE.json에 저장했습니다.');
 }
