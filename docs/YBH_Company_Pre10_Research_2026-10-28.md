@@ -422,8 +422,8 @@ YBH_Company의 최종 목표가 AI 사회로 확장되기 전부터 **개별 직
 
 **사용자가 제공한 사례**
 - Threads 가상 사무실: <https://www.threads.com/@cowboy76/post/DeqgY7wiJYa>
-- 공유 대화(초기 조사에 참조): <https://chatgpt.com/share/6ad768e0-52cc-83e8-827c-742bbb9ff91f>
-- 또 다른 공유 대화: <https://chatgpt.com/share/6ad74ee4-7834-83e8-99c7-8547d42d36ba>
+- 내부 ChatGPT 대화 「Codex 에이전트 오피스 구현 조사」(초기 조사에 참조)
+- 초기 조사에서 참조한 별도의 내부 ChatGPT 대화
 
 **공식 문서**
 - Claude Code Hooks: <https://code.claude.com/docs/en/hooks>
