@@ -13,9 +13,10 @@ const MIN_DELAY_MS=1000;
 // While rotation is held back by a shrink, at most this many times `keep` generations accumulate.
 const SHRUNK_CAP_FACTOR=2;
 
-type WorkerBackup={ok:true;vacuumMs:number;verifyMs:number;bytes:number};
+type WorkerBackup={ok:true;vacuumMs:number;verifyMs:number;bytes:number;suffix:number};
 type WorkerResult={integrity:'ok'|'corrupt'|'unavailable';checkMs?:number;issue?:StorageIssue;backup?:WorkerBackup};
-type Generation={name:string;at:number};
+type Generation={name:string;at:number;suffix:number};
+type BackupTarget={tmp:string;finalStem:string;suffix:number};
 export interface BackupOptions {
   file:string;settings:BackupSettings;onState?:(state:StorageState)=>void;
   log?:(line:string)=>void;workerFile?:URL;timeoutMs?:number;now?:()=>Date;
@@ -31,7 +32,7 @@ function stampTime(value:string){
 export function backupPatterns(file:string){
   const stem=basename(file,extname(file)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return {
-    generation:new RegExp(`^${stem}-(\\d{8}T\\d{9}Z)\\.sqlite$`),
+    generation:new RegExp(`^${stem}-(\\d{8}T\\d{9}Z)(?:-([1-9]\\d{0,8}))?\\.sqlite$`),
     // SQLite may leave a rollback journal beside an interrupted output file.
     temporary:new RegExp(`^${stem}-\\d{8}T\\d{9}Z\\.sqlite\\.tmp(?:-journal|-wal|-shm)?$`),
   };
@@ -79,10 +80,10 @@ export class DbBackupManager {
     for(const entry of entries){
       if(!entry.isFile())continue; // Directories and links are never ours, whatever they are called.
       const match=this.patterns.generation.exec(entry.name),at=match&&stampTime(match[1]);
-      if(at!==null&&at!==undefined)generations.push({name:entry.name,at});
+      if(match&&at!==null&&at!==undefined)generations.push({name:entry.name,at,suffix:Number(match[2]??0)});
       else if(this.patterns.temporary.test(entry.name))temporary.push(entry.name);
     }
-    return {generations:generations.sort((a,b)=>b.at-a.at),temporary};
+    return {generations:generations.sort((a,b)=>b.at-a.at||b.suffix-a.suffix),temporary};
   }
   private async removeTemporary(names:string[]){
     for(const name of names)await rm(join(this.directory,name),{force:true}).catch(()=>this.log('temporary file not removed'));
@@ -98,14 +99,15 @@ export class DbBackupManager {
     // Restarts do not consume generations: otherwise a few restarts would rotate a week of history away.
     const age=generations.length?started.getTime()-generations[0].at:undefined;
     const due=age===undefined||age<0||age>=intervalMs;
-    const name=`${basename(this.file,extname(this.file))}-${stamp(started)}.sqlite`;
-    const target=due&&!prepared?{tmp:join(this.directory,`${name}.tmp`),final:join(this.directory,name)}:undefined;
+    const stem=`${basename(this.file,extname(this.file))}-${stamp(started)}`;
+    const sameTime=generations.find(generation=>generation.at===started.getTime());
+    const target=due&&!prepared?{tmp:join(this.directory,`${stem}.sqlite.tmp`),finalStem:join(this.directory,stem),suffix:sameTime?sameTime.suffix+1:0}:undefined;
     if(this.stopped)return RETRY_MS;
     const result=await this.work(target);
     if(this.stopped)return RETRY_MS;
-    return this.settle(result,{prepared,generations,attempted:!!target,created:name,started,keep,intervalMs});
+    return this.settle(result,{prepared,generations,attempted:!!target,stem,started,keep,intervalMs});
   }
-  private async settle(result:WorkerResult,{prepared,generations,attempted,created,started,keep,intervalMs}:{prepared?:StorageIssue;generations:Generation[];attempted:boolean;created:string;started:Date;keep:number;intervalMs:number}){
+  private async settle(result:WorkerResult,{prepared,generations,attempted,stem,started,keep,intervalMs}:{prepared?:StorageIssue;generations:Generation[];attempted:boolean;stem:string;started:Date;keep:number;intervalMs:number}){
     const base={...this.state,integrity:result.integrity==='ok'?'ok' as const:result.integrity,lastCheckAt:started.toISOString(),generations:prepared?null:generations.length,...(result.checkMs===undefined?{}:{lastCheckDurationMs:result.checkMs}),...(attempted?{lastBackupAttemptAt:started.toISOString()}:{}),...(generations[0]?{lastBackupAt:new Date(generations[0].at).toISOString()}:{})};
     if(result.integrity==='corrupt'){
       // Keep every generation: they may be the only copies from before the damage.
@@ -127,7 +129,8 @@ export class DbBackupManager {
       this.publish({...base,backup:generations.length?'ok':'pending',issues:await this.shrinkIssues()});
       return generations.length?generations[0].at+intervalMs-started.getTime():RETRY_MS;
     }
-    const issues=await this.rotate(created,keep);
+    const {suffix}=result.backup;
+    const issues=await this.rotate(`${stem}${suffix?`-${suffix}`:''}.sqlite`,keep);
     const remaining=await this.list().then(found=>found.generations.length).catch(()=>null);
     this.log(`completed in ${result.backup.vacuumMs}ms (check ${result.checkMs??'?'}ms, verify ${result.backup.verifyMs}ms, ${result.backup.bytes} bytes)`);
     this.publish({...base,backup:'ok',issues,generations:remaining,lastBackupAt:started.toISOString(),lastBackupDurationMs:result.backup.vacuumMs});
@@ -169,7 +172,7 @@ export class DbBackupManager {
       return ['backup-shrunk'];
     }catch{this.log('backup-prune-failed');return ['backup-prune-failed'];}
   }
-  private work(backup?:{tmp:string;final:string}){
+  private work(backup?:BackupTarget){
     return new Promise<WorkerResult>(done=>{
       let result:WorkerResult|undefined,timedOut=false;
       const finish=()=>{clearTimeout(timer);this.child=undefined;done(result||{integrity:'unavailable',issue:timedOut?'backup-timeout':'backup-failed'});};
