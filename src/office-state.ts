@@ -71,6 +71,16 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
     (!session.turnStartedAt || Date.parse(event.occurredAt) >= Date.parse(session.turnStartedAt)) &&
     (!session.turnId || !event.turnId || session.turnId === event.turnId));
   const tools = Object.entries(session.activeTools);
+  // Wrapper calls are omitted from activeTools. A current input request takes
+  // precedence over pending native calls without treating the wrapper as another tool.
+  const current = toolEvents.findLast(event => Date.parse(event.occurredAt) === eventTime);
+  const wrapper = session.provider === 'codex' && current?.tool === 'exec';
+  const inputRequest = current?.activity === 'input';
+  if (current?.kind === 'tool.started' && current.activity === session.activity &&
+    ((wrapper && inputRequest) || (!tools.length && (wrapper || inputRequest)))) {
+    return stripState(inputRequest ? 'input' : 'requesting',
+      current.detail?.targets.length ? current.detail.label : '대상 미제공', requestLabels[current.activity]);
+  }
   const input = tools.some(([,activity]) => activity === 'input');
   if (tools.length > 1) {
     const kinds = [...new Set(tools.map(([,activity]) => requestLabels[activity]))].join(' · ');
@@ -84,17 +94,12 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
     const summary = detail?.targets.length ? detail.label : '대상 미제공';
     return stripState(input ? 'input' : 'requesting', summary, input ? requestLabels.input : requestLabels[activity]);
   }
-  // Wrapper calls are omitted from activeTools. Only the current request record
-  // can supply its purpose, since the wrapper result may never be retained.
-  const current = toolEvents.findLast(event => Date.parse(event.occurredAt) === eventTime);
-  const wrapper = session.provider === 'codex' && current?.tool === 'exec';
-  if (current?.kind === 'tool.started' && current.activity === session.activity && (wrapper || current.activity === 'input')) {
-    return stripState(current.activity === 'input' ? 'input' : 'requesting',
-      current.detail?.targets.length ? current.detail.label : '대상 미제공', requestLabels[current.activity]);
-  }
-  if (session.lastOutcome === 'failed' && toolEvents.some(event =>
-    event.kind === 'tool.completed' && event.outcome === 'failed' && now - Date.parse(event.occurredAt) < RECENT_ACTIVITY_MS)) {
-    return stripState('failed', '도구 실패가 기록됨');
+  if (session.lastOutcome === 'failed') {
+    const failures = toolEvents.filter(event => event.kind === 'tool.completed' && event.outcome === 'failed');
+    if (!failures.length) return stripState('unconfirmed', '마지막 작업 근거 미제공');
+    if (failures.some(event => now - Date.parse(event.occurredAt) < RECENT_ACTIVITY_MS)) {
+      return stripState('failed', '도구 실패가 기록됨');
+    }
   }
   if (processingState(session, now, observing) === 'processing') return stripState('processing', '도구 사이 · 작업 대상 미확인');
   return stripState('unconfirmed', '작업 근거 미제공');

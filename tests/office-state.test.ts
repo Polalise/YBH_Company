@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Observation, Session } from '../shared/contracts.ts';
 import { normalize, reduce } from '../server/normalize.ts';
+import { Store } from '../server/store.ts';
 import { actorBob,visibleSessions,processingState,processingMotion,sessionActivity,sessionActivityEvidence } from '../src/office-state.ts';
 const now=Date.parse('2026-10-21T05:00:00Z');
 const session=(id:string,phase:Session['phase'],age=0):Session=>({id,phase,projectId:'office',checkout:'office',version:'test',activity:'reading',summary:'',lastEventAt:new Date(now-age).toISOString(),lastObservedAt:new Date(now).toISOString(),activeTools:{}});
@@ -110,6 +111,45 @@ test('session strip recognizes normalized Codex wrapper reading and input reques
   const completion: Observation = {...input,kind:'tool.completed',outcome:'unknown'};
   assert.notEqual(sessionActivity(reduce(asking,completion),true,now,[read,input,completion]).kind,'input');
   assert.equal(sessionActivity(reading,true,now+120000,[read]).kind,'history');
+});
+
+test('session strip prioritizes a newer Codex input request while a native read remains active',()=>{
+  const occurredAt = new Date(now-1000).toISOString();
+  const read: Observation = {...toolRequest('reading','native-read'),tool:'command',occurredAt};
+  const reading = reduce({...stripSession,lastEventAt:occurredAt},read);
+  const input = codexRequest('await tools.request_user_input({questions:[]})','input');
+  const asking = reduce(reading,input);
+  assert.deepEqual(asking.activeTools,{'native-read':'reading'});
+  assert.equal(sessionActivity(asking,true,now,[read,input]).label,'입력 요청');
+
+  const afterInput = {...read,occurredAt:new Date(now+1000).toISOString(),key:'next-read'};
+  assert.equal(sessionActivity(reduce(asking,afterInput),true,now+1000,[read,input,afterInput]).label,'읽기 요청');
+});
+
+test('session strip stays unconfirmed when hook records displace the latest failure from the snapshot',t=>{
+  const store = new Store(':memory:');
+  t.after(()=>store.close());
+  const result: Observation = {...toolRequest('executing'),kind:'tool.completed',outcome:'failed'};
+  const failed = reduce(stripSession,result);
+  store.append(result,failed);
+  assert.equal(sessionActivity(failed,true,now,store.forSessions([failed.id])).kind,'failed');
+
+  for (let index=1;index<=35;index++) {
+    const hook: Observation = {
+      ...result,key:`hook-${index}`,kind:'permission.requested',activity:'input',
+      occurredAt:new Date(now+index).toISOString(),outcome:undefined,
+      evidence:{...result.evidence,source:'hook',lineOffset:index},
+    };
+    const next = reduce(failed,hook);
+    assert.equal(next,failed);
+    store.append(hook,next);
+  }
+  const sessions = store.sessions();
+  const events = store.forSessions([failed.id]);
+  assert.equal(events.length,35);
+  assert.ok(events.every(event=>event.evidence.source==='hook'));
+  const owned = sessionActivityEvidence(sessions,events).get(failed.id) ?? [];
+  assert.equal(sessionActivity(sessions[0],true,now+35,owned).kind,'unconfirmed');
 });
 
 test('session strip does not revive a failure 124 seconds later when fresh reading evidence arrives',()=>{
