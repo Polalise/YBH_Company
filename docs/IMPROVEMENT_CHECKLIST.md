@@ -161,6 +161,7 @@
   - 대조 판정 (2026-11-23): **완료**
   - 구현 근거: 공통 sidecar·해시 검사, 실행별 staging과 여러 legacy 묶음의 제한 반입이 있다. [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [scripts/capture-staging.mjs](../scripts/capture-staging.mjs) · [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [docs/provenance/unresolved-reference-audit.json](provenance/unresolved-reference-audit.json)
   - 완료 근거 (2026-11-23): PR #499의 [현재 참조 매핑](provenance/current-source-reference-mapping.json)에서88개 선언 SHA와 보존 파일 SHA/크기·manifest/pointer/원 basename을 연결했고 관제도88개를 독립 대조했다. 사용자의 본인 ChatGPT 생성 확인을 user-attested 출처로 수용했다. proof HTML은 현재 위치/해시만 연결했다. 기존 캡처/기계 변환의 실행별 source·입출력 기록과 함께 재사용/새 실행 및 현재 원본·버전 추적을 충족한다. 옛 exec basename 발견·과거 모델/시각·전체 권리 감사로 확대하지 않으며 이전 미해결 audit는 당시 이력으로 보존한다.
+  - 후속 #379 (U008/U047): [고정 산출물 쓰기 진입점](ARTIFACT_PROVENANCE.md#379-고정-산출물-쓰기-진입점)에 실행별 staging 경로와 직접 쓰기 차단을 기록했다. 차단 회귀에서 기존 이미지·영상·JSON·갤러리 바이트와 디렉터리 목록을 대조한다. 확인 가능한 원본·버전·재사용 권리 근거가 없는 신규 반입과 공개 채택은 보류한다.
 
   - 적용 내용: run/commit/시각/명령/환경/fixture/hash·공통 sidecar·재생성 덮어쓰기·원작/라이선스 연결
   - 우선 이유: 중복 캡처를 독립 실행으로 세거나 최신 자산을 덮어쓰는 위험 방지

@@ -1,13 +1,24 @@
 // Run with tsx after building and starting library-runtime-probe on a dedicated
 // OFFICE_PORT. The operation port is forbidden; snapshots are synthetic only.
 import {chromium} from '@playwright/test';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,mkdtemp,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {stationsFor} from '../src/office/layout.ts';
+import {nativeLocalDirectory} from '../server/native-local-file.ts';
+
+if (process.env.OFFICE_CAPTURE_DIR !== undefined) {
+ throw Error('Direct artifact writes are disabled. Remove OFFICE_CAPTURE_DIR to use a fresh local capture directory.');
+}
 const base=process.env.OFFICE_VERIFY_URL||'http://127.0.0.1:4404';
 assert(new URL(base).hostname==='127.0.0.1'&&new URL(base).port!=='4310','Isolated loopback fixture only');
-const out=path.resolve(process.env.OFFICE_CAPTURE_DIR||'output/room-ergonomics');
+const parent=fileURLToPath(new URL('../output/room-ergonomics',import.meta.url));
+await nativeLocalDirectory(parent,true);
+await mkdir(parent,{recursive:true});
+await nativeLocalDirectory(parent);
+const out=await mkdtemp(path.join(parent,'run-'));
+console.log('Room ergonomics capture directory:',out);
 await mkdir(out+'/rooms',{recursive:true});await mkdir(out+'/mobile',{recursive:true});await mkdir(out+'/species',{recursive:true});
 const report={synthetic:true,base,capturedAt:new Date().toISOString(),rooms:[],mobile:[],species:[],errors:[]};
 const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -64,4 +75,4 @@ try{
  assert.equal(report.errors.length,0,report.errors.join('\n'));
  const html='<!doctype html><html lang="ko"><meta charset="utf-8"><title>가구 배치 개선 검증</title><style>body{margin:24px;background:#eef2f6;color:#243243;font:16px/1.6 system-ui}main{max-width:1400px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}figure{margin:0;background:white}img{width:100%;display:block}figcaption{padding:10px}section{margin:32px 0}</style><main><h1>12개 방 · 가구 배치 개선</h1><p>격리 서버에서 합성 직원으로 재현한 화면입니다. 실제 활동 기록이 아닙니다. 뒤쪽 착석은 새로 제작한 정적 포즈이며 뒤쪽 읽기·타이핑 애니메이션을 새로 구현한 것은 아닙니다.</p><div class="grid">'+report.rooms.map(r=>'<figure><a href="rooms/'+r.id+'.png"><img src="rooms/'+r.id+'.png"></a><figcaption>'+r.name+' · 착석 '+r.seated+'명</figcaption></figure>').join('')+'</div><h2>16종 외형 접점 · 4가지 작업석</h2>'+['editing','reading','planning','quota'].map(room=>'<section><h3>'+report.rooms.find(r=>r.id===room).name+'</h3><div class="grid">'+species.map(s=>'<figure><img loading="lazy" src="species/'+room+'-'+s+'.png"><figcaption>'+s+'</figcaption></figure>').join('')+'</div></section>').join('')+'</main></html>';
  await writeFile(out+'/index.html',html);console.log(JSON.stringify({rooms:report.rooms.length,mobile:report.mobile.length,contacts:report.species.length,errors:report.errors}));
-}finally{await writeFile(out+'/verification.json',JSON.stringify(report,null,2));await browser.close();}
+}finally{await writeFile(out+'/verification.json',JSON.stringify(report,null,2),{flag:'wx'});await browser.close();}
