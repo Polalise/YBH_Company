@@ -1,13 +1,44 @@
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import type {Directory} from '../shared/directory.ts';
 import {memoryDirectoryFor} from '../shared/memory-read.ts';
+import {ORCA_SESSIONS_PATH, type OrcaSessionPage} from '../shared/orca-sessions.ts';
 import {createBroadcast,createRequestHandler,type RequestHandlerOptions} from './http.ts';
 
 type MemoryHttpOptions=Omit<RequestHandlerOptions,'clients'|'editDirectory'>&{
  editDirectory?:(input:unknown)=>Directory;
+ orcaSessions?:(page:number)=>OrcaSessionPage;
 };
 
+function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,read:MemoryHttpOptions['orcaSessions']){
+ res.setHeader('Cache-Control','no-store');
+ res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");
+ res.setHeader('X-Content-Type-Options','nosniff');
+ res.setHeader('X-Frame-Options','DENY');
+ res.setHeader('Referrer-Policy','no-referrer');
+ const hosts=[`127.0.0.1:${port}`,`localhost:${port}`];
+ const {host,origin}=req.headers;
+ if(!read||!hosts.includes(host||'')||(origin&&!hosts.some(value=>origin===`http://${value}`))){
+  res.writeHead(403).end();
+  return;
+ }
+ if(req.method!=='GET'&&req.method!=='HEAD'){
+  res.writeHead(405,{Allow:'GET, HEAD'}).end();
+  return;
+ }
+ const params=new URLSearchParams(req.url?.slice(ORCA_SESSIONS_PATH.length));
+ const page=params.get('page')??'1';
+ if(!/^[1-9][0-9]{0,11}$/.test(page)){
+  res.writeHead(400).end();
+  return;
+ }
+ res.setHeader('Content-Type','application/json; charset=utf-8');
+ if(req.method==='HEAD'){res.end();return;}
+ try{res.end(JSON.stringify(read(Number(page))));}
+ catch{res.writeHead(503).end();}
+}
+
 export function createMemoryHttp(options:MemoryHttpOptions){
+ const {orcaSessions,...sharedOptions}=options;
  function view(kind:'operator'|'remote'){
   const clients=new Set<ServerResponse>();
   const project=(directory:Directory)=>memoryDirectoryFor(directory,{kind});
@@ -18,7 +49,7 @@ export function createMemoryHttp(options:MemoryHttpOptions){
   const {directory,editDirectory}=options;
   return {
    clients,
-   handle:createRequestHandler({...options,clients,snapshot,directory:directory&&(()=>project(directory())),
+   handle:createRequestHandler({...sharedOptions,clients,snapshot,directory:directory&&(()=>project(directory())),
     editDirectory:editDirectory&&(input=>project(editDirectory(input)))}),
    broadcast:createBroadcast(snapshot,clients),
   };
@@ -29,6 +60,10 @@ export function createMemoryHttp(options:MemoryHttpOptions){
    // The loopback-only origin still checks Host and Origin. Existing gateways construct
    // their own upstream requests without browser context or the explicit local CLI header.
    const local=req.headers['sec-fetch-site']==='same-origin'||req.headers['x-office-memory-view']==='operator';
+   if(req.url===ORCA_SESSIONS_PATH||req.url?.startsWith(ORCA_SESSIONS_PATH+'?')){
+    serveOrcaSessions(req,res,options.port,local?orcaSessions:undefined);
+    return;
+   }
    return (local?operator:remote).handle(req,res);
   },
   broadcast(force=false){operator.broadcast(force);remote.broadcast(force);},

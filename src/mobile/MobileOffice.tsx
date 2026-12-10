@@ -20,6 +20,7 @@ import type {SessionTaskTarget} from '../session-task-links.ts';
 import '../observer-health.css';
 import '../session-relations.css';
 import {ObserverHealthPanel} from '../ObserverHealthPanel.tsx';
+import {OrcaSessionsPanel} from '../OrcaSessionsPanel.tsx';
 import {MobileStorageNotice} from './MobileStorageNotice.tsx';
 import {HistoryHandoff} from '../HistoryHandoff.tsx';
 import type {HistoryController} from '../use-history-handoff.ts';
@@ -85,6 +86,7 @@ export default function MobileOffice({displayPreference,lightView,onLightView,on
   {observerWork?.status==='error'&&<p className="mo-notice" role="status">{observerWork.error||'Work 목록을 갱신하지 못했습니다.'}{observerWork.stale?` 마지막 정상 목록 · ${date(observerWork.lastSuccessAt,true)}`:''} · 실행 상태는 미확인입니다.</p>}
   <MobileStorageNotice snapshot={data}/>
   <ObserverHealthPanel snapshot={data}/>
+  <OrcaSessionsPanel/>
   {!!data?.observer.parseErrors&&<p className="mo-notice" role="status">기록 처리 오류 {data.observer.parseErrors}건 · 일부 활동 근거가 누락될 수 있습니다.</p>}
   {imageError&&<div className="mo-notice mo-error" role="alert"><p>일부 직원 그림을 불러오지 못했습니다. 작업 정보는 계속 확인할 수 있습니다.</p><button type="button" onClick={retryPictures}>직원 그림 다시 불러오기</button></div>}
 
