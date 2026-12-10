@@ -1,0 +1,179 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {basename, dirname, join} from 'node:path';
+import {mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {tmpdir} from 'node:os';
+import {DatabaseSync} from 'node:sqlite';
+import test, {type TestContext} from 'node:test';
+import {createMemoryHttp} from '../server/memory-http.ts';
+import {readOrcaSessions} from '../server/orca-sessions.ts';
+import type {Snapshot} from '../shared/contracts.ts';
+import {ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE} from '../shared/orca-sessions.ts';
+
+const timestamp = Date.parse('2026-12-01T00:00:00Z');
+const localDispatch = JSON.stringify({kind: 'local', hostId: 'local'});
+const metadata = (provider: string, updatedAt: number, location = {executionHostId: 'local', wslDistro: null as string | null}) =>
+  JSON.stringify({
+    schemaVersion: 2, location, provider, createdAt: timestamp, updatedAt,
+    conversationName: 'PRIVATE_CANARY', launchDirectory: 'PRIVATE_CANARY',
+    lastTurn: {prompt: 'PRIVATE_CANARY', reply: 'PRIVATE_CANARY'},
+  });
+
+function fixture(t: TestContext) {
+  const root = mkdtempSync(join(tmpdir(), 'office-orca-sessions-'));
+  const sessionFile = join(root, 'agent-session-domain.db');
+  const orchestrationFile = join(root, 'orchestration.db');
+  const sessions = new DatabaseSync(sessionFile);
+  const orchestration = new DatabaseSync(orchestrationFile);
+  sessions.exec('PRAGMA journal_mode=WAL; CREATE TABLE agent_session_records(session_id TEXT PRIMARY KEY, record_json TEXT)');
+  orchestration.exec(`
+    PRAGMA journal_mode=WAL;
+    CREATE TABLE dispatch_contexts(assignee_orca_session_id TEXT, host_scope TEXT);
+    CREATE TABLE bot_conversation_acts_for(session_id TEXT);
+  `);
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    sessions.close();
+    orchestration.close();
+    closed = true;
+  };
+  t.after(() => {
+    close();
+    rmSync(root, {recursive: true, force: true});
+  });
+  return {
+    root, sessionFile, orchestrationFile, sessions, orchestration, close,
+    record: sessions.prepare('INSERT INTO agent_session_records VALUES (?, ?)'),
+    dispatch: orchestration.prepare('INSERT INTO dispatch_contexts VALUES (?, ?)'),
+    bot: orchestration.prepare('INSERT INTO bot_conversation_acts_for VALUES (?)'),
+  };
+}
+
+test('Orca catalog pages only local Bot and dispatch records without private fields or files written', t => {
+  const f = fixture(t);
+  for (let index = 0; index < ORCA_SESSIONS_PAGE_SIZE; index++) {
+    const id = `PRIVATE_WORKER_${index}`;
+    f.record.run(id, metadata('codex', timestamp + index + 1));
+    f.dispatch.run(id, localDispatch);
+    f.dispatch.run(id, localDispatch);
+  }
+  f.record.run('PRIVATE_BOT', metadata('claude', timestamp));
+  f.bot.run('PRIVATE_BOT');
+  f.record.run('ordinary', metadata('claude', timestamp));
+  f.record.run('remote-dispatch', metadata('codex', timestamp));
+  f.dispatch.run('remote-dispatch', JSON.stringify({kind: 'remote', hostId: 'peer'}));
+  f.record.run('remote-bot', metadata('claude', timestamp, {executionHostId: 'peer', wslDistro: null}));
+  f.bot.run('remote-bot');
+  f.record.run('wsl-bot', metadata('claude', timestamp, {executionHostId: 'local', wslDistro: 'fixture'}));
+  f.bot.run('wsl-bot');
+  f.record.run('broken', '{PRIVATE_CANARY');
+  f.bot.run('broken');
+  f.close();
+
+  const filesBefore = readdirSync(f.root);
+  const sourceBefore = filesBefore.map(name => readFileSync(join(f.root, name)));
+  const first = readOrcaSessions(f.root, 1);
+  assert.equal(first.status, 'available');
+  assert.equal(first.hasNext, true);
+  assert.equal(first.sessions.length, ORCA_SESSIONS_PAGE_SIZE);
+  assert.deepEqual(first.sessions[0], {
+    kind: 'worker', provider: 'codex', createdAt: new Date(timestamp).toISOString(),
+    updatedAt: new Date(timestamp + ORCA_SESSIONS_PAGE_SIZE).toISOString(),
+  });
+  const second = readOrcaSessions(f.root, 2);
+  assert.deepEqual(second, {
+    status: 'available', hasNext: false,
+    sessions: [{kind: 'bot', provider: 'claude', createdAt: new Date(timestamp).toISOString(), updatedAt: new Date(timestamp).toISOString()}],
+  });
+  assert.doesNotMatch(JSON.stringify([first, second]), /PRIVATE_/);
+  assert.deepEqual(readdirSync(f.root), filesBefore);
+  assert.deepEqual(filesBefore.map(name => readFileSync(join(f.root, name))), sourceBefore);
+});
+
+test('Orca catalog refuses an alias in a parent directory', t => {
+  const f = fixture(t);
+  f.record.run('bot', metadata('claude', timestamp));
+  f.bot.run('bot');
+  f.close();
+  const aliasRoot = mkdtempSync(join(tmpdir(), 'office-orca-alias-'));
+  t.after(() => rmSync(aliasRoot, {recursive: true, force: true}));
+  const parentAlias = join(aliasRoot, 'alias');
+  symlinkSync(dirname(f.root), parentAlias, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.equal(readOrcaSessions(f.root, 1).status, 'available');
+  assert.deepEqual(readOrcaSessions(join(parentAlias, basename(f.root)), 1), {status: 'unavailable'});
+});
+
+test('Orca catalog refuses a Windows root without a drive', {skip: process.platform !== 'win32'}, t => {
+  const f = fixture(t);
+  f.close();
+  const cwd = process.cwd();
+  try {
+    process.chdir(f.root);
+    const driveLessRoot = f.root.slice(2);
+    assert.ok(readdirSync(driveLessRoot).includes('agent-session-domain.db'));
+    assert.deepEqual(readOrcaSessions(driveLessRoot, 1), {status: 'unavailable'});
+  } finally {
+    process.chdir(cwd);
+  }
+});
+
+test('Orca catalog reads committed live WAL records without changing either source SHM', t => {
+  const f = fixture(t);
+  f.sessions.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  f.orchestration.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  f.record.run('live-bot', metadata('claude', timestamp));
+  f.bot.run('live-bot');
+  const directoryBefore = readdirSync(f.root);
+  const before = [f.sessionFile, f.orchestrationFile].flatMap(file => [file, file + '-wal', file + '-shm']);
+  const bytes = before.map(file => readFileSync(file));
+  const result = readOrcaSessions(f.root, 1);
+  assert.equal(result.status, 'available');
+  assert.equal(result.sessions.length, 1);
+  assert.deepEqual(readdirSync(f.root), directoryBefore);
+  assert.deepEqual(before.map(file => readFileSync(file)), bytes);
+  assert.deepEqual(readOrcaSessions(join(f.root, 'missing'), 1), {status: 'unavailable'});
+});
+
+test('Orca catalog HTTP reads only the operator view and stays outside snapshots', async t => {
+  const f = fixture(t);
+  f.record.run('fixture-worker', metadata('codex', timestamp));
+  f.dispatch.run('fixture-worker', localDispatch);
+  f.close();
+  const server = createServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise<void>(resolve => server.close(() => resolve())));
+  const port = (server.address() as {port: number}).port;
+  const snapshot: Snapshot = {
+    workspaceRoot: 'fixture', projects: [], sessions: [], events: [], lastSeq: 0,
+    observer: {mode: 'rollout', status: 'watching', files: 0, parseErrors: 0, unsupported: 0, codexHome: '', scope: ''},
+  };
+  let reads = 0;
+  const http = createMemoryHttp({
+    port, distRoot: f.root, snapshot: () => snapshot, after: () => [],
+    orcaSessions: page => {
+      reads++;
+      return readOrcaSessions(f.root, page);
+    },
+  });
+  server.on('request', http.handle);
+  const base = `http://127.0.0.1:${port}`;
+  const route = base + ORCA_SESSIONS_PATH;
+  const headers = {'sec-fetch-site': 'same-origin'};
+  assert.equal((await fetch(route)).status, 403);
+  assert.equal((await fetch(route, {headers, method: 'HEAD'})).status, 200);
+  assert.equal((await fetch(route, {headers, method: 'POST'})).status, 405);
+  assert.equal((await fetch(route + '?page=-1', {headers})).status, 400);
+  assert.equal((await fetch(route, {headers: {...headers, origin: 'https://invalid.example'}})).status, 403);
+  assert.equal(reads, 0);
+  const response = await fetch(route, {headers});
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal((await response.json()).sessions[0].kind, 'worker');
+  assert.equal(reads, 1);
+  const state = await (await fetch(base + '/api/snapshot', {headers})).json();
+  assert.equal(state.sessions.length, 0);
+  assert.equal(state.lastSeq, 0);
+});

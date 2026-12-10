@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | Codex 로컬 기록 | rollout의 지원되는 세션·턴·도구 사건과 제한된 메타데이터. CLI/앱 전체 버전의 완전 지원은 보장하지 않음 | 관찰 대상 프로젝트 수정 없이 기록 읽기. 실제 원본 버전과 부분/과거 기록을 구분. 첫 owner session_meta의 명시 app/CLI 조합만 기록상 표면으로 표시하고 누락/충돌·설치본 연결은 unknown/unverified 유지 | [collector](../server/collector.ts), [normalize](../server/normalize.ts) |
 | Claude Code 기록 | JSONL 도구 요청·결과·턴과 부모/하위 세션 연결 | 제공자별 정확한 출처와 등록 checkout으로 연결 | [Claude 어댑터](../server/claude.ts) |
+| Orca 로컬 세션 목록 | Orca가 이 PC의 네이티브 세션으로 기록한 Bot 대화와 디스패치 작업자. 등록 프로젝트 밖, 다른 공급자 home, native 로그가 아직 없는 structured 세션도 지원되는 Orca 목록에 있으면 표시 | Orca schema 2의 명시 Bot 연결 또는 로컬 dispatch 연결. 유형·공급자·기록 시각만 조회. 실행 상태·도구 활동·대화 원문은 목록에 넣지 않음 | [Orca 목록 어댑터](../server/orca-sessions.ts) |
 | 선택 Hooks | Claude 권한 요청·세션 종료, Codex 메인 세션 종료 | 기본 꺼짐. 도구 활동은 기존 JSONL을 유지. 요청은 승인·실행 증거가 아니고 종료는 업무 완료가 아님 | [Hooks 계약](design/HOOK_OBSERVER.md), [수신함](../server/hooks.ts) |
 | Hooks 과거 조회 | permission.requested·session.ended를 저장→snapshot→History→TXT/JSON v2 인계에 연결. 기존 프로젝트·기간·커서·크기 제한 유지 | [PR #168](https://github.com/Polalise/YBH_Company/pull/168) 병합 반영. v1 텍스트 읽기 호환을 유지하나 외부 JSON 소비자는 별도 확인. 배포/실사용 등록 완료가 아님 | [HistoryReader](../server/history.ts), [History DTO](../shared/history.ts) |
 | ChatGPT Work | 로컬 동기화 목록 메타데이터와 명시적 연결 | 본문·도구 이력·실행 상태를 관찰한다고 해석하지 않음. 마지막 성공과 stale을 구분 | [Work 어댑터](../server/work.ts) |
@@ -33,6 +34,7 @@
 | 하위 세션 상한 | `maxSubagentSessionsPerProject` 생략 시8 | 프로젝트/공급자별0–100. 0은 하위 관측 제외. 최상위 한도와 분리해 자식이 부모를 밀어내지 않음 |
 | DB 무결성·백업 | `observer.backup` 생략 시 활성·24시간·7세대 | `enabled=false`는 점검/백업 모두 끔. interval60,000–2,147,483,647ms·keep1–1000. `:memory:`는 비활성. 상태/복구는 아래 저장 계약 참조 |
 | Work 연결 | CODEX_HOME의 workspace별 로컬 `projects.local.json` | `config/projects.json`에 사용자 연결 ID를 새로 넣지 않음. 기존 local 값 우선·자동 이관은 덮어쓰지 않음. 목록 메타데이터 조회만 함 |
+| Orca 세션 목록 | `ORCA_USER_DATA_PATH` 또는 Windows 기본 `%APPDATA%/orca`. 세션과 orchestration 메타데이터 DB의 고정 경로만 사용 | 로컬 목록을 열거나 페이지·새로고침을 요청할 때 읽기 전용 조회. 정상 로컬 연결과 유효 시각이 있는 행을 최신 갱신순 50개씩 표시. 릴레이된 로컬 작업자도 포함. 원격·WSL·미확인 출처, 없는 파일·링크·지원 밖 형식은 사용하지 않음 |
 | 선택 Hooks | [등록/복구 도구](../scripts/manage-office-hooks.mjs)로 제공자 설정에 명시 등록, 기본 꺼짐 | 기존 설정 보존·원본 복구. Hook 수신과 실제 설치본 등록/발생 검증은 별개이며 도구 JSONL을 대체하지 않음 |
 | 파일 작업 근거 | `OFFICE_FILE_WORK=1`, 기본 꺼짐 | 등록 checkout의 명시적 최근 편집 요청만 수신 시점 물리 metadata로 보강. 원문 파일 내용은 읽지 않고 public snapshot/SSE에서는 보강 필드를 제거. 로컬 선택 근거 API만 제한 대조 |
 | 지속 즐겨찾기 | 브라우저 localStorage, origin/workspace/자료세대별 핀20·북마크30·개인 표시100개/64KiB | 손상 저장은 덮어쓰지 않고 메모리로 대체. 이름만으로 다른 범위를 합치지 않으며 머신 인증/서버·장치 동기화 아님 |
@@ -53,6 +55,7 @@
 | 기능 | 로컬 동작 | 별도 조건·제한 |
 | --- | --- | --- |
 | snapshot·SSE·History·GitHub 상태·directory | 조회 | 지원 경로/조회 상한 적용. PR 상태 관찰은 PR 작성·승인·병합 기능이 아님 |
+| Orca 세션 목록 `/api/orca-sessions` | 로컬 화면 GET과 HEAD. 조회할 페이지 번호만 받음 | Orca 세션·dispatch의 메타데이터 읽기 전용. 스냅숏·SSE·History·운영 SQLite에 추가하지 않으며 원격 중계는 차단 |
 | 작업 보드 `/api/board` | 수동 POST 편집 | Origin·`X-Office-Intent: manual`·JSON·본문 상한·revision 등 입력 검사 |
 | 직원/노트 `/api/directory` | 수동 POST 편집 | 원격 GET·snapshot·SSE는 공개 노트만 반환. 직원 조회는 명시 프로젝트와 직원 연결을 사용. [접근·삭제·보존 정책](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) |
 | 소유 실행 `/api/execution` | 조회와 prepare/start/cancel POST | 기본 꺼짐·사용자 확인·별도 linked worktree·읽기 전용·동시 1개. 기존 세션 제어/자동 재개 아님 |
@@ -62,7 +65,7 @@
 | 선택 이력 캐시·일별 집계 `/api/history/cache-check`, `/api/history/daily` | 로컬 수동 intent POST 조회 | 기본-off IndexedDB10페이지/8MiB/TTL10분·LRU/유휴5분·서버 HMAC 재검증. 일별 최대31일/10000후보·누락일/부분 범위 표시. 노트/보관/수정/삭제 버전 전파·새 메모 보존. 원격 차단·물리 소거/실기기·장시간 미인증 |
 | 출처/논리 재생/보관 `/api/source-search`, `/api/history/replay`, `/api/history/retention` | 로컬 수동 intent POST | 별도 허용 본문·수동 노트·정제 이력, 자료 버전·제한 논리 프레임/보고서·7형식 export. 보관은 기본 유지·30일보다 오래된 명시 프로젝트/최대10000건 preview/apply·보드/노트/실행 thread/백업 보존. 원격 차단 |
 
-개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`·`/api/history/cache-check`·`/api/history/daily`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
+개인 휴대폰 조회는 별도 [원격 중계기](../scripts/remote-gateway.mjs)와 [운영 안내](REMOTE_ACCESS.md)를 따른다. 중계기는 GET/HEAD만 허용하고 `/api/orca-sessions`·`/api/execution`·`/api/meetings`·`/api/task-evidence`·`/api/usage-ledger`·`/api/source-search`·`/api/history/replay`·`/api/history/retention`·`/api/history/cache-check`·`/api/history/daily`는 조회도 차단한다. 외부 인증은 ngrok 계층 담당이며 이 문서만으로 실제 로그인 성공을 주장하지 않는다. 새 API를 추가하면 원격 공개 범위를 별도 분류해야 한다.
 
 PR #389 이후 모든 수동 JSON API는 Content-Type 한 필드의 application/json(선택 UTF-8)만 받는다. 중복/접두형식/다른 charset·손상 UTF8·외부 Origin은 콜백 전에 거절한다. 공개 Project는 선언 필드만 재구성하고 기본 오류 진단은 원문/임의 오류코드 대신 고정 범주만 기록한다. 실행 checkout은 실제 Git 등록·별도 common/git directory·역방향 연결을 확인하며 관찰 메타데이터만으로 실행 권한을 얻지 않는다.
 
