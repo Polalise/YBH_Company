@@ -70,3 +70,6 @@
 .mo-room-error{min-height:220px;padding:24px 14px;color:#913f31;font-size:13px}
 .mo-room-error button{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px;margin-top:12px;border:1px solid currentColor;border-radius:7px;background:#fcf9f0}
 @media(min-width:540px) and (max-height:500px){.mobile-office .mo-room-scene .office-canvas{height:310px}.mobile-office .mo-room-description{min-height:0}}
+.mobile-office .session-activity-strip { margin: 0 12px 10px; }
+.mobile-office .session-activity-strip > li { flex: 0 0 174px; }
+.mobile-office .session-activity-strip button { min-height: 72px; }
