@@ -6,10 +6,10 @@ import {createBroadcast,createRequestHandler,type RequestHandlerOptions} from '.
 
 type MemoryHttpOptions=Omit<RequestHandlerOptions,'clients'|'editDirectory'>&{
  editDirectory?:(input:unknown)=>Directory;
- orcaSessions?:(request:OrcaSessionPageRequest)=>OrcaSessionPage;
+ orcaSessions?:(request:OrcaSessionPageRequest)=>Promise<OrcaSessionPage>;
 };
 
-function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,read:MemoryHttpOptions['orcaSessions']){
+async function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,read:MemoryHttpOptions['orcaSessions']){
  res.setHeader('Cache-Control','no-store');
  res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");
  res.setHeader('X-Content-Type-Options','nosniff');
@@ -36,7 +36,7 @@ function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,re
  res.setHeader('Content-Type','application/json; charset=utf-8');
  if(req.method==='HEAD'){res.end();return;}
  try{
-  const result=read({page:Number(page),snapshot:snapshot??undefined});
+  const result=await read({page:Number(page),snapshot:snapshot??undefined});
   if(result.status==='expired')res.statusCode=410;
   res.end(JSON.stringify(result));
  }
@@ -67,8 +67,7 @@ export function createMemoryHttp(options:MemoryHttpOptions){
    // their own upstream requests without browser context or the explicit local CLI header.
    const local=req.headers['sec-fetch-site']==='same-origin'||req.headers['x-office-memory-view']==='operator';
    if(req.url===ORCA_SESSIONS_PATH||req.url?.startsWith(ORCA_SESSIONS_PATH+'?')){
-    serveOrcaSessions(req,res,options.port,local?orcaSessions:undefined);
-    return;
+    return serveOrcaSessions(req,res,options.port,local?orcaSessions:undefined);
    }
    return (local?operator:remote).handle(req,res);
   },
