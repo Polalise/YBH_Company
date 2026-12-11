@@ -6,7 +6,7 @@ import {createBroadcast,createRequestHandler,type RequestHandlerOptions} from '.
 
 type MemoryHttpOptions=Omit<RequestHandlerOptions,'clients'|'editDirectory'>&{
  editDirectory?:(input:unknown)=>Directory;
- orcaSessions?:(request:OrcaSessionPageRequest)=>Promise<OrcaSessionPage>;
+ orcaSessions?:(request:OrcaSessionPageRequest,signal:AbortSignal)=>Promise<OrcaSessionPage>;
 };
 
 async function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,read:MemoryHttpOptions['orcaSessions']){
@@ -35,12 +35,18 @@ async function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:num
  }
  res.setHeader('Content-Type','application/json; charset=utf-8');
  if(req.method==='HEAD'){res.end();return;}
+ if(res.destroyed)return;
+ const controller=new AbortController();
+ const disconnect=()=>controller.abort();
+ res.once('close',disconnect);
  try{
-  const result=await read({page:Number(page),snapshot:snapshot??undefined});
+  const result=await read({page:Number(page),snapshot:snapshot??undefined},controller.signal);
+  if(controller.signal.aborted||res.destroyed)return;
   if(result.status==='expired')res.statusCode=410;
   res.end(JSON.stringify(result));
  }
- catch{res.writeHead(503).end();}
+ catch{if(!res.destroyed)res.writeHead(503).end();}
+ finally{res.off('close',disconnect);}
 }
 
 export function createMemoryHttp(options:MemoryHttpOptions){

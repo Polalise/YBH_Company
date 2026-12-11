@@ -2,9 +2,10 @@ import {createHash} from 'node:crypto';
 import {closeSync, fstatSync, lstatSync, openSync, readSync, realpathSync, writeFileSync, type BigIntStats} from 'node:fs';
 import {isAbsolute, join, relative, resolve} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import type {OrcaObservedSession} from '../shared/orca-sessions.ts';
 import {assertNativeLocalSyntax, sameNativeStat} from './native-local-file.ts';
+import {ownOrcaCopy} from './orca-session-copies.ts';
 
 const sessionDatabase = 'agent-session-domain.db';
 const orchestrationDatabase = 'orchestration.db';
@@ -134,11 +135,12 @@ const catalog = `
 
 export type CatalogRow = Pick<OrcaObservedSession, 'kind' | 'provider'> & {created: number; updated: number};
 
-process.once('message', ({root, temporary}: {root: string; temporary: string}) => {
-  let rows: CatalogRow[] | undefined;
+function readOrcaCatalog(root: string, temporary: string, afterCopy?: (path: string) => void) {
+  const lease = ownOrcaCopy(temporary);
   try {
     const source = canonicalRoot(root);
     copyDatabases(source, temporary, selectedFiles(source));
+    afterCopy?.(temporary);
 
     // SQLite can rebuild its WAL index and update read marks in this copy.
     // The source SHM is never opened by SQLite or copied.
@@ -146,12 +148,25 @@ process.once('message', ({root, temporary}: {root: string; temporary: string}) =
     try {
       database.exec('PRAGMA query_only = ON');
       database.prepare('ATTACH DATABASE ? AS orchestration').run(readOnlyDatabase(temporary, orchestrationDatabase));
-      rows = database.prepare(catalog).all() as CatalogRow[];
+      return database.prepare(catalog).all() as CatalogRow[];
     } finally {
       database.close();
     }
-  } catch {
-    rows = undefined;
+  } finally {
+    lease.close();
   }
-  process.send?.({rows}, () => { if (process.connected) process.disconnect(); });
-});
+}
+
+export function serveOrcaCatalog(afterCopy?: (path: string) => void) {
+  process.once('message', ({root, temporary}: {root: string; temporary: string}) => {
+    let rows: CatalogRow[] | undefined;
+    try {
+      rows = readOrcaCatalog(root, temporary, afterCopy);
+    } catch {
+      // Report only the availability of the catalog.
+    }
+    process.send?.({rows}, () => { if (process.connected) process.disconnect(); });
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) serveOrcaCatalog();

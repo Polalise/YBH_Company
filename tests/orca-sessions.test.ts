@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import {execFileSync, fork} from 'node:child_process';
 import {once} from 'node:events';
 import {basename, dirname, join} from 'node:path';
-import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {DatabaseSync} from 'node:sqlite';
@@ -10,6 +11,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {createMemoryHttp} from '../server/memory-http.ts';
 import {readOrcaSessions} from '../server/orca-sessions.ts';
+import {orcaCopyRoot, removeStaleOrcaCopies} from '../server/orca-session-copies.ts';
 import type {Snapshot} from '../shared/contracts.ts';
 import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
@@ -164,16 +166,14 @@ function pausedReader(root: string) {
   const reader = new URL('../server/orca-sessions-reader.ts', import.meta.url);
   writeFileSync(script, `
 import {existsSync, renameSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
-import ${JSON.stringify(reader.href)};
+import {serveOrcaCatalog} from ${JSON.stringify(reader.href)};
 
-process.prependOnceListener('message', ({root, temporary}) => {
-  writeFileSync(join(temporary, 'partial-copy'), 'fixture');
-  const marker = join(root, 'reader-started');
+serveOrcaCatalog(temporary => {
+  const marker = ${JSON.stringify(marker)};
   writeFileSync(marker + '.tmp', temporary);
   renameSync(marker + '.tmp', marker);
   const gate = new Int32Array(new SharedArrayBuffer(4));
-  while (!existsSync(join(root, 'reader-release'))) Atomics.wait(gate, 0, 0, 10);
+  while (!existsSync(${JSON.stringify(release)})) Atomics.wait(gate, 0, 0, 10);
 });
 `);
   return {
@@ -192,10 +192,91 @@ test('Orca reader timeout kills the reader, removes partial copies and releases 
   const paused = pausedReader(f.root);
   const pending = readOrcaSessions(f.root, {page: 1}, {readerFile: paused.readerFile, timeoutMs: 2000});
   const copy = await paused.started();
-  assert.equal(existsSync(join(copy, 'partial-copy')), true);
+  assert.equal(existsSync(join(copy, 'agent-session-domain.db')), true);
   assert.deepEqual(await pending, {status: 'unavailable'});
   assert.equal(existsSync(copy), false);
   assert.equal((await readOrcaSessions(f.root, {page: 1})).status, 'available');
+});
+
+test('Orca stale copy cleanup after Windows tree termination preserves other directories', {skip: process.platform !== 'win32'}, async t => {
+  const f = fixture(t);
+  const paused = pausedReader(f.root);
+  const copyRoot = orcaCopyRoot(f.root);
+  mkdirSync(copyRoot, {recursive: true});
+  const fixtureServer = join(f.root, 'server');
+  mkdirSync(fixtureServer);
+  const cleanup = join(fixtureServer, 'orca-session-copies.mts');
+  copyFileSync(new URL('../server/orca-session-copies.ts', import.meta.url), cleanup);
+  const unrelated = join(copyRoot, 'reader-OTHER1');
+  mkdirSync(unrelated);
+  writeFileSync(join(unrelated, 'agent-session-domain.db'), 'unrelated fixture');
+  const entry = join(f.root, 'fixture-parent.mjs');
+  const api = new URL('../server/orca-sessions.ts', import.meta.url);
+  writeFileSync(entry, `
+import {readOrcaSessions} from ${JSON.stringify(api.href)};
+await readOrcaSessions(${JSON.stringify(f.root)}, {page: 1}, {
+  readerFile: new URL(${JSON.stringify(paused.readerFile.href)}),
+  copyRoot: ${JSON.stringify(copyRoot)}, timeoutMs: 15000
+});
+`);
+  const parent = fork(entry, [], {execArgv: [], stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true});
+  const closed = once(parent, 'close');
+  try {
+    const copy = await paused.started();
+    const database = join(copy, 'agent-session-domain.db');
+    assert.deepEqual(readFileSync(database), readFileSync(f.sessionFile));
+    removeStaleOrcaCopies(copyRoot);
+    assert.equal(existsSync(database), true, 'a live reader keeps its copy');
+    execFileSync('taskkill.exe', ['/T', '/F', '/PID', String(parent.pid)], {timeout: 8000, windowsHide: true, stdio: 'ignore'});
+    await closed;
+    assert.equal(existsSync(database), true, 'a killed parent could not run its finally block');
+    execFileSync(process.execPath, ['--no-warnings', cleanup], {windowsHide: true, stdio: 'ignore'});
+    assert.equal(existsSync(copy), false);
+    assert.equal(readFileSync(join(unrelated, 'agent-session-domain.db'), 'utf8'), 'unrelated fixture');
+    assert.equal((await readOrcaSessions(f.root, {page: 1}, {copyRoot})).status, 'available');
+  } finally {
+    paused.unpause();
+    if (parent.exitCode === null && parent.signalCode === null) await closed;
+  }
+});
+
+test('Orca immediate reopen succeeds while a disconnected HTTP read releases the slot', async t => {
+  const f = fixture(t);
+  f.record.run('first-bot', metadata('claude', timestamp));
+  f.bot.run('first-bot');
+  const paused = pausedReader(f.root);
+  const server = createServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise<void>(resolve => server.close(() => resolve())));
+  const port = (server.address() as {port: number}).port;
+  const route = `http://127.0.0.1:${port}${ORCA_SESSIONS_PATH}`;
+  const headers = {'sec-fetch-site': 'same-origin'};
+  let notifyDisconnect!: () => void;
+  const disconnected = new Promise<void>(resolve => { notifyDisconnect = resolve; });
+  let reads = 0;
+  const http = createMemoryHttp({
+    port, distRoot: f.root, snapshot: () => { throw Error('No snapshot requested'); }, after: () => [],
+    orcaSessions: (request, signal) => {
+      if (++reads === 1) {
+        signal.addEventListener('abort', notifyDisconnect, {once: true});
+        return readOrcaSessions(f.root, request, {signal, readerFile: paused.readerFile, timeoutMs: 8000});
+      }
+      return readOrcaSessions(f.root, request, {signal});
+    },
+  });
+  server.on('request', http.handle);
+  const controller = new AbortController();
+  const first = assert.rejects(fetch(route, {headers, signal: controller.signal}), {name: 'AbortError'});
+  const copy = await paused.started();
+  controller.abort();
+  await first;
+  await disconnected;
+  const reopened = await fetch(route, {headers, signal: AbortSignal.timeout(5000)});
+  const result = await reopened.json() as OrcaSessionPage;
+  assert.equal(result.status, 'available');
+  assert.equal(result.sessions.length, 1);
+  assert.equal(existsSync(copy), false);
 });
 
 test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE respond during a read', async t => {
@@ -219,11 +300,14 @@ test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE r
   };
   let reads = 0;
   const paused = pausedReader(f.root);
+  let notifyOverlap!: () => void;
+  const overlap = new Promise<void>(resolve => { notifyOverlap = resolve; });
   const http = createMemoryHttp({
     port, distRoot: f.root, snapshot: () => snapshot, after: () => [],
-    orcaSessions: request => {
+    orcaSessions: (request, signal) => {
       reads++;
-      return readOrcaSessions(f.root, request, reads === 1 ? {readerFile: paused.readerFile, timeoutMs: 8000} : {});
+      if (reads === 2) notifyOverlap();
+      return readOrcaSessions(f.root, request, reads === 1 ? {signal, readerFile: paused.readerFile, timeoutMs: 8000} : {signal});
     },
   });
   server.on('request', http.handle);
@@ -244,7 +328,9 @@ test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE r
     return response;
   });
   const copy = await paused.started();
-  assert.equal(existsSync(join(copy, 'partial-copy')), true);
+  assert.equal(existsSync(join(copy, 'agent-session-domain.db')), true);
+  const overlapping = fetch(route, {headers});
+  await overlap;
   assert.deepEqual(await (await fetch(route, {headers})).json(), {status: 'unavailable'});
   const state = await (await fetch(base + '/api/snapshot', {headers})).json();
   assert.equal(state.sessions.length, 0);
@@ -267,6 +353,7 @@ test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE r
   assert.equal(listResponded, false);
   paused.unpause();
   const response = await pending;
+  assert.equal((await (await overlapping).json()).status, 'available');
   assert.equal(existsSync(copy), false);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
@@ -275,7 +362,7 @@ test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE r
   assert.equal(first.sessions[0].kind, 'worker');
   assert.equal(first.hasNext, true);
   assert.ok(first.snapshot);
-  assert.equal(reads, 2);
+  assert.equal(reads, 3);
 
   const getPage = ({page, snapshot}: OrcaSessionPageRequest) => {
     const params = new URLSearchParams({page: String(page)});

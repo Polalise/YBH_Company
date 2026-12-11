@@ -1,10 +1,11 @@
 import {fork} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdir, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 import type {CatalogRow} from './orca-sessions-reader.ts';
+import {isPhysicalCopyRoot} from './orca-session-copies.ts';
 
 export function orcaDataRoot() {
   return process.env.ORCA_USER_DATA_PATH ||
@@ -31,22 +32,31 @@ function catalogPage(rows: CatalogRow[], page: number, snapshot: string): OrcaSe
   };
 }
 
-type ReaderOptions = {readerFile?: URL; timeoutMs?: number};
+type ReaderOptions = {readerFile?: URL; timeoutMs?: number; copyRoot?: string; signal?: AbortSignal};
 const readerTimeoutMs = 2500;
-let readerActive = false;
+type ActiveRead = {root: string; controller: AbortController; result: Promise<CatalogRow[] | undefined>; clients: number};
+let active: ActiveRead | undefined;
 
-async function readCatalog(root: string, {readerFile, timeoutMs = readerTimeoutMs}: ReaderOptions) {
-  // The parent owns the copy so it can remove it even when the reader is killed mid-read.
-  const temporary = await mkdtemp(join(tmpdir(), 'office-orca-read-'));
+async function readCatalog(root: string, options: ReaderOptions, signal: AbortSignal) {
+  const {readerFile, timeoutMs = readerTimeoutMs, copyRoot = join(tmpdir(), 'office-orca-reader-copies')} = options;
+  await mkdir(dirname(copyRoot), {recursive: true});
+  isPhysicalCopyRoot(dirname(copyRoot));
+  await mkdir(copyRoot, {recursive: true, mode: 0o700});
+  isPhysicalCopyRoot(copyRoot);
+  const temporary = await mkdtemp(join(copyRoot, 'reader-'));
   try {
+    signal.throwIfAborted();
     const reader = fork(readerFile ?? new URL('./orca-sessions-reader.ts', import.meta.url), [], {
       execArgv: [], stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true,
     });
     const closed = new Promise<void>(resolve => reader.once('close', () => resolve()));
     let timer: NodeJS.Timeout | undefined;
+    let cancel: (() => void) | undefined;
     try {
       return await new Promise<CatalogRow[] | undefined>(resolve => {
         const fail = () => resolve(undefined);
+        cancel = fail;
+        signal.addEventListener('abort', fail, {once: true});
         timer = setTimeout(fail, timeoutMs);
         reader.once('message', ({rows}: {rows?: CatalogRow[]}) => resolve(rows));
         reader.on('error', fail);
@@ -54,6 +64,7 @@ async function readCatalog(root: string, {readerFile, timeoutMs = readerTimeoutM
         reader.send({root, temporary}, error => { if (error) fail(); });
       });
     } finally {
+      if (cancel) signal.removeEventListener('abort', cancel);
       clearTimeout(timer);
       reader.kill('SIGKILL');
       await closed;
@@ -61,6 +72,33 @@ async function readCatalog(root: string, {readerFile, timeoutMs = readerTimeoutM
   } finally {
     await rm(temporary, {recursive: true, force: true, maxRetries: 3});
   }
+}
+
+async function sharedCatalog(root: string, options: ReaderOptions, signal?: AbortSignal): Promise<CatalogRow[] | undefined> {
+  if (signal?.aborted || (active && (active.root !== root || active.clients >= 2))) return;
+  if (!active) {
+    const controller = new AbortController();
+    const result = readCatalog(root, options, controller.signal).catch(() => undefined).finally(() => { active = undefined; });
+    active = {root, controller, result, clients: 0};
+  }
+  const read = active;
+  const retry = read.controller.signal.aborted;
+  read.clients++;
+  let cancel: (() => void) | undefined;
+  let rows: CatalogRow[] | undefined;
+  try {
+    rows = signal ? await Promise.race([read.result, new Promise<undefined>(resolve => {
+      cancel = () => resolve(undefined);
+      signal.addEventListener('abort', cancel, {once: true});
+    })]) : await read.result;
+  } finally {
+    if (cancel) signal?.removeEventListener('abort', cancel);
+    if (--read.clients === 0) read.controller.abort();
+  }
+  // A reopen can arrive while the abandoned child is closing. Wait for cleanup
+  // before acquiring the single physical reader slot.
+  if (retry && !signal?.aborted) return sharedCatalog(root, options, signal);
+  return rows;
 }
 
 export async function readOrcaSessions(
@@ -75,22 +113,15 @@ export async function readOrcaSessions(
     return catalogPage(entry.rows, page, snapshot);
   }
   if (page !== 1) return {status: 'expired'};
-  if (!root || readerActive) return {status: 'unavailable'};
-  readerActive = true;
-  try {
-    const rows = await readCatalog(root, options);
-    if (!rows) return {status: 'unavailable'};
-    // Keep only the ordered, allowlisted metadata after discarding the database copy.
-    const token = randomUUID();
-    if (snapshots.size >= maxSnapshots) {
-      const oldest = snapshots.keys().next();
-      if (!oldest.done) snapshots.delete(oldest.value);
-    }
-    snapshots.set(token, {root, expiresAt: Date.now() + snapshotLifetimeMs, rows});
-    return catalogPage(rows, page, token);
-  } catch {
-    return {status: 'unavailable'};
-  } finally {
-    readerActive = false;
+  if (!root) return {status: 'unavailable'};
+  const rows = await sharedCatalog(root, options, options.signal);
+  if (!rows || options.signal?.aborted) return {status: 'unavailable'};
+  // Keep only the ordered, allowlisted metadata after discarding the database copy.
+  const token = randomUUID();
+  if (snapshots.size >= maxSnapshots) {
+    const oldest = snapshots.keys().next();
+    if (!oldest.done) snapshots.delete(oldest.value);
   }
+  snapshots.set(token, {root, expiresAt: Date.now() + snapshotLifetimeMs, rows});
+  return catalogPage(rows, page, token);
 }
