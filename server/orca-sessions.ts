@@ -1,10 +1,10 @@
-import {createHash} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {closeSync, fstatSync, lstatSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, writeFileSync, type BigIntStats} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {isAbsolute, join, relative, resolve} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {pathToFileURL} from 'node:url';
-import {ORCA_SESSIONS_PAGE_SIZE, type OrcaObservedSession, type OrcaSessionPage} from '../shared/orca-sessions.ts';
+import {ORCA_SESSIONS_PAGE_SIZE, type OrcaObservedSession, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 import {assertNativeLocalSyntax, sameNativeStat} from './native-local-file.ts';
 
 export function orcaDataRoot() {
@@ -136,16 +136,45 @@ const catalog = `
     AND typeof(created) = 'integer' AND created BETWEEN 1 AND 8640000000000000
     AND typeof(updated) = 'integer' AND updated BETWEEN created AND 8640000000000000
   ORDER BY updated DESC, session_id
-  LIMIT ? OFFSET ?
 `;
 
 type CatalogRow = Pick<OrcaObservedSession, 'kind' | 'provider'> & {created: number; updated: number};
 
-export function readOrcaSessions(root: string | undefined, page: number): OrcaSessionPage {
+const snapshotLifetimeMs = 10 * 60 * 1000;
+const maxSnapshots = 16;
+const snapshots = new Map<string, {root: string; expiresAt: number; rows: CatalogRow[]}>();
+
+function catalogPage(rows: CatalogRow[], page: number, snapshot?: string): OrcaSessionPage {
+  const start = (page - 1) * ORCA_SESSIONS_PAGE_SIZE;
+  const end = start + ORCA_SESSIONS_PAGE_SIZE;
+  return {
+    status: 'available',
+    hasNext: end < rows.length,
+    sessions: rows.slice(start, end).map(row => ({
+      kind: row.kind,
+      provider: row.provider,
+      createdAt: new Date(row.created).toISOString(),
+      updatedAt: new Date(row.updated).toISOString(),
+    })),
+    ...(snapshot ? {snapshot} : {}),
+  };
+}
+
+export function readOrcaSessions(root: string | undefined, {page, snapshot}: OrcaSessionPageRequest): OrcaSessionPage {
+  for (const [token, entry] of snapshots) {
+    if (entry.expiresAt <= Date.now()) snapshots.delete(token);
+  }
+  if (snapshot) {
+    const entry = snapshots.get(snapshot);
+    if (!entry || entry.root !== root) return {status: 'expired'};
+    return catalogPage(entry.rows, page, snapshot);
+  }
+  if (page !== 1) return {status: 'expired'};
+  if (!root) return {status: 'unavailable'};
+
   let database: DatabaseSync | undefined;
   let temporary: string | undefined;
   try {
-    if (!root) return {status: 'unavailable'};
     const source = canonicalRoot(root);
     const files = selectedFiles(source);
     temporary = mkdtempSync(join(tmpdir(), 'office-orca-read-'));
@@ -156,17 +185,17 @@ export function readOrcaSessions(root: string | undefined, page: number): OrcaSe
     database = new DatabaseSync(readOnlyDatabase(temporary, sessionDatabase), {readOnly: true, timeout: 150});
     database.exec('PRAGMA query_only = ON');
     database.prepare('ATTACH DATABASE ? AS orchestration').run(readOnlyDatabase(temporary, orchestrationDatabase));
-    const rows = database.prepare(catalog).all(ORCA_SESSIONS_PAGE_SIZE + 1, (page - 1) * ORCA_SESSIONS_PAGE_SIZE) as CatalogRow[];
-    return {
-      status: 'available',
-      hasNext: rows.length > ORCA_SESSIONS_PAGE_SIZE,
-      sessions: rows.slice(0, ORCA_SESSIONS_PAGE_SIZE).map(row => ({
-        kind: row.kind,
-        provider: row.provider,
-        createdAt: new Date(row.created).toISOString(),
-        updatedAt: new Date(row.updated).toISOString(),
-      })),
-    };
+    const rows = database.prepare(catalog).all() as CatalogRow[];
+    if (rows.length <= ORCA_SESSIONS_PAGE_SIZE) return catalogPage(rows, page);
+
+    // Keep only the ordered, allowlisted metadata after discarding the database copy.
+    const token = randomUUID();
+    if (snapshots.size >= maxSnapshots) {
+      const oldest = snapshots.keys().next();
+      if (!oldest.done) snapshots.delete(oldest.value);
+    }
+    snapshots.set(token, {root, expiresAt: Date.now() + snapshotLifetimeMs, rows});
+    return catalogPage(rows, page, token);
   } catch {
     return {status: 'unavailable'};
   } finally {

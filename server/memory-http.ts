@@ -1,12 +1,12 @@
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import type {Directory} from '../shared/directory.ts';
 import {memoryDirectoryFor} from '../shared/memory-read.ts';
-import {ORCA_SESSIONS_PATH, type OrcaSessionPage} from '../shared/orca-sessions.ts';
+import {ORCA_SESSIONS_PATH, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 import {createBroadcast,createRequestHandler,type RequestHandlerOptions} from './http.ts';
 
 type MemoryHttpOptions=Omit<RequestHandlerOptions,'clients'|'editDirectory'>&{
  editDirectory?:(input:unknown)=>Directory;
- orcaSessions?:(page:number)=>OrcaSessionPage;
+ orcaSessions?:(request:OrcaSessionPageRequest)=>OrcaSessionPage;
 };
 
 function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,read:MemoryHttpOptions['orcaSessions']){
@@ -27,13 +27,19 @@ function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:number,re
  }
  const params=new URLSearchParams(req.url?.slice(ORCA_SESSIONS_PATH.length));
  const page=params.get('page')??'1';
- if(!/^[1-9][0-9]{0,11}$/.test(page)){
+ const snapshot=params.get('snapshot');
+ if(!/^[1-9][0-9]{0,11}$/.test(page)||
+  (snapshot===null?page!=='1':!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(snapshot))){
   res.writeHead(400).end();
   return;
  }
  res.setHeader('Content-Type','application/json; charset=utf-8');
  if(req.method==='HEAD'){res.end();return;}
- try{res.end(JSON.stringify(read(Number(page))));}
+ try{
+  const result=read({page:Number(page),snapshot:snapshot??undefined});
+  if(result.status==='expired')res.statusCode=410;
+  res.end(JSON.stringify(result));
+ }
  catch{res.writeHead(503).end();}
 }
 
