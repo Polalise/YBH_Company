@@ -1,6 +1,7 @@
 import type {Session} from '../shared/contracts.ts';
+import {appearanceNames,type Species} from '../shared/appearance.ts';
 import type {SessionActivities, SessionActivity} from './office-state.ts';
-import {sessionLabel} from './mobile/state.ts';
+import {portraitUrl,providerLabel,sessionLabel} from './mobile/state.ts';
 
 interface Props {
   sessions: readonly Session[];
@@ -9,22 +10,34 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
+function sessionReference(session: Session) {
+  return [session.title, providerLabel(session), session.id.slice(-6)].filter(Boolean).join(' · ');
+}
+
 export function SessionActivityStatus({state}: {state: SessionActivity}) {
   return <span className="session-activity-status" data-kind={state.kind}>
     <span aria-hidden="true">{state.symbol}</span> {state.label}
   </span>;
 }
 
-export function SessionActivityStrip({sessions, activities, selected, onSelect}: Props) {
+export function SessionActivityStrip({sessions, activities, selected, onSelect, species}: Props & {species:(id:string)=>Species}) {
   if (!sessions.length) return null;
 
   return <ul className="session-activity-strip" aria-label="세션별 활동">
     {sessions.map(session => {
       const state = activities.get(session)!;
       const name = sessionLabel(session);
+      const appearance = session.manualProfile ? species(session.id) : undefined;
+      const reference = sessionReference(session);
       return <li key={session.id}>
-        <button type="button" aria-pressed={selected === session.id} onClick={() => onSelect(session.id)}>
-          <strong title={name}>{name}</strong>
+        <button type="button" data-session-id={session.id} data-species={appearance} aria-pressed={selected === session.id} onClick={() => onSelect(session.id)}>
+          {appearance ? <>
+            <span className="session-activity-person">
+              <img src={portraitUrl(appearance,true)} alt={appearanceNames[appearance]} width={24} height={24} loading="lazy"/>
+              <strong title={name}>{name}</strong>
+            </span>
+            <small title={reference}>{reference}</small>
+          </> : <strong title={name}>{name}</strong>}
           <SessionActivityStatus state={state}/>
           <small title={state.summary}>{state.summary}</small>
         </button>
@@ -37,8 +50,9 @@ export function SceneSessionList({sessions, activities, selected, onSelect, labe
   if (!sessions.length) return null;
   return <ul className={`office-scene-roster ${className}`} aria-label={label}>
     {sessions.map(session => <li key={session.id}>
-      <button type="button" aria-pressed={selected === session.id} onClick={() => onSelect(session.id)}>
+      <button type="button" data-session-id={session.id} aria-pressed={selected === session.id} onClick={() => onSelect(session.id)}>
         <strong>{sessionLabel(session)}</strong>
+        {session.manualProfile && <small>{sessionReference(session)}</small>}
         <SessionActivityStatus state={activities.get(session)!}/>
       </button>
     </li>)}

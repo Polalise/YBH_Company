@@ -112,6 +112,11 @@
   white-space: nowrap;
 }
 .session-activity-strip strong { font-size: 13px; font-weight: 600; }
+.session-activity-person { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.session-activity-person img { flex: none; object-fit: contain; }
+.session-staff-profile { overflow-wrap: anywhere; margin: 10px 0; }
+.session-staff-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
+.session-staff-facts.staff-profile-facts :is(dt, dd) { margin: 0; }
 .session-activity-strip small, .session-activity-status { font-size: 12px; color: var(--muted); }
 .session-activity-status { font-weight: 600; }
 .session-activity-status[data-kind="requesting"], .session-activity-status[data-kind="processing"] { color: #3c7457; }

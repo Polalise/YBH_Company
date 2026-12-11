@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mutateDirectory,createDirectoryEditor} from '../server/directory.ts';
 import {DIRECTORY_LIMITS,employeeForSession,type Directory} from '../shared/directory.ts';
 import {directoryViewIssue} from '../shared/directory-view.ts';
-import {profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion} from '../src/directory-state.ts';
+import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion} from '../src/directory-state.ts';
 import type {OfficeConfig,Session,Snapshot} from '../shared/contracts.ts';
 const config:OfficeConfig={workspaceRoot:'F:/fixture',projects:['p','q','disabled'].map((id,i)=>({id,name:id,root:'F:/'+id,floor:i+1,enabled:id!=='disabled',color:'#123456'})),observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
 const s:Session={id:'session-one',projectId:'p',provider:'codex',checkout:'F:/p',version:'fixture',phase:'active',activity:'executing',summary:'observed',title:'observed title',activeTools:{call:'executing'},lastEventAt:'2026-10-28T00:00:00Z',lastObservedAt:'2026-10-28T00:00:00Z'};
@@ -27,6 +27,28 @@ test('link replacement requires unlinking; missing old sessions can be detached 
  d=send('session.unlink',{sessionId:s.id},[]);assert.equal(d.links.length,0);assert.equal(employeeForSession(d,s),undefined);
  const newSession={...s,id:'session-new',projectId:'q'};d=send('session.link',{employeeId:first.id,sessionId:newSession.id},[newSession]);assert.equal(employeeForSession(d,newSession)?.id,first.id);assert.equal(employeeForSession(d,s),undefined);
  assert.throws(()=>send('session.link',{employeeId:first.id,sessionId:'missing'}));assert.throws(()=>send('session.link',{employeeId:first.id,sessionId:'work:one'},[{...s,id:'work:one',provider:'work'}]));assert.throws(()=>send('session.link',{employeeId:first.id,sessionId:'disabled'},[{...s,id:'disabled',projectId:'disabled'}]));assert.equal(store.seq,0);
+});
+test('shared staff projection preserves each session and ignores ambiguous and Work identities',t=>{
+ const {send}=fixture(t);
+ const employee=send('employee.save',person).employees[0];
+ const other:Session={...s,id:'claude:session-two',provider:'claude',projectId:'q',title:'second title',summary:'second activity',phase:'returned',lastOutcome:'failed',activeTools:{}};
+ const sessions=[s,other];
+ send('session.link',{employeeId:employee.id,sessionId:s.id},sessions);
+ const directory=send('session.link',{employeeId:employee.id,sessionId:other.id},sessions);
+ const profiles=linkedSessionEmployees(sessions,directory);
+ const projected=profileSessions(sessions,directory,profiles);
+ assert.deepEqual(projected.map(({manualProfile,...observed})=>observed),sessions);
+ assert.deepEqual(projected.map(session=>session.manualProfile?.id),[employee.id,employee.id]);
+ assert.deepEqual([...profiles.values()].map(profile=>profile.species),['fox','fox']);
+
+ const work:Session={...projected[0],provider:'work'};
+ const ambiguous=[projected[0],{...s,projectId:'q'},other];
+ assert.deepEqual(profileSessions(ambiguous,directory).map(session=>session.manualProfile?.id),[undefined,undefined,employee.id]);
+ assert.equal(linkedSessionEmployees([work],directory).size,0);
+ assert.equal(profileSessions([work],directory)[0].manualProfile,undefined);
+
+ const unlinked=send('session.unlink',{sessionId:s.id},sessions);
+ assert.deepEqual(profileSessions(projected,unlinked).map(session=>session.manualProfile?.id),[undefined,employee.id]);
 });
 test('manual notes retain provenance and server time; edits and deletion never create observations',t=>{
  const {store,send}=fixture(t);const employee=send('employee.save',person).employees[0];let d=send('note.save',{...note,employeeId:employee.id,source:'observed',updatedAt:'fake'}),saved=d.notes[0];
