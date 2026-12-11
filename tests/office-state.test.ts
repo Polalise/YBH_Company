@@ -1,11 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import type { Observation, Session } from '../shared/contracts.ts';
 import { normalize, reduce } from '../server/normalize.ts';
 import { Store } from '../server/store.ts';
-import { actorBob,visibleSessions,processingState,processingMotion,sessionActivity,sessionActivityEvidence } from '../src/office-state.ts';
+import { actorBob,visibleSessions,processingState,processingMotion,sessionActivities,sessionActivity,sessionActivityEvidence } from '../src/office-state.ts';
+import {Office} from '../src/Office.tsx';
 const now=Date.parse('2026-10-21T05:00:00Z');
 const session=(id:string,phase:Session['phase'],age=0):Session=>({id,phase,projectId:'office',checkout:'office',version:'test',activity:'reading',summary:'',lastEventAt:new Date(now-age).toISOString(),lastObservedAt:new Date(now).toISOString(),activeTools:{}});
+test('the selected scene note shows processing without a simultaneous wait label',t=>{
+  for(const [key,value] of [['devicePixelRatio',1],['document',{hidden:false}]] as const){
+    const original=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{value,configurable:true});
+    t.after(()=>{if(original)Object.defineProperty(globalThis,key,original);else Reflect.deleteProperty(globalThis,key);});
+  }
+  const sessions=[{...session('scene-processing','active'),title:'Synthetic scene'}];
+  const activities=sessionActivities(sessions,true,now,new Map());
+  const html=renderToStaticMarkup(createElement(Office,{sessions,activities,now,selected:sessions[0].id,reduced:true,onSelect:()=>{}}));
+  const note=html.match(/<p class="office-selection-note"[^>]*>.*?<\/p>/)?.[0];
+  assert.ok(note);
+  assert.match(note,/data-kind="processing"/);
+  assert.match(note,/요청 처리 중/);
+  assert.doesNotMatch(note,/활동 확인 대기|office-action-hint/);
+  assert.match(note,/생각·활동 상세 보기/);
+});
 test('scene population includes selected history and recent active records without inflating visible count',()=>{
   const list=[session('history','returned',900000),session('active','active'),session('stale','active',120000),session('returned','returned'),session('future','active',-1000)];
   assert.deepEqual(visibleSessions(list,'history',now).map(s=>s.id),['history','active']);

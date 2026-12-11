@@ -1,6 +1,6 @@
 import { useEffect,useRef,useState } from 'react';
 import type { Activity,Session } from '../shared/contracts.ts';
-import { actorBob,recentActivity,processingMotion,visibleSessions,sessionActivities,type SessionActivities } from './office-state.ts';
+import { actorBob,recentActivity,processingMotion,visibleSessions,sessionActivities,type SessionActivities,type SessionActivity } from './office-state.ts';
 import { SceneSessionList,SessionActivityStatus } from './SessionActivityStrip.tsx';
 import { sessionLabel } from './mobile/state.ts';
 import {useFullAssets} from './office/use-full-assets.ts';
@@ -109,7 +109,10 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
       [...sessions].sort((a,b)=>actorDepth(a.id)-actorDepth(b.id)).forEach(s=>{
         const a=actors.current.get(s.id)!;paintFurniture(actorDepth(s.id));const q=p(a.x,a.y),idx=sessions.findIndex(x=>x.id===s.id),chosen=s.id===selected,fresh=recentActivity(s);
         const moving=a.route.length>0&&!a.blocked,muted=reduced||document.hidden||!inViewport||!latest.current.observing;
-        const feedback=processingMotion(s,time,muted,Date.now(),latest.current.observing),thinking=feedback.state==='processing';
+        const state=latest.current.states.get(s)!;
+        const motion=processingMotion(s,time,muted,latest.current.now,latest.current.observing);
+        const feedback=motion.state==='processing'&&state.kind!=='processing'?{...motion,state:undefined}:motion;
+        const thinking=feedback.state==='processing';
         const {station,arrived,seated,ground,facing,transition}=contactStates.get(s.id)!;
         const standingStation=arrived&&!seated&&station.use==='inspect';
         const bob=seated||transition||standingStation?0:actorBob(s,moving,time,muted)*scale,shirt=['#688ab9','#719b85','#a08aac','#b9966c'][idx%4];
@@ -133,7 +136,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         if(rig?.prop)renderedProps.push({...rig.prop,owner:s.id});
         const actorRect=rig?.rect??deskRig?.rect??(sprite?attention?drawSeatedAttention(ctx,sprite,foot,actorUnit,flip,muted?.02:Math.sin(time/1100+workSeed(s.id)%7)*.035):drawSprite(ctx,sprite,{x:foot.x,y:foot.y+bob},actorUnit,flip):undefined);
         const hand=sprite?.asset.landmarks?.hand,contact=rig??(deskRig?(mode==='wait'?undefined:deskRig):(binding&&deskSeat&&hand&&sprite?drawContact(ctx,species,spritePoint(sprite,hand,foot,actorUnit,flip),binding,36*scale,time,!muted&&fresh&&s.phase==='active',seatedCycles&&gesture?.mode==='operate'?gesture.reach:1):undefined));
-        const hint=binding?workFrame(binding.action,mode,0,true).label:attention?'검토 · 회의 공간 확인 중':'대기 · 활동 확인 대기';
+        const hint=binding&&mode!=='wait'?workFrame(binding.action,mode,0,true).label:'';
         if(chosen&&hintRef.current!==s.id+'/'+hint){hintRef.current=s.id+'/'+hint;setSelectedHint(hint);}
         if(actorRect)renderedActors.push({id:s.id,room:a.room,species,pose:sprite!.asset.key.split('/').at(-1)!.replace(/-v3$/,''),seated,station:arrived?station.id:'moving',stationLabel:arrived?station.label:'이동 중',interaction:transition?'접점 이동':attention?'look':seated?workPose:arrived?station.use??'waiting':'walking',ground,anchor:foot,rect:actorRect,contact,gesture});
         if(!actorRect){ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(q.x-7*scale,q.y-22*scale+bob,14*scale,18*scale,4*scale);ctx.fill();
@@ -143,7 +146,8 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
         if(thinking&&!moving){ctx.strokeStyle=shirt;ctx.lineWidth=3*scale;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6*scale,14*scale);ctx.lineTo(9*scale,9*scale);ctx.lineTo(5*scale,(4+feedback.hand)*scale);ctx.stroke();ellipse(5*scale,(4+feedback.hand)*scale,2.5,2.5,'#e7c4a5');}
         ctx.restore();}
         indicators.push({id:s.id,session:s,anchor:{x:foot.x,y:foot.y-48*scale},dotAnchor:{x:foot.x+20*scale,y:foot.y-28*scale},rect:actorRect||{x:q.x-8*scale,y:q.y-37*scale,width:16*scale,height:38*scale},color:s.lastOutcome==='failed'?'#b35353':fresh&&s.phase==='active'?'#4b896c':'#8996a3',feedback,muted});
-        hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,label:hint,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
+        const hoverAction=canShowOfficeAction(state)?hint:'';
+        hits.current.push({id:s.id,x:q.x,y:q.y-17*scale,label:hoverAction||state.label,rect:actorRect?{x:actorRect.x-(Math.max(44,actorRect.width)-actorRect.width)/2,y:actorRect.y,width:Math.max(44,actorRect.width),height:Math.max(44,actorRect.height)}:undefined});
       });
       paintFurniture(Infinity);dataset.put('workProps',JSON.stringify(renderedProps));
       // Paint UI after depth compositing, reserving every character silhouette.
@@ -230,7 +234,19 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
   return <div className={`office-renderer ${isRoomView(view)?'reading-focus':''}`} data-asset-status={runtime.status} data-asset-resolution={runtime.resolution}>{runtime.status==='loading'&&!runtime.batch&&<p className="office-asset-note" role="status">사무실 이미지를 불러오는 중입니다.</p>}{serverOverflow>0&&<p className="office-capacity-note" role="status">서버실 작업 지점 6곳 사용 · 추가 {serverOverflow}명은 세션 목록에서 선택할 수 있습니다.</p>}<div className="office-camera" role="group" aria-label="사무실 확대와 이동"><button type="button" aria-label="사무실 축소" disabled={camera.zoom<=.5} onClick={()=>zoomBy(-.25)}>−</button><output aria-label="사무실 배율">{Math.round(camera.zoom*100)}%</output><button type="button" aria-label="사무실 확대" disabled={camera.zoom>=3} onClick={()=>zoomBy(.25)}>+</button><button type="button" onClick={resetCamera}>화면 맞춤</button><button type="button" onBlur={()=>{focusRequest.current=null;}} aria-label="선택 세션 위치로 화면 이동" title="현재 화면에 표시된 선택 세션만 이동 · 자동 추적 없음" aria-disabled={!canFocusSelection(sessions,visible,selected)} onClick={()=>{if(!canFocusSelection(sessions,visible,selected))return;focusRequest.current={selected,view,sessions,camera};invalidate.current?.();}}>선택 위치</button><span id={idPrefix+"office-camera-help"}>드래그로 이동 · Ctrl+휠로 확대</span></div><canvas ref={ref} title={hoveredHint||undefined} onPointerLeave={()=>setHoveredHint('')} tabIndex={0} aria-describedby={idPrefix+"office-camera-help"} onKeyDown={e=>{if(['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();focusRequest.current=null;if(e.key==='Home')resetCamera();else if(['+','=','-'].includes(e.key))zoomBy(e.key==='-'?-.25:.25);else setCamera(c=>({...c,x:c.x+(e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0),y:c.y+(e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0)}));}}}
       onPointerDown={e=>{focusRequest.current=null;if(e.button!==0)return;gesture.current={x:e.clientX,y:e.clientY,dragged:false};suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{focusRequest.current=null;const g=gesture.current;if(!g){const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);setHoveredHint(hit?.label??'');return;}const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>3||g.dragged){g.dragged=true;suppressClick.current=true;setCamera(c=>({...c,x:Math.max(-2000,Math.min(2000,c.x+dx)),y:Math.max(-2000,Math.min(2000,c.y+dy))}));g.x=e.clientX;g.y=e.clientY;}}}
-      onPointerUp={()=>{gesture.current=null;}} onPointerCancel={()=>{gesture.current=null;}} className="office-canvas" aria-label={canvasLabel} onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);if(hit)onSelect(hit.id);}}/>{chosenSession&&<p className="office-selection-note" role="status">선택: {sessionLabel(chosenSession)} · <SessionActivityStatus state={states.get(chosenSession)!}/> · <span className="office-action-hint">{!observing||!recentActivity(chosenSession,now)||chosenSession.phase!=='active'||!Object.keys(chosenSession.activeTools).length?'대기 · 활동 확인 대기':hintRef.current.startsWith(chosenSession.id+'/')?selectedHint:'활동 확인 중'}</span> · <button type="button" onClick={()=>onSelect(chosenSession.id)}>생각·활동 상세 보기</button></p>}{showCaptions&&<SceneSessionList sessions={visible} activities={states} selected={selected} onSelect={onSelect} label="장면에 표시된 세션"/>}{runtime.status==='degraded'&&<div className="office-asset-note" role="alert"><span>일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</span><button onClick={runtime.retry}>이미지 다시 불러오기</button></div>}</div>;
+      onPointerUp={()=>{gesture.current=null;}} onPointerCancel={()=>{gesture.current=null;}} className="office-canvas" aria-label={canvasLabel} onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);if(hit)onSelect(hit.id);}}/>{chosenSession&&<OfficeSelectionNote session={chosenSession} state={states.get(chosenSession)!} action={hintRef.current.startsWith(chosenSession.id+'/')?selectedHint:''} onSelect={onSelect}/>}{showCaptions&&<SceneSessionList sessions={visible} activities={states} selected={selected} onSelect={onSelect} label="장면에 표시된 세션"/>}{runtime.status==='degraded'&&<div className="office-asset-note" role="alert"><span>일부 사무실 이미지를 불러오지 못해 기본 표시를 유지합니다.</span><button onClick={runtime.retry}>이미지 다시 불러오기</button></div>}</div>;
+}
+
+function canShowOfficeAction(state:SessionActivity){
+  return state.kind==='requesting'||state.kind==='input';
+}
+
+function OfficeSelectionNote({session,state,action,onSelect}:{session:Session;state:SessionActivity;action:string;onSelect:(id:string)=>void}){
+  return <p className="office-selection-note" role="status">
+    선택: {sessionLabel(session)} · <SessionActivityStatus state={state}/>
+    {action&&canShowOfficeAction(state)&&<> · <span className="office-action-hint">{action}</span></>}
+    {' · '}<button type="button" onClick={()=>onSelect(session.id)}>생각·활동 상세 보기</button>
+  </p>;
 }
 
 export function RoomGuide({view='all',meetingCount=0}:{view?:OfficeView;meetingCount?:number}){
