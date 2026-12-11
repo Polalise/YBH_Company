@@ -74,3 +74,5 @@
 .mobile-office .session-activity-strip { margin: 0 12px 10px; }
 .mobile-office .session-activity-strip > li { flex: 0 0 174px; }
 .mobile-office .session-activity-strip button { min-height: 72px; }
+
+.mo-switch-view{display:block;font-size:12px;font-weight:500}
