@@ -4,6 +4,8 @@ import {visibleSessions} from '../office-state.ts';
 import {roomId,roomsForView,type OfficeView} from '../rooms.ts';
 import {isRoomView,standingSlots} from './world.ts';
 import {roomCapacity} from './layout.ts';
+import type {Rect} from './geometry.ts';
+import {anchoredOverlay} from './overlays.ts';
 export const runtimeSpecies=['cat','dog','bear','rabbit'] as const;
 export type RuntimeSpecies=typeof runtimeSpecies[number];
 export const speciesNames:Record<RuntimeSpecies,string>={cat:'고양이',dog:'강아지',bear:'곰',rabbit:'토끼'};
@@ -26,3 +28,10 @@ export function sceneSessions(sessions:Session[],selected:string|null,view:Offic
   return limited;
 }
 export const libraryStandingSlots=standingSlots;
+
+export function sceneCaption(actor: Rect, width: number, height: number, blocked: Rect[], bounds: Rect) {
+  const x = actor.x + actor.width / 2;
+  const gap = 5;
+  return anchoredOverlay({x, y: actor.y + actor.height + gap + height / 2}, width, height, blocked, bounds)
+    ?? anchoredOverlay({x, y: actor.y - gap - height / 2}, width, height, blocked, bounds);
+}

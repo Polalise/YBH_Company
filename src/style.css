@@ -116,3 +116,28 @@
 .session-activity-status { font-weight: 600; }
 .session-activity-status[data-kind="requesting"], .session-activity-status[data-kind="processing"] { color: #3c7457; }
 .session-activity-status[data-kind="input"], .session-activity-status[data-kind="failed"] { color: #a44d42; }
+.office-scene-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 12px;
+}
+.office-scene-roster li { min-width: 0; }
+.office-scene-roster button {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 44px;
+  height: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.office-scene-roster button:hover { background: #f8fafc; }
+.office-scene-roster button[aria-pressed="true"] { border-color: #6598d9; background: #edf3fa; }

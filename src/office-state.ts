@@ -55,7 +55,24 @@ function stripState(kind: StripState, summary: string, label = stripStates[kind]
   return {kind, label, symbol:stripStates[kind].symbol, summary};
 }
 
-export function sessionActivity(session: Session, observing: boolean, now: number, events: readonly Observation[]) {
+export type SessionActivity = ReturnType<typeof stripState> & {recentToolFailure?: true};
+
+function toolEventsInTurn(session: Session, eventTime: number, events: readonly Observation[]) {
+  return events.filter(event => (event.kind === 'tool.started' || event.kind === 'tool.completed') &&
+    Date.parse(event.occurredAt) <= eventTime &&
+    (!session.turnStartedAt || Date.parse(event.occurredAt) >= Date.parse(session.turnStartedAt)) &&
+    (!session.turnId || !event.turnId || session.turnId === event.turnId));
+}
+
+function failedToolEvents(events: readonly Observation[]) {
+  return events.filter(event => event.kind === 'tool.completed' && event.outcome === 'failed');
+}
+
+function hasRecentFailure(failures: readonly Observation[], now: number) {
+  return failures.some(event => now - Date.parse(event.occurredAt) < RECENT_ACTIVITY_MS);
+}
+
+export function sessionActivity(session: Session, observing: boolean, now: number, events: readonly Observation[]): SessionActivity {
   if (session.provider === 'work') return stripState('metadata', '대화 목록 메타데이터');
   if (session.projectionRecovery) return stripState('recovering', '작업 대상 미확인');
   if (!observing) return stripState('unconfirmed', '관찰기 연결 확인 대기');
@@ -63,13 +80,16 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
   if (!Number.isFinite(eventTime) || eventTime > now) return stripState('unconfirmed', '활동 시각 미확인');
   if (!recentActivity(session, now)) return stripState('history', '최근 2분 내 활동 기록 없음');
   if (session.phase === 'interrupted') return stripState('interrupted', '요청 중단이 기록됨');
-  if (session.phase === 'returned') return stripState('waiting', '응답 반환이 기록됨');
+  if (session.phase === 'returned') {
+    const waiting = stripState('waiting', '응답 반환이 기록됨');
+    if (session.lastOutcome === 'failed' && hasRecentFailure(failedToolEvents(toolEventsInTurn(session, eventTime, events)), now)) {
+      return {...waiting, recentToolFailure:true};
+    }
+    return waiting;
+  }
   if (session.phase !== 'active') return stripState('unconfirmed', '작업 근거 미제공');
 
-  const toolEvents = events.filter(event => (event.kind === 'tool.started' || event.kind === 'tool.completed') &&
-    Date.parse(event.occurredAt) <= eventTime &&
-    (!session.turnStartedAt || Date.parse(event.occurredAt) >= Date.parse(session.turnStartedAt)) &&
-    (!session.turnId || !event.turnId || session.turnId === event.turnId));
+  const toolEvents = toolEventsInTurn(session, eventTime, events);
   const tools = Object.entries(session.activeTools);
   // Wrapper calls are omitted from activeTools. A current input request takes
   // precedence over pending native calls without treating the wrapper as another tool.
@@ -95,9 +115,9 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
     return stripState(input ? 'input' : 'requesting', summary, input ? requestLabels.input : requestLabels[activity]);
   }
   if (session.lastOutcome === 'failed') {
-    const failures = toolEvents.filter(event => event.kind === 'tool.completed' && event.outcome === 'failed');
+    const failures = failedToolEvents(toolEvents);
     if (!failures.length) return stripState('unconfirmed', '마지막 작업 근거 미제공');
-    if (failures.some(event => now - Date.parse(event.occurredAt) < RECENT_ACTIVITY_MS)) {
+    if (hasRecentFailure(failures, now)) {
       return stripState('failed', '도구 실패가 기록됨');
     }
   }
@@ -113,4 +133,11 @@ export function sessionActivityEvidence(sessions: readonly Session[], events: re
     evidence.set(event.sessionId, history);
   }
   return evidence;
+}
+
+export type SessionActivities = ReadonlyMap<Session, SessionActivity>;
+
+export function sessionActivities(sessions: readonly Session[], observing: boolean, now: number,
+  evidence: ReadonlyMap<string, readonly Observation[]>): SessionActivities {
+  return new Map(sessions.map(session => [session, sessionActivity(session, observing, now, evidence.get(session.id) ?? [])]));
 }
