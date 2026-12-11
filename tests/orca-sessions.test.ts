@@ -187,6 +187,27 @@ serveOrcaCatalog(temporary => {
   };
 }
 
+test('Orca successful read removes only its files from the copy directory', async t => {
+  const f = fixture(t);
+  const paused = pausedReader(f.root);
+  const pending = readOrcaSessions(f.root, {page: 1}, {
+    copyRoot: orcaCopyRoot(f.root), readerFile: paused.readerFile, timeoutMs: 8000,
+  });
+  const copy = await paused.started();
+  const other = join(copy, 'unrelated');
+  const nested = join(copy, 'unrelated-folder');
+  mkdirSync(nested);
+  writeFileSync(other, 'unrelated fixture');
+  writeFileSync(join(nested, 'canary'), 'nested fixture');
+  assert.ok(existsSync(join(copy, 'agent-session-domain.db')));
+
+  paused.unpause();
+  assert.equal((await pending).status, 'available');
+  assert.deepEqual(readdirSync(copy).sort(), ['unrelated', 'unrelated-folder']);
+  assert.equal(readFileSync(other, 'utf8'), 'unrelated fixture');
+  assert.equal(readFileSync(join(nested, 'canary'), 'utf8'), 'nested fixture');
+});
+
 test('Orca reader timeout kills the reader, removes partial copies and releases the slot', async t => {
   const f = fixture(t);
   const paused = pausedReader(f.root);

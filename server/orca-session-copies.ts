@@ -1,4 +1,5 @@
 import {lstatSync, readFileSync, readdirSync, realpathSync, rmdirSync, unlinkSync, writeFileSync} from 'node:fs';
+import {lstat, rmdir, unlink} from 'node:fs/promises';
 import {basename, dirname, join, relative, resolve} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
@@ -6,8 +7,8 @@ import {fileURLToPath} from 'node:url';
 const leaseName = 'lease.sqlite';
 const markerName = 'orca-reader-owner';
 const databaseNames = ['agent-session-domain.db', 'orchestration.db'];
-const copyFiles = new Set([markerName, leaseName, ...databaseNames.flatMap(name =>
-  [name, name + '-wal', name + '-shm', name + '-journal'])]);
+const copyFiles = new Set([...databaseNames.flatMap(name => [name, name + '-wal', name + '-shm', name + '-journal']),
+  leaseName + '-journal', markerName, leaseName]);
 
 export function orcaCopyRoot(workspace: string) {
   return join(workspace, '.office', 'orca-reader-copies');
@@ -44,6 +45,23 @@ export function ownOrcaCopy(path: string) {
   } catch (error) {
     lease.close();
     throw error;
+  }
+}
+
+export async function removeOrcaCopy(copy: string) {
+  if (!isPhysicalCopyRoot(copy)) return;
+  for (const name of copyFiles) {
+    const file = join(copy, name);
+    try {
+      if ((await lstat(file)).isFile()) await unlink(file);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+  }
+  try { await rmdir(copy); }
+  catch (error) {
+    const {code} = error as NodeJS.ErrnoException;
+    if (code !== 'ENOENT' && code !== 'ENOTEMPTY') throw error;
   }
 }
 

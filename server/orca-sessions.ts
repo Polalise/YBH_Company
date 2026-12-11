@@ -1,11 +1,11 @@
 import {fork} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {mkdir, mkdtemp, rm} from 'node:fs/promises';
+import {mkdir, mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 import type {CatalogRow} from './orca-sessions-reader.ts';
-import {isPhysicalCopyRoot} from './orca-session-copies.ts';
+import {isPhysicalCopyRoot, removeOrcaCopy} from './orca-session-copies.ts';
 
 export function orcaDataRoot() {
   return process.env.ORCA_USER_DATA_PATH ||
@@ -70,7 +70,7 @@ async function readCatalog(root: string, options: ReaderOptions, signal: AbortSi
       await closed;
     }
   } finally {
-    await rm(temporary, {recursive: true, force: true, maxRetries: 3});
+    await removeOrcaCopy(temporary);
   }
 }
 
