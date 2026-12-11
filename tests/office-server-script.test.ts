@@ -4,7 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -209,4 +209,61 @@ test('Stop-StartedLauncher stops a live launcher only when its creation time mat
 test('Get-LauncherTicks fills ticks only for our launcher shapes (reused PID or missing process gives none)',{skip},()=>{
  for(const x of run().launcherTicks)assert.equal(x.ticks,x.expected,x.id);
  assert.notEqual(run().launcherTicks[0].expected,'');
+});
+
+test('Windows stop and restart continue after Orca cleanup refuses a junction',{skip},()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),'office-restart-test-'));
+ try{
+  const junction=path.join(dir,'.office','orca-reader-copies');
+  const target=path.join(dir,'other-copies');
+  const copy=path.join(target,'reader-ABC123');
+  const canary=path.join(copy,'agent-session-domain.db');
+  mkdirSync(copy,{recursive:true});
+  writeFileSync(canary,'fixture bytes');
+  writeFileSync(path.join(copy,'orca-reader-owner'),'office-orca-reader-v1:reader-ABC123');
+  writeFileSync(path.join(copy,'lease.sqlite'),'');
+  mkdirSync(path.dirname(junction));
+  symlinkSync(target,junction,'junction');
+  const server=path.join(dir,'server');
+  mkdirSync(server);
+  writeFileSync(path.join(dir,'package.json'),'{"type":"module"}');
+  copyFileSync(new URL('../server/orca-session-copies.ts',import.meta.url),path.join(server,'orca-session-copies.ts'));
+
+  const file=path.join(dir,'restart.ps1');
+  writeFileSync(file,String.raw`
+$ErrorActionPreference = 'Stop'
+. $env:OFFICE_TEST_MAIN
+$script:running = $false
+$script:starts = 0
+$script:stops = 0
+function Get-OfficeState {
+    $ours = if ($script:running) { @{ Top = 1234; Pids = @(1234) } } else { $null }
+    return @{ Ours = $ours; Launcher = $null; Foreign = $false; Unverified = $false }
+}
+function Get-LauncherChain { return @() }
+function Test-ProcessAlive { return $true }
+function Stop-ProcessTree { $script:stops++; return 0 }
+function Wait-StopComplete { return $true }
+function Test-InJob { return $false }
+function Resolve-Yarn { return 'fixture' }
+function Invoke-Prepare { return $true }
+function Start-OfficeServer { $script:starts++; return 0 }
+
+$idle = Stop-OfficeServer $env:OFFICE_TEST_ROOT 4396
+$script:running = $true
+$stop = Stop-OfficeServer $env:OFFICE_TEST_ROOT 4396
+$restart = Invoke-Restart $env:OFFICE_TEST_ROOT
+Write-Output ('@@RESULT@@' + (@{idle=$idle;stop=$stop;restart=$restart;starts=$script:starts;stops=$script:stops} | ConvertTo-Json -Compress))
+`,'utf8');
+  const result=spawnSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',file],{
+   encoding:'utf8',timeout:30_000,
+   env:{...process.env,OFFICE_PORT:'4396',OFFICE_TEST_MAIN:main,OFFICE_TEST_ROOT:dir},
+  });
+  const line=result.stdout?.split(/\r?\n/).find(value=>value.startsWith('@@RESULT@@'));
+  assert.equal(result.status,0,result.stderr);
+  assert.ok(line,result.stdout);
+  assert.deepEqual(JSON.parse(line.slice('@@RESULT@@'.length)),{idle:0,stop:0,restart:0,starts:1,stops:2});
+  assert.match(result.stdout,/Orca reader cleanup failed\./);
+  assert.equal(readFileSync(canary,'utf8'),'fixture bytes');
+ }finally{rmSync(dir,{recursive:true,force:true});}
 });
