@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import {execFileSync, fork} from 'node:child_process';
+import {execFileSync, fork, spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {basename, dirname, join} from 'node:path';
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {unlink} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {DatabaseSync} from 'node:sqlite';
@@ -217,6 +218,45 @@ test('Orca reader timeout kills the reader, removes partial copies and releases 
   assert.deepEqual(await pending, {status: 'unavailable'});
   assert.equal(existsSync(copy), false);
   assert.equal((await readOrcaSessions(f.root, {page: 1})).status, 'available');
+});
+
+test('Orca keeps a successful read when Windows temporarily blocks copy deletion', {skip: process.platform !== 'win32'}, async t => {
+  const f = fixture(t);
+  f.record.run('bot', metadata('claude', timestamp));
+  f.bot.run('bot');
+  const paused = pausedReader(f.root);
+  const pending = readOrcaSessions(f.root, {page: 1}, {
+    copyRoot: orcaCopyRoot(f.root), readerFile: paused.readerFile, timeoutMs: 10000,
+  });
+  const copy = await paused.started();
+  const lockedFile = join(copy, 'orchestration.db');
+  const locker = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `
+    $ErrorActionPreference = 'Stop'
+    $file = [IO.File]::Open($env:OFFICE_TEST_ORCA_COPY, 'Open', 'Read', 'ReadWrite')
+    try { [Console]::WriteLine('locked'); [Console]::In.ReadLine() | Out-Null }
+    finally { $file.Dispose() }
+  `], {windowsHide: true, env: {...process.env, OFFICE_TEST_ORCA_COPY: lockedFile}, stdio: ['pipe', 'pipe', 'inherit']});
+  const closed = new Promise(resolve => locker.once('close', resolve));
+  try {
+    const [ready] = await once(locker.stdout, 'data', {signal: AbortSignal.timeout(5000)});
+    assert.equal(String(ready).trim(), 'locked');
+    await assert.rejects(unlink(lockedFile), error =>
+      ['EBUSY', 'EPERM', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? ''));
+    paused.unpause();
+    const firstCopy = join(copy, 'agent-session-domain.db');
+    const deadline = performance.now() + 5000;
+    while (existsSync(firstCopy) && performance.now() < deadline) await delay(5);
+    assert.equal(existsSync(firstCopy), false, 'cleanup reached the locked copy');
+    await delay(125);
+  } finally {
+    paused.unpause();
+    locker.stdin.end();
+    await closed;
+  }
+  const result = await pending;
+  assert.equal(result.status, 'available');
+  assert.equal(result.sessions.length, 1);
+  assert.equal(existsSync(copy), false);
 });
 
 test('Orca stale copy cleanup after Windows tree termination preserves other directories', {skip: process.platform !== 'win32'}, async t => {

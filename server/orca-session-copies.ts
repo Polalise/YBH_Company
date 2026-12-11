@@ -2,6 +2,7 @@ import {lstatSync, readFileSync, readdirSync, realpathSync, rmdirSync, unlinkSyn
 import {lstat, rmdir, unlink} from 'node:fs/promises';
 import {basename, dirname, join, relative, resolve} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 
 const leaseName = 'lease.sqlite';
@@ -9,6 +10,7 @@ const markerName = 'orca-reader-owner';
 const databaseNames = ['agent-session-domain.db', 'orchestration.db'];
 const copyFiles = new Set([...databaseNames.flatMap(name => [name, name + '-wal', name + '-shm', name + '-journal']),
   leaseName + '-journal', markerName, leaseName]);
+const retryableCopyErrors = new Set(['EACCES', 'EBUSY', 'EMFILE', 'ENFILE', 'EPERM']);
 
 export function orcaCopyRoot(workspace: string) {
   return join(workspace, '.office', 'orca-reader-copies');
@@ -48,7 +50,7 @@ export function ownOrcaCopy(path: string) {
   }
 }
 
-export async function removeOrcaCopy(copy: string) {
+async function removeOrcaCopyOnce(copy: string) {
   if (!isPhysicalCopyRoot(copy)) return;
   for (const name of copyFiles) {
     const file = join(copy, name);
@@ -62,6 +64,20 @@ export async function removeOrcaCopy(copy: string) {
   catch (error) {
     const {code} = error as NodeJS.ErrnoException;
     if (code !== 'ENOENT' && code !== 'ENOTEMPTY') throw error;
+  }
+}
+
+export async function removeOrcaCopy(copy: string) {
+  // Retrying the allowlisted pass preserves foreign entries and handles a temporary sharing lock.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await removeOrcaCopyOnce(copy);
+      return;
+    } catch (error) {
+      const {code} = error as NodeJS.ErrnoException;
+      if (attempt === 3 || !retryableCopyErrors.has(code ?? '')) throw error;
+      await delay(100 * (attempt + 1));
+    }
   }
 }
 
