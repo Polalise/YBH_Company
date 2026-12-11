@@ -1,5 +1,5 @@
 import {directoryViewIssue} from '../shared/directory-view.ts';
-import {EMPTY_DIRECTORY} from '../shared/directory.ts';
+import {EMPTY_DIRECTORY,type Employee} from '../shared/directory.ts';
 import {MemoryPanel} from './MemoryPanel.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
@@ -9,6 +9,7 @@ import type {EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryChecks,memoryKinds,memorySubjects,memorySuccessors} from '../shared/memory-record.ts';
 import {memoryDue,memoryVisibility} from '../shared/memory-policy.ts';
 import {noteDraftUnavailable} from './directory-state.ts';
+import {uniqueSceneSessions} from './scene-identity.ts';
 import './staff-panel.css';
 const date=(at:unknown)=>typeof at==='string'&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'시각 미확인';
 function ProfileDetails({profile}:{profile?:EmployeeProfile}){
@@ -17,6 +18,17 @@ function ProfileDetails({profile}:{profile?:EmployeeProfile}){
   <p className="staff-caption">{profile.basis==='fictional'?'가상 직원 설정':'사용자가 확인해 기록한 내용'} · 관측 사실·실행 권한·모델 지시와 별도</p>
   <dl className="staff-profile-facts"><dt>업무 원칙</dt><dd>{profile.principles||'미작성'}</dd><dt>약속</dt><dd>{profile.commitments||'미작성'}</dd><dt>{profile.basis==='fictional'?'가상 경험':'사용자 기록 경험'}</dt><dd>{profile.experience||'미작성'}</dd><dt>출처</dt><dd>{profile.provenance||'미작성'}</dd></dl>
  </details>;
+}
+
+export function SessionStaffProfile({employee,session}:{employee:Employee;session:Session}){
+ return <section className="session-staff-profile" aria-label="연결된 직원 프로필">
+  <dl className="staff-profile-facts session-staff-facts">
+   <dt>수동 역할</dt><dd>{employee.role||'미작성'}</dd>
+   <dt>공유 외형</dt><dd>{appearanceNames[employee.species]}</dd>
+   <dt>관측 세션 제목</dt><dd>{session.title||'미제공'}</dd>
+  </dl>
+  <ProfileDetails profile={employee.profile}/>
+ </section>;
 }
 function MemoryFields({value,change}:{value:NoteInput;change:DirectoryController['change']}){
  return <>
@@ -50,7 +62,7 @@ function PolicyFields({value,change}:{value:NoteInput;change:DirectoryController
 }
 export function StaffPanel({controller:c,projects,sessions,mobile=false}:{controller:DirectoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
  const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[sessionId,setSession]=useState(''),[now,setNow]=useState(Date.now);
- const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>!memoryDue(n,now)&&(projectId==='all'||n.projectId===projectId)),linkable=sessions.filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
+ const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>!memoryDue(n,now)&&(projectId==='all'||n.projectId===projectId)),linkable=uniqueSceneSessions(sessions).filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
  useEffect(()=>{if(!open||!d.notes.some(note=>note.policy?.forgetOn))return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[open,d.notes]);
  const successors=memorySuccessors(d.notes);
  const editor=useRef<HTMLFormElement>(null);useEffect(()=>{if(!draft)return;const frame=requestAnimationFrame(()=>{const node=editor.current;if(!node||node.offsetParent===null)return;node.querySelector<HTMLElement>('input:enabled,select:enabled,textarea:enabled')?.focus({preventScroll:true});node.scrollIntoView({block:'nearest',behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[draft?.kind,draft?.value.id]);

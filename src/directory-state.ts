@@ -1,9 +1,27 @@
 import {directoryViewIssue} from '../shared/directory-view.ts';
 import type {Session,Snapshot} from '../shared/contracts.ts';
-import {employeeForSession,type Directory} from '../shared/directory.ts';
+import {employeeForSession,type Directory,type Employee} from '../shared/directory.ts';
 import {memoryDue} from '../shared/memory-policy.ts';
+import {uniqueSceneSessions} from './scene-identity.ts';
 export const directoryEditable=(hostname:string)=>hostname==='localhost'||hostname==='127.0.0.1';
-export function profileSessions(sessions:Session[],directory:Directory):Session[]{return sessions.map(s=>{const employee=employeeForSession(directory,s);if(employee)return {...s,manualProfile:{id:employee.id,name:employee.name,role:employee.role,source:'manual'}};if(s.manualProfile!==undefined){const {manualProfile,...observed}=s;return observed;}return s;});}
+export function linkedSessionEmployees(sessions:Session[],directory:Directory){
+ const employees=new Map<string,Employee>();
+ for(const session of uniqueSceneSessions(sessions)){
+  const employee=employeeForSession(directory,session);
+  if(employee)employees.set(session.id,employee);
+ }
+ return employees;
+}
+
+export function profileSessions(sessions:Session[],directory:Directory,employees=linkedSessionEmployees(sessions,directory)):Session[]{
+ return sessions.map(session=>{
+  const employee=employees.get(session.id);
+  if(employee)return {...session,manualProfile:{id:employee.id,name:employee.name,role:employee.role,source:'manual'}};
+  if(session.manualProfile===undefined)return session;
+  const {manualProfile,...observed}=session;
+  return observed;
+ });
+}
 export function mergeDirectorySnapshot(previous:Snapshot|null,next:Snapshot,now=Date.now()):Snapshot{
  const before=previous?.directory,after=next.directory;
  if(!after)return next;

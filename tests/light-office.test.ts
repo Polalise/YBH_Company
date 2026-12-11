@@ -35,7 +35,7 @@ test('light and widget rows use the same evidence-backed status as the activity 
  }];
  const activities=sessionActivities(sessions,true,Date.parse(at),sessionActivityEvidence(sessions,events));
  const props={sessions,activities,selected:'request',onSelect:()=>{}};
- const strip=renderToStaticMarkup(createElement(SessionActivityStrip,props));
+ const strip=renderToStaticMarkup(createElement(SessionActivityStrip,{...props,species:()=> 'cat' as const}));
  const status=/data-kind="requesting"[^>]*><span[^>]*>▸<\/span> 실행 요청/;
  assert.match(strip,status);
  for(const widget of [false,true]){
