@@ -114,3 +114,11 @@ export function sessionActivityEvidence(sessions: readonly Session[], events: re
   }
   return evidence;
 }
+
+export type SessionActivity = ReturnType<typeof sessionActivity>;
+export type SessionActivities = ReadonlyMap<Session, SessionActivity>;
+
+export function sessionActivities(sessions: readonly Session[], observing: boolean, now: number,
+  evidence: ReadonlyMap<string, readonly Observation[]>): SessionActivities {
+  return new Map(sessions.map(session => [session, sessionActivity(session, observing, now, evidence.get(session.id) ?? [])]));
+}

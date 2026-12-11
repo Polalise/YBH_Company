@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {overlaps,placeOverlay} from '../src/office/overlays.ts';
 import {clearSegment,walkable,floorRoomIds,roomPosition,occupiedSlots} from '../src/office/world.ts';
 import {findPath} from '../src/office/navigation.ts';
+import {sceneCaption} from '../src/office/runtime.ts';
+
+test('session captions stay beside their actor or give way to the scene list',()=>{
+  const bounds={x:8,y:8,width:342,height:334};
+  const actor={x:146,y:144,width:52,height:64};
+  const below={x:112,y:213,width:120,height:40};
+  const above={x:112,y:99,width:120,height:40};
+  assert.deepEqual(sceneCaption(actor,120,40,[actor],bounds),below);
+  assert.deepEqual(sceneCaption(actor,120,40,[actor,below],bounds),above);
+  assert.equal(sceneCaption(actor,120,40,[actor,below,above],bounds),null);
+  assert.equal(sceneCaption({...actor,x:-30},120,40,[],bounds),null);
+});
 
 test('captions and statuses avoid all silhouettes, one another and canvas edges at desktop/mobile widths',()=>{
   for(const width of [358,800]){
