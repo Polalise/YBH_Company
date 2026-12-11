@@ -4,7 +4,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
 import {inputFirst,lightOfficeModel,sessionListEvidence} from '../src/light-office.ts';
 import type {AttentionIncident} from '../src/attention-state.ts';
-import {readDisplayPreference,DEFAULT_DISPLAY} from '../src/display-preference.ts';
+import {DEFAULT_DISPLAY,DISPLAY_MODE_KEYS,DISPLAY_POWER_SAVE_KEY,DISPLAY_PREFERENCE_KEY,readDisplayPreference,readDisplayPreferences} from '../src/display-preference.ts';
 import {LightOffice} from '../src/LightOffice.tsx';
 import type {Observation, Session} from '../shared/contracts.ts';
 import {sessionActivities,sessionActivityEvidence} from '../src/office-state.ts';
@@ -50,6 +50,18 @@ test('list badges show the latest owned event time and scope, including retained
  assert.match(html,/권한 요청 관측.*<time dateTime="2026-12-01T00:00:00.000Z".*이 세션의 Hook 기록 · 승인 여부 미확인/);
  assert.match(html,/도구 실패 기록.*<time dateTime="2026-12-02T00:00:00.000Z".*이 세션의 도구 기록 · 복구 여부 미확인/);
  assert.doesNotMatch(html,/PRIVATE_.*_CANARY/);
+});
+test('display preferences read independent keys with the legacy setting as a fallback',()=>{
+ const saved=new Map([[DISPLAY_PREFERENCE_KEY,JSON.stringify({version:1,mode:'widget',powerSave:true})]]);
+ const read=()=>readDisplayPreferences(key=>saved.get(key)??null);
+ assert.deepEqual(read(),{modes:{desktop:'widget',mobile:'widget'},powerSave:true});
+ saved.set(DISPLAY_MODE_KEYS.desktop,'light');
+ assert.deepEqual(read(),{modes:{desktop:'light',mobile:'widget'},powerSave:true});
+ saved.set(DISPLAY_MODE_KEYS.mobile,'full');
+ saved.set(DISPLAY_POWER_SAVE_KEY,'false');
+ assert.deepEqual(read(),{modes:{desktop:'light',mobile:'full'},powerSave:false});
+ saved.set(DISPLAY_MODE_KEYS.desktop,'unknown');
+ assert.deepEqual(read(),{modes:{desktop:'widget',mobile:'full'},powerSave:false});
 });
 test('display preferences contain only explicit browser presentation choices and reject damaged values',()=>{
  const valid={version:1,mode:'widget',powerSave:true};assert.deepEqual(readDisplayPreference(JSON.stringify(valid)),valid);for(const raw of [null,'bad','{}','{"version":1,"mode":"unknown","powerSave":true}','{"version":1,"mode":"full","powerSave":false,"autoStart":true}'])assert.deepEqual(readDisplayPreference(raw),DEFAULT_DISPLAY);
