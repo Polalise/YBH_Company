@@ -9,13 +9,13 @@ import test, {type TestContext} from 'node:test';
 import {createMemoryHttp} from '../server/memory-http.ts';
 import {readOrcaSessions} from '../server/orca-sessions.ts';
 import type {Snapshot} from '../shared/contracts.ts';
-import {ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const timestamp = Date.parse('2026-12-01T00:00:00Z');
 const localDispatch = JSON.stringify({kind: 'local', hostId: 'local'});
-const metadata = (provider: string, updatedAt: number, location = {executionHostId: 'local', wslDistro: null as string | null}) =>
+const metadata = (provider: string, updatedAt: number, location = {executionHostId: 'local', wslDistro: null as string | null}, createdAt = timestamp) =>
   JSON.stringify({
-    schemaVersion: 2, location, provider, createdAt: timestamp, updatedAt,
+    schemaVersion: 2, location, provider, createdAt, updatedAt,
     conversationName: 'PRIVATE_CANARY', launchDirectory: 'PRIVATE_CANARY',
     lastTurn: {prompt: 'PRIVATE_CANARY', reply: 'PRIVATE_CANARY'},
   });
@@ -74,7 +74,7 @@ test('Orca catalog pages only local Bot and dispatch records without private fie
 
   const filesBefore = readdirSync(f.root);
   const sourceBefore = filesBefore.map(name => readFileSync(join(f.root, name)));
-  const first = readOrcaSessions(f.root, 1);
+  const first = readOrcaSessions(f.root, {page: 1});
   assert.equal(first.status, 'available');
   assert.equal(first.hasNext, true);
   assert.equal(first.sessions.length, ORCA_SESSIONS_PAGE_SIZE);
@@ -82,9 +82,10 @@ test('Orca catalog pages only local Bot and dispatch records without private fie
     kind: 'worker', provider: 'codex', createdAt: new Date(timestamp).toISOString(),
     updatedAt: new Date(timestamp + ORCA_SESSIONS_PAGE_SIZE).toISOString(),
   });
-  const second = readOrcaSessions(f.root, 2);
+  assert.ok(first.snapshot);
+  const second = readOrcaSessions(f.root, {page: 2, snapshot: first.snapshot});
   assert.deepEqual(second, {
-    status: 'available', hasNext: false,
+    status: 'available', hasNext: false, snapshot: first.snapshot,
     sessions: [{kind: 'bot', provider: 'claude', createdAt: new Date(timestamp).toISOString(), updatedAt: new Date(timestamp).toISOString()}],
   });
   assert.doesNotMatch(JSON.stringify([first, second]), /PRIVATE_/);
@@ -101,8 +102,8 @@ test('Orca catalog refuses an alias in a parent directory', t => {
   t.after(() => rmSync(aliasRoot, {recursive: true, force: true}));
   const parentAlias = join(aliasRoot, 'alias');
   symlinkSync(dirname(f.root), parentAlias, process.platform === 'win32' ? 'junction' : 'dir');
-  assert.equal(readOrcaSessions(f.root, 1).status, 'available');
-  assert.deepEqual(readOrcaSessions(join(parentAlias, basename(f.root)), 1), {status: 'unavailable'});
+  assert.equal(readOrcaSessions(f.root, {page: 1}).status, 'available');
+  assert.deepEqual(readOrcaSessions(join(parentAlias, basename(f.root)), {page: 1}), {status: 'unavailable'});
 });
 
 test('Orca catalog refuses a Windows root without a drive', {skip: process.platform !== 'win32'}, t => {
@@ -113,7 +114,7 @@ test('Orca catalog refuses a Windows root without a drive', {skip: process.platf
     process.chdir(f.root);
     const driveLessRoot = f.root.slice(2);
     assert.ok(readdirSync(driveLessRoot).includes('agent-session-domain.db'));
-    assert.deepEqual(readOrcaSessions(driveLessRoot, 1), {status: 'unavailable'});
+    assert.deepEqual(readOrcaSessions(driveLessRoot, {page: 1}), {status: 'unavailable'});
   } finally {
     process.chdir(cwd);
   }
@@ -128,19 +129,42 @@ test('Orca catalog reads committed live WAL records without changing either sour
   const directoryBefore = readdirSync(f.root);
   const before = [f.sessionFile, f.orchestrationFile].flatMap(file => [file, file + '-wal', file + '-shm']);
   const bytes = before.map(file => readFileSync(file));
-  const result = readOrcaSessions(f.root, 1);
+  const result = readOrcaSessions(f.root, {page: 1});
   assert.equal(result.status, 'available');
   assert.equal(result.sessions.length, 1);
   assert.deepEqual(readdirSync(f.root), directoryBefore);
   assert.deepEqual(before.map(file => readFileSync(file)), bytes);
-  assert.deepEqual(readOrcaSessions(join(f.root, 'missing'), 1), {status: 'unavailable'});
+  assert.deepEqual(readOrcaSessions(join(f.root, 'missing'), {page: 1}), {status: 'unavailable'});
+});
+
+test('Orca single-page catalog keeps its first result after closing and reopening', t => {
+  const f = fixture(t);
+  const initial = {page: 1};
+  const first = readOrcaSessions(f.root, initial);
+  assert.equal(first.status, 'available');
+  assert.deepEqual(first.sessions, []);
+  assert.equal(first.hasNext, false);
+
+  f.record.run('new-bot', metadata('claude', timestamp));
+  f.bot.run('new-bot');
+  const reopened = continueOrcaSessionPage(initial, first);
+  assert.deepEqual(readOrcaSessions(f.root, reopened), first);
+  const refreshed = readOrcaSessions(f.root, initial);
+  assert.equal(refreshed.status, 'available');
+  assert.equal(refreshed.sessions.length, 1);
+  assert.notEqual(refreshed.snapshot, first.snapshot);
 });
 
 test('Orca catalog HTTP reads only the operator view and stays outside snapshots', async t => {
   const f = fixture(t);
-  f.record.run('fixture-worker', metadata('codex', timestamp));
-  f.dispatch.run('fixture-worker', localDispatch);
-  f.close();
+  const fixtureId = (index: number) => `PRIVATE_WORKER_${String(index).padStart(3, '0')}`;
+  for (let index = 0; index <= ORCA_SESSIONS_PAGE_SIZE; index++) {
+    const id = fixtureId(index);
+    f.record.run(id, metadata('codex', timestamp + Math.max(index, 1), undefined, timestamp + index));
+    f.dispatch.run(id, localDispatch);
+  }
+  let now = timestamp;
+  t.mock.method(Date, 'now', () => now);
   const server = createServer();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -153,9 +177,9 @@ test('Orca catalog HTTP reads only the operator view and stays outside snapshots
   let reads = 0;
   const http = createMemoryHttp({
     port, distRoot: f.root, snapshot: () => snapshot, after: () => [],
-    orcaSessions: page => {
+    orcaSessions: request => {
       reads++;
-      return readOrcaSessions(f.root, page);
+      return readOrcaSessions(f.root, request);
     },
   });
   server.on('request', http.handle);
@@ -166,13 +190,62 @@ test('Orca catalog HTTP reads only the operator view and stays outside snapshots
   assert.equal((await fetch(route, {headers, method: 'HEAD'})).status, 200);
   assert.equal((await fetch(route, {headers, method: 'POST'})).status, 405);
   assert.equal((await fetch(route + '?page=-1', {headers})).status, 400);
+  assert.equal((await fetch(route + '?page=2', {headers})).status, 400);
+  assert.equal((await fetch(route + '?page=2&snapshot=invalid', {headers})).status, 400);
   assert.equal((await fetch(route, {headers: {...headers, origin: 'https://invalid.example'}})).status, 403);
   assert.equal(reads, 0);
   const response = await fetch(route, {headers});
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.equal((await response.json()).sessions[0].kind, 'worker');
+  const first = await response.json() as OrcaSessionPage;
+  assert.equal(first.status, 'available');
+  assert.equal(first.sessions[0].kind, 'worker');
+  assert.equal(first.hasNext, true);
+  assert.ok(first.snapshot);
   assert.equal(reads, 1);
+
+  const getPage = ({page, snapshot}: OrcaSessionPageRequest) => {
+    const params = new URLSearchParams({page: String(page)});
+    if (snapshot) params.set('snapshot', snapshot);
+    return fetch(`${route}?${params}`, {headers});
+  };
+  const updated = timestamp + ORCA_SESSIONS_PAGE_SIZE + 1;
+  f.sessions.prepare('UPDATE agent_session_records SET record_json = ? WHERE session_id = ?')
+    .run(metadata('codex', updated, undefined, timestamp + 1), fixtureId(1));
+  f.record.run('PRIVATE_NEW_BOT', metadata('claude', updated + 1, undefined, updated + 1));
+  f.bot.run('PRIVATE_NEW_BOT');
+
+  const reopened = continueOrcaSessionPage({page: 1}, first);
+  assert.deepEqual(await (await getPage(reopened)).json(), first);
+  const retried = continueOrcaSessionPage(reopened, {status: 'unavailable'});
+  assert.deepEqual(await (await getPage(retried)).json(), first);
+  const next = continueOrcaSessionPage(reopened, first, 2);
+  const second = await (await getPage(next)).json() as OrcaSessionPage;
+  assert.equal(second.status, 'available');
+  assert.equal(second.hasNext, false);
+  assert.equal(second.snapshot, first.snapshot);
+  const indices = Array.from({length: ORCA_SESSIONS_PAGE_SIZE - 1}, (_, index) => ORCA_SESSIONS_PAGE_SIZE - index);
+  const created = (sessions: {createdAt: string}[]) => sessions.map(session => Date.parse(session.createdAt) - timestamp);
+  assert.deepEqual(created([...first.sessions, ...second.sessions]), [...indices, 0, 1]);
+  assert.equal(first.sessions.at(-1)?.updatedAt, second.sessions[0].updatedAt);
+  assert.deepEqual(await (await getPage(continueOrcaSessionPage(next, second))).json(), second);
+  assert.deepEqual(await (await getPage(continueOrcaSessionPage(next, second, 1))).json(), first);
+  assert.doesNotMatch(JSON.stringify([first, second]), /PRIVATE_|session_id|sessionId/);
+  assert.equal((await fetch(`${route}?page=2&snapshot=${first.snapshot}`)).status, 403);
+
+  now += 10 * 60 * 1000;
+  const expired = await getPage(reopened);
+  assert.equal(expired.status, 410);
+  assert.deepEqual(await expired.json(), {status: 'expired'});
+  assert.equal((await getPage(continueOrcaSessionPage(reopened, {status: 'expired'}))).status, 410);
+  const refreshed = await (await getPage({page: 1})).json() as OrcaSessionPage;
+  assert.equal(refreshed.status, 'available');
+  assert.notEqual(refreshed.snapshot, first.snapshot);
+  const refreshedSecond = await (await getPage(continueOrcaSessionPage({page: 1}, refreshed, 2))).json() as OrcaSessionPage;
+  assert.equal(refreshedSecond.status, 'available');
+  assert.deepEqual(created([...refreshed.sessions, ...refreshedSecond.sessions]),
+    [ORCA_SESSIONS_PAGE_SIZE + 2, 1, ...indices, 0]);
+
   const state = await (await fetch(base + '/api/snapshot', {headers})).json();
   assert.equal(state.sessions.length, 0);
   assert.equal(state.lastSeq, 0);
