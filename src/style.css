@@ -146,3 +146,12 @@
 }
 .office-scene-roster button:hover { background: #f8fafc; }
 .office-scene-roster button[aria-pressed="true"] { border-color: #6598d9; background: #edf3fa; }
+
+.office-presentation{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.office-presentation button{min-height:44px;padding:6px 16px;border:1px solid #b9c9bc;border-radius:6px;background:#fff;color:#123d35;font:inherit;font-weight:650;cursor:pointer}
+.office-presentation button[aria-pressed=true]{background:#123d35;border-color:#123d35;color:#fff}
+.office-presentation button:focus-visible{outline:3px solid #327d64;outline-offset:3px}
+.session-list-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.session-list-badges>[data-evidence]{display:grid;gap:2px;padding:4px 7px;border-radius:5px;background:#f3ead2;color:#64461b;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.session-list-badges>[data-evidence=failure]{background:#f6e7e2;color:#81372a}
+.session-list-badges time{font-variant-numeric:tabular-nums}
