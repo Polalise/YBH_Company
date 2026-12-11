@@ -144,7 +144,7 @@ const snapshotLifetimeMs = 10 * 60 * 1000;
 const maxSnapshots = 16;
 const snapshots = new Map<string, {root: string; expiresAt: number; rows: CatalogRow[]}>();
 
-function catalogPage(rows: CatalogRow[], page: number, snapshot?: string): OrcaSessionPage {
+function catalogPage(rows: CatalogRow[], page: number, snapshot: string): OrcaSessionPage {
   const start = (page - 1) * ORCA_SESSIONS_PAGE_SIZE;
   const end = start + ORCA_SESSIONS_PAGE_SIZE;
   return {
@@ -156,7 +156,7 @@ function catalogPage(rows: CatalogRow[], page: number, snapshot?: string): OrcaS
       createdAt: new Date(row.created).toISOString(),
       updatedAt: new Date(row.updated).toISOString(),
     })),
-    ...(snapshot ? {snapshot} : {}),
+    snapshot,
   };
 }
 
@@ -186,8 +186,6 @@ export function readOrcaSessions(root: string | undefined, {page, snapshot}: Orc
     database.exec('PRAGMA query_only = ON');
     database.prepare('ATTACH DATABASE ? AS orchestration').run(readOnlyDatabase(temporary, orchestrationDatabase));
     const rows = database.prepare(catalog).all() as CatalogRow[];
-    if (rows.length <= ORCA_SESSIONS_PAGE_SIZE) return catalogPage(rows, page);
-
     // Keep only the ordered, allowlisted metadata after discarding the database copy.
     const token = randomUUID();
     if (snapshots.size >= maxSnapshots) {

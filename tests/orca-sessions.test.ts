@@ -9,7 +9,7 @@ import test, {type TestContext} from 'node:test';
 import {createMemoryHttp} from '../server/memory-http.ts';
 import {readOrcaSessions} from '../server/orca-sessions.ts';
 import type {Snapshot} from '../shared/contracts.ts';
-import {ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const timestamp = Date.parse('2026-12-01T00:00:00Z');
 const localDispatch = JSON.stringify({kind: 'local', hostId: 'local'});
@@ -137,6 +137,24 @@ test('Orca catalog reads committed live WAL records without changing either sour
   assert.deepEqual(readOrcaSessions(join(f.root, 'missing'), {page: 1}), {status: 'unavailable'});
 });
 
+test('Orca single-page catalog keeps its first result after closing and reopening', t => {
+  const f = fixture(t);
+  const initial = {page: 1};
+  const first = readOrcaSessions(f.root, initial);
+  assert.equal(first.status, 'available');
+  assert.deepEqual(first.sessions, []);
+  assert.equal(first.hasNext, false);
+
+  f.record.run('new-bot', metadata('claude', timestamp));
+  f.bot.run('new-bot');
+  const reopened = continueOrcaSessionPage(initial, first);
+  assert.deepEqual(readOrcaSessions(f.root, reopened), first);
+  const refreshed = readOrcaSessions(f.root, initial);
+  assert.equal(refreshed.status, 'available');
+  assert.equal(refreshed.sessions.length, 1);
+  assert.notEqual(refreshed.snapshot, first.snapshot);
+});
+
 test('Orca catalog HTTP reads only the operator view and stays outside snapshots', async t => {
   const f = fixture(t);
   const fixtureId = (index: number) => `PRIVATE_WORKER_${String(index).padStart(3, '0')}`;
@@ -179,37 +197,52 @@ test('Orca catalog HTTP reads only the operator view and stays outside snapshots
   const response = await fetch(route, {headers});
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  const first = await response.json();
+  const first = await response.json() as OrcaSessionPage;
+  assert.equal(first.status, 'available');
   assert.equal(first.sessions[0].kind, 'worker');
   assert.equal(first.hasNext, true);
   assert.ok(first.snapshot);
   assert.equal(reads, 1);
 
-  const next = (page: number, token = first.snapshot) => fetch(`${route}?page=${page}&snapshot=${token}`, {headers});
+  const getPage = ({page, snapshot}: OrcaSessionPageRequest) => {
+    const params = new URLSearchParams({page: String(page)});
+    if (snapshot) params.set('snapshot', snapshot);
+    return fetch(`${route}?${params}`, {headers});
+  };
   const updated = timestamp + ORCA_SESSIONS_PAGE_SIZE + 1;
   f.sessions.prepare('UPDATE agent_session_records SET record_json = ? WHERE session_id = ?')
     .run(metadata('codex', updated, undefined, timestamp + 1), fixtureId(1));
   f.record.run('PRIVATE_NEW_BOT', metadata('claude', updated + 1, undefined, updated + 1));
   f.bot.run('PRIVATE_NEW_BOT');
 
-  const second = await (await next(2)).json();
+  const reopened = continueOrcaSessionPage({page: 1}, first);
+  assert.deepEqual(await (await getPage(reopened)).json(), first);
+  const retried = continueOrcaSessionPage(reopened, {status: 'unavailable'});
+  assert.deepEqual(await (await getPage(retried)).json(), first);
+  const next = continueOrcaSessionPage(reopened, first, 2);
+  const second = await (await getPage(next)).json() as OrcaSessionPage;
+  assert.equal(second.status, 'available');
   assert.equal(second.hasNext, false);
   assert.equal(second.snapshot, first.snapshot);
   const indices = Array.from({length: ORCA_SESSIONS_PAGE_SIZE - 1}, (_, index) => ORCA_SESSIONS_PAGE_SIZE - index);
   const created = (sessions: {createdAt: string}[]) => sessions.map(session => Date.parse(session.createdAt) - timestamp);
   assert.deepEqual(created([...first.sessions, ...second.sessions]), [...indices, 0, 1]);
-  assert.equal(first.sessions.at(-1).updatedAt, second.sessions[0].updatedAt);
-  assert.deepEqual(await (await next(1)).json(), first);
+  assert.equal(first.sessions.at(-1)?.updatedAt, second.sessions[0].updatedAt);
+  assert.deepEqual(await (await getPage(continueOrcaSessionPage(next, second))).json(), second);
+  assert.deepEqual(await (await getPage(continueOrcaSessionPage(next, second, 1))).json(), first);
   assert.doesNotMatch(JSON.stringify([first, second]), /PRIVATE_|session_id|sessionId/);
   assert.equal((await fetch(`${route}?page=2&snapshot=${first.snapshot}`)).status, 403);
 
   now += 10 * 60 * 1000;
-  const expired = await next(2);
+  const expired = await getPage(reopened);
   assert.equal(expired.status, 410);
   assert.deepEqual(await expired.json(), {status: 'expired'});
-  const refreshed = await (await fetch(route, {headers})).json();
+  assert.equal((await getPage(continueOrcaSessionPage(reopened, {status: 'expired'}))).status, 410);
+  const refreshed = await (await getPage({page: 1})).json() as OrcaSessionPage;
+  assert.equal(refreshed.status, 'available');
   assert.notEqual(refreshed.snapshot, first.snapshot);
-  const refreshedSecond = await (await next(2, refreshed.snapshot)).json();
+  const refreshedSecond = await (await getPage(continueOrcaSessionPage({page: 1}, refreshed, 2))).json() as OrcaSessionPage;
+  assert.equal(refreshedSecond.status, 'available');
   assert.deepEqual(created([...refreshed.sessions, ...refreshedSecond.sessions]),
     [ORCA_SESSIONS_PAGE_SIZE + 2, 1, ...indices, 0]);
 
