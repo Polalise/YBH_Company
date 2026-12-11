@@ -6,6 +6,7 @@ import path from 'node:path';
 import {Readable} from 'node:stream';
 import {createServer} from 'node:http';
 import {spawnSync} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
 import {inspectRuntimeFiles,inspectRuntime,SOURCE_HEAD_LIMIT,SOURCE_TAIL_LIMIT} from '../scripts/inspect-runtime.mjs';
 import {diagnose,diagnosticFailure,DiagnosticInputError,INPUT_LIMIT} from '../scripts/observer-doctor.mjs';
 const PRIVATE='LOCAL_DIAGNOSTIC_PRIVATE_CANARY';
@@ -79,7 +80,12 @@ test('actual same-size source edit with restored mtime is rejected through same-
  const probe=await open(file,'r'),prototype=Object.getPrototypeOf(probe),read=prototype.read;await probe.close();let mutated=false;
  t.mock.method(prototype,'read',async function(this:Awaited<ReturnType<typeof open>>,...args:Parameters<typeof probe.read>){
   const result=await read.apply(this,args);const current=await this.stat({bigint:true});
-  if(!mutated&&current.dev===before.dev&&current.ino===before.ino){mutated=true;const writer=await open(file,'r+');try{await writer.write(Buffer.from('X'),0,1,body.indexOf(PRIVATE));}finally{await writer.close();}await utimes(file,fixed,fixed);}
+  if(!mutated&&current.dev===before.dev&&current.ino===before.ino){
+   mutated=true;
+   // Windows can stamp both the setup utimes and an immediate edit in the same clock tick.
+   await delay(50);
+   const writer=await open(file,'r+');try{await writer.write(Buffer.from('X'),0,1,body.indexOf(PRIVATE));}finally{await writer.close();}await utimes(file,fixed,fixed);
+  }
   return result;
  });
  const report=await inspectRuntimeFiles('codex',[file]);t.mock.restoreAll();const after=await stat(file,{bigint:true});assert(mutated);assert.equal(after.size,before.size);assert.equal(after.mtimeNs,before.mtimeNs);assert.notEqual(after.ctimeNs,before.ctimeNs);assert.deepEqual(report.sources[0],{input:'selected-1',state:'metadata-unavailable',reasonCode:'source-changed'});assert.doesNotMatch(JSON.stringify(report),new RegExp(PRIVATE));
