@@ -27,8 +27,9 @@ async function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:num
  }
  const params=new URLSearchParams(req.url?.slice(ORCA_SESSIONS_PATH.length));
  const page=params.get('page')??'1';
+ const kind=params.get('kind')??'all';
  const snapshot=params.get('snapshot');
- if(!/^[1-9][0-9]{0,11}$/.test(page)||
+ if((kind!=='all'&&kind!=='bot'&&kind!=='worker')||!/^[1-9][0-9]{0,11}$/.test(page)||
   (snapshot===null?page!=='1':!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(snapshot))){
   res.writeHead(400).end();
   return;
@@ -40,7 +41,7 @@ async function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:num
  const disconnect=()=>controller.abort();
  res.once('close',disconnect);
  try{
-  const result=await read({page:Number(page),snapshot:snapshot??undefined},controller.signal);
+  const result=await read({page:Number(page),kind,snapshot:snapshot??undefined},controller.signal);
   if(controller.signal.aborted||res.destroyed)return;
   if(result.status==='expired')res.statusCode=410;
   res.end(JSON.stringify(result));

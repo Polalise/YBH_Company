@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const time = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'medium'});
 const providers = {codex: 'Codex', claude: 'Claude Code', other: '기타 에이전트'};
@@ -16,6 +16,7 @@ export function OrcaSessionsPanel() {
       try {
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
         const params = new URLSearchParams({page: String(request.page)});
+        if (request.kind) params.set('kind', request.kind);
         if (request.snapshot) params.set('snapshot', request.snapshot);
         const response = await fetch(`${ORCA_SESSIONS_PATH}?${params}`, {signal});
         if (response.status === 403) return 'blocked' as const;
@@ -41,6 +42,15 @@ export function OrcaSessionsPanel() {
   }}>
     <summary>이 PC의 Orca Bot·작업자 세션</summary>
     <p>Orca가 기록한 세션 목록입니다. 갱신 시각만으로 실행 중이거나 완료됐는지 판단할 수 없습니다.</p>
+    <label>세션 유형{' '}
+      <select value={request.kind ?? 'all'} onChange={event => {
+        setRequest(restartOrcaSessionPage(event.currentTarget.value as OrcaSessionKindFilter));
+      }}>
+        <option value="all">전체</option>
+        <option value="bot">Bot 대화</option>
+        <option value="worker">작업자</option>
+      </select>
+    </label>
     {open && !value && <p role="status">세션 목록을 읽는 중입니다.</p>}
     {value?.status === 'unavailable' && <>
       <p role="status">이 PC에서 지원되는 Orca 세션 목록을 읽을 수 없습니다.</p>
@@ -63,6 +73,6 @@ export function OrcaSessionsPanel() {
     <button type="button" disabled={value?.status !== 'available' || !value.hasNext} onClick={() => {
       setRequest(continueOrcaSessionPage(request, value, request.page + 1));
     }}>다음</button>{' '}
-    <button type="button" disabled={!value} onClick={() => setRequest({page: 1})}>처음부터 새로고침</button>
+    <button type="button" disabled={!value} onClick={() => setRequest(restartOrcaSessionPage(request.kind))}>처음부터 새로고침</button>
   </details>;
 }
