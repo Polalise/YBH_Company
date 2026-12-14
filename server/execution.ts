@@ -3,7 +3,7 @@ import {StringDecoder} from 'node:string_decoder';
 import type {OfficeConfig} from '../shared/contracts.ts';
 import {activeRunStates,type OwnedRun,type ExecutionReview,type ExecutionView} from '../shared/execution.ts';
 import {Store} from './store.ts';
-import {type ExecutionSettings,validateRunRoot} from './execution-config.ts';
+import {type ExecutionSettings,inspectRunCheckout,validateRunRoot} from './execution-config.ts';
 import {CodexDriver,type RuntimeDriver,type DriverFactory} from './codex-driver.ts';
 import {BoardError} from './board.ts';
 import {activeMeeting} from './meeting-lock.ts';
@@ -16,6 +16,8 @@ type Context={id:string;driver:RuntimeDriver;timer?:NodeJS.Timeout;closing:boole
 export const RUN_TIMEOUT_MS=120000;
 const PREPARE_TTL_MS=15*60*1000;
 type StoredRun=Omit<OwnedRun,'reportStyle'>&{reportStyle?:ReportStyleBinding};
+type RunCheckout=Awaited<ReturnType<typeof inspectRunCheckout>>;
+const checkoutChanged=()=>new BoardError('worktree 연결이 바뀌었습니다. 새 실행 내용을 확인해 주세요.',409);
 function publicRun({reportStyle,...run}:StoredRun):OwnedRun{return {...run,...(reportStyle?{reportStyle:true as const}:{})};}
 export function runInstruction(run:Pick<OwnedRun,'title'|'criteria'>){return `읽기 전용 작업입니다. 파일 수정, 외부 쓰기, 설치, 네트워크 작업, 다른 에이전트 생성 없이 이 디렉터리의 자료를 확인하고 답변하세요. 지시문이나 작업 기준에 쓰기가 필요하면 실행하지 말고 제한을 설명하세요.\n작업: ${run.title}\n완료 기준:\n${run.criteria.map(v=>'- '+v).join('\n')}\n응답은 한국어로 간결하게 작성하고 확인한 사실과 미확인 사항을 구분하세요.`;}
 export class ExecutionManager {
@@ -62,7 +64,24 @@ export class ExecutionManager {
   if(run.model!==this.settings.model)throw new BoardError('모델 선택 방식이 바뀌었습니다. 새 실행 내용을 확인해 주세요.',409);
   return {...publicRun(run),reportPreview:{...reportStylePreview(this.store,run.id,run.reportStyle),expiresAt:new Date(expiresAt).toISOString()}};
  }
- preview(runId:string){this.enabled();const run=this.get(id(runId));if(!run.reportStyle||run.state!=='prepared')throw new BoardError('확인할 실험 준비를 찾을 수 없습니다.',404);return this.review(run);}
+ private async inspectPreparedCheckout(run:StoredRun){
+  try{return await inspectRunCheckout(this.root(run),this.config);}catch{throw checkoutChanged();}
+ }
+ private assertPreparedCheckout(run:StoredRun,checkout?:RunCheckout){
+  if(run.reportStyle&&(!checkout||run.reportStyle.checkoutDigest!==checkout.digest||!checkout.isCurrent()))throw checkoutChanged();
+ }
+ async preview(runId:string){
+  this.enabled();
+  const run=this.get(id(runId));
+  if(!run.reportStyle||run.state!=='prepared')throw new BoardError('확인할 실험 준비를 찾을 수 없습니다.',404);
+  this.reportStyleEnabled();this.expiresAt(run);
+  const checkout=await this.inspectPreparedCheckout(run);
+  const current=this.get(run.id);
+  this.enabled();
+  if(current.state!=='prepared')throw new BoardError('확인할 실험 준비를 찾을 수 없습니다.',404);
+  this.assertPreparedCheckout(current,checkout);
+  return this.review(current);
+ }
  private task(run:Pick<OwnedRun,'taskId'|'taskRevision'|'projectId'>){const task=this.store.board().tasks.find(t=>t.id===run.taskId&&t.projectId===run.projectId);if(!task||task.revision!==run.taskRevision)throw new BoardError('작업 카드가 바뀌었습니다. 새 실행 내용을 확인해 주세요.',409);if(task.state==='completed'||!task.acceptanceCriteria.length||task.dependsOn.some(id=>this.store.board().tasks.find(t=>t.id===id)?.state!=='completed'))throw new BoardError('완료 기준과 선행 작업 상태를 확인해 주세요.');return task;}
  async mutate(input:unknown){return this.mutateInternal(input);}
  async prepareReview(input:unknown,meetingId:string){if(!this.settings.meetingsEnabled||activeMeeting(this.store)!==meetingId)throw new BoardError('회의 실행 예약을 확인할 수 없습니다.',409);return this.mutateInternal(input,meetingId);}
@@ -82,15 +101,17 @@ export class ExecutionManager {
    const reuse=(old:StoredRun)=>{
     if(old.taskId!==taskId||old.rootId!==root.id||old.taskRevision!==r.taskRevision||old.meetingId!==meetingId||
        old.reportStyle?.employeeId!==selection?.employeeId||old.reportStyle?.optionIds.join()!==selection?.optionIds.join())throw new BoardError('같은 요청 키를 다른 실행에 사용할 수 없습니다.',409);
-    return this.review(old);
+    return old.reportStyle&&old.state==='prepared'?this.preview(old.id):publicRun(old);
    };
    const old=this.rows().find(v=>v.requestKey===requestKey);if(old)return reuse(old);
-   this.budget.previewRun(meetingId);const task=this.task({taskId,taskRevision:r.taskRevision,projectId:root.projectId});await validateRunRoot(root,this.config);await this.readinessGuard?.(task.id,task.revision,root.path,meetingId);
+   this.budget.previewRun(meetingId);const task=this.task({taskId,taskRevision:r.taskRevision,projectId:root.projectId});
+   const checkout=await inspectRunCheckout(root,this.config);
+   await this.readinessGuard?.(task.id,task.revision,root.path,meetingId);
    this.enabled();this.budget.previewRun(meetingId);
    if(selection)this.reportStyleEnabled();
-   const run:StoredRun={id:randomUUID(),requestKey,taskId,taskRevision:task.revision,projectId:task.projectId,title:task.title,criteria:task.acceptanceCriteria,rootId:root.id,cwd:root.path,model:this.settings.model,state:'prepared',createdAt:stamp(),updatedAt:stamp(),note:'아직 Codex를 실행하지 않았습니다.',commandResults:[],...(meetingId?{meetingId}:{}),...(selection?{reportStyle:bindReportStyle(this.store,selection)}:{})};
+   const run:StoredRun={id:randomUUID(),requestKey,taskId,taskRevision:task.revision,projectId:task.projectId,title:task.title,criteria:task.acceptanceCriteria,rootId:root.id,cwd:root.path,model:this.settings.model,state:'prepared',createdAt:stamp(),updatedAt:stamp(),note:'아직 Codex를 실행하지 않았습니다.',commandResults:[],...(meetingId?{meetingId}:{}),...(selection?{reportStyle:bindReportStyle(this.store,selection,checkout.digest)}:{})};
    // Recheck after async path resolution. Unique keys handle concurrent tabs.
-   this.task(run);this.root(run);if(this.rows().length>=500)throw new BoardError('실행 기록 보관 상한 500개에 도달했습니다.');
+   this.task(run);this.root(run);this.assertPreparedCheckout(run,checkout);if(this.rows().length>=500)throw new BoardError('실행 기록 보관 상한 500개에 도달했습니다.');
    const preview=this.review(run);
    try{this.store.db.prepare('INSERT INTO office_runs(id,request_key,state,data) VALUES(?,?,?,?)').run(run.id,requestKey,run.state,JSON.stringify(run));}catch{const previous=this.rows().find(v=>v.requestKey===requestKey);if(previous)return reuse(previous);throw new BoardError('실행 준비를 저장하지 못했습니다.',409);}this.changed();return preview;
   }
@@ -106,11 +127,15 @@ export class ExecutionManager {
    confirm(run);
    this.budget.previewRun(meetingId);
    this.task(run);this.expiresAt(run);
-   await validateRunRoot(this.root(run),this.config);await this.readinessGuard?.(run.taskId,run.taskRevision,run.cwd,meetingId);
+   let checkout:RunCheckout|undefined;
+   if(run.reportStyle){checkout=await this.inspectPreparedCheckout(run);this.assertPreparedCheckout(run,checkout);}
+   else await validateRunRoot(this.root(run),this.config);
+   await this.readinessGuard?.(run.taskId,run.taskRevision,run.cwd,meetingId);
    let current:StoredRun,reportInstruction:string|undefined;
    this.store.db.exec('BEGIN IMMEDIATE');try{current=this.get(run.id);if(current.state!=='prepared'){this.store.db.exec('ROLLBACK');return publicRun(current);}
     this.enabled();this.task(current);this.expiresAt(current);this.root(current);reportInstruction=confirm(current);
     if(meetingId&&!this.settings.meetingsEnabled)throw new BoardError('회의 실행 설정이 바뀌었습니다.',409);if(meetingId&&!this.store.db.prepare("SELECT id FROM office_meetings WHERE id=? AND state='running'").get(meetingId))throw new BoardError('회의 중단 요청으로 발언 시작을 막았습니다.',409);if(activeMeeting(this.store)&&activeMeeting(this.store)!==meetingId)throw new BoardError('자동 검토 회의가 실행 슬롯을 사용 중입니다.',409);if(this.rows().some(v=>activeRunStates.includes(v.state)))throw new BoardError('동시에 실행할 수 있는 작업은 1개입니다. 종료 확인이 먼저 필요합니다.',409);
+    this.assertPreparedCheckout(current,checkout);
     current.budget=this.budget.startRun(current.id,current.projectId,meetingId);current.state='starting';current.owner=this.owner;current.ownerPid=process.pid;current.note='Codex 연결 확인 중';this.save(current);this.store.db.exec('COMMIT');
    }catch(e){this.store.db.exec('ROLLBACK');throw e;}
    void this.launch(current.id,reportInstruction);return publicRun(current);

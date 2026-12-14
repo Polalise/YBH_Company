@@ -11,7 +11,8 @@ import {Store} from '../server/store.ts';
 import {createBoardEditor} from '../server/board.ts';
 import {mutateDirectory,searchEmployeeMemory} from '../server/directory.ts';
 import {ExecutionManager,RUN_TIMEOUT_MS,runInstruction} from '../server/execution.ts';
-import {createRequestHandler} from '../server/http.ts';
+import {createMemoryHttp} from '../server/memory-http.ts';
+import {applySnapshotDelta,readBaseline} from '../shared/snapshot-delta.ts';
 import {validateRunRoot,loadExecutionSettings} from '../server/execution-config.ts';
 import type {OfficeConfig,OfficeTask,Session} from '../shared/contracts.ts';
 import type {DriverFactory} from '../server/codex-driver.ts';
@@ -79,7 +80,7 @@ test('report style is opt-in, selection is an allowlist and the start is bound t
  const run=await f.prepare(),preview=run.reportPreview!;
  assert.equal(preview.instruction,reportText);
  assert.deepEqual(preview.employee,{id:f.employee.id,name:f.employee.name,profileVersion:1});
- assert.deepEqual(f.manager.preview(run.id).reportPreview,preview);
+ assert.deepEqual((await f.manager.preview(run.id)).reportPreview,preview);
  assert.equal((await f.prepare({reportStyle:{...f.input.reportStyle,optionIds:['polite','evidence-first']}})).reportPreview?.confirmation,preview.confirmation);
  await assert.rejects(f.prepare({reportStyle:{...f.input.reportStyle,optionIds:['polite']}}),/요청 키/);
  await assert.rejects(f.prepare({reportStyle:undefined}),/요청 키/);
@@ -179,7 +180,7 @@ test('experiment rechecks profile, card, worktree, model and expiry inside the s
    }
   });
   await assert.rejects(f.manager.mutate({type:'start',runId:run.id,confirmation:run.reportPreview!.confirmation}),/바뀌었습니다|만료/);
-  assert.throws(()=>f.manager.preview(run.id),/바뀌었습니다|만료/);
+  await assert.rejects(f.manager.preview(run.id),/바뀌었습니다|만료/);
   f.settings.model=undefined;
   f.settings.roots=[f.allowed];
   if(change==='card')f.store.saveBoard({tasks:[f.task],collaborations:[],revision:3});
@@ -187,13 +188,43 @@ test('experiment rechecks profile, card, worktree, model and expiry inside the s
  }
 });
 
+for(const timing of ['before Start','during the evidence guard'] as const){
+ test(`a re-registered checkout at the same path invalidates the report preview ${timing}`,async t=>{
+  const f=await reportFixture(t,{auto:true});
+  f.settings.reportStyleEnabled=true;
+  const run=await f.prepare();
+  const replace=async()=>{
+   assert.equal(path.resolve(f.work),path.join(f.root,'work'));
+   await exec('git',['-C',f.repo,'worktree','remove',f.work]);
+   const checkout=timing==='before Start'?['-b','replacement',f.work]:[f.work,'fixture-run'];
+   // Reusing the branch and basename in the guard also reuses the registration path.
+   await exec('git',['-C',f.repo,'worktree','add',...checkout]);
+   assert.equal(await validateRunRoot(f.allowed,f.config),run.cwd);
+  };
+  if(timing==='before Start')await replace();
+  else f.manager.setReadinessGuard(replace);
+  await assert.rejects(f.manager.mutate({type:'start',runId:run.id,confirmation:run.reportPreview!.confirmation}),/worktree 연결이 바뀌었습니다/);
+  await assert.rejects(f.manager.preview(run.id),/worktree 연결이 바뀌었습니다/);
+  await assert.rejects(f.prepare(),/worktree 연결이 바뀌었습니다/);
+  f.unchanged();
+  assert.equal(f.manager.view().runs.find(value=>value.id===run.id)?.budget,undefined);
+  f.manager.setReadinessGuard(async()=>{});
+  const fresh=await f.prepare({requestKey:'replacement'});
+  await writeFile(path.join(f.work,'ordinary-edit.txt'),'synthetic worktree edit');
+  await f.manager.mutate({type:'start',runId:fresh.id,confirmation:fresh.reportPreview!.confirmation});
+  await waitFor(()=>f.manager.view().runs.find(value=>value.id===fresh.id)?.state==='completed');
+  assert.equal(f.manager.view().budget!.reserved.runs,1);
+  assert.equal(f.calls.filter(value=>value.method==='turn/start').length,1);
+ });
+}
+
 test('experimental preparation can be re-previewed after restart without replaying a report',async t=>{
  const f=await reportFixture(t,{disk:true,auto:true});
  f.settings.reportStyleEnabled=true;
  const prepared=await f.prepare();
  await f.manager.stop();
  const manager=new ExecutionManager(f.reopen(),f.config,f.settings,()=>{},f.factory);
- assert.deepEqual(manager.preview(prepared.id).reportPreview,prepared.reportPreview);
+ assert.deepEqual((await manager.preview(prepared.id)).reportPreview,prepared.reportPreview);
  assert.equal(f.calls.length,0);
  await manager.mutate({type:'start',runId:prepared.id,confirmation:prepared.reportPreview!.confirmation});
  await waitFor(()=>manager.view().runs[0].state==='completed');
@@ -201,7 +232,7 @@ test('experimental preparation can be re-previewed after restart without replayi
  const recovered=new ExecutionManager(f.reopen(),f.config,f.settings,()=>{},f.factory);
  assert.equal(recovered.view().runs[0].state,'completed');
  assert.throws(()=>recovered.result(prepared.id),/메모리에 없습니다/);
- assert.throws(()=>recovered.preview(prepared.id),/찾을 수 없습니다/);
+ await assert.rejects(recovered.preview(prepared.id),/찾을 수 없습니다/);
  await recovered.mutate({type:'start',runId:prepared.id,confirmation:prepared.reportPreview!.confirmation});
  assert.equal(f.calls.filter(call=>call.method==='turn/start').length,1);
  await recovered.stop();
@@ -379,9 +410,27 @@ test('runtime deadline requests interruption once and process-only termination i
  assert.equal(f.manager.view().runs[0].state,'running');t.mock.timers.tick(RUN_TIMEOUT_MS);await tick();assert.equal(f.manager.view().runs[0].state,'cancelling');assert.equal(f.calls.filter(v=>v.method==='turn/interrupt').length,1);t.mock.timers.tick(1000);await tick();assert.equal(f.manager.view().runs[0].state,'stopped');assert.equal(f.manager.view().runs[0].turnStatus,undefined);t.mock.timers.reset();
 });
 test('execution HTTP boundary requires loopback origin, explicit intent, bounded JSON and never accepts observed IDs',async t=>{
- const f=await reportFixture(t,{auto:true});f.settings.reportStyleEnabled=true;let port=0;
- const handler=()=>createRequestHandler({port,distRoot:f.root,clients:new Set(),execution:f.manager,after:()=>[],snapshot:()=>({workspaceRoot:f.root,projects:[],sessions:[],events:[],lastSeq:0,observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,codexHome:'fixture',scope:'fixture'}})});
- const server=http.createServer((req,res)=>void handler()(req,res));await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));port=(server.address() as AddressInfo).port;t.after(()=>{server.closeAllConnections();server.close();});const base=`http://127.0.0.1:${port}`;
+ let allowTurn!:()=>void;
+ const holdTurn=new Promise<void>(resolve=>{allowTurn=resolve;});
+ const f=await reportFixture(t,{auto:true,beforeInventory:()=>holdTurn});f.settings.reportStyleEnabled=true;
+ let router:ReturnType<typeof createMemoryHttp>,parseErrors=0;
+ const server=http.createServer((req,res)=>void router.handle(req,res));await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
+ const port=(server.address() as AddressInfo).port,base=`http://127.0.0.1:${port}`,control=new AbortController();
+ router=createMemoryHttp({port,distRoot:f.root,execution:f.manager,after:()=>[],snapshot:()=>({workspaceRoot:f.root,projects:[],sessions:[],events:[],lastSeq:f.store.seq,board:f.store.board(),directory:f.store.directory(),observer:{mode:'rollout',status:'watching',files:0,parseErrors,unsupported:0,codexHome:'fixture',scope:'fixture'}})});
+ t.after(()=>{allowTurn();control.abort();router.closeClients();server.closeAllConnections();server.close();});
+ const frameReader=async(query:string,headers:HeadersInit)=>{
+  const response=await fetch(base+'/api/events'+query,{headers,signal:AbortSignal.any([control.signal,AbortSignal.timeout(30000)])});
+  assert.equal(response.status,200);
+  const reader=response.body!.getReader(), decoder=new TextDecoder();let pending='';
+  return async()=>{
+   while(!pending.includes('\n\n')){const chunk=await reader.read();assert.equal(chunk.done,false);pending+=decoder.decode(chunk.value,{stream:true});}
+   const end=pending.indexOf('\n\n'),frame=pending.slice(0,end);pending=pending.slice(end+2);return frame;
+  };
+ };
+ const [local,remote]=await Promise.all([frameReader('?delta=1',{'Sec-Fetch-Site':'same-origin'}),frameReader('',{})]);
+ const data=(frame:string)=>frame.split('\n').find(line=>line.startsWith('data: '))!.slice(6);
+ const initial=await local();assert.match(initial,/event: baseline/);
+ let baseline=readBaseline(data(initial));assert.match(await remote(),/event: snapshot/);
  const headers={'Content-Type':'application/json','X-Office-Intent':'manual',Origin:base};
  assert.equal((await fetch(base+'/api/execution')).status,200);
  assert.equal((await fetch(base+'/api/execution',{method:'POST',headers:{...headers,Origin:'http://other.invalid'},body:'{}'})).status,403);
@@ -392,13 +441,32 @@ test('execution HTTP boundary requires loopback origin, explicit intent, bounded
  const prepared=await post(f.input);assert.equal(prepared.status,200);assert.equal(prepared.headers.get('cache-control'),'no-store');
  const run=await prepared.json(),preview=await fetch(base+'/api/execution?preview='+run.id);
  assert.equal(preview.headers.get('cache-control'),'no-store');assert.deepEqual((await preview.json()).reportPreview,run.reportPreview);
+ const assertStreams=async()=>{
+  parseErrors++;router.broadcast(true);
+  const delta=await local(),snapshot=await remote();
+  assert.match(delta,/event: delta/);assert.match(snapshot,/event: snapshot/);
+  baseline=applySnapshotDelta(baseline,data(delta));
+  assert.equal(baseline.snapshot.observer.parseErrors,parseErrors);
+  assert.equal(JSON.parse(data(snapshot)).observer.parseErrors,parseErrors);
+  for(const frame of [delta,snapshot,JSON.stringify(baseline.snapshot)]){
+   assert.doesNotMatch(frame,/보고 작성 지침|간결한 존댓말로 보고합니다|생성된 보고|README가 있습니다|reportPreview|checkoutDigest/);
+   assert.equal(frame.includes(run.reportPreview.confirmation),false);
+  }
+  assert.equal(baseline.snapshot.lastSeq,0);
+  assert.equal(baseline.snapshot.board?.tasks[0].state,'pending');
+ };
+ await assertStreams();
  const hostile=await fetch(base+'/api/execution?preview='+run.id,{headers:{Origin:'http://other.invalid'}});assert.equal(hostile.status,403);
  assert.equal((await post({type:'start',runId:run.id})).status,409);
  f.unchanged();
  assert.equal((await post({type:'start',runId:run.id,confirmation:run.reportPreview.confirmation})).status,200);
+ await waitFor(()=>f.calls.some(call=>call.method==='mcpServerStatus/list'));
+ await assertStreams();
+ allowTurn();
  await waitFor(()=>f.manager.view().runs[0].state==='completed');
  const result=await fetch(base+'/api/execution?result='+run.id);assert.equal(result.headers.get('cache-control'),'no-store');assert.equal((await result.json()).label,'생성된 보고');
- const snapshot=await fetch(base+'/api/snapshot');assert.doesNotMatch(await snapshot.text(),/보고 작성 지침|생성된 보고|reportPreview|PERSONA_/);
+ await assertStreams();
+ const snapshot=await fetch(base+'/api/snapshot');assert.doesNotMatch(await snapshot.text(),/보고 작성 지침|생성된 보고|reportPreview|PERSONA_PERSONALITY_FIXTURE|PERSONA_STYLE_FIXTURE/);
 });
 test('ownership persistence failure closes its worker before any model dispatch',async t=>{
  const f=await fixture(t),run=await f.prepare(),prepare=f.store.db.prepare.bind(f.store.db);let rejected=false;

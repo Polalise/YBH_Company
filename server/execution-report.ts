@@ -14,6 +14,7 @@ export interface ReportStyleBinding extends ReportStyleSelection {
   profileVersion:number;
   formatVersion:number;
   digest:string;
+  checkoutDigest:string;
   nonce:string;
 }
 
@@ -38,16 +39,16 @@ export function parseReportStyle(input:unknown):ReportStyleSelection {
   return {employeeId,optionIds:selected};
 }
 
-export function bindReportStyle(store:Store, selection:ReportStyleSelection):ReportStyleBinding {
+export function bindReportStyle(store:Store, selection:ReportStyleSelection, checkoutDigest:string):ReportStyleBinding {
   const [employee] = store.reportStyleEmployees(selection.employeeId);
   if (!employee) throw stale();
-  return {...selection,profileVersion:employee.profileVersion,formatVersion,digest:digest(instruction(selection.optionIds)),nonce:randomUUID()};
+  return {...selection,profileVersion:employee.profileVersion,formatVersion,digest:digest(instruction(selection.optionIds)),checkoutDigest,nonce:randomUUID()};
 }
 
 export function reportStylePreview(store:Store, runId:string, binding:ReportStyleBinding) {
   const [employee] = store.reportStyleEmployees(binding.employeeId);
   const text = instruction(binding.optionIds);
   if (!employee || employee.profileVersion !== binding.profileVersion || binding.formatVersion !== formatVersion || digest(text) !== binding.digest) throw stale();
-  const confirmation = digest(JSON.stringify([runId,binding.nonce,binding.employeeId,binding.profileVersion,binding.formatVersion,binding.digest]));
+  const confirmation = digest(JSON.stringify([runId,binding.nonce,binding.employeeId,binding.profileVersion,binding.formatVersion,binding.digest,binding.checkoutDigest]));
   return {employee,formatVersion,instruction:text,confirmation};
 }

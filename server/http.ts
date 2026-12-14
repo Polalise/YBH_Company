@@ -168,7 +168,7 @@ export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger
           const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');
           if(preview!==null){
             if(!execution.preview)throw new BoardError('이 연결에서는 실행 미리보기를 지원하지 않습니다.',404);
-            sendJson(res,200,execution.preview(preview));return;
+            sendJson(res,200,await execution.preview(preview));return;
           }
           sendJson(res,200,result?execution.result(result):execution.view());return;
         }
