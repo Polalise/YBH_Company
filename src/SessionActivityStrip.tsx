@@ -20,6 +20,14 @@ export function SessionActivityStatus({state}: {state: SessionActivity}) {
   </span>;
 }
 
+export function SessionManualRole({session}: {session: Session}) {
+  const role = session.manualProfile?.role.trim();
+  if (!role) return null;
+
+  const label = `설정 역할 · ${role}`;
+  return <span className="session-manual-role" title={label}>{label}</span>;
+}
+
 export function SessionActivityStrip({sessions, activities, selected, onSelect, species}: Props & {species:(id:string)=>Species}) {
   if (!sessions.length) return null;
 
@@ -36,6 +44,7 @@ export function SessionActivityStrip({sessions, activities, selected, onSelect, 
               <img src={portraitUrl(appearance,true)} alt={appearanceNames[appearance]} width={24} height={24} loading="lazy"/>
               <strong title={name}>{name}</strong>
             </span>
+            <SessionManualRole session={session}/>
             <small title={reference}>{reference}</small>
           </> : <strong title={name}>{name}</strong>}
           <SessionActivityStatus state={state}/>

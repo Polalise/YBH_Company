@@ -114,6 +114,17 @@
 .session-activity-strip strong { font-size: 13px; font-weight: 600; }
 .session-activity-person { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .session-activity-person img { flex: none; object-fit: contain; }
+.session-manual-role,
+.light-office strong:has(+ .session-manual-role),
+.mo-employee-info h2:has(+ .session-manual-role) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-manual-role { font-size: 12px; color: var(--muted); }
 .session-staff-profile { overflow-wrap: anywhere; margin: 10px 0; }
 .session-staff-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
 .session-staff-facts.staff-profile-facts :is(dt, dd) { margin: 0; }

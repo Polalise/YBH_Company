@@ -89,3 +89,33 @@ test('light and widget rows use the same evidence-backed status as the activity 
   assert.doesNotMatch(html,/최근 작업 중|요청 처리 중/);
  }
 });
+
+test('activity and input-first lists show only populated manual roles, apart from observed status',()=>{
+ const profile={id:'employee',name:'검증 직원',role:'',source:'manual' as const};
+ const ordinary=session('ordinary',{title:'미연결 세션'});
+ const render=(manualProfile?:Session['manualProfile'])=>{
+  const sessions=[ordinary,session('input',{title:'관측 제목',activity:'input',activeTools:{ask:'input'},manualProfile})];
+  const props={sessions,activities:activityFor(sessions),selected:null,onSelect:()=>{}};
+  return [
+   renderToStaticMarkup(createElement(SessionActivityStrip,{...props,species:()=> 'cat' as const})),
+   ...[false,true].map(widget=>renderToStaticMarkup(createElement(LightOffice,{...props,observing:true,onRoom:()=>{},widget}))),
+  ];
+ };
+ const unlinked=render();
+ const empty=render(profile);
+ assert.deepEqual(render({...profile,role:'  '}),empty);
+ const assigned=render({...profile,role:'<검증 담당>'});
+ const roleMarkup=/<span class="session-manual-role" title="설정 역할 · &lt;검증 담당&gt;">설정 역할 · &lt;검증 담당&gt;<\/span>/;
+ for(const [index,html] of assigned.entries()){
+  assert.doesNotMatch(unlinked[index],/설정 역할|검증 직원/);
+  assert.match(unlinked[index],/관측 제목/);
+  assert.doesNotMatch(empty[index],/설정 역할/);
+  assert.match(html,/검증 직원 · 수동 프로필/);
+  assert.match(html,roleMarkup);
+  assert.match(html,/data-kind="input"/);
+  assert.equal(html.replace(roleMarkup,''),empty[index]);
+ }
+ for(const html of assigned.slice(1)){
+  assert.ok(html.indexOf('검증 직원')<html.indexOf('미연결 세션'));
+ }
+});

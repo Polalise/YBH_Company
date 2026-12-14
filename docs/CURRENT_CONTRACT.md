@@ -48,6 +48,8 @@
 
 근거: [설정 검증/로컬 경로](../server/config.ts) · [서버 시작](../server/index.ts) · [실행 설정](../server/execution-config.ts) · [주의 사건 계약](design/ATTENTION.md) · [GitHub 계약](design/GITHUB_STATUS.md) · [직원 계약](design/STAFF_PROFILES.md) · [기억 검색](design/MEMORY_RETRIEVAL.md) · [원격 운영](REMOTE_ACCESS.md).
 
+세션 활동 줄과 입력 요청 우선 목록은 명시적으로 연결된 직원의 역할이 있을 때 직원 이름과 함께 `설정 역할`로 표시하며, 관측 상태는 기존 근거를 그대로 표시한다.
+
 ## 로컬 API와 원격 경계
 
 서버는 `127.0.0.1`에 바인딩한다. Host/Origin 검사는 로컬 앱 경계이며 사용자별 인증 체계나 읽기 격리의 보장이 아니다. [HTTP 핸들러](../server/http.ts)와 [서버 시작](../server/index.ts)을 기준으로 한다.
