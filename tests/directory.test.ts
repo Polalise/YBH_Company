@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mutateDirectory,createDirectoryEditor} from '../server/directory.ts';
 import {DIRECTORY_LIMITS,employeeForSession,type Directory} from '../shared/directory.ts';
 import {directoryViewIssue} from '../shared/directory-view.ts';
-import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion,directoryResponseSnapshot,receiveDirectory,receiveDirectoryMutation} from '../src/directory-state.ts';
+import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion,directoryResponseSnapshot,confirmsDirectoryRefresh,receiveDirectory,receiveDirectoryMutation} from '../src/directory-state.ts';
 import type {OfficeConfig,Session,Snapshot} from '../shared/contracts.ts';
 const config:OfficeConfig={workspaceRoot:'F:/fixture',projects:['p','q','disabled'].map((id,i)=>({id,name:id,root:'F:/'+id,floor:i+1,enabled:id!=='disabled',color:'#123456'})),observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
 const s:Session={id:'session-one',projectId:'p',provider:'codex',checkout:'F:/p',version:'fixture',phase:'active',activity:'executing',summary:'observed',title:'observed title',activeTools:{call:'executing'},lastEventAt:'2026-10-28T00:00:00Z',lastObservedAt:'2026-10-28T00:00:00Z'};
@@ -174,6 +174,16 @@ test('directory GET and valid POST responses belong to the workspace and generat
  const newer=original.send('session.unlink',{sessionId:s.id});
  const latest={...current,directory:newer};
  assert.strictEqual(mergeDirectorySnapshot(latest,directoryResponseSnapshot(latest,request,linked)!).directory,newer);
+});
+test('manual directory refresh can adopt a replacement confirmed by a fresh snapshot in the same workspace',t=>{
+ const original=fixture(t).store.directory(),replacement=fixture(t).send('employee.save',person);
+ const scope={workspaceRoot:'fixture',generation:original.generation};
+ const current={workspaceRoot:scope.workspaceRoot,directory:original} as Snapshot;
+ const fresh={...current,directory:replacement};
+ assert.equal(confirmsDirectoryRefresh(scope,replacement,fresh),true);
+ assert.equal(confirmsDirectoryRefresh(scope,replacement,{...fresh,workspaceRoot:'other'}),false);
+ assert.equal(confirmsDirectoryRefresh(scope,replacement,current),false);
+ assert.equal(confirmsDirectoryRefresh({workspaceRoot:scope.workspaceRoot,generation:replacement.generation},original,fresh),false);
 });
 test('U044 same-revision omission survives late snapshots even when the client clock is behind',t=>{
  const {store}=fixture(t),base={...store.directory(),revision:4};

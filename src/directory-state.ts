@@ -12,6 +12,10 @@ export function directoryResponseSnapshot(current:Snapshot|null,scope:DirectoryS
  if(!current||!matchesDirectoryScope(scope,current)||next.generation!==scope.generation)return;
  return {...current,directory:next};
 }
+export function confirmsDirectoryRefresh(scope:DirectoryScope,next:Directory,snapshot:Snapshot){
+ // Generation IDs are unordered. The directory GET alone cannot confirm the workspace or a replacement.
+ return snapshot.workspaceRoot===scope.workspaceRoot&&snapshot.directory?.generation===next.generation&&!directoryViewIssue(snapshot.directory);
+}
 export function linkedSessionEmployees(sessions:Session[],directory:Directory){
  const employees=new Map<string,Employee>();
  for(const session of uniqueSceneSessions(sessions)){

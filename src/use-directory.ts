@@ -35,7 +35,7 @@ function noteInput(projectId:string,entry?:ProjectNote,policyOnly=false):NoteInp
  };
 }
 type Draft=({kind:'employee';value:EmployeeInput}|{kind:'note';value:NoteInput;sourceForgetOn?:string})&{scope:DirectoryScope;generation:string;revision:number;dirty:boolean};
-export function useDirectory(directory:Directory,getScope:()=>DirectoryScope|undefined,onSaved:(scope:DirectoryScope,directory:Directory)=>Directory|undefined){
+export function useDirectory(directory:Directory,getScope:()=>DirectoryScope|undefined,onSaved:(scope:DirectoryScope,directory:Directory)=>Directory|undefined,onRefreshed:(scope:DirectoryScope,directory:Directory,signal:AbortSignal)=>Promise<Directory|undefined>){
  const [draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[uncertain,setUncertain]=useState(false);
  const pending=useRef<AbortController|null>(null);useEffect(()=>()=>pending.current?.abort(),[]);
  const canEdit=directoryEditable(location.hostname)&&!!directory.generation,conflict=!!draft&&(draft.scope!==getScope()||draft.revision!==directory.revision);
@@ -67,10 +67,11 @@ export function useDirectory(directory:Directory,getScope:()=>DirectoryScope|und
 
  const refresh=async()=>{
   const scope=getScope();if(busy||!scope)return;setBusy(true);setError('');pending.current=new AbortController();
+  const signal=AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)]);
   try{
-   const response=await fetch('/api/directory',{headers:DIRECTORY_PROFILE_HEADERS,signal:AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)])});
+   const response=await fetch('/api/directory',{headers:DIRECTORY_PROFILE_HEADERS,signal});
    if(!response.ok)throw Error();
-   const saved=receiveDirectory(await response.json()),accepted=onSaved(scope,saved);
+   const saved=receiveDirectory(await response.json()),accepted=await onRefreshed(scope,saved,signal);
    if(!accepted)return;
    setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');
    if(accepted.revision===saved.revision)return accepted;
