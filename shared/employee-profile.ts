@@ -10,6 +10,8 @@ export interface EmployeeProfile {
 }
 export const EMPLOYEE_PROFILE_LIMITS={principles:2000,commitments:2000,experience:4000,provenance:300} as const;
 export const FICTIONAL_PROFILE_LIMITS={personality:200,speakingStyle:200} as const;
+export const DIRECTORY_PROFILE_VIEW={header:'x-office-profile-view',query:'profileView',version:'2'} as const;
+export const DIRECTORY_PROFILE_HEADERS={[DIRECTORY_PROFILE_VIEW.header]:DIRECTORY_PROFILE_VIEW.version} as const;
 const text=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length<=max&&!/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value);
 export const fictionalProfileText=(value:unknown,max:number):value is string=>
  typeof value==='string'&&value.length<=max&&!/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value);

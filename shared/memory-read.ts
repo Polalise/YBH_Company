@@ -2,11 +2,12 @@ import type {Directory} from './directory.ts';
 import {memoryDue} from './memory-policy.ts';
 import {memoryHistoryIssue} from './memory-record.ts';
 
-export type MemoryReader={kind:'operator'}|{kind:'remote'}|{kind:'employee';projectId:string;employeeId:string};
+export type MemoryReader={kind:'operator';includeFictionalProfile?:boolean}|{kind:'remote'}|{kind:'employee';projectId:string;employeeId:string};
 
 export function memoryDirectoryFor(directory:Directory,reader:MemoryReader,now=Date.now()):Directory{
- // Fictional profile text is only available in the local operator directory.
- const employees=reader.kind==='operator'||!Array.isArray(directory.employees)?directory.employees:directory.employees.map(employee=>{
+ // Legacy operator views keep access to their notes but receive the old profile shape.
+ const fullProfile=reader.kind==='operator'&&reader.includeFictionalProfile;
+ const employees=fullProfile||!Array.isArray(directory.employees)?directory.employees:directory.employees.map(employee=>{
   if(!employee?.profile)return employee;
   const {personality,speakingStyle,...profile}=employee.profile;
   return {...employee,profile};

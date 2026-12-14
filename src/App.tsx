@@ -8,6 +8,7 @@ import {ProjectWorkbench} from './ProjectWorkbench.tsx';
 import {SessionWorkbench} from './SessionWorkbench.tsx';
 import './session-workbench.css';
 import {isSnapshotEnvelope,readBaseline,applySnapshotDelta} from '../shared/snapshot-delta.ts';
+import {DIRECTORY_PROFILE_HEADERS,DIRECTORY_PROFILE_VIEW} from '../shared/employee-profile.ts';
 import './command-palette.css';
 import {CommandPalette} from './CommandPalette.tsx';
 import {ProjectQuickFind} from './ProjectQuickFind.tsx';
@@ -112,9 +113,9 @@ export function App(){
     const deadline=window.setTimeout(()=>{if(stopped)return;controller.abort();source?.close();projectPins.clear();setConnection('error');attention.disconnected();finishRefresh(false);},10000);
     async function connect(){try{
       const receipt=snapshotOrder.current.beginRefresh();
-      const res=await fetch('/api/snapshot',{signal:controller.signal});if(!res.ok)throw Error('snapshot');
+      const res=await fetch('/api/snapshot',{headers:DIRECTORY_PROFILE_HEADERS,signal:controller.signal});if(!res.ok)throw Error('snapshot');
       const initial:unknown=await res.json();if(!isSnapshotEnvelope(initial))throw Error('snapshot envelope');if(stopped||controller.signal.aborted)return;if(snapshotOrder.current.acceptRefresh(receipt)){const accepted=acceptSnapshot(initial);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);}
-      source=new EventSource(`/api/events?after=${initial.lastSeq}&delta=1`);
+      source=new EventSource(`/api/events?after=${initial.lastSeq}&delta=1&${DIRECTORY_PROFILE_VIEW.query}=${DIRECTORY_PROFILE_VIEW.version}`);
       let baseline:ReturnType<typeof readBaseline>|undefined;
       const receive=(next:Snapshot)=>{
         clearTimeout(deadline);snapshotOrder.current.received();const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);
@@ -160,7 +161,7 @@ export function App(){
   const listEvidence=useMemo(()=>sessionListEvidence(listIncidents??[],data?.sessions??[]),[listIncidents,data?.sessions]);
   const storage=storageNotice(data);
   const visible=sceneSessions(sessions,actor?.id||null,view,now);
-  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot');if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');if(snapshotOrder.current.acceptRefresh(receipt)){const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);}};
+  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot',{headers:DIRECTORY_PROFILE_HEADERS});if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');if(snapshotOrder.current.acceptRefresh(receipt)){const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);}};
   const receiveDirectory=(next:Directory)=>{
     const current=latestSnapshot.current;
     if(!current)return;
