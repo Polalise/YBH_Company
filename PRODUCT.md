@@ -34,7 +34,9 @@ The tenth-priority experiment adds separately opt-in review meetings: one versio
 
 직원 프로필과 수동 프로젝트 노트는 서버에 보관하며 관측 세션과 명시적으로 연결한다. 수동 이름·역할·기록을 실제 업무 경험이나 모델 기억으로 바꾸지 않는다. [구현 범위](docs/design/STAFF_PROFILES.md).
 
-소유자는 직원의 성격·말투를 각각 선택적으로 작성할 수 있다. PC·모바일의 로컬 직원 상세에서 **가상 설정**으로 표시하며, 원격 화면에는 공개하지 않는다. 이 설정은 모델 입력, 기억 생성, 세션 자동 연결, 업무 실행에 전달하지 않는다.
+소유자는 직원의 성격·말투를 선택적으로 작성할 수 있다. 자유 서술은 PC·모바일의 로컬 직원 상세에 **가상 설정**으로 표시한다. 원격 화면, 모델 입력, 기억 경로와 세션 자동 연결에는 전달하지 않는다.
+
+[페르소나 3단계 보고 말투 실험 계약](docs/design/OWNED_EXECUTION.md#페르소나-3단계-보고-말투-실험)은 기본 꺼짐이다. 로컬 사용자가 직원과 새 읽기 전용 단일 소유 실행을 직접 선택하고 실제 전송 문구를 확인해 시작하면 서버는 선택한 고정 한국어 문구만 보고 지침으로 추가한다. 작업 목표·완료 기준·근거 판정과 실행 권한은 기존 계약을 따르며 결과는 **생성된 보고**로 표시한다.
 
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
