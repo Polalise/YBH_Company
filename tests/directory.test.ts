@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mutateDirectory,createDirectoryEditor} from '../server/directory.ts';
 import {DIRECTORY_LIMITS,employeeForSession,type Directory} from '../shared/directory.ts';
 import {directoryViewIssue} from '../shared/directory-view.ts';
-import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion} from '../src/directory-state.ts';
+import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot,directoryEditable,directoryMemoryVersion,directoryResponseSnapshot,receiveDirectory,receiveDirectoryMutation} from '../src/directory-state.ts';
 import type {OfficeConfig,Session,Snapshot} from '../shared/contracts.ts';
 const config:OfficeConfig={workspaceRoot:'F:/fixture',projects:['p','q','disabled'].map((id,i)=>({id,name:id,root:'F:/'+id,floor:i+1,enabled:id!=='disabled',color:'#123456'})),observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
 const s:Session={id:'session-one',projectId:'p',provider:'codex',checkout:'F:/p',version:'fixture',phase:'active',activity:'executing',summary:'observed',title:'observed title',activeTools:{call:'executing'},lastEventAt:'2026-10-28T00:00:00Z',lastObservedAt:'2026-10-28T00:00:00Z'};
@@ -155,6 +155,25 @@ test('client revision guard preserves newer manual data but accepts a new databa
  const {store}=fixture(t),d=store.directory(),snapshot={workspaceRoot:'fixture',directory:{...d,revision:2}} as Snapshot,older={...snapshot,directory:{...d,revision:1}};
  assert.equal(mergeDirectorySnapshot(snapshot,older).directory?.revision,2);assert.equal(mergeDirectorySnapshot(snapshot,{...older,directory:{...d,generation:'new-db'}}).directory?.generation,'new-db');assert.equal(mergeDirectorySnapshot(snapshot,{...older,workspaceRoot:'other'}).directory?.revision,1);
  assert.equal(directoryEditable('127.0.0.1'),true);assert.equal(directoryEditable('localhost'),true);assert.equal(directoryEditable('example.ngrok.app'),false);assert.equal(directoryEditable('localhost.evil.example'),false);
+});
+test('directory GET and valid POST responses belong to the workspace and generation that started them',t=>{
+ const original=fixture(t),replacement=fixture(t);
+ const saved=original.send('employee.save',person);
+ const request={workspaceRoot:'fixture',generation:saved.generation,revision:saved.revision,type:'session.link'};
+ const linked=original.send('session.link',{employeeId:saved.employees[0].id,...selection(s)});
+ const current={workspaceRoot:request.workspaceRoot,directory:saved,sessions:[s]} as Snapshot;
+ const responses=[receiveDirectory(linked),receiveDirectoryMutation(linked,request)];
+ for(const response of responses){
+  assert.equal(directoryResponseSnapshot({...current,workspaceRoot:'other'},request,response),undefined);
+  assert.equal(directoryResponseSnapshot({...current,directory:replacement.store.directory()},request,response),undefined);
+  const update=directoryResponseSnapshot(current,request,response)!;
+  assert.equal(profileSessions(update.sessions,update.directory!)[0].manualProfile?.name,person.name);
+ }
+ assert.equal(directoryResponseSnapshot(current,request,replacement.store.directory()),undefined);
+ assert.equal(directoryResponseSnapshot(null,request,linked),undefined);
+ const newer=original.send('session.unlink',{sessionId:s.id});
+ const latest={...current,directory:newer};
+ assert.strictEqual(mergeDirectorySnapshot(latest,directoryResponseSnapshot(latest,request,linked)!).directory,newer);
 });
 test('U044 same-revision omission survives late snapshots even when the client clock is behind',t=>{
  const {store}=fixture(t),base={...store.directory(),revision:4};

@@ -4,6 +4,14 @@ import {employeeForSession,type Directory,type Employee} from '../shared/directo
 import {memoryDue} from '../shared/memory-policy.ts';
 import {uniqueSceneSessions} from './scene-identity.ts';
 export const directoryEditable=(hostname:string)=>hostname==='localhost'||hostname==='127.0.0.1';
+export type DirectoryScope={workspaceRoot:string;generation:string};
+export function matchesDirectoryScope(scope:DirectoryScope|undefined,snapshot:Snapshot|null){
+ return !!scope&&scope.workspaceRoot===snapshot?.workspaceRoot&&scope.generation===snapshot.directory?.generation;
+}
+export function directoryResponseSnapshot(current:Snapshot|null,scope:DirectoryScope,next:Directory):Snapshot|undefined{
+ if(!current||!matchesDirectoryScope(scope,current)||next.generation!==scope.generation)return;
+ return {...current,directory:next};
+}
 export function linkedSessionEmployees(sessions:Session[],directory:Directory){
  const employees=new Map<string,Employee>();
  for(const session of uniqueSceneSessions(sessions)){
