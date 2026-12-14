@@ -42,7 +42,7 @@
 | GitHub 상태 | 수동 PR URL과 서버의 기존 gh 인증 | 명시 조회·화면이 보일 때60초 polling은 기본 꺼짐. 대상 origin을 재확인하고 결과는 메모리 캐시. 사용자 토큰/권한을 새로 만들지 않음 |
 | 직원·노트/기억 검색 | 서버 directory의 명시 수동 기록, 선택 profile의 서버 발급 version·원칙/약속/경험/출처, 선택적 노트 유형·확인 상태·날짜·정정 이력 | 자유 서술 성격·말투는 로컬 PC·모바일 직원 상세의 가상 설정에만 표시한다. 모델 입력과 기억 생성·검색에서 제외하며 관측 사실이나 세션 연결에 사용하지 않는다. 저장 시 generation/revision을 확인한다. |
 | 소유 실행 | Git 제외 `config/execution.local.json`, `enabled` 기본 false | 등록된 별도 linked worktree·Windows native Codex·read-only·networkAccess=false·approvalPolicy=never·동시1개. 준비15분·연결 포함120초 뒤 중단 요청은 금액 상한이 아님 |
-| [페르소나 3단계 보고 말투 실험](design/OWNED_EXECUTION.md#페르소나-3단계-보고-말투-실험) | 구현 예정 계약. 실험 기본 꺼짐 | 로컬에서 카드·worktree·직원·실험 모드를 직접 선택한다. 정확한 고정 문구와 직원 ID·프로필 버전을 미리 보고 확인과 시작을 한 번에 수행한다. 값·버전·카드 revision·worktree·모델 선택 방식 변경 시 또는 준비 후 15분이 지나면 다시 준비하고 확인한다. |
+| [페르소나 3단계 보고 말투 실험](design/OWNED_EXECUTION.md#페르소나-3단계-보고-말투-실험) | 구현 예정 계약. 실험 기본 꺼짐 | 로컬에서 카드·worktree·직원·실험 모드를 직접 선택한다. 정확한 고정 문구와 직원 ID·프로필 버전을 미리 보고 확인과 시작을 한 번에 수행한다. 서버는 Start가 제출한 확인값을 준비 ID·미리보기 버전·지침 digest와 대조한 뒤 예약한다. 확인값 누락·불일치 또는 예약 전 15분 만료 시 예산·슬롯을 예약하거나 모델을 호출하지 않는다. 값·버전·카드 revision·worktree·모델 선택 방식이 달라지거나 준비가 만료되면 새로 준비하고 확인한다. |
 | 두 역할 회의 | 같은 실행 설정의 `meetingsEnabled=true`, 기본 꺼짐 | 한 파일 버전·두 순차 발언·기존 소유 실행 slot·수동 결론. 실시간 관찰 세션을 제어하지 않음 |
 | 배치 편집·시연 | [개발 도구](design/LAYOUT_EDITOR.md)의 파일/합성 미리보기·진단 레이어·undo/redo·프리셋5개/필드diff | 운영/DB와 분리·검증 후 JSON 왕복/적용. 같은 origin+공통 SHA의 참여 탭/CLI lock 충돌 거부이며 worktree 인증/비협력 쓰기 원자 차단은 아님. 합성은 업무 근거가 아님 |
 | 개인 휴대폰 중계 | Git 제외 로컬 ngrok 설정과 별도4311 중계 | 단일 계정 인증은 외부 계층. GET/HEAD·공개 allowlist만, 실행/회의 조회도 차단. 설치·로그인·실기 연결 성공은 별도 검증 |
