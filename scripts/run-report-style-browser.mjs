@@ -5,7 +5,7 @@ import {mkdtemp, realpath, rm, writeFile} from 'node:fs/promises';
 import http from 'node:http';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {once} from 'node:events';
 import {Store} from '../server/store.ts';
