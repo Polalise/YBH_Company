@@ -4,7 +4,7 @@ import {BoardError} from './board.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../shared/appearance.ts';
 import {DIRECTORY_LIMITS,employeeForSession,type Directory,type ProjectNote} from '../shared/directory.ts';
-import {EMPLOYEE_PROFILE_LIMITS,employeeProfileIssue,type EmployeeProfile} from '../shared/employee-profile.ts';
+import {EMPLOYEE_PROFILE_LIMITS,FICTIONAL_PROFILE_LIMITS,employeeProfileIssue,fictionalProfileText,type EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryHistoryIssue,memoryRecordIssue,memorySuccessors,type MemoryRecord} from '../shared/memory-record.ts';
 import {memoryDue,memoryPolicyIssue,type MemoryPolicy} from '../shared/memory-policy.ts';
 import {memoryDirectoryFor} from '../shared/memory-read.ts';
@@ -106,12 +106,23 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
    if(!(allSpecies as readonly unknown[]).includes(data.species))throw new BoardError('지원하는 외형을 선택해 주세요.');
    let profile=previous?.profile;
    const profileFields=['profileBasis','principles','commitments','experience','provenance'];
-   if(profileFields.some(key=>Object.hasOwn(data,key))){
-    if(!['fictional','user-reported'].includes(data.profileBasis))throw new BoardError('가상 설정 또는 사용자 확인 기록을 선택해 주세요.');
+   const editsProfile=profileFields.some(key=>Object.hasOwn(data,key));
+   const fictionalFields=['personality','speakingStyle'] as const;
+   if(editsProfile||fictionalFields.some(key=>Object.hasOwn(data,key))){
+    if(editsProfile&&!['fictional','user-reported'].includes(data.profileBasis))throw new BoardError('가상 설정 또는 사용자 확인 기록을 선택해 주세요.');
     if(profile&&(employeeProfileIssue(profile)||profile.version===2147483647))throw new BoardError('직원 프로필 버전을 확인하지 못했습니다.',409);
-    const next:EmployeeProfile={version:(profile?.version??0)+1,basis:data.profileBasis,
+    const next:EmployeeProfile={...profile,version:(profile?.version??0)+1,basis:profile?.basis??'user-reported',
+      principles:profile?.principles??'',commitments:profile?.commitments??'',experience:profile?.experience??'',provenance:profile?.provenance??''};
+    if(editsProfile)Object.assign(next,{basis:data.profileBasis,
       principles:text(data.principles,EMPLOYEE_PROFILE_LIMITS.principles,true),commitments:text(data.commitments,EMPLOYEE_PROFILE_LIMITS.commitments,true),
-      experience:text(data.experience,EMPLOYEE_PROFILE_LIMITS.experience,true),provenance:text(data.provenance,EMPLOYEE_PROFILE_LIMITS.provenance,true)};
+      experience:text(data.experience,EMPLOYEE_PROFILE_LIMITS.experience,true),provenance:text(data.provenance,EMPLOYEE_PROFILE_LIMITS.provenance,true)});
+    for(const key of fictionalFields){
+     if(!Object.hasOwn(data,key))continue;
+     const value=data[key];
+     if(!fictionalProfileText(value,FICTIONAL_PROFILE_LIMITS[key]))throw new BoardError('가상 설정은 각각 200자 이내의 한 줄로 입력해 주세요.');
+     const normalized=value.normalize('NFC').trim();
+     if(normalized)next[key]=normalized;else delete next[key];
+    }
     const issue=employeeProfileIssue(next);if(issue)throw new BoardError(issue);profile=next;
    }
    const entry={id:previous?.id||randomUUID(),name:text(data.name,80),role:text(data.role,200,true),species:data.species,source:'manual' as const,updatedAt:at,...(profile?{profile}: {})};

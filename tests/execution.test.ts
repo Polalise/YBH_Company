@@ -9,6 +9,7 @@ import http from 'node:http';
 import type {AddressInfo} from 'node:net';
 import {Store} from '../server/store.ts';
 import {createBoardEditor} from '../server/board.ts';
+import {mutateDirectory} from '../server/directory.ts';
 import {ExecutionManager,RUN_TIMEOUT_MS} from '../server/execution.ts';
 import {createRequestHandler} from '../server/http.ts';
 import {validateRunRoot,loadExecutionSettings} from '../server/execution-config.ts';
@@ -47,6 +48,18 @@ test('preparation is model-free, idempotent and rejects main, mismatched worktre
  await assert.rejects(validateRunRoot({...f.allowed,path:await realpath(f.repo)},f.config),/별도 linked/);
  await assert.rejects(validateRunRoot({...f.allowed,projectId:'unknown'},f.config),/등록된/);
  f.store.saveBoard({tasks:[{...f.task,revision:2}],collaborations:[],revision:2});await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/바뀌었습니다/);assert.equal(f.calls.length,0);
+});
+test('saving fictional profile text starts no task and explicit execution receives only its task input',async t=>{
+ const f=await fixture(t),directory=f.store.directory();
+ const saved=mutateDirectory(f.store,f.config,[],{type:'employee.save',generation:directory.generation,revision:directory.revision,
+  data:{name:'fixture employee',species:'cat',personality:'PROFILE_PERSONALITY_FIXTURE',speakingStyle:'PROFILE_STYLE_FIXTURE'}});
+ assert.equal(saved.employees[0].profile?.personality,'PROFILE_PERSONALITY_FIXTURE');
+ assert.equal(f.calls.length,0);
+ assert.deepEqual(f.manager.view().runs,[]);
+ const run=await f.prepare();
+ await f.manager.mutate({type:'start',runId:run.id});
+ await waitFor(()=>f.calls.some(call=>call.method==='turn/start'));
+ assert.doesNotMatch(JSON.stringify(f.calls),/PROFILE_PERSONALITY_FIXTURE|PROFILE_STYLE_FIXTURE/);
 });
 test('double start dispatches exactly one owned thread/turn and global slot rejects another run',async t=>{
  const f=await fixture(t),a=await f.prepare(),b=await f.prepare('second');await Promise.all([f.manager.mutate({type:'start',runId:a.id}),f.manager.mutate({type:'start',runId:a.id})]);await waitFor(()=>f.manager.view().runs.find(r=>r.id===a.id)?.state==='running');

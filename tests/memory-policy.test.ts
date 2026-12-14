@@ -115,8 +115,8 @@ test('U044 fails closed if a stored correction crosses policy boundaries',t=>{
  assert.throws(()=>change('note.delete-series',{id:root.id}),/정정 이력/);
 });
 
-test('U044 origin protects private and team notes in default upstream reads and SSE broadcasts',{timeout:15000},async t=>{
- const {store,change,add}=fixture(t),employeeId=add('owner');
+test('origin limits private notes and fictional profile fields to local JSON and SSE',{timeout:15000},async t=>{
+ const {store,change}=fixture(t),employeeId=change('employee.save',{name:'owner',species:'cat',personality:'PERSONALITY_CANARY',speakingStyle:'STYLE_CANARY'}).employees[0].id;
  const policy={visibility:'private'};
  const privateNote=change('note.save',{...body,title:'PRIVATE_NOTE_CANARY',employeeId,policy}).notes[0];
  change('note.save',{...body,title:'TEAM_NOTE_CANARY'});
@@ -133,9 +133,12 @@ test('U044 origin protects private and team notes in default upstream reads and 
  for(const route of ['/api/directory','/api/snapshot']){
   const behindOldGateway=await fetch(origin+route+'?view=operator',{headers:{'Accept-Encoding':'identity'}});
   assert.equal(behindOldGateway.status,200);
-  assert.doesNotMatch(await behindOldGateway.text(),/NOTE_CANARY/);
+  assert.doesNotMatch(await behindOldGateway.text(),/CANARY/);
   const local=await fetch(origin+route,{headers:sameOrigin});
-  assert.match(await local.text(),/PRIVATE_NOTE_CANARY/);
+  const text=await local.text();
+  assert.match(text,/PRIVATE_NOTE_CANARY/);
+  assert.match(text,/PERSONALITY_CANARY/);
+  assert.match(text,/STYLE_CANARY/);
  }
  async function stream(headers:HeadersInit){
   const response=await fetch(origin+'/api/events',{headers,signal:control.signal});
@@ -150,9 +153,15 @@ test('U044 origin protects private and team notes in default upstream reads and 
   };
  }
  const [remote,local]=await Promise.all([stream({}),stream(sameOrigin)]);
- assert.doesNotMatch(await remote(),/NOTE_CANARY/);
- assert.match(await local(),/PRIVATE_NOTE_CANARY/);
- change('note.delete',{id:privateNote.id});router.broadcast(true);
- assert.doesNotMatch(await remote(),/NOTE_CANARY/);
- assert.doesNotMatch(await local(),/PRIVATE_NOTE_CANARY/);
+ assert.doesNotMatch(await remote(),/CANARY/);
+ const initial=await local();
+ assert.match(initial,/PRIVATE_NOTE_CANARY/);
+ assert.match(initial,/PERSONALITY_CANARY/);
+ change('note.delete',{id:privateNote.id});
+ change('employee.save',{id:employeeId,name:'owner',species:'cat',personality:'UPDATED_CANARY'});
+ router.broadcast(true);
+ assert.doesNotMatch(await remote(),/CANARY/);
+ const updated=await local();
+ assert.doesNotMatch(updated,/PRIVATE_NOTE_CANARY/);
+ assert.match(updated,/UPDATED_CANARY/);
 });

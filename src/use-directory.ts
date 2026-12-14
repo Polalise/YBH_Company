@@ -3,8 +3,20 @@ import type {Directory,Employee,ProjectNote} from '../shared/directory.ts';
 import type {Species} from '../shared/appearance.ts';
 import {directoryEditable,noteDraftUnavailable,receiveDirectory,receiveDirectoryMutation} from './directory-state.ts';
 import {memoryDue} from '../shared/memory-policy.ts';
-type EmployeeInput={id?:string;name:string;role:string;species:Species;profileBasis?:'fictional'|'user-reported';principles?:string;commitments?:string;experience?:string;provenance?:string};
-const employeeInput=(entry?:Employee):EmployeeInput=>({...(entry?{id:entry.id,name:entry.name,role:entry.role,species:entry.species}:{name:'',role:'',species:'cat' as const}),profileBasis:entry?.profile?.basis??'user-reported',principles:entry?.profile?.principles??'',commitments:entry?.profile?.commitments??'',experience:entry?.profile?.experience??'',provenance:entry?.profile?.provenance??''});
+type EmployeeInput={
+ id?:string;name:string;role:string;species:Species;profileBasis?:'fictional'|'user-reported';
+ principles?:string;commitments?:string;experience?:string;provenance?:string;
+ personality:string;speakingStyle:string;
+};
+const employeeInput=(entry?:Employee):EmployeeInput=>{
+ const profile=entry?.profile;
+ return {
+  id:entry?.id,name:entry?.name??'',role:entry?.role??'',species:entry?.species??'cat',
+  profileBasis:profile?.basis??'user-reported',principles:profile?.principles??'',commitments:profile?.commitments??'',
+  experience:profile?.experience??'',provenance:profile?.provenance??'',
+  personality:profile?.personality??'',speakingStyle:profile?.speakingStyle??'',
+ };
+};
 export type NoteInput={
  id?:string;projectId:string;employeeId:string;title:string;text:string;provenance:string;
  memoryKind:string;memorySubject:string;memoryCheck:string;occurredOn:string;learnedOn:string;

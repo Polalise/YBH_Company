@@ -9,10 +9,12 @@ import {build} from 'esbuild';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Store} from '../server/store.ts';
-import {mutateDirectory} from '../server/directory.ts';
+import {mutateDirectory,searchEmployeeMemory} from '../server/directory.ts';
 import {employeeForSession,type Directory} from '../shared/directory.ts';
 import {employeeProfileIssue} from '../shared/employee-profile.ts';
 import {directoryViewIssue} from '../shared/directory-view.ts';
+import {searchMemory} from '../shared/memory.ts';
+import {profileSessions} from '../src/directory-state.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import type {DirectoryController} from '../src/use-directory.ts';
 const staffBundle=path.resolve('output/completion-control/staff-profile-ssr-'+randomUUID()+'.mjs');
@@ -45,6 +47,54 @@ test('legacy writes preserve a versioned profile and legacy employees remain rea
  assert.deepEqual(store.directory().employees.find(e=>e.id===modern.id)?.profile,modern.profile);
 });
 
+test('fictional fields are optional, independently editable, and preserved by older profile writes',t=>{
+ const store=new Store(':memory:');t.after(()=>store.close());
+ const first=send(store,{name:'fixture',species:'cat',personality:'  차분함  ',speakingStyle:'짧은 문장'}).employees[0];
+ assert.equal(first.profile?.version,1);
+ assert.equal(first.profile?.personality,'차분함');
+ assert.equal(first.profile?.speakingStyle,'짧은 문장');
+ const old=send(store,{...input,id:first.id,personalityDescription:'ignored',profileVersion:20}).employees[0];
+ assert.equal(old.profile?.version,2);
+ assert.equal(old.profile?.personality,'차분함');
+ assert.equal(old.profile?.speakingStyle,'짧은 문장');
+ assert(!Object.hasOwn(old.profile!,'personalityDescription'));
+ const cleared=send(store,{id:first.id,name:first.name,species:first.species,personality:' '}).employees[0];
+ assert.equal(cleared.profile?.version,3);
+ assert(!Object.hasOwn(cleared.profile!,'personality'));
+ assert.equal(cleared.profile?.speakingStyle,'짧은 문장');
+ assert.equal(cleared.profile?.experience,input.experience);
+ assert.equal(directoryViewIssue(store.directory()),undefined);
+});
+
+test('invalid or concurrent fictional profile edits leave persisted content intact',t=>{
+ const store=new Store(':memory:');t.after(()=>store.close());
+ const before=send(store,{...input,personality:'x'.repeat(200)}),employee=before.employees[0];
+ const update={id:employee.id,name:employee.name,species:employee.species};
+ for(const patch of [{personality:'x'.repeat(201)},{speakingStyle:'spoof\u202e'},{speakingStyle:'line\nbreak'},{personality:null},{speakingStyle:[]}]){
+  assert.throws(()=>send(store,{...update,...patch}));assert.deepEqual(store.directory(),before);
+ }
+ const current=send(store,{...update,speakingStyle:'최신 말투'});
+ assert.throws(()=>mutateDirectory(store,config,[session],{generation:before.generation,revision:before.revision,type:'employee.save',data:{...update,personality:''}}),/다른 변경/);
+ assert.deepEqual(store.directory(),current);
+});
+
+test('fictional profile content never links sessions or becomes observation or memory input',t=>{
+ const store=new Store(':memory:');t.after(()=>store.close());
+ const observed=structuredClone(session);
+ const saved=send(store,{...input,personality:'PERSONA_FIXTURE',speakingStyle:'STYLE_FIXTURE'});
+ assert.deepEqual(saved.links,[]);
+ assert.deepEqual(saved.notes,[]);
+ assert.deepEqual(profileSessions([session],saved),[observed]);
+ const linked=send(store,{employeeId:saved.employees[0].id,sessionId:session.id},'session.link');
+ assert.doesNotMatch(JSON.stringify(profileSessions([session],linked)),/PERSONA_FIXTURE|STYLE_FIXTURE/);
+ assert.deepEqual(session,observed);
+ for(const query of ['PERSONA_FIXTURE','STYLE_FIXTURE']){
+  const scope={projectId:'p',employeeId:'all',query,includeOld:true};
+  assert.equal(searchMemory(linked,scope).total,0);
+  assert.equal(searchEmployeeMemory(store,config,session,scope).total,0);
+ }
+});
+
 test('source spoofing, missing provenance, controls, oversize and stale revisions cannot erase saved content',t=>{
  const store=new Store(':memory:');t.after(()=>store.close());const before=send(store,input),employee=before.employees[0];
  for(const patch of [{profileBasis:'observed'},{profileBasis:null},{experience:'claimed experience',provenance:''},{principles:'x'.repeat(2001)},{commitments:'spoof\u202e'},{experience:[]},{provenance:'x'.repeat(301)}]){
@@ -63,10 +113,12 @@ test('corrupt profile metadata is rejected by display/linking and cannot be sile
 });
 
 test('desktop/mobile display keeps fictional and user-reported content separate and escapes profile text',t=>{
- const store=new Store(':memory:');t.after(()=>store.close());let directory=send(store,{...input,profileBasis:'fictional',experience:'<script>fictional</script>',provenance:''});directory=send(store,input);
+ const store=new Store(':memory:');t.after(()=>store.close());let directory=send(store,{...input,profileBasis:'fictional',experience:'<script>fictional</script>',provenance:''});directory=send(store,{...input,personality:'<img src=x onerror=fixture>',speakingStyle:'차분하고 간결하게'});
  const controller={directory,busy:false,canEdit:false,uncertain:false,draft:null,error:'',feedback:'',conflict:false} as unknown as DirectoryController;
  for(const mobile of [false,true]){
   const html=renderToStaticMarkup(createElement(StaffPanel,{controller,projects:[],sessions:[],mobile}));
   assert.match(html,/가상 직원 설정/);assert.match(html,/사용자가 확인해 기록한 내용/);assert.match(html,/관측 사실·실행 권한·모델 지시와 별도/);assert.match(html,/버전 1/);assert.match(html,/&lt;script&gt;fictional&lt;\/script&gt;/);assert.doesNotMatch(html,/<script>fictional/);
+  assert.match(html,/<section [^>]*aria-label="가상 설정"[^>]*>.*성격.*&lt;img src=x onerror=fixture&gt;.*말투.*차분하고 간결하게.*<\/section>/s);
+  assert.doesNotMatch(html,/<img src=x/);
  }
 });

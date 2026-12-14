@@ -34,6 +34,8 @@ The tenth-priority experiment adds separately opt-in review meetings: one versio
 
 직원 프로필과 수동 프로젝트 노트는 서버에 보관하며 관측 세션과 명시적으로 연결한다. 수동 이름·역할·기록을 실제 업무 경험이나 모델 기억으로 바꾸지 않는다. [구현 범위](docs/design/STAFF_PROFILES.md).
 
+소유자는 직원의 성격·말투를 각각 선택적으로 작성할 수 있다. PC·모바일의 로컬 직원 상세에서 **가상 설정**으로 표시하며, 원격 화면에는 공개하지 않는다. 이 설정은 모델 입력, 기억 생성, 세션 자동 연결, 업무 실행에 전달하지 않는다.
+
 ## Brand Commitments
 Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
