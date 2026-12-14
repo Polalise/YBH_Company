@@ -114,6 +114,30 @@
 .session-activity-strip strong { font-size: 13px; font-weight: 600; }
 .session-activity-person { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .session-activity-person img { flex: none; object-fit: contain; }
+.session-list-identity {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  align-items: baseline;
+  vertical-align: bottom;
+}
+.session-list-identity > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-list-identity > .session-list-role { font-size: 0.85em; font-weight: 500; color: var(--muted); }
+.session-list-reference {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.session-activity-person > strong, .light-office li button > strong { min-width: 0; max-width: 100%; }
 .session-staff-profile { overflow-wrap: anywhere; margin: 10px 0; }
 .session-staff-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
 .session-staff-facts.staff-profile-facts :is(dt, dd) { margin: 0; }

@@ -9,6 +9,8 @@ import {LightOffice} from '../src/LightOffice.tsx';
 import type {Observation, Session} from '../shared/contracts.ts';
 import {sessionActivities,sessionActivityEvidence} from '../src/office-state.ts';
 import {SessionActivityStrip} from '../src/SessionActivityStrip.tsx';
+import {profileSessions} from '../src/directory-state.ts';
+import type {Directory} from '../shared/directory.ts';
 const at=new Date().toISOString(),session=(id:string,extra:Partial<Session>={}):Session=>({id,provider:'codex',projectId:'p',checkout:'',phase:'active',activity:'editing',summary:'public summary',lastEventAt:at,lastObservedAt:at,activeTools:{edit:'editing'},version:'fixture',...extra});
 const activityFor=(rows:Session[],observing=true)=>sessionActivities(rows,observing,Date.parse(at),new Map());
 test('light model shares room identity, selection and unknown boundaries without changing source',()=>{
@@ -87,5 +89,51 @@ test('light and widget rows use the same evidence-backed status as the activity 
   const html=renderToStaticMarkup(createElement(LightOffice,{...props,observing:true,onRoom:()=>{},widget}));
   assert.match(html,status);
   assert.doesNotMatch(html,/최근 작업 중|요청 처리 중/);
+ }
+});
+
+test('manual roles identify linked rows while selection and activity stay session-specific',()=>{
+ const observed=[
+  session('linked-first',{title:'First original'}),
+  session('linked-input',{title:'Input original',activeTools:{ask:'input'}}),
+  session('blank',{title:'Blank original'}),
+  session('ambiguous',{title:'Ambiguous original'}),
+  session('unlinked',{title:'Unlinked original'}),
+ ];
+ const directory:Directory={
+  generation:'fixture',revision:1,notes:[],
+  employees:[
+   {id:'employee',name:'Fixture employee',role:'<reviewer>',species:'cat',source:'manual',updatedAt:at},
+   {id:'blank-role',name:'Blank role employee',role:'   ',species:'cat',source:'manual',updatedAt:at},
+  ],
+  links:['linked-first','linked-input','blank','ambiguous','ambiguous'].map(sessionId=>({
+   sessionId,employeeId:sessionId==='blank'?'blank-role':'employee',projectId:'p',provider:'codex',source:'manual',updatedAt:at,
+  })),
+ };
+ const render=(dir:Directory)=>{
+  const sessions=profileSessions(observed,dir);
+  const props={sessions,activities:activityFor(sessions),selected:'linked-first',onSelect:()=>{}};
+  return [
+   renderToStaticMarkup(createElement(SessionActivityStrip,{...props,species:()=> 'cat' as const})),
+   renderToStaticMarkup(createElement(LightOffice,{...props,observing:true,onRoom:()=>{}})),
+   renderToStaticMarkup(createElement(LightOffice,{...props,observing:true,onRoom:()=>{},widget:true})),
+  ];
+ };
+ const [strip,light,widget]=render(directory);
+ for(const html of [strip,light,widget]){
+  const buttons=html.match(/<button\b[^>]*>[\s\S]*?<\/button>/g)??[];
+  const first=buttons.find(button=>button.includes('First original'));
+  const input=buttons.find(button=>button.includes('Input original'));
+  assert.match(first??'',/aria-pressed="true".*Fixture employee.*&lt;reviewer&gt;/);
+  assert.match(input??'',/aria-pressed="false".*Fixture employee.*&lt;reviewer&gt;.*data-kind="input"/);
+  assert.equal((html.match(/class="session-list-role"/g)??[]).length,2);
+  assert.match(html,/Blank role employee · 수동 프로필/);
+  assert.match(html,/Ambiguous original/);
+  assert.match(html,/Unlinked original/);
+ }
+ for(const html of [light,widget])assert(html.indexOf('Input original')<html.indexOf('First original'));
+ for(const html of render({...directory,links:directory.links.filter(link=>link.sessionId!=='linked-first')})){
+  assert.match(html,/<strong[^>]*>First original<\/strong>/);
+  assert.equal((html.match(/class="session-list-role"/g)??[]).length,1);
  }
 });
