@@ -24,6 +24,7 @@ async function fixture(t){
   const upstream=http.createServer((req,res)=>{calls++;if(fail){res.writeHead(503).end();return;}
     if(req.url==='/api/snapshot'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sessions:[],lastSeq:seq,directory:directory(),padding:'same state '.repeat(15000)}));}
     else if(req.url==='/api/directory'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(directory()));}
+    else if(req.url.startsWith('/api/execution')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({instruction:'REPORT_PREVIEW_CANARY',text:'REPORT_RESULT_CANARY'}));}
     else if(req.url==='/catalog.json'){res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({assets:Array.from({length:400},(_,i)=>({key:'asset/'+i,frame:[1024,1024]}))}));}
     else if(req.url==='/octet.json'){res.setHeader('Content-Type','application/octet-stream');res.end('x'.repeat(5000));}
     else{res.setHeader('Content-Type',req.url==='/'?'text/html':'image/png');res.end(req.url==='/'?'<html>current office</html>':'image-'+seq);}});
@@ -77,6 +78,17 @@ test('remote directory, snapshot and SSE expose public memories only and revoke 
 });
 
 test('local-only routes never reach the remote upstream',async t=>{const f=await fixture(t);for(const route of ['/api/orca-sessions?page=2','/api/meetings','/api/meetings?preview=id','/api/meetings?result=id','/api/execution?result=id','/api/task-evidence?taskId=id','/api/usage-ledger','/api/source-search','/api/history/replay','/api/history/retention','/api/history/cache-check','/api/history/daily']){assert.equal((await request(f.port,route)).status,403);assert.equal((await request(f.port,route,{},'HEAD')).status,403);}assert.equal(f.calls(),0);});
+test('remote requests cannot read report choices, preview, confirmation or result, or start an experiment',async t=>{
+ const f=await fixture(t);
+ for(const route of ['/api/execution','/api/execution?preview=id','/api/execution?result=id']){
+  for(const method of ['GET','HEAD','POST']){
+   const response=await request(f.port,route,{},method);
+   assert.equal(response.status,method==='POST'?405:403);
+   assert.doesNotMatch(response.body.toString(),/REPORT_.*_CANARY/);
+  }
+ }
+ assert.equal(f.calls(),0);
+});
 test('U001 metadata is independently filtered for remote JSON and SSE without raw errors',async t=>{
  const privateFields={prompt:'REMOTE_CANARY',reasoning:'REMOTE_CANARY',token:'REMOTE_CANARY',rawToolOutput:'REMOTE_CANARY',config:{secret:'REMOTE_CANARY'},error:'REMOTE_CANARY',runtimeVersion:'REMOTE_CANARY'};
  const state={projects:[{id:'synthetic-project',name:'Synthetic',root:'C:/fixture',enabled:true,workProjectIds:['explicit-work'],...privateFields},{id:'invalid-project',name:{secret:'REMOTE_CANARY'},enabled:{secret:'REMOTE_CANARY'}}],lastSeq:5,observer:{support:[{provider:'claude',surface:'local-hook',signal:'session-end',status:'supported',reasonCode:'implementation-supported',scope:'adapter-implementation',...privateFields}]},sessions:[{provider:'claude',observation:[{surface:'local-hook',signal:'session-end',basis:'explicit',coverage:'partial',restoredOnly:true,lastObservedAt:'2026-10-31T00:00:00Z',...privateFields}]}]};

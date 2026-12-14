@@ -46,8 +46,10 @@ test('meeting preparation and preview make no model call, bind hash/version, and
  f.settings.meetingsEnabled=false;await assert.rejects(f.start(m),/꺼져/);assert.equal(f.calls.length,0);
 });
 test('two sequential owned roles stop after two turns, preserve disagreement, manual conclusion and task remain separate',async t=>{
- const f=await fixture(t,{disagree:true}),m=await f.prepare();await Promise.all([f.start(m),f.start(m)]);await waitFor(()=>f.get(m.id).state==='returned');
+ const f=await fixture(t,{disagree:true});f.settings.reportStyleEnabled=true;
+ const m=await f.prepare();await Promise.all([f.start(m),f.start(m)]);await waitFor(()=>f.get(m.id).state==='returned');
  assert.equal(f.calls.filter(c=>c.method==='turn/start').length,2);const turns=f.calls.filter(c=>c.method==='turn/start');assert.ok(turns.every(c=>c.params.outputSchema));assert.match(turns[1].params.input[0].text,/PRIVATE_REVIEW_SENTINEL/);
+ assert.doesNotMatch(JSON.stringify(turns),/보고 작성 지침|간결한 존댓말로 보고합니다/);
  const complete=f.get(m.id);assert.equal(complete.roles[1].peerResponse,'disagrees');assert.equal(complete.conclusion,undefined);assert.equal(f.store.board().tasks[0].state,'pending');assert.deepEqual(f.store.board().collaborations,[]);
  const saved=await f.meetings.mutate({type:'conclude',meetingId:m.id,revision:complete.revision,decision:'hold',note:'원문 추가 확인 필요'});assert.equal(saved.conclusion?.source,'manual');
  await assert.rejects(f.meetings.mutate({type:'conclude',meetingId:m.id,revision:complete.revision,decision:'accept',note:'stale'}),/바뀌었습니다/);
