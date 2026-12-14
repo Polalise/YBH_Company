@@ -5,7 +5,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
 import {allSpecies,appearanceNames} from '../shared/appearance.ts';
 import type {DirectoryController,NoteInput} from './use-directory.ts';
-import type {EmployeeProfile} from '../shared/employee-profile.ts';
+import {FICTIONAL_PROFILE_LIMITS,type EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryChecks,memoryKinds,memorySubjects,memorySuccessors} from '../shared/memory-record.ts';
 import {memoryDue,memoryVisibility} from '../shared/memory-policy.ts';
 import {noteDraftUnavailable} from './directory-state.ts';
@@ -20,6 +20,17 @@ function ProfileDetails({profile}:{profile?:EmployeeProfile}){
  </details>;
 }
 
+function FictionalProfile({profile}:{profile?:EmployeeProfile}){
+ if(!profile?.personality&&!profile?.speakingStyle)return null;
+ return <section className="staff-fictional-profile" aria-label="가상 설정">
+  <strong>가상 설정</strong>
+  <dl className="staff-profile-facts">
+   {profile.personality&&<><dt>성격</dt><dd>{profile.personality}</dd></>}
+   {profile.speakingStyle&&<><dt>말투</dt><dd>{profile.speakingStyle}</dd></>}
+  </dl>
+ </section>;
+}
+
 export function SessionStaffProfile({employee,session}:{employee:Employee;session:Session}){
  return <section className="session-staff-profile" aria-label="연결된 직원 프로필">
   <dl className="staff-profile-facts session-staff-facts">
@@ -28,6 +39,7 @@ export function SessionStaffProfile({employee,session}:{employee:Employee;sessio
    <dt>관측 세션 제목</dt><dd>{session.title||'미제공'}</dd>
   </dl>
   <ProfileDetails profile={employee.profile}/>
+  <FictionalProfile profile={employee.profile}/>
  </section>;
 }
 function MemoryFields({value,change}:{value:NoteInput;change:DirectoryController['change']}){
@@ -76,7 +88,7 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
   <div className="staff-actions"><label>노트·연결 프로젝트<select aria-label="노트·연결 프로젝트" value={projectId} onChange={e=>{setProject(e.target.value);setSession('');}}><option value="all">전체 프로젝트</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button type="button" disabled={c.busy} onClick={()=>void c.refresh()}>최신 저장 목록 확인</button></div>
   <div className="staff-heading"><h3>직원 프로필 {d.employees.length}/100</h3><button type="button" disabled={locked} onClick={()=>c.openEmployee()}>직원 등록</button></div>
   {!d.employees.length&&<p>등록한 직원이 없습니다. 현재 세션과 별도로 프로필을 만들 수 있습니다.</p>}
-  <ul className="staff-list">{d.employees.map(e=><li key={e.id} data-employee-id={e.id}><strong>{e.name}</strong><span>{e.role||'역할 미작성'} · {appearanceNames[e.species]} · 수동 프로필</span><small>수정 {date(e.updatedAt)} · ID {e.id}</small><ProfileDetails profile={e.profile}/><div className="staff-actions"><button type="button" disabled={locked} onClick={()=>c.openEmployee(e)}>프로필 수정</button><button type="button" disabled={locked} onClick={()=>void remove('employee.delete',{id:e.id},'이 직원 프로필을 삭제할까요? 세션·노트 연결이 있으면 먼저 해제해야 합니다.')}>직원 삭제</button></div></li>)}</ul>
+  <ul className="staff-list">{d.employees.map(e=><li key={e.id} data-employee-id={e.id}><strong>{e.name}</strong><span>{e.role||'역할 미작성'} · {appearanceNames[e.species]} · 수동 프로필</span><small>수정 {date(e.updatedAt)} · ID {e.id}</small><ProfileDetails profile={e.profile}/><FictionalProfile profile={e.profile}/><div className="staff-actions"><button type="button" disabled={locked} onClick={()=>c.openEmployee(e)}>프로필 수정</button><button type="button" disabled={locked} onClick={()=>void remove('employee.delete',{id:e.id},'이 직원 프로필을 삭제할까요? 세션·노트 연결이 있으면 먼저 해제해야 합니다.')}>직원 삭제</button></div></li>)}</ul>
   <h3>세션 연결 · 자동 병합 없음</h3><form onSubmit={e=>{e.preventDefault();void c.mutate('session.link',{employeeId,sessionId});}}><fieldset disabled={locked}><div className="staff-grid"><label>연결할 직원<select aria-label="연결할 직원" value={employeeId} onChange={e=>setEmployee(e.target.value)} required><option value="">직원을 선택하세요</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label><label>연결할 관측 세션<select aria-label="연결할 관측 세션" value={sessionId} onChange={e=>setSession(e.target.value)} required><option value="">세션을 선택하세요</option>{linkable.map(s=><option key={s.id} value={s.id}>{s.title||'제목 없음'} · {s.provider||'codex'} · {s.projectId} · {s.id}</option>)}</select></label></div><button type="submit">선택 세션 연결</button></fieldset></form>
   <ul className="staff-list">{d.links.filter(l=>projectId==='all'||l.projectId===projectId).map(l=><li key={l.sessionId}><strong>{d.employees.find(e=>e.id===l.employeeId)?.name||'직원 미확인'}</strong><code>{l.provider} · {l.projectId} · {l.sessionId}</code><small>수동 연결 · {date(l.updatedAt)}{!sessions.some(s=>s.id===l.sessionId&&s.projectId===l.projectId&&(s.provider||'codex')===l.provider)?' · 현재 관측 목록 밖 · 연결 기록만 유지':''}</small><button type="button" disabled={locked} onClick={()=>void remove('session.unlink',{sessionId:l.sessionId},'이 세션과 직원의 연결을 해제할까요? 관측 기록과 브라우저의 기존 외형 설정은 유지됩니다.')}>세션 연결 해제</button></li>)}</ul>
   <MemoryPanel controller={c} projects={projects}/><div className="staff-heading"><h3>수동 프로젝트 노트 {notes.length}</h3><button type="button" disabled={locked||!projects.length} onClick={()=>c.openNote(projectId==='all'?projects[0]?.id||'':projectId)}>노트 작성</button></div><p className="staff-caption">직접 확인한 결정·메모를 출처와 함께 작성합니다. 관측 이벤트나 직원의 실제 경험으로 처리하지 않습니다.</p>
@@ -109,6 +121,12 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     <label>약속<textarea aria-label="약속" maxLength={2000} rows={3} value={draft.value.commitments||''} onChange={e=>c.change('commitments',e.target.value)}/></label>
     <label>{draft.value.profileBasis==='fictional'?'가상 경험':'사용자 기록 경험'}<textarea aria-label="프로필 경험" maxLength={4000} rows={3} value={draft.value.experience||''} onChange={e=>c.change('experience',e.target.value)}/></label>
     <label>경험의 출처<input aria-label="경험의 출처" maxLength={300} required={draft.value.profileBasis!=='fictional'&&!!draft.value.experience?.trim()} value={draft.value.provenance||''} onChange={e=>c.change('provenance',e.target.value)}/></label>
+   </details>
+   <details className="staff-profile-editor">
+    <summary>가상 설정</summary>
+    <p className="staff-caption">로컬 화면에만 표시합니다. 비워서 저장하면 해당 설정이 지워집니다.</p>
+    <label>성격 (선택)<input maxLength={FICTIONAL_PROFILE_LIMITS.personality} value={draft.value.personality} onChange={e=>c.change('personality',e.target.value)}/></label>
+    <label>말투 (선택)<input maxLength={FICTIONAL_PROFILE_LIMITS.speakingStyle} value={draft.value.speakingStyle} onChange={e=>c.change('speakingStyle',e.target.value)}/></label>
    </details></>:draft.value.policyOnly?<>
     <p className="staff-caption">공개 범위와 삭제 예정일을 이 기억과 정정 이력 전체에 적용합니다.</p>
     <PolicyFields value={draft.value} change={c.change}/>

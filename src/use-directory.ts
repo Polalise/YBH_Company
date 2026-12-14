@@ -3,8 +3,21 @@ import type {Directory,Employee,ProjectNote} from '../shared/directory.ts';
 import type {Species} from '../shared/appearance.ts';
 import {directoryEditable,noteDraftUnavailable,receiveDirectory,receiveDirectoryMutation} from './directory-state.ts';
 import {memoryDue} from '../shared/memory-policy.ts';
-type EmployeeInput={id?:string;name:string;role:string;species:Species;profileBasis?:'fictional'|'user-reported';principles?:string;commitments?:string;experience?:string;provenance?:string};
-const employeeInput=(entry?:Employee):EmployeeInput=>({...(entry?{id:entry.id,name:entry.name,role:entry.role,species:entry.species}:{name:'',role:'',species:'cat' as const}),profileBasis:entry?.profile?.basis??'user-reported',principles:entry?.profile?.principles??'',commitments:entry?.profile?.commitments??'',experience:entry?.profile?.experience??'',provenance:entry?.profile?.provenance??''});
+import {DIRECTORY_PROFILE_HEADERS} from '../shared/employee-profile.ts';
+type EmployeeInput={
+ id?:string;name:string;role:string;species:Species;profileBasis?:'fictional'|'user-reported';
+ principles?:string;commitments?:string;experience?:string;provenance?:string;
+ personality:string;speakingStyle:string;
+};
+const employeeInput=(entry?:Employee):EmployeeInput=>{
+ const profile=entry?.profile;
+ return {
+  id:entry?.id,name:entry?.name??'',role:entry?.role??'',species:entry?.species??'cat',
+  profileBasis:profile?.basis??'user-reported',principles:profile?.principles??'',commitments:profile?.commitments??'',
+  experience:profile?.experience??'',provenance:profile?.provenance??'',
+  personality:profile?.personality??'',speakingStyle:profile?.speakingStyle??'',
+ };
+};
 export type NoteInput={
  id?:string;projectId:string;employeeId:string;title:string;text:string;provenance:string;
  memoryKind:string;memorySubject:string;memoryCheck:string;occurredOn:string;learnedOn:string;
@@ -52,11 +65,11 @@ export function useDirectory(directory:Directory,onSaved:(directory:Directory)=>
   setDraft({kind:'note',value:noteInput(current?.projectId??projectId,current,policyOnly),sourceForgetOn:current?.policy?.forgetOn,generation:directory.generation,revision:directory.revision,dirty:false});setError('');setFeedback('');
  };
 
- const refresh=async()=>{if(busy)return;setBusy(true);setError('');pending.current=new AbortController();try{const response=await fetch('/api/directory',{signal:AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)])});if(!response.ok)throw Error();const saved=receiveDirectory(await response.json()),accepted=onSaved(saved);setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');if(accepted?.generation===saved.generation&&accepted.revision===saved.revision)return accepted;}catch{setError('최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}};
+ const refresh=async()=>{if(busy)return;setBusy(true);setError('');pending.current=new AbortController();try{const response=await fetch('/api/directory',{headers:DIRECTORY_PROFILE_HEADERS,signal:AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)])});if(!response.ok)throw Error();const saved=receiveDirectory(await response.json()),accepted=onSaved(saved);setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');if(accepted?.generation===saved.generation&&accepted.revision===saved.revision)return accepted;}catch{setError('최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}};
  const mutate=async(type:string,data:unknown,version?:{generation:string;revision:number})=>{
   if(!canEdit||busy||uncertain)return false;setBusy(true);setError('');setFeedback('');pending.current=new AbortController();
   const request={type,data,generation:version?.generation??directory.generation,revision:version?.revision??directory.revision};
-  try{let response:Response;try{response=await fetch('/api/directory',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify(request),signal:pending.current.signal});}catch{setUncertain(true);throw Error('저장 여부를 확인하지 못했습니다. 최신 저장 목록을 확인하기 전에는 다시 저장하지 않습니다.');}
+  try{let response:Response;try{response=await fetch('/api/directory',{method:'POST',headers:{...DIRECTORY_PROFILE_HEADERS,'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify(request),signal:pending.current.signal});}catch{setUncertain(true);throw Error('저장 여부를 확인하지 못했습니다. 최신 저장 목록을 확인하기 전에는 다시 저장하지 않습니다.');}
    let raw:string;try{raw=await response.text();}catch{setUncertain(true);throw Error('저장 응답을 끝까지 읽지 못했습니다. 최신 저장 목록을 확인해 주세요.');}
    let value:any;try{value=JSON.parse(raw);}catch{setUncertain(true);throw Error('저장 응답을 확인하지 못했습니다. 최신 저장 목록을 확인해 주세요.');}
    if(!response.ok){if(response.status>=500)setUncertain(true);throw Error(typeof value.error==='string'?value.error:response.status===405?'외부 관제는 조회 전용입니다. 로컬 화면에서 수정해 주세요.':'저장하지 못했습니다.');}

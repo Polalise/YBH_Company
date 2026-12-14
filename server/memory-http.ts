@@ -1,6 +1,7 @@
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import type {Directory} from '../shared/directory.ts';
-import {memoryDirectoryFor} from '../shared/memory-read.ts';
+import {DIRECTORY_PROFILE_VIEW} from '../shared/employee-profile.ts';
+import {memoryDirectoryFor,type MemoryReader} from '../shared/memory-read.ts';
 import {ORCA_SESSIONS_PATH, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 import {createBroadcast,createRequestHandler,type RequestHandlerOptions} from './http.ts';
 
@@ -52,9 +53,9 @@ async function serveOrcaSessions(req:IncomingMessage,res:ServerResponse,port:num
 
 export function createMemoryHttp(options:MemoryHttpOptions){
  const {orcaSessions,...sharedOptions}=options;
- function view(kind:'operator'|'remote'){
+ function view(reader:MemoryReader){
   const clients=new Set<ServerResponse>();
-  const project=(directory:Directory)=>memoryDirectoryFor(directory,{kind});
+  const project=(directory:Directory)=>memoryDirectoryFor(directory,reader);
   const snapshot=()=>{
    const current=options.snapshot();
    return current.directory?{...current,directory:project(current.directory)}:current;
@@ -67,7 +68,8 @@ export function createMemoryHttp(options:MemoryHttpOptions){
    broadcast:createBroadcast(snapshot,clients),
   };
  }
- const operator=view('operator'),remote=view('remote');
+ const operator=view({kind:'operator'}),extended=view({kind:'operator',includeFictionalProfile:true}),remote=view({kind:'remote'});
+ const views=[operator,extended,remote];
  return {
   handle(req:IncomingMessage,res:ServerResponse){
    // The loopback-only origin still checks Host and Origin. Existing gateways construct
@@ -76,9 +78,17 @@ export function createMemoryHttp(options:MemoryHttpOptions){
    if(req.url===ORCA_SESSIONS_PATH||req.url?.startsWith(ORCA_SESSIONS_PATH+'?')){
     return serveOrcaSessions(req,res,options.port,local?orcaSessions:undefined);
    }
-   return (local?operator:remote).handle(req,res);
+   if(!local)return remote.handle(req,res);
+   if(req.headers[DIRECTORY_PROFILE_VIEW.header]===DIRECTORY_PROFILE_VIEW.version)return extended.handle(req,res);
+   // EventSource cannot set headers, so only its endpoint accepts the query opt-in.
+   const eventPrefix='/api/events?';
+   if(req.url?.startsWith(eventPrefix)){
+    const versions=new URLSearchParams(req.url.slice(eventPrefix.length)).getAll(DIRECTORY_PROFILE_VIEW.query);
+    if(versions.length===1&&versions[0]===DIRECTORY_PROFILE_VIEW.version)return extended.handle(req,res);
+   }
+   return operator.handle(req,res);
   },
-  broadcast(force=false){operator.broadcast(force);remote.broadcast(force);},
-  closeClients(){for(const clients of [operator.clients,remote.clients])for(const client of clients)client.end();},
+  broadcast(force=false){for(const view of views)view.broadcast(force);},
+  closeClients(){for(const view of views)for(const client of view.clients)client.end();},
  };
 }

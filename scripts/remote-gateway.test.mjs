@@ -15,7 +15,8 @@ async function fixture(t){
   let seq=1,directoryRevision=0,fail=false,calls=0;
   const legacy={id:'legacy',projectId:'project',text:'수동 노트',source:'manual'};
   const publicNote={...legacy,id:'published',text:'PUBLIC_MEMORY',policy:{visibility:'public'}};
-  const directory=()=>({generation:'fixture',revision:directoryRevision,employees:[],links:[],notes:[legacy,
+  const profile={version:1,basis:'fictional',principles:'visible',commitments:'',experience:'',provenance:'',personality:'PERSONA_CANARY',speakingStyle:'STYLE_CANARY'};
+  const directory=()=>({generation:'fixture',revision:directoryRevision,employees:[{id:'owner',profile}],links:[],notes:[legacy,
     {...legacy,id:'team',text:'TEAM_MEMORY_CANARY',policy:{visibility:'team'}},
     {...legacy,id:'private',employeeId:'owner',title:'PRIVATE_TITLE_CANARY',text:'PRIVATE_BODY_CANARY',provenance:'PRIVATE_SOURCE_CANARY',policy:{visibility:'private'}},
     {...legacy,id:'expired',text:'EXPIRED_MEMORY_CANARY',policy:{visibility:'public',forgetOn:'2020-01-01'}},
@@ -49,6 +50,9 @@ test('remote directory, snapshot and SSE expose public memories only and revoke 
   const get=await request(f.port,route),parsed=JSON.parse(get.body);
   assert.equal(get.headers['cache-control'],'no-store');
   assert.deepEqual((parsed.directory??parsed).notes.map(note=>note.id),['legacy','published']);
+  assert.equal((parsed.directory??parsed).employees[0].profile.principles,'visible');
+  assert(!Object.hasOwn((parsed.directory??parsed).employees[0].profile,'personality'));
+  assert(!Object.hasOwn((parsed.directory??parsed).employees[0].profile,'speakingStyle'));
   assert.doesNotMatch(get.body.toString(),/CANARY/);
  }
  await new Promise((resolve,reject)=>{
