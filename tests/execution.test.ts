@@ -91,6 +91,24 @@ test('report style is opt-in, selection is an allowlist and the start is bound t
  f.unchanged();
 });
 
+test('local execution configuration requires an explicit true flag for report style', {skip:process.platform!=='win32'}, async t=>{
+ const f=await fixture(t),configDir=path.join(f.root,'config'),codexBin=path.join(f.root,'fixture.exe');
+ await mkdir(configDir);
+ await writeFile(codexBin,'synthetic file for settings validation only');
+ const file=path.join(configDir,'execution.local.json');
+ const local={enabled:true,roots:[{projectId:'p',path:f.allowed.path}],codexBin};
+ for(const reportStyleEnabled of [undefined,false,'true',true]){
+  await writeFile(file,JSON.stringify({...local,reportStyleEnabled}));
+  const settings=await loadExecutionSettings(f.root,f.config);
+  assert.equal(settings.enabled,true);
+  assert.equal(settings.reportStyleEnabled,reportStyleEnabled===true);
+ }
+ await writeFile(file,JSON.stringify({...local,enabled:false,reportStyleEnabled:true}));
+ const disabled=await loadExecutionSettings(f.root,f.config);
+ assert.equal(disabled.enabled,false);
+ assert.equal(disabled.reportStyleEnabled,undefined);
+});
+
 test('experiment freezes the preview at reservation and duplicate starts use one read-only mocked turn',async t=>{
  let inventory!:()=>void;
  const blocked=new Promise<void>(resolve=>{inventory=resolve;});

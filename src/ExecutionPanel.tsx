@@ -47,7 +47,10 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
  const task=choices.find(t=>t.id===taskId),roots=view?.roots.filter(r=>r.projectId===task?.projectId)||[],shown=view?.runs.filter(r=>projectId==='all'||r.projectId===projectId)||[],active=view?.blockedByMeeting||view?.runs.some(r=>activeRunStates.includes(r.state));
  const currentReview=review&&view?.runs.find(r=>r.id===review.id)||review;
  const preview=review?.reportPreview;
- const previewValid=preview&&Date.now()<Date.parse(preview.expiresAt)&&view?.reportStyle?.employees.some(employee=>employee.id===preview.employee.id&&employee.profileVersion===preview.employee.profileVersion);
+ const previewValid=preview&&Date.now()<Date.parse(preview.expiresAt)&&
+  tasks.some(card=>card.id===review.taskId&&card.revision===review.taskRevision)&&
+  view?.roots.some(root=>root.id===review.rootId&&root.projectId===review.projectId&&root.path===review.cwd)&&
+  view.reportStyle?.employees.some(employee=>employee.id===preview.employee.id&&employee.profileVersion===preview.employee.profileVersion);
  const selectedEmployee=view?.reportStyle?.employees.find(employee=>employee.id===employeeId);
  function prepare(){
   if(!task)return;
@@ -81,7 +84,8 @@ export function ExecutionPanel({tasks,projectId,idPrefix=''}:{tasks:OfficeTask[]
     </>}
     <button type="button" className="board-button" disabled={!task||!rootId||experiment&&(!selectedEmployee||!optionIds.length)} onClick={prepare}>실행 내용 확인</button></fieldset>}
    {currentReview&&<section className="execution-review" aria-label="실행 전 확인"><h3>{currentReview.title}</h3><p>{currentReview.cwd}</p><p>모델 {currentReview.model||(preview?'Codex 로컬 기본값 · 사전 미확인':view.model)} · 읽기 전용 · {view.maxRuntimeSeconds}초 뒤 중단 요청</p><p>작업 카드 버전 {currentReview.taskRevision}</p><ul>{currentReview.criteria.map((v,i)=><li key={i}>{v}</li>)}</ul>
-    {preview&&<><p>직원 {preview.employee.name} · <code>{preview.employee.id}</code> · 프로필 v{preview.employee.profileVersion} · 지침 형식 v{preview.formatVersion}</p><p>아래에 표시된 구획을 작업 지시문에 추가해 전송합니다.</p><pre className="execution-answer">{preview.instruction}</pre>{!previewValid&&currentReview.state==='prepared'&&<p role="status">직원 프로필이 바뀌었거나 확인이 만료됐습니다. 실행 내용을 다시 준비해 주세요.</p>}</>}
+    {previewValid&&<><p>직원 {preview.employee.name} · <code>{preview.employee.id}</code> · 프로필 v{preview.employee.profileVersion} · 지침 형식 v{preview.formatVersion}</p><p>아래에 표시된 구획을 작업 지시문에 추가해 전송합니다.</p><pre className="execution-answer">{preview.instruction}</pre></>}
+    {preview&&!previewValid&&currentReview.state==='prepared'&&<p role="status">준비한 실행의 조건이 바뀌었거나 확인이 만료됐습니다. 실행 내용을 다시 준비해 주세요.</p>}
     <p>현재 Codex 계정의 사용량을 소비합니다. 저장소 파일 쓰기·MCP·웹 검색은 차단합니다. 설치 런타임의 읽기 전용 정책은 현재 계정이 읽을 수 있는 파일을 허용하며 이 폴더만 읽게 격리하지는 않습니다.</p><p>수신한 공개 답변은 현재 서버 메모리에만 최대 8 KiB 보관하고, 재시작 뒤에는 종료 근거와 해시만 남깁니다. 반환은 카드 완료나 테스트 통과를 뜻하지 않습니다.</p>
     {preview&&!previewValid&&currentReview.state==='prepared'&&<button type="button" className="board-button" disabled={busy} onClick={()=>{requestKey.current=null;setReview(null);}}>새 준비 선택</button>}
     <button type="button" className="board-button" disabled={busy||active||currentReview.state!=='prepared'||!view.enabled||!!currentReview.reportStyle&&!previewValid} onClick={()=>void executionRequest({type:'start',runId:currentReview.id,...(preview?{confirmation:preview.confirmation}:{})})}>{currentReview.reportStyle?'확인하고 시작':'읽기 전용 Codex 실행 시작'}</button></section>}
