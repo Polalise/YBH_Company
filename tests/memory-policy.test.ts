@@ -32,9 +32,9 @@ function fixture(t:TestContext,file=':memory:'){
 
 test('U044 applies project and employee identity before ranking or producing context',t=>{
  const {store,sessions,change,add}=fixture(t),alice=add('same'),bob=add('same');
- change('session.link',{sessionId:'alice',employeeId:alice});
- change('session.link',{sessionId:'bob',employeeId:bob});
- change('session.link',{sessionId:'other',employeeId:alice});
+ change('session.link',{sessionId:'alice',employeeId:alice,projectId:'a',provider:'codex'});
+ change('session.link',{sessionId:'bob',employeeId:bob,projectId:'a',provider:'codex'});
+ change('session.link',{sessionId:'other',employeeId:alice,projectId:'b',provider:'codex'});
  for(const [title,visibility,employeeId,projectId] of [
   ['private-alice','private',alice,'a'],['private-bob','private',bob,'a'],['private-other','private',alice,'b'],
   ['team-a','team',undefined,'a'],['team-b','team',undefined,'b'],['public-a','public',undefined,'a'],
@@ -121,7 +121,7 @@ test('U044 fails closed if a stored correction crosses policy boundaries',t=>{
 test('employee memory projection removes both fictional fields without mutating the source',t=>{
  const {store,change,sessions}=fixture(t);
  const employee=change('employee.save',{name:'fixture',species:'cat',personality:'fictional personality',speakingStyle:'fictional style'}).employees[0];
- change('session.link',{employeeId:employee.id,sessionId:sessions[0].id});
+ change('session.link',{employeeId:employee.id,sessionId:sessions[0].id,projectId:sessions[0].projectId,provider:sessions[0].provider});
  const saved=change('note.save',{...body,employeeId:employee.id,policy:{visibility:'private'}});
  const original=structuredClone(saved);
  const projected=memoryDirectoryFor(saved,{kind:'employee',projectId:sessions[0].projectId,employeeId:employee.id});

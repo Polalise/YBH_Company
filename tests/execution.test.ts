@@ -119,7 +119,7 @@ test('experiment freezes the preview at reservation and duplicate starts use one
  f.settings.reportStyleEnabled=true;
  const observed:Session={id:'observed-fixture',projectId:'p',provider:'codex',checkout:f.work,version:'fixture',phase:'active',activity:'reading',summary:'PERSONA_OBSERVED_FIXTURE',activeTools:{},lastEventAt:'2026-01-01',lastObservedAt:'2026-01-01'};
  const edit=(type:string,data:unknown)=>{const {generation,revision}=f.store.directory();return mutateDirectory(f.store,f.config,[observed],{type,generation,revision,data});};
- edit('session.link',{sessionId:observed.id,employeeId:f.employee.id});
+ edit('session.link',{sessionId:observed.id,employeeId:f.employee.id,projectId:observed.projectId,provider:observed.provider});
  edit('note.save',{projectId:'p',employeeId:f.employee.id,title:'fixture memory',text:'PERSONA_MEMORY_FIXTURE',provenance:'fixture',policy:{visibility:'private'}});
  const readMemory=()=>searchEmployeeMemory(f.store,f.config,observed,{projectId:'p',employeeId:f.employee.id,query:'',includeOld:true});
  const memory=readMemory();assert.equal(memory.total,1);

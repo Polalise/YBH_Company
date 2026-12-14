@@ -3,7 +3,7 @@ import type {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../shared/appearance.ts';
-import {DIRECTORY_LIMITS,employeeForSession,type Directory,type ProjectNote} from '../shared/directory.ts';
+import {DIRECTORY_LIMITS,STAFF_SESSION_RESELECT,employeeForSession,type Directory,type ProjectNote} from '../shared/directory.ts';
 import {EMPLOYEE_PROFILE_LIMITS,FICTIONAL_PROFILE_LIMITS,employeeProfileIssue,fictionalProfileText,type EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryHistoryIssue,memoryRecordIssue,memorySuccessors,type MemoryRecord} from '../shared/memory-record.ts';
 import {memoryDue,memoryPolicyIssue,type MemoryPolicy} from '../shared/memory-policy.ts';
@@ -130,9 +130,12 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   }else if(request.type==='employee.delete'){
    const entry=employee(data.id);if(directory.links.some(l=>l.employeeId===entry.id)||directory.notes.some(n=>n.employeeId===entry.id))throw new BoardError('직원에 연결된 세션과 노트를 먼저 해제하거나 삭제해 주세요.');directory.employees=directory.employees.filter(e=>e.id!==entry.id);
   }else if(request.type==='session.link'){
-   const entry=employee(data.employeeId),sessionId=id(data.sessionId),session=sessions.find(s=>s.id===sessionId);
-   if(!session||session.provider==='work'||sessionId.startsWith('work:'))throw new BoardError('현재 관측된 로컬 Codex·Claude 세션을 선택해 주세요.');
-   const projectId=project(session.projectId),previous=directory.links.find(l=>l.sessionId===sessionId),provider=session.provider==='claude'?'claude' as const:'codex' as const;
+   const entry=employee(data.employeeId),sessionId=id(data.sessionId);
+   const matches=sessions.filter(s=>s.id===sessionId),session=matches[0];
+   const provider=session?.provider===undefined?'codex':session.provider;
+   if(matches.length!==1||sessionId.startsWith('work:')||(provider!=='codex'&&provider!=='claude')||
+      data.projectId!==session.projectId||data.provider!==provider)throw new BoardError(STAFF_SESSION_RESELECT,409);
+   const projectId=project(session.projectId),previous=directory.links.find(l=>l.sessionId===sessionId);
    if(previous){if(previous.employeeId===entry.id&&previous.projectId===projectId&&previous.provider===provider){store.db.exec('COMMIT');return directory;}throw new BoardError('이미 연결된 세션입니다. 기존 연결을 명시적으로 해제한 뒤 다시 연결해 주세요.',409);}
    directory.links.push({sessionId,employeeId:entry.id,projectId,provider,source:'manual',updatedAt:at});
   }else if(request.type==='session.unlink'){

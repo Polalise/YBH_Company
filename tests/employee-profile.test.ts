@@ -29,7 +29,7 @@ test('persistent employee profile versions survive reopening and model/session c
  const root=await mkdtemp(path.join(tmpdir(),'office-profile-')),file=path.join(root,'fixture.sqlite');let store=new Store(file);t.after(()=>store.close());
  const first=send(store,{...input,profileVersion:999,source:'observed',updatedAt:'fake'}).employees[0];
  assert.equal(first.source,'manual');assert.equal(first.profile?.version,1);assert.equal(first.profile?.basis,'user-reported');assert.notEqual(first.updatedAt,'fake');
- send(store,{employeeId:first.id,sessionId:session.id},'session.link');
+ send(store,{employeeId:first.id,sessionId:session.id,projectId:session.projectId,provider:session.provider},'session.link');
  const observed=structuredClone(session);
  const second=send(store,{...input,id:first.id,commitments:'수정 약속'}).employees[0];assert.equal(second.id,first.id);assert.equal(second.profile?.version,2);
  store.close();store=new Store(file);const directory=store.directory();
@@ -85,7 +85,7 @@ test('fictional profile content never links sessions or becomes observation or m
  assert.deepEqual(saved.links,[]);
  assert.deepEqual(saved.notes,[]);
  assert.deepEqual(profileSessions([session],saved),[observed]);
- const linked=send(store,{employeeId:saved.employees[0].id,sessionId:session.id},'session.link');
+ const linked=send(store,{employeeId:saved.employees[0].id,sessionId:session.id,projectId:session.projectId,provider:session.provider},'session.link');
  assert.doesNotMatch(JSON.stringify(profileSessions([session],linked)),/PERSONA_FIXTURE|STYLE_FIXTURE/);
  assert.deepEqual(session,observed);
  for(const query of ['PERSONA_FIXTURE','STYLE_FIXTURE']){

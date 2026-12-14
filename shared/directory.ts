@@ -5,6 +5,8 @@ import type {MemoryRecord} from './memory-record.ts';
 import type {MemoryPolicy} from './memory-policy.ts';
 export interface Employee {id:string;name:string;role:string;species:Species;source:'manual';updatedAt:string;profile?:EmployeeProfile}
 export interface EmployeeLink {sessionId:string;employeeId:string;projectId:string;provider:'codex'|'claude';source:'manual';updatedAt:string}
+export type EmployeeLinkInput=Pick<EmployeeLink,'employeeId'|'sessionId'|'projectId'|'provider'>;
+export const STAFF_SESSION_RESELECT='관측 세션을 확인할 수 없거나 프로젝트·공급자가 바뀌었습니다. 연결할 세션을 다시 선택해 주세요.';
 export interface ProjectNote {id:string;projectId:string;employeeId?:string;title:string;text:string;provenance:string;source:'manual';updatedAt:string;memory?:MemoryRecord;policy?:MemoryPolicy}
 export interface Directory {generation:string;revision:number;employees:Employee[];links:EmployeeLink[];notes:ProjectNote[]}
 export const EMPTY_DIRECTORY:Directory={generation:'',revision:0,employees:[],links:[],notes:[]};

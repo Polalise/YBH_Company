@@ -1,5 +1,5 @@
 import {directoryViewIssue} from '../shared/directory-view.ts';
-import {EMPTY_DIRECTORY,type Employee} from '../shared/directory.ts';
+import {EMPTY_DIRECTORY,STAFF_SESSION_RESELECT,type Employee,type EmployeeLinkInput} from '../shared/directory.ts';
 import {MemoryPanel} from './MemoryPanel.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {Project,Session} from '../shared/contracts.ts';
@@ -73,8 +73,14 @@ function PolicyFields({value,change}:{value:NoteInput;change:DirectoryController
  </div>;
 }
 export function StaffPanel({controller:c,projects,sessions,mobile=false}:{controller:DirectoryController;projects:Project[];sessions:Session[];mobile?:boolean}){
- const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[sessionId,setSession]=useState(''),[now,setNow]=useState(Date.now);
+ const [open,setOpen]=useState(false),[projectId,setProject]=useState('all'),[employeeId,setEmployee]=useState(''),[selectedSession,setSession]=useState<Omit<EmployeeLinkInput,'employeeId'>|null>(null),[now,setNow]=useState(Date.now);
  const {draft}=c,sourceIssue=directoryViewIssue(c.directory),d=sourceIssue?EMPTY_DIRECTORY:c.directory,locked=c.busy||!c.canEdit||c.uncertain||!!sourceIssue,notes=d.notes.filter(n=>!memoryDue(n,now)&&(projectId==='all'||n.projectId===projectId)),linkable=uniqueSceneSessions(sessions).filter(s=>s.provider!=='work'&&!s.id.startsWith('work:')&&(projectId==='all'||s.projectId===projectId));
+ const selectionCurrent=selectedSession&&linkable.some(s=>s.id===selectedSession.sessionId&&s.projectId===selectedSession.projectId&&(s.provider===undefined?'codex':s.provider)===selectedSession.provider);
+ const selectSession=(sessionId:string)=>{
+  const session=linkable.find(s=>s.id===sessionId);
+  const provider=session?.provider===undefined?'codex':session.provider;
+  setSession(session&&(provider==='codex'||provider==='claude')?{sessionId,projectId:session.projectId,provider}:null);
+ };
  useEffect(()=>{if(!open||!d.notes.some(note=>note.policy?.forgetOn))return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[open,d.notes]);
  const successors=memorySuccessors(d.notes);
  const editor=useRef<HTMLFormElement>(null);useEffect(()=>{if(!draft)return;const frame=requestAnimationFrame(()=>{const node=editor.current;if(!node||node.offsetParent===null)return;node.querySelector<HTMLElement>('input:enabled,select:enabled,textarea:enabled')?.focus({preventScroll:true});node.scrollIntoView({block:'nearest',behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[draft?.kind,draft?.value.id]);
@@ -84,12 +90,19 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
   <div hidden={!!sourceIssue}>
   <p className="staff-caption">직원 ID와 세션 연결은 직접 지정합니다. 수동 이름·역할·외형·노트는 서버에 저장하며 관측 사실·실행 상태·모델 기억을 바꾸지 않습니다.</p>
   {!c.canEdit&&<p className="staff-warning">{d.generation?'외부 관제는 조회 전용입니다. 수정은 로컬 화면에서 할 수 있습니다.':'직원 저장소 연결·준비 전입니다. 아직 저장할 수 없습니다.'}</p>}
-  {c.error&&<p className="staff-warning" role="alert">{c.error}</p>}{c.feedback&&<p className="staff-caption" role="status">{c.feedback}</p>}
-  <div className="staff-actions"><label>노트·연결 프로젝트<select aria-label="노트·연결 프로젝트" value={projectId} onChange={e=>{setProject(e.target.value);setSession('');}}><option value="all">전체 프로젝트</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button type="button" disabled={c.busy} onClick={()=>void c.refresh()}>최신 저장 목록 확인</button></div>
+  {c.error&&c.error!==STAFF_SESSION_RESELECT&&<p className="staff-warning" role="alert">{c.error}</p>}{c.feedback&&<p className="staff-caption" role="status">{c.feedback}</p>}
+  <div className="staff-actions"><label>노트·연결 프로젝트<select aria-label="노트·연결 프로젝트" value={projectId} onChange={e=>{setProject(e.target.value);setSession(null);}}><option value="all">전체 프로젝트</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button type="button" disabled={c.busy} onClick={()=>void c.refresh()}>최신 저장 목록 확인</button></div>
   <div className="staff-heading"><h3>직원 프로필 {d.employees.length}/100</h3><button type="button" disabled={locked} onClick={()=>c.openEmployee()}>직원 등록</button></div>
   {!d.employees.length&&<p>등록한 직원이 없습니다. 현재 세션과 별도로 프로필을 만들 수 있습니다.</p>}
   <ul className="staff-list">{d.employees.map(e=><li key={e.id} data-employee-id={e.id}><strong>{e.name}</strong><span>{e.role||'역할 미작성'} · {appearanceNames[e.species]} · 수동 프로필</span><small>수정 {date(e.updatedAt)} · ID {e.id}</small><ProfileDetails profile={e.profile}/><FictionalProfile profile={e.profile}/><div className="staff-actions"><button type="button" disabled={locked} onClick={()=>c.openEmployee(e)}>프로필 수정</button><button type="button" disabled={locked} onClick={()=>void remove('employee.delete',{id:e.id},'이 직원 프로필을 삭제할까요? 세션·노트 연결이 있으면 먼저 해제해야 합니다.')}>직원 삭제</button></div></li>)}</ul>
-  <h3>세션 연결 · 자동 병합 없음</h3><form onSubmit={e=>{e.preventDefault();void c.mutate('session.link',{employeeId,sessionId});}}><fieldset disabled={locked}><div className="staff-grid"><label>연결할 직원<select aria-label="연결할 직원" value={employeeId} onChange={e=>setEmployee(e.target.value)} required><option value="">직원을 선택하세요</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label><label>연결할 관측 세션<select aria-label="연결할 관측 세션" value={sessionId} onChange={e=>setSession(e.target.value)} required><option value="">세션을 선택하세요</option>{linkable.map(s=><option key={s.id} value={s.id}>{s.title||'제목 없음'} · {s.provider||'codex'} · {s.projectId} · {s.id}</option>)}</select></label></div><button type="submit">선택 세션 연결</button></fieldset></form>
+  <h3>세션 연결 · 자동 병합 없음</h3>
+  <form onSubmit={e=>{e.preventDefault();if(selectionCurrent&&!locked)void c.mutate('session.link',{employeeId,...selectedSession});}}>
+   <fieldset disabled={locked}><div className="staff-grid"><label>연결할 직원<select aria-label="연결할 직원" value={employeeId} onChange={e=>setEmployee(e.target.value)} required><option value="">직원을 선택하세요</option>{d.employees.map(e=><option key={e.id} value={e.id}>{e.name} · {e.id.slice(-8)}</option>)}</select></label>
+    <label>연결할 관측 세션<select aria-label="연결할 관측 세션" value={selectionCurrent?selectedSession.sessionId:''} onChange={e=>selectSession(e.target.value)} required><option value="">세션을 선택하세요</option>{linkable.map(s=><option key={s.id} value={s.id}>{s.title||'제목 없음'} · {s.provider??'codex'} · {s.projectId} · {s.id}</option>)}</select></label></div>
+    {(selectedSession&&!selectionCurrent||c.error===STAFF_SESSION_RESELECT)&&<p className="staff-warning" role="alert">{STAFF_SESSION_RESELECT}</p>}
+    <button type="submit" disabled={!selectionCurrent}>선택 세션 연결</button>
+   </fieldset>
+  </form>
   <ul className="staff-list">{d.links.filter(l=>projectId==='all'||l.projectId===projectId).map(l=><li key={l.sessionId}><strong>{d.employees.find(e=>e.id===l.employeeId)?.name||'직원 미확인'}</strong><code>{l.provider} · {l.projectId} · {l.sessionId}</code><small>수동 연결 · {date(l.updatedAt)}{!sessions.some(s=>s.id===l.sessionId&&s.projectId===l.projectId&&(s.provider||'codex')===l.provider)?' · 현재 관측 목록 밖 · 연결 기록만 유지':''}</small><button type="button" disabled={locked} onClick={()=>void remove('session.unlink',{sessionId:l.sessionId},'이 세션과 직원의 연결을 해제할까요? 관측 기록과 브라우저의 기존 외형 설정은 유지됩니다.')}>세션 연결 해제</button></li>)}</ul>
   <MemoryPanel controller={c} projects={projects}/><div className="staff-heading"><h3>수동 프로젝트 노트 {notes.length}</h3><button type="button" disabled={locked||!projects.length} onClick={()=>c.openNote(projectId==='all'?projects[0]?.id||'':projectId)}>노트 작성</button></div><p className="staff-caption">직접 확인한 결정·메모를 출처와 함께 작성합니다. 관측 이벤트나 직원의 실제 경험으로 처리하지 않습니다.</p>
   <ul className="staff-list">{notes.map(n=>{
