@@ -18,7 +18,8 @@ import { BoardError } from './board.ts';
 import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
 import type {TaskEvidenceManager} from './task-evidence.ts';
-export type RequestHandlerOptions={historyCacheCheck?:(input:unknown)=>unknown;historyDaily?:(input:unknown)=>unknown;usageLedger?:(input:unknown)=>unknown;historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:Pick<ExecutionManager,'view'|'mutate'|'result'>;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+type ExecutionHttp=Pick<ExecutionManager,'view'|'mutate'|'result'>&Partial<Pick<ExecutionManager,'preview'>>;
+export type RequestHandlerOptions={historyCacheCheck?:(input:unknown)=>unknown;historyDaily?:(input:unknown)=>unknown;usageLedger?:(input:unknown)=>unknown;historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:ExecutionHttp;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 // Each subscription starts with a fresh full baseline, independent of Last-Event-ID.
 const streamBases=new WeakMap<ServerResponse,Publication>();
 const publishers=new WeakMap<Set<ServerResponse>,SnapshotPublisher>();
@@ -163,7 +164,14 @@ export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger
     }
     if(executionRequest&&execution){
       try{
-        if(req.method==='GET'){const result=url.searchParams.get('result');sendJson(res,200,result?execution.result(result):execution.view());return;}
+        if(req.method==='GET'){
+          const preview=url.searchParams.get('preview'),result=url.searchParams.get('result');
+          if(preview!==null){
+            if(!execution.preview)throw new BoardError('이 연결에서는 실행 미리보기를 지원하지 않습니다.',404);
+            sendJson(res,200,execution.preview(preview));return;
+          }
+          sendJson(res,200,result?execution.result(result):execution.view());return;
+        }
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, POST'});return;}
         if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
         const body=await readBody(req,16384);if(!body){rejectTooLarge(req,res);return;}const input=parseManualJson(body);

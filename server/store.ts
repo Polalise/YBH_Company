@@ -144,6 +144,18 @@ export class Store {
     this.directoryReady=true;return true;
   }catch(error){if(![5,6].includes(Number((error as {errcode?:number}).errcode)&255))throw error;this.directoryRetryAt=Date.now()+5000;return false;}}
   directory():Directory{if(!this.prepareDirectory())return structuredClone(EMPTY_DIRECTORY);const version=Number(this.db.prepare('PRAGMA data_version').get()?.data_version);if(!this.directoryCache||version!==this.directoryVersion){this.directoryCache=JSON.parse((this.db.prepare('SELECT data FROM office_directory WHERE id=1').get() as {data:string}).data);this.directoryVersion=version;}return structuredClone(this.directoryCache!);}
+  reportStyleEmployees(employeeId?:string):import('../shared/execution.ts').ReportStyleEmployee[]{
+    if(!this.prepareDirectory())return [];
+    // Project identifiers and versions without loading notes or profile text.
+    const rows=this.db.prepare(`SELECT json_extract(employee.value, '$.id') AS id,
+      json_extract(employee.value, '$.name') AS name,
+      json_extract(employee.value, '$.profile.version') AS profileVersion
+      FROM office_directory, json_each(office_directory.data, '$.employees') AS employee
+      WHERE (? IS NULL OR json_extract(employee.value, '$.id') = ?)
+        AND json_type(employee.value, '$.profile.version') = 'integer'
+        AND profileVersion BETWEEN 1 AND 2147483647`).all(employeeId??null,employeeId??null);
+    return rows.flatMap(({id,name,profileVersion})=>typeof id==='string'&&typeof name==='string'&&typeof profileVersion==='number'? [{id,name,profileVersion}]:[]);
+  }
   saveDirectory(value:Directory){this.db.prepare('UPDATE office_directory SET data=? WHERE id=1').run(JSON.stringify(value));this.directoryCache=undefined;this.directoryVersion=undefined;}
   close(){this.db.close();}
 }
