@@ -42,7 +42,7 @@ import {HookStatus} from './HookStatus.tsx';
 import {SessionStaffProfile,StaffPanel} from './StaffPanel.tsx';
 import {useDirectory} from './use-directory.ts';
 import {EMPTY_DIRECTORY} from '../shared/directory.ts';
-import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot} from './directory-state.ts';
+import {linkedSessionEmployees,profileSessions,mergeDirectorySnapshot,matchesDirectoryScope,directoryResponseSnapshot,confirmsDirectoryRefresh,type DirectoryScope} from './directory-state.ts';
 import type {Directory} from '../shared/directory.ts';
 
 import { ErrorBoundary } from './ErrorBoundary.tsx';
@@ -97,9 +97,13 @@ export function App(){
   const [view,setView]=useState<OfficeView>('all'),[data,setData]=useState<Snapshot|null>(null),[connection,setConnection]=useState<'connecting'|'connected'|'error'>('connecting'),[floor,setFloor]=useState('all'),[selected,setSelected]=useState<string|null>(null),[query,setQuery]=useState(''),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[inspector,setInspector]=useState(true),[retry,setRetry]=useState(0);
   // Accept network updates immediately so a pending GET sees the same projection as the next render.
   const latestSnapshot=useRef<Snapshot|null>(null);
+  const latestDirectoryScope=useRef<DirectoryScope|undefined>(undefined);
   const acceptSnapshot=(next:Snapshot)=>{
     const accepted=mergeDirectorySnapshot(latestSnapshot.current,next);
     latestSnapshot.current=accepted;
+    if(!matchesDirectoryScope(latestDirectoryScope.current,accepted)){
+      latestDirectoryScope.current=accepted.directory&&{workspaceRoot:accepted.workspaceRoot,generation:accepted.directory.generation};
+    }
     setData(accepted);
     return accepted;
   };
@@ -161,15 +165,32 @@ export function App(){
   const listEvidence=useMemo(()=>sessionListEvidence(listIncidents??[],data?.sessions??[]),[listIncidents,data?.sessions]);
   const storage=storageNotice(data);
   const visible=sceneSessions(sessions,actor?.id||null,view,now);
-  const refreshBoard=async()=>{const receipt=snapshotOrder.current.beginRefresh();const response=await fetch('/api/snapshot',{headers:DIRECTORY_PROFILE_HEADERS});if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');if(snapshotOrder.current.acceptRefresh(receipt)){const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);}};
-  const receiveDirectory=(next:Directory)=>{
-    const current=latestSnapshot.current;
-    if(!current)return;
+  const refreshSnapshot=async(confirm:(snapshot:Snapshot)=>boolean,signal?:AbortSignal)=>{
+    const receipt=snapshotOrder.current.beginRefresh();
+    const response=await fetch('/api/snapshot',{headers:DIRECTORY_PROFILE_HEADERS,signal});
+    if(!response.ok)throw new Error('최신 작업 목록을 읽지 못했습니다. 연결을 확인해 주세요.');
+    const next:unknown=await response.json();if(!isSnapshotEnvelope(next))throw Error('snapshot envelope');
+    if(!confirm(next)||!snapshotOrder.current.acceptRefresh(receipt))return;
+    const accepted=acceptSnapshot(next);historyHandoff.receiveScope(accepted.workspaceRoot,accepted.historyVersion,accepted.directory);projectPins.receive(accepted);attention.receive(accepted,false);
+    return accepted;
+  };
+  const refreshBoard=async()=>{await refreshSnapshot(()=>true);};
+  const getDirectoryScope=()=>matchesDirectoryScope(latestDirectoryScope.current,data)?latestDirectoryScope.current:undefined;
+  const receiveDirectory=(scope:DirectoryScope,next:Directory)=>{
+    if(scope!==latestDirectoryScope.current)return;
+    const candidate=directoryResponseSnapshot(latestSnapshot.current,scope,next);
+    if(!candidate)return;
     historyHandoff.invalidateSourceContext();
-    return acceptSnapshot({...current,directory:next}).directory;
+    return acceptSnapshot(candidate).directory;
+  };
+  const receiveRefreshedDirectory=async(scope:DirectoryScope,next:Directory,signal:AbortSignal)=>{
+    if(scope!==latestDirectoryScope.current)return;
+    if(next.generation===scope.generation)return receiveDirectory(scope,next);
+    const confirmed=await refreshSnapshot(snapshot=>scope===latestDirectoryScope.current&&confirmsDirectoryRefresh(scope,next,snapshot),signal);
+    return confirmed?.directory;
   };
 
-  const staff=useDirectory(directory,receiveDirectory);
+  const staff=useDirectory(directory,getDirectoryScope,receiveDirectory,receiveRefreshedDirectory);
   const events=ownedSessionEvents(allSessions,data?.events||[]).filter(e=>e.kind!=='agent.progress').filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))).slice(-35).reverse();
   const [detailRequest,setDetailRequest]=useState(0);
   const taskNavigation=useRef<SessionTaskContext>({sessions:[],board:undefined,selectedSessionId:null,projectId:'all',mobile});

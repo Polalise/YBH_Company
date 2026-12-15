@@ -33,7 +33,7 @@ test('U009 view guard is pure, bounded and accepts valid empty/unknown-time meta
 test('U009 unsafe source hides editing surface without discarding controller draft or invoking actions', () => {
     const d = fixture(); (d.notes[0] as any).text = { PRIVATE_BODY_CANARY: 1 };
     const c = controller(d);
-    c.draft = { kind: 'note', generation: d.generation, revision: 7, dirty: true, value: {
+    c.draft = { kind: 'note', scope: { workspaceRoot: 'fixture', generation: d.generation }, generation: d.generation, revision: 7, dirty: true, value: {
         id: 'note', projectId: 'p', employeeId: '', title: 'PRESERVED_EDITOR_DRAFT', text: 'PRESERVED_TEXT', provenance: 'fixture',
         memoryKind: '', memorySubject: '', memoryCheck: 'reported', occurredOn: '', learnedOn: '',
         validFrom: '', validThrough: '', correction: '', correcting: false, visibility: 'team', forgetOn: '', policyOnly: false,
@@ -49,7 +49,7 @@ test('U044 a same-revision expiry projection cannot render an open draft again',
     d.notes[0].policy={visibility:'team',forgetOn:deadline};
     const c=controller(d);
     const render=()=>renderToStaticMarkup(createElement(StaffPanel,{controller:c,projects,sessions:[]}));
-    c.draft={kind:'note',generation:d.generation,revision:d.revision,dirty:true,sourceForgetOn:deadline,value:{
+    c.draft={kind:'note',scope:{workspaceRoot:'fixture',generation:d.generation},generation:d.generation,revision:d.revision,dirty:true,sourceForgetOn:deadline,value:{
         id:'note',projectId:'p',employeeId:'',title:'EXPIRED_EDITOR_TITLE',text:'EXPIRED_EDITOR_BODY',provenance:'fixture',
         memoryKind:'',memorySubject:'',memoryCheck:'reported',occurredOn:'',learnedOn:'',validFrom:'',validThrough:'',
         correction:'',correcting:false,visibility:'team',forgetOn:'2099-01-01',policyOnly:false,
