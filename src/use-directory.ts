@@ -4,6 +4,18 @@ import type {Species} from '../shared/appearance.ts';
 import {directoryEditable,noteDraftUnavailable,receiveDirectory,receiveDirectoryMutation,type DirectoryScope} from './directory-state.ts';
 import {memoryDue} from '../shared/memory-policy.ts';
 import {DIRECTORY_PROFILE_HEADERS} from '../shared/employee-profile.ts';
+const DIRECTORY_TIMEOUT_MS=10000;
+
+export async function postDirectory(request:unknown,signal:AbortSignal){
+ const deadline=AbortSignal.any([signal,AbortSignal.timeout(DIRECTORY_TIMEOUT_MS)]);
+ let response:Response;
+ try{
+  response=await fetch('/api/directory',{method:'POST',headers:{...DIRECTORY_PROFILE_HEADERS,'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify(request),signal:deadline});
+ }catch{throw Error('저장 여부를 확인하지 못했습니다. 최신 저장 목록을 확인하기 전에는 다시 저장하지 않습니다.');}
+ try{return {response,raw:await response.text()};}
+ catch{throw Error('저장 응답을 끝까지 읽지 못했습니다. 최신 저장 목록을 확인해 주세요.');}
+}
+
 type EmployeeInput={
  id?:string;name:string;role:string;species:Species;profileBasis?:'fictional'|'user-reported';
  principles?:string;commitments?:string;experience?:string;provenance?:string;
@@ -66,23 +78,23 @@ export function useDirectory(directory:Directory,getScope:()=>DirectoryScope|und
  };
 
  const refresh=async()=>{
-  const scope=getScope();if(busy||!scope)return;setBusy(true);setError('');pending.current=new AbortController();
-  const signal=AbortSignal.any([pending.current.signal,AbortSignal.timeout(10000)]);
+  const scope=getScope();if(busy||!scope)return;setBusy(true);if(!uncertain)setError('');pending.current=new AbortController();
+  const signal=AbortSignal.any([pending.current.signal,AbortSignal.timeout(DIRECTORY_TIMEOUT_MS)]);
   try{
    const response=await fetch('/api/directory',{headers:DIRECTORY_PROFILE_HEADERS,signal});
    if(!response.ok)throw Error();
    const saved=receiveDirectory(await response.json()),accepted=await onRefreshed(scope,saved,signal);
    if(!accepted)return;
-   setUncertain(false);setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');
+   setUncertain(false);setError('');setFeedback('최신 저장 목록을 불러왔습니다. 작성 중인 입력과 대조해 주세요.');
    if(accepted.revision===saved.revision)return accepted;
-  }catch{if(getScope()===scope)setError('최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}
+  }catch{if(getScope()===scope)setError(uncertain?'최신 목록을 읽지 못했습니다. 저장 여부를 확인하기 전에는 다시 저장하지 않습니다.':'최신 목록을 읽지 못했습니다. 연결을 확인해 주세요.');}finally{setBusy(false);}
  };
  const mutate=async(type:string,data:unknown,version?:{generation:string;revision:number})=>{
   const scope=getScope();if(!scope||!canEdit||busy||uncertain)return false;setBusy(true);setError('');setFeedback('');pending.current=new AbortController();
   const request={type,data,generation:version?.generation??directory.generation,revision:version?.revision??directory.revision};
   let outcomeUncertain=true;
-  try{let response:Response;try{response=await fetch('/api/directory',{method:'POST',headers:{...DIRECTORY_PROFILE_HEADERS,'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify(request),signal:pending.current.signal});}catch{throw Error('저장 여부를 확인하지 못했습니다. 최신 저장 목록을 확인하기 전에는 다시 저장하지 않습니다.');}
-   let raw:string;try{raw=await response.text();}catch{throw Error('저장 응답을 끝까지 읽지 못했습니다. 최신 저장 목록을 확인해 주세요.');}
+  try{
+   const {response,raw}=await postDirectory(request,pending.current.signal);
    let value:any;try{value=JSON.parse(raw);}catch{throw Error('저장 응답을 확인하지 못했습니다. 최신 저장 목록을 확인해 주세요.');}
    if(!response.ok){outcomeUncertain=response.status>=500;throw Error(typeof value.error==='string'?value.error:response.status===405?'외부 관제는 조회 전용입니다. 로컬 화면에서 수정해 주세요.':'저장하지 못했습니다.');}
    const saved=receiveDirectoryMutation(value,request);
