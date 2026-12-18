@@ -144,7 +144,8 @@ test('experiment freezes the preview at reservation and duplicate starts use one
  assert.equal(turns[0].params.input[0].text,`${runInstruction(run)}\n\n${reportText}`);
  assert.doesNotMatch(JSON.stringify(f.calls),new RegExp(`PERSONA_|${f.employee.id}`));
  assert.equal(f.manager.view().budget!.reserved.runs,1);
- assert.deepEqual(owner.result(run.id),{text:'확인한 사실: README가 있습니다.',label:'생성된 보고'});
+ assert.deepEqual(owner.result(run.id),{text:'확인한 사실: README가 있습니다.',label:'생성된 보고',
+  reportAttribution:{employeeId:f.employee.id,profileVersion:run.reportPreview!.employee.profileVersion}});
  assert.deepEqual(f.store.board(),board);
  assert.equal(f.store.seq,seq);
  assert.deepEqual(readMemory(),memory);
@@ -223,14 +224,28 @@ test('experimental preparation can be re-previewed after restart without replayi
  f.settings.reportStyleEnabled=true;
  const prepared=await f.prepare();
  await f.manager.stop();
- const manager=new ExecutionManager(f.reopen(),f.config,f.settings,()=>{},f.factory);
+ const store=f.reopen(),manager=new ExecutionManager(store,f.config,f.settings,()=>{},f.factory);
  assert.deepEqual((await manager.preview(prepared.id)).reportPreview,prepared.reportPreview);
  assert.equal(f.calls.length,0);
  await manager.mutate({type:'start',runId:prepared.id,confirmation:prepared.reportPreview!.confirmation});
  await waitFor(()=>manager.view().runs[0].state==='completed');
+ const expected={employeeId:f.employee.id,profileVersion:prepared.reportPreview!.employee.profileVersion};
+ const expectedResult={text:'확인한 사실: README가 있습니다.',label:'생성된 보고',reportAttribution:expected};
+ assert.deepEqual(manager.view().runs[0].reportAttribution,expected);
+ assert.deepEqual(manager.result(prepared.id),expectedResult);
+ const initial=store.directory();
+ const updated=mutateDirectory(store,f.config,[],{type:'employee.save',generation:initial.generation,revision:initial.revision,data:{...profileFields,id:f.employee.id,name:'UPDATED_EMPLOYEE_FIXTURE'}});
+ assert.equal(store.reportStyleEmployees(f.employee.id)[0].profileVersion,expected.profileVersion+1);
+ assert.deepEqual(manager.view().runs[0].reportAttribution,expected);
+ assert.deepEqual(manager.result(prepared.id),expectedResult);
+ const deleted=mutateDirectory(store,f.config,[],{type:'employee.delete',generation:updated.generation,revision:updated.revision,data:{id:f.employee.id}});
+ assert.equal(deleted.employees.length,0);
+ assert.deepEqual(manager.view().runs[0].reportAttribution,expected);
  await manager.stop();
- const recovered=new ExecutionManager(f.reopen(),f.config,f.settings,()=>{},f.factory);
+ const recovered=new ExecutionManager(f.reopen(),f.config,{...f.settings,reportStyleEnabled:false},()=>{},f.factory);
  assert.equal(recovered.view().runs[0].state,'completed');
+ assert.equal(recovered.view().runs[0].resultAvailable,false);
+ assert.deepEqual(recovered.view().runs[0].reportAttribution,expected);
  assert.throws(()=>recovered.result(prepared.id),/메모리에 없습니다/);
  await assert.rejects(recovered.preview(prepared.id),/찾을 수 없습니다/);
  await recovered.mutate({type:'start',runId:prepared.id,confirmation:prepared.reportPreview!.confirmation});
@@ -274,7 +289,7 @@ test('RPC cancellation acknowledgement is not final, foreign events cannot finis
 });
 test('completion retains metadata and memory answer, does not complete the manual card or persist response/tool bodies',async t=>{
  const f=await fixture(t,{auto:true}),run=await f.prepare();await f.manager.mutate({type:'start',runId:run.id});await waitFor(()=>f.manager.view().runs[0].state==='completed');
- const result=f.manager.view().runs[0];assert.equal(f.manager.result(run.id).text,'확인한 사실: README가 있습니다.');assert.match(result.resultHash!,/^[a-f0-9]{64}$/);assert.equal(f.store.board().tasks[0].state,'pending');
+ const result=f.manager.view().runs[0];assert.deepEqual(f.manager.result(run.id),{text:'확인한 사실: README가 있습니다.'});assert.equal(Object.hasOwn(result,'reportAttribution'),false);assert.match(result.resultHash!,/^[a-f0-9]{64}$/);assert.equal(f.store.board().tasks[0].state,'pending');
  const raw=JSON.stringify(f.store.db.prepare('SELECT data FROM office_runs').all());assert.equal(raw.includes('README가 있습니다'),false);assert.equal(raw.includes('읽기 전용 작업입니다'),false);
  const recovered=new ExecutionManager(f.store,f.config,f.settings,()=>{},f.factory);assert.equal(recovered.view().runs[0].state,'completed');assert.throws(()=>recovered.result(run.id),/메모리에 없습니다/);assert.equal(f.calls.filter(v=>v.method==='turn/start').length,1);await recovered.stop();
 });
@@ -449,7 +464,7 @@ test('execution HTTP boundary requires loopback origin, explicit intent, bounded
   assert.equal(baseline.snapshot.observer.parseErrors,parseErrors);
   assert.equal(JSON.parse(data(snapshot)).observer.parseErrors,parseErrors);
   for(const frame of [delta,snapshot,JSON.stringify(baseline.snapshot)]){
-   assert.doesNotMatch(frame,/보고 작성 지침|간결한 존댓말로 보고합니다|생성된 보고|README가 있습니다|reportPreview|checkoutDigest/);
+   assert.doesNotMatch(frame,/보고 작성 지침|간결한 존댓말로 보고합니다|생성된 보고|README가 있습니다|reportPreview|checkoutDigest|reportAttribution/);
    assert.equal(frame.includes(run.reportPreview.confirmation),false);
   }
   assert.equal(baseline.snapshot.lastSeq,0);
@@ -464,9 +479,15 @@ test('execution HTTP boundary requires loopback origin, explicit intent, bounded
  await assertStreams();
  allowTurn();
  await waitFor(()=>f.manager.view().runs[0].state==='completed');
- const result=await fetch(base+'/api/execution?result='+run.id);assert.equal(result.headers.get('cache-control'),'no-store');assert.equal((await result.json()).label,'생성된 보고');
+ const expected={employeeId:f.employee.id,profileVersion:run.reportPreview.employee.profileVersion};
+ const listing=await fetch(base+'/api/execution');
+ assert.equal(listing.headers.get('cache-control'),'no-store');
+ assert.deepEqual((await listing.json()).runs[0].reportAttribution,expected);
+ const result=await fetch(base+'/api/execution?result='+run.id);
+ assert.equal(result.headers.get('cache-control'),'no-store');
+ assert.deepEqual(await result.json(),{text:'확인한 사실: README가 있습니다.',label:'생성된 보고',reportAttribution:expected});
  await assertStreams();
- const snapshot=await fetch(base+'/api/snapshot');assert.doesNotMatch(await snapshot.text(),/보고 작성 지침|생성된 보고|reportPreview|PERSONA_PERSONALITY_FIXTURE|PERSONA_STYLE_FIXTURE/);
+ const snapshot=await fetch(base+'/api/snapshot');assert.doesNotMatch(await snapshot.text(),/보고 작성 지침|생성된 보고|reportPreview|reportAttribution|PERSONA_PERSONALITY_FIXTURE|PERSONA_STYLE_FIXTURE/);
 });
 test('ownership persistence failure closes its worker before any model dispatch',async t=>{
  const f=await fixture(t),run=await f.prepare(),prepare=f.store.db.prepare.bind(f.store.db);let rejected=false;
