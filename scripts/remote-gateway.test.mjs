@@ -24,7 +24,7 @@ async function fixture(t){
   const upstream=http.createServer((req,res)=>{calls++;if(fail){res.writeHead(503).end();return;}
     if(req.url==='/api/snapshot'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sessions:[],lastSeq:seq,directory:directory(),padding:'same state '.repeat(15000)}));}
     else if(req.url==='/api/directory'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(directory()));}
-    else if(req.url.startsWith('/api/execution')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({instruction:'REPORT_PREVIEW_CANARY',text:'REPORT_RESULT_CANARY'}));}
+    else if(req.url.startsWith('/api/execution')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({instruction:'REPORT_PREVIEW_CANARY',text:'REPORT_RESULT_CANARY',reportAttribution:{employeeId:'REPORT_EMPLOYEE_CANARY',profileVersion:7}}));}
     else if(req.url==='/catalog.json'){res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify({assets:Array.from({length:400},(_,i)=>({key:'asset/'+i,frame:[1024,1024]}))}));}
     else if(req.url==='/octet.json'){res.setHeader('Content-Type','application/octet-stream');res.end('x'.repeat(5000));}
     else{res.setHeader('Content-Type',req.url==='/'?'text/html':'image/png');res.end(req.url==='/'?'<html>current office</html>':'image-'+seq);}});
@@ -84,7 +84,7 @@ test('remote requests cannot read report choices, preview, confirmation or resul
   for(const method of ['GET','HEAD','POST']){
    const response=await request(f.port,route,{},method);
    assert.equal(response.status,method==='POST'?405:403);
-   assert.doesNotMatch(response.body.toString(),/REPORT_.*_CANARY/);
+   assert.doesNotMatch(response.body.toString(),/REPORT_.*_CANARY|reportAttribution/);
   }
  }
  assert.equal(f.calls(),0);

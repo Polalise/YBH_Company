@@ -15,4 +15,5 @@ export interface OwnedRun {
 }
 export interface RunRoot {id:string;projectId:string;path:string}
 export interface ExecutionReview extends OwnedRun {reportPreview?:ReportStylePreview}
-export interface ExecutionView {enabled:boolean;reason:string;model:string;roots:RunRoot[];runs:OwnedRun[];totalRuns?:number;maxRuntimeSeconds:number;blockedByMeeting?:boolean;budget?:import('./owned-budget.ts').OwnedBudgetReport;budgetUnavailable?:boolean;reportStyle?:ReportStyleChoices}
+export interface ExecutionRunRecord extends OwnedRun {reportAttribution?:{employeeId:string;profileVersion:number}}
+export interface ExecutionView {enabled:boolean;reason:string;model:string;roots:RunRoot[];runs:ExecutionRunRecord[];totalRuns?:number;maxRuntimeSeconds:number;blockedByMeeting?:boolean;budget?:import('./owned-budget.ts').OwnedBudgetReport;budgetUnavailable?:boolean;reportStyle?:ReportStyleChoices}

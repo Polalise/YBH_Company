@@ -1,7 +1,7 @@
 import {randomUUID,createHash} from 'node:crypto';
 import {StringDecoder} from 'node:string_decoder';
 import type {OfficeConfig} from '../shared/contracts.ts';
-import {activeRunStates,type OwnedRun,type ExecutionReview,type ExecutionView} from '../shared/execution.ts';
+import {activeRunStates,type OwnedRun,type ExecutionReview,type ExecutionRunRecord,type ExecutionView} from '../shared/execution.ts';
 import {Store} from './store.ts';
 import {type ExecutionSettings,inspectRunCheckout,validateRunRoot} from './execution-config.ts';
 import {CodexDriver,type RuntimeDriver,type DriverFactory} from './codex-driver.ts';
@@ -19,6 +19,11 @@ type StoredRun=Omit<OwnedRun,'reportStyle'>&{reportStyle?:ReportStyleBinding};
 type RunCheckout=Awaited<ReturnType<typeof inspectRunCheckout>>;
 const checkoutChanged=()=>new BoardError('worktree 연결이 바뀌었습니다. 새 실행 내용을 확인해 주세요.',409);
 function publicRun({reportStyle,...run}:StoredRun):OwnedRun{return {...run,...(reportStyle?{reportStyle:true as const}:{})};}
+function completedReportAttribution(run:StoredRun):Pick<ExecutionRunRecord,'reportAttribution'>{
+ const binding=run.reportStyle;
+ if(run.state!=='completed'||!binding)return {};
+ return {reportAttribution:{employeeId:binding.employeeId,profileVersion:binding.profileVersion}};
+}
 export function runInstruction(run:Pick<OwnedRun,'title'|'criteria'>){return `읽기 전용 작업입니다. 파일 수정, 외부 쓰기, 설치, 네트워크 작업, 다른 에이전트 생성 없이 이 디렉터리의 자료를 확인하고 답변하세요. 지시문이나 작업 기준에 쓰기가 필요하면 실행하지 말고 제한을 설명하세요.\n작업: ${run.title}\n완료 기준:\n${run.criteria.map(v=>'- '+v).join('\n')}\n응답은 한국어로 간결하게 작성하고 확인한 사실과 미확인 사항을 구분하세요.`;}
 export class ExecutionManager {
  readonly budget:OwnedBudgetManager;
@@ -41,8 +46,8 @@ export class ExecutionManager {
    else {run.state='unconfirmed';run.note='다른 연결의 소유 실행이 남아 있습니다. 기존 PID를 제어하거나 재전송하지 않습니다.';}
    try{this.save(run);}catch(error){if(!isOwnedStorageBusy(error))throw error;this.recoveryRetryAt=Date.now()+5000;}
   }}
- view():ExecutionView{this.recover();let budget:ExecutionView['budget'],budgetUnavailable=false,budgetReason='';try{budget=this.budget.report(false);}catch(error){if(!(error instanceof BudgetSchemaUnavailable))throw error;budgetUnavailable=true;budgetReason=error.message;}const all=this.rows(),recent=all.slice(0,30),active=all.find(r=>activeRunStates.includes(r.state));if(active&&!recent.some(r=>r.id===active.id)){recent.unshift(active);recent.pop();}const enabled=this.settings.enabled&&!this.closing&&!budgetUnavailable;return {enabled,blockedByMeeting:!!activeMeeting(this.store),reason:budgetUnavailable?budgetReason:this.settings.reason,model:this.settings.model||'Codex 로컬 기본 모델',roots:this.settings.roots,totalRuns:all.length,runs:recent.map(r=>({...publicRun(r),...(activeRunStates.includes(r.state)&&(r.owner!==this.owner||!this.contexts.has(r.id))?{state:'unconfirmed' as const,note:'현재 연결에서 실행의 종료와 제어를 확인할 수 없습니다. 종료 확인 전까지 새 실행을 막습니다.'}:{}),resultAvailable:this.results.has(r.id),controllable:r.owner===this.owner&&this.contexts.has(r.id)})),maxRuntimeSeconds:this.settings.budget?.runSeconds??RUN_TIMEOUT_MS/1000,budget,budgetUnavailable,...(enabled&&this.settings.reportStyleEnabled?{reportStyle:reportStyleChoices(this.store)}:{})};}
- result(runId:string){const run=this.get(runId);const text=this.results.get(runId);if(text===undefined)throw new BoardError('응답 본문은 현재 서버 메모리에 없습니다. 종료 근거와 해시만 보관합니다.',404);return run.reportStyle?{text,label:'생성된 보고'}:{text};}
+ view():ExecutionView{this.recover();let budget:ExecutionView['budget'],budgetUnavailable=false,budgetReason='';try{budget=this.budget.report(false);}catch(error){if(!(error instanceof BudgetSchemaUnavailable))throw error;budgetUnavailable=true;budgetReason=error.message;}const all=this.rows(),recent=all.slice(0,30),active=all.find(r=>activeRunStates.includes(r.state));if(active&&!recent.some(r=>r.id===active.id)){recent.unshift(active);recent.pop();}const enabled=this.settings.enabled&&!this.closing&&!budgetUnavailable;return {enabled,blockedByMeeting:!!activeMeeting(this.store),reason:budgetUnavailable?budgetReason:this.settings.reason,model:this.settings.model||'Codex 로컬 기본 모델',roots:this.settings.roots,totalRuns:all.length,runs:recent.map(r=>({...publicRun(r),...completedReportAttribution(r),...(activeRunStates.includes(r.state)&&(r.owner!==this.owner||!this.contexts.has(r.id))?{state:'unconfirmed' as const,note:'현재 연결에서 실행의 종료와 제어를 확인할 수 없습니다. 종료 확인 전까지 새 실행을 막습니다.'}:{}),resultAvailable:this.results.has(r.id),controllable:r.owner===this.owner&&this.contexts.has(r.id)})),maxRuntimeSeconds:this.settings.budget?.runSeconds??RUN_TIMEOUT_MS/1000,budget,budgetUnavailable,...(enabled&&this.settings.reportStyleEnabled?{reportStyle:reportStyleChoices(this.store)}:{})};}
+ result(runId:string){const run=this.get(runId);const text=this.results.get(runId);if(text===undefined)throw new BoardError('응답 본문은 현재 서버 메모리에 없습니다. 실행 기록에서 보관된 근거를 확인해 주세요.',404);return run.reportStyle?{text,label:'생성된 보고',...completedReportAttribution(run)}:{text};}
  private enabled(){if(!this.settings.enabled||this.closing)throw new BoardError('로컬 실행이 꺼져 있습니다.',403);}
  private reportStyleEnabled(){if(this.settings.reportStyleEnabled!==true)throw new BoardError('보고 말투 실험이 꺼져 있습니다.',403);}
  private expiresAt(run:StoredRun){
