@@ -4,7 +4,7 @@ import {syncBuiltinESMExports} from 'node:module';
 import {mkdir,appendFile,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
-import {performance} from 'node:perf_hooks';
+import {monitorEventLoopDelay,performance} from 'node:perf_hooks';
 import {Collector} from '../server/collector.ts';
 import {Store} from '../server/store.ts';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
@@ -24,8 +24,43 @@ const ciTelemetry=process.env.YBH_SOAK_CI_TELEMETRY==='1';
 const expectedSessions=new Set(Array.from({length:sessions},(_,i)=>`synthetic-${i}`));
 let stop=false,input='',cycles=0,events=0,frames=0,previousSeq=0;
 const send=(type:string,fields:Record<string,unknown>={})=>process.stdout.write(JSON.stringify({type,nonce,...fields})+'\n');
-const reportRss=(final=false)=>send('rss',{rssBytes:process.memoryUsage.rss(),final});
-const rssTimer=ciTelemetry?setInterval(reportRss,1000).unref():undefined;
+const loopDelay=ciTelemetry?monitorEventLoopDelay({resolution:20}):undefined;
+loopDelay?.enable();
+const roundMs=(value:number)=>Math.round(value*1000)/1000;
+const generated={rss:0,sample:0};
+const lastWrite:Partial<Record<keyof typeof generated,{sequence:number;callbackMs:number}>>={};
+let phase:{name:string;startedMonoMs:number}|undefined;
+let stages:Record<string,number>={};
+function enterPhase(name:string){
+  if(!ciTelemetry)return;
+  const now=performance.now();
+  if(phase)stages[phase.name]=now-phase.startedMonoMs;
+  phase={name,startedMonoMs:now};
+}
+function sendTimed(type:keyof typeof generated,fields:Record<string,unknown>){
+  if(!ciTelemetry){send(type,fields);return;}
+  const sequence=++generated[type],generatedMonoMs=performance.now();
+  const previous=lastWrite[type];
+  // Keep the 1 Hz frames small enough for the existing all-run output budget.
+  const timing=[sequence,roundMs(generatedMonoMs),Date.now(),performance.timeOrigin,
+    process.stdout.writableLength,previous?.sequence??null,previous?.callbackMs??null];
+  process.stdout.write(JSON.stringify({type,nonce,...fields,timing})+'\n',()=>{
+    lastWrite[type]={sequence,callbackMs:roundMs(performance.now()-generatedMonoMs)};
+  });
+}
+function reportRss(final=false,rssTimerDelayMs?:number){
+  sendTimed('rss',{rssBytes:process.memoryUsage.rss(),final,
+    rssTimerDelayMs:rssTimerDelayMs===undefined?undefined:roundMs(rssTimerDelayMs),
+    phase:phase&&[phase.name,roundMs(phase.startedMonoMs)],
+    loopDelayMaxMs:loopDelay?.count?loopDelay.max/1e6:null});
+  loopDelay?.reset();
+}
+let nextRss=performance.now()+1000;
+const rssTimer=ciTelemetry?setInterval(()=>{
+  const now=performance.now();
+  reportRss(false,Math.max(0,now-nextRss));
+  nextRss=now+1000;
+},1000).unref():undefined;
 // EOF, malformed frames and overflow are sticky stop, never permission to continue.
 process.stdin.setEncoding('ascii');
 process.stdin.on('data',(chunk:string)=>{input+=chunk;if(input.length>512){stop=true;return;}let end;while((end=input.indexOf('\n'))>=0){const line=input.slice(0,end).replace(/\r$/,'');input=input.slice(end+1);if(line==='STOP '+nonce)stop=true;else stop=true;}});
@@ -60,8 +95,12 @@ try{
   await new Promise<void>(resolve=>server!.listen(0,'127.0.0.1',resolve));const address=server.address();if(!address||typeof address==='string'||[4310,4311].includes(address.port))throw Error('Reserved port');const port=address.port;
   send('ready',{sessions,cadenceMs:5000});
   if(ciTelemetry)reportRss();
+  let next=performance.now();
   while(!stop){
+    const cycleStartDelayMs=ciTelemetry?Math.max(0,performance.now()-next):undefined;
+    enterPhase('jsonl');
     const at=new Date().toISOString(),cycleTurnId=`synthetic-turn-${cycles}`;for(const file of files)await appendFile(file,JSON.stringify({type:'event_msg',timestamp:at,payload:{type:'task_started',turn_id:cycleTurnId}})+'\n');
+    enterPhase('collectorSqlite');
     await collector.poll();const snapshot=collector.snapshot();
     // Exact expected cycle identities plus strictly increasing global seq prove no repeats
     // without retaining an unbounded all-run Set in memory.
@@ -81,19 +120,24 @@ try{
     if(rows.length!==sessions||missing||duplicate||invalidKeys||outOfOrder||(ciTelemetry&&sequenceMismatch))throw Error('Cycle identity or sequence');
     previousSeq=snapshot.lastSeq;events+=rows.length;
     outputMismatch=true;
+    enterPhase('snapshot');
     const response=await fetch(`http://127.0.0.1:${port}/api/snapshot`,{signal:AbortSignal.timeout(2000)});
     if(!response.ok)throw Error('Snapshot continuity');
     checkOutput(await response.json(),previousCycleSeq,previousSeq,cycleTurnId,rows);
+    enterPhase('sse');
     const abort=new AbortController(),sse=await fetch(`http://127.0.0.1:${port}/api/events`,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(2000)])}),reader=sse.body!.getReader();let frame='';
     try{while(!frame.endsWith('\n\n')){const next=await reader.read();if(next.done)throw Error('SSE baseline absent');frame+=Buffer.from(next.value).toString('utf8');if(frame.length>2097152)throw Error('SSE bound');}const prefix='event: snapshot\ndata: ';if(!sse.ok||!frame.startsWith(prefix))throw Error('SSE continuity');checkOutput(JSON.parse(frame.slice(prefix.length,-2)),previousCycleSeq,previousSeq,cycleTurnId,rows);frames++;}finally{abort.abort();await reader.cancel().catch(()=>{});}
-    outputMismatch=false;cycles++;send('sample',{cycles,events,frames,lastSeq:previousSeq});
-    const next=performance.now()+5000;while(!stop&&performance.now()<next)await new Promise(resolve=>setTimeout(resolve,100));
+    enterPhase('cadenceWait');
+    outputMismatch=false;cycles++;sendTimed('sample',{cycles,events,frames,lastSeq:previousSeq,
+      ...(ciTelemetry?{stages,cycleStartDelayMs}:{})});
+    stages={};
+    next=performance.now()+5000;while(!stop&&performance.now()<next)await new Promise(resolve=>setTimeout(resolve,100));
   }
   send('drained',{cycles,events,frames,lastSeq:previousSeq});
 }catch{failure=true;send('failure',{reason:'fixture-failed',...(ciTelemetry?{outputMismatch}:{})});}
 finally{
   try{await collector?.stop();server?.closeAllConnections();if(server)await new Promise<void>(resolve=>server!.close(()=>resolve()));store.close();}catch{failure=true;}
   await writeFile(path.join(root,'leaf-result.json'),JSON.stringify({schema:1,scope:'synthetic-node-leaf',sessions,cadenceMs:5000,cycles,events,frames,lastSeq:previousSeq,closed:!failure,longAcceptance:false,modelCalls:0})+'\n',{flag:'wx'});
-  if(rssTimer){clearInterval(rssTimer);reportRss(true);}
+  if(rssTimer){clearInterval(rssTimer);reportRss(true);loopDelay?.disable();}
   send('closed',{cycles,events,frames,success:!failure});process.stdin.destroy();if(failure)process.exitCode=2;
 }
