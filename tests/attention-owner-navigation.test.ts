@@ -1,4 +1,7 @@
 import {chromium} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import react from '@vitejs/plugin-react';
+import {build} from 'vite';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {AttentionLedger,type AttentionIncident} from '../src/attention-state.ts';import {canOpenAttention,attentionNavigation,selectedAttention} from '../src/attention-navigation.ts';
 const incident=(patch:Partial<AttentionIncident>={}):AttentionIncident=>({id:'stored',kind:'input',at:'2026-11-09T00:00:00Z',projectId:'p',projectName:'fixture',sessionId:'s',past:true,acknowledged:false,evidence:{key:'k',seq:1,source:'rollout',file:'fixture',lineOffset:0,summary:'fixture'},...patch});
 const owner=(provider:any='codex')=>({id:'s',projectId:'p',provider});
@@ -34,8 +37,14 @@ test('paired local sources stay navigable without mutating retained selection or
 test('malformed stored clock and duplicate current owners never become movement targets',()=>{assert.equal(canOpenAttention(incident({at:'2026-02-30T00:00:00Z'}),[owner()]),false);assert.equal(canOpenAttention(incident(),[owner(),owner('claude')]),false);});
 test('invisible format characters cannot turn matching stored and current IDs into navigation evidence',()=>{for(const field of ['sessionId','projectId'] as const){const bad=incident({[field]:'id\u200bhidden'.replace('\\u200b','\u200b')});const current={...owner(),[field==='sessionId'?'id':'projectId']:bad[field]};assert.equal(canOpenAttention(bad,[current]),false);}});
 
-// Exercise the built App on both surfaces. All requests stay in the browser fixture.
+// Build the current App once for both surfaces without reading or writing dist.
 test('App isolates attention and lets users reselect a session after eviction',async t=>{
+ const bundle=await build({
+  root:fileURLToPath(new URL('../',import.meta.url)),configFile:false,envFile:false,
+  plugins:[react()],logLevel:'error',build:{write:false,minify:false},
+ });
+ assert('output' in bundle);
+ const files=new Map(bundle.output.map(file=>['/'+file.fileName,file]));
  const browser=await chromium.launch({channel:'chrome'});
  t.after(()=>browser.close());
  for(const mobile of [false,true])await t.test(mobile?'mobile':'desktop',async t=>{
@@ -48,8 +57,11 @@ test('App isolates attention and lets users reselect a session after eviction',a
   await page.route('**/*',route=>{
    const {pathname}=new URL(route.request().url());
    if(pathname==='/api/snapshot')return route.fulfill({json:initial});
-   if(pathname==='/')return route.fulfill({path:'dist/index.html'});
-   if(/^\/assets\/[\w.-]+\.(js|css)$/.test(pathname))return route.fulfill({path:'dist'+pathname});
+   const file=files.get(pathname==='/'?'/index.html':pathname);
+   if(file?.type==='chunk')return route.fulfill({contentType:'text/javascript',body:file.code});
+   if(file?.type==='asset'&&(pathname==='/'||pathname.endsWith('.css'))){
+    return route.fulfill({contentType:pathname==='/'?'text/html':'text/css',body:typeof file.source==='string'?file.source:Buffer.from(file.source)});
+   }
    return route.fulfill({status:404});
   });
   await page.addInitScript({content:`
