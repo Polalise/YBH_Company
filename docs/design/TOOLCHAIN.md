@@ -21,7 +21,7 @@
 | 입력 | 기록할 내용 |
 | --- | --- |
 | 원본 PNG, `prompt.txt`, 참조 PNG | 원본은 경로 구분자가 없는 영숫자·하이픈·밑줄 이름과 `.png` 확장자, 알파 채널이 필요하다. runtime-v1은 투명 픽셀 10% 이상이다. 참조는 0~8개로 `ref-0.png`부터 순서대로 둔다. |
-| `generation.txt`, `reuse.txt` | 정제한 생성 근거와 재사용 허가 근거를 별개로 둔다. 첫 줄은 각각 생성 기록 ID와 허가 ID이고 다음 줄부터 해당 근거 본문이다. |
+| `generation.txt`, `reuse.txt` | 정제한 생성 근거와 재사용 허가 근거를 별개로 둔다. 첫 줄은 각각 생성 기록 ID와 허가 ID이고 다음 줄부터 해당 근거 본문이다. 파일명·식별자·해시만 적은 줄과 별도로 생성 경위와 허가 범위를 설명하는 근거를 남긴다. |
 | `generation.json` | `native` 원본 파일명, `sha256` 원본 해시, `promptSha256`, `references` 참조 해시 배열, `tool`, `version`, `platform`, `generationId`, `evidenceSha256` 생성 근거 해시. 버전에는 숫자를 포함한다. |
 | `reuse.json` | `decision`은 `granted`, `scope`는 `isolated-staging-only`로 한정한다. `grantId`, `generationSha256` 생성 JSON 해시, `evidenceSha256` 허가 근거 해시를 함께 둔다. |
 | `review.json` | `schema`는 `ybh-design-source-review/v1`이다. `family`, `asset`, 양의 정수 `revision`, `generationSha256`, `reuseSha256` 두 JSON의 해시를 담는다. full-v3은 `characters/<id>` 또는 `rooms/<id>`, runtime-v1은 `characters/cat/idle-se-v1` 또는 `characters/dog/idle-se-v1`의 1차본이다. |
@@ -32,6 +32,8 @@
 node --import tsx scripts/stage-design-source.ts --family <full-v3 또는 runtime-v1> --reviewed-sha256 <검토 해시>
 node scripts/artifact-provenance.mjs --check output/design-staging/run-<실행 UUID>/stage.provenance.json
 ```
+
+세 JSON은 중복 키를 허용하지 않는다. 실행기와 두 보조 모듈은 실행 중인 워크트리의 HEAD가 추적하는 파일이어야 한다. 로드 시점의 경로·내용을 대조하며 입력과 모듈의 단일 링크 및 파일 식별 정보를 읽기 전후와 복사 후에 확인한다. 검사 사이의 모든 변경을 차단하는 운영체제 잠금은 제공하지 않는다.
 
 성공 시 실행별 새 디렉터리에 입력과 원본 사본, 실행기 소스, 커밋·명령·시각·플랫폼·Node·Sharp 버전을 담은 `report.json`과 공통 sidecar가 남는다. 실패한 디렉터리는 재사용하지 않는다. 매 실행은 **사본을 만든 기록**이다. 모델을 호출하지 않으며 과거 생성은 운영자 보고로 남기고 공통 sidecar의 권리 상태는 `unknown`으로 유지한다. 고정 manifest·기준선·배포 파일 변경과 공개 채택은 수행하지 않는다.
 

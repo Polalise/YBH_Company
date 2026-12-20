@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,9 +17,16 @@ function check(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new Error(reason);
 }
 
-function fields(value: unknown, names: string[]): asserts value is Record<string, unknown> {
+function parseRecord(bytes: Buffer, names: string[]) {
+  const text = decode(bytes);
+  const value: unknown = JSON.parse(text);
   check(value && typeof value === 'object' && !Array.isArray(value)
     && Object.keys(value).length === names.length && names.every(key => Object.hasOwn(value, key)), 'Invalid review fields');
+  // All three schemas are flat (references is an array of strings). Outside strings,
+  // each colon denotes one member, even if JSON.parse collapsed an escaped duplicate.
+  const members = text.replace(/"(?:[^"\\]|\\.)*"/g, '').split(':').length - 1;
+  check(members === names.length, 'Duplicate or nested JSON member');
+  return value as Record<string, unknown>;
 }
 
 function identifier(value: unknown): value is string {
@@ -36,14 +44,17 @@ function decode(bytes: Buffer) {
 // The operator remains responsible for checking their contents and scope.
 function checkEvidence(bytes: Buffer, id: string) {
   const lines = decode(bytes).split(/\r?\n/);
-  const body = lines.slice(1).join('\n').trim();
-  check(lines[0] === id && body && !digest(body) && !/^(unknown|missing|unverified|none|tbd)$/i.test(body),
-    'Missing or unrelated supporting record');
+  const hasBody = lines.slice(1).some(line => {
+    const value = line.trim().replace(/^["'`]|["'`]$/g, '').trim();
+    return value && !/^[a-z0-9_/-]+$/i.test(value)
+      && !/^(?:sha-?256\s*[:=]\s*)?[a-f0-9]{64}$/i.test(value)
+      && !/\.[\p{L}][\p{L}\p{N}_-]*$/u.test(value);
+  });
+  check(lines[0] === id && hasBody, 'Missing or unrelated supporting record');
 }
 
 function reviewedManifest(bytes: Buffer, family: string) {
-  const review: unknown = JSON.parse(decode(bytes));
-  fields(review, ['schema', 'family', 'asset', 'revision', 'generationSha256', 'reuseSha256']);
+  const review = parseRecord(bytes, ['schema', 'family', 'asset', 'revision', 'generationSha256', 'reuseSha256']);
   const { asset, revision, generationSha256, reuseSha256 } = review;
   check(review.schema === 'ybh-design-source-review/v1' && review.family === family
     && typeof asset === 'string' && typeof revision === 'number' && Number.isSafeInteger(revision) && revision > 0
@@ -54,8 +65,7 @@ function reviewedManifest(bytes: Buffer, family: string) {
 }
 
 function generationRecord(bytes: Buffer) {
-  const record: unknown = JSON.parse(decode(bytes));
-  fields(record, ['native', 'sha256', 'promptSha256', 'references', 'tool', 'version', 'platform', 'generationId', 'evidenceSha256']);
+  const record = parseRecord(bytes, ['native', 'sha256', 'promptSha256', 'references', 'tool', 'version', 'platform', 'generationId', 'evidenceSha256']);
   const { native, sha256, promptSha256, references, tool, version, platform, generationId, evidenceSha256 } = record;
   check(typeof native === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}\.png$/.test(native)
     && !/^(ref-|(?:com|lpt)0\.)/i.test(native) && digest(sha256) && digest(promptSha256), 'Invalid native or prompt');
@@ -67,8 +77,7 @@ function generationRecord(bytes: Buffer) {
 }
 
 function reuseRecord(bytes: Buffer, generationSha256: string) {
-  const grant: unknown = JSON.parse(decode(bytes));
-  fields(grant, ['decision', 'scope', 'grantId', 'generationSha256', 'evidenceSha256']);
+  const grant = parseRecord(bytes, ['decision', 'scope', 'grantId', 'generationSha256', 'evidenceSha256']);
   const { decision, scope, grantId, evidenceSha256 } = grant;
   check(decision === 'granted' && scope === 'isolated-staging-only' && identifier(grantId)
     && grant.generationSha256 === generationSha256 && digest(evidenceSha256), 'Missing or unrelated reuse grant');
@@ -89,6 +98,59 @@ async function inspectPng(bytes: Buffer, family?: string) {
   return { width: info.width, height: info.height };
 }
 
+function identity(base: string, relative: string) {
+  const stat = lstatSync(localFile(base, relative), { bigint: true });
+  check(stat.isFile() && stat.nlink === 1n, 'Linked input or producer');
+  return [stat.dev, stat.ino, stat.birthtimeNs, stat.size, stat.mtimeNs, stat.ctimeNs].join(':');
+}
+
+function snapshot(base: string, relative: string, maximum: number) {
+  const before = identity(base, relative);
+  const bytes = readArtifactBytes(base, relative, maximum);
+  check(identity(base, relative) === before, 'File identity changed during read');
+  return { bytes, identity: before };
+}
+
+// Capture the actual module paths and bytes at import, before callers can select
+// a different checkout or replace the scripts with another committed version.
+const producerRoot = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
+const modules = new Map([
+  [entry, import.meta.url],
+  ['scripts/artifact-provenance.mjs', import.meta.resolve('./artifact-provenance.mjs')],
+  ['scripts/visual-build-source.mjs', import.meta.resolve('./visual-build-source.mjs')],
+]);
+function loadedProducers() {
+  const sources = new Map<string, ReturnType<typeof snapshot>>();
+  for (const [relative, url] of modules) {
+    check(localFile(producerRoot, relative) === fileURLToPath(url), 'Unexpected producer path');
+    sources.set(relative, snapshot(producerRoot, relative, 1024 * 1024));
+  }
+  return sources;
+}
+// Keep invalid or linked modules on the same sanitized refusal path as invalid inputs.
+const producers = (() => {
+  try { return loadedProducers(); } catch { return undefined; }
+})();
+
+function checkProducer(base: string) {
+  const source = visualSourceFingerprint(base);
+  check(source.sourceClean && source.sourceCommit !== 'unknown', 'Expected clean committed producer');
+  // The fingerprint verifies tracked bytes against HEAD, but omits ignored files.
+  const tracked = execFileSync('git', [
+    '--no-replace-objects', '-c', 'core.fsmonitor=false', '-c', 'protocol.allow=never',
+    'ls-tree', '-z', '--name-only', source.sourceCommit, '--', ...modules.keys(),
+  ], {
+    cwd: base, windowsHide: true, timeout: 10_000, maxBuffer: 4096, encoding: 'utf8',
+    env: {
+      ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_'))),
+      GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+      GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0',
+    },
+  }).split('\0');
+  check([...modules.keys()].every(file => tracked.includes(file)), 'Missing committed producer');
+  return source;
+}
+
 // The operator reviews the generation record and grant independently before supplying the pin.
 // This runner checks the reviewed bytes and stages a copy. It cannot authenticate the issuer.
 export async function stageDesignSource(root: string, args: string[]) {
@@ -96,18 +158,18 @@ export async function stageDesignSource(root: string, args: string[]) {
   check(args.length === 4 && familyFlag === '--family' && ['full-v3', 'runtime-v1'].includes(family)
     && reviewFlag === '--reviewed-sha256' && digest(pin), 'Expected family and independently reviewed digest');
   const base = realpathSync(root);
+  check(producers && base === producerRoot, 'Unavailable, linked or different checkout producer');
   const startedAt = new Date().toISOString();
   const inbox = `output/design-inbox/${family}/${pin}`;
-  const inputs = new Map<string, Buffer>();
+  const inputs = new Map(producers);
   let remaining = 64 * 1024 * 1024;
   function input(name: string, expected: string, maximum = textLimit) {
     const relative = `${inbox}/${name}`;
-    check(lstatSync(localFile(base, relative)).nlink === 1, 'Linked input');
-    const bytes = readArtifactBytes(base, relative, Math.min(maximum, remaining));
-    check(sha(bytes) === expected, 'Reviewed bytes changed');
-    remaining -= bytes.length;
-    inputs.set(relative, bytes);
-    return bytes;
+    const file = snapshot(base, relative, Math.min(maximum, remaining));
+    check(sha(file.bytes) === expected, 'Reviewed bytes changed');
+    remaining -= file.bytes.length;
+    inputs.set(relative, file);
+    return file.bytes;
   }
   const review = reviewedManifest(input('review.json', pin), family);
   const origin = generationRecord(input('generation.json', review.generationSha256));
@@ -120,11 +182,15 @@ export async function stageDesignSource(root: string, args: string[]) {
   for (const [i, expected] of origin.references.entries()) {
     await inspectPng(input(`ref-${i}.png`, expected, pngLimit));
   }
-  const source = visualSourceFingerprint(base);
-  check(source.sourceClean && source.sourceCommit !== 'unknown', 'Expected clean committed producer');
-  for (const script of [entry, 'scripts/artifact-provenance.mjs', 'scripts/visual-build-source.mjs']) {
-    inputs.set(script, readArtifactBytes(base, script, 1024 * 1024));
+  const source = checkProducer(base);
+  function verifyInputs() {
+    for (const [relative, original] of inputs) {
+      const current = snapshot(base, relative, original.bytes.length);
+      check(current.identity === original.identity && current.bytes.equals(original.bytes),
+        'Input or producer identity changed');
+    }
   }
+  verifyInputs();
 
   const runId = randomUUID();
   const run = `output/design-staging/run-${runId}`;
@@ -145,16 +211,14 @@ export async function stageDesignSource(root: string, args: string[]) {
     files.push({ path: relative, role, sha256: sha(bytes) });
     sizes.set(relative, bytes.length);
   }
-  for (const [original, bytes] of inputs) {
+  for (const [original, { bytes }] of inputs) {
     const name = path.posix.basename(original);
     save(name, bytes, name === 'review.json' ? 'source-manifest' : name === origin.native ? 'output' : 'input');
   }
-  const after = visualSourceFingerprint(base);
-  check(after.sourceClean && source.sourceCommit === after.sourceCommit && source.inputDigest === after.inputDigest,
+  const after = checkProducer(base);
+  check(source.sourceCommit === after.sourceCommit && source.inputDigest === after.inputDigest,
     'Producer changed during staging');
-  for (const [original, bytes] of inputs) {
-    check(readArtifactBytes(base, original, bytes.length).equals(bytes), 'Original changed during staging');
-  }
+  verifyInputs();
   const endedAt = new Date().toISOString();
   const command = JSON.stringify(['node', '--import', 'tsx', entry, ...args]);
   const report = {
@@ -171,7 +235,7 @@ export async function stageDesignSource(root: string, args: string[]) {
     schema, recordId: randomUUID(), recordedAt: endedAt, kind: 'execution-record', assurance: 'file-integrity-only',
     rights: { status: 'unknown' }, execution: { runId, startedAt, endedAt, command, reportedResult: 'passed' },
     parent: null, files,
-  }, base, (_, file) => readArtifactBytes(base, file, sizes.get(file)!));
+  }, base, (_, file) => snapshot(base, file, sizes.get(file)!).bytes);
   return { runId, sidecarPath, publicAdoption: false };
 }
 

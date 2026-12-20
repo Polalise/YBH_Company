@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { validate, type ArtifactRecord } from '../scripts/artifact-provenance.mjs';
-import { stageDesignSource } from '../scripts/stage-design-source.ts';
+import { stageDesignSource as otherCheckout } from '../scripts/stage-design-source.ts';
 
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
-const json = (value: unknown) => Buffer.from(JSON.stringify(value));
+const json = (value: object, prefix = '') => Buffer.from('{' + prefix + JSON.stringify(value).slice(1));
 const png = (alpha: number) => sharp({
   create: { width: 8, height: 6, channels: 4, background: { r: 40, g: 100, b: 80, alpha } },
 }).png().toBuffer();
@@ -27,6 +29,22 @@ async function fixture(t: TestContext, family = 'full-v3') {
   for (const file of ['stage-design-source.ts', 'artifact-provenance.mjs', 'visual-build-source.mjs']) {
     copyFileSync(path.resolve('scripts', file), path.join(root, 'scripts', file));
   }
+  writeFileSync(path.join(root, 'package.json'), '{"type":"module"}');
+  const producer = path.join(root, 'scripts/stage-design-source.ts');
+  // Load the actual checkout under test. Only Sharp comes from the installed project dependencies.
+  const sharpUrl = import.meta.resolve('sharp');
+  const hook = registerHooks({
+    resolve(specifier, context, next) {
+      return specifier === 'sharp' && context.parentURL === pathToFileURL(producer).href
+        ? { url: sharpUrl, shortCircuit: true } : next(specifier, context);
+    },
+  });
+  let stageDesignSource: typeof otherCheckout;
+  try {
+    ({ stageDesignSource } = await import(pathToFileURL(producer).href));
+  } finally {
+    hook.deregister();
+  }
   const originals = ['assets/design-source', 'public/office-assets'].map(dir => {
     const target = path.join(root, dir, family);
     mkdirSync(target, { recursive: true });
@@ -38,28 +56,32 @@ async function fixture(t: TestContext, family = 'full-v3') {
   git('init');
   git('config', 'core.autocrlf', 'false');
   git('add', '.');
-  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture');
+  const commit = () => git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture');
+  commit();
   const native = await png(0);
   const ref = await png(1);
-  const proof = Buffer.from('run-1\nSynthetic generation evidence');
-  const grant = Buffer.from('fixture-only\nSynthetic permission covering isolated copies of this bundle');
   const prompt = Buffer.from('Synthetic transparent PNG');
-  function bundle(changes: { origin?: object; reuse?: object; review?: object; source?: Buffer } = {}) {
+  function bundle(changes: {
+    origin?: object; reuse?: object; review?: object; source?: Buffer; proof?: string; grant?: string;
+    prefix?: { generation?: string; reuse?: string; review?: string };
+  } = {}) {
     const source = changes.source ?? native;
+    const proof = Buffer.from('run-1\n' + (changes.proof ?? 'Synthetic generation evidence'));
+    const grant = Buffer.from('fixture-only\n' + (changes.grant ?? 'Synthetic permission covering isolated copies of this bundle'));
     const generation = json({
       native: 'original.png', sha256: sha(source), promptSha256: sha(prompt), references: [sha(ref)],
       tool: 'fixture', version: '1.2', platform: 'test', generationId: 'run-1', evidenceSha256: sha(proof),
       ...changes.origin,
-    });
+    }, changes.prefix?.generation);
     const reuse = json({
       decision: 'granted', scope: 'isolated-staging-only', grantId: 'fixture-only',
       generationSha256: sha(generation), evidenceSha256: sha(grant), ...changes.reuse,
-    });
+    }, changes.prefix?.reuse);
     const review = json({
       schema: 'ybh-design-source-review/v1', family, revision: 1,
       asset: family === 'full-v3' ? 'rooms/planning' : 'characters/cat/idle-se-v1',
       generationSha256: sha(generation), reuseSha256: sha(reuse), ...changes.review,
-    });
+    }, changes.prefix?.review);
     const inbox = path.join(root, 'output/design-inbox', family, sha(review));
     mkdirSync(inbox, { recursive: true });
     for (const [name, bytes] of Object.entries({
@@ -68,12 +90,12 @@ async function fixture(t: TestContext, family = 'full-v3') {
     })) writeFileSync(path.join(inbox, name), bytes);
     return { inbox, args: ['--family', family, '--reviewed-sha256', sha(review)] };
   }
-  return { root, originals, native, bundle, staging: path.join(root, 'output/design-staging') };
+  return { root, originals, native, bundle, staging: path.join(root, 'output/design-staging'), stageDesignSource, producer, git, commit };
 }
 
 for (const family of ['full-v3', 'runtime-v1']) {
   test(`${family} records only a fresh isolated copy with the reviewed evidence`, async t => {
-    const { root, originals, native, bundle } = await fixture(t, family);
+    const { root, originals, native, bundle, stageDesignSource } = await fixture(t, family);
     const { inbox, args } = bundle();
     const first = await stageDesignSource(root, args);
     const run = path.join(root, path.dirname(first.sidecarPath));
@@ -103,7 +125,7 @@ for (const family of ['full-v3', 'runtime-v1']) {
 }
 
 test('a digest alone, unrelated grants and unverified generation data cannot admit a source', async t => {
-  const { root, bundle, staging } = await fixture(t);
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
   for (const changes of [
     { origin: { tool: 'unknown' } }, { origin: { version: 'latest' } }, { origin: { generationId: '' } },
     { origin: { platform: 'unknown' } }, { origin: { native: '../original.png' } }, { origin: { generationId: 'run-2' } },
@@ -120,7 +142,7 @@ test('a digest alone, unrelated grants and unverified generation data cannot adm
 });
 
 test('refuses dirty producer code and a linked inbox without creating a run', async t => {
-  const { root, bundle, staging } = await fixture(t);
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
   const { args, inbox } = bundle();
   writeFileSync(path.join(root, 'scripts/stage-design-source.ts'), 'changed');
   await assert.rejects(stageDesignSource(root, args), /clean committed producer/);
@@ -131,7 +153,7 @@ test('refuses dirty producer code and a linked inbox without creating a run', as
 });
 
 test('missing or changed proof, prompt, image and review bytes fail before staging', async t => {
-  const { root, bundle, staging } = await fixture(t);
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
   for (const name of ['generation.txt', 'reuse.txt', 'reuse.json', 'generation.json', 'prompt.txt', 'ref-0.png', 'original.png', 'review.json']) {
     const { inbox, args } = bundle();
     const file = path.join(inbox, name);
@@ -144,11 +166,115 @@ test('missing or changed proof, prompt, image and review bytes fail before stagi
 });
 
 test('runtime keeps its transparency and species checks and refuses aliased staging', async t => {
-  const { root, bundle, staging } = await fixture(t, 'runtime-v1');
+  const { root, bundle, staging, stageDesignSource } = await fixture(t, 'runtime-v1');
   await assert.rejects(stageDesignSource(root, bundle({ source: await png(0.5) }).args), /transparent/);
   await assert.rejects(stageDesignSource(root, bundle({ review: { asset: 'characters/fox/idle-se-v1' } }).args), /identity/);
   const { args } = bundle();
   const target = path.join(root, 'assets');
   symlinkSync(target, staging, process.platform === 'win32' ? 'junction' : 'dir');
   await assert.rejects(stageDesignSource(root, args), /Aliased staging/);
+});
+
+test('P1-1 rejects filenames and digests in either supporting record even when pinned', async t => {
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
+  for (const field of ['proof', 'grant']) {
+    for (const body of ['original.png', '실행 근거.PDF', 'A'.repeat(64), '0Ab1'.repeat(16)]) {
+      await t.test(field + ' ' + body.slice(0, 16), async () => {
+        await assert.rejects(stageDesignSource(root, bundle({ [field]: body }).args), /supporting record/);
+      });
+    }
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P2-1 refuses duplicate keys in each pinned JSON, including escaped equivalent keys', async t => {
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
+  for (const prefix of [
+    { review: '"revision":2,' }, { generation: '"version":"unknown",' },
+    { reuse: '"decision":"denied",' }, { reuse: '"deci\\u0073ion" : "denied",\n' },
+  ]) {
+    await t.test(JSON.stringify(prefix), async () => {
+      await assert.rejects(stageDesignSource(root, bundle({ prefix }).args), /duplicate/i);
+    });
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P2-2 refuses a Git-ignored untracked producer', async t => {
+  const { root, bundle, staging, git, commit, stageDesignSource } = await fixture(t);
+  git('rm', '--cached', 'scripts/stage-design-source.ts');
+  writeFileSync(path.join(root, '.gitignore'), 'scripts/stage-design-source.ts\n');
+  git('add', '.gitignore');
+  commit();
+  await assert.rejects(stageDesignSource(root, bundle().args), /committed producer/);
+  assert.equal(existsSync(staging), false);
+});
+
+test('P2-2 refuses another checkout and a newly committed substitute for the loaded module', async t => {
+  const { root, bundle, staging, git, commit, stageDesignSource, producer } = await fixture(t);
+  const { args } = bundle();
+  writeFileSync(producer, Buffer.alloc(62, 32));
+  git('add', 'scripts/stage-design-source.ts');
+  commit();
+  for (const run of [otherCheckout, stageDesignSource]) {
+    await t.test(run === otherCheckout ? 'different checkout' : 'replaced after import', async () => {
+      await assert.rejects(run(root, args), /producer/);
+    });
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P2-3 refuses a hard-linked producer', async t => {
+  const { root, bundle, staging, stageDesignSource, producer } = await fixture(t);
+  linkSync(producer, path.join(root, 'second.ts'));
+  await assert.rejects(stageDesignSource(root, bundle().args), /link/i);
+  assert.equal(existsSync(staging), false);
+});
+
+function assertNoSidecar(staging: string) {
+  if (!existsSync(staging)) return;
+  const files = readdirSync(staging, { recursive: true, encoding: 'utf8' });
+  assert.equal(files.some(file => file.endsWith('stage.provenance.json')), false);
+}
+
+for (const change of ['add hard link', 'replace with identical bytes']) {
+  test('P2-3 rechecks file identity after first read: ' + change, async t => {
+    const { root, bundle, staging, stageDesignSource } = await fixture(t);
+    const { inbox, args } = bundle();
+    const grant = path.join(inbox, 'reuse.txt');
+    // The runner has read the grant when it yields for PNG decoding.
+    const pending = stageDesignSource(root, args);
+    const sibling = path.join(inbox, 'second.txt');
+    if (change === 'add hard link') linkSync(grant, sibling);
+    else {
+      renameSync(grant, sibling);
+      copyFileSync(sibling, grant);
+    }
+    await assert.rejects(pending, /link|identity/i);
+    assertNoSidecar(staging);
+  });
+}
+
+test('P2-3 does not finalize a sidecar if a grant acquires a second link during staging', async t => {
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
+  const { inbox, args } = bundle();
+  const sibling = path.join(inbox, 'second.txt');
+  const originalWrite = fs.writeFileSync;
+  const writer = t.mock.method(fs, 'writeFileSync', (...params: Parameters<typeof originalWrite>) => {
+    originalWrite(...params);
+    const [file] = params;
+    if (typeof file === 'string' && file.startsWith(staging + path.sep) && path.basename(file) === 'reuse.txt') {
+      linkSync(path.join(inbox, 'reuse.txt'), sibling);
+    }
+  });
+  syncBuiltinESMExports();
+  try {
+    await assert.rejects(stageDesignSource(root, args), /link/i);
+    assert.ok(existsSync(sibling));
+    assert.ok(existsSync(staging));
+    assertNoSidecar(staging);
+  } finally {
+    writer.mock.restore();
+    syncBuiltinESMExports();
+  }
 });
