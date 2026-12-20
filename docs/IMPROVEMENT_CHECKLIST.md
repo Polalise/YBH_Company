@@ -163,6 +163,7 @@
   - 완료 근거 (2026-11-23): PR #499의 [현재 참조 매핑](provenance/current-source-reference-mapping.json)에서88개 선언 SHA와 보존 파일 SHA/크기·manifest/pointer/원 basename을 연결했고 관제도88개를 독립 대조했다. 사용자의 본인 ChatGPT 생성 확인을 user-attested 출처로 수용했다. proof HTML은 현재 위치/해시만 연결했다. 기존 캡처/기계 변환의 실행별 source·입출력 기록과 함께 재사용/새 실행 및 현재 원본·버전 추적을 충족한다. 옛 exec basename 발견·과거 모델/시각·전체 권리 감사로 확대하지 않으며 이전 미해결 audit는 당시 이력으로 보존한다.
   - 후속 #379 (U008/U047): [고정 산출물 쓰기 진입점](ARTIFACT_PROVENANCE.md#379-고정-산출물-쓰기-진입점)에 실행별 staging 경로와 직접 쓰기 차단을 기록했다. 차단 회귀에서 기존 이미지·영상·JSON·갤러리 바이트와 디렉터리 목록을 대조한다. 확인 가능한 원본·버전·재사용 권리 근거가 없는 신규 반입과 공개 채택은 보류한다.
   - #164 재대조: [반입·재생성과 소비자 적용 범위](ARTIFACT_PROVENANCE.md#164-반입재생성과-소비자-적용-범위). 2026-11-23 완료 판정은 당시 현재 참조 매핑과 등록 실행의 근거다. #542 이후 직접 쓰기 차단을 확인했으나 대체 반입과 원본·버전 근거가 남아 전체 추적은 **미충족**이다. U009·U021은 공통 manifest 미적용 상태이며 제외 합의 근거가 없어 #164 종료를 보류한다.
+  - [#543 병합 뒤의 범위 결정](https://github.com/Polalise/YBH_Company/issues/164#issuecomment-7590870031)에 따라 U009 합성 CI 소크와 U021 논리 replay의 기본 출력은 자체 형식을 쓴다. 별도 반입에는 공통 기록을 적용한다. [full-v3·runtime-v1 격리 반입 절차](design/TOOLCHAIN.md#full-v3runtime-v1-원본-한-건의-격리-반입-164379)는 합성 자료로 검증했다. [현재 참조 매핑](provenance/current-source-reference-mapping.json)의 두 묶음 28건·2건은 사용자 생성 확인과 사본 일치까지만 확인했다. 과거 원본·생성 버전·재사용 허가 근거가 남아 신규 실물 반입과 #164·#379 종료를 보류한다.
 
   - 적용 내용: run/commit/시각/명령/환경/fixture/hash·공통 sidecar·재생성 덮어쓰기·원작/라이선스 연결
   - 우선 이유: 중복 캡처를 독립 실행으로 세거나 최신 자산을 덮어쓰는 위험 방지
