@@ -9,7 +9,14 @@ import {MEMORY_CORRECTION_LIMIT,memoryHistoryIssue,memoryRecordIssue,memorySucce
 import {memoryDue,memoryPolicyIssue,type MemoryPolicy} from '../shared/memory-policy.ts';
 import {memoryDirectoryFor} from '../shared/memory-read.ts';
 import {searchMemory,type MemoryScope} from '../shared/memory.ts';
-const text=(v:unknown,max:number,optional=false)=>{if(optional&&(v===undefined||v===''))return '';if(typeof v!=='string'||!v.trim()||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError('입력 내용·길이·제어 문자를 확인해 주세요.');return v.normalize('NFC').trim();};
+const text=(v:unknown,max:number,optional=false)=>{
+ if(optional&&(v===undefined||v===''))return '';
+ const invalid='입력 내용·길이·제어 문자를 확인해 주세요.';
+ if(typeof v!=='string'||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError(invalid);
+ const normalized=v.normalize('NFC').trim();
+ if(!normalized||normalized.length>max)throw new BoardError(invalid);
+ return normalized;
+};
 const id=(v:unknown)=>{if(typeof v!=='string'||!v||v.length>500||/[\s\p{Cf}\p{Cc}]/u.test(v))throw new BoardError('식별자를 확인해 주세요.');return v;};
 // Refuse ambiguous stored identities before selecting or filtering any record.
 function assertDirectoryIdentities(directory:Directory){

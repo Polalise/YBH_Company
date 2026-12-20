@@ -125,6 +125,23 @@ test('typed notes retain a single correction history and reject changes that wou
  assert.deepEqual(send('note.delete-series',{id:second.id}).notes.map(n=>n.id),[legacy.id]);
  assert.equal(store.seq,0);
 });
+for(const [field,max] of [['name',80],['role',200],['title',120],['text',4000],['provenance',300]] as const){
+ test('directory rejects NFC overflow and accepts the exact limit for '+field,t=>{
+  const {store,send}=fixture(t);
+  const employee=field==='name'||field==='role',type=employee?'employee.save':'note.save';
+  send(type,employee?person:note);
+  const before=store.directory(),original=employee?before.employees[0]:before.notes[0];
+  // U+0344 expands to U+0308 U+0301 even under NFC.
+  const boundary='\u0344'+'a'.repeat(max-2);
+  assert.throws(()=>send(type,{...original,[field]:boundary+'a'}),/길이/);
+  assert.deepEqual(store.directory(),before);
+  send(type,{...original,[field]:boundary});
+  const saved=store.directory();
+  assert.equal(saved.revision,before.revision+1);
+  assert.equal(employee?saved.employees[0][field]:saved.notes[0][field],boundary.normalize('NFC'));
+  assert.equal(directoryViewIssue(saved),undefined);
+ });
+}
 test('stale revision and generation, invalid inputs and storage failure leave committed state untouched',t=>{
  const {store,send}=fixture(t),initial=store.directory();send('employee.save',person);const before=store.directory();
  for(const request of [{type:'employee.save',data:person,...initial},{type:'employee.save',data:person,generation:'wrong',revision:before.revision}])assert.throws(()=>mutateDirectory(store,config,[s],request),/다른 변경/);
