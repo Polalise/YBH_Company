@@ -18,7 +18,8 @@ export function useAttention(){
       if(pref.browser&&typeof Notification!=='undefined'&&Notification.permission==='granted')try{
         const message=permissionNotification(incident)||{title:`DevSpace · ${attentionLabels[incident.kind]}`,body:`${incident.projectName}${incident.sessionName?` · ${incident.sessionName}`:''}`,tag:incident.id};
         const notification=new Notification(message.title,{body:message.body,tag:message.tag,silent:true});
-        notification.onclick=()=>{notification.close();window.focus();open.current(incident);};setTimeout(()=>notification.close(),8000);
+        const origin=ledger.current;
+        notification.onclick=()=>{notification.close();if(ledger.current!==origin)return;window.focus();open.current(incident);};setTimeout(()=>notification.close(),8000);
       }catch{setDeliveryError('이 브라우저에서 알림을 표시하지 못했습니다. 사건 목록에서 확인하세요.');}
     }
     if(play){const ctx=audio.current;
