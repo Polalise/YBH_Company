@@ -100,6 +100,28 @@ Tab/Shift+Tab과 결과 버튼 Enter/Space 또는 터치로 명시 선택한다.
 실행은 dialog를 닫고 활성 표면의 지속되는 실행 버튼에 초점을 둔 다음 기존 프로젝트/세션/화면 이동 가드를 사용한다. 성공한 이동 뒤 dialog 닫기 콜백이 목적지 초점을 되가져오지 않는다. 변경된 자료·범위 등으로 거절하면 이동하지 않았다는 안내를 표시한다. 프로젝트 선택의 기존 검색어/선택 초기화는 유지하며 세션 선택은 현재 조건을 넓히지 않는다. 보드·인계 초안을 제출하거나 새 조회를 실행하지 않는다.
 
 구현: src/CommandPalette.tsx·command-palette.ts. 회귀: tests/command-palette.test.ts 및 기존 project/session-quick-find 테스트. 실제 브라우저 검사는 합성 자료의 desktop/mobile emulation이며 실제 IME·보조공학·물리 휴대폰·전체 U017 수용을 뜻하지 않는다.
+
+## #384 한국어 IME·NVDA 수용 감사 (2026-12-21)
+
+[U017 원문](https://github.com/Polalise/YBH_Company/blob/6606108e36fba2fa8702e2d83b0a12d46558cdae/docs/IMPROVEMENT_BACKLOG.json#L604-L621)의 완료 기준은 “주요 관제 동작을 키보드/터치로 수행하고 장면만 보지 않아도 상태 확인”이다. [체크리스트 U017](../IMPROVEMENT_CHECKLIST.md)의 기능 완료 판정은 유지한다. [#384](https://github.com/Polalise/YBH_Company/issues/384)는 설치·도구를 확인하고 합성 시험과 실제 입력·낭독을 구분하는 별도 감사다. **실제 한국어 조합과 NVDA 낭독은 모두 미검증이다.**
+
+| 대조 항목 | 확인한 근거 | 실측 판정 |
+| --- | --- | --- |
+| 프로젝트·세션 검색, 단축키와 조합 중 초점 보호 | [팔레트 단위 시험](https://github.com/Polalise/YBH_Company/blob/6606108e36fba2fa8702e2d83b0a12d46558cdae/tests/command-palette.test.ts)은 `isComposing`·229·조합 플래그로 Ctrl/Cmd+K와 Escape를 검사한다. 아래 #417·#452·#461 검색 검사는 `CompositionEvent`를 주입한다. | 합성 시험만 통과. 실제 한글 확정·취소와 키 전달 순서는 미검증 |
+| 키보드·터치, 도움·초점·움직임 줄이기 | [#357](https://github.com/Polalise/YBH_Company/pull/357)의 PC·390px 터치 모사에서 Ctrl+K, 검색어 채우기, Enter 보류, Escape 복귀, 움직임 줄이기 체크 상태를 확인했다. [도움 시험](../../tests/navigation-help.test.ts)은 서버 렌더링으로 버튼 5개와 안내를 확인한다. | 브라우저 동작과 마크업 근거만 있음. 사람의 IME 입력·보조기술 사용은 미검증 |
+| 레이블과 장면 밖 상태 접근 | [팔레트](../../src/CommandPalette.tsx)의 대화상자 이름·설명과 검색 레이블, [#364](https://github.com/Polalise/YBH_Company/pull/364)의 작업대 5영역 초점·관계·카드 왕복은 DOM에서 확인할 수 있다. [#390](https://github.com/Polalise/YBH_Company/pull/390)도 NVDA 수용을 유보했다. | ARIA·DOM 근거만 있음. 실제 발화 내용·순서·누락은 미검증 |
+
+[#383](https://github.com/Polalise/YBH_Company/pull/383)의 고정 head `6606108`(머지 `5c9fd09`)은 원본 검사·진단 변경이다. [해당 CI 로그](https://github.com/Polalise/YBH_Company/actions/runs/44952393292/job/136992963876)에서 팔레트 조합·서버 렌더링을 포함한 단위 1,755건과 원격 게이트웨이 17건이 통과했다. 조회된 첨부 결과물은 0개다. [#384 시도 기록](https://github.com/Polalise/YBH_Company/issues/384#issuecomment-7069769201)의 소스는 별도 main `d2dc7c2`다. 두 커밋의 팔레트 구현·단위 시험은 같지만 App·MobileOffice는 다르다. 전용 Edge 전경 창의 소유 확인에 실패해 키 입력·IME 조합·NVDA 실행 및 출력 측정은 각 0회였다. 당시 portable NVDA 2026.3.1과 NoSpeech 준비로는 낭독을 판정할 수 없다.
+
+이번 PC의 읽기 전용 조회에서 한국어 Microsoft IME(0412) 사용자 등록·활성화와 `imkrtip.dll` 10.0.26100.9871, Edge 160.0.4443.27, Windows UI Automation 구성 요소를 확인했다. NVDA는 설치 등록·표준 경로·PATH에서 확인되지 않았다. 휴대용 사본의 현재 가용성과 실제 입력·음성 동작은 확인하지 않았다.
+
+### 별도 승인 뒤 필요한 실측
+
+1. 총괄 담당자(root)의 격리·복구 계획 검토와 별도 입력·음성·초점 사용 승인 뒤에만 진행한다. 합성 프로젝트·세션, 운영 포트와 분리한 루프백 서버와 임시 DB, 새 브라우저 프로필과 독립 NVDA 설정을 사용한다. 소스 SHA·OS·IME·브라우저·NVDA 버전과 시험 전 상태를 기록한다. 입력 직전마다 전경 창이 시험용 프로세스 소유인지 확인하고 불명확하면 강제 전환이나 재실행 없이 중단한다.
+2. 사람이 팔레트와 프로젝트·세션 찾기에 한글을 직접 조합한다. 편집·조합 중 Ctrl+K 가로채기, Enter 확정 시 오선택, Escape 취소 시 조기 닫힘, 글자 유실·중복 여부를 확인한다. 조합 후에는 명시한 결과만 Enter/Space로 선택되고 일반 Escape가 유효한 이전 초점으로 돌아가는지 기록한다.
+3. 사람이 NVDA 음성을 들으며 Tab/Shift+Tab으로 대화상자·검색 입력·도움·결과를 순회한다. 이름·역할·검색 범위와 선택 후 초점, 캔버스 없이 읽은 세션 상태·사건 근거를 합성 정답과 대조하고 누락·중복·오독을 기록한다. 자동 발화와 사용자가 직접 탐색해 들은 내용을 구분한다.
+4. 성공·중단 모두 시험용 브라우저·NVDA·서버만 종료하고 해당 포트의 리스너가 사라졌는지 확인한다. 사용자 설정은 바꾸지 않고 입력·음성·초점의 원상 복귀를 확인한다. 다른 창 조작·개인 자료·운영 서버/DB·모델 호출은 제외한다. 기존 증거를 보존하고 새 기록에는 시험 환경과 합성 사례별 기대값·관측값·중단 사유·복구 결과를 남긴다.
+
 ## #417 프로젝트 빠른 찾기 캡처 staging
 
 `node scripts/run-project-quick-find-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로>`는 현재 프로젝트 빠른 찾기 검사를 전용 합성 fixture·고유 CLI 세션으로 실행하고 새 UUID staging에만 기록한다. 이전 `verify-project-quick-find.js` 직접 run-code는 명시 adapter 없이 브라우저/파일을 건드리기 전에 이 대체 명령을 안내하고 거절한다. 제품 탐색 기능·TSX·기존 UI assertion을 바꾸는 작업이 아니다. 기존 PNG/과거 run/docs/public은 덮어쓰지 않는다.
