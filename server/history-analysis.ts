@@ -34,7 +34,8 @@ export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRo
  for(const {seq,event:e} of rows){
   if(['turn.started','turn.returned','turn.interrupted','session.ended'].includes(e.kind)){failures.clear();continue;}
   if((e.kind==='tool.started'||e.kind==='tool.completed')&&e.toolId&&withheld.has(e.toolId)){
-   if(opaque(e.turnId))failures.delete(e.turnId);
+   // A withheld start is still the next request. Its result cannot consume another call's failure.
+   if(e.kind==='tool.started'&&opaque(e.turnId))failures.delete(e.turnId);
    if(e.kind==='tool.completed'&&e.outcome==='failed')followups.unattributedFailures++;
    continue;
   }

@@ -7,6 +7,7 @@ import {Collector} from '../server/collector.ts';
 import {Store} from '../server/store.ts';
 import {HistoryReader} from '../server/history.ts';
 import {HistoryWorkbench} from '../server/history-workbench.ts';
+import {analyzeRecordedSession} from '../server/history-analysis.ts';
 import {inspectRecordedToolPairs as inspect} from '../server/recorded-tool-pairs.ts';
 import {toolPairCommand} from '../scripts/inspect-tool-pairs.ts';
 import {publicObservation,snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
@@ -18,8 +19,8 @@ const scope={provider:'codex' as const,projectId:'p',sessionId:'s',fromSeq:1,thr
 const session:Session={id:'s',projectId:'p',provider:'codex',checkout:'fixture',version:'fixture',phase:'active',activity:'reading',summary:'',lastEventAt:stamp(0),lastObservedAt:stamp(0),activeTools:{}};
 const config=(root:string):OfficeConfig=>({workspaceRoot:root,projects:[{id:'p',name:'test',root,enabled:true,floor:1,color:'#000'}],
  observer:{mode:'rollout',pollMs:1000,discoveryMs:0,maxSessionsPerProject:4,maxInitialBytes:100000}});
-function row(seq:number,kind:'tool.started'|'tool.completed',sourceStreamId:unknown){
- return {seq,event:{key:'PRIVATE_KEY_'+seq,projectId:'p',sessionId:'s',kind,activity:'reading',tool:'read',toolId:'PRIVATE_CALL',turnId:'PRIVATE_TURN',
+function row(seq:number,kind:'tool.started'|'tool.completed',sourceStreamId:unknown,toolId='PRIVATE_CALL'){
+ return {seq,event:{key:'PRIVATE_KEY_'+seq,projectId:'p',sessionId:'s',kind,activity:'reading',tool:'read',toolId,turnId:'PRIVATE_TURN',
   sourceStreamId,occurredAt:stamp(seq),observedAt:stamp(seq),summary:'PRIVATE_BODY',outcome:kind==='tool.completed'?'succeeded':undefined,
   evidence:{source:'rollout',historical:false,file:'fixture.jsonl',lineOffset:seq}}};
 }
@@ -79,6 +80,24 @@ test('the first stored stream, including absence, survives reclassification and 
  assert.doesNotMatch(JSON.stringify(report),new RegExp('PRIVATE_|sourceStreamId|'+a+'|'+b));
  assert.deepEqual(await readFile(file),before);
 });
+for(const [reason,stream] of [['null',null],['conflicting',b]] as const)test('withheld success preserves the same-turn followup of another call: '+reason,()=>{
+ const failure=row(3,'tool.completed',a,'A');failure.event.outcome='failed';
+ const next=row(5,'tool.started',a,'C');next.event.tool='write';
+ const rows=[row(1,'tool.started',a,'B'),row(2,'tool.started',a,'A'),failure,
+  row(4,'tool.completed',stream,'B'),next,row(6,'tool.completed',a,'C')];
+ const {followups,outcomes}=analyzeRecordedSession(scope,rows);
+ assert.deepEqual(outcomes.successFraction,{numerator:1,denominator:2});
+ assert.deepEqual(followups,{basis:'same-recorded-turn',eligibleFailures:1,unattributedFailures:0,outOfOrderRequests:0,
+  newRequests:1,sameTool:0,changedTool:1,unknownTool:0,reusedCallId:0,unmatchedFailures:0});
+});
+
+test('a withheld next request still prevents skipping ahead to a later call',()=>{
+ const failure=row(2,'tool.completed',a,'A');failure.event.outcome='failed';
+ const {followups}=analyzeRecordedSession(scope,[row(1,'tool.started',a,'A'),failure,
+  row(3,'tool.started',a,'B'),row(4,'tool.completed',b,'B'),row(5,'tool.started',a,'C')]);
+ assert.equal(followups.newRequests,0);assert.equal(followups.unmatchedFailures,1);
+});
+
 test('manual compare and its strict denominator withhold conflicting calls but still count observed results',t=>{
  const store=new Store(':memory:');t.after(()=>store.close());
  const input={action:'compare',projectId:'p',sessionId:'s',otherSessionId:'t',provider:'codex',otherProvider:'codex',from:stamp(1),to:stamp(3)};
