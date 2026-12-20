@@ -39,9 +39,7 @@
 
 ```powershell
 yarn install --frozen-lockfile
-node scripts/render-room-studies.mjs
-# 검토 HTML을 보존하거나 공통 렌더러로 재생성한 뒤:
-node scripts/verify-room-studies.mjs
+node --import tsx scripts/run-room-capture.mjs --root . --cli <existing-playwright-cli.js> --case render-v1
 yarn test
 yarn build
 ```
@@ -51,3 +49,10 @@ yarn build
 작업: 실제 에셋 기반 방별 구현 시안 / 읽음: INDEX, CLAUDE, FLOOR_ASSETS, CONNECTED_FLOOR, FULL_OFFICE, details/COMMON, ASSETS, 자산/좌표/렌더 코드 / 확인: 실제 PNG 합성·좌표·출처·화면 경계 / 미확인: 좌석/충돌/이동/조립체 내부 가림 / 다음 조건: 앱 반영 시 현재 방 크기·예약·길찾기 계약에 맞춰 별도로 통합한다.
 
 한도 조회는 사용 가능이었으나 `normalModelSlug=null`, `secondary=null`로 모델별 모든 적용 초기화 조건을 확정하지 못해 전역 지침에 따라 임의 heartbeat를 등록하지 않았다. 실제 한도 오류는 관측되지 않았다.
+
+
+## #399 실행별 캡처 이관
+
+위 재현 명령은 새 UUID의 `output/capture-staging/run-<UUID>`에24장1600×1200 PNG·overview·layout/verification/review-manifest·review-board를 보존한다. 현재 소스 렌더러에 보존된 이 시안의 layout.studies를 명시하고,1440/390px에서24장decode·깨짐0·넘침없음을 실제 CLI로 검사한다. 직접 `render-room-studies.mjs`는 쓰기 전에 대체 명령을 안내하고 거절한다. 별도 구형 `verify-room-studies.mjs`는 이 이관 대상이 아니며, 새 산출물의 갤러리 QA는 새 명령 안에서 수행한다.
+
+기존 docs/public 이미지와 과거 산출물은 덮어쓰지 않는다. 기존 검토 HTML을 새 출력에 그대로 복사하고 상대 PNG 경로를 유지한다. 고유 토큰·임의loopback의 소유 static/Vite fixture와 기존 Playwright CLI만 사용하며 수집기·DB·실제provider/model은 시작하지 않는다. 현재 소스/자산으로 새로 그린 시안이며 과거 픽셀과의 동일성이나 운영 통합을 인증하지 않는다. 입력의 선택 범위·압축/원문 상한·출처/권리 한계는 [출처 계약 #399](../../ARTIFACT_PROVENANCE.md#399-room-studies-캡처와-갤러리-qa)를 따른다.

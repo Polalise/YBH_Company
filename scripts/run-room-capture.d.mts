@@ -1,0 +1,1 @@
+export function runRoomCaptureCli(options:{root:string;cli:string;selectedCase:string;signal?:AbortSignal}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;recordId?:string;reasonCode?:string;cleanup?:string;ownedSession?:string}>;

@@ -1,49 +1,38 @@
-import {preview} from 'vite';
-import {chromium} from '@playwright/test';
-import {mkdir,writeFile,copyFile,readFile} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import path from 'node:path';
-import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
 
-const out='docs/design/office-proposal',review='.impeccable/review';await mkdir(`${out}/rooms`,{recursive:true});await mkdir(review,{recursive:true});
-const plan=JSON.parse(await readFile(`${out}/floor-plan.json`,'utf8'));
-const server=await preview({preview:{host:'127.0.0.1',port:4397,strictPort:true}});let browser;
-try{
- browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1920,height:1200},deviceScaleFactor:1});
- const errors=[],api=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());});
- const report=()=>page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.scene));
- const ready=()=>page.locator('canvas[data-ready="true"]').waitFor();
- await page.goto('http://127.0.0.1:4397/office-proposal.html');await ready();
- let all=await report();assert.equal(all.rooms.length,12);assert.equal(all.actors.length,24);assert.equal(all.assetErrors,0);assert.equal(all.doors.length,12);
- await page.screenshot({path:`${out}/desktop.png`,fullPage:true});await copyFile(`${out}/desktop.png`,`${review}/desktop.png`);
- const download=page.waitForEvent('download');await page.getByRole('button',{name:'시안 PNG 저장'}).click();await (await download).saveAs(`${out}/floor-overview.png`);
- const cases=[];
- for(const r of plan.rooms){
-  await page.getByRole('button',{name:r.name+' 확대',exact:true}).click();await page.waitForFunction(id=>JSON.parse(document.querySelector('canvas').dataset.scene).focus===id,r.id);
-  const focused=await report();assert.equal(focused.rooms.length,1);assert.deepEqual(focused.rooms[0],all.rooms.find(a=>a.id===r.id));assert.equal(focused.actors.length,2);
-  await page.locator('canvas').screenshot({path:`${out}/rooms/${r.id}.png`});cases.push({room:r.id,stationCount:r.stations.length,unchangedWorldCoordinates:true});
- }
- await page.getByRole('button',{name:'개발실 확대',exact:true}).click();
- await page.screenshot({path:`${out}/development.png`,fullPage:true});
- const before=await report();await page.getByRole('button',{name:'확대',exact:true}).click();await page.waitForFunction(unit=>JSON.parse(document.querySelector('canvas').dataset.scene).camera.unit>unit,before.camera.unit);
- await page.locator('canvas').focus();await page.keyboard.press('ArrowRight');await page.waitForFunction(x=>JSON.parse(document.querySelector('canvas').dataset.scene).camera.origin.x<x,(await report()).camera.origin.x+1);
- await page.getByRole('button',{name:'화면 맞추기'}).click();
- await page.getByLabel('직원 표시',{exact:true}).uncheck();await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).actors.length===0);await page.getByLabel('직원 표시',{exact:true}).check();
- await page.getByRole('button',{name:'자료실 확대',exact:true}).click();await page.getByRole('button',{name:'입구에서 이동',exact:true}).click();
- await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).actors.some(a=>a.station==='moving'));assert.equal((await report()).actors.length,24);
- await page.getByRole('button',{name:'이동 멈춤'}).click();const stopped=(await report()).trip.distance;await page.waitForTimeout(150);assert.equal((await report()).trip.distance,stopped);
- await page.getByRole('button',{name:'이동 계속'}).click();await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).trip.arrived,null,{timeout:15000});
- assert.equal((await report()).actors.filter(a=>a.station==='moving').length,0);
- await page.getByRole('button',{name:'서버실 확대',exact:true}).click();await page.getByLabel('동선 보기',{exact:true}).check();await page.screenshot({path:`${out}/server-route.png`,fullPage:true});
- // A second page exercises the real HTTP loading failure and explicit retry.
- const failing=await browser.newPage();failing.on('pageerror',e=>errors.push(e.message));await failing.route('**/search-kiosk@2x.png',r=>r.fulfill({status:404,body:'missing'}));await failing.goto('http://127.0.0.1:4397/office-proposal.html');await failing.getByRole('alert').waitFor();await failing.unroute('**/search-kiosk@2x.png');await failing.getByRole('button',{name:'다시 불러오기'}).click();await failing.locator('canvas[data-ready="true"]').waitFor();await failing.close();
- // The delivered HTML is also checked from disk with no server or network.
- const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),external=[];mobile.on('pageerror',e=>errors.push(e.message));mobile.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
- await mobile.goto(pathToFileURL(path.resolve(`${out}/preview.html`)).href);await mobile.locator('canvas[data-ready="true"]').waitFor();assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await mobile.getByRole('navigation',{name:'전체층 방 안내'}).getByRole('button').count(),12);
- await mobile.screenshot({path:`${out}/mobile-overview.png`,fullPage:true});
- await mobile.getByRole('button',{name:'자료실 확대',exact:true}).click();await mobile.screenshot({path:`${out}/mobile.png`,fullPage:true});await copyFile(`${out}/mobile.png`,`${review}/mobile.png`);
- await mobile.getByRole('button',{name:'입구에서 이동',exact:true}).click();await mobile.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).trip.arrived);assert.equal(external.length,0);assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- assert.deepEqual(errors,[]);assert.deepEqual(api,[]);
- const result={rooms:12,workpoints:38,doors:12,syntheticActors:24,viewCoordinateChecks:cases,zoomKeyboardAndVisibility:true,tripPauseResumeArrival:true,httpFailureRetry:true,offlineStandalone:true,offlineNetworkRequests:external.length,reducedMotionInstantArrival:true,desktop:{width:1920,height:1200},mobile:{width:390,height:844,overflow:false},errors,apiRequests:api};
- await writeFile(`${out}/verification.json`,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
-}finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}
+export default async function verifyOfficeProposal(ownedPage,options={}){
+ if(options.adapter!=='ybh-proposal-capture/v1'||typeof options.writeOutput!=='function'||typeof options.bindBrowser!=='function')throw Error('Use the explicit proposal staging runner');
+ const u=new URL(options.base),file=new URL(options.fileUrl);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||!u.port||['4310','4311'].includes(u.port)||u.pathname!=='/'||u.search||u.hash||u.username||u.password||file.protocol!=='file:'||file.host||file.search||file.hash||!file.pathname.endsWith('/output/capture-staging/run-'+options.id+'/outputs/preview.html'))throw Error('Owned proposal fixture required');
+ const base=u.origin,browser=ownedPage.context().browser(),auth={Authorization:'Bearer '+options.token},checks=[],errors=[],contexts=[];
+ const result={schema:'ybh-proposal-browser/v1',id:options.id,synthetic:true,browserVersion:browser.version(),stage:'identity',checks,errors};
+ const assert=value=>{if(!value)throw Error('Proposal verification failed');};
+ const request=async name=>{const r=await ownedPage.request.get(base+'/__proposal/'+name,{headers:auth,maxRedirects:0});assert(r.ok());return r.json();};
+ const identity=await request('identity'),plan=await request('plan');assert(identity.kind==='ybh-proposal-capture/v1'&&identity.id===options.id&&identity.synthetic&&identity.collector===false&&identity.database===false&&identity.modelCalls===0);checks.push('owned-fixture');
+ const report=page=>page.locator('canvas[data-ready="true"]').evaluate(c=>JSON.parse(c.dataset.scene));
+ const ready=page=>page.locator('canvas[data-ready="true"]').waitFor({timeout:15000});
+ let downloads=0,apiRequests=0,offlineNetworkRequests=0;
+ const make=async(width,height,offline=false)=>{const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:offline?'reduce':'no-preference',serviceWorkers:'block',acceptDownloads:false,extraHTTPHeaders:auth});contexts.push(context);await context.route('**/*',route=>{const s=route.request().url();if(s.startsWith('data:')||s.startsWith('blob:')||offline&&s===options.fileUrl||!offline&&new URL(s).origin===base)return route.continue();return route.abort();});const page=await context.newPage();page.on('pageerror',()=>{if(!errors.includes('page-error'))errors.push('page-error');});page.on('download',()=>downloads++);page.on('request',r=>{if(r.url().includes('/api/'))apiRequests++;if(offline&&/^https?:/.test(r.url()))offlineNetworkRequests++;});return page;};
+ const shot=async(page,name,canvas=false)=>{const bytes=await(canvas?page.locator('canvas[data-ready="true"]').screenshot():page.screenshot({fullPage:true}));await options.writeOutput(name,bytes);};
+ try{
+  // No changed capability evidence for the previously unavailable CDP method:
+  // retain runtime-image uncertainty without requesting command-line arguments.
+  result.stage='binding';await options.bindBrowser({status:'unavailable',browserVersion:browser.version()});checks.push('browser-toolchain-record');
+  const page=await make(1920,1200);result.stage='overview';await page.goto(base+'/office-proposal.html');await ready(page);await page.evaluate(()=>document.fonts.ready);
+  const all=await report(page),actorCount=plan.rooms.reduce((n,r)=>n+Math.min(2,r.stations.length),0);assert(all.rooms.length===identity.rooms&&all.actors.length===actorCount&&all.assetErrors===0&&all.doors.length===identity.rooms);await shot(page,'desktop.png');checks.push('overview');
+  result.stage='export';
+  await page.evaluate(()=>{const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click,blobs=new Map();window.__proposalExport={restore(){URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;delete window.__proposalExport;}};URL.createObjectURL=function(blob){const url=create.call(URL,blob);blobs.set(url,blob);return url;};HTMLAnchorElement.prototype.click=function(){if(!/^office-proposal-[a-z]+\.png$/.test(this.download))throw Error('Unexpected download');const blob=blobs.get(this.href);if(!blob||blob.type!=='image/png'||blob.size>8*1024*1024)throw Error('Export Blob refused');blob.arrayBuffer().then(buffer=>{const bytes=new Uint8Array(buffer),parts=[];for(let i=0;i<bytes.length;i+=32768)parts.push(String.fromCharCode(...bytes.subarray(i,i+32768)));window.__proposalExport.value=btoa(parts.join(''));});};});
+  try{await page.getByRole('button',{name:'시안 PNG 저장',exact:true}).click();await page.waitForFunction(()=>typeof window.__proposalExport?.value==='string',null,{timeout:15000});const b64=await page.evaluate(()=>window.__proposalExport.value);assert(b64.length<=12*1024*1024);const bytes=Buffer.from(b64,'base64');assert(bytes.readUInt32BE(16)===2560&&bytes.readUInt32BE(20)===1800);await options.writeOutput('floor-overview.png',bytes);}finally{await page.evaluate(()=>window.__proposalExport?.restore());}checks.push('export-blob-no-download');
+  result.stage='rooms';let coordinateChecks=0;for(const r of plan.rooms){await page.getByRole('button',{name:r.name+' 확대',exact:true}).click();await page.waitForFunction(id=>JSON.parse(document.querySelector('canvas').dataset.scene).focus===id,r.id);const focused=await report(page);assert(focused.rooms.length===1&&focused.actors.length===Math.min(2,r.stations.length));assert(JSON.stringify(focused.rooms[0])===JSON.stringify(all.rooms.find(a=>a.id===r.id)));assert(JSON.stringify(focused.rooms[0].origin)===JSON.stringify(r.origin));assert(JSON.stringify(focused.rooms[0].items)===JSON.stringify(r.items.map(i=>({id:i.id,x:i.x+r.origin.x,y:i.y+r.origin.y}))));await shot(page,'rooms/'+r.id+'.png',true);coordinateChecks++;}checks.push('room-coordinates');
+  result.stage='controls';await page.getByRole('button',{name:'개발실 확대',exact:true}).click();await shot(page,'development.png');const beforeZoom=await report(page);await page.getByRole('button',{name:'확대',exact:true}).click();await page.waitForFunction(n=>JSON.parse(document.querySelector('canvas').dataset.scene).camera.unit>n,beforeZoom.camera.unit);
+  await page.locator('canvas').focus();const beforeKeyboard=(await report(page)).camera.origin.x;await page.keyboard.press('ArrowRight');await page.waitForFunction(x=>JSON.parse(document.querySelector('canvas').dataset.scene).camera.origin.x<x,beforeKeyboard);const keyboardDx=(await report(page)).camera.origin.x-beforeKeyboard;assert(keyboardDx<0);await page.getByRole('button',{name:'화면 맞추기',exact:true}).click();
+  await page.getByLabel('직원 표시',{exact:true}).uncheck();await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).actors.length===0);await page.getByLabel('직원 표시',{exact:true}).check();checks.push('zoom-keyboard-visibility');
+  result.stage='trip';await page.getByRole('button',{name:'자료실 확대',exact:true}).click();await page.getByRole('button',{name:'입구에서 이동',exact:true}).click();await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).actors.some(a=>a.station==='moving'));assert((await report(page)).actors.length===actorCount);await page.getByRole('button',{name:'이동 멈춤',exact:true}).click();await page.getByRole('button',{name:'이동 계속',exact:true}).waitFor();const stopped=(await report(page)).trip.distance;await page.waitForTimeout(150);assert((await report(page)).trip.distance===stopped);await page.getByRole('button',{name:'이동 계속',exact:true}).click();await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).trip.arrived,null,{timeout:15000});assert(!(await report(page)).actors.some(a=>a.station==='moving'));await page.getByRole('button',{name:'서버실 확대',exact:true}).click();await page.getByLabel('동선 보기',{exact:true}).check();await shot(page,'server-route.png');checks.push('trip-pause-resume');
+  result.stage='retry';const failing=await page.context().newPage();failing.on('pageerror',()=>errors.push('page-error'));await failing.route('**/search-kiosk@2x.png',r=>r.fulfill({status:404,body:'missing'}));await failing.goto(base+'/office-proposal.html');await failing.getByRole('alert').waitFor();await failing.unroute('**/search-kiosk@2x.png');await failing.getByRole('button',{name:'다시 불러오기',exact:true}).click();await ready(failing);await failing.close();checks.push('http-failure-retry');
+  result.stage='offline';const mobile=await make(390,844,true);await mobile.goto(options.fileUrl);await ready(mobile);assert(!await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth));assert(await mobile.getByRole('navigation',{name:'전체층 방 안내'}).getByRole('button').count()===identity.rooms);await shot(mobile,'mobile-overview.png');await mobile.getByRole('button',{name:'자료실 확대',exact:true}).click();await shot(mobile,'mobile.png');await mobile.getByRole('button',{name:'입구에서 이동',exact:true}).click();await mobile.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.scene).trip.arrived);assert(!await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth));assert(offlineNetworkRequests===0&&apiRequests===0&&downloads===0&&errors.length===0);checks.push('offline-mobile-reduced');
+  result.metrics={rooms:identity.rooms,workpoints:identity.workpoints,assets:identity.assets,actors:actorCount,coordinateChecks,keyboardDx,offlineNetworkRequests,apiRequests,osDownloads:downloads,overflow:false};result.stage='completed';
+ }catch(error){result.failureKind=error?.name==='TimeoutError'?'timeout':'verification';errors.push('verification-failed');}
+ finally{for(const context of contexts)try{await context.close();}catch{errors.push('context-close-failed');}}
+ return result;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){console.error('Use the explicit proposal staging runner; fixed writes are disabled');process.exitCode=2;}

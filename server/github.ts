@@ -1,9 +1,10 @@
 import {execFile} from 'node:child_process';
 import type {OfficeBoard,OfficeConfig} from '../shared/contracts.ts';
-import {parsePullRequest,type CheckState,type CheckTarget,type GitHubCheck,type GitHubObservation,type PullRequestEvidence,type PullRequestRef} from '../shared/github.ts';
+import {parsePullRequest,type CheckState,type CheckTarget,type GitHubCheck,type GitHubAnnotation,type GitHubObservation,type PullRequestEvidence,type PullRequestRef} from '../shared/github.ts';
 import {BoardError} from './board.ts';
+import {isolatedGitReadEnvironment} from './git-read-environment.ts';
 
-const fragment=`fragment Checks on Commit { oid statusCheckRollup { contexts(first:100) { totalCount pageInfo { hasNextPage } nodes { __typename ... on CheckRun { name status conclusion detailsUrl } ... on StatusContext { context state targetUrl } } } } }`;
+const fragment=`fragment Checks on Commit { oid statusCheckRollup { contexts(first:100) { totalCount pageInfo { hasNextPage } nodes { __typename ... on CheckRun { name status conclusion detailsUrl annotations(first:20){totalCount pageInfo{hasNextPage} nodes{path annotationLevel location{start{line} end{line}}}} } ... on StatusContext { context state targetUrl } } } } }`;
 export const GITHUB_QUERY=`query OfficePullRequest($owner:String!,$name:String!,$number:Int!){ repository(owner:$owner,name:$name){ nameWithOwner pullRequest(number:$number){ number url state isDraft merged mergedAt mergeCommit{oid} headRefOid baseRefOid headRefName baseRefName commits(last:1){nodes{commit{...Checks}}} potentialMergeCommit{...Checks parents(first:2){nodes{oid}}} reviewDecision reviewRequests(first:1){totalCount} latestOpinionatedReviews(last:100){totalCount pageInfo{hasPreviousPage} nodes{state commit{oid}}} } } } ${fragment}`;
 export class GitHubReadError extends Error{constructor(public code:string,message:string){super(message);}}
 const errorFor=(code:string)=>new GitHubReadError(code,({auth:'GitHub 인증·읽기 권한을 확인해 주세요. 서버의 gh 인증을 사용합니다.',rate_limit:'GitHub 조회 한도로 잠시 대기합니다.',timeout:'GitHub 조회 시간이 초과되었습니다.',unavailable:'GitHub PR을 읽을 수 없습니다. URL·저장소 접근 권한을 확인해 주세요.',shape:'GitHub 응답을 확인하지 못했습니다. 이전 조회와 구분해 표시합니다.',cli:'서버에서 GitHub CLI를 실행할 수 없습니다.',busy:'다른 PR을 조회 중입니다. 잠시 뒤 다시 조회해 주세요.'} as Record<string,string>)[code]||'GitHub 조회에 실패했습니다. 마지막 확인 결과를 유지합니다.');
@@ -27,7 +28,7 @@ export function parseGitHubRemote(remote:string):string|undefined{
     const m=/^\/([a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+?)(?:\.git)?\/?$/.exec(u.pathname);return m?.[1].toLowerCase();}catch{return;}
 }
 export function registeredGitHubRepository(root:string):Promise<string|undefined>{return new Promise(resolve=>{
-  execFile('git',['-C',root,'config','--get','remote.origin.url'],{timeout:3000,maxBuffer:8192,windowsHide:true},(error,stdout)=>resolve(error?undefined:parseGitHubRemote(stdout)));
+  execFile('git',['--no-optional-locks','--no-replace-objects','-c','protocol.allow=never','-C',root,'config','--local','--get','remote.origin.url'],{timeout:3000,maxBuffer:8192,windowsHide:true,env:isolatedGitReadEnvironment()},(error,stdout)=>resolve(error?undefined:parseGitHubRemote(stdout)));
 });}
 type RepositoryReader=(root:string)=>Promise<string|undefined>;
 export async function validateProjectPullRequest(config:OfficeConfig,projectId:unknown,url:unknown,repository:RepositoryReader=registeredGitHubRepository){
@@ -59,19 +60,26 @@ export function aggregateChecks(targets:CheckTarget[]):CheckState{
   if(entries.some(e=>e.state==='pending'))return 'pending';if(!entries.length)return 'none';
   if(entries.some(e=>e.state==='not-run'))return 'not-run';return 'passed';
 }
-function checkTarget(commit:any,kind:CheckTarget['kind'],verified:boolean):CheckTarget{
+function checkTarget(commit:any,kind:CheckTarget['kind'],verified:boolean,ref:PullRequestRef):CheckTarget{
   const connection=commit?.statusCheckRollup?.contexts;
   const nodes=Array.isArray(connection?.nodes)?connection.nodes:[];
   const entries:GitHubCheck[]=nodes.slice(0,100).map((node:any)=>{const run=node?.__typename==='CheckRun',status=text(run?node.status:node?.state,60),conclusion=run?text(node.conclusion,60)||undefined:undefined;
-    return {name:text(run?node.name:node?.context)||'검사 이름 미확인',status,conclusion,url:safeLink(run?node.detailsUrl:node?.targetUrl),state:['CheckRun','StatusContext'].includes(node?.__typename)?checkState(status,conclusion):'unknown'};});
+    let annotationFields:Pick<GitHubCheck,'annotations'|'annotationsLimited'>={};
+    if(run&&node.annotations!==undefined){const input=node.annotations,nodes=Array.isArray(input?.nodes)?input.nodes:[],annotations:GitHubAnnotation[]=[];
+      for(const a of nodes.slice(0,20)){const file=a?.path,start=a?.location?.start?.line,end=a?.location?.end?.line,level=a?.annotationLevel;
+        if(typeof file!=='string'||!file||file.length>1000||/[\p{Cc}\p{Cf}\\]/u.test(file)||file.startsWith('/')||file.split('/').some((s:string)=>!s||s==='.'||s==='..')||!Number.isSafeInteger(start)||start<1||!Number.isSafeInteger(end)||end<start||end>10000000||!['NOTICE','WARNING','FAILURE'].includes(level)||!sha(commit?.oid))continue;
+        annotations.push({path:file,startLine:start,endLine:end,level,sourceUrl:`https://github.com/${ref.owner}/${ref.repository}/blob/${commit.oid}/${file.split('/').map(encodeURIComponent).join('/')}#L${start}${end===start?'':'-L'+end}`});}
+      annotationFields={annotations,annotationsLimited:!Array.isArray(input?.nodes)||!Number.isSafeInteger(input?.totalCount)||input.totalCount!==nodes.length||input?.pageInfo?.hasNextPage!==false||annotations.length!==nodes.length||nodes.length>20};
+    }
+    return {name:text(run?node.name:node?.context)||'검사 이름 미확인',status,conclusion,url:safeLink(run?node.detailsUrl:node?.targetUrl),state:['CheckRun','StatusContext'].includes(node?.__typename)?checkState(status,conclusion):'unknown',...annotationFields};});
   return {kind,sha:sha(commit?.oid)?commit.oid:'',verified,entries,limited:commit?.statusCheckRollup===null?false:!connection||!Array.isArray(connection.nodes)||!Number.isSafeInteger(connection.totalCount)||connection.totalCount!==nodes.length||typeof connection.pageInfo?.hasNextPage!=='boolean'||connection.pageInfo.hasNextPage||nodes.length>100};
 }
 export function normalizePullRequest(raw:any,ref:PullRequestRef):PullRequestEvidence{
   const repo=raw?.data?.repository,pr=repo?.pullRequest;
   if(raw?.errors?.length||!pr||pr.number!==ref.number||repo.nameWithOwner?.toLowerCase()!==`${ref.owner}/${ref.repository}`.toLowerCase()||!sha(pr.headRefOid)||!sha(pr.baseRefOid)||!['OPEN','CLOSED','MERGED'].includes(pr.state)||typeof pr.merged!=='boolean'||typeof pr.isDraft!=='boolean')throw errorFor('shape');
   if(pr.merged!==(pr.state==='MERGED'))throw errorFor('shape');
-  const head=pr.commits?.nodes?.[0]?.commit,checks=[checkTarget(head,'head',head?.oid===pr.headRefOid)];
-  if(pr.potentialMergeCommit){const merge=pr.potentialMergeCommit,parents=merge.parents?.nodes?.map((n:any)=>n?.oid)||[];checks.push(checkTarget(merge,'merge',parents.includes(pr.headRefOid)&&parents.includes(pr.baseRefOid)));}
+  const head=pr.commits?.nodes?.[0]?.commit,checks=[checkTarget(head,'head',head?.oid===pr.headRefOid,ref)];
+  if(pr.potentialMergeCommit){const merge=pr.potentialMergeCommit,parents=merge.parents?.nodes?.map((n:any)=>n?.oid)||[];checks.push(checkTarget(merge,'merge',parents.includes(pr.headRefOid)&&parents.includes(pr.baseRefOid),ref));}
   const reviews=pr.latestOpinionatedReviews,nodes=Array.isArray(reviews?.nodes)?reviews.nodes.slice(0,100):[];
   const current=nodes.filter((r:any)=>r?.commit?.oid===pr.headRefOid),previous=nodes.filter((r:any)=>sha(r?.commit?.oid)&&r.commit.oid!==pr.headRefOid);
   const count=(list:any[],state:string)=>list.filter(r=>r?.state===state).length;

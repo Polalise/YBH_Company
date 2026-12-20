@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {Observation,Session} from '../shared/contracts.ts';
+import {reduce} from '../server/normalize.ts';
 import {allSpecies} from '../src/office/appearance.ts';
-import {eventLocation,locationLabel,mobileState,portraitUrl,safeTargetUrl,sceneCast,spriteUrl,stationRoom} from '../src/mobile/state.ts';
+import {sessionActivities,sessionActivityEvidence} from '../src/office-state.ts';
+import {eventLocation,locationLabel,mobileSessionCounts,mobileState,portraitUrl,safeTargetUrl,sceneCast,spriteUrl,stationRoom} from '../src/mobile/state.ts';
 const now=Date.parse('2026-10-26T14:00:00Z');
 const make=(id:string,extra:Partial<Session>={}):Session=>({id,projectId:'test',checkout:'',version:'test',phase:'active',activity:'reading',summary:'test',lastEventAt:new Date(now-1000).toISOString(),lastObservedAt:new Date(now).toISOString(),activeTools:{tool:'reading'},...extra});
 test('mobile never counts Work metadata, returned/stale/future/disconnected records as active work',()=>{
@@ -16,6 +18,33 @@ test('mobile separates tool motion, between-tool processing, input, failure, and
  assert.equal(mobileState(make('question',{activity:'input',activeTools:{}}),true,now).kind,'input');
  assert.equal(mobileState(make('failed',{lastOutcome:'failed',activeTools:{}}),true,now).kind,'failed');
  assert.equal(mobileState(make('reply',{phase:'returned',activeTools:{}}),true,now).kind,'returned');
+});
+test('mobile counts a recent tool failure after the response returns while the badge stays waiting',()=>{
+ const occurredAt=new Date(now-10000).toISOString();
+ const running=make('recent-failure',{provider:'codex',turnId:'current',lastEventAt:occurredAt});
+ const failure:Observation={
+  key:'failure',sessionId:running.id,projectId:running.projectId,turnId:'current',kind:'tool.completed',
+  toolId:'tool',activity:'reading',outcome:'failed',occurredAt,observedAt:occurredAt,summary:'Synthetic tool failure',
+  evidence:{source:'rollout',file:'fixture.jsonl',lineOffset:0,historical:false},
+ };
+ const response:Observation={...failure,key:'response',kind:'turn.returned',activity:'neutral',toolId:undefined,
+  outcome:undefined,occurredAt:new Date(now-1000).toISOString()};
+ const failed=reduce(running,failure),returned=reduce(failed,response);
+ const activities=(session:Session,events:Observation[],time=now,observing=true)=>
+  sessionActivities([session],observing,time,sessionActivityEvidence([session],events));
+ const expected={active:0,failed:1,waiting:0};
+ assert.deepEqual(mobileSessionCounts(activities(failed,[failure])),expected);
+ const afterReturn=activities(returned,[failure,response]);
+ assert.equal(afterReturn.get(returned)?.kind,'waiting');
+ assert.deepEqual(mobileSessionCounts(afterReturn),expected);
+ for(const withoutRecentFailure of [
+  activities(returned,[response]),
+  activities(returned,[failure,response],Date.parse(occurredAt)+120000),
+  activities(returned,[failure,response],now,false),
+  activities(returned,[{...failure,turnId:'previous'},response]),
+  activities(returned,[{...failure,projectId:'other'},response]),
+  activities({...returned,lastOutcome:'succeeded'},[failure,response]),
+ ])assert.deepEqual(mobileSessionCounts(withoutRecentFailure),{active:0,failed:0,waiting:1});
 });
 test('mobile recovery projections cannot animate, count as active, or claim the previous room',()=>{
  const recovering=make('recovery',{projectionRecovery:{source:'fixture',untilOffset:1024,untilAt:new Date(now).toISOString()}});

@@ -55,6 +55,18 @@ yarn build
 yarn start
 ```
 
+Windows 로컬 테스트는 `F:\YBH_Company-test-temp`를 사용한다. F 드라이브를 사용할 수 없으면 실행을 중단한다. GitHub Actions의 Windows 러너는 `RUNNER_TEMP\ybh-t`를 사용한다. History 실행 폴더가 128자를 넘을 예정이면 SQLite 파일과 WAL 경로를 위한 공간을 확보할 수 있도록 테스트 시작 전에 더 짧은 루트를 요구한다. Yarn 자체의 시작 임시 파일까지 피하려면 `node scripts/run-tests.mjs`를 사용한다. 기본 테스트는 `yarn test`, 원격 게이트웨이는 `yarn test:remote`, 개별 파일은 `yarn test tests/history-project-index.test.ts`처럼 실행한다. JS 테스트도 같은 명령으로 지정할 수 있다.
+
+래퍼를 쓰는 `yarn test`와 `node scripts/run-tests.mjs [파일 ...]`는 기본 프로세스 격리에서 파일명에 `history`가 들어간 JS·TS 파일의 최상위 `test()`를 보존 단위로 사용한다. 부모의 비동기 작업, 서브테스트, 종료 훅은 같은 임시 폴더를 사용한다. 최상위 테스트는 직렬로 실행하고 파일 간 병렬 실행은 지원한다. `describe()` 안의 케이스 및 이름·건너뛰기 패턴 등으로 좁힌 실행의 산출물은 별도 임시 폴더에 남기며 성공 마커와 자동 정리에서 제외한다. `node --import tsx --test`로 직접 호출하면 Node가 상속받은 임시 경로를 사용하며 이력 결과를 게시하거나 정리하지 않는다.
+
+중첩 런처 검증은 지정된 임시 루트 안에 짧은 fixture 폴더를 만들며, 경로가 길면 더 짧은 임시 루트를 요구한다. 검증이 만든 폴더의 식별자가 일치할 때만 정리한다. F 드라이브를 요구하는 Android 검증은 F 드라이브의 현재 임시 루트 아래에 실행 폴더를 만들고 그 경로를 자식 프로세스의 `TEMP`와 `TMP`로 지정한다. CI 러너의 임시 루트가 다른 드라이브에 있으면 검증 작업이 마운트한 전용 F 볼륨을 사용한다.
+
+실행 폴더는 `history` 아래에 실제 파일 절대 경로와 최상위 테스트 조건별로 생성된다. 자동 정리는 옵션 없는 기본·파일 선택 실행과 `--test-concurrency=2`처럼 0 이상의 안전한 정수로 동시성만 지정한 실행에 적용한다. 동시성은 하이픈·밑줄 표기와 등호·별도 인자 형식을 지원한다. 다른 옵션이나 `NODE_OPTIONS`가 있으면 Node에 그대로 전달하고 실행 결과를 보존한다.
+
+자동 정리 대상 실행에서 래퍼는 프로세스가 격리된 Node 실행기의 구조화 이벤트를 전용 파이프로 받는다. 이벤트로 확인한 테스트와 실행 폴더의 소유 정보가 대기 레코드와 일치하고, 그 파일의 모든 테스트가 통과했으며 종료 코드가 0일 때 성공으로 게시한다. 공유 임시 폴더의 파일은 완료 근거로 사용하지 않는다. 건너뜀·TODO·취소, 근거 전송 오류나 충돌이 있으면 해당 결과를 보존한다. 실행 전체가 실패한 경우에는 조건 자체의 결과와 종료 코드를 함께 남긴다. 강제 종료, 귀속이 불명확한 실행, 이전 호출의 대기 레코드 및 이전 형식의 마커는 그대로 보존한다.
+
+새 성공본을 게시한 뒤 같은 조건의 검증된 성공본만 최신 1개로 정리한다. 실제 저장소 경로가 일치해야 하며, 소유권이나 완료 마커를 확인할 수 없는 기존 폴더와 외부 링크가 포함된 폴더는 보존한다. 마커 쓰기나 Windows 파일 잠금으로 인한 정리 오류는 해당 실행이나 후보에 한정해 기록하고 다른 조건 처리를 계속한다. 잠금이 해제되면 이후 정상 성공 시 정리를 다시 시도한다. 기존 C 드라이브 자료는 소급 정리하지 않는다.
+
 ### 운영 서버 시작·종료
 
 Windows 전용입니다(Windows PowerShell 5.1). `scripts/server-start.cmd` 또는 `scripts/server-stop.cmd`를 더블클릭하면 이 checkout의 서버를 시작·종료하고 결과를 보여 줍니다. 명령줄에서는 다음을 사용합니다.
@@ -63,14 +75,35 @@ Windows 전용입니다(Windows PowerShell 5.1). `scripts/server-start.cmd` 또�
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 start|stop|restart|status
 ```
 
-- `start`: node_modules가 없으면 `yarn install --frozen-lockfile`, 이어서 `yarn build`를 실행한 뒤 서버를 시작하고 `http://127.0.0.1:<포트>/api/snapshot`이 200을 응답할 때까지 최대 60초 기다립니다. 이미 실행 중이면 PID와 URL만 알려 주고 끝납니다. 빌드를 건너뛰려면 `-NoBuild`를 붙입니다. 빌드가 실패하면 서버를 시작하지 않습니다. 60초 안에 응답이 없거나 서버가 먼저 죽으면 이 시작으로 띄운 프로세스를 스스로 정리하고 로그 끝 20줄을 보여 줍니다.
+- `start`: node_modules가 없으면 `yarn install --frozen-lockfile`, 이어서 `yarn build`를 실행한 뒤 서버를 시작하고 `http://127.0.0.1:<포트>/api/snapshot`이 200을 응답할 때까지 최대 60초 기다립니다. 이미 실행 중이면 PID와 URL만 알려 주고 끝납니다. 빌드를 건너뛰려면 `-NoBuild`를 붙입니다. 빌드가 실패하면 서버를 시작하지 않습니다. 60초 안에 응답이 없거나 서버가 먼저 죽으면 이번 호출이 띄운 런처(PID와 생성 시각이 모두 일치하는 것)만 스스로 정리하고 로그 끝 20줄을 보여 줍니다. 그 사이 런처 기록이 다른 PID로 바뀌었어도 그 프로세스는 건드리지 않습니다.
 - `restart`: 포트와 경로 입력을 먼저 검증하고(실패하면 기존 서버를 그대로 둡니다), 빌드를 끝낸 뒤(실패해도 기존 서버를 그대로 둡니다) 서버를 종료하고 다시 시작합니다. 빌드 중에는 실행 중인 서버가 읽는 `dist/`가 교체되므로 화면이 잠시 깨질 수 있습니다. `status`는 실행 여부·PID·URL·로그 경로·런처 기록을 보여 줍니다.
 - `stop`: 이 checkout의 서버 프로세스 트리를 `taskkill /T /F`로 강제 종료합니다. SQLite WAL 덕분에 이미 커밋된 데이터는 보존됩니다. 포트를 쓰는 프로세스가 이 checkout의 서버인지 확인되지 않으면(외부 프로그램이거나 소유 PID를 읽지 못함) 아무것도 종료하지 않고 이유와 PID 확인 방법을 안내합니다.
 - 종료 코드: `0` 성공(이미 실행 중·종료할 서버 없음 포함, `status`는 항상 0), `1` 오류(입력 검증·빌드·시작·종료 실패), `2` 사용법 오류, `3` `stop`(과 `restart`)이 외부 프로그램 또는 PID 미확인 때문에 종료를 거부함.
 - 로그는 `output/office-server.log`이고 직전 실행의 로그는 `output/office-server.prev.log`로 남습니다. 더블클릭 등 일반 실행에서는 서버가 `DevSpace Office (<포트>)` 제목의 최소화된 창에서 돌며, 그 창을 닫아도 서버가 끝납니다. 이 창 방식은 현재 셸의 환경 변수를 모두 물려받습니다.
 - 에이전트 세션처럼 Windows job 안에서 실행하면 세션이 끝날 때 서버가 함께 종료되지 않도록 창 없이 job 밖(WMI `Win32_Process.Create`)에서 시작합니다. 이 방식은 현재 셸의 환경 변수 중 `OFFICE_PORT`·`OFFICE_STATE_FILE`만 서버에 전달하며, 저장소 경로·로그 경로·`OFFICE_STATE_FILE`에 `%`, `!`, `"`가 있으면 안전하게 전달할 수 없어 시작을 거부합니다.
-- 런처 기록 `output/office-server.launcher.json`(Git 제외): `start`가 직접 띄운 런처의 PID·생성 시각·포트·방식(`wmi`/`window`)을 남깁니다. `stop`은 PID와 생성 시각이 모두 일치하는 프로세스만 이 스크립트가 띄운 런처로 보고 트리째 종료하므로, 아직 포트를 열기 전인 서버도 종료할 수 있습니다. 기록이 없는 서버(수동 실행 등)는 포트 소유 프로세스로 확인한 서버 트리만 종료하고, 남은 상위 런처는 이 저장소가 만드는 정확한 명령줄 형태(`cmd /d /s /c "tsx server/index.ts ..."`, `yarn.js start`, `Tee-Object -FilePath output\office-server.log` 등)일 때만 한 프로세스씩 정리합니다.
+- 런처 기록 `output/office-server.launcher.json`(Git 제외): `start`가 직접 띄운 런처의 PID·생성 시각·포트·방식(`wmi`/`window`)을 남깁니다. `stop`은 PID·생성 시각·포트·루트가 모두 일치하고 그 프로세스의 명령줄이 이 스크립트가 만드는 런처 모양(WMI 방식 `cmd /d /s /c "cd /d \"<루트>\" && ... yarn start > \"<루트>\output\office-server.log\" 2>&1"` 또는 창 방식 PowerShell)일 때만 이 스크립트가 띄운 런처로 보고 트리째 종료하므로, 아직 포트를 열기 전인 서버도 종료할 수 있습니다. 모양이 다르면 오래됐거나 위조된 기록으로 보고 경고와 함께 기록만 지우고 아무것도 종료하지 않습니다. 기록이 없는 서버(수동 실행 등)는 포트 소유 프로세스로 확인한 서버 트리만 종료하고, 남은 상위 런처는 이 저장소가 만드는 정확한 명령줄 형태(`cmd /d /s /c "tsx server/index.ts ..."`, `yarn.js start`, `Tee-Object -FilePath output\office-server.log` 등)일 때만 한 프로세스씩 정리합니다.
 - 스크립트는 자기 checkout(저장소 또는 워크트리)의 서버만 다룹니다. 다른 워크트리에서 실행해도 운영 서버(4310)는 건드리지 않습니다. 검증용 서버는 그 워크트리에서 `OFFICE_PORT`(예: 4398)와 `OFFICE_STATE_FILE`(임시 SQLite 경로)을 지정해 `start`하고 끝나면 `stop`합니다. 포트를 다른 프로그램이나 다른 checkout의 서버가 쓰고 있으면 `start`는 거부하고 `stop`은 종료하지 않습니다(종료 코드 3). 한 checkout에서 서로 다른 포트의 서버를 동시에 `start`하는 것은 로그 파일과 런처 기록을 공유하므로 지원하지 않습니다.
+
+### DB 백업과 복구
+
+서버는 시작할 때 `PRAGMA quick_check`를 실행하고, 최신 세대가 24시간보다 오래됐거나 없으면 `VACUUM INTO`로 상태 DB 옆 `backups/`에 새 세대를 만듭니다(운영 기준 `.office/backups/office-<UTC시각>.sqlite`, Git 제외). 시작 뒤에도 24시간마다 반복하고 7세대를 보관합니다. 재시작만으로는 세대가 소모되지 않습니다. 작업은 별도 프로세스에서 돌며 실패해도 수집은 계속됩니다. 결과는 `관찰 상태·진단`의 DB 저장소 항목과 서버 로그(`[office] DB backup:`)에 남습니다.
+
+- 설정: `config/projects.json`의 `observer.backup`에 `enabled`(false면 점검과 백업을 모두 끔), `intervalMs`(60,000–2,147,483,647), `keep`(1–1,000)을 선택해 적습니다. `OFFICE_STATE_FILE`을 지정하면 그 파일 옆의 `backups/`만 사용합니다. `:memory:`는 백업하지 않습니다.
+- 손상이 감지되면 새 백업과 세대 삭제를 멈추고 화면에 경고합니다. 수집은 멈추지 않습니다. 점검 자체가 실패해도 같은 이유로 백업을 보류합니다. 삭제 대상은 이 앱의 이름 형식과 정확히 맞는 일반 파일뿐입니다.
+- 새 세대가 남아 있는 가장 큰 세대의 50%보다 작으면 DB가 새로 만들어진 것일 수 있으므로 세대 삭제를 멈추고 `backup-shrunk`로 경고합니다. 이 동안 세대는 `keep`의 2배까지 쌓이고, 넘으면 작은 세대 중 오래된 것부터 지웁니다. 보류 중에는 큰 세대를 지우지 않습니다. 새 세대가 다시 50% 이상이 되어 보류가 풀리면 `keep`을 넘는 만큼 작은 세대부터 지우고, 그래도 넘치면 오래된 세대부터 지우므로 이때는 큰 세대도 지워질 수 있습니다.
+- `backup-shrunk` 해소: 데이터가 사라졌다면 아래 절차로 큰 세대를 복구합니다. 정리 등으로 정상적으로 작아졌다면 큰 세대를 `backups/` 밖으로 옮기고 서버를 재시작합니다. DB가 다시 커져 새 세대가 50% 이상이 되면 경고는 저절로 사라지고 일반 삭제가 재개됩니다.
+- DB가 열리지 않을 만큼 손상되면 서버가 시작되지 않습니다. 이때도 기존 세대는 그대로 남으므로 아래 절차로 복구합니다.
+
+복구 절차(PowerShell, 저장소 루트):
+
+1. 서버를 끕니다. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 stop`
+2. 현재 DB를 지우지 말고 `-wal`, `-shm`까지 세 파일을 함께 옮겨 보존합니다. 이전 `-wal`이 남아 있으면 복원한 DB를 다시 손상시킬 수 있습니다. 폴더 이름에 시각을 넣어 이전 복구의 보존본과 섞이지 않게 합니다. 오류가 나면 서버가 아직 파일을 쓰고 있는지 확인하고 다음 단계로 넘어가지 않습니다. `$kept=".office/damaged-$(Get-Date -Format yyyyMMddTHHmmssfff)"; New-Item -ItemType Directory $kept -ErrorAction Stop | Out-Null; Move-Item .office/office.sqlite* $kept -ErrorAction Stop`
+3. 복원할 세대를 점검합니다. `ok`가 나오는 가장 최근 세대를 고릅니다. `node -e "const {DatabaseSync:D}=require('node:sqlite');const d=new D(process.argv[1],{readOnly:true});console.log(d.prepare('PRAGMA quick_check').all());d.close()" .office/backups/office-<UTC시각>.sqlite`
+4. DB와 `-wal`, `-shm`이 남아 있지 않은지 확인합니다. 오류가 나면 2단계로 돌아갑니다. `foreach($f in 'office.sqlite','office.sqlite-wal','office.sqlite-shm'){if(Test-Path ".office/$f"){throw "남은 파일: $f"}}`
+5. 세대를 옮기지 말고 복사합니다. `Copy-Item .office/backups/office-<UTC시각>.sqlite .office/office.sqlite`
+6. 서버를 시작하고 `관찰 상태·진단`에서 DB 저장소가 정상인지 확인합니다. 복구 전에 작은 세대가 만들어졌다면 다음 백업까지 최대 24시간(`intervalMs`) `backup-shrunk`가 남을 수 있습니다. 복구한 DB로 새 세대가 만들어지면 사라집니다. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office-server.ps1 start`
+
+해당 세대 이후의 보드·직원 편집은 복구되지 않습니다. 관찰 기록은 디스크에 남은 원본 전사의 수집 범위에서만 다시 채워집니다.
 
 ## 프로젝트 등록
 
@@ -89,6 +122,7 @@ config/projects.json의 workspaceRoot는 관제 범위 표시이며 실제 실�
 | `pollMs` | 250–2,147,483,647 ms |
 | `discoveryMs` | 0–2,147,483,647 ms (0은 매 poll 탐색) |
 | `maxSessionsPerProject` | 프로젝트·제공자별 1–100개 |
+| `maxSubagentSessionsPerProject` | 선택. 프로젝트·제공자별 서브에이전트 세션 0–100개(생략 시 8). 최상위 세션 한도와 별개로 계산해 서브에이전트가 부모 세션을 밀어내지 않음. 0이면 서브에이전트를 관측하지 않음 |
 | `maxInitialBytes` | 세션별 1–16,777,216 bytes (16MiB) |
 
 시작 폴더 외에 기록 앞부분과 최근 구간의 turn_context 및 thread_settings_applied에서 가장 최근의 명시된 작업 폴더를 반영합니다. 같은 채팅의 재개 파일들은 세션 하나로 묶어 인원 제한을 적용합니다. 폴더 설정 변경이나 파일 수정 시각만으로 활동 중이라고 판정하지 않습니다. 큰 파일 중간에만 남은 폴더 변경은 재시작 시 복원되지 않을 수 있습니다.
@@ -96,6 +130,8 @@ config/projects.json의 workspaceRoot는 관제 범위 표시이며 실제 실�
 현재 어댑터는 기존 검증에서 관측한 session_meta, event_msg task/item lifecycle과 response_item 도구 호출을 지원합니다. 당시 터미널 CLI는 0.159.0이었고 앱 기록에는 0.163.0-alpha.10.2 등이 포함됐습니다. 각 세션의 원본 버전을 상세에 표시하며 모든 버전의 완전한 지원을 주장하지 않습니다. 기록 형식은 안정된 공식 API가 아닙니다. 함수 래퍼 내부 코드를 실행하거나 비공개 분석·사용자 prompt·최종 답변·명령 출력·명령 원문을 화면 및 DB에 복제하지 않습니다. 아래 생각·진행 요약의 명시적 제공 요약과 공개 진행 설명만 예외로 제한해 보관합니다. 복합 호출은 실제 하위 item이 기록된 경우에만 구체적으로 분류됩니다. 지원하지 않는 경로는 표시하지 못할 수 있습니다.
 
 처리된 제한 메타데이터는 .office/office.sqlite에 저장되며 재시작 시 복구합니다. 프로젝트 경로와 세션 ID는 상세에 표시됩니다. 일반 관찰은 조회 API이며, 로컬 수동 보드·직원/노트 편집과 별도 opt-in 소유 실행·회의는 각 POST 경로와 입력/권한 검사를 사용합니다. Host/Origin·수동 intent·JSON·본문 상한 등을 검사하며 외부 사용자 인증과 구분합니다. 개인 휴대폰은 별도 GET/HEAD 중계기를 사용하고 실행·회의 API는 조회도 차단합니다. 상세 경계는 [현재 제품 계약](docs/CURRENT_CONTRACT.md)을 따릅니다.
+
+로컬 관제 화면은 `/api/events?delta=1` 연결마다 전체 상태(`baseline`)를 받고, 이후 바뀐 최상위 영역과 삭제된 선택 영역을 `delta`로 받습니다. 기준 revision이 맞지 않으면 다시 연결해 전체 상태를 받습니다. 원격 중계기와 증분 전송을 요청하지 않은 클라이언트는 기존 `snapshot` 이벤트를 사용합니다.
 
 SSE 재연결은 현재 snapshot을 항상 재동기화하며 observation replay는 최대 1000개, 화면 최근 근거는 세션당 최대 35개입니다. 초기 복원에서 과거 출입 애니메이션을 실행하지 않습니다. 브라우저나 관찰기를 종료해도 기존 관찰 대상 Codex는 독립 실행됩니다. 관제 앱이 별도로 시작한 소유 실행은 서버 종료 시 정리합니다.
 
@@ -148,6 +184,12 @@ Read/Grep/Glob은 자료 확인, Edit/Write는 파일 수정, Bash는 명령 실
 
 Claude 공식 세션 문서: https://code.claude.com/docs/en/sessions
 
+### 이 PC의 Orca Bot·작업자 세션
+
+로컬 관제 화면에서 **이 PC의 Orca Bot·작업자 세션**을 열면 Orca에 기록된 Bot 대화와 디스패치 작업자를 볼 수 있습니다. Windows의 Orca 사용자 데이터에서 확인한 최근 갱신순 목록을 50개씩 표시합니다. Bot 폴더나 linked worktree가 관제 프로젝트에 등록돼 있지 않아도 Orca가 이 PC의 네이티브 세션으로 기록하고 Bot 또는 작업자로 연결한 항목이면 목록에 나타납니다. 목록에서 **처음부터 새로고침**으로 다시 읽을 수 있습니다.
+
+유형, 공급자, 생성·갱신 기록 시각만 표시합니다. 실행 중 여부나 도구 활동은 이 시각으로 판단할 수 없습니다. 이 목록에는 대화 본문, 작업 경로, 제공자 세션 ID가 없으며 원격 중계에서 조회할 수 없습니다. 등록 프로젝트의 활동 관찰과 기존 Hook 설정은 별도로 동작합니다. [현재 지원과 입력 경계](docs/CURRENT_CONTRACT.md#프로젝트와-관찰)
+
 ## Codex 로컬 작업과 Work 구분
 
 이 관찰기는 로컬 Codex가 실제로 남기는 JSONL과 Claude Code JSONL을 읽습니다. 앱에서 같은 프로젝트를 열거나 Work에서 로컬 파일을 조작할 수 있다는 것만으로 해당 작업이 Codex rollout에 기록되지는 않습니다. 2026-10-21 점검 당시 Work의 현재 작업은 관찰 중인 Codex rollout에 없었고, 최근 파일 변경은 thread_settings_applied만 추가한 경우가 확인되었습니다. 이를 작업 활동으로 간주하지 않습니다. Work의 세부 도구 활동 관찰은 별도 이벤트 연결을 추가하기 전까지 지원하지 않습니다. 아래의 대화 목록 연결은 지원합니다.
@@ -188,7 +230,7 @@ Work 목록은 관찰 SQLite에 저장하지 않습니다. 이전 버전이 저�
 
 수동 데이터는 기존 `.office/office.sqlite`의 별도 테이블에 저장되며 snapshot/SSE로 갱신합니다. 같은 작업을 다른 창에서 변경하거나 삭제하면 작성 중인 입력은 유지하고 저장을 막습니다. ‘내 입력을 버리고 최신 내용 열기’를 선택하면 최신 버전으로 다시 편집할 수 있습니다. 저장 직전 충돌(409)에도 입력을 유지합니다. 산출물을 삭제한 뒤에도 기존 검토 연결을 종료할 수 있으며 연결 당시의 산출물 ID·버전과 이력을 보존합니다. 관측 이벤트와 수동 기록은 섞지 않으며, 다른 런타임에 지시하거나 원래 세션 설정을 바꾸지 않습니다.
 
-서버에서 저장 성공 응답을 받으면 후속 목록 갱신이 실패해도 저장 결과로 편집을 종료·초기화합니다. 이때 저장 완료와 갱신 실패를 구분해 안내합니다. 저장 자체가 실패하면 작성 중인 입력을 유지합니다.
+같은 자료 범위에서 서버의 저장 성공 응답을 받으면 후속 목록 갱신이 실패해도 저장 결과로 편집을 종료·초기화합니다. 이때 저장 완료와 갱신 실패를 구분해 안내합니다. 저장 자체가 실패하면 작성 중인 입력을 유지합니다. 프로젝트 보기 이동도 같은 작업 폼과 작성 대상·최초 저장 기준을 유지하며, 다른 프로젝트 보기나 자료 범위 변경 중에는 저장을 보류합니다. 이전 자료 범위의 저장 응답은 현재 범위와 대조할 수 없으면 초안을 닫지 않고 안내합니다. 작성 닫기·취소·다른 카드 열기는 기존처럼 입력을 버립니다.
 
 검토 연결의 상태·근거 메모도 다른 창의 변경·삭제 및 저장 직전 충돌에서 초안을 보존합니다. 충돌 중에는 저장을 막고 ‘내 입력을 버리고 최신 검토 내용 열기’로 다시 엽니다. 삭제된 연결의 초안은 ‘입력 버리고 닫기’로 정리합니다. 검토 이력은 최근 50개를 보관하며, 잘린 이전 이력의 개수를 표시합니다. 이전 버전 데이터는 연결 revision과 남은 이력으로 제외 개수를 복원합니다.
 
@@ -203,3 +245,5 @@ Work 목록은 관찰 SQLite에 저장하지 않습니다. 이전 버전이 저�
 저장 응답 뒤 목록 갱신 실패 검증은 `scripts/mobile-runtime-probe.ts`의 합성 메모리 서버를 연 뒤 Playwright CLI의 `run-code --filename scripts/verify-board-save-refresh.js`로 실행합니다. 데스크톱·모바일의 생성·수정·검토 연결 저장과 실제 저장 거절 시 입력 보존을 확인합니다. 4310 운영 포트와 합성 식별자가 없는 서버에서는 실행을 거부합니다.
 
 휴대폰 가로 화면에서는 상단 `필터·검색`에서 프로젝트와 검색 조건을 펼칩니다. 세로 화면에서는 입력이 항상 보이며 조건은 회전 후에도 유지됩니다. [모바일 레이아웃 보완](docs/design/mobile-layout-fix/README.md)을 참고하세요.
+
+세션 상세의 **기록 모델·브랜치**는 읽은 Codex·Claude 구간의 명시 모델·브랜치를 출처·기록 시각과 함께 표시합니다. 현재 실행 모델·현재 Git 상태는 미확인이고 Work·복수 원본·세션 정체성 미확인은 보류합니다. [지원 범위·한계](docs/design/SESSION_CONTEXT.md)를 참고하세요.

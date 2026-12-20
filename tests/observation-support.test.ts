@@ -2,6 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {observationSupport,sessionObservation} from '../shared/observation-support.ts';
 import type {Session,Observation} from '../shared/contracts.ts';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {ObservationEvidence} from '../src/ObservationEvidence.tsx';
 const at='2026-10-28T10:00:00.000Z',later='2026-10-28T11:00:00.000Z';
 const session:Session={id:'s',projectId:'p',provider:'claude',checkout:'F:/PRIVATE',version:'fixture',phase:'active',activity:'executing',summary:'SECRET',lastEventAt:at,lastObservedAt:later,activeTools:{tool:'executing'}};
 const event=(kind:Observation['kind'],source:Observation['evidence']['source'],historical=true):Observation=>({
@@ -73,4 +76,66 @@ test('late foreign-turn evidence cannot change current session metadata; legacy 
  assert.deepEqual(evidence,before);
  const legacy={...previous,turnId:undefined};
  assert(sessionObservation(current,[legacy])[0].lastLiveObservedAt);
+});
+
+const renderEvidence=(value:Session)=>renderToStaticMarkup(createElement(ObservationEvidence,{session:value}));
+test('evidence inspector distinguishes restored and live sources without claiming current execution',()=>{
+ const value={...session,observation:sessionObservation(session,[event('tool.started','claude'),event('permission.requested','hook',false)])};
+ const before=structuredClone(value),html=renderEvidence(value);
+ assert.match(html,/수신 유형: 과거 복원만 확인/);
+ assert.match(html,/수신 유형: 새 신호 수신 근거 있음/);
+ assert.match(html,/현재 실행 중이거나 연결이 정상임을 보장하지 않습니다/);
+ assert.deepEqual(value,before);
+ assert.doesNotMatch(html,/SECRET|PRIVATE/);
+});
+test('evidence inspector does not turn an unknown restoration flag into a live receipt',()=>{
+ const unknown={...event('tool.started','claude'),evidence:{...event('tool.started','claude').evidence,historical:undefined}} as unknown as Observation;
+ const html=renderEvidence({...session,observation:sessionObservation(session,[unknown])});
+ assert.match(html,/수신 유형: 새 신호 수신 여부 미확인/);
+ assert.doesNotMatch(html,/수신 유형: 새 신호 수신 근거 있음|수신 유형: 과거 복원만 확인/);
+ assert.match(html,/새 신호 수신 미확인/);
+});
+test('evidence inspector keeps catalog receipts separate from execution signals',()=>{
+ const work={...session,provider:'work' as const};
+ const html=renderEvidence({...work,observation:sessionObservation(work,[])});
+ assert.match(html,/수신 유형: 목록 메타데이터 수신/);
+ assert.doesNotMatch(html,/수신 유형: 새 신호 수신 근거 있음|수신 유형: 과거 복원만 확인/);
+ assert.match(html,/새 신호 수신 미확인/);
+});
+test('evidence inspector fails closed for absent, invalid or contradictory live receipt clocks',()=>{
+ const row=sessionObservation(session,[event('tool.started','claude',false)])[0];
+ for(const patch of [{lastLiveObservedAt:undefined},{lastLiveObservedAt:'invalid'},{lastLiveObservedAt:'123'},{lastObservedAt:undefined},{lastObservedAt:at}]){
+   const html=renderEvidence({...session,observation:[{...row,...patch}]});
+   assert.match(html,/수신 유형: 새 신호 수신 여부 미확인/);
+   assert.doesNotMatch(html,/수신 유형: 새 신호 수신 근거 있음/);
+   assert.match(html,/새 신호 수신 미확인/);
+ }
+ const restored=renderEvidence({...session,observation:[{...row,restoredOnly:true,lastLiveObservedAt:undefined}]});
+ assert.match(restored,/수신 유형: 과거 복원만 확인/);
+ assert.match(restored,/새 신호 수신 미확인/);
+ for(const lastLiveObservedAt of [later,'invalid','123','',null,0]){
+   const observation=[{...row,restoredOnly:true,lastLiveObservedAt}] as unknown as Session['observation'];
+   const html=renderEvidence({...session,observation});
+   assert.match(html,/수신 유형: 새 신호 수신 여부 미확인/);
+   assert.doesNotMatch(html,/수신 유형: 새 신호 수신 근거 있음|수신 유형: 과거 복원만 확인/);
+   assert.match(html,/새 신호 수신 미확인/);
+ }
+ for(const restoredOnly of [undefined,null,'false',0]){
+   const observation=[{...row,restoredOnly}] as unknown as Session['observation'];
+   const html=renderEvidence({...session,observation});
+   assert.match(html,/수신 유형: 새 신호 수신 여부 미확인/);
+   assert.doesNotMatch(html,/수신 유형: 새 신호 수신 근거 있음|수신 유형: 과거 복원만 확인/);
+ }
+});
+test('legacy evidence inspector retains absence and support uncertainty messages',()=>{
+ const html=renderEvidence(session);
+ assert.match(html,/지원 메타데이터 미제공/);
+ assert.match(html,/관측 메타데이터 없음/);
+ assert.doesNotMatch(html,/수신 유형: /);
+});
+test('evidence inspector compares receipt clock instants rather than offset strings',()=>{
+ const row=sessionObservation(session,[event('tool.started','claude',false)])[0];
+ const html=renderEvidence({...session,observation:[{...row,lastLiveObservedAt:'2026-10-28T12:00:00+01:00'}]});
+ assert.match(html,/수신 유형: 새 신호 수신 근거 있음/);
+ assert.doesNotMatch(html,/새 신호 수신 미확인/);
 });

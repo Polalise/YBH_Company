@@ -1,0 +1,60 @@
+{
+  "schema": "ybh-artifact-provenance/v1",
+  "recordId": "96dcdab1-4027-41fa-82f0-c12c7f1c3e93",
+  "recordedAt": "2026-11-21T19:58:57.564Z",
+  "kind": "execution-record",
+  "assurance": "file-integrity-only",
+  "rights": {
+    "status": "unknown"
+  },
+  "execution": {
+    "runId": "6a7d3600-0296-41be-83be-cb2957eead50",
+    "startedAt": "2026-11-21T19:57:57.154Z",
+    "endedAt": "2026-11-21T19:58:57.564Z",
+    "command": "node scripts/stage-office-install-icons.mjs --root F:/DevSpace/YBH_Company-evidence-gates; then explicit Copy-Item -LiteralPath output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/office-icon-192.png -Destination public/office-icon-192.png; Copy-Item -LiteralPath output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/outputs/office-icon-512.png -Destination public/office-icon-512.png",
+    "reportedResult": "passed"
+  },
+  "parent": null,
+  "files": [
+    {
+      "path": "assets/design-source/office-install-icons/source.svg",
+      "role": "input",
+      "sha256": "87f4e37f08f2cda78833cc4d63dbb8435e7c5039277edd0b653df566881ccda8"
+    },
+    {
+      "path": "assets/design-source/office-install-icons/staging-command.mjs",
+      "role": "input",
+      "sha256": "0d523f7e360c01b1946c4f0b99bad066f8cf7871f64fa711f85dcbb1428c71b4"
+    },
+    {
+      "path": "assets/design-source/office-install-icons/staging-request.json",
+      "role": "reference",
+      "sha256": "8ab58da3f4891c270200884e6c8da15abdcfaf1990ef386ee20cef8732ba1344"
+    },
+    {
+      "path": "assets/design-source/office-install-icons/staging-report.json",
+      "role": "reference",
+      "sha256": "c8dc437e402c5ad33d8d64ab2110329f37927dc451adc4d158a7a198c2ec224a"
+    },
+    {
+      "path": "assets/design-source/office-install-icons/rasterization.json",
+      "role": "reference",
+      "sha256": "85eafd661b9e3d2153dc8b828bf4b3a9f9614cf65ad81a8ce27a1490d2411aa1"
+    },
+    {
+      "path": "assets/design-source/office-install-icons/adoption.json",
+      "role": "execution-evidence",
+      "sha256": "bab74176df1d9cfda0cd59d7a1164b5ed4c1dff32d4ae23794938f20f53287bf"
+    },
+    {
+      "path": "public/office-icon-192.png",
+      "role": "output",
+      "sha256": "6ff420dde8019eecddf4ceaf6b517644fea48456766a46cc88b429117103e136"
+    },
+    {
+      "path": "public/office-icon-512.png",
+      "role": "output",
+      "sha256": "6f03c2466950cefd199a968fff4389c2b3d2ff64798e268aab32fa72060fe93f"
+    }
+  ]
+}

@@ -14,8 +14,24 @@ async page=>{
    await p.addInitScript(()=>{
     window.__frames=[];window.__sources=[];window.__muteSnapshots=false;const Native=window.EventSource;
     window.EventSource=class extends Native{
-     constructor(...args){super(...args);window.__sources.push(this);super.addEventListener('snapshot',event=>window.__frames.push(JSON.parse(event.data)));}
-     addEventListener(type,listener,options){if(type==='snapshot')return super.addEventListener(type,event=>{if(!window.__muteSnapshots)listener.call(this,event);},options);return super.addEventListener(type,listener,options);}
+     constructor(...args){
+      super(...args);window.__sources.push(this);let state,revision;
+      super.addEventListener('snapshot',event=>window.__frames.push(JSON.parse(event.data)));
+      super.addEventListener('baseline',event=>{
+       const full=JSON.parse(event.data);state=full.snapshot;revision=full.revision;
+       window.__frames.push(state);this.baselines=(this.baselines||0)+1;
+      });
+      super.addEventListener('delta',event=>{
+       const patch=JSON.parse(event.data);
+       if(!state||patch.base!==revision||patch.revision<=revision)throw Error('Invalid delta chain in fixture');
+       state={...state,...patch.changes};for(const key of patch.removed)delete state[key];
+       revision=patch.revision;window.__frames.push(state);this.deltas=(this.deltas||0)+1;
+      });
+     }
+     addEventListener(type,listener,options){
+      if(['snapshot','baseline','delta'].includes(type))return super.addEventListener(type,event=>{if(!window.__muteSnapshots)listener.call(this,event);},options);
+      return super.addEventListener(type,listener,options);
+     }
      close(){this.__closed=true;super.close();}
     };
     window.__emitSnapshot=next=>window.__sources.at(-1).dispatchEvent(new MessageEvent('snapshot',{data:JSON.stringify(next)}));
@@ -80,6 +96,8 @@ async page=>{
     if(kind!=='move')assert(old.lastSeq===latest.lastSeq&&old.board.revision===latest.board.revision,'Expected unchanged counters');
     results.push({name,heldSeq:old.lastSeq,sseSeq:latest.lastSeq,oldGetRejected:true,selectionPreserved:true});
    }
+   const transport=await p.evaluate(()=>window.__sources.map(source=>({baselines:source.baselines||0,deltas:source.deltas||0})));
+   assert(transport[0].baselines>0&&transport[0].deltas>0,'Missing negotiated baseline/delta: '+name);
    assert((await stats()).clients===1,'Expected one real SSE client for '+name);
   }finally{for(const entry of held)await release(entry);await context.close();}
  }

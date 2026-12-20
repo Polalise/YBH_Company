@@ -26,7 +26,6 @@ export function fullAssetKeys(sessions:Session[],view:OfficeView,registry:Appear
    const stations=stationsFor(roomId(session));
    if(stations.some(st=>st.id==='board-check'||st.use==='draw'))keys.push(`parts/${s}-tool-v1`);
    if(stations.some(st=>st.id==='coffee'))keys.push(`parts/${s}-grip-v1`);
-   keys.push(fullKey(s,'reach-back'));
    if(stationsFor(roomId(session)).some(station=>station.use==='inspect'))keys.push(fullKey(s,'work-body'));
    if(stationsFor(roomId(session)).some(station=>station.id==='shelf'))keys.push('furniture/open-book-v1');
    for(const station of stationsFor(roomId(session)).filter(station=>station.seat)){

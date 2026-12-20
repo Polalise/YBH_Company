@@ -39,6 +39,22 @@ export function directSessionRelations(subjectId:string,sessions:readonly Sessio
 }
 
 export const RELATION_OUTLINE_DEPTH=2,RELATION_OUTLINE_ITEMS=50;
+export const RELATION_ANCESTOR_DEPTH=3;
+export interface AncestorTrail {state:'available'|'unknown';entries:RelationEntry[];stop:'not-provided'|'outside-view'|'missing'|'unknown'|'depth-limit';reason?:RelationReason}
+/** Follow only existing validated explicit edges, never infer a root or broaden the view. */
+export function recordedSessionAncestors(subjectId:string,sessions:readonly Session[],visibleIds:ReadonlySet<string>):AncestorTrail {
+ const first=directSessionRelations(subjectId,sessions,visibleIds);
+ if(first.state==='unknown')return {state:'unknown',entries:[],stop:'unknown',reason:first.reason};
+ if(!visibleIds.has(subjectId))return {state:'available',entries:[],stop:'outside-view'};
+ const entries:RelationEntry[]=[];let current=first;
+ for(let depth=0;depth<RELATION_ANCESTOR_DEPTH;depth++){
+  const parent=current.parent;if(parent.state==='not-provided')return {state:'available',entries,stop:'not-provided'};
+  entries.push({...parent});if(parent.state!=='visible'||!parent.id)return {state:'available',entries,stop:parent.state==='outside-view'?'outside-view':parent.state==='missing'?'missing':'unknown',reason:parent.reason};
+  current=directSessionRelations(parent.id,sessions,visibleIds);if(current.state==='unknown')return {state:'available',entries,stop:'unknown',reason:current.reason};
+ }
+ const next=current.parent;
+ return {state:'available',entries,stop:next.state==='not-provided'?'not-provided':next.id&&next.state!=='unknown'?'depth-limit':'unknown',reason:next.reason};
+}
 export type RelationStop='outside-view'|'unknown'|'depth-limit'|'node-limit';
 export interface RelationOutlineNode {entry:RelationEntry;depth:number;children:RelationOutlineNode[];stop?:RelationStop}
 export interface RelationOutline {state:'available'|'unknown';reason?:RelationReason;nodes:RelationOutlineNode[];count:number;rootStop?:RelationStop;limited:boolean}

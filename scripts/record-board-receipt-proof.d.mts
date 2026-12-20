@@ -1,0 +1,1 @@
+export function deriveBoardReceiptProof(options:{root:string;originalRunId:string;originalSource:string;runId?:string}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;reasonCode?:string}>;

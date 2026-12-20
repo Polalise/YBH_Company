@@ -1,0 +1,1 @@
+export function runSessionMetadataCapture(options:{root:string;cli:string;caseName:'session-context'|'claude-context'|'session-times';signal?:AbortSignal}):Promise<import('./capture-staging.mjs').CaptureResult>;

@@ -4,9 +4,9 @@
 
 모바일 화면 12개 방·16종 외형·기물별 전체 동작의 최신 결과는 [모바일 방 점검·반영](mobile-room-interactions/README.md)을 확인한다.
 
-2026-10-28 [방별 가구 배치 개선](room-ergonomics/README.md): 책상 긴 면 중앙 착석, 키보드 돌출 제거, 16종 뒤쪽 정적 착석, 원탁/충전실 네 자리와 기물 이용 면·대기 위치를 보완했다. 최신 코드의 방별 화면과 재현 절차를 제공하며 이전 고정 의자 원점/트레이 기준을 대체한다.
+2026-10-28 [방별 가구 배치 개선](room-ergonomics/README.md)은 #104의 배치·정적 착석 검증 이력이다. 현재 공통 원본은 [제품 계약](../CURRENT_CONTRACT.md), 후속 몸통/손 접점은 [접촉 표면](contact-surfaces/README.md)을 따른다.
 
-최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.
+현재 착석·기물 접점은 [접촉 표면](contact-surfaces/README.md)과 [모바일 공통 방](mobile-room-interactions/README.md), [공통 공간 계약](../CURRENT_CONTRACT.md)을 먼저 확인한다. [초기 상호작용 검증](interactions/README.md)의 두 작업석·트레이 설명과 시험 수는 당시 이력이다.
 
 시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
 

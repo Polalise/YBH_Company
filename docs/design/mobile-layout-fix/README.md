@@ -22,7 +22,9 @@
 - `scripts/verify-mobile-layout-fix.js`: 320/360 카드 정렬,740/568 가로 이름 노출,44px 조작, 필터 열기·적용 표시·회전 후 프로젝트/검색/선택/탭 유지, 세로 키보드 높이, 빈 상태, Enter 조작, desktop→mobile 재활성화6그룹 통과.
 - 기존 모바일 runtime 회귀5그룹: 공유SSE, 검색/선택/외형, 연결복구, 상태 진실성, 초안/실제 보드 API 경로 통과.
 
-브라우저 Result는 browser-verification.json과 regression-verification.json을 참조한다. 캡처는 DPR3 touch/coarse PC Chromium 모바일 환경이며 실제 휴대폰 인증이 아니다. 실물폰/Android 실행 접근의 기존 차단을 우회하지 않았다.
+브라우저 Result는 browser-verification.json과 regression-verification.json을 참조한다.
+
+2026-11-09 증거 대조: regression-verification.json은 ../mobile-runtime/functional-verification.json과 SHA256 2C86B61801D8B934BB55B4C0A93ECD22DE30680075C75C07C402A267A2CAD4AB로 동일하다. 별도 실행 출처가 확인되기 전에는 이 회귀 JSON을 공유·참조 증거로 취급하고 두 독립 실행이나 추가 통과로 합산하지 않는다. 원본 JSON과 당시 본문은 보존한다. 캡처는 DPR3 touch/coarse PC Chromium 모바일 환경이며 실제 휴대폰 인증이 아니다. 실물폰/Android 실행 접근의 기존 차단을 우회하지 않았다.
 
 초기 native details 구현에서 회전/재활성화 중 toggle 상태 경합을 확인해 명시적 제어 버튼으로 교체했다. 포커스된 검색 필드가 있던 회전에서는 입력을 보존하고 React의 미디어 상태가 반영된 후 접기 결과를 검사한다. 실패 시 남던 테스트 context도 finally로 정리해 SSE 개수 검사가 다른 검증 창의 연결을 잘못 세지 않게 했다.
 
@@ -33,3 +35,9 @@
 - [필터 열림](filter-open-740.png), [검색 결과 없음](empty-landscape.png)
 
 독립 검토: finish-review.md. 현재 디자인 계약: src/mobile/DESIGN.md.
+
+## #401 layout capture profile
+
+verify-mobile-layout-fix.js는 `node scripts/run-mobile-runtime-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로> --case layout`으로 실행한다. 새 소유 메모리 fixture의 기존 layout scenario와 고유 CLI 세션을 사용하며 외부 base/token/임의 script를 받지 않는다. 직접 fixed-path run-code는 거절한다.
+
+DPR3의360/320 portrait,740/568 landscape와 빈 화면5 PNG를 UUID staging으로 기록한다. 카드 상단 정렬·44px target·필터/검색/선택/탭·회전/키보드 높이·desktop 왕복 의도를 유지하며 비어 있는 card 배열의 정렬 검사를 성공으로 세지 않는다. 고정 docs 이미지를 덮어쓰지 않고 실패·부분 자료·서버와 CLI 종료 확인을 보존한다. 합성 터치 검증이며 물리 기기/IME/NVDA 수용이 아니다.

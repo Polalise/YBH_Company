@@ -1,0 +1,1 @@
+export function runHistorySearchCapture(options:{root:string;cli:string;signal?:AbortSignal;profile?:'loaded-search'|'cancel'|'workspace-scope'}):Promise<import('./capture-staging.mjs').CaptureResult>;

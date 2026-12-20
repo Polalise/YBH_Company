@@ -1,0 +1,4 @@
+export interface DocumentContentHit {kind:'document';id:string;projectId:string;path:string;title:string;tags:string[];section:string;line:number;excerpt:string;sha256:string}
+export function queryTerms(query:string):string[];
+export function openDocumentContent(options:{root:string;projectId:string;documentId:string;expectedHash:string}):Promise<{id:string;projectId:string;path:string;title:string;tags:string[];sha256:string;text:string}>;
+export function searchDocumentContent(options:{root:string;projectId:string;query:string;limit?:number;documentId?:string}):Promise<{schemaVersion:1;scope:'local-explicit-content';publicAccess:'not-authorized';status:'complete'|'partial';projectId:string;generation:string;available:number;excluded:{id:string;code:string}[];total:number;truncated:boolean;hits:DocumentContentHit[]}>;

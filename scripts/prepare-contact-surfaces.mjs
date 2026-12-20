@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';import path from 'node:path';import sharp from 'sharp';import crypto from 'node:crypto';
 import {silhouettes} from './source-silhouettes.mjs';
 const dir='assets/design-source/contact-surfaces',root='public/office-assets/full-v3',hash=b=>crypto.createHash('sha256').update(b).digest('hex');

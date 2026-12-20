@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';

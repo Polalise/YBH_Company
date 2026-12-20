@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkStageAcceptance } from './check-stage-acceptance.mjs';
 
 // 문서 성격은 본문의 적용 범위를 검토한 분류다. 새 본문 문서는 반드시 아래에 등록한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -9,36 +10,43 @@ const records = new Map();
 function define(file, tags, role, boundary) {
   records.set(`docs/${file}`, { tags, role, boundary });
 }
-define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기', '실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료');
-define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 허용5문서 제목·분류의 로컬 CLI 검색', '본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료');
-define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 선택 과거 근거 고정 사본의 수동 단계 검토', '실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료');
-define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U017 비모달 탐색 도움과 기존 프로젝트/세션 검색 제어 초점 이동', '자동 선택·실행·전체 팔레트 아님. 실제 IME·NVDA·기기·전체 U017 미완료');
-define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동', '지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료');
-define('design/SESSION_TASK_LINKS.md', '현재 기준·검증 안내', 'U015 선택 세션의 명시적 수동 담당 카드와 버전 확인 이동', '실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료');
-define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 선택 세션 파일 대상의 식별/구간 미확인 설명', '실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료');
-define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', 'main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분');
+define('provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md', '현재 기준·검증 안내', 'U047 명시 로컬 설치 도구의 버전·파일/lock·license/notice SHA receipt', '현재 선택 파일 증빙이며 과거 실행 귀속·법률 권리 승인·전체 플랫폼 인증 아님');
+define('design/SESSION_CONTEXT.md', '현재 기준·검증 안내', 'U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/작업대 표시', '현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기 미관측은 별도 표시');
+
+define('design/TASK_DEPENDENCIES.md', '현재 기준·검증 안내', 'U026 선행·파일/검토/검사·slot dry-run과 선택적 새 소유 실행 게이트', '수동 완료·기록상 검사와 실제 업무 성공 분리. 자동 시작·기존 세션 제어·실기기 수용 아님');
+define('design/LOCAL_DOC_SEARCH.md', '현재 기준·검증 안내', 'U019 metadata CLI와 별도 본문 허용5문서·수동 노트·정제 History 로컬 검색/명시 원문', '전체 홈/미허용 문서·비공개 추론·원격 공개 없음. 분류·상한/부분 범위와 실제 검색 품질 구분');
+define('design/HISTORY_REVIEW.md', '현재 기준·검증 안내', 'U021 고정 사본/논리 타임라인·7형식과 U022 조건부 도구 결과/UTC 밀도/물리 세대 언급 분석', '실제 Office 과거 화면·도구 재실행·전체 상태/시계차 인증 아님. 표본/형식/취소·버전 무효화 한계 유지');
+define('design/NAVIGATION_HELP.md', '현재 기준·검증 안내', 'U015 카드 탐색·U017 전역 명령 팔레트/5동작·프로젝트/목록 찾기·초점 이동', '자동 실행·원문 검색/조회 확장 아님. PC/터치 브라우저와 실제 IME·NVDA·실기기 수용 구분');
+define('design/PROJECT_PINS.md', '현재 기준·검증 안내', 'U018 범위별 지속 핀/북마크·개인 이름/색·기록 checkout 구역', 'origin/workspace/자료세대는 머신 인증 아님. 손상 저장 덮어쓰기·서버/장치 동기화 없음');
+define('design/SESSION_TIMES.md', '현재 기준·검증 안내', 'U015 PC·모바일 수신 시각 정보 구분', '실제 작업 시간·시계 정확도·완료 인증 아님. Work 목록 시각과 턴 시작 대응 분리');
+define('design/TOOL_REQUEST_SUMMARY.md', '현재 기준·검증 안내', 'U015 PC·모바일 작업대의 수신 도구 요청 표식 구성', '실제 동시 실행·전체 호출·직원 수·완료 판정 아님. 실기기 수용은 별도 미확인');
+define('design/SESSION_TASK_LINKS.md', '현재 기준·검증 안내', 'U015 공통5영역/중앙 작업대·수동 담당/완료 카드·버전 확인 왕복', '수동 카드·관측/Work·이력 조건 준비와 실제 작업·완료·권한 분리. 실기기·스크린리더 별도 미검증');
+define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 기본-off 물리 파일 ID·사건 binding·제한 기록상 겹침 advisory', '실제 쓰기 시간·충돌 인증·잠금·소유권·자동 중단 아님. 수동 선언/과거 복원과 분리');
+define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', '문서별 코드 대조 기준 참조. 후보 검증·기능 통합·실제 운영·장시간 후속 검증을 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('U011_VISUAL_REVIEW_2026-11-01.md', '검증 이력', '합성 데스크톱 12방 자동 검사와 직접 이미지 검토', '정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료');
-define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·자료 반입·실행 보고서·캡처/아이콘 staging', '합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료');
+define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·과거 자료 반입·P0 보고서/목록·검토된 기계 변환/캡처/아이콘 staging', '일부 등록 recipe만 확인. 전체 시각·이관·자동 기록·권리 미완료');
+define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', 'P0 순차 검사·보고서 출처와 Hook 역순·삭제 복구 회귀', '기준 실행과 #166 수용을 구분. 과거 목록·장시간 시험은 별도');
 define('provenance/root-design-source-legacy.json', '검증 이력', 'root design-source 58레코드의 원본·프롬프트·참조 120파일 해시', 'sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님');
 define('provenance/root-design-source-import-audit.json', '검증 이력', 'root manifest의 253참조·선언 해시·누락 감사', '58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님');
 define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입', 'native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님');
 define('provenance/full-v3-import-audit.json', '검증 이력', 'full-v3 39레코드의 명시적 경로·선언 해시·누락 감사', '176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님');
 define('provenance/mobile-v1-legacy.json', '검증 이력', '기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입', '과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증');
 define('provenance/unresolved-reference-audit.json', '검증 이력', '미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시', '88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지');
+define('provenance/current-source-reference-mapping.json', '현재 기준·검증 이력', '기존88개 이미지 참조의 선언SHA 동일 보존별칭·사용자 ChatGPT창작 확인과 root proof 메타데이터 연결', '옛audit/manifest 불변. exec원본·과거모델/시각 미확인, 검색2GiB중단·부분범위 및 user-attested와 법적감사 구분');
+define('provenance/mechanical-transform-acceptance.json', '검증 이력', '검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약', '원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님');
+define('provenance/mechanical-transform-acceptance-2.json', '검증 이력', '추가5개 runtime·가구·room-study·waiting 변환 UUID/도구/단계/해시 요약', '앞선14개와 분리한 실행 이력. 원본 run은 ignored output이며 공개 채택·시각/권리 인증 아님');
+define('provenance/mechanical-transform-acceptance-3.json', '검증 이력', '추가6개 파일검증/production recipe와 runtime4단계의7회 UUID·도구·해시 요약', '기계25개 recipe의 후속 이력. ignored 원본 run·기존 snapshot 포함. 공개 채택·시각/권리 인증 아님');
+define('provenance/mechanical-transform-acceptance-4.json', '검증 이력', '추가6개 floor/mobile/작업 집합 recipe 실제 UUID·도구·해시·실패2회 요약', '총31개 recipe 중 후속6개 실행. 기존 snapshot 포함·원본 권리/시각/GPU 피크 인증·공개 채택 아님');
+define('provenance/native-source-history-audit.json', '검증 이력', '원88개 basename의 명시 로컬 reachable Git 이력 조회·경계/한계', '원본 부재·과거 창작 실행·권리 인증 아님. reflog/unreachable/다른 사용자 폴더는 범위 밖');
 define('provenance/mobile-v1-import-audit.json', '검증 이력', '기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계', 'proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님');
-
 define('provenance/runtime-v1-legacy.json', '검증 이력', 'runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입', 'sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님');
 define('provenance/floor-v4-reviews-legacy.json', '검증 이력', '기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록', '과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님');
 define('provenance/floor-v4-reviews-import-audit.json', '검증 이력', '리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계', '89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님');
 define('provenance/floor-v4-legacy.json', '검증 이력', '기존 floor-v4 후보 파일의 해시·출처 반입 기록', '과거 실행 정보·권리 미확인. runtimeReady 검증 아님');
-define('provenance/source-inventory-provenance-sync.json', '관리 안내·검증 이력', '최신 main의 6 sidecar를 반영한 5 manifest 명시 참조 목록', 'present466 포함·89 미확인 유지. 전체 저장소·원본·권리·실행 인증 아님');
-define('provenance/source-inventory-main-sync.json', '관리 안내·검증 이력', 'main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록', '원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님');
-define('provenance/source-inventory.json', '관리 안내·검증 이력', 'design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계', '전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수');
-define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록', '모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료');
-define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 고정 건강도 코드·시각과 명시적 snapshot doctor', '실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속');
-define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', '기준 검사와 선택 U009 불변·종료·삭제/취소 복구 fixture의 기록 경계', 'U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지');
-define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
+define('design/SESSION_RELATIONS.md', '현재 기준·검증 안내', 'U012 직접/제한 탐색과 받은 관계 최대5000개 전체 트리/cluster·색·검색', '목록 밖 부모·중복/순환·공급자/프로젝트 경계 유지. 실제 팀·위임·수명·가용성 인증/전체 원본 조회 아님');
+define('design/OBSERVER_HEALTH.md', '현재 기준·검증 안내', 'U004 건강도·명시 snapshot doctor와 U001 선택파일 메타데이터 진단', '설치/실행 결합·등록·생존·완료 인증 아님. 실환경 시계/지연 수용 후속');
+define('design/OBSERVATION_DATA_BOUNDARY.md', '현재 기준·검증 안내', '관찰·건강도·U015 문맥 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계', '전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님');
 const current = '현재 기준·검증 이력';
 const history = '검증 이력';
 const proposal = '제안';
@@ -46,9 +54,11 @@ const research = '연구·제안';
 const runtime = '기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인';
 const visual = '시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님';
 define('README.md', '관리 안내', '주요 문서의 역할·우선순위와 통합 원칙', '전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조');
+define('design/VISUAL_REGRESSION.md', '현재 기준·검증 안내', '고정 Windows/Chromium 시각 캡처·수동 승인 immutable baseline·차이 비교와 합성 시연', '합성 자료·직접 검토 범위와 환경 일치를 구분. 실제 업무/기기/권리 인증이나 자동 baseline 교체 없음');
 define('DOCUMENT_REGISTER.md', '관리 안내', 'docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사', '목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님');
 define('IMPROVEMENT_BACKLOG.md', '제안·관리 안내', '전체 개선 88개 통합 적용 항목의 P0~P4·현행 범위·선행·완료 기준', '기존 첫 구현·원본 조사를 보존한 적용 판단. 구현 승인·성능/배포 성공의 증거가 아님');
 define('IMPROVEMENT_CHECKLIST.md', '제안·관리 안내', '통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록', '체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음');
+define('U027_STAGE_ACCEPTANCE.md', '제안·검증 이력', 'U027 관찰·업무·인지·사회 4단계와 최초 POC 3개·지표 15개별 입력·실측·잔여 조건', '문서 수용과 단계 합격, 허가·구현·배포·성능을 분리. 합성 회복·CI 소크는 U009 8시간 수용을 충족하지 않음');
 define('IMPROVEMENT_BACKLOG.json', '제안·관리 안내', '통합 개선의 기준 데이터·525개 원본 대응·의존성·출처 hash', '구조 검사는 의미 통합/우선순위의 객관적 진실성을 보증하지 않음. A12 오탐 제외 유지');
 define('DOCS_AUDIT_PLAN.md', '검증 이력·제안', '기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획', '기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님');
 define('DOCS_AUDIT_EVIDENCE.json', '검증 이력', '기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷', '자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분');
@@ -77,20 +87,20 @@ define('에이전트세션_가상사무실_웹조사_통합로드맵.md', resear
 define('참조저장소_자료_출처목록.md', '연구·관리 안내', '외부 저장소·게시물·공식 문서·시각 자료의 출처 진입점', '자료 검토와 실제 코드·이미지 도입을 구분');
 
 const features = {
-  ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR의 검사·리뷰·머지 관측',
-  HISTORY_HANDOFF: '과거 활동 조회·선택 근거 인계', HOOK_OBSERVER: '선택적 Hooks 관찰·등록·복구',
+  ATTENTION: '입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림', GITHUB_STATUS: '명시적 PR 검사/주석·파일 hash/HEAD blob·수동 검토와 diff 연결',
+  HISTORY_HANDOFF: '과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply·선택 native 정제 사본', HOOK_OBSERVER: '선택적 Hooks 관찰·등록/복구·v1/v2 어댑터·값 없는 입력 진단',
   STAFF_PROFILES: '직원 프로필·수동 프로젝트 노트', LAYOUT_EDITOR: '공통 방 배치 편집·접점 검증 도구',
-  USAGE_EVIDENCE: '로컬 사용량·한도 근거와 미확인 범위', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
+  USAGE_EVIDENCE: '로컬 사용량/한도·별도 기간 원장·사용자 버전 요율의 비용 시나리오', OWNED_EXECUTION: '사용자 시작형 읽기 전용 단일 실행',
   MEMORY_RETRIEVAL: '수동 기억 검색·출처 기반 규칙 제안', REVIEW_MEETINGS: '두 역할·한 파일 버전의 자동 검토 실험',
 };
 for (const [name, role] of Object.entries(features)) define(`design/${name}.md`, current, role, runtime);
-define('design/PRIORITY_RELEASE.md', current, '2~10순위 통합·검증과 운영 갱신 절차', '절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지');
+define('design/PRIORITY_RELEASE.md', current, '출시·검증·작업 및 검토 생성·편집·삭제 보호 계약', '절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지');
 define('design/README.md', '관리 안내·제안', '콘셉트 시안·프롬프트·출처 manifest의 통합 목록', visual);
 define('design/ASSETS.md', '제안·검증 이력', '첫 두 공간 정적 포즈·개별 가구 후보와 출처', '원본 후보·배포 이미지·런타임 적용을 구분');
 define('design/ASSET_LAB.md', history, '고정 예시를 쓰는 소규모 Canvas 검증실 결과', '관제 API·운영 데이터 연결 결과가 아님');
 define('design/FLOOR_ASSETS.md', '제안·검증 이력', '연결형 플로어의 추가 원본 에셋 후보 13종', '알파·이음매·배치 보정 전 후보. 앱 반영 완료와 구분');
 define('design/IMPLEMENTATION_PLAN.md', proposal, '디자인 반영·제작·도구 준비 계획', '미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조');
-define('design/TOOLCHAIN.md', history, '2026-10-25 도구 설치·실행 검사와 재현 절차', 'Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요');
+define('design/TOOLCHAIN.md', '현재 명시 계획·검증 이력', 'design:check의 무실행 계획 안내와 2026-10-25 도구 설치·실행 이력', '현재 checker는 plan-only. 과거 11항목9/2와 원문 보존, native/브라우저 현재 가용성·권리 미확인');
 define('design/FULL_IMPLEMENTATION.md', history, '전체 디자인 구현 진행표와 결과 문서 연결', '2026-10-25 진행 이력. FULL_OFFICE 이후 보완 문서 우선');
 define('design/FULL_OFFICE.md', history, '12개 공간·16종·대표 작업석·보행 첫 통합 결과', 'NAVIGATION 및 이후 가구·접점 문서가 세부 제한을 대체');
 define('design/LIBRARY_RUNTIME.md', history, '자료실·직원 4종의 첫 실제 화면 연결 결과', '초기 단계 이력. 전체 공간·종별 후속 구현과 구분');
@@ -114,6 +124,7 @@ const groups = {
   'mobile-room-interactions': ['모바일 12개 방·공유 가구·16종 기물 상호작용', '이전 간략 3종 작업석을 대체. 데스크톱·수집기·운영 DB 변경과 구분'],
 };
 for (const [folder, [role, boundary]] of Object.entries(groups)) define(`design/${folder}/README.md`, current, role, boundary);
+define('design/mobile-runtime/README.md', current, '실제 App 모바일 관측 화면·snapshot/SSE·상태 보존·명시 Android OS/CDP/PWA 연결', '초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분');
 for (const folder of ['room-studies', 'room-studies-v2', 'office-proposal']) {
   define(`design/${folder}/README.md`, '제안·검증 이력', `${folder}: 실제 에셋 기반 배치·동선 시안`, folder === 'room-studies' ? '이전 비교안. room-studies-v2로 보완했으며 운영 적용 결과가 아님' : '시안·합성 예시의 검사. 운영 관측·예약 연결 완료와 구분');
 }
@@ -292,6 +303,8 @@ for (const file of [register, 'INDEX.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README
   }
 }
 if (process.argv.includes('--check')) {
+  const stageLinks = checkStageAcceptance();
+  console.log(`U027 합격표 검사 통과: 4단계·3개 POC·15개 지표, 로컬 링크 ${stageLinks}개 확인`);
   if (!existsSync(path.join(root, register)) || readFileSync(path.join(root, register), 'utf8').replaceAll('\r\n','\n') !== output) {
     throw new Error('문서 대장이 실제 파일·분류와 다릅니다. node scripts/docs-register.mjs 실행 후 diff를 검토하세요.');
   }

@@ -1,18 +1,17 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {spawnSync} from 'node:child_process';
 import sharp from 'sharp';
 const root='public/office-assets/runtime-v1';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const source=JSON.parse(await fs.readFile('assets/design-source/runtime-v1/manifest.json','utf8'));
 const pilot=JSON.parse(await fs.readFile('public/office-assets/v1/catalog.json','utf8'));
-const pilotIndex=JSON.parse(await fs.readFile('public/office-assets/v1/atlas-index.json','utf8'));
 const roomNames=['plant','reading-desk','reading-chair-se','low-bookcase','desk-lamp','open-book'];
 const keys=[...['bear','rabbit'].map(s=>`characters/${s}/idle-se-v1`),...roomNames.map(n=>`furniture/${n}-v1`),'architecture/oak-floor-v1','architecture/cream-wall-left-v2','architecture/cream-wall-right-v2'];
 const catalog={version:'library-runtime-v1',status:'standing-runtime',animationReady:false,bodyUnitMasterPx:256,unitDisplayCssPx:64,assets:pilot.assets.filter(a=>keys.includes(a.key))};
 if(catalog.assets.length!==keys.length)throw Error('Missing pilot source');
-const index={version:catalog.version,maxPagePx:2048,padding:2,trim:false,rotation:false,pages:[],assets:Object.fromEntries(keys.map(k=>[k,pilotIndex.assets[k]]))};
 for(const item of source.artifacts){
   const bytes=await fs.readFile(item.source);if(hash(bytes)!==item.sha256)throw Error('Source changed');
   const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -39,13 +38,4 @@ for(const item of source.artifacts){
   catalog.assets.push({key:item.key,kind:'character',species:item.species,action:'idle',direction:'se',frame:[512,512],pivot:[256,448],bounds:{left,top,width:w,height:h},source:item.source,sourceSha256:item.sha256,normalized,normalizedSha256:hash(master),headCoreRatio,sourceAnchor:anchor,scale,files});
 }
 await fs.mkdir(root,{recursive:true});await fs.writeFile(root+'/catalog.json',JSON.stringify(catalog,null,2)+'\n');
-const result=spawnSync(process.execPath,['scripts/pack-runtime-assets.mjs'],{stdio:'inherit'});if(result.status!==0)throw Error('Runtime packing failed');
-for(const name of (await fs.readdir(root+'/atlases')).filter(n=>n.endsWith('.json'))){
-  const file=root+'/atlases/'+name,page=JSON.parse(await fs.readFile(file,'utf8')),resolution=name.includes('2x')?'2x':'1x',image=root+'/atlases/'+page.meta.image;
-  index.pages.push({file,image,resolution,width:page.meta.size.w,height:page.meta.size.h,sha256:hash(await fs.readFile(image))});
-  for(const frame of Object.keys(page.frames)){const key=frame.replace(/\.png$/,'').replaceAll('--','/');index.assets[key]??={};index.assets[key][resolution]={page:file,frame,pivot:catalog.assets.find(a=>a.key===key).files[resolution==='2x'?1:0].pivot};}
-}
-const oldPages=new Set(keys.flatMap(k=>Object.values(index.assets[k]).map(e=>e.page)));
-index.pages.push(...pilotIndex.pages.filter(p=>oldPages.has(p.file)));
-await fs.writeFile(root+'/atlas-index.json',JSON.stringify(index,null,2)+'\n');
-console.log(JSON.stringify({runtime:catalog.assets.length,newSpecies:source.artifacts.map(a=>a.species)}));
+console.log(JSON.stringify({runtime:catalog.assets.length,newSpecies:source.artifacts.map(a=>a.species),nextStage:'pack-runtime-assets'}));

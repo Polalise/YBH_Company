@@ -1,4 +1,7 @@
+import {isUtf8} from 'node:buffer';
 import {snapshotObservationBoundary} from '../shared/observation-boundary.mjs';
+import {staticRequestPath} from '../shared/static-request-boundary.mjs';
+import {memoryDirectoryFor} from '../shared/memory-read.ts';
 // Loopback-only, read-only bandwidth adapter. Authentication remains at ngrok.
 import http from 'node:http';
 import {createHash} from 'node:crypto';
@@ -6,6 +9,13 @@ import {createBrotliCompress,createGzip,brotliCompressSync,gzipSync,constants} f
 import {pathToFileURL} from 'node:url';
 
 const limit=16*1024*1024;
+// Decode snapshot JSON only after byte validation; replacement characters must not invent IDs.
+function parseSnapshot(body){
+  if(!isUtf8(body))throw Error('Unsupported snapshot encoding');
+  const snapshot=snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
+  if(snapshot.directory)snapshot.directory=memoryDirectoryFor(snapshot.directory,{kind:'remote'});
+  return snapshot;
+}
 export function encodingFor(header=''){
   const offered=new Map(header.split(',').map(part=>{const [name,...params]=part.trim().split(';');const q=params.find(p=>p.trim().startsWith('q='));return [name,q?Number(q.trim().slice(2)):1];}));
   return offered.get('br')>0?'br':offered.get('gzip')>0?'gzip':undefined;
@@ -23,8 +33,9 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
       if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host)||!req.url?.startsWith('/')||req.url.startsWith('//')){res.writeHead(403).end();return;}
       if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
       const url=new URL(req.url,'http://127.0.0.1');
+      if(staticRequestPath(req.url)===null){res.writeHead(403,{'Cache-Control':'no-store'}).end();return;}
       // Local source previews and model review bodies are not remote observation data.
-      if(['/api/meetings','/api/execution'].includes(url.pathname)){res.writeHead(403,{'Cache-Control':'no-store'}).end('Local review only');return;}
+      if(['/api/orca-sessions','/api/meetings','/api/execution','/api/task-evidence','/api/usage-ledger','/api/source-search','/api/history/replay','/api/history/retention','/api/history/cache-check','/api/history/daily'].includes(url.pathname)){res.writeHead(403,{'Cache-Control':'no-store'}).end('Local review only');return;}
       const encoding=encodingFor(req.headers['accept-encoding']);
       const headers={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'",'Referrer-Policy':'no-referrer','Vary':'Accept-Encoding'};
       async function load(route){
@@ -44,10 +55,10 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
           try{
             const {reply,body}=await load('/api/snapshot');
             if(!reply.ok)throw Error('Upstream unavailable');
-            const snapshot=snapshotObservationBoundary(JSON.parse(body.toString('utf8')));
+            const snapshot=parseSnapshot(body);
             if(!Array.isArray(snapshot.sessions)||!Number.isSafeInteger(snapshot.lastSeq))throw Error('Unsupported snapshot');
             if(closed)return;
-            if(!res.headersSent){onStream(encoding??'identity');res.writeHead(200,{...headers,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no',...(encoding?{'Content-Encoding':encoding}:{})});
+            if(!res.headersSent){onStream(encoding??'identity');res.writeHead(200,{...headers,'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store, no-transform','X-Accel-Buffering':'no',...(encoding?{'Content-Encoding':encoding}:{})});
               if(encoding){stream=compressor(encoding);stream.on('error',()=>res.destroy());stream.pipe(res);}}
             if(res.writableLength>limit||(stream?.writableLength??0)>limit)throw Error('Slow client');
             const frame=`id: ${snapshot.lastSeq}\nevent: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`;
@@ -62,7 +73,11 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
       if(url.pathname==='/api/snapshot'){
         // Never forward an upstream snapshot error body (it can contain raw diagnostic data).
         if(!reply.ok)throw Error('Upstream unavailable');
-        body=Buffer.from(JSON.stringify(snapshotObservationBoundary(JSON.parse(body.toString('utf8')))));
+        body=Buffer.from(JSON.stringify(parseSnapshot(body)));
+      }
+      if(url.pathname==='/api/directory'){
+        if(!reply.ok||!isUtf8(body))throw Error('Directory unavailable');
+        body=Buffer.from(JSON.stringify(memoryDirectoryFor(JSON.parse(body.toString('utf8')),{kind:'remote'})));
       }
       const type=reply.headers.get('content-type')??'application/octet-stream';
       const api=url.pathname.startsWith('/api/');

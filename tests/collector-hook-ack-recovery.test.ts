@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
+import { appendFile, mkdtemp, mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Collector } from '../server/collector.ts';
@@ -13,10 +13,14 @@ import { snapshotObservationBoundary } from '../shared/observation-boundary.mjs'
 import type { OfficeConfig, OfficeBoard } from '../shared/contracts.ts';
 const PRIVATE = 'HOOK_STORAGE_PRIVATE_CANARY', wire = <T>(v: T): T => JSON.parse(JSON.stringify(v)), line = (v: unknown) => JSON.stringify(v) + '\n';
 for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 'SessionEnd'], ['codex', 'SessionEnd']] as const)
-    for (const resume of ['same-process', 'reopen'] as const)
-        test('selected U002/U009 Hook committed-before-ack ' + resume + ' ' + provider + ' ' + hookKind, async (t) => {
+    for (const [resume, failure] of [
+        ['same-process', 'after-commit'],
+        ['reopen', 'after-commit'],
+        ...(hookKind === 'PermissionRequest' ? [['reopen', 'before-commit'] as const] : []),
+    ] as const)
+        test(`selected U002/U009 Hook ${failure === 'after-commit' ? 'committed-before-ack' : 'failed-before-commit'} ${resume} ${provider} ${hookKind}`, async (t) => {
             const root = await mkdtemp(path.join(tmpdir(), 'office-hook-ack-recovery-')), db = path.join(root, 'fixture.sqlite'), codex = path.join(root, 'codex'), claude = path.join(root, 'claude'), inbox = path.join(root, 'inbox'), now = Date.now(), at = (n: number) => new Date(now - 3600000 + n * 1000).toISOString();
-            t.diagnostic(JSON.stringify({ root, provider, hookKind, syntheticPostCommitFailure: true, resume, syntheticInput: true, preserved: true }));
+            t.diagnostic(JSON.stringify({ root, provider, hookKind, failure, resume, syntheticInput: true, preserved: true }));
             let store: Store | undefined, collector: Collector | undefined;
             const steps: unknown[] = [], logs: string[] = [];
             t.mock.method(console, 'error', (...a: unknown[]) => logs.push(a.map(String).join(' ')));
@@ -40,6 +44,14 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 const protectedDirectory = store.directory();
                 const ledger = new AttentionLedger();
                 assert.deepEqual(ledger.snapshot(collector!.snapshot(), false, now), []);
+                const partialResult = hookKind === 'PermissionRequest' && resume === 'reopen'
+                    ? Buffer.from(line(cl('target', 'p', 'user', 3, [{ type: 'tool_result', tool_use_id: 'call', is_error: true, content: PRIVATE + ' 민감 출력' }])))
+                    : undefined;
+                const split = partialResult ? partialResult.indexOf(Buffer.from('민')) + 1 : 0;
+                if (partialResult) {
+                    assert(split > 1);
+                    await appendFile(fileOf('target'), partialResult.subarray(0, split));
+                }
                 const packet = hookEnvelope({ session_id: 'target', hook_event_name: hookKind, cwd: path.join(root, 'p'), transcript_path: fileOf('target'), tool_name: 'Read', tool_use_id: 'call', prompt: PRIVATE, tool_input: { command: PRIVATE } }, provider, new Date(now - 120000))!;
                 assert(packet);
                 await enqueueHook(inbox, packet);
@@ -48,32 +60,30 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 await writeFile(path.join(root, 'queued-original.json'), bytes, { flag: 'wx' });
                 const append = store.append.bind(store);
                 let injected = false, attempts = 0;
-                const fault = Error('SYNTHETIC_POST_COMMIT_BEFORE_ACK');
+                const fault = Error('Synthetic Hook failure ' + failure);
                 store.append = (...args: Parameters<Store['append']>) => {
-                    const result = append(...args);
                     if (args[0].key === 'hook:' + packet.id) {
                         attempts++;
                         if (!injected) {
-                            assert.notEqual(result, undefined);
+                            if (failure === 'after-commit')
+                                assert.notEqual(append(...args), undefined);
                             injected = true;
                             throw fault;
                         }
                     }
-                    return result;
+                    return append(...args);
                 };
                 await collector!.poll();
-                assert(injected, 'fault must happen after actual SQLite append committed');
+                assert(injected);
                 assert.equal(attempts, 1);
-                const committed = store.after(0), first = committed.find(e => e.key === 'hook:' + packet.id)!;
-                assert.equal(committed.length, initial.length + 1);
-                assert(first);
-                assert.equal(first.evidence.source, 'hook');
-                assert.equal(first.kind, hookKind === 'PermissionRequest' ? 'permission.requested' : 'session.ended');
-                assert.equal(first.sessionId, target);
-                assert.equal(first.projectId, 'p');
-                assert.equal(first.seq, initial.length + 1);
+                const atFailure = store.after(0), storedAtFailure = failure === 'after-commit' ? 1 : 0;
+                assert.deepEqual(atFailure.slice(0, initial.length), initial);
+                assert.equal(atFailure.length, initial.length + storedAtFailure);
+                assert.equal(atFailure.filter(e => e.key === 'hook:' + packet.id).length, storedAtFailure);
                 assert.equal(store.db.isTransaction, false);
                 assert.deepEqual(await readFile(queued), bytes);
+                assert.equal(collector!.snapshot().observer.parseErrors, 0);
+                assert.doesNotMatch(JSON.stringify(snapshotObservationBoundary(collector!.snapshot())), new RegExp(PRIVATE));
                 assert.equal(collector!.snapshot().observer.hooks?.status, 'error');
                 assert.equal(collector!.snapshot().observer.hooks?.pending, 1);
                 assert.equal(collector!.snapshot().observer.hooks?.accepted, 0);
@@ -83,9 +93,10 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 assert.deepEqual(ledger.snapshot(collector!.snapshot(), true, now), []);
                 const params = () => new URLSearchParams({ projectId: 'p', sessionId: target, from: new Date(now - 7200000).toISOString(), to: new Date(now).toISOString() });
                 const beforeAck = new HistoryReader(store, config, () => now).read(params());
-                assert.equal(beforeAck.records.filter(e => e.source.kind === 'hook').length, 1);
-                await writeFile(path.join(root, 'committed-before-ack.json'), JSON.stringify({ events: committed, history: beforeAck, projections, board, queueBytes: bytes.length }, null, 2), { flag: 'wx' });
-                steps.push({ stage: 'committed-before-ack', seq: store.seq, queuePresent: true, accepted: 0 });
+                assert.equal(beforeAck.records.filter(e => e.source.kind === 'hook').length, storedAtFailure);
+                const failureFile = storedAtFailure ? 'committed-before-ack.json' : 'failed-before-commit.json';
+                await writeFile(path.join(root, failureFile), JSON.stringify({ events: atFailure, history: beforeAck, projections, board, queueBytes: bytes.length }, null, 2), { flag: 'wx' });
+                steps.push({ stage: failure, seq: store.seq, queuePresent: true, accepted: 0 });
                 store.append = append;
                 if (resume === 'reopen') {
                     await collector!.stop();
@@ -99,7 +110,15 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 assert.equal(collector!.snapshot().observer.hooks?.status, 'watching');
                 assert.equal(collector!.snapshot().observer.hooks?.accepted, 1);
                 assert.equal(collector!.snapshot().observer.hooks?.rejected, 0);
-                assert.deepEqual(store.after(0), committed);
+                const committed = store.after(0), first = committed.find(e => e.key === 'hook:' + packet.id);
+                assert(first);
+                assert.deepEqual(committed.slice(0, atFailure.length), atFailure);
+                assert.equal(first.evidence.source, 'hook');
+                assert.equal(first.kind, hookKind === 'PermissionRequest' ? 'permission.requested' : 'session.ended');
+                assert.equal(first.sessionId, target);
+                assert.equal(first.projectId, 'p');
+                assert.equal(first.seq, initial.length + 1);
+                assert.equal(collector!.snapshot().observer.parseErrors, 0);
                 assert.equal(store.seq, initial.length + 1);
                 assert.deepEqual(wire(store.sessions().toSorted((a, b) => a.id.localeCompare(b.id))), projections);
                 assert.deepEqual(store.board(), board);
@@ -140,7 +159,40 @@ for (const [provider, hookKind] of [['claude', 'PermissionRequest'], ['claude', 
                 assert.doesNotMatch(JSON.stringify(snapshotObservationBoundary(collector!.snapshot())), new RegExp(PRIVATE));
                 assert.doesNotMatch(logs.join('\n'), new RegExp(PRIVATE));
                 steps.push({ stage: 'recovered-duplicate-reopened', seq: store.seq, uniqueHookKeys: 1 });
-                await writeFile(path.join(root, 'passed.json'), JSON.stringify({ root, provider, hookKind, resume, syntheticPostCommitFailure: true, actualProcessCrash: false, initial: initial.length, final: committed.length, queuePreservedAfterCommit: true, firstReceiptPreserved: true, historyHandoffUnique: true, pastReplayQuiet: true, projectionBoardUnchanged: true, steps }, null, 2), { flag: 'wx' });
+                if (partialResult) {
+                    await appendFile(fileOf('target'), partialResult.subarray(split));
+                    await collector!.poll();
+                    const finished = collector!.snapshot(), session = finished.sessions.find(s => s.id === target);
+                    assert.equal(finished.observer.parseErrors, 0);
+                    assert.equal(session?.phase, 'active');
+                    assert.equal(session?.lastOutcome, 'failed');
+                    assert.deepEqual(session?.activeTools, {});
+                    const completed = store.after(0);
+                    assert.deepEqual(completed.slice(0, -1), committed);
+                    assert.equal(completed.at(-1)?.kind, 'tool.completed');
+                    assert.equal(completed.at(-1)?.sessionId, target);
+                    await appendFile(fileOf('target'), '{malformed ' + PRIVATE + '}\n');
+                    await collector!.poll();
+                    assert.equal(collector!.snapshot().observer.parseErrors, 1);
+                    assert.deepEqual(store.after(0), completed);
+                    await collector!.stop();
+                    collector = undefined;
+                    store.close();
+                    store = new Store(db);
+                    boot();
+                    await collector!.poll();
+                    assert.deepEqual(store.after(0), completed);
+                    const restored = collector!.snapshot();
+                    assert.equal(restored.sessions.find(s => s.id === target)?.lastOutcome, 'failed');
+                    assert.deepEqual(restored.sessions.find(s => s.id === target)?.activeTools, {});
+                    const recoveredHistory = new HistoryReader(store, config, () => now).read(params());
+                    assert.equal(recoveredHistory.records.length, 4);
+                    const recoveredHandoff = makeHandoff(recoveredHistory, recoveredHistory.records, recoveredHistory.records.map(e => e.seq + ':' + e.key), emptyHandoffNotes(), new Date(now).toISOString());
+                    assert.equal(recoveredHandoff.version, 2);
+                    assert.match(handoffText(recoveredHandoff), /승인·실행 여부 미확인/);
+                    assert.doesNotMatch(JSON.stringify({ handoff: recoveredHandoff, snapshot: snapshotObservationBoundary(restored) }), new RegExp(PRIVATE));
+                }
+                await writeFile(path.join(root, 'passed.json'), JSON.stringify({ root, provider, hookKind, resume, failure, partialResult: Boolean(partialResult), actualProcessCrash: false, initial: initial.length, final: store.seq, queuePreservedDuringFailure: true, firstReceiptPreserved: true, historyHandoffUnique: true, pastReplayQuiet: true, steps }, null, 2), { flag: 'wx' });
             }
             catch (error) {
                 await writeFile(path.join(root, 'failure.json'), JSON.stringify({ root, provider, hookKind, resume, error: String(error), steps, logs }, null, 2), { flag: 'wx' });

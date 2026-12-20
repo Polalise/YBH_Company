@@ -1,0 +1,10 @@
+import type {CaptureResult} from './capture-staging.mjs';
+export const TASK_FIND_CASE:'task-quick-find';
+export const TASK_FIND_SOURCE_FILES:readonly string[];
+export const TASK_FIND_IMAGES:readonly {name:string;width:number;height:number;kind:string;landscape?:boolean}[];
+export function normalizeTaskFindReport(value:unknown,id:string,caseName?:'task-quick-find'):any;
+export function taskFindBrowserCode(value:{source:string;fixture:{id:string;base:string;token:string};writer:{endpoint:string;token:string};caseName:'task-quick-find'}):string;
+export function taskFindFixture(state:string,id:string,buildRoot:string,signal?:AbortSignal):Promise<{id:string;base:string;token:string;close:()=>Promise<boolean>;outputBounded:()=>boolean;proofStatus:()=>{beforeDigest:string;afterDigest:string;unchanged:boolean};cleanupStatus:()=>Record<string,boolean>}>;
+export function taskFindWriter(writeOutput:(name:string,bytes:Buffer)=>string,caseName?:'task-quick-find'):Promise<{endpoint:string;token:string;names:Set<string>;images:{name:string;width:number;height:number;kind:string}[];errors:string[];close:()=>Promise<boolean>}>;
+export function captureTaskFind(options:{root:string;caseName?:'task-quick-find';invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<CaptureResult>;
+export function readTaskFindResult(value:{root:string;runId:string;sourceCommit:string;caseName?:'task-quick-find'}):Promise<Record<string,unknown>>;

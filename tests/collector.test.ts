@@ -356,7 +356,7 @@ test('a failed event write is retried on the next poll without loss, duplicates,
     assert.equal(snapshot.observer.parseErrors,0);assert.equal(snapshot.lastSeq,0);assert.equal(store.after(0).length,0);assert.equal(collector.tailers.size,1);
     // A line stuck across polls logs its cause once, not on every poll.
     await collector.poll();assert.equal(collector.snapshot().observer.status,'error');assert.equal(retries().length,1);
-    assert.deepEqual(retries()[0].arguments.slice(1,3),[file,Buffer.byteLength(meta)]);assert.equal((retries()[0].arguments[3] as {name:string}).name,'Error');
+    assert.match(String(retries()[0].arguments[1]),/^[a-f0-9]{12}$/);assert.equal(retries()[0].arguments[2],Buffer.byteLength(meta));assert.equal((retries()[0].arguments[3] as {name:string}).name,'Error');assert(!JSON.stringify(retries()[0].arguments).includes(file));
     await collector.poll();snapshot=collector.snapshot();
     assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);assert.equal(snapshot.observer.parseErrors,0);
     assert.deepEqual(store.after(0).map(e=>[e.kind,e.evidence.historical]),[['turn.started',true],['tool.completed',true]]);
@@ -392,31 +392,39 @@ test('a record with several events retries only the unsaved ones and does not re
 });
 test('a Codex record the normalizer rejects is a parse error and never blocks the records after it, even after restart',async t=>{
   const logged=t.mock.method(console,'error',()=>{});
-  const root=await mkdtemp(path.join(tmpdir(),'office-poison-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined;
+  const root=await mkdtemp(path.join(tmpdir(),'office-normalize-fault-')),home=path.join(root,'codex'),dir=path.join(home,'sessions');let store:Store|undefined,collector:Collector|undefined;
+  t.diagnostic(JSON.stringify({root,syntheticNormalizerFault:true,preserved:true}));
   try{
     const checkout=path.join(root,'nest');await mkdir(dir,{recursive:true});await mkdir(path.join(checkout,'.git'),{recursive:true});
     const config:OfficeConfig={workspaceRoot:root,projects:[{id:'nest',name:'Nest',root:checkout,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:200000}};
-    const invalidTimeStart={type:'event_msg',timestamp:{toString:null},payload:{type:'item_started',item:{type:'CommandExecution',id:'x',parsed_cmd:[null]}}};
-    const invalidTimeResult={type:'event_msg',timestamp:{toString:null},payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',parsed_cmd:[null],exit_code:0}}};
-    // Argument/parsed-command null guards now preserve calls; keep rejection-continuity coverage on a non-coercible timestamp.
+    // The old fixture depended on the repaired non-string timestamp bug. Inject
+    // a projection failure at this test-owned literal operand instead, without
+    // sacrificing the collector's normalize-error/continuation/restart checks.
+    const poison=path.join(checkout,'synthetic-normalization-fault.ts'),relative=path.relative;
+    const fault=t.mock.method(path,'relative',(from:string,to:string)=>{if(to===poison)throw new TypeError('synthetic normalization detail fault');return relative(from,to);});
+    const rejectedStart={type:'event_msg',timestamp:'2026-10-20T00:00:02.000Z',payload:{type:'item_started',item:{type:'CommandExecution',id:'x',command:"Get-Content '"+poison+"'"}}};
+    const rejectedResult={type:'event_msg',timestamp:'2026-10-20T00:00:04.000Z',payload:{type:'item_completed',item:{type:'CommandExecution',id:'y',command:"Get-Content '"+poison+"'",exit_code:0}}};
     const probe:Session={id:'nest',projectId:'nest',checkout,version:'fixture',phase:'active',activity:'neutral',summary:'',lastEventAt:'2026-10-20T00:00:00.000Z',lastObservedAt:'2026-10-20T00:00:00.000Z',activeTools:{}};
-    for(const record of [invalidTimeStart,invalidTimeResult])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
+    for(const record of [rejectedStart,rejectedResult])assert.throws(()=>normalize(record,{session:probe,key:'k',file:'f',offset:0,historical:false}),TypeError);
     const file=path.join(dir,'rollout-nest.jsonl'),lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n';
-    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},invalidTimeStart,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
+    await writeFile(file,lines([{type:'session_meta',payload:{id:'nest',cwd:checkout,timestamp:'2026-10-20T00:00:00.000Z'}},{type:'event_msg',timestamp:'2026-10-20T00:00:01.000Z',payload:{type:'task_started'}},rejectedStart,{type:'event_msg',timestamp:'2026-10-20T00:00:03.000Z',payload:{type:'task_complete'}}]));
     store=new Store(path.join(root,'state.sqlite'));
-    let collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));
-    await collector.poll();let snapshot=collector.snapshot();
+    const boot=()=>{collector=new Collector(config,store!,()=>{},home,path.join(root,'claude'),path.join(root,'inbox'));collector.workCatalog=async()=>({sessions:[],state:{status:'watching',sessions:0}});};boot();
+    await collector!.poll();let snapshot=collector!.snapshot();
     assert.equal(snapshot.observer.parseErrors,1);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.observer.error,undefined);
     assert.equal(snapshot.sessions[0].phase,'returned');assert.deepEqual(store.after(0).map(e=>e.kind),['turn.started','turn.returned']);
-    await appendFile(file,lines([invalidTimeResult,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
-    await collector.poll();snapshot=collector.snapshot();
+    await appendFile(file,lines([rejectedResult,{type:'event_msg',timestamp:'2026-10-20T00:00:05.000Z',payload:{type:'task_started'}}]));
+    await collector!.poll();snapshot=collector!.snapshot();
     assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.sessions[0].phase,'active');const seq=snapshot.lastSeq;
-    // Replaying the same window after a restart skips them again instead of parking on them.
-    collector=new Collector(config,store,()=>{},home,path.join(root,'claude'));await collector.poll();snapshot=collector.snapshot();
+    await collector!.stop();boot();await collector!.poll();snapshot=collector!.snapshot();
     assert.equal(snapshot.observer.parseErrors,2);assert.equal(snapshot.observer.status,'watching');assert.equal(snapshot.lastSeq,seq);assert.equal(snapshot.sessions[0].phase,'active');
     assert.equal(logged.mock.calls.filter(c=>c.arguments[0]==='[office] record retry').length,0);
-  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+    assert.equal(fault.mock.calls.filter(c=>c.arguments[1]===poison).length,6,'two direct probes, two first deliveries and two restart skips');
+    await writeFile(path.join(root,'passed.json'),JSON.stringify({syntheticNormalizerFault:true,parseErrors:2,normalizerFaults:6,recordRetries:0,seq,events:store.after(0)},null,2),{flag:'wx'});
+  }catch(error){await writeFile(path.join(root,'failure.json'),JSON.stringify({error:String(error)},null,2),{flag:'wx'});throw error;}
+  finally{const errors:string[]=[];await collector?.stop().catch(e=>errors.push(String(e)));try{store?.close();}catch(e){errors.push(String(e));}await writeFile(path.join(root,'cleanup.json'),JSON.stringify({errors,preserved:true,noServersOrWorkers:true},null,2),{flag:'wx'});assert.deepEqual(errors,[]);}
 });
+
 test('Claude records whose normalizing or reducing throws are skipped as parse errors rather than retried',async t=>{
   const logged=t.mock.method(console,'error',()=>{});
   const root=await mkdtemp(path.join(tmpdir(),'office-poison-claude-')),claude=path.join(root,'claude'),checkout=path.join(root,'office');let store:Store|undefined;
@@ -575,3 +583,57 @@ test('U004 health preserves last success through failure and does not mutate sto
   try{const database=path.join(root,'live-receipt.sqlite');store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,undefined);await appendFile(file,row('task_complete',2));await current.poll();const report=current.snapshot().observer.health!,events=store.after(0),sessions=store.sessions();const live=events.filter(e=>e.evidence.historical===false);assert.equal(live.length,1);assert.equal(report.local.lastLiveEventObservedAt,live[0].observedAt);const seq=store.seq;await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.deepEqual(store.after(0),events);assert.deepEqual(store.sessions(),sessions);await current.stop();store.close();store=new Store(database);current=new Collector(config,store,()=>{},home,path.join(root,'claude'));await current.poll();assert.equal(current.snapshot().observer.health!.local.lastLiveEventObservedAt,live[0].observedAt);assert.equal(store.seq,seq);assert.deepEqual(store.after(0),events);
   }finally{await current?.stop();store?.close();}
  });
+test('최상위 세션은 최근 갱신된 서브에이전트가 한도를 채워도 선택 범위에서 밀려나지 않는다 (Codex·Claude)',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-quota-')),codex=path.join(root,'codex'),claude=path.join(root,'claude'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});const project=path.join(claude,'projects','encoded');await mkdir(path.join(project,'parent','subagents'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:2,maxInitialBytes:200000}};
+    const lines=(rows:unknown[])=>rows.map(r=>JSON.stringify(r)).join('\n')+'\n',base=Date.now()-3600_000,touch=(file:string,n:number)=>utimes(file,new Date(base+n*1000),new Date(base+n*1000));
+    const codexMeta=(id:string,parent?:string)=>({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',...(parent?{source:{subagent:{thread_spawn:{parent_thread_id:parent}}}}:{})}});
+    const claudeRow=(sessionId:string)=>({cwd:checkout,sessionId,version:'fixture',type:'user',timestamp:'2026-10-20T00:00:00Z',message:{content:'hi'}});
+    // 부모는 가장 오래된 mtime, 자식 10개는 모두 더 최근.
+    const codexParent=path.join(codex,'sessions','rollout-parent.jsonl');await writeFile(codexParent,lines([codexMeta('cparent')]));await touch(codexParent,0);
+    const claudeParent=path.join(project,'parent.jsonl');await writeFile(claudeParent,lines([claudeRow('parent')]));await touch(claudeParent,0);
+    for(let i=1;i<=10;i++){
+      const cf=path.join(codex,'sessions',`rollout-child-${i}.jsonl`);await writeFile(cf,lines([codexMeta(`cchild-${i}`,'cparent')]));await touch(cf,i);
+      const lf=path.join(project,'parent','subagents',`agent-${i}.jsonl`);await writeFile(lf,lines([claudeRow('parent')]));await touch(lf,i);
+    }
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,claude);await collector.poll();
+    const ids=collector.snapshot().sessions.map(s=>s.id);
+    assert.ok(ids.includes('cparent'),'Codex 부모가 선택 범위에 남아야 한다');
+    assert.ok(ids.includes('claude:parent'),'Claude 부모가 선택 범위에 남아야 한다');
+    // 자식은 별도 기본 한도(8)까지만 공급자별로 선택된다.
+    assert.equal(ids.filter(id=>id.startsWith('cchild-')).length,8);
+    assert.equal(ids.filter(id=>id.startsWith('claude:parent:agent-')).length,8);
+    // 한도를 넘은 자식은 가장 오래된 쪽이 빠진다.
+    assert.ok(!ids.includes('cchild-1')&&!ids.includes('cchild-2')&&ids.includes('cchild-10'));
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('서브에이전트 한도는 observer.maxSubagentSessionsPerProject로 조정되고 최상위 한도와 독립이다',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-limit-')),codex=path.join(root,'codex'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:1,maxSubagentSessionsPerProject:2,maxInitialBytes:200000}};
+    const base=Date.now()-3600_000,meta=(id:string,parent?:string)=>JSON.stringify({type:'session_meta',payload:{id,cwd:checkout,timestamp:'2026-10-20T00:00:00Z',...(parent?{parent_thread_id:parent}:{})}})+'\n';
+    const put=async(id:string,n:number,parent?:string)=>{const f=path.join(codex,'sessions',`rollout-${id}.jsonl`);await writeFile(f,meta(id,parent));await utimes(f,new Date(base+n*1000),new Date(base+n*1000));};
+    await put('old-top',0);await put('new-top',1);for(let i=1;i<=4;i++)await put(`kid-${i}`,10+i,'old-top');
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,path.join(root,'absent'));await collector.poll();
+    assert.deepEqual(collector.snapshot().sessions.map(s=>s.id).sort(),['kid-3','kid-4','new-top']);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});
+test('maxSubagentSessionsPerProject=0이면 서브에이전트는 0개이고 부모는 유지된다',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'office-subagent-zero-')),codex=path.join(root,'codex'),claude=path.join(root,'claude'),checkout=path.join(root,'project');let store:Store|undefined;
+  try{
+    await mkdir(checkout,{recursive:true});await mkdir(path.join(codex,'sessions'),{recursive:true});const project=path.join(claude,'projects','encoded');await mkdir(path.join(project,'parent','subagents'),{recursive:true});
+    const config:OfficeConfig={workspaceRoot:root,projects:[{id:'office',name:'Office',root:checkout,floor:1,enabled:true,color:'#000'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:1,maxSubagentSessionsPerProject:0,maxInitialBytes:200000}};
+    const base=Date.now()-3600_000,touch=(f:string,n:number)=>utimes(f,new Date(base+n*1000),new Date(base+n*1000)),lines=(r:unknown)=>JSON.stringify(r)+'\n';
+    const claudeRow=(sessionId:string)=>({cwd:checkout,sessionId,version:'fixture',type:'user',timestamp:'2026-10-20T00:00:00Z',message:{content:'hi'}});
+    const put=async(f:string,body:unknown,n:number)=>{await writeFile(f,lines(body));await touch(f,n);};
+    await put(path.join(codex,'sessions','rollout-p.jsonl'),{type:'session_meta',payload:{id:'cp',cwd:checkout,timestamp:'2026-10-20T00:00:00Z'}},0);
+    await put(path.join(codex,'sessions','rollout-k.jsonl'),{type:'session_meta',payload:{id:'ck',cwd:checkout,timestamp:'2026-10-20T00:00:00Z',parent_thread_id:'cp'}},5);
+    await put(path.join(project,'parent.jsonl'),claudeRow('parent'),0);
+    await put(path.join(project,'parent','subagents','agent-1.jsonl'),claudeRow('parent'),5);
+    store=new Store(path.join(root,'state.sqlite'));const collector=new Collector(config,store,()=>{},codex,claude);await collector.poll();
+    assert.deepEqual(collector.snapshot().sessions.map(s=>s.id).sort(),['claude:parent','cp']);
+  }finally{store?.close();await rm(root,{recursive:true,force:true});}
+});

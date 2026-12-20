@@ -1,0 +1,2 @@
+export function assetInputPlan(root:string,recipe:string):{inputs:{path:string;bytes:number;sha256:string}[];totalBytes:number};
+export function runAssetStage(options:{root:string;recipe:string;signal?:AbortSignal;execute?:(file:string,args:string[],options:Record<string,unknown>)=>Promise<unknown>}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;outputs?:number;publicAdoption?:boolean;reason?:string}>;

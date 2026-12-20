@@ -45,6 +45,11 @@ test('full asset plans cover 16 species/12 rooms and keep a worst 24-record DPR2
  assert(connectedDecoded<64*1024*1024,`connected decoded ${connectedDecoded}`);
  assert(!connected.includes('rooms/meeting/assembly-v3'),'Replaced meeting assembly is still loaded');
 });
+test('connected asset plans never request the unused reach-back pose',()=>{
+ const now=new Date().toISOString(),records:Record<string,typeof allSpecies[number]>={};
+ const sessions=allSpecies.map((species,i)=>{const id='reach-'+i;records[id]=species;return{id,projectId:'proof',checkout:'',version:'fixture',summary:'',activity:'editing',phase:'active',lastEventAt:now,lastObservedAt:now,activeTools:{job:'editing'}} as Session;});
+ for(const connected of [true,false])assert.ok(!fullAssetKeys(sessions,'all',{version:3,records},[],connected).some(k=>k.includes('reach-back')),'reach-back requested (connected='+connected+')');
+});
 test('loose-frame loading validates dimensions and evicts images outside the active working set',async()=>{
  const frame=(key:string)=>({key,frame:[512,512],pivot:[256,448],bounds:{left:128,top:128,width:256,height:320},kind:'character'});
  const catalog={assets:[frame('one'),frame('two')]},index={assets:{one:{'2x':{image:'public/office-assets/full-v3/characters/cat/idle-front@2x.png',pivot:[128,224]}},two:{'2x':{image:'public/office-assets/full-v3/characters/dog/idle-front@2x.png',pivot:[128,224]}}}};

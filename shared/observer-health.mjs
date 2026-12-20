@@ -1,42 +1,88 @@
 // Diagnostic metadata only: no raw errors, paths, configuration or event bodies are copied.
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const count = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
+const storageIssueCodes = ['integrity-corrupt','integrity-unavailable','backup-blocked','backup-failed','backup-disk-full','backup-permission','backup-busy','backup-timeout','backup-prune-failed','backup-shrunk'];
 const issueCodes = ['discovery-failed','source-changed','source-unreadable','storage-retry','poll-failed'];
 function clock(v) {
   if (typeof v !== 'string' || v.length > 24 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v) || !Number.isFinite(Date.parse(v))) return undefined;
   const at = new Date(v).toISOString();
   return at.slice(0,19) === v.slice(0,19) ? at : undefined;
 }
-// Only a bounded retained subset is inspected; neither event occurrence time nor now establishes freshness.
-function lastLiveReceipt(snapshot) {
-  if(count(snapshot.lastSeq)===null)return;
-  const owners=new Map();
-  for(const session of snapshot.sessions) {
-    if(!object(session)||!['codex','claude'].includes(session.provider)||typeof session.id!=='string'||!session.id||typeof session.projectId!=='string'||!session.projectId)continue;
-    if(owners.has(session.id))return;
-    owners.set(session.id,session);
+// Any repeated ID is ambiguous, including a conflicting Work/unknown provider.
+// Keep unrelated unique owners and the legacy matching absent-project contract.
+function ownerIndex(sessions) {
+  const owners=new Map(),seen=new Set(),duplicates=new Set();
+  for(const session of sessions) {
+    if(!object(session)||typeof session.id!=='string'||!session.id)continue;
+    if(seen.has(session.id)){duplicates.add(session.id);owners.delete(session.id);continue;}
+    seen.add(session.id);
+    if(['codex','claude'].includes(session.provider))owners.set(session.id,session);
   }
-  const receipts=[];
+  return {owners,ambiguous:duplicates.size>0};
+}
+// Only a bounded retained subset is inspected; neither event occurrence time nor now establishes freshness.
+function lastLiveReceipt(snapshot,index) {
+  if(count(snapshot.lastSeq)===null)return {status:'invalid-snapshot-sequence'};
+  if(index.ambiguous)return {status:'ambiguous-owner'};
+  const owners=index.owners;
+  const receipts=[];let invalidSequence=false,invalidTime=false;
   for(const event of snapshot.events) {
     if(!object(event)||event.evidence?.historical!==false)continue;
     const owner=owners.get(event.sessionId);
-    if(!owner||event.projectId!==owner.projectId||event.evidence.source!==(owner.provider==='codex'?'rollout':'claude'))continue;
+    if(!owner||typeof owner.projectId!=='string'||!owner.projectId||event.projectId!==owner.projectId||event.evidence.source!==(owner.provider==='codex'?'rollout':'claude'))continue;
     const seq=count(event.seq),at=clock(event.observedAt);
-    if(seq===null||seq===0||seq>snapshot.lastSeq||!at)return;
+    if(seq===null||seq===0||seq>snapshot.lastSeq)invalidSequence=true;
+    if(!at)invalidTime=true;
     receipts.push({seq,at});
   }
+  if(invalidSequence)return {status:'invalid-record-sequence'};
+  if(invalidTime)return {status:'invalid-receipt-time'};
   receipts.sort((a,b)=>a.seq-b.seq);
-  for(let i=1;i<receipts.length;i++)if(receipts[i].seq===receipts[i-1].seq||receipts[i].at<receipts[i-1].at)return;
-  return receipts.at(-1)?.at;
+  if(receipts.some((r,i)=>i>0&&r.seq===receipts[i-1].seq))return {status:'duplicate-record-sequence'};
+  if(receipts.some((r,i)=>i>0&&r.at<receipts[i-1].at))return {status:'receipt-order-reversed'};
+  return receipts.length?{status:'available',at:receipts.at(-1).at}:{status:'no-eligible-records'};
 }
 const withClock = (target, name, value) => { const at = clock(value); if(at) target[name] = at; };
+function pollFreshness(input){
+  const assessedAt=clock(input.assessedAt),completedAt=clock(input.lastPollCompletedAt),threshold=count(input.staleAfterMs);
+  const report={state:'unknown',ageMs:null,staleAfterMs:threshold&&threshold<=3600000?threshold:null};
+  if(assessedAt)report.assessedAt=assessedAt;
+  if(!assessedAt||!completedAt||report.staleAfterMs===null)return report;
+  const age=Date.parse(assessedAt)-Date.parse(completedAt);
+  if(age<0){report.state='clock-ahead';return report;}
+  if(!Number.isSafeInteger(age))return report;
+  report.ageMs=age;report.state=age>=report.staleAfterMs?'stale':'fresh';return report;
+}
+function recentIssues(input){
+  const allowed=[...issueCodes,'parse-errors','unsupported-records'];
+  if(!Array.isArray(input))return [];
+  return input.slice(0,20).flatMap(row=>{const at=clock(row?.observedAt);return object(row)&&allowed.includes(row.code)&&at?[{code:row.code,observedAt:at}]:[];});
+}
+function storageHealth(input) {
+  if (!object(input)) return { state: 'unknown', issues: [], generations: null };
+  const issues = [...new Set(Array.isArray(input.issues) ? input.issues.filter(c => storageIssueCodes.includes(c)) : [])];
+  const state = input.integrity === 'disabled' ? 'disabled' : input.integrity === 'corrupt' ? 'corrupt' : input.integrity === 'pending' ? 'starting' : issues.length || input.integrity === 'unavailable' ? 'attention' : input.integrity === 'ok' ? 'ok' : 'unknown';
+  const report = { state, issues, generations: count(input.generations) };
+  withClock(report, 'lastCheckAt', input.lastCheckAt);
+  withClock(report, 'lastBackupAttemptAt', input.lastBackupAttemptAt);
+  withClock(report, 'lastBackupAt', input.lastBackupAt);
+  for (const key of ['lastCheckDurationMs', 'lastBackupDurationMs']) { const value = count(input[key]); if (value !== null) report[key] = value; }
+  return report;
+}
 export function observerHealth(snapshot, telemetry) {
   if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) throw new Error('Unsupported diagnostic snapshot');
   const observer = snapshot.observer;
   const input = object(telemetry) ? telemetry : object(observer.health?.local) ? observer.health.local : {};
   const locals = snapshot.sessions.filter(s => object(s) && s.provider !== 'work');
-  const localIds = new Set(locals.map(s => s.id).filter(id => typeof id === 'string'));
-  const records = snapshot.events.filter(e => object(e) && localIds.has(e.sessionId) && ['rollout','claude'].includes(e.evidence?.source));
+  const index=ownerIndex(snapshot.sessions),owners=index.owners;
+  // Counts, state and receipt clocks must describe the selected owner, not another
+  // provider or a prior project mapping of the same session ID. Matching absent
+  // project IDs retain the bounded-count behavior of legacy diagnostic inputs.
+  const records = snapshot.events.filter(e => {
+    if (!object(e)) return false;
+    const owner = owners.get(e.sessionId);
+    return owner !== undefined && e.projectId === owner.projectId && e.evidence?.source === (owner.provider === 'codex' ? 'rollout' : 'claude');
+  });
   const restoredRecords=records.filter(e=>e.evidence.historical===true).length;
   const liveRecords=records.filter(e=>e.evidence.historical===false).length;
   const issues = [...new Set(Array.isArray(input.issues) ? input.issues.filter(c => issueCodes.includes(c)) : [])];
@@ -50,7 +96,9 @@ export function observerHealth(snapshot, telemetry) {
   const local = { state, issues, files, sessions: locals.length, records: records.length, restoredRecords, liveRecords, parseErrors, unsupported };
   const eventClocks=records.map(e=>clock(e.observedAt)).filter(Boolean).sort();
   if(eventClocks.length)local.lastEventObservedAt=eventClocks.at(-1);
-  withClock(local, 'lastLiveEventObservedAt', lastLiveReceipt(snapshot));
+  const receipt=lastLiveReceipt(snapshot,index);
+  local.lastLiveReceiptStatus=receipt.status;
+  withClock(local, 'lastLiveEventObservedAt', receipt.at);
   withClock(local, 'lastPollAttemptAt', input.lastPollAttemptAt);
   withClock(local, 'lastPollCompletedAt', input.lastPollCompletedAt ?? observer.lastPollAt);
   withClock(local, 'lastSuccessfulCheckAt', input.lastSuccessfulCheckAt);
@@ -63,6 +111,17 @@ export function observerHealth(snapshot, telemetry) {
   if(input.lastCompletedPollDurationMs!==undefined) {
     local.lastCompletedPollDurationMs=clock(input.lastPollCompletedAt)?count(input.lastCompletedPollDurationMs):null;
   }
+  if(input.assessedAt!==undefined||input.staleAfterMs!==undefined||object(input.pollFreshness)){
+    local.pollFreshness=pollFreshness({assessedAt:input.assessedAt??input.pollFreshness?.assessedAt,staleAfterMs:input.staleAfterMs??input.pollFreshness?.staleAfterMs,lastPollCompletedAt:input.lastPollCompletedAt});
+    local.eventTiming={latency:'unmeasured',clockSkew:'unmeasured',reason:'event-clock-origin-unverified'};
+  }
+  if(Array.isArray(input.recentIssues))local.recentIssues=recentIssues(input.recentIssues);
+  if(object(input.lastCompletedStageDurationsMs)){
+    local.lastCompletedStageDurationsMs={};
+    for(const key of ['discovery','records','hooks'])if(Object.hasOwn(input.lastCompletedStageDurationsMs,key)){
+      local.lastCompletedStageDurationsMs[key]=clock(input.lastPollCompletedAt)?count(input.lastCompletedStageDurationsMs[key]):null;
+    }
+  }
   const hooks = observer.hooks;
   const hookState = !object(hooks) ? 'unknown' : hooks.status === 'disabled' ? 'disabled' : hooks.status === 'error' ? 'error' : hooks.status === 'watching' ? count(hooks.accepted) > 0 ? 'records-present' : 'no-data' : 'unknown';
   const hook = { state: hookState, issues: hookState === 'error' ? ['hook-inbox-failed'] : [], accepted: count(hooks?.accepted), rejected: count(hooks?.rejected), pending: count(hooks?.pending) };
@@ -73,5 +132,5 @@ export function observerHealth(snapshot, telemetry) {
   const workState = configured === false ? 'not-configured' : !object(work) ? 'unknown' : work.stale === true ? 'stale' : work.status === 'watching' ? count(work.sessions) > 0 ? 'metadata-only' : 'no-data' : ['unavailable','error'].includes(work.status) ? work.status : 'unknown';
   const catalog = { state: workState, issues: workState === 'error' ? ['catalog-failed'] : workState === 'unavailable' ? ['catalog-unavailable'] : workState === 'stale' ? ['retained-stale-catalog'] : [], sessions: count(work?.sessions) };
   withClock(catalog, 'lastSuccessfulCheckAt', work?.lastSuccessAt);
-  return { schema: 'ybh-observer-health/v1', scope: 'bounded-observation-metadata', local, hooks: hook, catalog, limitations: ['not-process-liveness','not-task-completion','not-full-history','not-runtime-registration-verification'] };
+  return { schema: 'ybh-observer-health/v1', scope: 'bounded-observation-metadata', local, hooks: hook, catalog, storage: storageHealth(observer.storage), limitations: ['not-process-liveness','not-task-completion','not-full-history','not-runtime-registration-verification'] };
 }

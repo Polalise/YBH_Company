@@ -1,3 +1,4 @@
+import {roomStudySet} from './room-study-set.ts';
 import {OfficeAssets,type AssetBatch} from '../src/office/assets.ts';
 import {drawSprite,type FurnitureJob} from '../src/office/sprites.ts';
 import {roomArchitecture} from '../src/office/architecture.ts';
@@ -38,14 +39,15 @@ export const studies:Study[]=[
  {id:'quota',name:'충전실',intent:'휴식 가구와 자료 확인석을 떨어뜨린 조용한 대기 공간',size:[7.5,6],items:[assembly('quota',1.9,3),...desk(6.3,4.4,true),plant(6.4,1)],actors:[[1.1,5.1],[4.4,5.4]],notes:'충전 조립체 1 · 독립 확인석 1 · 상태 표시는 별도'},
 ];
 
-export async function renderStudies(){
- const keys=[...new Set([...studies.flatMap(s=>s.items.map(p=>p.key)),
+export async function renderStudies(studySet=studies){
+ const selectedStudies=roomStudySet('v1',studySet);
+ const keys=[...new Set([...selectedStudies.flatMap(s=>s.items.map(p=>p.key)),
  'floor/oak-room-floor-v1','floor/wall-axis-ne-v1','floor/wall-axis-nw-v1',
  'characters/cat/idle-front-v3','characters/rabbit/idle-front-v3'])];
  const batch:AssetBatch=await new OfficeAssets(undefined,'/office-assets/full-v3').batch(keys,'2x');
  if(batch.errors.size)throw Error(JSON.stringify([...batch.errors]));
  const reports=[];
- for(const [index,study]of studies.entries()){
+ for(const [index,study]of selectedStudies.entries()){
   for(const occupied of [false,true]){
    const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1200;
    document.body.append(canvas);canvas.dataset.room=study.id;canvas.dataset.occupied=String(occupied);
@@ -82,7 +84,7 @@ export async function renderStudies(){
    if(!occupied)reports.push({id:study.id,placements:study.items.length,bounds:drawn,clipped:drawn.filter(b=>b.left<35||b.right>1565||b.top<210||b.bottom>1050)});
   }
  }
- return {keys,studies,reports};
+ return {keys,studies:selectedStudies,reports};
 }
 
 Object.assign(window,{renderStudies});

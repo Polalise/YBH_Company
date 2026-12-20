@@ -1,5 +1,7 @@
 # 2~10순위 통합 기준과 운영 갱신
 
+> 2026-11-09 읽기 경계: 아래 우선순위 요청·통합/머지/배포 절차·당시 시험 수는 작성 시점의 기록이다. 이 문서는 새로운 실행·배포 권한을 부여하지 않는다. 현재 입력/History 계약은 [제품 계약](../CURRENT_CONTRACT.md), [History DTO](../../shared/history.ts), [HistoryReader](../../server/history.ts)를 대조하고 각 후보의 통합·시험·운영 반영을 구분한다.
+
 2026-10-29 · 사용자 요청 ‘2~10 전부 merge하고 운영에 반영’ · 이슈 #149.
 
 6순위 #140은 이미 main에 있다. 나머지 원본 PR head를 아래 순서로 통합 브랜치에 merge commit으로 포함하고 충돌을 조정했다. squash/cherry-pick으로 원본 head를 대체하지 않는다. 10순위 #148의 base는 선행 8순위 브랜치에서 main으로 전환했다. 이 통합 PR을 main에 merge commit으로 머지한 뒤 모든 원본 PR이 MERGED인지 확인한다.
@@ -130,6 +132,8 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 같은 후보의 추가 검토에서 저장된 revision과 요청 revision이 모두 누락되면 내부 초기화 저장 경로로 빠져200을 반환할 수 있음도 재현했다. 수동 HTTP 편집은 이제 안전한 비음수 정수 revision을 먼저 요구한다. 누락/null/음수/안전 범위 초과·다음 증분이 안전하지 않은 최대값의5개 경계는409로 거절하고 원본을 보존한다. 손상된 과거 자료를 자동 초기화/복구하지 않는다. 앞선 b1a553c 후보의868건 결과와 보완 후 최종 SHA의869건 결과는 구분한다.
 
 
+이전 인스턴스가 취소 중이던 실행과 같은 수동 카드의 삭제는 `tests/execution.test.ts`에서 함께 검증한다. 두 합성 실패 모두 원래 CAS revision을 사용한다. 저장 전 실패는 재개 후 명시적으로 삭제할 수 있고, 커밋 후 응답 유실은 재개 후에도 삭제가 남으며 이전 revision의 재전송은 409로 거부된다. 두 경우 모두 취소 의도는 유지되고 복구된 실행은 `unconfirmed` 및 제어 불가 상태이며 런타임 생성·취소 재전송·실행 결과는 0건이다. 실제 취소 RPC와 실제 저장장치·네트워크 장애는 별도 수용 범위다. [#167 합성 fixture](https://github.com/Polalise/YBH_Company/blob/e8f475e992f2a559709efde9f766fd6777a99e2b/tests/p0-mutation-recovery.test.ts)
+
 ## U009 디렉터리 transaction 오류·수동 노트 검색 정합성
 
 `tests/directory-storage-recovery.test.ts`는 임시 SQLite의 제한된 페이지 한도로 노트 생성/수정의 native SQLITE_FULL을 재현한다. transaction이 자동 취소된 뒤 중복 ROLLBACK이 원래 오류13을 오류1로 가리던 경로를 활성 transaction 검사로 수정한다. 누락·null·음수·문자열·소수·안전 범위 초과·다음 증분이 불안전한 최대 revision도 원본을 덮지 않도록 기존409로 거절한다. generation과 revision을 자동 초기화/복구하지 않는다. 제품 수정은 server/directory.ts의 검사/정리 경로이며 외부 endpoint·schema·권한·의존성을 추가하지 않는다.
@@ -213,6 +217,10 @@ main의 미추적 사용자 파일은 건드리지 않는다. 운영 DB의 일�
 ### U002/U009 Hook commit 뒤 큐 확인 전 실패의 제한 회복 시험
 
 `tests/collector-hook-ack-recovery.test.ts`는 Claude PermissionRequest·SessionEnd와 Codex SessionEnd 세 종류에 대해 실제 임시 SQLite append가 commit된 직후 합성 예외를 주입한다. 큐 바이트가 남은 상태에서 같은 Collector로 재시도하거나 Collector/Store를 닫아 다시 여는 두 방식, 총 6개 조합을 검사한다. 최초 수신 사건의 key·seq·시각·historical과 한 번뿐인 History/인계 근거, 세션 투영·수동 보드·노트 저장소 불변, 과거 주의 사건의 재알림 억제 및 민감값 제외를 대조한다. 처리 수는 재전달 횟수일 수 있으며 새 사건 수가 아니다.
+
+#166과 Draft #167의 Claude PermissionRequest 재개 검증은 두 경우 모두 도구 결과 JSONL의 다중 바이트 문자 중간에서 입력을 끊는다. 저장 전 실패를 일곱 번째 조합으로 추가하여 commit 직후 실패와 비교한다. 재개와 Hook 중복 전달 후에만 JSONL의 나머지 바이트를 추가한다. 잘린 동안에는 기존 세션 상태와 파싱 오류 0건을, 완성 후에는 도구 결과가 한 번만 저장되고 그 상태가 재시작 후에도 유지됨을 확인한다. 별도로 완결된 손상 행은 파싱 오류로 집계되며 snapshot과 인계에 합성 민감값이 노출되지 않는다.
+
+`tests/directory-storage-recovery.test.ts`는 같은 리뷰의 `note.delete`에서 SQL UPDATE 직후 COMMIT 전에 발생한 합성 실패를 검증한다. DB를 다시 열어 기존 노트와 revision을 확인하고 같은 요청을 명시적으로 재시도한다. 성공 뒤 같은 revision으로 재전송하면 409이며 추가 알림이나 변경이 없고, 다시 열어도 삭제가 유지된다. 실제 SQLite 쓰기 잠금은 `tests/directory-contention-recovery.test.ts`에서 검증한다.
 
 기존 잠금 시험의 저장 전 실패와 달리 commit 뒤 ACK 전 간격을 재현한다. 합성 로그와 주입 예외, 명시적 객체 종료·재생성이며 실제 Hook 등록·프로세스 crash·unlink/파일시스템 장애·전원/디스크 장애·OS 알림·장시간·실기기 또는 전체 U002/U009 수용의 증거가 아니다. 제품 코드는 변경하지 않는다. 임시 DB·큐 원본·성공/실패 기록은 보존한다.
 
@@ -413,3 +421,358 @@ CommandExecution의 parsed_cmd는 비어 있지 않은 객체 목록이며 모�
 검증: tests/parsed-command-shapes.test.ts. 수정 전 null parsed 항목은 시작/결과 모두 cmd 접근 TypeError로 누락됨을 기록했다. 손상 목록/혼합 목록·대체 근거 부재·정상 우선순위·빈 문자열·기존 shell argv·원본 불변·다른 pending 도구 보존·숫자/문자열 종료 코드 회귀를 검사한다. 임시 Codex 형식 로그→실제 collector/SQLite→History/인계·공개 snapshot에서 시작3/결과3과 성공·실패·미확인 순서를 보존하고 parseErrors0·중복 poll/재시작의 사건 수 불변·복원 표식·원문/부분 명령 canary 비노출을 확인한다. 기존 collector poison 시험은 이번에 고친 parsed null을 필수 예외로 쓰므로 아직 거절되는 비변환 시각 객체로 fixture만 바꿔, 거절 이후 수집 계속·재시작/무한 재시도 방지라는 목적을 유지한다.
 
 원본 로그·구형 DB 복구·시각/전체 스키마 정제·문자열 명령의 진위/실제 실행·실제 공급자/설치 버전·브라우저/실기기·IME/NVDA·장시간·전체 U020/U009/#167 수용은 미완료다. 별도 검토는 동일 에이전트 관점이며 외부 독립 승인이나 CI가 아니다. API/DTO/DB schema·새 통신/저장·원격 공개·수집 권한은 추가하지 않는다.
+
+
+### U009 strict UTF-8 at complete JSONL boundaries
+
+JsonlTailer validates each LF-complete bounded record as UTF-8 before decoding/JSON.parse. Invalid byte sequences are rejected once through the existing parse-error callback; no replacement-character identity, tool result, activity or turn return is invented. Incomplete records and split valid multibyte sequences remain pending until LF. Existing byte offsets, handler-failure rewind, historical boundaries and later valid record delivery remain unchanged. A genuinely UTF-8-encoded U+FFFD is still allowed; this is not a ban on the character or validation of JSON string semantics/IDs.
+
+The shared bounded metadata reader validates complete lines separately. Invalid lines become blank lines in the returned metadata text while bytesRead still describes physical bytes. Keeping the first corrupt line blank prevents a later Codex session_meta from being promoted into a valid initial header. Other valid metadata lines remain readable for existing Codex/Claude routing; original files are not rewritten. No API/DTO/DB schema, collection scope, operating configuration, model call or UI change is added.
+
+Regression: tests/jsonl-utf8-integrity.test.ts. Six pre-fix failures reproduce invalid bytes accepted as JSON, aliasing a genuine U+FFFD tool ID, altered project/turn projection and missing parse errors. Tests cover seven malformed UTF-8 forms, valid Korean/emoji/U+FFFD, aligned/partial metadata windows, split pending records and a handler retry with exact offsets, corrupt first headers, and actual Codex/Claude Collectors with temporary SQLite -> History/handoff/public boundary/attention -> duplicate poll/restart. Initial two and later two valid events retain their original observedAt/seq/historical provenance. Private body canaries are not newly exposed. All raw synthetic files and failure/success DBs/traces are retained.
+
+Existing incorrect DB projections/events are not repaired or deleted. The first shell-rendered baseline log was retained; the same pre-fix failures were captured again as raw UTF-8 bytes before the fix. This does not prove every encoding/JSON schema, actual provider/installed-version behavior, physical faults, real rotation, browsers/devices/IME/NVDA or long-duration/full U009/U020/#167 acceptance. Same-agent source review is separate from external independent approval/CI.
+
+
+## U009 소유 파일 rename 교체와 미완성 UTF-8 조각 폐기
+
+현재 tests/collector-source-rewrite.test.ts는 기존 같은 inode 축소/재작성4건을 유지하고 Codex/Claude 각각의 정상 rename 교체 및 미완성 UTF-8 도구 결과를 가진 rename 교체4건을 더 검사한다. 원문 U009의 부분 JSONL·복구·불변 조건을 Collector→임시 SQLite→History/인계/주의 원장으로 연결하는 제한 시험이며 제품 코드는 변경하지 않는다.
+
+시험 소유 파일을 별도 보관 경로로 rename하고, 미리 만든 새 파일을 원래 경로로 rename한다. 수집 poll은 두 rename 사이에 실행하지 않는다. 두 파일의 inode가 다르고 첫256바이트와 전체 바이트 수는 같은지 확인한다. 미완성 표본은 이전 call-a 결과의 한글 코드 포인트 중간에서 자른 뒤 poll해 아직 저장되지 않았음을 검사한다. 새 파일의 유효 JSON 행 LF 앞에 공백을 넣어 크기를 맞추므로 크기 축소나 head 변경 대신 identity 교체를 검사한다. 기존 pending 조각이 새 call-b 기록에 섞여 parse 오류·가짜 결과를 만들거나 옛 도구가 다시 활성화되면 실패한다.
+
+기존 사건 key는 경로·파일 identity·위치·기록을 포함한다. 따라서 새 inode의 같은 턴 시작도 새 근거이며 원래 근거와 동일 key로 합치지 않는다. 원래4행과 교체 후 명시적 turn.started/tool.started2행, 후속 tool.completed1행의 총7행·대상 History5행을 독립 기대값으로 검사한다. 원래 행의 key/seq/최초 observedAt/historical과 다른 프로젝트 대조 세션·수동 보드·고정 인계 사본은 보존한다. 새 도구만 pending이며 후속 부분 결과 중 논리 재시작·완성 후 failed 의미, 과거 알림 억제와 canary 비노출을 검사한다. 반복 poll/논리 재시작은 추가 행을 만들지 않아야 한다. inode 간 전역 의미 중복 제거를 인증하지 않는다.
+
+original.jsonl은 최초 원본이며 rotation-preimage.jsonl은 rename 시점의 실제 원본(미완성 조각 포함)이다. 새 소스 최종 바이트·실패/성공 DB·단계·cleanup을 고유 임시 경로에 보존하고 사용자 자료는 사용하지 않는다. 첫 실행은 새 inode에도 같은 inode의5행 기대를 적용해 새4건이 실패했다. 파일 identity가 key에 포함됨을 확인하고 새 근거의 정확한 종류/개수·프로젝트/세션/과거 표식 검사로 보정했으며 실패 로그·DB는 보존한다. 제품 오류를 고친 것으로 표현하지 않는다.
+
+이는 실제 설치 공급자의 rotation 정책·열린 writer/동시 교체·rename 사이 관측·미관측 교체 후 재시작·OS crash/전원/디스크/망 장애·모든 파일시스템/전체 이력·부하/장시간·브라우저/기기·IME/NVDA 또는 전체 U009/U020/U023/#167 수용이 아니다. 서버·자식 프로세스·외부 모델 호출은 없으며 검토는 동일 에이전트의 별도 소스/시험 검토다. CI·외부 독립 승인과 구분한다.
+
+
+## U009/U010 수동 HTTP JSON 입력의 UTF-8 무결성
+
+server/http.ts는 기존 수동 POST JSON 파싱 세 곳(보드/직원·노트, 실행, 회의)에 공통 parseManualJson을 적용한다. 기존 Host/Origin·수동 의도·Content-Type·64KiB 또는16KiB 바이트 한도 검사 뒤, validation/mutation callback 전에 isUtf8로 완성 body를 검사한다. 손상 바이트를 U+FFFD로 치환해 다른 정상 ID나 수동 본문으로 저장/처리하지 않는다. 실패는 기존 JSON 입력 안내의400/no-store JSON이며 원문·경로·인자를 응답에 넣지 않는다. 본문은 기존 readBody가 합친 뒤 검사하므로 유효 Unicode 코드 포인트가 HTTP write 사이에서 나뉘어도 허용한다.
+
+정상 문자열·한글/emoji·실제 U+FFFD와 ASCII JSON escape는 유지한다. 잘못된 Host/Origin/수동 의도/미디어 타입의403, 크기 초과413·drain 정책, 정상 입력의 기존 revision409·에디터 스키마/원자 저장은 바꾸지 않는다. 인증/허용 경로·실행/회의 권한·DTO/API/DB·수집·알림 정책을 확장하지 않는다. 저장된 과거 손상 레코드를 정제/복구하지 않는다.
+
+검증은 tests/manual-json-utf8.test.ts의4경로이다. 임시 SQLite와 실제 보드/Directory 에디터에 정상 U+FFFD ID의 대상·다른 프로젝트 대조 기록을 만들고,7종 손상 바이트가 해당 ID에 치환되더라도 JSON400을 받아야 한다. 수정 전4건 모두200으로 채택됐고 실제 임시 보드/노트 대상은 변경됐으며 실행/회의 경계의 spy는 호출됐다. 실행/회의 spy는 바이트 파싱 이전/이후 호출 경계만 검사하며 실제 manager 스키마·명령·모델·회의 시작 수용을 뜻하지 않는다. 실제 실행/회의 manager나 외부 모델은 생성/호출하지 않는다.
+
+수정 후 손상7종·기존 잘못된 JSON·403/413 입력은 validation/edit/spy/변경통지0회이며 원래 보드/Directory/관측 session/사건을 유지한다. 유효한 분할 한글·emoji/U+FFFD 요청만 한 번 저장하거나 spy에 전달하고, 보드/노트의 유효 ASCII escape 재전송은 기존409로 추가 저장하지 않는다.409는 기존 에디터가 받은 뒤 거절하는 정상 JSON이며 미호출을 주장하지 않는다. 다른 프로젝트 기록·관측 상태와 SQLite integrity를 검사하고 입력 원본·실패/성공 DB·응답·콜백 수·cleanup을 고유 경로에 보존한다. 새4건과 기존 HTTP26건의30건 및 커밋 전 타입 검사를 통과했다.
+
+서버는 시험 소유127.0.0.1 OS할당 포트만 쓰고 종료/listening=false를 기록한다. 실제 사용자 DB/운영 서버·설치 설정·새 접근 권한·외부 서비스는 사용/변경하지 않는다. 실제 브라우저/기기·IME/NVDA·원본 복구·전체 스키마·실제 실행/회의 lifecycle·실제 장애/병렬 부하/장시간·U009/U010/U019/U026/#167 전체 수용은 미완료이며 검토는 동일 에이전트의 별도 소스/시험 검토로 CI/외부 독립 승인과 구분한다.
+
+### U009 미완성 UTF-8 행 수신 뒤 시험 소유 수집기 종료 표본
+
+`tests/partial-owned-recovery.test.ts`와 `tests/fixtures/partial-owned.worker.ts`는 Codex/Claude 형식 합성 로그의 도구 결과를 한글 UTF-8 첫 바이트 뒤에서 끊고, 실제 Collector 자식의 한 차례 poll 완료를 확인한 뒤 그 자식 handle만 강제 종료한다. 나머지 바이트를 종료 직전(후속 poll 없음) 또는 종료 직후에 붙이는 4조합이다. 소유 nonce·PID·부모 PID·실행 파일·작업 경로를 확인하며 임시 SQLite와 원본 바이트, 종료 전 DB/WAL/SHM 사본 및 실패 기록을 보존한다.
+
+종료 전에는 시작·도구 요청 2건만 저장되고, 회복 뒤 완성된 실패 결과가 정확히 한 번 추가되는 독립 기대 목록을 검사한다. 최초 수신 사건의 키·시각·출처·복원 표식을 보존하고 완성 행의 원래 byte offset, History/인계·정제 canary, 수동 카드/노트, 재조회·재시작 중복 억제와 과거 주의 알림 억제를 대조한다. 현재 종료나 업무 완료를 추정하지 않는다.
+
+이는 시험 소유 프로세스 4건의 제한된 실제 종료 표본이며 실제 공급자/runtime rotation·전원/디스크/망 장애·동시 writer·장시간·10/30명·브라우저/실기기 수용이나 전체 U009/#167 gate 완료를 뜻하지 않는다. 제품 코드·수집 정책·API·저장은 변경하지 않는다.
+
+### U009 두 사건 writer의 사전 확인 교차 실행 표본
+
+`tests/event-writer-race.test.ts`와 `tests/fixtures/event-writer.worker.ts`는 별도 Node 프로세스/SQLite 연결 두 개가 동일 사건 키의 부재를 확인한 뒤 `Store.append`의 첫 BEGIN 직전에 대기하도록 한다. 시험 부모는 두 checkpoint의 소유 nonce·PID·실행 경로와 빈 사건/세션, 열린 트랜잭션 부재를 확인하고 commit 순서를 통제해 해제한다. 실제 생산 트랜잭션·키 소유권 재검사·rollback을 사용하며 제품 코드는 변경하지 않는다.
+
+3표본은 같은 세션/같은 의미 중복, 같은 세션 결과 정정, 다른 세션의 사건 키 충돌이다. 중복은 최초 행/투영을 그대로 유지한다. 정정은 기존 정책대로 seq·최초 observedAt/historical을 유지하고 정정된 값과 출처 파일/offset을 채택한다. 다른 소유자는 초기 실패 때 최초 행·투영을 보존하고 트랜잭션을 닫으며 명시적 재시도에서 별도 키로 저장한다. 재호출·DB 재개방 뒤 중복 억제, 수동 보드/직원 자료, History/인계 canary와 원본 fixture를 검사한다.
+
+이는 3건의 결정적 preflight 교차 실행이며 동시 commit/대규모 병렬 부하·실제 Collector/Hook/공급자 전체 경로·물리 장애·장시간·브라우저/실기기·전체 U009/#167 gate 완료를 증명하지 않는다. 시험 소유 자식은 정상 종료하고 DB·checkpoint·실패 기록을 보존한다.
+
+### U010 표시용 파일 대상·웹 제목의 공통 비밀 정제
+
+`server/work-detail.ts`의 표시 문자열은 잘라내기 전에 기존 `progressText`의 공통 자격증명 정제를 재사용한다. 기존 sk/Bearer 외 GitHub·Slack·AWS 형식, key/value와 ASCII 자격증명을 나누는 보이지 않는 문자 표본을 표시 이름·제목에서 가린다. 기존 공통 정제 본문을 `redactPublicText`로 분리하되 진행 표시의 수집/출력 길이 제한은 유지한다. 정규화된 http(s) URL 자체가 길이 자르기 없는 같은 정책에서 바뀌는 경우에는 가린 문자열을 실제 링크로 바꾸지 않고 대상 제공을 중단한다. 기존 사용자 정보 URL 거절·query/hash 제거와 정상 Unicode/경로 표시를 유지한다. 파일·웹 접근, 새 DTO/API/DB 또는 권한 변경은 없다.
+
+`tests/target-redaction.test.ts`는 합성 형식 6개 표시 문자열·5개 URL 링크·일반 호환/길이 경계 3건과 Codex/Claude 합성 로그→Collector→임시 SQLite→공개 snapshot/History/인계 2건을 검사한다. 원본 로그 바이트와 이전 사건/수동 기록, 호출 ID·phase·activity와 재시작 중복 억제를 보존한다. 수정 전 14건 중 정상 호환 1건만 통과하고 13건이 가림/차단 기대를 충족하지 못했으며 실패 DB를 보존한다.
+
+현재 공통 정책이 인식하는 패턴에 한정하며 모든 비밀·URL 인코딩/난독화·기존 DB 자동 복구를 보장하지 않는다. 기존 저장 자료의 모든 표시 경계 정비, 실제 브라우저/클립보드·공급자/기기·장시간과 전체 U010/#167 수용은 미완료다.
+
+추가 검토에서 초기 후보의 표시용 2,000자 제한이 정상 긴 URL을 거절하는 호환성 문제를 재현했다. 초기 후보·검증은 보존하고 정제 본문과 표시 자르기를 분리했다. 2,048자 ASCII·확장 인코딩된 정상 Unicode URL과 표시 길이 뒤 자격증명 차단을 별도 검증한다. 이 보정은 비밀 패턴을 새로 추가하지 않는다.
+
+### U009/U001 선택적 CLI 버전 타입의 수집 중단 방지
+
+`server/collector.ts`의 초기 세션 투영은 `cli_version`이 비어 있지 않은 문자열일 때만 로그에 보고된 값으로 채택한다. 다른 타입·누락·빈 값은 기존 `미제공`으로 표시한다. 배열·객체를 문자열로 강제 변환하지 않아 가짜 버전 표기와 호출 불가능한 `toString` 객체의 변환 예외가 형제 세션 수집을 중단시키는 문제를 막는다. 정상 문자열은 그대로 유지하며 설치 버전 진위를 인증하지 않는다.
+
+`tests/version-metadata.test.ts`는 숫자·배열·일반 객체·호출 불가능한 toString·null·누락·빈 문자열·정상 문자열 8표본을 최신 mtime의 대상 로그와 정상 형제 로그로 구성한다. 수정 전 4표본 실패를 보존하고, 수정 후 두 세션의 4개 정상 사건·출처·과거 표식, 건강도, History/인계, 수동 보드/Directory 및 재시작 중복 억제·원본 바이트를 대조한다. 실제 공급자나 실행 도구를 호출하지 않는다.
+
+기존 DB의 잘못 변환된 버전 자동 복구·버전 문자열의 진위/모든 메타데이터 스키마 검증·실제 공급자/브라우저/기기·장시간 및 전체 U001/U004/U009/#167 수용은 미완료다. 이 수정은 초기 버전 조건 한 표현식이며 routing·일반 사건 시각·reducer·DB/API를 바꾸지 않는다.
+
+### U009 공급자 정규화와 프로젝트별 수집 상한 일치
+
+`server/collector.ts`의 상한 key와 이후 세션/출처 처리는 같은 기존 공급자 판별(`claude`이면 Claude, 그 외 기존 Codex fallback)을 재사용한다. 원본 `provider` 값의 문자열 변환으로 임의 문자열마다 별도 상한이 생기거나 호출 불가능한 toString 객체가 전체 discovery를 중단하지 않는다. 새 공급자 지원을 추가하거나 현재 fallback·상한 값·세션 선택 순서를 바꾸지 않는다.
+
+`tests/provider-quota.test.ts`는 legacy 누락·명시적 Codex·임의 문자열·비문자열·호출 불가능한 toString의 5표본을 사용한다. 각 fixture는 한 프로젝트 Codex 5개·Claude 3개와 다른 프로젝트 Codex 1개 합성 로그를 두고 기존 공급자별/프로젝트별 상한을 2로 설정한다. 정상 기대는 최근 Codex 2개·Claude 2개와 다른 프로젝트 1개, 총 5세션/10사건이다. 수정 전 3표본 실패를 보존하고 source·과거 표식·History/인계·다른 프로젝트 분리·수동 자료·재시작 중복 억제·원본 바이트를 검사한다. 실제 공급자나 모델을 호출하지 않는다.
+
+이는 제한된 선택/수집 상한 회귀이며 성능·10/30명/장시간·전체 Collector/Hook 동시성·실제 공급자/runtime·브라우저/기기 수용을 증명하지 않는다. 기존 DB 초과/잘못 분류 자료를 삭제·복구하지 않고 공급자 진위나 전체 메타데이터 스키마를 인증하지 않는다. 전체 U001/U009/#167 gate는 미완료다.
+
+### U009/U020 동일 공개 ID의 혼합 공급자 출처 미확인 처리
+
+`server/collector.ts`는 같은 공개 세션 ID 그룹에서 기존 공급자 판별 결과가 두 종류이면 공급자를 임의로 선택하지 않는다. 해당 그룹만 현재 선택/수집에서 제외하고 기존 discovery 건강도 오류와 고정 문구로 모호함을 알린다. 정상 그룹의 수집·공급자별 상한과 동일 공급자의 재개 파일 결합은 유지한다. 캐시/DB의 기존 세션과 사건을 삭제·재작성하지 않는다.
+
+`tests/provider-collision.test.ts`는 신규/기존 캐시 × Codex/Claude 최신 mtime × 같은/다른 프로젝트의 8조합이다. 정상 Codex/Claude 세션은 계속 수집하고 모호 그룹의 신규 쓰기는 막으며 기존 세션/사건 원본을 보존한다. 임시 충돌 원본은 삭제하지 않고 검증한 fixture 내부 보관 경로로 옮긴 뒤 명시적 재탐색으로 정상 Claude 연결·History/인계·프로젝트 분리와 출처/과거 표식·중복 억제를 확인한다. 수정 전 8조합의 실패 DB와 원본을 보존한다.
+
+이 표본은 공급자 진위·전체 ID 스키마를 인증하거나 과거 잘못 결합된 DB를 복구하지 않는다. 충돌 중에도 History는 이전에 저장된 근거를 보존하며 현재 선택의 확정과 구분한다. 실제 공급자/runtime·Hook 전체 조합·브라우저/기기·동시 부하·장시간과 전체 U001/U009/U020/#167 gate는 미완료다. 새 API/DTO/DB/권한은 추가하지 않는다.
+
+### U009 수동 save의 선택적 기록 ID 타입 보호
+
+`server/board.ts`의 task.save/collaboration.save와 `server/directory.ts`의 employee.save/note.save는 선택적 data.id가 생략 또는 문자열일 때만 기존 생성/편집 경로로 진행한다. null·false·0을 ID 없음으로 해석해 새 기록·revision·알림을 만들지 않고 기존 JSON 400 오류로 거절한다. 기존 빈 문자열 신규 생성, 정상 문자열 편집, 검토 no-op과 선행 revision/generation 409 검사는 유지한다. ID 문자열의 내용·의도/진위를 인증하거나 전역 중복 방지를 추가하지 않는다.
+
+`tests/manual-request-id.test.ts`는 실제 loopback HTTP→수동 편집기→임시 SQLite의 4경로에서 잘못된 JSON ID 9타입(총 36조합)을 검증한다. 거절 중 board/Directory·세션·관측 사건·revision·알림·트랜잭션 상태를 보존하고, 생략/빈 ID 생성·기존 편집·검토 no-op·stale409와 다른 프로젝트 원본을 대조한다. 수정 전 첫 null 요청이 각 경로에서 실제 신규 기록을 만든 4실패와 DB/요청을 보존한다. 실행·회의·외부 서비스는 호출하지 않는다.
+
+기존 잘못 생성된 기록의 복구, 요청 의도/내용 진위·idempotency, 실제 브라우저 초안·키보드/스크린리더·기기·망/저장 장애·장시간 및 전체 U009/U019/U026/#167 수용은 미완료다. 새 API/DTO/DB/권한 변경은 없다.
+
+### U009/U013 잘못된 산출물 입력의 암묵적 표기 제거 방지
+
+`server/board.ts`의 task.save는 선택적 data.artifact가 생략 또는 비배열 객체일 때만 기존 경로로 진행한다. null·false·0·빈 문자열 등 잘못된 타입을 제거 의도로 해석하지 않고 기존 JSON400으로 거절한다. 객체의 id/name/version은 기존 검사를 계속 사용한다. 정상 객체 교체와 기존 UI의 생략값 제거 방식, 검토 연결의 과거 산출물 표기·명시적 종료/no-op 및 revision409를 유지한다. 기존 산출물 표기나 검토를 자동 복구·승인하지 않는다.
+
+`tests/artifact-input.test.ts`는 실제 loopback HTTP→편집기→임시 SQLite에서 산출물 표기가 있는/없는 2표본과 잘못된 입력 12종(총24조합)을 검사한다. 수정 전 null 요청이 표기를 지우거나 불필요한 revision/알림을 만든 2실패 DB·원본 요청을 보존한다. 정상 교체/제거·산출물 없는 신규 작업, 기존 산출물 참조를 유지한 수동 검토 종료/no-op·stale409·다른 프로젝트·Directory·관측 세션/사건·알림 불변을 대조한다. 파일 존재·내용·권리·검증 완료는 추정하지 않는다.
+
+선택적 필드 생략의 기존 의미는 제거이며 요청 의도/진위를 인증하지 않는다. 기존 잘못 제거된 표기 복구·전역 idempotency·실제 브라우저 초안/키보드/기기·장시간 및 전체 U009/U013/U026/#167 수용은 미완료다. 새 API/DTO/DB/권한 또는 실제 파일/외부 서비스 접근은 추가하지 않는다.
+
+## U009/U019 수동 노트의 손상된 직원 분류 입력
+
+`note.save`의 선택적 `employeeId`에서 null·false·0을 분류 해제로 저장하던 유실을 격리 HTTP/SQLite 기준 시험 두 건으로 재현했다. 명시된 비문자열은 저장·revision 증가·변경 알림 전에 기존 JSON 400으로 거절한다. 정상 문자열은 기존 직원 조회를 따르고 없는 문자열은 기존 404를 유지한다. 빈 문자열과 필드 생략은 기존 폼의 프로젝트 공통 분류 해제 방식으로 유지한다.
+
+`tests/note-employee-input.test.ts`는 기존 분류 유무, 생성·수정 각각의 잘못된 값, 정상 분류 변경·빈 문자열/생략 해제·생성과 오래된 revision 409, 타 프로젝트 노트·직원/세션 연결·보드·관측 원본 보존을 검증한다. 실패 DB와 요청·응답 사본은 실행별 임시 경로에 보존한다. 직원 분류는 수동 표기이며 실제 경험·작업·완료나 권한을 인증하지 않는다.
+
+기존에 잃은 분류 복구, 전체 손상 자료·실제 장애·브라우저 초안/보조기술·실기기·장시간과 전체 U009/U019 및 #167 수용은 미완료다. 새 API·저장소·검색 범위·외부 연결은 추가하지 않는다.
+
+## U023 프로젝트별 History 후보 색인
+
+단일 프로젝트를 선택한 History는 `events_history_project_time`의 프로젝트·발생 시각·순번 색인 안에서 먼저 keyset 후보를 찾는다. 타 프로젝트 50,001건이 앞에 있어도 대상 125건(실패 필터 63건)이 기존 50건 페이지·10페이지 상한 안에서 도달한다. 전체 프로젝트는 기존 전역 시간 색인을 유지한다. 같은 프로젝트의 다른 세션·제외 종류는 여전히 후보 예산을 사용하므로 빈 구간과 다음 커서가 가능하다. 5,000 후보·512 KiB·기간·anchor·커서 만료/서명·정제·원래 복원/부분 표식은 유지한다. `coverage.scanned`는 이제 선택한 프로젝트 색인 안에서 검사한 후보 수이며 전체 저장 건수나 성능 지표가 아니다.
+
+색인은 새/기존 DB에 추가하며 원본 행과 수동 보드·직원/노트·관측 상태를 다시 쓰지 않는다. 색인 디스크 공간과 쓰기/최초 시작 비용은 추가된다. 테스트는 기준 빈 페이지 재현, 같은 시각 순번·실패 필터·타 프로젝트 배제·정정/논리 제외·anchor 이후 추가·서버 재생성의 커서 거절·색인 없는 기존 DB 재열기의 원본 보존·색인 탐색 계획을 확인한다. 기존 바이트 제한과 빈 후보 구간 시험은 동일 프로젝트의 제외 대상 진행 기록으로 계속 검사한다.
+
+대량 원본 import·보관/물리 삭제·브라우저 캐시/색인·전체 범위 session 전용 색인·일별 집계·실제 공급자·운영 DB 마이그레이션·성능/부하·실기기·장시간과 전체 U023/#167 수용은 미완료다. 실제 상태 재생이나 같은 파일/checkout 중복 판정은 추가하지 않는다.
+
+## U021 명시적 로컬 DB의 저장 순번별 논리 재계산 CLI
+
+원문 U021의 같은 투영 규칙 재생을 위한 첫 단위다. 기존 UI의 고정 근거 검토는 턴/호출 ID가 없어 상태를 계산하지 않는다. 새 로컬 CLI는 사용자가 명시한 DB·프로젝트·세션·공급자·포함 순번 범위만 읽어 기존 `reduce()`를 재사용한다. 사용자가 직접 지정한 파일의 로컬 권한으로 실행하며 앱 인증·원격 gateway 권한을 대체하거나 확대하지 않는다. 개발 검증은 임시 합성 DB만 사용했다.
+
+예: `node node_modules/tsx/dist/cli.mjs scripts/replay-session.ts --db <명시적-로컬-DB> --project p --session s --provider codex --from-seq 1 --through-seq 13 --position 8`. 기본 DB·자동 파일 탐색은 없다. position은 이 범위의 기록을 몇 건 적용할지(0~건수) 지정하며 같은 범위의 더 작은 위치를 실행하면 처음부터 그 지점까지 다시 계산한다. 최초 기록은 명시적 turn.started와 유효 턴 ID여야 하며 도구 사건은 호출 ID도 필요하다. Codex rollout/Claude 출처가 일치해야 하고 permission/session 종료 Hook은 기존 reducer처럼 상태 변경 없는 관측으로 유지한다. source가 없거나 Work·usage/quota·기타 미지원 사건, 다른 프로젝트·중복/역순 순번/키·손상 값은 건너뛰거나 보정하지 않고 고정 오류로 거절한다.
+
+최대1,000건·행64 KiB·합계4 MiB를 초과하면 잘라 계산하지 않는다. 읽기 전용 DatabaseSync를 사용하며 쓰기/마이그레이션하는 Store를 열지 않는다. DB 행·현재 세션·보드·노트·주의 원장·알림·실행을 바꾸지 않는다. API·UI·새 원격 공개·타이머·자동 도구 실행/외부 호출은 없다.
+
+출력은 형식 버전1·투영 입력 지문·포함 순번/기록 시각 범위·위치·phase/activity·미해결 도구 수·기록 outcome·관측 command 단계·턴 ID 존재 여부·원래 복원 표식이다. 원문/진행/인자/목표/경로/이름/실제 호출·턴·사건 ID는 출력하지 않는다. 지문은 논리 투영에 사용한 허용 필드의 비교용 해시이며 원본 전체나 진위를 인증하지 않는다. 출력은 항상 부분 기록으로 표시한다. 첫 턴 이전은 미확인 baseline이며, 저장 순번은 인과 순서가 아니다. 누락·정정·같은 ID 재사용 때문에 실제 과거/현재 세션 상태를 인증할 수 없으며, 다른 저장 사본은 지문을 비교해야 한다. reducer 의미를 바꿀 때 재생 형식/계약 버전도 재검토한다.
+
+실제 공급자·구형/손상 원본 복구·완전한 과거 snapshot/인과 대응·UI 시간축/자동 재생·다중 세션/다른 export·성능/실기기/NVDA·장시간·전체 U020/U021/#167 수용은 미완료다. 사건 당시 checkout/정규 파일 ID가 없어 U014 파일 중복/겹침 감지는 구현하지 않는다.
+
+현재 공급자 형식 지원 한계: 이 CLI의 provider 플래그는 입력 출처 대조용이며 설치된 공급자 전체 지원을 뜻하지 않는다. 현 Claude 정규화기는 턴 ID를 보존하지 않으므로 실제 현재 Claude 기록은 엄격한 재생 조건에서 거절된다. Claude 분기 시험은 ID를 명시한 합성 투영만 검증한다. Codex도 턴 ID가 없는 구형/native 자료는 거절하며, 현 정규화기에 명시적 turn_id가 있는 합성 event_msg 경로의 수용만 별도로 확인했다. 공급자 호출이나 ID 추정·새 수집은 하지 않았다.
+
+## U020 Claude 턴 근거 조사와 보관 호출 ID 대응 CLI
+
+2026-11-03 [공식 Hooks 참조](https://code.claude.com/docs/en/hooks)는 prompt 식별자와 특정 사건의 turn 식별자를 구분하며, [공식 SDK 참조](https://code.claude.com/docs/en/agent-sdk/typescript)는 메시지 UUID·사용자 메시지 귀속·부모 도구 연결을 별도로 정의한다. 이것을 현 private transcript의 모든 요청/결과를 연결하는 동일 턴 ID 계약으로 확대하지 않는다. 현재 normalizeClaude/수집기는 같은 턴의 전체 명시적 연결을 보존하지 않으며, 이미 저장된 원본 축약 기록에도 이를 역산할 근거가 없다. 메시지 UUID·parentUuid·시각·직전 사용자 행·collector 해시를 턴 ID로 채우지 않는다. 향후 신규 수집 지원에는 설치 버전에 맞는 정제 fixture와 start/tool/result/end의 실제 귀속, 별도 Hook/SDK 표면·opt-in 계약이 필요하다. 기존 기록의 턴 ID 복구나 Claude 재생 지원은 여전히 미완료다.
+
+대신 U020의 호출 ID·누락/중복 정합성 첫 단위로 `scripts/inspect-tool-pairs.ts`를 제공한다. 예: `node node_modules/tsx/dist/cli.mjs scripts/inspect-tool-pairs.ts --db <명시적-로컬-DB> --project p --session s --provider claude --from-seq 1 --through-seq 100`. 기존 readReplayRows의 명시 경로·단일 세션/순번·읽기 전용 DB·1,000건/행64 KiB/합계4 MiB 상한을 재사용한다. 기본 DB·자동 탐색·API/UI·수집·스키마 변경·새 외부 연결은 없다. 개발 시험은 임시 DB와 합성 공급자 형식만 사용한다.
+
+같은 프로젝트/세션/출처 범위에서 기록된 toolId 문자열만 비교한다. 유일한 요청1건·결과1건은 같은 ID 표기 쌍으로 세고, 요청만·결과만·ID 미확인을 별도로 센다. 같은 ID의 중복 요청/결과, 명시적 턴 ID 충돌·손상은 모호 그룹으로 둔다. 턴 ID 부재를 채우지 않으며, 전체 턴 귀속은 항상 미평가다. 결과가 요청보다 앞선 저장 순번도 따로 세되 시각·인과 순서를 고치지 않는다. 결과 표식의 성공/실패/미확인은 해당 유일 표기 쌍의 기록 상태이며 실제 실행·업무 결과·복구 여부·성공률이 아니다. ID가 범위 밖에서 재사용됐는지도 알 수 없다. 모든 출력은 부분 범위다.
+
+출력은 형식 버전·허용 투영 지문·순번/기록 시각 범위와 집계 숫자·고정 한계뿐이며 실제 ID·이름·경로·명령·본문·진행·인자를 노출하지 않는다. 중복 순번/사건 키·출처/프로젝트 불일치·손상 필수 메타데이터는 전체를 고정 오류로 거절한다. 누락/손상 호출 ID는 다른 문자열로 바꾸거나 연결하지 않고 미확인 행 수로만 남긴다. 같은 자료를 다시 읽으면 지문을 비교할 수 있지만 원본 전체·진위를 인증하지 않는다.
+
+기존 Claude 저장 근거도 실제 호출 ID가 남아 있는 범위에서는 이 표기 대응을 검사할 수 있다. 이는 strict recordedReplay의 ID 요구를 완화하거나 실제 Claude 턴 재생을 가능하게 하지 않는다. 수집기·정규화기·기존 재생기/DB/관측·보드·노트·주의/알림·실행 상태는 바꾸지 않는다. 실제 공급자·원본/구형 자료 복구·완전한 인과/턴 대응·전체 기간 ID 유일성·성능·실기기·장시간 및 전체 U020/U021/#167 수용은 미완료다.
+
+## U018 중첩 등록 비Git 프로젝트의 실제 세션 귀속
+
+Registry의 기존 비Git 경로 포함 매칭은 설정의 첫 프로젝트를 골라, 부모 폴더가 먼저 등록되면 명시적으로 등록한 하위 프로젝트의 Codex/Claude 세션까지 부모 층으로 보냈다. 비Git cwd는 realpath 기준으로 자신을 포함하는 등록·활성 비Git 루트 중 가장 구체적인 루트를 선택한다. 표시 이름·설정 나열 순서로 하위 프로젝트를 부모에 합치지 않는다. 필터 후보의 사본만 정렬하므로 프로젝트 표시 순서·설정 객체는 바꾸지 않는다.
+
+Git common directory가 확인되는 cwd는 기존 Git 식별/linked worktree 묶기를 그대로 사용한다. 등록되지 않은 중첩 다른 저장소·이름만 비슷한 형제 경로·없는 경로를 새로 등록하거나 포함하지 않는다. 경로 별칭/junction은 기존 realpath 정책을 따른다. 하위 프로젝트 비활성화/재활성화 뒤 refresh 시 기존 캐시 초기화 규칙대로 부모 fallback/하위 귀속을 다시 계산한다. 같은 canonical 루트를 여러 ID로 등록한 동률은 기존 안정적인 설정 순서를 유지하며, 이것을 별도 사용자/머신 식별이나 접근권 인증으로 취급하지 않는다.
+
+실제 Collector에서 두 공급자의 프로젝트 ID·층별 세션 수·일반 snapshot/JSON/SSE 및 기존 프로젝트 필터에 이 귀속이 반영된다. 기존 저장 이력·수동 보드/직원/노트를 옮기거나 재작성하지 않는다. 새 세션·사건의 귀속 개선이며 실제 실행·업무 완료·파일 소유권을 인증하지 않는다. 새 API/DB/설정·파일 탐색 범위·CLI·외부 연결은 없다.
+
+합성 프로젝트/로그/임시 DB로 부모/하위 등록 순서, 같은 표시 이름, 직접·중첩·junction 경로, Git common-dir와 외부 worktree/중첩 미등록 Git 경계를 검증한다. JSON/SSE 전달·증분 결과·History·재시작 중복 억제 및 저장 원본 보존을 대조한다. 운영 프로젝트/실제 공급자·실기기·IME/NVDA·장시간·전체 U018/#167 수용은 미완료다.
+
+## U009 10/30 합성 세션의 실제 관제 경로 정합성
+
+원문 U009의 10/30명·지속 시험 중, `tests/multisession-observation.test.ts`는 사용자 자료와 분리된 임시 로그·SQLite·loopback 서버로 10세션(1프로젝트)과 30세션(3프로젝트)을 검증한다. 프로젝트마다 Codex 5·Claude 5의 같은 표시 이름을 사용하며, 정상 순서의 턴 시작과 4개 호출/결과를 역순 세션 순회로 추가한다. 공급자 파서나 reducer로 기대값을 만들지 않고 별도 원장으로 90/270건의 세션·프로젝트·종류·호출 ID·명시 결과를 대조한다.
+
+Collector→SQLite→JSON/SSE→프로젝트별/전체 History 페이지→선택 100건 이하 인계와 수집기 재생성을 연결한다. 원래 수신/과거 출처 표식, 저장 중복 없음, 수동 보드/직원 기록 불변, prompt/출력 canary 미노출을 확인한다. 실패 root·로그·DB를 보존하며 소유 서버만 종료한다. 초기 fixture는 rollout 파일명 규칙과 JSON undefined 생략을 잘못 가정해 실패했고, 시험 입력/기대값을 수정했다.
+
+이는 짧고 순차적인 합성 정합성 시험이다. 실제 공급자/runtime 연결·Hook 등록·외부 인증·물리 장애·동시 writer·성능/메모리 계측·8~24시간 지속·브라우저/실기기 수용을 증명하지 않는다. 사건의 임의 순서 교환 가능성이나 업무 완료도 주장하지 않는다. 기존 자료 복구·출처 권리·전체 U009 및 #167의 U008/U009/U011 gate는 미완료다. 새 API/DB/제품 동작 변경은 없다.
+
+## U018 PC·모바일 세션 목록의 공급자 필터
+
+`src/session-provider-filter.ts`와 `src/SessionProviderFilterControl.tsx`는 기존 프로젝트·자유 검색 조건 안의 세션 목록을 provider 필드의 정확한 값으로 좁힌다. 전체/Codex/Claude Code/ChatGPT Work 목록/공급자 미확인을 native select로 선택한다. 제목·요약·표시 이름으로 공급자를 추측하지 않으며 미제공·손상 필드는 특정 지원 공급자로 승격하지 않는다. 필터는 현재 탭 메모리이며 새로고침하면 전체로 돌아간다.
+
+PC 목록과 모바일 직원 카드·더보기만 좁힌다. 기존 선택 상세·장면·카메라·프로젝트·검색어·주의 사건·보드/인계 초안은 자동 변경하지 않는다. 모바일의 선택 카드 우선 포함도 현재 목록 조건을 통과하는 카드에만 적용하며, 조건 밖의 상세는 유지하고 이를 설명한다. PC와 모바일의 필터 값은 공통 App 상태를 사용한다. 새 조회·API·저장·알림·전역 키 리스너·공급자 실행은 추가하지 않는다. 입력/단축키 정책·원래 선택 경로는 유지한다.
+
+이는 관측 공급자 필드에 따른 목록 탐색이다. 실제 공급자 연결·설치 버전·프로세스 생존·실행·권리·업무 완료 인증이 아니며, 기존 자료 복구·머신 식별·지속 즐겨찾기·전체 U018, 실제 IME/NVDA·실기기·장시간 수용은 미완료다. 장면 전체나 모든 관제 패널을 공급자별로 격리하는 접근 제어도 아니다.
+
+
+## U009 JSONL open 경계의 파일 식별 일치
+
+`JsonlTailer.poll()`은 경로 stat 후 open 사이에 rename 교체가 발생하면 이전 파일 크기·세대와 새 파일 바이트를 섞을 수 있었다. 열린 핸들의 stat을 사용하여 식별·크기·읽기 대상을 맞춘다. 기존 LF/UTF-8·바이트 위치·초기 과거 범위·최대 읽기·재시도/정상 append 정책은 유지한다. 새 API·DB·파일 탐색·저장/알림 정책은 없다.
+
+`tests/tailer-open-identity.test.ts`는 첫 읽기와 이미 읽은 세대에서 시험 소유 경로를 open 직전에 실제 rename 교체한다. 원본/교체 파일을 보존하고 첫 poll의 완전한 행·실제 핸들 세대·과거 표식·반복 poll 무중복·후속 append 수신을 대조한다. 패치 전 두 시험 모두 실패한 기록을 별도로 보존한다. 교체 시점 제어를 위한 open spy를 사용한 제한된 합성 시험이며 실제 공급자 rotation·임의 동시 writer·운영 장애·타 OS·성능·장시간·실기기나 전체 U009/#167 수용을 증명하지 않는다. 과거 저장 자료를 수정·복구하지 않는다.
+
+
+## U009 탐색 메타데이터의 저장 후 표시
+
+수집기는 새 세션과 프로젝트/checkout·공급자 귀속 변경을 `Store.save` 성공 후 메모리에 반영한다. 이전에는 메모리를 먼저 바꿔 SQLite 잠금으로 저장이 실패해도 화면이 미저장 귀속을 표시하고, 다음 탐색에서 변경이 없는 것으로 보아 재저장을 생략할 수 있었다. 실패 시 기존의 확정 사본/오류 경계를 유지하고 다음 탐색에서 동일 변경을 다시 저장한다. 새 세션의 저장 실패도 메모리에 남기지 않는다. 기존 DB·사건·상태 재계산·권한·API는 바꾸지 않는다.
+
+`tests/discovery-commit-order.test.ts`는 Codex/Claude 합성 메타데이터와 별도 SQLite 연결의 실제 BEGIN IMMEDIATE 잠금으로 귀속 변경 4조합(같은 수집기 재시도/재기동)과 신규 발견 2건을 확인한다. 저장/표시 일치·정상 복귀·반복 중복 없음·원본/수동 보드/직원 기록/사건 수 불변·무결성을 대조하고 실패 DB와 로그를 보존한다. 패치 전 귀속 변경 4건 모두 실패했다. 제한된 제어 시험이며 실제 공급자·일반 동시 writer 부하·전원/디스크 장애·브라우저/실기기·장시간·과거 자료 복구·전체 U009/#167 수용은 미완료다. 저장 실패의 기존 고정 오류 문구는 변경하지 않는다.
+
+
+## U015 새 검토 연결 초안의 자료·프로젝트·산출물 고정
+
+새 검토 연결 폼은 입력과 대상 영수증을 제어 상태로 보관한다. 첫 입력 시 관찰 workspace와 전환 세대를 붙이고 선택 작업의 ID·프로젝트·개별 revision·산출물 ID/버전을 복사한다. 다른 프로젝트 보기, unknown/변경 workspace, A→B→A 복귀, 삭제/변경 작업·산출물, 다른 프로젝트/누락/중복/동일 참여자는 저장을 보류한다. 같은 자료의 단순 snapshot/보드 전체 revision 변경은 대상을 바꾸지 않는다. 대상은 명시 재선택으로만 새 버전을 채택하며 범위 전환 후에는 입력 버리고 새 연결 작성이 필요하다.
+
+필터·범위·자료 갱신은 폼 DOM과 유형/메모/참여자/대상을 자동 초기화하지 않는다. 선택이 현재 목록 밖이어도 보존한 선택으로 표시한다. 유효하지 않은 forced submit도 POST를 보내지 않는다. 같은 폼은 최초 저장 시도 revision으로만 재시도한다. 응답 유실 뒤에는 원래 기준의 409로 대조하며 자동 재전송은 없다. 새 연결 작성은 기존처럼 명시적으로 입력과 기준을 버린다. 늦은 성공 응답이 범위/대상 변경 뒤 도착하면 입력을 유지하며, 이미 발생한 서버 commit 취소를 주장하지 않는다.
+
+src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx와 tests/link-draft-policy.test.ts, scripts/link-draft-scope-probe.ts·verify-link-draft-scope.js가 근거다. 별도 SQLite·random loopback·PC/모바일 브라우저로 제한 검증한다. 서버/API/DTO/DB 계약, 기존 연결 편집/삭제·작업 카드 폼은 이번 변경 대상이 아니다. workspaceRoot는 관찰 경계이며 host/DB 인증·관찰 이전 변경·실제 망/저장 장애·실기기·IME/NVDA·장시간·전체 U009/U015/#167 수용은 미완료다.
+
+
+## U015 기존 검토 연결의 편집·삭제 맥락 보호
+
+기존 편집은 연결 revision만 비교하고 삭제는 ID만 전송하므로 다른 자료 범위의 같은 ID, 변경된 산출물·참여자, 다른 프로젝트 보기의 초안을 구분하지 못했다. ReviewLinkRow는 열린 연결의 표시/수정 필드·관찰 workspace 세대·작업 개별 revision/프로젝트/산출물과 참여자 ID/공급자/프로젝트를 사본으로 보존한다. 순수 review-link-policy는 현재 받은 자료와 정확히 일치할 때만 저장·삭제를 허용한다. 범위 unknown/변경/왕복, 다른 보기·프로젝트/대상·참여자/연결 변경·누락·중복은 보류하며 강제 submit도 POST하지 않는다. 삭제 확인은 유효한 맥락에서만 기존 명시 확인을 사용한다.
+
+입력 중 또는 요청 중인 연결은 고정되어 다른 프로젝트 보기나 삭제/범위 변경 뒤에도 원래 row·폼·상태·메모·표시 근거를 유지한다. 현재 목록의 동명/동일 ID 자료로 표기를 자동 교체하지 않는다. 유효한 현재 대상을 확인한 뒤 ‘내 입력을 버리고 현재 범위의 검토 연결 열기’를 명시 실행해야 새 맥락을 채택한다. 이전 버전의 링크를 새 현재 산출물과 대조할 수는 있지만 원래 링크 산출물 표기를 바꾸지는 않는다. 현재 연결이 없으면 ‘입력 버리고 닫기’는 화면 초안만 닫고 서버 변경을 보내지 않는다.
+
+최초 mutation 시도 보드 revision을 유지하고 자동 재전송하지 않는다. ACK 유실·늦은 저장/삭제 성공은 원본 commit 여부와 화면 복구를 구분한다. 범위/대상 변경 뒤 성공 응답이 오면 초안을 유지하며 이미 처리된 서버 변경을 취소했다고 주장하지 않는다. 정상 같은 맥락의 명시 저장/삭제와 확인 취소는 유지한다.
+
+근거 src/review-link-policy.ts·ReviewLinkRow.tsx·TaskBoard.tsx, tests/review-link-policy.test.ts 및 scripts/link-edit-scope-probe.ts·verify-link-edit-scope.js. 별도 SQLite·임의 loopback PC/모바일 제한 표본이며 실제 host/DB 인증·관찰 이전 전환·실제 망/저장 장애·전역 idempotency·unmount/새로고침 초안·실기기/IME/NVDA·장시간·전체 U009/U015/#167 gate는 미완료다. 서버/API/DTO/DB·작업 카드·새 연결 생성·운영은 변경하지 않는다.
+
+산출물이 이미 제거된 작업도 현재 맥락을 명시 재열기하면 기존 서버 계약의 연결 종료/삭제를 계속 사용할 수 있다. 최초 대상의 산출물 제거는 먼저 보류하며, 원래 연결 산출물 표기는 자동 제거/갱신하지 않는다.
+
+## #385 보안 경계 재검증 (U010, 2026-11-22)
+
+검증 입력은 격리 임시 저장소·DB·random loopback 서버와 가짜 자격정보뿐이다. 실제 provider/model 호출, 운영 4310/4311·DB, OS 설정·Job Object는 사용하지 않는다. 아래는 도달시킨 표면의 검증이며 전체 snapshot의 모든 문자열에 대한 비밀 탐지나 외부 인증/암호화 인증이 아니다.
+
+| 표면 | 재현된 문제와 현재 경계 | 근거 |
+| --- | --- | --- |
+| 로컬 수동 POST | `application/jsonx`가 작업 callback으로 진입했다. 이제 단일 Content-Type 필드, `application/json` 및 선택적 UTF-8 charset만 허용하며 중복/다중값/+json/unknown parameter·charset·control을 거절한다. Host/Origin/intent, fatal UTF-8, 각 기존 byte cap도 callback 전에 검사한다. | security-surface-matrix, 기존 http tests |
+| HTTP/collector/startup 오류 | raw Error 메시지·원본 filename과 임의 `error.code`가 진단으로 나갔다. 고정 분류·원본 경로 SHA tag·known OS 코드와 SQLite primary만 남긴다. getter는 호출하지 않으며 registry JSON parse/migration 예외의 원문도 버린다. 공개 observer 오류는 기존 고정 문구를 유지한다. 실제 entry bootstrap 실패도 고정 startup code와 exit1로 처리하여 Node 기본 원문 stack을 출력하지 않는다. 정상 시작/종료와 실제 listen 후 주입 실패의 exit1·listener 종료를 별도로 확인했으며 static import/Node loader 실패를 모두 감싼다는 주장은 하지 않는다. | security-diagnostics, collector retry tests |
+| 프로젝트 설정 → JSON/SSE → gateway | 설정의 unknown credentials/token이 projects spread로 공개됐다. Project 명시 primitive 및 string[] Work 매핑만 새 사본으로 보존하며 중첩 객체·unknown 필드는 제거한다. 기존 정상 경로/표시 이름은 명시 공개 메타데이터로 유지한다. | 실제 config/Collector/HTTP JSON·SSE 및 독립 remote-gateway JSON·SSE canary |
+| source cwd/Git 메타데이터 | raw UNC/device/ADS/상대 cwd가 filesystem 함수에 도달했다. 순수 lexical 검사와 local ancestor lstat 뒤에만 해석한다. .git/commondir는 4KiB same-FD/UTF-8/안정성 검사로 읽고 대상도 다시 검사한다. raw cwd의 로컬 alias는 readlink target을 다시 lexical/ancestor 검사한 경우만 기존 canonical 관찰 매핑을 보존하며, Git 메타데이터 대상의 alias는 미확인으로 남긴다. | security-source-paths: FS fake로 거절 전 IO=0, 소유 local/Git relative pointer/junction fixture |
+| 소유 실행 root | 일반 폴더의 수동 `.git` 포인터만으로 별도 worktree 승인이 가능했다. 이제 실제 Git dir≠common dir, exact toplevel, worktree-list 등록, 역방향 gitdir 연결을 확인한다. Git 읽기는 기존 격리 환경·timeout/output cap을 사용한다. | security-runroot 및 기존 execution tests: 정상 linked WT·위조·환경 주입, 실제 factory/provider 호출0 |
+
+source grouping은 관찰 표시이며 실행 권한 인증이 아니다. mounted/network filesystem의 물리적 진위, 검사 후 교체되는 경로 전부, 다른 OS/사용자 권한을 인증하지 않는다. 명시 공개 이름·등록 경로에 사용자가 비밀을 직접 입력하는 경우까지 자동 DLP로 인증하지 않는다. native import는 #380의 별도 명시 CLI/FD/code-archive 계약을 유지하며 브라우저 cache는 #382의 opt-in·hash/allowlist·offline 계약을 따른다. 외부 서비스/ngrok의 실제 인증·TLS·토큰 발급 및 OS credential store 수용은 별도다.
+
+U009의 8–24시간 실시간 수용은 이 유한 회귀와 구분한다. #332의 과거 35분/2시간35분 실패·모델 검증을 새 장시간 성공으로 재사용하지 않는다. #381 최종 기능 통합 및 새 소유 single-leaf harness의 실행/중단·기록·안전 검토 전에는 장시간 시험을 시작하지 않는다.
+
+### #385 소유 single-leaf 짧은 실측 도구
+
+`scripts/observation-soak.mjs --short --sessions=10|30 --milliseconds=...`는 250–60000ms만 받는다. 8시간 입력·다른 시나리오·중복 인자는 거절하며 장시간 실행 진입점은 없다. `observation-soak-fixture.ts`를 사전 번들링하고 esbuild 서비스를 종료한 뒤, 단일 Node 프로세스 안의 제한된 WorkerThread만 실행한다. worker의 JS child_process API는 거절하고 환경은 합성 HOME/TEMP만 전달한다. 보안 sandbox나 OS 전체 프로세스 트리 실측 인증을 뜻하지 않는다.
+
+실제 Collector·Store·public snapshot boundary에 합성 Codex 10/30개를 연결한다. 매 cycle의 정확한 session/turn/event key 집합과 seq 단조 증가·중복 없음, 전용 fixture HTTP의 JSON/SSE baseline을 대조한다. 전용 transport는 제품 HTTP handler 전체와 다르며 제품 수동 쓰기/Origin/MIME 경계는 별도 보안 행렬로 검증한다. Claude·부분 JSONL·재시작·DB/망 실패 등의 전체 U009 조합이나 제품 FPS/F1·인과 지연 수용을 이 짧은 도구 하나로 인증하지 않는다.
+
+main thread는 nonce가 맞는 소유 stop과 실제 IPC disconnect/heartbeat 유실, RSS·자기 run/전체 output 크기·무료 RAM/디스크·시스템 CPU·실시간 간격을 감시한다. 정상 stop은 collector/서버/DB를 닫은 drain과 worker exit를 기록한다. 응답하지 않는 합성 worker는 자기 WorkerThread만 terminate하며 PID kill·다른 프로세스·Job Object를 조작하지 않는다. V8 resourceLimits는 worker JS heap에 한정된다. 원 #332의 5% OS CPU·process512MiB/job640MiB commit 제한 및 Windows 실제 write-I/O counter는 미확인이다. 기존 하드 보호를 softstop으로 대체해 장시간 수용을 통과시키지 않는다.
+
+각 UUID run 아래 frozen bundle SHA, build 후 source 파일 SHA 목록(소스/bundle 일치 인증으로 확대하지 않음), package/lock SHA·Node/esbuild/OS 버전, 실제 monotonic 경과·유한 표본·종료 사유·drain/exit/terminate 구분을 남긴다. 원문/실제 토큰·운영 DB는 입력하지 않는다. 실패한 사전 번들·런타임 시도 기록도 보존하며 자동 청소는 하지 않는다. 환경 의존 실제 검증은 `node --import tsx --test --test-concurrency=1 scripts/verify-observation-soak.ts`로 명시 실행한다. 일반 CI를 위해 자원 사전조건을 낮추거나 자원 미확인을 가용으로 해석하지 않는다.
+
+실제 짧은 10/30 세션·협조 stop·무응답 thread 종료·IPC disconnect·잘못된 nonce 거절과 long 입력 거절을 확인했다. 수초 표본은 `longAcceptance:false`다. #381 통합·소유 단일 leaf의 OS 하드 보호 보존 안전성·controller 상실/native block 등 남은 장기 진입 조건을 충족하기 전에는 8–24시간 완료 체크를 올리지 않는다.
+
+#381/#387 고정 의존 후보를 합친 표면도 따로 검증한다. cache-check/daily 두 POST의 단일 Content-Type·charset 검사까지 공통 게이트를 적용하고, 선언 실행 표면의 metadata-only 정제·session 갱신·JSON/SSE 공개 경계를 보존한다. 두 후보가 main에 확정되기 전의 검증을 main 통합 완료로 표시하지 않는다. 실제 소유 브라우저에서 11개 수동 POST의 MIME 3종·의도 누락 44개는 403/callback0, 정상 UTF-8 JSON 11개만 callback11을 확인했고 다른 소유 origin의 11개 요청도 callback 증가가 없었다. 합성 fixture·브라우저·포트는 검증 뒤 닫았다. 전체 수용은 최종 통합 head의 검증으로 구분한다.
+
+### #402 개발 정적 파일 경계 후속
+
+Vite의 등록 string/regex alias도 실제 정적 fallback의 prefix 의미에 맞춰 결과 경로를 다시 검사한다. 내부 `/@fs/` client alias는 같은 root 안에서만 허용하며, customResolver·외부 root·비공개 대상으로 우회하는 alias는 거절한다. Vite 기본 client를 처음 잘못 차단한 7개 빈 화면 실패 기록과 수정 후 7개 정상 렌더 기록을 분리했다.
+
+Windows 예약명은 기존 관찰/명시 파일 선택 경계처럼 CONIN$/CONOUT$/CLOCK$·COM/LPT의 상첨자¹²³와 Unicode 제어/서식 문자도 URL 단계에서 거절한다. 새 장치명 반례는 순수 문자열 함수만 검사했으며 실제 장치 경로를 요청하거나 열지 않았다. 이 검토 보완 전 cbc8bb2 전체 실행은 중단 기록으로 남기고 새 head의 검증과 합산하지 않는다.
+
+격리된 가짜 root의 실제 Vite 7.3.7→Office HTTP 경로에서 `config/projects.json`, `config/execution.local.json`, `.office/private-canary.json`이 HTTP 200으로 가짜 canary를 반환했다. 운영 파일·실제 자격정보 유출을 관측했다는 뜻은 아니다. #385의 JSON/SSE 필드 정제와 별개로 발견한 정적 파일 표면이다.
+
+이제 원시 URL의 인코딩·구분자·dot traversal·장치/ADS·숨김/설정/작업 산출물 경로를 공통 순수 함수로 먼저 거절한다. Office HTTP는 Vite의 신뢰 root 안의 프런트엔드 `src/shared/node_modules`, 기존 HTML 7개, 명시 `scripts/room-studies-v2-layout.ts` 재export와 public 정적 파일만 전달한다. Vite public 우선 경로와 source 경로의 각 구성 요소를 lstat하여 symlink/junction을 따라가지 않는다. `@fs`도 같은 root·용도·별칭 검사를 거치며 외부 root를 열지 않는다. standalone design Vite에도 같은 middleware plugin을 적용하고 Vite fs.strict/deny를 함께 유지한다. production dist 정적 파일도 별칭을 거절한다. 원격 gateway는 비공개 lexical 경로를 upstream 호출 전에 거절하고, 실제 파일 별칭 경계는 로컬 서버가 담당한다.
+
+소유 가짜 config/public/src/dist junction, raw/encoded/case/query/raw/import·GET/HEAD 반례와 정상 정적 파일, 독립 Vite, gateway upstream0을 회귀로 확인한다. 실제 합성 API fixture의 Chromium에서 기존 7개 HTML 진입점과 개발 모듈이 렌더되는지 확인했다. 이는 전체 화면/물리 기기/모든 자산의 시각 수용은 아니다. URL 검사와 Vite의 파일 읽기 사이에 동시 교체되는 filesystem 전체의 same-FD 인증이나 신뢰 root의 운영체제 권한 인증으로 확대하지 않는다. frontend로 명시 공개하는 소스/자산에 비밀을 직접 넣는 경우까지 자동 DLP로 보장하지 않는다.
+
+기존 원격 installer는 entry만 설치 폴더 루트에 복사하여 이미 필요한 `../shared` 모듈을 신선한 가짜 설치에서 찾지 못했다. 이제 고정 7파일 closure를 설치 폴더 내부의 scripts/shared에 복사하고 run 경로를 맞춘다. 복사 대상의 기존 reparse alias는 거절한다. 가짜 폴더에서 이전 배치의 ERR_MODULE_NOT_FOUND와 새 배치의 실제 module import를 대조했으며 실제 installer·ngrok·로그인 작업·ACL·자격정보는 실행하거나 변경하지 않았다.
+## U009 #394 소유 native controller의 설계·컴파일·순수 모델 검토
+
+이 절은 #332의 후속 검토물이다. `scripts/soak-owned-native.cs`의 실행 진입점은 `--models`와 `--plan`뿐이며 native/PID/Job명/장시간 인자는 거절한다. `scripts/compile-soak-owned-model.mjs`는 고정된 기존 Windows x64 csc로 격리 UUID 아래 소스 사본과 EXE를 만들고 선택적으로 순수 모델만 실행한다. 실제 Job 생성·편입·resume·종료, Node fixture 생성과 8시간 실행 경로는 열지 않는다. csc/모델 프로세스는 검증 setup이고 장시간 runtime의 자원 수용이나 설치·권리 보장이 아니다.
+
+| 후보 | 모델의 보호 집합과 실패 판정 |
+| --- | --- |
+| A: child-only private Job | native launcher가 밖에 있으므로 원래 supervisor+child의 합산 5% CPU/job640MiB와 같지 않다. CreateProcess 뒤 편입/resume 전 launcher 상실은 suspended orphan 가능이다. 이 차이를 성공으로 숨기지 않는다. |
+| B: fresh native self controller | 현재 EXE와 자기 코드 assembly의 신원, 기존 Job 없음, 새 unnamed Job의 완전한 empty census와 비상속 handle provenance를 먼저 요구한다. 자기1·한도 readback 뒤 Node가 같은 Job을 생성 시 상속하여 자기+retained child2가 되는 모델이다. 이 후보는 ActiveProcessLimit2이며 새 직접 Node 생성1회다. |
+| caller 분류 | 기존 App/PTY 전송호스트는 조작하지 않는다. 이번 fixture용으로 새 전용 helper를 만들고 보호 집합 밖에 두면 합산 budget 보존 미확인으로 입장을 거절한다. 실제 호출 chain의 분류는 모델의 입력 가정이며 이 PC에서 확인된 소유 인증이 아니다. |
+
+B의 기본 flags는 `0x308`, CPU flags5/rate500·process512MiB/job640MiB·active2를 정확히 대조한다. 자기만 있는 새 private Job의 owner-only 증명이 성립할 때의 last-close arm 후보만 모델로 분리한다. flags가 적용된 뒤 readback이 실패할 수도 있으므로 prototype은 `mayHaveKillOnClose`를 보수적으로 남기고 단순 unarmed close를 허용하지 않는다. 공유 PolicyLifecycle은 fresh empty base1회 → self 편입1회 → arm1회 → Node 예약1회만 허용한다. generic 정책 setter는 private 적용 함수로 내렸으며 armed→unarmed, 실패한 arm의 재시도, Node 생성 후 정책 재설정을 같은 lifecycle 반례로 거절한다. arm 뒤 미확인 member가 관측되면 exit/CloseHandle도 그 member에 영향을 줄 수 있는 반례로 남기며 안전한 정리 성공으로 세지 않는다. 자기 Job close는 자기 종료까지 포함하므로 실제 runtime이 구현된다면 child drain·동일 HANDLE wait와 결과 flush 뒤 최종 단계여야 한다.
+
+모델은 caller loss, native controller loss, 동시 상실과 살아 있는 controller의 native block을 구분한다. caller가 사라졌다고 아직 살아 있는 controller의 Job HANDLE이 자동으로 닫혔다고 가정하지 않는다. last-close에 의한 정리 기대도 이미 관측된 wait-signaled와 다르다. 실제 종료는 같은 retained HANDLE의 wait 확인 전까지 미확인이다. 시작 전 lease·ready deadline, nonce/sequence 재생 거절, sticky stop, 각 API/한도/readback/census 경계 실패, resume 이전 count1, 종료 전 close 금지와 closed capability 재사용 금지를 순수 모델로 대조한다.
+
+최초 compile의 System.Core 참조 누락과 모델의 last-close 기대/이미 종료 확인 혼동 실패는 각 run에 보존했다. 수정된 코드의 순수 lifecycle 모델301개·assertion1922개(permit의 256개 필수조건 조합 포함) 및 실제 컴파일/plan/금지 인자 회귀3개가 통과했다. 원 #332의 과거268/168 모델 수를 합산하거나 실제 OS 수용으로 재사용하지 않는다. 여기의 Native interop prototype은 컴파일 검토 대상이며 모델과 별도다. live IPC/stdio의 명시 HANDLE_LIST, frozen runtime/실행 파일 pin, 소유 chain, terminal-close 동작은 runtime에 통합되지 않았고 plan의 미확인 목록에 남아 있다. prototype의 직접 Resume API는 제거했다. VerifiedResumePermit의 grant/일회 consume은 같은 owner/child reference와 현재 census·membership·정확한 policy readback·lease/sticky stop·열린 capability·확인된 running 상태를 다시 묶는다. WAIT_FAILED/unknown은 running이 아니며 grant 뒤 census 변경이나 실패한 permit의 재생도 거절한다. 이 capability 구조는 순수 모델 반례와 reflection 검사를 통과했지만 실제 kernel에서의 집행은 검증하지 않았다. 컴파일 성공이 live runtime의 구현/안전 완료를 뜻하지 않는다.
+
+각 `output/owned-soak-model-394/<UUID>/receipt.json`은 실제 명시 csc 경로·version/SHA, 동결 C# 사본 SHA·생성 EXE SHA, Node/OS/CLR와 model-only 결과를 구분한다. 소스/컴파일 결과의 연결은 해당 setup의 기록이며 모든 툴체인/서명/권리·원자적 source-to-binary 인증이 아니다. 실제 native 모드는 없고 `actualJobAcceptance:false`, `longAcceptance:false`를 유지한다.
+
+원 #332의 hard/soft 수치를 임의로 낮추지 않는다. 합산 RSS384MiB, active512MiB/root1536MiB, stdout16MiB, 실제 누적 write8GiB·1MiB/s 초과10초, 시작 RAM6GiB·4GiB 미만10초, C free30GiB/F20GiB·C 시작 대비4GiB 감소, 시스템 CPU80%60초 등은 실제 runtime 측정/미확인 fail-close가 따로 필요하다. 특히 현 short 도구의 write 숫자는 Windows IO 실측/집행이 아니며 native prototype 선언만으로 이를 완료하지 않는다. root의 2026-11-22 C free33.10GiB/F248.67GiB 표본은 여유가 작고 새 장기 실행의 가용성 증거가 아니다. 보존 자료·다른 세션·사용자 cache를 지우지 않으며 실제 진입 전 다시 측정한다.
+
+[Microsoft Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)의 상속·마지막 HANDLE 수명과 [TerminateProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess)의 비동기 종료 구분을 따른다. [Chen의 생성/편입 경계 설명](https://devblogs.microsoft.com/oldnewthing/20230209-00/?p=107812%2F)은 설계 참고이며 모든 중간 kernel 실패의 원자성 보장으로 확대하지 않는다. root의 코드·모델·한도 보존 재검토 뒤에만 별도 소유 짧은 OS 검증 여부를 판단하고, 실제 8–24시간 수용은 최종 기능 통합·안전성 입증 뒤에만 별도로 진행한다.
+
+## U009 #503 native 배선과 진입 검사
+
+2026-11-24 새 전용 작업의 후속이다. #394의 모델 전용 Main에 frozen controller–Node 배선을 추가하되 기존 모델 결과를 실제 Windows 집행 결과로 바꾸지 않는다. `node scripts/soak-native-owner.mjs --plan`은 실행하지 않는다. `--prepare --sessions=10|30 --milliseconds=<기간>`은 Git 밖 소유 root/UUID에 선택 source/lock SHA·동결 Node EXE/fixture bundle/controller EXE·컴파일 receipt 연결을 남긴다. 기본 소유 root는 `F:/YBH-Owned-Soak-503`이며 `--root-drive=D`를 지정하면 `D:/YBH-Owned-Soak-503`을 사용한다. 준비한 UUID를 admission에서 읽을 때도 같은 드라이브를 지정한다. 명시값은 영문 드라이브 문자 한 글자만 받으며 C, Windows 시스템 드라이브, 기본 체크아웃 드라이브는 거절한다. 시작 시 C 여유 30GiB·소유 root 드라이브 여유 20GiB·가용 RAM 6GiB 이상을 요구한다. 런타임 디스크 감시는 같은 두 드라이브 기준을 적용하고 C 여유가 시작 대비 4GiB 넘게 줄면 중단한다. 각 run의 owner marker와 Git 밖 검사를 선행하고 TEMP/TMP는 해당 자식의 소유 경로에만 설정한다. esbuild/csc는 setup에만 실행하고 runtime에는 Node leaf 하나만 생성한다. DLL 전체·설치/권리·원자적 툴체인 인증은 아니다.
+
+native config는 nonce, 동결 Node/worker/controller/leaf 설정의 SHA와 기간을 묶는다. native는 해당 파일을 읽기 공유로 잠근 채 검사하며 상속 Job 존재/unknown이면 새 Job 생성 전에 거절한다. 새 unnamed Job의 empty→self-only→self+retained Node census, 정확한 hard policy readback과 일회 resume permit, 명시 stdio HANDLE_LIST, 단조 owner lease·sticky STOP, retained process HANDLE wait와 결과 flush, self-only terminal close를 배선한다. 미확인 구성원/종료는 fail-quarantine이며 PID 재취득·기존 Job/부모 App/PTY 조작·breakaway는 없다. [Microsoft Job 계약](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)과 [HANDLE_LIST 계약](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute)을 따른다.
+
+새 `soak-native-fixture.ts`는 기존 실제 Collector/임시 SQLite/공개 snapshot boundary와 전용 loopback JSON/SSE의 합성 10/30세션 흐름을 사용한다. 5초 cadence, cycle별 정확한 session/turn 집합과 증가 seq를 검사하여 all-run Set의 무제한 메모리 증가를 피한다. 실제 provider·제품 HTTP handler 전체·모든 복구 조합을 새로 검증하는 도구는 아니다. native가 원 #332의 hard CPU/commit/active2 및 RSS·Windows 실제 누적 write/rate·RAM/디스크·시스템 CPU·output 한도를 측정하고 unknown은 중단한다. 선언/컴파일만으로 이 집행을 수용하지 않는다.
+
+`--admission=<준비 UUID>`는 동결 파일·자기 image·현재 자기 Job 소속·시작 자원만 읽으며 Job 생성/정책/assign/Node 생성은0이다. 후속 검토에서 새 Node owner helper를 보호 집합 밖에 두고 heartbeat를 보내는 것은 원 caller 분류를 증명하지 못함을 확인했다. 따라서 owner `--execute`와 native EXE `--run`은 모두 `caller-provenance-unverified`로 Job 호출 전에 거절한다. 내부 runtime 배선과 공개 실행 허용은 별개이며 새 helper를 기존 App/PTY라고 이름만 바꾸지 않는다. 8–24시간 준비 기간을 모델/짧은 성공으로 승격하지 않으며 caller 입장·native/controller-loss·native-block 실제 검증 행렬 전에는 단기/장기 Job 실행을 열지 않는다. 특히 startup arm→CreateProcess→resume 구간의 native block과 controller 정지 시 전체 정리 수용은 남아 있다. CPU/commit/RSS 한도를 낮추거나 사용자 자료를 정리해 이 gate를 우회하지 않는다. 운영4310/4311·운영 DB·사용자 세션·전원/가상화 설정은 변경하지 않는다.
+
+2026-11-24 23:36 KST의 별도 실제 admission run `fa54324d-2059-490a-af53-e7a937ef92d8`은611ms/exit0으로 자기 Job membership `present`, reason `inherited-job-refused`, safeToMutate:false·nativeJobCalls0·nativeProcessCreates0을 기록했다. 준비 시 C35,186,663,424bytes/F250,250,985,472bytes/가용RAM17,237,295,104bytes는 시작 기준을 넘었다. 동결 controller SHA `3f7994b0b241c79b927a3eebda7fd32edc5288d681d1e73af5cbb2145d9af60c`와 worker SHA `e603b2ac0847b25130285c6bf3dceee95c222a860d83a78c838544412db74e3d`는 run의 prepared/compile receipt에 연결된다. 당시 소스는 이 문서의 후속 문구 수정과 구분한다. 이는 자기 소속 읽기만의 실제 OS 결과이고 Job 정책 집행/Node fixture/안전 종료·장시간 성공은0회다. 같은 상속 조건을 반복 조회하거나 breakaway/ancestor Job 변경으로 우회하지 않는다.
+
+통합 source `eb74be9`와 체크리스트 문장부호 수정 상태에서 관련4파일15개, 타입검사·production build47.91초, 문서899개/로컬링크2408개·대장88/체크35·diff 검사를 통과했다. native 컴파일/순수 모델은301개/1927 assertion이며 모델만으로 OS 입장을 열지 않는다. TEMP/TMP는 marker가 있고 Git 밖임을 확인한 새 F 폴더를 해당 process에만 지정했다. 이 후속 결과 문단은 문서만의 변경이다. 이전 전체2199/1 및 실패파일 재검사 이력을 새 전수 통과로 치환하지 않았고 UI/실기 재촬영·운영 재시작은0이다. Android 약관 승인·SDK 설치·WHPX/실제 OS·PWA 추가 검증과 원 실기 수용은 별도 잔여다. 원래 부분33개는31완료/2부분을 유지한다.
+
+2026-11-25 후속은 startup과 결과 저장의 watchdog 공백을 보강했다. STOP·lease 만료는 `ResumeThread` 호출 중 보유한 잠금을 기다리지 않고 게시한다. watchdog을 arm 시도 전에 시작하고 결과·terminal stdout flush까지 유지하며, 생성 중 아직 child HANDLE이 게시되지 않은 상태는 unknown quarantine로 처리한다. 늦게 돌아온 생성도 sticky quarantine를 지우거나 재개하지 않는다. 자식 HANDLE은 프로세스 수명까지 보유하고 watchdog과 주 실행 경로는 기대한 정확 phase의 단일 CAS로 terminal 소유권을 확보한 뒤 census한다. containment보다 먼저 stdout을 기록하지 않으며 quarantine 자체는 IO하지 않는다. 별도 `native-watchdog-result.json`은 main flush·terminal 준비·controller 종료·장시간 성공을 주장하지 않는 실패 전용 기록이다. owner는 이 파일의 존재나 읽기 상태 미확인 시 정상 결과와 경합해도 완료를 거절한다. 내부 managed thread는 영구 정지한 kernel 호출 자체의 해제를 보장하지 못한다. 순수 모델 보강은 실제 native-block/안전 종료 시험을 대신하지 않으며 공개 `--run`·장기 진입 차단을 유지한다.
+
+통합 clean source `6f2234e`의 C# SHA256 `a9ee715e3cc6317ab6ed1641c64ffe5ceefa94fa08379e9286e7678e57fa2fc2`를 Windows x64에서 컴파일하고 순수 모델315개/1959 assertion·관련3파일9개 검사를 통과했다. 잠금을 보유한 managed delegate 중 STOP/만료 관측, 늦은 생성 게시, 오래된 phase 거절과 두 thread의 단일 terminal claim을 실제 제어 class로 검사하며 native Job/자식 생성은0이다. 타입/production build28.61초, 문서899개/링크2408개·대장88/체크35도 통과했다. 새 F 임시 폴더는 marker·Git 밖 검사를 거쳐 해당 process에만 적용했다. 이 결과 문단은 문서 변경뿐이며 실제 OS 장애 행렬·8–24시간 시험·Android SDK 약관 승인/OS 수용은 여전히 없다. 원래 부분33개는31완료/2부분을 유지한다.
+
+독립 검토에서 watchdog 실패 파일 생성 전 지연과 정상 terminal 경합을 추가 발견해 `2ad0c16`에서 수정했다. observer는 retained 자식 종료·실패 파일 IO 전에 정확 phase CAS로 `WatchdogClaimed`를 취득한다. 정상 terminal 경로는 이 실패 소유권을 가져갈 수 없으며 observer만 이를 소비한 뒤 최종 census/close한다. 정상 terminal이 먼저 소유권을 얻었다면 observer는 실패를 발행하지 않고 양보한다. 파일 쓰기가 막힌 managed 반례와 두 thread의 정상/실패 claim 경합을 제어 class로 검사했다. 최종 C# SHA256 `986a9408f156d360211b317294d7c613894a91f397d716846c5c2175d96b394e`의 컴파일·순수 모델328개/1983 assertion·관련5개와 타입/production build27.67초를 통과했고 후속 읽기 검토의 추가 high 지적은 없었다. 앞선9개와 후속5개는 별도 실행이며 합산하지 않는다. 이후 결과 문구만 추가했고 실제 OS/장시간 수용 및 공개 실행 gate는 바뀌지 않았다.
+
+### U009 #514 최종 종료 증거
+
+기존 `native-result.json`의 `terminalClosePrepared`와 `terminal-close` stdout은 마지막 Job census와 핸들 닫기 전에 기록하는 준비 증거다. 실패 마커가 없는 경우에도 준비 증거만으로는 완료를 판정하지 않는다. Node owner는 자신이 시작한 controller의 stdout 마지막 줄에 고정 필드 순서의 `{"type":"terminal-final","schema":1,"runId":"<실행 UUID>","finalCensusConfirmed":true,"jobHandleClosed":true}`가 줄바꿈으로 끝나고 한 번만 나올 때 해당 실행의 최종 증거로 읽는다. 같은 controller의 `close`에서 종료 코드 0과 신호 없음도 요구한다. 누락, 부분·중복 레코드, UUID 불일치, 비정상·신호 종료는 `completed:false`와 `longAcceptance:false`다. 기존 watchdog 실패와 drain·계수·기간 검사도 계속 적용한다.
+
+### U009 #503 CI 소크 대체 증거
+
+GitHub Actions의 `U009 synthetic Windows soak`는 `main` 반영 후 Actions 탭에서 수동 실행한다. `windows-latest` 일회용 러너에서 10세션 또는 30세션을 선택한다. 기본은 10세션과 330분이며 기간은 최대 340분이다. 동결 번들의 단일 Node leaf에서 cycle별 키·seq·출력 계수와 누락·중복·역순을 검사한다. 러너와 leaf의 합산 RSS, 가용 RAM, 작업 디렉터리·SQLite·합성 기록 크기를 1분마다 기록한다. 합산 RSS 384 MiB 초과, 가용 RAM 4 GiB 미만 10초, 디렉터리 증가량 8 GiB 초과 시 STOP을 보낸다. 결과와 자원 로그는 Actions 산출물에 남긴다.
+
+기본 330분의 컴퓨팅 예상액은 분당 $0.010 기준 약 $3.30이며 준비·업로드 시간과 계정 포함 사용량에 따라 실제 청구액이 달라진다. 이 워크플로의 PASS는 지정 기간 동안 합성 정합성 불일치 없이 한도 중단 없이 정상 종료했다는 대체 증거다. U009 8–24시간 수용과 보호 Job의 실제 집행은 미검증 상태로 남는다. [GitHub Actions 러너 요금](https://docs.github.com/en/billing/reference/actions-runner-pricing)
+
+현재 controller는 자신이 포함된 Job의 마지막 핸들을 닫으므로 정상 종료를 동반한 닫기 후 증거를 발행하는 경로가 입증되지 않았다. 최종 프레임 생산 경로는 별도의 설계와 실제 OS 확인이 필요하다. 공개 실행 차단과 #332의 리소스 한도를 유지한다. 합성 프레임에서의 판정 성공은 실제 종료·장시간 수용 근거에 포함하지 않는다.
+
+## U009 #407 별도 자기 Job 소속 읽기 검사기
+
+soak-self-inspection.cs의 명시 native 선언·호출은 GetCurrentProcess와 IsProcessInJob 두 개뿐이다. 외부 PID·Job 이름·process 열거 입력은 없으며 pseudo current handle과 null Job만 사용한다. GetCurrentProcess의 pseudo handle은 닫거나 외부로 전달하지 않는다. 무인수/--plan 경로는 API를 호출하지 않고, 정확한 단일 --self-query만 자기 소속을 한 번 조회한다. API 실패·예외·기대하지 않은 handle은 absent로 간주하지 않고 unknown이다. [GetCurrentProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocess)와 [IsProcessInJob](https://learn.microsoft.com/en-us/windows/win32/api/jobapi/nf-jobapi-isprocessinjob)의 공식 계약을 따른다.
+
+compile-soak-self-inspection.mjs의 기본 실행은 컴파일만 한다. 고정 csc 경로의 version/SHA, 동결 source 사본·mscorlib reference·출력 EXE SHA, Node/OS와 각 phase의 명시 argv·timeout·출력 상한을 UUID receipt에 남긴다. compiler-version 10초/128KiB, compile 30초/128KiB, 선택적 self-query 5초/4KiB이며 shell·환경/PID/임의 program 인수는 받지 않는다. 출력은 정확한 UTF-8 JSON 허용 필드만 수용하고 오류 원문은 receipt/기본 로그로 복사하지 않는다. 검토용 fake runtime은 synthetic:true로 구분하고 실제 실행 경로와 같은 parser·argv·상한·실패/변조 거절을 검사한다.
+
+2026-11-22 root 독립 코드 검토 뒤 관련 검사와 clean source commit을 선행한 자기 조회 정확히 1회만 별도로 승인됐다. 초기 default compile-only는 EXE를 실행하지 않고 성공했다. 이어 타입/가짜 회귀6개를 통과하고 clean commit 3578724에서 승인된 1회를 실행했다. UUID 846838f4-0598-41e3-84d1-f3d6a2b69c53의 결과는 querySucceeded:true, membership:present이며 exit0이었다. 추가 조회는 실행하지 않았다. 400 모델 Main·native controller·기존/다른 Job은 변경하지 않는다. 명시 Job mutation·타 process 조회·8시간 시험은 계속 실행하지 않는다.
+
+해당 조회 receipt의 source SHA는 11efbd20884e3427d82ec50c48f5e018ccb0698fa198e03250b4d4454cc544b3(raw LF와 Git blob 일치), 명시 Csc 4.8.9221.0/SHA46809206887326d2d24db1eff1f3064de972c3451abe766b49111450a5e08e00, 조회 EXE SHA a331fd2745003acdaf8952f12e6bf422d479a9ea19835da14dde3ae88663103d다. Node24.16.0/Windows10.0.26320/x64에서 얻은 단일 표본이다. 소유 UUID receipt는 output/soak-self-inspection-407 아래에 보존하며 compile-only와 query stage를 구분한다. 현 보수 controller plan의 inherited-Job 거절 조건이 이 검사기에서 관측됐고, 이를 이유로 breakaway/nested 지원을 자동 확대하지 않는다. 실패/unknown일 때도 같은 조건의 의미 없는 재시도는 하지 않는다.
+
+present/absent/unknown은 그 순간 새 검사기 자신의 소속 관측이다. caller App/PTY·ancestor·향후 controller의 소속/권한·부모 Job 상속 정책이나 전체 host의 준비 완료를 인증하지 않는다. 컴파일/해시도 모든 runtime/DLL·서명/권리·동시 교체의 원자적 실행 인증이 아니다. Node execFile의 deadline/output 한도는 해당 생성 자식에 적용하며 별도 PID/Job 종료 기능은 없다. 모든 결과에 osAdmission:false, longAcceptance:false를 유지하고 원래 #332의 hard/soft 보호 한도를 낮추지 않는다.
+
+
+### #421 U008 보드 응답·생성 재시도 캡처 유지 경계
+
+이 절은 위 #332/U009 결함 재현 기록을 지우거나 장시간 수용으로 승격하지 않는다. 과거 board-create-retry-fixture 직접 실행과 URL의 token/proofOut/baseline 입력은 보존된 역사적 명령이며 현재 직접 실행은 거절한다. 현재 진입점은 node --import tsx scripts/run-board-receipt-capture.mjs --root <현재 linked worktree> --cli <명시 기존 CLI>다. 새 설치·브라우저 탐색·모델 실행은 없다.
+
+호출 시에만 새 run 소유 SQLite/loopback 서버를 만들고, 중첩 응답 5종×PC/390px와 생성 재시도 4종×PC/390px의 원래18개 표본을 유지한다. 실제 임시 DB commit 후 응답만 합성 변조하며 잘못된 중첩 표시 응답·유실/JSON 오류·정상 ack 뒤 refresh 실패·닫은 폼의 늦은 ack를 구분한다. UI의 초안 보존·stale revision409·명시 새 초안만 revision1 사용·한 번 저장·관측 seq/session 불변을 대조한다. 보드 데이터는 원래 합성 fixture이며 실제 네트워크/OS 저장 실패·사용자 기록·실기기/IME·장시간 시험이 아니다.
+
+기존 검토된 single CLI adapter의 소유 빈 global/session registry·child allowlist environment·명시 chrome/headless/isolated·launch/global 설정 및 선택 CLI source의 전후 해시 검사를 재사용한다. IPC/외부 PID 제어 없이 같은 Node의 소유 fixture만 닫고, Store close와 TCP 거절을 확인한다. 기존 공통 한도 안에서 선택한 source/build 입력과 end SHA를 비교한다. 정확한18개 PNG capability·파일별16MiB/총128MiB·viewport 폭·전체 PNG decode를 검사하고,18개 결과/DB 표본 또는 종료/근거가 빠지면 성공 sidecar를 만들지 않는다. 출력은 새 UUID staging이며 docs/public 자동 쓰기는 없다. runtime browser binary 귀속·전체 dependency closure·그림 권리·전체 시각 QA는 미확인이다.
+
+2026-11-22 실제 1회는 source ccc7abe2829fa55374955ce141d12f3b14fc1709(clean, main d5345f6의 공통 bounded read 통합)의 run b6939e56-6595-425a-8b56-780a3d3e5424다. sidecar는 file-integrity-only valid/86files, 선택63입력/endMatched, nested10/retry8/DB18표본/PNG18개4,625,886B 전체 decode를 확인했다. 원래 잘못된 중첩 응답8개는 초안과 stale409를, 정상2개는 종료를 유지한다. abort/JSON의 재시도 요청 revision은0/0/0/1이며 명시 새 초안만 두 번째 task를 만든다. ack-refresh와 detached-ack는 요청1회/task1개이며 추가 자동 저장이 없다. CLI·fixture·Store 종료와 listener거절이 확인됐고 errors[]·model/provider0이다. PC와390px 대표2장은 직접 열람했으나 전체 시각 QA·실기기·원래 권리·8시간 수용은 미확인이다. CLI0.1.25/선택driver1.66.0-alpha-2026-11-18의5source SHA·child 환경/launch/global 설정 전후 검사를 기록했고 실제 browser binary 귀속은 unknown이다.
+
+동일 실제 source의 관련18/0fail0skip(49.36s), type/build38.32s(Vite18.70s), remote18, docs898/링크2340을 확인했다. 초기 import무효과 시험의 Node strip-only 로더 누락 실패는 명시 TSX loader로 교정하고 관련 전체를 다시 통과했다. 본 실행 뒤 EOF 기록 추가는 코드·실제 실행의 재검증으로 표시하지 않는다. 개별 전체 suite 반복은 생략하며 관제의 family 통합 전체 회귀와 구분한다. hosted CI는 필수 gate가 아니며 계정 사유의 실행 전 중단을 수동 재실행하거나 한도를 변경하지 않는다.
+
+실제 ccc7abe의 stateProof=true와18case count는 검사 당시의 일관성 결과이며, 당시 case별 numeric DB trace는 원86파일 sidecar 밖의 fixture-state에만 남았다. 후속 runner는 sanitizeBoardReceiptFixtureProof가 투영한18행 case/family/mobile/mode/seq/sessionCount/taskCount/notifications/requesttuples를 fixture-proof.json으로 sidecar에 추가한다. 이 후속 출력을 과거 UI 실행이 이미 생성한 근거로 표시하지 않는다.
+
+기존 보관 자료는 별도 명시 node --import tsx scripts/record-board-receipt-proof.mjs --root <현재 worktree> --run <원UUID> --source <원40자리SHA>로 읽는다. 원 sidecar/run/source/시각·UI 요약과18raw JSON의 같은 FD 제한 읽기·SHA/숫자 tuple을 대조하여 전혀 새 UUID에 입력 사본과 파생 fixture-proof를 기록한다. 원 UI/DB/sidecar는 재실행·덮어쓰기하지 않는다. 파생 observedAt은 현재 읽은 시각이며 원 실행 순간부터 raw18이 변조되지 않았다는 소급 불변/출처 인증은 불가능하다. 실제 생성과 현재 사후 읽기·투영 수용은 별개다.
+
+사후 읽기 1회는 source92b5f4bfb15eeebd2a1e70d513c4c330327aa90f에서 observedAt2026-11-22T03:38:13.621Z, 새 run88802c06-0bb0-465b-aeab-4cb3cf24d815/record22b856ee-7cc3-4f8f-ae6e-c6e5e7e2880e로 기록했다. file-integrity-only valid/33files(입력30·request/report·출력1), 원raw18개20,065B의 SHA·정제18행 tuple과 원sourceccc7abe/runb693/recorde8d8e1ce를 연결한다. 원 sidecar SHA는273dd45ff70c110be845db9473a5fdf6c88d5c465282d676c0dd70ec408acaa6이며 UI/browser/model 재실행0이다. 원86파일 sidecar와18PNG는 수정하지 않았다. 이는 현재 사후 읽기의 일관성 증거이며 원 실행 시각부터의 불변 인증이 아니다.
+
+후속source92b5f4b는 관련19/0fail0skip71.56s·타입build33.53s(Vite16.56s)·remote18·docs898/링크2340을 통과했다. 파생시험의 초기 자기참조 sidecar hash 요구 오류는 payload hash 결합을 유지하고 sidecar 자체는 새 input으로 별도 기록하도록 수정 후 관련 전체를 다시 통과했다. future fixture-proof 출력은 실제 합성DB+fake browser로 검증했고, 원 ccc7abe의 실제 UI가 이미 새 출력을 만들었다고 주장하지 않는다. 이후 EOF 실행 기록만 덧붙인 head와 실행 source를 구분한다.
+
+
+## U008 보드 동시 편집의 명시 staging (#481)
+
+현재 `node --import tsx scripts/run-board-maintenance-capture.mjs --root <전용 워크트리> --cli <명시 기존 CLI> --case editing`만 지원한다. 기존 createBoardReceiptFixture/newcase를 그대로 재사용하며 421의18case/기존 sanitizer/factory/API/제품은 바꾸지 않는다. 원 `verify-board-editing.js`의 고정4312/직접 PNG쓰기는 명시 adapter로 연결한다. legacy script는 viewport를 지정하지 않았으므로1440×1000/DPR1은 현재 명시 선택이며 과거 규격 인증이 아니다.
+
+원 primary+peer 두 탭과 실제 수동POST/SSE, unrelated변경의 초안/저장가능 보존·같은카드충돌/저장차단·명시reload/정상save·submit직전peer변경으로409·삭제후초안보존/저장차단·cancel→빈neweditor·새저장/최종tasks0을 유지한다. PNG는 같은카드SSE충돌 뒤 명시reload 전 fullPage1장이다. 실DOM전체치수를 먼저 검사하고1440폭/높이1000~16000·16Mp·PNG16MiB와 decode치수가 맞아야 한다. crop/자동retry/단일CLI120초 증대는 없다.
+
+의도된 manual변경이므로 nonGET0이나 board전체불변은 oracle이 아니다. 소스 예상 성공9/409거절1, 실제 브라우저 primary/peer 발행/response, 실제 handler의 before/requestRevision/after/status·notifications/boardrevision은 별도 계층으로 정제기록한다. 기대 횟수와 다르다는 이유만으로 새 count AC를 만들지 않는다. 소유 newcase POST1은 UI 변경과 별도 setup이고 sessions/seq0은 합성 fixture 범위다. 원 초기tasks/collaborations0·최종tasks0와 각 초안/가드 단언을 그대로 사용한다.
+
+선택 source28개는 기존 source-role boundedpack, 현재 build/index/프로젝트 입력과 함께64개/개별16MiB/합64MiB pre-read와 actualsize end재읽기를 유지한다. 같은 run의 원fixture case JSON(최종빈board/빈directory·numeric trace만 허용)·정제projection·정리 확인을 보관하고 reader는 해당 동일Buffer 지문/재투영, fullreported-request-index-original-SHA-capture join·PNG전체decode·각owner독립boundedcleanup을 확인한다. 과거421사후읽기나원production시험을 이 실행으로 대체하지 않으며 실제 실행 source/run은 후속 결과로 구분한다. 운영 DB/provider/실기기·권리·장시간/전체U008 수용이 아니다.
+
+후속 미구현: task-evidence 재현은 현재top-level Git/DB/server 시작을 guarded factory로 추출하고 새자기repo/실등록linkedWT·Git환경/기한/소유정리를 별도 검토해야 한다. 이번 entry는 evidence case를 실행 전 거부하며 해당파일/fixture/샘플/기존 검증을 변경하거나 실행하지 않는다.
+
+
+#481 실제 수용은 clean `2112fd3f06bb2fc2599e60d5ce54f5dd18c70bed` / run `c7536e84-dc8a-4b45-bb10-94fe55761075` / record `b3d3e22a-b1fc-483e-926b-c9ccb664543f`에서08:36:04.591–08:36:33.127 UTC(28.536초)에 한 번 진행했다. 이전f477 source는 실제0이며 supported entry6args 명령기록 교정/실entry tryblock VM교차검사 뒤 위source에서만실행했다. 입력36개/1,394,981B·source28개·출력10개/sidecar48개와 fullPage1440×6675/355,812B를 same-buffer reader로 수용했다. 이는 현재선택1440×1000/DPR1의 실DOM전체치수이며 옛script의 미지정viewport 인증이 아니다. PNG는 원reload전충돌banner/초안/비활성save·두카드 시점이다. 도구표시는높이6000으로축소됐고 모든텍스트/미술/연결상태의 전수시각수용은 아니다.
+
+원7checkpoint·peer/context/CLI/writer/fixtureStore/TCP·source/end를 확인했다. 실제 browser logicalPOST10(primary3/peer7)/response200×9·409×1과 handler10개tuple·notifications9를 별도기록했고 기대9/1을새gate로쓰지않았다. 레이스는 primary가revision5로먼저발행했지만 peer의commit(5→6) 뒤 handler가before6/request5/after6/409를기록했다. setupnewcase POST1은그10건과별도다. 초기boardr0→최종r9로의도대로바뀌고최종tasks/collaborations0, 합성sessions/events/seq0을확인했다. 전후board hash가다른것은실패가아니며전체불변을주장하지않는다. fixture case원본1375B/SHA `2f5161cc8830300ec3b8f3a02d8b6b22d07d48c6c3ad09f806256aa9fd6ae6b9`와정제proof/정리파일을같은run으로묶었다. 수정source의고유9개·타입/build37.74초가통과했고직전관련22/remote18/docs898·2384는UI변경없이별도범위다. 운영DB/실provider/모델/apply/OS다운로드0, 추가촬영0이며 후속문서·통합head는원실행source와구분한다. 전체U008·실기기/권리/장시간 수용은유지보류다.

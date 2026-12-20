@@ -1,3 +1,4 @@
+import {sessionContextFromClaudeRecord,type SessionContext} from '../shared/session-context.mjs';
 import { open,readdir } from 'node:fs/promises';
 import { join,basename } from 'node:path';
 import type { Activity,Observation,Session } from '../shared/contracts.ts';
@@ -7,28 +8,36 @@ import { progressText } from './progress.ts';
 import { readJsonlWindow } from './tailer.ts';
 
 type Json=Record<string,any>;
-export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number};
+const excludedTranscriptCopy=(r:Json)=>!!(r.isMeta||r.isCompactSummary||r.isVisibleInTranscriptOnly||((r.type==='assistant'||r.type==='user')&&r.message?.role!==undefined&&r.message.role!==r.type));
+// Only an explicit string is transcript time evidence; Date.parse otherwise coerces arrays/numbers.
+const transcriptTime=(value:unknown):number=>typeof value==='string'?Date.parse(value):NaN;
+export type Candidate={file:string;meta:Json;mtime:number;cwdAt:number;sessionContext?:SessionContext};
 
-// Transcripts are private, version-dependent files. Keep only routing metadata.
+// Transcripts are private and version-dependent. Keep routing and bounded explicit context only.
 export class ClaudeSource {
   private cache=new Map<string,{signature:string;candidate:Candidate|undefined}>();
   constructor(private home:string,private maxBytes:number){}
-  async discover():Promise<Candidate[]>{
+  async discover(onReadError:()=>void=()=>{}):Promise<Candidate[]>{
     let projects;try{projects=await readdir(join(this.home,'projects'),{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return [];throw e;}
+    // Child enumeration failure is partial discovery, not evidence that all projects are empty.
+    const children=async(folder:string)=>{
+      try{return await readdir(folder,{withFileTypes:true});}
+      catch(error){if((error as NodeJS.ErrnoException)?.code!=='ENOENT')onReadError();return [];}
+    };
     const files:{file:string;parent?:string}[]=[];
     for(const project of projects){if(!project.isDirectory()||project.isSymbolicLink())continue;
       const root=join(this.home,'projects',project.name);
-      for(const entry of await readdir(root,{withFileTypes:true})){
+      for(const entry of await children(root)){
         if(entry.isSymbolicLink())continue;
         if(entry.isFile()&&entry.name.endsWith('.jsonl'))files.push({file:join(root,entry.name)});
         if(entry.isDirectory()){
-          let agents;try{agents=await readdir(join(root,entry.name,'subagents'),{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')continue;throw e;}
+          const agents=await children(join(root,entry.name,'subagents'));
           for(const agent of agents)if(agent.isFile()&&!agent.isSymbolicLink()&&/^agent-.+\.jsonl$/.test(agent.name))files.push({file:join(root,entry.name,'subagents',agent.name),parent:entry.name});
         }
       }
     }
     const found:Candidate[]=[];
-    for(const {file,parent} of files){const candidate=await this.metadata(file,parent).catch(()=>undefined);if(candidate)found.push(candidate);}
+    for(const {file,parent} of files){const candidate=await this.metadata(file,parent).catch(error=>{if(error&&typeof error==='object'&&typeof (error as NodeJS.ErrnoException).code==='string')onReadError();return undefined;});if(candidate)found.push(candidate);}
     const present=new Set(files.map(f=>f.file));for(const file of this.cache.keys())if(!present.has(file))this.cache.delete(file);
     return found;
   }
@@ -36,19 +45,19 @@ export class ClaudeSource {
     const f=await open(file,'r');try{
       const s=await f.stat(),signature=`${s.dev}:${s.ino}:${s.birthtimeMs}:${s.size}:${s.mtimeMs}`;
       const cached=this.cache.get(file);if(cached?.signature===signature)return cached.candidate;
-      let meta:Json|undefined,cwdAt=0,startAt=Infinity;
+      let meta:Json|undefined,cwdAt=0,startAt=Infinity,contextId:string|undefined,contextAmbiguous=false,sessionContext:SessionContext|undefined;
       const scan=async(offset:number,length:number)=>{const {text}=await readJsonlWindow(f,offset,length);
         for(const line of text.split('\n')){try{
-          const row=JSON.parse(line),at=Date.parse(row.timestamp);
-          if(typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
-          startAt=Math.min(startAt,at);
+          const row=JSON.parse(line),at=transcriptTime(row.timestamp);
+          if(excludedTranscriptCopy(row)||typeof row.cwd!=='string'||typeof row.sessionId!=='string'||!Number.isFinite(at))continue;
+          startAt=Math.min(startAt,at);if(contextId===undefined)contextId=row.sessionId;else if(contextId!==row.sessionId)contextAmbiguous=true;sessionContext=sessionContextFromClaudeRecord(sessionContext,row);
           if(!meta||at>=cwdAt){meta={id:parent?`claude:${parent}:${basename(file,'.jsonl')}`:`claude:${row.sessionId}`,cwd:row.cwd,cli_version:typeof row.version==='string'?row.version:'unknown',timestamp:row.timestamp,provider:'claude',parent_thread_id:parent?`claude:${parent}`:undefined};cwdAt=at;}
         }catch{/* Partial and non-message records contain no routing metadata. */}}
       };
       await scan(0,Math.min(s.size,2*1024*1024));
       if(s.size>2*1024*1024)await scan(Math.max(0,s.size-this.maxBytes),Math.min(s.size,this.maxBytes));
       if(meta)meta.timestamp=new Date(startAt).toISOString();
-      const candidate=meta?{file,meta,mtime:s.mtimeMs,cwdAt}:undefined;this.cache.set(file,{signature,candidate});return candidate;
+      const candidate=meta?{file,meta,mtime:s.mtimeMs,cwdAt,sessionContext:contextAmbiguous?undefined:sessionContext}:undefined;this.cache.set(file,{signature,candidate});return candidate;
     }finally{await f.close();}
   }
 }
@@ -81,7 +90,10 @@ function userText(r:Json):string{
 
 export function normalizeClaude(record:unknown,context:{session:Session;key:string;file:string;offset:number;historical:boolean}):Observation[]{
   if(!record||typeof record!=='object')return [];const r=record as Json;
-  const at=Date.parse(r.timestamp);if(!Number.isFinite(at))return [];
+  // Explicit contradictory roles and transcript-only/meta copies cannot supply live evidence.
+  // Older supported native rows omit message.role; absence is not a contradictory role.
+  if(excludedTranscriptCopy(r))return [];
+  const at=transcriptTime(r.timestamp);if(!Number.isFinite(at))return [];
   const base={sessionId:context.session.id,projectId:context.session.projectId,occurredAt:new Date(at).toISOString(),observedAt:new Date().toISOString(),evidence:{source:'claude' as const,file:context.file,lineOffset:context.offset,historical:context.historical}};
   const events:Observation[]=[];
   const add=(suffix:string,event:Omit<Observation,'key'|'sessionId'|'projectId'|'occurredAt'|'observedAt'|'evidence'>)=>events.push({...base,key:`${context.key}:${suffix}`,...event});
@@ -107,7 +119,7 @@ export function normalizeClaude(record:unknown,context:{session:Session;key:stri
       if(progress)add('progress',{kind:'agent.progress',activity:'neutral',summary:'공개 진행 설명',progress});
     }
     uses.forEach((b:Json,i:number)=>{if(typeof b.name!=='string'||typeof b.id!=='string')return;
-      const tool=b.name.replace(/[^a-zA-Z0-9_./:-]/g,'').slice(0,100),input=b.input&&typeof b.input==='object'?b.input:{};
+      const tool=(/^[a-zA-Z0-9_./:-]{1,100}$/.test(b.name)?b.name:'unknown'),input=b.input&&typeof b.input==='object'?b.input:{};
       add(`use-${i}`,{kind:'tool.started',tool,toolId:b.id,activity:claudeActivity(tool,input),detail:claudeDetail(tool,input,context.session.checkout),summary:`${tool} 요청`});
     });
     if(!uses.length&&r.message?.stop_reason==='end_turn')add('returned',{kind:'turn.returned',activity:'neutral',summary:'응답 반환 기록'});

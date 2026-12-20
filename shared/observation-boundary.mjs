@@ -1,5 +1,8 @@
+import {publicSessionContext} from './session-context.mjs';
+import {publicDeclaredSurface} from './declared-surface.mjs';
+import {publicHookAdapterState} from './input-adapters.mjs';
 import {observerHealth} from './observer-health.mjs';
-// Public boundary for U001 observation and U004 health additions. Other snapshot fields retain their existing contracts.
+// Public boundary for U001 observation, U004 health and U015 context additions. Other snapshot fields retain their existing contracts.
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const signals = ['session-list','turn','tool','permission-request','session-end'];
 const supported = {
@@ -27,6 +30,10 @@ export function publicObserverHealth(snapshot) {
     lastCompletedPollParseErrors: health.local.lastCompletedPollParseErrors,
     lastCompletedPollUnsupported: health.local.lastCompletedPollUnsupported,
     lastCompletedPollDurationMs: health.local.lastCompletedPollDurationMs,
+    assessedAt:health.local.pollFreshness?.assessedAt,
+    staleAfterMs:health.local.pollFreshness?.staleAfterMs,
+    recentIssues:health.local.recentIssues,
+    lastCompletedStageDurationsMs:health.local.lastCompletedStageDurationsMs,
   });
 }
 export function publicSupport(value) {
@@ -42,8 +49,20 @@ export function publicSupport(value) {
     if (row.reasonCode !== (row.status === 'unknown' ? 'unverified-path' : reason)) continue;
     const key = `${row.provider}:${row.surface}:${row.signal}`;
     if (seen.has(key)) continue; seen.add(key);
-    // No runtime verification/version exists in the implementation catalog yet.
-    rows.push({ provider: row.provider, surface: row.surface, signal: row.signal, status: row.status, reasonCode: row.reasonCode, scope: 'adapter-implementation' });
+    const clean={ provider: row.provider, surface: row.surface, signal: row.signal, status: row.status, reasonCode: row.reasonCode, scope: 'adapter-implementation' };
+    // Producer metadata is not a runtime capability verification. Hooks and Work
+    // have no trustworthy version contract and must remain unknown.
+    const versions=new Map();let limited=false;const evidence=row.versionEvidence;
+    if(object(evidence)&&evidence.basis==='session-metadata'&&evidence.compatibility==='unverified'&&Array.isArray(evidence.versions)&&row.surface==='local-log'){
+      for(const entry of evidence.versions.slice(0,5)){
+        const at=clock(entry?.lastObservedAt),version=entry?.version;
+        if(typeof version!=='string'||!/^\d{1,4}\.\d{1,4}\.\d{1,4}(?:[-+][A-Za-z0-9.-]{1,40})?$/.test(version)||!at)continue;
+        if(!versions.has(version)||versions.get(version)<at)versions.set(version,at);
+      }
+      limited=evidence.limited===true||evidence.versions.length>5;
+    }
+    if(Object.hasOwn(row,'versionEvidence'))clean.versionEvidence={basis:'session-metadata',status:versions.size?'recorded':'unknown',versions:[...versions].map(([version,lastObservedAt])=>({version,lastObservedAt})).sort((a,b)=>b.lastObservedAt.localeCompare(a.lastObservedAt)||a.version.localeCompare(b.version)),limited,compatibility:'unverified'};
+    rows.push(clean);
     if (rows.length === 25) break;
   }
   return rows;
@@ -68,11 +87,27 @@ export function publicSessionObservation(value, provider) {
   }
   return rows;
 }
+// Registry rows can carry local extension fields. They are not public DTOs.
+// Preserve valid declared metadata and omissions; never spread nested settings.
+function publicProject(project) {
+  const result={};
+  for(const key of ['id','name','root','color','commonGitDir'])if(Object.hasOwn(project,key)&&typeof project[key]==='string')result[key]=project[key];
+  for(const key of ['floor','sessionCount'])if(Object.hasOwn(project,key)&&typeof project[key]==='number'&&Number.isFinite(project[key]))result[key]=project[key];
+  for(const key of ['enabled','exists'])if(Object.hasOwn(project,key)&&typeof project[key]==='boolean')result[key]=project[key];
+  if(Object.hasOwn(project,'workProjectIds')&&Array.isArray(project.workProjectIds)&&project.workProjectIds.every(id=>typeof id==='string'))result.workProjectIds=[...project.workProjectIds];
+  return result;
+}
+export function publicObservation(event) {if(!object(event))return event;const {fileWork,...rest}=event;return rest;}
+export function publicHookInput(hooks){if(!object(hooks))return hooks;const {inputAdapter,...rest}=hooks,clean=publicHookAdapterState(inputAdapter);return {...rest,...(clean?{inputAdapter:clean}:{})};}
 export function snapshotObservationBoundary(snapshot) {
   if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
+  if(Object.hasOwn(snapshot,'projects')&&(!Array.isArray(snapshot.projects)||snapshot.projects.some(project=>!object(project))))throw new Error('Unsupported project metadata');
   return {
     ...snapshot,
-    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
-    ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => object(session) && Object.hasOwn(session, 'observation') ? { ...session, observation: publicSessionObservation(session.observation, session.provider) } : session) } : {}),
+    ...(Array.isArray(snapshot.projects)?{projects:snapshot.projects.map(publicProject)}:{}),
+    ...(Object.hasOwn(snapshot,'historyVersion')?{historyVersion:typeof snapshot.historyVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshot.historyVersion)?snapshot.historyVersion:undefined}:{}),
+    ...(Array.isArray(snapshot.events)?{events:snapshot.events.map(publicObservation)}:{}),
+    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer,'hooks')?{hooks:publicHookInput(snapshot.observer.hooks)}:{}), ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
+    ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => {const {context,declaredExecutionSurface,...rest}=session;const declaration=publicDeclaredSurface(declaredExecutionSurface,session.provider);return {...rest,...(declaration?{declaredExecutionSurface:declaration}:{}),...(Object.hasOwn(session,'context')?{context:publicSessionContext(context,session.provider)}:{}),...(Object.hasOwn(session,'observation')?{observation:publicSessionObservation(session.observation,session.provider)}:{})};}) } : {}),
   };
 }

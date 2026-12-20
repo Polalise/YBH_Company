@@ -2,6 +2,16 @@
 
 확인일: 2026-10-25. [구현·이미지 에셋 실행 계획](IMPLEMENTATION_PLAN.md) · [검증 기록](toolchain-verification.json)
 
+## 현재 명시 계획 경계 (#455 · 2026-11-22)
+
+현재 `yarn design:check` 또는 `node scripts/check-design-toolchain.mjs --plan`은 stdout에 `status: plan-only`/`execution: not-run`인 고정 계획만 출력한다. 애플리케이션이 요청하는 파일 읽기/쓰기·설치 receipt 조회·도구/native/TS/Sharp/Playwright import·브라우저 실행·설치/캐시 탐색·네트워크 요청은0이다. Node가 entry와 built-in module을 읽는 loader 동작은 이 application IO0과 구분한다. import만으로는 출력도 없고, 실행/도구명/기타 인자는 고정 오류와 exit2로 거절한다. 기존 `output/design-toolchain/latest.json`과 과거 결과는 읽거나 덮어쓰지 않는다.
+
+[명시 설치 receipt와 browser pin](../provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md), [기존 명시 기계변환 recipe](../ARTIFACT_PROVENANCE.md)는 각자의 선택·실행 경계를 유지하며 이 checker가 호출하지 않는다. 이미 기록된 Sharp/AssetPack 변환을 새 probe로 복제하지 않는다. Krita/Tiled/Blender·Playwright Test의 Chromium/Firefox/WebKit 실행은 이 entry에서 지원하지 않으며 현재 가용성은 미확인이다. 기존 Chrome pin 실행1회는 선택 파일/설정/소유 smoke의 근거일 뿐 여기의3엔진 검증이나 실행 binary·전체 권리·과거 귀속 인증이 아니다. 이 변경은 U008/U047 완료나 원래 기능 AC 축소를 뜻하지 않는다.
+
+원 checker의 고정 [legacy 원문](../../scripts/legacy/check-design-toolchain.mjs.txt)은 실행/import하지 않는 텍스트로 보존했다. 원 commit `c628aba2ef91fc080a7d5e76c0010edf82d91145`, Git blob `8550aadc546d400f7e7ddf4503ac95e21b5ffdfd`,7,157바이트/SHA256 `ed7a8a2d79aa18faadfe4729361af8ac71dcec87fedb2a922dd96ee3d86af47b`다. Git 원문 bytes의 보존이며 과거 Windows 작업 폴더 raw bytes를 소급 인증하지 않는다. 아래 설치/재현 명령·11항목 중9통과/2실패·Blender/Firefox 차단 및90개 회귀 검사는 **2026-10-25의 이력** 그대로다. 이를 현재 실행 성공으로 바꾸거나 자동 재실행하지 않는다.
+
+검증 source `581581e`는 명시 Node entry import/무인자/--plan/거절 인자·원 Git blob bytes/SHA·application IO/child 실행 canary와 음성 대조의 작은2검사를 통과했다(1.074초). 같은 source의 타입·fresh production build는31.41초에 통과했다. 최초 canary는 Node loader의 entry 읽기까지 막아 실패했으므로, 정확한 entry/소유 음성 대조 파일의 `getSourceSync` 읽기만 분리 허용한 뒤 application IO/실행 canary가 계속 거절되는지 확인했다. 이 검사에서 기존 디자인 도구·브라우저·변환 probe는 실행하지 않았고, 의존성의 독립 frozen install은 package lifecycle을 막는 `--ignore-scripts`로 수행했다. 이후 변경은 이 결과 문단뿐이며 과거 도구 가용성/권리 성공으로 세지 않는다.
+
 ## 설치 위치와 실행
 
 데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. 현재 PC의 실제 위치는 `C:/Users/user/AppData/Local/YBH-DesignTools`다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.

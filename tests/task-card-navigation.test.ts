@@ -6,3 +6,12 @@ test('new key, pointer or foreign focus action cancels permanently even if focus
 test('mobile hidden trigger blur caused by own tab change is allowed but subsequent user action is not',()=>{const f=fixture(true);queueSessionTaskFocus(f.target,f.trigger,()=>f.ctx,f.host);f.hide();f.emit('focusin',f.body);f.tick();assert.equal(f.focuses,1);const g=fixture(true);queueSessionTaskFocus(g.target,g.trigger,()=>g.ctx,g.host);g.hide();g.emit('pointerdown');g.tick();assert.equal(g.focuses,0);});
 test('mount may take one extra frame, then stops without fallback or stale focus',()=>{const f=fixture(true);f.setMounted(false);queueSessionTaskFocus(f.target,f.trigger,()=>f.ctx,f.host);f.tick();assert.equal(f.pending,1);f.setMounted(true);f.tick();assert.equal(f.focuses,1);const g=fixture();g.setMounted(false);queueSessionTaskFocus(g.target,g.trigger,()=>g.ctx,g.host);g.tick();g.tick();g.setMounted(true);g.tick();assert.equal(g.focuses,0);assert.equal(g.pending,0);assert.equal(g.listeners,0);});
 test('invalid initial target and unmount cancellation schedule no movement',()=>{const f=fixture();f.ctx.board!.revision++;queueSessionTaskFocus(f.target,f.trigger,()=>f.ctx,f.host);assert.equal(f.pending,0);const g=fixture(),cancel=queueSessionTaskFocus(g.target,g.trigger,()=>g.ctx,g.host);cancel();cancel();g.tick();assert.equal(g.focuses,0);assert.equal(g.listeners,0);});
+
+test('desktop/mobile explicit second alternative focuses exactly that card with no automatic choice',()=>{
+ for(const mobile of [false,true]){const f=fixture(mobile);f.ctx.board!.tasks.push({...f.ctx.board!.tasks[0],id:'t2',title:'second',state:'blocked',revision:2});const m=sessionTaskLink('s',f.ctx.sessions,f.ctx.board);assert.equal(m.kind,'multiple');if(m.kind!=='multiple')continue;
+  queueSessionTaskFocus(m.choices[1].target,f.trigger,()=>f.ctx,f.host);assert.equal(f.focuses,0);if(mobile)f.hide();f.tick();assert.deepEqual(f.found,[mobile?'mobile-task-t2':'task-t2']);assert.equal(f.focuses,1);assert.equal(f.listeners,0);
+ }
+});
+test('alternative navigation cancels when board revision changes before focus, even if target remains',()=>{
+ const f=fixture();f.ctx.board!.tasks.push({...f.ctx.board!.tasks[0],id:'t2',title:'second',state:'blocked'});const m=sessionTaskLink('s',f.ctx.sessions,f.ctx.board);assert.equal(m.kind,'multiple');if(m.kind!=='multiple')return;queueSessionTaskFocus(m.choices[1].target,f.trigger,()=>f.ctx,f.host);f.ctx.board!.revision++;f.tick();assert.equal(f.focuses,0);assert.equal(f.listeners,0);
+});

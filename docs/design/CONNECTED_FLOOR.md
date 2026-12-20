@@ -1,5 +1,7 @@
 # 중앙 공동 공간을 중심으로 연결한 전체 층
 
+> 2026-11-09 읽기 경계: 연결형 층·벽/문 구현은 아래 코드 경로로 읽되, 현재 방 크기·작업점·모바일은 [공통 계약](../CURRENT_CONTRACT.md)과 [room-designs.json](../../src/office/room-designs.json)을 따른다. 아래8×6.5·7.5×7·두 좌석과 배포/검증 기록은 각각 작성 당시의 이력이며 현재 수치나 새 배포 권한이 아니다.
+
 2026-10-26 · 이슈 #50. [기준 시안](details/13-floor-layout/c-interaction-v2.png)의 방 관계를 실제 전체 탭에 적용했다. 별도의 큰 배경 이미지를 붙이지 않고, 논리 좌표의 바닥·벽·출입구와 독립 가구를 조합한다.
 
 ![전체 층 · 합성 검증 기록](connected-floor/overview-desktop.png)
@@ -35,12 +37,18 @@
 원탁은 높은 받침의 v1 대신 **짧은 다리의 v3**를 내장 ImageGen으로 추가 제작했다. `assets/design-source/floor-v4/runtime/`의 PNG·정확한 프롬프트·참조 해시를 보관하며 이전 원본은 보존했다. 별도 가림/리그를 생성한 것은 아니다. 배포 PNG 26개에는 원래 생성 프롬프트를 `impeccable:prompt` 텍스트 청크로 보존하며, 픽셀이나 네이티브 원본 바이트를 바꾸지 않는다.
 
 ```powershell
-node scripts/prepare-floor-runtime.mjs --register
-node scripts/build-full-catalog.mjs
-node scripts/verify-full-art.mjs
-yarn tsx scripts/measure-full-working-set.ts
+$stageRoot = (Get-Location).Path
+if (-not (Test-Path -LiteralPath (Join-Path $stageRoot '.git') -PathType Leaf)) { throw '등록된 linked worktree에서 실행하세요.' }
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe floor-runtime-register-v4
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe verify-full-v3
+node scripts/run-asset-stage.mjs --root "$stageRoot" --recipe full-working-set
 yarn test
 yarn build
+```
+
+아래 서버/브라우저 명령과 경로는 당시 검증 이력이며 현재 실행 절차가 아니다. 새 변환을 운영 화면에 반영하거나 재검증했다는 근거로 사용하지 않는다.
+
+```powershell
 # 별도 셸: 운영 수집기를 시작하거나 SQLite를 여는 서버가 아니다.
 $env:OFFICE_PORT='4398'
 $env:OFFICE_STATE_FILE='F:/DevSpace/YBH_Company-floor-assets/output/connected-floor/fixture.sqlite'
@@ -48,7 +56,7 @@ yarn tsx scripts/library-runtime-probe.ts
 # Playwright CLI 세션에서 scripts/verify-connected-floor.js 실행
 ```
 
-`prepare-floor-runtime.mjs`는 `floor-assets.json`과 1x/2x 출력을 만든다. `build-full-catalog.mjs`는 #53의 `server-furniture.json`과 새 `floor-assets.json`을 모두 보존한다. 전체 목록은 292개·해상도별 584개 파일이다. 후보 시안/네이티브 원본/런타임 출력의 역할은 구분한다.
+현재 실행기는 새 UUID의 격리 work에서 `floor-assets.json`과 1x/2x 출력을 만들고 runtime catalog를 다시 계산한다. `floor-runtime-v4`는 catalog 등록 없는 내보내기이며 `floor-runtime-register-v4`도 공개 자산 자동 채택을 뜻하지 않는다. 원래 생성 metadata는 검증되지 않은 과거 주장으로 보존하고 현재 변환의 source/tool/hash·시각과 분리한다. 위 서버/브라우저 부분은 당시 검증 이력이며 새 변환을 운영 화면에 반영한 근거가 아니다. 원래 전체 목록292개·해상도별584개 수치는 당시 기록이다.
 
 ## 검증과 실제 한계
 

@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {finalizeRunProvenance} from './run-provenance.mjs';
 import {validate} from './artifact-provenance.mjs';
-const parent=path.resolve('output');mkdirSync(parent,{recursive:true});
+const parent=path.resolve(tmpdir());
 function fixture(t){
  const root=mkdtempSync(path.join(parent,'run-provenance-test-'));mkdirSync(path.join(root,'output/p0'),{recursive:true});
  t.after(()=>{assert.ok(path.resolve(root).startsWith(parent+path.sep));rmSync(root,{recursive:true,force:true});});
@@ -31,7 +32,7 @@ test('failed or stopped run remains failed and cannot be repackaged as passed',t
  f.report.baselineStatus='passed';f.save();assert.throws(()=>finalizeRunProvenance(f.root,f.relative),/Passed report/);
 });
 test('running, unstable-success, missing environment and mismatched identity reports are not execution success evidence',t=>{
- for(const patch of [{baselineStatus:'running'},{sourceStable:false},{node:''},{platform:undefined},{arch:undefined},{runId:randomUUID()}]){
+ for(const patch of [{baselineStatus:'running'},{sourceStable:false},{sourceAfter:{head:'a'.repeat(40),status:'changed'}},{node:''},{platform:undefined},{arch:undefined},{runId:randomUUID()}]){
   const f=fixture(t);Object.assign(f.report,patch);f.save();assert.throws(()=>finalizeRunProvenance(f.root,f.relative));
  }
 });

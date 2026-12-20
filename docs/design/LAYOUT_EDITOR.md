@@ -4,6 +4,23 @@
 
 2026-10-29 · 6순위 개발 도구 · 이슈 #137. 현재 구현·검증 범위이며 운영 반영 기록은 아니다.
 
+## U029/U030 후속: 진단 레이어·프리셋·동시 편집 (2026-11-22, #342)
+
+현재 편집기는 아래의 기존 JSON·검증·undo/redo 흐름을 유지하면서 다음을 제공한다.
+
+- **진단 레이어:** 같은 `Study` 좌표와 정규 `route`/`clear` 판정으로 유효 접근 경로, 점유 영역의 실제 교집합, 실패한 자리/가구를 표시한다. 실패 목록의 **실패 대상 보기**로 해당 방·항목을 선택한다. 접점/충돌/경로 표시는 각각 끌 수 있으며 검증 후 초안이 바뀌면 옛 진단을 표시하지 않는다.
+- **접점 투영 검사:** 선택 작업석의 실제 `propContact` 목표와 `deskWorkPose`/`standingWorkPose`의 고정 길이 양팔 표본을 표시한다. 16종×12초/65위치 검사에서 실패가 있으면 최초 실패 표본, 없으면 대표 표본을 보여 준다. 이 도형은 런타임 아이소메트릭 **투영 좌표**이며 평면의 높이/실측 치수로 역추정하지 않는다. 기하 오류로 팔 검사를 진행하지 못한 항목은 결과 없음으로 남긴다.
+- **변경 비교:** 현재 공통 원본→이 탭 초안의 방/종류/항목 ID/필드별 전후 값을 최대80개 표시하고 초과 수를 명시한다. 실제 소스 파일의 Git diff나 서버 저장 여부를 대신하지 않는다.
+- **검증 프리셋:** 기본 공통 배치 외에 이름 있는 배치를 최대5개 저장·불러오기·삭제한다. 같은 이름 덮어쓰기와 초안 교체는 명시적으로 확인한다. 저장/불러오기 때 기존 고정 자산·방/좌석·flip·접점 검사를 유지하며 실패는 초안·기존 미리보기를 보존한다. 프리셋은 같은 브라우저/origin/공통 원본 SHA의 `localStorage`에만 보관하며 운영 배치·다른 장치·다른 origin에 자동 적용하지 않는다.
+- **탭 간 변경 거부:** 미리보기 적용·내보내기·프리셋 저장/삭제는 origin의 Web Locks 배타 잠금 안에서 공유 기록의 source SHA·revision·token·내용을 다시 확인하고 한 번 갱신한다. 같은 버전을 가진 두 탭의 동시 적용에서는 한 쪽만 진행한다. 다른 탭 변경·잠금 사용 중·저장 거절/손상은 적용 전에 거부하며 기존 초안을 유지한다. **최신 편집 기준 확인** 뒤에도 현재 초안을 다시 검증해야 적용할 수 있고 다른 탭 초안을 자동 병합하지 않는다. Web Locks/저장소가 없는 브라우저는 공유 적용 동작을 제공하지 않는다.
+- **CLI 쓰기 직렬화:** `apply-room-layout.ts --apply`는 대상 옆 `.edit.lock`을 `wx`로 독점 생성한 뒤 현재 SHA·원본 바이트를 재검사한다. 기존 잠금을 발견하면 자동 삭제/탈취하지 않는다. 해제 직전 token이 본인 값과 같을 때만 삭제를 시도한다. 중단 뒤 남은 잠금은 실행 주체/보존 필요를 확인해 수동 처리한다. 이는 같은 잠금 규약에 참여하는 이 도구의 쓰기를 직렬화하는 보호다. 최종 read→rename과 token read→unlink는 원자적 compare-and-swap가 아니므로, 그 사이 비협력 프로세스가 원본/잠금 경로를 교체하는 경합까지 차단하거나 다른 소유 잠금을 절대로 지우지 않는다고 보장하지 않는다.
+
+브라우저 편집의 잠금 범위는 **동일 origin과 동일 공통 원본 SHA**다. 독립 workspace ID/인증을 확인하는 기능은 아니다. 같은 origin을 다른 worktree의 서버에 재사용하고 공통 SHA도 같으면 저장 프리셋 기록을 공유할 수 있으므로 worktree 간 격리/접근 제어로 사용하지 않는다. 원본 SHA가 다른 오래된 빌드나 다른 포트/호스트는 별도이며 실제 파일 반영 시 CLI의 최신 base SHA 검사를 다시 거쳐야 한다. 원본 JSON, 관측 API, 운영 DB/서버는 편집기에서 쓰지 않는다. 선택적인 Tiled 변환은 채택하지 않았고 기존 Study JSON을 계속 사용한다.
+
+코드: `src/layout-editor/validation.ts`·`diagnostics.tsx`·`workspace.ts`·`use-workspace.ts`·`main.tsx`, `scripts/apply-room-layout.ts`. 회귀: `tests/layout-editor.test.ts`·`layout-editor-workspace.test.ts`; 실제 브라우저 흐름은 `scripts/verify-layout-editor.js`로 확인한다. 아래 #137의 수치·판정은 당시 이력으로 유지한다.
+
+이번 검증: 기존 전체 TypeScript 단위1,533개 통과 뒤 동일 ID의 가구/좌석 선택 회귀를 추가하고 관련14개를 별도로 통과했다(두 수치를 합산하지 않는다). 최종 타입 검사·Vite 빌드·문서 대장·통합 대장 검사와 diff 검사가 통과했다. Windows의 격리4372 합성 fixture/Chromium에서 12방 PC/모바일 가구 일치, 이동/반전·이전 미리보기/잘못된 import 보존, 접점 실패/충돌 레이어/실패 대상 선택, 프리셋 재로딩, 두 탭 변경 거부·동시 적용 한 승자,390×844·740×390 넘침 없음과 관측 API 무호출을 확인했다. 실제 휴대폰·운영 배포·모든 픽셀/종별 동작 전체 수용을 뜻하지 않는다. 브라우저 검증 도구의 접근 이름·숨긴 SHA 읽기·비동기 적용 대기 오류는 수정했고 첫 실패 로그도 보존한다. 캡처는 실행별 고유 이름으로 남긴다. 로컬 근거는 `output/playwright/layout-completion/`의 로그/결과와 결과 JSON에 적힌 PNG이며 Git 무시 자료라 PR에서 배포된 파일로 해석하지 않는다.
+
 ## 시작과 편집
 
 빌드된 서버에서 /layout-editor.html을 연다. 별도 개발 worktree에서 yarn dev를 실행할 때는 OFFICE_PORT를 운영 4310·4311과 다른 값으로, OFFICE_STATE_FILE을 임시 DB 경로로 지정한다. 이 페이지 자체는 관측 API를 호출하지 않으며 서버에 배치를 저장하지 않는다. 실제 운영 화면을 바꾸는 사용자 자유 배치 기능이 아니다.
@@ -61,6 +78,14 @@ node node_modules/tsx/dist/cli.mjs scripts/apply-room-layout.ts --input "$layout
 
 ## 확인 결과와 인계
 
+### 2026-11-22 U010 적용 CLI 경계 보완 (#355)
+
+`--apply`는 브랜치명에 더해 실제 등록된 linked worktree를 확인한다. 물리 primary checkout의 `.git` 디렉터리는 브랜치가 `codex/...`여도 거부하고, 가짜 `.git` 파일·등록 목록 밖 폴더·detached/main/master·소스 경로의 링크/별칭과 부분/promisor clone도 거부한다. `--check`는 기존처럼 읽기 검증만 한다.
+
+Git 조회는 상속된 `GIT_*`를 격리하고 사용자/system global 설정·객체 치환·프로토콜/지연 fetch·선택 잠금·fsmonitor를 제한한다. 소스의 미커밋 변경은 `git status`의 clean/textconv 필터를 실행하지 않고 제한된 HEAD blob과 현재 UTF-8 파일을 CRLF 정규화 후 대조해 보존한다. Git2.38 Windows에서 실제 임시 저장소/linked worktree로 확인했다. 이 정책은 현재 Git metadata를 신뢰하는 시점별 확인이며 비협력 파일/HEAD 교체를 원자적으로 잠그는 기능은 아니다. 기존 source SHA·참여 CLI wx lock과 재확인도 유지한다.
+
+공통 Git 읽기 격리 원칙은 기존 미병합 PR #335의 `a65dbc051911e01cc956c01133ad56dd1787d3b9:server/artifact-file-evidence.ts`를 대조해 적용했다. [회귀](../../tests/layout-apply-safety.test.ts)는 primary feature 브랜치 거부·상속 환경 주입·가짜 gitfile·외부 clean 필터 미실행·CRLF/수정 보존·promisor 거부를 검사한다. 운영 DB·사용자 Git 설정·원본 배치는 변경하지 않는다. 이 하위 보완을 전체 U010 보안 수용으로 확대하지 않는다.
+
 yarn test 268개, yarn build의 타입 검사·Vite 빌드가 통과했다. 이전 물리 접촉·경로·모바일 테스트도 포함한다. [검증 기록](layout-editor-proof.json)에 기준 해시·환경·확인 범위를 기록했다.
 
 새 테스트 7개는 JSON 왕복, 손상·비유한 값·과대 방·미지원 에셋/필드, 막힌 입구·겹침·작은 점유 영역, 좌석 소유/벽/소품/팔 도달, 묶음 이동·반전, 미리보기 캐시 갱신과 잘못된 배치 비적용, 오래된 SHA·파일 변경 거부를 검사한다. CLI --check도 실제 현재 소스 파일로 실행했다.
@@ -70,3 +95,15 @@ yarn test 268개, yarn build의 타입 검사·Vite 빌드가 통과했다. 이�
 최소 읽기: 공통 JSON·room-design.ts → [자리 변환](../../src/office/station-model.ts) → [검증](../../src/layout-editor/validation.ts)·[묶음 변환](../../src/layout-editor/transforms.ts) → [개발 화면](../../src/layout-editor/main.tsx)·[CLI](../../scripts/apply-room-layout.ts) → [테스트](../../tests/layout-editor.test.ts)·[브라우저 재현](../../scripts/verify-layout-editor.js).
 
 이 변경은 현재 main에서 독립 구현했다. 앞선 PR #128·#130·#133·#136을 머지하거나 운영 반영하지 않았으며, 함께 합칠 때 공통 계약·모바일·문서 변경을 보존해 갱신해야 한다. 한도 재개 예약은 모델별 적용 한도 식별이 불명확해 등록하지 않았고 실제 한도 중단 오류는 없었다.
+
+
+### 2026-11-22 명시적 합성 편집기 캡처 staging (#467)
+
+현재 재현 진입점은 `node --import tsx scripts/run-layout-editor-capture.mjs --root <전용 워크트리> --cli <명시 선택한 기존 CLI>`이다. `verify-layout-editor.js`를 단독 실행하거나 고정 문서 PNG/내보내기 파일에 직접 쓰지 않는다. 기존 guarded library fixture의 capture identity와 정적 빌드를 재사용하며, 운영 JSON·DB·관측 API·apply CLI는 호출하지 않는다.
+
+원래 12방의 데스크톱/모바일 공통 렌더러 비교, 유효 이동·반전·접촉 거부·겹침·잘못된 가져오기/되돌리기·프리셋·필드 차이·두 탭 충돌과 동시 적용의 revision 단일 승자를 유지한다. 실제 `navigator.locks.request`가 필수이며 대체 lock은 없다. UI 내보내기의 commit/revision을 그대로 실행하고, 제한된 JSON Blob/anchor 훅이 native 다운로드만 억제한다. 초기/반전/원본 복원/프리셋 재로딩 네 번의 실제 JSON bytes·SHA를 같은 run에 보관한다. 입력 파일 선택은 합성 메모리 Buffer이며 사용자 파일을 읽지 않는다. 훅과 Blob URL은 finally에서 복원/정리한다.
+
+PNG는 원본 복원 후 reading의 공통 렌더러 1440×1000, 편집 평면 390×844 두 시점이다. 740×390은 원래 가로 넘침 검사만 유지한다. 선택 소스 33개와 현재 공개 카탈로그 2개는 기존 source/catalog 역할의 bounded pack으로 보관하고, 빌드 entry/bundle·도구 설정을 합쳐 입력 64개/개별16MiB/합64MiB 전에 읽기를 제한한다. 엄격 reader는 검증한 동일 Buffer의 pack/path/hash·네 JSON·PNG 전체 decode·source/end와 소유 context/CLI/fixture/writer 종료를 연결한다. 전체 의존성·렌더 이미지 아카이브 또는 원본 권리 인증은 아니다. 실제 브라우저 수용 결과는 실행 후 별도로 기록하며, 이 구현 자체를 현재 실행 성공으로 세지 않는다.
+
+
+#467 실제 실행은 clean `bc5ce5939d5decb99f38e0cff18598e6f64d2a11` / run `43e8f3ac-f402-4e83-82d8-91d732cc37eb` / record `59bc4740-2f3c-49ab-9518-57e6ca502588`에서 07:34:11.035–07:34:29.318 UTC(18.283초)에 한 번 성공했다. 입력39개/2,313,634B, 출력10개, sidecar51개이며 현재 source/catalog35개를 선택했다. UI JSON 네 개는 47,080/47,167/47,080/47,091B이고 초기와 원복은 같은 SHA다. PNG는 1440×1000 200,151B와 390×844 24,948B를 전체 decode·직접 열람했다. 원래 12방과 16 result 필드(passed 포함), 두 탭 충돌/revision 단일 승자·원본 왕복과 훅 복원을 확인했다. context/다른 탭/CLI/writer/fixture·TCP와 source/end가 모두 닫힘/일치했으며 관측 API·외부 origin·native 다운로드·모델·provider·apply는 0이다. 독립 관제 reader도 같은 run을 수용했다. 실제 자료는 원 실행 소스에 고정하며 후속 문서/통합 head를 재촬영 결과로 세지 않는다. 관련21개·타입/build40.63초·remote18·문서898/2378 검사는 해당 실행 소스에서 통과했다. 실기기·원본 권리·전체 미술 품질은 미확인이다.

@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -23,6 +25,6 @@ for(const a of manifest.assets){
  assert.equal(a.files.length,2);
  for(const f of a.files){const b=await fs.readFile(f.file),m=await sharp(b).metadata();assert.equal(hash(b),f.sha256);assert(m.hasAlpha&&m.width===f.width&&m.height===f.height);assert(Math.abs(f.width/f.height-a.width/a.height)<.01,'Distorted export: '+a.id);}
 }
-const report={date:'2026-10-26',assets:ids.size,exports:26,passed:true,runtimeReady:false,checks:['unique PNG/hash','RGBA transparent background and visible content','original/prompt/reference/export hashes','proportional review sizes','recorded visual review and uncalibrated status'],notVerified:['clean alpha silhouette','seamless joins','precise isometric projection','floor placement and collisions','seating contact and foreground occlusion','app integration']};
+const report={schema:'ybh-floor-file-verification/v2',verifiedAt:new Date().toISOString(),legacyReportDate:'2026-10-26',nativeIdentity:'unverified',visualReview:'not-performed',assets:ids.size,exports:26,passed:true,runtimeReady:false,checks:['unique PNG/hash','RGBA transparent background and visible content','original/prompt/reference/export hashes','proportional review sizes','stored review metadata and uncalibrated status; no new visual inspection'],notVerified:['clean alpha silhouette','seamless joins','precise isometric projection','floor placement and collisions','seating contact and foreground occlusion','app integration']};
 await fs.writeFile('docs/design/floor-asset-verification.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));

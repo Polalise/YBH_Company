@@ -4,36 +4,40 @@ import {finalizeRunProvenance} from './run-provenance.mjs';
 // Without dependencies: node scripts/verify-p0-baseline.mjs --run --baseline-only
 // Full baseline after a separate install: node scripts/verify-p0-baseline.mjs --run
 import {spawn, execFileSync} from 'node:child_process';
-import {mkdir, open, readFile, readdir, lstat, realpath, unlink} from 'node:fs/promises';
+import {mkdir, open, readFile, lstat, realpath, unlink} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {randomUUID, createHash} from 'node:crypto';
 
-export function stagesFor(root, testFiles, baselineOnly = false) {
+export function stagesFor(root, baselineOnly = false) {
   const node = process.execPath;
   const stage = (name, args) => ({name, command: node, args});
   const stages = [
-    stage('runner', ['--test', 'scripts/verify-p0-baseline.test.mjs']),
     stage('backlog', ['scripts/improvement-backlog.mjs', '--check']),
     stage('documents', ['scripts/docs-register.mjs', '--check']),
     stage('current-contracts', ['scripts/check-current-contracts.mjs']),
-    stage('provenance-unit', ['--test', 'scripts/artifact-provenance.test.mjs']),
-    stage('run-provenance-unit', ['--test', 'scripts/run-provenance.test.mjs']),
     stage('provenance-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/floor-v4-legacy.json']),
-    stage('provenance-inventory-unit', ['--test', 'scripts/provenance-inventory.test.mjs']),
     stage('provenance-mobile-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/mobile-v1-legacy.json']),
     stage('provenance-runtime-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/runtime-v1-legacy.json']),
     stage('provenance-full-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/full-v3-legacy.json']),
     stage('provenance-root-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/root-design-source-legacy.json']),
     stage('provenance-floor-reviews-integrity', ['scripts/artifact-provenance.mjs', '--check', 'docs/provenance/floor-v4-reviews-legacy.json']),
     stage('provenance-source-inventory', ['scripts/provenance-inventory.mjs', '--check']),
-    stage('capture-export-unit', ['--test', '--test-concurrency=1', 'scripts/capture-staging.test.mjs', 'scripts/contact-capture.test.mjs', 'scripts/icon-export-staging.test.mjs']),
-    stage('remote', ['--test', 'scripts/remote-gateway.test.mjs']),
   ];
+  // CI discovers these five MJS suites via tests/*.test.ts. Only run them
+  // directly when TypeScript discovery is omitted.
+  const standalone = ['scripts/contact-capture.test.mjs', 'scripts/icon-export-staging.test.mjs',
+    'scripts/doc-search.test.mjs', 'tests/doc-dispositions.test.mjs', 'tests/stage-acceptance.test.mjs'];
+  if (baselineOnly) standalone.push('scripts/verify-p0-baseline.test.mjs',
+    'scripts/provenance-inventory.test.mjs', 'scripts/run-provenance.test.mjs',
+    'scripts/artifact-provenance.test.mjs', 'scripts/capture-staging.test.mjs');
+  const test = baselineOnly ? ['--test'] : ['scripts/run-tests.mjs'];
+  stages.push(
+    stage('standalone', [...test, '--test-concurrency=1', ...standalone]),
+    stage('remote', [...test, 'scripts/remote-gateway.test.mjs']),
+  );
   if (!baselineOnly) stages.push(
-    stage('invariants', [path.join(root, 'node_modules/tsx/dist/cli.mjs'), '--test', '--test-concurrency=1', 'tests/p0-observation-invariants.test.ts', 'tests/p0-owned-process-recovery.test.ts', 'tests/p0-mutation-recovery.test.ts']),
-    stage('unit', [path.join(root, 'node_modules/tsx/dist/cli.mjs'),
-      '--test', '--test-concurrency=2', ...testFiles.filter(file => !['tests/p0-observation-invariants.test.ts', 'tests/p0-owned-process-recovery.test.ts', 'tests/p0-mutation-recovery.test.ts'].includes(file))]),
+    stage('unit', ['scripts/run-tests.mjs', '--test-concurrency=1']),
     stage('types', [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit']),
     stage('build', [path.join(root, 'node_modules/vite/bin/vite.js'), 'build']),
   );
@@ -93,6 +97,7 @@ async function main(argv) {
   const git = args => execFileSync('git', args, {cwd: root, encoding: 'utf8'}).trim();
   const context = {
     head: git(['rev-parse', 'HEAD']),
+    base: git(['merge-base', 'HEAD', 'origin/main']),
     branch: git(['branch', '--show-current']),
     gitDir: git(['rev-parse', '--path-format=absolute', '--git-dir']),
     commonDir: git(['rev-parse', '--path-format=absolute', '--git-common-dir']),
@@ -100,16 +105,14 @@ async function main(argv) {
   };
   requireLinkedBranch(context);
   const baselineOnly = argv.includes('--baseline-only');
-  const files = (await readdir(path.join(root, 'tests')))
-    .filter(name => name.endsWith('.test.ts')).sort().map(name => 'tests/' + name);
-  const stages = stagesFor(root, files, baselineOnly);
+  const stages = stagesFor(root, baselineOnly);
   const coverage = {
-    purpose: 'Existing baseline, not P0 acceptance',
+    purpose: 'P0 regression tooling and selected invariants',
     U009: 'not-evaluated',
     dependencies: ['U001', 'U008'],
     browser: 'not-run',
     invariantFixtures: 'not-run',
-    acceptanceGate: 'U008 whole trace and remaining U009 scopes are incomplete; baseline success is not acceptance',
+    acceptanceGate: 'U008 and U009 acceptance require separate evidence',
     omitted: baselineOnly ? ['U009 selected invariant fixtures', 'TypeScript unit tests', 'typecheck', 'production build'] : [],
   };
   if (!argv.includes('--run')) {
@@ -117,7 +120,7 @@ async function main(argv) {
     return;
   }
   if (!baselineOnly) {
-    for (const file of ['tsx/dist/cli.mjs', 'typescript/bin/tsc', 'vite/bin/vite.js'])
+    for (const file of ['typescript/bin/tsc', 'vite/bin/vite.js'])
       await readFile(path.join(root, 'node_modules', file));
   }
   // Do not follow an existing output-directory symlink.
@@ -132,7 +135,7 @@ async function main(argv) {
   const sourceState = async () => ({
     head: git(['rev-parse', 'HEAD']), branch: git(['branch', '--show-current']),
     status: git(['status', '--porcelain=v1']),
-    trackedDiffSha256: createHash('sha256').update(git(['diff', '--binary', 'HEAD', '--'])).digest('hex'),
+    trackedDiffSha256: createHash('sha256').update(execFileSync('git', ['diff', '--binary', 'HEAD', '--'], {cwd: root, maxBuffer: 64 * 1024 * 1024})).digest('hex'),
     runnerSha256: createHash('sha256').update(await readFile(path.join(root, 'scripts/verify-p0-baseline.mjs'))).digest('hex'),
     runnerTestSha256: createHash('sha256').update(await readFile(path.join(root, 'scripts/verify-p0-baseline.test.mjs'))).digest('hex'),
   });
@@ -162,7 +165,10 @@ async function main(argv) {
       });
       await executeStages(stages, execute, async result => {
         report.results.push(result);
-        if (result.name === 'invariants') report.coverage.invariantFixtures = result.exitCode === 0 && !result.signal && !result.launchFailed ? 'passed-selected-fixtures' : 'failed-selected-fixtures';
+        if (result.name === 'unit') {
+          report.coverage.invariantFixtures = result.exitCode === 0 && !result.signal && !result.launchFailed
+            ? 'included-in-passing-unit-suite' : 'unconfirmed';
+        }
         await save();
       });
       report.sourceAfter = await sourceState();

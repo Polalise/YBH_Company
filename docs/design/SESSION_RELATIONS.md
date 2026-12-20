@@ -1,5 +1,15 @@
 # U012 기록상 직접 부모·자식 관계 (첫 단위)
 
+## 현재 받은 관계 전체와 클러스터 · #358
+
+아래 제한 두 단계/상위 세 단계 목록은 빠른 직접 탐색으로 유지한다. 새 `SessionRelationExplorer`는 같은 공급자·프로젝트의 현재 받은 최대5,000개 세션을 전체 탐색한다. 깊이와 명시 부모 ID·누락/미관측 경계를 표시하고 검색/기록 묶음으로 좁힌다. 처음50개 뒤 명시적으로50개씩 더 표시하므로 깊은 자식도 선택할 수 있다. 전역 중복 ID·범위 불일치·잘못된 ID·순환의 어느 사본도 유효 관계로 승격하지 않는다. 이름·입력 순서·자식 결과로 연결을 만들지 않는다.
+
+같은 명시 부모 연결의 묶음에는 같은 장식 색과 텍스트 묶음 번호를 표시한다. 부모가 목록 밖이면 그 ID를 미관측으로 표시하고 다른 부모/루트를 추정하지 않는다. 이 탐색은 현재 받은 snapshot 범위이며 목록 밖 전체 이력 조회·실제 팀/위임/일회 자식 분류·자식 수명을 새로 인증하지 않는다. 신호가 없는 분류는 각각 미확인이다. 수동 검토 명단은 통합 작업대의 별도 영역으로 표시하며 기록상 부모와 혼합하지 않는다. 자식의 성공/종료를 부모 완료로 전파하지 않는다.
+
+이름·ID literal 검색과 클러스터 필터는 표시만 바꾼다. 현재 프로젝트/검색 보기 밖의 참조는 존재/부모 경계만 보여주고 선택하지 않는다. 명시 선택 때 최신 세션/범위/라벨을 다시 검사한다. `relation-explorer.ts`·`SessionRelationExplorer.tsx`와 `tests/relation-explorer.test.ts`는 역순·동명이인·누락/다른 공급자·중복·순환·5,000단계 비재귀 처리·원본 불변을 검사한다. 격리 `scripts/verify-relation-workbench.js`는 PC/390px touch에서65개 전체 탐색·깊은 자식 선택·공통 작업대 연결을 확인한다.
+
+아래 첫 단위의 전체 트리/클러스터 미완료 표시는 당시 이력이며 현재 받은 범위의 추가 탐색과 구분한다. 실제 팀 신호·목록 밖 전체 이력·실기기/IME/NVDA·장시간 확인을 완료한 것으로 확대하지 않는다.
+
 88개 개선 대장의 P1 U012 중 직접 관계 조회·선택만 다룬다. 기존 U001의 Session.id/provider/projectId/parentSessionId를 소비하며 전체 U001/U012 완료 판정이나 실제 위임/팀 관계 인증이 아니다. 기존 수집·DB·외부 API·관계 저장은 변경하지 않는다.
 
 ## 판별 계약
@@ -53,3 +63,32 @@ PC는 기존 inspectSession의 상세/포커스 흐름, 모바일은 기존 choo
 펼치기는 항목을 선택하거나 초점을 옮기지 않는다. 명시적 전체 접기로 숨길 내용 안에 초점이 남아 있을 때만 누른 접기 버튼으로 동기 이동한다. 현재 보이는 직접 행/summary나 다른 입력의 초점은 빼앗지 않는다. 기존 개별 native summary·Enter/Space·Tab·터치와44px/초점 표시를 유지하며 role=tree·전역 키·초점 가두기·자동 펼침·반복 낭독은 추가하지 않는다. 새로운 snapshot에서 추가된 가지를 자동으로 펼치지 않으며 선택 기준점 교체 시 기존 key에 따른 초기화를 유지한다.
 
 원본 snapshot·선택·필터·편집 초안·관계 판별·세션/보드 상태·알림·통신/저장·collector/DTO/DB/API는 변경하지 않는다. 다른 History/인계/사용량 등의 펼침은 건드리지 않는다. 전체 트리·팀/위임·수명·같은 색·실기기/IME/NVDA·장시간과 전체 U012 수용은 미완료다. [표시/접근성 회귀](../../tests/relation-outline-disclosures.test.ts)를 따른다.
+
+
+## 기록상 상위 연결 · 최대 3단계
+
+기존 직접 부모를 1단계로 한 번만 표시하고 native details로2~3단계의 상위 연결을 펼친다. recordedSessionAncestors는 기존 directSessionRelations 판정을 그대로 사용하며 전역 중복ID·공급자/프로젝트 불일치·자기/순환·잘못된ID에서 중단한다. 보기 밖/미관측 연결은 안내만 제공하고 그 위를 조회하거나 조건을 넓히지 않는다. 3단계 항목에 다음 부모 ID가 명시되어 있을 때만 표시 제한을 알린다. 네 번째 대상의 존재·현재 보기 포함 여부는 그 표시로 인증하지 않으며 ID/이름/선택을 노출하지 않는다. 부모ID 미제공은 루트 인증이 아니다.
+
+현재 원본·보기·기준 세션이 같고 대상ID/라벨의 관계가 여전히 유효할 때만 명시 버튼을 통해 기존 선택/상세 초점 흐름을 사용한다. 수정 키 클릭은 새 상위 선택을 하지 않는다.44px summary/버튼과 native Tab/Enter/Space/터치를 사용하며 자동 펼침·조회·저장·상태 전파는 없다. PC/모바일 목록의 원시 parentSessionId 표시는 부모 ID 기록 있음으로 구분한다.
+
+회귀: tests/session-ancestor-trail.test.ts 및 기존 direct/outline/SSR. 전체 U012·팀/실제 위임·자식 수명·실기기/보조공학 수용은 미완료다.
+
+## 수동 완료 기록 카드 연결
+
+공통 세션 상세에는 진행/차단 지정과 별도로 수동 완료 기록 카드를 표시합니다. 같은 프로젝트의 유일한 세션 ID와 카드 ID, 수동 source, 보드·카드 revision, 명시적 ownerSessionId 및 completed 상태만 사용합니다. 받은 순서 최대 10개와 생략 수를 표시하며 최신 결과·실제 성공·검증·부모 완료를 추정하지 않습니다. 카드 선택은 기존 작업 보드의 해당 카드로만 이동하며 외부 PR/CI 조회나 저장을 하지 않습니다. 클릭 및 지연 초점 시 현재 선택·범위·버전·담당·상태를 재검증합니다. U013/U015 전체 완료를 뜻하지 않습니다.
+
+
+## U008 관계 작업대의 명시 staging 경로 (#475)
+
+현재 재현은 `node --import tsx scripts/run-relation-workbench-capture.mjs --root <전용 워크트리> --cli <명시 선택한 기존 CLI>`를 사용한다. 원 `verify-relation-workbench.js`의 고정4391/직접 PNG쓰기를 고유 adapter로 바꾸며, 기존 exported memory fixture와 capture identity/workbench-seed를 재사용한다. factory/API/기존 모바일 profile·executionRoot·합성 Git은 바꾸지 않는다. 위의 첫 단위/과거 output/playwright 검증 기록은 해당 당시 이력으로 보존한다.
+
+원 PC1360×950와390×844 touch 두 단계, 50→65 관계·wb63 깊은 선택·5영역 native 초점·수동 active/completed 카드 왕복·이력 준비만(조회0)·Work 위치 미관측/이력 미지원/단계필터 제외·Claude 문맥·sessions/board 불변·화면 nonGET0을 유지한다. 각 단계의 마지막 provider all→wb0 복귀 뒤 fullPage PNG를 한 장씩 기록한다. 실제 DOM 전체 치수를 먼저 검사하고 기존 page PNG 한도(높이16000, PC16M/mobile8M pixels, 개별16MiB)와 decode 치수가 맞아야 한다. 크기 초과 시 잘라내거나 timeout을 늘리지 않고 실패를 보존한다.
+
+합성 reset/workbench-seed GET2는 화면 변경 요청과 별도의 소유 setup이다. 받은 전체68세션(Codex65/Claude2/Work1)과 탐색65를 구분하며 실제 event count/seq와 수동 board revision4/card2/명단1은 정제한 전후 지문으로 기록한다. snapshot/SSE 요청 수는 브라우저 발행 진단이며 서버 처리·패킷 수·새 성공 AC로 사용하지 않는다. 원래 sessions/board 불변 단언을 보존하고 이벤트 수/seq를 사람/동시 작업이나 성공률로 바꾸지 않는다.
+
+선택 source44개는 기존 source 역할의 고정 pack, 빌드/entry/프로젝트 설정은 직접 입력으로 묶는다. 최대64개/개별16MiB/합64MiB를 읽기 전에 제한하며 end 재확인은 기록한 actual size를 상한으로 한다. reader는 pack·직접 입력의 정확한 순서/원 logical/category→reported.inputs→request original/path/index/SHA→sidecar→capture.inputs와 검증한 동일 JSON/PNG Buffer를 연결한다. context2/CLI/writer/fixture·SSE/server/Store와 TCP 종료가 확인돼야 성공을 수용한다. 단일 CLI120초, 자동 재시도/자동 분할은 없다. 전체 의존성 archive·실제 팀/수명·실기기/IME/NVDA·권리·운영 provider·장시간 수용은 아니다. 실제 촬영 결과는 고정 source/run별로 후속 기록하며 구현만으로 현재 성공이나 U008 전체 완료를 선언하지 않는다.
+
+
+#475 실제 수용은 clean `fc4fa997d6bc0c4f0934cdf30bd1462a916b6355` / run `e57f3fa3-3053-45db-bb55-a183c1c25775` / record `6f3317eb-2554-4224-a72b-f895802e6a5a`에서08:03:23.721–08:03:43.337 UTC(19.616초)에 한 번 수행했다. 입력36개/1,449,279B·선택source44개·출력10개·sidecar48개, PNG는1360×9056 948,116B와390×11228 706,719B이며 실DOM전체치수와 같고 전체 decode/원본 직접열람을 확인했다. 표시 도구는 높이6000px로 축소했으므로 모든 텍스트·미술 품질 QA로 세지 않는다. PNG는 마지막 provider all→wb0 시점이고 탐색65행·중간 깊은 선택을 모두 동시에 보여주는 자료는 아니다. 해당 동작은 원DOM단언/정제report로 별도 확인했다.
+
+각 화면은 원65관계/5영역/wb63/수동 active-completed 카드/Work·Claude/이력조회0/UI nonGET0·sessions/board 동일을 통과했다. 전체68세션/events67과 실seq PC88/mobile169를 분리했으며 각 화면 안에서 전후 seq가 같았다는 관측을 전체 이력 불변 보장으로 확대하지 않는다. setup GET2/화면과 browser snapshot/SSE 발행1/1은 별도 계층이다. context2/CLI/writer/fixture·TCP와 source/end가 모두 확인됐고 운영 DB/provider/모델/apply/OS다운로드는0이다. 같은-buffer reader가 이run을 수용했고 추가 촬영은 없었다. 관련34개·타입/build41.13초·remote18·문서898/2378은 해당 실행 source에서 통과했다. 후속 문서와 통합 head는 실제 촬영 source와 구분하며 원33개/실기기·권리·장시간 판정을 바꾸지 않는다.

@@ -1,6 +1,6 @@
 # docs 전체 파일 관리 대장
 
-조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **892개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
+조사·분류 기준일: 2026-10-29 (한국 시간). 최초 기준: main e10eabb, 이슈 #151. 전체 **901개 파일**을 경로별로 한 번씩 등록한다. 기준 main의 추적 파일 850개, 미추적 후보 원문 1개, 이 대장 1개로 시작했다. 이후 파일 수는 아래 검사 명령으로 갱신한다.
 
 [탐색 인덱스](../INDEX.md) · [문서 안내](README.md) · [Agent 지침](../AGENTS.md) · [Claude 지침](../CLAUDE.md)
 
@@ -50,14 +50,14 @@ node scripts/docs-register.mjs --check
 | 형식 | 파일 수 |
 | --- | ---: |
 | .html | 9 |
-| .json | 190 |
-| .md | 104 |
+| .json | 193 |
+| .md | 110 |
 | .pdf | 1 |
 | .png | 417 |
 | .txt | 88 |
 | .webm | 20 |
 | .webp | 63 |
-| 전체 | 892 |
+| 전체 | 901 |
 
 ## 전체 파일 목록
 
@@ -72,8 +72,8 @@ node scripts/docs-register.mjs --check
 | [docs/AI직원_로컬LLM_Codex_분담설계_조사.md](<AI직원_로컬LLM_Codex_분담설계_조사.md>) | 연구·제안 | 로컬 직원 상태·기억과 Codex 실행·자원 분담 | 모델 설치·성능 측정·유료 실행 완료 기록이 아님 | [docs/README.md](<README.md>) |
 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) | 연구·제안 | 성격·감정·관계·기억·성장·저장·평가 설계 | 연구 확인·설계 제안·가상 예시를 본문 표기로 구분 | [docs/README.md](<README.md>) |
 | [docs/AI직원_회사_조직_인물_설정집_v1.0.pdf](<AI직원_회사_조직_인물_설정집_v1.0.pdf>) | 제안 | AI 직원 회사·조직·가상 인물·관계·생활 설정집 v1.0 | 가상 설정 예시. 실제 구현·모델 성능·실행 권한의 근거가 아님 | [docs/AI직원_성격_관계_기억_연구설계.md](<AI직원_성격_관계_기억_연구설계.md>) |
-| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar·자료 반입·실행 보고서·캡처/아이콘 staging | 합성 연결/일부 export만 확인. 전체 시각·이관·자동 기록·권리 미완료 | [docs/README.md](<README.md>) |
-| [docs/CURRENT_CONTRACT.md](<CURRENT_CONTRACT.md>) | 현재 기준 | 제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응 | main b541145 기준. 미병합 PR·실제 운영·버전별 외부 검증과 구분 | [docs/README.md](<README.md>) |
+| [docs/ARTIFACT_PROVENANCE.md](<ARTIFACT_PROVENANCE.md>) | 현재 기준·관리 안내 | U008 공통 sidecar·과거 자료 반입·P0 보고서/목록·검토된 기계 변환/캡처/아이콘 staging | 일부 등록 recipe만 확인. 전체 시각·이관·자동 기록·권리 미완료 | [docs/README.md](<README.md>) |
+| [docs/CURRENT_CONTRACT.md](<CURRENT_CONTRACT.md>) | 현재 기준 | 제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응 | 문서별 코드 대조 기준 참조. 후보 검증·기능 통합·실제 운영·장시간 후속 검증을 구분 | [docs/README.md](<README.md>) |
 | [docs/DOCS_AUDIT_EVIDENCE.json](<DOCS_AUDIT_EVIDENCE.json>) | 검증 이력 | 기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷 | 자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) |
 | [docs/DOCS_AUDIT_PLAN.md](<DOCS_AUDIT_PLAN.md>) | 검증 이력·제안 | 기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획 | 기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님 | [docs/README.md](<README.md>) |
 | [docs/DOCUMENT_REGISTER.md](<DOCUMENT_REGISTER.md>) | 관리 안내 | docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사 | 목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님 | [docs/README.md](<README.md>) |
@@ -84,11 +84,12 @@ node scripts/docs-register.mjs --check
 | [docs/IMPROVEMENT_CHECKLIST.md](<IMPROVEMENT_CHECKLIST.md>) | 제안·관리 안내 | 통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록 | 체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음 | [docs/README.md](<README.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.json](<INTEGRATED_IMPLEMENTATION_REGISTER.json>) | 연구·검증 이력 | 138개 항목의 원문 절/행·코드 출발점·절별 대응·평가 지표 | 절 단위 연결은 자연어 의미의 자동 완전성·현재 기능 실행 검증과 구분 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) |
 | [docs/INTEGRATED_IMPLEMENTATION_REGISTER.md](<INTEGRATED_IMPLEMENTATION_REGISTER.md>) | 연구·제안 | 통합 연구서 구현·기반·정책·검증·실험138개 항목과 코드 출발점 | 독립 신규 기능 수·외부 자료 재검증·장기 설계 구현 완료와 구분 | [docs/README.md](<README.md>) |
-| [docs/P0_REGRESSION_SCOPE.md](<P0_REGRESSION_SCOPE.md>) | 현재 기준·검증 안내 | 기준 검사와 선택 U009 불변·종료·삭제/취소 복구 fixture의 기록 경계 | U008 전체 추적·U009 전체 수용 미완료. #167 gate 유지 | [docs/README.md](<README.md>) |
+| [docs/P0_REGRESSION_SCOPE.md](<P0_REGRESSION_SCOPE.md>) | 현재 기준·검증 안내 | P0 순차 검사·보고서 출처와 Hook 역순·삭제 복구 회귀 | 기준 실행과 #166 수용을 구분. 과거 목록·장시간 시험은 별도 | [docs/README.md](<README.md>) |
 | [docs/READING_CURRENT_AND_HISTORY.md](<READING_CURRENT_AND_HISTORY.md>) | 관리 안내 | A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분 | 원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님 | [docs/README.md](<README.md>) |
 | [docs/README.md](<README.md>) | 관리 안내 | 주요 문서의 역할·우선순위와 통합 원칙 | 전체 파일 목록은 이 대장, 현재 계약은 코드·루트 README와 대조 | [INDEX.md](<../INDEX.md>) |
 | [docs/REMOTE_ACCESS.md](<REMOTE_ACCESS.md>) | 현재 기준 | 개인 휴대폰 조회 전용 중계·ngrok·운영 갱신 절차 | 로컬 비밀 설정과 실제 외부 인증 성공은 별도 확인 | [docs/README.md](<README.md>) |
 | [docs/U011_VISUAL_REVIEW_2026-11-01.md](<U011_VISUAL_REVIEW_2026-11-01.md>) | 검증 이력 | 합성 데스크톱 12방 자동 검사와 직접 이미지 검토 | 정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료 | [docs/README.md](<README.md>) |
+| [docs/U027_STAGE_ACCEPTANCE.md](<U027_STAGE_ACCEPTANCE.md>) | 제안·검증 이력 | U027 관찰·업무·인지·사회 4단계와 최초 POC 3개·지표 15개별 입력·실측·잔여 조건 | 문서 수용과 단계 합격, 허가·구현·배포·성능을 분리. 합성 회복·CI 소크는 U009 8시간 수용을 충족하지 않음 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_AI_Agent_Office_Research.md](<YBH_Company_AI_Agent_Office_Research.md>) | 연구 | 보존 원문: 공개 가상 사무실·수집 기술 참고자료 | 2026-10-28 조사 원문. 현재 프로젝트 대응은 웹 조사·통합 로드맵 우선 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_Integrated_Research_2026-10-28.md](<YBH_Company_Integrated_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 관측·협업·인지·관계·자율 사회의 장기 기술 설계 | 실제 저장소 검사·모델 벤치마크·구현 검증 결과가 아님 | [docs/README.md](<README.md>) |
 | [docs/YBH_Company_Pre10_Research_2026-10-28.md](<YBH_Company_Pre10_Research_2026-10-28.md>) | 연구·제안 | 보존 원문: 초기 기획·조사·레퍼런스의 이력 | 2026-10-20~21 전후 구상. 현재 구현 상태를 재검사한 결과가 아님 | [docs/README.md](<README.md>) |
@@ -131,38 +132,42 @@ node scripts/docs-register.mjs --check
 | [docs/design/ASSET_LAB.md](<design/ASSET_LAB.md>) | 검증 이력 | 고정 예시를 쓰는 소규모 Canvas 검증실 결과 | 관제 API·운영 데이터 연결 결과가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/ATTENTION.md](<design/ATTENTION.md>) | 현재 기준·검증 이력 | 입력 요청·명시적 권한 Hook·실패 사건·기본-off 선택 알림 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/CONNECTED_FLOOR.md](<design/CONNECTED_FLOOR.md>) | 현재 기준·검증 이력 | 중앙 공동 공간·방·복도 연결과 조율·검증 기록 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/FILE_IDENTITY_LIMITS.md](<design/FILE_IDENTITY_LIMITS.md>) | 현재 기준·검증 안내 | U014 선택 세션 파일 대상의 식별/구간 미확인 설명 | 실제 충돌 탐지·파일 동일성·현재 작업/권한 아님. 전체 U014 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/FILE_IDENTITY_LIMITS.md](<design/FILE_IDENTITY_LIMITS.md>) | 현재 기준·검증 안내 | U014 기본-off 물리 파일 ID·사건 binding·제한 기록상 겹침 advisory | 실제 쓰기 시간·충돌 인증·잠금·소유권·자동 중단 아님. 수동 선언/과거 복원과 분리 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FLOOR_ASSETS.md](<design/FLOOR_ASSETS.md>) | 제안·검증 이력 | 연결형 플로어의 추가 원본 에셋 후보 13종 | 알파·이음매·배치 보정 전 후보. 앱 반영 완료와 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FLOOR_ASSET_GALLERY.html](<design/FLOOR_ASSET_GALLERY.html>) | 제안 | 시안·에셋 비교 갤러리 또는 모의 화면 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FULL_IMPLEMENTATION.md](<design/FULL_IMPLEMENTATION.md>) | 검증 이력 | 전체 디자인 구현 진행표와 결과 문서 연결 | 2026-10-25 진행 이력. FULL_OFFICE 이후 보완 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/FULL_OFFICE.md](<design/FULL_OFFICE.md>) | 검증 이력 | 12개 공간·16종·대표 작업석·보행 첫 통합 결과 | NAVIGATION 및 이후 가구·접점 문서가 세부 제한을 대체 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/GITHUB_STATUS.md](<design/GITHUB_STATUS.md>) | 현재 기준·검증 이력 | 명시적 PR의 검사·리뷰·머지 관측 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 활동 조회·선택 근거 인계 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021 선택 과거 근거 고정 사본의 수동 단계 검토 | 실제 상태 재생·새 export 아님. U020/U008 전체·실기기·전체 U021 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/HOOK_OBSERVER.md](<design/HOOK_OBSERVER.md>) | 현재 기준·검증 이력 | 선택적 Hooks 관찰·등록·복구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/GITHUB_STATUS.md](<design/GITHUB_STATUS.md>) | 현재 기준·검증 이력 | 명시적 PR 검사/주석·파일 hash/HEAD blob·수동 검토와 diff 연결 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HISTORY_HANDOFF.md](<design/HISTORY_HANDOFF.md>) | 현재 기준·검증 이력 | 과거 조회/인계·자료 버전/삭제 무효화·명시 보관 preview/apply·선택 native 정제 사본 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HISTORY_REVIEW.md](<design/HISTORY_REVIEW.md>) | 현재 기준·검증 안내 | U021 고정 사본/논리 타임라인·7형식과 U022 조건부 도구 결과/UTC 밀도/물리 세대 언급 분석 | 실제 Office 과거 화면·도구 재실행·전체 상태/시계차 인증 아님. 표본/형식/취소·버전 무효화 한계 유지 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/HOOK_OBSERVER.md](<design/HOOK_OBSERVER.md>) | 현재 기준·검증 이력 | 선택적 Hooks 관찰·등록/복구·v1/v2 어댑터·값 없는 입력 진단 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/IMPLEMENTATION_PLAN.md](<design/IMPLEMENTATION_PLAN.md>) | 제안 | 디자인 반영·제작·도구 준비 계획 | 미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LAYOUT_EDITOR.md](<design/LAYOUT_EDITOR.md>) | 현재 기준·검증 이력 | 공통 방 배치 편집·접점 검증 도구 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/LIBRARY_RUNTIME.md](<design/LIBRARY_RUNTIME.md>) | 검증 이력 | 자료실·직원 4종의 첫 실제 화면 연결 결과 | 초기 단계 이력. 전체 공간·종별 후속 구현과 구분 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/LOCAL_DOC_SEARCH.md](<design/LOCAL_DOC_SEARCH.md>) | 현재 기준·검증 안내 | U019 허용5문서 제목·분류의 로컬 CLI 검색 | 본문/노트/API/UI/원격 공개 없음. 전체 검색·실사용 품질 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/LOCAL_DOC_SEARCH.md](<design/LOCAL_DOC_SEARCH.md>) | 현재 기준·검증 안내 | U019 metadata CLI와 별도 본문 허용5문서·수동 노트·정제 History 로컬 검색/명시 원문 | 전체 홈/미허용 문서·비공개 추론·원격 공개 없음. 분류·상한/부분 범위와 실제 검색 품질 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MEMORY_RETRIEVAL.md](<design/MEMORY_RETRIEVAL.md>) | 현재 기준·검증 이력 | 수동 기억 검색·출처 기반 규칙 제안 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/MOBILE_ASSETS.md](<design/MOBILE_ASSETS.md>) | 제안·검증 이력 | 모바일 초상·프레임·작업석 에셋과 초기 조합 검사 | 실제 모바일 UI는 mobile-runtime 이후 문서 우선 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/NAVIGATION.md](<design/NAVIGATION.md>) | 현재 기준·검증 이력 | 착석·가림·자산 안정성·복도·카메라·합성 성능 보완 | 측정 조건·기록 시점에 한정. 이후 배치·접점 문서와 대조 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/NAVIGATION_HELP.md](<design/NAVIGATION_HELP.md>) | 현재 기준·검증 안내 | U017 비모달 탐색 도움과 기존 프로젝트/세션 검색 제어 초점 이동 | 자동 선택·실행·전체 팔레트 아님. 실제 IME·NVDA·기기·전체 U017 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | 관찰·건강도 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계 | 전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/OBSERVER_HEALTH.md](<design/OBSERVER_HEALTH.md>) | 현재 기준·검증 안내 | U004 고정 건강도 코드·시각과 명시적 snapshot doctor | 실환경·등록·생존·완료 인증 아님. 전용 화면·정밀 원인 후속 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/NAVIGATION_HELP.md](<design/NAVIGATION_HELP.md>) | 현재 기준·검증 안내 | U015 카드 탐색·U017 전역 명령 팔레트/5동작·프로젝트/목록 찾기·초점 이동 | 자동 실행·원문 검색/조회 확장 아님. PC/터치 브라우저와 실제 IME·NVDA·실기기 수용 구분 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/OBSERVATION_DATA_BOUNDARY.md](<design/OBSERVATION_DATA_BOUNDARY.md>) | 현재 기준·검증 안내 | 관찰·건강도·U015 문맥 DTO의 허용 필드·상한과 로컬·원격 직렬화 경계 | 전체 기존 snapshot 무누출·실제 런타임·운영 인증 보장 아님 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/OBSERVER_HEALTH.md](<design/OBSERVER_HEALTH.md>) | 현재 기준·검증 안내 | U004 건강도·명시 snapshot doctor와 U001 선택파일 메타데이터 진단 | 설치/실행 결합·등록·생존·완료 인증 아님. 실환경 시계/지연 수용 후속 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/OWNED_EXECUTION.md](<design/OWNED_EXECUTION.md>) | 현재 기준·검증 이력 | 사용자 시작형 읽기 전용 단일 실행 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 2~10순위 통합·검증과 운영 갱신 절차 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/PROJECT_PINS.md](<design/PROJECT_PINS.md>) | 현재 기준·검증 안내 | U018 현재 탭 프로젝트 ID 핀과 명시적 필터 이동 | 지속 저장·머신 식별·접근 권한 인증 아님. 전체 U018·실기기·NVDA 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/PRIORITY_RELEASE.md](<design/PRIORITY_RELEASE.md>) | 현재 기준·검증 이력 | 출시·검증·작업 및 검토 생성·편집·삭제 보호 계약 | 절차와 실제 배포 결과는 구분. opt-in·실행 전 확인 유지 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/PROJECT_PINS.md](<design/PROJECT_PINS.md>) | 현재 기준·검증 안내 | U018 범위별 지속 핀/북마크·개인 이름/색·기록 checkout 구역 | origin/workspace/자료세대는 머신 인증 아님. 손상 저장 덮어쓰기·서버/장치 동기화 없음 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/README.md](<design/README.md>) | 관리 안내·제안 | 콘셉트 시안·프롬프트·출처 manifest의 통합 목록 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/README.md](<README.md>) |
 | [docs/design/REVIEW_MEETINGS.md](<design/REVIEW_MEETINGS.md>) | 현재 기준·검증 이력 | 두 역할·한 파일 버전의 자동 검토 실험 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/SESSION_RELATIONS.md](<design/SESSION_RELATIONS.md>) | 현재 기준·검증 안내 | U012 직접 관계 선택과2단계/50항목의 제한된 하위 목록 | 모호/보기 밖/미관측 구분. 실제 위임·팀·수명·전체 트리·실기기 미완료 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/SESSION_TASK_LINKS.md](<design/SESSION_TASK_LINKS.md>) | 현재 기준·검증 안내 | U015 선택 세션의 명시적 수동 담당 카드와 버전 확인 이동 | 실제 작업·완료·권한 인증 아님. 전체 U015·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_CONTEXT.md](<design/SESSION_CONTEXT.md>) | 현재 기준·검증 안내 | U015 Codex·Claude 제한 기록 모델·브랜치의 수집/공개/작업대 표시 | 현재 실행 모델·Git 상태·비용 인증 아님. Work·실제 공급자/기기 미관측은 별도 표시 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_RELATIONS.md](<design/SESSION_RELATIONS.md>) | 현재 기준·검증 안내 | U012 직접/제한 탐색과 받은 관계 최대5000개 전체 트리/cluster·색·검색 | 목록 밖 부모·중복/순환·공급자/프로젝트 경계 유지. 실제 팀·위임·수명·가용성 인증/전체 원본 조회 아님 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_TASK_LINKS.md](<design/SESSION_TASK_LINKS.md>) | 현재 기준·검증 안내 | U015 공통5영역/중앙 작업대·수동 담당/완료 카드·버전 확인 왕복 | 수동 카드·관측/Work·이력 조건 준비와 실제 작업·완료·권한 분리. 실기기·스크린리더 별도 미검증 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/SESSION_TIMES.md](<design/SESSION_TIMES.md>) | 현재 기준·검증 안내 | U015 PC·모바일 수신 시각 정보 구분 | 실제 작업 시간·시계 정확도·완료 인증 아님. Work 목록 시각과 턴 시작 대응 분리 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/STAFF_PROFILES.md](<design/STAFF_PROFILES.md>) | 현재 기준·검증 이력 | 직원 프로필·수동 프로젝트 노트 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/TASK_DEPENDENCIES.md](<design/TASK_DEPENDENCIES.md>) | 현재 기준·검증 안내 | U026 수동 선행 상태·보드 revision의 읽기 전용 미리보기 | 실제 완료·검증·실행 허가 아님. 전체 U026·실기기·스크린리더 미완료 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TASK_DEPENDENCIES.md](<design/TASK_DEPENDENCIES.md>) | 현재 기준·검증 안내 | U026 선행·파일/검토/검사·slot dry-run과 선택적 새 소유 실행 게이트 | 수동 완료·기록상 검사와 실제 업무 성공 분리. 자동 시작·기존 세션 제어·실기기 수용 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/THOUGHT_PROGRESS.md](<design/THOUGHT_PROGRESS.md>) | 현재 기준·검증 이력·제안 | 공개 생각·진행 요약의 허용 범위·구현 계획과 검증 | 비공개 분석 수집·완료 자동 판정·Work 내부 이벤트 지원과 구분 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 검증 이력 | 2026-10-25 도구 설치·실행 검사와 재현 절차 | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/README.md](<design/README.md>) |
-| [docs/design/USAGE_EVIDENCE.md](<design/USAGE_EVIDENCE.md>) | 현재 기준·검증 이력 | 로컬 사용량·한도 근거와 미확인 범위 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) | 현재 명시 계획·검증 이력 | design:check의 무실행 계획 안내와 2026-10-25 도구 설치·실행 이력 | 현재 checker는 plan-only. 과거 11항목9/2와 원문 보존, native/브라우저 현재 가용성·권리 미확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/TOOL_REQUEST_SUMMARY.md](<design/TOOL_REQUEST_SUMMARY.md>) | 현재 기준·검증 안내 | U015 PC·모바일 작업대의 수신 도구 요청 표식 구성 | 실제 동시 실행·전체 호출·직원 수·완료 판정 아님. 실기기 수용은 별도 미확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/USAGE_EVIDENCE.md](<design/USAGE_EVIDENCE.md>) | 현재 기준·검증 이력 | 로컬 사용량/한도·별도 기간 원장·사용자 버전 요율의 비용 시나리오 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/VERIFICATION_LAYOUT.md](<design/VERIFICATION_LAYOUT.md>) | 현재 기준·검증 이력 | 검증 전용 평면·서버실 다중 작업점·탭별 카메라 | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/VISUAL_REGRESSION.md](<design/VISUAL_REGRESSION.md>) | 현재 기준·검증 안내 | 고정 Windows/Chromium 시각 캡처·수동 승인 immutable baseline·차이 비교와 합성 시연 | 합성 자료·직접 검토 범위와 환경 일치를 구분. 실제 업무/기기/권리 인증이나 자동 baseline 교체 없음 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/animal-employees-comparison-v1-prompt.txt](<design/animal-employees-comparison-v1-prompt.txt>) | 제안 | animal-employees-comparison-v1: 이미지 생성·편집 프롬프트 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/animal-employees-comparison-v1.png](<design/animal-employees-comparison-v1.png>) | 제안 | animal-employees-comparison-v1.png: 디자인 생성 시안·수정 버전 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/animal-employees-penguin-fox-wolf-tiger-v1-prompt.txt](<design/animal-employees-penguin-fox-wolf-tiger-v1-prompt.txt>) | 제안 | animal-employees-penguin-fox-wolf-tiger-v1: 이미지 생성·편집 프롬프트 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
@@ -204,7 +209,7 @@ node scripts/docs-register.mjs --check
 | [docs/design/server-room-concept-v1-prompt.txt](<design/server-room-concept-v1-prompt.txt>) | 제안 | server-room-concept-v1: 이미지 생성·편집 프롬프트 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/server-room-concept-v1.png](<design/server-room-concept-v1.png>) | 제안 | server-room-concept-v1.png: 디자인 생성 시안·수정 버전 | 시각 검토용 예시. 실제 관측·정확한 치수·구현 완료의 근거가 아님 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/staff-profiles-proof.json](<design/staff-profiles-proof.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (date, issue, unitTests, remoteTests, build) | 기록된 구현 범위만 적용. 운영 가동·배포 성공은 별도 확인 | [docs/design/STAFF_PROFILES.md](<design/STAFF_PROFILES.md>) |
-| [docs/design/toolchain-verification.json](<design/toolchain-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checkedAt, node, output, checks, errors) | Blender·Firefox 실패는 기록 당시 결과. 현재 환경 가용성은 재검사 필요 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) |
+| [docs/design/toolchain-verification.json](<design/toolchain-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checkedAt, node, output, checks, errors) | 현재 checker는 plan-only. 과거 11항목9/2와 원문 보존, native/브라우저 현재 가용성·권리 미확인 | [docs/design/TOOLCHAIN.md](<design/TOOLCHAIN.md>) |
 
 ### docs/design/2026-10-23-room-concepts
 
@@ -991,22 +996,22 @@ node scripts/docs-register.mjs --check
 
 | 파일 | 구분 | 역할 | 적용 한계 | 관련 안내 |
 | --- | --- | --- | --- | --- |
-| [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) | 현재 기준·검증 이력 | 실제 App 모바일 관측 화면·snapshot/SSE·상태 보존 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/README.md](<design/README.md>) |
+| [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) | 현재 기준·검증 이력 | 실제 App 모바일 관측 화면·snapshot/SSE·상태 보존·명시 Android OS/CDP/PWA 연결 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/README.md](<design/README.md>) |
 | [docs/design/mobile-runtime/code-review.md](<design/mobile-runtime/code-review.md>) | 검증 이력 | mobile-runtime/code-review.md: 독립 코드·화면 심사 기록 | 당시 제공된 코드·캡처와 심사 범위에 한정. fix/ship을 현재 전체 제품 판정으로 전용하지 않음 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/compact-390.png](<design/mobile-runtime/compact-390.png>) | 검증 이력 | compact-390.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/desktop-1280.png](<design/mobile-runtime/desktop-1280.png>) | 검증 이력 | desktop-1280.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/desktop-draft-verification.json](<design/mobile-runtime/desktop-draft-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/detail-390.png](<design/mobile-runtime/detail-390.png>) | 검증 이력 | detail-390.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/error-architecture.png](<design/mobile-runtime/error-architecture.png>) | 검증 이력 | error-architecture.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/error-decode.png](<design/mobile-runtime/error-decode.png>) | 검증 이력 | error-decode.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/error-image.png](<design/mobile-runtime/error-image.png>) | 검증 이력 | error-image.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/error-timeout.png](<design/mobile-runtime/error-timeout.png>) | 검증 이력 | error-timeout.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/errors-verification.json](<design/mobile-runtime/errors-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/functional-verification.json](<design/mobile-runtime/functional-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, canvasDrawsPer2Seconds, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/pending-verification.json](<design/mobile-runtime/pending-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/phone-landscape.png](<design/mobile-runtime/phone-landscape.png>) | 검증 이력 | phone-landscape.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/rotation-verification.json](<design/mobile-runtime/rotation-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
-| [docs/design/mobile-runtime/tasks-390.png](<design/mobile-runtime/tasks-390.png>) | 검증 이력 | tasks-390.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/compact-390.png](<design/mobile-runtime/compact-390.png>) | 검증 이력 | compact-390.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/desktop-1280.png](<design/mobile-runtime/desktop-1280.png>) | 검증 이력 | desktop-1280.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/desktop-draft-verification.json](<design/mobile-runtime/desktop-draft-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/detail-390.png](<design/mobile-runtime/detail-390.png>) | 검증 이력 | detail-390.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/error-architecture.png](<design/mobile-runtime/error-architecture.png>) | 검증 이력 | error-architecture.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/error-decode.png](<design/mobile-runtime/error-decode.png>) | 검증 이력 | error-decode.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/error-image.png](<design/mobile-runtime/error-image.png>) | 검증 이력 | error-image.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/error-timeout.png](<design/mobile-runtime/error-timeout.png>) | 검증 이력 | error-timeout.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/errors-verification.json](<design/mobile-runtime/errors-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/functional-verification.json](<design/mobile-runtime/functional-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, canvasDrawsPer2Seconds, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/pending-verification.json](<design/mobile-runtime/pending-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/phone-landscape.png](<design/mobile-runtime/phone-landscape.png>) | 검증 이력 | phone-landscape.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/rotation-verification.json](<design/mobile-runtime/rotation-verification.json>) | 검증 이력 | 검사·측정·캡처 메타데이터 (checks, errors, scope) | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
+| [docs/design/mobile-runtime/tasks-390.png](<design/mobile-runtime/tasks-390.png>) | 검증 이력 | tasks-390.png: 구현·회귀 비교 캡처 | 초기 3종 작업석·방당 한 명 설명은 mobile-room-interactions가 대체. emulator 계획/합성 protocol/실제 OS·PWA 추가 검증과 원 실기 Wi-Fi/LTE 수용 구분 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
 | [docs/design/mobile-runtime/ui-review.md](<design/mobile-runtime/ui-review.md>) | 검증 이력 | mobile-runtime/ui-review.md: 독립 코드·화면 심사 기록 | 당시 제공된 코드·캡처와 심사 범위에 한정. fix/ship을 현재 전체 제품 판정으로 전용하지 않음 | [docs/design/mobile-runtime/README.md](<design/mobile-runtime/README.md>) |
 
 ### docs/design/mobile-v1
@@ -1220,17 +1225,21 @@ node scripts/docs-register.mjs --check
 
 | 파일 | 구분 | 역할 | 적용 한계 | 관련 안내 |
 | --- | --- | --- | --- | --- |
+| [docs/provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md](<provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md>) | 현재 기준·검증 안내 | U047 명시 로컬 설치 도구의 버전·파일/lock·license/notice SHA receipt | 현재 선택 파일 증빙이며 과거 실행 귀속·법률 권리 승인·전체 플랫폼 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/current-source-reference-mapping.json](<provenance/current-source-reference-mapping.json>) | 현재 기준·검증 이력 | 기존88개 이미지 참조의 선언SHA 동일 보존별칭·사용자 ChatGPT창작 확인과 root proof 메타데이터 연결 | 옛audit/manifest 불변. exec원본·과거모델/시각 미확인, 검색2GiB중단·부분범위 및 user-attested와 법적감사 구분 | [docs/README.md](<README.md>) |
 | [docs/provenance/floor-v4-legacy.json](<provenance/floor-v4-legacy.json>) | 검증 이력 | 기존 floor-v4 후보 파일의 해시·출처 반입 기록 | 과거 실행 정보·권리 미확인. runtimeReady 검증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/floor-v4-reviews-import-audit.json](<provenance/floor-v4-reviews-import-audit.json>) | 검증 이력 | 리뷰 출력 경로·선언 해시 및 5 manifest 전후 제한 집계 | 89 참조 미해결·mobile 후보 49건 미병합. 전체 저장소/권리 완료 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/floor-v4-reviews-legacy.json](<provenance/floor-v4-reviews-legacy.json>) | 검증 이력 | 기존 floor-v4 리뷰 출력 26개와 manifest의 보완 해시 기록 | 과거 실행·권리 unknown. 재생성·시각·runtimeReady 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/full-v3-import-audit.json](<provenance/full-v3-import-audit.json>) | 검증 이력 | full-v3 39레코드의 명시적 경로·선언 해시·누락 감사 | 176 참조 중 28 native 미해결. 원본 보존·제한 조사이며 실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/full-v3-legacy.json](<provenance/full-v3-legacy.json>) | 검증 이력 | full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입 | native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mechanical-transform-acceptance-2.json](<provenance/mechanical-transform-acceptance-2.json>) | 검증 이력 | 추가5개 runtime·가구·room-study·waiting 변환 UUID/도구/단계/해시 요약 | 앞선14개와 분리한 실행 이력. 원본 run은 ignored output이며 공개 채택·시각/권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mechanical-transform-acceptance-3.json](<provenance/mechanical-transform-acceptance-3.json>) | 검증 이력 | 추가6개 파일검증/production recipe와 runtime4단계의7회 UUID·도구·해시 요약 | 기계25개 recipe의 후속 이력. ignored 원본 run·기존 snapshot 포함. 공개 채택·시각/권리 인증 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mechanical-transform-acceptance-4.json](<provenance/mechanical-transform-acceptance-4.json>) | 검증 이력 | 추가6개 floor/mobile/작업 집합 recipe 실제 UUID·도구·해시·실패2회 요약 | 총31개 recipe 중 후속6개 실행. 기존 snapshot 포함·원본 권리/시각/GPU 피크 인증·공개 채택 아님 | [docs/README.md](<README.md>) |
+| [docs/provenance/mechanical-transform-acceptance.json](<provenance/mechanical-transform-acceptance.json>) | 검증 이력 | 검토된14개 기계 변환 실행 UUID·source/tool/hash·snapshot·로컬 sidecar 요약 | 원본 run은 ignored output. 전체 해시 재감사·새 창작/과거 실행·시각/권리 인증이나 공개 채택 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-import-audit.json](<provenance/mobile-v1-import-audit.json>) | 검증 이력 | 기존 mobile-v1 기록의 바이트 동일 분리와 전후 제한 집계 | proof·과거 실행·권리 unknown. 전체 이관/수용 gate 완료 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/mobile-v1-legacy.json](<provenance/mobile-v1-legacy.json>) | 검증 이력 | 기존 mobile-v1 원본·프롬프트·참조·catalog 50개 파일 반입 | 과거 실행·권리·루트 proof 및 catalog 내부 출력 미검증 | [docs/README.md](<README.md>) |
+| [docs/provenance/native-source-history-audit.json](<provenance/native-source-history-audit.json>) | 검증 이력 | 원88개 basename의 명시 로컬 reachable Git 이력 조회·경계/한계 | 원본 부재·과거 창작 실행·권리 인증 아님. reflog/unreachable/다른 사용자 폴더는 범위 밖 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-import-audit.json](<provenance/root-design-source-import-audit.json>) | 검증 이력 | root manifest의 253참조·선언 해시·누락 감사 | 58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/root-design-source-legacy.json](<provenance/root-design-source-legacy.json>) | 검증 이력 | root design-source 58레코드의 원본·프롬프트·참조 120파일 해시 | sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님 | [docs/README.md](<README.md>) |
 | [docs/provenance/runtime-v1-legacy.json](<provenance/runtime-v1-legacy.json>) | 검증 이력 | runtime-v1 원본·프롬프트·참조 7파일의 legacy 해시 반입 | sourceFile 2개·과거 실행·권리 unknown. 전체 이관/런타임 인증 아님 | [docs/README.md](<README.md>) |
-| [docs/provenance/source-inventory-main-sync.json](<provenance/source-inventory-main-sync.json>) | 관리 안내·검증 이력 | main 통합 후 5 manifest·3 sidecar의 명시적 참조 목록 | 원본/이전 snapshot 보존. 전체 저장소·이관·과거 실행·권리 인증 아님 | [docs/README.md](<README.md>) |
-| [docs/provenance/source-inventory-provenance-sync.json](<provenance/source-inventory-provenance-sync.json>) | 관리 안내·검증 이력 | 최신 main의 6 sidecar를 반영한 5 manifest 명시 참조 목록 | present466 포함·89 미확인 유지. 전체 저장소·원본·권리·실행 인증 아님 | [docs/README.md](<README.md>) |
-| [docs/provenance/source-inventory.json](<provenance/source-inventory.json>) | 관리 안내·검증 이력 | design-source manifest 5개의 명시적 참조 목록과 미확인·미이관 경계 | 전체 저장소·과거 캡처·catalog 확장 목록 아님. 중복 참조 건수 | [docs/README.md](<README.md>) |
 | [docs/provenance/unresolved-reference-audit.json](<provenance/unresolved-reference-audit.json>) | 검증 이력 | 미확인 89참조의 유형·중복·추적 파일/텍스트 대조와 proof 해시 | 88 native 위치·실행·권리 unknown. root HTML은 허용 범위 밖이며 미해결 count 유지 | [docs/README.md](<README.md>) |

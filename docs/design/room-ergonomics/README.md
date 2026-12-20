@@ -1,5 +1,7 @@
 # 방별 가구 배치와 사용 위치 개선
 
+> 2026-11-09 현재 읽기 경계: 아래는 2026-10-28 #104의 배치·검증 이력이다. 모바일의 별도 책상이 데스크톱 가구를 표시하지 않는다는 당시 제한은 현재 계약이 아니다. 후속 [손 접점](../contact-poses/README.md)·[행동 주기](../action-cycles/README.md)·[모바일 방 상호작용](../mobile-room-interactions/README.md)을 구분해 읽는다. 현재 모바일은 [MobileScene](../../../src/mobile/MobileScene.tsx) → [Office](../../../src/Office.tsx)와 [12방 공통 원본](../../CURRENT_CONTRACT.md)을 공유한다. 아래 승인·배포 요청·당시 수치는 역사적 기록으로 보존한다.
+
 2026-10-28 · #104. 사용자가 12개 방 캡처에서 검토한 배치 문제의 개선과 PR 머지·운영 반영을 요청했다.
 
 ## 현재 변경

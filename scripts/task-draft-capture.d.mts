@@ -1,0 +1,13 @@
+import type {CaptureResult} from './capture-staging.mjs';
+export const TASK_DRAFT_CASE:'task-draft-navigation';
+export const TASK_DRAFT_SOURCE_FILES:readonly string[];
+export const TASK_DRAFT_IMAGES:readonly {name:string;width:number;height:number;kind:string;landscape?:boolean}[];
+export function taskDraftReadLimit(total:number,count:number,max?:number):number;
+export function taskDraftSourceMatches(before:Record<string,unknown>,end:Record<string,unknown>):boolean;
+export function normalizeTaskDraftReport(value:unknown,id:string,caseName?:'task-draft-navigation'):any;
+export function normalizeDraftClosure(value:unknown):any;
+export function taskDraftBrowserCode(value:{source:string;fixture:{id:string;base:string;token:string};writer:{endpoint:string;token:string};caseName:'task-draft-navigation'}):string;
+export function taskDraftFixture(state:string,id:string,buildRoot:string,signal?:AbortSignal):Promise<{id:string;base:string;token:string;close:()=>Promise<boolean>;outputBounded:()=>boolean;closureStatus:()=>any}>;
+export function taskDraftWriter(writeOutput:(name:string,bytes:Buffer)=>string,caseName?:'task-draft-navigation'):Promise<{endpoint:string;token:string;names:Set<string>;images:{name:string;width:number;height:number;kind:string}[];errors:string[];close:()=>Promise<boolean>}>;
+export function captureTaskDraft(options:{root:string;caseName?:'task-draft-navigation';invoke:(code:string)=>Promise<unknown>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:{name:string;version:string;entrySha256:string;packageSha256:string};configEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<CaptureResult>;
+export function readTaskDraftResult(value:{root:string;runId:string;sourceCommit:string;caseName?:'task-draft-navigation'}):Promise<Record<string,unknown>>;

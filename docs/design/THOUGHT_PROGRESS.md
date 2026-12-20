@@ -1,6 +1,6 @@
 # 생각·진행 요약 구현 계획
 
-> 현재 턴 표시는 아래 U020 보관 ID 대조 절을 따른다. 2026-10-26의 구현/검증 수와 화면 가정은 당시 이력이며 현재 제공자·실기기 수용을 인증하지 않는다.
+> 현재 소유 범위·호출 대응은 아래 U020 #374 통합 경계를, 턴 ID의 문자 대조는 U020 보관 ID 대조 절을 따른다. 2026-10-26의 구현/검증 수와 화면 가정은 당시 이력이며 현재 제공자·실기기 수용을 인증하지 않는다.
 
 사용자 요청: 2026-10-26, 이 채팅의 ‘생각 구현 부분에 대한 계획을 수립하고 구현해줘’. 이슈 #52. 같은 세션의 말풍선 수정 워크트리와 PR #51을 이어 사용한다.
 
@@ -54,3 +54,57 @@
 원문 사용자 입력·thinking/redacted_thinking·도구 결과 본문·최종 답변 및 오류 원문의 canary가 snapshot/저장 사건/History/인계/진단 로그에 새로 노출되지 않는지 확인한다. 결과 미확인은 실패/성공으로 보정하지 않으며 마지막 도구 성공은 전체 업무 완료가 아니다. 과거 baseline/replay는 주의 알림을 발송하지 않는다. Work catalog는 시험에서 빈 합성 공급으로 교체하고 Codex/Claude/inbox/DB는 모두 시험 전용 임시 경로만 사용한다. 원본·성공/실패 DB·작업열은 보존하며 자동 삭제·실제 도구/모델/공급자 프로세스 호출·운영 변경은 없다.
 
 재현: `node --import tsx --test --test-concurrency=1 tests/provider-history-recovery.test.ts`. 제품 파서/수집기·DTO/API/DB schema·UI는 변경하지 않는다. 설치 버전/공급자 전체 schema 호환·실제 Hook 등록·실제 저장/망/전원 장애·cancellation RPC·전체 이력/모든 순서·장시간·실기기·IME/NVDA·전체 U009/U020/U021 수용은 미완료다. 동일 에이전트의 별도 검토를 외부 독립 승인으로 표현하지 않는다.
+
+
+## U020 Claude transcript timestamp type evidence
+
+Claude routing metadata and observation normalization accept a timestamp only when it is a string with a finite Date.parse result. Non-string values (including a one-element date array, numeric dates and coercible objects) supply no event-time or checkout-routing evidence. Missing/invalid values remain unobserved; no arrival-time fallback or invented request/result/turn return is added. Existing valid string date formats and UTC canonicalization remain unchanged. This does not validate date truth, current activity, actual execution, task completion or all transcript schemas.
+
+Regression: tests/claude-time-types.test.ts. Before the fix, an array timestamp could select a different project checkout, clear a pending tool, record a failure and return the turn. The isolated fixture checks that malformed rows leave selected routing, session/tools, manual board, stored events and attention unchanged; later valid strings still record explicit results and returns. Actual Collector, temporary SQLite, HistoryReader, handoff, public boundary, restart and replay silence are checked using synthetic Claude-format logs and an empty Work test source. Private text/path canaries are not newly exposed. Original logs, failed/successful DBs and traces are retained.
+
+No DTO/API/DB schema, extra communication, log scope, operational settings, external provider call or UI behavior is added. Existing databases are not repaired. Actual provider/installed-version compatibility, all invalid schemas, physical failures, browsers/devices/IME/NVDA, long duration and full U009/U020/#167 acceptance remain incomplete. Same-agent source review and local tests are separate from external approval and CI.
+
+
+## U020 Codex folder-routing timestamp types
+
+For turn_context.cwd and event_msg/thread_settings_applied.thread_settings.cwd, metadata routing uses timestamp only when it is a string with the existing finite Date.parse result and ordering check. Arrays, numeric/boolean/object/null/missing values provide no folder-change time evidence. They cannot replace the previous explicit route or poison its cached routing clock. Header canonicalTime handling and normal string date formats, timezone interpretation and older-record rejection are unchanged. This is a primitive-type boundary, not timestamp/cwd authenticity, current activity or execution certification.
+
+Only Collector.metadata consider changes. General Codex event timestamp fallback, normalizer/reducer/Store, source IDs and history policy are not changed by this unit. No new API/DTO/schema, filesystem discovery/access, permission, model call or automatic DB repair. An explicit later valid string folder record can still change a registered project without itself creating activity or completing work. Original project IDs on already stored evidence are preserved.
+
+Regression: tests/codex-routing-time-types.test.ts. Six pre-fix cases reproduce a wrong registered project from coerced timestamps. Two formats x head/bounded-tail checks cover cached repeat, grown-file cache, malformed types, valid offset string and older RFC string control; raw inputs remain intact. Two actual Collector/temporary SQLite cases verify unchanged session/tools/board/directory/attention and original p evidence for invalid routing times, then a valid explicit q move with no synthetic activity, later explicit result/return stored under q, separate History/handoff project scopes, and duplicate/restart provenance. No private metadata canary is newly exposed. All original raw files and failure/success DBs/traces are retained.
+
+Existing wrong DB routes/events are not retroactively repaired, and this does not validate all timestamps/IDs/JSON schemas or actual provider/installed-version truth. Real provider/browser/device/IME/NVDA, physical faults, performance/long duration and full U020/U009/#167 acceptance remain incomplete. Same-agent review/local tests are not external independent approval or CI.
+
+
+## U020 일반 Codex 사건 시각의 primitive 타입 경계
+
+server/normalize.ts의 일반 event_msg/response_item 사건은 timestamp가 문자열일 때만 기존 Date.parse를 적용한다. 배열·숫자·boolean·객체 등은 공급자 시각의 근거로 강제 변환하지 않는다. JSON 객체의 toString/valueOf 비함수 값이 Date.parse를 예외로 만들어 명시된 호출을 통째로 잃는 것도 막는다. 정상 문자열의 기존 날짜 형식·UTC 정규화와 잘못된/빈 문자열·부재 시각의 기존 observedAt fallback은 유지한다. 잘못된 타입도 이 같은 일반 사건 fallback으로 처리하며 명시된 호출/결과/턴/공개 진행 payload는 유지한다. fallback은 공급자가 보고한 발생 시각이나 실제 수신 지연·시계차를 인증하지 않는다.
+
+이는 일반 Codex 사건만의 기존 fallback 정책이다. usage/quota 메타데이터는 기존 명시 문자열 거절 조건을 그대로 쓰며 경로 메타데이터와 Claude의 비문자열 시각 제외 정책도 바꾸지 않는다. reducer·Collector·Store·DTO/API/DB/schema·발견 루트·권한은 변경하지 않는다. 저장된 과거의 잘못된 미래 시각·투영·이력은 수정/삭제/복구하지 않는다. 유효한 문자열 시각 자체의 진위나 실제 활동·성공·완료도 보증하지 않는다.
+
+검증은 tests/codex-event-time-types.test.ts의 순수4건·실제 Collector/임시 SQLite2건이다. 배열·중첩 배열·숫자·null/boolean/객체·부재·NaN/Infinity와 coercion callback을 검사하되 JSON에 없는 NaN/Infinity/함수 객체는 순수 함수 표본에만 사용한다. 정상 ISO/offset/RFC 문자열·기존 잘못된 문자열 fallback, usage/quota의 기존 거절을 대조한다. 강제 변환된 미래 배열이 후속 명시적 반환을 막지 않는 reducer 대조도 포함한다.
+
+합성 Codex JSONL 두 표본은 미래 시각 배열과 변환 불가 JSON 객체이다. 수정 전6건 중5건은 가짜 미래 clock·후속 상태 정지·명시 호출 누락으로 실패했고 정상 문자열 호환1건은 통과했다. 실패 DB·원본·로그를 보존한다. 수정 후 일반 호출을 기존 관측 fallback으로 한 번 보관(초기4행→5행)하고 논리 재시작에도 최초 key/seq/observedAt/historical을 유지한다. 이후 유효 문자열의 도구 결과2개만으로 반환을 만들지 않고 명시적 task_complete 뒤에 반환(최종8행·대상 History6행)한다. 다른 프로젝트 대조 세션·수동 보드/직원·source 원본·인계 canary·반복/재시작과 과거 주의 알림 불변을 검사한다.
+
+실제 공급자 설치/runtime·원문 시각 진위/벽시계 정확성·과거 DB 복구·전체 schema/이력/순서·실제 장애·브라우저/기기·IME/NVDA·장시간 및 전체 U020/U009/#167 수용은 미완료다. 새 API/모델 호출·실제 사용자 자료·운영 변경은 없으며 별도 검토는 동일 에이전트의 소스/시험 검토로 CI·외부 독립 승인과 구분한다.
+
+첫 전체 실행은 TS1128 중1127통과/1실패였으며 타입·빌드는 실행하지 않았다. 기존 tests/collector.test.ts의 예외 연속성 회귀가 이번에 고친 객체 시각 TypeError를 필수 전제로 삼고 있었다. 해당 직접 probe는 DB 생성 전에 실패했으므로 그 실패의 DB는 생성되지 않았고, legacy finally가 시험 소유 Temp 디렉터리를 제거했다. 전체 실패 원문 로그와 새 시각 시험의 별도 실패 DB/원본은 보존한다.
+
+예외 연속성 회귀는 고친 입력을 다시 손상으로 취급하지 않고 시험 소유 literal 파일 대상 하나의 path.relative 투영에만 합성 TypeError를 주입하도록 바꾼다. 실제 파일 열람/권한 거절이 아니며 정상 경로는 원래 함수로 처리한다. 직접 probe2회·첫 수집2회·재시작2회의 정확한6회 예외, parseErrors2·후속 턴 기록/선택 상태·seq 불변·record retry0을 그대로 검사한다. 이 회귀의 새 원본 JSONL·DB·성공/실패·cleanup은 삭제하지 않고 고유 경로에 남긴다. 새 시각6건과 기존 수집기51건의57건 표적 회귀 후 최종 SHA 전체 검증을 새 출력에 기록한다.
+
+두 번째 전체 실행은 TS1128/MJS78을 모두 통과했으나 새 시험의 혼합 비문자열 입력 배열 추론에서 TS2322가 발생해 타입 단계에서 멈췄고 빌드는 실행하지 않았다. 신뢰하지 않는 입력 집합을 unknown[]로 명시하는 시험 타입 보정만 적용해 타입 검사를 다시 통과시켰다. 이 보정은 런타임 입력·검사 의미나 제품 코드를 바꾸지 않는다. 실패 로그를 보존하고 최종 SHA의 전체 검증을 별도 기록한다.
+
+
+## U020 #374 integrated provenance and received-call boundary
+
+This section supersedes the older list-filter-preservation statement above. Public progress is displayed only for the selected project, session and codex/rollout or claude/claude owner; Claude accepts commentary only. PC/mobile latest-work cards and activity consumers also require an unambiguous owner in the full received session list and exclude public-progress records from tool-work detail. A foreign/unsupported source supplies no displayed body, rather than an unknown-turn badge on a foreign body. Same-scope missing/ambiguous turn IDs still remain unknown. Existing text sanitization, 10-entry limit and original evidence are retained.
+
+Claude explicitly contradictory message roles and isMeta/isCompactSummary/isVisibleInTranscriptOnly copies supply neither routing/context metadata nor progress, requests, results, returns or interruptions. Supported legacy native records without message.role remain accepted. Codex reasoning summaries accept absent legacy or explicit assistant role; request items accept absent legacy or explicit assistant role and result items accept absent legacy or explicit tool role. Contradictory roles supply no public text, request or result. Meta copies supply neither event evidence nor session-header/folder/context metadata, including turn_context and thread_settings_applied. Damaged tool names are represented as unknown without deleting control/format characters or truncating a name into a recognized tool. The explicit request and its original ID remain separate from unknown purpose. This does not authenticate the provider or retrospectively repair existing DB records.
+
+Wrapper parsing remains static, bounded and non-executing. Conditional/loop/exception/short-circuit/optional paths, quoted code, dormant functions, local tools bindings/reassignment (including nested object/array/rest/default assignment targets, loop targets and update/delete), parse errors and unreachable suffixes do not supply a recognized requested purpose. A recognized unconditional literal purpose is not an actual inner invocation, inner call count, model dispatch or completion. No wrapper script/body is newly retained.
+
+shared/tool-correspondence.ts supplies the existing retained-ID grouping to both the local recorded-tool-pairs CLI and the common PC/mobile session detail. CLI scope validation, input digest and prior counts/return shape remain compatible. Detail uses only the received snapshot window, never loads a wider history or executes tools. It explains same-ID pairs, request-only/result-only records, duplicate/contradictory-turn groups, result-before-request stored sequence, missing IDs/turns, restored versus received evidence, partial/missing ranges and reported outcomes. A same-ID pair with missing turns is an explicitly unconfirmed correspondence, not authenticated causality. Existing adapter fallback identifiers are not upgraded to provider-issued identity.
+
+The settings diagnostics request consumer separately partitions repeated IDs by explicit, unambiguous turns. Repeated occurrences within a turn, missing-turn reuse, duplicate evidence keys or damaged turn IDs are excluded as ambiguous; they are not deduplicated into an assumed one request. A single supported legacy request without a turn remains a received request record, with actual execution unknown. Original event records are unchanged. An observer/browser connection does not prove provider process survival, a returned response does not prove task completion, and reported tool success is not actual verification success. Installed provider version and complete format compatibility remain unknown without direct evidence.
+
+Regression scope: tests/observation-integrity.test.ts covers 324 bounded request/result multiplicity, turn, order, outcome and restoration combinations and the shared UI/CLI counts, privacy/scope/role/meta/wrapper and invocation consumers. tests/observation-integrity-collector.test.ts uses actual Collector, isolated SQLite, partial UTF8 completion, restart, History, handoff and public boundary with preserved source files and canaries. Existing provider-history-recovery and recorded-tool-pairs/history-analysis regressions remain applicable. These are synthetic provider-format fixtures, not external provider calls, installed-version compatibility, physical devices/IME/NVDA or long-duration acceptance. No new DTO/API/DB schema, private analysis, tool output body, remote transmission, operational settings or provider process control is introduced.

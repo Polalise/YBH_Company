@@ -2,7 +2,7 @@ import type {Observation,Session} from '../shared/contracts.ts';
 export type ProgressEvent=Observation&{seq?:number};
 export function progressHistory(session:Session,events:ProgressEvent[]):ProgressEvent[]{
   if(session.provider==='work')return [];
-  return events.filter(e=>e.sessionId===session.id&&e.kind==='agent.progress'&&e.progress?.text)
+  return events.filter(e=>e.sessionId===session.id&&e.projectId===session.projectId&&e.evidence?.source===(session.provider==='codex'?'rollout':session.provider==='claude'?'claude':undefined)&&['codex','claude'].includes(session.provider||'')&&e.kind==='agent.progress'&&(session.provider!=='claude'||e.progress?.kind==='commentary')&&e.progress?.text)
     .sort((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||(b.seq||0)-(a.seq||0)).slice(0,10);
 }
 const validId=(value:unknown,max=200):value is string=>typeof value==='string'&&value.length>0&&value.length<=max&&value.trim()===value&&!/[\p{Cc}\p{Cf}]/u.test(value);

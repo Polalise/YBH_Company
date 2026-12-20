@@ -32,16 +32,29 @@ test('launch errors and termination signals cannot be reported as success', asyn
   assert.equal(stopped.length, 1);
 });
 
-test('baseline-only excludes dependency-backed tests and build; full plan caps file concurrency', () => {
-  const baseline = stagesFor('fixture-root', ['tests/fixture.test.ts'], true);
-  assert.deepEqual(baseline.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'provenance-inventory-unit', 'provenance-mobile-integrity', 'provenance-runtime-integrity', 'provenance-full-integrity', 'provenance-root-integrity', 'provenance-floor-reviews-integrity', 'provenance-source-inventory', 'capture-export-unit', 'remote']);
-  const selected = ['tests/p0-observation-invariants.test.ts', 'tests/p0-owned-process-recovery.test.ts', 'tests/p0-mutation-recovery.test.ts'];
-  const full = stagesFor('fixture-root', ['tests/fixture.test.ts', ...selected]);
-  assert.deepEqual(full.map(stage => stage.name), ['runner', 'backlog', 'documents', 'current-contracts', 'provenance-unit', 'run-provenance-unit', 'provenance-integrity', 'provenance-inventory-unit', 'provenance-mobile-integrity', 'provenance-runtime-integrity', 'provenance-full-integrity', 'provenance-root-integrity', 'provenance-floor-reviews-integrity', 'provenance-source-inventory', 'capture-export-unit', 'remote', 'invariants', 'unit', 'types', 'build']);
-  assert(full.find(stage => stage.name === 'unit').args.includes('--test-concurrency=2'));
-  assert(full.find(stage => stage.name === 'capture-export-unit').args.includes('--test-concurrency=1'));
-  for(const file of selected){assert(full.find(stage => stage.name === 'invariants').args.includes(file));assert(!full.find(stage => stage.name === 'unit').args.includes(file));}
-  assert(full.every(stage => !stage.args.some(arg => /--live|server\/index|install/.test(arg))));
+test('the full plan uses standard serial discovery and runs each standalone suite only once', () => {
+  const baseline = stagesFor('fixture-root', true), full = stagesFor('fixture-root');
+  const names = ['backlog', 'documents', 'current-contracts', 'provenance-integrity',
+    'provenance-mobile-integrity', 'provenance-runtime-integrity', 'provenance-full-integrity',
+    'provenance-root-integrity', 'provenance-floor-reviews-integrity', 'provenance-source-inventory',
+    'standalone', 'remote'];
+  assert.deepEqual(baseline.map(stage => stage.name), names);
+  assert.deepEqual(full.map(stage => stage.name), [...names, 'unit', 'types', 'build']);
+  const args = (plan, name) => plan.find(stage => stage.name === name).args;
+  assert.deepEqual(args(full, 'unit'), ['scripts/run-tests.mjs', '--test-concurrency=1']);
+  assert.deepEqual(args(full, 'remote'), ['scripts/run-tests.mjs', 'scripts/remote-gateway.test.mjs']);
+  assert.deepEqual(args(full, 'standalone').slice(0, 2), ['scripts/run-tests.mjs', '--test-concurrency=1']);
+  assert.equal(args(baseline, 'standalone')[0], '--test');
+  for (const name of ['verify-p0-baseline', 'run-provenance', 'provenance-inventory', 'artifact-provenance', 'capture-staging']) {
+    const file = 'scripts/' + name + '.test.mjs';
+    assert(args(baseline, 'standalone').includes(file));
+    assert(!args(full, 'standalone').includes(file));
+  }
+  for (const plan of [baseline, full]) {
+    const files = plan.flatMap(stage => stage.args).filter(arg => arg.endsWith('.test.mjs'));
+    assert.equal(files.length, new Set(files).size);
+    assert(plan.every(stage => !stage.args.some(arg => /--live|server\/index|install|tsx/.test(arg))));
+  }
 });
 
 test('report-open failure releases only the lock acquired by this invocation', async () => {

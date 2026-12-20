@@ -1,77 +1,21 @@
-// Run through playwright-cli run-code --filename. Uses its owned browser only.
-async (page) => {
-  const report = { assets: [], cases: [], interactions: [], errors: [] };
-  const assert = (value, message) => { if (!value) throw new Error(message); };
-  const ready = p => p.waitForFunction(() => document.querySelector('.lab-viewport')?.getAttribute('aria-busy') === 'false');
-  const pixels = p => p.locator('canvas').evaluate(canvas => {
-    const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-    let visible=0,hash=2166136261;
-    for(let i=0;i<data.length;i+=4){if(data[i+3])visible++;hash=Math.imul(hash^data[i],16777619);hash=Math.imul(hash^data[i+3],16777619);}
-    return {visible,hash:hash>>>0,width:canvas.width,height:canvas.height,dpr:devicePixelRatio};
-  });
-  const shot = (p,name,fullPage=false) => p.screenshot({path:`output/playwright/${name}.png`,fullPage,scale:'css'});
-  await page.setViewportSize({width:1440,height:1000});
-  await page.goto('http://127.0.0.1:4318/asset-lab.html'); await ready(page);
-  page.on('pageerror', error => report.errors.push(error.message));
-  for(const resolution of ['1x','2x']){
-    await page.getByLabel('이미지',{exact:true}).selectOption(resolution);await ready(page);
-    await page.getByRole('button',{name:'전체 56개 로딩 검사'}).click();
-    await page.waitForFunction(()=>document.querySelector('.lab-audit')?.textContent?.includes('56/56'));
-    const text=await page.locator('.lab-audit').innerText();assert(text.includes('누락 0개'),text);report.assets.push({resolution,result:text});
-  }
-  for(const [action,directions]of [['idle',['se','sw','ne','nw']],['wait',['se','sw','ne','nw']],...['read','type','reach','note','input'].map(a=>[a,['se','sw']])]){
-    await page.getByLabel('자세',{exact:true}).selectOption(action);
-    for(const direction of directions){await page.getByLabel('방향',{exact:true}).selectOption(direction);await ready(page);const p=await pixels(page);assert(p.visible>1000,`${action}/${direction} empty`);}
-  }
-  await page.getByLabel('자세',{exact:true}).selectOption('idle');await page.getByLabel('방향',{exact:true}).selectOption('se');await ready(page);
-  const box=await page.locator('canvas').boundingBox();
-  await page.mouse.click(box.x+box.width/2+110,box.y+box.height*.68-35);
-  assert(await page.getByRole('button',{name:'곰 · 예시 직원'}).getAttribute('aria-pressed')==='true','Pointer actor selection');
-  await page.getByRole('button',{name:'토끼 · 예시 직원'}).focus();await page.keyboard.press('Enter');
-  assert(await page.getByRole('button',{name:'토끼 · 예시 직원'}).getAttribute('aria-pressed')==='true','Keyboard actor selection');
-  report.interactions.push('36 character poses rendered; pointer/keyboard selection');
-  await shot(page,'lab-character-final');report.cases.push({case:'character',pixels:await pixels(page)});
-  for(const room of ['library','development']){
-    await page.getByRole('button',{name:'공간',exact:true}).click();await page.getByLabel('공간',{exact:true}).selectOption(room);await ready(page);
-    await shot(page,`lab-space-${room}-final`);report.cases.push({case:`space/${room}`,pixels:await pixels(page)});
-    await page.getByRole('button',{name:'가구 사용',exact:true}).click();await ready(page);
-    await page.getByLabel('확대',{exact:true}).selectOption('2');
-    const using=(await pixels(page)).hash;
-    await page.getByLabel('가림 합성',{exact:true}).uncheck();const without=(await pixels(page)).hash;assert(using!==without,'Occlusion switch must change composition');
-    await page.getByLabel('가림 합성',{exact:true}).check();
-    for(const placement of ['가구 뒤','가구 앞']){
-      await page.getByRole('button',{name:placement,exact:true}).click();
-      assert((await page.locator('.lab-inspector>code').innerText()).includes('/idle-se-v1'),'Standing key identity mismatch');
-      assert((await pixels(page)).hash!==using,'Depth placement unchanged');
-    }
-    await page.getByRole('button',{name:'착석',exact:true}).click();await shot(page,`lab-usage-${room}-final`);
-    report.cases.push({case:`usage/${room}`,pixels:await pixels(page)});
-    await page.getByLabel('확대',{exact:true}).selectOption('1');
-  }
-  await page.getByRole('button',{name:'캐릭터',exact:true}).click();await ready(page);
-  await page.route('**/office-assets/v1/missing-probe.png',route=>route.fulfill({status:404,body:''}));
-  await page.getByLabel('이미지 누락 시험',{exact:true}).check();await ready(page);
-  assert((await page.getByRole('alert').innerText()).includes('대체 표시'),'Missing image fallback absent');
-  await shot(page,'lab-fallback-final');
-  await page.getByRole('button',{name:'정상 에셋 다시 불러오기'}).click();await ready(page);assert(await page.getByRole('alert').count()===0,'Image recovery failed');
-  await page.unroute('**/office-assets/v1/missing-probe.png');
-  await page.route('**/office-assets/v1/catalog.json',route=>route.fulfill({status:503,body:'unavailable'}));
-  await page.getByRole('button',{name:'정상 에셋 다시 불러오기'}).click();await ready(page);assert(await page.getByRole('alert').count()===1,'Catalog failure fallback absent');
-  await page.unroute('**/office-assets/v1/catalog.json');await page.getByRole('button',{name:'정상 에셋 다시 불러오기'}).click();await ready(page);
-  assert(await page.getByRole('alert').count()===0,'Metadata recovery failed');report.interactions.push('image 404 and catalog 503 fallback/recovery');
-  const context=await page.context().browser().newContext({viewport:{width:390,height:844},deviceScaleFactor:2,reducedMotion:'reduce'});
-  try{
-    const mobile=await context.newPage();let api=0;mobile.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))api++;});
-    await mobile.goto('http://127.0.0.1:4318/asset-lab.html');await ready(mobile);
-    await mobile.getByLabel('기준 크기',{exact:true}).selectOption('48');
-    for(const mode of ['캐릭터','공간','가구 사용']){
-      await mobile.getByRole('button',{name:mode,exact:true}).click();await ready(mobile);
-      const info=await mobile.evaluate(()=>{const c=document.querySelector('canvas'),v=document.querySelector('.lab-viewport');return {body:document.documentElement.scrollWidth,viewport:innerWidth,scroll:v.scrollLeft,canvasCss:c.getBoundingClientRect().width,canvasBacking:c.width};});
-      assert(info.body<=info.viewport+1,'Mobile page overflow');assert(info.scroll>0,'Mobile scene not centered');assert(Math.abs(info.canvasBacking-info.canvasCss*2)<2,'DPR backing mismatch');
-      const id=mode==='캐릭터'?'character':mode==='공간'?'space':'usage';await shot(mobile,`lab-mobile-${id}-final`,true);report.cases.push({case:`mobile/${id}`,info,pixels:await pixels(mobile)});
-    }
-    assert(api===0,'Lab must not read observed sessions');report.interactions.push('390px DPR2 reduced-motion; centered inner scroll; no API calls');
-  }finally{await context.close();}
-  assert(report.errors.length===0,'Unhandled page errors');
-  return report;
+async(ownedPage,options={})=>{
+ if(options.adapter!=='ybh-asset-lab/v1'||typeof options.writeOutput!=='function'||typeof options.fixtureId!=='string'||typeof options.fixtureToken!=='string')throw Error('Use the explicit owned asset lab capture runner');
+ const parsed=new URL(options.base);if(parsed.protocol!=='http:'||parsed.hostname!=='127.0.0.1'||!parsed.port||['4310','4311'].includes(parsed.port)||parsed.pathname!=='/'||parsed.username||parsed.password||parsed.search||parsed.hash)throw Error('Owned loopback fixture required');
+ const base=parsed.origin,auth={Authorization:'Bearer '+options.fixtureToken},identity=await ownedPage.request.get(base+'/__proof/identity',{headers:auth,maxRedirects:0}),assert=(v,m)=>{if(!v)throw Error(m);};const id=await identity.json();assert(identity.ok()&&id.kind==='ybh-asset-lab/v1'&&id.id===options.fixtureId&&id.synthetic===true&&id.api===false&&id.database===false&&id.modelCalls===0,'Identity refused');
+ const report={schema:'ybh-asset-lab-report/v1',fixtureId:options.fixtureId,audits:[],cases:[],interactions:[],errors:[],step:'bootstrap',failureKind:'none',browserVersion:ownedPage.context().browser().version(),counters:{image404:0,catalog503:0,api:0,blocked:0}},contexts=[];let unexpected=0;
+ const open=async mobile=>{const context=await ownedPage.context().browser().newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},deviceScaleFactor:mobile?2:1,reducedMotion:mobile?'reduce':'no-preference',serviceWorkers:'block',extraHTTPHeaders:auth});contexts.push(context);await context.route('**/*',route=>{if(route.request().url()==='data:,')return route.continue();try{if(new URL(route.request().url()).origin===base)return route.continue();}catch{}report.counters.blocked++;return route.abort();});const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',()=>{if(!report.errors.includes('page-error'))report.errors.push('page-error');});page.on('request',request=>{try{if(new URL(request.url()).pathname.startsWith('/api/'))report.counters.api++;}catch{report.counters.blocked++;}});page.on('response',response=>{if(response.status()<400)return;const url=new URL(response.url());if(url.origin===base&&url.pathname==='/office-assets/v1/missing-probe.png'&&response.status()===404)report.counters.image404++;else if(url.origin===base&&url.pathname==='/office-assets/v1/catalog.json'&&response.status()===503)report.counters.catalog503++;else unexpected++;});return page;};
+ const ready=async(p,positive=true)=>{await p.waitForFunction(()=>document.querySelector('.lab-viewport')?.getAttribute('aria-busy')==='false');if(!positive)return;await p.waitForFunction(()=>{const c=document.querySelector('canvas');if(!c||!c.width||!c.height||c.width*c.height>16777216)return false;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]&&++n>1000)return true;return false;});};
+ const pixels=p=>p.locator('canvas').evaluate(canvas=>{if(canvas.width*canvas.height>16777216)throw Error('Pixel limit');const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;let visible=0,hash=2166136261;for(let i=0;i<data.length;i+=4){if(data[i+3])visible++;hash=Math.imul(hash^data[i],16777619);hash=Math.imul(hash^data[i+3],16777619);}return {visible,hash:hash>>>0,width:canvas.width,height:canvas.height,dpr:devicePixelRatio};});
+ const changed=async(p,previous)=>{await p.waitForFunction(old=>{const c=document.querySelector('canvas'),data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let hash=2166136261;for(let i=0;i<data.length;i+=4){hash=Math.imul(hash^data[i],16777619);hash=Math.imul(hash^data[i+3],16777619);}return(hash>>>0)!==old;},previous);};
+ const shot=async(p,name,fullPage=false)=>{await p.locator('.lab-viewport').scrollIntoViewIfNeeded();await options.writeOutput('images/'+name+'.png',await p.screenshot({fullPage,scale:'css'}));};
+ try{
+  report.step='phase-1';const page=await open(false);await page.goto(base+'/asset-lab.html');await ready(page);
+  report.step='phase-2';for(const resolution of ['1x','2x']){await page.getByLabel('이미지',{exact:true}).selectOption(resolution);await ready(page);await page.getByRole('button',{name:'전체 56개 로딩 검사',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.lab-audit')?.textContent?.includes('56/56'));const text=await page.locator('.lab-audit').innerText(),match=/^(\d+)\/(\d+)개 로딩 · 누락 (\d+)개 · 아틀라스 (\d+)페이지$/.exec(text);assert(match&&match[1]==='56'&&match[2]==='56'&&match[3]==='0','Audit incomplete');report.audits.push({resolution,loaded:56,total:56,missing:0,pages:Number(match[4])});}
+  report.step='phase-3';let choices=0;for(const[action,directions]of [['idle',['se','sw','ne','nw']],['wait',['se','sw','ne','nw']],...['read','type','reach','note','input'].map(a=>[a,['se','sw']])]){await page.getByLabel('자세',{exact:true}).selectOption(action);for(const direction of directions){await page.getByLabel('방향',{exact:true}).selectOption(direction);await ready(page);assert((await pixels(page)).visible>1000,'Empty aggregate scene');assert(await page.getByRole('alert').count()===0,'Unexpected pose asset failure');choices++;}}assert(choices===18,'Pose selection coverage changed');await page.getByLabel('자세',{exact:true}).selectOption('idle');await page.getByLabel('방향',{exact:true}).selectOption('se');await ready(page);await page.locator('canvas').scrollIntoViewIfNeeded();const box=await page.locator('canvas').boundingBox();assert(box&&box.width>0&&box.height>0,'Canvas not visible');await page.mouse.click(box.x+box.width/2+110,box.y+box.height*.68-35);assert(await page.getByRole('button',{name:'곰 · 예시 직원',exact:true}).getAttribute('aria-pressed')==='true','Pointer selection');await page.getByRole('button',{name:'토끼 · 예시 직원',exact:true}).focus();await page.keyboard.press('Enter');assert(await page.getByRole('button',{name:'토끼 · 예시 직원',exact:true}).getAttribute('aria-pressed')==='true','Keyboard selection');report.interactions.push('18 pose/direction selections have aggregate positive pixels; pointer and keyboard selection');await shot(page,'lab-character-final');report.cases.push({case:'character',pixels:await pixels(page)});
+  report.step='phase-4';for(const room of ['library','development']){await page.getByRole('button',{name:'공간',exact:true}).click();await page.getByLabel('공간',{exact:true}).selectOption(room);await ready(page);await shot(page,`lab-space-${room}-final`);report.cases.push({case:`space/${room}`,pixels:await pixels(page)});await page.getByRole('button',{name:'가구 사용',exact:true}).click();await ready(page);await page.getByLabel('확대',{exact:true}).selectOption('2');await ready(page);const using=(await pixels(page)).hash;await page.getByLabel('가림 합성',{exact:true}).uncheck();await changed(page,using);await page.getByLabel('가림 합성',{exact:true}).check();await ready(page);for(const placement of ['가구 뒤','가구 앞']){await page.getByRole('button',{name:placement,exact:true}).click();await ready(page);assert((await page.locator('.lab-inspector>code').innerText()).includes('/idle-se-v1'),'Standing key identity');await changed(page,using);}await page.getByRole('button',{name:'착석',exact:true}).click();await ready(page);await shot(page,`lab-usage-${room}-final`);report.cases.push({case:`usage/${room}`,pixels:await pixels(page)});await page.getByLabel('확대',{exact:true}).selectOption('1');}
+  report.step='phase-5';await page.getByRole('button',{name:'캐릭터',exact:true}).click();await ready(page);const image=url=>url.origin===base&&url.pathname==='/office-assets/v1/missing-probe.png',brokenImage=route=>route.fulfill({status:404,body:'synthetic missing image'});await page.route(image,brokenImage);await page.getByLabel('이미지 누락 시험',{exact:true}).check();await ready(page,false);assert((await page.getByRole('alert').innerText()).includes('대체 표시'),'Image fallback missing');assert(report.counters.image404>0,'Missing image not requested');await shot(page,'lab-fallback-final',true);await page.getByRole('button',{name:'정상 에셋 다시 불러오기',exact:true}).click();await ready(page);assert(await page.getByRole('alert').count()===0,'Image recovery');await page.unroute(image,brokenImage);const catalog=url=>url.origin===base&&url.pathname==='/office-assets/v1/catalog.json',brokenCatalog=route=>route.fulfill({status:503,body:'synthetic unavailable catalogue'});await page.route(catalog,brokenCatalog);await page.getByRole('button',{name:'정상 에셋 다시 불러오기',exact:true}).click();await ready(page,false);assert(await page.getByRole('alert').count()===1,'Catalogue fallback missing');assert(report.counters.catalog503>0,'Catalogue not requested');await page.unroute(catalog,brokenCatalog);await page.getByRole('button',{name:'정상 에셋 다시 불러오기',exact:true}).click();await ready(page);assert(await page.getByRole('alert').count()===0,'Catalogue recovery');report.interactions.push('Image404 and catalog503 fallback and explicit recovery');
+  report.step='phase-6';const mobile=await open(true);await mobile.goto(base+'/asset-lab.html');await ready(mobile);await mobile.getByLabel('기준 크기',{exact:true}).selectOption('48');for(const mode of ['캐릭터','공간','가구 사용']){await mobile.getByRole('button',{name:mode,exact:true}).click();await ready(mobile);await mobile.waitForFunction(()=>{const c=document.querySelector('canvas'),v=document.querySelector('.lab-viewport');return document.documentElement.scrollWidth<=innerWidth+1&&v.scrollLeft>0&&Math.abs(c.width-c.getBoundingClientRect().width*2)<2;});const info=await mobile.evaluate(()=>{const c=document.querySelector('canvas'),v=document.querySelector('.lab-viewport');return {body:document.documentElement.scrollWidth,viewport:innerWidth,scroll:v.scrollLeft,canvasCss:c.getBoundingClientRect().width,canvasBacking:c.width};});assert(info.body<=info.viewport+1&&info.scroll>0&&Math.abs(info.canvasBacking-info.canvasCss*2)<2,'Mobile geometry');const name=mode==='캐릭터'?'character':mode==='공간'?'space':'usage';await shot(mobile,'lab-mobile-'+name+'-final',true);report.cases.push({case:'mobile/'+name,info,pixels:await pixels(mobile)});}assert(report.counters.api===0&&report.counters.blocked===0,'Unexpected API/external request');report.interactions.push('390 CSS px DPR2 reduced-motion, centered inner scroll and no API requests');assert(unexpected===0&&report.errors.length===0,'Unexpected response/page error');report.step='completed';
+ }catch(error){report.failureKind=error?.name==='TimeoutError'?'timeout':String(error?.message).includes('strict mode violation')?'selector-strict':'verification';report.errors.push('verification-failed');}
+ finally{for(const context of contexts.reverse())try{await context.close();}catch{if(!report.errors.includes('context-close-failed'))report.errors.push('context-close-failed');}}
+ return {report};
 }

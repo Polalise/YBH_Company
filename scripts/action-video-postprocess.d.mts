@@ -1,0 +1,2 @@
+export function readActionVideoParent(root:string,originalRunId:string,originalSource:string):Promise<{inputs:Array<{relative:string;bytes:number;sha256:string}>;frames:Map<string,Buffer>;review:unknown;geometries:unknown[];originalStatus:string;originalTimes:{startedAt:string;finishedAt:string}}>;
+export function postprocessActionVideos(options:{root:string;originalRunId:string;originalSource:string;runId?:string}):Promise<{status:string;runId:string;reportPath:string;sidecarPath?:string;reasonCode?:string}>;

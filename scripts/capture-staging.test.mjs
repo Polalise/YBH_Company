@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,readdirSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,readdirSync,symlinkSync,openSync,closeSync,ftruncateSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {captureToStaging} from './capture-staging.mjs';
 import {validate} from './artifact-provenance.mjs';
@@ -19,3 +21,19 @@ test('path traversal, Windows aliases and non-byte output cannot touch fixed out
 test('linked staging ancestors are rejected without writing through the junction',async t=>{const f=fixture(t),outside=path.join(f.root,'docs/other');mkdirSync(outside);symlinkSync(outside,path.join(f.root,'output/capture-staging'),'junction');await assert.rejects(captureToStaging(f.root,f.meta,()=>true),/Linked/);assert.deepEqual(readdirSync(outside),[]);});
 test('an existing sidecar or report at finalization is never overwritten or reported as recorded',async t=>{for(const leaf of ['capture.provenance.json','capture-report.json']){const f=fixture(t),runId=randomUUID(),relative='output/capture-staging/run-'+runId+'/'+leaf;await assert.rejects(captureToStaging(f.root,f.meta,async api=>{api.writeOutput('one.bin',Buffer.from('first'));writeFileSync(path.join(f.root,relative),'existing control bytes',{flag:'wx'});return true;},{runId}),/EEXIST/);assert.equal(readFileSync(path.join(f.root,relative),'utf8'),'existing control bytes');}});
 test('invalid metadata and missing, duplicate or private inputs are rejected before staging',async t=>{for(const override of [{sourceCommit:'claimed success'},{viewport:{width:0,height:32,deviceScaleFactor:1}},{inputs:['docs/missing.txt']},{inputs:['docs/input.txt','docs/input.txt']},{inputs:['.env']}]){const f=fixture(t);await assert.rejects(captureToStaging(f.root,{...f.meta,...override},()=>true));assert(!existsSync(path.join(f.root,'output/capture-staging')));}});
+
+test('sparse oversized input is refused before allocation or producer invocation',async t=>{
+ const f=fixture(t),fd=openSync(path.join(f.root,'docs/input.txt'),'r+');try{ftruncateSync(fd,16*1024*1024+1);}finally{closeSync(fd);}
+ let invoked=false;await assert.rejects(captureToStaging(f.root,f.meta,()=>{invoked=true;return true;}),/bound/);
+ assert.equal(invoked,false);assert(!existsSync(path.join(f.root,'output/capture-staging')));
+});
+
+test('last sidecar validation rejects a staged file enlarged after the report is written',t=>{
+ const f=fixture(t),moduleUrl=new URL('./capture-staging.mjs',import.meta.url).href;
+ const program=`import fs from 'node:fs';import {syncBuiltinESMExports} from 'node:module';import assert from 'node:assert/strict';import path from 'node:path';
+ const root=${JSON.stringify(f.root)},meta=${JSON.stringify(f.meta)};let target,mutated=false;const write=fs.writeFileSync,alloc=Buffer.alloc;
+ fs.writeFileSync=function(file,...args){const value=write.call(this,file,...args);if(String(file).endsWith('capture-report.json')){const fd=fs.openSync(target,'r+');try{fs.ftruncateSync(fd,32*1024*1024+1);mutated=true;}finally{fs.closeSync(fd);}}return value;};
+ Buffer.alloc=function(size,...args){assert(size<1024*1024,'oversized allocation before bound rejection');return alloc.call(this,size,...args);};syncBuiltinESMExports();
+ const {captureToStaging}=await import(${JSON.stringify(moduleUrl)});await assert.rejects(captureToStaging(root,meta,async api=>{target=path.join(root,api.writeOutput('one.bin',Buffer.from('small')));return true;}),/bound/);assert(mutated);assert(!fs.existsSync(path.join(path.dirname(path.dirname(target)),'capture.provenance.json')));`;
+ execFileSync(process.execPath,['--input-type=module','-e',program],{windowsHide:true,timeout:10000,maxBuffer:32768});
+});

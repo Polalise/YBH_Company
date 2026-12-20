@@ -40,3 +40,9 @@
 - [준비 완료 데스크톱](desktop-1280.png)
 
 독립 검토: [finish-review.md](finish-review.md). 지속 디자인 계약: `src/mobile/DESIGN.md`.
+
+## #401 연결/대기 회귀의 격리 capture
+
+기존 verify-mobile-waiting.js와 verify-mobile-waiting-errors.js는 이제 명시 owned profile waiting/waiting-errors에서만 실행한다. `node scripts/run-mobile-runtime-capture.mjs --root <현재 linked worktree 절대경로> --cli <기존 playwright-cli.js 절대경로> --case waiting` 또는 `--case waiting-errors`를 사용한다. root/CLI만 명시하며 base/token/임의 script는 받지 않는다. 수동4336 fixture가 아니라 새 UUID 메모리 fixture와 전용 CLI 세션을 만들고 종료를 확인한다.
+
+갱신 중 문서·선택/검색/프로젝트/한글 초안·스크롤 보존, 중복 갱신 억제,503/10초 대기와 명시 복구, 최대3대기 자리/overflow·4종/기존종·관측 미확인·이미지 실패·화면 경계의 기존 검증 의도를 보존한다. PNG는 고정 docs 파일을 갱신하지 않고 profile 고정 allowlist에 따라 capture-staging에 기록한다. 실패·정제 report·부분 PNG/종료 증거도 별도 run에 남긴다. 합성 touch/DPR2이며 물리 휴대폰·실제 직원/모델 실행 수용은 아니다.

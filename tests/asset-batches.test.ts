@@ -22,3 +22,8 @@ test('an explicit new attempt can retry recovered keys without old failure state
  assert.equal((await previous.batch(['cat'])).sprites.size,0);
  const retried=await new AssetBatches(load).batch(['cat']);assert.equal(retried.sprites.size,1);assert.equal(retried.errors.size,0);assert.equal(calls,2);
 });
+
+test('disposed batch ignores late failures and refuses new requests, with bounded batch and pending keys',async()=>{
+ let release!:()=>void,calls=0;const gate=new Promise<void>(r=>{release=r;}),batches=new AssetBatches(async key=>{calls++;await gate;return sprite(key);});const old=batches.batch(['slow']);await new Promise(r=>setImmediate(r));batches.dispose();const rejected=assert.rejects(old,/수명/);release();await rejected;await assert.rejects(batches.batch(['new']),/수명/);assert.equal(calls,1);
+ const bounded=new AssetBatches(async key=>sprite(key));await assert.rejects(bounded.batch(Array.from({length:513},(_,i)=>'key'+i)),/상한/);
+});

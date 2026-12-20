@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';import path from 'node:path';import crypto from 'node:crypto';import sharp from 'sharp';
 function components(data,w,h){const seen=new Uint8Array(w*h),queue=new Int32Array(w*h),parts=[];for(let n=0;n<w*h;n++){if(seen[n]||data[n*4+3]<64)continue;let read=0,count=1,l=w,t=h,r=0,b=0;queue[0]=n;seen[n]=1;while(read<count){const p=queue[read++],x=p%w,y=Math.floor(p/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);for(const q of [x?p-1:-1,x+1<w?p+1:-1,y?p-w:-1,y+1<h?p+w:-1])if(q>=0&&!seen[q]&&data[q*4+3]>=64){seen[q]=1;queue[count++]=q;}}if(count>1000)parts.push({left:l,top:t,width:r-l+1,height:b-t+1,count,cx:(l+r)/2,cy:(t+b)/2});}return parts;}
 

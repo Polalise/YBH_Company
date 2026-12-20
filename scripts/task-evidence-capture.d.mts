@@ -1,0 +1,11 @@
+export const TASK_EVIDENCE_IMAGES:readonly {name:string;width:number;minHeight:number;maxHeight:number;maxPixels:number}[];
+export const TASK_EVIDENCE_PROOFS:readonly string[];
+export const TASK_EVIDENCE_SOURCES:readonly string[];
+export function taskEvidenceGitProof(value:any,id:string):any;
+export function taskEvidencePhaseProof(name:string,bytes:Buffer,git:any):any;
+export function taskEvidenceClosureProof(bytes:Buffer,id:string,git:any):any;
+export function normalizeTaskEvidenceCaptureReport(value:any,id:string,git:any):any;
+export function taskEvidenceWriter(writeOutput:(name:string,bytes:Buffer)=>unknown,git:any):Promise<any>;
+export function closeTaskEvidenceOwners(options:{writer?:any;closeCli:()=>Promise<void>;fixture?:any}):Promise<any>;
+export function captureTaskEvidence(options:{root?:string;runId?:string;buildRoot?:string;invoke:(code:string)=>Promise<any>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:any;signal?:AbortSignal}):Promise<{status:string;runId:string;sidecarPath?:string;reportPath:string;acceptance?:any}>;
+export function readTaskEvidenceResult(options:{root:string;runId:string;sourceCommit:string}):Promise<any>;

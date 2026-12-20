@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');

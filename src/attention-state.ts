@@ -1,3 +1,4 @@
+import {validRetainedAttention} from './attention-retained.ts';
 import {permissionIncident,restorePermissionIncident} from './permission-attention.ts';
 import type {Observation,Snapshot} from '../shared/contracts.ts';
 
@@ -15,9 +16,7 @@ export const ATTENTION_LIMIT=200,SEEN_LIMIT=2000,FRESH_MS=120000;
 export const defaultPreferences=():AttentionPreferences=>Object.fromEntries(attentionKinds.map(kind=>[kind,{browser:false,sound:false}])) as AttentionPreferences;
 export const attentionStorageKey=(scope:string)=>`devspace:attention:v1:${encodeURIComponent(scope.replaceAll('\\','/').toLowerCase())}`;
 const short=(value:unknown,max=500):value is string=>typeof value==='string'&&value.length<=max;
-const validIncident=(v:any):v is AttentionIncident=>!!v&&short(v.id,1500)&&attentionKinds.includes(v.kind)&&short(v.at)&&Number.isFinite(Date.parse(v.at))&&short(v.projectName)&&
-  (v.projectId===undefined||short(v.projectId))&&(v.sessionId===undefined||short(v.sessionId))&&(v.sessionName===undefined||short(v.sessionName))&&typeof v.past==='boolean'&&typeof v.acknowledged==='boolean'&&
-  (!v.evidence||(short(v.evidence.key,1000)&&Number.isSafeInteger(v.evidence.seq)&&short(v.evidence.source)&&short(v.evidence.file,2000)&&Number.isSafeInteger(v.evidence.lineOffset)&&short(v.evidence.summary,2000)));
+const validIncident=validRetainedAttention;
 export function parseAttention(raw:string|null):AttentionSaved{
   const empty:AttentionSaved={version:1,incidents:[],seen:[],preferences:defaultPreferences()};
   if(!raw)return empty;

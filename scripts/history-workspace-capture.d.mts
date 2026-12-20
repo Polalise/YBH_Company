@@ -1,0 +1,12 @@
+export const HISTORY_WORKSPACE_PHASES:readonly string[];
+export const HISTORY_WORKSPACE_IMAGES:readonly {name:string;width:number;height:number;minHeight:number;maxHeight:number;maxPixels:number}[];
+export const HISTORY_WORKSPACE_SOURCES:readonly string[];
+export const HISTORY_WORKSPACE_CHECKS:Readonly<Record<string,readonly string[]>>;
+export function normalizeWorkspaceReport(value:any,id:string,phase:string):any;
+export function workspaceVerifierCode(verifier:string,options:{phase:string;base:string;token:string;id:string;writer:{endpoint:string;token:string}}):string;
+export function readWorkspaceInput(root:string,logical:string,count:number,total:number,originalBytes?:number):Buffer;
+export function workspaceClosedPort(port:number):Promise<boolean>;
+export function ownedHistoryWorkspaceFixture(options:{root:string;buildRoot:string;stateRoot:string;id:string;phase:'legacy'|'versioned';signal?:AbortSignal}):Promise<{base:string;token:string;id:string;close:()=>Promise<any>;listenerClosed:()=>Promise<boolean>}>;
+export function historyWorkspaceWriter(writeOutput:(name:string,bytes:Buffer)=>unknown):Promise<{endpoint:string;port:number;token:string;names:Set<string>;errors:string[];close:()=>Promise<void>}>;
+export function captureHistoryWorkspace(options:{root:string;invoke:(code:string)=>Promise<any>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<import('./capture-staging.mjs').CaptureResult>;
+export function readHistoryWorkspaceResult(options:{root:string;runId:string;sourceCommit:string}):Promise<any>;

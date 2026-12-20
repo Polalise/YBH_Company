@@ -1,0 +1,3 @@
+export const SOAK_GUARDS:Readonly<Record<string,number>>;
+export interface ShortSoakReport {schema:number;runId:string;scope:string;sessions:number;requestedMs:number;longAcceptance:false;modelCalls:number;runtimeChildProcesses:number;osJobTouched:boolean;hardCpuCommitGuard:string;processWriteIo:string;cycles:number;events:number;frames:number;workerClosed:boolean;threadTerminated:boolean;reason:string;completedShort?:boolean;cooperativeDrain?:boolean;elapsedMs?:number;[key:string]:unknown}
+export function runShortSoak(options?:{parent?:string;sessions?:10|30;durationMs?:number;scenario?:'normal'|'unresponsive';signal?:AbortSignal;onReady?:(value:{runId:string})=>void}):Promise<{root:string;report:ShortSoakReport}>;

@@ -1,3 +1,5 @@
+import {assertAssetStage} from './asset-stage.mjs';
+assertAssetStage(import.meta.url);
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
@@ -20,5 +22,5 @@ for(const s of species.keys())assert(catalog.assets.some(a=>a.species===s&&a.pos
 for(const s of species.keys())for(const side of ['front','back']){
  const cycle=catalog.assets.filter(a=>a.species===s&&a.pose?.startsWith('walk-'+side));assert(cycle.length===4,'Walk cycle '+s);assert(new Set(cycle.map(a=>a.normalizedSha256)).size===4,'Repeated walk frame '+s);
 }
-const report={version:3,assets:catalog.assets.length,files,species:species.size,characterFrames:334,walkingFrames:128,roomAssemblies:10,sharedAssets:23,sourceHashes:'passed',exportHashes:'passed',nativeSourcesPreserved:true,delivery:'1x/2x loose images; working-set retention',directions:'two source views with horizontal rendering reflection for four isometric directions',artReview:'source sheets and room assemblies inspected; runtime interaction review recorded separately'};
+const report={schema:'ybh-full-art-file-verification/v2',verifiedAt:new Date().toISOString(),version:3,assets:catalog.assets.length,files,species:species.size,characterFrames:334,walkingFrames:128,roomAssemblies:10,sharedAssets:23,sourceHashes:'passed',exportHashes:'passed',retainedSourceHashesMatchManifest:true,nativeIdentity:'unverified',delivery:'1x/2x loose images; working-set retention',directions:'two source views with horizontal rendering reflection for four isometric directions',visualReview:'not-performed; historical review records were not repeated'};
 await fs.writeFile('docs/design/full-art-verification.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));

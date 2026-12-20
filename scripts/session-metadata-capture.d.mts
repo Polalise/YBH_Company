@@ -1,0 +1,12 @@
+export const METADATA_CASES:readonly string[];
+export function metadataChecks(caseName:string):string[];
+export function metadataSources(caseName:string):string[];
+export function metadataImages(caseName:string):{name:string;width:number;height:number;minHeight:number;maxHeight:number;maxPixels:number}[];
+export function normalizeMetadataReport(value:any,id:string,caseName:string):any;
+export function metadataVerifierCode(verifier:string,options:{base:string;token:string;id:string;caseName:string;writer:{endpoint:string;token:string}}):string;
+export function readMetadataInput(root:string,logical:string,count:number,total:number,originalBytes?:number):Buffer;
+export function metadataClosedPort(port:number):Promise<boolean>;
+export function ownedMetadataFixture(options:{root:string;buildRoot:string;stateRoot:string;id:string;caseName:string;signal?:AbortSignal}):Promise<{base:string;token:string;id:string;close:()=>Promise<any>;listenerClosed:()=>Promise<boolean>}>;
+export function metadataWriter(writeOutput:(name:string,bytes:Buffer)=>unknown,caseName:string):Promise<{endpoint:string;port:number;token:string;names:Set<string>;errors:string[];close:()=>Promise<void>}>;
+export function captureSessionMetadata(options:{root:string;caseName:string;invoke:(code:string)=>Promise<any>;closeCli:()=>Promise<void>;ownedSession:string;cliEvidence?:Record<string,unknown>;runId?:string;buildRoot?:string;signal?:AbortSignal}):Promise<import('./capture-staging.mjs').CaptureResult>;
+export function readSessionMetadataResult(options:{root:string;runId:string;sourceCommit:string;caseName:string}):Promise<any>;

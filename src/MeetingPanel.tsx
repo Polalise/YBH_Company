@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import type {OfficeTask} from '../shared/contracts.ts';
 import {activeMeetingStates,meetingLabels,type MeetingView,type ReviewMeeting,type ReviewSpeech} from '../shared/meetings.ts';
 import './meetings.css';
+import {OwnedBudgetSummary} from './OwnedBudgetSummary.tsx';
 const positionLabels={no_blocker_found:'차단점 발견 없음 · 모델 의견',needs_changes:'수정 필요 의견',cannot_assess:'판단 불가'};
 const peerLabels={not_applicable:'첫 발언',agrees:'앞선 발언에 동의',disagrees:'앞선 발언과 의견 차이',unclear:'동의 여부 불명확'};
 async function request(url:string,body?:unknown){
@@ -15,12 +16,23 @@ function Conclusion({meeting,busy,onSave}:{meeting:ReviewMeeting;busy:boolean;on
 }
 export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:string}){
  const [open,setOpen]=useState(false),[view,setView]=useState<MeetingView|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState(false);
+ const [pollError,setPollError]=useState('');
  const [taskId,setTaskId]=useState(''),[rootId,setRootId]=useState(''),[relativePath,setPath]=useState(''),[preview,setPreview]=useState<{meeting:ReviewMeeting;text:string;hash:string}|null>(null),[consent,setConsent]=useState(false),[responses,setResponses]=useState<Record<string,ReviewSpeech[]>>({});
  const inFlight=useRef(false),epoch=useRef(0),requestKey=useRef<string|null>(null);
+ const pendingResponses=useRef(new Map<string,symbol>());
  const task=tasks.find(t=>t.id===taskId);
  useEffect(()=>{epoch.current++;requestKey.current=null;setPreview(null);setConsent(false);},[projectId,taskId,rootId,relativePath,task?.revision]);
  useEffect(()=>{if(!open)return;let stopped=false,loading=false;
-  async function load(){if(loading||inFlight.current)return;loading=true;const own=epoch.current;try{const data=await request('/api/meetings') as MeetingView;if(!stopped&&own===epoch.current){setView(data);setFresh(true);}}catch{if(!stopped){setFresh(false);setError('회의 상태를 읽지 못했습니다. 시작 요청을 재전송하지 않습니다.');}}finally{loading=false;}}
+  async function load(){if(stopped||loading||inFlight.current)return;loading=true;const own=epoch.current;
+   try{const data=await request('/api/meetings') as MeetingView;if(!Array.isArray(data?.meetings)||!Array.isArray(data.roots))throw Error();
+    if(!stopped&&own===epoch.current){
+     const available=new Set(data.meetings.filter(meeting=>meeting.responsesAvailable).map(meeting=>meeting.id));
+     for(const id of pendingResponses.current.keys())if(!available.has(id))pendingResponses.current.delete(id);
+     setResponses(old=>Object.fromEntries(Object.entries(old).filter(([id])=>available.has(id))));
+     setView(data);setFresh(true);setPollError('');
+    }
+   }catch{if(!stopped&&own===epoch.current){setFresh(false);setPollError('회의 상태를 읽지 못했습니다. 시작 요청을 재전송하지 않습니다.');}}finally{loading=false;}
+  }
   void load();const timer=setInterval(()=>void load(),2000);return()=>{stopped=true;clearInterval(timer);};
  },[open]);
  async function action(body:unknown){if(inFlight.current)return;inFlight.current=true;setBusy(true);setError('');const own=++epoch.current;
@@ -33,14 +45,23 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
  }
  async function showPreview(m:ReviewMeeting){if(inFlight.current)return;inFlight.current=true;setBusy(true);setConsent(false);setPreview(null);setError('');const own=++epoch.current;
   try{const data=await request('/api/meetings?preview='+encodeURIComponent(m.id));if(own===epoch.current)setPreview(data);}catch(e){setError(e instanceof Error?e.message:'파일 확인 실패');}finally{inFlight.current=false;setBusy(false);}}
- async function showResponses(m:ReviewMeeting){try{const data=await request('/api/meetings?result='+encodeURIComponent(m.id));setResponses(old=>({...old,[m.id]:data.responses}));}catch(e){setError(e instanceof Error?e.message:'발언 읽기 실패');}}
+ async function showResponses(m:ReviewMeeting){
+  const own=Symbol();
+  pendingResponses.current.set(m.id,own);
+  try{
+   const data=await request('/api/meetings?result='+encodeURIComponent(m.id));
+   if(pendingResponses.current.get(m.id)===own)setResponses(old=>({...old,[m.id]:data.responses}));
+  }catch(e){if(pendingResponses.current.get(m.id)===own)setError(e instanceof Error?e.message:'발언 읽기 실패');}
+  finally{if(pendingResponses.current.get(m.id)===own)pendingResponses.current.delete(m.id);}
+ }
  const choices=tasks.filter(t=>t.artifact&&t.state!=='completed'&&(projectId==='all'||t.projectId===projectId)),shown=view?.meetings.filter(m=>projectId==='all'||m.projectId===projectId)||[];
  const current=preview&&(view?.meetings.find(m=>m.id===preview.meeting.id)||preview.meeting);
  return <details className="meeting-panel" onToggle={e=>setOpen(e.currentTarget.open)}><summary>자동 검토 회의 · 2역할 실험</summary>
   <p>요구사항 검토 → 반례·대안 검토, 최대 두 발언으로 종료합니다. AI 역할이며 관찰 중인 직원의 참석이나 독립된 사람의 검증을 뜻하지 않습니다.</p>
+  {pollError&&<p className="execution-error" role="alert">{pollError}</p>}
   {error&&<p className="execution-error" role="alert">{error}</p>}
   {!view?<p>열면 로컬 회의 설정과 기록을 확인합니다.</p>:<>
-   <p>{view.reason}</p>{!view.enabled&&<p>기본값은 꺼짐입니다. 로컬 실행 설정의 enabled와 meetingsEnabled를 모두 켜야 시작할 수 있습니다.</p>}
+   <p>{view.reason}</p><OwnedBudgetSummary report={view.budget}/>{!view.enabled&&<p>기본값은 꺼짐입니다. 로컬 실행 설정의 enabled와 meetingsEnabled를 모두 켜야 시작할 수 있습니다.</p>}
    {view.busy&&<p role="status">소유 실행 또는 회의의 종료 확인 전입니다. 새 회의를 시작할 수 없습니다.</p>}
    {view.enabled&&<form onSubmit={e=>{e.preventDefault();requestKey.current??=crypto.randomUUID();void action({type:'prepare',requestKey:requestKey.current,taskId,taskRevision:task?.revision,rootId,relativePath});}}><fieldset disabled={busy}><legend>검토할 파일 한 개</legend>
     <label>산출물이 있는 작업<select aria-label="산출물이 있는 작업" required value={taskId} onChange={e=>{setTaskId(e.target.value);setRootId('');}}><option value="">작업 선택</option>{choices.map(t=><option key={t.id} value={t.id}>{t.title} · {t.artifact!.version}</option>)}</select></label>
@@ -52,7 +73,7 @@ export function MeetingPanel({tasks,projectId}:{tasks:OfficeTask[];projectId:str
     <button type="button" className="board-button" disabled={busy||!fresh||!consent||view.busy||!view.enabled||current.state!=='prepared'} onClick={()=>void action({type:'start',meetingId:current.id,confirmHash:preview.hash})}>두 역할 검토 시작</button>
    </section>}
    <div className="meeting-records" aria-label="자동 검토 회의 기록">{shown.map(m=><article key={m.id} data-meeting-id={m.id}><h3>{m.title} · {meetingLabels[m.state]}</h3><p>{m.artifact.name} @ {m.artifact.version} · {m.relativePath}</p><p>{m.note}</p>
-    <ol>{m.roles.map((role,i)=><li key={role.name}><strong>{role.name}</strong> · {role.state==='waiting'?'발언 전':role.state==='running'?'실행 중':role.state==='failed'?'발언 실패':'발언 반환'}{role.position&&<p>{positionLabels[role.position]} · {peerLabels[role.peerResponse!]}</p>}{responses[m.id]?.[i]?.findings.map((f,j)=><p key={j}>원문 {f.line}줄 · {f.note}</p>)}</li>)}</ol>
+    <ol>{m.roles.map((role,i)=><li key={role.name}><strong>{role.name}</strong> · {role.state==='waiting'?'발언 전':role.state==='running'?'실행 중':role.state==='failed'?'발언 실패':'발언 반환'}{role.position&&<p>{positionLabels[role.position]} · {peerLabels[role.peerResponse!]}</p>}{m.responsesAvailable!==false&&responses[m.id]?.[i]?.findings.map((f,j)=><p key={j}>원문 {f.line}줄 · {f.note}</p>)}</li>)}</ol>
     {m.state==='prepared'&&<button type="button" className="board-button" disabled={busy} onClick={()=>void showPreview(m)}>이 파일 버전 확인</button>}
     {m.controllable&&activeMeetingStates.includes(m.state)&&<button type="button" className="board-button" disabled={busy||m.state==='cancelling'} onClick={()=>void action({type:'cancel',meetingId:m.id})}>남은 발언 중단 요청</button>}
     {m.responsesAvailable&&<button type="button" className="board-button" onClick={()=>void showResponses(m)}>반환된 발언 보기</button>}

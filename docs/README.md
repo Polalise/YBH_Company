@@ -1,28 +1,80 @@
 # DevSpace Office 문서 안내: 기준·검증 이력·연구·설계 제안
 
+기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
+
+U009의 후속 동결 native/Node 배선과 읽기 전용 진입 검사는 [통합 검증 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)을 따른다. 구현·컴파일/모델·OS admission·실제 Job 집행·8–24시간은 별도 판정이며 원 보호 수치를 유지한다.
+
 runtime-v1 원본 7파일의 제한적 legacy 반입과 unknown 항목은 [출처 기록](ARTIFACT_PROVENANCE.md)의 runtime-v1 절을 참고한다.
 
 U008 모바일 아이콘 내보내기는 [출처·staging 절차](ARTIFACT_PROVENANCE.md)의 명시적 격리 명령만 사용한다. 고정 공개 경로 쓰기는 차단됐다.
+
+U047 명시 설치 도구의 버전·파일/라이선스·native/CLI 분리와 미확인 실행 귀속은 [도구 증빙 receipt](provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md)를 따른다. 현재 설치 읽기와 실제 실행/권리 승인은 별개다.
+
+U008 기계적 변환의 현재 등록31개 recipe와 `design:assets:prepare/pack/verify`는 [공통 출처 기록](ARTIFACT_PROVENANCE.md)의 기계적 변환 절을 따른다. 새 UUID의 입력/출력 snapshot·도구 버전을 남기며 공개 자동 채택·전체 이관/권리 완료와 구분한다.
+
+별도4명 모바일 조합 시안은 [MOBILE_ASSETS #408](design/MOBILE_ASSETS.md)의 명시 `run-mobile-proof-capture.mjs`를 사용한다. 현재 App의 snapshot/SSE를 사용하는 [모바일 검증](design/mobile-runtime/README.md)과 별도 표면이다. 고정 docs PNG를 쓰던 직접 legacy verifier 호출은 거부하며 기존 산출물은 과거 기록으로 유지한다.
+
+현재 Chrome의 명시 파일 선택/소유 smoke는 [설치 도구 증빙 #412](provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md)의 `run-browser-pin.mjs`를 따른다. 기본은 읽기 전용이고 실제 실행은 expected pin·등록 worktree가 필요하다. 실제1회 보고 버전과 파일/설정 SHA는 과거 캡처·전체 browser/DLL·권리 인증을 뜻하지 않는다.
+
+후속 진입점은 [사무실 시안 #413](design/office-proposal/README.md), [에셋 실험실 #415](design/ASSET_LAB.md), [프로젝트 탐색 #417](design/NAVIGATION_HELP.md)의 명시 runner다. 각 문서는 실제 캡처 source와 후속 경계 수정의 검증 범위를 분리한다. `design:lab:verify`는 기존 CLI의 `--root`/`--cli`를 요구하며 설치를 실행하지 않는다. GitHub CI 상태·실제 머지와 항목 완료 판정은 [체크리스트](IMPROVEMENT_CHECKLIST.md)를 따른다.
 
 U011 합성 12방의 자동 검사·직접 이미지 검토와 미완료 범위는 [시각 검토 기록](U011_VISUAL_REVIEW_2026-11-01.md)을 참고한다.
 
 U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검증 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)의 staging 절을 따른다.
 
+이력 취소는 [이력 계약 #454](design/HISTORY_HANDOFF.md)의 `run-history-search-capture.mjs --case cancel`을 사용한다. 논리 조회·브라우저 전달·handler 수신을 구분하며 source80사건과 취소 뒤 보이는50건을 혼동하지 않는다.
+
+세션 빠른 찾기는 [탐색 도움 #461](design/NAVIGATION_HELP.md)의 `run-nav-summary-capture.mjs --case session-quick-find`를 사용한다. 기존15프로젝트 fixture의 표시명과 정확한 프로젝트ID를 함께 대조하며 task24카드 검증은 별도다.
+
+작업 카드 빠른 찾기는 같은 [탐색 도움 #466](design/NAVIGATION_HELP.md)의 `run-nav-summary-capture.mjs --case task-quick-find`다. 원3프로젝트/31세션/80사건/24카드·board7 전용 fixture이며 기존 세션 찾기와 identity를 혼합하지 않는다.
+
+선택 세션의 연결 카드 대안은 [세션·작업 연결 #474](design/SESSION_TASK_LINKS.md)의 `node --import tsx scripts/run-session-card-choices-capture.mjs`로 검증한다. 총13카드 중 해당 세션의 대안12/표시10/생략2와 명시2/3/10 이동을 검사하며, 모바일 회전 전 DOM 초점과 회전 뒤 PNG의 보이는 범위를 구분한다.
+
+관계 작업대는 [세션 관계 #475](design/SESSION_RELATIONS.md)의 `node --import tsx scripts/run-relation-workbench-capture.mjs`로 검증한다. 원65관계·5영역과 마지막 전체 페이지 PNG2를 유지하며 전체68세션/67사건·단계별 seq·소유 reset/seed GET과 화면 요청을 구분한다.
+
+탐색 중 작업 초안은 [탐색 도움 #472](design/NAVIGATION_HELP.md)의 `node scripts/run-task-draft-capture.mjs`로 검증한다. 원2프로젝트/2세션/2사건·화면별 저장 요청5회와 늦은 응답·범위 보류를 유지하며 버전 미제공 scope-only 호환임을 밝힌다. 현재 실제 버전 전환 수용은 #465와 별개다.
+
+이력의 범위·버전 전환은 [이력 계약 #465](design/HISTORY_HANDOFF.md)의 `run-history-search-capture.mjs --case workspace-scope`를 사용한다. 버전 미제공 legacy 호환과 실제 서로 다른 두 DB 버전의 무효화를 별도 단계로 검증하며 수동 메모 보존과 이전 결과·선택 초기화를 구분한다.
+
+배치 편집기 검증은 [개발 도구 계약 #467](design/LAYOUT_EDITOR.md)의 `node --import tsx scripts/run-layout-editor-capture.mjs`다. UI export4개·원본 복원 뒤 PNG2장을 고유 run에 묶고 실제 Web Locks의 두 탭 경합을 검사한다. 운영 JSON/apply·DB는 변경하지 않는다.
+
+GitHub 화면의 합성 검증은 [GitHub 계약 #460](design/GITHUB_STATUS.md)의 `run-mobile-runtime-capture.mjs --case github`다. fixture에 repository/read/clock을 주입하며 실제 gh/origin/API·계정을 조회하지 않는다.
+
+현재 `design:check` 무인자/`--plan`은 [도구 계획 #455](design/TOOLCHAIN.md)의 실행 없는 계획만 출력한다. 옛 checker 원문·2026-10-25 검사 결과는 이력으로 보존하며 설치 receipt·browser-pin·기존 변환 recipe를 자동 호출하지 않는다. native3개/브라우저3종의 현재 가용성·권리는 미확인이다.
+
+탐색 동작 검색·도구 요청 요약은 [탐색 도움 #452](design/NAVIGATION_HELP.md)과 [도구 요청 구성 #452](design/TOOL_REQUEST_SUMMARY.md)의 `run-nav-summary-capture.mjs`의 `--case action-search` 또는 `--case tool-summary`를 사용한다. 재사용 project-find fixture의 실제15프로젝트/31세션/80이벤트와 새 검증 family를 구분한다.
+
+소유 실행 예산의 합성 검증은 [소유 실행 #449](design/OWNED_EXECUTION.md)의 명시 `run-mobile-runtime-capture --case owned-budget`를 사용한다. 이 case만 별도 합성 저장소/실등록 linked checkout을 쓰며 실제 모델·계정 금액 강제를 검증하지 않는다.
+
+새13개 Canvas 동작 영상 생산은 [모바일 동작 #443](design/mobile-room-interactions/README.md)의 명시 `run-mobile-cycle-capture.mjs`를 사용한다. 기존 보관영상 디코딩 #437과 별개이며 고정 출력 legacy cycles 직접 쓰기는 거절한다.
+
+모바일 복귀 회귀의 메타데이터 기록은 [모바일 실행 #447](design/mobile-runtime/README.md)의 `run-light-lifecycle-capture --case resume`을 사용한다. 기본 캐시 case는 유지하며 복귀 성공은 이미지 없이 JSON으로 기록한다.
+
+U039 Android 준비·CDP/PWA 연결은 같은 [모바일 실행 #503](design/mobile-runtime/README.md)의 `android-owned-probe.mjs`·`android-cdp.mjs`·`android-pwa-runtime.mjs --plan`을 따른다. F 전용 SDK/AVD·private ADB의 OS probe는 소유 런처 준비를 확인한다. Chrome 전경 관측, 합성 protocol 검사, 실제 PWA 추가 검증과 원 실기 수용은 각각 판정한다. 새 SDK 약관 수락은 사용자 결정 뒤 진행한다.
+
+기억 검색·제안의 격리 캡처는 [기억 계약 #446](design/MEMORY_RETRIEVAL.md)의 명시 `--case memory`를 사용한다. 두 reset/seed 단계와 수동 저장·클립보드 stub 검증을 구분한다.
+
+U008 직원 프로필·수동 노트/링크는 [직원 계약 #433/#442](design/STAFF_PROFILES.md)의 employee-profile/staff case를 사용한다. 보관13영상의 현재 디코딩·합성은 [모바일 동작 #437](design/mobile-room-interactions/README.md), PWA 캐시의 소유 브라우저 검증은 [모바일 실행 #436](design/mobile-runtime/README.md)의 명시 runner를 따른다. 실제 source별 실행·사후 처리·후속 코드 검증을 구분하며 실기기·원 생성/권리 완료로 세지 않는다.
+
 U003의 명시적 권한 요청 Hook·기본 꺼짐 알림·재생/중복/정보 최소화 계약은 [주의 사건·선택 알림](design/ATTENTION.md)을 따른다.
 
 U001 관찰 메타데이터와 U004 건강도의 공개 허용 필드·로컬/원격 표면은 [관찰 데이터 경계](design/OBSERVATION_DATA_BOUNDARY.md)를 따른다.
 
-P0 실행기의 기준 검사·선택 불변/종료/삭제 복구 fixture·전체 수용 gate는 [P0 회귀 범위](P0_REGRESSION_SCOPE.md)를 따른다.
-
-U008 자료 목록·mobile-v1 50개 파일의 추가 legacy 반입 및 미확인 경계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다. 전체 이관 완료가 아니다.
+Orca Bot 대화와 디스패치 작업자의 로컬 목록은 [사용 안내](../README.md#이-pc의-orca-bot작업자-세션)와 [현재 제품 계약](CURRENT_CONTRACT.md#프로젝트와-관찰)을 참고한다.
 
 U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doctor는 [관찰 건강도](design/OBSERVER_HEALTH.md)를 따른다.
+명시 제공자/최대3파일의 제한 버전 관측은 같은 문서의 #377 절을 따른다. 자동 home 탐색·설치/실행 귀속 인증은 하지 않는다. U023의 native JSONL 정제 변환·여러 읽기 전용 사본은 [이력 계약](design/HISTORY_HANDOFF.md)의 #375 절을 따르며 원문 보관·서버 이력 주입·전체 캐시 수용과 구분한다.
+비복원 수신 시각의 고정 판단 코드와 미확인 사유도 같은 계약의 보관 범위 절을 따른다. 원문 오류·시계차 측정·실제 활동 판정과 구분한다.
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다.
 
+[P0 회귀 범위](P0_REGRESSION_SCOPE.md)는 순차 검사·실행 증빙과 두 Hook 역순 수신·삭제 오류 복구 시험을 설명한다. 기준 검사 통과만으로 #166을 완료 처리하지 않는다.
+
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
-[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 체크박스로 관리한다. 현재 범위·이유·선행·완료 기준·상세 출처를 연결하고 체크 상태/메모는 수동 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다.
+[U027 단계 합격표](U027_STAGE_ACCEPTANCE.md)는 원문 4단계·최초 POC 3개·지표 15개별 근거와 미측정 범위를 정리한다. 허가·구현·배포·성능, 합격표 작성과 실제 단계 수용을 구분한다. `node scripts/docs-register.mjs --check`로 원문 대응과 판정·링크를 검사한다.
+
+[전체 개선 적용 체크리스트](IMPROVEMENT_CHECKLIST.md): P0~P4의 88개 항목을 관리한다. 2026-11-23 사용자 생성 확인·PR #499 현재 참조 매핑 및 기존 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366/#370/#372/#373/#367/#378/#376/#382/#390/#392/#389 및 원본 AC 재대조 및 PR #405 보완을 반영해 완료35개(U001/U002/U003/U004/U005/U006/U007/U008/U010/U011/U012/U013/U014/U015/U016/U017/U018/U019/U020/U021/U022/U023/U024/U025/U026/U029/U030/U031/U032/U033/U041/U042/U047/U048/U050)·부분2개·미착수4개·조건부47개로 구분했다. 최초 부분33개 완료 관제는 #344에서 진행한다. 각 항목의 날짜별 판정·구현 근거·잔여 작업을 최신 상태로 읽으며, 통합 대장의 작성 당시 범위·이유·선행·완료 기준·원문 출처는 보존한다. `node scripts/improvement-backlog.mjs --check`로 기준 데이터와 ID·내용·순서 일치를 검사한다. 현재 원래 부분33개는31완료/2부분(U009/U039)이며 #497 후속 판정을 따른다.
 
 **개선 적용 순서의 현재 진입점:** [통합 개선 대장](IMPROVEMENT_BACKLOG.md). 문서 감사·18개 기능 후보·73개 URL의 활용점·통합 연구·기존 로드맵을 88개 적용 항목으로 통합하고 P0~P4·현행 범위·선행 조건·완료 기준을 정리했다. [JSON](IMPROVEMENT_BACKLOG.json)이 기준 데이터이며 `node scripts/improvement-backlog.mjs --check`로 출처/대응/생성 문서를 검사한다. 신규 기능 수나 구현 승인으로 사용하지 않는다.
 
@@ -38,7 +90,11 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 [사용량·한도 근거 표시](design/USAGE_EVIDENCE.md): 7순위의 지원 가능한 rollout 수치·출처·시각 표시, 오류 연결과 미확인 범위, 충전실 판정 보류·검증 경계.
 
+[Codex 디스크 설정 비교](design/USAGE_EVIDENCE.md#u046-codex-디스크-설정-비교)는 Windows 로컬 App Server와 등록 프로젝트에서 두 시점을 조회하는 CLI의 사용법과 검증 범위를 설명한다.
+
 [두 역할 자동 검토 회의](design/REVIEW_MEETINGS.md): 10순위 첫 실험. 한 파일 버전·두 순차 발언·명시적 종료·미합의/부분 실패·수동 결론, 8순위 실행 슬롯 재사용. 전면 3D는 보류.
+
+주의·회의의 현재 합성 캡처는 [주의 #483](design/ATTENTION.md)·[회의 #483](design/REVIEW_MEETINGS.md)의 `run-attention-meetings-capture.mjs`를 따른다. 각 고정 case는 별도 run이며 원 PNG 시점·실패 기록·현재/과거 사건 구분과 소유 종료를 보존한다.
 
 [사용자 시작형 Codex 단일 실행](design/OWNED_EXECUTION.md): 8순위의 Windows 읽기 전용 소유 실행·실행 전 확인·중복/동시 1개·취소/복구·결과 연결과 검증 범위.
 
@@ -63,17 +119,19 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 
 모바일 12개 방의 가구·상호작용·종별 검증과 기존 간략 작업석의 문제는 [모바일 방 점검·반영](design/mobile-room-interactions/README.md)을 따른다.
 
+운영 DB 자동 백업·무결성 점검과 복구 절차는 [README](../README.md)의 `DB 백업과 복구`를 따른다.
+
 개인 휴대폰 ngrok 연결·무료 전송량 절감·운영 소스 갱신 후 확인은 [외부 관제 운영](REMOTE_ACCESS.md)을 따른다. 로컬 관제 서버를 유지하는 별도 중계기이며 클라우드 배포나 외부 쓰기 API가 아니다.
 
 서가·랙·키오스크·보드·정비대·콘솔·커피의 대기/열람/조작 구분은 [기물별 상태·동작](design/action-cycles/README.md)을 확인한다. #111의 몸통/팔 분리, 손 떼기·확인 흐름, 선택/호버 동사와 7개 실제 Canvas 기록 영상을 포함한다.
 
-공중 착석·종별 체형·키보드/책/펜 및 서서 하는 조작의 최신 결과는 [착석과 도구별 상호작용](design/contact-poses/README.md)을 확인한다. 새 작업 자세·낮은 기물·골반 등록과 176개 접점 검증을 포함하며, 이전 정적 뒤쪽 작업 자세 제한을 대체한다.
+현재 접점은 [접촉 표면](design/contact-surfaces/README.md)을 따른다. [#108 착석과 도구별 상호작용](design/contact-poses/README.md)의 176개 검증과 새 작업 자세는 당시 범위의 기록이다.
 
 모바일 연결 갱신·생각/대기 자리와 앉은 자세 에셋의 현재 구현 및 검증은 [모바일 갱신·대기 자리 결과](design/mobile-waiting/README.md)를 확인한다. 실제 방·휴식·내부 추론과 구분하는 표시 계약 및 실패/재시도 범위를 포함한다.
 
-작업석 정렬·네 자리 원탁/충전실·기물 이용 면·대기 위치의 최신 결과는 [방별 가구 배치 개선](design/room-ergonomics/README.md)을 확인한다. 이전 접점 보정의 고정 의자 원점·키보드 트레이와 뒤쪽 착석 제한을 대체한다.
+작업점·정원의 현재 기준은 [공통 공간 계약](CURRENT_CONTRACT.md)이다. [#104 방별 가구 배치 개선](design/room-ergonomics/README.md)은 고정 원점·트레이·뒤쪽 착석을 보완한 당시 이력이며 후속 접점 계약과 구분한다.
 
-최신 착석·기물 접점 보완과 실제 앱 테스트는 [상호작용 검증](design/interactions/README.md)을 먼저 확인한다. 방 배치를 유지하면서 두 작업석·기물별 포즈·착석/이석 연속성·키보드 접점을 보완했다.
+현재 착석·기물 접점은 [접촉 표면](design/contact-surfaces/README.md)과 [모바일 공통 방](design/mobile-room-interactions/README.md), [공통 공간 계약](CURRENT_CONTRACT.md)을 먼저 확인한다. [초기 상호작용 검증](design/interactions/README.md)의 두 작업석·트레이 설명과 시험 수는 당시 이력이다.
 
 시안 배치의 실제 관측 화면 1차 반영은 [구현·검증 기록](design/layout-phase1/README.md)을 먼저 확인한다. 전체 12개 방의 원점·크기·개별 가구를 시안과 공유하며, 행동 확장과 운영 서버 반영은 구분한다.
 
@@ -99,7 +157,7 @@ Agent는 먼저 [루트 INDEX.md](../INDEX.md)에서 작업별로 필요한 절�
 
 [모바일 간략·상세 에셋과 조합 검증](design/MOBILE_ASSETS.md): 직원4종·카드 배경4종·64동작프레임·작업석과 독립 모바일 화면의 합성/반응형 검증. 운영 UI 반영 및 실제 휴대폰 접속과 구분한다.
 
-[검증 전용 평면과 서버실 다중 작업 지점](design/VERIFICATION_LAYOUT.md): 서버실 8×6.5/작업 지점6개, 검증 탭 L자 평면, 자리 예약·초과 인원·탭별 카메라, 새 랙 에셋 재현·검증 및 전체 층 후속과의 경계를 기록한다. 방별 로컬 크기는 공유하되 탭별 원점은 다르며, 종전 고정 좌표·방당4명 규칙의 해당 부분을 대체한다.
+[검증 전용 평면과 서버실 다중 작업 지점](design/VERIFICATION_LAYOUT.md)은 서버실8×6.5 등 당시 좌표·6작업점 검증 이력을 기록한다. 현재 서버실은 공통 원본의8×6.8이며 방별 크기·작업점·표시 상한은 [제품 계약](CURRENT_CONTRACT.md)을 따른다. 과거 시험을 최신 평면/운영 검증으로 재해석하지 않는다.
 
 Work 연결 ID의 현재 저장 위치·이관 규칙, 보드 크기·이력·초안 보존과 P3 검증 방법은 [루트 README](../README.md)의 `ChatGPT Work 대화 목록`·`공간 확장과 수동 작업 보드`를 따른다. `config/projects.json`에 사용자 Work 연결 ID를 다시 넣지 않는다.
 
@@ -193,10 +251,66 @@ U014의 실제 충돌 탐지 전 [선택 세션 파일 식별 한계](design/FIL
 
 U015 선택 세션→명시적 수동 카드 연결과 한계는 [수동 카드 연결](design/SESSION_TASK_LINKS.md)을 따른다.
 
-U018 현재 탭의 프로젝트 핀과 연결/범위 무효화는 [프로젝트 핀](design/PROJECT_PINS.md)을 따른다. 지속 저장·머신 식별은 포함하지 않는다.
+U018 origin/workspace/자료세대별 지속 핀·세션 북마크·개인 이름/색과 연결/범위 무효화는 [프로젝트 핀](design/PROJECT_PINS.md)을 따른다. 검증된 머신 식별·서버/장치 동기화는 포함하지 않는다.
 
 U017 기존 프로젝트/세션 검색 제어의 비모달 진입점은 [탐색·키보드 도움](design/NAVIGATION_HELP.md)을 따른다. 자동 선택·실행·전역 호출은 포함하지 않는다.
 
-U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](design/HISTORY_REVIEW.md)을 따른다. 실제 세션 재생·새 export는 미완료다.
+U021 선택 과거 근거의 수동 단계 검토는 [고정 사본·무효화 계약](design/HISTORY_REVIEW.md)을 따른다. 후속 저장순번 논리 타임라인·7형식 export는 같은 문서의 #349/#362 절을 따른다. 실제 Office 과거 화면 복원·도구 재실행은 아니다.
 
 U020 공개 진행 요약의 턴 표시는 [보관 ID 대조](design/THOUGHT_PROGRESS.md)의 일치/다름/미확인을 따른다. 시각으로 귀속·현재 상태를 추정하지 않는다.
+
+U015 PC·모바일 상세의 수신 도구 요청 표식과 미확인 경계는 [도구 요청 구성](design/TOOL_REQUEST_SUMMARY.md)을 따른다.
+
+U017의 현재 표시된 과거 활동 조회·인계 영역 초점 이동은 [탐색 도움 계약](design/NAVIGATION_HELP.md)을 따른다. 숨겨진 탭·접힌 내용·조회 조건·초안은 바꾸지 않는다.
+
+U015 턴 시작·사건·수신과 Work 목록 시각은 [받은 시각 정보 계약](design/SESSION_TIMES.md) → src/session-times.ts·SessionTimes.tsx → tests/session-times.test.ts·session-times-integration.test.ts 순서로 확인한다. 실제 작업 시간·완료 판정과 구분한다.
+
+U017 고정 탐색 동작5개의 검색은 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 '탐색 동작 찾기' → src/navigation-action-search.ts·NavigationHelp.tsx → tests/navigation-action-search.test.ts 순서로 확인한다. 입력은 동작 버튼만 좁히고 실제 이동은 명시 버튼과 기존 가드를 사용한다.
+
+U017 현재 목록 조건 안의 세션 빠른 찾기는 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 해당 절 → src/session-quick-find.ts·SessionQuickFind.tsx·quick-session-focus.ts를 따른다. 받은 목록 밖으로 조회/조건을 넓히지 않고 명시 선택 뒤 초점을 검증한다.
+
+U015 프로젝트 보기 이동 중 작업 폼 입력·최초 저장 기준 유지는 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 해당 절 → src/task-draft-scope.ts·TaskBoard.tsx를 따른다. 작성 대상/자료 범위를 고정하고 다른 보기에서는 저장을 보류한다.
+
+U017 받은 프로젝트 이름·ID 검색과 기존 프로젝트 제어 초점 이동은 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 받은 프로젝트 빠른 찾기 절 → src/project-quick-find.ts·ProjectQuickFind.tsx·quick-project-focus.ts를 따른다. 명시 전환은 기존 세션 선택·검색어 초기화를 사용하며 작업/인계 초안은 유지한다.
+
+U015 Codex·Claude 기록 모델·브랜치는 [문맥 메타데이터 계약](design/SESSION_CONTEXT.md) → shared/session-context.mjs·server/collector.ts·server/claude.ts·shared/observation-boundary.mjs → src/SessionContextDetails.tsx 순서다. 현재 실행 모델/Git 브랜치나 비용·완료 인증과 구분한다.
+
+문맥·시각의 현재 합성 캡처는 [문맥 계약 #480](design/SESSION_CONTEXT.md)·[시각 계약 #480](design/SESSION_TIMES.md)의 `run-session-metadata-capture.mjs`에서 고정 case 하나씩 실행한다. 세 독립 실행의 메타데이터·History 수치와 PNG 시점을 실제 공급자/시계/실기기 수용과 구분한다.
+
+보드 편집은 [통합 검증 #481](design/PRIORITY_RELEASE.md)의 `run-board-maintenance-capture.mjs --case editing`을 사용한다. 원 편집/동시 충돌과 handler 집계·최종 빈 보드·충돌 직후 PNG를 유지하며 작업 증빙 검증은 별도다.
+
+작업 파일 증빙의 현재 합성 캡처는 [파일 근거 #487](design/GITHUB_STATUS.md)의 `run-task-evidence-capture.mjs`다. tsx bootstrap과 root/CLI 네 인자를 명시하고, 옛 probe의 직접 시작은 사용하지 않는다. 성공 화면은 파일·카드 변경 전이며 이후 근거 무효화와 각 화면7POST를 별도 기록한다.
+
+U023 받은 이력500건의 로컬 메타데이터 검색은 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-text-window.ts·HistoryRecordList.tsx → tests/history-text-window.test.ts를 따른다. 종류/표시 조건만 좁히고 숨은 선택·인계 초안·고정 검토 사본은 유지하며 추가 조회는 하지 않는다.
+
+U015/U017 받은 수동 작업 카드 찾기는 [탐색 도움 계약](design/NAVIGATION_HELP.md)의 해당 절 → src/task-quick-find.ts·TaskQuickFind.tsx·quick-task-focus.ts·TaskBoard.tsx를 따른다. 현재 보기/범위/버전을 확인해 기존 카드로만 즉시 초점을 옮기며 편집·선택·초안·조회는 바꾸지 않는다.
+
+U009/U023 수락한 workspace 범위 전환의 이력 메모리/늦은 응답 가드는 [History 계약](design/HISTORY_HANDOFF.md)의 해당 절 → src/history-workspace-scope.ts·use-history-handoff.ts·App.tsx → tests/history-workspace-scope.test.ts를 따른다. 기존 결과·선택·메모는 보관하고 새 명시 조회 전까지 추가 페이지/검토/내보내기를 보류하며 host/DB 인증과 구분한다.
+
+U015 새 검토 연결 초안의 범위·대상 버전·참여자 보호와 최초 재시도 기준은 [우선 출시 계약](design/PRIORITY_RELEASE.md)의 해당 절 → src/LinkCreateForm.tsx·link-draft-policy.ts·TaskBoard.tsx를 따른다. 범위 전환 시 입력은 보존하고 명시 새 작성 전까지 저장을 보류한다.
+
+U015 기존 검토 연결 편집·삭제의 맥락 고정, 입력 보존과 명시 현재 자료 복귀는 [우선 출시 계약](design/PRIORITY_RELEASE.md)의 해당 절 → src/ReviewLinkRow.tsx·review-link-policy.ts·TaskBoard.tsx를 따른다. 보관한 초안 닫기와 실제 서버 삭제를 구분한다.
+
+U016 선택 위치 카메라: [전체 사무실 계약](design/FULL_OFFICE.md) → src/office/selection-camera.ts·Office.tsx → tests/selection-camera.test.ts. 자동 추적 없이 사용자가 요청한 현재 선택 위치만 이동한다.
+
+U006 옛 모바일·좌표 기록은 mobile-runtime·room-studies-v2·office-proposal·layout-phase1·action-cycles·contact-poses·room-ergonomics 각 README의 현재 읽기 경계를 먼저 따른다. 과거 수치·승인·시안은 보존하고 현재 공통 원본과 분리한다.
+
+U017 전역 명령 찾기는 NAVIGATION_HELP.md의 전역 명령 찾기 절 → src/CommandPalette.tsx·command-palette.ts → tests/command-palette.test.ts를 따른다. Ctrl/Cmd+K와 명시 결과 선택이며 기존5동작 도움과 구분한다.
+
+U006/U007 파일별 읽기·보존은 [외부 대응표](READING_CURRENT_AND_HISTORY.md)를 따른다. 원래23/60개 경로와 보호 원문을 유지하며 연구·심사 수치를 현재 통과로 합산하지 않는다.
+
+U012 기록상 상위 연결3단계는 SESSION_RELATIONS.md의 상위 연결 절 → src/session-relations.ts·SessionAncestorTrail.tsx → tests/session-ancestor-trail.test.ts를 따른다. 직접 부모를 중복 표시하지 않으며 보기 밖/모호한 관계에서 멈춘다.
+
+- 수동 완료 기록 카드 연결: [공통 상세 판정](../src/session-result-links.ts)과 [상세 UI](../src/SessionResultLinks.tsx)는 받은 보드의 명시적 담당·완료 기록만 연결합니다. 실제 성공이나 최신 결과를 판정하지 않습니다.
+
+U013/U014/U026 선택 파일의 물리 ID/해시·HEAD blob·검사/수동 검토·실행 dry-run/선택 게이트는 [파일 근거 계약](design/GITHUB_STATUS.md)과 TASK_DEPENDENCIES.md·FILE_IDENTITY_LIMITS.md를 따른다. 실제 편집 구간/충돌·필수 검사 전체 인증과 기록상 advisory를 구분한다. U024 기간별 별도 원장과 사용자 요율 시나리오는 [사용량 계약](design/USAGE_EVIDENCE.md)의 #359 절 → shared/usage-ledger.ts·server/usage-ledger.ts·src/UsageLedgerPanel.tsx를 따른다. 실제 청구/실한도/금액 강제상한이 아니다.
+
+U012/U015/U048 받은 관계 최대5000개 전체 탐색·동일 부모 cluster·공통5영역 작업대·업무/수동 협업/가용성 경계는 [관계 계약](design/SESSION_RELATIONS.md)과 SESSION_TASK_LINKS.md → src/SessionWorkbench.tsx·relation-explorer.ts·session-spatial-evidence.ts를 따른다. U019 별도 본문 허용 검색·명시 원문, U021 논리 타임라인/PNG·GIF·JSON·TXT·MD·CSV·HTML과 삭제 후 버전 무효화는 LOCAL_DOC_SEARCH.md·HISTORY_REVIEW.md·HISTORY_HANDOFF.md의 후속 절을 따른다.
+
+U011 고정 환경 캡처·직접 검토/배타 baseline 승인·차이 판정과 U050 민감 로그 없는12방 시연은 [시각 회귀·합성 시연 계약](design/VISUAL_REGRESSION.md)을 따른다. 시연은 실제 관측/권리/실기기 증거가 아니다.
+
+
+보드 중첩 응답·재시도와 History 불러온50건 검색의 현재 격리 캡처는 각각 [통합 검증 #421](design/PRIORITY_RELEASE.md), [이력 계약 #422](design/HISTORY_HANDOFF.md)에서 명시 runner와 범위를 확인한다. 보드의 원 UI 실행과 별도 사후 읽기 기록은 서로 다른 source/run이다. [공통 출처 기록 #425](ARTIFACT_PROVENANCE.md)의 읽기 상한 보강은 원 생성·권리 인증을 확대하지 않는다.
+
+
+관측 선언의 새 정적 capture case와 Office 카메라의 명시 Node+tsx 진입은 [관찰 경계 #430](design/OBSERVATION_DATA_BOUNDARY.md), [탐색 계약 #424](design/NAVIGATION.md)을 따른다. 보관7영상의 현재42프레임 디코딩과 별도 필름스트립 합성은 [동작 자료 #431](design/action-cycles/README.md)의 서로 다른 source/run 기록을 확인한다.

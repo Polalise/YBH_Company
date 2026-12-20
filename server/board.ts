@@ -57,6 +57,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
   assertBoardIdentities(board);
   const previousBytes=Buffer.byteLength(JSON.stringify(board));
   const data=request.data;if(!data||typeof data!=='object'||Array.isArray(data))throw new BoardError('입력 형식을 확인해 주세요.');
+  if((request.type==='task.save'||request.type==='collaboration.save')&&data.id!==undefined&&typeof data.id!=='string')throw new BoardError('저장 대상 식별자를 확인해 주세요.');
   const at=new Date().toISOString();
   if(request.type==='task.save'){
     const previous=data.id?board.tasks.find(t=>t.id===data.id):undefined;if(data.id&&!previous)throw new BoardError('작업을 찾을 수 없습니다.',404);
@@ -66,6 +67,7 @@ export function mutateBoard(store:Store,config:OfficeConfig,sessions:Session[],i
     if(ownerSessionId&&!sessions.some(s=>s.id===ownerSessionId&&s.projectId===projectId)&&ownerSessionId!==previous?.ownerSessionId)throw new BoardError('같은 프로젝트에서 관측된 세션을 선택해 주세요.');
     const id=previous?.id||randomUUID();
     for(const target of [...dependsOn,...(parentTaskId?[parentTaskId]:[])])if(target===id||!board.tasks.some(t=>t.id===target&&t.projectId===projectId))throw new BoardError('같은 프로젝트의 다른 작업만 연결할 수 있습니다.');
+    if(data.artifact!==undefined&&(!data.artifact||typeof data.artifact!=='object'||Array.isArray(data.artifact)))throw new BoardError('산출물 입력 형식을 확인해 주세요.');
     const artifact=data.artifact?{id:required(data.artifact.id),name:text(data.artifact.name),version:required(data.artifact.version)}:undefined;
     let pullRequestUrl=previous?.pullRequestUrl;
     if(data.pullRequestUrl!==undefined){try{pullRequestUrl=data.pullRequestUrl===''?undefined:parsePullRequest(data.pullRequestUrl).url;}catch(e){throw new BoardError((e as Error).message);}}

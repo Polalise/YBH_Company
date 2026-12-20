@@ -1,0 +1,46 @@
+{
+  "schema": "ybh-capture-request/v1",
+  "runId": "6a7d3600-0296-41be-83be-cb2957eead50",
+  "startedAt": "2026-11-21T19:57:57.154Z",
+  "reported": {
+    "fixtureId": "office-install-icons-mechanical",
+    "synthetic": true,
+    "sourceCommit": "unknown",
+    "invocation": [
+      "node",
+      "scripts/stage-office-install-icons.mjs",
+      "--root",
+      "F:/DevSpace/YBH_Company-evidence-gates"
+    ],
+    "browser": {
+      "name": "sharp-rasterizer-not-a-browser",
+      "version": "0.35.5"
+    },
+    "viewport": {
+      "width": 512,
+      "height": 512,
+      "deviceScaleFactor": 1
+    },
+    "inputs": [
+      "public/office.svg",
+      "scripts/stage-office-install-icons.mjs"
+    ]
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "inputs": [
+    {
+      "original": "public/office.svg",
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/inputs/0-office.svg",
+      "sha256": "87f4e37f08f2cda78833cc4d63dbb8435e7c5039277edd0b653df566881ccda8"
+    },
+    {
+      "original": "scripts/stage-office-install-icons.mjs",
+      "path": "output/capture-staging/run-6a7d3600-0296-41be-83be-cb2957eead50/inputs/1-stage-office-install-icons.mjs",
+      "sha256": "0d523f7e360c01b1946c4f0b99bad066f8cf7871f64fa711f85dcbb1428c71b4"
+    }
+  ]
+}

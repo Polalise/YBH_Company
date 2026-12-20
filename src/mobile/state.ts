@@ -1,18 +1,26 @@
 import type {Observation,Session} from '../../shared/contracts.ts';
+import {uniqueSceneSessions} from '../scene-identity.ts';
 import {activityLabels} from '../../shared/contracts.ts';
-import {processingState,recentActivity} from '../office-state.ts';
+import {processingState,recentActivity,type SessionActivities} from '../office-state.ts';
 import {roomDefinitions,roomId} from '../rooms.ts';
 import type {Species} from '../office/appearance.ts';
 
 export type MobileState={kind:'active'|'processing'|'input'|'failed'|'returned'|'interrupted'|'history'|'unknown'|'disconnected'|'metadata';label:string;animate:boolean;active:boolean};
 export type MobileTab='office'|'employees'|'tasks'|'history';
+
+export function mobileSessionCounts(activities:SessionActivities){
+ const states=[...activities.values()];
+ const active=states.filter(state=>state.kind==='requesting'||state.kind==='processing').length;
+ const failed=states.filter(state=>state.kind==='failed'||state.recentToolFailure).length;
+ return {active,failed,waiting:states.length-active-failed};
+}
 export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.provider==='claude'?'Claude Code':'Codex';
 export const sessionLabel=(s:Session)=>(s.manualProfile?s.manualProfile.name+' · 수동 프로필':s.title)||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
 export const usesWaitingPlace=(s:Session)=>s.provider!=='work'&&observedRoom(s)==='neutral';
 export function waitingSessions(sessions:Session[],selected:string|null,now=Date.now()){
- return sessions.filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
+ return uniqueSceneSessions(sessions).filter(s=>usesWaitingPlace(s)&&(s.id===selected||s.phase==='active'&&recentActivity(s,now)))
   .toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
 }
 export function mobileState(s:Session,observing:boolean,now=Date.now()):MobileState{
@@ -52,12 +60,12 @@ export function latestWork(events:Observation[]){
 }
 export function workLabel(s:Session,event?:Observation){return s.provider==='work'?'대화 목록 메타데이터':event?.detail?.label||s.summary||activityLabels[s.activity];}
 export function sceneCast(sessions:Session[],selected:string|null,observing:boolean,now=Date.now()){
- const eligible=sessions.filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));
+ const eligible=uniqueSceneSessions(sessions).filter(s=>s.provider!=='work'&&!usesWaitingPlace(s)&&(s.id===selected||!s.projectionRecovery&&(mobileState(s,observing,now).active||s.phase==='active'&&recentActivity(s,now))));
  const ordered=eligible.toSorted((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.id.localeCompare(b.id));
  const rooms=new Set<string>();return ordered.filter(s=>{const room=observedRoom(s);if(rooms.has(room)||rooms.size>=3)return false;rooms.add(room);return true;});
 }
 export const newSpecies=new Set<Species>(['cat','rabbit','dog','bear']);
-export function portraitUrl(species:Species,thumbnail=false){return newSpecies.has(species)?`/office-assets/mobile-v1/portraits/${species}-${thumbnail?'thumbnail':'portrait'}.png`:`/office-assets/full-v3/characters/${species}/idle-front@2x.png`;}
+export function portraitUrl(species:Species,thumbnail=false){return newSpecies.has(species)?`/office-assets/mobile-v1/portraits/${species}-${thumbnail?'thumbnail':'portrait'}.webp`:`/office-assets/full-v3/characters/${species}/idle-front@2x.png`;}
 export function spriteUrl(species:Species,pose:string){return newSpecies.has(species)?`/office-assets/mobile-v1/characters/${species}/${pose}@2x.png`:`/office-assets/full-v3/characters/${species}/${pose==='wait'?'idle-front':pose==='sit'&&species==='fox'?'type-0':pose}@2x.png`;}
 export function backgroundRoom(s:Session){const id=observedRoom(s);return ['reading','executing','editing'].includes(id)?id:'unknown';}
 export function stationRoom(s:Session){const room=observedRoom(s);return ['reading','review'].includes(room)?'reading':room==='executing'?'executing':['editing','testing'].includes(room)?'editing':'neutral';}

@@ -1,0 +1,10 @@
+export const proposalRoot:string;
+export function proposalCheck(value:unknown):asserts value;
+export function proposalHash(bytes:Buffer):string;
+export function proposalLogicalPath(value:unknown):string;
+export function readProposalInput(root:string,logical:string):Buffer;
+export function writeProposalInputPack(root:string,runId:string,files:Map<string,Buffer>):{selection:Array<{path:string;sha256:string}>;inputs:string[]};
+export function proposalInventory(keys:string[],catalog:any,index:any,custom:any):any[];
+export function proposalSourceClosure(read:(path:string)=>Buffer):string[];
+export function decodeProposalInputs(bytes:Buffer):Map<string,Buffer>;
+export function prepareProposalInputs(root:string,runId:string):any;

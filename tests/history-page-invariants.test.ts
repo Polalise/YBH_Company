@@ -48,7 +48,7 @@ for (const layout of ['tied', 'staggered', 'reverse-insert'] as const)
             try {
                 store = new Store(db);
                 store.save(session());
-                store.save(session('noise', 'q'));
+                store.save(session('noise', 'p'));
                 store.saveBoard(board);
                 const insert = store.db.prepare('INSERT INTO events(event_key,session_id,data) VALUES(?,?,?)');
                 store.db.exec('BEGIN');
@@ -63,7 +63,7 @@ for (const layout of ['tied', 'staggered', 'reverse-insert'] as const)
                         rows.push({ event: e, seq: expectedSeq });
                     }
                     for (let i = 0; i < 5001; i++) {
-                        const e: Observation = { key: 'noise-' + i, sessionId: 'noise', projectId: 'q', kind: 'tool.completed', outcome: 'failed', activity: 'neutral', occurredAt: iso(NOW - 1800000), observedAt: iso(NOW - 1800000), summary: 'HISTORY_PRIVATE_CANARY outside project', evidence: { source: 'rollout', file: 'noise.jsonl', lineOffset: i, historical: true } };
+                        const e: Observation = { key: 'noise-' + i, sessionId: 'noise', projectId: 'p', kind: 'agent.progress', outcome: 'failed', activity: 'neutral', occurredAt: iso(NOW - 1800000), observedAt: iso(NOW - 1800000), summary: 'HISTORY_PRIVATE_CANARY outside project', evidence: { source: 'rollout', file: 'noise.jsonl', lineOffset: i, historical: true } };
                         insert.run(e.key, e.sessionId, JSON.stringify(e));
                     }
                     store.db.exec('COMMIT');

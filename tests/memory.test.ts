@@ -41,3 +41,23 @@ test('server note edits/deletes update search immediately with no derived memory
 test('result cap and literal query behavior keep large matching collections bounded',()=>{
  const d=memoryFixture(now);d.notes=Array.from({length:200},(_,i)=>({...d.notes[0],id:'note-'+i}));const r=searchMemory(d,{...scope,query:'포트'},now);assert.equal(r.total,200);assert.equal(r.hits.length,20);assert.ok(r.hits.every(h=>h.note.projectId===scope.projectId));
 });
+test('current memory selection excludes superseded and out-of-period notes without promoting a reported claim',()=>{
+ const d=memoryFixture(now),source=d.notes[0];
+ const reported={kind:'episodic',subject:'event',check:'reported',learnedOn:'2026-10-27'} as const;
+ const first={...source,id:'prior',memory:reported};
+ const replacement={...source,id:'revised',memory:{...reported,learnedOn:'2026-10-28',validFrom:'2026-10-29',validThrough:'2026-10-29',supersedes:'prior',correction:'Internal correction reason'}};
+ const unrelated={...source,id:'legacy'};
+ d.notes=[first,replacement,unrelated];
+ const ids=(at:number)=>searchMemory(d,scope,at).hits.map(hit=>hit.note.id);
+ assert.deepEqual(ids(now-1),['legacy']);
+ assert.deepEqual(ids(now),['legacy','revised']);
+ assert.deepEqual(ids(now+86400000-1),['legacy','revised']);
+ assert.deepEqual(ids(now+86400000),['legacy']);
+ assert.throws(()=>selectMemory(d,scope,['prior'],now),/범위/);
+ const selected=selectMemory(d,scope,['revised'],now);
+ const proposal=memoryProposal(d,selected,now);
+ assert.equal(proposal.evidence[0].memory?.check,'reported');
+ assert.equal(proposal.evidence[0].memory?.supersedes,'prior');
+ assert.ok(!JSON.stringify(proposal).includes(replacement.memory.correction));
+ assert.throws(()=>memoryProposal(d,selected,now+86400000),/범위/);
+});
