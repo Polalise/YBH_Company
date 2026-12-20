@@ -4,7 +4,8 @@ import {finalizeRunProvenance} from './run-provenance.mjs';
 // Without dependencies: node scripts/verify-p0-baseline.mjs --run --baseline-only
 // Full baseline after a separate install: node scripts/verify-p0-baseline.mjs --run
 import {spawn, execFileSync} from 'node:child_process';
-import {mkdir, open, readFile, lstat, realpath, unlink} from 'node:fs/promises';
+import {mkdir, open, readFile, lstat, realpath} from 'node:fs/promises';
+import {fstatSync, lstatSync, readSync, unlinkSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {randomUUID, createHash} from 'node:crypto';
@@ -66,18 +67,37 @@ export function requireLinkedBranch(context) {
 }
 
 
-export async function withRunFiles(output, reportPath, action, io = {open, unlink}) {
+function releaseOwnedLock(lock, lockPath, owner) {
+  // Keep the exclusive-create handle open so its file ID cannot be reused.
+  // Compare the nonce as well: the same file may have changed owners in place.
+  const held = fstatSync(lock.fd, {bigint: true});
+  const bytes = Buffer.alloc(owner.length + 1);
+  if (!held.isFile() || held.nlink !== 1n ||
+      readSync(lock.fd, bytes, 0, bytes.length, 0) !== owner.length ||
+      !bytes.subarray(0, owner.length).equals(Buffer.from(owner)))
+    throw Error('Baseline lock ownership changed; leaving the file intact.');
+  const current = lstatSync(lockPath, {bigint: true});
+  if (!current.isFile() || current.nlink !== 1n || current.dev !== held.dev || current.ino !== held.ino)
+    throw Error('Baseline lock ownership changed; leaving the file intact.');
+  unlinkSync(lockPath);
+}
+
+export async function withRunFiles(output, reportPath, action, io = {open}) {
   const lockPath = path.join(output, 'baseline.lock');
-  const lock = await io.open(lockPath, 'wx');
+  const owner = randomUUID();
+  const lock = await io.open(lockPath, 'wx+');
+  let initialized = false;
   let reportFile;
   try {
+    await lock.writeFile(owner);
+    initialized = true;
     reportFile = await io.open(reportPath, 'wx');
     return await action(reportFile);
   } finally {
     try { if (reportFile) await reportFile.close(); }
     finally {
-      try { await lock.close(); }
-      finally { await io.unlink(lockPath); }
+      try { if (initialized) releaseOwnedLock(lock, lockPath, owner); }
+      finally { await lock.close(); }
     }
   }
 }
@@ -95,6 +115,8 @@ async function main(argv) {
     throw Error('Usage: node scripts/verify-p0-baseline.mjs [--plan|--run] [--baseline-only]');
   const root = await realpath(fileURLToPath(new URL('..', import.meta.url)));
   const git = args => execFileSync('git', args, {cwd: root, encoding: 'utf8'}).trim();
+  if (await realpath(git(['rev-parse', '--show-toplevel'])) !== root)
+    throw Error('The baseline runner must be at the Git worktree root.');
   const context = {
     head: git(['rev-parse', 'HEAD']),
     base: git(['merge-base', 'HEAD', 'origin/main']),

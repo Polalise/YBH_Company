@@ -1,6 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {open} from 'node:fs/promises';
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import {executeStages, requireLinkedBranch, stagesFor, withRunFiles, baselineSummary} from './verify-p0-baseline.mjs';
+
+function temporaryRoot(t) {
+  const root = mkdtempSync(path.join(tmpdir(), 'p0-root-'));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  return root;
+}
+
+test('P2-1 plan rejects an ignored nested copy even inside a named linked worktree', t => {
+  const root = temporaryRoot(t), work = path.join(root, 'work');
+  const git = (...args) => execFileSync('git', args, {cwd: root, stdio: 'pipe'});
+  git('init', '--initial-branch=main');
+  writeFileSync(path.join(root, '.gitignore'), 'ignored/\n');
+  git('add', '.gitignore');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('worktree', 'add', '-b', 'fixture', work);
+  const plan = directory => {
+    const scripts = path.join(directory, 'scripts');
+    mkdirSync(scripts, {recursive: true});
+    for (const name of ['verify-p0-baseline.mjs', 'run-provenance.mjs', 'artifact-provenance.mjs'])
+      copyFileSync(new URL(name, import.meta.url), path.join(scripts, name));
+    return spawnSync(process.execPath, ['scripts/verify-p0-baseline.mjs', '--plan'], {cwd: directory, encoding: 'utf8'});
+  };
+  const valid = plan(work);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(JSON.parse(valid.stdout).branch, 'fixture');
+  const nested = plan(path.join(work, 'ignored'));
+  assert.equal(nested.status, 1);
+  assert.match(nested.stderr, /worktree root/);
+  assert.equal(nested.stdout, '');
+});
+
+test('P2-2 a replacement lock survives cleanup even with identical contents', async t => {
+  const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
+  let replacement;
+  const result = withRunFiles(root, path.join(root, 'report'), async () => {
+    replacement = readFileSync(lock);
+    renameSync(lock, path.join(root, 'relocated'));
+    writeFileSync(lock, replacement, {flag: 'wx'});
+  });
+  await assert.rejects(result, /lock ownership/);
+  assert.deepEqual(readFileSync(lock), replacement);
+});
 
 test('main, detached HEAD and primary checkout cannot run the baseline', () => {
   for (const branch of ['main', 'master', 'HEAD', ''])
@@ -57,27 +105,27 @@ test('the full plan uses standard serial discovery and runs each standalone suit
   }
 });
 
-test('report-open failure releases only the lock acquired by this invocation', async () => {
-  const calls = [];
-  const io = {
-    async open(name) {
-      calls.push(['open', name]);
-      if (name === 'report') throw Error('report unavailable');
-      return {async close() {calls.push(['close', name]);}};
-    },
-    async unlink(name) {calls.push(['unlink', name]);},
-  };
-  await assert.rejects(withRunFiles('output', 'report', () => assert.fail('must not run'), io));
-  assert.deepEqual(calls.map(call => call[0]), ['open', 'open', 'close', 'unlink']);
+test('P2-2 an in-place change of owner preserves the new lock', async t => {
+  const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
+  await assert.rejects(withRunFiles(root, path.join(root, 'report'), async () => {
+    writeFileSync(lock, 'different owner');
+  }), /lock ownership/);
+  assert.equal(readFileSync(lock, 'utf8'), 'different owner');
 });
 
-test('an existing lock is never removed; recording failure does not start another stage', async () => {
-  let removed = false;
-  await assert.rejects(withRunFiles('output', 'report', () => assert.fail(), {
-    async open() {throw Object.assign(Error('busy'), {code: 'EEXIST'});},
-    async unlink() {removed = true;},
-  }));
-  assert.equal(removed, false);
+test('report-open failure releases only the lock acquired by this invocation', async t => {
+  const root = temporaryRoot(t), report = path.join(root, 'report');
+  writeFileSync(report, 'existing report');
+  await assert.rejects(withRunFiles(root, report, () => assert.fail()), {code: 'EEXIST'});
+  assert.equal(readFileSync(report, 'utf8'), 'existing report');
+  assert.throws(() => readFileSync(path.join(root, 'baseline.lock')), {code: 'ENOENT'});
+});
+
+test('an existing lock is never removed; recording failure does not start another stage', async t => {
+  const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
+  writeFileSync(lock, 'existing lock');
+  await assert.rejects(withRunFiles(root, path.join(root, 'report'), () => assert.fail()), {code: 'EEXIST'});
+  assert.equal(readFileSync(lock, 'utf8'), 'existing lock');
   const called = [];
   await assert.rejects(executeStages([{name: 'first'}, {name: 'later'}],
     async stage => {called.push(stage.name); return {exitCode: 0};},
@@ -85,17 +133,18 @@ test('an existing lock is never removed; recording failure does not start anothe
   assert.deepEqual(called, ['first']);
 });
 
-test('report and lock handles are cleaned up even if report close fails', async () => {
-  const calls = [];
-  await assert.rejects(withRunFiles('output', 'report', async () => {}, {
-    async open(name) {
-      return {async close() {calls.push(name); if (name === 'report') throw Error('close failed');}};
+test('report and lock handles are cleaned up even if report close fails', async t => {
+  const root = temporaryRoot(t);
+  let lock;
+  await assert.rejects(withRunFiles(root, 'report', async () => {}, {
+    async open(name, flags) {
+      if (name === 'report') return {async close() {throw Error('close failed');}};
+      lock = await open(name, flags);
+      return lock;
     },
-    async unlink(name) {calls.push('unlink:' + name);},
-  }));
-  assert.equal(calls.length, 3);
-  assert.equal(calls[0], 'report');
-  assert(calls[2].startsWith('unlink:'));
+  }), /close failed/);
+  assert.equal(lock.fd, -1);
+  assert.throws(() => readFileSync(path.join(root, 'baseline.lock')), {code: 'ENOENT'});
 });
 
 test('baseline success requires unchanged inputs and does not imply P0 acceptance', () => {

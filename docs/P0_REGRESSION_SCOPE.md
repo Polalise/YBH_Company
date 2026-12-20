@@ -4,7 +4,7 @@
 
 ## 실행과 판정
 
-별도 linked worktree의 이름 있는 작업 브랜치에서 [실행기](../scripts/verify-p0-baseline.mjs)를 사용한다. 기준 SHA는 로컬 `origin/main`과 HEAD의 공통 조상이다. 도구가 원격을 갱신하거나 의존성을 설치하지 않는다.
+별도 linked worktree의 이름 있는 작업 브랜치에서 [실행기](../scripts/verify-p0-baseline.mjs)를 사용한다. 실행기의 저장소 루트와 Git 작업 트리 최상위의 실경로가 다르면 계획 출력 전에 거부한다. 기준 SHA는 로컬 `origin/main`과 HEAD의 공통 조상이다. 도구가 원격을 갱신하거나 의존성을 설치하지 않는다.
 
 | 명령 | 실행 범위 |
 | --- | --- |
@@ -14,7 +14,9 @@
 
 전체 실행은 [저장소 시험 실행기](../scripts/run-tests.mjs)의 임시 경로·이력 증빙 처리를 사용한다. 파일 동시성은 1이며 TS 기본 탐색에서 [도구 시험](../tests/p0-baseline.test.ts)과 기존 출처·캡처 시험도 한 번씩 실행한다. 단축 실행은 TS 탐색을 생략하므로 이 MJS 시험들을 직접 실행한다. 다른 시험이나 빌드와 동시에 실행하지 않는다.
 
-`output/p0/baseline.lock`은 이 작업 트리의 중복 실행을 막는다. 첫 실패 뒤 남은 단계는 `notRun`에, 선택한 모드의 제외 항목은 `coverage.omitted`에 남긴다. 보고서에는 base와 head, 명령·시각·실행 환경·단계 결과를 기록한다. `sourceStable`은 실행 전후 Git 상태·추적 파일 차이와 실행기 및 시험 파일 해시의 일치만 나타낸다. 모든 입력 바이트를 보관하거나 미추적 파일의 내용까지 검증하지 않는다.
+`output/p0/baseline.lock`은 이 작업 트리의 중복 실행을 막는다. 해제 직전에 열린 파일의 ID·단일 링크·실행별 소유 표식을 검사한다. 불일치하면 잠금을 남기고 실패한다. 경로 확인과 삭제는 하나의 원자적 연산이 아니다.
+
+첫 실패 뒤 남은 단계는 `notRun`에, 선택한 모드의 제외 항목은 `coverage.omitted`에 남긴다. 보고서에는 base와 head, 명령·시각·실행 환경·단계 결과를 기록한다. `sourceStable`은 실행 전후 Git 상태·추적 파일 차이와 실행기 및 시험 파일 해시의 일치만 나타낸다. 모든 입력 바이트를 보관하거나 미추적 파일의 내용까지 검증하지 않는다.
 
 성공 판정에는 계획된 단계 전체 통과, 소스 안정성, [보고서 출처 기록](ARTIFACT_PROVENANCE.md) 생성 또는 동일 기록 재확인과 정상 종료가 필요하다. 보고서 자체에 `passed`가 남더라도 연결 기록 생성이 실패하면 실행기는 오류로 종료한다. `coverage.U009`는 `not-evaluated`, 브라우저는 `not-run`으로 유지한다.
 
@@ -22,7 +24,7 @@
 
 - [두 Hook의 역순 수신](../tests/hook-history.test.ts)에서 중복·역순 입력은 관측 요약과 실행 상태를 유지한다. 발생 시각의 역순으로 저장하고 DB 재개 뒤 재전달해도 처음 저장한 두 사건의 순번이 유지된다. History의 발생 시각 정렬과 v2 인계의 의미·민감값 제외를 확인한다.
 - [노트 삭제](../tests/directory-storage-recovery.test.ts)는 같은 임시 DB에서 UPDATE 뒤 COMMIT 전 오류, rollback, 재개, 별도 연결의 실제 쓰기 잠금과 SQLITE_BUSY, 잠금 해제 뒤 원래 revision 재시도를 이어서 검증한다. 성공 후 같은 요청은 409이며 재개 뒤 삭제가 유지된다.
-- [취소 의도가 있던 실행의 카드 삭제](../tests/execution.test.ts)는 쓰기 전 오류와 커밋 후 응답 유실을 구분한다. 두 삭제 시험은 [공통 관측 자료](../tests/fixtures/deletion-observation.ts)로 무결성, 기존 세션·사건·History 인계 불변과 삭제 뒤 snapshot을 대조한다. 실제 취소 RPC나 물리 삭제를 측정하지 않는다.
+- [취소 의도가 있던 실행의 카드 삭제](../tests/execution.test.ts)는 관측 세션을 담당자로 지정한 `blocked` 카드에서 쓰기 전 오류와 커밋 후 응답 유실을 구분한다. 삭제 전 수동 단계의 연결과 삭제 후 연결 해제를 확인한다. 두 삭제 시험은 [공통 관측 자료](../tests/fixtures/deletion-observation.ts)로 무결성, 기존 세션·사건·History 인계 불변과 삭제 뒤 snapshot을 대조한다. 실제 취소 RPC나 물리 삭제를 측정하지 않는다.
 - 기존 #222의 [소유 자식 종료](../tests/owned-process-recovery.test.ts), #522의 취소·삭제, #525의 [부분 UTF-8과 Hook 재수신](../tests/collector-hook-ack-recovery.test.ts) 및 노트 rollback을 별도 파일로 중복 실행하지 않는다.
 
 ## 보존된 이전 근거

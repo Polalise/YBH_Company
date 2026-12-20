@@ -8,7 +8,7 @@ import {promisify} from 'node:util';
 import http from 'node:http';
 import type {AddressInfo} from 'node:net';
 import {Store} from '../server/store.ts';
-import {createBoardEditor} from '../server/board.ts';
+import {createBoardEditor,projectStages} from '../server/board.ts';
 import {mutateDirectory,searchEmployeeMemory} from '../server/directory.ts';
 import {ExecutionManager,RUN_TIMEOUT_MS,runInstruction} from '../server/execution.ts';
 import {createMemoryHttp} from '../server/memory-http.ts';
@@ -309,9 +309,14 @@ test('restart never replays work or kills a recorded PID; only absent owned proc
 });
 
 for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
- test(`deleting the card of a previously cancelling run survives ${fault}`, async t => {
+ test(`P3-1 deleting the card of a previously cancelling run survives ${fault}`, async t => {
   const f = await fixture(t, {disk: true});
   const checkObservation = seedDeletionObservation(f.store, f.config);
+  const [observed] = f.store.sessions();
+  const initial = f.store.board();
+  f.store.saveBoard({...initial, revision: initial.revision + 1,
+    tasks: [{...f.task, ownerSessionId: observed.id, state: 'blocked', stage: 'testing'}],
+  }, initial.revision);
   const prepared = await f.prepare();
   // Only the test PID is probed for liveness. The persisted run has no local driver.
   const cancelling = {
@@ -331,8 +336,11 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
   let store = f.store;
   let boardNotifications = 0;
   let driverCreations = 0;
-  const edit = createBoardEditor(store, f.config, () => [], () => boardNotifications++);
+  const edit = createBoardEditor(store, f.config, () => store.sessions(), () => boardNotifications++);
   const before = store.board();
+  assert.equal(before.tasks[0].ownerSessionId, observed.id);
+  assert.equal(before.tasks[0].state, 'blocked');
+  assert.equal(projectStages([observed], before)[0].stage?.taskId, cancelling.taskId);
   const request = {type: 'task.delete', revision: before.revision, data: {id: cancelling.taskId}};
   const deleted = {...before, tasks: [], revision: before.revision + 1};
   const committed = fault === 'after-commit-before-reply';
@@ -355,6 +363,7 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
   const expectedAfterFault = committed ? deleted : before;
   assert.deepEqual(store.board(), expectedAfterFault);
   assert.deepEqual(checkObservation(store).board, expectedAfterFault);
+  assert.equal(projectStages(store.sessions(), store.board())[0].stage?.taskId, committed ? undefined : cancelling.taskId);
 
   const reopen = () => {
    store = f.reopen();
@@ -400,7 +409,7 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
   await assertCancellationUnconfirmed(recovered);
   assert.deepEqual(checkObservation(store).board, expectedAfterFault);
 
-  const resumedEdit = createBoardEditor(store, f.config, () => [], () => boardNotifications++);
+  const resumedEdit = createBoardEditor(store, f.config, () => store.sessions(), () => boardNotifications++);
   if (!committed) assert.deepEqual(resumedEdit(request), deleted);
   const staleSave = t.mock.method(store, 'saveBoard');
   try {
@@ -415,6 +424,7 @@ for (const fault of ['before-write', 'after-commit-before-reply'] as const) {
   assert.deepEqual(store.board(), deleted);
   await assertCancellationUnconfirmed(restarted);
   assert.deepEqual(checkObservation(store).board, deleted);
+  assert.deepEqual(projectStages(store.sessions(), store.board()), [observed]);
  });
 }
 

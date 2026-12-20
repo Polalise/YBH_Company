@@ -60,6 +60,8 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 `node scripts/provenance-inventory.mjs --check`는 [선택한 manifest 5개](../scripts/provenance-inventory.mjs)의 명시 참조와 legacy sidecar 6개를 읽는다. 누락·잘못된 경로·선언 해시 불일치·유효한 기록에 없는 파일은 실패한다. `native`·`sourceFile`·`proof`는 경로를 추측하지 않고 `unresolved-reference`로 집계한다. [현재 참조 매핑](provenance/current-source-reference-mapping.json)의 보존 사본 및 proof 확인과 [과거 목록](P0_REGRESSION_SCOPE.md)의 경로 판정을 구분한다. 목록 검사에는 반입·쓰기 기능이 없다.
 
+목록 검사는 읽기 전후에 참조 파일과 manifest·sidecar의 단일 링크를 확인한다. 각 manifest의 경로와 SHA-256은 유효한 sidecar의 `source-manifest` 항목과 일치해야 한다. `references`는 경로 문자열 또는 `file` 경로가 있는 객체의 배열이며, 명시한 SHA-256은 소문자 16진수 64자리 문자열이어야 한다.
+
 이 연결은 P0 실행 보고서에 한정된다. 아래 #164의 신규 반입 보류와 U009 합성 CI 소크·U021 출력에 대한 합의는 별도로 남는다.
 
 ## 앞선 첫 형식 적용과 미완료의 이력
