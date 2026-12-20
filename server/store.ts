@@ -101,7 +101,8 @@ export class Store {
       // than assigning its evidence to this session; retry resolves the key.
       if(previous.sessionId!==event.sessionId)throw new Error('Event key ownership changed; retry required');
       if(eventMeaning(previous)!==eventMeaning(event)){
-        const updated={...event,projectId:previous.projectId,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}};
+        // A later read cannot supply or replace the first receipt's collection generation.
+        const updated={...event,sourceStreamId:previous.sourceStreamId,projectId:previous.projectId,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}};
         if(event.evidence.occurredAtSource==='observed')updated.occurredAt=previous.occurredAt;
         this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify(updated),event.key);
         this.save(session);this.db.exec('COMMIT');return old.seq;

@@ -343,6 +343,7 @@
 - [x] **U022 — 오류 복구·세션 비교·변경 집중도 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
   - 대조 판정 (2026-11-22): **완료**
+  - U020 연계 보강 (PR #602, #374): 수집 세대가 손상되거나 충돌한 호출의 결과가 같은 턴에서 다른 호출의 실패를 지우지 않도록 수정했다. [회귀 시험](../tests/recorded-tool-streams.test.ts)에서 세대 손상(`null`)·충돌 시 후속 요청을 유지하고, 보류된 요청을 건너뛰어 이후 요청과 연결하지 않는지 확인한다.
   - 구현 근거: PR #373 (`4d1bd8d`)의 같은 버전/기간 두 세션 분석: UTC 결과 밀도, 명시 턴·유일 순서 대응의 조건부 결과 비율과 미확인 분모, 실패 뒤 새 요청/도구명 전환, 기록상 pending 제한 투영, 검증된 물리 세대별 요청 언급 heatmap을 추가했다. [server/history-analysis.ts](../server/history-analysis.ts) · [src/HistoryAnalysisDetails.tsx](../src/HistoryAnalysisDetails.tsx) · [tests/history-analysis.test.ts](../tests/history-analysis.test.ts)
   - 잔여 작업: 해당 제한 분석 기능의 잔여 구현 없음. 실제 재시도 인과·업무 복구/성공률·동시 실행·파일 변경량 인증은 하지 않는다. 누락·중복·역순·표본/물리 proof 한계는 보고서에 남는다.
   - 완료 검증 (2026-11-22): 고정 head `14870d9` CI 성공, 전체1648개·최신 main 통합 관련245개/타입/빌드·PC/390px 조건부 분모와 JSON·삭제 버전 늦은 응답 폐기 검증 후 머지했다.

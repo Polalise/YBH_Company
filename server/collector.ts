@@ -6,7 +6,7 @@ import {observationSupport,sessionObservation} from '../shared/observation-suppo
 import { readdir,open,stat } from 'node:fs/promises';
 import { basename,join } from 'node:path';
 import { homedir } from 'node:os';
-import { createHash } from 'node:crypto';
+import { createHash,randomBytes } from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {setImmediate as yieldToIO} from 'node:timers/promises';
 import type { Observation,OfficeConfig,Session,Snapshot } from '../shared/contracts.ts';
@@ -153,7 +153,10 @@ export class Collector {
       sourceCounts.set(id,group.length);
       for(const source of group.sort((a,b)=>a.mtime-b.mtime)){selectedFiles.add(source.file);const sourceKey=createHash('sha256').update(source.file).digest('hex');
       const owner=JSON.stringify([id,provider]);if(this.sourceOwners.has(source.file)&&this.sourceOwners.get(source.file)!==owner)this.forgetSource(source.file);this.sourceOwners.set(source.file,owner);
-      if(!this.tailers.has(source.file))this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,async(record,offset,generation,historical,endOffset)=>{
+      if(this.tailers.has(source.file))continue;
+      // Opaque local receipt for this tailer lifetime. A successful rewrite reset starts another generation.
+      let sourceStreamId=randomBytes(32).toString('hex');
+      this.tailers.set(source.file,new JsonlTailer(source.file,this.config.observer.maxInitialBytes,async(record,offset,generation,historical,endOffset)=>{
         const live=this.sessions.get(id)!;let replay=this.projectionReplays.get(source.file);
         const header=record as {type?:unknown;payload?:{id?:unknown;provider?:unknown}}|null;
         if(offset===0&&provider!=='claude'&&(header?.type!=='session_meta'||typeof header.payload?.id!=='string'||header.payload.id!==id||(header.payload.provider==='claude'?'claude':'codex')!==provider)){this.metadataCache.delete(source.file);throw new SourceRoutingChanged();}
@@ -188,6 +191,8 @@ export class Collector {
         // between fully committed writes, never during Store.append's transaction.
         if(performance.now()-eventSliceAt>=12){await yieldToIO();this.notify();eventSliceAt=performance.now();}
         if(replay?.keys.has(event.key))continue;
+        if(!historical&&event.evidence.historical===false&&(event.kind==='tool.started'||event.kind==='tool.completed')&&
+          event.evidence.source===(provider==='claude'?'claude':'rollout'))event.sourceStreamId=sourceStreamId;
         // Progress text never advances a transient replay clock or work state.
         const current=replay&&changesActivity(event)?replay.state:this.sessions.get(id)!;
         // A wrapper's output cannot resolve an unrelated inner tool or overwrite its known result.
@@ -224,6 +229,7 @@ export class Collector {
         // An empty, incomplete or malformed header cannot authorize more work
         // for the previous owner. Keep recovery durable, then rediscover it.
         if(unconfirmed)throw new SourceRoutingChanged();
+        sourceStreamId=randomBytes(32).toString('hex');
         // This clock is transient; no synthetic event or timestamp is stored.
         this.projectionReplays.set(source.file,{state:shared?next:{...next,lastEventAt:'1970-01-01T00:00:00.000Z'},published:next,offset:-1,keys:new Set(),hasActivity:shared});this.rejectedWrites.delete(source.file);this.retryLogged.delete(source.file);},()=>this.notify()));
       }

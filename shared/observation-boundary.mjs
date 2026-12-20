@@ -97,7 +97,7 @@ function publicProject(project) {
   if(Object.hasOwn(project,'workProjectIds')&&Array.isArray(project.workProjectIds)&&project.workProjectIds.every(id=>typeof id==='string'))result.workProjectIds=[...project.workProjectIds];
   return result;
 }
-export function publicObservation(event) {if(!object(event))return event;const {fileWork,...rest}=event;return rest;}
+export function publicObservation(event) {if(!object(event))return event;const {fileWork,sourceStreamId,...rest}=event;return rest;}
 export function publicHookInput(hooks){if(!object(hooks))return hooks;const {inputAdapter,...rest}=hooks,clean=publicHookAdapterState(inputAdapter);return {...rest,...(clean?{inputAdapter:clean}:{})};}
 export function snapshotObservationBoundary(snapshot) {
   if (!object(snapshot) || !Array.isArray(snapshot.sessions) || !Number.isSafeInteger(snapshot.lastSeq) || snapshot.lastSeq < 0 || snapshot.sessions.some(session => !object(session)) || (Object.hasOwn(snapshot, 'observer') && !object(snapshot.observer))) throw new Error('Unsupported snapshot');
