@@ -45,7 +45,11 @@ export function checkStageAcceptance(text = read('U027_STAGE_ACCEPTANCE.md'), ch
   const item = JSON.parse(read('IMPROVEMENT_BACKLOG.json')).items.find(entry => entry.id === 'U027');
   const entries = checklist.split(/(?=^- \[[ x]\] \*\*U\d{3} — )/m);
   const entry = (id, checked) => entries.find(block => block.startsWith('- [' + (checked ? 'x' : ' ') + '] **' + id + ' — '));
-  const decision = block => block?.match(/^  - 대조 판정 \(\d{4}-\d{2}-\d{2}\): (.+)$/m)?.[1];
+  const decision = block => {
+    const lines = block?.match(/^[ \t]*-[ \t]+대조 판정.*$/gm);
+    if (lines?.length !== 1) return;
+    return lines[0].match(/^  - 대조 판정 \(\d{4}-\d{2}-\d{2}\): (.+)$/)?.[1];
+  };
   const acceptance = entry('U027', true);
   assert(acceptance?.includes('[단계 합격표](U027_STAGE_ACCEPTANCE.md)'), 'U027 체크리스트 연결');
   for (const [label, file] of [['검사', '../scripts/check-stage-acceptance.mjs'], ['판정 회귀', '../tests/stage-acceptance.test.mjs']]) {

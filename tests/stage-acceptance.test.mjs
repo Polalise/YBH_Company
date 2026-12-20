@@ -44,6 +44,17 @@ test('U027 checks the decision and the eight-hour shortfall in their own checkli
   rejectChecklist('8~24시간 실제 수용이 남는다', '8~24시간 실제 수용을 완료했다', 'U009 잔여 작업');
 });
 
+test('U027 requires one decision per entry and rejects duplicate or conflicting decisions', () => {
+  const u009 = '  - 대조 판정 (2026-11-25): **부분 구현**';
+  const u027 = '  - 대조 판정 (2026-12-20): **완료** (합격표 작성에 한정, 단계 합격 0/4)';
+  const sameDate = checklist.replace(u009, u009.replace('2026-11-25', '2026-12-20'));
+  assert(checkStageAcceptance(record, sameDate) >= 15);
+  rejectChecklist(u009, u009 + '\n  - 대조 판정 (2026-12-20): **완료** (8시간 충족)', 'U009 대조 판정');
+  rejectChecklist(u027, u027 + '\n  - 대조 판정 (2026-12-21): **미착수**', 'U027 대조 판정');
+  rejectChecklist(u009, u009 + '\n' + u009, 'U009 대조 판정');
+  rejectChecklist(u027, u027 + '\n' + u027, 'U027 대조 판정');
+});
+
 test('U027 rejects a missing checker or regression file in the checklist', () => {
   rejectChecklist('../scripts/check-stage-acceptance.mjs', '../scripts/absent.mjs', 'U027 검사 링크');
   rejectChecklist('../tests/stage-acceptance.test.mjs', '../tests/absent.test.mjs', 'U027 판정 회귀 링크');
