@@ -24,28 +24,53 @@ export class HistoryWorkbench {
  constructor(private store:Store,private config:OfficeConfig,private root:string,private changed:()=>void=()=>{},private now:()=>number=Date.now){this.history=new HistoryReader(store,config,now);}
  private input(value:unknown){if(!object(value)||typeof value.projectId!=='string'||!this.config.projects.some(p=>p.enabled&&p.id===value.projectId)||typeof value.expectedVersion!=='string'||!/^[a-f0-9]{64}$/.test(value.expectedVersion)||value.expectedVersion!==this.store.historyVersion())return fail();return value;}
  private period(input:Input){if(!utc(input.from)||!utc(input.to)||input.from>input.to||Date.parse(input.from)<this.now()-30*DAY||Date.parse(input.to)>this.now()||Date.parse(input.to)-Date.parse(input.from)>30*DAY)return fail();return {from:input.from,to:input.to};}
- private rows(input:Input,sessionId:unknown):{scope:ReplayScope;rows:ReplayRow[]}{
-  if(!identity(sessionId)||sessionId.startsWith('work:')||!['codex','claude'].includes(String(input.provider)))return fail();const period=this.period(input);
-  const raw=this.store.db.prepare("SELECT seq,session_id,CASE WHEN length(CAST(data AS BLOB))<=65536 THEN data ELSE NULL END data FROM events INDEXED BY events_history_project_session_time WHERE json_extract(data,'$.projectId')=? AND session_id=? AND json_extract(data,'$.occurredAt')>=? AND json_extract(data,'$.occurredAt')<=? ORDER BY seq LIMIT ?").all(input.projectId as string,sessionId,period.from,period.to,WORKBENCH_LIMITS.records+1) as {seq:number;session_id:string;data:string|null}[];
-  if(!raw.length||raw.length>WORKBENCH_LIMITS.records||raw.some(r=>typeof r.data!=='string')||raw.reduce((n,r)=>n+Buffer.byteLength(r.data||''),0)>WORKBENCH_LIMITS.bytes)return fail();
-  const rows=raw.map(r=>{let event;try{event=JSON.parse(r.data!);}catch{return fail();}if(!object(event)||event.sessionId!==sessionId||event.projectId!==input.projectId||!utc(event.occurredAt)||event.occurredAt<period.from||event.occurredAt>period.to)return fail();return {seq:r.seq,event};});
-  return {scope:{projectId:input.projectId as string,sessionId,provider:input.provider as ReplayScope['provider'],fromSeq:rows[0].seq,throughSeq:rows.at(-1)!.seq},rows};
+ private rows(input:Input,sessionId:unknown,period:{from:string;to:string}){
+  if(!identity(sessionId)||sessionId.startsWith('work:')||!['codex','claude'].includes(String(input.provider)))return fail();
+  // Compare validates both sides of the period boundary in the same bounded session read.
+  const compare=input.action==='compare',range=compare?'':"AND json_extract(data,'$.occurredAt')>=? AND json_extract(data,'$.occurredAt')<=?";
+  const raw=this.store.db.prepare(`SELECT seq,CASE WHEN length(CAST(data AS BLOB))<=65536 THEN data ELSE NULL END data
+   FROM events INDEXED BY events_history_project_session_time WHERE json_extract(data,'$.projectId')=? AND session_id=? ${range} LIMIT ?`)
+   .iterate(input.projectId as string,sessionId,...(compare?[]:[period.from,period.to]),WORKBENCH_LIMITS.records+1);
+  const all:ReplayRow[]=[],rows:ReplayRow[]=[],outside=new Set<string>();let bytes=0;
+  for(const {seq,data} of raw){
+   if(all.length>=WORKBENCH_LIMITS.records||typeof seq!=='number'||typeof data!=='string')return fail();
+   bytes+=Buffer.byteLength(data);if(bytes>WORKBENCH_LIMITS.bytes)return fail();
+   const event:unknown=JSON.parse(data);
+   if(!object(event)||event.sessionId!==sessionId||event.projectId!==input.projectId||!utc(event.occurredAt))return fail();
+   const row={seq,event};all.push(row);
+   if(event.occurredAt>=period.from&&event.occurredAt<=period.to)rows.push(row);
+   else{
+    if(!compare)return fail();
+    if((event.kind==='tool.started'||event.kind==='tool.completed')&&typeof event.toolId==='string')outside.add(event.toolId);
+   }
+  }
+  if(!rows.length)return fail();
+  rows.sort((a,b)=>a.seq-b.seq);
+  const scope:ReplayScope={projectId:input.projectId as string,sessionId,provider:input.provider as ReplayScope['provider'],fromSeq:rows[0].seq,throughSeq:rows.at(-1)!.seq};
+  const context=new Set<string>();
+  if(all.length!==rows.length){
+   all.sort((a,b)=>a.seq-b.seq);
+   const full={...scope,fromSeq:all[0].seq,throughSeq:all.at(-1)!.seq};
+   const {ambiguousIds}=analyzeRecordedToolPairs(full,all);
+   for(const id of outside)if(ambiguousIds.has(id))context.add(id);
+  }
+  return {scope,rows,context};
  }
  replay(value:unknown):ReplayReport|AnalysisReport{
   const input=this.input(value),period=this.period(input),version=this.store.historyVersion();
   try{this.store.db.exec('BEGIN');if(this.store.historyVersion()!==version)return fail();
-   const first=this.rows(input,input.sessionId);
+   const first=this.rows(input,input.sessionId,period);
    if(input.action==='replay'){
     const result=recordedReplay(first.scope,first.rows,first.rows.length,true);this.store.db.exec('COMMIT');
     return {version:1,sourceVersion:version,generatedAt:new Date(this.now()).toISOString(),projectId:first.scope.projectId,sessionId:first.scope.sessionId,provider:first.scope.provider,...period,inputDigest:result.inputDigest,recordCount:result.recordCount,frames:result.frames!,partial:true,meaning:'저장 순번의 제한 메타데이터 논리 재계산 · 실제 과거/현재 상태·업무 완료 인증 아님'};
    }
    if(input.action!=='compare'||!identity(input.otherSessionId)||input.otherSessionId===input.sessionId)return fail();
-   const second=this.rows({...input,provider:input.otherProvider??input.provider},input.otherSessionId),sessions=[first,second].map(({scope,rows}):AnalysisSession=>{
-    const {report:pairs,withheld}=analyzeRecordedToolPairs(scope,rows),targets=new Map<string,{name:string;mentions:number;editingMentions:number}>(),calls=new Map<string,{failed:boolean;after:boolean}>();let markers=0;
+   const second=this.rows({...input,provider:input.otherProvider??input.provider},input.otherSessionId,period),sessions=[first,second].map(({scope,rows,context}):AnalysisSession=>{
+    const {report:pairs,withheld}=analyzeRecordedToolPairs(scope,rows,context),targets=new Map<string,{name:string;mentions:number;editingMentions:number}>(),calls=new Map<string,{failed:boolean;after:boolean}>();let markers=0;
     for(const row of rows){const e=row.event as any;if(e.kind==='tool.completed'&&identity(e.toolId)&&identity(e.turnId)&&!withheld.has(e.toolId)){const key=JSON.stringify([e.turnId,e.toolId]),call=calls.get(key)||{failed:false,after:false};if(e.outcome==='failed')call.failed=true;else if(e.outcome==='succeeded'&&call.failed&&!call.after){markers++;call.after=true;}calls.set(key,call);}
      for(const target of Array.isArray(e.detail?.targets)?e.detail.targets.slice(0,3):[]){if(target?.kind!=='file'||typeof target.name!=='string')continue;const name=redactPublicText(target.name.split(/[\\/]/).at(-1)||'').slice(0,200);if(!name)continue;const item=targets.get(name)||{name,mentions:0,editingMentions:0};item.mentions++;if(e.activity==='editing')item.editingMentions++;targets.set(name,item);}
     }
-    return {diagnostics:analyzeRecordedSession(scope,rows),provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest:pairs.inputDigest};
+    return {diagnostics:analyzeRecordedSession(scope,rows,context),provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest:pairs.inputDigest};
    });this.store.db.exec('COMMIT');return {version:1,sourceVersion:version,generatedAt:new Date(this.now()).toISOString(),projectId:input.projectId as string,...period,sessions,partial:true,meaning:'같은 요청 기간·저장 버전의 제한 표본 비교 · 실제 재시도/복구·성공률·동일 파일 변경량 인증 아님'};
   }catch(error){if(this.store.db.isTransaction)this.store.db.exec('ROLLBACK');if(error instanceof BoardError)throw error;return fail();}
  }
