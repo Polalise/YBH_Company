@@ -38,6 +38,9 @@ jobs:
       - name: Build
         run: yarn build
 
+      - name: U027 stage acceptance tests
+        run: node --test tests/stage-acceptance.test.mjs
+
       - name: Check Windows unit fixture prerequisites
         id: f_fixture
         run: ./.github/workflows/windows-unit-fixture.ps1 -Mode Preflight

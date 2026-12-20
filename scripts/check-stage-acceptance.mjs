@@ -8,6 +8,12 @@ const read = file => readFileSync(path.join(docs, file), 'utf8').replaceAll('\r\
 const cells = row => row.slice(1, -1).split('|').map(cell => cell.trim());
 const link = /\[[^\]\n]+\]\(([^)\n]+)\)/;
 
+function checkFile(file) {
+  const absolute = path.join(docs, file);
+  assert(readdirSync(path.dirname(absolute)).includes(path.basename(file)) && statSync(absolute).isFile(),
+    'U027 파일 링크 오류: ' + file);
+}
+
 function checkLinks(text) {
   const links = [...text.matchAll(new RegExp(link, 'g'))];
   assert.equal(links.length, text.split('](').length - 1, 'U027 링크 형식');
@@ -15,9 +21,7 @@ function checkLinks(text) {
     const [file, id] = target.split('#');
     // Only local documents, tests and explicit HTML anchors are used in this record.
     assert.match(target, /^(?:(?:design\/)?[\w가-힣.-]+\.(?:md|json)|\.\.\/tests\/[\w.-]+\.test\.ts)(?:#[\w-]+)?$/);
-    const absolute = path.join(docs, file);
-    assert(readdirSync(path.dirname(absolute)).includes(path.basename(file)) && statSync(absolute).isFile(),
-      'U027 파일 링크 오류: ' + target);
+    checkFile(file);
     if (id) assert(read(file).includes('<a id="' + id + '"></a>'), 'U027 앵커 오류: ' + target);
   }
   return links.length;
@@ -41,17 +45,28 @@ export function checkStageAcceptance(text = read('U027_STAGE_ACCEPTANCE.md'), ch
   const item = JSON.parse(read('IMPROVEMENT_BACKLOG.json')).items.find(entry => entry.id === 'U027');
   const entries = checklist.split(/(?=^- \[[ x]\] \*\*U\d{3} — )/m);
   const entry = (id, checked) => entries.find(block => block.startsWith('- [' + (checked ? 'x' : ' ') + '] **' + id + ' — '));
+  const decision = block => block?.match(/^  - 대조 판정 \(\d{4}-\d{2}-\d{2}\): (.+)$/m)?.[1];
   const acceptance = entry('U027', true);
   assert(acceptance?.includes('[단계 합격표](U027_STAGE_ACCEPTANCE.md)'), 'U027 체크리스트 연결');
-  assert.match(acceptance, /합격표 작성에 한정, 단계 합격 0\/4/);
+  for (const [label, file] of [['검사', '../scripts/check-stage-acceptance.mjs'], ['판정 회귀', '../tests/stage-acceptance.test.mjs']]) {
+    assert(acceptance.includes('[' + label + '](' + file + ')'), 'U027 ' + label + ' 링크');
+    checkFile(file);
+  }
+  assert(decision(acceptance) === '**완료** (합격표 작성에 한정, 단계 합격 0/4)', 'U027 대조 판정');
   assert.match(acceptance, /원 지표 실측 미확인 15\/15/);
+  assert.match(acceptance, /^  - 잔여 작업: .*U009는 8시간 미충족으로 부분 구현을 유지한다\./m, 'U027 잔여 작업의 U009 판정');
   for (const field of [item.title, item.scope, item.acceptance]) {
     assert(text.includes(field) && acceptance.includes(field), 'U027 원문 불일치: ' + field);
   }
   for (const id of item.dependsOn) {
     const status = id === 'U009' ? '부분 구현' : '완료';
     assert(text.includes('[' + id + '](IMPROVEMENT_BACKLOG.md#' + id.toLowerCase() + ') ' + status), id);
-    assert(entry(id, id !== 'U009')?.includes('**' + status + '**'), id);
+    const dependency = entry(id, id !== 'U009');
+    assert(decision(dependency) === '**' + status + '**', id + ' 대조 판정');
+    if (id === 'U009') {
+      assert.match(dependency, /^    - 한계: .*최소 8시간에 미달했다\(`longAcceptance:false`\)/m, 'U009 지속 시험 한계');
+      assert.match(dependency, /^  - 잔여 작업: .*8~24시간 실제 수용이 남는다\./m, 'U009 잔여 작업');
+    }
   }
   assert.match(text, /U009\]\(IMPROVEMENT_BACKLOG\.md#u009\) 부분 구현 · \*\*8시간 미충족\*\*/);
   assert.match(text, /330분·38,820건.*격리 VM 시험은 약 5시간 27분에 자원 충돌로 중단.*무결성 미확인/);
@@ -73,6 +88,9 @@ export function checkStageAcceptance(text = read('U027_STAGE_ACCEPTANCE.md'), ch
   const conditions = [...source.matchAll(/^\*\*완료 조건:\*\* (.+)$/gm)];
   assert.equal(conditions.length, 4);
   assert.deepEqual(phases.map(row => row[0]), titles.map(([, title], i) => title + '<br>' + conditions[i][1]), '단계 완료 조건');
+  assert.match(phases[1][3], /독립\/의존 작업 분해 정확성/);
+  assert.match(phases[2][3], /직원별 관찰 범위에 따른 정보 격리/);
+  assert.match(phases[2][3], /오래된 기억의 유효성 검증/);
 
   // The snapshot records partial implementations, no accepted stage or full metric experiment.
   const stages = ['A 관찰', 'B 업무', 'C 인지', 'D 사회'];
