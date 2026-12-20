@@ -14,12 +14,12 @@ import {employeeForSession,type Directory} from '../shared/directory.ts';
 import {employeeProfileIssue} from '../shared/employee-profile.ts';
 import {directoryViewIssue} from '../shared/directory-view.ts';
 import {searchMemory} from '../shared/memory.ts';
-import {profileSessions} from '../src/directory-state.ts';
+import {linkedSessionEmployees,profileSessions} from '../src/directory-state.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import type {DirectoryController} from '../src/use-directory.ts';
 const staffBundle=path.resolve('output/completion-control/staff-profile-ssr-'+randomUUID()+'.mjs');
-await build({stdin:{contents:"export {StaffPanel} from './src/StaffPanel.tsx';",resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'esm',packages:'external',loader:{'.css':'empty'},outfile:staffBundle,logLevel:'silent'});
-const {StaffPanel}=await import(pathToFileURL(staffBundle).href);
+await build({stdin:{contents:"export {SessionStaffProfile,StaffPanel} from './src/StaffPanel.tsx';",resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'esm',packages:'external',loader:{'.css':'empty'},outfile:staffBundle,logLevel:'silent'});
+const {SessionStaffProfile,StaffPanel}=await import(pathToFileURL(staffBundle).href);
 const config:OfficeConfig={workspaceRoot:'F:/synthetic',projects:[{id:'p',name:'p',root:'F:/synthetic',floor:1,enabled:true,color:'#123456'}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:1000}};
 const session:Session={id:'s',projectId:'p',provider:'codex',checkout:'F:/synthetic',version:'fixture-v1',phase:'active',activity:'reading',summary:'observed unchanged',activeTools:{},lastEventAt:'2026-11-21T00:00:00Z',lastObservedAt:'2026-11-21T00:00:00Z'};
 const input={name:'가상 직원',role:'자료 확인',species:'cat',profileBasis:'user-reported',principles:'출처를 먼저 확인',commitments:'검증 전 완료라고 하지 않기',experience:'사용자가 확인한 경험',provenance:'사용자 작성 결정문'};
@@ -37,6 +37,31 @@ test('persistent employee profile versions survive reopening and model/session c
  assert.equal(employeeForSession(directory,{...session,id:'new-session-same-title',title:input.name}),undefined);
  assert.equal(employeeForSession(directory,{...session,provider:'claude'}),undefined);
  assert.deepEqual(session,observed);assert.equal(directory.employees[0].profile?.commitments,'수정 약속');
+});
+
+test('same-name employees show only the linked full ID in session details and desktop/mobile unlink rows',t=>{
+ const store=new Store(':memory:');t.after(()=>store.close());
+ send(store,input);
+ const [first,second]=send(store,input).employees;
+ const renderLink=(directory:Directory)=>{
+  const employee=linkedSessionEmployees([session],directory).get(session.id);
+  const detail=employee?renderToStaticMarkup(createElement(SessionStaffProfile,{employee,session})):'';
+  const controller={directory,canEdit:true} as DirectoryController;
+  const rows=[false,true].map(mobile=>{
+   const html=renderToStaticMarkup(createElement(StaffPanel,{controller,projects:[],sessions:[session],mobile}));
+   return html.match(/<li\b.*?<\/li>/gs)?.find(row=>row.includes('세션 연결 해제'))||'';
+  });
+  return [detail,...rows].map(html=>html.replace(/<[^>]+>/g,''));
+ };
+ for(const [current,other] of [[first,second],[second,first]]){
+  const linked=send(store,{employeeId:current.id,sessionId:session.id,projectId:session.projectId,provider:session.provider},'session.link');
+  for(const text of renderLink(linked)){
+   assert.ok(text.includes(current.id),text);
+   assert.ok(!text.includes(other.id),text);
+  }
+  const unlinked=send(store,{sessionId:session.id},'session.unlink');
+  assert.deepEqual(renderLink(unlinked),['','','']);
+ }
 });
 
 test('legacy writes preserve a versioned profile and legacy employees remain readable',t=>{

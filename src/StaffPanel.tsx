@@ -34,6 +34,7 @@ function FictionalProfile({profile}:{profile?:EmployeeProfile}){
 export function SessionStaffProfile({employee,session}:{employee:Employee;session:Session}){
  return <section className="session-staff-profile" aria-label="연결된 직원 프로필">
   <dl className="staff-profile-facts session-staff-facts">
+   <dt>직원 ID</dt><dd>{employee.id}</dd>
    <dt>수동 역할</dt><dd>{employee.role||'미작성'}</dd>
    <dt>공유 외형</dt><dd>{appearanceNames[employee.species]}</dd>
    <dt>관측 세션 제목</dt><dd>{session.title||'미제공'}</dd>
@@ -103,7 +104,7 @@ export function StaffPanel({controller:c,projects,sessions,mobile=false}:{contro
     <button type="submit" disabled={!selectionCurrent}>선택 세션 연결</button>
    </fieldset>
   </form>
-  <ul className="staff-list">{d.links.filter(l=>projectId==='all'||l.projectId===projectId).map(l=><li key={l.sessionId}><strong>{d.employees.find(e=>e.id===l.employeeId)?.name||'직원 미확인'}</strong><code>{l.provider} · {l.projectId} · {l.sessionId}</code><small>수동 연결 · {date(l.updatedAt)}{!sessions.some(s=>s.id===l.sessionId&&s.projectId===l.projectId&&(s.provider||'codex')===l.provider)?' · 현재 관측 목록 밖 · 연결 기록만 유지':''}</small><button type="button" disabled={locked} onClick={()=>void remove('session.unlink',{sessionId:l.sessionId},'이 세션과 직원의 연결을 해제할까요? 관측 기록과 브라우저의 기존 외형 설정은 유지됩니다.')}>세션 연결 해제</button></li>)}</ul>
+  <ul className="staff-list">{d.links.filter(l=>projectId==='all'||l.projectId===projectId).map(l=><li key={l.sessionId}><strong>{d.employees.find(e=>e.id===l.employeeId)?.name||'직원 미확인'}</strong><code>직원 ID {l.employeeId}</code><code>{l.provider} · {l.projectId} · {l.sessionId}</code><small>수동 연결 · {date(l.updatedAt)}{!sessions.some(s=>s.id===l.sessionId&&s.projectId===l.projectId&&(s.provider||'codex')===l.provider)?' · 현재 관측 목록 밖 · 연결 기록만 유지':''}</small><button type="button" disabled={locked} onClick={()=>void remove('session.unlink',{sessionId:l.sessionId},'이 세션과 직원의 연결을 해제할까요? 관측 기록과 브라우저의 기존 외형 설정은 유지됩니다.')}>세션 연결 해제</button></li>)}</ul>
   <MemoryPanel controller={c} projects={projects}/><div className="staff-heading"><h3>수동 프로젝트 노트 {notes.length}</h3><button type="button" disabled={locked||!projects.length} onClick={()=>c.openNote(projectId==='all'?projects[0]?.id||'':projectId)}>노트 작성</button></div><p className="staff-caption">직접 확인한 결정·메모를 출처와 함께 작성합니다. 관측 이벤트나 직원의 실제 경험으로 처리하지 않습니다.</p>
   <ul className="staff-list">{notes.map(n=>{
    const record=n.memory,successor=successors.get(n.id),hasHistory=!!(record?.supersedes||successor);
