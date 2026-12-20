@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {inspectRecordedToolPairs} from './recorded-tool-pairs.ts';
+import {analyzeRecordedToolPairs} from './recorded-tool-pairs.ts';
 import {recordedReplay,ReplayError,type ReplayScope,type ReplayRow} from './recorded-replay.ts';
 import {verifyObservedFileBinding} from './file-work.ts';
 import {validObservedFileWork} from '../shared/file-work.ts';
@@ -14,11 +14,11 @@ type Row={seq:number;event:Event};
 
 /** Metadata only. Ratios and transitions are conditional recorded markers, not task outcomes. */
 export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRow[]):RecordedAnalysisDiagnostics {
- const inspected=inspectRecordedToolPairs(scope,input),rows=input as Row[];
+ const {report:inspected,withheld}=analyzeRecordedToolPairs(scope,input),rows=input as Row[];
  const bins=new Map<string,{hour:string;results:number}&OutcomeCounts>(),groups=new Map<string,{starts:Row[];ends:Row[];turns:Set<string>;damaged:boolean}>();
  for(const row of rows){const e=row.event,tool=e.kind==='tool.started'||e.kind==='tool.completed';
   if(e.kind==='tool.completed'){const hour=e.occurredAt.slice(0,13)+':00:00.000Z',bin=bins.get(hour)||{hour,results:0,...counts()};bin.results++;bin[e.outcome==='succeeded'?'succeeded':e.outcome==='failed'?'failed':'unknown']++;bins.set(hour,bin);}
-  if(!tool||!opaque(e.toolId))continue;const group=groups.get(e.toolId)||{starts:[],ends:[],turns:new Set<string>(),damaged:false};
+  if(!tool||!opaque(e.toolId)||withheld.has(e.toolId))continue;const group=groups.get(e.toolId)||{starts:[],ends:[],turns:new Set<string>(),damaged:false};
   if(opaque(e.turnId))group.turns.add(e.turnId);if(e.turnId!==undefined&&!opaque(e.turnId))group.damaged=true;
   (e.kind==='tool.started'?group.starts:group.ends).push(row);groups.set(e.toolId,group);
  }
@@ -33,6 +33,11 @@ export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRo
  const followups:RecordedAnalysisDiagnostics['followups']={basis:'same-recorded-turn',eligibleFailures:0,unattributedFailures:0,outOfOrderRequests:0,newRequests:0,sameTool:0,changedTool:0,unknownTool:0,reusedCallId:0,unmatchedFailures:0},failures=new Map<string,{toolId:string;tool:string;at:string}>();
  for(const {seq,event:e} of rows){
   if(['turn.started','turn.returned','turn.interrupted','session.ended'].includes(e.kind)){failures.clear();continue;}
+  if((e.kind==='tool.started'||e.kind==='tool.completed')&&e.toolId&&withheld.has(e.toolId)){
+   if(opaque(e.turnId))failures.delete(e.turnId);
+   if(e.kind==='tool.completed'&&e.outcome==='failed')followups.unattributedFailures++;
+   continue;
+  }
   if(e.kind==='tool.completed'&&e.outcome==='failed'){
    if(!opaque(e.turnId)||!opaque(e.toolId)){followups.unattributedFailures++;continue;}
    followups.eligibleFailures++;failures.set(e.turnId,{toolId:e.toolId,tool:failureTools.get(seq)??toolName(e.tool),at:e.occurredAt});continue;
