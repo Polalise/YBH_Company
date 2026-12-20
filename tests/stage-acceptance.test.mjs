@@ -43,9 +43,10 @@ test('U027 rejects promotion of the short runs, document acceptance or unrelated
   reject('| 미충족 |', '| 합격 |');
   reject('| 부분 구현 | 미확인 |', '| 부분 구현 | 배포 완료 |');
   reject('03 Recovery Success Rate | 미확인', '03 Recovery Success Rate | 100%');
-  for (const id of ['U001', 'U013', 'U009']) {
+  for (const id of ['U001', 'U013', 'U009', 'U027']) {
     const changed = checklist.replace(id === 'U009' ? '[ ] **U009 —' : '[x] **' + id + ' —',
       id === 'U009' ? '[x] **U009 —' : '[ ] **' + id + ' —');
     assert.throws(() => checkStageAcceptance(record, changed), assert.AssertionError);
   }
+  assert.throws(() => checkStageAcceptance(record, checklist.replace('단계 합격 0/4', '단계 합격 4/4')), assert.AssertionError);
 });

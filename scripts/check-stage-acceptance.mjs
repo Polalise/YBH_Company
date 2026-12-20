@@ -39,13 +39,19 @@ function rows(block, heading, count) {
 export function checkStageAcceptance(text = read('U027_STAGE_ACCEPTANCE.md'), checklist = read('IMPROVEMENT_CHECKLIST.md')) {
   const source = read('YBH_Company_Integrated_Research_2026-10-28.md');
   const item = JSON.parse(read('IMPROVEMENT_BACKLOG.json')).items.find(entry => entry.id === 'U027');
+  const entries = checklist.split(/(?=^- \[[ x]\] \*\*U\d{3} — )/m);
+  const entry = (id, checked) => entries.find(block => block.startsWith('- [' + (checked ? 'x' : ' ') + '] **' + id + ' — '));
+  const acceptance = entry('U027', true);
+  assert(acceptance?.includes('[단계 합격표](U027_STAGE_ACCEPTANCE.md)'), 'U027 체크리스트 연결');
+  assert.match(acceptance, /합격표 작성에 한정, 단계 합격 0\/4/);
+  assert.match(acceptance, /원 지표 실측 미확인 15\/15/);
   for (const field of [item.title, item.scope, item.acceptance]) {
-    assert(text.includes(field) && checklist.includes(field), 'U027 원문 불일치: ' + field);
+    assert(text.includes(field) && acceptance.includes(field), 'U027 원문 불일치: ' + field);
   }
   for (const id of item.dependsOn) {
     const status = id === 'U009' ? '부분 구현' : '완료';
     assert(text.includes('[' + id + '](IMPROVEMENT_BACKLOG.md#' + id.toLowerCase() + ') ' + status), id);
-    assert(checklist.includes('- [' + (id === 'U009' ? ' ' : 'x') + '] **' + id + ' — '), id);
+    assert(entry(id, id !== 'U009')?.includes('**' + status + '**'), id);
   }
   assert.match(text, /U009\]\(IMPROVEMENT_BACKLOG\.md#u009\) 부분 구현 · \*\*8시간 미충족\*\*/);
   assert.match(text, /330분·38,820건.*격리 VM 시험은 약 5시간 27분에 자원 충돌로 중단.*무결성 미확인/);
