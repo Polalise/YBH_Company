@@ -43,24 +43,28 @@ test('same-name employees show only the linked full ID in session details and de
  const store=new Store(':memory:');t.after(()=>store.close());
  send(store,input);
  const [first,second]=send(store,input).employees;
+ const target={...session,id:'selected-session'},sessions=[session,target];
+ const link=(s:Session,employeeId:string)=>send(store,{employeeId,sessionId:s.id,projectId:s.projectId,provider:s.provider},'session.link',sessions);
  const renderLink=(directory:Directory)=>{
-  const employee=linkedSessionEmployees([session],directory).get(session.id);
-  const detail=employee?renderToStaticMarkup(createElement(SessionStaffProfile,{employee,session})):'';
+  const employee=linkedSessionEmployees(sessions,directory).get(target.id);
+  const detail=employee?renderToStaticMarkup(createElement(SessionStaffProfile,{employee,session:target})):'';
   const controller={directory,canEdit:true} as DirectoryController;
   const rows=[false,true].map(mobile=>{
-   const html=renderToStaticMarkup(createElement(StaffPanel,{controller,projects:[],sessions:[session],mobile}));
-   return html.match(/<li\b.*?<\/li>/gs)?.find(row=>row.includes('세션 연결 해제'))||'';
+   const html=renderToStaticMarkup(createElement(StaffPanel,{controller,projects:[],sessions,mobile}));
+   return html.match(/<li\b.*?<\/li>/gs)?.find(row=>row.includes('세션 연결 해제')&&row.includes(target.id))||'';
   });
   return [detail,...rows].map(html=>html.replace(/<[^>]+>/g,''));
  };
+ link(session,first.id);
  for(const [current,other] of [[first,second],[second,first]]){
-  const linked=send(store,{employeeId:current.id,sessionId:session.id,projectId:session.projectId,provider:session.provider},'session.link');
+  const linked=link(target,current.id);
   for(const text of renderLink(linked)){
    assert.ok(text.includes(current.id),text);
    assert.ok(!text.includes(other.id),text);
   }
-  const unlinked=send(store,{sessionId:session.id},'session.unlink');
+  const unlinked=send(store,{sessionId:target.id},'session.unlink',sessions);
   assert.deepEqual(renderLink(unlinked),['','','']);
+  assert.equal(employeeForSession(unlinked,session)?.id,first.id);
  }
 });
 
