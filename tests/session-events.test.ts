@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {toolDetail,webDetail} from '../server/work-detail.ts';
 import type {Session,Snapshot} from '../shared/contracts.ts';
+import {ActivityKindFilter} from '../src/ActivityKindFilter.tsx';
 import {latestOwnedWork,sessionEventDisplay} from '../src/session-events.ts';
 
 type Row=Snapshot['events'][number];
@@ -23,8 +26,8 @@ function checkDamaged(patch:Record<string,unknown>){
   assert.equal(view.latest.has(codex.id),false,JSON.stringify(patch));
   assert.equal(view.latest.get(claude.id),healthy);
   assert.deepEqual(view.labels.get(codex.id),['target-1']);
-  assert.deepEqual(view.desktopTimeline('p',codex),[older]);
-  assert.deepEqual(view.mobileTimeline([codex]).history,[older]);
+  assert.deepEqual(view.desktopTimeline('p',codex).rows,[older]);
+  assert.deepEqual(view.mobileTimeline([codex]).rows,[older]);
  }
 }
 
@@ -53,8 +56,8 @@ test('latest work accepts three targets, optional fields, real offsets and resul
  const view=sessionEventDisplay([codex,claude],events);
  assert.equal(view.latest.get(codex.id),valid);
  assert.equal(view.latest.get(claude.id),healthy);
- assert.deepEqual(view.desktopTimeline('p',codex),[result,older,valid]);
- assert.deepEqual(view.mobileTimeline([codex]).history,[result,valid,older]);
+ assert.deepEqual(view.desktopTimeline('p',codex).rows,[result,valid,older]);
+ assert.deepEqual(view.mobileTimeline([codex]).rows,[result,valid,older]);
  assert.deepEqual(events,before);
  const withoutSeq=events.map(({seq,...event})=>event);
  assert.equal(latestOwnedWork([codex],withoutSeq).get(codex.id),withoutSeq[0]);
@@ -75,8 +78,8 @@ for(const [example,name,detail] of [
   const view=sessionEventDisplay([owner],[current]);
   assert.equal(view.latest.get(owner.id),current);
   assert.deepEqual(view.labels.get(owner.id),[detail.label]);
-  assert.deepEqual(view.desktopTimeline('p',owner),[current]);
-  assert.deepEqual(view.mobileTimeline([owner]).history,[current]);
+  assert.deepEqual(view.desktopTimeline('p',owner).rows,[current]);
+  assert.deepEqual(view.mobileTimeline([owner]).rows,[current]);
   assert.equal(sessionEventDisplay([owner],[current,next]).latest.get(owner.id),next);
  }
 });
@@ -89,7 +92,7 @@ test('R1: identifiers stay strict and blank, control or directional display text
  }
 });
 
-test('R2: latest work and mobile history compare sub-millisecond instants across offsets and receipt orders',()=>{
+test('R2: latest work and both timelines compare sub-millisecond instants across offsets and receipt orders',()=>{
  for(const [later,earlier] of [
   ['2024-02-29T00:00:00.123900000Z','2024-02-29T00:00:00.123100000Z'],
   ['2024-02-28T19:00:00.1239-05:00','2024-02-29T09:00:00.1231+09:00'],
@@ -100,14 +103,14 @@ test('R2: latest work and mobile history compare sub-millisecond instants across
    const events=newestFirst?[newest,past]:[past,newest];
    const view=sessionEventDisplay([codex],events);
    assert.equal(view.latest.get(codex.id),newest);
-   assert.deepEqual(view.mobileTimeline([codex]),{history:[newest,past],recent:[newest,past]});
-   assert.deepEqual(view.desktopTimeline('p',codex),events.toReversed());
+   assert.deepEqual(view.mobileTimeline([codex]),{rows:[newest,past],matched:2,omitted:0,recent:[newest,past]});
+   assert.deepEqual(view.desktopTimeline('p',codex).rows,[newest,past]);
   }
  }
  const same={...candidate,occurredAt:'2024-02-29T09:00:01.000000000+09:00'};
  const tied=sessionEventDisplay([codex],[older,same]);
  assert.equal(tied.latest.get(codex.id),same);
- assert.deepEqual(tied.mobileTimeline([codex]).history,[same,older]);
+ assert.deepEqual(tied.mobileTimeline([codex]).rows,[same,older]);
 });
 
 test('malformed event fields, sequence and evidence cannot supply timeline rows or search labels',()=>{
@@ -127,10 +130,10 @@ test('both collision partners are removed before filtering, search covers valid 
  assert.equal(view.latest.has(codex.id),false);
  assert.equal(view.latest.get(claude.id),healthy);
  const expected=valid.slice(1).reverse();
- assert.deepEqual(view.desktopTimeline('all',codex),expected);
- assert.deepEqual(view.mobileTimeline([codex]),{history:expected,recent:expected.slice(0,5)});
+ assert.deepEqual(view.desktopTimeline('all',codex).rows,expected);
+ assert.deepEqual(view.mobileTimeline([codex]),{rows:expected,matched:36,omitted:1,recent:expected.slice(0,5)});
  const broken={...badKey,sessionId:claude.id,evidence:{...healthy.evidence,historical:null}} as unknown as Row;
- assert.deepEqual(sessionEventDisplay([codex,claude],[older,broken]).mobileTimeline([codex]).history,[]);
+ assert.deepEqual(sessionEventDisplay([codex,claude],[older,broken]).mobileTimeline([codex]).rows,[]);
 });
 
 test('only owned general events and supported provider hooks reach either surface',()=>{
@@ -139,10 +142,72 @@ test('only owned general events and supported provider hooks reach either surfac
  const rejected=[{...older,projectId:'q'},{...older,evidence:healthy.evidence},{...older,evidence:null},hook(6,codex,'permission.requested'),
   hook(7,claude,'tool.started'),...['agent.progress','usage.observed','quota.exceeded','other','turn.started'].map((kind,i)=>({...row(10+i),kind}))];
  const view=sessionEventDisplay([codex,claude],[older,permission,end,...rejected] as Row[]);
- assert.deepEqual(view.desktopTimeline('all'),[end,permission,older]);
- assert.deepEqual(view.mobileTimeline([codex,claude]).history,[end,permission,older]);
+ assert.deepEqual(view.desktopTimeline('all').rows,[end,permission,older]);
+ assert.deepEqual(view.mobileTimeline([codex,claude]).rows,[end,permission,older]);
  assert.deepEqual(view.labels.get(codex.id),['target-1']);
  assert.equal(view.latest.get(codex.id),older);
  assert.equal(sessionEventDisplay([codex,codex],[older]).labels.size,0);
  assert.equal(sessionEventDisplay([{...codex,provider:'work'}],[older]).latest.size,0);
+});
+
+const activity=(seq:number,kind:Row['kind'],owner=codex):Row=>{
+ const event=row(seq,owner);
+ const hook=kind==='permission.requested'||kind==='session.ended';
+ return {...event,kind,detail:undefined,evidence:hook?{...event.evidence,source:'hook'}:event.evidence};
+};
+
+test('activity kinds have identical counts and occurrence/seq order for the same received scope',()=>{
+ const events=[
+  activity(1,'session.observed'),activity(2,'tool.started'),activity(3,'tool.completed'),
+  activity(4,'turn.started'),activity(5,'turn.returned'),activity(6,'turn.interrupted'),
+  activity(7,'permission.requested',claude),activity(8,'session.ended',claude),
+  activity(9,'usage.observed'),activity(10,'quota.exceeded'),activity(11,'agent.progress'),
+  {...activity(12,'tool.started'),occurredAt:at(2)},activity(13,'usage.observed',claude),
+ ].reverse();
+ const before=structuredClone(events),sessions=[codex,claude],view=sessionEventDisplay(sessions,events);
+ for(const [kind,expected] of [
+  ['all',[10,9,8,7,6,5,4,3,12,2,1]],['request',[12,2]],['result',[3]],['permission',[7]],
+  ['turn',[6,5,4]],['session',[8,1]],['usage',[10,9]],
+ ] as const){
+  const pc=view.desktopTimeline('p',undefined,kind),mobile=view.mobileTimeline(sessions,kind);
+  for(const list of [pc,mobile]){
+   assert.deepEqual(list.rows.map(e=>e.seq),expected,kind);
+   assert.equal(list.matched,expected.length);
+   assert.equal(list.omitted,0);
+  }
+  assert.deepEqual(mobile.recent.map(e=>e.seq),[8,7,6,5,4]);
+ }
+ assert.equal(view.desktopTimeline('p',codex,'permission').matched,0);
+ assert.equal(view.desktopTimeline('other',codex,'request').matched,0);
+ assert.equal(view.mobileTimeline([claude],'request').matched,0);
+ assert.deepEqual(events,before);
+});
+
+test('activity filtering precedes the 35-row limit and cannot hide damaged or colliding partners',()=>{
+ const results=Array.from({length:36},(_,i)=>activity(i+100,'tool.completed'));
+ const damaged=[
+  {...row(40),occurredAt:'invalid'},row(41),row(42),
+  {...activity(43,'turn.started',claude),key:'k41'},{...activity(44,'agent.progress'),seq:42},
+ ];
+ for(const count of [35,36]){
+  const requests=Array.from({length:count},(_,i)=>row(i+1));
+  const view=sessionEventDisplay([codex,claude],[...requests,...damaged,...results]);
+  assert.equal(view.latest.has(codex.id),false);
+  for(const list of [view.desktopTimeline('p',codex,'request'),view.mobileTimeline([codex],'request')]){
+   assert.deepEqual(list.rows,requests.toReversed().slice(0,35));
+   assert.equal(list.matched,count);
+   assert.equal(list.omitted,count-35);
+  }
+  assert.deepEqual(view.mobileTimeline([codex],'request').recent,results.slice(-5).reverse());
+ }
+});
+
+test('activity control describes the received window and only offers the seven activity groups',()=>{
+ const html=renderToStaticMarkup(createElement(ActivityKindFilter,{value:'turn',counts:{matched:36,omitted:1},onChange:()=>assert.fail()}));
+ assert.match(html,/<label>활동 종류<select aria-describedby="([^"]+)".*<p id="\1">/);
+ assert.deepEqual([...html.matchAll(/<option [^>]+>([^<]+)<\/option>/g)].map(m=>m[1]),['전체','요청','결과','권한','턴','세션','사용량·한도']);
+ assert.match(html,/<option value="turn" selected="">턴/);
+ assert.match(html,/받은 기록 · 발생 시각 최신순 · 최대 35건/);
+ assert.match(html,/일치 36건 · 표시 35건 · 생략 1건/);
+ assert.doesNotMatch(html,/aria-live|autofocus|<form|<button/);
 });
