@@ -128,6 +128,39 @@ Playwright 브라우저는 테스트 전용 번들이다. 실제 사용자의 Ch
 - 이 기록은 도구 준비 범위다. 실제 앱의 새 디자인, 충돌·이동·CSS 축소·성능 검증을 통과한 것은 아니다.
 - 저장소 회귀: `yarn test` 90개 통과, `yarn build` 타입검사와 Vite production build 통과. 앱 runtime 의존성과 실행 동작은 이번 작업에서 바꾸지 않았다.
 
+## full-v3·runtime-v1 원본 한 건의 격리 반입 (#164·#379)
+
+기존 `record-full-art.mjs`와 `record-runtime-source.mjs`의 직접 쓰기는 계속 차단한다. [격리 실행기](../../scripts/stage-design-source.ts)는 **사람이 원본과 재사용 허가 범위를 대조한 뒤** 해당 묶음의 사본만 만든다. 원본·프롬프트·참조 파일과 근거 자료를 함께 보관할 수 있는지 확인하고 개인 정보·비밀값·대화 원문을 제외한다. 실제 생성 기록, 생성 도구와 버전, 허가 근거 중 하나라도 확인할 수 없으면 실행하지 않는다. 파일명이나 보존 사본의 SHA만으로 원본을 대체하지 않는다.
+
+검토할 묶음은 다음 순서로 구성한다. 해시는 파일의 실제 바이트에 대한 소문자 SHA-256이다. [합성 예시와 거절 조건](../../tests/design-source-stage.test.ts)을 참고한다.
+
+| 입력 | 기록할 내용 |
+| --- | --- |
+| 원본 PNG, `prompt.txt`, 참조 PNG | 원본은 경로 구분자가 없는 영숫자·하이픈·밑줄 이름과 `.png` 확장자, 알파 채널이 필요하다. runtime-v1은 투명 픽셀 10% 이상이다. 참조는 0~8개로 `ref-0.png`부터 순서대로 둔다. |
+| `generation.txt`, `reuse.txt` | 첫 줄에 각각 `generationId`와 `grantId`를 정확히 적는다. 그 아래에 생성 경위와 재사용 허가 범위를 각각 설명한다. 두 기록 모두 설명이 필요하다. |
+| `generation.json` | `native` 원본 파일명, `sha256` 원본 해시, `promptSha256`, `references` 참조 해시 배열, `tool`, `version`, `platform`, `generationId`, `evidenceSha256` 생성 근거 해시. 버전에는 숫자를 포함한다. |
+| `reuse.json` | `decision`은 `granted`, `scope`는 `isolated-staging-only`로 한정한다. `grantId`, `generationSha256` 생성 JSON 해시, `evidenceSha256` 허가 근거 해시를 함께 둔다. |
+| `review.json` | `schema`는 `ybh-design-source-review/v1`이다. `family`, `asset`, 양의 정수 `revision`, `generationSha256`, `reuseSha256` 두 JSON의 해시를 담는다. full-v3은 `characters/<id>` 또는 `rooms/<id>`, runtime-v1은 `characters/cat/idle-se-v1` 또는 `characters/dog/idle-se-v1`의 1차본이다. |
+
+**설명 행 작성법** — 이름과 값을 `:` 또는 `=`로 구분하는 필드를 쓰면 `Description` 또는 `설명`에 근거 문장을 적는다. `reuse.txt`에서는 `Permission`도 허용한다. 영문 필드명은 대소문자를 구분하지 않는다. 다른 필드의 값이나 별도 행으로 빈 설명 칸을 채울 수 없다. 필드가 없는 기존 기록은 독립된 설명 문장을 한 줄로 적을 수 있다.
+
+원본이 `reviewed.png`인 합성 예시에서 `generation.txt`의 둘째 줄은 `Description: The fixture generated reviewed.png.`, `reuse.txt`의 둘째 줄은 `Permission: I grant isolated staging of reviewed.png`로 쓸 수 있다. 파일명을 문장 끝에 인용할 때는 생성 기록에서 `produced`, `generated`, `created` 뒤에, 허가 기록에서 `use of`, `reuse of`, `staging of` 뒤에 검토한 `native`를 붙인다. 끝의 마침표는 생략할 수 있다. 해시 인용은 설명 문장 끝에 `SHA256 <원본 해시>`로 적고 `generation.json`의 `sha256`과 일치시킨다.
+
+설명에는 두 ID, 필드명, 구두점, `job-42` 같은 식별자를 제외하고도 설명하는 말이 남아야 한다. `Description: run-601 - grant-601`이나 `Generation ID run-601`만으로는 부족하다. 파일명과 해시를 `Filename`과 `SHA256` 행으로 나누거나 `SHA256 (파일명) = <해시>`, `<해시>  파일명`, `파일명 <해시>`로 적은 목록도 설명에서 제외한다. 공백과 따옴표가 있는 파일명에도 같은 기준을 적용한다.
+
+검토자가 확인한 `review.json`의 해시를 별도로 보관한다. 커밋한 격리 워크트리의 `output/design-inbox/<family>/<검토 해시>/`에 위 파일을 둔다. 텍스트와 JSON은 UTF-8 각 64 KiB, PNG는 각 16 MiB·16,777,216픽셀, 묶음은 64 MiB까지다. 검토 해시는 검토 후 바뀐 파일을 거절하는 데 사용한다. 실행기가 발급 주체나 법적 효력을 인증할 수 없으므로 받은 파일에서 해시만 계산해 자동 승인하지 않는다.
+
+```text
+node --import tsx scripts/stage-design-source.ts --family <full-v3 또는 runtime-v1> --reviewed-sha256 <검토 해시>
+node scripts/artifact-provenance.mjs --check output/design-staging/run-<실행 UUID>/stage.provenance.json
+```
+
+세 JSON은 중복 키를 허용하지 않는다. 실행기와 두 보조 모듈은 실행 중인 워크트리의 HEAD가 추적하는 파일이어야 한다. 로드 시점의 경로·내용을 대조하며 입력과 모듈의 단일 링크 및 파일 식별 정보를 읽기 전후와 복사 후에 확인한다. 검사 사이의 모든 변경을 차단하는 운영체제 잠금은 제공하지 않는다.
+
+성공 시 실행별 새 디렉터리에 입력과 원본 사본, 실행기 소스, 커밋·명령·시각·플랫폼·Node·Sharp 버전을 담은 `report.json`과 공통 sidecar가 남는다. 실패한 디렉터리는 재사용하지 않는다. 매 실행은 **사본을 만든 기록**이다. 모델을 호출하지 않으며 과거 생성은 운영자 보고로 남기고 공통 sidecar의 권리 상태는 `unknown`으로 유지한다. 고정 manifest·기준선·배포 파일 변경과 공개 채택은 수행하지 않는다.
+
+기존 추적 파일의 기계적 재생성은 [변환 실행기](../../scripts/run-asset-stage.mjs)의 별도 실행이다. full-v3에는 `full-characters`·`full-rooms`·`full-catalog`·`verify-full-v3`, runtime-v1에는 정규화·패킹·인덱스·검증을 묶은 `runtime-v1`을 사용한다. 각 실행은 추적 파일에서 새로 시작하며 위 반입 사본을 자동 소비하지 않는다.
+
 ## 공식 자료
 
 - [Krita 다운로드](https://krita.org/en/download/) / [PNG 시퀀스 내보내기](https://docs.krita.org/en/reference_manual/render_animation.html)
