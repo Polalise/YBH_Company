@@ -1,6 +1,6 @@
 # P0 회귀 검사와 실행 증빙
 
-[PR #167](https://github.com/Polalise/YBH_Company/pull/167)의 이번 범위는 순차 검사 도구와 빠져 있던 불변 조건의 보존이다. [#166](https://github.com/Polalise/YBH_Company/issues/166)의 통합 수용은 열어 둔다. #163에서 구현한 관측 계약·두 Hook의 이력과 인계·건강도는 기존 제품 계약을 따른다.
+[PR #167](https://github.com/Polalise/YBH_Company/pull/167)은 순차 검사 도구와 불변 조건 시험을 추가했다. [#166](https://github.com/Polalise/YBH_Company/issues/166)의 단일 기준 조합 검증 결과는 아래 표에 기록한다. #163에서 구현한 관측 계약·두 Hook의 이력과 인계·건강도는 기존 제품 계약을 따른다.
 
 ## 실행과 판정
 
@@ -10,6 +10,7 @@
 | --- | --- |
 | `node scripts/verify-p0-baseline.mjs --plan` | Git 기준·단계·제외 범위만 출력 |
 | `node scripts/verify-p0-baseline.mjs --run --baseline-only` | 문서·계약·출처 검사, 독립 MJS 시험과 합성 원격 경계 시험. TS·타입·빌드 제외 |
+| `node scripts/verify-p0-baseline.mjs --run --combined` | 문서·계약·출처 검사, 실행기와 보고서 연결기, 합성 원격, 지정 TS 11파일, 타입과 빌드. 기존 의존성과 격리된 임시 경로 필요 |
 | `node scripts/verify-p0-baseline.mjs --run` | 해당 검사에 전체 TS 시험·타입 검사·Vite 빌드를 포함. 의존성 설치 필요 |
 
 전체 실행은 [저장소 시험 실행기](../scripts/run-tests.mjs)의 임시 경로·이력 증빙 처리를 사용한다. 파일 동시성은 1이며 TS 기본 탐색에서 [도구 시험](../tests/p0-baseline.test.ts)과 기존 출처·캡처 시험도 한 번씩 실행한다. 단축 실행은 TS 탐색을 생략하므로 이 MJS 시험들을 직접 실행한다. 다른 시험이나 빌드와 동시에 실행하지 않는다.
@@ -41,6 +42,23 @@
 
 명시 참조 555건은 중복을 포함하며 경로 확인 466건과 원본 경로 미확인 89건으로 나뉜다. #181에서 mobile-v1 기록을 동일 바이트로 반영했다. #499의 [현재 매핑](provenance/current-source-reference-mapping.json)은 보존 이미지 88개와 proof HTML을 연결한다. 과거 생성 환경·권리 및 #542·#543 이후 신규 반입 보류는 별도다.
 
-## 남은 수용 범위
+## #166 단일 기준 조합 검증 (2026-12-21)
 
-#166에는 동일 기준에서 구형·부분·과거 자료, 커서와 anchor, 수동 보드 불변, 정보 최소화와 원격 경계까지 조합한 근거가 필요하다. 실행·재사용·생략한 fixture와 별도 브라우저 결과, #28의 제약을 구분해 기록한다. #164의 공통 검증 자료 적용 합의도 남아 있다. [#332](https://github.com/Polalise/YBH_Company/issues/332)·#503의 보호 Job 및 8~24시간 수용은 후속 범위다. [330분 합성 결과와 한계](IMPROVEMENT_CHECKLIST.md)는 해당 회귀와 분리한다. U011·U027의 수용은 여기서 판정하지 않는다.
+아래 표의 로컬 실행은 모두 main `cf5bebac49a26835e0dc916d7d304c91296d7785`에서 분기한 시험 head `0ff39e703754b4ad3abfd7358a40fd208332f7c6` 기준이다. 차이는 [조합 시험](../tests/p0-combined.test.ts)과 실행기·실행기 시험 3개 파일뿐이다. 제품·DB·HTTP 계약과 의존성은 기준과 같다. 결과를 기록하는 후속 문서 커밋 및 그 PR의 전체 CI는 별도다.
+
+- Windows x64 10.0.26320, Node v24.16.0, tsx 4.23.15, TypeScript 5.9.3, Vite 7.3.7. 이 작업 트리에 준비된 의존성만 사용했다. 프로세스 TEMP/TMP와 로그는 전용 F 볼륨 디렉터리, 합성 파일은 별도 발급한 일회용 디렉터리에 격리했다. 로컬에서만 `NODE_OPTIONS=--import=<격리 모듈 URL>`로 `node:os.tmpdir()`가 이 디렉터리를 반환하게 하고 `syncBuiltinESMExports()`로 반영했다. 서버는 loopback 자동 할당 포트, DB는 개별 SQLite 파일 또는 메모리다.
+- `node scripts/verify-p0-baseline.mjs --run --combined` → 15단계 통과. 도구 23건, 합성 원격 19건, 조합 TS 86건 모두 실패·건너뜀 0건, 타입과 빌드 통과(청크 500 kB 초과 경고), `sourceStable=true`, `notRun=[]`. 실행 ID `31a9aa34-7b36-43e6-92ef-fe31d6793348`, 보고서 SHA-256 `dd5ae09f10519882b4feb8f55ebc03ccbab5cd4c49821cb65bbbdabddc143a25`. `node scripts/artifact-provenance.mjs --check output/p0/baseline-<runId>.provenance.json`으로 연결 기록 `ec63bd6d-e2ea-434f-ad9a-e55f337915b2`와 보고서의 파일 무결성을 확인했다. 로컬 절대 경로가 담긴 보고서와 원본 로그는 공개하지 않는다.
+- 별도 호스트 브라우저 명령은 `node --import tsx <격리 디렉터리>/browser.mjs verify-hooks verify-history`였다. 실행 파일은 `dist/visual-build.json`의 `sourceCommit` 일치와 `sourceClean=true`를 확인하고 [createMobileRuntimeFixture](../scripts/mobile-runtime-probe.ts)를 `port: 0`으로 시작했다. Playwright 1.64.1로 기존 Chromium Headless Shell 156.0.8078.4를 열고 해당 주소의 페이지에서 [verify-hooks.js](../scripts/verify-hooks.js)와 [verify-history.js](../scripts/verify-history.js)의 원본 함수를 차례로 호출했다. 브라우저와 서버 종료 뒤 포트 연결 거부도 확인했다. 이 실행은 기준 보고서의 `browser: not-run`과 별도다.
+
+| #166 범위 | 이번 실행과 합성 fixture | 판정과 생략 경계 |
+| --- | --- | --- |
+| 두 Hook 저장 → snapshot → History → 인계 | `p0-combined.test.ts`에서 Claude SessionEnd(v2)를 먼저, 더 오래된 PermissionRequest(v1)를 나중에 별도 poll로 저장했다. 같은 DB를 다시 열고 두 건을 역순으로 재전달했다. 원격 snapshot 35건에서 두 Hook을 확인하고 두 페이지의 선택 2건을 발생 순서대로 v2 인계 JSON·텍스트와 대조했다. | 충족. 최초 기록·순번 불변, 권한 요청의 승인·실행 미확인과 세션 종료의 업무 완료 미판정을 확인했다. Codex 메인 SessionEnd는 별도 `collector-hook-http` 시험에 포함했다. |
+| 구형 자료와 부분·과거 복원 | 같은 조합에서 초기 읽기 한도 2,048바이트에 걸쳐 잘린 첫 행과 마지막 도구 요청, 과거/신규 Hook, historical 누락 행을 섞었다. `hook-input-adapters`의 v1/v2·미지원 wire, `history-revision`의 구 DB, `history-provenance`의 세 출처, `handoff-export-allowlist`의 v1 텍스트를 다시 시험했다. | 충족. 누락 1건은 제외 수로 남고 초기 일부 수집 및 복원/수신 표식이 선택 근거에 유지됐다. 전체 원본 복구는 범위 밖이다. |
+| 커서·anchor | 같은 조합에서 anchor 53, 동일 시각 49건을 포함한 첫 50건 조회 후 더 오래된 Hook을 추가했다. 이어진 2건까지 순번 배열 전체와 누락 행 제외를 대조했다. `history`·`history-revision`은 범위 변경, 만료, 정정·삭제·rollback을 검사했다. | 충족. 기존 커서는 늦은 입력을 제외하고 새 조회는 anchor 54에서 포함했다. 재기동 전 커서는 거부했다. |
+| 중복·복구·상태·수동 보드 | 같은 조합에서 동작 중인 세션과 담당자가 연결된 blocked 카드(revision 7 보드)를 매 수신 및 조회 뒤 대조했다. `collector-hook-ack-recovery`는 커밋 직전 실패·커밋 후 ACK 전 실패, 부분 UTF-8, 재개와 중복을, `collector-hook-http`는 503 뒤 재연결을 검사했다. | 충족. Hook만으로 상태나 수동 업무를 바꾸지 않았다. DB 재개와 오류 주입으로 검사했으며 실제 공급자 프로세스 강제 종료는 생략했다. |
+| 정보 최소화·원격 경계 | 조합 시험의 합성 프롬프트·도구 입출력 표식을 보관 행·원격 JSON·인계에서 검사하고 보드 POST 405, 실행 조회 403을 대조했다. `observation-support`·`observation-boundary`·`hook-history`, `remote-gateway.test.mjs`, `collector-hook-http`의 로컬 JSON·SSE 및 합성 원격 identity/gzip/br를 실행했다. | 충족. 검사한 필드·경로에 한정한다. 실계정·터널·운영 게이트웨이와 모든 자유 텍스트의 무누출은 미검증이다. |
+| 실행기·출처와 직렬 검증 | 대장·현재 계약, legacy sidecar 6개, 출처 목록, 실행기·보고서 연결기, 원격, 조합 TS 11파일, `tsc --noEmit`, `vite build` 순으로 실행했다. 그 뒤 별도 호스트 브라우저를 실행했다. | 충족. 출처 목록의 파일 경로 확인 466건 중 연결 기록 누락 0건, 원본 경로 미확인 89건은 유지했다. |
+| 호스트 브라우저 | 1360×950 및 터치 390×844(가로 740×390 포함)에서 Hook 두 신호·오류 분리와 별도 `history-seed` 120건 중 50→100건 조회, 3건 선택, 모의 클립보드 복사·텍스트/JSON 다운로드, 초안 보호를 검사했다. | 4개 시나리오 통과. 합성 HTTP/SSE와 메모리 DB를 사용했다. 위 조합 DB와 별개이며 실기기와 OS 클립보드는 생략했다. |
+| 전체 시험 | Windows 로컬 `scripts/run-tests.mjs`가 고정 공용 경로를 사용하고 Android 일부 시험도 별도 고정 경로에 파일을 만든다. 지정 격리 범위 밖 쓰기를 피하기 위해 로컬 전체 탐색, History 저장 보고기, 선별 외 독립 MJS는 생략했다. | PR Windows CI의 `yarn test`·`yarn test:remote` 결과와 실행 SHA·ID는 PR의 Checks와 본문에서 확인한다. 로컬 선별 통과로 전체 통과를 판정하지 않는다. |
+
+**재사용 이력과 제외 범위.** [#167](https://github.com/Polalise/YBH_Company/pull/167)에서 병합한 잠금·보고서 연결기와 기존 시험 코드를 재사용하고 표에 적은 시험을 새로 실행했다. #149의 통합 경험과 #161/[#162](https://github.com/Polalise/YBH_Company/pull/162)의 대장은 범위 참고용이다. 과거 실행 건수·이미지·운영 반영은 합산하지 않았다. [#28](https://github.com/Polalise/YBH_Company/issues/28)은 기준 [#605](https://github.com/Polalise/YBH_Company/pull/605)에서 이미 종료됐다. Blender·Firefox는 재시험하지 않았다. 별도 #164 출처 정책, U009 장시간 시험, U011·U027 수용, VM·실기기, 배포·실제 모델 호출은 이번 판정에서 제외한다.
