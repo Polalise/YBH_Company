@@ -12,7 +12,7 @@ import {once} from 'node:events';
 import {createRemoteGateway,compressor,flushStream,encodingFor} from './remote-gateway.mjs';
 
 async function fixture(t){
-  let seq=1,directoryRevision=0,fail=false,calls=0;
+  let seq=1,directoryRevision=0,fail=false,calls=0,stall;
   const legacy={id:'legacy',projectId:'project',text:'수동 노트',source:'manual'};
   const publicNote={...legacy,id:'published',text:'PUBLIC_MEMORY',policy:{visibility:'public'}};
   const profile={version:1,basis:'fictional',principles:'visible',commitments:'',experience:'',provenance:'',personality:'PERSONA_CANARY',speakingStyle:'STYLE_CANARY'};
@@ -22,6 +22,11 @@ async function fixture(t){
     {...legacy,id:'expired',text:'EXPIRED_MEMORY_CANARY',policy:{visibility:'public',forgetOn:'2020-01-01'}},
     ...(directoryRevision?[]:[publicNote])]});
   const upstream=http.createServer((req,res)=>{calls++;if(fail){res.writeHead(503).end();return;}
+    if(stall){
+      res.once('close',stall.closed);
+      if(stall.partial)res.write('{"sessions":[{"id":"PARTIAL_CANARY"}],');
+      return;
+    }
     if(req.url==='/api/snapshot'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sessions:[],lastSeq:seq,directory:directory(),padding:'same state '.repeat(15000)}));}
     else if(req.url==='/api/directory'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(directory()));}
     else if(req.url.startsWith('/api/execution')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({instruction:'REPORT_PREVIEW_CANARY',text:'REPORT_RESULT_CANARY',reportAttribution:{employeeId:'REPORT_EMPLOYEE_CANARY',profileVersion:7}}));}
@@ -31,7 +36,8 @@ async function fixture(t){
   upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
   const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60,upstreamTimeoutMs:500});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');
   t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(r=>upstream.close(r));});
-  return {port:gateway.address().port,change:()=>seq++,changeDirectory:()=>directoryRevision++,fail:()=>{fail=true;},recover:()=>{fail=false;},calls:()=>calls};
+  return {port:gateway.address().port,change:()=>seq++,changeDirectory:()=>directoryRevision++,fail:()=>{fail=true;},recover:()=>{fail=false;stall=undefined;},
+    stall:partial=>new Promise(closed=>{stall={partial,closed};}),calls:()=>calls};
 }
 const request=(port,path,headers={},method='GET')=>new Promise((resolve,reject)=>{const req=http.request({hostname:'127.0.0.1',port,path,method,headers},res=>{const chunks=[];res.on('data',c=>chunks.push(c));res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:Buffer.concat(chunks)}));});req.on('error',reject);req.end();});
 test('encoding negotiation excludes q=0',()=>{assert.equal(encodingFor('gzip, br'),'br');assert.equal(encodingFor('br;q=0, gzip'),'gzip');assert.equal(encodingFor('gzip;q=0'),undefined);});
@@ -107,6 +113,31 @@ test('U001 remote JSON and SSE retain only partial recorded surface declarations
  const upstream=http.createServer((_req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(state));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
  const json=await request(gateway.address().port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body.toString(),/DECLARATION_REMOTE_CANARY/);const received=JSON.parse(json.body);assert.equal(received.sessions[0].declaredExecutionSurface.kind,'app');assert(!Object.hasOwn(received.sessions[1],'declaredExecutionSurface'));assert(!Object.hasOwn(received.sessions[2],'declaredExecutionSurface'));
  await new Promise((resolve,reject)=>{let text='',changed=false;const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(!changed&&text.includes('"kind":"app"')){changed=true;claim.kind='cli';}if(text.includes('"kind":"cli"')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/DECLARATION_REMOTE_CANARY/);assert.match(text,/"runtimeBinding":"unverified"/);assert.equal(state.lastSeq,1);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('declared-surface snapshot timeout'));},2500);req.on('error',reject);});
+});
+
+for(const route of ['/api/snapshot','/api/events'])for(const partial of [false,true])
+test(`U009 upstream deadline for ${route} stalled ${partial?'body':'headers'}`, {timeout:10000},async t=>{
+ const f=await fixture(t);
+ const timeout=AbortSignal.timeout.bind(AbortSignal);
+ let upstreamClosed=false,replied=false,atDeadline;
+ const deadline=t.mock.method(AbortSignal,'timeout',ms=>{
+  const signal=timeout(ms);
+  signal.addEventListener('abort',()=>{atDeadline={requests:f.calls(),upstreamClosed,replied};},{once:true});
+  return signal;
+ });
+ const closed=f.stall(partial).then(()=>{upstreamClosed=true;});
+ const response=await request(f.port,route);replied=true;
+ assert.deepEqual(deadline.mock.calls.map(call=>call.arguments[0]),[500]);
+ assert.deepEqual(atDeadline,{requests:1,upstreamClosed:false,replied:false});
+ deadline.mock.restore();
+ assert.equal(response.status,503);
+ assert.equal(response.headers['cache-control'],'no-store');
+ assert.doesNotMatch(response.body.toString(),/PARTIAL_CANARY/);
+ await closed;
+ assert.equal(f.calls(),1);
+ f.recover();f.change();
+ const next=await request(f.port,'/api/snapshot');
+ assert.equal(next.status,200);assert.equal(JSON.parse(next.body).lastSeq,2);
 });
 
 test('snapshot failures never relay raw upstream bodies and the next valid legacy read recovers',async t=>{

@@ -12,7 +12,9 @@ import {bindReportStyle,parseReportStyle,reportStyleChoices,reportStylePreview,t
 const stamp=()=>new Date().toISOString();
 const id=(value:unknown)=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(value)?value:(()=>{throw new BoardError('실행 식별자를 확인해 주세요.');})();
 const alive=(pid?:number)=>{if(!pid)return false;try{process.kill(pid,0);return true;}catch(e){return (e as NodeJS.ErrnoException).code!=='ESRCH';}};
-type Context={id:string;driver:RuntimeDriver;timer?:NodeJS.Timeout;closing:boolean;cancelPending?:boolean;problem?:string;final?:OwnedRun['turnStatus'];answer:string};
+type TurnEvidence=Pick<OwnedRun,'commandResults'|'commandResultsLimited'|'turnStatus'>&{acknowledged:boolean;answer:string};
+type Context={id:string;driver:RuntimeDriver;timer?:NodeJS.Timeout;closing:boolean;turn?:TurnEvidence;cancelPending?:boolean;problem?:string};
+const providerId=(value:unknown):value is string=>typeof value==='string'&&value.length<=200&&value.trim().length>0;
 export const RUN_TIMEOUT_MS=120000;
 const PREPARE_TTL_MS=15*60*1000;
 type StoredRun=Omit<OwnedRun,'reportStyle'>&{reportStyle?:ReportStyleBinding};
@@ -152,7 +154,7 @@ export class ExecutionManager {
   throw new BoardError('지원하지 않는 실행 요청입니다.');
  }
  private async launch(runId:string,reportInstruction?:string){let ctx:Context|undefined;
-  try{const run=this.get(runId),driver=this.factory(this.settings.bin,run.cwd,m=>this.event(runId,m),()=>this.gone(runId));ctx={id:runId,driver,closing:false,answer:''};this.contexts.set(runId,ctx);
+  try{const run=this.get(runId),driver=this.factory(this.settings.bin,run.cwd,m=>this.event(runId,m),()=>this.gone(runId));ctx={id:runId,driver,closing:false};this.contexts.set(runId,ctx);
    if(!Number.isSafeInteger(driver.pid)||!driver.pid)throw Error();run.workerPid=driver.pid;this.save(run);
    ctx.timer=setTimeout(()=>{try{const latest=this.get(runId);latest.cancelRequestedAt=stamp();latest.state='cancelling';latest.note='최대 실행 시간 도달 · 중단 요청 중';this.save(latest);}catch{console.error('[office] owned run deadline state unavailable');}void this.cancel(ctx!);},(run.budget?.maxRuntimeSeconds??RUN_TIMEOUT_MS/1000)*1000);
    await Promise.race([driver.ready,new Promise((_,reject)=>{const timer=setTimeout(()=>reject(Error('준비 시간 초과')),15000);timer.unref();})]);
@@ -164,27 +166,48 @@ export class ExecutionManager {
    const isolatedConfig={mcp_servers:Object.fromEntries(servers.map(k=>[k,{enabled:false}])),notify:[],hooks,web_search:'disabled',features:{apps:false,plugins:false,hooks:false,multi_agent:false}};
    let latest=this.get(runId);if(latest.cancelRequestedAt){await this.finish(ctx);return;}
    const response=await driver.request('thread/start',{cwd:run.cwd,sandbox:'read-only',approvalPolicy:'never',ephemeral:true,...(run.model?{model:run.model}:{}),config:isolatedConfig});
-   if(typeof response?.thread?.id!=='string'||response.thread.id.length>200||response.sandbox?.type!=='readOnly'||response.sandbox.networkAccess===true||response.approvalPolicy!=='never'||response.cwd.toLowerCase()!==run.cwd.toLowerCase())throw Error('권한 응답 불일치');
+   if(!providerId(response?.thread?.id)||response.sandbox?.type!=='readOnly'||response.sandbox.networkAccess===true||response.approvalPolicy!=='never'||response.cwd.toLowerCase()!==run.cwd.toLowerCase())throw Error('권한 응답 불일치');
    latest=this.get(runId);latest.threadId=response.thread.id;latest.model=typeof response.model==='string'?response.model.slice(0,100):run.model;latest.note='읽기 전용 새 스레드 생성';this.save(latest);
    const inventory=await driver.request('mcpServerStatus/list',{threadId:latest.threadId,limit:100});
    if(!Array.isArray(inventory?.data)||inventory.nextCursor||inventory.data.some((v:any)=>v.runtimeStatus!=='disabled'||Object.keys(v.tools||{}).length))throw Error('외부 도구 차단 확인 실패');
    latest=this.get(runId);if(ctx.closing||latest.cancelRequestedAt){await this.finish(ctx);return;}
    const review=this.reviews.get(runId);
    const text=review?.instruction||(reportInstruction?`${runInstruction(run)}\n\n${reportInstruction}`:runInstruction(run));
+   // Notifications can precede the reply. Keep only bounded evidence until the IDs agree.
+   ctx.turn={acknowledged:false,answer:'',commandResults:[]};
    const started=await driver.request('turn/start',{threadId:latest.threadId,cwd:run.cwd,approvalPolicy:'never',sandboxPolicy:{type:'readOnly',networkAccess:false},...(review?{outputSchema:review.schema}:{}),input:[{type:'text',text,text_elements:[]}]});
-   latest=this.get(runId);if(ctx.closing)return;if(typeof started?.turn?.id!=='string'||started.turn.id.length>200||latest.turnId&&latest.turnId!==started.turn.id)throw Error('실행 ID 불일치');latest.turnId=started.turn.id;if(!latest.cancelRequestedAt){latest.state='running';latest.note='관제 앱이 소유한 Codex 실행';}this.save(latest);if(latest.cancelRequestedAt)void this.cancel(ctx);
+   if(ctx.closing)return;
+   latest=this.get(runId);
+   if(!providerId(started?.turn?.id)||latest.turnId&&latest.turnId!==started.turn.id){
+    ctx.turn=undefined;
+    if(latest.turnId){delete latest.turnId;this.save(latest);}
+    throw Error('실행 ID 불일치');
+   }
+   latest.turnId=started.turn.id;ctx.turn.acknowledged=true;
+   if(!latest.cancelRequestedAt){latest.state='running';latest.note='관제 앱이 소유한 Codex 실행';}
+   this.saveTurn(ctx,latest);if(latest.cancelRequestedAt)void this.cancel(ctx);
   }catch{if(ctx){if(!ctx.closing){ctx.problem='Codex 연결·권한 또는 실행 상태 저장 실패 · 재전송하지 않음';try{const latest=this.get(runId);latest.note=ctx.problem;this.save(latest);}catch{/* Cleanup must not depend on another successful write. */}}await this.finish(ctx);}else{try{const run=this.get(runId);run.state='failed';run.note='실행 프로세스를 만들지 못했습니다.';this.save(run);}catch{console.error('[office] owned run launch state unavailable');}}}
  }
- private event(runId:string,m:any){const ctx=this.contexts.get(runId);if(!ctx||ctx.closing)return;const run=this.get(runId),p=m.params;if(!p||!run.threadId||p.threadId!==run.threadId)return;
-  if(m.method==='turn/started'&&typeof p.turn?.id==='string'&&p.turn.id.length<=200){if(run.turnId&&run.turnId!==p.turn.id)return;run.turnId=p.turn.id;run.state=run.cancelRequestedAt?'cancelling':'running';this.save(run);}
-  if(m.method==='item/completed'&&p.turnId===run.turnId){const item=p.item;if(item?.type==='agentMessage'&&item.phase!=='commentary'&&typeof item.text==='string')ctx.answer=new StringDecoder('utf8').write(Buffer.from(item.text).subarray(0,8192));
-   if(item?.type==='commandExecution'&&typeof item.id==='string'&&item.id.length<=200&&!run.commandResults.some(v=>v.id===item.id)){if(run.commandResults.length<20)run.commandResults.push({id:item.id,exitCode:Number.isSafeInteger(item.exitCode)?item.exitCode:null});else run.commandResultsLimited=true;this.save(run);}}
-  if(m.method==='turn/completed'&&p.turn?.id===run.turnId&&['completed','failed','interrupted'].includes(p.turn.status)){ctx.final=p.turn.status;run.turnStatus=p.turn.status;run.note='Codex 종료 이벤트 수신 · 소유 프로세스 정리 중';this.save(run);void this.finish(ctx);}
+ private saveTurn(ctx:Context,run:StoredRun){
+  const turn=ctx.turn;if(!turn?.acknowledged)return;
+  run.commandResults=turn.commandResults;run.commandResultsLimited=turn.commandResultsLimited;
+  if(turn.turnStatus){run.turnStatus=turn.turnStatus;run.note='Codex 종료 이벤트 수신 · 소유 프로세스 정리 중';}
+  this.save(run);
+  if(turn.turnStatus)void this.finish(ctx);
+ }
+ private event(runId:string,m:any){const ctx=this.contexts.get(runId);if(!ctx?.turn||ctx.closing||ctx.turn.turnStatus)return;const run=this.get(runId),p=m.params;if(!p||!run.threadId||p.threadId!==run.threadId)return;
+  if(m.method==='turn/started'&&providerId(p.turn?.id)){if(run.turnId&&run.turnId!==p.turn.id)return;run.turnId=p.turn.id;run.state=run.cancelRequestedAt?'cancelling':'running';this.save(run);}
+  if(!run.turnId)return;
+  const turn=ctx.turn;
+  if(m.method==='item/completed'&&p.turnId===run.turnId){const item=p.item;if(item?.type==='agentMessage'&&item.phase!=='commentary'&&typeof item.text==='string')turn.answer=new StringDecoder('utf8').write(Buffer.from(item.text).subarray(0,8192));
+   if(item?.type==='commandExecution'&&typeof item.id==='string'&&item.id.length<=200&&!turn.commandResults.some(v=>v.id===item.id)){if(turn.commandResults.length<20)turn.commandResults.push({id:item.id,exitCode:Number.isSafeInteger(item.exitCode)?item.exitCode:null});else turn.commandResultsLimited=true;this.saveTurn(ctx,run);}}
+  if(m.method==='turn/completed'&&p.turn?.id===run.turnId&&['completed','failed','interrupted'].includes(p.turn.status)){turn.turnStatus=p.turn.status;this.saveTurn(ctx,run);}
  }
  private async cancel(ctx:Context){if(ctx.closing||ctx.cancelPending)return;ctx.cancelPending=true;try{const run=this.get(ctx.id);if(run.threadId&&run.turnId){try{await ctx.driver.request('turn/interrupt',{threadId:run.threadId,turnId:run.turnId});}catch{/* No retry of ambiguous control. */}if(ctx.closing)return;await new Promise(resolve=>setTimeout(resolve,1000));}}catch{/* Even unavailable state must not keep the owned worker alive. */}finally{if(!ctx.closing)await this.finish(ctx);}}
  private async finish(ctx:Context){if(ctx.closing)return;ctx.closing=true;clearTimeout(ctx.timer);let confirmed=false;try{confirmed=await ctx.driver.close();}catch{/* Retain the global slot if closure cannot be confirmed. */}try{const run=this.get(ctx.id);
-  run.state=confirmed?(ctx.final||(ctx.problem?'failed':'stopped')):'unconfirmed';run.note=confirmed?(ctx.final==='completed'?'응답 반환 확인 · 테스트 통과·작업 완료는 별도':ctx.final==='interrupted'?'Codex 중단 이벤트와 프로세스 종료 확인':ctx.final==='failed'?'Codex 실패 이벤트와 프로세스 종료 확인':ctx.problem||'소유 프로세스 종료 확인 · 모델 결과 미확인'):'소유 프로세스 종료 미확인 · 새 실행 차단';
-  if(confirmed&&ctx.answer){run.resultHash=createHash('sha256').update(ctx.answer).digest('hex');this.results.set(run.id,ctx.answer);while(this.results.size>20)this.results.delete(this.results.keys().next().value!);}this.save(run);if(confirmed)this.budget.confirmClosed(run.id);
+  const turn=ctx.turn?.acknowledged?ctx.turn:undefined,final=turn?.turnStatus;
+  run.state=confirmed?(final||(ctx.problem?'failed':'stopped')):'unconfirmed';run.note=confirmed?(final==='completed'?'응답 반환 확인 · 테스트 통과·작업 완료는 별도':final==='interrupted'?'Codex 중단 이벤트와 프로세스 종료 확인':final==='failed'?'Codex 실패 이벤트와 프로세스 종료 확인':ctx.problem||'소유 프로세스 종료 확인 · 모델 결과 미확인'):'소유 프로세스 종료 미확인 · 새 실행 차단';
+  if(confirmed&&turn?.answer){run.resultHash=createHash('sha256').update(turn.answer).digest('hex');this.results.set(run.id,turn.answer);while(this.results.size>20)this.results.delete(this.results.keys().next().value!);}this.save(run);if(confirmed)this.budget.confirmClosed(run.id);
   }catch{console.error('[office] owned run final state unavailable; no replay');}finally{this.contexts.delete(ctx.id);this.reviews.delete(ctx.id);}
  }
  private gone(runId:string){const ctx=this.contexts.get(runId);if(ctx&&!ctx.closing)void this.finish(ctx);}

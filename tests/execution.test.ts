@@ -24,14 +24,15 @@ test('optional task evidence guard rechecks both prepare and start before any ru
  await assert.rejects(f.prepare(),/evidence not ready/);assert.equal(f.manager.view().runs.length,0);denied=false;const run=await f.prepare();denied=true;await assert.rejects(f.manager.mutate({type:'start',runId:run.id}),/evidence not ready/);assert.equal(calls,3);assert.equal(f.calls.length,0);assert.equal(f.manager.view().runs[0].state,'prepared');
 });
 async function waitFor(test:()=>boolean){for(let i=0;i<100;i++){if(test())return;await new Promise(r=>setTimeout(r,5));}assert.ok(test(),'state deadline');}
-async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;close?:boolean;disk?:boolean;beforeInventory?:()=>Promise<void>}={}){
+async function fixture(t:TestContext,options:{auto?:boolean;badPolicy?:boolean;close?:boolean;disk?:boolean;beforeInventory?:()=>Promise<void>;ready?:Promise<void>;request?:(method:string,cwd:string)=>Promise<unknown>}={}){
  const root=await mkdtemp(path.join(tmpdir(),'office-run-')),repo=path.join(root,'repo'),work=path.join(root,'work');await mkdir(repo);await exec('git',['init','--initial-branch=main',repo]);await writeFile(path.join(repo,'README.md'),'fixture\n');await exec('git',['-C',repo,'add','README.md']);await exec('git',['-C',repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture']);await exec('git',['-C',repo,'worktree','add','-b','fixture-run',work]);
  const config:OfficeConfig={workspaceRoot:root,projects:[{id:'p',name:'P',root:repo,floor:1,color:'#000',enabled:true}],observer:{mode:'rollout',pollMs:1000,discoveryMs:15000,maxSessionsPerProject:12,maxInitialBytes:1000}};
  const allowed={id:'root',projectId:'p',path:await realpath(work)},db=options.disk?path.join(root,'run.sqlite'):':memory:';
  let store=new Store(db);
  const task:OfficeTask={id:'task',projectId:'p',title:'구조 확인',dependsOn:[],stage:'research',state:'pending',acceptanceCriteria:['README 존재 확인'],completionNote:'',studioSeat:'document',updatedAt:new Date().toISOString(),source:'manual',revision:1};store.saveBoard({tasks:[task],collaborations:[],revision:1});
  const calls:{method:string;params:any}[]=[];let emit:(m:any)=>void=()=>{},gone:()=>void=()=>{},closes=0;
- const factory:DriverFactory=(_bin,cwd,event,onGone)=>{emit=event;gone=onGone;return {pid:process.pid,ready:Promise.resolve(),notify(){},async request(method,params:any){calls.push({method,params});
+ const factory:DriverFactory=(_bin,cwd,event,onGone)=>{emit=event;gone=onGone;return {pid:process.pid,ready:options.ready??Promise.resolve(),notify(){},async request(method,params:any){calls.push({method,params});
+  if(options.request){const reply=await options.request(method,cwd);if(reply!==undefined)return reply;}
   if(method==='config/read')return {config:{mcp_servers:{fixture:{enabled:true}},hooks:{Stop:[{matcher:'*'}]}}};
   if(method==='thread/start')return {thread:{id:'thread-owned'},model:'fixture-model',cwd,sandbox:{type:options.badPolicy?'dangerFullAccess':'readOnly',networkAccess:false},approvalPolicy:'never'};
   if(method==='mcpServerStatus/list'){await options.beforeInventory?.();return {data:[{runtimeStatus:'disabled',tools:{}}],nextCursor:null};}
@@ -435,6 +436,136 @@ test('failed command evidence stays separate from turn completion and never stor
  f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status:'completed'}}});await waitFor(()=>f.manager.view().runs[0].state==='completed');
  assert.deepEqual(f.manager.view().runs[0].commandResults[0],{id:'command',exitCode:1});assert.equal(f.manager.view().runs[0].commandResults.length,20);assert.equal(f.manager.view().runs[0].commandResultsLimited,true);assert.equal(JSON.stringify(f.manager.view()).includes('secret'),false);assert.equal(f.store.board().tasks[0].state,'pending');
 });
+for(const reply of ['different','blank','missing','match'] as const)for(const earlyEnd of [true,false])
+test(`U009 start ID ${reply}, completion ${earlyEnd?'before':'after'} reply`,async t=>{
+ let resolveStart!:(value:unknown)=>void;
+ const held=new Promise<unknown>(resolve=>{resolveStart=resolve;});
+ const f=await fixture(t,{request:async method=>method==='turn/start'?held:undefined});
+ const run=await f.prepare(),start={type:'start',runId:run.id},threadId='thread-owned',turnId='A';
+ const started=()=>f.emit({method:'turn/started',params:{threadId,turn:{id:turnId}}});
+ const items=()=>{
+  f.emit({method:'item/completed',params:{threadId,turnId,item:{type:'commandExecution',id:'cmd',exitCode:1}}});
+  f.emit({method:'item/completed',params:{threadId,turnId,item:{type:'agentMessage',text:'ANSWER_A'}}});
+ };
+ const end=()=>f.emit({method:'turn/completed',params:{threadId,turn:{id:turnId,status:'completed'}}});
+ await f.manager.mutate(start);await tick();
+ const replyFirst=reply==='match'&&!earlyEnd;
+ if(!replyFirst){started();items();}
+ if(earlyEnd)end();
+ await tick();
+ const pending=f.manager.view().runs[0],pendingCloses=f.closes();
+ assert.throws(()=>f.manager.result(run.id),/메모리에 없습니다/);
+ resolveStart({turn:reply==='missing'?{}:{id:reply==='different'?'B':reply==='blank'?'  ':turnId}});
+ await tick();
+ if(replyFirst){started();items();end();await tick();}
+ const result=f.manager.view().runs[0];
+ if(reply==='match'){
+  assert.equal(result.state,'completed');assert.equal(result.turnStatus,'completed');
+  assert.deepEqual(result.commandResults,[{id:'cmd',exitCode:1}]);
+  assert.equal(f.manager.result(run.id).text,'ANSWER_A');assert.match(result.resultHash!,/^[a-f0-9]{64}$/);
+ }else{
+  assert.deepEqual([result.state,result.turnStatus,result.resultAvailable,!!result.resultHash],['failed',undefined,false,false]);
+  assert.equal(result.turnId,undefined);assert.deepEqual(result.commandResults,[]);assert.throws(()=>f.manager.result(run.id),/메모리에 없습니다/);
+  assert.doesNotMatch(JSON.stringify(f.store.db.prepare('SELECT data FROM office_runs').all()),/ANSWER_A|resultHash|turnStatus/);
+  end();await tick();assert.deepEqual(f.manager.view().runs[0],result);
+ }
+ assert.equal(pendingCloses,0);assert.equal(pending.turnStatus,undefined);
+ assert.deepEqual(pending.commandResults,[]);assert.equal(pending.resultAvailable,false);assert.equal(pending.resultHash,undefined);
+ await f.manager.mutate(start);assert.equal(f.calls.filter(c=>c.method==='turn/start').length,1);assert.equal(f.closes(),1);
+ assert.equal(f.store.board().tasks[0].state,'pending');
+});
+
+test('U009 delayed start ignores events before dispatch and unbound results before the turn ID',async t=>{
+ const f=await fixture(t,{beforeInventory:async()=>{
+  f.emit({method:'turn/started',params:{threadId:'thread-owned',turn:{id:'stale'}}});
+  f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'stale',status:'completed'}}});
+ },request:async method=>{
+  if(method!=='turn/start')return;
+  f.emit({method:'item/completed',params:{threadId:'thread-owned',item:{type:'agentMessage',text:'UNBOUND'}}});
+  f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{status:'completed'}}});
+  for(const turnId of ['', ' \t ']){
+   f.emit({method:'turn/started',params:{threadId:'thread-owned',turn:{id:turnId}}});
+   f.emit({method:'item/completed',params:{threadId:'thread-owned',turnId,item:{type:'agentMessage',text:'BLANK_ID'}}});
+   f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:turnId,status:'failed'}}});
+  }
+ }});
+ const run=await f.prepare();
+ await f.manager.mutate({type:'start',runId:run.id});await tick();
+ assert.equal(f.calls.filter(c=>c.method==='turn/start').length,1);
+ assert.equal(f.manager.view().runs[0].state,'running');
+ assert.equal(f.manager.view().runs[0].turnId,'turn-owned');
+ f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status:'failed'}}});
+ await tick();
+ const result=f.manager.view().runs[0];
+ assert.equal(result.state,'failed');assert.equal(result.turnStatus,'failed');
+ assert.equal(result.resultAvailable,false);assert.equal(result.resultHash,undefined);
+ assert.equal(f.closes(),1);
+});
+
+for(const fault of ['ready timeout','blank thread ID','blank turn ID','turn/start rejection','turn/start response loss'] as const)
+test('U009 no replay after '+fault,async t=>{
+ let ready!:()=>void;
+ const f=await fixture(t,{ready:fault==='ready timeout'?new Promise<void>(resolve=>{ready=resolve;}):undefined,
+  request:async (method,cwd)=>{
+   if(method==='thread/start'&&fault==='blank thread ID')return {thread:{id:' '},cwd,sandbox:{type:'readOnly',networkAccess:false},approvalPolicy:'never'};
+   if(method!=='turn/start')return;
+   if(fault==='blank turn ID')return {turn:{id:' '}};
+   if(fault==='turn/start response loss'){
+    f.emit({method:'turn/started',params:{threadId:'thread-owned',turn:{id:'turn-owned'}}});
+    f.emit({method:'item/completed',params:{threadId:'thread-owned',turnId:'turn-owned',item:{type:'agentMessage',text:'UNCONFIRMED'}}});
+    f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status:'completed'}}});
+    await new Promise(resolve=>setTimeout(resolve,15000));
+   }
+   throw Error('SYNTHETIC_RPC_ERROR');
+  }});
+ const run=await f.prepare(),start={type:'start',runId:run.id};
+ t.mock.timers.enable({apis:['setTimeout']});
+ await f.manager.mutate(start);await tick();
+ if(fault==='ready timeout'||fault==='turn/start response loss'){
+  t.mock.timers.tick(14999);await tick();
+  assert.equal(f.manager.view().runs[0].state,fault==='ready timeout'?'starting':'running');
+  assert.equal(f.closes(),0);
+  t.mock.timers.tick(1);await tick();
+ }
+ const result=f.manager.view().runs[0];
+ assert.equal(result.state,'failed');assert.equal(result.turnStatus,undefined);
+ assert.equal(result.turnId,fault==='turn/start response loss'?'turn-owned':undefined);
+ assert.equal(result.resultAvailable,false);assert.equal(result.resultHash,undefined);
+ assert.doesNotMatch(result.note,/SYNTHETIC_RPC_ERROR/);
+ if(fault==='ready timeout')ready();
+ f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status:'completed'}}});
+ await f.manager.mutate(start);t.mock.timers.tick(RUN_TIMEOUT_MS);await tick();
+ assert.deepEqual(f.manager.view().runs[0],result);
+ assert.equal(f.calls.filter(c=>c.method==='turn/start').length,fault==='ready timeout'||fault==='blank thread ID'?0:1);
+ assert.equal(f.calls.filter(c=>c.method==='turn/interrupt').length,0);
+ assert.equal(f.closes(),1);assert.equal(f.store.board().tasks[0].state,'pending');
+});
+
+for(const terminal of ['failed','interrupted','completed',undefined] as const)
+test('U009 lost interrupt acknowledgement at deadline with '+(terminal??'no terminal event'),async t=>{
+ const f=await fixture(t,{request:async method=>{if(method==='turn/interrupt')throw Error('lost reply');}});
+ const run=await f.prepare(),start={type:'start',runId:run.id};
+ t.mock.timers.enable({apis:['setTimeout']});
+ await f.manager.mutate(start);await tick();
+ t.mock.timers.tick(RUN_TIMEOUT_MS-1);
+ assert.equal(f.manager.view().runs[0].state,'running');
+ t.mock.timers.tick(1);await tick();
+ await f.manager.mutate({type:'cancel',runId:run.id});
+ t.mock.timers.tick(999);await tick();
+ assert.equal(f.manager.view().runs[0].state,'cancelling');
+ const finish=(status:string)=>f.emit({method:'turn/completed',params:{threadId:'thread-owned',turn:{id:'turn-owned',status}}});
+ if(terminal)finish(terminal);
+ t.mock.timers.tick(1);await tick();
+ const result=f.manager.view().runs[0];
+ assert.equal(result.state,terminal??'stopped');assert.equal(result.turnStatus,terminal);
+ assert.ok(result.cancelRequestedAt);assert.equal(result.controllable,false);
+ finish('failed');finish('completed');await f.manager.mutate(start);await tick();
+ assert.deepEqual(f.manager.view().runs[0],result);
+ assert.equal(f.calls.filter(c=>c.method==='turn/start').length,1);
+ assert.deepEqual(f.calls.filter(c=>c.method==='turn/interrupt').map(c=>c.params),[{threadId:'thread-owned',turnId:'turn-owned'}]);
+ assert.equal(f.closes(),1);assert.equal(f.store.board().tasks[0].state,'pending');
+});
+
 test('runtime deadline requests interruption once and process-only termination is not reported as native interruption',async t=>{
  const f=await fixture(t),run=await f.prepare();t.mock.timers.enable({apis:['setTimeout']});await f.manager.mutate({type:'start',runId:run.id});for(let i=0;i<20&&f.manager.view().runs[0].state!=='running';i++)await tick();
  assert.equal(f.manager.view().runs[0].state,'running');t.mock.timers.tick(RUN_TIMEOUT_MS);await tick();assert.equal(f.manager.view().runs[0].state,'cancelling');assert.equal(f.calls.filter(v=>v.method==='turn/interrupt').length,1);t.mock.timers.tick(1000);await tick();assert.equal(f.manager.view().runs[0].state,'stopped');assert.equal(f.manager.view().runs[0].turnStatus,undefined);t.mock.timers.reset();
