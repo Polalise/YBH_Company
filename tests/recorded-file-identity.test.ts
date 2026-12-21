@@ -113,31 +113,41 @@ test('F1: each v2 target must belong to the session checkout, even under a neste
 
 test('F2: a reused source key retains both session bindings and the outside hardlink contradiction',async t=>{
  const root=await realpath(await mkdtemp(path.join(tmpdir(),'repository-key-')));
- t.after(async()=>{assert.equal(path.dirname(root),await realpath(tmpdir()));await rm(root,{recursive:true,force:true});});
- const settings=config(root,true),reader=new FileWorkReader({enabled:true}),store=new Store(':memory:');
- t.after(()=>store.close());
- const file=path.join(root,'a.ts'),alias=path.join(root,'alias.ts');
- await mkdir(path.join(root,'.git'));await writeFile(file,'fixture');await link(file,alias);
+ const project=path.join(root,'project'),home=path.join(root,'codex'),rollout=path.join(home,'sessions','rollout-test.jsonl');
+ const settings=config(project,true),store=new Store(path.join(root,'fixture.sqlite')),previous=process.env.OFFICE_FILE_WORK;
+ t.after(async()=>{
+  if(previous===undefined)delete process.env.OFFICE_FILE_WORK;else process.env.OFFICE_FILE_WORK=previous;
+  store.close();assert.equal(path.dirname(root),await realpath(tmpdir()));await rm(root,{recursive:true,force:true});
+ });
+ const file=path.join(project,'a.ts'),alias=path.join(project,'alias.ts');
+ await mkdir(path.dirname(rollout),{recursive:true});await mkdir(path.join(project,'.git'),{recursive:true});
+ await writeFile(file,'fixture');await link(file,alias);
+ const now=Date.now(),at=(n:number)=>new Date(now-10000+n*1000).toISOString(),line=(v:unknown)=>JSON.stringify(v)+'\n';
+ const change=(n:number,target:string,id:string)=>line({type:'event_msg',timestamp:at(n),payload:{type:'item_started',
+  item:{type:'FileChange',id,changes:{[target]:{type:'update'}}}}});
+ const outside=change(5,alias,'same-request');
+ process.env.OFFICE_FILE_WORK='1';
+ // Only the outside row repeats verbatim at the same offset in the same physical log.
  for(const id of ['a','b']){
-  const actor={...session,id,checkout:root};
-  for(const n of [2,5]){
-   const e=event(n,id);if(n===5)e.key='same-source-offset-record';
-   const record={timestamp:e.occurredAt,payload:{item:{type:'FileChange',id:e.toolId,changes:{[n===5?alias:file]:{}}}}};
-   const [received]=await reader.read(record,[e],actor,settings);
-   assert(received.fileWork?.schema==='ybh-file-work/v2'&&verifyObservedFileBinding(received));
-   store.append(received,actor);store.append(received,actor);
-   assert.equal(received.key,e.key);assert(verifyObservedFileBinding(received));
-  }
+  const reader=new Collector(settings,store,()=>{},home,path.join(root,'claude'),path.join(root,'inbox'));
+  reader.workCatalog=async()=>({sessions:[],state:{status:'watching',sessions:0}});
+  try{
+   await writeFile(rollout,line({type:'session_meta',payload:{id,cwd:project,timestamp:at(0)}}));await reader.poll();
+   await appendFile(rollout,change(2,file,'edit-'+id)+outside);await reader.poll();
+  }finally{await reader.stop();}
  }
- const saved=store.after(0);assert.equal(saved.length,4);
- assert.equal(saved[1].key,'same-source-offset-record');assert.equal(saved[3].key,hash(JSON.stringify([saved[1].key,'b'])));
- const bench=new HistoryWorkbench(store,settings,root,()=>{},()=>Date.parse(stamp(10)));
+ const saved=store.after(0).filter(e=>e.kind==='tool.started');assert.equal(saved.length,4);
+ assert.equal(saved[3].evidence.lineOffset,saved[1].evidence.lineOffset);
+ assert.equal(saved[3].key,hash(JSON.stringify([saved[1].key,'b'])));
+ const bench=new HistoryWorkbench(store,settings,root,()=>{},()=>now);
  const input={action:'compare',projectId:'p',sessionId:'a',provider:'codex',otherSessionId:'b',otherProvider:'codex',
-  from:stamp(2),to:stamp(4),expectedVersion:store.historyVersion()};
+  from:at(2),to:at(4),expectedVersion:store.historyVersion()};
  const files=readAnalysisReport(bench.replay(input),input).sessions.map(s=>s.diagnostics!.files);
- assert.deepEqual(files.map((f,i)=>[verifyObservedFileBinding(saved[2*i+1]),f.fileCount,f.binding?.outsideOnlyRows]),
+ assert.deepEqual(files.map((f,i)=>[saved.slice(2*i,2*i+2).every(verifyObservedFileBinding),f.fileCount,f.binding?.outsideOnlyRows]),
   [[true,0,1],[true,0,1]]);
- const invalid={...event(5,'c'),key:saved[1].key,fileWork:saved[1].fileWork};
+ const invalid={...event(5,'c'),key:saved[1].key};
+ invalid.fileWork=proof({...invalid,key:hash(JSON.stringify([invalid.key,'c']))},['a']);
+ assert(!verifyObservedFileBinding(invalid));
  store.append(invalid,{...session,id:'c'});assert(!verifyObservedFileBinding(store.after(0).at(-1)));
 });
 
