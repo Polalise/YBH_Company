@@ -54,6 +54,16 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 [추가5개 실행 요약](provenance/mechanical-transform-acceptance-2.json)은 source `de21eb3`의 각각 새 UUID·유효 sidecar·최종 입력 대조를 기록한다. runtime-v1은3단계/12개 snapshot, pack-runtime-v1은10개, contact-chairs는1262개, room-study-assets는11개, mobile-waiting은37개 snapshot이다. 기존 파일도 포함되며 공개 채택0·시각 미평가·권리 unknown이다. HTML gallery의 상대 자산 참조를 확인할 때는 입력이 보존된 격리 work 트리를 사용한다. 단일 outputs HTML snapshot을 독립 배포용 자산 bundle로 해석하지 않는다.
 
+## P0 실행 보고서와 읽기 전용 목록 (#167)
+
+[기준 실행기](../scripts/verify-p0-baseline.mjs)는 실행마다 `output/p0/baseline-<runId>.json`을 만들고, 보고서와 잠금을 닫은 뒤 [보고서 연결기](../scripts/run-provenance.mjs)가 같은 이름의 `.provenance.json`에 보고서 SHA-256을 기록한다. 같은 보고서는 기존 기록을 재사용하고 바이트가 바뀌거나 연결 기록이 손상되면 덮어쓰지 않는다. 단계 결과와 출처 기록 성공은 각각 확인한다. 실행은 자체 보고이며 검증 범위는 파일 무결성이다. 로컬 경로가 포함될 수 있어 자동 공유하지 않는다.
+
+`node scripts/provenance-inventory.mjs --check`는 [선택한 manifest 5개](../scripts/provenance-inventory.mjs)의 명시 참조와 legacy sidecar 6개를 읽는다. 누락·잘못된 경로·선언 해시 불일치·유효한 기록에 없는 파일은 실패한다. `native`·`sourceFile`·`proof`는 경로를 추측하지 않고 `unresolved-reference`로 집계한다. [현재 참조 매핑](provenance/current-source-reference-mapping.json)의 보존 사본 및 proof 확인과 [과거 목록](P0_REGRESSION_SCOPE.md)의 경로 판정을 구분한다. 목록 검사에는 반입·쓰기 기능이 없다.
+
+목록 검사는 읽기 전후에 참조 파일과 manifest·sidecar의 단일 링크를 확인한다. 각 manifest의 경로와 SHA-256은 유효한 sidecar의 `source-manifest` 항목과 일치해야 한다. `references`는 경로 문자열 또는 `file` 경로가 있는 객체의 배열이며, 명시한 SHA-256은 소문자 16진수 64자리 문자열이어야 한다.
+
+이 연결은 P0 실행 보고서에 한정된다. 아래 #164의 신규 반입 보류와 U009 합성 CI 소크·U021 출력에 대한 합의는 별도로 남는다.
+
 ## 앞선 첫 형식 적용과 미완료의 이력
 
 [기존 floor-v4 반입 기록](provenance/floor-v4-legacy.json)은 원본 [manifest](../assets/design-source/floor-v4/manifest.json), 후보 이미지·프롬프트·참조의 현재 바이트를 묶는다. 원본에 기재된 해시와 현재 바이트를 반입 시 대조했다. 원본 manifest와 이미지는 변경하지 않았다. 원본의 `runtimeReady: false` 및 후보 보정 필요 상태를 유지하며 생성 재실행·시각 QA를 수행했다는 뜻이 아니다.

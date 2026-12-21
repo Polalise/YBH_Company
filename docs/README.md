@@ -68,6 +68,8 @@ U004의 건강도 상태·시도/완료/성공 시각과 명시적 snapshot doct
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](ARTIFACT_PROVENANCE.md)을 따른다.
 
+[P0 회귀 범위](P0_REGRESSION_SCOPE.md)는 순차 검사·실행 증빙과 두 Hook 역순 수신·삭제 오류 복구 시험을 설명한다. 기준 검사 통과만으로 #166을 완료 처리하지 않는다.
+
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
 [U027 단계 합격표](U027_STAGE_ACCEPTANCE.md)는 원문 4단계·최초 POC 3개·지표 15개별 근거와 미측정 범위를 정리한다. 허가·구현·배포·성능, 합격표 작성과 실제 단계 수용을 구분한다. `node scripts/docs-register.mjs --check`로 원문 대응과 판정·링크를 검사한다.

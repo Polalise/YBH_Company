@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
+import { seedDeletionObservation } from './fixtures/deletion-observation.ts';
 import path from 'node:path';
 import { Store } from '../server/store.ts';
 import { createDirectoryEditor } from '../server/directory.ts';
@@ -164,13 +166,14 @@ for (const failure of ['constraint', 'commit'] as const)
             store.close();
         }
     });
-test('selected U009 note.delete rolls back after UPDATE and retries using the original revision', async (t) => {
+test('selected U009 note.delete rolls back after UPDATE, reopens, survives BUSY and retries the original revision', async (t) => {
     const { root, db, store, config } = await fixture('office-directory-delete-rollback-');
     let current = store, notifications = 0;
     const edit = () => createDirectoryEditor(current, config, () => [], () => notifications++);
     const privateText = 'NOTE_DELETE_PRIVATE_CANARY';
     t.diagnostic(JSON.stringify({ root, syntheticCommitFailure: true }));
     try {
+        const checkObservation = seedDeletionObservation(current, config);
         const initial = current.directory();
         edit()({ generation: initial.generation, revision: initial.revision, type: 'note.save', data: { projectId: 'p', title: 'Fixture note', text: privateText, provenance: 'Synthetic fixture' } });
         const before = current.directory();
@@ -201,6 +204,21 @@ test('selected U009 note.delete rolls back after UPDATE and retries using the or
         current.close();
         current = new Store(db);
         assert.deepEqual(current.directory(), before);
+        checkObservation(current);
+        const locker = new DatabaseSync(db);
+        try {
+            current.db.exec('PRAGMA busy_timeout=25');
+            locker.exec('BEGIN IMMEDIATE');
+            assert.throws(() => edit()(request), error => (error as { errcode?: number }).errcode === 5);
+            assert.equal(current.db.isTransaction, false);
+            assert.deepEqual(current.directory(), before);
+            assert.equal(notifications, 1);
+        }
+        finally {
+            if (locker.isTransaction) locker.exec('ROLLBACK');
+            locker.close();
+        }
+        checkObservation(current);
         const deleted = edit()(request);
         assert.deepEqual(deleted, { ...before, revision: before.revision + 1, notes: [] });
         assert.throws(() => edit()(request), error => error instanceof BoardError && error.status === 409);
@@ -209,7 +227,9 @@ test('selected U009 note.delete rolls back after UPDATE and retries using the or
         current.close();
         current = new Store(db);
         assert.deepEqual(current.directory(), deleted);
-        assert.equal(current.seq, 0);
+        const snapshot = checkObservation(current);
+        assert.deepEqual(snapshot.directory, deleted);
+        assert(!JSON.stringify(snapshot).includes(privateText));
     }
     finally {
         current.close();

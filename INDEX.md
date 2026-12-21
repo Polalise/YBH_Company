@@ -70,6 +70,8 @@ U004 비복원 수신 시각의 미확인 사유는 같은 계약의 보관 범�
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
 
+P0 순차 검사와 실행 보고서·읽기 전용 출처 목록은 [회귀 범위](docs/P0_REGRESSION_SCOPE.md) → scripts/verify-p0-baseline.mjs·run-provenance.mjs·provenance-inventory.mjs 순서로 확인한다. #166 수용과 #332 장시간 시험은 별도다.
+
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
 
 U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인지→사회 4단계의 완료 조건과 최초 POC 3개, 지표 15개의 실측 범위를 연결한다. 문서 수용과 단계 합격을 구분하며 U009의 8시간 수용은 미충족이다.

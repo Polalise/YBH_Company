@@ -36,11 +36,12 @@ export function localFile(root, relative, allowMissingLeaf = false) {
   return resolved;
 }
 // Read only the requested bounded regular file, and reject replacement or growth.
-export function readArtifactBytes(root, relative, maximum) {
+export function readArtifactBytes(root, relative, maximum, {singleLink = false} = {}) {
   requireValue(Number.isSafeInteger(maximum) && maximum >= 0 && maximum <= 1024 * 1024 * 1024, 'invalid artifact read bound');
   const file = localFile(root, relative), descriptor = openSync(file, 'r');
   try {
     const before = fstatSync(descriptor);
+    if (singleLink) requireValue(before.nlink === 1, 'artifact must have a single link');
     requireValue(before.isFile() && Number.isSafeInteger(before.size) && before.size <= maximum, 'artifact read bound exceeded');
     const bytes = Buffer.alloc(before.size + 1);
     let offset = 0;
@@ -50,6 +51,7 @@ export function readArtifactBytes(root, relative, maximum) {
       offset += count;
     }
     const after = fstatSync(descriptor), current = lstatSync(file);
+    if (singleLink) requireValue(after.nlink === 1 && current.nlink === 1, 'artifact link count changed');
     requireValue(offset === before.size && !current.isSymbolicLink() && current.isFile()
       && localFile(root, relative) === file
       && ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].every(key => before[key] === after[key] && before[key] === current[key]), 'artifact changed during read');
