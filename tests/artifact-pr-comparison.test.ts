@@ -1,4 +1,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';import type {GitHubObservation} from '../shared/github.ts';import {compareArtifactPR,compareArtifactCheckTarget} from '../src/artifact-pr-comparison.ts';import {ArtifactPullRequestComparison,ArtifactCheckTargetComparison} from '../src/ArtifactPullRequestComparison.tsx';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+import * as React from 'react';
 const a='a'.repeat(40),b='b'.repeat(40),url='https://github.com/fixture/office/pull/12',now=Date.parse('2026-11-01T00:00:00Z');
 const observation=(head=a):GitHubObservation=>({url,state:'ready',stale:false,checkedAt:new Date(now).toISOString(),attemptedAt:new Date(now).toISOString(),refreshAfter:new Date(now+60000).toISOString(),data:{url,number:12,repository:'fixture/office',headSha:head,baseSha:b,baseBranch:'main',headBranch:'fixture',state:'OPEN',draft:false,merged:false,checks:[],checksState:'passed',review:{decision:null,requested:0,limited:false,currentApprovals:0,previousApprovals:0,changesRequested:0,previousChangesRequested:0}}});
 const compare=(artifactVersion:unknown,obs:GitHubObservation|null=observation(),busy=false,clock=now)=>compareArtifactPR({artifactVersion,url,observation:obs,busy,now:clock});
@@ -14,6 +19,32 @@ test('previous/failed/busy comparisons never use unqualified observed wording',(
 
 const target=(sha=a)=>({kind:'head' as const,sha,verified:true,limited:false,entries:[]});
 const withTargets=(targets:import('../shared/github.ts').CheckTarget[],head=a)=>{const obs=observation(head);obs.data!.checks=targets;return obs;};
+test('PC PR caption, checks, review and check list agree with both comparison ages',()=>{
+ const file=new URL('../src/PullRequestStatus.tsx',import.meta.url),require=createRequire(file);
+ const {outputText}=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
+ const panel={} as typeof import('../src/PullRequestStatus.tsx');
+ // Seed only the panel's local state. SSR runs the real comparison and list components without effects.
+ let state:unknown[]=[];
+ runInNewContext(outputText,{exports:panel,require:(name:string)=>name==='react'?{...React,useState:()=>React.useState(state.shift())}:name.endsWith('.css')?{}:require(name)});
+ const renderPanel=(obs:GitHubObservation|null,busy=false,clock=now)=>{
+   state=[obs,busy,false,clock];
+   return renderToStaticMarkup(createElement(panel.PullRequestStatus,{taskId:'fixture',url,artifactVersion:a}));
+ };
+ assert.match(renderPanel(null),/아직 조회하지 않았습니다/);
+ const original=withTargets([target()]);
+ for(const [patch,busy,clock,previous] of [
+   [{},false,now+59999,false],[{},false,now+60000,true],[{},true,now,true],[{stale:true},false,now,true],
+   [{state:'error'},false,now,true],[{checkedAt:undefined},false,now,true],[{checkedAt:'invalid'},false,now,true],
+   [{checkedAt:new Date(now+1).toISOString()},false,now,true],[{},false,NaN,true],
+ ] as const){
+   const html=renderPanel({...original,...patch},busy,clock);
+   const prefix=previous?'이전 조회 · ':'',age=previous?'previous':'observed';
+   const caption=busy?'조회 중 · 기존 결과는 이전 조회입니다.':previous?'마지막 확인 결과 · 최신 상태 미확인':'확인 시각 기준 결과';
+   for(const text of [caption,prefix+'수집한 검사 통과',prefix+'리뷰 기록 없음',prefix+'수신 검사 0개 중 0개 표시',
+     `data-comparison-age="${age}"`,`data-check-version-age="${age}"`])assert.ok(html.includes(text),`missing ${text} for ${JSON.stringify({patch,busy,clock})}`);
+   if(!previous)assert.doesNotMatch(html,/이전 조회 · /);
+ }
+});
 const compareTarget=(artifactVersion:unknown,obs=withTargets([target()]),targetIndex=0,busy=false)=>compareArtifactCheckTarget({artifactVersion,url,observation:obs,targetIndex,busy,now});
 test('one verified full SHA head target maps manual version case-insensitively without judging check success',()=>{assert.deepEqual(compareTarget(a.toUpperCase(),withTargets([target(a.toUpperCase())])),{state:'match',previous:false});assert.equal(compareTarget(b).state,'different');});
 test('duplicate, absent, unverified, malformed or nonmatching targets remain unknown',()=>{for(const obs of [withTargets([]),withTargets([target(),target()]),withTargets([{...target(),verified:false}]),withTargets([{...target(),verified:'true' as unknown as boolean}]),withTargets([target(b)]),withTargets([target(a+'\n')]),withTargets([target('a'.repeat(64))]),withTargets([{...target(),kind:'other' as 'head'}])])assert.equal(compareTarget(a,obs).state,'unknown');for(const index of [-1,0.5,2,NaN])assert.equal(compareTarget(a,undefined,index).state,'unknown');});

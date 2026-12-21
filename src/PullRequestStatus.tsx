@@ -4,6 +4,7 @@ import {ExternalLink,RefreshCw} from 'lucide-react';
 import {checkLabels,parsePullRequest,type GitHubObservation,type PullRequestEvidence} from '../shared/github.ts';
 import './pull-request.css';
 import {ArtifactPullRequestComparison,ArtifactCheckTargetComparison} from './ArtifactPullRequestComparison.tsx';
+import {compareArtifactPR} from './artifact-pr-comparison.ts';
 
 const date=(at?:string)=>at&&Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('ko-KR'):'확인 이력 없음';
 function reviewLabel(review:PullRequestEvidence['review']){
@@ -26,7 +27,8 @@ export function PullRequestStatus({taskId,url,artifactVersion}:{taskId:string;ur
   useEffect(()=>()=>{request.current?.abort();},[]);
   useEffect(()=>{if(!observation)return;const timer=setInterval(()=>setNow(Date.now()),10000);return()=>clearInterval(timer);},[!!observation]);
   useEffect(()=>{if(!auto)return;const update=()=>{if(!document.hidden)void latestLoad.current(false);};update();const timer=setInterval(update,60000);document.addEventListener('visibilitychange',update);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);};},[auto]);
-  const data=observation?.data,stale=!!observation&&(observation.stale||!observation.checkedAt||now-Date.parse(observation.checkedAt)>=60000),previous=stale||busy;
+  const data=observation?.data;
+  const {previous}=compareArtifactPR({artifactVersion,url,observation,busy,now});
   let safeUrl:string|undefined;try{safeUrl=parsePullRequest(url).url;}catch{}
   return <section className="pr-status" aria-label="GitHub PR 관측">
     <div className="pr-heading"><h4>GitHub PR · 관측 결과</h4>{safeUrl?<a href={safeUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">PR 원문<ExternalLink size={14}/></a>:<span>PR URL 확인 필요</span>}</div>
