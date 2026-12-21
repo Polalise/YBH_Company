@@ -186,6 +186,7 @@
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U008](IMPROVEMENT_BACKLOG.md#u008)
   - 완료 기준: 관련 단계만 격리 fixture로 측정; 실제 지표와 가상 F1/FPS/지연 목표를 구분
   - #167 후속 검증 (2026-12-21, P2-1·2, P3-1) — [실행기](../scripts/verify-p0-baseline.test.mjs)의 중첩 사본 거절·교체된 잠금 보존과 [담당 카드 삭제](../tests/execution.test.ts)의 두 오류 경로를 검증한다. #166 통합 수용과 #332 장시간 시험은 미완료다.
+  - #167 추가 검증 (2026-12-21, P2·P3) — [실행기 잠금](P0_REGRESSION_SCOPE.md#실행과-판정)을 연결별 배타 트랜잭션으로 변경했다. [회귀 시험](../scripts/verify-p0-baseline.test.mjs)에서 프로세스 간 경합, 해제 직후 후속 소유권 보존, 잠금 획득·첫 쓰기 실패 뒤 즉시 재시도를 확인한다.
   - 상세·출처: [U009](IMPROVEMENT_BACKLOG.md#u009)
 
 - [x] **U010 — 정보 최소화·인증·정책·감사 경계 유지**

@@ -5,7 +5,8 @@ import {finalizeRunProvenance} from './run-provenance.mjs';
 // Full baseline after a separate install: node scripts/verify-p0-baseline.mjs --run
 import {spawn, execFileSync} from 'node:child_process';
 import {mkdir, open, readFile, lstat, realpath} from 'node:fs/promises';
-import {fstatSync, lstatSync, readSync, unlinkSync} from 'node:fs';
+import {lstatSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {randomUUID, createHash} from 'node:crypto';
@@ -67,38 +68,49 @@ export function requireLinkedBranch(context) {
 }
 
 
-function releaseOwnedLock(lock, lockPath, owner) {
-  // Keep the exclusive-create handle open so its file ID cannot be reused.
-  // Compare the nonce as well: the same file may have changed owners in place.
-  const held = fstatSync(lock.fd, {bigint: true});
-  const bytes = Buffer.alloc(owner.length + 1);
-  if (!held.isFile() || held.nlink !== 1n ||
-      readSync(lock.fd, bytes, 0, bytes.length, 0) !== owner.length ||
-      !bytes.subarray(0, owner.length).equals(Buffer.from(owner)))
-    throw Error('Baseline lock ownership changed; leaving the file intact.');
-  const current = lstatSync(lockPath, {bigint: true});
-  if (!current.isFile() || current.nlink !== 1n || current.dev !== held.dev || current.ino !== held.ino)
-    throw Error('Baseline lock ownership changed; leaving the file intact.');
-  unlinkSync(lockPath);
+// Only the connection owns the lock. The empty coordination file is reused,
+// never unlinked, and contains neither application data nor an owner record.
+function coordinationFile(file) {
+  const stat = lstatSync(file, {bigint: true, throwIfNoEntry: false});
+  if ((stat && (!stat.isFile() || stat.nlink !== 1n || stat.size !== 0n)) ||
+      ['-journal', '-wal', '-shm'].some(suffix => lstatSync(file + suffix, {throwIfNoEntry: false})))
+    throw Error('Unexpected baseline lock ownership or coordination file.');
+  return stat;
 }
 
 export async function withRunFiles(output, reportPath, action, io = {open}) {
-  const lockPath = path.join(output, 'baseline.lock');
-  const owner = randomUUID();
-  const lock = await io.open(lockPath, 'wx+');
-  let initialized = false;
+  const legacy = path.join(output, 'baseline.lock');
+  const file = path.join(output, 'baseline-coordination.sqlite');
+  const busy = () => Object.assign(Error('Baseline lock already exists.'), {code: 'EEXIST'});
+  if (lstatSync(legacy, {throwIfNoEntry: false})) throw busy();
+  const before = coordinationFile(file);
+  const lock = new DatabaseSync(file);
   let reportFile;
   try {
-    await lock.writeFile(owner);
-    initialized = true;
-    reportFile = await io.open(reportPath, 'wx');
-    return await action(reportFile);
-  } finally {
-    try { if (reportFile) await reportFile.close(); }
-    finally {
-      try { if (initialized) releaseOwnedLock(lock, lockPath, owner); }
-      finally { await lock.close(); }
+    // Keep rollback bookkeeping in memory so release never unlinks a journal.
+    try { lock.exec('PRAGMA journal_mode=MEMORY; BEGIN EXCLUSIVE'); }
+    catch (error) {
+      if (error.errcode === 5) throw busy(); // SQLITE_BUSY
+      throw error;
     }
+    const held = coordinationFile(file);
+    const verify = stat => {
+      if (!held || !stat || stat.dev !== held.dev || stat.ino !== held.ino ||
+          lstatSync(legacy, {throwIfNoEntry: false}))
+        throw Error('Baseline lock ownership changed; leaving the file intact.');
+    };
+    verify(before ?? held);
+    try {
+      reportFile = await io.open(reportPath, 'wx');
+      return await action(reportFile);
+    } finally {
+      try { if (reportFile) await reportFile.close(); }
+      finally { verify(coordinationFile(file)); }
+    }
+  } finally {
+    // Closing rolls back only this connection's transaction, even if a path
+    // changed after verification or the very first report write failed.
+    lock.close();
   }
 }
 

@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {open} from 'node:fs/promises';
-import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import fs, {copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {syncBuiltinESMExports} from 'node:module';
+import {DatabaseSync} from 'node:sqlite';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {executeStages, requireLinkedBranch, stagesFor, withRunFiles, baselineSummary} from './verify-p0-baseline.mjs';
@@ -12,6 +14,112 @@ function temporaryRoot(t) {
   t.after(() => rmSync(root, {recursive: true, force: true}));
   return root;
 }
+
+test('P2 release cannot remove a successor installed immediately after the final path check', async t => {
+  const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
+  const stat = fs.lstatSync;
+  let armed = false, swapped = false;
+  const hook = t.mock.method(fs, 'lstatSync', (name, options) => {
+    const result = stat(name, options);
+    if (armed && name === lock && !swapped) {
+      swapped = true;
+      if (result) renameSync(lock, path.join(root, 'relocated'));
+      writeFileSync(lock, 'next owner', {flag: 'wx'});
+    }
+    return result;
+  });
+  syncBuiltinESMExports();
+  try {
+    await withRunFiles(root, path.join(root, 'report'), () => { armed = true; });
+  } finally {
+    hook.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(swapped, true);
+  assert.equal(readFileSync(lock, 'utf8'), 'next owner');
+  await assert.rejects(withRunFiles(root, path.join(root, 'later'), () => assert.fail()), {code: 'EEXIST'});
+});
+
+test('P3 ENOSPC on the first write releases ownership and permits an immediate retry', async t => {
+  const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
+  const full = Object.assign(Error('disk full'), {code: 'ENOSPC'});
+  let handle;
+  await assert.rejects(withRunFiles(root, path.join(root, 'report'), file => file.writeFile('report'), {
+    async open(name, flags) {
+      handle = await open(name, flags);
+      handle.writeFile = async () => {throw full;};
+      return handle;
+    },
+  }), error => error === full);
+  assert.equal(handle.fd, -1);
+  assert.throws(() => readFileSync(lock), {code: 'ENOENT'});
+  assert.equal(await withRunFiles(root, path.join(root, 'retry'), () => 'ran'), 'ran');
+});
+
+test('P3 failed acquisition closes the transaction without publishing a lock or opening a report', async t => {
+  const root = temporaryRoot(t), report = path.join(root, 'report');
+  const exec = DatabaseSync.prototype.exec;
+  t.mock.method(DatabaseSync.prototype, 'exec', function (sql) {
+    exec.call(this, sql);
+    assert.equal(this.isTransaction, true);
+    throw Object.assign(Error('disk full'), {code: 'ENOSPC'});
+  }, {times: 1});
+  await assert.rejects(withRunFiles(root, report, () => assert.fail()), {code: 'ENOSPC'});
+  assert.deepEqual(fs.readdirSync(root), ['baseline-coordination.sqlite']);
+  assert.equal(await withRunFiles(root, report, () => 'ran'), 'ran');
+});
+
+test('P2 only the owning connection can release the lock across processes', async t => {
+  const root = temporaryRoot(t), report = path.join(root, 'other');
+  const runner = new URL('verify-p0-baseline.mjs', import.meta.url).href;
+  const compete = () => spawnSync(process.execPath, ['--input-type=module', '-e', `
+    const {withRunFiles} = await import(process.argv[1]);
+    try { await withRunFiles(process.argv[2], process.argv[3], () => {}); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; process.exitCode = 2; }
+  `, runner, root, report], {encoding: 'utf8'});
+  await withRunFiles(root, path.join(root, 'first'), async () => {
+    const other = compete();
+    assert.equal(other.status, 2, other.stderr);
+    assert.throws(() => readFileSync(report), {code: 'ENOENT'});
+    await assert.rejects(withRunFiles(root, report, () => assert.fail()), {code: 'EEXIST'});
+    assert.equal(compete().status, 2);
+  });
+  const retry = compete();
+  assert.equal(retry.status, 0, retry.stderr);
+});
+
+test('P2 coordination refuses an alias or leftover journal before opening SQLite', async t => {
+  const root = temporaryRoot(t), file = path.join(root, 'baseline-coordination.sqlite');
+  const run = () => withRunFiles(root, path.join(root, 'report'), () => assert.fail());
+  writeFileSync(file, '');
+  fs.linkSync(file, path.join(root, 'alias'));
+  await assert.rejects(run(), /coordination file/);
+  fs.unlinkSync(path.join(root, 'alias'));
+  writeFileSync(file + '-journal', 'other data');
+  await assert.rejects(run(), /coordination file/);
+  assert.equal(readFileSync(file + '-journal', 'utf8'), 'other data');
+});
+
+test('P2 a successor acquiring at close remains the owner after cleanup', async t => {
+  const root = temporaryRoot(t), file = path.join(root, 'baseline-coordination.sqlite');
+  const close = DatabaseSync.prototype.close;
+  let successor;
+  const hook = t.mock.method(DatabaseSync.prototype, 'close', function () {
+    close.call(this);
+    successor = new DatabaseSync(file);
+    successor.exec('PRAGMA journal_mode=MEMORY; BEGIN EXCLUSIVE');
+  }, {times: 1});
+  try {
+    await withRunFiles(root, path.join(root, 'first'), () => {});
+    hook.mock.restore();
+    assert.equal(successor.isTransaction, true);
+    await assert.rejects(withRunFiles(root, path.join(root, 'third'), () => assert.fail()), {code: 'EEXIST'});
+  } finally {
+    hook.mock.restore();
+    successor?.close();
+  }
+  assert.equal(await withRunFiles(root, path.join(root, 'retry'), () => 'ran'), 'ran');
+});
 
 test('P2-1 plan rejects an ignored nested copy even inside a named linked worktree', t => {
   const root = temporaryRoot(t), work = path.join(root, 'work');
@@ -42,6 +150,8 @@ test('P2-2 a replacement lock survives cleanup even with identical contents', as
   const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
   let replacement;
   const result = withRunFiles(root, path.join(root, 'report'), async () => {
+    // A legacy owner arriving mid-run is never removed by the current runner.
+    writeFileSync(lock, 'legacy owner', {flag: 'wx'});
     replacement = readFileSync(lock);
     renameSync(lock, path.join(root, 'relocated'));
     writeFileSync(lock, replacement, {flag: 'wx'});
@@ -106,7 +216,7 @@ test('the full plan uses standard serial discovery and runs each standalone suit
 });
 
 test('P2-2 an in-place change of owner preserves the new lock', async t => {
-  const root = temporaryRoot(t), lock = path.join(root, 'baseline.lock');
+  const root = temporaryRoot(t), lock = path.join(root, 'baseline-coordination.sqlite');
   await assert.rejects(withRunFiles(root, path.join(root, 'report'), async () => {
     writeFileSync(lock, 'different owner');
   }), /lock ownership/);
@@ -135,15 +245,12 @@ test('an existing lock is never removed; recording failure does not start anothe
 
 test('report and lock handles are cleaned up even if report close fails', async t => {
   const root = temporaryRoot(t);
-  let lock;
   await assert.rejects(withRunFiles(root, 'report', async () => {}, {
-    async open(name, flags) {
-      if (name === 'report') return {async close() {throw Error('close failed');}};
-      lock = await open(name, flags);
-      return lock;
+    async open() {
+      return {async close() {throw Error('close failed');}};
     },
   }), /close failed/);
-  assert.equal(lock.fd, -1);
+  assert.equal(await withRunFiles(root, path.join(root, 'retry'), () => 'ran'), 'ran');
   assert.throws(() => readFileSync(path.join(root, 'baseline.lock')), {code: 'ENOENT'});
 });
 
