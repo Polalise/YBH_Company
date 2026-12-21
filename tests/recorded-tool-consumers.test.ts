@@ -1,6 +1,11 @@
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {chromium} from '@playwright/test';
+import {build} from 'esbuild';
 import {BoardError} from '../server/board.ts';
+import {createRequestHandler} from '../server/http.ts';
 import {HistoryWorkbench} from '../server/history-workbench.ts';
 import {Store} from '../server/store.ts';
 import {readAnalysisReport} from '../src/history-workbench-state.ts';
@@ -35,7 +40,7 @@ function fixture(t:TestContext){
   add(id,2,'tool.started');add(id,4,'tool.completed');
  }
  pair('right');
- return {add,pair,compare,store,replay:()=>bench.replay({...input(),action:'replay'})};
+ return {add,pair,compare,store,bench,replay:()=>bench.replay({...input(),action:'replay'})};
 }
 
 for(const side of ['before','after'])test('same-ID reuse '+side+' the inclusive period invalidates only that session and both digests',t=>{
@@ -105,6 +110,57 @@ test('context is bounded per session including non-tool rows and cannot silently
  for(let i=0;i<998;i++)f.add('right',0,'agent.progress');
  assert.equal(f.compare()[1].recordCount,2);
  f.add('right',5,'tool.started');assert.throws(()=>f.compare(),BoardError);assert.equal(f.store.db.isTransaction,false);
+});
+
+test('comparison panel drops the previous result and exports when 1000 rows become 1001, then recovers',async t=>{
+ const f=fixture(t);f.pair('left');f.pair('next');
+ for(let i=0;i<998;i++)f.add('right',0,'agent.progress');
+ const historyVersion=f.store.historyVersion();
+ const controller={historyVersion,scopeVersion:0,sourceContextVersion:0,busy:false,
+  form:{projectId:'p',sessionId:'left',from:stamp(2),to:stamp(4),failuresOnly:false}};
+ const bundle=await build({bundle:true,write:false,jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},
+  stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`
+   import {createRoot} from 'react-dom/client';
+   import {HistoryWorkbenchPanel} from './src/HistoryWorkbenchPanel.tsx';
+   createRoot(document.querySelector('main')).render(<HistoryWorkbenchPanel {...${JSON.stringify({controller,projects:config.projects})}}/>);
+  `}});
+ let handler:ReturnType<typeof createRequestHandler>;
+ const server=createServer((req,res)=>handler(req,res));
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise<void>(resolve=>{server.closeAllConnections();server.close(()=>resolve());}));
+ const address=server.address();assert(address&&typeof address==='object');
+ handler=createRequestHandler({port:address.port,distRoot:'fixture',historyWorkbench:f.bench,after:()=>[],
+  clients:new Set(),snapshot:()=>{throw Error('unexpected snapshot');}});
+ const base='http://127.0.0.1:'+address.port+'/',endpoint=base+'api/history/replay';
+ const browser=await chromium.launch({channel:'chrome'});t.after(()=>browser.close());
+ const page=await browser.newPage({serviceWorkers:'block'});
+ await page.route('**/*',route=>{
+  const url=route.request().url();
+  if(url===base)return route.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><main></main>'});
+  return url===endpoint?route.continue():route.abort();
+ });
+ await page.goto(base);await page.addScriptTag({content:bundle.outputFiles[0].text});
+ await page.locator('.history-workbench > summary').click();
+ const second=page.getByLabel('비교할 두 번째 세션 ID'),result=page.getByRole('region',{name:'보관 세션 비교'});
+ const json=page.getByRole('button',{name:'재생·비교 JSON 내보내기'});
+ async function compare(){
+  const [response]=await Promise.all([page.waitForResponse(endpoint),page.getByRole('button',{name:'같은 기간의 두 세션 비교'}).click()]);
+  return response.status();
+ }
+ async function exportedSession(){
+  const [file]=await Promise.all([page.waitForEvent('download'),json.click()]);
+  return JSON.parse(await readFile(await file.path(),'utf8')).sessions[1].sessionId;
+ }
+ await second.fill('right');assert.equal(await compare(),200);
+ await result.getByText('codex · right').waitFor();assert.equal(await exportedSession(),'right');
+ f.add('right',5,'tool.started');assert.equal(f.store.historyVersion(),historyVersion);
+ assert.equal(await compare(),400);await page.getByRole('alert').waitFor();
+ assert.deepEqual({visible:await result.isVisible(),exported:await json.isVisible()?await exportedSession():null},
+  {visible:false,exported:null});
+ assert.equal(await page.getByRole('button',{name:/^재생·비교 .* 내보내기$/}).count(),0);
+ await second.fill('next');assert.equal(await compare(),200);
+ await result.getByText('codex · next').waitFor();assert.equal(await exportedSession(),'next');
+ assert.equal(await page.getByRole('alert').count(),0);
 });
 
 test('64 KiB per row and 4 MiB per session include context even when the selected period is small',t=>{
