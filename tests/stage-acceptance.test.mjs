@@ -37,17 +37,18 @@ test('U027 accepts the recorded checklist decisions and both local script links'
   assert(checkStageAcceptance(record, checklist) >= 15);
 });
 
-test('U027 checks the decision and the eight-hour shortfall in their own checklist entries', () => {
+test('U027 checks current U009 acceptance separately from the recorded CI shortfall', () => {
   rejectChecklist('**완료** (합격표 작성에 한정', '**미착수** (합격표 작성에 한정', 'U027 대조 판정');
-  rejectChecklist('U009는 8시간 미충족', 'U009는 8시간 충족', 'U027 잔여 작업의 U009 판정');
+  rejectChecklist('U009는 격리 VM 장시간 합성 수용을 충족했고', 'U009는 전체 기준을 충족했고', 'U027 잔여 작업의 U009 판정');
   rejectChecklist('최소 8시간에 미달했다', '최소 8시간을 충족했다', 'U009 지속 시험 한계');
-  rejectChecklist('8~24시간 실제 수용이 남는다', '8~24시간 실제 수용을 완료했다', 'U009 잔여 작업');
+  rejectChecklist('500분을 완료했다', '500분을 시작했다', 'U009 격리 VM 장시간 수용');
+  rejectChecklist('망·모델 장애의 종합 실패 행렬은 미확보다', '망·모델 장애의 종합 실패 행렬을 확인했다', 'U009 잔여 작업');
 });
 
 test('U027 requires one decision per entry and rejects duplicate or conflicting decisions', () => {
-  const u009 = '  - 대조 판정 (2026-11-25): **부분 구현**';
+  const u009 = '  - 대조 판정 (2026-12-21): **부분 구현**';
   const u027 = '  - 대조 판정 (2026-12-20): **완료** (합격표 작성에 한정, 단계 합격 0/4)';
-  const sameDate = checklist.replace(u009, u009.replace('2026-11-25', '2026-12-20'));
+  const sameDate = checklist.replace(u009, u009.replace('2026-12-21', '2026-12-20'));
   assert(checkStageAcceptance(record, sameDate) >= 15);
   rejectChecklist(u009, u009 + '\n  - 대조 판정 (2026-12-20): **완료** (8시간 충족)', 'U009 대조 판정');
   rejectChecklist(u027, u027 + '\n  - 대조 판정 (2026-12-21): **미착수**', 'U027 대조 판정');

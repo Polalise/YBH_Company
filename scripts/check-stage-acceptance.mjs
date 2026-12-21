@@ -58,7 +58,7 @@ export function checkStageAcceptance(text = read('U027_STAGE_ACCEPTANCE.md'), ch
   }
   assert(decision(acceptance) === '**완료** (합격표 작성에 한정, 단계 합격 0/4)', 'U027 대조 판정');
   assert.match(acceptance, /원 지표 실측 미확인 15\/15/);
-  assert.match(acceptance, /^  - 잔여 작업: .*U009는 8시간 미충족으로 부분 구현을 유지한다\./m, 'U027 잔여 작업의 U009 판정');
+  assert.match(acceptance, /^  - 잔여 작업: .*U009는 격리 VM 장시간 합성 수용을 충족했고 부분 구현을 유지한다\./m, 'U027 잔여 작업의 U009 판정');
   for (const field of [item.title, item.scope, item.acceptance]) {
     assert(text.includes(field) && acceptance.includes(field), 'U027 원문 불일치: ' + field);
   }
@@ -69,7 +69,8 @@ export function checkStageAcceptance(text = read('U027_STAGE_ACCEPTANCE.md'), ch
     assert(decision(dependency) === '**' + status + '**', id + ' 대조 판정');
     if (id === 'U009') {
       assert.match(dependency, /^    - 한계: .*최소 8시간에 미달했다\(`longAcceptance:false`\)/m, 'U009 지속 시험 한계');
-      assert.match(dependency, /^  - 잔여 작업: .*8~24시간 실제 수용이 남는다\./m, 'U009 잔여 작업');
+      assert.match(dependency, /^  - 2026-12-21 격리 VM 수용: .*500분을 완료했다\./m, 'U009 격리 VM 장시간 수용');
+      assert.match(dependency, /^  - 잔여 작업: .*망·모델 장애의 종합 실패 행렬은 미확보다\./m, 'U009 잔여 작업');
     }
   }
   assert.match(text, /U009\]\(IMPROVEMENT_BACKLOG\.md#u009\) 부분 구현 · \*\*8시간 미충족\*\*/);
