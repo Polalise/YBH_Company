@@ -28,7 +28,7 @@ test('reconnect baseline and lower-sequence database reset are quiet; subsequent
 });
 test('old, historical, future and invalid times remain quiet',()=>{
   const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
-  const events=[event(1,{occurredAt:new Date(now-180000).toISOString()}),event(2,{evidence:{source:'claude',file:'fixture',lineOffset:0,historical:true}}),event(3,{observedAt:'bad'}),event(4,{occurredAt:new Date(now+60000).toISOString()})];
+  const events=[event(1,{occurredAt:new Date(now-180000).toISOString()}),event(2,{evidence:{source:'rollout',file:'fixture',lineOffset:0,historical:true}}),event(3,{observedAt:'bad'}),event(4,{occurredAt:new Date(now+60000).toISOString()})];
   assert.equal(ledger.snapshot(snapshot(events),true,now).length,0);assert.equal(ledger.saved.incidents.length,4);
 });
 test('manual reporting stage, returned turns, silence and Work metadata cannot invent input or failure',()=>{
@@ -47,7 +47,82 @@ test('an old stored request enriched with a failed result is listed quietly at t
 test('two projects and providers keep independent evidence even when event keys match',()=>{
   const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
   const a=event(1),b=event(2,{sessionId:'other',projectId:'two',key:a.key,evidence:{source:'claude',file:'claude.jsonl',lineOffset:4,historical:false}});
-  const alerts=ledger.snapshot(snapshot([a,b]),true,now);assert.equal(alerts.length,2);assert.notEqual(alerts[0].id,alerts[1].id);assert.equal(alerts[1].projectId,'two');assert.equal(alerts[1].evidence?.source,'claude');
+  const frame=snapshot([a,b]);
+  frame.projects.push({...frame.projects[0],id:'two',name:'둘째 프로젝트'});
+  frame.sessions.push({...frame.sessions[0],id:'other',projectId:'two',provider:'claude'});
+  const alerts=ledger.snapshot(frame,true,now);assert.equal(alerts.length,2);assert.notEqual(alerts[0].id,alerts[1].id);assert.equal(alerts[1].projectId,'two');assert.equal(alerts[1].evidence?.source,'claude');
+});
+const ordinary=[event(1),event(2,{kind:'tool.completed',activity:'executing',outcome:'failed'})];
+test('ordinary input and failure require one enabled project and one exact local session owner',()=>{
+  const {sessions:[owner],projects:[project]}=snapshot([]);
+  const other={...project,id:'other'};
+  const cases:Partial<Snapshot>[]=[
+    {projects:[]},{projects:[{...project,enabled:false}]},{projects:[project,project]},
+    {projects:[{...project,enabled:false},project]},{sessions:[]},
+    {projects:[project,other],sessions:[{...owner,projectId:other.id}]},
+    {sessions:[{...owner,provider:'claude'}]},{sessions:[{...owner,provider:undefined}]},
+    {sessions:[{...owner,provider:'work'}]},
+    {sessions:[{...owner,id:''}],events:ordinary.map(e=>({...e,sessionId:''}))},
+    {projects:[{...project,id:' one'}],sessions:[{...owner,projectId:' one'}],events:ordinary.map(e=>({...e,projectId:' one'}))},
+    {events:ordinary.map(e=>({...e,key:'bad\u200bkey'}))},
+    ...(['claude','hook'] as const).map(source=>({events:ordinary.map(e=>({...e,evidence:{...e.evidence,source}}))})),
+  ];
+  for(const duplicate of [owner,{...owner,projectId:other.id},{...owner,provider:'work' as const}]){
+    for(const sessions of [[owner,duplicate],[duplicate,owner]])cases.push({projects:[project,other],sessions});
+  }
+  for(const change of cases){
+    const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+    const frame={...snapshot(ordinary),...change},before=structuredClone(frame);
+    assert.deepEqual(ledger.snapshot(frame,true,now),[]);
+    assert.deepEqual(ledger.saved.incidents,[]);assert.deepEqual(ledger.saved.seen,[]);
+    assert.deepEqual(frame,before);
+  }
+});
+test('foreign evidence cannot claim a valid incident ID or silence the matching owner',()=>{
+  for(const reverse of [false,true]){
+    const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+    const foreign=ordinary.map(e=>({...e,projectId:'other',summary:'foreign',evidence:{...e.evidence,historical:true}}));
+    const frame=snapshot(reverse?[...ordinary,...foreign]:[...foreign,...ordinary]);
+    frame.projects.push({...frame.projects[0],id:'other'});
+    const alerts=ledger.snapshot(frame,true,now);
+    assert.deepEqual(alerts.map(i=>i.kind),['input','failure']);
+    assert.deepEqual(ledger.saved.incidents,alerts);
+    assert.ok(alerts.every(i=>i.projectId==='one'&&i.evidence?.summary!=='foreign'));
+  }
+});
+test('a replay copy keeps each ordinary incident past in either order, including after reload',()=>{
+  const replay=ordinary.map(e=>({...e,evidence:{...e.evidence,historical:true}}));
+  for(const events of [[...ordinary,...replay],[...replay,...ordinary]]){
+    const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+    assert.deepEqual(ledger.snapshot(snapshot(events),true,now),[]);
+    assert.deepEqual(ledger.saved.incidents.map(i=>[i.kind,i.past]),[['input',true],['failure',true]]);
+    const restored=new AttentionLedger(parseAttention(JSON.stringify(ledger.saved)));
+    restored.snapshot(snapshot([]),false,now);
+    assert.deepEqual(restored.snapshot(snapshot(ordinary),true,now),[]);
+  }
+});
+test('ordinary alerts need an explicit live flag, valid clocks and a sequence within the snapshot',()=>{
+  const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+  const events=[event(1,{evidence:{...event(1).evidence,historical:undefined as unknown as boolean}}),
+    event(2,{observedAt:'2026-10-28 10:00:00Z'}),event(3.5),event(5)];
+  assert.deepEqual(ledger.snapshot(snapshot(events,4),true,now),[]);
+  assert.deepEqual(ledger.saved.incidents.map(i=>[i.evidence?.seq,i.past]),[[1,true],[2,true]]);
+});
+test('oversized attention batches are rejected before selecting a prefix and never alert on catch-up',()=>{
+  const frame=snapshot(ordinary);
+  const projects=Array.from({length:999},(_,i)=>({...frame.projects[0],id:'p'+i}));
+  const sessions=Array.from({length:4999},(_,i)=>({...frame.sessions[0],id:'s'+i}));
+  const events=Array.from({length:9998},(_,i)=>event(i+3,{kind:'turn.started'}));
+  const limit={...frame,projects:[...frame.projects,...projects],sessions:[...frame.sessions,...sessions],events:[...ordinary,...events],lastSeq:10000};
+  const control=new AttentionLedger();control.snapshot(snapshot([]),false,now);
+  assert.deepEqual(control.snapshot(limit,true,now).map(i=>i.kind),['input','failure']);
+  for(const extra of [{projects:[...limit.projects,projects[0]]},{sessions:[...limit.sessions,sessions[0]]},{events:[...limit.events,event(10001)]}]){
+    const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+    assert.deepEqual(ledger.snapshot({...limit,...extra,lastSeq:10001},true,now),[]);
+    assert.deepEqual(ledger.saved.incidents,[]);
+    assert.deepEqual(ledger.snapshot(snapshot(ordinary,10001),true,now),[]);
+    assert.equal(ledger.snapshot(snapshot([event(10002)]),true,now).length,1);
+  }
 });
 test('initial connection errors do not become recovery events; established disconnection/recovery occurs once',()=>{
   const ledger=new AttentionLedger();assert.equal(ledger.connection(false,now).length,0);assert.equal(ledger.connection(true,now).length,0);

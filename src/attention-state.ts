@@ -1,5 +1,7 @@
 import {validRetainedAttention} from './attention-retained.ts';
+import {canonicalObservationTime} from './attention-time.ts';
 import {permissionIncident,restorePermissionIncident} from './permission-attention.ts';
+import {eventOwnedBy,isEventIdentifier,uniqueOwnerIndex} from './session-events.ts';
 import type {Observation,Snapshot} from '../shared/contracts.ts';
 
 export const attentionKinds=['input','permission','failure','disconnected','recovered'] as const;
@@ -35,6 +37,13 @@ function eventKind(e:Observation):AttentionKind|undefined{
 }
 export function alertable(incident:AttentionIncident,foreground:boolean){return foreground&&!incident.past&&!incident.acknowledged;}
 
+// A truncated scope could hide a second owner or the replay copy of a live event.
+export function withinAttentionLimits(snapshot:Snapshot){
+  return Array.isArray(snapshot.projects)&&snapshot.projects.length<=1000&&
+    Array.isArray(snapshot.sessions)&&snapshot.sessions.length<=5000&&
+    Array.isArray(snapshot.events)&&snapshot.events.length<=10000;
+}
+
 /** One ledger for both surfaces. Baselines and replay never dispatch old events. */
 export class AttentionLedger{
   saved:AttentionSaved;private seen:Set<string>;private frontier:number|undefined;private online:boolean|undefined;private hadOnline=false;private hiddenDisconnect=false;
@@ -47,25 +56,35 @@ export class AttentionLedger{
   snapshot(snapshot:Snapshot,live:boolean,now=Date.now()):AttentionIncident[]{
     const alerts:AttentionIncident[]=[],previous=this.frontier;
     const reset=previous!==undefined&&snapshot.lastSeq<previous;
-    const sessions=new Map(snapshot.sessions.map(s=>[s.id,s]));
-    const permissions=new Map<string,AttentionIncident>();
-    for(const e of snapshot.events){const kind=eventKind(e);if(!kind)continue;
+    this.frontier=Number.isSafeInteger(snapshot.lastSeq)&&snapshot.lastSeq>=0?snapshot.lastSeq:undefined;
+    if(this.frontier===undefined||!withinAttentionLimits(snapshot))return [];
+    const sessions=uniqueOwnerIndex(snapshot.sessions),projects=uniqueOwnerIndex(snapshot.projects);
+    const ordinary=new Map<string,AttentionIncident>(),permissions=new Map<string,AttentionIncident>();
+    for(const e of snapshot.events){if(!e)continue;const kind=eventKind(e);if(!kind)continue;
       if(kind==='permission'){
         const next=permissionIncident(snapshot,e,sessions.get(e.sessionId),{live,previous,reset,now,freshMs:FRESH_MS});
         if(next){const previousCopy=permissions.get(next.id);if(previousCopy){const earliest=previousCopy.at<=next.at?previousCopy:next;permissions.set(next.id,{...earliest,past:previousCopy.past||next.past});}else permissions.set(next.id,next);}
         continue;
       }
-      const session=sessions.get(e.sessionId);if(session?.provider==='work')continue;
-      const fresh=[e.occurredAt,e.observedAt].every(at=>{const age=now-Date.parse(at);return Number.isFinite(age)&&age>=-5000&&age<=FRESH_MS;});
+      const session=sessions.get(e.sessionId),project=projects.get(e.projectId);
+      if(!session||!eventOwnedBy(session,e)||project?.enabled!==true||
+         !isEventIdentifier(e.sessionId,500)||!isEventIdentifier(e.projectId,500)||!isEventIdentifier(e.key)||
+         !Number.isSafeInteger(e.seq)||e.seq<=0||e.seq>snapshot.lastSeq)continue;
+      const fresh=[e.occurredAt,e.observedAt].every(at=>{
+        const time=canonicalObservationTime(at);if(!time)return false;
+        const age=now-Date.parse(time);return age>=-5000&&age<=FRESH_MS;
+      });
       const incident:AttentionIncident={id:`${kind}:${e.sessionId}:${e.key}`,kind,at:e.occurredAt,projectId:e.projectId,
-        projectName:snapshot.projects.find(p=>p.id===e.projectId)?.name.slice(0,500)||e.projectId.slice(0,500),sessionId:e.sessionId,
-        sessionName:(session?.title||e.sessionId).slice(0,500),past:!live||previous===undefined||reset||e.seq<=previous||e.evidence.historical||!fresh,acknowledged:false,
+        projectName:typeof project.name==='string'&&project.name?project.name.slice(0,500):e.projectId,sessionId:e.sessionId,
+        sessionName:typeof session.title==='string'&&session.title?session.title.slice(0,500):e.sessionId,
+        past:!live||previous===undefined||reset||e.seq<=previous||e.evidence.historical!==false||!fresh,acknowledged:false,
         evidence:{key:e.key,seq:e.seq,source:e.evidence.source,file:e.evidence.file,lineOffset:e.evidence.lineOffset,summary:e.summary}};
-      if(this.add(incident)&&!incident.past)alerts.push(incident);
+      if(!validIncident(incident))continue;
+      const copy=ordinary.get(incident.id);
+      if(!copy||incident.past&&!copy.past)ordinary.set(incident.id,incident);
     }
-    // A replay copy of the same call keeps the entire batch quiet, independently of event order.
-    for(const incident of permissions.values())if(this.add(incident)&&!incident.past)alerts.push(incident);
-    this.frontier=snapshot.lastSeq;
+    // Resolve replay copies before recording seen IDs or dispatching either kind of alert.
+    for(const batch of [ordinary,permissions])for(const incident of batch.values())if(this.add(incident)&&!incident.past)alerts.push(incident);
     return alerts;
   }
   connection(online:boolean,now=Date.now(),foreground=true):AttentionIncident[]{

@@ -1,7 +1,7 @@
 import {permissionNotification} from './permission-attention.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {Snapshot} from '../shared/contracts.ts';
-import {alertable,AttentionLedger,attentionLabels,attentionStorageKey,parseAttention,type AttentionIncident,type AttentionKind} from './attention-state.ts';
+import {alertable,AttentionLedger,attentionLabels,attentionStorageKey,parseAttention,withinAttentionLimits,type AttentionIncident,type AttentionKind} from './attention-state.ts';
 
 export function useAttention(){
   const ledger=useRef<AttentionLedger|null>(null),scope=useRef(''),audio=useRef<AudioContext|null>(null),open=useRef<(i:AttentionIncident)=>void>(()=>{});
@@ -29,7 +29,7 @@ export function useAttention(){
   };
   const receive=(snapshot:Snapshot,live:boolean,connected?:boolean)=>{
     if(!ledger.current||scope.current!==snapshot.workspaceRoot){scope.current=snapshot.workspaceRoot;lastSaved.current='';let raw=null;try{raw=localStorage.getItem(attentionStorageKey(scope.current));}catch{setStorageError(true);}ledger.current=new AttentionLedger(parseAttention(raw));}
-    sessionIds.current=new Set(snapshot.sessions.map(s=>s.id));
+    sessionIds.current=new Set(withinAttentionLimits(snapshot)?snapshot.sessions.map(s=>s?.id):[]);
     const incidents=ledger.current.snapshot(snapshot,live&&!baseline.current&&!document.hidden);baseline.current=false;
     if(connected!==undefined)incidents.push(...ledger.current.connection(connected&&snapshot.observer.status==='watching',Date.now(),!document.hidden));
     deliver(incidents);save();

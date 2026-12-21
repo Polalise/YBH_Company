@@ -8,12 +8,19 @@ export function eventOwnedBy(session:Session|undefined,event:Observation):boolea
  if(event.kind==='permission.requested'&&session.provider!=='claude')return false;
  return event.evidence?.source===((event.kind==='permission.requested'||event.kind==='session.ended')?'hook':session.provider==='claude'?'claude':'rollout');
 }
+/** Index the full scope before filtering. A second owner makes the ID ambiguous permanently within this batch. */
+export function uniqueOwnerIndex<T extends {id:string}>(rows:readonly T[]){
+ const owners=new Map<string,T|undefined>();
+ for(const row of rows)if(row)owners.set(row.id,owners.has(row.id)?undefined:row);
+ return owners;
+}
 export function ownedSessionEvents<E extends Observation>(sessions:readonly Session[],events:readonly E[]):E[]{
- const owners=new Map<string,Session|undefined>();for(const session of sessions)owners.set(session.id,owners.has(session.id)?undefined:session);
+ const owners=uniqueOwnerIndex(sessions);
  return events.filter(event=>eventOwnedBy(owners.get(event?.sessionId),event));
 }
 
 const identifier=(value:unknown,max=1000):value is string=>typeof value==='string'&&value.length>0&&value.length<=max&&value.trim()===value&&!/[\p{Cc}\p{Cf}]/u.test(value);
+export {identifier as isEventIdentifier};
 // Public names can contain emoji joiners or end on a space at the server's truncation boundary.
 const displayText=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length<=max&&
  /[^\s\p{Cf}]/u.test(value)&&!/[\p{Cc}\p{Bidi_Control}]/u.test(value);
