@@ -33,7 +33,9 @@ test('actual Node import and CLI modes perform zero application IO/native work u
    assert.equal(imported.stdout, '');
    assert.equal(imported.stderr, '');
    for (const args of [[], ['--plan'], ['--execute'], ['--plan','--execute'], ['--execute','sxs'],
-     ['--execute','sxs','--tools','relative','--output',work],
+     ['--execute','sxs','--tools','relative','--output',work], ['--execute','full'],
+     ['--execute','full','--tools','relative','--output',work],
+     ['--execute','full','--tools',receipt,'--output',work,'--plan'],
      ['--execute','sxs','--tools',receipt,'--output',work,'--plan']]) {
      const result = spawnSync(process.execPath, ['--import',pathToFileURL(preload).href,script,...args], options);
      assert.equal(result.status, args.includes('--execute') ? 2 : 0, result.stderr);
@@ -51,6 +53,21 @@ test('toolchain instructions use portable Windows user paths', async () => {
   const doc = await fsp.readFile('docs/design/TOOLCHAIN.md', 'utf8');
   assert.match(doc, /%LOCALAPPDATA%[\\/]YBH-DesignTools/);
   assert.doesNotMatch(doc, /[A-Z]:[\\/]Users[\\/]/i);
+});
+
+test('the published full run preserves its eleven checks and separate October evidence', async () => {
+  const text = await fsp.readFile('docs/design/toolchain-verification.json', 'utf8');
+  assert.doesNotMatch(text, /[A-Z]:[\\/]Users[\\/]/i);
+  const {scope, fullToolchain, run, checkedAt, checks, errors, notRun, exitCode, reportSha256, historical} = JSON.parse(text);
+  assert.deepEqual([scope, fullToolchain, errors, notRun, exitCode], ['full', true, [], [], 0]);
+  assert.deepEqual(checks.map((check: {name: string}) => check.name), [
+    'blender executable', 'krita executable', 'tiled executable', 'sharp PNG and WebP', 'AssetPack two-frame atlas',
+    'Krita CLI startup', 'Tiled object map export', 'Blender CPU orthographic RGBA render',
+    'Playwright chromium Canvas image', 'Playwright firefox Canvas image', 'Playwright webkit Canvas image',
+  ]);
+  const report = JSON.stringify({scope, fullToolchain, run, checkedAt, checks, errors, notRun}, null, 2) + '\n';
+  assert.equal(crypto.createHash('sha256').update(report).digest('hex'), reportSha256);
+  assert.deepEqual([historical.checks.length, historical.errors.length], [9, 2]);
 });
 
 test('SxS and native paths reject mixed UNC and drive-less inputs before probing either argument', {
@@ -73,8 +90,10 @@ test('SxS and native paths reject mixed UNC and drive-less inputs before probing
     assert.throws(() => assertNativeLocalSyntax('/\\host.invalid/share/file'), NativeLocalPathError);
     for (const invalid of ['/\\host.invalid/share/file', '\\/host.invalid/share/file', '/rooted', '\\rooted', 'D:relative']) {
       await assert.rejects(nativeLocalDirectory(invalid), NativeLocalPathError);
-      await assert.rejects(checkDesignSxs(invalid, 'D:/output'), NativeLocalPathError);
-      await assert.rejects(checkDesignSxs('D:/tools', invalid), NativeLocalPathError);
+      for (const scope of ['sxs', 'full']) {
+        await assert.rejects(checkDesignSxs(invalid, 'D:/output', scope), NativeLocalPathError);
+        await assert.rejects(checkDesignSxs('D:/tools', invalid, scope), NativeLocalPathError);
+      }
     }
     assert.deepEqual(probes, []);
   `;
@@ -82,13 +101,13 @@ test('SxS and native paths reject mixed UNC and drive-less inputs before probing
   assert.equal(result.status, 0, result.stderr);
 });
 
-test('SxS refuses repository tools before creating output, independently of the working directory', {
+test('SxS and full refuse repository tools before creating output, independently of the working directory', {
   skip: process.platform !== 'win32' || process.arch !== 'x64',
 }, async () => {
   const output = await fsp.mkdtemp(path.join(fixtureRoot, 'design-sxs-repo-'));
   const entry = path.resolve('scripts/run-design-check.mjs');
-  for (const tools of [path.resolve('.'), path.resolve('tests'), path.resolve('tests').toUpperCase()]) {
-    const result = spawnSync(process.execPath, [entry, '--execute', 'sxs', '--tools', tools, '--output', output],
+  for (const scope of ['sxs', 'full']) for (const tools of [path.resolve('.'), path.resolve('tests'), path.resolve('tests').toUpperCase()]) {
+    const result = spawnSync(process.execPath, [entry, '--execute', scope, '--tools', tools, '--output', output],
       {cwd: output, encoding: 'utf8', timeout: 10000});
     assert.equal(result.status, 1);
     assert.match(result.stderr, /design-sxs-run-refused/);
@@ -97,7 +116,7 @@ test('SxS refuses repository tools before creating output, independently of the 
   }
 });
 
-test('SxS execution refuses incomplete or replaced bundles without falling back to receipts or browser cache', {
+test('SxS and full refuse incomplete or replaced bundles without falling back to receipts or browser cache', {
   skip: process.platform !== 'win32' || process.arch !== 'x64',
 }, async () => {
   const owned = await fsp.mkdtemp(path.join(fixtureRoot, 'design-sxs-test-'));
@@ -108,8 +127,8 @@ test('SxS execution refuses incomplete or replaced bundles without falling back 
   await fsp.writeFile(path.join(tools, 'blender.json'), JSON.stringify({executable: process.execPath}));
   await fsp.mkdir(output);
   await fsp.writeFile(path.join(output, 'latest.json'), 'keep');
-  const run = (target: string) => spawnSync(process.execPath, ['scripts/run-design-check.mjs',
-    '--execute', 'sxs', '--tools', tools, '--output', target], {encoding: 'utf8', timeout: 10000});
+  const run = (target: string, scope = 'sxs') => spawnSync(process.execPath, ['scripts/run-design-check.mjs',
+    '--execute', scope, '--tools', tools, '--output', target], {encoding: 'utf8', timeout: 10000});
   const overlap = run(tools);
   assert.equal(overlap.status, 1);
   assert.match(overlap.stderr, /design-sxs-run-refused/);
@@ -124,5 +143,15 @@ test('SxS execution refuses incomplete or replaced bundles without falling back 
   assert.match(report.errors[1], /firefox\.exe/);
   assert(!failure.stdout.includes('PRIVATE_EXECUTION_CANARY'));
   assert.deepEqual(await fsp.readdir(path.join(output, report.run)), ['report.json']);
+  const full = run(output, 'full');
+  assert.equal(full.status, 1, full.stderr);
+  const incomplete = JSON.parse(full.stdout);
+  assert.equal(incomplete.scope, 'full');
+  assert.equal(incomplete.fullToolchain, false);
+  assert.deepEqual(incomplete.checks, []);
+  assert.equal(incomplete.notRun.length, 8);
+  assert.deepEqual(incomplete.errors.map((s: string) => s.split(':')[0]),
+    ['blender', 'krita', 'tiled', 'chromium', 'firefox', 'webkit']);
+  assert.deepEqual(await fsp.readdir(path.join(output, incomplete.run)), ['report.json']);
   assert.equal(await fsp.readFile(path.join(output, 'latest.json'), 'utf8'), 'keep');
 });

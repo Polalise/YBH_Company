@@ -100,7 +100,7 @@ define('design/ASSETS.md', '제안·검증 이력', '첫 두 공간 정적 포�
 define('design/ASSET_LAB.md', history, '고정 예시를 쓰는 소규모 Canvas 검증실 결과', '관제 API·운영 데이터 연결 결과가 아님');
 define('design/FLOOR_ASSETS.md', '제안·검증 이력', '연결형 플로어의 추가 원본 에셋 후보 13종', '알파·이음매·배치 보정 전 후보. 앱 반영 완료와 구분');
 define('design/IMPLEMENTATION_PLAN.md', proposal, '디자인 반영·제작·도구 준비 계획', '미구현 설명은 당시 계획. 후속 FULL_OFFICE 및 접점 문서와 대조');
-define('design/TOOLCHAIN.md', '현재 기준·검증 이력', 'design:check 기본 계획과 명시한 Blender·Firefox 실행, 설치·검증 이력', 'Windows x64 두 도구 3건과 과거 11건을 구분. 전체 수용·권리 미확인');
+define('design/TOOLCHAIN.md', '현재 기준·검증 이력', 'design:check 기본 계획과 Windows x64 전체 11건·Blender 및 Firefox 3건의 명시 실행', '2026-12-21 도구 검사 통과와 10월 실패 이력 구분. 앱 시각 검수·배포 권리 제외');
 define('design/FULL_IMPLEMENTATION.md', history, '전체 디자인 구현 진행표와 결과 문서 연결', '2026-10-25 진행 이력. FULL_OFFICE 이후 보완 문서 우선');
 define('design/FULL_OFFICE.md', history, '12개 공간·16종·대표 작업석·보행 첫 통합 결과', 'NAVIGATION 및 이후 가구·접점 문서가 세부 제한을 대체');
 define('design/LIBRARY_RUNTIME.md', history, '자료실·직원 4종의 첫 실제 화면 연결 결과', '초기 단계 이력. 전체 공간·종별 후속 구현과 구분');
