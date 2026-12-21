@@ -115,21 +115,29 @@ test('U001 remote JSON and SSE retain only partial recorded surface declarations
  await new Promise((resolve,reject)=>{let text='',changed=false;const req=http.get({hostname:'127.0.0.1',port:gateway.address().port,path:'/api/events'},res=>{res.on('error',()=>{});res.on('data',chunk=>{text+=chunk.toString();if(!changed&&text.includes('"kind":"app"')){changed=true;claim.kind='cli';}if(text.includes('"kind":"cli"')){clearTimeout(timer);req.destroy();try{assert.doesNotMatch(text,/DECLARATION_REMOTE_CANARY/);assert.match(text,/"runtimeBinding":"unverified"/);assert.equal(state.lastSeq,1);resolve();}catch(error){reject(error);}}});});const timer=setTimeout(()=>{req.destroy();reject(Error('declared-surface snapshot timeout'));},2500);req.on('error',reject);});
 });
 
-test('U009 upstream deadline aborts stalled headers and partial bodies without caching or retrying', {timeout:15000},async t=>{
+for(const route of ['/api/snapshot','/api/events'])for(const partial of [false,true])
+test(`U009 upstream deadline for ${route} stalled ${partial?'body':'headers'}`, {timeout:10000},async t=>{
  const f=await fixture(t);
- let seq=1;
- for(const route of ['/api/snapshot','/api/events'])for(const partial of [false,true]){
-  const before=f.calls(),closed=f.stall(partial);
-  const response=await request(f.port,route);
-  assert.equal(response.status,503);
-  assert.equal(response.headers['cache-control'],'no-store');
-  assert.doesNotMatch(response.body.toString(),/PARTIAL_CANARY/);
-  await closed;
-  assert.equal(f.calls(),before+1);
-  f.recover();f.change();seq++;
-  const next=await request(f.port,'/api/snapshot');
-  assert.equal(next.status,200);assert.equal(JSON.parse(next.body).lastSeq,seq);
- }
+ const timeout=AbortSignal.timeout.bind(AbortSignal);
+ let upstreamClosed=false,replied=false,atDeadline;
+ const deadline=t.mock.method(AbortSignal,'timeout',ms=>{
+  const signal=timeout(ms);
+  signal.addEventListener('abort',()=>{atDeadline={requests:f.calls(),upstreamClosed,replied};},{once:true});
+  return signal;
+ });
+ const closed=f.stall(partial).then(()=>{upstreamClosed=true;});
+ const response=await request(f.port,route);replied=true;
+ assert.deepEqual(deadline.mock.calls.map(call=>call.arguments[0]),[500]);
+ assert.deepEqual(atDeadline,{requests:1,upstreamClosed:false,replied:false});
+ deadline.mock.restore();
+ assert.equal(response.status,503);
+ assert.equal(response.headers['cache-control'],'no-store');
+ assert.doesNotMatch(response.body.toString(),/PARTIAL_CANARY/);
+ await closed;
+ assert.equal(f.calls(),1);
+ f.recover();f.change();
+ const next=await request(f.port,'/api/snapshot');
+ assert.equal(next.status,200);assert.equal(JSON.parse(next.body).lastSeq,2);
 });
 
 test('snapshot failures never relay raw upstream bodies and the next valid legacy read recovers',async t=>{
