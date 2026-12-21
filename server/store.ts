@@ -10,6 +10,7 @@ import { dirname } from 'node:path';
 import type { Observation,Session,OfficeBoard } from '../shared/contracts.ts';
 import { runMaintenance } from './maintenance.ts';
 import {UsageLedger} from './usage-ledger.ts';
+import {fileWorkBinding,verifyObservedFileBinding} from './file-work.ts';
 // PRAGMA user_version counts the one-time maintenance steps a database file has been through. It only ever moves up:
 // a later step must use a higher number and run only below it.
 export const WORK_PURGE_VERSION=1;
@@ -92,7 +93,15 @@ export class Store {
     const find=()=>{const row=this.db.prepare('SELECT data FROM events WHERE event_key=?').get(event.key) as {data:string}|undefined;return row?JSON.parse(row.data) as Observation:undefined;};let previous=find();
     // A path/inode/offset can be reused by a different session with identical
     // physical records. Keep existing keys stable; namespace only a collision.
-    if(previous&&previous.sessionId!==event.sessionId){event={...event,key:createHash('sha256').update(JSON.stringify([event.key,event.sessionId])).digest('hex')};previous=find();}
+    if(previous&&previous.sessionId!==event.sessionId){
+      const renamed={...event,key:createHash('sha256').update(JSON.stringify([event.key,event.sessionId])).digest('hex')};
+      const proof=event.fileWork;
+      if(proof?.schema==='ybh-file-work/v2'){
+        // Only rebind a verified receipt. Invalid input must stay rejected even if it claims the final key.
+        renamed.fileWork={...proof,eventBinding:verifyObservedFileBinding(event)?fileWorkBinding(renamed,proof):''};
+      }
+      event=renamed;previous=find();
+    }
     if(previous&&previous.sessionId!==event.sessionId)throw new Error('Event key ownership conflict');
     if(!restoreProjection&&previous&&eventMeaning(previous)===eventMeaning(event))return;
     this.db.exec('BEGIN');try{const r=this.db.prepare('INSERT OR IGNORE INTO events(event_key,session_id,data) VALUES(?,?,?)').run(event.key,event.sessionId,JSON.stringify(event));if(!r.changes){
@@ -103,6 +112,8 @@ export class Store {
       if(eventMeaning(previous)!==eventMeaning(event)){
         // A later read cannot supply or replace the first receipt's collection generation.
         const updated={...event,sourceStreamId:previous.sourceStreamId,projectId:previous.projectId,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}};
+        // Reclassification cannot supply or replace a receipt-time repository binding.
+        if(previous.fileWork?.schema==='ybh-file-work/v2'||event.fileWork?.schema==='ybh-file-work/v2')updated.fileWork=previous.fileWork;
         if(event.evidence.occurredAtSource==='observed')updated.occurredAt=previous.occurredAt;
         this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify(updated),event.key);
         this.save(session);this.db.exec('COMMIT');return old.seq;

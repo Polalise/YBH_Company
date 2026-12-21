@@ -12,8 +12,37 @@ const counts=():OutcomeCounts=>({succeeded:0,failed:0,unknown:0});
 type Event={key:string;kind:string;occurredAt:string;observedAt:string;turnId?:string;toolId?:string;tool?:string;activity?:string;outcome?:string;evidence:{historical:boolean};fileWork?:unknown};
 type Row={seq:number;event:Event};
 
+function fileProof(e:Event){
+ const proof=e.fileWork;
+ if(validObservedFileWork(proof)&&e.evidence.historical===false&&proof.checkedAt===e.observedAt&&verifyObservedFileBinding(e))return proof;
+}
+
+/** Include damaged and partial v2 claims in the digest even when no binding was admitted. */
+export function hasRepositoryFileRequest(row:ReplayRow){
+ const e=row.event as Event,p=e.fileWork;
+ return e.kind==='tool.started'&&e.activity==='editing'&&!!p&&typeof p==='object'&&'schema' in p&&p.schema==='ybh-file-work/v2';
+}
+
+/** Only complete, bound v2 receipts in one validated session can establish either direction. */
+export function conflictingFileIdentities(rows:readonly ReplayRow[]){
+ const forward=new Map<string,string>(),reverse=new Map<string,string>(),conflicts=new Set<string>();
+ for(const row of rows as readonly Row[]){
+  if(!hasRepositoryFileRequest(row))continue;
+  const proof=fileProof(row.event);
+  if(proof?.schema!=='ybh-file-work/v2'||proof.limited)continue;
+  for(const [index,physical] of proof.physicalIdentities.entries()){
+   const binding=proof.repositoryFileIdentities[index]+':'+proof.checkoutIdentity;
+   const previousBinding=forward.get(physical),previousPhysical=reverse.get(binding);
+   if(previousBinding&&previousBinding!==binding)conflicts.add(physical);
+   if(previousPhysical&&previousPhysical!==physical){conflicts.add(previousPhysical);conflicts.add(physical);}
+   forward.set(physical,binding);reverse.set(binding,physical);
+  }
+ }
+ return conflicts;
+}
+
 /** Metadata only. Ratios and transitions are conditional recorded markers, not task outcomes. */
-export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRow[],context?:ReadonlySet<string>):RecordedAnalysisDiagnostics {
+export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRow[],context?:ReadonlySet<string>,fileContext?:ReadonlySet<string>):RecordedAnalysisDiagnostics {
  const {report:inspected,withheld}=analyzeRecordedToolPairs(scope,input,context),rows=input as Row[];
  const bins=new Map<string,{hour:string;results:number}&OutcomeCounts>(),groups=new Map<string,{starts:Row[];ends:Row[];turns:Set<string>;damaged:boolean}>();
  for(const row of rows){const e=row.event,tool=e.kind==='tool.started'||e.kind==='tool.completed';
@@ -52,13 +81,35 @@ export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRo
  let pending:RecordedAnalysisDiagnostics['pending']={basis:'stored-seq-logical-projection',status:'unavailable',peak:null,atEnd:null,usedRecords:0,omittedPrefix:rows.length,reason:'missing-start-boundary'};
  const start=rows.findIndex(r=>r.event.kind==='turn.started');if(start>=0){try{const selected=input.slice(start),replay=recordedReplay({...scope,fromSeq:selected[0].seq},selected,selected.length,true);pending={basis:'stored-seq-logical-projection',status:'partial',peak:Math.max(...replay.frames!.map(f=>f.pendingToolCount)),atEnd:replay.frames!.at(-1)!.pendingToolCount,usedRecords:selected.length,omittedPrefix:start,reason:'bounded-projection'};}catch(error){if(!(error instanceof ReplayError))throw error;pending.reason='projection-unavailable';}}
  const files:RecordedAnalysisDiagnostics['files']={basis:'observed-generation-markers',currentState:'not-checked',editingStarts:0,verifiedRows:0,missingProof:0,rejectedProof:0,partialProof:0,fileCount:0,truncated:false,entries:[]},identities=new Map<string,{identity:string;requests:number;checkouts:Set<string>}>();
+ const local=conflictingFileIdentities(input),applied=new Set<string>();
+ const binding={unknownRows:0,conflictingRows:0,outsideOnlyRows:0};
  for(const {event:e} of rows){if(e.kind!=='tool.started'||e.activity!=='editing')continue;files.editingStarts++;
   if(e.fileWork===undefined){files.missingProof++;continue;}
-  if(!validObservedFileWork(e.fileWork)||e.evidence.historical!==false||e.fileWork.checkedAt!==e.observedAt||!verifyObservedFileBinding(e)){files.rejectedProof++;continue;}
-  if(e.fileWork.limited){files.partialProof++;continue;}files.verifiedRows++;
-  for(const identity of e.fileWork.physicalIdentities){const item=identities.get(identity)||{identity,requests:0,checkouts:new Set<string>()};item.requests++;item.checkouts.add(e.fileWork.checkoutIdentity);identities.set(identity,item);}
+  const proof=fileProof(e);
+  if(!proof){files.rejectedProof++;continue;}
+  if(proof.limited){files.partialProof++;continue;}
+  // Withhold the request before counting any target. A sibling can still occur in other requests.
+  const conflicts=proof.physicalIdentities.filter(id=>local.has(id)||fileContext?.has(id));
+  if(conflicts.length){
+   for(const id of conflicts)applied.add(id);
+   files.rejectedProof++;binding.conflictingRows++;
+   if(!conflicts.some(id=>local.has(id)))binding.outsideOnlyRows++;
+   continue;
+  }
+  if(proof.schema==='ybh-file-work/v1')binding.unknownRows++;
+  files.verifiedRows++;
+  for(const identity of proof.physicalIdentities){const item=identities.get(identity)||{identity,requests:0,checkouts:new Set<string>()};item.requests++;item.checkouts.add(proof.checkoutIdentity);identities.set(identity,item);}
  }
+ if(binding.conflictingRows||binding.unknownRows<files.verifiedRows)files.binding=binding;
  files.fileCount=identities.size;files.truncated=identities.size>20;files.entries=[...identities.values()].sort((a,b)=>b.requests-a.requests||(a.identity<b.identity?-1:1)).slice(0,20).map(item=>({identity:item.identity,requests:item.requests,checkoutCount:item.checkouts.size,checkoutIdentities:[...item.checkouts].sort().slice(0,4),checkoutLimited:item.checkouts.size>4}));
- const inputDigest=createHash('sha256').update(JSON.stringify([inspected.inputDigest,rows.map(({seq,event:e})=>[seq,toolName(e.tool),e.activity??null,validObservedFileWork(e.fileWork)?{schema:e.fileWork.schema,scope:e.fileWork.scope,checkoutIdentity:e.fileWork.checkoutIdentity,physicalIdentities:e.fileWork.physicalIdentities,eventBinding:e.fileWork.eventBinding,checkedAt:e.fileWork.checkedAt,basis:e.fileWork.basis,limited:e.fileWork.limited}:null])])).digest('hex');
+ const projection=rows.map(row=>{
+  const {seq,event:e}=row,p=e.fileWork;
+  return [seq,toolName(e.tool),e.activity??null,validObservedFileWork(p)?{
+   schema:p.schema,scope:p.scope,checkoutIdentity:p.checkoutIdentity,physicalIdentities:p.physicalIdentities,
+   ...(p.schema==='ybh-file-work/v2'?{repositoryFileIdentities:p.repositoryFileIdentities}:{}),
+   eventBinding:p.eventBinding,checkedAt:p.checkedAt,basis:p.basis,limited:p.limited
+  }:hasRepositoryFileRequest(row)?'invalid-v2':null];
+ });
+ const inputDigest=createHash('sha256').update(JSON.stringify([inspected.inputDigest,projection,...(applied.size?[[...applied].sort()]:[])])).digest('hex');
  return {version:1,inputDigest,partial:true,density:{basis:'recorded-utc-hour',missing:'not-filled',bins:[...bins.values()].sort((a,b)=>a.hour<b.hour?-1:1)},outcomes,followups,pending,files};
 }

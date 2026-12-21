@@ -291,6 +291,7 @@
   - 현재 범위: 신규 확장 · 상대 규모 M
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 기본-off OFFICE_FILE_WORK의 수신 시점 물리 ID·checkout·사건 binding과 보관 도구 시작/종료 구간으로 제한 advisory를 구현했다. [server/file-work.ts](../server/file-work.ts) · [shared/file-work.ts](../shared/file-work.ts) · [tests/file-work.test.ts](../tests/file-work.test.ts)
+  - 선택 보관 보강 (PR #608, F1·F2): 저장소별 ID를 켠 경우 중첩 저장소·다른 checkout의 대상을 제외하고, 다른 세션과 저장 키가 겹치면 검증된 v2 근거를 최종 키에 묶는다. [합성 회귀](../tests/recorded-file-identity.test.ts)에서 일반·linked checkout과 두 세션의 지문을 확인한다.
   - 완료/수용 근거: PR #360 main `e8c78ab`. 동일 파일명/다른 checkout·행 이식/과거 복원·기한 초과·입력2000/비교10000/출력100 상한 회귀 통과. 기록상 구간과 수동 선언을 구분하며 실제 쓰기/충돌·잠금·소유권·자동 중단으로 승격하지 않는다.
 
   - 적용 내용: 정규 파일 ID와 최근 작업 구간으로 가능한 충돌을 안내
@@ -390,6 +391,7 @@
   - U020 연계 보강 (PR #602, #374): 수집 세대가 손상되거나 충돌한 호출의 결과가 같은 턴에서 다른 호출의 실패를 지우지 않도록 수정했다. [회귀 시험](../tests/recorded-tool-streams.test.ts)에서 세대 손상(`null`)·충돌 시 후속 요청을 유지하고, 보류된 요청을 건너뛰어 이후 요청과 연결하지 않는지 확인한다.
   - 기간 경계 보강 (#335, #368): 두 세션의 보관 문맥을 각각 상한 안에서 검증하고 기간 밖 재사용으로 모호해진 호출을 대응·조건부 분모에서 제외한다. [회귀 시험](../tests/recorded-tool-consumers.test.ts)에서 양끝 포함·세션 격리·상한 초과 거부·입력 지문을 확인한다.
   - 재비교 화면 (PR #603): 같은 버전에서도 재비교를 시작하면 이전 비교 결과와 내보내기를 비운다. [화면 회귀 시험](../tests/recorded-tool-consumers.test.ts)에서 1,000행 비교 성공 뒤 1,001행 거부 시 이전 결과·내보내기 차단과 다음 정상 비교의 화면·JSON 회복을 확인한다.
+  - 파일 대조 보강 (PR #608, F2·F3): 세션별로 기간 밖 파일 연결 모순을 반영해 해당 요청 전체를 보류한다. [합성 회귀](../tests/recorded-file-identity.test.ts)에서 키 충돌 뒤 hardlink 모순 보류, 미수집·손상·일부 보강에 따른 세션·상세 지문 구분과 무관한 기간 밖 행 추가 시 지문 유지를 확인한다.
   - 구현 근거: PR #373 (`4d1bd8d`)의 같은 버전/기간 두 세션 분석: UTC 결과 밀도, 명시 턴·유일 순서 대응의 조건부 결과 비율과 미확인 분모, 실패 뒤 새 요청/도구명 전환, 기록상 pending 제한 투영, 검증된 물리 세대별 요청 언급 heatmap을 추가했다. [server/history-analysis.ts](../server/history-analysis.ts) · [src/HistoryAnalysisDetails.tsx](../src/HistoryAnalysisDetails.tsx) · [tests/history-analysis.test.ts](../tests/history-analysis.test.ts)
   - 잔여 작업: 해당 제한 분석 기능의 잔여 구현 없음. 실제 재시도 인과·업무 복구/성공률·동시 실행·파일 변경량 인증은 하지 않는다. 누락·중복·역순·표본/물리 proof 한계는 보고서에 남는다.
   - 완료 검증 (2026-11-22): 고정 head `14870d9` CI 성공, 전체1648개·최신 main 통합 관련245개/타입/빌드·PC/390px 조건부 분모와 JSON·삭제 버전 늦은 응답 폐기 검증 후 머지했다.

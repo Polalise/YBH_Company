@@ -1,4 +1,4 @@
-import {analyzeRecordedSession} from './history-analysis.ts';
+import {analyzeRecordedSession,conflictingFileIdentities,hasRepositoryFileRequest} from './history-analysis.ts';
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import type {Store} from './store.ts';
 import type {OfficeConfig} from '../shared/contracts.ts';
@@ -48,13 +48,15 @@ export class HistoryWorkbench {
   rows.sort((a,b)=>a.seq-b.seq);
   const scope:ReplayScope={projectId:input.projectId as string,sessionId,provider:input.provider as ReplayScope['provider'],fromSeq:rows[0].seq,throughSeq:rows.at(-1)!.seq};
   const context=new Set<string>();
+  let fileContext:Set<string>|undefined;
   if(all.length!==rows.length){
    all.sort((a,b)=>a.seq-b.seq);
    const full={...scope,fromSeq:all[0].seq,throughSeq:all.at(-1)!.seq};
    const {ambiguousIds}=analyzeRecordedToolPairs(full,all);
+   fileContext=conflictingFileIdentities(all);
    for(const id of outside)if(ambiguousIds.has(id))context.add(id);
   }
-  return {scope,rows,context};
+  return {scope,rows,context,fileContext};
  }
  replay(value:unknown):ReplayReport|AnalysisReport{
   const input=this.input(value),period=this.period(input),version=this.store.historyVersion();
@@ -65,12 +67,15 @@ export class HistoryWorkbench {
     return {version:1,sourceVersion:version,generatedAt:new Date(this.now()).toISOString(),projectId:first.scope.projectId,sessionId:first.scope.sessionId,provider:first.scope.provider,...period,inputDigest:result.inputDigest,recordCount:result.recordCount,frames:result.frames!,partial:true,meaning:'저장 순번의 제한 메타데이터 논리 재계산 · 실제 과거/현재 상태·업무 완료 인증 아님'};
    }
    if(input.action!=='compare'||!identity(input.otherSessionId)||input.otherSessionId===input.sessionId)return fail();
-   const second=this.rows({...input,provider:input.otherProvider??input.provider},input.otherSessionId,period),sessions=[first,second].map(({scope,rows,context}):AnalysisSession=>{
+   const second=this.rows({...input,provider:input.otherProvider??input.provider},input.otherSessionId,period),sessions=[first,second].map(({scope,rows,context,fileContext}):AnalysisSession=>{
     const {report:pairs,withheld}=analyzeRecordedToolPairs(scope,rows,context),targets=new Map<string,{name:string;mentions:number;editingMentions:number}>(),calls=new Map<string,{failed:boolean;after:boolean}>();let markers=0;
     for(const row of rows){const e=row.event as any;if(e.kind==='tool.completed'&&identity(e.toolId)&&identity(e.turnId)&&!withheld.has(e.toolId)){const key=JSON.stringify([e.turnId,e.toolId]),call=calls.get(key)||{failed:false,after:false};if(e.outcome==='failed')call.failed=true;else if(e.outcome==='succeeded'&&call.failed&&!call.after){markers++;call.after=true;}calls.set(key,call);}
      for(const target of Array.isArray(e.detail?.targets)?e.detail.targets.slice(0,3):[]){if(target?.kind!=='file'||typeof target.name!=='string')continue;const name=redactPublicText(target.name.split(/[\\/]/).at(-1)||'').slice(0,200);if(!name)continue;const item=targets.get(name)||{name,mentions:0,editingMentions:0};item.mentions++;if(e.activity==='editing')item.editingMentions++;targets.set(name,item);}
     }
-    return {diagnostics:analyzeRecordedSession(scope,rows,context),provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest:pairs.inputDigest};
+    const diagnostics=analyzeRecordedSession(scope,rows,context,fileContext);
+    const inputDigest=diagnostics.files.binding||rows.some(hasRepositoryFileRequest)
+     ?createHash('sha256').update(JSON.stringify([pairs.inputDigest,diagnostics.inputDigest])).digest('hex'):pairs.inputDigest;
+    return {diagnostics,provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest};
    });this.store.db.exec('COMMIT');return {version:1,sourceVersion:version,generatedAt:new Date(this.now()).toISOString(),projectId:input.projectId as string,...period,sessions,partial:true,meaning:'같은 요청 기간·저장 버전의 제한 표본 비교 · 실제 재시도/복구·성공률·동일 파일 변경량 인증 아님'};
   }catch(error){if(this.store.db.isTransaction)this.store.db.exec('ROLLBACK');if(error instanceof BoardError)throw error;return fail();}
  }

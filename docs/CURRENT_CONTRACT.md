@@ -36,7 +36,7 @@
 | Work 연결 | CODEX_HOME의 workspace별 로컬 `projects.local.json` | `config/projects.json`에 사용자 연결 ID를 새로 넣지 않음. 기존 local 값 우선·자동 이관은 덮어쓰지 않음. 목록 메타데이터 조회만 함 |
 | Orca 세션 목록 | `ORCA_USER_DATA_PATH` 또는 Windows 기본 `%APPDATA%/orca`. 세션과 orchestration 메타데이터 DB의 고정 경로만 사용 | 로컬 목록을 열거나 페이지·새로고침을 요청할 때 읽기 전용 조회. 정상 로컬 연결과 유효 시각이 있는 행을 최신 갱신순 50개씩 표시. 릴레이된 로컬 작업자도 포함. 원격·WSL·미확인 출처, 없는 파일·링크·지원 밖 형식은 사용하지 않음 |
 | 선택 Hooks | [등록/복구 도구](../scripts/manage-office-hooks.mjs)로 제공자 설정에 명시 등록, 기본 꺼짐 | 기존 설정 보존·원본 복구. Hook 수신과 실제 설치본 등록/발생 검증은 별개이며 도구 JSONL을 대체하지 않음 |
-| 파일 작업 근거 | `OFFICE_FILE_WORK=1`, 기본 꺼짐 | 등록 checkout의 명시적 최근 편집 요청만 수신 시점 물리 metadata로 보강. 원문 파일 내용은 읽지 않고 public snapshot/SSE에서는 보강 필드를 제거. 로컬 선택 근거 API만 제한 대조 |
+| 파일 작업 근거 | `OFFICE_FILE_WORK=1`, 기본 꺼짐. [저장소별 파일 ID](design/FILE_IDENTITY_LIMITS.md)는 추가로 해당 프로젝트의 `repositoryFileIdentity: true`가 필요 | 등록 checkout의 명시적 최근 편집 요청만 수신 시점 메타데이터로 보강. 파일 내용을 읽지 않으며 snapshot/SSE·History·인계에서 보강 필드를 제거한다. [로컬 이력 비교](design/HISTORY_REVIEW.md)는 저장소별 ID를 공개하지 않고 연결이 모순된 요청을 물리 파일 집계에서 제외한다. |
 | 지속 즐겨찾기 | 브라우저 localStorage, origin/workspace/자료세대별 핀20·북마크30·개인 표시100개/64KiB | 손상 저장은 덮어쓰지 않고 메모리로 대체. 이름만으로 다른 범위를 합치지 않으며 머신 인증/서버·장치 동기화 아님 |
 | 주의 사건·알림 | 브라우저별 원장, 종류별 browser/sound 기본 꺼짐 | 권한 요청도 별도 꺼짐. 전경 새 사건 후보만 전달·과거/재연결/복귀 중복 억제. 원장 확인은 실행 승인 응답이 아님 |
 | GitHub 상태 | 수동 PR URL과 서버의 기존 gh 인증 | 명시 조회·화면이 보일 때60초 polling은 기본 꺼짐. 대상 origin을 재확인하고 결과는 메모리 캐시. 사용자 토큰/권한을 새로 만들지 않음 |

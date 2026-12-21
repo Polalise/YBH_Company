@@ -10,7 +10,7 @@ export interface WorkTarget { kind:'file'|'web'; name:string; url?:string }
 export type WorkStage = 'planning'|'research'|'implementation'|'production'|'review'|'testing'|'integration'|'reporting'|'unknown';
 export interface StageAssignment { stage:WorkStage; source:'command'|'manual'; occurredAt:string; taskId?:string }
 export interface WorkDetail { stage?:WorkStage; label:string; targets:WorkTarget[]; limited?:boolean }
-export interface ProjectConfig { id:string; name:string; root:string; floor:number; enabled:boolean; color:string; workProjectIds?:string[] }
+export interface ProjectConfig { id:string; name:string; root:string; floor:number; enabled:boolean; color:string; workProjectIds?:string[]; repositoryFileIdentity?:boolean }
 export interface OfficeConfig { workspaceRoot:string; projects:ProjectConfig[]; observer:{mode:'rollout';pollMs:number;discoveryMs:number;maxSessionsPerProject:number;maxSubagentSessionsPerProject?:number;maxInitialBytes:number;backup?:{enabled?:boolean;intervalMs?:number;keep?:number}} }
 export type StorageIssue='integrity-corrupt'|'integrity-unavailable'|'backup-blocked'|'backup-failed'|'backup-disk-full'|'backup-permission'|'backup-busy'|'backup-timeout'|'backup-prune-failed'|'backup-shrunk';
 // Fixed codes, counts and times only: this reaches the browser and the phone relay, so it carries no paths or raw errors.
