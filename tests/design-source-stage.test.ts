@@ -215,6 +215,38 @@ test('P1-1 rejects checksum listings and identifiers without an explanation', as
   assert.equal(existsSync(staging), false);
 });
 
+test('P1-1 rejects checksum rows with spaces in the filename before counting words', async t => {
+  const { root, bundle, native, staging, stageDesignSource } = await fixture(t);
+  const hash = sha(native);
+  for (const field of ['proof', 'grant']) {
+    for (const quote of ['', '"']) {
+      const generation = quote + 'Image Generation Record.txt' + quote;
+      const permission = quote + 'Reuse Permission Record.txt' + quote;
+      const rows = {
+        parenthesized: `SHA256 (${generation}) = ${hash}`,
+        digestFirst: `${hash}  ${permission}`,
+        filenameFirst: `${permission} ${hash}`,
+        withIds: `run-1 | fixture-only | ${hash.toUpperCase()}  *${permission}`,
+      };
+      for (const [format, body] of Object.entries(rows)) {
+        await t.test([field, format, quote ? 'quoted' : 'unquoted'].join(' '), async () => {
+          await assert.rejects(stageDesignSource(root, bundle({ [field]: body }).args), /supporting record/);
+        });
+      }
+    }
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P1-1 accepts a separate explanation and prose citing a digest', async t => {
+  const { root, bundle, native, stageDesignSource } = await fixture(t);
+  const hash = sha(native);
+  const proof = `SHA256 (Image Generation Record.txt) = ${hash}\nSynthetic generator produced original.png`;
+  const grant = `${hash}  Reuse Permission Record.txt\nThe creator permits isolated reuse of the image with SHA256 ${hash}`;
+  const result = await stageDesignSource(root, bundle({ proof, grant }).args);
+  assert.equal(result.publicAdoption, false);
+});
+
 test('P3-1 punctuation after a filename does not decide whether there is a grant explanation', async t => {
   const { root, bundle, native, stageDesignSource } = await fixture(t);
   for (const ending of ['', '.']) {

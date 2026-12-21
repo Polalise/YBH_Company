@@ -47,9 +47,13 @@ function checkEvidence(bytes: Buffer, id: string, otherId: string) {
   const labels = new Set([id.toLowerCase(), otherId.toLowerCase(), 'id', 'generationid', 'grantid',
     'file', 'filename', 'sha', 'checksum', 'hash', 'digest', '파일명', '해시', '체크섬']);
   const hasBody = lines.slice(1).some(line => {
-    // Keep paths, dotted filenames and compound IDs intact so their parts cannot
-    // count as prose. A label or a lone name beside a checksum isn't a phrase.
-    const tokens = line.normalize('NFKC').toLowerCase()
+    const value = line.normalize('NFKC').toLowerCase().trim();
+    // Unquoted checksum filenames can contain spaces. Treat a digest and a
+    // filename on the same line as one listing, even if IDs precede them.
+    const checksum = /[a-f0-9]{64}/.exec(value);
+    if (checksum && (checksum.index === 0 || /\bsha(?:2?-| )?256\s*\(/.test(value)
+      || /\.[\p{L}][\p{L}\p{N}_-]*/u.test(value))) return false;
+    const tokens = value
       .replace(/[a-f0-9]{64}/g, ' ')
       .replace(/\b(?:generation|grant|run)\s+id\b/g, ' ')
       .replace(/(["'`])[^"'`]*\.[\p{L}\p{N}_-]+\1/gu, ' ')
