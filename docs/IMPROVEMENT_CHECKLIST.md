@@ -94,6 +94,7 @@
 - [x] **U003 — 권한 요청의 주의 목록·알림 지원 결정/연결**
   - 현재 범위: 지원 결정 후 확장 · 상대 규모 M
   - 대조 판정 (2026-11-22): **완료**
+  - 후속 보완 [PR #612](https://github.com/Polalise/YBH_Company/pull/612) (2026-12-22, U003·U016 X2-01): 일반 입력·실패 사건의 프로젝트·세션·출처를 검증하고 소유자별로 재전달을 판별한다. [합성 회귀](../tests/attention.test.ts)에서 콜론이 포함된 서로 다른 두 사건을 양순서로 수신했을 때 새 알림 1건·보관 2건, 재로드 후 프로젝트·출처 변경과 기존 v1 중복 억제를 확인했다.
   - 구현 근거: 명시적 Claude 권한 Hook의 별도 기본 꺼짐 알림, 초기/재접속/과거/혼합 replay 억제, 호출·패킷 중복 제거와 고정 알림 내용이 구현돼 있다. 승인·거절·실행 응답을 만들지 않는다. 구현 커밋 `f16a3c5` (2026-11-01), 이번 단위 회귀 통과. [src/permission-attention.ts](../src/permission-attention.ts) · [src/attention-state.ts](../src/attention-state.ts) · [src/use-attention.ts](../src/use-attention.ts) · [tests/permission-attention.test.ts](../tests/permission-attention.test.ts)
   - 잔여 작업: 이 항목의 코드 완료 기준에 남은 작업 없음. 실제 OS 알림·소리·잠금 화면은 이번 수용 범위가 아니며 백그라운드 알림은 U040이다.
 
