@@ -103,6 +103,8 @@ export class Store {
       if(eventMeaning(previous)!==eventMeaning(event)){
         // A later read cannot supply or replace the first receipt's collection generation.
         const updated={...event,sourceStreamId:previous.sourceStreamId,projectId:previous.projectId,observedAt:previous.observedAt,evidence:{...event.evidence,historical:previous.evidence.historical}};
+        // Reclassification cannot supply or replace a receipt-time repository binding.
+        if(previous.fileWork?.schema==='ybh-file-work/v2'||event.fileWork?.schema==='ybh-file-work/v2')updated.fileWork=previous.fileWork;
         if(event.evidence.occurredAtSource==='observed')updated.occurredAt=previous.occurredAt;
         this.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify(updated),event.key);
         this.save(session);this.db.exec('COMMIT');return old.seq;

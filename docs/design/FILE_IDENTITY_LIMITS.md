@@ -18,7 +18,7 @@
 
 [파일 근거](GITHUB_STATUS.md#u013-명시적-파일commit검사-근거-연결-343)에서 명시적으로 선택한 실제 파일의 dev/ino/birthtime 기반 물리 세대 ID와 checkout ID를 사용한다. 같은 basename/내용 hash만으로 파일을 합치지 않으며 다른 working tree는 common Git directory가 같아도 별도다. hardlink처럼 실제 같은 물리 파일인 경우만 ID가 같다. 삭제 후 재생성·이동/실제 FS metadata의 한계와 검사 시점 이후 변경을 구분하며 전역 파일 잠금/소유권으로 사용하지 않는다.
 
-관찰 수집의 `OFFICE_FILE_WORK=1`은 **기본 꺼짐**이다. 켠 서버가 새로 받은 최근2분 이내의 Codex/Claude 편집 요청 중 raw 절대 파일 경로 또는 명시 cwd+상대 경로가 있는 제한 형식만 검사한다. 기존 등록 세션의 해당 checkout 밖·다른 프로젝트·UNC/장치·ADS·예약 이름·`.git`·링크/junction·32단계 초과·20target 초과는 거부한다. basename/잘린 이름·일반 shell/JS wrapper·추정 cwd·과거 복원·시각 불명확/미래5초 초과·오래된 요청·이미 없는 파일은 보강하지 않는다. 파일 내용을 읽지 않고 물리 ID·checkout ID·수신 시각·형식과 사건 식별의 binding hash만 해당 local event JSON에 보관한다. 이 binding은 행 이식을 발견하기 위한 일치 검사이며 발신자 인증/실제 쓰기 증명이 아니다.
+관찰 수집의 `OFFICE_FILE_WORK=1`은 **기본 꺼짐**이다. 켠 서버가 새로 받은 최근2분 이내의 Codex/Claude 편집 요청 중 raw 절대 파일 경로 또는 명시 cwd+상대 경로가 있는 제한 형식만 검사한다. 기존 등록 세션의 해당 checkout 밖·다른 프로젝트·UNC/장치·ADS·예약 이름·`.git`·링크/junction·32단계 초과·20target 초과는 거부한다. basename/잘린 이름·일반 shell/JS wrapper·추정 cwd·과거 복원·시각 불명확/미래5초 초과·오래된 요청·이미 없는 파일은 보강하지 않는다. 파일 내용을 읽지 않고 기본 형식 v1은 물리 ID·checkout ID·수신 시각·형식과 사건 식별의 binding hash만 해당 local event JSON에 보관한다. 이 binding은 행 이식을 발견하기 위한 일치 검사이며 발신자 인증/실제 쓰기 증명이 아니다.
 
 보강 필드 `fileWork`는 로컬/원격 snapshot과 SSE observation 재생에서 제거한다. History/인계 DTO에도 추가하지 않는다. 로컬 전용 근거 API가 최근 최대2,000개 보관 사건을 대조하며 요청 시 현재 등록 checkout을 다시 확인한다. PR #373의 로컬 수동 이력 분석도 별도로 같은 사건 binding/관측 시각/출처를 검증한 물리 세대 ID 상위20개와 각 checkout ID 최대4개를 반환한다. 이 분석은 현재 checkout/파일을 재검사하지 않아 currentState=not-checked로 표시하며 요청 언급 수를 실제 변경량으로 바꾸지 않는다. snapshot/SSE/History/인계 DTO의 보강 필드 제거는 유지한다. 현재 snapshot의 session ID가 유일하고 project/provider/source가 맞으며, proof의 checkedAt이 행 observedAt과 같고 사건 key·tool/turn·세션/프로젝트·source·시각 binding이 맞아야 한다. 선택 checkout 또는 현재 checkout이 바뀌거나 확인 불가능하면 이전 구간을 현재 세션에 이식하지 않는다.
 
@@ -33,3 +33,11 @@
 PR335 후보 `a65dbc051911e01cc956c01133ad56dd1787d3b9`의 `server/file-operation-identity.ts`를 대조하고 bounded metadata·단일 worker·기한 후 결과 폐기 원칙을 적용했다. 전체 후보나 shell/JS operand 추출은 가져오지 않았다. 수신 형식과 인증 한계는 현재 코드와 위 계약이 기준이다.
 
 구간 대조는 입력2,000행·교차 비교10,000회·안내100개에서 실제 계산/할당을 중단한다. 상한 초과는 `limited`와 일부 미평가로 표시하며 빈 결과를 실제 겹침 없음으로 바꾸지 않는다. 최악 입력 회귀는 다수 종료 구간의 무교집합과 다수 열린 호출의 출력 상한을 각각 검사한다.
+
+### 선택한 저장소의 파일 ID 보관 (#335 후속)
+
+`OFFICE_FILE_WORK=1`과 함께 `config/projects.json`의 해당 등록 프로젝트에 `"repositoryFileIdentity": true`를 지정하면 새 편집 요청에만 `ybh-file-work/v2`를 사용한다. 전역 수집이 꺼져 있으면 보강하지 않는다. 전역 수집만 켜고 프로젝트 설정을 생략하거나 불리언 true 이외의 값을 쓰면 v1 JSON과 사건 지문을 그대로 유지한다. 기존 행을 변환하지 않으며 재분류로 저장소 ID를 추가하거나 교체하지 않는다.
+
+등록 루트와 세션 checkout의 Git common directory가 일치하는지 파일 검사 전후에 확인한다. 확인한 common directory와 checkout 기준 상대 경로(구분자 `/`)를 두 원소의 JSON 배열로 직렬화해 SHA-256으로 저장한다. 따라서 같은 저장소의 linked checkout에서 같은 상대 경로의 저장소 ID가 같아도 checkout과 물리 세대는 구별한다. 로컬 `fileWork.repositoryFileIdentities`는 `physicalIdentities`와 같은 순서로 최대 20개이며, 두 배열과 checkout ID·경로 근거·일부 여부를 사건 지문에 함께 묶는다. 서로 다른 hardlink 경로는 같은 물리 ID에 각각 연결될 수 있다.
+
+파일 경로 원문과 내용은 이 보강에 저장하지 않는다. 저장소별 ID는 공개 응답·로컬 비교 결과·내보내기에서 제외한다. 경로 이동·파일 교체·hardlink도 [이력 비교의 연결 모순](HISTORY_REVIEW.md)으로 나타날 수 있어 실제 편집 충돌을 뜻하지 않는다. [합성 회귀](../../tests/recorded-file-identity.test.ts)에서 저장 형식, 두 공급자의 수집, 공개 제외와 기간 경계를 검증한다.
