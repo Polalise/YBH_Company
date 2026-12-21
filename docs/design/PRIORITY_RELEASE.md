@@ -726,6 +726,36 @@ GitHub Actions의 `U009 synthetic Windows soak`는 `main` 반영 후 Actions 탭
 
 현재 controller는 자신이 포함된 Job의 마지막 핸들을 닫으므로 정상 종료를 동반한 닫기 후 증거를 발행하는 경로가 입증되지 않았다. 최종 프레임 생산 경로는 별도의 설계와 실제 OS 확인이 필요하다. 공개 실행 차단과 #332의 리소스 한도를 유지한다. 합성 프레임에서의 판정 성공은 실제 종료·장시간 수용 근거에 포함하지 않는다.
 
+### U009 #532 격리 VM 장시간 수용
+
+2026-12-08 소유자 결정에 따라 격리 Windows VM의 합성 소크가 480분 이상 통과하면 U009의 장시간 수용 기준을 충족한다. [PR #533](https://github.com/Polalise/YBH_Company/pull/533)의 소스 `2e622f73a16f8315dd4427559ff9f9eed3716ae7`로 수행한 최종 시도 `u009-1221-a3`는 10개 합성 Codex 세션으로 500분을 통과했다. 게스트는 Windows Server 2025 Core, Node v24.23.0이며 두 단계에서 같은 leaf 번들을 사용했다.
+
+| 실행 | 실제 runner SHA-256 | 차이 |
+| --- | --- | --- |
+| 30분 예비 | `aad5550cebd2dddaab6127935a35d82a3a3c5a3961203f4380989a05331278b4` | 직전 30분 PASS와 동일한 runner 및 호출 추적 preload. 1,800,004ms, 348사이클, 무결성 오류 0건, 종료 코드 0 |
+| 500분 본 시험 | `fa9a677aa0c8b14b46f7f2e260246fabbf7ec87414fca6b3cd4c4042e5cf3a19` | 같은 호출 추적 preload와 기존 타이밍 프레임 사용. RSS와 sample 유형별 생성 간격 최댓값을 메모리에 유지해 종료 시 `timing.json`의 `longestFrames`에 기록 |
+| PR의 추적 실행 코드 | `2e622f73a16f8315dd4427559ff9f9eed3716ae7`의 [runner](../../scripts/soak-ci-runner.mjs) 및 [fixture](../../scripts/soak-native-fixture.ts) | 결과 반영 커밋은 문서만 변경한다. 격리 VM의 preload와 `longestFrames` 집계는 로컬 계측용 실행본에만 있다 |
+
+두 측정 runner의 소스 차이는 `longestFrames` 상태, 기존 프레임의 최대 간격 선택, 종료 시 JSON 출력에 한정된다. 동일 간격은 처리 시간이 더 긴 프레임을 보존한다. 생성·도착·처리 시각을 찍는 지점과 호출 추적 방식, RSS 5초·사이클 30초 watchdog, 종료 유예 5초, 합산 RSS 384 MiB·가용 RAM 4 GiB 미만 10초·디렉터리 증가 8 GiB·출력 16 MiB 한도 및 판정 경로가 유지됐다. 공통 leaf SHA-256은 `35184c63becab5c16393a02886d0da681e4e1f1a5ed7d6bd8af31cbdc18aacbb`, 두 측정의 preload SHA-256은 `a89653430bb16e5ff5c4f8d705a3464adac635f75cce66c30005fae6c273e006`이다.
+
+| 본 시험 판정 | 관측 |
+| --- | --- |
+| 480분 및 500분 경과 | Ready `2026-12-20T17:38:59.109Z`, STOP `2026-12-21T01:58:58.979Z`. `metrics.jsonl`의 단조 `elapsedMs` 차이는 **30,000,005ms**, UTC 벽시계 차이는 29,999,870ms, 마지막 완료 표본까지의 단조 하한은 29,998,022ms로 모두 28,800,000ms를 넘는다. 별도 runner 집계는 30,000,004ms였으며 500분 판정은 단조시계와 `durationReached`를 사용했다. |
+| 무결성 | 5,798사이클, 이벤트 57,980건, SSE 5,798프레임, 마지막 seq 57,980. 누락·중복·잘못된 키·역순·seq 불일치·출력 불일치가 각각 0건이다. |
+| 종료 | `requested-duration-reached`, `durationReached:true`, 한도 중단 0건. Runner와 leaf 종료 코드 0이며 마지막 표본·drain·close 계수와 leaf 종료 영수증이 일치했다. VM 종료와 소유 프로세스·포트 반환을 확인했다. |
+| 최대 지연 | RSS 생성 간격 3,500.006ms, cycle sample 간격 9,265ms, 완료 호출 가운데 SQLite `COMMIT` 1,374ms. |
+
+시험 출력을 보존한 시점의 SHA-256이다.
+
+| 산출물 | SHA-256 |
+| --- | --- |
+| `summary.json` | `3f0c9c41e15131c7920d893ebbd07a509d0989917924776a43057d199bc461c5` |
+| `metrics.jsonl` | `f074a2f84cab1c4558b131bca79640b97cffd31a5a4f33bbd287652bb7cc1f18` |
+| `leaf-result.json` | `545bf150ff01455c43a750f887836a5888a2ed934dec5f73ac3901724fa770f7` |
+| `timing.json` | `bb6361e4e57c4854686d7fdc5a3099d0288434695aa1464af49e699c99742485` |
+
+Runner의 `longAcceptance:false`와 `actualJobAcceptance:false`는 보호 Job 측정이 없는 합성 leaf의 출력 범위를 나타낸다. 격리 VM 장시간 수용은 위 사용자 기준으로 판정한다. 실제 Windows Job 집행 및 실기 수용은 별도이며 U009의 나머지 범위는 [기준별 대조](../IMPROVEMENT_CHECKLIST.md#u009-기준별-대조)를 따른다.
+
 ## U009 #407 별도 자기 Job 소속 읽기 검사기
 
 soak-self-inspection.cs의 명시 native 선언·호출은 GetCurrentProcess와 IsProcessInJob 두 개뿐이다. 외부 PID·Job 이름·process 열거 입력은 없으며 pseudo current handle과 null Job만 사용한다. GetCurrentProcess의 pseudo handle은 닫거나 외부로 전달하지 않는다. 무인수/--plan 경로는 API를 호출하지 않고, 정확한 단일 --self-query만 자기 소속을 한 번 조회한다. API 실패·예외·기대하지 않은 handle은 absent로 간주하지 않고 unknown이다. [GetCurrentProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocess)와 [IsProcessInJob](https://learn.microsoft.com/en-us/windows/win32/api/jobapi/nf-jobapi-isprocessinjob)의 공식 계약을 따른다.
