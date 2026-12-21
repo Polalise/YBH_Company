@@ -15,7 +15,7 @@
     "inspect:runtime": "node scripts/inspect-runtime.mjs",
     "design:tools:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-design-tools.ps1",
     "design:browsers:install": "playwright install chromium firefox webkit",
-    "design:check": "node scripts/check-design-toolchain.mjs",
+    "design:check": "node scripts/run-design-check.mjs",
     "design:open": "node scripts/open-design-tool.mjs",
     "design:assets:prepare": "node scripts/run-asset-stage.mjs --root . --recipe office-v1",
     "design:assets:pack": "node scripts/run-asset-stage.mjs --root . --recipe pack-office-v1",
