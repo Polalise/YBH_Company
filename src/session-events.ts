@@ -1,15 +1,101 @@
-import type {Observation,Session} from '../shared/contracts.ts';
+import {activityLabels,stageLabels,type Observation,type Session,type Snapshot,type WorkDetail} from '../shared/contracts.ts';
+import {isHistoryKindSource} from '../shared/history.ts';
+import {canonicalObservationTime} from './attention-time.ts';
+
 /** Ownership is literal retained scope, not provider authentication or current execution. */
 export function eventOwnedBy(session:Session|undefined,event:Observation):boolean{
- if(!session||event.sessionId!==session.id||event.projectId!==session.projectId||!['claude','codex'].includes(session.provider||''))return false;
+ if(!session||!event||event.sessionId!==session.id||event.projectId!==session.projectId||!['claude','codex'].includes(session.provider||''))return false;
+ if(event.kind==='permission.requested'&&session.provider!=='claude')return false;
  return event.evidence?.source===((event.kind==='permission.requested'||event.kind==='session.ended')?'hook':session.provider==='claude'?'claude':'rollout');
 }
 export function ownedSessionEvents<E extends Observation>(sessions:readonly Session[],events:readonly E[]):E[]{
  const owners=new Map<string,Session|undefined>();for(const session of sessions)owners.set(session.id,owners.has(session.id)?undefined:session);
- return events.filter(event=>eventOwnedBy(owners.get(event.sessionId),event));
+ return events.filter(event=>eventOwnedBy(owners.get(event?.sessionId),event));
 }
+
+const text=(value:unknown,max=1000):value is string=>typeof value==='string'&&value.length>0&&value.length<=max&&value.trim()===value&&!/[\p{Cc}\p{Cf}]/u.test(value);
+const toolEvent=(event:Observation)=>event.kind==='tool.started'||event.kind==='tool.completed';
+
+function webUrl(value:unknown){
+ // The public target has already lost credentials, query and fragment. Reject
+ // malformed authorities before URL can repair them or discard empty delimiters.
+ if(!text(value,32768)||!/^https?:\/\/[^\s\\@/?#]+(?:\/[^\s\\?#]*)?$/i.test(value))return false;
+ try{const url=new URL(value);return !!url.hostname&&!url.username&&!url.password;}catch{return false;}
+}
+
+function validDetail(detail:WorkDetail){
+ if(!detail||typeof detail!=='object'||Array.isArray(detail)||!text(detail.label,200)||
+    !Array.isArray(detail.targets)||detail.targets.length>3||
+    detail.stage!==undefined&&(typeof detail.stage!=='string'||!Object.hasOwn(stageLabels,detail.stage))||
+    detail.limited!==undefined&&typeof detail.limited!=='boolean')return false;
+ for(const target of detail.targets){
+  if(!target||typeof target!=='object'||Array.isArray(target)||!text(target.name,200))return false;
+  if(target.kind==='file'){
+   if(target.url!==undefined)return false;
+  }else if(target.kind!=='web'||!webUrl(target.url))return false;
+ }
+ return true;
+}
+
+function validDisplayEvent(event:Observation):boolean{
+ const {evidence}=event;
+ return isHistoryKindSource(event.kind,evidence.source)&&text(event.key)&&text(event.sessionId)&&text(event.projectId)&&
+  text(event.summary,2000)&&typeof event.activity==='string'&&Object.hasOwn(activityLabels,event.activity)&&
+  (event.outcome===undefined||['succeeded','failed','unknown'].includes(event.outcome))&&
+  (event.tool===undefined||text(event.tool))&&(event.toolId===undefined||text(event.toolId))&&(event.turnId===undefined||text(event.turnId))&&
+  !Array.isArray(evidence)&&text(evidence.file,2000)&&Number.isSafeInteger(evidence.lineOffset)&&evidence.lineOffset>=0&&
+  typeof evidence.historical==='boolean'&&(evidence.occurredAtSource===undefined||['recorded','observed'].includes(evidence.occurredAtSource))&&
+  !!canonicalObservationTime(event.occurredAt)&&!!canonicalObservationTime(event.observedAt)&&
+  (event.detail===undefined||toolEvent(event)&&validDetail(event.detail));
+}
+
+function duplicates<T,K>(rows:readonly T[],identity:(row:T)=>K){
+ const seen=new Set<K>(),repeated=new Set<K>();
+ for(const row of rows){const id=identity(row);if(seen.has(id))repeated.add(id);seen.add(id);}
+ return repeated;
+}
+
+function selectDisplayEvents<E extends Observation & {seq?:number}>(sessions:readonly Session[],events:readonly E[],requireSequence:boolean){
+ const owned=ownedSessionEvents(sessions,events);
+ // Count both sides in the received window, before shape, search or display limits.
+ const keys=duplicates(owned,e=>e.key),seqs=duplicates(owned,e=>e.seq);
+ const latest=new Map<string,E>(),uncertain=new Set<string>(),timeline:E[]=[];
+ for(const event of owned){
+  const {sessionId,seq}=event,candidate=toolEvent(event)&&event.detail!==undefined;
+  const validSequence=seq===undefined ? !requireSequence : Number.isSafeInteger(seq)&&seq>0&&!seqs.has(seq);
+  if(!validSequence||keys.has(event.key)||!validDisplayEvent(event)){
+   // Missing detail is normal for many tool results. A broken candidate,
+   // however, cannot be silently replaced by an older target.
+   if(candidate)uncertain.add(sessionId);
+   continue;
+  }
+  timeline.push(event);
+  const old=latest.get(sessionId);
+  if(candidate&&(!old||Date.parse(event.occurredAt)>=Date.parse(old.occurredAt)))latest.set(sessionId,event);
+ }
+ for(const id of uncertain)latest.delete(id);
+ return {latest,timeline};
+}
+
 export function latestOwnedWork(sessions:readonly Session[],events:readonly Observation[]){
- const result=new Map<string,Observation>();
- for(const event of ownedSessionEvents(sessions,events)){const old=result.get(event.sessionId);if((event.kind==='tool.started'||event.kind==='tool.completed')&&event.detail&&(!old||Date.parse(event.occurredAt)>=Date.parse(old.occurredAt)))result.set(event.sessionId,event);}
- return result;
+ return selectDisplayEvents(sessions,events,false).latest;
+}
+
+export function sessionEventDisplay(sessions:readonly Session[],events:readonly Snapshot['events'][number][]){
+ const {latest,timeline}=selectDisplayEvents(sessions,events,true);
+ const labels=new Map<string,string[]>();
+ for(const {sessionId,detail} of timeline)if(detail){
+  const list=labels.get(sessionId)??[];
+  list.push(detail.label);
+  labels.set(sessionId,list);
+ }
+ return {
+  latest,labels,
+  desktopTimeline:(floor:string,actor?:Session)=>timeline.filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))).slice(-35).reverse(),
+  mobileTimeline:(visible:readonly Session[])=>{
+   const ids=new Set(visible.map(s=>s.id));
+   const history=timeline.filter(e=>ids.has(e.sessionId)).sort((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||b.seq-a.seq).slice(0,35);
+   return {history,recent:history.slice(0,5)};
+  },
+ };
 }
