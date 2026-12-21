@@ -215,6 +215,24 @@ test('the full plan uses standard serial discovery and runs each standalone suit
   }
 });
 
+test('the combined plan selects serial Hook and History fixtures without full discovery', () => {
+  assert.throws(() => stagesFor('root', true, true), /only one/);
+  const plan = stagesFor('root', false, true);
+  assert.deepEqual(plan.slice(0, 10), stagesFor('root').slice(0, 10));
+  const [tooling, remote, combined, types, build] = plan.slice(10);
+  assert.deepEqual(plan.slice(10).map(stage => stage.name), ['tooling', 'remote', 'combined', 'types', 'build']);
+  assert.deepEqual([types, build], stagesFor('root').slice(-2));
+  assert.deepEqual(remote.args, ['--test', 'scripts/remote-gateway.test.mjs']);
+  assert(tooling.args.includes('--test-concurrency=1'));
+  assert.deepEqual(combined.args.slice(0, 4), ['--import', 'tsx', '--test', '--test-concurrency=1']);
+  const files = combined.args.slice(4);
+  assert.equal(new Set(files).size, files.length);
+  assert(files.every(file => /^tests\/[a-z0-9-]+\.test\.ts$/.test(file)));
+  for (const name of ['p0-combined', 'hook-input-adapters', 'collector-hook-http', 'history-revision', 'history-provenance'])
+    assert(files.includes('tests/' + name + '.test.ts'));
+  assert(plan.every(stage => !stage.args.includes('scripts/run-tests.mjs')));
+});
+
 test('P2-2 an in-place change of owner preserves the new lock', async t => {
   const root = temporaryRoot(t), lock = path.join(root, 'baseline-coordination.sqlite');
   await assert.rejects(withRunFiles(root, path.join(root, 'report'), async () => {
