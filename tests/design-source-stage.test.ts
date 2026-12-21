@@ -59,19 +59,22 @@ async function fixture(t: TestContext, family = 'full-v3') {
   const commit = () => git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture');
   commit();
   const native = await png(0);
-  const ref = await png(1);
-  const prompt = Buffer.from('Synthetic transparent PNG');
+  const defaultRef = await png(1);
   function bundle(changes: {
     origin?: object; reuse?: object; review?: object; source?: Buffer; proof?: string; grant?: string;
+    name?: string; ref?: Buffer; prompt?: string;
     ids?: { generationId: string; grantId: string };
     prefix?: { generation?: string; reuse?: string; review?: string };
   } = {}) {
     const source = changes.source ?? native;
+    const sourceName = changes.name ?? 'original.png';
+    const ref = changes.ref ?? defaultRef;
+    const prompt = Buffer.from(changes.prompt ?? 'Synthetic transparent PNG');
     const { generationId, grantId } = changes.ids ?? { generationId: 'run-1', grantId: 'fixture-only' };
     const proof = Buffer.from(generationId + '\n' + (changes.proof ?? 'Synthetic generation evidence'));
     const grant = Buffer.from(grantId + '\n' + (changes.grant ?? 'Synthetic permission covering isolated copies of this bundle'));
     const generation = json({
-      native: 'original.png', sha256: sha(source), promptSha256: sha(prompt), references: [sha(ref)],
+      native: sourceName, sha256: sha(source), promptSha256: sha(prompt), references: [sha(ref)],
       tool: 'fixture', version: '1.2', platform: 'test', generationId, evidenceSha256: sha(proof),
       ...changes.origin,
     }, changes.prefix?.generation);
@@ -88,7 +91,7 @@ async function fixture(t: TestContext, family = 'full-v3') {
     mkdirSync(inbox, { recursive: true });
     for (const [name, bytes] of Object.entries({
       'review.json': review, 'generation.json': generation, 'reuse.json': reuse,
-      'generation.txt': proof, 'reuse.txt': grant, 'prompt.txt': prompt, 'original.png': source, 'ref-0.png': ref,
+      'generation.txt': proof, 'reuse.txt': grant, 'prompt.txt': prompt, [sourceName]: source, 'ref-0.png': ref,
     })) writeFileSync(path.join(inbox, name), bytes);
     return { inbox, args: ['--family', family, '--reviewed-sha256', sha(review)] };
   }
@@ -175,6 +178,44 @@ test('runtime keeps its transparency and species checks and refuses aliased stag
   const target = path.join(root, 'assets');
   symlinkSync(target, staging, process.platform === 'win32' ? 'junction' : 'dir');
   await assert.rejects(stageDesignSource(root, args), /Aliased staging/);
+});
+
+test('P1-1 requires an explanation beyond labels, IDs and punctuation', async t => {
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
+  const ids = { generationId: 'run-601', grantId: 'grant-601' };
+  const cases = {
+    ids: 'Description: run-601 grant-601',
+    separator: 'Description: run-601 - grant-601',
+    labels: 'Generation ID run-601\nGrant ID grant-601',
+    labelled: 'Description: Generation ID run-601, Grant ID grant-601',
+    punctuation: '설명: (run-601), (grant-601)',
+    identifiers: 'Description: job-42 - export123 - 2026',
+    joined: 'Description: run-601 and grant-601',
+    empty: 'Filename: original.png\nDescription:\nThis line cannot fill an empty field.',
+  };
+  for (const [label, body] of Object.entries(cases)) {
+    for (const field of ['proof', 'grant']) {
+      await t.test(field + ' ' + label, async () => {
+        await assert.rejects(stageDesignSource(root, bundle({ ids, [field]: body }).args), /supporting record/);
+      });
+    }
+  }
+  await t.test('both records contain only separated IDs', async () => {
+    const { args } = bundle({ ids, proof: cases.separator, grant: cases.separator });
+    await assert.rejects(stageDesignSource(root, args), /supporting record/);
+  });
+  await t.test('both records contain only their own ID field', async () => {
+    const { args } = bundle({ ids, proof: 'Generation ID run-601', grant: 'Grant ID grant-601' });
+    await assert.rejects(stageDesignSource(root, args), /supporting record/);
+  });
+  await t.test('alphabetic IDs and a separator are not an explanation', async () => {
+    const { args } = bundle({
+      ids: { generationId: 'orchid', grantId: 'violet' },
+      grant: 'Permission: ORCHID - (violet)',
+    });
+    await assert.rejects(stageDesignSource(root, args), /supporting record/);
+  });
+  assert.equal(existsSync(staging), false);
 });
 
 test('P1-1 rejects filenames and digests in either supporting record even when pinned', async t => {
@@ -293,6 +334,60 @@ test('P1-1 accepts a separate explanation and prose citing a digest', async t =>
   const proof = `SHA256 (Image Generation Record.txt) = ${hash}\nSynthetic generator produced original.png`;
   const grant = `${hash}  Reuse Permission Record.txt\nThe creator permits isolated reuse of the image with SHA256 ${hash}`;
   const result = await stageDesignSource(root, bundle({ proof, grant }).args);
+  assert.equal(result.publicAdoption, false);
+});
+
+test('P3-1 restores both pinned Permission records with and without a final period', async t => {
+  const { root, bundle, stageDesignSource } = await fixture(t);
+  const sample = (alpha: number) => sharp({
+    create: { width: 7, height: 8, channels: 4, background: { r: 20, g: 40, b: 60, alpha } },
+  }).png().toBuffer();
+  const source = await sample(0);
+  const ref = await sample(1);
+  for (const [ending, pin] of [
+    ['', '708f2e72e6e7101f8c227676076145eab4f48729502075fc0ce90cfd9b08b9c7'],
+    ['.', '5dfe514deb551bcd118db73f2cf851c92822eb831e406c1c52485608cdee5393'],
+  ]) {
+    await t.test(pin.slice(0, 8), async () => {
+      const { args } = bundle({
+        source, ref, name: 'reviewed.png', prompt: 'Simple transparent test image',
+        ids: { generationId: 'run-601', grantId: 'grant-601' },
+        origin: { version: '1.0', platform: 'fixture' },
+        proof: 'Synthetic image rendered for test run 601.',
+        grant: 'Permission: I grant isolated staging of reviewed.png' + ending,
+      });
+      assert.equal(args[3], pin);
+      const result = await stageDesignSource(root, args);
+      const record = JSON.parse(readFileSync(path.join(root, result.sidecarPath), 'utf8'));
+      const verified = validate(record, root);
+      assert.equal(verified.status, 'valid');
+      assert.equal(verified.files, 12);
+      assert.equal(verified.rights, 'unknown');
+      assert.equal(result.publicAdoption, false);
+    });
+  }
+});
+
+test('P3-1 binds Permission to reuse and the reviewed image', async t => {
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
+  for (const changes of [
+    { proof: 'Permission: The generator created original.png' },
+    { grant: 'Permission: I grant isolated staging of another.png.' },
+    { grant: 'Permission: I grant isolated staging of the image with SHA256 ' + 'a'.repeat(64) },
+    { grant: 'Permission: run-1 - fixture-only' },
+    { grant: 'Permission: run-1 - fixture-only staging of original.png' },
+    { proof: 'Description: run-1 - fixture-only generated original.png' },
+  ]) await assert.rejects(stageDesignSource(root, bundle(changes).args), /supporting record/);
+  assert.equal(existsSync(staging), false);
+});
+
+test('P3-2 accepts the generation and reuse examples in the toolchain guide', async t => {
+  const { root, bundle, stageDesignSource } = await fixture(t);
+  const guide = readFileSync(path.resolve('docs/design/TOOLCHAIN.md'), 'utf8');
+  const proof = guide.match(/`(Description: [^`\r\n]+reviewed\.png\.?)`/)?.[1];
+  const grant = guide.match(/`(Permission: [^`\r\n]+reviewed\.png\.?)`/)?.[1];
+  assert.ok(proof && grant);
+  const result = await stageDesignSource(root, bundle({ name: 'reviewed.png', proof, grant }).args);
   assert.equal(result.publicAdoption, false);
 });
 

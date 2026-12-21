@@ -40,14 +40,34 @@ function decode(bytes: Buffer) {
   return text;
 }
 
-// Only Description/설명 fields and standalone prose rows carry statements.
-// Other fields (including Filename and SHA256) are opaque, regardless of value.
-function statementRow(row: string) {
-  const line = row.normalize('NFKC').trim().toLowerCase();
-  const field = /^([^:=]+)[:=](.*)$/u.exec(line);
-  if (field && !['description', '설명'].includes(field[1].trim())) return '';
-  return (field ? field[2].trim() : line).replace(/[.!?。]$/u, '').trimEnd();
+// A field-based record must supply its own explanation. Only legacy records
+// without named fields may use a standalone statement.
+function statementRows(rows: string[], kind: 'generation' | 'reuse') {
+  const statements: string[] = [];
+  const legacy: string[] = [];
+  let hasFields = false;
+  for (const row of rows) {
+    const line = row.normalize('NFKC').trim().toLowerCase();
+    const field = /^(\p{L}[\p{L}\p{M}\p{N}_\s-]*)[:=](.*)$/u.exec(line);
+    if (!field) {
+      legacy.push(line);
+      continue;
+    }
+    hasFields = true;
+    const label = field[1].trim();
+    if (label === 'description' || label === '설명' || (kind === 'reuse' && label === 'permission')) {
+      statements.push(field[2].trim());
+    }
+  }
+  return hasFields ? statements : legacy;
 }
+
+const metadataWords = new Set([
+  'id', 'ids', 'identifier', 'generation', 'generationid', 'run', 'runid', 'grant', 'grantid', 'reuse',
+  'description', 'permission', 'file', 'filename', 'name', 'sha', 'hash', 'checksum', 'digest',
+  'and', 'or', 'of', 'with', 'for', 'record', 'label',
+  '생성', '실행', '기록', '허가', '재사용', '설명', '식별자', '아이디', '파일', '이름', '파일명', '해시', '체크섬', '및', '또는',
+]);
 
 function checkEvidence(
   bytes: Buffer, kind: 'generation' | 'reuse', source: ReturnType<typeof generationRecord>, grantId: string,
@@ -55,24 +75,30 @@ function checkEvidence(
   const [header, ...rows] = decode(bytes).split(/\r\n?|\n/u);
   const id = kind === 'generation' ? source.generationId : grantId;
   const ids = new Set([source.generationId.toLowerCase(), grantId.toLowerCase()]);
-  // Preserve the legacy statement forms with a bound object, never an
-  // arbitrary filename suffix. The object must match the reviewed image.
+  // Inline image and digest references must match the reviewed image.
   const image = ' ' + source.native.toLowerCase();
   const checksum = ' sha256 ' + source.sha256;
-  const relation = kind === 'generation' ? /\b(?:produced|generated|created)$/ : /\b(?:use|reuse) of$/;
-  const hasStatement = rows.some(row => {
-    let body = statementRow(row);
+  const relation = kind === 'generation'
+    ? /(?:^|\s)(?:produced|generated|created)$/
+    : /(?:^|\s)(?:use|reuse|staging) of$/;
+  const hasStatement = statementRows(rows, kind).some(row => {
+    let body = row.replace(/[.!?。]$/u, '').trimEnd();
+    if (/^[\p{L}\p{M}\p{N}_-]+$/u.test(body)) return false;
     if (body.endsWith(image)) {
       body = body.slice(0, -image.length).trimEnd();
-      if (!relation.test(body)) return false;
+      const link = relation.exec(body);
+      if (!link) return false;
+      body = body.slice(0, link.index).trimEnd();
     } else if (body.endsWith(checksum)) {
       body = body.slice(0, -checksum.length).trimEnd();
     }
     // Match the complete clause. Paths, extensions, field separators, quoted
     // filenames and checksum listings cannot contribute fragments of prose.
     if (!/^[\p{L}\p{M}\p{N}\s,'’()-]+$/u.test(body) || /[a-f0-9]{64}/.test(body)) return false;
-    if (!/\p{L}/u.test(body) || /^[\p{L}\p{M}\p{N}_-]+$/u.test(body)) return false;
-    return !body.split(/[\s,]+/u).every(part => ids.has(part));
+    // Keep identifiers intact: neither a separator nor the alphabetic part
+    // of a code such as job-42 supplies an explanatory word.
+    return body.split(/[\s,()]+/u).some(token =>
+      /^\p{L}[\p{L}\p{M}]*$/u.test(token) && !ids.has(token) && !metadataWords.has(token));
   });
   // The operator remains responsible for the truth and scope of the statement.
   check(header === id && hasStatement, 'Missing or unrelated supporting record');

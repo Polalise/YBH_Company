@@ -83,10 +83,16 @@ Playwright 브라우저는 테스트 전용 번들이다. 실제 사용자의 Ch
 | 입력 | 기록할 내용 |
 | --- | --- |
 | 원본 PNG, `prompt.txt`, 참조 PNG | 원본은 경로 구분자가 없는 영숫자·하이픈·밑줄 이름과 `.png` 확장자, 알파 채널이 필요하다. runtime-v1은 투명 픽셀 10% 이상이다. 참조는 0~8개로 `ref-0.png`부터 순서대로 둔다. |
-| `generation.txt`, `reuse.txt` | 정제한 생성 근거와 재사용 허가 근거를 별개로 둔다. 첫 줄은 각각 생성 기록 ID와 허가 ID다. 다음 줄부터 생성 경위와 허가 범위를 각각 설명한다. 실행기는 한 줄에 파일명·식별자·체크섬 표기를 제외한 설명 단어가 두 개 이상인지 확인한다. `SHA256 (파일명) = <해시>`, `<해시>  파일명`, `파일명 <해시>` 같은 체크섬 목록은 파일명에 공백이나 따옴표가 있어도 행 전체를 제외한다. 설명은 별도 줄에 쓰고 파일명으로 끝날 때는 마침표를 생략해도 된다. |
+| `generation.txt`, `reuse.txt` | 첫 줄에 각각 `generationId`와 `grantId`를 정확히 적는다. 그 아래에 생성 경위와 재사용 허가 범위를 각각 설명한다. 두 기록 모두 설명이 필요하다. |
 | `generation.json` | `native` 원본 파일명, `sha256` 원본 해시, `promptSha256`, `references` 참조 해시 배열, `tool`, `version`, `platform`, `generationId`, `evidenceSha256` 생성 근거 해시. 버전에는 숫자를 포함한다. |
 | `reuse.json` | `decision`은 `granted`, `scope`는 `isolated-staging-only`로 한정한다. `grantId`, `generationSha256` 생성 JSON 해시, `evidenceSha256` 허가 근거 해시를 함께 둔다. |
 | `review.json` | `schema`는 `ybh-design-source-review/v1`이다. `family`, `asset`, 양의 정수 `revision`, `generationSha256`, `reuseSha256` 두 JSON의 해시를 담는다. full-v3은 `characters/<id>` 또는 `rooms/<id>`, runtime-v1은 `characters/cat/idle-se-v1` 또는 `characters/dog/idle-se-v1`의 1차본이다. |
+
+**설명 행 작성법** — 이름과 값을 `:` 또는 `=`로 구분하는 필드를 쓰면 `Description` 또는 `설명`에 근거 문장을 적는다. `reuse.txt`에서는 `Permission`도 허용한다. 영문 필드명은 대소문자를 구분하지 않는다. 다른 필드의 값이나 별도 행으로 빈 설명 칸을 채울 수 없다. 필드가 없는 기존 기록은 독립된 설명 문장을 한 줄로 적을 수 있다.
+
+원본이 `reviewed.png`인 합성 예시에서 `generation.txt`의 둘째 줄은 `Description: The fixture generated reviewed.png.`, `reuse.txt`의 둘째 줄은 `Permission: I grant isolated staging of reviewed.png`로 쓸 수 있다. 파일명을 문장 끝에 인용할 때는 생성 기록에서 `produced`, `generated`, `created` 뒤에, 허가 기록에서 `use of`, `reuse of`, `staging of` 뒤에 검토한 `native`를 붙인다. 끝의 마침표는 생략할 수 있다. 해시 인용은 설명 문장 끝에 `SHA256 <원본 해시>`로 적고 `generation.json`의 `sha256`과 일치시킨다.
+
+설명에는 두 ID, 필드명, 구두점, `job-42` 같은 식별자를 제외하고도 설명하는 말이 남아야 한다. `Description: run-601 - grant-601`이나 `Generation ID run-601`만으로는 부족하다. 파일명과 해시를 `Filename`과 `SHA256` 행으로 나누거나 `SHA256 (파일명) = <해시>`, `<해시>  파일명`, `파일명 <해시>`로 적은 목록도 설명에서 제외한다. 공백과 따옴표가 있는 파일명에도 같은 기준을 적용한다.
 
 검토자가 확인한 `review.json`의 해시를 별도로 보관한다. 커밋한 격리 워크트리의 `output/design-inbox/<family>/<검토 해시>/`에 위 파일을 둔다. 텍스트와 JSON은 UTF-8 각 64 KiB, PNG는 각 16 MiB·16,777,216픽셀, 묶음은 64 MiB까지다. 검토 해시는 검토 후 바뀐 파일을 거절하는 데 사용한다. 실행기가 발급 주체나 법적 효력을 인증할 수 없으므로 받은 파일에서 해시만 계산해 자동 승인하지 않는다.
 
