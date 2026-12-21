@@ -2,6 +2,7 @@ import {finalizeRunProvenance} from './run-provenance.mjs';
 // P0 baseline orchestration only; U001/U008 acceptance and browser QA remain separate.
 // Preview: node scripts/verify-p0-baseline.mjs --plan
 // Without dependencies: node scripts/verify-p0-baseline.mjs --run --baseline-only
+// Selected synthetic integration checks: node scripts/verify-p0-baseline.mjs --run --combined
 // Full baseline after a separate install: node scripts/verify-p0-baseline.mjs --run
 import {spawn, execFileSync} from 'node:child_process';
 import {mkdir, open, readFile, lstat, realpath} from 'node:fs/promises';
@@ -11,7 +12,8 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {randomUUID, createHash} from 'node:crypto';
 
-export function stagesFor(root, baselineOnly = false) {
+export function stagesFor(root, baselineOnly = false, combined = false) {
+  if (baselineOnly && combined) throw Error('Select only one baseline mode.');
   const node = process.execPath;
   const stage = (name, args) => ({name, command: node, args});
   const stages = [
@@ -33,13 +35,23 @@ export function stagesFor(root, baselineOnly = false) {
   if (baselineOnly) standalone.push('scripts/verify-p0-baseline.test.mjs',
     'scripts/provenance-inventory.test.mjs', 'scripts/run-provenance.test.mjs',
     'scripts/artifact-provenance.test.mjs', 'scripts/capture-staging.test.mjs');
-  const test = baselineOnly ? ['--test'] : ['scripts/run-tests.mjs'];
+  // The focused run uses the caller's isolated fixture storage, without full
+  // discovery or the Windows History runner's shared local test directory.
+  const test = baselineOnly || combined ? ['--test'] : ['scripts/run-tests.mjs'];
   stages.push(
-    stage('standalone', [...test, '--test-concurrency=1', ...standalone]),
+    combined
+      ? stage('tooling', ['--test', '--test-concurrency=1', 'scripts/verify-p0-baseline.test.mjs', 'scripts/run-provenance.test.mjs'])
+      : stage('standalone', [...test, '--test-concurrency=1', ...standalone]),
     stage('remote', [...test, 'scripts/remote-gateway.test.mjs']),
   );
   if (!baselineOnly) stages.push(
-    stage('unit', ['scripts/run-tests.mjs', '--test-concurrency=1']),
+    combined
+      ? stage('combined', ['--import', 'tsx', '--test', '--test-concurrency=1',
+        'tests/p0-combined.test.ts', 'tests/hook-history.test.ts', 'tests/hook-input-adapters.test.ts',
+        'tests/collector-hook-ack-recovery.test.ts', 'tests/collector-hook-http.test.ts',
+        'tests/history.test.ts', 'tests/history-provenance.test.ts', 'tests/history-revision.test.ts',
+        'tests/handoff-export-allowlist.test.ts', 'tests/observation-support.test.ts', 'tests/observation-boundary.test.ts'])
+      : stage('unit', ['scripts/run-tests.mjs', '--test-concurrency=1']),
     stage('types', [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit']),
     stage('build', [path.join(root, 'node_modules/vite/bin/vite.js'), 'build']),
   );
@@ -122,9 +134,10 @@ export function baselineSummary(stages, results, sourceStable) {
 }
 
 async function main(argv) {
-  if (argv.some(arg => !['--plan', '--run', '--baseline-only'].includes(arg)) ||
-      (argv.includes('--plan') && argv.includes('--run')))
-    throw Error('Usage: node scripts/verify-p0-baseline.mjs [--plan|--run] [--baseline-only]');
+  if (argv.some(arg => !['--plan', '--run', '--baseline-only', '--combined'].includes(arg)) ||
+      (argv.includes('--plan') && argv.includes('--run')) ||
+      (argv.includes('--baseline-only') && argv.includes('--combined')))
+    throw Error('Usage: node scripts/verify-p0-baseline.mjs [--plan|--run] [--baseline-only|--combined]');
   const root = await realpath(fileURLToPath(new URL('..', import.meta.url)));
   const git = args => execFileSync('git', args, {cwd: root, encoding: 'utf8'}).trim();
   if (await realpath(git(['rev-parse', '--show-toplevel'])) !== root)
@@ -139,15 +152,17 @@ async function main(argv) {
   };
   requireLinkedBranch(context);
   const baselineOnly = argv.includes('--baseline-only');
-  const stages = stagesFor(root, baselineOnly);
+  const combined = argv.includes('--combined');
+  const stages = stagesFor(root, baselineOnly, combined);
   const coverage = {
-    purpose: 'P0 regression tooling and selected invariants',
+    purpose: combined ? 'P0 synthetic combined regression #166' : 'P0 regression tooling and selected invariants',
     U009: 'not-evaluated',
     dependencies: ['U001', 'U008'],
     browser: 'not-run',
     invariantFixtures: 'not-run',
     acceptanceGate: 'U008 and U009 acceptance require separate evidence',
-    omitted: baselineOnly ? ['U009 selected invariant fixtures', 'TypeScript unit tests', 'typecheck', 'production build'] : [],
+    omitted: baselineOnly ? ['U009 selected invariant fixtures', 'TypeScript unit tests', 'typecheck', 'production build']
+      : combined ? ['full TypeScript discovery', 'standalone suites outside selected tooling', 'History test storage reporter'] : [],
   };
   if (!argv.includes('--run')) {
     console.log(JSON.stringify({mode: 'plan', root, ...context, stages, coverage}, null, 2));
@@ -202,6 +217,10 @@ async function main(argv) {
         if (result.name === 'unit') {
           report.coverage.invariantFixtures = result.exitCode === 0 && !result.signal && !result.launchFailed
             ? 'included-in-passing-unit-suite' : 'unconfirmed';
+        }
+        if (result.name === 'combined') {
+          report.coverage.invariantFixtures = result.exitCode === 0 && !result.signal && !result.launchFailed
+            ? 'selected-combined-suite-passed' : 'unconfirmed';
         }
         await save();
       });
