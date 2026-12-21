@@ -13,23 +13,32 @@ export function ownedSessionEvents<E extends Observation>(sessions:readonly Sess
  return events.filter(event=>eventOwnedBy(owners.get(event?.sessionId),event));
 }
 
-const text=(value:unknown,max=1000):value is string=>typeof value==='string'&&value.length>0&&value.length<=max&&value.trim()===value&&!/[\p{Cc}\p{Cf}]/u.test(value);
+const identifier=(value:unknown,max=1000):value is string=>typeof value==='string'&&value.length>0&&value.length<=max&&value.trim()===value&&!/[\p{Cc}\p{Cf}]/u.test(value);
+// Public names can contain emoji joiners or end on a space at the server's truncation boundary.
+const displayText=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length<=max&&
+ /[^\s\p{Cf}]/u.test(value)&&!/[\p{Cc}\p{Bidi_Control}]/u.test(value);
 const toolEvent=(event:Observation)=>event.kind==='tool.started'||event.kind==='tool.completed';
+
+// Validated timestamps have at most nine fractional digits. Date.parse handles
+// the UTC offset but loses precision within the same millisecond.
+const nanoseconds=(time:string)=>Number((/\.(\d+)/.exec(time)?.[1]??'').padEnd(9,'0'));
+const compareOccurrence=(a:Observation,b:Observation)=>Date.parse(a.occurredAt)-Date.parse(b.occurredAt)||
+ nanoseconds(a.occurredAt)-nanoseconds(b.occurredAt);
 
 function webUrl(value:unknown){
  // The public target has already lost credentials, query and fragment. Reject
  // malformed authorities before URL can repair them or discard empty delimiters.
- if(!text(value,32768)||!/^https?:\/\/[^\s\\@/?#]+(?:\/[^\s\\?#]*)?$/i.test(value))return false;
+ if(!identifier(value,32768)||!/^https?:\/\/[^\s\\@/?#]+(?:\/[^\s\\?#]*)?$/i.test(value))return false;
  try{const url=new URL(value);return !!url.hostname&&!url.username&&!url.password;}catch{return false;}
 }
 
 function validDetail(detail:WorkDetail){
- if(!detail||typeof detail!=='object'||Array.isArray(detail)||!text(detail.label,200)||
+ if(!detail||typeof detail!=='object'||Array.isArray(detail)||!displayText(detail.label,200)||
     !Array.isArray(detail.targets)||detail.targets.length>3||
     detail.stage!==undefined&&(typeof detail.stage!=='string'||!Object.hasOwn(stageLabels,detail.stage))||
     detail.limited!==undefined&&typeof detail.limited!=='boolean')return false;
  for(const target of detail.targets){
-  if(!target||typeof target!=='object'||Array.isArray(target)||!text(target.name,200))return false;
+  if(!target||typeof target!=='object'||Array.isArray(target)||!displayText(target.name,200))return false;
   if(target.kind==='file'){
    if(target.url!==undefined)return false;
   }else if(target.kind!=='web'||!webUrl(target.url))return false;
@@ -39,11 +48,11 @@ function validDetail(detail:WorkDetail){
 
 function validDisplayEvent(event:Observation):boolean{
  const {evidence}=event;
- return isHistoryKindSource(event.kind,evidence.source)&&text(event.key)&&text(event.sessionId)&&text(event.projectId)&&
-  text(event.summary,2000)&&typeof event.activity==='string'&&Object.hasOwn(activityLabels,event.activity)&&
+ return isHistoryKindSource(event.kind,evidence.source)&&identifier(event.key)&&identifier(event.sessionId)&&identifier(event.projectId)&&
+  displayText(event.summary,2000)&&typeof event.activity==='string'&&Object.hasOwn(activityLabels,event.activity)&&
   (event.outcome===undefined||['succeeded','failed','unknown'].includes(event.outcome))&&
-  (event.tool===undefined||text(event.tool))&&(event.toolId===undefined||text(event.toolId))&&(event.turnId===undefined||text(event.turnId))&&
-  !Array.isArray(evidence)&&text(evidence.file,2000)&&Number.isSafeInteger(evidence.lineOffset)&&evidence.lineOffset>=0&&
+  (event.tool===undefined||identifier(event.tool))&&(event.toolId===undefined||identifier(event.toolId))&&(event.turnId===undefined||identifier(event.turnId))&&
+  !Array.isArray(evidence)&&displayText(evidence.file,2000)&&Number.isSafeInteger(evidence.lineOffset)&&evidence.lineOffset>=0&&
   typeof evidence.historical==='boolean'&&(evidence.occurredAtSource===undefined||['recorded','observed'].includes(evidence.occurredAtSource))&&
   !!canonicalObservationTime(event.occurredAt)&&!!canonicalObservationTime(event.observedAt)&&
   (event.detail===undefined||toolEvent(event)&&validDetail(event.detail));
@@ -71,7 +80,7 @@ function selectDisplayEvents<E extends Observation & {seq?:number}>(sessions:rea
   }
   timeline.push(event);
   const old=latest.get(sessionId);
-  if(candidate&&(!old||Date.parse(event.occurredAt)>=Date.parse(old.occurredAt)))latest.set(sessionId,event);
+  if(candidate&&(!old||compareOccurrence(event,old)>=0))latest.set(sessionId,event);
  }
  for(const id of uncertain)latest.delete(id);
  return {latest,timeline};
@@ -94,7 +103,7 @@ export function sessionEventDisplay(sessions:readonly Session[],events:readonly 
   desktopTimeline:(floor:string,actor?:Session)=>timeline.filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))).slice(-35).reverse(),
   mobileTimeline:(visible:readonly Session[])=>{
    const ids=new Set(visible.map(s=>s.id));
-   const history=timeline.filter(e=>ids.has(e.sessionId)).sort((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt)||b.seq-a.seq).slice(0,35);
+   const history=timeline.filter(e=>ids.has(e.sessionId)).sort((a,b)=>compareOccurrence(b,a)||b.seq-a.seq).slice(0,35);
    return {history,recent:history.slice(0,5)};
   },
  };

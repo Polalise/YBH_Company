@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {toolDetail,webDetail} from '../server/work-detail.ts';
 import type {Session,Snapshot} from '../shared/contracts.ts';
 import {latestOwnedWork,sessionEventDisplay} from '../src/session-events.ts';
 
@@ -58,6 +59,55 @@ test('latest work accepts three targets, optional fields, real offsets and resul
  const withoutSeq=events.map(({seq,...event})=>event);
  assert.equal(latestOwnedWork([codex],withoutSeq).get(codex.id),withoutSeq[0]);
  assert.equal(latestOwnedWork([codex],[...withoutSeq,{...valid,key:older.key}]).size,0);
+});
+
+const path='docs/👩‍💻.md',title='개발자 👩‍💻 안내',clipped='a'.repeat(99)+' ';
+for(const [example,name,detail] of [
+ ['emoji path',path,toolDetail('read_file',{path},codex.checkout)],
+ ['emoji web title',title,webDetail({results:[{url:web.url,title}]})],
+ ['space at the truncation boundary',clipped,toolDetail('read_file',{path:clipped+'notes.md'},codex.checkout)],
+] as const)test('R1: retained work stays visible and searchable with '+example,()=>{
+ assert.ok(detail);
+ assert.equal(detail.targets[0].name,name);
+ assert.ok(detail.label.includes(name));
+ for(const owner of [codex,claude]){
+  const current:Row={...row(1,owner),detail},next=row(2,owner);
+  const view=sessionEventDisplay([owner],[current]);
+  assert.equal(view.latest.get(owner.id),current);
+  assert.deepEqual(view.labels.get(owner.id),[detail.label]);
+  assert.deepEqual(view.desktopTimeline('p',owner),[current]);
+  assert.deepEqual(view.mobileTimeline([owner]).history,[current]);
+  assert.equal(sessionEventDisplay([owner],[current,next]).latest.get(owner.id),next);
+ }
+});
+
+test('R1: identifiers stay strict and blank, control or directional display text is rejected',()=>{
+ for(const key of [path,clipped])checkDamaged({key});
+ for(const label of ['\u200b','a\u0000b','a\u0085b','a\u061cb','a\u200fb','a\u202eb','a\u2067b']){
+  checkDamaged({detail:{label,targets:[]}});
+  checkDamaged({detail:{label:'ok',targets:[{...file,name:label}]}});
+ }
+});
+
+test('R2: latest work and mobile history compare sub-millisecond instants across offsets and receipt orders',()=>{
+ for(const [later,earlier] of [
+  ['2024-02-29T00:00:00.123900000Z','2024-02-29T00:00:00.123100000Z'],
+  ['2024-02-28T19:00:00.1239-05:00','2024-02-29T09:00:00.1231+09:00'],
+  ['2024-02-29T09:00:00.123000001+09:00','2024-02-29T00:00:00.123Z'],
+ ]){
+  for(const newestFirst of [true,false]){
+   const newest={...row(newestFirst?1:2),occurredAt:later},past={...row(newestFirst?2:1),occurredAt:earlier};
+   const events=newestFirst?[newest,past]:[past,newest];
+   const view=sessionEventDisplay([codex],events);
+   assert.equal(view.latest.get(codex.id),newest);
+   assert.deepEqual(view.mobileTimeline([codex]),{history:[newest,past],recent:[newest,past]});
+   assert.deepEqual(view.desktopTimeline('p',codex),events.toReversed());
+  }
+ }
+ const same={...candidate,occurredAt:'2024-02-29T09:00:01.000000000+09:00'};
+ const tied=sessionEventDisplay([codex],[older,same]);
+ assert.equal(tied.latest.get(codex.id),same);
+ assert.deepEqual(tied.mobileTimeline([codex]).history,[same,older]);
 });
 
 test('malformed event fields, sequence and evidence cannot supply timeline rows or search labels',()=>{
