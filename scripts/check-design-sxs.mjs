@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir, mkdtemp, readFile, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, realpath, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {nativeLocalDirectory, readNativeLocalFile} from '../server/native-local-file.ts';
+import {assertNativeLocalAbsolute, nativeLocalDirectory, readNativeLocalFile} from '../server/native-local-file.ts';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const blenderDir = 'blender-4.5.10/blender-4.5.10-windows-x64';
@@ -71,9 +71,10 @@ async function capture(exe, out, env, sharp) {
     viewport: {width: 320, height: 240}, reducedMotion: 'reduce', timeout: 30000, offline: true,
   });
   try {
-    const page = context.pages()[0] ?? await context.newPage();
+    // The persistent profile's startup tab may still navigate to about:blank.
+    const page = await context.newPage();
     page.setDefaultTimeout(10000);
-    await page.setContent('<canvas width="64" height="64"></canvas>');
+    await page.goto('data:text/html,<canvas width="64" height="64"></canvas>', {waitUntil: 'domcontentloaded'});
     const image = await sharp({create: {width: 16, height: 16, channels: 4, background: '#00000000'}})
       .composite([{input: {create: {width: 8, height: 8, channels: 4, background: '#cc5533'}}, left: 4, top: 4}])
       .png().toBuffer();
@@ -97,13 +98,22 @@ async function capture(exe, out, env, sharp) {
   }
 }
 
-export async function checkDesignSxs(tools, output) {
-  assert(process.platform === 'win32' && process.arch === 'x64');
-  const base = await nativeLocalDirectory(tools);
-  const parent = await nativeLocalDirectory(output);
-  for (const relative of [path.relative(base, parent), path.relative(parent, base)]) {
+function assertSeparateDirectories(a, b) {
+  for (const relative of [path.relative(a, b), path.relative(b, a)]) {
     assert(path.isAbsolute(relative) || relative.split(path.sep)[0] === '..');
   }
+}
+
+export async function checkDesignSxs(tools, output) {
+  assert(process.platform === 'win32' && process.arch === 'x64');
+  // Validate both arguments before probing either directory.
+  assertNativeLocalAbsolute(tools);
+  assertNativeLocalAbsolute(output);
+  const base = await realpath(await nativeLocalDirectory(tools));
+  const repository = await realpath(new URL('../', import.meta.url));
+  assertSeparateDirectories(repository, base);
+  const parent = await realpath(await nativeLocalDirectory(output));
+  assertSeparateDirectories(base, parent);
   const out = await mkdtemp(path.join(parent, 'design-sxs-'));
   const report = {
     scope: 'blender-firefox', fullToolchain: false, run: path.basename(out), checkedAt: new Date().toISOString(),

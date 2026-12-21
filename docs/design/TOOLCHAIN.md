@@ -10,7 +10,7 @@
 yarn design:check --execute sxs --tools $tools --output $output
 ~~~
 
-`$tools`와 `$output`에는 서로 포함하지 않는 기존 로컬 디렉터리의 절대경로를 지정한다. `$output`은 새 시험 폴더를 만들 수 있는 전용 경로여야 한다. `$tools` 아래에는 다음 두 배포본의 전체 구조를 유지한다.
+`$tools`와 `$output`에는 드라이브 문자로 시작하는 기존 로컬 디렉터리의 절대경로를 지정한다. 두 경로를 모두 검사한 뒤에만 디렉터리를 조회한다. 실제 경로 기준으로 설치 폴더는 저장소 및 출력 폴더와 각각 분리해야 하며 서로 포함할 수 없다. `$output`은 새 시험 폴더를 만들 수 있는 전용 경로여야 한다. `$tools` 아래에는 다음 두 배포본의 전체 구조를 유지한다.
 
 | 실행 파일 상대경로 | 배포 ZIP SHA-256 |
 | --- | --- |
@@ -35,7 +35,9 @@ Windows 26320.9877에서 원본 배포본 두 개는 바로 실행됐다. 별도
 | Blender 4.5.10 LTS 실행 파일 확인, Cycles CPU 정사영 RGBA 렌더. 완전 투명 3,379픽셀과 불투명 641픽셀 | `7a7bdd46c1b776d365e85ebe68983a3ba1c04c24fba5b28fd13c518bf1e9e9c5` |
 | Firefox Canvas의 (8,8)은 [204,85,51,255], (0,0)은 [0,0,0,0]. 촬영 PNG의 (8,8)도 일치 | `e1c0e3cf1cb2ee3887e9dd3d0b10aefd47c7b6b9b02883302ed813707fb4a777` |
 
-[이슈 #28](https://github.com/Polalise/YBH_Company/issues/28)은 전체 `yarn design:check`의 빈 오류 목록과 종료 코드 0을 요구한다. 당시 [검사 원문](../../scripts/legacy/check-design-toolchain.mjs.txt)과 [결과](toolchain-verification.json)의 전체 범위는 파일 확인 3건과 기능 검사 8건이다. 위 실행은 3건 통과, `errors: []`, 종료 코드 0이며 `fullToolchain: false`다. `notRun` 8건 중 sharp PNG/WebP와 AssetPack 2프레임은 기존 의존성으로 별도 확인했다. Krita·Tiled 파일 확인 2건과 CLI·맵 내보내기 2건, Chromium·WebKit Canvas 2건은 배포본이 없어 미실행이다. lessmsi는 Tiled 추출 도구다. 11건 전체 수용은 보류한다.
+[이슈 #28](https://github.com/Polalise/YBH_Company/issues/28)은 전체 `yarn design:check`의 빈 오류 목록과 종료 코드 0을 요구한다. 당시 [검사 원문](../../scripts/legacy/check-design-toolchain.mjs.txt)과 [결과](toolchain-verification.json)의 전체 범위는 파일 확인 3건과 기능 검사 8건이다. 위 실행은 3건 통과, `errors: []`, 종료 코드 0이며 `fullToolchain: false`다. `notRun` 8건 중 sharp PNG/WebP와 AssetPack 2프레임은 기존 의존성으로 별도 확인했다.
+
+- [ ] #28 남은 검증은 미실행 6건을 포함한 전체 11건의 단일 실행이다. Krita·Tiled 파일 확인 2건과 CLI·맵 내보내기 2건, Chromium·WebKit Canvas 2건은 배포본이 없어 미검증이다. lessmsi는 Tiled 추출 도구다. 11건 전체 수용은 보류한다.
 
 ## 기본 계획 전용 스크립트 (#455 · 2026-11-22)
 
@@ -49,7 +51,7 @@ Windows 26320.9877에서 원본 배포본 두 개는 바로 실행됐다. 별도
 
 ## 2026-10-25 이력 · 설치 위치와 실행
 
-데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. 현재 PC의 실제 위치는 `C:/Users/user/AppData/Local/YBH-DesignTools`다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.
+데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.
 
 프로젝트 패키지는 이번 작업 워크트리의 node_modules에 설치하고 package.json/yarn.lock에 고정했다. main에는 PR 머지 후 해당 checkout에서 `yarn install --frozen-lockfile`을 해야 한다. node_modules를 다른 워크트리와 링크하지 않는다. 브라우저는 Playwright의 사용자 캐시 `%LOCALAPPDATA%/ms-playwright`에 설치했다.
 

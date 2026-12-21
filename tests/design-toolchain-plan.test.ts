@@ -47,6 +47,56 @@ test('actual Node import and CLI modes perform zero application IO/native work u
  assert.deepEqual(await fsp.readdir(work),['sentinel']);assert.equal(await fsp.readFile(path.join(work,'sentinel'),'utf8'),'unchanged');assert.equal((await fsp.readdir(receipt)).length,3);
 });
 
+test('toolchain instructions use portable Windows user paths', async () => {
+  const doc = await fsp.readFile('docs/design/TOOLCHAIN.md', 'utf8');
+  assert.match(doc, /%LOCALAPPDATA%[\\/]YBH-DesignTools/);
+  assert.doesNotMatch(doc, /[A-Z]:[\\/]Users[\\/]/i);
+});
+
+test('SxS and native paths reject mixed UNC and drive-less inputs before probing either argument', {
+  skip: process.platform !== 'win32' || process.arch !== 'x64',
+}, () => {
+  // In a separate process, replace directory probes before running the regression.
+  // Even a broken guard cannot send the test paths to the network.
+  const check = String.raw`
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs/promises';
+    import {syncBuiltinESMExports} from 'node:module';
+    import {checkDesignSxs} from './scripts/check-design-sxs.mjs';
+    import {assertNativeLocalSyntax, nativeLocalDirectory, NativeLocalPathError} from './server/native-local-file.ts';
+    const probes = [];
+    for (const key of ['lstat', 'realpath', 'mkdtemp']) fs[key] = async () => {
+      probes.push(key);
+      throw Error('Unexpected filesystem probe');
+    };
+    syncBuiltinESMExports();
+    assert.throws(() => assertNativeLocalSyntax('/\\host.invalid/share/file'), NativeLocalPathError);
+    for (const invalid of ['/\\host.invalid/share/file', '\\/host.invalid/share/file', '/rooted', '\\rooted', 'D:relative']) {
+      await assert.rejects(nativeLocalDirectory(invalid), NativeLocalPathError);
+      await assert.rejects(checkDesignSxs(invalid, 'D:/output'), NativeLocalPathError);
+      await assert.rejects(checkDesignSxs('D:/tools', invalid), NativeLocalPathError);
+    }
+    assert.deepEqual(probes, []);
+  `;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', check], {encoding: 'utf8', timeout: 10000});
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('SxS refuses repository tools before creating output, independently of the working directory', {
+  skip: process.platform !== 'win32' || process.arch !== 'x64',
+}, async () => {
+  const output = await fsp.mkdtemp(path.join(fixtureRoot, 'design-sxs-repo-'));
+  const entry = path.resolve('scripts/run-design-check.mjs');
+  for (const tools of [path.resolve('.'), path.resolve('tests'), path.resolve('tests').toUpperCase()]) {
+    const result = spawnSync(process.execPath, [entry, '--execute', 'sxs', '--tools', tools, '--output', output],
+      {cwd: output, encoding: 'utf8', timeout: 10000});
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /design-sxs-run-refused/);
+    assert.equal(result.stdout, '');
+    assert.deepEqual(await fsp.readdir(output), []);
+  }
+});
+
 test('SxS execution refuses incomplete or replaced bundles without falling back to receipts or browser cache', {
   skip: process.platform !== 'win32' || process.arch !== 'x64',
 }, async () => {
