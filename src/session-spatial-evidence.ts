@@ -8,7 +8,9 @@ const revision=(v:unknown,min=0)=>Number.isSafeInteger(v)&&Number(v)>=min;
 export function sessionSpatialEvidence(sessionId:string,sessions:readonly Session[],board:OfficeBoard|undefined,events:readonly Observation[]=[]){
  const matches=id(sessionId)&&sessions.length<=5000?sessions.filter(s=>s?.id===sessionId):[],session=matches.length===1?matches[0]:undefined;
  if(!session||!id(session.projectId)||!['codex','claude','work'].includes(session.provider||''))return {kind:'unknown' as const};
- const local=session.provider!=='work',stage=session.stage&&Object.hasOwn(stageLabels,session.stage.stage)&&['command','manual'].includes(session.stage.source)&&Number.isFinite(Date.parse(session.stage.occurredAt))?session.stage:undefined,tools=summarizeToolRequests(session),room=local&&!session.projectionRecovery?roomDefinitions.find(r=>r.id===roomId({...session,stage})):undefined;
+ const local=session.provider!=='work',stage=session.stage&&Object.hasOwn(stageLabels,session.stage.stage)&&['command','manual'].includes(session.stage.source)&&Number.isFinite(Date.parse(session.stage.occurredAt))?session.stage:undefined,tools=summarizeToolRequests(session);
+ const location=local&&!session.projectionRecovery?roomId({activity:session.activity,stage}):undefined;
+ const room=roomDefinitions.find(r=>r.id===location);
  const boardReady=!!board&&revision(board.revision)&&Array.isArray(board.tasks)&&board.tasks.length<=500&&Array.isArray(board.collaborations)&&board.collaborations.length<=500;
  const tasks=boardReady?board.tasks.filter(t=>t?.ownerSessionId===sessionId):[],taskIds=new Set<string>();let tasksKnown=boardReady;
  for(const t of tasks){if(!id(t.id)||taskIds.has(t.id)||board!.tasks.filter(r=>r?.id===t.id).length!==1||t.projectId!==session.projectId||t.source!=='manual'||!revision(t.revision,1)||!['pending','active','blocked','completed'].includes(t.state))tasksKnown=false;taskIds.add(t.id);}

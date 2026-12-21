@@ -1,5 +1,6 @@
 import type {Observation,Session} from '../../shared/contracts.ts';
 import {uniqueSceneSessions} from '../scene-identity.ts';
+import {sessionProviderListLabel} from '../session-provider-filter.ts';
 import {activityLabels} from '../../shared/contracts.ts';
 import {processingState,recentActivity,type SessionActivities} from '../office-state.ts';
 import {roomDefinitions,roomId} from '../rooms.ts';
@@ -14,7 +15,7 @@ export function mobileSessionCounts(activities:SessionActivities){
  const failed=states.filter(state=>state.kind==='failed'||state.recentToolFailure).length;
  return {active,failed,waiting:states.length-active-failed};
 }
-export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.provider==='claude'?'Claude Code':'Codex';
+export const providerLabel=(s:Session)=>sessionProviderListLabel(s.provider);
 export const sessionLabel=(s:Session)=>(s.manualProfile?s.manualProfile.name+' · 수동 프로필':s.title)||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';
 export const observedRoom=(s:Session)=>s.provider==='work'||s.projectionRecovery?'neutral':roomId(s);
@@ -49,8 +50,8 @@ export function locationLabel(s:Session,observing:boolean,now=Date.now()){
  if(state.kind==='input')return `${name} · 입력 대기`;
  return `마지막 관측 · ${name}`;
 }
-export function eventLocation(event:Observation,s:Session){
- const room=roomId({...s,activity:event.activity,stage:event.detail?.stage?{stage:event.detail.stage,source:'command',occurredAt:event.occurredAt}:undefined});
+export function eventLocation(event:Observation,_session:Session){
+ const room=roomId({activity:event.activity,stage:event.detail?.stage?{stage:event.detail.stage,source:'command',occurredAt:event.occurredAt}:undefined});
  return room==='neutral'?'위치 미확인':roomName(room);
 }
 export function latestWork(events:Observation[]){

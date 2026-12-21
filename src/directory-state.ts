@@ -28,9 +28,13 @@ export function linkedSessionEmployees(sessions:Session[],directory:Directory){
 export function profileSessions(sessions:Session[],directory:Directory,employees=linkedSessionEmployees(sessions,directory)):Session[]{
  return sessions.map(session=>{
   const employee=employees.get(session.id);
-  if(employee)return {...session,manualProfile:{id:employee.id,name:employee.name,role:employee.role,source:'manual'}};
-  if(session.manualProfile===undefined)return session;
-  const {manualProfile,...observed}=session;
+  if(!employee&&session.manualProfile===undefined)return session;
+  // Filter before copying values so unsupported usage getters are never evaluated.
+  const fields=Object.getOwnPropertyDescriptors(session);
+  delete fields.manualProfile;
+  if(session.provider!=='codex'){delete fields.usage;delete fields.quotaError;}
+  const observed:Session=Object.defineProperties({} as Session,fields);
+  if(employee)observed.manualProfile={id:employee.id,name:employee.name,role:employee.role,source:'manual'};
   return observed;
  });
 }

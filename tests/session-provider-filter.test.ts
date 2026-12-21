@@ -4,6 +4,35 @@ import {createElement,Fragment} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {filterSessionProviders,isSessionProviderFilter,sessionProvider,sessionProviderListLabel} from '../src/session-provider-filter.ts';
 import {SessionProviderFilterControl} from '../src/SessionProviderFilterControl.tsx';
+import {SessionProviderDetails} from '../src/SessionProviderDetails.tsx';
+import {providerLabel,sessionLabel} from '../src/mobile/state.ts';
+import type {Session} from '../shared/contracts.ts';
+
+test('mobile provider and fallback session names agree with the exact list filter',()=>{
+ for(const provider of ['codex','claude','work',undefined,null,{},['codex'],'Codex',' codex','codex\n']){
+  const session={id:'fixture-123456',provider} as Session;
+  assert.equal(providerLabel(session),sessionProviderListLabel(provider));
+  assert.equal(sessionLabel(session),sessionProviderListLabel(provider)+' · 123456');
+ }
+});
+
+test('desktop and mobile details show the supported input type only for a known provider',()=>{
+ const render=(provider:unknown,version:unknown)=>renderToStaticMarkup(createElement(SessionProviderDetails,{provider,version}));
+ for(const [provider,input] of [['codex','Codex rollout'],['claude','Claude Code JSONL'],['work','데스크톱 대화 목록']]){
+  const html=render(provider,'test 1.2');
+  assert.ok(html.includes('<dd>'+sessionProviderListLabel(provider)+'</dd>'));
+  assert.ok(html.includes('<dt>지원 입력 유형</dt><dd>'+input+'</dd>'));
+  assert.match(html,/<dt>기록 버전<\/dt><dd>test 1\.2<\/dd>/);
+ }
+ for(const value of [undefined,null,0,false,{toString:null},['codex'],'','  ','x\ny','x\u0000','x\u202e','x\u200b','x'.repeat(201)]){
+  const html=render(value,value);
+  assert.match(html,/<dd>공급자 미확인<\/dd>/);
+  assert.match(html,/<dt>지원 입력 유형<\/dt><dd>미확인<\/dd>/);
+  assert.match(html,/<dt>기록 버전<\/dt><dd>미제공<\/dd>/);
+  assert.doesNotMatch(html,/Codex|Claude|Work|데스크톱/);
+ }
+ assert.ok(render('codex','x'.repeat(200)).includes('x'.repeat(200)));
+});
 
 test('provider selection is exact metadata, independent of names and free search text',()=>{
  const sessions=Object.freeze([{id:'c',provider:'codex',title:'Claude Code'},{id:'a',provider:'claude',title:'Codex'},{id:'w',provider:'work',title:'Codex Claude'},{id:'u',title:'Codex'}].map(value=>Object.freeze(value)));

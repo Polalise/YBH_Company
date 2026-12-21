@@ -17,7 +17,7 @@ export const roomDefinitions=[
   {id:'lounge',name:'휴게실',description:'공간을 먼저 준비합니다. 기록의 침묵만으로 직원을 쉬게 배치하지 않습니다.',color:'#e6eadc',views:['work']},
   {id:'quota',name:'충전실',description:'공간을 먼저 준비합니다. 관측된 한도 근거 없이 직원을 이동시키거나 재개를 표시하지 않습니다.',color:'#e4e1ed',views:['work']},
 ].sort((a,b)=>floorRoomIds.findIndex(id=>id===a.id)-floorRoomIds.findIndex(id=>id===b.id));
-export function roomId(session:Session):string{
+export function roomId(session:Pick<Session,'activity'|'stage'>):string{
   if(session.activity==='input')return 'input';
   const stage=session.stage?.stage;
   if(stage==='review'||stage==='testing'||stage==='production')return stage;
