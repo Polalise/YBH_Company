@@ -215,7 +215,56 @@ test('P1-1 rejects checksum listings and identifiers without an explanation', as
   assert.equal(existsSync(staging), false);
 });
 
-test('P1-1 rejects checksum rows with spaces in the filename before counting words', async t => {
+test('P1-1 rejects a bare filename and separate filename and digest fields in either record', async t => {
+  const { root, bundle, native, staging, stageDesignSource } = await fixture(t);
+  for (const field of ['proof', 'grant']) {
+    for (const quote of ['', '"']) {
+      const name = quote + (field === 'proof' ? 'Image Generation Record.txt' : 'Reuse Permission Record.txt') + quote;
+      const rows = {
+        bare: name,
+        split: `Filename: ${name}\r\nSHA256: ${sha(native)}`,
+        unlabelled: `${name}\n${sha(native)}`,
+        disguised: `Description: ${name}`,
+        localized: `파일명: ${quote}격리 반입 검토 근거.PDF${quote}\n해시: ${sha(native)}`,
+      };
+      for (const [format, body] of Object.entries(rows)) {
+        await t.test([field, format, quote ? 'quoted' : 'unquoted'].join(' '), async () => {
+          await assert.rejects(stageDesignSource(root, bundle({ [field]: body }).args), /supporting record/);
+        });
+      }
+    }
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P1-1 keeps metadata out of the statement even when it names the reviewed image', async t => {
+  const { root, bundle, native, staging, stageDesignSource } = await fixture(t);
+  for (const field of ['proof', 'grant']) {
+    for (const body of [
+      'Image Generation original.png', 'Description: Reuse Permission original.png',
+      'Filename: The creator permits isolated reuse of original.png',
+      'Filename: original.png\nDescription: \nSHA256: ' + sha(native),
+      'Description: ' + sha(native), 'Description: run-1 fixture-only',
+    ]) {
+      await t.test(field + ' ' + body.split('\n')[0].slice(0, 38), async () => {
+        await assert.rejects(stageDesignSource(root, bundle({ [field]: body }).args), /supporting record/);
+      });
+    }
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P1-1 accepts a statement alongside separate filename and digest fields', async t => {
+  const { root, bundle, native, stageDesignSource } = await fixture(t);
+  const proof = `Filename: Image Generation Record.txt\nSHA256: ${sha(native)}\nDescription: The generator created an image for isolated testing.`;
+  const grant = `설명: 생성자가 격리 복사를 허가했습니다.\r\n파일명: "재사용 허가 기록.txt"\r\n해시: ${sha(native)}`;
+  const result = await stageDesignSource(root, bundle({ proof, grant }).args);
+  const record = JSON.parse(readFileSync(path.join(root, result.sidecarPath), 'utf8'));
+  assert.equal(validate(record, root).rights, 'unknown');
+  assert.equal(result.publicAdoption, false);
+});
+
+test('P1-1 rejects checksum rows with spaces in the filename', async t => {
   const { root, bundle, native, staging, stageDesignSource } = await fixture(t);
   const hash = sha(native);
   for (const field of ['proof', 'grant']) {

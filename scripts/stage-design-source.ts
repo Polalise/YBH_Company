@@ -40,33 +40,42 @@ function decode(bytes: Buffer) {
   return text;
 }
 
-// Redacted supporting records must identify the specific run/grant being reviewed.
-// The operator remains responsible for checking their contents and scope.
-function checkEvidence(bytes: Buffer, id: string, otherId: string) {
-  const lines = decode(bytes).split(/\r?\n/);
-  const labels = new Set([id.toLowerCase(), otherId.toLowerCase(), 'id', 'generationid', 'grantid',
-    'file', 'filename', 'sha', 'checksum', 'hash', 'digest', '파일명', '해시', '체크섬']);
-  const hasBody = lines.slice(1).some(line => {
-    const value = line.normalize('NFKC').toLowerCase().trim();
-    // Unquoted checksum filenames can contain spaces. Treat a digest and a
-    // filename on the same line as one listing, even if IDs precede them.
-    const checksum = /[a-f0-9]{64}/.exec(value);
-    if (checksum && (checksum.index === 0 || /\bsha(?:2?-| )?256\s*\(/.test(value)
-      || /\.[\p{L}][\p{L}\p{N}_-]*/u.test(value))) return false;
-    const tokens = value
-      .replace(/[a-f0-9]{64}/g, ' ')
-      .replace(/\b(?:generation|grant|run)\s+id\b/g, ' ')
-      .replace(/(["'`])[^"'`]*\.[\p{L}\p{N}_-]+\1/gu, ' ')
-      .match(/[\p{L}\p{M}\p{N}_.+\\/-]+/gu) ?? [];
-    let words = 0;
-    for (const token of tokens) {
-      const word = /^(\p{L}[\p{L}\p{M}]*)\.*$/u.exec(token)?.[1];
-      if (!word || labels.has(word)) continue;
-      if (++words >= 2) return true;
+// Only Description/설명 fields and standalone prose rows carry statements.
+// Other fields (including Filename and SHA256) are opaque, regardless of value.
+function statementRow(row: string) {
+  const line = row.normalize('NFKC').trim().toLowerCase();
+  const field = /^([^:=]+)[:=](.*)$/u.exec(line);
+  if (field && !['description', '설명'].includes(field[1].trim())) return '';
+  return (field ? field[2].trim() : line).replace(/[.!?。]$/u, '').trimEnd();
+}
+
+function checkEvidence(
+  bytes: Buffer, kind: 'generation' | 'reuse', source: ReturnType<typeof generationRecord>, grantId: string,
+) {
+  const [header, ...rows] = decode(bytes).split(/\r\n?|\n/u);
+  const id = kind === 'generation' ? source.generationId : grantId;
+  const ids = new Set([source.generationId.toLowerCase(), grantId.toLowerCase()]);
+  // Preserve the legacy statement forms with a bound object, never an
+  // arbitrary filename suffix. The object must match the reviewed image.
+  const image = ' ' + source.native.toLowerCase();
+  const checksum = ' sha256 ' + source.sha256;
+  const relation = kind === 'generation' ? /\b(?:produced|generated|created)$/ : /\b(?:use|reuse) of$/;
+  const hasStatement = rows.some(row => {
+    let body = statementRow(row);
+    if (body.endsWith(image)) {
+      body = body.slice(0, -image.length).trimEnd();
+      if (!relation.test(body)) return false;
+    } else if (body.endsWith(checksum)) {
+      body = body.slice(0, -checksum.length).trimEnd();
     }
-    return false;
+    // Match the complete clause. Paths, extensions, field separators, quoted
+    // filenames and checksum listings cannot contribute fragments of prose.
+    if (!/^[\p{L}\p{M}\p{N}\s,'’()-]+$/u.test(body) || /[a-f0-9]{64}/.test(body)) return false;
+    if (!/\p{L}/u.test(body) || /^[\p{L}\p{M}\p{N}_-]+$/u.test(body)) return false;
+    return !body.split(/[\s,]+/u).every(part => ids.has(part));
   });
-  check(lines[0] === id && hasBody, 'Missing or unrelated supporting record');
+  // The operator remains responsible for the truth and scope of the statement.
+  check(header === id && hasStatement, 'Missing or unrelated supporting record');
 }
 
 function reviewedManifest(bytes: Buffer, family: string) {
@@ -191,8 +200,8 @@ export async function stageDesignSource(root: string, args: string[]) {
   const origin = generationRecord(input('generation.json', review.generationSha256));
   const reuse = reuseRecord(input('reuse.json', review.reuseSha256), review.generationSha256);
   check(new Set([origin.evidenceSha256, reuse.evidenceSha256, origin.promptSha256]).size === 3, 'Duplicate evidence');
-  checkEvidence(input('generation.txt', origin.evidenceSha256), origin.generationId, reuse.grantId);
-  checkEvidence(input('reuse.txt', reuse.evidenceSha256), reuse.grantId, origin.generationId);
+  checkEvidence(input('generation.txt', origin.evidenceSha256), 'generation', origin, reuse.grantId);
+  checkEvidence(input('reuse.txt', reuse.evidenceSha256), 'reuse', origin, reuse.grantId);
   decode(input('prompt.txt', origin.promptSha256));
   const dimensions = await inspectPng(input(origin.native, origin.sha256, pngLimit), family);
   for (const [i, expected] of origin.references.entries()) {
