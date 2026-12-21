@@ -11,6 +11,7 @@ import {pathToFileURL} from 'node:url';
 import {stripVTControlCharacters} from 'node:util';
 import WebSocket, {WebSocketServer} from 'ws';
 import {compareConfigSnapshots, configSnapshotPair, localCodexConfigReader, readConfigFromAppServer} from '../server/codex-config-snapshot.ts';
+import {observeMissing} from './codex-config-observation.ts';
 
 const platform = process.platform === 'win32' ? 'windows' : process.platform;
 const secret = 'synthetic-private-canary';
@@ -114,7 +115,9 @@ test('selects an enabled registered cwd only, refuses UNC and junctions, and ref
     calls.push(cwd);
     return {state: 'unavailable', reason: 'config-read-failed'} as const;
   };
-  assert.deepEqual(await configSnapshotPair(registry, 'missing', read)(), {state: 'unavailable', reason: 'project-not-registered'});
+  await observeMissing(t, async configSnapshotPair => {
+    assert.deepEqual(await configSnapshotPair(registry, 'missing', read)(), {state: 'unavailable', reason: 'project-not-registered'});
+  });
   assert.deepEqual(await configSnapshotPair(registry, 'disabled', read)(), {state: 'unavailable', reason: 'project-not-registered'});
   assert.deepEqual(await configSnapshotPair(registry, 'unc', read)(), {state: 'unavailable', reason: 'project-unavailable'});
   assert.deepEqual(await configSnapshotPair(registry, 'junction', read)(), {state: 'unavailable', reason: 'project-unavailable'});
