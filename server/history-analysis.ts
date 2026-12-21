@@ -13,8 +13,8 @@ type Event={key:string;kind:string;occurredAt:string;observedAt:string;turnId?:s
 type Row={seq:number;event:Event};
 
 /** Metadata only. Ratios and transitions are conditional recorded markers, not task outcomes. */
-export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRow[]):RecordedAnalysisDiagnostics {
- const {report:inspected,withheld}=analyzeRecordedToolPairs(scope,input),rows=input as Row[];
+export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRow[],context?:ReadonlySet<string>):RecordedAnalysisDiagnostics {
+ const {report:inspected,withheld}=analyzeRecordedToolPairs(scope,input,context),rows=input as Row[];
  const bins=new Map<string,{hour:string;results:number}&OutcomeCounts>(),groups=new Map<string,{starts:Row[];ends:Row[];turns:Set<string>;damaged:boolean}>();
  for(const row of rows){const e=row.event,tool=e.kind==='tool.started'||e.kind==='tool.completed';
   if(e.kind==='tool.completed'){const hour=e.occurredAt.slice(0,13)+':00:00.000Z',bin=bins.get(hour)||{hour,results:0,...counts()};bin.results++;bin[e.outcome==='succeeded'?'succeeded':e.outcome==='failed'?'failed':'unknown']++;bins.set(hour,bin);}

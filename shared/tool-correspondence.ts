@@ -1,14 +1,14 @@
 export interface ToolOccurrence {kind:'tool.started'|'tool.completed';toolId:string;seq:number;turn?:string;damagedTurn?:boolean;outcome?:'succeeded'|'failed'|'unknown'}
 /** Literal retained-ID grouping. This neither authenticates causality nor fills missing records. */
 export function retainedToolCounts(rows:readonly ToolOccurrence[],guard?:{
- withheld:ReadonlySet<string>;paired:(start:ToolOccurrence,end:ToolOccurrence)=>void;
+ withheld:ReadonlySet<string>;paired:(start:ToolOccurrence,end:ToolOccurrence)=>void;ambiguous?:(id:string)=>void;
 }){
  const groups=new Map<string,{starts:ToolOccurrence[];ends:ToolOccurrence[];turns:Set<string>;damaged:boolean}>();
  for(const row of rows){const group=groups.get(row.toolId)||{starts:[],ends:[],turns:new Set<string>(),damaged:false};if(row.turn)group.turns.add(row.turn);if(row.damagedTurn)group.damaged=true;(row.kind==='tool.started'?group.starts:group.ends).push(row);groups.set(row.toolId,group);}
  let pairs=0,startOnly=0,resultOnly=0,ambiguousGroups=0,ambiguousRows=0,resultBeforeStartPairs=0,pairsWithMatchingRecordedTurnIds=0;const pairedResults={succeeded:0,failed:0,unknown:0};
  for(const [id,group] of groups){
   if(group.starts.length>1||group.ends.length>1||group.turns.size>1||group.damaged||guard?.withheld.has(id)){
-   ambiguousGroups++;ambiguousRows+=group.starts.length+group.ends.length;continue;
+   guard?.ambiguous?.(id);ambiguousGroups++;ambiguousRows+=group.starts.length+group.ends.length;continue;
   }
   if(group.starts.length===1&&group.ends.length===1){
    const start=group.starts[0],end=group.ends[0];guard?.paired(start,end);

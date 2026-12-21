@@ -30,6 +30,8 @@ export function HistoryWorkbenchPanel({controller:c,projects}:{controller:Histor
   if(!enabled||pending.current)return;let from:string,to:string;try{from=date(c.form.from);to=date(c.form.to);}catch{setError('조회 폼의 시작/종료 시각을 확인하세요.');return;}const expectedVersion=c.historyVersion!,scope=c.scopeVersion,notesVersion=c.sourceContextVersion,currentProject=projectId,startScope=latest.current.requestScope,controller=new AbortController(),ticket=++receipt.current;
   const input={projectId:currentProject,expectedVersion,from,to,sessionId,otherSessionId:otherSession,provider,otherProvider,query,failuresOnly:c.form.failuresOnly,action:mode,...extra};
   pending.current={controller,mode};setBusy(true);setError('');setNotice('');setPlaying(false);
+  // Appended context can invalidate the previous comparison without changing historyVersion.
+  if(mode==='compare')setAnalysis(null);
   const endpoint=mode==='daily'?'/api/history/daily':['search','open-document'].includes(mode)?'/api/source-search':['preview','apply'].includes(mode)?'/api/history/retention':'/api/history/replay';
   try{
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Office-Intent':'manual'},body:JSON.stringify(input),signal:controller.signal});
