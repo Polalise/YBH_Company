@@ -337,22 +337,27 @@ test('P1-1 accepts a separate explanation and prose citing a digest', async t =>
   assert.equal(result.publicAdoption, false);
 });
 
-test('P3-1 restores both pinned Permission records with and without a final period', async t => {
-  const { root, bundle, stageDesignSource } = await fixture(t);
+async function reviewedSample() {
   const sample = (alpha: number) => sharp({
     create: { width: 7, height: 8, channels: 4, background: { r: 20, g: 40, b: 60, alpha } },
   }).png().toBuffer();
-  const source = await sample(0);
-  const ref = await sample(1);
+  return {
+    source: await sample(0), ref: await sample(1), name: 'reviewed.png', prompt: 'Simple transparent test image',
+    ids: { generationId: 'run-601', grantId: 'grant-601' },
+    origin: { version: '1.0', platform: 'fixture' },
+  };
+}
+
+test('P3-1 restores both pinned Permission records with and without a final period', async t => {
+  const { root, bundle, stageDesignSource } = await fixture(t);
+  const sample = await reviewedSample();
   for (const [ending, pin] of [
     ['', '708f2e72e6e7101f8c227676076145eab4f48729502075fc0ce90cfd9b08b9c7'],
     ['.', '5dfe514deb551bcd118db73f2cf851c92822eb831e406c1c52485608cdee5393'],
   ]) {
     await t.test(pin.slice(0, 8), async () => {
       const { args } = bundle({
-        source, ref, name: 'reviewed.png', prompt: 'Simple transparent test image',
-        ids: { generationId: 'run-601', grantId: 'grant-601' },
-        origin: { version: '1.0', platform: 'fixture' },
+        ...sample,
         proof: 'Synthetic image rendered for test run 601.',
         grant: 'Permission: I grant isolated staging of reviewed.png' + ending,
       });
@@ -365,6 +370,71 @@ test('P3-1 restores both pinned Permission records with and without a final peri
       assert.equal(verified.rights, 'unknown');
       assert.equal(result.publicAdoption, false);
     });
+  }
+});
+
+test('P1-2 rejects conflicting statements before staging, regardless of field order', async t => {
+  const { root, bundle, staging, stageDesignSource } = await fixture(t);
+  const sample = await reviewedSample();
+  const proof = 'Description: The fixture generated reviewed.png.';
+  const description = 'Description: Synthetic reference image for review.';
+  const permission = 'Permission: I grant isolated staging of reviewed.png';
+  const otherName = 'Permission: I grant isolated staging of another.png';
+  const otherHash = 'Permission: I grant isolated staging of the image with SHA256 ' + sha(sample.ref);
+  const cases = [
+    ['grant', 'permission filename', description, otherName],
+    ['grant', 'permission hash', description, otherHash],
+    ['grant', 'description filename', permission, 'Description: The creator permits reuse of another.png.'],
+    ['grant', 'description hash', permission, '설명: The creator permits reuse with SHA256 ' + sha(sample.ref)],
+    ['grant', 'second permission', permission, otherName],
+    ['grant', 'empty permission', description, 'Permission:'],
+    ['grant', 'truncated hash', description, otherHash.slice(0, -1)],
+    ['grant', 'legacy filename', 'Synthetic reference image for review.', 'I grant isolated staging of another.png'],
+    ['grant', 'legacy hash', 'Synthetic reference image for review.', 'I grant reuse with SHA256 ' + sha(sample.ref)],
+    ['proof', 'generation filename', proof, 'Description: The fixture generated another.png.'],
+    ['proof', 'generation hash', proof, '설명: The fixture generated the image with SHA256 ' + sha(sample.ref)],
+    ['proof', 'permission in generation', proof, 'Permission: The fixture generated reviewed.png.'],
+  ] as const;
+  for (const [field, label, good, bad] of cases) {
+    for (const first of [false, true]) {
+      await t.test(label + (first ? ' first' : ' last'), async () => {
+        const rows = first ? [bad, good] : [good, bad];
+        const { args } = bundle({ ...sample, proof, grant: permission, [field]: rows.join('\n') });
+        if (good === description && bad === otherName && !first) {
+          assert.equal(args[3], 'f315500e1b4ca074d81f37ea7827f7d321c7136d434b05428219ab2731baf465');
+        }
+        if (bad === otherHash && first) {
+          assert.equal(args[3], 'adf1c806905fa2c3bf0a530bad26606b1d1552d8eb2c6372128a51369a7c5a0d');
+        }
+        await assert.rejects(stageDesignSource(root, args), /supporting record/);
+      });
+    }
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P1-2 accepts matching filename and hash references in both orders', async t => {
+  const { root, bundle, stageDesignSource } = await fixture(t);
+  const sample = await reviewedSample();
+  const hash = sha(sample.source);
+  const proof = 'Description: The fixture generated reviewed.png.\n설명: The fixture generated the image with SHA256 ' + hash;
+  const filename = 'I grant isolated staging of reviewed.png.';
+  const digest = 'I grant isolated staging of the image with SHA256 ' + hash;
+  for (const [label, reference, other] of [['filename', filename, digest], ['hash', digest, filename]]) {
+    const permission = 'Permission: ' + reference;
+    const description = 'Description: ' + other;
+    for (const first of [false, true]) {
+      await t.test(label + (first ? ' first' : ' last'), async () => {
+        const rows = first ? [permission, description] : [description, permission];
+        const { args } = bundle({ ...sample, proof, grant: rows.join('\n') });
+        const result = await stageDesignSource(root, args);
+        const record = JSON.parse(readFileSync(path.join(root, result.sidecarPath), 'utf8'));
+        const verified = validate(record, root);
+        assert.equal(verified.status, 'valid');
+        assert.equal(verified.rights, 'unknown');
+        assert.equal(result.publicAdoption, false);
+      });
+    }
   }
 });
 

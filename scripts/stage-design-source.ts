@@ -42,24 +42,28 @@ function decode(bytes: Buffer) {
 
 // A field-based record must supply its own explanation. Only legacy records
 // without named fields may use a standalone statement.
-function statementRows(rows: string[], kind: 'generation' | 'reuse') {
-  const statements: string[] = [];
-  const legacy: string[] = [];
+function statementRows(rows: string[]) {
+  const statements: { field: 'description' | '설명' | 'permission' | 'legacy'; text: string }[] = [];
   let hasFields = false;
+  let hasNamedStatement = false;
   for (const row of rows) {
     const line = row.normalize('NFKC').trim().toLowerCase();
     const field = /^(\p{L}[\p{L}\p{M}\p{N}_\s-]*)[:=](.*)$/u.exec(line);
     if (!field) {
-      legacy.push(line);
+      // Bare checksum listings are metadata, not inline references in prose.
+      if (!line || /^(?:[a-f0-9]{64}(?:\s|$)|sha-?256\s*(?:\(|[a-f0-9]{64}))/u.test(line)
+        || /\.[\p{L}\p{N}_-]+["'`]?\s+[a-f0-9]{64}$/u.test(line)) continue;
+      statements.push({ field: 'legacy', text: line });
       continue;
     }
     hasFields = true;
     const label = field[1].trim();
-    if (label === 'description' || label === '설명' || (kind === 'reuse' && label === 'permission')) {
-      statements.push(field[2].trim());
+    if (label === 'description' || label === '설명' || label === 'permission') {
+      hasNamedStatement = true;
+      statements.push({ field: label, text: field[2].trim() });
     }
   }
-  return hasFields ? statements : legacy;
+  return hasFields && !hasNamedStatement ? [] : statements;
 }
 
 const metadataWords = new Set([
@@ -81,8 +85,11 @@ function checkEvidence(
   const relation = kind === 'generation'
     ? /(?:^|\s)(?:produced|generated|created)$/
     : /(?:^|\s)(?:use|reuse|staging) of$/;
-  const hasStatement = statementRows(rows, kind).some(row => {
-    let body = row.replace(/[.!?。]$/u, '').trimEnd();
+  const statements = statementRows(rows);
+  // A valid sibling must never override an invalid permission or reference.
+  const consistent = statements.every(({ field, text }) => {
+    if (field === 'permission' && kind !== 'reuse') return false;
+    let body = text.replace(/[.!?。]$/u, '').trimEnd();
     if (/^[\p{L}\p{M}\p{N}_-]+$/u.test(body)) return false;
     if (body.endsWith(image)) {
       body = body.slice(0, -image.length).trimEnd();
@@ -94,14 +101,16 @@ function checkEvidence(
     }
     // Match the complete clause. Paths, extensions, field separators, quoted
     // filenames and checksum listings cannot contribute fragments of prose.
-    if (!/^[\p{L}\p{M}\p{N}\s,'’()-]+$/u.test(body) || /[a-f0-9]{64}/.test(body)) return false;
+    if (!/^[\p{L}\p{M}\p{N}\s,'’()-]+$/u.test(body)) return false;
+    // Any remaining digest or SHA256 marker is an unbound or malformed reference.
+    if (/[a-f0-9]{64}|\bsha-?256\b/.test(body)) return false;
     // Keep identifiers intact: neither a separator nor the alphabetic part
     // of a code such as job-42 supplies an explanatory word.
     return body.split(/[\s,()]+/u).some(token =>
       /^\p{L}[\p{L}\p{M}]*$/u.test(token) && !ids.has(token) && !metadataWords.has(token));
   });
   // The operator remains responsible for the truth and scope of the statement.
-  check(header === id && hasStatement, 'Missing or unrelated supporting record');
+  check(header === id && statements.length > 0 && consistent, 'Missing or unrelated supporting record');
 }
 
 function reviewedManifest(bytes: Buffer, family: string) {
