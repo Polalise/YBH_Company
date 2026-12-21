@@ -740,16 +740,18 @@ GitHub Actions의 `U009 synthetic Windows soak`는 `main` 반영 후 Actions 탭
 | --- | --- | --- |
 | 30분 예비 | `aad5550cebd2dddaab6127935a35d82a3a3c5a3961203f4380989a05331278b4` | 직전 30분 PASS와 동일한 runner 및 호출 추적 preload. 1,800,004ms, 348사이클, 무결성 오류 0건, 종료 코드 0 |
 | 500분 본 시험 | `fa9a677aa0c8b14b46f7f2e260246fabbf7ec87414fca6b3cd4c4042e5cf3a19` | 같은 호출 추적 preload와 기존 타이밍 프레임 사용. RSS와 sample 유형별 생성 간격 최댓값을 메모리에 유지해 종료 시 `timing.json`의 `longestFrames`에 기록 |
-| PR의 추적 실행 코드 | `2e622f73a16f8315dd4427559ff9f9eed3716ae7`의 [runner](../../scripts/soak-ci-runner.mjs) 및 [fixture](../../scripts/soak-native-fixture.ts) | 최종 결과 반영은 수용 문서와 문서 검사·회귀에 한정되며, 추적 runner 및 fixture는 측정 소스 커밋과 바이트가 같다. 격리 VM의 preload와 `longestFrames` 집계는 로컬 계측용 실행본에만 있다 |
+| PR의 추적 실행 코드 | `2e622f73a16f8315dd4427559ff9f9eed3716ae7`의 [runner](../../scripts/soak-ci-runner.mjs) 및 [fixture](../../scripts/soak-native-fixture.ts) | 추적 runner와 fixture 진입 파일은 측정 소스 커밋과 바이트가 같다. 최종 PR에는 아래 main 통합분이 포함된다. 격리 VM의 preload와 `longestFrames` 집계는 로컬 계측용 실행본에만 있다 |
 
 두 측정 runner의 소스 차이는 `longestFrames` 상태, 기존 프레임의 최대 간격 선택, 종료 시 JSON 출력에 한정된다. 동일 간격은 처리 시간이 더 긴 프레임을 보존한다. 생성·도착·처리 시각을 찍는 지점과 호출 추적 방식, RSS 5초·사이클 30초 watchdog, 종료 유예 5초, 합산 RSS 384 MiB·가용 RAM 4 GiB 미만 10초·디렉터리 증가 8 GiB·출력 16 MiB 한도 및 판정 경로가 유지됐다. 공통 leaf SHA-256은 `35184c63becab5c16393a02886d0da681e4e1f1a5ed7d6bd8af31cbdc18aacbb`, 두 측정의 preload SHA-256은 `a89653430bb16e5ff5c4f8d705a3464adac635f75cce66c30005fae6c273e006`이다.
+
+측정 커밋 이후 `main` 통합으로 [Collector](../../server/collector.ts)는 소스 스트림별 `sourceStreamId`를 생성하고, [Store](../../server/store.ts)는 이벤트 갱신 시 기존 식별자를 보존한다. [공개 관측 경계](../../shared/observation-boundary.mjs)는 공개 이벤트에서 이 값을 제거하며 [직원 프로필 모듈](../../shared/employee-profile.ts)의 상수도 변경됐다. 통합 트리 `10bc67aff83adfa642faf9750ca7104fe3a27f41`에서 leaf를 실행 없이 다시 번들링한 SHA-256은 `58a902ad9efec4d23abed0512abc93ffe1f5279666e8cdd8b2aec08c55bcd345`다. 아래 500분 결과와 산출물 해시는 측정 커밋 `2e622f73a16f8315dd4427559ff9f9eed3716ae7` 및 측정 leaf `35184c63becab5c16393a02886d0da681e4e1f1a5ed7d6bd8af31cbdc18aacbb`에 귀속한다.
 
 | 본 시험 판정 | 관측 |
 | --- | --- |
 | 480분 및 500분 경과 | Ready `2026-12-20T17:38:59.109Z`, STOP `2026-12-21T01:58:58.979Z`. `metrics.jsonl`의 단조 `elapsedMs` 차이는 **30,000,005ms**, UTC 벽시계 차이는 29,999,870ms, 마지막 완료 표본까지의 단조 하한은 29,998,022ms로 모두 28,800,000ms를 넘는다. 별도 runner 집계는 30,000,004ms였으며 500분 판정은 단조시계와 `durationReached`를 사용했다. |
 | 무결성 | 5,798사이클, 이벤트 57,980건, SSE 5,798프레임, 마지막 seq 57,980. 누락·중복·잘못된 키·역순·seq 불일치·출력 불일치가 각각 0건이다. |
 | 종료 | `requested-duration-reached`, `durationReached:true`, 한도 중단 0건. Runner와 leaf 종료 코드 0이며 마지막 표본·drain·close 계수와 leaf 종료 영수증이 일치했다. VM 종료와 소유 프로세스·포트 반환을 확인했다. |
-| 최대 지연 | RSS 생성 간격 3,500.006ms, cycle sample 간격 9,265ms, 완료 호출 가운데 SQLite `COMMIT` 1,374ms. |
+| 최대 지연 | RSS 생성 간격 3,500.006ms. `metrics.jsonl`의 연속 sample 기록 간격 9,265ms(runner 단조 `elapsedMs` 기준), `timing.json`의 `longestFrames.sample` 생성 간격 9,268.921ms(leaf 단조시계 기준). 완료 호출 가운데 SQLite `COMMIT` 1,374ms. |
 
 시험 출력을 보존한 시점의 SHA-256이다.
 
