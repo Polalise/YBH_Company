@@ -8,6 +8,9 @@ import {normalize,reduce} from '../server/normalize.ts';
 import {usageSample} from '../server/usage.ts';
 import {usageFresh} from '../shared/usage.ts';
 import {quotaAssessment} from '../src/usage-state.ts';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {UsageDetails} from '../src/UsageDetails.tsx';
 import {roomId} from '../src/rooms.ts';
 import {Collector} from '../server/collector.ts';
 import {Store} from '../server/store.ts';
@@ -16,6 +19,68 @@ const session:Session={id:'s',provider:'codex',projectId:'p',checkout:'fixture',
 const context={session,key:'usage-key',file:'rollout-fixture.jsonl',offset:10,historical:true};
 const payload={type:'token_count',info:{total_token_usage:{input_tokens:100,cached_input_tokens:80,output_tokens:20,reasoning_output_tokens:4,total_tokens:120},last_token_usage:{total_tokens:10}},rate_limits:{limit_id:'codex',primary:{used_percent:25,window_minutes:10080,resets_at:now/1000+3600},secondary:null,credits:{balance:'secret'},account_id:'secret',normal_model_slug:'untrusted'}};
 const record=(p:unknown,t=at)=>({timestamp:t,type:'event_msg',payload:p});
+const renderUsage=(value:Session)=>renderToStaticMarkup(createElement(UsageDetails,{session:value,observing:true}));
+const usage=usageSample(payload,{occurredAt:at,observedAt:at,file:'sample-only.jsonl',lineOffset:8765});
+const quotaError={code:'usage_limit_exceeded' as const,turnId:'turn',occurredAt:at,observedAt:at,file:'error-only.jsonl',lineOffset:9876,key:'quota'};
+const unsupported=['claude','work',undefined,null,{},['codex'],'Codex','codex ','codex\n'];
+
+test('unsupported providers never read usage or quota getters',()=>{
+  for(const provider of unsupported){
+    const value={...session,provider,get usage():never{throw Error('usage accessed');},get quotaError():never{throw Error('quota accessed');}} as Session;
+    assert.match(renderUsage(value),/지원하지 않습니다|공급자 미확인/);
+    assert.doesNotMatch(quotaAssessment(value,true,now),/한도 오류 기록/);
+  }
+});
+test('usage numbers, origin and clocks require an exact Codex rollout sample',()=>{
+  const valid=renderUsage({...session,usage});
+  assert.match(valid,/기록 당시 사용 25%/);
+  assert.match(valid,/sample-only\.jsonl · byte 8765/);
+  assert.ok(valid.includes(at));
+  assert.match(renderUsage(session),/제공된 사용량 기록 없음/);
+  for(const source of [undefined,null,{},['codex-rollout'],'Codex-rollout','codex-rollout ','other']){
+    const html=renderUsage({...session,usage:{...usage,source}} as Session);
+    assert.doesNotMatch(html,/기록 당시 사용|usage-tokens|sample-only|byte 8765|<time|제공된 사용량 기록 없음/);
+    assert.match(html,/표본 출처 미확인/);
+  }
+});
+test('only an exact Codex quota code exposes the error file, time and turn',()=>{
+  const invalid=[...unsupported.map(provider=>({...session,provider,usage,quotaError})),
+    ...[undefined,null,{},['usage_limit_exceeded'],'UsageLimitExceeded','usage_limit_exceeded ','other'].map(code=>({...session,quotaError:{...quotaError,code}}))];
+  for(const value of invalid){
+    const html=renderUsage(value as Session);
+    assert.doesNotMatch(html,/<summary>한도 오류 근거|usage_limit_exceeded|error-only|byte 9876|턴 식별자 일치|sample-only|기록 당시 사용/);
+    assert.ok(!html.includes(new Date(at).toLocaleString('ko-KR')));
+    assert.doesNotMatch(quotaAssessment(value as Session,true,now),/한도 오류 기록/);
+  }
+});
+test('Codex quota evidence remains independent of absent or mismatched usage provenance',()=>{
+  for(const sample of [undefined,{...usage,source:'other'}]){
+    const value={...session,usage:sample,quotaError} as Session;
+    const html=renderUsage(value);
+    assert.match(html,/error-only\.jsonl · byte 9876/);
+    assert.ok(html.includes(new Date(at).toLocaleString('ko-KR')));
+    assert.match(html,/턴 식별자 일치/);
+    assert.doesNotMatch(html,/sample-only/);
+    assert.match(quotaAssessment(value,true,now),/범위 미확인/);
+    assert.match(quotaAssessment({...value,turnId:'next'},true,now),/연결 미확인/);
+    assert.match(quotaAssessment({...value,lastEventAt:new Date(now+1).toISOString()},true,now+1),/이후 실행/);
+    assert.match(quotaAssessment(value,false,now),/수집 미확인/);
+    assert.match(quotaAssessment(value,true,now-1),/과거/);
+    assert.match(quotaAssessment(value,true,now+300001),/과거/);
+    assert.match(quotaAssessment({...value,projectionRecovery:{source:'fixture',untilAt:at,untilOffset:1}},true,now),/수집 미확인/);
+  }
+});
+test('invalid clocks and damaged turn identifiers do not establish a fresh match',()=>{
+  for(const turnId of [undefined,'',' ','bad\nid',42,{}]){
+    const value={...session,turnId,quotaError:{...quotaError,turnId}} as Session;
+    assert.match(quotaAssessment(value,true,now),/연결 미확인/);
+    assert.doesNotMatch(renderUsage(value),/턴 식별자 일치/);
+  }
+  for(const clock of ['invalid',[at],{toString:null}]){
+    assert.match(quotaAssessment({...session,lastEventAt:clock,quotaError} as Session,true,now),/수집 미확인/);
+    assert.match(quotaAssessment({...session,quotaError:{...quotaError,occurredAt:clock}} as Session,true,now),/수집 미확인/);
+  }
+});
 test('native usage copies only supported numeric metadata without totals or billing inference',()=>{
   const e=normalize(record(payload),context)!;assert.equal(e.kind,'usage.observed');
   assert.deepEqual(e.usage?.tokens,{input:100,cachedInput:80,output:20,reasoningOutput:4,total:120});assert.equal(e.usage?.limits?.primary?.usedPercent,25);
