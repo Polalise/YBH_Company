@@ -40,7 +40,7 @@ U008 실행별 캡처 staging·Office 합성 fixture/CLI 연결과 시각 미검
 
 GitHub 화면의 합성 검증은 [GitHub 계약 #460](design/GITHUB_STATUS.md)의 `run-mobile-runtime-capture.mjs --case github`다. fixture에 repository/read/clock을 주입하며 실제 gh/origin/API·계정을 조회하지 않는다.
 
-`yarn design:check`는 무인자/`--plan`일 때 실행 없는 계획만 출력한다. `--execute sxs --tools <절대경로> --output <절대경로>`는 Windows x64 Blender·Playwright Firefox 전용 검사다. [실행 방법과 #28 수용 범위](design/TOOLCHAIN.md)에서 두 도구의 3건과 과거 전체 11건을 구분한다.
+`yarn design:check`는 무인자/`--plan`일 때 실행 없는 계획만 출력한다. Windows x64에서 `--execute full --tools <절대경로> --output <절대경로>`로 전체 11건을, `full` 대신 `sxs`를 지정하면 Blender·Playwright Firefox 3건을 검사한다. [실행 방법과 #28 수용 결과](design/TOOLCHAIN.md)를 참고한다.
 
 탐색 동작 검색·도구 요청 요약은 [탐색 도움 #452](design/NAVIGATION_HELP.md)과 [도구 요청 구성 #452](design/TOOL_REQUEST_SUMMARY.md)의 `run-nav-summary-capture.mjs`의 `--case action-search` 또는 `--case tool-summary`를 사용한다. 재사용 project-find fixture의 실제15프로젝트/31세션/80이벤트와 새 검증 family를 구분한다.
 
@@ -184,7 +184,7 @@ Work 연결 ID의 현재 저장 위치·이관 규칙, 보드 크기·이력·�
 
 [연결형 플로어 추가 에셋](design/FLOOR_ASSETS.md): 시안 기준 벽·문·바닥·엘리베이터·분리 가구 원본 13종과 프롬프트·검토·출처 해시. 외곽 알파/이음매/배치 보정 전 후보이며 실제 앱 구현 완료가 아니다. [갤러리](design/FLOOR_ASSET_GALLERY.html)에서 비교한다.
 
-[실제 디자인 반영 실행 계획](design/IMPLEMENTATION_PLAN.md): 투영·에셋 규격, 12개 공간/16종 제작 묶음과 초기 구현 계획. [도구 설치·검증](design/TOOLCHAIN.md)과 [검사 결과](design/toolchain-verification.json)의 Blender·Firefox 실패는 2026-10-25 기록이며 현재 환경의 실행 가능성을 재검사한 결과가 아니다. 이후 앱 구현은 [전체 공간 구현 결과](design/FULL_OFFICE.md)와 그 문서가 연결하는 배치·착석·접점 보완 문서를 따른다.
+[실제 디자인 반영 실행 계획](design/IMPLEMENTATION_PLAN.md)은 투영·에셋 규격, 12개 공간/16종 제작 묶음과 초기 구현 계획을 다룬다. [도구 설치·검증](design/TOOLCHAIN.md)과 [검사 결과](design/toolchain-verification.json)는 2026-12-21 전체 11건 통과와 2026-10-25 Blender·Firefox 실패 이력을 구분한다. 이후 앱 구현은 [전체 공간 구현 결과](design/FULL_OFFICE.md)와 그 문서가 연결하는 배치·착석·접점 보완 문서를 따른다.
 
 [디자인 시안 통합 목록](design/README.md): 기존 캐릭터 비교표 4장(동물 16종), 공간·배치 콘셉트 14장과 원본 생성 프롬프트 18개. [장소별 상세 시안 52종](design/details/README.md)은 하위 `details/`에 공간별로 모으고, 프롬프트·선택 버전·시각 검토·참조 해시를 함께 기록한다. 실제 구현·확정 치수·실제 활동의 근거는 아니다. [2026-10-23 제작 묶음의 설명](design/2026-10-23-room-concepts/README.md)도 보존한다.
 

@@ -44,7 +44,7 @@ U008 관측 선언은 [관찰 경계 #430](docs/design/OBSERVATION_DATA_BOUNDARY
 
 GitHub 화면의 합성 검증은 [GitHub 계약 #460](docs/design/GITHUB_STATUS.md)의 `run-mobile-runtime-capture.mjs --case github`다. fixture에 repository/read/clock을 주입하며 실제 gh/origin/API·계정을 조회하지 않는다.
 
-`yarn design:check`는 무인자/`--plan`일 때 실행 없는 계획만 출력한다. `--execute sxs --tools <절대경로> --output <절대경로>`는 Windows x64 Blender·Playwright Firefox 전용 검사다. [실행 방법과 #28 수용 범위](docs/design/TOOLCHAIN.md)에서 두 도구의 3건과 과거 전체 11건을 구분한다.
+`yarn design:check`는 무인자/`--plan`일 때 실행 없는 계획만 출력한다. Windows x64에서 `--execute full --tools <절대경로> --output <절대경로>`로 전체 11건을, `full` 대신 `sxs`를 지정하면 Blender·Playwright Firefox 3건을 검사한다. [실행 방법과 #28 수용 결과](docs/design/TOOLCHAIN.md)를 참고한다.
 
 탐색 동작 검색·도구 요청 요약은 [탐색 도움 #452](docs/design/NAVIGATION_HELP.md)과 [도구 요청 구성 #452](docs/design/TOOL_REQUEST_SUMMARY.md)의 `run-nav-summary-capture.mjs`의 `--case action-search` 또는 `--case tool-summary`를 사용한다. 재사용 project-find fixture의 실제15프로젝트/31세션/80이벤트와 새 검증 family를 구분한다.
 

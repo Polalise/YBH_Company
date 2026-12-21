@@ -1,27 +1,46 @@
 # 디자인 제작 도구 설치·검증
 
-현재 두 도구 검사 2026-12-21 · [구현·이미지 에셋 실행 계획](IMPLEMENTATION_PLAN.md) · [2026-10-25 검사 기록](toolchain-verification.json)
+전체 검사 2026-12-21 · [구현·이미지 에셋 실행 계획](IMPLEMENTATION_PLAN.md) · [11건 결과와 배포본 해시, 과거 기록](toolchain-verification.json)
 
-## Windows x64에서 Blender와 Firefox 검사하기 (#28)
+## Windows x64에서 전체 도구 또는 Blender와 Firefox 검사하기 (#28)
 
-`yarn design:check`와 `yarn design:check --plan`은 기존 계획만 출력한다. 실제 실행은 [진입 스크립트](../../scripts/run-design-check.mjs)에서 아래 인자를 모두 받았을 때만 [두 도구 검사](../../scripts/check-design-sxs.mjs)로 연결한다. Node 24와 프로젝트 의존성, 신뢰할 수 있는 Windows x64 휴대용 배포본이 필요하다. 설치·검색·기존 영수증 읽기를 자동으로 수행하지 않는다.
+`yarn design:check`와 `yarn design:check --plan`은 기존 계획만 출력한다. 실제 실행은 [진입 스크립트](../../scripts/run-design-check.mjs)에서 아래 두 명령 중 하나를 받았을 때만 [검사기](../../scripts/check-design-sxs.mjs)로 연결한다. `full`은 11건 전체, `sxs`는 Blender와 Firefox 3건을 검사한다. Node 24와 프로젝트 의존성, 신뢰할 수 있는 Windows x64 휴대용 배포본이 필요하다. 설치·검색·기존 영수증 읽기를 자동으로 수행하지 않는다.
 
 ~~~powershell
+yarn design:check --execute full --tools $tools --output $output
 yarn design:check --execute sxs --tools $tools --output $output
 ~~~
 
-`$tools`와 `$output`에는 드라이브 문자로 시작하는 기존 로컬 디렉터리의 절대경로를 지정한다. 두 경로를 모두 검사한 뒤에만 디렉터리를 조회한다. 실제 경로 기준으로 설치 폴더는 저장소 및 출력 폴더와 각각 분리해야 하며 서로 포함할 수 없다. `$output`은 새 시험 폴더를 만들 수 있는 전용 경로여야 한다. `$tools` 아래에는 다음 두 배포본의 전체 구조를 유지한다.
+`$tools`와 `$output`에는 드라이브 문자로 시작하는 기존 로컬 디렉터리의 절대경로를 지정한다. 두 경로를 모두 검사한 뒤에만 디렉터리를 조회한다. 실제 경로 기준으로 설치 폴더는 저장소 및 출력 폴더와 각각 분리해야 하며 서로 포함할 수 없다. `$output`은 새 시험 폴더를 만들 수 있는 전용 경로여야 한다. `$tools` 아래에 `sxs`는 첫 두 배포본, `full`은 여섯 배포본의 전체 구조를 유지한다.
 
-| 실행 파일 상대경로 | 배포 ZIP SHA-256 |
+| 실행 파일 상대경로 | 배포 ZIP 또는 MSI SHA-256 |
 | --- | --- |
 | `blender-4.5.10/blender-4.5.10-windows-x64/blender.exe` | `ef6d846b8015f47ade6df3f9322ce17419080a5d922fa562b6c966064fe30dce` |
 | `ms-playwright/firefox-1555/firefox/firefox.exe` | `410e14bca6099c089c2092df67803320aab70433a754aae356c4c2e990cf6b77` |
+| `krita-5.3.4.1/krita-x64-5.3.4.1/bin/krita.exe` | `eda810059a120171d30d4661c7684c73a8feb72b01ad5709531cbebe6b84d032` |
+| `tiled-1.12.2/SourceDir/PFiles/Tiled/tiled.exe` | `11a0e6c97cc105e07a57ea9995f2704617986722de4ab699d286dab0d2becc3f` |
+| `ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-win64/chrome-headless-shell.exe` | `5af4c82cf4b351ec4bad4c71dcf938af14fccea8a0eb0d5c2a7b49ccc922698c` |
+| `ms-playwright/webkit-2370/Playwright.exe` | `350cbf3b526414a83cd09c2481a4d134e67f4d52850093d703545dee6fdcb047` |
 
-Blender ZIP은 [고정 배포 정보](../../scripts/design-tools.lock.json)와 대조했다. Firefox 157.0은 Playwright 1.64.1의 revision 1555 배포본이며 ZIP 해시는 내려받은 파일의 관측값이다. 검사기는 두 실행 파일과 Blender의 두 매니페스트, Firefox의 `mozglue.dll` 해시를 확인한다. 일부 파일이 빠지거나 달라지면 해당 도구 실행을 거절한다. DLL 전체의 무결성이나 배포 권리까지 검증하지 않는다.
+Blender·Krita·Tiled·lessmsi는 [고정 배포 정보](../../scripts/design-tools.lock.json)와 대조했다. lessmsi 2.12.9는 Tiled MSI 추출에만 사용했다. Playwright 1.64.1 브라우저 3종의 ZIP 해시는 내려받은 파일의 관측값이다. [검사 기록](toolchain-verification.json)의 `distributions`에 공식 출처와 버전, 해시를 기록했다. 검사기는 실행 파일과 Blender의 두 매니페스트, Firefox의 `mozglue.dll` 등 선택 파일의 해시를 확인한다. `full`은 누락·변조가 확인되면 기능 검사 전에 중단한다. DLL 전체의 무결성이나 배포 권리까지 검증하지 않는다.
 
-실행마다 `$output/design-sxs-*`에 새 프로필과 `report.json`, 성공한 렌더의 `blender.log`·`blender.png`, Canvas 촬영의 `firefox.png`를 쓴다. 종료 코드 0은 요청한 범위의 성공, 1은 검사 실패, 2는 인자 오류다. 기존 `latest.json`과 아래 과거 기록을 갱신하지 않는다.
+실행마다 `$output/design-full-*` 또는 `$output/design-sxs-*`에 새 프로필과 `report.json`, 렌더의 `blender.log`·`blender.png`, 브라우저별 Canvas 촬영 PNG를 쓴다. 종료 코드 0은 요청한 범위의 성공, 1은 검사 실패, 2는 인자 오류다. 기존 `latest.json`과 아래 과거 기록을 갱신하지 않는다.
 
-### 2026-12-21 대조 결과
+### 2026-12-21 전체 실행
+
+- [x] [#28](https://github.com/Polalise/YBH_Company/issues/28)의 [원래 검사](../../scripts/legacy/check-design-toolchain.mjs.txt) 11건을 `--execute full` 한 번에 통과했다. `errors: []`, `notRun: []`, `fullToolchain: true`, 종료 코드 0을 확인했다. 처음에는 Firefox 첫 탭 준비가 약 33초 걸려 30초 제한을 넘겼다. Firefox 시작 제한을 60초로 조정한 뒤 전체 실행이 87.03초에 끝났다.
+
+| 검사 | 건수 | 확인 결과 |
+| --- | ---: | --- |
+| 실행 파일 | 3 | Blender 4.5.10, Krita 5.3.4.1, Tiled 1.12.2 해시 일치 |
+| sharp, AssetPack | 2 | PNG와 알파 포함 32×32 무손실 WebP, 회전 없는 2프레임 아틀라스와 PNG 디코딩 |
+| Krita, Tiled | 2 | CLI 버전 5.3.4.1과 종료 코드 0, JSON으로 내보낸 `seat-01` 포인트의 `role=seat` 유지 |
+| Blender | 1 | Cycles CPU 정사영 64×64 RGBA 렌더에서 완전 투명 3,379픽셀과 불투명 641픽셀 |
+| Playwright Canvas | 3 | Chromium headless shell 156.0.8078.4, Firefox 157.0, WebKit 27.2에서 (8,8) [204,85,51,255]와 (0,0) [0,0,0,0] 확인. 64×64 촬영 PNG의 (8,8)도 각각 일치 |
+
+실행 보고서의 SHA-256은 `296ea430e252024757805796f65ebed4da425e76d6633c0475e41b68c24b7d78`이다. [검사 기록](toolchain-verification.json) 최상위에 해당 실행의 검사별 산출물 해시와 결과를 담고, `historical`에 10월 기록을 보존했다. 도구 검사는 앱의 시각 검수나 실제 Safari 기기 검증을 포함하지 않는다.
+
+### 2026-12-21 Side-by-Side 원인 대조와 두 도구 검사
 
 Windows 26320.9877에서 원본 배포본 두 개는 바로 실행됐다. 별도 시험 폴더에 실행 파일만 복사하면 각각 Windows 오류 14001과 Application의 SideBySide 이벤트 33이 발생했다. 10월 기록과 동일한 두 사설 어셈블리를 찾지 못해 Windows가 활성화 컨텍스트를 만들지 못했다.
 
@@ -35,9 +54,7 @@ Windows 26320.9877에서 원본 배포본 두 개는 바로 실행됐다. 별도
 | Blender 4.5.10 LTS 실행 파일 확인, Cycles CPU 정사영 RGBA 렌더. 완전 투명 3,379픽셀과 불투명 641픽셀 | `7a7bdd46c1b776d365e85ebe68983a3ba1c04c24fba5b28fd13c518bf1e9e9c5` |
 | Firefox Canvas의 (8,8)은 [204,85,51,255], (0,0)은 [0,0,0,0]. 촬영 PNG의 (8,8)도 일치 | `e1c0e3cf1cb2ee3887e9dd3d0b10aefd47c7b6b9b02883302ed813707fb4a777` |
 
-[이슈 #28](https://github.com/Polalise/YBH_Company/issues/28)은 전체 `yarn design:check`의 빈 오류 목록과 종료 코드 0을 요구한다. 당시 [검사 원문](../../scripts/legacy/check-design-toolchain.mjs.txt)과 [결과](toolchain-verification.json)의 전체 범위는 파일 확인 3건과 기능 검사 8건이다. 위 실행은 3건 통과, `errors: []`, 종료 코드 0이며 `fullToolchain: false`다. `notRun` 8건 중 sharp PNG/WebP와 AssetPack 2프레임은 기존 의존성으로 별도 확인했다.
-
-- [ ] #28 남은 검증은 미실행 6건을 포함한 전체 11건의 단일 실행이다. Krita·Tiled 파일 확인 2건과 CLI·맵 내보내기 2건, Chromium·WebKit Canvas 2건은 배포본이 없어 미검증이다. lessmsi는 Tiled 추출 도구다. 11건 전체 수용은 보류한다.
+위 표는 앞선 `--execute sxs`의 독립 기록이다. 전체 검사 추가 후에도 같은 범위에서 3건 통과, `errors: []`, 종료 코드 0, `fullToolchain: false`, `notRun` 8건을 확인했다.
 
 ## 기본 계획 전용 스크립트 (#455 · 2026-11-22)
 

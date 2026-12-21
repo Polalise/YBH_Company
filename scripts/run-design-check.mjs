@@ -6,14 +6,14 @@ import {designToolchainPlan} from './check-design-toolchain.mjs';
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const [mode, scope, toolsFlag, tools, outputFlag, output] = args;
-  if (args.length === 6 && mode === '--execute' && scope === 'sxs' &&
+  if (args.length === 6 && mode === '--execute' && ['sxs', 'full'].includes(scope) &&
       toolsFlag === '--tools' && outputFlag === '--output' &&
       path.isAbsolute(tools) && path.isAbsolute(output)) {
     try {
       const {checkDesignSxs} = await import('./check-design-sxs.mjs');
-      const report = await checkDesignSxs(tools, output);
+      const report = await checkDesignSxs(tools, output, scope);
       console.log(JSON.stringify(report, null, 2));
-      if (report.errors.length) process.exitCode = 1;
+      if (report.errors.length || (scope === 'full' && !report.fullToolchain)) process.exitCode = 1;
     } catch {
       console.error('{"error":"design-sxs-run-refused","hint":"Use separate existing local tool and output directories on Windows x64."}');
       process.exitCode = 1;
@@ -21,7 +21,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else {
     try { console.log(JSON.stringify(designToolchainPlan(args), null, 2)); }
     catch {
-      console.error('{"error":"design-toolchain-plan-arguments-refused","hint":"Use --plan or --execute sxs --tools <absolute> --output <absolute>."}');
+      console.error('{"error":"design-toolchain-plan-arguments-refused","hint":"Use --plan or --execute <sxs|full> --tools <absolute> --output <absolute>."}');
       process.exitCode = 2;
     }
   }
