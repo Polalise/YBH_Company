@@ -5,10 +5,13 @@ import {EventEmitter} from 'node:events';
 import http from 'node:http';
 import {SseClient,getSseClient,waitSseClientIdle,SSE_QUEUE_LIMIT,SSE_STALL_MS,SSE_HEARTBEAT_MS} from '../server/sse-client.ts';
 import {createBroadcast,createRequestHandler} from '../server/http.ts';
+import {applySnapshotDelta,readBaseline} from '../shared/snapshot-delta.ts';
 import type {Snapshot,Observation} from '../shared/contracts.ts';
 class Peer extends EventEmitter{
  writableLength=0;destroyed=false;writableEnded=false;auto=true;accept=true;peak=0;chunks:Buffer[]=[];callbacks:Array<(error?:Error)=>void>=[];
  flushHeaders(){}
+ setHeader(){}
+ writeHead(status:number){assert.equal(status,200);}
  write(chunk:Buffer,callback:(error?:Error)=>void){this.chunks.push(Buffer.from(chunk));this.writableLength+=chunk.length;this.peak=Math.max(this.peak,this.writableLength);this.callbacks.push(callback);if(this.auto)queueMicrotask(()=>this.release());return this.accept;}
  release(drainFirst=false){const callback=this.callbacks.shift();if(!callback)return;this.writableLength=0;if(drainFirst)this.emit('drain');callback();if(!drainFirst)this.emit('drain');}
  destroy(){if(!this.destroyed){this.destroyed=true;this.emit('close');}return this;}
@@ -42,6 +45,58 @@ test('B stalls one peer at five seconds without delaying a healthy peer',async t
  const end=Date.now()+SSE_STALL_MS+1500;while(!slow.destroyed){assert(Date.now()<end,'stalled peer was not disconnected');await delay(20);}
  assert.equal(clients.size,1);assert(clients.has(fast.response()));assert.equal(getSseClient(slow.response()).view().retryTimer,false);assert.equal(slow.listenerCount('drain'),0);assert.equal(logged.mock.calls.length,1);
  send(true);await waitSseClientIdle(fast.response());assert.equal(fast.chunks.length,2);fast.destroy();
+});
+test('U009 delayed delta progresses before stall, drops a stuck peer and resumes from a fresh baseline',async t=>{
+ t.mock.timers.enable({apis:['setTimeout','setInterval']});
+ const logged=t.mock.method(console,'error',()=>{});
+ const clients=new Set<http.ServerResponse>(),cursors:number[]=[];
+ let state=structuredClone(fixture);
+ const snapshot=()=>state,publish=createBroadcast(snapshot,clients);
+ const handler=createRequestHandler({port:45207,distRoot:'fixture',clients,snapshot,after:seq=>{cursors.push(seq);return [];}});
+ async function connect(cursor:number){
+  const peer=new Peer();peer.auto=false;
+  t.after(()=>{peer.destroy();});
+  const req:Pick<http.IncomingMessage,'method'|'url'|'headers'>={
+   method:'GET',url:'/api/events?after=0&delta=1',headers:{host:'127.0.0.1:45207','last-event-id':String(cursor)}
+  };
+  await handler(req as http.IncomingMessage,peer.response());
+  assert.ok(clients.has(peer.response()));
+  return peer;
+ }
+ function data(peer:Peer,index:number,event:string){
+  const frame=peer.chunks[index].toString();
+  assert.ok(frame.includes('\nevent: '+event+'\ndata: '));
+  return frame.split('\ndata: ')[1].trimEnd();
+ }
+ const send=(seq:number)=>{state={...state,lastSeq:seq};publish();};
+ const first=await connect(7),base=readBaseline(data(first,0,'baseline'));
+ first.release();send(8);send(9);send(10);
+ assert.equal(first.chunks.length,2);
+ t.mock.timers.tick(4999);
+ assert.equal(first.destroyed,false);
+ first.release();
+ const eight=applySnapshotDelta(base,data(first,1,'delta'));
+ assert.equal(eight.snapshot.lastSeq,8);
+ const ten=applySnapshotDelta(eight,data(first,2,'delta'));
+ assert.deepEqual(ten.snapshot,snapshotObservationBoundary(state));
+ t.mock.timers.tick(4999);
+ assert.equal(first.destroyed,false);
+ first.release();send(11);send(12);
+ t.mock.timers.tick(5000);
+ assert.equal(first.destroyed,true);assert.equal(clients.size,0);
+ assert.equal(getSseClient(first.response()).view().failure,'SSE client stalled');
+ assert.equal(logged.mock.calls.length,1);
+ const next=await connect(ten.snapshot.lastSeq);
+ first.release(); // Late callback on the dead writer cannot send 12 or remove its replacement.
+ assert.equal(first.chunks.length,4);assert.ok(clients.has(next.response()));
+ const recovered=readBaseline(data(next,0,'baseline'));
+ assert.deepEqual(recovered.snapshot,snapshotObservationBoundary(state));
+ next.release();send(13);
+ const patch=data(next,1,'delta');
+ assert.throws(()=>applySnapshotDelta(ten,patch),/new baseline/);
+ assert.deepEqual(applySnapshotDelta(recovered,patch).snapshot,snapshotObservationBoundary(state));
+ next.release();next.destroy();
+ assert.deepEqual(cursors,[7,10]);assert.equal(clients.size,0);
 });
 test('B peer close cancels replay and removes every owned timer/listener',()=>{
  const peer=new Peer();peer.auto=false;peer.accept=false;let returned=false,removed=0;function* replay(){try{yield 'event: observation\ndata: 1\n\n';yield 'event: observation\ndata: 2\n\n';}finally{returned=true;}}
