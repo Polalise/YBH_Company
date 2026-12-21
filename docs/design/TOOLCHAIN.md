@@ -21,7 +21,7 @@
 | 입력 | 기록할 내용 |
 | --- | --- |
 | 원본 PNG, `prompt.txt`, 참조 PNG | 원본은 경로 구분자가 없는 영숫자·하이픈·밑줄 이름과 `.png` 확장자, 알파 채널이 필요하다. runtime-v1은 투명 픽셀 10% 이상이다. 참조는 0~8개로 `ref-0.png`부터 순서대로 둔다. |
-| `generation.txt`, `reuse.txt` | 정제한 생성 근거와 재사용 허가 근거를 별개로 둔다. 첫 줄은 각각 생성 기록 ID와 허가 ID이고 다음 줄부터 해당 근거 본문이다. 파일명·식별자·해시만 적은 줄과 별도로 생성 경위와 허가 범위를 설명하는 근거를 남긴다. |
+| `generation.txt`, `reuse.txt` | 정제한 생성 근거와 재사용 허가 근거를 별개로 둔다. 첫 줄은 각각 생성 기록 ID와 허가 ID다. 다음 줄부터 생성 경위와 허가 범위를 각각 설명한다. 실행기는 한 줄에 파일명·식별자·체크섬 표기를 제외한 설명 단어가 두 개 이상인지 확인한다. `SHA256 <해시>`나 `original.png <해시>`만으로는 부족하다. 설명이 파일명으로 끝날 때는 마침표를 생략해도 된다. |
 | `generation.json` | `native` 원본 파일명, `sha256` 원본 해시, `promptSha256`, `references` 참조 해시 배열, `tool`, `version`, `platform`, `generationId`, `evidenceSha256` 생성 근거 해시. 버전에는 숫자를 포함한다. |
 | `reuse.json` | `decision`은 `granted`, `scope`는 `isolated-staging-only`로 한정한다. `grantId`, `generationSha256` 생성 JSON 해시, `evidenceSha256` 허가 근거 해시를 함께 둔다. |
 | `review.json` | `schema`는 `ybh-design-source-review/v1`이다. `family`, `asset`, 양의 정수 `revision`, `generationSha256`, `reuseSha256` 두 JSON의 해시를 담는다. full-v3은 `characters/<id>` 또는 `rooms/<id>`, runtime-v1은 `characters/cat/idle-se-v1` 또는 `characters/dog/idle-se-v1`의 1차본이다. |

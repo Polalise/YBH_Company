@@ -63,18 +63,20 @@ async function fixture(t: TestContext, family = 'full-v3') {
   const prompt = Buffer.from('Synthetic transparent PNG');
   function bundle(changes: {
     origin?: object; reuse?: object; review?: object; source?: Buffer; proof?: string; grant?: string;
+    ids?: { generationId: string; grantId: string };
     prefix?: { generation?: string; reuse?: string; review?: string };
   } = {}) {
     const source = changes.source ?? native;
-    const proof = Buffer.from('run-1\n' + (changes.proof ?? 'Synthetic generation evidence'));
-    const grant = Buffer.from('fixture-only\n' + (changes.grant ?? 'Synthetic permission covering isolated copies of this bundle'));
+    const { generationId, grantId } = changes.ids ?? { generationId: 'run-1', grantId: 'fixture-only' };
+    const proof = Buffer.from(generationId + '\n' + (changes.proof ?? 'Synthetic generation evidence'));
+    const grant = Buffer.from(grantId + '\n' + (changes.grant ?? 'Synthetic permission covering isolated copies of this bundle'));
     const generation = json({
       native: 'original.png', sha256: sha(source), promptSha256: sha(prompt), references: [sha(ref)],
-      tool: 'fixture', version: '1.2', platform: 'test', generationId: 'run-1', evidenceSha256: sha(proof),
+      tool: 'fixture', version: '1.2', platform: 'test', generationId, evidenceSha256: sha(proof),
       ...changes.origin,
     }, changes.prefix?.generation);
     const reuse = json({
-      decision: 'granted', scope: 'isolated-staging-only', grantId: 'fixture-only',
+      decision: 'granted', scope: 'isolated-staging-only', grantId,
       generationSha256: sha(generation), evidenceSha256: sha(grant), ...changes.reuse,
     }, changes.prefix?.reuse);
     const review = json({
@@ -185,6 +187,49 @@ test('P1-1 rejects filenames and digests in either supporting record even when p
     }
   }
   assert.equal(existsSync(staging), false);
+});
+
+test('P1-1 rejects checksum listings and identifiers without an explanation', async t => {
+  const { root, bundle, native, staging, stageDesignSource } = await fixture(t);
+  const hash = sha(native);
+  const listings = {
+    labelled: `SHA256 ${hash}`,
+    filenameFirst: `original.png ${hash}`,
+    digestFirst: `${hash.toUpperCase()}  *original.png`,
+    parenthesized: `SHA-256 (original.png) = ${hash}`,
+    metadata: `run-1 | fixture-only | original.png | sha256: ${hash}`,
+    multiline: `"실행 근거.PDF"\nSHA256 ${hash}\noriginal.png.`,
+  };
+  for (const field of ['proof', 'grant']) {
+    for (const [name, body] of Object.entries(listings)) {
+      await t.test(field + ' ' + name, async () => {
+        await assert.rejects(stageDesignSource(root, bundle({ [field]: body }).args), /supporting record/);
+      });
+    }
+    await t.test(field + ' alphabetic IDs and quoted filename', async () => {
+      const ids = { generationId: 'record', grantId: 'permit' };
+      const body = `Generation ID: record | Grant ID: permit | "실행 근거 자료.PDF" | SHA256 ${hash}`;
+      await assert.rejects(stageDesignSource(root, bundle({ ids, [field]: body }).args), /supporting record/);
+    });
+  }
+  assert.equal(existsSync(staging), false);
+});
+
+test('P3-1 punctuation after a filename does not decide whether there is a grant explanation', async t => {
+  const { root, bundle, native, stageDesignSource } = await fixture(t);
+  for (const ending of ['', '.']) {
+    await t.test('filename alone' + ending, async () => {
+      await assert.rejects(stageDesignSource(root, bundle({ grant: 'original.png' + ending }).args), /supporting record/);
+    });
+    await t.test('permission sentence' + ending, async () => {
+      const grant = 'The creator permits isolated reuse of original.png' + ending;
+      const proof = 'SHA256 ' + sha(native) + '\nSynthetic test generator produced original.png' + ending;
+      const result = await stageDesignSource(root, bundle({ proof, grant }).args);
+      const record = JSON.parse(readFileSync(path.join(root, result.sidecarPath), 'utf8'));
+      assert.equal(validate(record, root).rights, 'unknown');
+      assert.equal(result.publicAdoption, false);
+    });
+  }
 });
 
 test('P2-1 refuses duplicate keys in each pinned JSON, including escaped equivalent keys', async t => {

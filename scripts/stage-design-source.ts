@@ -42,13 +42,25 @@ function decode(bytes: Buffer) {
 
 // Redacted supporting records must identify the specific run/grant being reviewed.
 // The operator remains responsible for checking their contents and scope.
-function checkEvidence(bytes: Buffer, id: string) {
+function checkEvidence(bytes: Buffer, id: string, otherId: string) {
   const lines = decode(bytes).split(/\r?\n/);
+  const labels = new Set([id.toLowerCase(), otherId.toLowerCase(), 'id', 'generationid', 'grantid',
+    'file', 'filename', 'sha', 'checksum', 'hash', 'digest', '파일명', '해시', '체크섬']);
   const hasBody = lines.slice(1).some(line => {
-    const value = line.trim().replace(/^["'`]|["'`]$/g, '').trim();
-    return value && !/^[a-z0-9_/-]+$/i.test(value)
-      && !/^(?:sha-?256\s*[:=]\s*)?[a-f0-9]{64}$/i.test(value)
-      && !/\.[\p{L}][\p{L}\p{N}_-]*$/u.test(value);
+    // Keep paths, dotted filenames and compound IDs intact so their parts cannot
+    // count as prose. A label or a lone name beside a checksum isn't a phrase.
+    const tokens = line.normalize('NFKC').toLowerCase()
+      .replace(/[a-f0-9]{64}/g, ' ')
+      .replace(/\b(?:generation|grant|run)\s+id\b/g, ' ')
+      .replace(/(["'`])[^"'`]*\.[\p{L}\p{N}_-]+\1/gu, ' ')
+      .match(/[\p{L}\p{M}\p{N}_.+\\/-]+/gu) ?? [];
+    let words = 0;
+    for (const token of tokens) {
+      const word = /^(\p{L}[\p{L}\p{M}]*)\.*$/u.exec(token)?.[1];
+      if (!word || labels.has(word)) continue;
+      if (++words >= 2) return true;
+    }
+    return false;
   });
   check(lines[0] === id && hasBody, 'Missing or unrelated supporting record');
 }
@@ -175,8 +187,8 @@ export async function stageDesignSource(root: string, args: string[]) {
   const origin = generationRecord(input('generation.json', review.generationSha256));
   const reuse = reuseRecord(input('reuse.json', review.reuseSha256), review.generationSha256);
   check(new Set([origin.evidenceSha256, reuse.evidenceSha256, origin.promptSha256]).size === 3, 'Duplicate evidence');
-  checkEvidence(input('generation.txt', origin.evidenceSha256), origin.generationId);
-  checkEvidence(input('reuse.txt', reuse.evidenceSha256), reuse.grantId);
+  checkEvidence(input('generation.txt', origin.evidenceSha256), origin.generationId, reuse.grantId);
+  checkEvidence(input('reuse.txt', reuse.evidenceSha256), reuse.grantId, origin.generationId);
   decode(input('prompt.txt', origin.promptSha256));
   const dimensions = await inspectPng(input(origin.native, origin.sha256, pngLimit), family);
   for (const [i, expected] of origin.references.entries()) {
