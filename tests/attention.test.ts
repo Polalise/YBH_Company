@@ -101,6 +101,61 @@ test('a replay copy keeps each ordinary incident past in either order, including
     assert.deepEqual(restored.snapshot(snapshot(ordinary),true,now),[]);
   }
 });
+for(const base of ordinary){
+  const kind=base.kind==='tool.started'?'input':'failure';
+  for(const reverse of [false,true])test(`X2-01 ${kind} keeps colon-delimited owners separate with replay ${reverse?'first':'last'}`,()=>{
+    for(const projectId of ['q','p']){
+      const live={...base,seq:1,projectId:'p',sessionId:'s',key:'k:key'};
+      const replay={...live,seq:2,projectId,sessionId:'s:k',key:'key',evidence:{...live.evidence,historical:true}};
+      const frame=snapshot(reverse?[replay,live]:[live,replay],2);
+      frame.projects[0].id='p';
+      if(projectId!=='p')frame.projects.push({...frame.projects[0],id:projectId});
+      frame.sessions=[live,replay].map(e=>({...frame.sessions[0],id:e.sessionId,projectId:e.projectId}));
+      const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+      const alerts=ledger.snapshot(frame,true,now);
+      assert.deepEqual(alerts.map(i=>i.sessionId),['s']);
+      const saved=parseAttention(JSON.stringify(ledger.saved));
+      assert.equal(saved.incidents.length,2);
+      assert.equal(new Set(saved.incidents.map(i=>i.id)).size,2);
+      assert.equal(saved.incidents.find(i=>i.sessionId==='s:k')?.past,true);
+    }
+  });
+  test(`X2-01 ${kind} distinguishes a new project or source after reload and suppresses the original`,()=>{
+    const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
+    const [first]=ledger.snapshot(snapshot([base]),true,now);
+    for(const change of ['project','source']){
+      const restored=new AttentionLedger(parseAttention(JSON.stringify(ledger.saved)));
+      restored.snapshot(snapshot([base]),false,now);
+      const frame=snapshot([{...base,seq:base.seq+1}]);
+      if(change==='project')frame.projects[0].id=frame.sessions[0].projectId=frame.events[0].projectId='two';
+      else{
+        frame.sessions[0].provider='claude';
+        frame.events[0].evidence={...base.evidence,source:'claude'};
+      }
+      const alerts=restored.snapshot(frame,true,now);
+      assert.equal(alerts.length,1);assert.notEqual(alerts[0].id,first.id);
+      assert.deepEqual(restored.snapshot(snapshot([{...base,seq:base.seq+2}]),true,now),[]);
+      assert.equal(restored.saved.incidents.length,2);
+    }
+  });
+  test(`X2-01 ${kind} honors v1 seen-only keys and uses the owner of an acknowledged v1 record`,()=>{
+    const legacyId=`${kind}:${base.sessionId}:${base.key}`;
+    const seed=new AttentionLedger();seed.snapshot(snapshot([base]),false,now);
+    const retained={...seed.saved.incidents[0],id:legacyId,acknowledged:true};
+    for(const incidents of [[],[retained]]){
+      const saved=parseAttention(JSON.stringify({...seed.saved,incidents,seen:[legacyId]}));
+      const ledger=new AttentionLedger(saved);ledger.snapshot(snapshot([]),false,now);
+      assert.deepEqual(ledger.snapshot(snapshot([base]),true,now),[]);
+      assert.deepEqual(ledger.saved.incidents,incidents);
+      if(incidents.length){
+        const rebound=snapshot([{...base,seq:base.seq+1,projectId:'two'}]);
+        rebound.projects[0].id=rebound.sessions[0].projectId='two';
+        assert.equal(ledger.snapshot(rebound,true,now).length,1);
+        assert.deepEqual(ledger.saved.incidents[0],retained);
+      }
+    }
+  });
+}
 test('ordinary alerts need an explicit live flag, valid clocks and a sequence within the snapshot',()=>{
   const ledger=new AttentionLedger();ledger.snapshot(snapshot([]),false,now);
   const events=[event(1,{evidence:{...event(1).evidence,historical:undefined as unknown as boolean}}),

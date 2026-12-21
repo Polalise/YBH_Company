@@ -29,12 +29,15 @@ export function parseAttention(raw:string|null):AttentionSaved{
   }catch{/* A blocked or corrupt preference never prevents observation. */}
   return empty;
 }
-function eventKind(e:Observation):AttentionKind|undefined{
+function eventKind(e:Observation):'input'|'failure'|'permission'|undefined{
   if(e.kind==='permission.requested'&&e.evidence?.source==='hook')return 'permission';
   if(e.kind==='tool.completed'&&e.outcome==='failed')return 'failure';
   // Only an observed request counts: a manual stage assignment or session summary does not.
   if(e.kind==='tool.started'&&e.activity==='input')return 'input';
 }
+const legacyId=(kind:'input'|'failure',sessionId:string,key:string)=>`${kind}:${sessionId}:${key}`;
+const ordinaryId=(kind:'input'|'failure',projectId:string,sessionId:string,source:string,key:string)=>
+  'tool:'+JSON.stringify([kind,projectId,sessionId,source,key]);
 export function alertable(incident:AttentionIncident,foreground:boolean){return foreground&&!incident.past&&!incident.acknowledged;}
 
 // A truncated scope could hide a second owner or the replay copy of a live event.
@@ -47,7 +50,20 @@ export function withinAttentionLimits(snapshot:Snapshot){
 /** One ledger for both surfaces. Baselines and replay never dispatch old events. */
 export class AttentionLedger{
   saved:AttentionSaved;private seen:Set<string>;private frontier:number|undefined;private online:boolean|undefined;private hadOnline=false;private hiddenDisconnect=false;
-  constructor(saved=parseAttention(null)){this.saved=saved;this.seen=new Set([...saved.seen,...saved.incidents.map(i=>i.id)]);}
+  constructor(saved=parseAttention(null)){
+    this.saved=saved;this.seen=new Set(saved.seen);
+    // Scope old deduplication keys only when retained evidence identifies the owner.
+    // Keep the original incident ID for acknowledgement and navigation.
+    for(const {id,kind,projectId,sessionId,evidence} of saved.incidents){
+      if((kind==='input'||kind==='failure')&&isEventIdentifier(projectId,500)&&isEventIdentifier(sessionId,500)&&
+         evidence&&isEventIdentifier(evidence.key)&&
+         (evidence.source==='rollout'||evidence.source==='claude')&&id===legacyId(kind,sessionId,evidence.key)){
+        const scoped=ordinaryId(kind,projectId,sessionId,evidence.source,evidence.key);
+        if(short(scoped,1500)){this.seen.delete(id);this.seen.add(scoped);continue;}
+      }
+      this.seen.add(id);
+    }
+  }
   private add(incident:AttentionIncident){
     if(this.seen.has(incident.id))return false;
     this.seen.add(incident.id);this.saved.incidents=[...this.saved.incidents,incident].slice(-ATTENTION_LIMIT);
@@ -70,11 +86,14 @@ export class AttentionLedger{
       if(!session||!eventOwnedBy(session,e)||project?.enabled!==true||
          !isEventIdentifier(e.sessionId,500)||!isEventIdentifier(e.projectId,500)||!isEventIdentifier(e.key)||
          !Number.isSafeInteger(e.seq)||e.seq<=0||e.seq>snapshot.lastSeq)continue;
+      // A v1 seen-only key has no project or source to disambiguate.
+      if(this.seen.has(legacyId(kind,e.sessionId,e.key)))continue;
       const fresh=[e.occurredAt,e.observedAt].every(at=>{
         const time=canonicalObservationTime(at);if(!time)return false;
         const age=now-Date.parse(time);return age>=-5000&&age<=FRESH_MS;
       });
-      const incident:AttentionIncident={id:`${kind}:${e.sessionId}:${e.key}`,kind,at:e.occurredAt,projectId:e.projectId,
+      const id=ordinaryId(kind,e.projectId,e.sessionId,e.evidence.source,e.key);
+      const incident:AttentionIncident={id,kind,at:e.occurredAt,projectId:e.projectId,
         projectName:typeof project.name==='string'&&project.name?project.name.slice(0,500):e.projectId,sessionId:e.sessionId,
         sessionName:typeof session.title==='string'&&session.title?session.title.slice(0,500):e.sessionId,
         past:!live||previous===undefined||reset||e.seq<=previous||e.evidence.historical!==false||!fresh,acknowledged:false,
