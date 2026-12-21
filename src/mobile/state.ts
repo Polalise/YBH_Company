@@ -1,12 +1,19 @@
 import type {Observation,Session} from '../../shared/contracts.ts';
 import {uniqueSceneSessions} from '../scene-identity.ts';
 import {activityLabels} from '../../shared/contracts.ts';
-import {processingState,recentActivity} from '../office-state.ts';
+import {processingState,recentActivity,type SessionActivities} from '../office-state.ts';
 import {roomDefinitions,roomId} from '../rooms.ts';
 import type {Species} from '../office/appearance.ts';
 
 export type MobileState={kind:'active'|'processing'|'input'|'failed'|'returned'|'interrupted'|'history'|'unknown'|'disconnected'|'metadata';label:string;animate:boolean;active:boolean};
 export type MobileTab='office'|'employees'|'tasks'|'history';
+
+export function mobileSessionCounts(activities:SessionActivities){
+ const states=[...activities.values()];
+ const active=states.filter(state=>state.kind==='requesting'||state.kind==='processing').length;
+ const failed=states.filter(state=>state.kind==='failed'||state.recentToolFailure).length;
+ return {active,failed,waiting:states.length-active-failed};
+}
 export const providerLabel=(s:Session)=>s.provider==='work'?'ChatGPT Work':s.provider==='claude'?'Claude Code':'Codex';
 export const sessionLabel=(s:Session)=>(s.manualProfile?s.manualProfile.name+' · 수동 프로필':s.title)||`${providerLabel(s)} · ${s.id.slice(-6)}`;
 export const roomName=(id:string)=>roomDefinitions.find(r=>r.id===id)?.name||'위치 미확인';

@@ -184,6 +184,12 @@ Read/Grep/Glob은 자료 확인, Edit/Write는 파일 수정, Bash는 명령 실
 
 Claude 공식 세션 문서: https://code.claude.com/docs/en/sessions
 
+### 이 PC의 Orca Bot·작업자 세션
+
+로컬 관제 화면에서 **이 PC의 Orca Bot·작업자 세션**을 열면 Orca에 기록된 Bot 대화와 디스패치 작업자를 볼 수 있습니다. Windows의 Orca 사용자 데이터에서 확인한 최근 갱신순 목록을 50개씩 표시합니다. Bot 폴더나 linked worktree가 관제 프로젝트에 등록돼 있지 않아도 Orca가 이 PC의 네이티브 세션으로 기록하고 Bot 또는 작업자로 연결한 항목이면 목록에 나타납니다. 목록에서 **처음부터 새로고침**으로 다시 읽을 수 있습니다.
+
+유형, 공급자, 생성·갱신 기록 시각만 표시합니다. 실행 중 여부나 도구 활동은 이 시각으로 판단할 수 없습니다. 이 목록에는 대화 본문, 작업 경로, 제공자 세션 ID가 없으며 원격 중계에서 조회할 수 없습니다. 등록 프로젝트의 활동 관찰과 기존 Hook 설정은 별도로 동작합니다. [현재 지원과 입력 경계](docs/CURRENT_CONTRACT.md#프로젝트와-관찰)
+
 ## Codex 로컬 작업과 Work 구분
 
 이 관찰기는 로컬 Codex가 실제로 남기는 JSONL과 Claude Code JSONL을 읽습니다. 앱에서 같은 프로젝트를 열거나 Work에서 로컬 파일을 조작할 수 있다는 것만으로 해당 작업이 Codex rollout에 기록되지는 않습니다. 2026-10-21 점검 당시 Work의 현재 작업은 관찰 중인 Codex rollout에 없었고, 최근 파일 변경은 thread_settings_applied만 추가한 경우가 확인되었습니다. 이를 작업 활동으로 간주하지 않습니다. Work의 세부 도구 활동 관찰은 별도 이벤트 연결을 추가하기 전까지 지원하지 않습니다. 아래의 대화 목록 연결은 지원합니다.

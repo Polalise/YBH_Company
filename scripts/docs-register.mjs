@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkStageAcceptance } from './check-stage-acceptance.mjs';
 
 // 문서 성격은 본문의 적용 범위를 검토한 분류다. 새 본문 문서는 반드시 아래에 등록한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,7 +25,8 @@ define('design/FILE_IDENTITY_LIMITS.md', '현재 기준·검증 안내', 'U014 �
 define('CURRENT_CONTRACT.md', '현재 기준', '제품 지원·로컬/원격 접근·12방/40 작업점·모바일의 코드 대응', '문서별 코드 대조 기준 참조. 후보 검증·기능 통합·실제 운영·장시간 후속 검증을 구분');
 define('READING_CURRENT_AND_HISTORY.md', '관리 안내', 'A07/A09/A10의 계약·연구·검증 이력 읽기 경계와 처분', '원문 보존 및 범위별 정리. 전체 문장·외부 출처·모든 캡처 재검증이 아님');
 define('U011_VISUAL_REVIEW_2026-11-01.md', '검증 이력', '합성 데스크톱 12방 자동 검사와 직접 이미지 검토', '정적 표본만 확인. 고정 golden·차이 이미지·전체 조합·실기기 미완료');
-define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·과거 자료 반입·검토된 기계 변환/캡처/아이콘 staging', '일부 등록 recipe만 확인. 전체 시각·이관·자동 기록·권리 미완료');
+define('ARTIFACT_PROVENANCE.md', '현재 기준·관리 안내', 'U008 공통 sidecar·과거 자료 반입·P0 보고서/목록·검토된 기계 변환/캡처/아이콘 staging', '일부 등록 recipe만 확인. 전체 시각·이관·자동 기록·권리 미완료');
+define('P0_REGRESSION_SCOPE.md', '현재 기준·검증 안내', 'P0 순차 검사·보고서 출처와 Hook 역순·삭제 복구 회귀', '기준 실행과 #166 수용을 구분. 과거 목록·장시간 시험은 별도');
 define('provenance/root-design-source-legacy.json', '검증 이력', 'root design-source 58레코드의 원본·프롬프트·참조 120파일 해시', 'sourceFile 58개·과거 실행·권리 unknown. 전체 폴더 이관 아님');
 define('provenance/root-design-source-import-audit.json', '검증 이력', 'root manifest의 253참조·선언 해시·누락 감사', '58 native 경로 미해결. 해시 무결성만 확인하며 시각/실행/권리 인증 아님');
 define('provenance/full-v3-legacy.json', '검증 이력', 'full-v3 manifest의 원본·프롬프트·참조 108파일 해시 반입', 'native 28개·과거 실행·권리 unknown. 전체 자료 이관 아님');
@@ -56,6 +58,7 @@ define('design/VISUAL_REGRESSION.md', '현재 기준·검증 안내', '고정 Wi
 define('DOCUMENT_REGISTER.md', '관리 안내', 'docs 전체 파일의 역할·자료 구분·적용 한계와 누락 검사', '목록 조사이며 모든 본문·외부 출처·실행 결과의 최신성 재검증은 아님');
 define('IMPROVEMENT_BACKLOG.md', '제안·관리 안내', '전체 개선 88개 통합 적용 항목의 P0~P4·현행 범위·선행·완료 기준', '기존 첫 구현·원본 조사를 보존한 적용 판단. 구현 승인·성능/배포 성공의 증거가 아님');
 define('IMPROVEMENT_CHECKLIST.md', '제안·관리 안내', '통합 개선 88개 항목의 우선순위별 실행 체크·수동 진행 기록', '체크는 제안된 확장/정비의 완료 확인. 기존 제한 기능·문서 생성·배포/권한 승인을 완료로 확대하지 않음');
+define('U027_STAGE_ACCEPTANCE.md', '제안·검증 이력', 'U027 관찰·업무·인지·사회 4단계와 최초 POC 3개·지표 15개별 입력·실측·잔여 조건', '문서 수용과 단계 합격, 허가·구현·배포·성능을 분리. 합성 회복·CI 소크는 U009 8시간 수용을 충족하지 않음');
 define('IMPROVEMENT_BACKLOG.json', '제안·관리 안내', '통합 개선의 기준 데이터·525개 원본 대응·의존성·출처 hash', '구조 검사는 의미 통합/우선순위의 객관적 진실성을 보증하지 않음. A12 오탐 제외 유지');
 define('DOCS_AUDIT_PLAN.md', '검증 이력·제안', '기준852개 본문·코드 대조 조사와 문서별 갱신·보존 계획', '기준f2c15a8의 주요 코드 관련 주장·경계 조사. 모든 문장·외부 연구·픽셀의 현재 진실성 인증이 아님');
 define('DOCS_AUDIT_EVIDENCE.json', '검증 이력', '기준852개 파일 조사·해시·중복·83개 문서별 처분의 고정 스냅샷', '자동 후보와 확정 문제를 구분. 현재 전체 문서 수·최신 운영 상태와 구분');
@@ -300,6 +303,8 @@ for (const file of [register, 'INDEX.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README
   }
 }
 if (process.argv.includes('--check')) {
+  const stageLinks = checkStageAcceptance();
+  console.log(`U027 합격표 검사 통과: 4단계·3개 POC·15개 지표, 로컬 링크 ${stageLinks}개 확인`);
   if (!existsSync(path.join(root, register)) || readFileSync(path.join(root, register), 'utf8').replaceAll('\r\n','\n') !== output) {
     throw new Error('문서 대장이 실제 파일·분류와 다릅니다. node scripts/docs-register.mjs 실행 후 diff를 검토하세요.');
   }

@@ -3,13 +3,20 @@ import type {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import type {OfficeConfig,Session} from '../shared/contracts.ts';
 import {allSpecies} from '../shared/appearance.ts';
-import {DIRECTORY_LIMITS,employeeForSession,type Directory,type ProjectNote} from '../shared/directory.ts';
-import {EMPLOYEE_PROFILE_LIMITS,employeeProfileIssue,type EmployeeProfile} from '../shared/employee-profile.ts';
+import {DIRECTORY_LIMITS,STAFF_SESSION_RESELECT,employeeForSession,type Directory,type ProjectNote} from '../shared/directory.ts';
+import {EMPLOYEE_PROFILE_LIMITS,FICTIONAL_PROFILE_LIMITS,employeeProfileIssue,fictionalProfileText,type EmployeeProfile} from '../shared/employee-profile.ts';
 import {MEMORY_CORRECTION_LIMIT,memoryHistoryIssue,memoryRecordIssue,memorySuccessors,type MemoryRecord} from '../shared/memory-record.ts';
 import {memoryDue,memoryPolicyIssue,type MemoryPolicy} from '../shared/memory-policy.ts';
 import {memoryDirectoryFor} from '../shared/memory-read.ts';
 import {searchMemory,type MemoryScope} from '../shared/memory.ts';
-const text=(v:unknown,max:number,optional=false)=>{if(optional&&(v===undefined||v===''))return '';if(typeof v!=='string'||!v.trim()||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError('입력 내용·길이·제어 문자를 확인해 주세요.');return v.normalize('NFC').trim();};
+const text=(v:unknown,max:number,optional=false)=>{
+ if(optional&&(v===undefined||v===''))return '';
+ const invalid='입력 내용·길이·제어 문자를 확인해 주세요.';
+ if(typeof v!=='string'||v.length>max||/[\p{Cf}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v))throw new BoardError(invalid);
+ const normalized=v.normalize('NFC').trim();
+ if(!normalized||normalized.length>max)throw new BoardError(invalid);
+ return normalized;
+};
 const id=(v:unknown)=>{if(typeof v!=='string'||!v||v.length>500||/[\s\p{Cf}\p{Cc}]/u.test(v))throw new BoardError('식별자를 확인해 주세요.');return v;};
 // Refuse ambiguous stored identities before selecting or filtering any record.
 function assertDirectoryIdentities(directory:Directory){
@@ -106,12 +113,23 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
    if(!(allSpecies as readonly unknown[]).includes(data.species))throw new BoardError('지원하는 외형을 선택해 주세요.');
    let profile=previous?.profile;
    const profileFields=['profileBasis','principles','commitments','experience','provenance'];
-   if(profileFields.some(key=>Object.hasOwn(data,key))){
-    if(!['fictional','user-reported'].includes(data.profileBasis))throw new BoardError('가상 설정 또는 사용자 확인 기록을 선택해 주세요.');
+   const editsProfile=profileFields.some(key=>Object.hasOwn(data,key));
+   const fictionalFields=['personality','speakingStyle'] as const;
+   if(editsProfile||fictionalFields.some(key=>Object.hasOwn(data,key))){
+    if(editsProfile&&!['fictional','user-reported'].includes(data.profileBasis))throw new BoardError('가상 설정 또는 사용자 확인 기록을 선택해 주세요.');
     if(profile&&(employeeProfileIssue(profile)||profile.version===2147483647))throw new BoardError('직원 프로필 버전을 확인하지 못했습니다.',409);
-    const next:EmployeeProfile={version:(profile?.version??0)+1,basis:data.profileBasis,
+    const next:EmployeeProfile={...profile,version:(profile?.version??0)+1,basis:profile?.basis??'user-reported',
+      principles:profile?.principles??'',commitments:profile?.commitments??'',experience:profile?.experience??'',provenance:profile?.provenance??''};
+    if(editsProfile)Object.assign(next,{basis:data.profileBasis,
       principles:text(data.principles,EMPLOYEE_PROFILE_LIMITS.principles,true),commitments:text(data.commitments,EMPLOYEE_PROFILE_LIMITS.commitments,true),
-      experience:text(data.experience,EMPLOYEE_PROFILE_LIMITS.experience,true),provenance:text(data.provenance,EMPLOYEE_PROFILE_LIMITS.provenance,true)};
+      experience:text(data.experience,EMPLOYEE_PROFILE_LIMITS.experience,true),provenance:text(data.provenance,EMPLOYEE_PROFILE_LIMITS.provenance,true)});
+    for(const key of fictionalFields){
+     if(!Object.hasOwn(data,key))continue;
+     const value=data[key];
+     if(!fictionalProfileText(value,FICTIONAL_PROFILE_LIMITS[key]))throw new BoardError('가상 설정은 각각 200자 이내의 한 줄로 입력해 주세요.');
+     const normalized=value.normalize('NFC').trim();
+     if(normalized)next[key]=normalized;else delete next[key];
+    }
     const issue=employeeProfileIssue(next);if(issue)throw new BoardError(issue);profile=next;
    }
    const entry={id:previous?.id||randomUUID(),name:text(data.name,80),role:text(data.role,200,true),species:data.species,source:'manual' as const,updatedAt:at,...(profile?{profile}: {})};
@@ -119,9 +137,12 @@ export function mutateDirectory(store:Store,config:OfficeConfig,sessions:Session
   }else if(request.type==='employee.delete'){
    const entry=employee(data.id);if(directory.links.some(l=>l.employeeId===entry.id)||directory.notes.some(n=>n.employeeId===entry.id))throw new BoardError('직원에 연결된 세션과 노트를 먼저 해제하거나 삭제해 주세요.');directory.employees=directory.employees.filter(e=>e.id!==entry.id);
   }else if(request.type==='session.link'){
-   const entry=employee(data.employeeId),sessionId=id(data.sessionId),session=sessions.find(s=>s.id===sessionId);
-   if(!session||session.provider==='work'||sessionId.startsWith('work:'))throw new BoardError('현재 관측된 로컬 Codex·Claude 세션을 선택해 주세요.');
-   const projectId=project(session.projectId),previous=directory.links.find(l=>l.sessionId===sessionId),provider=session.provider==='claude'?'claude' as const:'codex' as const;
+   const entry=employee(data.employeeId),sessionId=id(data.sessionId);
+   const matches=sessions.filter(s=>s.id===sessionId),session=matches[0];
+   const provider=session?.provider===undefined?'codex':session.provider;
+   if(matches.length!==1||sessionId.startsWith('work:')||(provider!=='codex'&&provider!=='claude')||
+      data.projectId!==session.projectId||data.provider!==provider)throw new BoardError(STAFF_SESSION_RESELECT,409);
+   const projectId=project(session.projectId),previous=directory.links.find(l=>l.sessionId===sessionId);
    if(previous){if(previous.employeeId===entry.id&&previous.projectId===projectId&&previous.provider===provider){store.db.exec('COMMIT');return directory;}throw new BoardError('이미 연결된 세션입니다. 기존 연결을 명시적으로 해제한 뒤 다시 연결해 주세요.',409);}
    directory.links.push({sessionId,employeeId:entry.id,projectId,provider,source:'manual',updatedAt:at});
   }else if(request.type==='session.unlink'){

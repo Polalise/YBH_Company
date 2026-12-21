@@ -5,7 +5,7 @@ import type {OfficeConfig} from '../shared/contracts.ts';
 import {BoardError} from './board.ts';
 import {HistoryReader} from './history.ts';
 import {recordedReplay,type ReplayScope,type ReplayRow} from './recorded-replay.ts';
-import {inspectRecordedToolPairs} from './recorded-tool-pairs.ts';
+import {analyzeRecordedToolPairs} from './recorded-tool-pairs.ts';
 import {searchMemory} from '../shared/memory.ts';
 import {memoryChecks} from '../shared/memory-record.ts';
 import {memoryDue} from '../shared/memory-policy.ts';
@@ -41,8 +41,8 @@ export class HistoryWorkbench {
    }
    if(input.action!=='compare'||!identity(input.otherSessionId)||input.otherSessionId===input.sessionId)return fail();
    const second=this.rows({...input,provider:input.otherProvider??input.provider},input.otherSessionId),sessions=[first,second].map(({scope,rows}):AnalysisSession=>{
-    const pairs=inspectRecordedToolPairs(scope,rows),targets=new Map<string,{name:string;mentions:number;editingMentions:number}>(),calls=new Map<string,{failed:boolean;after:boolean}>();let markers=0;
-    for(const row of rows){const e=row.event as any;if(e.kind==='tool.completed'&&identity(e.toolId)&&identity(e.turnId)){const key=JSON.stringify([e.turnId,e.toolId]),call=calls.get(key)||{failed:false,after:false};if(e.outcome==='failed')call.failed=true;else if(e.outcome==='succeeded'&&call.failed&&!call.after){markers++;call.after=true;}calls.set(key,call);}
+    const {report:pairs,withheld}=analyzeRecordedToolPairs(scope,rows),targets=new Map<string,{name:string;mentions:number;editingMentions:number}>(),calls=new Map<string,{failed:boolean;after:boolean}>();let markers=0;
+    for(const row of rows){const e=row.event as any;if(e.kind==='tool.completed'&&identity(e.toolId)&&identity(e.turnId)&&!withheld.has(e.toolId)){const key=JSON.stringify([e.turnId,e.toolId]),call=calls.get(key)||{failed:false,after:false};if(e.outcome==='failed')call.failed=true;else if(e.outcome==='succeeded'&&call.failed&&!call.after){markers++;call.after=true;}calls.set(key,call);}
      for(const target of Array.isArray(e.detail?.targets)?e.detail.targets.slice(0,3):[]){if(target?.kind!=='file'||typeof target.name!=='string')continue;const name=redactPublicText(target.name.split(/[\\/]/).at(-1)||'').slice(0,200);if(!name)continue;const item=targets.get(name)||{name,mentions:0,editingMentions:0};item.mentions++;if(e.activity==='editing')item.editingMentions++;targets.set(name,item);}
     }
     return {diagnostics:analyzeRecordedSession(scope,rows),provider:scope.provider,sessionId:scope.sessionId,recordCount:rows.length,requests:pairs.requests,results:pairs.results,pairs:pairs.pairs,failed:pairs.pairedResults.failed,succeeded:pairs.pairedResults.succeeded,unknown:pairs.pairedResults.unknown,ambiguous:pairs.ambiguousGroups,unpaired:pairs.startOnly+pairs.resultOnly,failureThenSuccessMarkers:markers,restored:pairs.historicalRows,targets:[...targets.values()].sort((a,b)=>b.editingMentions-a.editingMentions||b.mentions-a.mentions||a.name.localeCompare(b.name)).slice(0,20),inputDigest:pairs.inputDigest};

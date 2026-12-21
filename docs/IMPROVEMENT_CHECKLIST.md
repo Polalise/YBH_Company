@@ -2,7 +2,7 @@
 
 작성일: 2026-10-29 · [통합 개선 대장](IMPROVEMENT_BACKLOG.md) · [기준 데이터](IMPROVEMENT_BACKLOG.json)
 
-88개 개선 항목을 P0→P4 순서로 관리한다. 최신 완료/잔여 판정은 아래 2026-11-22 대조 기록을 따른다. 각 항목은 통합 대장의 ID·현재 범위·선행 조건·완료 기준을 유지한다. 기존 제한 기능이 있다는 이유로 완료 표시하지 않았으며, **이번에 제안한 확장/정비의 완료를 확인했을 때** 체크한다.
+88개 개선 항목을 P0→P4 순서로 관리한다. 최신 완료/잔여 판정은 항목별 대조 기록을 따른다. 각 항목은 통합 대장의 ID·현재 범위·선행 조건·완료 기준을 유지한다. 기존 제한 기능이 있다는 이유로 완료 표시하지 않았으며, **이번에 제안한 확장/정비의 완료를 확인했을 때** 체크한다.
 
 체크할 때 해당 항목 아래에 완료 PR/커밋·검증 근거·날짜를 기록한다. 보류/진행 중은 미체크 상태로 두고 메모한다. P2는 명시한 조건을 만족할 때, P3/P4는 제품 범위와 권한·품질·비용을 결정한 뒤 착수한다. 체크는 배포·외부 실행 권한을 자동 부여하지 않는다.
 
@@ -24,10 +24,10 @@
 
 | 최신 판정 | 항목 수 | 의미 |
 | --- | ---: | --- |
-| 완료 | 37 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U029·U030·U031·U032·U033·U041·U042·U043·U044·U047·U048·U050. 최초 대조4개, 관제 후 완료 판정31개, 기억 정책 대조2개 |
-| 부분 구현 | 2 | 원래 부분33개 중31개 완료, U009 장시간 합성 수용 완료, 장애 행렬 및 U039 실기 수용 잔여 |
+| 완료 | 38 | U001·U002·U003·U004·U005·U006·U007·U008·U010·U011·U012·U013·U014·U015·U016·U017·U018·U019·U020·U021·U022·U023·U024·U025·U026·U027·U029·U030·U031·U032·U033·U041·U042·U043·U044·U047·U048·U050. 최초 대조4개, 관제 후 완료 판정31개, 기억 정책 대조2개, U027 문서 1개(2026-12-20) |
+| 부분 구현 | 3 | 원래 부분33개 중31개 완료, U009 장시간 합성 수용 완료, 장애 행렬 및 U039 실기 수용 잔여. 별도 U046은 2026-11-26 부분 구현 판정 반영 |
 | 검토 단계 | 0 | — |
-| 미착수 | 2 | U027·U046의 대상 확장은 미구현. 관련 기반과 구분 |
+| 미착수 | 0 | — |
 | 조건부 대기 | 47 | 수요·제품 범위·권한·품질/비용 선행 조건 뒤 착수. 전부 즉시 할 일로 올리지 않음 |
 
 아래 **현재 범위** 필드는 2026-10-29 통합 대장의 작성 당시 분류를 보존한다. 최신 상태는 날짜가 있는 **대조 판정 / 구현 근거 / 잔여 작업**을 우선한다. 기준 JSON의 원문·선행·완료 기준과 연구 출처 hash를 이번 실행 상태 갱신으로 바꾸지 않는다. U005~U007의 과거 진행 메모도 당시 이력이며 최신 판정을 대신하지 않는다.
@@ -161,16 +161,19 @@
   - 대조 판정 (2026-11-23): **완료**
   - 구현 근거: 공통 sidecar·해시 검사, 실행별 staging과 여러 legacy 묶음의 제한 반입이 있다. [scripts/artifact-provenance.mjs](../scripts/artifact-provenance.mjs) · [scripts/capture-staging.mjs](../scripts/capture-staging.mjs) · [docs/ARTIFACT_PROVENANCE.md](ARTIFACT_PROVENANCE.md) · [docs/provenance/unresolved-reference-audit.json](provenance/unresolved-reference-audit.json)
   - 완료 근거 (2026-11-23): PR #499의 [현재 참조 매핑](provenance/current-source-reference-mapping.json)에서88개 선언 SHA와 보존 파일 SHA/크기·manifest/pointer/원 basename을 연결했고 관제도88개를 독립 대조했다. 사용자의 본인 ChatGPT 생성 확인을 user-attested 출처로 수용했다. proof HTML은 현재 위치/해시만 연결했다. 기존 캡처/기계 변환의 실행별 source·입출력 기록과 함께 재사용/새 실행 및 현재 원본·버전 추적을 충족한다. 옛 exec basename 발견·과거 모델/시각·전체 권리 감사로 확대하지 않으며 이전 미해결 audit는 당시 이력으로 보존한다.
+  - 후속 #379 (U008/U047): [고정 산출물 쓰기 진입점](ARTIFACT_PROVENANCE.md#379-고정-산출물-쓰기-진입점)에 실행별 staging 경로와 직접 쓰기 차단을 기록했다. 차단 회귀에서 기존 이미지·영상·JSON·갤러리 바이트와 디렉터리 목록을 대조한다. 확인 가능한 원본·버전·재사용 권리 근거가 없는 신규 반입과 공개 채택은 보류한다.
+  - #164 재대조: [반입·재생성과 소비자 적용 범위](ARTIFACT_PROVENANCE.md#164-반입재생성과-소비자-적용-범위). 2026-11-23 완료 판정은 당시 현재 참조 매핑과 등록 실행의 근거다. #542 이후 직접 쓰기 차단을 확인했으나 대체 반입과 원본·버전 근거가 남아 전체 추적은 **미충족**이다. U009·U021은 공통 manifest 미적용 상태이며 제외 합의 근거가 없어 #164 종료를 보류한다.
 
   - 적용 내용: run/commit/시각/명령/환경/fixture/hash·공통 sidecar·재생성 덮어쓰기·원작/라이선스 연결
   - 우선 이유: 중복 캡처를 독립 실행으로 세거나 최신 자산을 덮어쓰는 위험 방지
   - 선행 조건: [U007](IMPROVEMENT_BACKLOG.md#u007)
   - 완료 기준: 동일 결과 재사용과 새 실행을 구분하고 모든 반입/재생성의 원본·버전 추적
+  - #167 후속 검증 (2026-12-21, P2-3~5) — [목록 검사](../scripts/provenance-inventory.test.mjs)에서 하드링크, manifest 기록 누락·역할 불일치, 잘못된 참조 구조와 선언 해시를 거부한다. #164의 신규 반입 및 소비자 합의는 별도로 남는다.
   - 상세·출처: [U008](IMPROVEMENT_BACKLOG.md#u008)
 
 - [ ] **U009 — 중복·역순·복구·불변 조건과 지속 시험**
   - 현재 범위: 회귀 기반 있음 · 상대 규모 M
-  - 대조 판정 (2026-12-21): **부분 구현 · 장시간 합성 수용 완료**
+  - 대조 판정 (2026-12-21): **부분 구현**
   - 구현 근거: 합성 공급자 복구·페이지 불변·SQLite 경합·백업과 중복/재시작 회귀가 있다. [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts) · [tests/collector-sqlite-contention.test.ts](../tests/collector-sqlite-contention.test.ts) · [tests/db-backup.test.ts](../tests/db-backup.test.ts) · [native 배선·진입 검사 #503](design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사)
   - 추가 구현 (2026-11-25): native watchdog의 잠금 없는 STOP·arm 전 시작·flush까지 관측·생성 unknown quarantine·단일 terminal claim과 HANDLE 수명 보유를 보강했다. 별도 watchdog 실패 기록은 정상 결과와 경합해도 owner 완료를 막는다. 컴파일·순수 모델과 실제 OS 집행은 구분하며 공개 Job 실행 차단을 유지한다.
   - CI 소크 대체 증거 (2026-12-07): 소유자는 U009를 부분 종결하고 GitHub Actions Windows 러너의 합성 소크를 대체 증거로 승인했다. `U009 synthetic Windows soak`는 PR #529의 `b9d285d`와 PR #530의 `74764ff`가 반영된 `main`의 `d95bc78`에서 10:34Z~16:07Z에 실행됐다. 단일 동결 Node leaf에서 합성 Codex 10세션을 실행해 요청 기간 330분(19,800,000ms)에 도달했다. 3,882 cycle·38,820 이벤트·3,882 SSE frame·마지막 seq 38,820을 기록했다. 누락·중복·잘못된 키·역순·seq 불일치·출력 불일치는 각각 0건이었고 한도 중단 없이 정상 종료했다(exit 0). [Actions 실행 및 산출물](https://github.com/Polalise/YBH_Company/actions/runs/47801532273) · [#503 CI 소크 대체 증거](design/PRIORITY_RELEASE.md#u009-503-ci-소크-대체-증거)
@@ -183,6 +186,8 @@
   - 우선 이유: 새 수집/실행 기능의 신뢰를 뒷받침
   - 선행 조건: [U001](IMPROVEMENT_BACKLOG.md#u001) · [U008](IMPROVEMENT_BACKLOG.md#u008)
   - 완료 기준: 관련 단계만 격리 fixture로 측정; 실제 지표와 가상 F1/FPS/지연 목표를 구분
+  - #167 후속 검증 (2026-12-21, P2-1·2, P3-1) — [실행기](../scripts/verify-p0-baseline.test.mjs)의 중첩 사본 거절·교체된 잠금 보존과 [담당 카드 삭제](../tests/execution.test.ts)의 두 오류 경로를 검증한다. #166 통합 수용과 #332 장시간 시험은 미완료다.
+  - #167 추가 검증 (2026-12-21, P2·P3) — [실행기 잠금](P0_REGRESSION_SCOPE.md#실행과-판정)을 연결별 배타 트랜잭션으로 변경했다. [회귀 시험](../scripts/verify-p0-baseline.test.mjs)에서 프로세스 간 경합, 해제 직후 후속 소유권 보존, 잠금 획득·첫 쓰기 실패 뒤 즉시 재시도를 확인한다.
   - 상세·출처: [U009](IMPROVEMENT_BACKLOG.md#u009)
 
 ### U009 기준별 대조
@@ -356,6 +361,7 @@
 - [x] **U022 — 오류 복구·세션 비교·변경 집중도 분석**
   - 현재 범위: 신규 확장 · 상대 규모 M
   - 대조 판정 (2026-11-22): **완료**
+  - U020 연계 보강 (PR #602, #374): 수집 세대가 손상되거나 충돌한 호출의 결과가 같은 턴에서 다른 호출의 실패를 지우지 않도록 수정했다. [회귀 시험](../tests/recorded-tool-streams.test.ts)에서 세대 손상(`null`)·충돌 시 후속 요청을 유지하고, 보류된 요청을 건너뛰어 이후 요청과 연결하지 않는지 확인한다.
   - 구현 근거: PR #373 (`4d1bd8d`)의 같은 버전/기간 두 세션 분석: UTC 결과 밀도, 명시 턴·유일 순서 대응의 조건부 결과 비율과 미확인 분모, 실패 뒤 새 요청/도구명 전환, 기록상 pending 제한 투영, 검증된 물리 세대별 요청 언급 heatmap을 추가했다. [server/history-analysis.ts](../server/history-analysis.ts) · [src/HistoryAnalysisDetails.tsx](../src/HistoryAnalysisDetails.tsx) · [tests/history-analysis.test.ts](../tests/history-analysis.test.ts)
   - 잔여 작업: 해당 제한 분석 기능의 잔여 구현 없음. 실제 재시도 인과·업무 복구/성공률·동시 실행·파일 변경량 인증은 하지 않는다. 누락·중복·역순·표본/물리 proof 한계는 보고서에 남는다.
   - 완료 검증 (2026-11-22): 고정 head `14870d9` CI 성공, 전체1648개·최신 main 통합 관련245개/타입/빌드·PC/390px 조건부 분모와 JSON·삭제 버전 늦은 응답 폐기 검증 후 머지했다.
@@ -417,11 +423,12 @@
   - 완료 기준: 미완료 의존·바뀐 카드/산출물·검토 미확인을 구분하고 사용자가 시작
   - 상세·출처: [U026](IMPROVEMENT_BACKLOG.md#u026)
 
-- [ ] **U027 — 관찰→업무→인지→사회 단계 합격표**
+- [x] **U027 — 관찰→업무→인지→사회 단계 합격표**
   - 현재 범위: 기반 일부·통합 필요 · 상대 규모 M
-  - 대조 판정 (2026-11-22): **미착수**
-  - 구현 근거: 단계별 제안·선행/완료 기준과 개별 검증의 읽기 경계는 문서에 있다. [docs/IMPROVEMENT_BACKLOG.json](IMPROVEMENT_BACKLOG.json) · [docs/READING_CURRENT_AND_HISTORY.md](READING_CURRENT_AND_HISTORY.md)
-  - 잔여 작업: 관찰→업무→인지→사회의 입력·실측·남은 조건을 묶는 통합 합격표를 작성하고 각 단계 증거를 연결한다. 개별 문서의 존재는 통합표 완료가 아니다.
+  - 대조 판정 (2026-12-20): **완료** (합격표 작성에 한정, 단계 합격 0/4)
+  - 완료 근거 (2026-12-20): 커밋 `b86884eaafde77abe966d476e1dd7a4d241ad95b`의 [단계 합격표](U027_STAGE_ACCEPTANCE.md)와 [검사](../scripts/check-stage-acceptance.mjs)를 연결했다. `node scripts/docs-register.mjs --check`로 원문 4단계·최초 POC 3개·지표 15개와 로컬 링크를 대조하고 [판정 회귀](../tests/stage-acceptance.test.mjs) 4건을 통과했다.
+  - 후속 검증 (2026-12-20, #593 C2): U027과 선행 항목마다 대조 판정을 한 줄만 허용한다. U009에 8시간 충족, U027에 미착수를 덧붙인 경우와 같은 판정을 반복한 경우를 회귀 시험에 추가했다.
+  - 잔여 작업: 원 지표 실측 미확인 15/15. U001 지원 표시·U013 현재 버전의 검증 근거를 단계 전체의 실측으로 보지 않는다. U009는 격리 VM 장시간 합성 수용을 충족했고 부분 구현을 유지한다. 합격표 작성으로 실행 허가·구현·운영 배포·성능을 확정하지 않는다.
 
   - 적용 내용: 원문 4단계·3개 POC와 15개 지표·버전/시드/아티팩트·기능/품질/비용 합격 관리
   - 우선 이유: 장기 제안 전체를 첫 구현 완료로 처리하지 않게 함

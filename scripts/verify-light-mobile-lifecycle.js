@@ -10,6 +10,29 @@ async(page,options={})=>{
   let context,p;const calls=[];try{context=await page.context().browser().newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,serviceWorkers:'allow',extraHTTPHeaders:auth});await context.addCookies([{name:options.cookieName,value:options.fixtureToken,url:base,httpOnly:true,sameSite:'Strict'}]);p=await context.newPage();p.on('pageerror',()=>{if(errors.length<8)errors.push('page-error');});p.on('request',r=>{if(calls.length<4096)calls.push({mutation:r.method()==='POST'&&/\/api\/(execution|meetings|board)$/.test(new URL(r.url()).pathname)});else if(!errors.includes('verification-failed'))errors.push('verification-failed');});await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
   const scenario=async name=>{const r=await p.request.get(base+'/__mobile/scenario?name='+name);assert(r.ok(),'fixture '+name);},connected=()=>p.getByText(mobile?'연결됨':'관찰기 연결됨',{exact:true}).first().waitFor(),surface=p.locator(mobile?'.mobile-office':'.app');
    await scenario('reset');await scenario('render-seed');await p.goto(base);await connected();const before=await p.request.get(base+'/api/snapshot').then(r=>r.json());
+   if(!mobile){
+    report.phase=phase='display';
+    const desktopSwitch=surface.getByRole('group',{name:'사무실·목록 전환'});
+    await desktopSwitch.getByRole('button',{name:'목록',exact:true}).click();
+    await p.setViewportSize({width:390,height:844});
+    const phone=p.locator('.mobile-office');
+    await phone.getByRole('button',{name:'상세 보기',exact:true}).click();
+    await phone.getByRole('button',{name:'간략 보기',exact:true}).click();
+    const phoneMode=phone.getByLabel('사무실 표시',{exact:true});
+    assert(await phoneMode.inputValue()==='full','desktop list changed mobile office mode');
+    await phone.locator('.mo-scene canvas').waitFor();
+    await phoneMode.selectOption('widget');
+    await p.setViewportSize({width:1440,height:1000});
+    const desktopMode=surface.getByLabel('사무실 표시',{exact:true});
+    assert(await desktopMode.inputValue()==='light','mobile widget changed desktop list mode');
+    await desktopSwitch.getByRole('button',{name:'사무실',exact:true}).click();
+    await p.reload();await connected();
+    assert(await desktopMode.inputValue()==='full','desktop mode did not survive reload');
+    await p.setViewportSize({width:390,height:844});
+    assert(await phoneMode.inputValue()==='widget','desktop office change overwrote saved mobile mode');
+    await phone.locator('.light-widget').waitFor();
+    await p.setViewportSize({width:1440,height:1000});
+   }
    report.phase=phase='display';const mode=surface.getByLabel('사무실 표시',{exact:true});await mode.selectOption('light');const light=surface.locator('.light-office');await light.waitFor();assert(await light.locator('li').count()<=20,'bounded light rows');await light.locator('li button').filter({hasText:'합성 렌더 직원 19'}).click();await p.waitForFunction(selector=>document.querySelector(selector)?.getAttribute('data-session-id')==='render-19',(mobile?'.mobile-office':'.app')+' [data-quick-session-detail]');
    if(mobile)await p.getByRole('navigation',{name:'모바일 화면'}).getByRole('button',{name:'오피스',exact:true}).click();await mode.selectOption('widget');assert(await light.locator('li').count()<=5,'bounded widget rows');assert((await light.innerText()).includes('합성 렌더 직원 19'),'selected reference retained');assert(await surface.locator('.office-canvas').count()===0,'light/widget release canvas');
    const after=await p.request.get(base+'/api/snapshot').then(r=>r.json());assert(before.lastSeq===after.lastSeq,'display cannot emit observations');const stats=await p.request.get(base+'/__mobile/scenario?name=stats').then(r=>r.json());streamCount=stats.clients;assert(stats.clients===1,'one stream per surface');

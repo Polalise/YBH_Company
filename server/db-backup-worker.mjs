@@ -1,4 +1,4 @@
-import {closeSync,fsyncSync,openSync,renameSync,rmSync,statSync} from 'node:fs';
+import {closeSync,fsyncSync,linkSync,openSync,rmSync,statSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 
 // Runs in its own process: DatabaseSync work cannot yield, and a child can be killed while SQLite is inside native code.
@@ -26,18 +26,28 @@ function verify(file){
   }finally{db.close();}
 }
 function flush(file){const handle=openSync(file,'r+');try{fsyncSync(handle);}finally{closeSync(handle);}}
-function backup(db,{tmp,final}){
+function publish(tmp,stem,firstSuffix){
+  // A hard link publishes the verified file atomically and cannot replace an existing generation.
+  for(let suffix=firstSuffix;;suffix++){
+    try{
+      linkSync(tmp,`${stem}${suffix?`-${suffix}`:''}.sqlite`);
+      return suffix;
+    }catch(error){
+      if(error?.code!=='EEXIST')throw error;
+    }
+  }
+}
+function backup(db,{tmp,finalStem,suffix:firstSuffix}){
   try{
     const vacuumAt=performance.now();
     try{db.prepare('VACUUM INTO ?').run(tmp);}catch(error){error.stage='vacuum';throw error;}
     const vacuumMs=elapsed(vacuumAt),verifyAt=performance.now();
     verify(tmp);flush(tmp);
-    // Rename last: anything carrying a generation name has already been written, verified and synced.
-    renameSync(tmp,final);
-    return {ok:true,vacuumMs,verifyMs:elapsed(verifyAt),bytes:statSync(final).size};
-  }catch(error){
+    const bytes=statSync(tmp).size;
+    const suffix=publish(tmp,finalStem,firstSuffix);
+    return {ok:true,vacuumMs,verifyMs:elapsed(verifyAt),bytes,suffix};
+  }finally{
     try{rmSync(tmp,{force:true});}catch{/* The next run removes a leftover temporary file. */}
-    throw error;
   }
 }
 function run({file,busyTimeout,backup:target}){

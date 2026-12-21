@@ -35,7 +35,7 @@ export function createRemoteGateway({upstreamPort=4310,intervalMs=15000,upstream
       const url=new URL(req.url,'http://127.0.0.1');
       if(staticRequestPath(req.url)===null){res.writeHead(403,{'Cache-Control':'no-store'}).end();return;}
       // Local source previews and model review bodies are not remote observation data.
-      if(['/api/meetings','/api/execution','/api/task-evidence','/api/usage-ledger','/api/source-search','/api/history/replay','/api/history/retention','/api/history/cache-check','/api/history/daily'].includes(url.pathname)){res.writeHead(403,{'Cache-Control':'no-store'}).end('Local review only');return;}
+      if(['/api/orca-sessions','/api/meetings','/api/execution','/api/task-evidence','/api/usage-ledger','/api/source-search','/api/history/replay','/api/history/retention','/api/history/cache-check','/api/history/daily'].includes(url.pathname)){res.writeHead(403,{'Cache-Control':'no-store'}).end('Local review only');return;}
       const encoding=encodingFor(req.headers['accept-encoding']);
       const headers={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'",'Referrer-Policy':'no-referrer','Vary':'Accept-Encoding'};
       async function load(route){

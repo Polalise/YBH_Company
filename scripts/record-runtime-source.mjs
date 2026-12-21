@@ -1,21 +1,3 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import crypto from 'node:crypto';
-import sharp from 'sharp';
-const [metadata, native] = process.argv.slice(2);
-const spec = JSON.parse(await fs.readFile(metadata, 'utf8'));
-if (!['cat', 'dog'].includes(spec.species)) throw Error('Unexpected runtime source');
-const source = `assets/design-source/runtime-v1/${spec.species}-idle-se-v1.png`;
-await fs.mkdir(path.dirname(source), { recursive: true });
-await fs.copyFile(native, source, fs.constants.COPYFILE_EXCL);
-const bytes = await fs.readFile(source), meta = await sharp(bytes).metadata();
-const {data, info} = await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-let clear=0; for(let p=3;p<data.length;p+=4)if(data[p]===0)clear++;
-if(!meta.hasAlpha || clear < info.width*info.height*.1)throw Error('Expected transparent source');
-const file='assets/design-source/runtime-v1/manifest.json';
-let manifest={version:'library-runtime-v1',artifacts:[]};
-try{manifest=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
-const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-manifest.artifacts.push({...spec,source,sourceFile:path.basename(native),sha256:hash(bytes),width:meta.width,height:meta.height,transparent:true,references:await Promise.all(spec.references.map(async file=>({file,sha256:hash(await fs.readFile(file))}))) });
-await fs.writeFile(file,JSON.stringify(manifest,null,2)+'\n');
-console.log(JSON.stringify({species:spec.species,source,width:meta.width,height:meta.height,transparent:true}));
+// Preserve existing artifacts. The historical implementation is available in Git.
+console.error('Direct artifact writes are disabled. Native runtime source admission requires staged source, tool version, and reuse-rights evidence.');
+process.exitCode = 2;

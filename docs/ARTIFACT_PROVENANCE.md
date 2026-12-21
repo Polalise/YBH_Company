@@ -54,6 +54,16 @@ v1의 권리 상태는 항상 미확인이다. 파일 해시와 기존 manifest�
 
 [추가5개 실행 요약](provenance/mechanical-transform-acceptance-2.json)은 source `de21eb3`의 각각 새 UUID·유효 sidecar·최종 입력 대조를 기록한다. runtime-v1은3단계/12개 snapshot, pack-runtime-v1은10개, contact-chairs는1262개, room-study-assets는11개, mobile-waiting은37개 snapshot이다. 기존 파일도 포함되며 공개 채택0·시각 미평가·권리 unknown이다. HTML gallery의 상대 자산 참조를 확인할 때는 입력이 보존된 격리 work 트리를 사용한다. 단일 outputs HTML snapshot을 독립 배포용 자산 bundle로 해석하지 않는다.
 
+## P0 실행 보고서와 읽기 전용 목록 (#167)
+
+[기준 실행기](../scripts/verify-p0-baseline.mjs)는 실행마다 `output/p0/baseline-<runId>.json`을 만들고, 보고서와 잠금을 닫은 뒤 [보고서 연결기](../scripts/run-provenance.mjs)가 같은 이름의 `.provenance.json`에 보고서 SHA-256을 기록한다. 같은 보고서는 기존 기록을 재사용하고 바이트가 바뀌거나 연결 기록이 손상되면 덮어쓰지 않는다. 단계 결과와 출처 기록 성공은 각각 확인한다. 실행은 자체 보고이며 검증 범위는 파일 무결성이다. 로컬 경로가 포함될 수 있어 자동 공유하지 않는다.
+
+`node scripts/provenance-inventory.mjs --check`는 [선택한 manifest 5개](../scripts/provenance-inventory.mjs)의 명시 참조와 legacy sidecar 6개를 읽는다. 누락·잘못된 경로·선언 해시 불일치·유효한 기록에 없는 파일은 실패한다. `native`·`sourceFile`·`proof`는 경로를 추측하지 않고 `unresolved-reference`로 집계한다. [현재 참조 매핑](provenance/current-source-reference-mapping.json)의 보존 사본 및 proof 확인과 [과거 목록](P0_REGRESSION_SCOPE.md)의 경로 판정을 구분한다. 목록 검사에는 반입·쓰기 기능이 없다.
+
+목록 검사는 읽기 전후에 참조 파일과 manifest·sidecar의 단일 링크를 확인한다. 각 manifest의 경로와 SHA-256은 유효한 sidecar의 `source-manifest` 항목과 일치해야 한다. `references`는 경로 문자열 또는 `file` 경로가 있는 객체의 배열이며, 명시한 SHA-256은 소문자 16진수 64자리 문자열이어야 한다.
+
+이 연결은 P0 실행 보고서에 한정된다. 아래 #164의 신규 반입 보류와 U009 합성 CI 소크·U021 출력에 대한 합의는 별도로 남는다.
+
 ## 앞선 첫 형식 적용과 미완료의 이력
 
 [기존 floor-v4 반입 기록](provenance/floor-v4-legacy.json)은 원본 [manifest](../assets/design-source/floor-v4/manifest.json), 후보 이미지·프롬프트·참조의 현재 바이트를 묶는다. 원본에 기재된 해시와 현재 바이트를 반입 시 대조했다. 원본 manifest와 이미지는 변경하지 않았다. 원본의 `runtimeReady: false` 및 후보 보정 필요 상태를 유지하며 생성 재실행·시각 QA를 수행했다는 뜻이 아니다.
@@ -394,6 +404,45 @@ Context 두 case는 마지막 클라이언트 합성 metadata 갱신 뒤/error�
 
 로컬 파일의 현재 SHA/크기 및 선언된 SHA와의 일치는 파일 대조 근거이고, 사용자 확인은 생성 출처 근거다. 두 근거를 연결하되 실제로 찾지 않은 과거 exec basename·생성 모델/시각·프롬프트·원 실행 파일을 발견했다고 적지 않는다. 기존 파일과 정확히 같은 바이트로 확인된 보존본은 현재 참조 대상으로 명시할 수 있으며 새 생성이나 과거 생성 실행의 재현으로 세지 않는다. 이전 audit/sidecar는 당시의 관측 이력으로 보존하고 후속 연결 결과를 별도로 남긴다.
 
+
+## #379 고정 산출물 쓰기 진입점
+
+`scripts/`의 실행 명령과 호출되는 writer에서 저장소 고정 `docs/` 검증·디자인 자료, `public/` 배포 에셋, `assets/design-source/`·`assets/design-exports/`의 원본·내보내기 경로를 확인했다. 표의 쓰기 차단은 과거 문서에 남아 있는 명령을 직접 실행해도 적용된다.
+
+| 분류 | 진입점 | 대상과 근거 |
+| --- | --- | --- |
+| staging 적용 | `run-asset-stage.mjs`, `design:assets:prepare/pack/verify` | `asset-stage.mjs`의 31개 recipe가 생성·카탈로그·패킹·파일 검증을 실행별 `work/` 사본에 한정한다. 고정 문서 갤러리·검증 JSON의 생산자는 `build-asset-gallery.mjs`, `prepare-floor-assets.mjs`, `verify-office-assets.mjs`, `verify-runtime-assets.mjs`, `verify-floor-assets.mjs`, `verify-full-art.mjs`, `normalize-mobile-svg-inputs.mjs`, `verify-mobile-pack.mjs`, `document-mobile-assets.mjs`, `measure-full-working-set.ts`다. 성공 시 입력·출력 기록과 sidecar를 남기고 공개 채택은 별도다. |
+| staging 적용 | `export-mobile-icons.tsx`, `stage-office-install-icons.mjs` | 모바일 아이콘 SVG와 설치 아이콘 PNG는 명시 staging 내보내기만 지원한다. |
+| staging 적용 | `run-room-capture.mjs`, `run-proposal-capture.mjs`, `run-mobile-runtime-capture.mjs`, `run-mobile-proof-capture.mjs`, `run-contact-capture.mjs`, `run-mobile-cycle-capture.mjs`, `run-mobile-video-review.mjs`, `run-action-video-review.mjs`, `action-video-postprocess.mjs`, 나머지 명시 캡처 runner | 캡처·갤러리 검증·영상 후처리의 결과를 고유 실행의 `output/capture-staging/`에 기록한다. 보존 영상의 디코딩과 새 Canvas 영상 생산에는 각각 별도 실행 기록이 생긴다. |
+| 기존 차단 유지 | `render-room-studies.mjs`, `render-room-studies-v2.mjs`, `verify-room-studies-v2.mjs`, `build-office-proposal.ts`, `verify-office-proposal.mjs` 직접 실행과 기존 모바일 adapter의 레거시 호출 | 고정 경로 실행을 거절한다. 위 runner가 명시 case의 격리 캡처를 제공한다. |
+| 차단 | `build-mobile-room-evidence.ts`, `collect-mobile-room-verification.mjs` | `docs/design/mobile-room-interactions/`의 전후 PNG, 접점 WebP, 검증 JSON, WebM, 갤러리 및 고정 로컬 인덱스 쓰기를 거절한다. 보관된 비교 자료를 다시 출판하려면 전후 캡처와 원 실행의 출처를 확인해야 한다. 새 동작 캡처와 보존 영상 검토는 위 runner를 쓴다. |
+| 차단 | `verify-room-studies.mjs` | 기존 v1 리뷰 보드의 `gallery-verification.json`을 보호한다. 새 v1 갤러리 QA는 `run-room-capture.mjs --case render-v1` 실행에 포함된다. |
+| 차단 | `verify-contact-loading.mjs`, `verify-office-interactions.mjs`, `verify-layout-phase1.mjs`, `save-contact-surfaces.mjs` | `docs/design/` 아래 `interactions`, `layout-phase1`, `contact-surfaces`의 이미지·검증 JSON·HTML을 보호한다. 비교 묶음의 재발행 또는 같은 검증의 재개에는 원 입력을 명시한 격리 실행이 필요하다. 새 접점 캡처는 `run-contact-capture.mjs`에서 별도로 지원한다. |
+| 차단 | `record-full-art.mjs`, `record-runtime-source.mjs` | `assets/design-source/full-v3/`·`runtime-v1/`의 직접 반입을 거절한다. 원본 이미지의 배타 복사만으로는 같은 디렉터리의 메타데이터·프롬프트·manifest를 보호할 수 없다. |
+| 차단 | `audit-docs.mjs --publish` | 고정 `docs/DOCS_AUDIT_EVIDENCE.json` 및 대응 계획 문서를 보호한다. 기본 조사와 `--probe-history`의 로컬 `output/docs-audit/` 결과 경로는 유지한다. |
+| 해당 없음 | `artifact-provenance.mjs --check`, `adoption-toolchain-receipt.mjs`, `check-design-toolchain.mjs` | 파일 읽기 검사 또는 표준출력 영수증·계획이다. |
+| 차단 | `verify-room-ergonomics.mjs`의 `OFFICE_CAPTURE_DIR` | 임의 경로 지정은 브라우저 시작 전에 거절한다. 기본 실행은 심볼릭 링크·정션을 거절하고 새 `output/room-ergonomics/run-*`에 로컬 자료를 남긴다. 실패 시에도 해당 실행에만 검증 JSON을 쓰며 로컬 결과는 반입 근거로 쓰지 않는다. |
+| 해당 없음 | `verify-mobile-rooms.js`의 레거시 비영상 분기, `save-action-cycles.mjs`, `save-contact-verification.mjs`, `design-render-probe.py` | 로컬 검토 출력이나 명시 경로의 보조 작업이다. 저장소의 고정 문서·배포 경로를 생산하는 명령으로 등록되어 있지 않으며 그 로컬 출력은 반입 근거로 쓰지 않는다. |
+| 해당 없음 | `office-shell-build.ts`를 사용하는 `yarn build`, `apply-room-layout.ts`, `docs-register.mjs`, `improvement-backlog.mjs` | 각각 빌드 디렉터리, 제품 배치 소스, Markdown 문서 관리가 쓰기 대상이다. |
+
+고정 경로 차단 회귀는 보호 대상의 합성 바이트를 둔 별도 작업 디렉터리에서 진입점을 실행한다. 거절 메시지·비정상 종료와 파일·디렉터리 목록 및 기존 바이트 불변을 대조한다. 차단된 브라우저 검증은 브라우저나 fixture를 시작하지 않는다.
+
+기존 참조 매핑의 현재 바이트 검증과 사용자 ChatGPT 생성 확인은 각 근거 범위를 유지한다. 원 실행 입력이나 원본 경로·해시, 재사용 권리, 채택 도구의 버전·플랫폼·실행 근거를 확인하지 못하면 해당 원본의 재생성·신규 반입·공개 채택을 보류한다. basename, 일치하는 사본의 해시, 과거 README나 도구 영수증으로 빠진 근거를 채우지 않는다. 원본 미확인 상태에서도 기존 보존본의 읽기 검사와 권리 `unknown`을 명시한 격리 변환 기록은 가능하다.
+
+## #164 반입·재생성과 소비자 적용 범위
+
+**U008 격리 재생성에는 적용, 전체 반입·재생성 추적은 미충족.** [PR #542](https://github.com/Polalise/YBH_Company/pull/542)가 병합된 `7db092c`에서 다시 대조했다. 등록된 31개 기계 변환은 성공 시 공통 sidecar에 실행 ID와 입력·출력의 파일별 SHA-256을 남기고 도구 버전·소스 커밋을 담은 `request.json`과 실행 결과를 담은 `report.json`을 연결한다. 지원하는 캡처도 공통 staging으로 입력·출력과 실행별 근거를 기록한다. [변환 실행기](../scripts/run-asset-stage.mjs) · [변환 수용 기록](provenance/mechanical-transform-acceptance-4.json) · [캡처 staging](../scripts/capture-staging.mjs)
+
+**신규 반입은 보류.** #542 이후 `full-v3`와 `runtime-v1` 반입 명령은 고정 경로에 쓰기 전에 종료한다. 차단 회귀는 기존 파일 바이트와 디렉터리 목록을 대조한다. 두 반입 경로의 대체 격리 절차와 원본·생성 버전을 연결한 새 반입 기록은 확인되지 않았다. 보류 해제에는 원본 경로·해시, 생성 버전, 재사용 권리를 남기는 격리 반입 근거가 필요하다. [full-v3 반입](../scripts/record-full-art.mjs) · [runtime-v1 반입](../scripts/record-runtime-source.mjs) · [차단 회귀](../tests/fixed-artifact-writes.test.ts)
+
+**기존 보존본은 제한적으로 추적 가능.** 현재 참조 매핑은 88개 이미지의 manifest 선언 SHA-256과 보존 사본, 사용자가 확인한 생성 출처를 연결한다. proof HTML은 현재 위치와 해시가 기록돼 있다. 과거 exec 원본 경로와 생성 모델·시각은 여전히 미확인이다. [현재 참조 매핑](provenance/current-source-reference-mapping.json)
+
+| 소비자 | 현재 적용 판정과 근거 |
+| --- | --- |
+| U009 합성 CI 소크 | **공통 manifest 미적용, 제외 제안.** `schema: 1`인 `summary.json`은 부하·정합성·종료 지표를 담는다. `bundleSha256`은 실행 직전 빌드한 Node leaf 파일의 SHA-256이다. 워크플로는 실행 ID·시도 번호로 구분한 `reports/`를 Actions에 14일 보존한다. 이 범위는 합성 시험의 운영 지표와 종료 증거이므로 CI의 실행 식별과 자체 형식을 사용한다. 번들 해시의 검증 대상은 leaf 하나로, 보고서의 파일별 무결성과 U009 장시간·보호 Job 수용은 별도 근거가 필요하다. [소크 실행기](../scripts/soak-ci-runner.mjs) · [워크플로](../.github/workflows/soak.yml) · [수용 범위](design/PRIORITY_RELEASE.md#u009-503-ci-소크-대체-증거) |
+| U021 논리 replay | **공통 manifest 미적용, 제외 제안.** `version: 1`은 결과 형식이고 `inputDigest`는 선택 범위와 정제한 저장 순번 사건의 SHA-256이다. 앱의 `sourceVersion`은 현재 자료와 결과의 일치 여부를 확인하고 자료가 바뀌면 결과를 무효화하는 데 쓰인다. 읽기 전용 논리 투영과 사용자가 내려받는 파생 파일은 같은 결과 형식에서 기간·버전·digest를 보존하므로 이 범위의 식별에는 자체 계약을 적용한다. `inputDigest`의 검증 범위는 논리 입력이며 DB 원본이나 PNG·GIF 등 출력 파일의 바이트를 검증하려면 별도 파일 해시가 필요하다. [논리 계산](../server/recorded-replay.ts) · [앱 응답](../server/history-workbench.ts) · [내보내기 계약](design/HISTORY_REVIEW.md#로컬-논리-재생비교-349) |
+
+U011 시각 회귀 캡처와 U013 파일 근거 캡처는 공통 sidecar를 사용한다. U009·U021도 결과를 별도 실행에서 검증 자료로 반입하거나 재생성해 보존할 때에는 U008의 파일 단위 기록을 적용한다. 위 제외 제안은 합성 CI 보고서와 논리 replay의 기본 출력에 한정하며 소비자 합의는 미확인이다. **#164 종료는 보류한다.** 전체 반입·재생성 추적과 두 소비자의 적용 범위 합의가 남았다. [시각 캡처 실행기](../scripts/run-visual-capture.mjs) · [파일 근거 캡처](../scripts/task-evidence-capture.mjs) · [이슈 #164](https://github.com/Polalise/YBH_Company/issues/164)
 
 ## task-evidence 현재 재현의 격리 staging (#487)
 

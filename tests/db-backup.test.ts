@@ -255,6 +255,51 @@ test('a clock moved backwards never deletes the generation just created',async()
   assert.equal(state.backup,'ok');assert.equal(state.generations,3);
 });
 
+test('reusing a backup timestamp preserves the original bytes during a shrink',async()=>{
+  const {file,backups}=database();
+  await manager(file,onDay(1)).runOnce();
+  await manager(file,onDay(2)).runOnce();
+  const original=join(backups,stampOf(1));
+  const originalBytes=readFileSync(original);
+  recreate(file);
+
+  const state=await manager(file,onDay(1)).runOnce();
+  assert.ok(readFileSync(original).equals(originalBytes),'the existing generation must keep its original bytes');
+  assert.equal(count(original),500);
+  assert.deepEqual(state.issues,['backup-shrunk']);
+  assert.equal(state.backup,'ok');
+  assert.equal(state.generations,3);
+  const added=generations(backups).filter(name=>name!==stampOf(1)&&name!==stampOf(2));
+  assert.equal(added.length,1);
+  assert.equal(count(join(backups,added[0])),1);
+  assert.deepEqual(readdirSync(backups).sort(),generations(backups));
+});
+
+test('normal backups with a repeated timestamp remain readable and rotate in order',async()=>{
+  const {file,backups}=database();
+  const settings={enabled:true,intervalMs:DAY,keep:4};
+  await manager(file,onDay(1),{settings}).runOnce();
+  await manager(file,onDay(2),{settings}).runOnce();
+  const original=join(backups,stampOf(1));
+  const originalBytes=readFileSync(original);
+  const first=stampOf(1).replace('.sqlite','-1.sqlite');
+  const second=stampOf(1).replace('.sqlite','-2.sqlite');
+
+  recreate(file,501);
+  await manager(file,onDay(1),{settings}).runOnce();
+  recreate(file,502);
+  const state=await manager(file,onDay(1),{settings}).runOnce();
+  assert.equal(state.backup,'ok');
+  assert.deepEqual(state.issues,[]);
+  assert.equal(state.generations,4);
+  assert.ok(readFileSync(original).equals(originalBytes));
+  assert.equal(count(join(backups,first)),501);
+  assert.equal(count(join(backups,second)),502);
+
+  await manager(file,onDay(3),{settings}).runOnce();
+  assert.deepEqual(generations(backups),[first,second,stampOf(2),stampOf(3)]);
+});
+
 test('settings default to 24 hours and 7 generations and honour config overrides',()=>{
   const config=(backup?:object)=>({workspaceRoot:'C:/x',projects:[],observer:{mode:'rollout',pollMs:1000,discoveryMs:1000,maxSessionsPerProject:1,maxInitialBytes:1,backup}}) as never;
   assert.deepEqual(backupSettings(config()),{enabled:true,intervalMs:DAY,keep:7});

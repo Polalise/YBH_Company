@@ -70,7 +70,11 @@ U004 비복원 수신 시각의 미확인 사유는 같은 계약의 보관 범�
 
 U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공통 검증 자료 기록](docs/ARTIFACT_PROVENANCE.md)을 따른다.
 
+P0 순차 검사와 실행 보고서·읽기 전용 출처 목록은 [회귀 범위](docs/P0_REGRESSION_SCOPE.md) → scripts/verify-p0-baseline.mjs·run-provenance.mjs·provenance-inventory.mjs 순서로 확인한다. #166 수용과 #332 장시간 시험은 별도다.
+
 현재 지원·접근·12방/40 작업점·모바일은 [현재 제품 계약](docs/CURRENT_CONTRACT.md), 연구·검증·인계의 시점 구분은 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)를 먼저 확인한다.
+
+U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인지→사회 4단계의 완료 조건과 최초 POC 3개, 지표 15개의 실측 범위를 연결한다. 문서 수용과 단계 합격을 구분하며 U009의 8시간 수용은 미충족이다.
 
 개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-23 사용자 생성 확인·PR #499 현재 참조 매핑 및 기존 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366/#370/#372/#373/#367/#378/#376/#382/#390/#392/#389 및 원본 AC 재대조·PR #405 U010 개발 정적 경계 보완 반영: 완료35개(U001/U002/U003/U004/U005/U006/U007/U008/U010/U011/U012/U013/U014/U015/U016/U017/U018/U019/U020/U021/U022/U023/U024/U025/U026/U029/U030/U031/U032/U033/U041/U042/U047/U048/U050)·부분2개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다. 현재 원래 부분33개는31완료/2부분(U009/U039)이며 #497 후속 판정을 따른다.
 
@@ -163,6 +167,7 @@ U008 자료 기록 형식·해시 검사·기존 자료 반입의 한계는 [공
 | Codex 기록 수집·초기 복구·누락 | [README](README.md) `관찰 방식과 데이터`, `Codex 로컬 작업과 Work 구분` | [collector](server/collector.ts), [tailer](server/tailer.ts), [normalize](server/normalize.ts), [collector 테스트](tests/collector.test.ts), [복구 테스트](tests/codex-recovery.test.ts) | 시작 누락은 현황의 `Codex 시작 기록 누락 복구`; 재연결·중복 설계는 구현 명세 §12 |
 | 도구 분류·턴 상태·실패 판정 | [README](README.md) `상태를 읽는 방법`, [레퍼런스](docs/아이소메트릭_화면_공간_행동_기준.md) §5 | [계약](shared/contracts.ts), [normalize](server/normalize.ts), [래퍼 분석](server/codex-wrapper.ts), [래퍼 테스트](tests/codex-wrapper.test.ts), `tests/collector.test.ts` | 다른 제공자까지 바꾸면 `server/claude.ts`; 화면 표시까지 바꾸면 `src/office-state.ts` |
 | Claude Code 관찰 | [README](README.md) `Claude Code 함께 관찰하기` | [Claude 어댑터](server/claude.ts), `server/collector.ts`, `shared/contracts.ts`, [Claude 테스트](tests/claude.test.ts) | 훅·실행 제어를 새로 설계할 때만 관제 계획의 Claude 로드맵. 그 절의 미구현 설명은 작성 당시 상태 |
+| 로컬 Orca Bot·작업자 세션 목록 | [README](README.md#이-pc의-orca-bot작업자-세션)와 [현재 제품 계약](docs/CURRENT_CONTRACT.md#프로젝트와-관찰) | [Orca 목록 어댑터](server/orca-sessions.ts), `src/OrcaSessionsPanel.tsx` | 조회 경계는 [원격 중계](scripts/remote-gateway.mjs)에서 확인 |
 | ChatGPT Work 목록·지원 경계 | [README](README.md) `Codex 로컬 작업과 Work 구분`, `ChatGPT Work 대화 목록` | [Work 목록](server/work.ts), `shared/contracts.ts`, `src/App.tsx`, `src/office-state.ts`, [Work 테스트](tests/work.test.ts) | 목록 갱신이 활동으로 오인되면 [화면 상태 테스트](tests/office-state.test.ts). 목록 메타데이터와 실제 실행 이벤트를 구분 |
 | 자료 제목·링크·파일 대상 표시 | [README](README.md) `어떤 자료와 파일을 다루는지 확인` | [대상 추출](server/work-detail.ts), `server/codex-wrapper.ts`, `shared/contracts.ts`, `src/App.tsx`, [대상 테스트](tests/work-detail.test.ts) | 제공자별 누락이면 해당 normalize/Claude 어댑터; 검증 이력은 현황의 `추가 모델 호출 없는 자료와 개발 대상 표시` |
 | SQLite·snapshot·SSE·재연결 | [README](README.md) `관찰 방식과 데이터`, [구현 명세](docs/이벤트_복구_실행관리_설계제안.md) §12 | [store](server/store.ts), [HTTP 서버](server/index.ts), `server/collector.ts`, `src/App.tsx`, `src/snapshot-order.ts`, `tests/observer.test.ts`, `tests/snapshot-order.test.ts`, `scripts/verify-snapshot-order.js` | 스키마 변경 시 `shared/contracts.ts`와 저장·복원 호출부를 함께 확인 |

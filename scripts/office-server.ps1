@@ -398,6 +398,16 @@ function Start-OfficeServer([string]$Root, [int]$Port, [bool]$SkipBuild, [bool]$
 # stop
 # ---------------------------------------------------------------------------
 
+function Remove-StoppedOrcaCopies([string]$Root) {
+    try {
+        if (-not (Test-Path -LiteralPath (Join-Path $Root '.office\orca-reader-copies'))) { return }
+        & node --no-warnings (Join-Path $Root 'server\orca-session-copies.ts') 2>$null | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw 'Orca reader cleanup failed' }
+    } catch {
+        Write-Warning 'Orca reader cleanup failed.' -WarningAction Continue
+    }
+}
+
 # 종료할 대상이 없을 때의 응답. 외부 프로그램·미확인이면 거부(3), 아니면 정리 후 0.
 function Stop-WithoutTarget($State, [string]$Root, [int]$Port) {
     if ($State.Foreign) {
@@ -414,6 +424,7 @@ function Stop-WithoutTarget($State, [string]$Root, [int]$Port) {
     }
     $record = Read-LauncherRecord $Root
     if ($record -and [int]$record.port -eq $Port) { Remove-LauncherRecord $Root }
+    Remove-StoppedOrcaCopies $Root
     Write-Host ('실행 중인 서버 없음 (저장소: {0}, 포트: {1})' -f $Root, $Port)
     return 0
 }
@@ -485,6 +496,7 @@ function Stop-OfficeServer([string]$Root, [int]$Port) {
         return 1
     }
     Stop-LeftoverLaunchers $chain
+    Remove-StoppedOrcaCopies $Root
 
     $record = Read-LauncherRecord $Root
     if ($record -and [int]$record.port -eq $Port) { Remove-LauncherRecord $Root }

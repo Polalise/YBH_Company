@@ -2,22 +2,120 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
-import {lightOfficeModel} from '../src/light-office.ts';
-import {readDisplayPreference,DEFAULT_DISPLAY} from '../src/display-preference.ts';
+import {inputFirst,lightOfficeModel,sessionListEvidence} from '../src/light-office.ts';
+import type {AttentionIncident} from '../src/attention-state.ts';
+import {DEFAULT_DISPLAY,DISPLAY_MODE_KEYS,DISPLAY_POWER_SAVE_KEY,DISPLAY_PREFERENCE_KEY,readDisplayPreference,readDisplayPreferences} from '../src/display-preference.ts';
 import {LightOffice} from '../src/LightOffice.tsx';
-import type {Session} from '../shared/contracts.ts';
+import type {Observation, Session} from '../shared/contracts.ts';
+import {sessionActivities,sessionActivityEvidence} from '../src/office-state.ts';
+import {SessionActivityStrip} from '../src/SessionActivityStrip.tsx';
 const at=new Date().toISOString(),session=(id:string,extra:Partial<Session>={}):Session=>({id,provider:'codex',projectId:'p',checkout:'',phase:'active',activity:'editing',summary:'public summary',lastEventAt:at,lastObservedAt:at,activeTools:{edit:'editing'},version:'fixture',...extra});
+const activityFor=(rows:Session[],observing=true)=>sessionActivities(rows,observing,Date.parse(at),new Map());
 test('light model shares room identity, selection and unknown boundaries without changing source',()=>{
- const rows=[session('selected',{stage:{stage:'testing',source:'command',occurredAt:at}}),session('work',{provider:'work',stage:{stage:'integration',source:'manual',occurredAt:at}}),session('unknown',{activity:'neutral',activeTools:{}}),session('restored',{projectionRecovery:{source:'fixture',untilOffset:10,untilAt:at}}),session('duplicate'),session('duplicate')],before=JSON.stringify(rows),model=lightOfficeModel(rows,'all','selected',true,Date.now());
+ const rows=[session('selected',{stage:{stage:'testing',source:'command',occurredAt:at}}),session('work',{provider:'work',stage:{stage:'integration',source:'manual',occurredAt:at}}),session('unknown',{activity:'neutral',activeTools:{}}),session('restored',{projectionRecovery:{source:'fixture',untilOffset:10,untilAt:at}}),session('duplicate'),session('duplicate')],before=JSON.stringify(rows),model=lightOfficeModel(rows,'all','selected',activityFor(rows));
  assert.equal(model.rooms.find(r=>r.id==='testing')!.count,1);assert.equal(model.rooms.find(r=>r.id==='testing')!.selected,true);assert.equal(model.rows.find(r=>r.id==='work')!.room,undefined);assert.equal(model.rows.find(r=>r.id==='restored')!.room,undefined);assert.equal(model.rows.find(r=>r.id==='unknown')!.room,undefined);assert.equal(model.ambiguous,2);assert.equal(JSON.stringify(rows),before);
- const narrowed=lightOfficeModel(rows,'testing','selected',false,Date.now());assert(narrowed.rows.some(r=>r.id==='selected'));assert(narrowed.rows.some(r=>r.id==='work'));assert(narrowed.rows.every(r=>!r.room||r.room==='testing'));
+ const narrowed=lightOfficeModel(rows,'testing','selected',activityFor(rows,false));assert(narrowed.rows.some(r=>r.id==='selected'));assert(narrowed.rows.some(r=>r.id==='work'));assert(narrowed.rows.every(r=>!r.room||r.room==='testing'));
 });
 test('bounded list keeps selected reference and widget cannot grow beyond five rows',()=>{
- const rows=Array.from({length:500},(_,i)=>session('s'+i));const small=lightOfficeModel(rows,'all','s499',true,Date.now(),5);assert.equal(small.rows.length,5);assert(small.rows.some(r=>r.id==='s499'));assert.equal(lightOfficeModel(rows,'all',null,true,Date.now(),999999).rows.length,100);
+ const rows=Array.from({length:500},(_,i)=>session('s'+i));const activities=activityFor(rows),small=lightOfficeModel(rows,'all','s499',activities,5);assert.equal(small.rows.length,5);assert(small.rows.some(r=>r.id==='s499'));assert.equal(lightOfficeModel(rows,'all',null,activities,999999).rows.length,100);
+});
+
+test('current input comes first stably within the room and the selected row still fits the cap',()=>{
+ const rows=[session('ordinary'),session('chosen'),session('other-room',{activeTools:{ask:'input'},stage:{stage:'testing',source:'command',occurredAt:at}}),
+  session('input-one',{activeTools:{ask:'input'}}),session('input-two',{activeTools:{ask:'input'}})];
+ const activities=activityFor(rows);
+ assert.deepEqual(inputFirst(rows,activities).map(s=>s.id),['other-room','input-one','input-two','ordinary','chosen']);
+ assert.deepEqual(inputFirst(rows,activityFor(rows,false)),rows);
+ const model=lightOfficeModel(rows,'editing','chosen',activities,3);
+ assert.deepEqual(model.rows.map(row=>row.id),['input-one','input-two','chosen']);
+ assert.equal(model.total,4);
+});
+
+test('list badges show the latest owned event time and scope, including retained history',()=>{
+ const sessions=[session('claude',{provider:'claude'}),session('duplicate'),session('duplicate'),session('work',{provider:'work'})];
+ const older='2026-12-01T00:00:00.000Z',newer='2026-12-02T00:00:00.000Z';
+ const incident=(id:string,kind:AttentionIncident['kind'],time:string,extra:Partial<AttentionIncident>={}):AttentionIncident=>({
+  id,kind,at:time,sessionId:'claude',projectId:'p',projectName:'Synthetic',past:true,acknowledged:true,
+  evidence:{key:id,seq:1,source:kind==='permission'?'hook':'claude',file:'PRIVATE_PATH_CANARY',lineOffset:0,summary:'PRIVATE_SUMMARY_CANARY'},...extra
+ });
+ const marks=sessionListEvidence([
+  incident('newer','failure',newer),incident('older','failure',older),
+  incident('permission','permission',older),incident('foreign','permission',newer,{projectId:'other'}),
+  incident('ambiguous','permission',newer,{sessionId:'duplicate'}),
+  incident('work','permission',newer,{sessionId:'work'}),incident('corrupt','failure','invalid'),
+ ],sessions);
+ assert.deepEqual([...marks],[['claude',{permission:older,failure:newer}]]);
+ const html=renderToStaticMarkup(createElement(LightOffice,{sessions,activities:activityFor(sessions),
+  evidence:marks,selected:null,observing:true,onSelect:()=>{},onRoom:()=>{}}));
+ assert.match(html,/권한 요청 관측.*<time dateTime="2026-12-01T00:00:00.000Z".*이 세션의 Hook 기록 · 승인 여부 미확인/);
+ assert.match(html,/도구 실패 기록.*<time dateTime="2026-12-02T00:00:00.000Z".*이 세션의 도구 기록 · 복구 여부 미확인/);
+ assert.doesNotMatch(html,/PRIVATE_.*_CANARY/);
+});
+test('display preferences read independent keys with the legacy setting as a fallback',()=>{
+ const saved=new Map([[DISPLAY_PREFERENCE_KEY,JSON.stringify({version:1,mode:'widget',powerSave:true})]]);
+ const read=()=>readDisplayPreferences(key=>saved.get(key)??null);
+ assert.deepEqual(read(),{modes:{desktop:'widget',mobile:'widget'},powerSave:true});
+ saved.set(DISPLAY_MODE_KEYS.desktop,'light');
+ assert.deepEqual(read(),{modes:{desktop:'light',mobile:'widget'},powerSave:true});
+ saved.set(DISPLAY_MODE_KEYS.mobile,'full');
+ saved.set(DISPLAY_POWER_SAVE_KEY,'false');
+ assert.deepEqual(read(),{modes:{desktop:'light',mobile:'full'},powerSave:false});
+ saved.set(DISPLAY_MODE_KEYS.desktop,'unknown');
+ assert.deepEqual(read(),{modes:{desktop:'widget',mobile:'full'},powerSave:false});
 });
 test('display preferences contain only explicit browser presentation choices and reject damaged values',()=>{
  const valid={version:1,mode:'widget',powerSave:true};assert.deepEqual(readDisplayPreference(JSON.stringify(valid)),valid);for(const raw of [null,'bad','{}','{"version":1,"mode":"unknown","powerSave":true}','{"version":1,"mode":"full","powerSave":false,"autoStart":true}'])assert.deepEqual(readDisplayPreference(raw),DEFAULT_DISPLAY);
 });
 test('light SSR uses native selection and room controls with no image or canvas and escapes source labels',()=>{
- const html=renderToStaticMarkup(createElement(LightOffice,{sessions:[session('s',{title:'<unsafe>'})],selected:'s',observing:false,onSelect:()=>{},onRoom:()=>{},widget:true}));assert(!/<canvas|<img/.test(html));assert(html.includes('&lt;unsafe&gt;'));assert(html.includes('aria-pressed="true"'));assert(html.includes('마지막 수신 기록'));assert(html.includes('작은 관제'));assert(html.includes('미니맵'));
+ const sessions=[session('s',{title:'<unsafe>'})];
+ const html=renderToStaticMarkup(createElement(LightOffice,{sessions,activities:activityFor(sessions,false),selected:'s',observing:false,onSelect:()=>{},onRoom:()=>{},widget:true}));assert(!/<canvas|<img/.test(html));assert(html.includes('&lt;unsafe&gt;'));assert(html.includes('aria-pressed="true"'));assert(html.includes('마지막 수신 기록'));assert(html.includes('작은 관제'));assert(html.includes('미니맵'));
+});
+
+test('light and widget rows use the same evidence-backed status as the activity strip',()=>{
+ const sessions=[session('request',{activity:'executing',activeTools:{}})];
+ const events:Observation[]=[{
+  key:'outer',sessionId:'request',projectId:'p',kind:'tool.started',tool:'exec',toolId:'outer',
+  activity:'executing',occurredAt:at,observedAt:at,summary:'Synthetic wrapper request',
+  evidence:{source:'rollout',file:'fixture.jsonl',lineOffset:0,historical:false},
+ }];
+ const activities=sessionActivities(sessions,true,Date.parse(at),sessionActivityEvidence(sessions,events));
+ const props={sessions,activities,selected:'request',onSelect:()=>{}};
+ const strip=renderToStaticMarkup(createElement(SessionActivityStrip,{...props,species:()=> 'cat' as const}));
+ const status=/data-kind="requesting"[^>]*><span[^>]*>▸<\/span> 실행 요청/;
+ assert.match(strip,status);
+ for(const widget of [false,true]){
+  const html=renderToStaticMarkup(createElement(LightOffice,{...props,observing:true,onRoom:()=>{},widget}));
+  assert.match(html,status);
+  assert.doesNotMatch(html,/최근 작업 중|요청 처리 중/);
+ }
+});
+
+test('activity and input-first lists show only populated manual roles, apart from observed status',()=>{
+ const profile={id:'employee',name:'검증 직원',role:'',source:'manual' as const};
+ const ordinary=session('ordinary',{title:'미연결 세션'});
+ const render=(manualProfile?:Session['manualProfile'])=>{
+  const sessions=[ordinary,session('input',{title:'관측 제목',activity:'input',activeTools:{ask:'input'},manualProfile})];
+  const props={sessions,activities:activityFor(sessions),selected:null,onSelect:()=>{}};
+  return [
+   renderToStaticMarkup(createElement(SessionActivityStrip,{...props,species:()=> 'cat' as const})),
+   ...[false,true].map(widget=>renderToStaticMarkup(createElement(LightOffice,{...props,observing:true,onRoom:()=>{},widget}))),
+  ];
+ };
+ const unlinked=render();
+ const empty=render(profile);
+ assert.deepEqual(render({...profile,role:'  '}),empty);
+ const assigned=render({...profile,role:'<검증 담당>'});
+ const roleMarkup=/<span class="session-manual-role" title="설정 역할 · &lt;검증 담당&gt;">설정 역할 · &lt;검증 담당&gt;<\/span>/;
+ for(const [index,html] of assigned.entries()){
+  assert.doesNotMatch(unlinked[index],/설정 역할|검증 직원/);
+  assert.match(unlinked[index],/관측 제목/);
+  assert.doesNotMatch(empty[index],/설정 역할/);
+  assert.match(html,/검증 직원 · 수동 프로필/);
+  assert.match(html,roleMarkup);
+  assert.match(html,/data-kind="input"/);
+  assert.equal(html.replace(roleMarkup,''),empty[index]);
+ }
+ for(const html of assigned.slice(1)){
+  assert.ok(html.indexOf('검증 직원')<html.indexOf('미연결 세션'));
+ }
 });

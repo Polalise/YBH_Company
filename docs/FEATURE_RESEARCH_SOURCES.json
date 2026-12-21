@@ -301,8 +301,24 @@
       "docs/이벤트_복구_실행관리_설계제안.md",
       "docs/참조저장소_자료_출처목록.md"
     ],
-    "urlCandidates": 374,
+    "urlCandidates": 372,
     "repositoryCandidates": 103,
+    "internalSources": [
+      {
+        "description": "내부 ChatGPT 대화 「Codex 에이전트 오피스 구현 조사」(초기 조사에 참조)",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
+          "docs/아이소메트릭_화면_공간_행동_기준.md",
+          "docs/참조저장소_자료_출처목록.md"
+        ]
+      },
+      {
+        "description": "초기 조사에서 참조한 별도의 내부 ChatGPT 대화",
+        "documents": [
+          "docs/YBH_Company_Pre10_Research_2026-10-28.md"
+        ]
+      }
+    ],
     "links": [
       {
         "url": "https://docs.typesafe.ai/concepts/system-one",
@@ -1412,20 +1428,6 @@
       },
       {
         "url": "https://docs.github.com/en/actions",
-        "documents": [
-          "docs/YBH_Company_Pre10_Research_2026-10-28.md"
-        ]
-      },
-      {
-        "url": "https://chatgpt.com/share/6ad768e0-52cc-83e8-827c-742bbb9ff91f",
-        "documents": [
-          "docs/YBH_Company_Pre10_Research_2026-10-28.md",
-          "docs/아이소메트릭_화면_공간_행동_기준.md",
-          "docs/참조저장소_자료_출처목록.md"
-        ]
-      },
-      {
-        "url": "https://chatgpt.com/share/6ad74ee4-7834-83e8-99c7-8547d42d36ba",
         "documents": [
           "docs/YBH_Company_Pre10_Research_2026-10-28.md"
         ]
