@@ -2,7 +2,8 @@ import {DisplayControls,type DisplayPreferenceControl} from '../DisplayControls.
 import {LightOffice,SessionListBadges} from '../LightOffice.tsx';
 import {inputFirst,type SessionListEvidence} from '../light-office.ts';
 import type {OfficeView} from '../rooms.ts';
-import type {sessionEventDisplay} from '../session-events.ts';
+import type {ActivityKind,sessionEventDisplay} from '../session-events.ts';
+import {ActivityKindFilter} from '../ActivityKindFilter.tsx';
 import {ProjectWorkbench} from '../ProjectWorkbench.tsx';
 import {SessionWorkbench} from '../SessionWorkbench.tsx';
 import {CommandPalette} from '../CommandPalette.tsx';
@@ -51,7 +52,7 @@ import type {SessionActivities} from '../office-state.ts';
 import {Picture} from './picture.tsx';
 import {WaitingPortrait} from './WaitingPortrait.tsx';
 
-type Props={eventDisplay:ReturnType<typeof sessionEventDisplay>;activities:SessionActivities;listEvidence:SessionListEvidence;now:number;displayPreference:DisplayPreferenceControl;lightView:OfficeView;onLightView:(view:OfficeView)=>void;onSessionBookmarkOpen?:(entry:SessionBookmark)=>boolean;onResultOpen:(target:SessionResultTarget,trigger:HTMLButtonElement)=>boolean;onQuickProjectOpen:(target:QuickProjectTarget,trigger:HTMLButtonElement,prepare?:()=>void)=>boolean;onQuickSessionOpen:(target:QuickSessionTarget,trigger:HTMLButtonElement)=>boolean;listProvider:SessionProviderFilter;onListProvider:(value:SessionProviderFilter)=>void;navigationComposition:{readonly current:boolean};navigationActive:boolean;projectPins:ProjectPinsController;onProjectPinOpen:(id:string)=>void;onTaskOpen:(target:SessionTaskTarget,trigger:HTMLButtonElement)=>boolean;staff:DirectoryController;employees:ReadonlyMap<string,Employee>;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selectedSession:Session|undefined;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
+type Props={eventDisplay:ReturnType<typeof sessionEventDisplay>;activityKind:ActivityKind;onActivityKind:(kind:ActivityKind)=>void;activities:SessionActivities;listEvidence:SessionListEvidence;now:number;displayPreference:DisplayPreferenceControl;lightView:OfficeView;onLightView:(view:OfficeView)=>void;onSessionBookmarkOpen?:(entry:SessionBookmark)=>boolean;onResultOpen:(target:SessionResultTarget,trigger:HTMLButtonElement)=>boolean;onQuickProjectOpen:(target:QuickProjectTarget,trigger:HTMLButtonElement,prepare?:()=>void)=>boolean;onQuickSessionOpen:(target:QuickSessionTarget,trigger:HTMLButtonElement)=>boolean;listProvider:SessionProviderFilter;onListProvider:(value:SessionProviderFilter)=>void;navigationComposition:{readonly current:boolean};navigationActive:boolean;projectPins:ProjectPinsController;onProjectPinOpen:(id:string)=>void;onTaskOpen:(target:SessionTaskTarget,trigger:HTMLButtonElement)=>boolean;staff:DirectoryController;employees:ReadonlyMap<string,Employee>;historyHandoff:HistoryController;attention:AttentionController;attentionFocus:AttentionIncident|null;onAttentionOpen:(incident:AttentionIncident,options?:AttentionOpenOptions)=>boolean;data:Snapshot|null;sessions:Session[];connection:'connecting'|'connected'|'error';refreshState:'idle'|'busy'|'success'|'error';observing:boolean;floor:string;query:string;selectedSession:Session|undefined;species:(id:string)=>Species;setSpecies:(id:string,value:Species)=>void;appearanceError:boolean;reduced:boolean;onReduced:(value:boolean)=>void;onProject:(id:string)=>void;onQuery:(value:string)=>void;onSelect:(id:string)=>void;onRetry:()=>void;onBoardChange:()=>Promise<void>;sceneRecovery:SceneRecovery;tab:MobileTab;onTab:(tab:MobileTab)=>void};
 const date=(value?:string,full=false)=>{const stamp=Date.parse(value||'');return Number.isFinite(stamp)?new Intl.DateTimeFormat('ko-KR',{...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp):'시각 미확인';};
 
 function sceneLocationLabel(session:Session){
@@ -60,7 +61,7 @@ function sceneLocationLabel(session:Session){
 }
 function Targets({detail}:{detail:WorkDetail}){return <div className="mo-targets"><p>{detail.label}</p>{detail.targets.length>0&&<ul>{detail.targets.map((target,i)=>{const href=safeTargetUrl(target.url);return <li key={`${target.name}-${i}`}><FileText size={15}/>{href?<a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{target.name}</a>:<span>{target.name}</span>}</li>;})}</ul>}{detail.limited&&<small>확인된 대상 일부를 표시합니다.</small>}</div>;}
 
-export default function MobileOffice({eventDisplay,activities,listEvidence,now,displayPreference,lightView,onLightView,onSessionBookmarkOpen,onQuickProjectOpen,onQuickSessionOpen,listProvider,onListProvider,navigationComposition,navigationActive,projectPins,onProjectPinOpen,onResultOpen,onTaskOpen,staff,employees,historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selectedSession,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
+export default function MobileOffice({eventDisplay,activityKind,onActivityKind,activities,listEvidence,now,displayPreference,lightView,onLightView,onSessionBookmarkOpen,onQuickProjectOpen,onQuickSessionOpen,listProvider,onListProvider,navigationComposition,navigationActive,projectPins,onProjectPinOpen,onResultOpen,onTaskOpen,staff,employees,historyHandoff,attention,attentionFocus,onAttentionOpen,data,sessions,connection,refreshState,observing,floor,query,selectedSession,species,setSpecies,appearanceError,reduced,onReduced,onProject,onQuery,onSelect,onRetry,onBoardChange,sceneRecovery,tab,onTab}:Props){
  const motionReduced=reduced||displayPreference.value.powerSave||displayPreference.value.mode!=='full';
  const [imageRetry,setImageRetry]=useState(0),[imageError,setImageError]=useState(false),[limit,setLimit]=useState(8),[boardVisited,setBoardVisited]=useState(tab==='tasks');
  const landscape=useSmallLandscape(),[filtersOpen,setFiltersOpen]=useState(false);
@@ -70,7 +71,7 @@ export default function MobileOffice({eventDisplay,activities,listEvidence,now,d
  const selectedEmployee=selectedSession&&employees.get(selectedSession.id);
  const {active,failed,waiting:waitingCount}=mobileSessionCounts(activities);
  const waiting=waitingSessions(sessions,selectedSession?.id||null,now);
- const {history,recent}=eventDisplay.mobileTimeline(sessions);
+ const timeline=eventDisplay.mobileTimeline(sessions,activityKind);
  const sessionById=new Map(sessions.map(s=>[s.id,s]));
  const listedSessions=filterSessionProviders(sessions,listProvider);
  const cards=inputFirst(listedSessions,activities).slice(0,limit);if(selectedSession&&listedSessions.some(s=>s.id===selectedSession.id)&&!cards.some(s=>s.id===selectedSession.id)&&cards.length)cards[cards.length-1]=selectedSession;
@@ -104,7 +105,7 @@ export default function MobileOffice({eventDisplay,activities,listEvidence,now,d
     {data&&waiting.length>0&&<section className="mo-waiting" aria-label="생각·대기 자리"><div className="mo-section-title"><h2>생각·대기 자리</h2><span>세션 참조 {waiting.length}개</span></div><p className="mo-note">작업 위치 미확인 · 상태를 표현하는 자리예요.</p><div className="mo-waiting-list">{waiting.slice(0,3).map(s=>{const state=activities.get(s)!;return <button type="button" className="mo-waiting-person" key={s.id} data-session-id={s.id} aria-pressed={selectedSession?.id===s.id} onClick={()=>choose(s.id)}><WaitingPortrait animal={species(s.id)} animate={state.kind==='processing'&&!imageError} reduced={motionReduced} retry={imageRetry} onError={()=>setImageError(true)}/><span className="mo-waiting-copy"><strong>{sessionLabel(s)}</strong><SessionActivityStatus state={activities.get(s)!}/><small>{sceneLocationLabel(s)}</small></span><ChevronRight size={16}/></button>;})}</div>{waiting.length>3&&<button type="button" className="mo-more" onClick={()=>changeTab('employees')}>외 {waiting.length-3}개 참조 · 상세 보기</button>}</section>}
     {data&&<dl className="mo-counts"><div><dt><i className="mo-dot mo-active"/>작업 관측 세션</dt><dd>{active}</dd></div><div><dt><i className="mo-dot mo-history"/>대기·기록 세션</dt><dd>{waitingCount}</dd></div><div><dt><i className="mo-dot mo-failed"/>최근 실패 세션</dt><dd>{failed}</dd></div></dl>}
     <div className="mo-section-title"><h2>최근 활동</h2><button type="button" onClick={()=>changeTab('history')}>모두 보기<ChevronRight size={16}/></button></div>
-    <EventList events={recent} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/>
+    <EventList events={timeline.recent} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/>
    </section>
 
    <section className="mo-panel" hidden={tab!=='employees'} aria-label="직원별 상세 보기"><SessionProviderFilterControl value={listProvider} onChange={onListProvider} total={sessions.length} matched={listedSessions.length} detailOutside={!!selectedSession&&!listedSessions.some(s=>s.id===selectedSession.id)}/><StaffPanel controller={staff} projects={projects} sessions={data?.sessions||[]} mobile/>
@@ -125,7 +126,10 @@ export default function MobileOffice({eventDisplay,activities,listEvidence,now,d
    </section>
 
    <section className="mo-panel mo-task-panel" hidden={tab!=='tasks'} aria-label="수동 작업 관리">{data&&boardVisited?<TaskBoard navigationComposition={navigationComposition} workspaceScope={data.workspaceRoot||''} idPrefix="mobile-" board={data.board} projects={projects} sessions={data.sessions} projectId={floor} onChange={onBoardChange} onSelect={choose}/>:<p className="mo-note">관찰기에 연결하면 작업 보드를 표시합니다.</p>}</section>
-   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><HookStatus state={data?.observer.hooks}/><HistoryHandoff controller={historyHandoff} projects={data?.projects||[]} sessions={data?.sessions||[]} mobile/><EventList events={history} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
+   <section className="mo-panel" hidden={tab!=='history'} aria-label="활동 기록"><HookStatus state={data?.observer.hooks}/><HistoryHandoff controller={historyHandoff} projects={data?.projects||[]} sessions={data?.sessions||[]} mobile/>
+    <div className="mo-section-title"><h2>활동 근거</h2></div>
+    <ActivityKindFilter value={activityKind} onChange={onActivityKind} counts={timeline}/>
+    <EventList events={timeline.rows} sessions={sessionById} species={species} imageRetry={imageRetry} onImageError={()=>setImageError(true)} onSelect={choose}/></section>
   </main>
   <label className="mo-motion"><input type="checkbox" checked={reduced} onChange={e=>onReduced(e.target.checked)}/>움직임 줄이기</label>
   <footer className="mo-observation-note"><p>마지막 수집 확인 {date(data?.observer.lastPollAt,true)}</p><p>방은 관측된 작업 목적의 표현입니다. 최근 2분 기록을 기준으로 하며 프로세스 생존이나 업무 완료를 보증하지 않습니다.</p><p>화면 표시를 위한 추가 모델 호출 없음</p></footer>

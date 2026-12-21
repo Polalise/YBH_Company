@@ -19,6 +19,20 @@ const displayText=(value:unknown,max:number):value is string=>typeof value==='st
  /[^\s\p{Cf}]/u.test(value)&&!/[\p{Cc}\p{Bidi_Control}]/u.test(value);
 const toolEvent=(event:Observation)=>event.kind==='tool.started'||event.kind==='tool.completed';
 
+export const ACTIVITY_LIMIT=35;
+export const activityKindLabels={all:'전체',request:'요청',result:'결과',permission:'권한',turn:'턴',session:'세션',usage:'사용량·한도'};
+export type ActivityKind=keyof typeof activityKindLabels;
+function activityKind(event:Observation):ActivityKind|undefined{
+ switch(event.kind){
+  case 'tool.started':return 'request';
+  case 'tool.completed':return 'result';
+  case 'permission.requested':return 'permission';
+  case 'turn.started':case 'turn.returned':case 'turn.interrupted':return 'turn';
+  case 'session.observed':case 'session.ended':return 'session';
+  case 'usage.observed':case 'quota.exceeded':return 'usage';
+ }
+}
+
 // Validated timestamps have at most nine fractional digits. Date.parse handles
 // the UTC offset but loses precision within the same millisecond.
 const nanoseconds=(time:string)=>Number((/\.(\d+)/.exec(time)?.[1]??'').padEnd(9,'0'));
@@ -48,7 +62,9 @@ function validDetail(detail:WorkDetail){
 
 function validDisplayEvent(event:Observation):boolean{
  const {evidence}=event;
- return isHistoryKindSource(event.kind,evidence.source)&&identifier(event.key)&&identifier(event.sessionId)&&identifier(event.projectId)&&
+ // Only sequenced rollout events can supply usage rows. Never synthesize them from session samples.
+ const supported=isHistoryKindSource(event.kind,evidence.source)||evidence.source==='rollout'&&activityKind(event)==='usage';
+ return supported&&identifier(event.key)&&identifier(event.sessionId)&&identifier(event.projectId)&&
   displayText(event.summary,2000)&&typeof event.activity==='string'&&Object.hasOwn(activityLabels,event.activity)&&
   (event.outcome===undefined||['succeeded','failed','unknown'].includes(event.outcome))&&
   (event.tool===undefined||identifier(event.tool))&&(event.toolId===undefined||identifier(event.toolId))&&(event.turnId===undefined||identifier(event.turnId))&&
@@ -90,6 +106,12 @@ export function latestOwnedWork(sessions:readonly Session[],events:readonly Obse
  return selectDisplayEvents(sessions,events,false).latest;
 }
 
+function activityWindow(scoped:Snapshot['events'],kind:ActivityKind){
+ const matches=kind==='all'?scoped:scoped.filter(e=>activityKind(e)===kind);
+ const rows=matches.slice(0,ACTIVITY_LIMIT);
+ return {rows,matched:matches.length,omitted:matches.length-rows.length};
+}
+
 export function sessionEventDisplay(sessions:readonly Session[],events:readonly Snapshot['events'][number][]){
  const {latest,timeline}=selectDisplayEvents(sessions,events,true);
  const labels=new Map<string,string[]>();
@@ -98,13 +120,16 @@ export function sessionEventDisplay(sessions:readonly Session[],events:readonly 
   list.push(detail.label);
   labels.set(sessionId,list);
  }
+ // Sort the validated copy once per snapshot. Scope and kind are applied before the display cap.
+ timeline.sort((a,b)=>compareOccurrence(b,a)||b.seq-a.seq);
  return {
   latest,labels,
-  desktopTimeline:(floor:string,actor?:Session)=>timeline.filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))).slice(-35).reverse(),
-  mobileTimeline:(visible:readonly Session[])=>{
+  desktopTimeline:(floor:string,actor?:Session,kind:ActivityKind='all')=>
+   activityWindow(timeline.filter(e=>(floor==='all'||e.projectId===floor)&&(!actor||eventOwnedBy(actor,e))),kind),
+  mobileTimeline:(visible:readonly Session[],kind:ActivityKind='all')=>{
    const ids=new Set(visible.map(s=>s.id));
-   const history=timeline.filter(e=>ids.has(e.sessionId)).sort((a,b)=>compareOccurrence(b,a)||b.seq-a.seq).slice(0,35);
-   return {history,recent:history.slice(0,5)};
+   const scoped=timeline.filter(e=>ids.has(e.sessionId));
+   return {...activityWindow(scoped,kind),recent:scoped.filter(e=>activityKind(e)!=='usage').slice(0,5)};
   },
  };
 }
