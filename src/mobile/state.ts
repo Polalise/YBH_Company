@@ -50,8 +50,8 @@ export function locationLabel(s:Session,observing:boolean,now=Date.now()){
  if(state.kind==='input')return `${name} · 입력 대기`;
  return `마지막 관측 · ${name}`;
 }
-export function eventLocation(event:Observation,s:Session){
- const room=roomId({...s,activity:event.activity,stage:event.detail?.stage?{stage:event.detail.stage,source:'command',occurredAt:event.occurredAt}:undefined});
+export function eventLocation(event:Observation,_session:Session){
+ const room=roomId({activity:event.activity,stage:event.detail?.stage?{stage:event.detail.stage,source:'command',occurredAt:event.occurredAt}:undefined});
  return room==='neutral'?'위치 미확인':roomName(room);
 }
 export function latestWork(events:Observation[]){

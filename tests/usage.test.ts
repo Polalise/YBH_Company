@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,appendFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import type {Session,OfficeConfig} from '../shared/contracts.ts';
+import type {Session,OfficeConfig,Observation} from '../shared/contracts.ts';
+import {EMPTY_DIRECTORY,type Employee} from '../shared/directory.ts';
+import {profileSessions} from '../src/directory-state.ts';
+import {eventLocation} from '../src/mobile/state.ts';
+import {SessionWorkbench} from '../src/SessionWorkbench.tsx';
+import type {HistoryController} from '../src/use-history-handoff.ts';
 import {normalize,reduce} from '../server/normalize.ts';
 import {usageSample} from '../server/usage.ts';
 import {usageFresh} from '../shared/usage.ts';
@@ -23,6 +28,67 @@ const renderUsage=(value:Session)=>renderToStaticMarkup(createElement(UsageDetai
 const usage=usageSample(payload,{occurredAt:at,observedAt:at,file:'sample-only.jsonl',lineOffset:8765});
 const quotaError={code:'usage_limit_exceeded' as const,turnId:'turn',occurredAt:at,observedAt:at,file:'error-only.jsonl',lineOffset:9876,key:'quota'};
 const unsupported=['claude','work',undefined,null,{},['codex'],'Codex','codex ','codex\n'];
+
+const guarded=(provider:Session['provider'],manualProfile?:Session['manualProfile']):Session=>({
+  ...session,provider,manualProfile,activity:'reading',
+  get usage():never{throw Error('unexpected usage access');},
+  get quotaError():never{throw Error('unexpected quota access');},
+});
+for(const mobile of [false,true])test('F1 workbench avoids unsupported getters on '+(mobile?'mobile':'desktop'),()=>{
+  for(const provider of ['claude','work',undefined] as const){
+    const value=guarded(provider),sessions=[value];
+    const html=renderToStaticMarkup(createElement(SessionWorkbench,{session:value,sessions,visibleSessions:sessions,
+      projects:[],events:[],board:undefined,workspace:'fixture',support:undefined,observing:true,
+      history:{} as HistoryController,active:false,mobile,composition:{current:false},
+      onSelect:()=>assert.fail(),onTaskOpen:()=>false,onResultOpen:()=>false}));
+    assert.match(html,/사용량·한도 근거/);
+    if(provider==='claude')assert.match(html,/자료실/);
+  }
+});
+test('F1 mobile event location only needs recorded activity and stage',()=>{
+  assert.equal(eventLocation({activity:'editing',occurredAt:at} as Observation,guarded('claude')),'개발실');
+});
+test('F1 profile attachment and removal skip unsupported evidence and preserve Codex evidence',()=>{
+  const employee:Employee={id:'e',name:'Test',role:'role',source:'manual',updatedAt:at,species:'fox'};
+  for(const provider of ['claude','work',undefined] as const){
+    const raw=guarded(provider),attached=profileSessions([raw],EMPTY_DIRECTORY,new Map([['s',employee]]))[0];
+    assert.equal(attached.manualProfile?.id,'e');
+    const removed=profileSessions([guarded(provider,attached.manualProfile)],EMPTY_DIRECTORY)[0];
+    assert.equal(removed.manualProfile,undefined);
+    for(const copy of [attached,removed]){
+      assert.equal('usage' in copy,false);assert.equal('quotaError' in copy,false);
+      assert.equal(copy.activeTools,session.activeTools);
+    }
+  }
+  const [codex]=profileSessions([{...session,usage,quotaError}],EMPTY_DIRECTORY,new Map([['s',employee]]));
+  assert.equal(codex.usage,usage);assert.equal(codex.quotaError,quotaError);
+});
+for(const [kind,clock] of [['array',[new Date().toISOString()]],['object',{toString:null}],['invalid day','2026-02-30T00:00:00Z']] as const)
+  test('F2 invalid sample clocks never become recent or hide independent quota evidence: '+kind,()=>{
+    const sample={...usage,occurredAt:clock,observedAt:clock,limits:{primary:{resetsAt:clock}}};
+    const html=renderUsage({...session,usage:sample,quotaError} as Session);
+    assert.doesNotMatch(html,/최근 제공자 기록|dateTime=|예정 시각 지남/);
+    assert.match(html,/기록 <time>미제공<\/time>/);
+    assert.match(html,/error-only\.jsonl/);
+  });
+test('F3 quota comparison retains sub-millisecond order across offsets',()=>{
+  const value={...session,quotaError:{...quotaError,occurredAt:'2026-10-29T00:00:00.123100000Z'}};
+  const check=(lastEventAt:string)=>quotaAssessment({...value,lastEventAt},true,now+124);
+  assert.match(check('2026-10-29T00:00:00.123900000Z'),/이후 실행/);
+  assert.match(check('2026-10-29T09:00:00.123100001+09:00'),/이후 실행/);
+  assert.match(check('2026-10-29T09:00:00.1231+09:00'),/범위 미확인/);
+  assert.match(check('2026-10-29T00:00:00.123099999Z'),/범위 미확인/);
+});
+test('F3 a quota error one nanosecond in the future is not fresh',()=>{
+  const value={...session,quotaError:{...quotaError,occurredAt:'2026-10-29T00:00:00.000000001Z'}};
+  assert.match(quotaAssessment(value,true,now),/수집 미확인/);
+  assert.match(quotaAssessment(value,true,now+1),/범위 미확인/);
+});
+test('F4 invalid quota calendar days are unavailable in both assessment and detail',()=>{
+  const value={...session,quotaError:{...quotaError,occurredAt:'2026-02-30T00:00:00Z'}};
+  assert.match(quotaAssessment(value,true,now),/수집 미확인/);
+  assert.match(renderUsage(value),/usage_limit_exceeded<\/p><p>미제공<\/p>/);
+});
 
 test('unsupported providers never read usage or quota getters',()=>{
   for(const provider of unsupported){
