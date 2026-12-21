@@ -3,11 +3,12 @@ import type {execFile, ExecFileException} from 'node:child_process';
 import {registerHooks} from 'node:module';
 import type {TestContext} from 'node:test';
 import {promisify as nodePromisify} from 'node:util';
+import {configSnapshotPair} from '../server/codex-config-snapshot.ts';
 import * as files from '../server/native-local-file.ts';
 
 type Snapshot = typeof import('../server/codex-config-snapshot.ts');
 type Observation = {
-  stage: 'volume' | 'path' | 'registry' | 'other';
+  stage: 'volume' | 'path' | 'registry' | 'other' | 'unknown';
   exit: 'normal' | 'code' | 'timeout-kill' | 'signal' | 'exception' | 'unknown';
   code: string | number;
   killed: boolean | 'unknown';
@@ -33,13 +34,15 @@ async function observedSnapshot(): Promise<Snapshot> {
 }
 
 export async function observeMissing(t: TestContext, check: (pair: Snapshot['configSnapshotPair']) => Promise<void>) {
-  const {configSnapshotPair} = await observedSnapshot();
+  // Loader errors may contain paths. Suppress only setup errors and run the assertion once.
+  const observed = await observedSnapshot().catch(() => undefined);
   const observation: Observation = {
-    stage: 'other', exit: 'unknown', code: 'unknown', killed: 'unknown', signal: 'unknown', fixed: 'unknown',
+    stage: observed ? 'other' : 'unknown', exit: 'unknown', code: 'unknown',
+    killed: 'unknown', signal: 'unknown', fixed: 'unknown',
   };
   const start = performance.now();
   try {
-    await current.run(observation, check, configSnapshotPair);
+    await current.run(observation, check, observed?.configSnapshotPair ?? configSnapshotPair);
   } catch (error) {
     const elapsedMs = Math.round(performance.now() - start);
     t.diagnostic('snapshot-missing ' + JSON.stringify({...observation, elapsedMs}));
