@@ -1,10 +1,47 @@
 # 디자인 제작 도구 설치·검증
 
-확인일: 2026-10-25. [구현·이미지 에셋 실행 계획](IMPLEMENTATION_PLAN.md) · [검증 기록](toolchain-verification.json)
+현재 두 도구 검사 2026-12-21 · [구현·이미지 에셋 실행 계획](IMPLEMENTATION_PLAN.md) · [2026-10-25 검사 기록](toolchain-verification.json)
 
-## 현재 명시 계획 경계 (#455 · 2026-11-22)
+## Windows x64에서 Blender와 Firefox 검사하기 (#28)
 
-현재 `yarn design:check` 또는 `node scripts/check-design-toolchain.mjs --plan`은 stdout에 `status: plan-only`/`execution: not-run`인 고정 계획만 출력한다. 애플리케이션이 요청하는 파일 읽기/쓰기·설치 receipt 조회·도구/native/TS/Sharp/Playwright import·브라우저 실행·설치/캐시 탐색·네트워크 요청은0이다. Node가 entry와 built-in module을 읽는 loader 동작은 이 application IO0과 구분한다. import만으로는 출력도 없고, 실행/도구명/기타 인자는 고정 오류와 exit2로 거절한다. 기존 `output/design-toolchain/latest.json`과 과거 결과는 읽거나 덮어쓰지 않는다.
+`yarn design:check`와 `yarn design:check --plan`은 기존 계획만 출력한다. 실제 실행은 [진입 스크립트](../../scripts/run-design-check.mjs)에서 아래 인자를 모두 받았을 때만 [두 도구 검사](../../scripts/check-design-sxs.mjs)로 연결한다. Node 24와 프로젝트 의존성, 신뢰할 수 있는 Windows x64 휴대용 배포본이 필요하다. 설치·검색·기존 영수증 읽기를 자동으로 수행하지 않는다.
+
+~~~powershell
+yarn design:check --execute sxs --tools $tools --output $output
+~~~
+
+`$tools`와 `$output`에는 드라이브 문자로 시작하는 기존 로컬 디렉터리의 절대경로를 지정한다. 두 경로를 모두 검사한 뒤에만 디렉터리를 조회한다. 실제 경로 기준으로 설치 폴더는 저장소 및 출력 폴더와 각각 분리해야 하며 서로 포함할 수 없다. `$output`은 새 시험 폴더를 만들 수 있는 전용 경로여야 한다. `$tools` 아래에는 다음 두 배포본의 전체 구조를 유지한다.
+
+| 실행 파일 상대경로 | 배포 ZIP SHA-256 |
+| --- | --- |
+| `blender-4.5.10/blender-4.5.10-windows-x64/blender.exe` | `ef6d846b8015f47ade6df3f9322ce17419080a5d922fa562b6c966064fe30dce` |
+| `ms-playwright/firefox-1555/firefox/firefox.exe` | `410e14bca6099c089c2092df67803320aab70433a754aae356c4c2e990cf6b77` |
+
+Blender ZIP은 [고정 배포 정보](../../scripts/design-tools.lock.json)와 대조했다. Firefox 157.0은 Playwright 1.64.1의 revision 1555 배포본이며 ZIP 해시는 내려받은 파일의 관측값이다. 검사기는 두 실행 파일과 Blender의 두 매니페스트, Firefox의 `mozglue.dll` 해시를 확인한다. 일부 파일이 빠지거나 달라지면 해당 도구 실행을 거절한다. DLL 전체의 무결성이나 배포 권리까지 검증하지 않는다.
+
+실행마다 `$output/design-sxs-*`에 새 프로필과 `report.json`, 성공한 렌더의 `blender.log`·`blender.png`, Canvas 촬영의 `firefox.png`를 쓴다. 종료 코드 0은 요청한 범위의 성공, 1은 검사 실패, 2는 인자 오류다. 기존 `latest.json`과 아래 과거 기록을 갱신하지 않는다.
+
+### 2026-12-21 대조 결과
+
+Windows 26320.9877에서 원본 배포본 두 개는 바로 실행됐다. 별도 시험 폴더에 실행 파일만 복사하면 각각 Windows 오류 14001과 Application의 SideBySide 이벤트 33이 발생했다. 10월 기록과 동일한 두 사설 어셈블리를 찾지 못해 Windows가 활성화 컨텍스트를 만들지 못했다.
+
+- Blender는 `blender.crt` 1.0.0.0과 `blender.shared` 1.0.0.0을 요구한다. 이벤트가 지목한 `blender.crt`에는 번들 VC 런타임 등이 포함된다. 각 하위 폴더에 매니페스트를 복원한 뒤 `CreateActCtxW`가 성공했다.
+- Firefox는 `mozglue` 1.0.0.0을 요구한다. 같은 폴더에 매니페스트가 내장된 `mozglue.dll`을 복원한 뒤 `CreateActCtxW`가 성공했다.
+
+실제 실행은 전체 배포본을 사용했다. 10월 당시에도 일부 파일의 존재가 기록돼 있다. 당시 배포본과 OS 빌드가 남아 있지 않아 그때 탐색에 실패한 구체적 이유나 시스템 VC 런타임 누락을 단정할 수 없다.
+
+| 명시 실행 결과 | 64×64 PNG SHA-256 |
+| --- | --- |
+| Blender 4.5.10 LTS 실행 파일 확인, Cycles CPU 정사영 RGBA 렌더. 완전 투명 3,379픽셀과 불투명 641픽셀 | `7a7bdd46c1b776d365e85ebe68983a3ba1c04c24fba5b28fd13c518bf1e9e9c5` |
+| Firefox Canvas의 (8,8)은 [204,85,51,255], (0,0)은 [0,0,0,0]. 촬영 PNG의 (8,8)도 일치 | `e1c0e3cf1cb2ee3887e9dd3d0b10aefd47c7b6b9b02883302ed813707fb4a777` |
+
+[이슈 #28](https://github.com/Polalise/YBH_Company/issues/28)은 전체 `yarn design:check`의 빈 오류 목록과 종료 코드 0을 요구한다. 당시 [검사 원문](../../scripts/legacy/check-design-toolchain.mjs.txt)과 [결과](toolchain-verification.json)의 전체 범위는 파일 확인 3건과 기능 검사 8건이다. 위 실행은 3건 통과, `errors: []`, 종료 코드 0이며 `fullToolchain: false`다. `notRun` 8건 중 sharp PNG/WebP와 AssetPack 2프레임은 기존 의존성으로 별도 확인했다.
+
+- [ ] #28 남은 검증은 미실행 6건을 포함한 전체 11건의 단일 실행이다. Krita·Tiled 파일 확인 2건과 CLI·맵 내보내기 2건, Chromium·WebKit Canvas 2건은 배포본이 없어 미검증이다. lessmsi는 Tiled 추출 도구다. 11건 전체 수용은 보류한다.
+
+## 기본 계획 전용 스크립트 (#455 · 2026-11-22)
+
+기본 계획은 [계획 전용 모듈](../../scripts/check-design-toolchain.mjs)에서 만든다. `node scripts/check-design-toolchain.mjs --plan`과 무인자 `yarn design:check`는 같은 `status: plan-only`/`execution: not-run`을 출력한다. 이때 애플리케이션이 요청하는 파일 읽기/쓰기·설치 receipt 조회·도구/native/TS/Sharp/Playwright import·브라우저 실행·설치/캐시 탐색·네트워크 요청은 0이다. Node가 모듈을 로드하는 동작은 이 집계에서 제외한다. import만으로는 출력도 없다. 계획 모듈을 직접 실행하면 무인자와 `--plan`만 허용하고 나머지 인자는 종료 코드 2로 거절한다. 기존 `output/design-toolchain/latest.json`과 과거 결과는 읽거나 덮어쓰지 않는다.
 
 [명시 설치 receipt와 browser pin](../provenance/ADOPTED_TOOLCHAIN_EVIDENCE.md), [기존 명시 기계변환 recipe](../ARTIFACT_PROVENANCE.md)는 각자의 선택·실행 경계를 유지하며 이 checker가 호출하지 않는다. 이미 기록된 Sharp/AssetPack 변환을 새 probe로 복제하지 않는다. Krita/Tiled/Blender·Playwright Test의 Chromium/Firefox/WebKit 실행은 이 entry에서 지원하지 않으며 현재 가용성은 미확인이다. 기존 Chrome pin 실행1회는 선택 파일/설정/소유 smoke의 근거일 뿐 여기의3엔진 검증이나 실행 binary·전체 권리·과거 귀속 인증이 아니다. 이 변경은 U008/U047 완료나 원래 기능 AC 축소를 뜻하지 않는다.
 
@@ -12,9 +49,9 @@
 
 검증 source `581581e`는 명시 Node entry import/무인자/--plan/거절 인자·원 Git blob bytes/SHA·application IO/child 실행 canary와 음성 대조의 작은2검사를 통과했다(1.074초). 같은 source의 타입·fresh production build는31.41초에 통과했다. 최초 canary는 Node loader의 entry 읽기까지 막아 실패했으므로, 정확한 entry/소유 음성 대조 파일의 `getSourceSync` 읽기만 분리 허용한 뒤 application IO/실행 canary가 계속 거절되는지 확인했다. 이 검사에서 기존 디자인 도구·브라우저·변환 probe는 실행하지 않았고, 의존성의 독립 frozen install은 package lifecycle을 막는 `--ignore-scripts`로 수행했다. 이후 변경은 이 결과 문단뿐이며 과거 도구 가용성/권리 성공으로 세지 않는다.
 
-## 설치 위치와 실행
+## 2026-10-25 이력 · 설치 위치와 실행
 
-데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. 현재 PC의 실제 위치는 `C:/Users/user/AppData/Local/YBH-DesignTools`다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.
+데스크톱 도구는 사용자 전용 `%LOCALAPPDATA%/YBH-DesignTools`에 설치했다. ZIP과 MSI 파일은 공식 배포 URL에서 받았고, 고정 SHA-256이 일치한 뒤 추출했다. 설치된 것은 사용자 폴더의 실행 가능한 배포본이며 Windows 시작 메뉴·파일 연결 등록은 하지 않았다.
 
 프로젝트 패키지는 이번 작업 워크트리의 node_modules에 설치하고 package.json/yarn.lock에 고정했다. main에는 PR 머지 후 해당 checkout에서 `yarn install --frozen-lockfile`을 해야 한다. node_modules를 다른 워크트리와 링크하지 않는다. 브라우저는 Playwright의 사용자 캐시 `%LOCALAPPDATA%/ms-playwright`에 설치했다.
 

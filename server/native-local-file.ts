@@ -3,15 +3,20 @@ import path from 'node:path';
 import type {BigIntStats} from 'node:fs';
 export class NativeLocalPathError extends Error {constructor(){super('선택한 로컬 파일의 경로·별칭·regular FD 경계를 확인하지 못했습니다.');}}
 const fail=()=>{throw new NativeLocalPathError();};
+const driveAbsolute=/^[a-z]:[\\/]/i;
 /** Pure lexical gate: never touch a UNC/device/ADS/protected path to test whether it exists. */
 export function assertNativeLocalSyntax(value:unknown):asserts value is string{
- if(typeof value!=='string'||!value.length||value.length>4096||value.trim()!==value||/[\p{Cc}\p{Cf}]/u.test(value)||/^[\\]{1,}|^\/{2,}/.test(value))return fail();
- const drive=/^[a-z]:[\\/]/i.test(value);if(value.includes(':')&&(!drive||value.slice(2).includes(':')))return fail();
+ if(typeof value!=='string'||!value.length||value.length>4096||value.trim()!==value||/[\p{Cc}\p{Cf}]/u.test(value)||/^\\|^\/[\\/]/.test(value))return fail();
+ const drive=driveAbsolute.test(value);if(value.includes(':')&&(!drive||value.slice(2).includes(':')))return fail();
  const parts=value.split(/[\\/]/).filter(Boolean);if(parts.some(p=>/^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(p)||/[. ]$/.test(p)||/^(?:\.git|\.office|\.codex-attachments|\.private|private|secrets?|credentials?|tokens?|\.env(?:\..*)?|auth\.json|credentials\.json|private-work\.json)$/i.test(p)||/\.(?:pem|pfx|p12|key)$/i.test(p)))return fail();
  if(!drive&&/^\/(?:dev|proc|sys)(?:\/|$)/.test(value))return fail();
 }
+export function assertNativeLocalAbsolute(value:unknown):asserts value is string{
+ assertNativeLocalSyntax(value);
+ if(process.platform==='win32' ? !driveAbsolute.test(value) : !path.isAbsolute(value))return fail();
+}
 async function walk(value:string,directory:boolean,missing=false){
- assertNativeLocalSyntax(value);if(!path.isAbsolute(value))return fail();const resolved=path.resolve(value),root=path.parse(resolved).root,parts=resolved.slice(root.length).split(path.sep).filter(Boolean);if(parts.length>64)return fail();let current=root;
+ assertNativeLocalAbsolute(value);const resolved=path.resolve(value),root=path.parse(resolved).root,parts=resolved.slice(root.length).split(path.sep).filter(Boolean);if(parts.length>64)return fail();let current=root;
  for(const [i,part]of parts.entries()){current=path.join(current,part);let stat;try{stat=await lstat(current,{bigint:true});}catch(error){if(missing&&(error as NodeJS.ErrnoException).code==='ENOENT')return resolved;throw error;}
   if(stat.isSymbolicLink()||(i<parts.length-1||directory)&&!stat.isDirectory()||i===parts.length-1&&!directory&&!stat.isFile())return fail();
  }
