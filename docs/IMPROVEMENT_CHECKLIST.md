@@ -305,6 +305,7 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 공통5영역 세션 작업대와 중앙 현재목록 진입에서 문맥·시간·도구/진행·관계·수동 카드/결과·관측/이력을 연결했다. [src/SessionWorkbench.tsx](../src/SessionWorkbench.tsx) · [src/ProjectWorkbench.tsx](../src/ProjectWorkbench.tsx)
   - 완료/수용 근거: PR #364 main `5bffa38e`. PC/390px 같은 세션·진행/완료 카드 왕복·이력 조건 준비만·Codex/Claude/Work 전환·상태/초안 불변·자동 HTTP쓰기0·pageerror0 및 exact-head CI 통과. Work 문맥/가용성 미관측·부분 자료는 명시하며 실제 IME/NVDA/물리 기기 수용은 별도 미검증이다.
+  - [PR #610](https://github.com/Polalise/YBH_Company/pull/610) 수정 검증(2026-12-21). R1은 서버가 보존한 결합 이모지와 잘린 이름 끝의 공백을 표시·검색에 유지한다. R2는 최신 작업과 모바일 활동을 소수점 아래 9자리까지 비교하며 PC 타임라인은 받은 순서를 유지한다. [회귀 시험](../tests/session-events.test.ts)과 합성 Edge 화면(PC 1440px·모바일 390px)에서 Codex·Claude 직원의 대상 검색, 후속 최신 작업, 수신 순서와 시차가 다른 사건을 확인했다.
 
   - 적용 내용: 모델/브랜치/작업/파일/시간/도구/자식·부분자료·공개 진행을 상세와 중앙 보드에 연결
   - 우선 이유: 사무실에서 실제 근거까지 이동하는 비용 감소
