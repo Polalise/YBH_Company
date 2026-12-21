@@ -91,6 +91,76 @@ function fixture(t:TestContext){
  return {store,add,compare};
 }
 
+test('F1: each v2 target must belong to the session checkout, even under a nested worktree of the same repository',async t=>{
+ const root=await realpath(await mkdtemp(path.join(tmpdir(),'repository-nested-')));
+ t.after(async()=>{assert.equal(path.dirname(root),await realpath(tmpdir()));await rm(root,{recursive:true,force:true});});
+ const child=path.join(root,'child'),linked=path.join(root,'linked'),plain=path.join(root,'src');
+ const gitDir=path.join(root,'.git','worktrees','linked');
+ await mkdir(gitDir,{recursive:true});await mkdir(path.join(child,'.git'),{recursive:true});await mkdir(linked);await mkdir(plain);
+ await writeFile(path.join(linked,'.git'),'gitdir: '+gitDir+'\n');await writeFile(path.join(gitDir,'commondir'),'../..\n');
+ for(const dir of [child,linked,plain])await writeFile(path.join(dir,'fixture.ts'),'fixture');
+ const settings=config(root,true),e=event(2);
+ settings.projects.push({...config(child,false).projects[0],id:'child'});
+ const read=async(checkout:string,...dirs:string[])=>{
+  const changes=Object.fromEntries(dirs.map(dir=>[path.join(dir,'fixture.ts'),{}]));
+  const record={timestamp:e.occurredAt,payload:{item:{type:'FileChange',id:e.toolId,changes}}};
+  const [result]=await new FileWorkReader({enabled:true}).read(record,[e],{...session,checkout},settings);
+  return result.fileWork?.schema;
+ };
+ assert.deepEqual([await read(root,plain),await read(linked,linked),await read(root,child),await read(root,linked),await read(root,plain,child)],
+  ['ybh-file-work/v2','ybh-file-work/v2',undefined,undefined,undefined]);
+});
+
+test('F2: a reused source key retains both session bindings and the outside hardlink contradiction',async t=>{
+ const root=await realpath(await mkdtemp(path.join(tmpdir(),'repository-key-')));
+ t.after(async()=>{assert.equal(path.dirname(root),await realpath(tmpdir()));await rm(root,{recursive:true,force:true});});
+ const settings=config(root,true),reader=new FileWorkReader({enabled:true}),store=new Store(':memory:');
+ t.after(()=>store.close());
+ const file=path.join(root,'a.ts'),alias=path.join(root,'alias.ts');
+ await mkdir(path.join(root,'.git'));await writeFile(file,'fixture');await link(file,alias);
+ for(const id of ['a','b']){
+  const actor={...session,id,checkout:root};
+  for(const n of [2,5]){
+   const e=event(n,id);if(n===5)e.key='same-source-offset-record';
+   const record={timestamp:e.occurredAt,payload:{item:{type:'FileChange',id:e.toolId,changes:{[n===5?alias:file]:{}}}}};
+   const [received]=await reader.read(record,[e],actor,settings);
+   assert(received.fileWork?.schema==='ybh-file-work/v2'&&verifyObservedFileBinding(received));
+   store.append(received,actor);store.append(received,actor);
+   assert.equal(received.key,e.key);assert(verifyObservedFileBinding(received));
+  }
+ }
+ const saved=store.after(0);assert.equal(saved.length,4);
+ assert.equal(saved[1].key,'same-source-offset-record');assert.equal(saved[3].key,hash(JSON.stringify([saved[1].key,'b'])));
+ const bench=new HistoryWorkbench(store,settings,root,()=>{},()=>Date.parse(stamp(10)));
+ const input={action:'compare',projectId:'p',sessionId:'a',provider:'codex',otherSessionId:'b',otherProvider:'codex',
+  from:stamp(2),to:stamp(4),expectedVersion:store.historyVersion()};
+ const files=readAnalysisReport(bench.replay(input),input).sessions.map(s=>s.diagnostics!.files);
+ assert.deepEqual(files.map((f,i)=>[verifyObservedFileBinding(saved[2*i+1]),f.fileCount,f.binding?.outsideOnlyRows]),
+  [[true,0,1],[true,0,1]]);
+ const invalid={...event(5,'c'),key:saved[1].key,fileWork:saved[1].fileWork};
+ store.append(invalid,{...session,id:'c'});assert(!verifyObservedFileBinding(store.after(0).at(-1)));
+});
+
+for(const mixed of [true,false])test('F3: both digests separate absent, malformed and partial v2 receipts '+(mixed?'beside a valid proof':'alone'),t=>{
+ const {store,add,compare}=fixture(t),e=event(2),other=event(4);
+ if(mixed)add({...other,fileWork:proof(other,['other'])});
+ add(e);
+ const read=(fileWork?:Observation['fileWork'])=>{
+  store.db.prepare('UPDATE events SET data=? WHERE event_key=?').run(JSON.stringify({...e,fileWork}),e.key);
+  const {left,files}=compare();
+  return {session:left.inputDigest,detail:left.diagnostics!.inputDigest,coverage:[files.missingProof,files.rejectedProof,files.partialProof]};
+ };
+ const missing=read(),invalid=read({...proof(e,['a']),repositoryFileIdentities:[]});
+ const p=proof(e,['a']);p.limited=true;p.eventBinding=fileWorkBinding(e,p);
+ const partial=read(p);
+ assert.deepEqual([missing.coverage,invalid.coverage,partial.coverage],[[1,0,0],[0,1,0],[0,0,1]]);
+ const unrelated=event(7);add({...unrelated,fileWork:proof(unrelated,['unrelated'])});
+ assert.deepEqual(read(p),partial);
+ assert.deepEqual(read({...proof(e,['a']),repositoryFileIdentities:['PRIVATE_BAD']}),invalid);
+ const states=[missing,invalid,partial];
+ assert.deepEqual([new Set(states.map(v=>v.session)).size,new Set(states.map(v=>v.detail)).size],[3,3]);
+});
+
 for(const [time,file,repo,checkout] of [[1,'a','other','main'],[5,'a','a','linked'],[5,'new','a','main']] as const){
  test('outside '+time+' with '+[file,repo,checkout].join('/')+' withholds all targets only for the affected request',t=>{
   const {add,compare,store}=fixture(t),start=event(2),other=event(4);

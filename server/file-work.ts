@@ -54,7 +54,17 @@ export async function observedFileWork(record:unknown,session:Session,event:Obse
    if(raw.startsWith('\\\\'))return;
    let absolute:string;if(path.isAbsolute(raw))absolute=path.resolve(raw);else{if(!extracted.cwd||!path.isAbsolute(extracted.cwd)||extracted.cwd.startsWith('\\\\')||path.resolve(extracted.cwd)!==root)return;basis='explicit-cwd';absolute=path.resolve(root,raw);}
    const relative=path.relative(root,absolute),components=relative.split(path.sep);if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative)||components.length>32||components.some(p=>p.toLowerCase()==='.git'||/[ .]$|[:"*?<>|]/.test(p)||/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p)))return;
-   let current=root;for(const component of relative.split(path.sep)){current=path.join(current,component);if((await step(()=>lstat(current))).isSymbolicLink())return;}
+   let current=root;
+   for(const component of components){
+    current=path.join(current,component);
+    const entry=await step(()=>lstat(current));
+    if(entry.isSymbolicLink())return;
+    // A nearer .git file or directory owns this target, even if it shares the common directory.
+    if(common&&entry.isDirectory()){
+     try{await step(()=>lstat(path.join(current,'.git')));return;}
+     catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+    }
+   }
    if(await step(()=>realpath(absolute))!==absolute)return;const stat=await step(()=>lstat(absolute,{bigint:true}));if(!stat.isFile()||stat.ino===0n||stat.birthtimeNs<=0n||await step(()=>realpath(absolute))!==absolute)return;
    const physical=physicalFileIdentity(stat);
    if(common){

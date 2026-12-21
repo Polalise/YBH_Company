@@ -17,12 +17,18 @@ function fileProof(e:Event){
  if(validObservedFileWork(proof)&&e.evidence.historical===false&&proof.checkedAt===e.observedAt&&verifyObservedFileBinding(e))return proof;
 }
 
+/** Include damaged and partial v2 claims in the digest even when no binding was admitted. */
+export function hasRepositoryFileRequest(row:ReplayRow){
+ const e=row.event as Event,p=e.fileWork;
+ return e.kind==='tool.started'&&e.activity==='editing'&&!!p&&typeof p==='object'&&'schema' in p&&p.schema==='ybh-file-work/v2';
+}
+
 /** Only complete, bound v2 receipts in one validated session can establish either direction. */
 export function conflictingFileIdentities(rows:readonly ReplayRow[]){
  const forward=new Map<string,string>(),reverse=new Map<string,string>(),conflicts=new Set<string>();
- for(const {event:e} of rows as readonly Row[]){
-  if(e.kind!=='tool.started'||e.activity!=='editing'||!e.fileWork||typeof e.fileWork!=='object'||!('repositoryFileIdentities' in e.fileWork))continue;
-  const proof=fileProof(e);
+ for(const row of rows as readonly Row[]){
+  if(!hasRepositoryFileRequest(row))continue;
+  const proof=fileProof(row.event);
   if(proof?.schema!=='ybh-file-work/v2'||proof.limited)continue;
   for(const [index,physical] of proof.physicalIdentities.entries()){
    const binding=proof.repositoryFileIdentities[index]+':'+proof.checkoutIdentity;
@@ -96,13 +102,13 @@ export function analyzeRecordedSession(scope:ReplayScope,input:readonly ReplayRo
  }
  if(binding.conflictingRows||binding.unknownRows<files.verifiedRows)files.binding=binding;
  files.fileCount=identities.size;files.truncated=identities.size>20;files.entries=[...identities.values()].sort((a,b)=>b.requests-a.requests||(a.identity<b.identity?-1:1)).slice(0,20).map(item=>({identity:item.identity,requests:item.requests,checkoutCount:item.checkouts.size,checkoutIdentities:[...item.checkouts].sort().slice(0,4),checkoutLimited:item.checkouts.size>4}));
- const projection=rows.map(({seq,event:e})=>{
-  const p=e.fileWork;
+ const projection=rows.map(row=>{
+  const {seq,event:e}=row,p=e.fileWork;
   return [seq,toolName(e.tool),e.activity??null,validObservedFileWork(p)?{
    schema:p.schema,scope:p.scope,checkoutIdentity:p.checkoutIdentity,physicalIdentities:p.physicalIdentities,
    ...(p.schema==='ybh-file-work/v2'?{repositoryFileIdentities:p.repositoryFileIdentities}:{}),
    eventBinding:p.eventBinding,checkedAt:p.checkedAt,basis:p.basis,limited:p.limited
-  }:null];
+  }:hasRepositoryFileRequest(row)?'invalid-v2':null];
  });
  const inputDigest=createHash('sha256').update(JSON.stringify([inspected.inputDigest,projection,...(applied.size?[[...applied].sort()]:[])])).digest('hex');
  return {version:1,inputDigest,partial:true,density:{basis:'recorded-utc-hour',missing:'not-filled',bins:[...bins.values()].sort((a,b)=>a.hour<b.hour?-1:1)},outcomes,followups,pending,files};

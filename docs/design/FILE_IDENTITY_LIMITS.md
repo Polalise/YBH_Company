@@ -40,4 +40,8 @@ PR335 후보 `a65dbc051911e01cc956c01133ad56dd1787d3b9`의 `server/file-operatio
 
 등록 루트와 세션 checkout의 Git common directory가 일치하는지 파일 검사 전후에 확인한다. 확인한 common directory와 checkout 기준 상대 경로(구분자 `/`)를 두 원소의 JSON 배열로 직렬화해 SHA-256으로 저장한다. 따라서 같은 저장소의 linked checkout에서 같은 상대 경로의 저장소 ID가 같아도 checkout과 물리 세대는 구별한다. 로컬 `fileWork.repositoryFileIdentities`는 `physicalIdentities`와 같은 순서로 최대 20개이며, 두 배열과 checkout ID·경로 근거·일부 여부를 사건 지문에 함께 묶는다. 서로 다른 hardlink 경로는 같은 물리 ID에 각각 연결될 수 있다.
 
+v2는 각 대상까지 세션 checkout 아래의 디렉터리를 확인한다. 중간에 `.git` 파일이나 디렉터리가 있거나 그 유무를 확인할 수 없으면 요청 전체를 보강하지 않는다. 중첩된 별도 저장소와 같은 common directory를 쓰는 중첩 checkout에 모두 적용한다. 세션 자체가 등록된 저장소의 linked checkout이면 그 루트 안에서 검사한다.
+
+같은 원본 위치와 기록을 다른 세션에서 다시 받아 저장 키가 바뀔 때는 새 수신 건의 원래 v2 지문을 먼저 검사한다. 검증된 근거만 최종 키로 다시 묶고, 기존 세션의 행과 최초 수신 근거는 유지한다. 이미 저장된 손상 행을 소급 복구하지 않는다.
+
 파일 경로 원문과 내용은 이 보강에 저장하지 않는다. 저장소별 ID는 공개 응답·로컬 비교 결과·내보내기에서 제외한다. 경로 이동·파일 교체·hardlink도 [이력 비교의 연결 모순](HISTORY_REVIEW.md)으로 나타날 수 있어 실제 편집 충돌을 뜻하지 않는다. [합성 회귀](../../tests/recorded-file-identity.test.ts)에서 저장 형식, 두 공급자의 수집, 공개 제외와 기간 경계를 검증한다.
