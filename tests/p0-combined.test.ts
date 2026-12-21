@@ -65,10 +65,6 @@ test('P0 mixed Hook receipts survive reopen and anchored remote History without 
   assert.equal(session.historyLimited, true);
   assert.equal(session.phase, 'active');
   assert.deepEqual(store.after(0).map(e => [e.kind, e.evidence.historical]), [['tool.started', true]]);
-  const unchanged = () => {
-    assert.deepEqual(store.sessions(), [session]);
-    assert.deepEqual(store.board(), board);
-  };
 
   // A legacy row lacks historical. The other 49 same-time rows split the two Hooks across pages.
   const insert = store.db.prepare('INSERT INTO events(event_key,session_id,data) VALUES(?,?,?)');
@@ -89,32 +85,7 @@ test('P0 mixed Hook receipts survive reopen and anchored remote History without 
   const end = packet('SessionEnd', 1), permission = packet('PermissionRequest', 120);
   delete permission.adapter;
   permission.version = 1;
-  const deliver = async (p: HookEnvelope) => {
-    assert(!JSON.stringify(p).includes(canary));
-    const untrusted = {...p, rawToolOutput: canary};
-    assert(await enqueueHook(inbox, untrusted));
-    await collector.poll();
-    assert.deepEqual(await readdir(inbox), []);
-    unchanged();
-  };
-  await deliver(end);
-  await deliver(permission);
-  const durable = store.after(0), anchor = store.seq;
-  assert.equal(anchor, 53);
-  assert.deepEqual(collector.snapshot().observer.hooks?.inputAdapter?.validatedReadAttempts, {v1: 1, v2: 1});
-  const query = new URLSearchParams({projectId: 'p', sessionId, from: at(600), to: at(0)});
-  const oldCursor = new HistoryReader(store, config).read(query).nextCursor;
-  assert(oldCursor);
-  await collector.stop();
-  store.close();
-  store = new Store(db);
-  collector = boot();
-  await deliver(permission);
-  await deliver(end);
-  assert.deepEqual(store.after(0), durable);
-  assert(!JSON.stringify(durable).includes(canary));
-  const history = new HistoryReader(store, config);
-  assert.throws(() => history.read(new URLSearchParams({cursor: oldCursor})));
+  let history = new HistoryReader(store, config);
   const server = http.createServer(), port = await listen(server);
   t.after(async () => {
     server.closeAllConnections();
@@ -134,8 +105,49 @@ test('P0 mixed Hook receipts survive reopen and anchored remote History without 
     assert(!body.includes(canary));
     return JSON.parse(body);
   };
-  const snapshot: Snapshot = await read('/api/snapshot');
-  assert.deepEqual(snapshot.board, board);
+  const unchanged = async () => {
+    assert.deepEqual(store.sessions(), [session]);
+    assert.deepEqual(store.board(), board);
+    const remote: Snapshot = await read('/api/snapshot');
+    for (const snapshot of [collector.snapshot(), remote]) {
+      assert.equal(snapshot.lastSeq, store.seq);
+      assert.deepEqual(snapshot.board, board);
+      assert.deepEqual(snapshot.sessions.map(({id, projectId, phase, activity, activeTools}) =>
+        ({id, projectId, phase, activity, activeTools})), [
+        {id: sessionId, projectId: 'p', phase: 'active', activity: 'reading', activeTools: {call: 'reading'}},
+      ]);
+    }
+    return remote;
+  };
+  const deliver = async (p: HookEnvelope) => {
+    assert(!JSON.stringify(p).includes(canary));
+    const untrusted = {...p, rawToolOutput: canary};
+    assert(await enqueueHook(inbox, untrusted));
+    await collector.poll();
+    assert.deepEqual(await readdir(inbox), []);
+    return unchanged();
+  };
+  await unchanged();
+  await deliver(end);
+  await deliver(permission);
+  const durable = store.after(0), anchor = store.seq;
+  assert.equal(anchor, 53);
+  assert.deepEqual(collector.snapshot().observer.hooks?.inputAdapter?.validatedReadAttempts, {v1: 1, v2: 1});
+  const query = new URLSearchParams({projectId: 'p', sessionId, from: at(600), to: at(0)});
+  const oldCursor = history.read(query).nextCursor;
+  assert(oldCursor);
+  await collector.stop();
+  store.close();
+  store = new Store(db);
+  collector = boot();
+  history = new HistoryReader(store, config);
+  await collector.poll();
+  await unchanged();
+  assert.throws(() => history.read(new URLSearchParams({cursor: oldCursor})));
+  await deliver(permission);
+  const snapshot = await deliver(end);
+  assert.deepEqual(store.after(0), durable);
+  assert(!JSON.stringify(durable).includes(canary));
   assert.equal(snapshot.events.length, 35);
   assert.equal(snapshot.lastSeq, anchor);
   assert.deepEqual(snapshot.events.filter(e => e.evidence.source === 'hook'), durable.slice(-2));
@@ -158,12 +170,16 @@ test('P0 mixed Hook receipts survive reopen and anchored remote History without 
   const hooks = page.records.filter(e => e.source.kind === 'hook');
   const bundle = makeHandoff(page, page.records, hooks.map(e => e.seq + ':' + e.key), emptyHandoffNotes());
   assert.equal(bundle.version, 2);
-  assert.deepEqual(bundle.evidence.map(e => [e.key, e.kind, e.source.historical, e.partialSession]), [
-    ['hook:' + permission.id, 'permission.requested', true, true],
-    ['hook:' + end.id, 'session.ended', false, true],
+  assert.deepEqual(bundle.evidence.map(e => [e.seq, e.key, e.kind, e.source.historical, e.partialSession]), [
+    [53, 'hook:' + permission.id, 'permission.requested', true, true],
+    [52, 'hook:' + end.id, 'session.ended', false, true],
   ]);
   const text = handoffText(bundle);
-  for (const phrase of ['승인·실행 여부 미확인', '업무 완료와 별도', '일부 수집', '제외']) assert(text.includes(phrase));
+  assert.deepEqual(text.split('\n').filter(line => line.startsWith('[')), [
+    `[53:hook:${permission.id}] 권한 요청 hook 관측 · 승인·실행 여부 미확인`,
+    `[52:hook:${end.id}] 세션 종료 hook 관측 · 업무 완료와 별도`,
+  ]);
+  for (const phrase of ['일부 수집', '제외']) assert(text.includes(phrase));
   for (const value of [JSON.stringify(page), JSON.stringify(bundle), text]) {
     assert(!value.includes(canary) && !value.includes(path.basename(root)));
   }
@@ -173,5 +189,5 @@ test('P0 mixed Hook receipts survive reopen and anchored remote History without 
   const tail = history.read(new URLSearchParams({cursor: fresh.nextCursor}));
   assert.deepEqual(tail.records.map(e => e.key), ['hook:' + permission.id, 'hook:' + late.id, durable[0].key]);
   assert.deepEqual(store.after(0), afterAppend);
-  unchanged();
+  await unchanged();
 });

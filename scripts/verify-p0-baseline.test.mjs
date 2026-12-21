@@ -223,13 +223,16 @@ test('the combined plan selects serial Hook and History fixtures without full di
   assert.deepEqual(plan.slice(10).map(stage => stage.name), ['tooling', 'remote', 'combined', 'types', 'build']);
   assert.deepEqual([types, build], stagesFor('root').slice(-2));
   assert.deepEqual(remote.args, ['--test', 'scripts/remote-gateway.test.mjs']);
-  assert(tooling.args.includes('--test-concurrency=1'));
-  assert.deepEqual(combined.args.slice(0, 4), ['--import', 'tsx', '--test', '--test-concurrency=1']);
-  const files = combined.args.slice(4);
-  assert.equal(new Set(files).size, files.length);
-  assert(files.every(file => /^tests\/[a-z0-9-]+\.test\.ts$/.test(file)));
-  for (const name of ['p0-combined', 'hook-input-adapters', 'collector-hook-http', 'history-revision', 'history-provenance'])
-    assert(files.includes('tests/' + name + '.test.ts'));
+  assert.deepEqual(tooling.args, [
+    '--test', '--test-concurrency=1', 'scripts/verify-p0-baseline.test.mjs', 'scripts/run-provenance.test.mjs',
+  ]);
+  assert.deepEqual(combined.args, [
+    '--import', 'tsx', '--test', '--test-concurrency=1',
+    'tests/p0-combined.test.ts', 'tests/hook-history.test.ts', 'tests/hook-input-adapters.test.ts',
+    'tests/collector-hook-ack-recovery.test.ts', 'tests/collector-hook-http.test.ts',
+    'tests/history.test.ts', 'tests/history-provenance.test.ts', 'tests/history-revision.test.ts',
+    'tests/handoff-export-allowlist.test.ts', 'tests/observation-support.test.ts', 'tests/observation-boundary.test.ts',
+  ]);
   assert(plan.every(stage => !stage.args.includes('scripts/run-tests.mjs')));
 });
 

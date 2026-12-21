@@ -52,13 +52,24 @@
 
 | #166 범위 | 이번 실행과 합성 fixture | 판정과 생략 경계 |
 | --- | --- | --- |
-| 두 Hook 저장 → snapshot → History → 인계 | `p0-combined.test.ts`에서 Claude SessionEnd(v2)를 먼저, 더 오래된 PermissionRequest(v1)를 나중에 별도 poll로 저장했다. 같은 DB를 다시 열고 두 건을 역순으로 재전달했다. 원격 snapshot 35건에서 두 Hook을 확인하고 두 페이지의 선택 2건을 발생 순서대로 v2 인계 JSON·텍스트와 대조했다. | 충족. 최초 기록·순번 불변, 권한 요청의 승인·실행 미확인과 세션 종료의 업무 완료 미판정을 확인했다. Codex 메인 SessionEnd는 별도 `collector-hook-http` 시험에 포함했다. |
+| 두 Hook 저장 → snapshot → History → 인계 | `p0-combined.test.ts`에서 Claude SessionEnd(v2)를 먼저, 더 오래된 PermissionRequest(v1)를 나중에 별도 poll로 저장했다. 같은 DB를 다시 열고 두 건을 역순으로 재전달했다. 원격 snapshot 35건에서 두 Hook을 확인하고 두 페이지에서 선택한 2건의 발생 순서를 v2 인계 JSON에서, 두 의미의 포함을 텍스트에서 확인했다. | 충족. 최초 기록·순번 불변, 권한 요청의 승인·실행 미확인과 세션 종료의 업무 완료 미판정을 확인했다. Codex 메인 SessionEnd는 별도 `collector-hook-http` 시험에 포함했다. |
 | 구형 자료와 부분·과거 복원 | 같은 조합에서 초기 읽기 한도 2,048바이트에 걸쳐 잘린 첫 행과 마지막 도구 요청, 과거/신규 Hook, historical 누락 행을 섞었다. `hook-input-adapters`의 v1/v2·미지원 wire, `history-revision`의 구 DB, `history-provenance`의 세 출처, `handoff-export-allowlist`의 v1 텍스트를 다시 시험했다. | 충족. 누락 1건은 제외 수로 남고 초기 일부 수집 및 복원/수신 표식이 선택 근거에 유지됐다. 전체 원본 복구는 범위 밖이다. |
 | 커서·anchor | 같은 조합에서 anchor 53, 동일 시각 49건을 포함한 첫 50건 조회 후 더 오래된 Hook을 추가했다. 이어진 2건까지 순번 배열 전체와 누락 행 제외를 대조했다. `history`·`history-revision`은 범위 변경, 만료, 정정·삭제·rollback을 검사했다. | 충족. 기존 커서는 늦은 입력을 제외하고 새 조회는 anchor 54에서 포함했다. 재기동 전 커서는 거부했다. |
-| 중복·복구·상태·수동 보드 | 같은 조합에서 동작 중인 세션과 담당자가 연결된 blocked 카드(revision 7 보드)를 매 수신 및 조회 뒤 대조했다. `collector-hook-ack-recovery`는 커밋 직전 실패·커밋 후 ACK 전 실패, 부분 UTF-8, 재개와 중복을, `collector-hook-http`는 503 뒤 재연결을 검사했다. | 충족. Hook만으로 상태나 수동 업무를 바꾸지 않았다. DB 재개와 오류 주입으로 검사했으며 실제 공급자 프로세스 강제 종료는 생략했다. |
+| 중복·복구·상태·수동 보드 | 같은 조합에서 동작 중인 세션과 담당자가 연결된 blocked 카드(revision 7 보드)를 매 수신 및 조회 뒤 대조했다. [collector-hook-ack-recovery](../tests/collector-hook-ack-recovery.test.ts)는 저장 전 실패(실제 `append` 호출 전)·커밋 후 ACK 전 실패, 부분 UTF-8, 재개와 중복을, `collector-hook-http`는 503 뒤 재연결을 검사했다. | 충족. Hook만으로 상태나 수동 업무를 바꾸지 않았다. DB 재개와 오류 주입으로 검사했으며 실제 공급자 프로세스 강제 종료는 생략했다. |
 | 정보 최소화·원격 경계 | 조합 시험의 합성 프롬프트·도구 입출력 표식을 보관 행·원격 JSON·인계에서 검사하고 보드 POST 405, 실행 조회 403을 대조했다. `observation-support`·`observation-boundary`·`hook-history`, `remote-gateway.test.mjs`, `collector-hook-http`의 로컬 JSON·SSE 및 합성 원격 identity/gzip/br를 실행했다. | 충족. 검사한 필드·경로에 한정한다. 실계정·터널·운영 게이트웨이와 모든 자유 텍스트의 무누출은 미검증이다. |
 | 실행기·출처와 직렬 검증 | 대장·현재 계약, legacy sidecar 6개, 출처 목록, 실행기·보고서 연결기, 원격, 조합 TS 11파일, `tsc --noEmit`, `vite build` 순으로 실행했다. 그 뒤 별도 호스트 브라우저를 실행했다. | 충족. 출처 목록의 파일 경로 확인 466건 중 연결 기록 누락 0건, 원본 경로 미확인 89건은 유지했다. |
 | 호스트 브라우저 | 1360×950 및 터치 390×844(가로 740×390 포함)에서 Hook 두 신호·오류 분리와 별도 `history-seed` 120건 중 50→100건 조회, 3건 선택, 모의 클립보드 복사·텍스트/JSON 다운로드, 초안 보호를 검사했다. | 4개 시나리오 통과. 합성 HTTP/SSE와 메모리 DB를 사용했다. 위 조합 DB와 별개이며 실기기와 OS 클립보드는 생략했다. |
 | 전체 시험 | Windows 로컬 `scripts/run-tests.mjs`가 고정 공용 경로를 사용하고 Android 일부 시험도 별도 고정 경로에 파일을 만든다. 지정 격리 범위 밖 쓰기를 피하기 위해 로컬 전체 탐색, History 저장 보고기, 선별 외 독립 MJS는 생략했다. | PR Windows CI의 `yarn test`·`yarn test:remote` 결과와 실행 SHA·ID는 PR의 Checks와 본문에서 확인한다. 로컬 선별 통과로 전체 통과를 판정하지 않는다. |
 
 **재사용 이력과 제외 범위.** [#167](https://github.com/Polalise/YBH_Company/pull/167)에서 병합한 잠금·보고서 연결기와 기존 시험 코드를 재사용하고 표에 적은 시험을 새로 실행했다. #149의 통합 경험과 #161/[#162](https://github.com/Polalise/YBH_Company/pull/162)의 대장은 범위 참고용이다. 과거 실행 건수·이미지·운영 반영은 합산하지 않았다. [#28](https://github.com/Polalise/YBH_Company/issues/28)은 기준 [#605](https://github.com/Polalise/YBH_Company/pull/605)에서 이미 종료됐다. Blender·Firefox는 재시험하지 않았다. 별도 #164 출처 정책, U009 장시간 시험, U011·U027 수용, VM·실기기, 배포·실제 모델 호출은 이번 판정에서 제외한다.
+
+### PR #606 검토 후 회귀 보강
+
+검토 시점 `1611b2677a08b841f6b778414a94bb69d7ee9cd3`과 수정본의 격리 사본에 같은 결함을 하나씩 주입했다. 정상 코드에서 `node --import tsx --test --test-concurrency=1 tests/p0-combined.test.ts scripts/verify-p0-baseline.test.mjs` 19건이 통과했다. 아래 검사는 위 첫 실행과 별개다. 수정본 SHA와 전체 실행 결과는 [PR #606](https://github.com/Polalise/YBH_Company/pull/606)에 기록한다.
+
+| 지적 | 수정 전 재현 | 수정 후 확인 |
+| --- | --- | --- |
+| P2-1 | 원격 snapshot의 세션을 returned로 바꾸고 activeTools를 비워도 통과 | 수신 전, 각 수신 후, DB 재개 직후와 조회 뒤에 로컬·원격의 세션 ID, 프로젝트, active 상태, reading 활동과 진행 중인 call 도구를 대조한다. 동일 변조를 검출했고 시점별 ID·도구·상태 단독 변조도 검출했다. |
+| P2-2 | 인계 텍스트만 52→53으로 뒤집어도 통과 | JSON과 텍스트 모두 53(권한 요청)→52(세션 종료) 순서와 각 Hook의 키·의미를 대조한다. 역전, 잘못된 키, 의미 교환을 각각 검출했다. |
+| P3-1 | TS 6파일과 `run-provenance.test.mjs`를 하나씩 제외한 7개 계획이 모두 통과 | [실행 계획 시험](../scripts/verify-p0-baseline.test.mjs)에서 TS 11파일·도구 2파일 및 직렬 인자 전체를 고정했다. 동일 누락 7건을 모두 검출했다. |
+| P3-2 | 오류 주입 지점과 문서가 불일치 | 실제 저장 함수를 호출하는 분기는 `after-commit`뿐이다. 반대 분기는 저장 전 실패로 정정했다. 트랜잭션 중간 실패는 이 시험의 범위에 포함하지 않는다. |
