@@ -66,5 +66,5 @@ test('the lookup works on the existing public snapshot and needs no additional f
 test('the initial panel shows no received ID, record or private text and Work has no input',()=>{
  const render=(subject:any,observing=true)=>renderToStaticMarkup(createElement(SessionCallLookup,{session:subject,sessions:[subject],events:[event('a')],observing,workspace:'w'}));
  const html=render(session(),false);assert.match(html,/받은 정확한 호출 ID/);assert.match(html,/연결 미확인/);assert.doesNotMatch(html,/PRIVATE|call-1|<li|<button|aria-live/);
- assert.doesNotMatch(render(session({provider:'work'})),/<input/);
+ assert.doesNotMatch(render(session({provider:'work'})),/<input|<textarea/);
 });

@@ -6,7 +6,7 @@ import {build} from 'esbuild';
 // Synthetic records only: the real panels and history hook run in one owned headless page with a stubbed history reply.
 const at='2026-11-09T00:00:00.000Z',base='http://lookup.test/';
 const records=(from:number,n:number)=>Array.from({length:n},(_,i)=>({seq:from-i,key:'k'+(from-i),projectId:'p',projectName:'P',sessionId:(from-i)%2?'odd':'even',sessionName:'S',
- occurredAt:at,observedAt:at,kind:(from-i)%2?'tool.completed':'tool.started',activity:'neutral',outcome:'unknown',toolId:from-i===71?'tail-call':(from-i)%2?'Shared':'shared',targets:[],
+ occurredAt:at,observedAt:at,kind:(from-i)%2?'tool.completed':'tool.started',activity:'neutral',outcome:'unknown',toolId:from-i===71?'tail-call':from-i===73?'L'.repeat(1000):(from-i)%2?'Shared':'shared',targets:[],
  source:{kind:'rollout',file:'fixture',byteOffset:i,historical:true},partialSession:false}));
 const reply=(from:number,n:number,nextCursor?:string)=>({filters:{projectId:'all',sessionId:'',from:'2026-11-08T00:00:00.000Z',to:'2026-11-10T00:00:00.000Z',failuresOnly:false},
  anchor:200,fetchedAt:at,records:records(from,n),nextCursor,coverage:{days:30,pageSize:50,scanned:n,scanLimit:5000,skipped:0,periodClamped:false,partialSession:false,byteLimited:false}});
@@ -67,10 +67,30 @@ test('session lookup keeps the typed ID for new events and clears it for every s
  assert.equal(requests(),0);
 });
 
+const insert=async(page:Page,field:ReturnType<Page['getByLabel']>,text:string)=>{await field.fill('');await field.focus();await page.keyboard.insertText(text);};
+test('session lookup rejects inserted text with a line break or past 1000 characters instead of repairing it',async t=>{
+ const long='L'.repeat(1000),event=(key:string,toolId:string)=>({key,kind:'tool.started',sessionId:'s',projectId:'p',toolId,occurredAt:at,observedAt:at,evidence:{source:'rollout',historical:false}});
+ const {page}=await open(t,{workspace:'w',session:{id:'s',projectId:'p',provider:'codex'},events:[event('a','call-1'),event('b',long)]}),field=page.getByLabel('받은 정확한 호출 ID'),found=page.locator('.session-call-rows > li');
+ for(const text of ['call-1\n','\ncall-1','call-1\r\n',long+'L',long+'\n']){
+  await insert(page,field,text);await page.getByText('호출 ID 형식 미확인 ·').waitFor();assert.equal(await found.count(),0);assert.equal(await field.getAttribute('aria-invalid'),'true');
+ }
+ for(const text of ['call-1',long]){await insert(page,field,text);await page.getByText('정확히 일치 1개').waitFor();assert.equal(await found.count(),1);assert.notEqual(await field.getAttribute('aria-invalid'),'true');}
+ await field.press('Enter');assert.equal(await field.inputValue(),long);assert.equal(await found.count(),1);
+});
+
+test('history lookup rejects the same inserted text and offers nothing to select',async t=>{
+ const {page}=await history(t,3),long='L'.repeat(1000),add=page.locator('.history-call-lookup-results button');
+ for(const text of ['shared\n','\nshared','shared\r\n',long+'L',long+'\n']){
+  await insert(page,input(page),text);await count(page,'호출 ID 형식 미확인');assert.equal(await rows(page),0);assert.equal(await add.count(),0);assert.equal(await input(page).getAttribute('aria-invalid'),'true');
+ }
+ assert.deepEqual(await selected(page),[]);
+ await insert(page,input(page),long);await count(page,'정확 일치 1건');assert.equal(await add.count(),1);
+});
+
 test('history lookup is exact, expands by ten and folds, and leaves the ordinary list alone',async t=>{
  const {page,requests}=await history(t),sent=requests();await page.getByLabel('불러온 근거 찾기').fill('even');
  await input(page).fill('shared');await count(page,'정확 일치 25건 · 요청 25건 · 결과 0건 · 권한 요청 0건');assert.equal(await rows(page),10);
- await input(page).press('Enter');await button(page,more).click();assert.equal(await rows(page),20);await button(page,more).click();assert.equal(await rows(page),25);
+ await input(page).press('Enter');assert.equal(await input(page).inputValue(),'shared');await button(page,more).click();assert.equal(await rows(page),20);await button(page,more).click();assert.equal(await rows(page),25);
  assert.equal(await button(page,more).getAttribute('aria-disabled'),'true');await button(page,fold).click();assert.equal(await rows(page),10);
  await input(page).fill('Shared');await count(page,'정확 일치 25건 · 요청 0건 · 결과 25건');
  await input(page).fill('shared ');await count(page,'호출 ID 형식 미확인');assert.equal(await rows(page),0);

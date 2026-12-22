@@ -1,3 +1,4 @@
+import {receiveHistoryPage} from '../src/history-page.ts';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';import type {HistoryEvidence} from '../shared/history.ts';import {historyCallLookup as lookup} from '../src/history-call-lookup.ts';import {HistoryCallLookup} from '../src/HistoryCallLookup.tsx';
 const row=(seq:number,patch:Partial<HistoryEvidence>={}):HistoryEvidence=>({seq,key:'key'+seq,projectId:'p',projectName:'PRIVATE_PROJECT',sessionId:'s',sessionName:'PRIVATE_SESSION',kind:'tool.completed',activity:'neutral',tool:'PRIVATE_TOOL',toolId:'call-1',outcome:'failed',targets:[],occurredAt:'2026-11-09T00:00:00.000Z',observedAt:'2026-11-09T00:00:01.000Z',source:{kind:'rollout',file:'PRIVATE_FILE',byteOffset:0,historical:true},partialSession:true,...patch});function yes(v:ReturnType<typeof lookup>){assert(v.kind==='matched');return v;}
 test('empty query is idle and never inspects or fabricates counts for unloaded data',()=>{assert.deepEqual(lookup(undefined,''),{kind:'idle'});});
@@ -24,3 +25,11 @@ test('invalid metadata beyond the first ten prevents expanded partial success',(
 test('sparse source lists remain unknown at expanded limits',()=>{assert.deepEqual(lookup(Array(50),'call-1',50),{kind:'unknown'});});
 test('a changed exact query starts independently at default ten results',()=>{const r=Array.from({length:40},(_,i)=>row(40-i,{toolId:i%2?'a':'b'}));assert.equal(yes(lookup(r,'a',20)).indexes.length,20);assert.equal(yes(lookup(r,'b')).indexes.length,10);assert.equal(yes(lookup(r,'a')).indexes.length,10);});
 test('expanded empty match remains explicit without current-state or pairing fields',()=>{const m=yes(lookup([row(1)],'absent',500));assert.equal(m.matched,0);assert.deepEqual(m.indexes,[]);assert.doesNotMatch(JSON.stringify(m),/paired|approved|successRate|PRIVATE/);});
+test('one row from a registered _demo or -demo project, or with a valid UTC time in another precision, keeps all 25 matches',()=>{
+ const list=(patch:any)=>Array.from({length:50},(_,i)=>row(50-i,{toolId:i%2?'other':'call-1',...(i===20?patch:{})}));
+ for(const patch of [{projectId:'_demo'},{projectId:'-demo'},{sessionId:'claude:'+'s'.repeat(300)},{occurredAt:'2026-11-09T00:00:00Z'},{observedAt:'2026-11-09T00:00:01Z'},{occurredAt:'2026-11-09T00:00:00.123456789Z'}]){
+  const page=receiveHistoryPage({filters:{projectId:'all',sessionId:'',from:'2026-11-08T00:00:00.000Z',to:'2026-11-10T00:00:00.000Z',failuresOnly:false},anchor:50,fetchedAt:'2026-11-10T00:00:00.000Z',records:list(patch),coverage:{days:30,pageSize:50,scanned:50,scanLimit:5000,skipped:0,periodClamped:false,partialSession:false,byteLimited:false}});
+  assert.equal(yes(lookup(page.records,'call-1')).matched,25,JSON.stringify(patch).slice(0,60));
+ }
+});
+test('project and session IDs outside their own rules still withhold the result',()=>{for(const patch of [{projectId:''},{projectId:'a b'},{projectId:'../x'},{sessionId:''},{sessionId:'work:one'},{sessionId:'s\n'},{sessionId:'s'.repeat(1001)}])assert.deepEqual(lookup([row(1,patch)],'call-1'),{kind:'unknown'});});

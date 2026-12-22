@@ -1,11 +1,15 @@
 import {isHistoryKindSource,HISTORY_PAGE_LIMIT,HISTORY_PAGE_SIZE,type HistoryEvidence} from '../shared/history.ts';
 import {historyCallIdentity,isHistoryCallKind} from '../shared/history-call-identity.ts';
+import {calendarTime} from '../shared/observation-support.ts';
 import {historyRecordWindow} from './history-record-window.ts';
 export const HISTORY_CALL_LOOKUP_LIMIT=10;
 export const HISTORY_CALL_LOOKUP_MAX=HISTORY_PAGE_LIMIT*HISTORY_PAGE_SIZE;
 export type HistoryCallLookup={kind:'idle'|'invalid-query'|'unknown'}|{kind:'matched';loaded:number;matched:number;omitted:number;requests:number;results:number;permissions:number;missingIds:number;invalidIds:number;indexes:number[]};
-const id=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$/.test(v)&&!v.startsWith('work:');
-const utc=(v:unknown)=>typeof v==='string'&&v.length<=30&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+// Registry project IDs may start with _ or -; session IDs follow the received-page rule. Neither shares the call-ID format.
+const projectId=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,999}$/.test(v);
+const sessionId=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=1000&&!/[\p{Cc}\p{Cf}]/u.test(v)&&!v.startsWith('work:');
+/** Any valid timezone-qualified record time as canonical UTC milliseconds. */
+export const historyCallTime=(v:unknown)=>calendarTime(v,9);
 /** Exact string lookup over one loaded local list. Never join sessions, pair calls, fetch or change selection. */
 export function historyCallLookup(records:readonly HistoryEvidence[]|undefined,query:unknown,limit=HISTORY_CALL_LOOKUP_LIMIT):HistoryCallLookup{
  if(query==='')return {kind:'idle'};if(historyCallIdentity(query)===null)return {kind:'invalid-query'};
@@ -16,7 +20,7 @@ export function historyCallLookup(records:readonly HistoryEvidence[]|undefined,q
   if(!isHistoryKindSource(e.kind,e.source?.kind))return {kind:'unknown'};if(!isHistoryCallKind(e.kind))continue;
   if(e.toolId===undefined){missingIds++;continue;}if(historyCallIdentity(e.toolId)===null){invalidIds++;continue;}
   if(e.toolId!==query)continue;
-  if(!id(e.projectId)||!id(e.sessionId)||!utc(e.occurredAt)||!utc(e.observedAt)||typeof e.source.historical!=='boolean')return {kind:'unknown'};
+  if(!projectId(e.projectId)||!sessionId(e.sessionId)||!historyCallTime(e.occurredAt)||!historyCallTime(e.observedAt)||typeof e.source.historical!=='boolean')return {kind:'unknown'};
   matched++;if(e.kind==='tool.started')requests++;else if(e.kind==='tool.completed')results++;else permissions++;
   if(indexes.length<limit)indexes.push(index);
  }
