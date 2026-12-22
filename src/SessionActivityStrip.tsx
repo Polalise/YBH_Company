@@ -10,8 +10,10 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-function sessionReference(session: Session) {
-  return [session.title, providerLabel(session), session.id.slice(-6)].filter(Boolean).join(' · ');
+export function sessionReference(session: Session, rows: readonly Pick<Session, 'id'>[] = []) {
+  const suffix = session.id.slice(-6);
+  const collision = rows.some(row => row.id !== session.id && row.id.slice(-6) === suffix);
+  return [session.title, providerLabel(session), collision ? session.id : suffix].filter(Boolean).join(' · ');
 }
 
 export function SessionActivityStatus({state}: {state: SessionActivity}) {
