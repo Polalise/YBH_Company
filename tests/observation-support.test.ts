@@ -139,3 +139,25 @@ test('evidence inspector compares receipt clock instants rather than offset stri
  assert.match(html,/수신 유형: 새 신호 수신 근거 있음/);
  assert.doesNotMatch(html,/새 신호 수신 미확인/);
 });
+const impossibleClocks=['2026-02-30T10:00:00Z','2025-02-29T10:00:00Z','2026-04-31T10:00:00Z','2026-01-01T24:00:00Z','2026-02-30T11:00:00+01:00','2026-10-28T10:00:00+24:00','2026-10-28T10:00:00.1234Z'];
+test('impossible calendar clocks never normalize into session, Work or version evidence',()=>{
+ for(const value of impossibleClocks){
+  for(const field of ['occurredAt','observedAt'])assert.deepEqual(sessionObservation(session,[{...event('tool.started','claude',false),[field]:value}]),[],field+' '+value);
+  assert.deepEqual(sessionObservation({...session,provider:'work',lastObservedAt:value},[]),[],value);
+  const row=observationSupport([{...session,version:'1.2.3',lastObservedAt:value}]).find(r=>r.provider==='claude'&&r.surface==='local-log');
+  assert.equal(row?.versionEvidence?.status,'unknown',value);
+ }
+});
+test('inspector keeps impossible and nonstring clocks unknown without coercion',()=>{
+ const row=sessionObservation(session,[event('tool.started','claude',false)])[0];
+ for(const value of [...impossibleClocks,{},null]){
+  const html=renderEvidence({...session,observation:[{...row,lastLiveObservedAt:value,lastObservedAt:value,lastOccurredAt:value}] as any});
+  assert.match(html,/수신 유형: 새 신호 수신 여부 미확인/);assert.match(html,/사건 시각 미확인 · 수신 시각 미확인/);
+ }
+});
+test('real leap dates, explicit offsets and future clocks survive strict projection',()=>{
+ for(const [value,expected] of [['2024-02-29T10:00:00Z','2024-02-29T10:00:00.000Z'],['2026-10-28T12:00:00+01:00',later],['2026-10-28T05:30:00-05:30',later],['2026-10-28T11:00:00.1Z','2026-10-28T11:00:00.100Z'],['2999-01-01T00:00:00Z','2999-01-01T00:00:00.000Z']]){
+  const source={...event('tool.started','claude',false),occurredAt:value,observedAt:value},before=structuredClone(source),row=sessionObservation(session,[source])[0];
+  assert.deepEqual([row.lastOccurredAt,row.lastObservedAt,row.lastLiveObservedAt],[expected,expected,expected]);assert.deepEqual(source,before);
+ }
+});

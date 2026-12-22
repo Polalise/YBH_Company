@@ -1,4 +1,6 @@
 import {TokenPartRelations,type TokenSampleScope} from './TokenPartRelations.tsx';
+import {TokenTotalRelation} from './TokenTotalRelation.tsx';
+import {reportedTokens} from './reported-tokens.ts';
 import {useEffect,useState} from 'react';
 import type {Session} from '../shared/contracts.ts';
 import type {LimitWindow,TokenUsage} from '../shared/usage.ts';
@@ -7,7 +9,6 @@ import {quotaEvidence,usageTime} from './usage-state.ts';
 import {sessionProvider} from './session-provider-filter.ts';
 import {UsageLedgerPanel} from './UsageLedgerPanel.tsx';
 const date=(value:ReturnType<typeof usageTime>)=>value?new Date(value.ms).toLocaleString('ko-KR'):'미제공';
-const count=(value?:number)=>value===undefined?'미제공':value.toLocaleString('ko-KR');
 function Window({label,value,now,fresh}:{label:string;value?:LimitWindow;now:number;fresh:boolean}){
   const reset=usageTime(value?.resetsAt);
   const expired=reset&&(reset.ms<now||reset.ms===now&&reset.subMs===0);
@@ -18,7 +19,9 @@ function Window({label,value,now,fresh}:{label:string;value?:LimitWindow;now:num
   </div>;
 }
 function Tokens({value,scope}:{value?:TokenUsage;scope:TokenSampleScope}){
-  return <><dl className="usage-tokens"><div><dt>입력</dt><dd>{count(value?.input)}</dd></div><div><dt>캐시 입력 (입력에 포함)</dt><dd>{count(value?.cachedInput)}</dd></div><div><dt>출력</dt><dd>{count(value?.output)}</dd></div><div><dt>추론 출력 (출력에 포함)</dt><dd>{count(value?.reasoningOutput)}</dd></div><div><dt>보고된 합계</dt><dd>{count(value?.total)}</dd></div></dl><TokenPartRelations value={value} scope={scope}/></>;
+  const {counts,unconfirmed}=reportedTokens(value);
+  const count=(name:keyof TokenUsage)=>unconfirmed.has(name)?'미확인':counts[name]?.toLocaleString('ko-KR')??'미제공';
+  return <><dl className="usage-tokens"><div><dt>입력</dt><dd>{count('input')}</dd></div><div><dt>캐시 입력 (입력에 포함)</dt><dd>{count('cachedInput')}</dd></div><div><dt>출력</dt><dd>{count('output')}</dd></div><div><dt>추론 출력 (출력에 포함)</dt><dd>{count('reasoningOutput')}</dd></div><div><dt>보고된 합계</dt><dd>{count('total')}</dd></div></dl><TokenPartRelations value={counts} scope={scope}/><TokenTotalRelation value={counts} scope={scope}/></>;
 }
 export function UsageDetails({session,observing}:{session:Session;observing:boolean}){
   const [now,setNow]=useState(Date.now);
