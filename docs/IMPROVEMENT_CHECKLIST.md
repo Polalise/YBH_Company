@@ -374,6 +374,7 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 턴 ID 경계·호출/결과 보관 대응 CLI와 공급자 복구·시각/ID 손상 회귀가 있다. [server/normalize.ts](../server/normalize.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [src/progress-state.ts](../src/progress-state.ts) · [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/recorded-tool-pairs.test.ts](../tests/recorded-tool-pairs.test.ts)
   - 완료 판정 (2026-11-22): PR #376, 고정 head `b63daf0`의 CI 성공과 전체1714개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `3b5925a`로 머지했다. 최초 대조의 잔여 작업을 보강했다. 공개 응답·턴·호출/결과의 누락/역순/중복·잘림과 프로세스/연결 차이를 공통 표시하고, 같은 ID의 다른 프로젝트 자료와 meta/복사·모순 역할을 제외한다. 대입/분해/별칭 명령의 도구 오분류도 교정했다. 보관 대응은 실제 현재 실행 완전성이나 비공개 추론의 인증이 아니다.
+  - 표시 경계 보강 (2026-12-23, #335 잔여 P6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 선택 상세의 공개 요약은 Codex의 공개 진행·제공된 추론 요약과 Claude의 공개 진행만 표시한다. 다른 종류, 손상된 본문·잘림 표식, 유니코드 2,000자 초과는 본문 없이 제외 건수만 알린다. 손상된 시각·파일·byte·복원 표식은 미확인으로 두고, 시각 미확인 요약은 확인된 요약 뒤에 수신 순번으로 정렬한다. 받은 사건이 10,000건을 넘거나 목록이 손상되면 빈 목록이 아니라 미확인으로 표시한다. 수집·저장·공개 필드는 바꾸지 않으며 비공개 추론을 수집하지 않는다. [회귀 시험](../tests/progress-view-boundary.test.ts)
 
   - 적용 내용: 늦은 결과 결합·공개 응답/진행 묶기·호출 ID·불완전/잘림 배지·출처 보존
   - 우선 이유: 재생·분석 전에 사건 연결 정확성이 필요
