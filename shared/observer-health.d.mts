@@ -1,4 +1,4 @@
-import type {StorageIssue} from './contracts.ts';
+import type {StorageIssue,StorageState} from './contracts.ts';
 export type LocalHealthState='starting'|'unknown'|'error'|'no-data'|'metadata-only'|'records-present'|'restored-only'|'degraded';
 export type LocalHealthIssue='discovery-failed'|'source-changed'|'source-unreadable'|'storage-retry'|'poll-failed'|'parse-errors'|'unsupported-records';
 export type LiveReceiptStatus='available'|'no-eligible-records'|'ambiguous-owner'|'invalid-snapshot-sequence'|'invalid-record-sequence'|'invalid-receipt-time'|'duplicate-record-sequence'|'receipt-order-reversed';
@@ -11,4 +11,7 @@ export interface ObserverHealth {
  storage: {state:'starting'|'unknown'|'ok'|'attention'|'corrupt'|'disabled';issues:StorageIssue[];generations:number|null;lastCheckAt?:string;lastCheckDurationMs?:number;lastBackupAttemptAt?:string;lastBackupAt?:string;lastBackupDurationMs?:number};
  limitations: ('not-process-liveness'|'not-task-completion'|'not-full-history'|'not-runtime-registration-verification')[];
 }
+export type DiagnosticReport=Omit<ObserverHealth,'local'>&{local:ObserverHealth['local']&{unclassifiedSessions:number}};
 export function observerHealth(snapshot: unknown, telemetry?: unknown): ObserverHealth;
+export function diagnosticReport(snapshot: unknown, telemetry?: unknown): DiagnosticReport;
+export function publicStorageState(input: unknown): StorageState | undefined;

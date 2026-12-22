@@ -86,3 +86,12 @@ const liveReceiptSnapshot=()=>({...base(),lastSeq:3,sessions:[{id:'s',provider:'
  test('doctor derives receipt from bounded events and ignores a health-provided clock or private fields',async()=>{
   const input:any=liveReceiptSnapshot();input.observer.health={local:{lastLiveEventObservedAt:'2099-01-01T00:00:00Z',raw:'LIVE_RECEIPT_CANARY'}};const before=structuredClone(input),report=await diagnose(['--stdin'],Readable.from([JSON.stringify(input)]));assert.equal(report.local.lastLiveEventObservedAt,'2026-11-01T00:00:02.000Z');assert.doesNotMatch(JSON.stringify(report),/LIVE_RECEIPT_CANARY|2099/);assert.deepEqual(input,before);input.events=[];assert.equal(observerHealth(input).local.lastLiveEventObservedAt,undefined);
  });
+
+test('doctor counts unclassified sessions apart from local sessions without copying their identifiers',async()=>{
+ const run=async(sessions:unknown[],health?:unknown)=>{const input:any=base();input.sessions=sessions;if(health)input.observer.health=health;return diagnose(['--stdin'],Readable.from([JSON.stringify(input)]));};
+ const only:any=await run([{id:'DOCTOR_CANARY',provider:'DOCTOR_CANARY'},{id:'b'}]);
+ assert.equal(only.schema,'ybh-observer-health/v1');assert.equal(only.local.state,'unknown');assert.equal(only.local.sessions,0);assert.equal(only.local.unclassifiedSessions,2);assert.doesNotMatch(JSON.stringify(only),/DOCTOR_CANARY/);
+ const mixed:any=await run([{id:'a',provider:'codex'},{id:'w',provider:'work'},{id:'x'},null],{local:{unclassifiedSessions:99}});
+ assert.equal(mixed.local.sessions,1);assert.equal(mixed.local.unclassifiedSessions,1);assert.equal(mixed.local.state,'metadata-only');
+ const none:any=await run([{id:'w',provider:'work'}]);assert.equal(none.local.state,'no-data');assert.equal(none.local.unclassifiedSessions,0);
+});

@@ -2,6 +2,9 @@
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const count = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
 const storageIssueCodes = ['integrity-corrupt','integrity-unavailable','backup-blocked','backup-failed','backup-disk-full','backup-permission','backup-busy','backup-timeout','backup-prune-failed','backup-shrunk'];
+const storageIntegrity = ['pending','ok','corrupt','unavailable','disabled'];
+const storageBackup = ['pending','ok','failed','blocked','disabled'];
+const storageIssueLimit = 32;
 const issueCodes = ['discovery-failed','source-changed','source-unreadable','storage-retry','poll-failed'];
 function clock(v) {
   if (typeof v !== 'string' || v.length > 24 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v) || !Number.isFinite(Date.parse(v))) return undefined;
@@ -58,22 +61,32 @@ function recentIssues(input){
   if(!Array.isArray(input))return [];
   return input.slice(0,20).flatMap(row=>{const at=clock(row?.observedAt);return object(row)&&allowed.includes(row.code)&&at?[{code:row.code,observedAt:at}]:[];});
 }
-function storageHealth(input) {
-  if (!object(input)) return { state: 'unknown', issues: [], generations: null };
-  const issues = [...new Set(Array.isArray(input.issues) ? input.issues.filter(c => storageIssueCodes.includes(c)) : [])];
-  const state = input.integrity === 'disabled' ? 'disabled' : input.integrity === 'corrupt' ? 'corrupt' : input.integrity === 'pending' ? 'starting' : issues.length || input.integrity === 'unavailable' ? 'attention' : input.integrity === 'ok' ? 'ok' : 'unknown';
-  const report = { state, issues, generations: count(input.generations) };
-  withClock(report, 'lastCheckAt', input.lastCheckAt);
-  withClock(report, 'lastBackupAttemptAt', input.lastBackupAttemptAt);
-  withClock(report, 'lastBackupAt', input.lastBackupAt);
-  for (const key of ['lastCheckDurationMs', 'lastBackupDurationMs']) { const value = count(input[key]); if (value !== null) report[key] = value; }
-  return report;
+// Rebuild storage from allowed codes, counts and UTC times. A damaged container is withheld, not shown as normal.
+export function publicStorageState(input) {
+  try {
+    if (!object(input)) return undefined;
+    const {integrity, backup, issues} = input;
+    if (!storageIntegrity.includes(integrity) || !storageBackup.includes(backup) || !Array.isArray(issues) || issues.length > storageIssueLimit) return undefined;
+    const result = { integrity, backup, issues: [...new Set(issues.filter(code => storageIssueCodes.includes(code)))], generations: count(input.generations) };
+    for (const key of ['lastCheckAt', 'lastBackupAttemptAt', 'lastBackupAt']) withClock(result, key, input[key]);
+    for (const key of ['lastCheckDurationMs', 'lastBackupDurationMs']) { const value = count(input[key]); if (value !== null) result[key] = value; }
+    return result;
+  } catch { return undefined; }
 }
+function storageHealth(value) {
+  const input = publicStorageState(value);
+  if (!input) return { state: 'unknown', issues: [], generations: null };
+  const {integrity, backup, issues, ...measured} = input;
+  const state = integrity === 'disabled' ? 'disabled' : integrity === 'corrupt' ? 'corrupt' : integrity === 'pending' ? 'starting' : issues.length || integrity === 'unavailable' ? 'attention' : 'ok';
+  return { state, issues, ...measured };
+}
+const localProviders = ['codex','claude'];
+const unclassifiedSessions = sessions => sessions.filter(s => object(s) && s.provider !== 'work' && !localProviders.includes(s.provider)).length;
 export function observerHealth(snapshot, telemetry) {
   if (!object(snapshot) || !object(snapshot.observer) || !Array.isArray(snapshot.sessions) || !Array.isArray(snapshot.events)) throw new Error('Unsupported diagnostic snapshot');
   const observer = snapshot.observer;
   const input = object(telemetry) ? telemetry : object(observer.health?.local) ? observer.health.local : {};
-  const locals = snapshot.sessions.filter(s => object(s) && s.provider !== 'work');
+  const locals = snapshot.sessions.filter(s => object(s) && localProviders.includes(s.provider));
   const index=ownerIndex(snapshot.sessions),owners=index.owners;
   // Counts, state and receipt clocks must describe the selected owner, not another
   // provider or a prior project mapping of the same session ID. Matching absent
@@ -91,7 +104,7 @@ export function observerHealth(snapshot, telemetry) {
   if (parseErrors > 0) issues.push('parse-errors');
   if (unsupported > 0) issues.push('unsupported-records');
   const files = count(observer.files);
-  let state = observer.status === 'starting' ? 'starting' : observer.status === 'error' ? 'error' : observer.status !== 'watching' ? 'unknown' : records.length ? restoredRecords===records.length ? 'restored-only' : 'records-present' : locals.length ? 'metadata-only' : 'no-data';
+  let state = observer.status === 'starting' ? 'starting' : observer.status === 'error' ? 'error' : observer.status !== 'watching' ? 'unknown' : records.length ? restoredRecords===records.length ? 'restored-only' : 'records-present' : locals.length ? 'metadata-only' : unclassifiedSessions(snapshot.sessions) ? 'unknown' : 'no-data';
   if (['records-present','restored-only'].includes(state) && issues.length) state = 'degraded';
   const local = { state, issues, files, sessions: locals.length, records: records.length, restoredRecords, liveRecords, parseErrors, unsupported };
   const eventClocks=records.map(e=>clock(e.observedAt)).filter(Boolean).sort();
@@ -133,4 +146,9 @@ export function observerHealth(snapshot, telemetry) {
   const catalog = { state: workState, issues: workState === 'error' ? ['catalog-failed'] : workState === 'unavailable' ? ['catalog-unavailable'] : workState === 'stale' ? ['retained-stale-catalog'] : [], sessions: count(work?.sessions) };
   withClock(catalog, 'lastSuccessfulCheckAt', work?.lastSuccessAt);
   return { schema: 'ybh-observer-health/v1', scope: 'bounded-observation-metadata', local, hooks: hook, catalog, storage: storageHealth(observer.storage), limitations: ['not-process-liveness','not-task-completion','not-full-history','not-runtime-registration-verification'] };
+}
+// For the doctor and the diagnostic panel only. The published v1 report does not carry this count.
+export function diagnosticReport(snapshot, telemetry) {
+  const report = observerHealth(snapshot, telemetry);
+  return { ...report, local: { ...report.local, unclassifiedSessions: unclassifiedSessions(snapshot.sessions) } };
 }

@@ -64,3 +64,22 @@ test('public health rebuilding rejects foreign counts while preserving valid tel
  assert.equal(report.local.records,0);assert.equal(report.local.state,'metadata-only');assert.equal(report.local.lastEventObservedAt,undefined);assert.equal(report.local.lastCompletedPollDurationMs,5);
  assert.doesNotMatch(JSON.stringify(report),/OWNERSHIP_CANARY/);
 });
+
+test('local session totals count confirmed Codex and Claude only; unclassified-only snapshots stay unknown',()=>{
+ for(const provider of [undefined,null,'future',7]){
+  const input=snapshot();input.sessions=[{id:'UNCLASSIFIED_CANARY',projectId:'p',provider}];
+  const before=structuredClone(input),local=observerHealth(input).local;
+  assert.equal(local.state,'unknown');assert.equal(local.sessions,0);assert.equal(local.records,0);
+  assert.doesNotMatch(JSON.stringify(local),/UNCLASSIFIED_CANARY/);assert.deepEqual(input,before);
+ }
+ const mixed=snapshot();mixed.sessions.push({id:'c',provider:'codex'},{id:'w',provider:'work'},{id:'x',provider:'future'});
+ assert.equal(observerHealth(mixed).local.sessions,2);assert.equal(observerHealth(mixed).local.state,'metadata-only');
+ const work=snapshot();work.sessions=[{id:'w',provider:'work'}];
+ assert.equal(observerHealth(work).local.state,'no-data');assert.equal(observerHealth(work).local.sessions,0);
+ for(const [status,state] of [['error','error'],['starting','starting']]){const input=snapshot();input.sessions[0].provider='future';input.observer.status=status;assert.equal(observerHealth(input).local.state,state);}
+});
+test('the public v1 report keeps its fields: the unclassified count is not published',()=>{
+ const input=snapshot();input.sessions=[{id:'x',provider:'future'}];input.observer.health=observerHealth(input);input.observer.health.local.unclassifiedSessions=99;
+ const local=snapshotObservationBoundary(input).observer.health.local;
+ assert.equal(local.state,'unknown');assert.equal(Object.hasOwn(local,'unclassifiedSessions'),false);
+});

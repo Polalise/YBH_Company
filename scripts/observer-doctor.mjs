@@ -3,7 +3,7 @@ import {open} from 'node:fs/promises';
 import {isUtf8} from 'node:buffer';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {observerHealth} from '../shared/observer-health.mjs';
+import {diagnosticReport} from '../shared/observer-health.mjs';
 export const INPUT_LIMIT=2*1024*1024;
 const reasons={
  'diagnostic-unavailable':'Diagnostic failure category is unconfirmed',
@@ -55,7 +55,7 @@ export async function diagnose(args,input=process.stdin){
  if(!isUtf8(bytes))fail('input-invalid-utf8');
  let snapshot;try{snapshot=JSON.parse(bytes.toString('utf8'));}catch{fail('input-invalid-json');}
  if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||!snapshot.observer||typeof snapshot.observer!=='object'||Array.isArray(snapshot.observer)||!Array.isArray(snapshot.sessions)||!Array.isArray(snapshot.events))fail('snapshot-shape-invalid');
- return live?observerHealth(snapshot,{...snapshot.observer.health?.local,assessedAt:new Date().toISOString(),staleAfterMs:snapshot.observer.health?.local?.pollFreshness?.staleAfterMs}):observerHealth(snapshot);
+ return live?diagnosticReport(snapshot,{...snapshot.observer.health?.local,assessedAt:new Date().toISOString(),staleAfterMs:snapshot.observer.health?.local?.pollFreshness?.staleAfterMs}):diagnosticReport(snapshot);
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{console.log(JSON.stringify(await diagnose(process.argv.slice(2)),null,2));}
