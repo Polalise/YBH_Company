@@ -10,8 +10,17 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-function sessionReference(session: Session) {
-  return [session.title, providerLabel(session), session.id.slice(-6)].filter(Boolean).join(' · ');
+function referenceTitle(title: Session['title']) {
+  if (typeof title !== 'string') return '';
+  const clean = title.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim();
+  const points = Array.from(clean);
+  return points.length > 100 ? points.slice(0, 99).join('') + '…' : clean;
+}
+
+export function sessionReference(session: Session, rows: readonly Pick<Session, 'id'>[] = []) {
+  const suffix = Array.from(session.id).slice(-6).join('');
+  const collision = suffix !== session.id && rows.some(row => row.id !== session.id && row.id.endsWith(suffix));
+  return [referenceTitle(session.title), providerLabel(session), collision ? session.id : suffix].filter(Boolean).join(' · ');
 }
 
 export function SessionActivityStatus({state}: {state: SessionActivity}) {
