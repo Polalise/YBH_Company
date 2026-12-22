@@ -12,6 +12,7 @@ function literal(node:ts.Expression,depth=0):unknown {
   if(depth>=WRAPPER_DEPTH_LIMIT)return;
   if(ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node))return node.text;
   if(ts.isNumericLiteral(node))return Number(node.text);
+  if(node.kind===ts.SyntaxKind.NullKeyword)return null;
   if(node.kind===ts.SyntaxKind.TrueKeyword)return true;
   if(node.kind===ts.SyntaxKind.FalseKeyword)return false;
   if(ts.isArrayLiteralExpression(node))return node.elements.map(e=>literal(e,depth+1));

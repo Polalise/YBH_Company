@@ -133,6 +133,22 @@ test('session strip recognizes normalized Codex wrapper reading and input reques
   assert.equal(sessionActivity(reading,true,now+120000,[read]).kind,'history');
 });
 
+for(const [command,activity,target,stage] of [
+  ['Get-Content A.md','reading','A.md',undefined],
+  ['yarn test','executing',undefined,'testing'],
+] as const){
+  for(const args of [`cmd:null, command:"${command}"`,`command:"${command}", cmd:null`]){
+    test(`Codex keeps the command alias with a literal null cmd: ${args}`,()=>{
+      const request = codexRequest(`await tools.exec_command({${args}})`);
+      const next = reduce(stripSession,request);
+      assert.equal(request.activity,activity);
+      assert.equal(request.detail?.targets[0]?.name,target);
+      assert.equal(next.stage?.stage,stage);
+      assert.equal(roomId(next),stage ?? activity);
+    });
+  }
+}
+
 test('uncertain Codex overrides leave the execution request without a file or inferred room stage',()=>{
   const testing = reduce(stripSession,codexRequest('await tools.exec_command({cmd:"yarn test"})'));
   assert.equal(roomId(testing),'testing');
