@@ -142,6 +142,39 @@ test('a scope change during confirmation or a stale render cannot edit the selec
  }
 });
 
+test('a call kept from before a review started cannot delete that review',async t=>{
+ const {page}=await open(t);await pick(page,120,119);
+ const stale=await page.evaluateHandle(()=>(window as any).controller);await review(page);const before=await state(page);
+ assert.deepEqual(await stale.evaluate((c:any)=>(window as any).act(()=>[c.clearSelection(),c.selectVisible(c.page,['117:k117']),c.toggle('117:k117')])),[false,false,false]);
+ assert.deepEqual(await state(page),before);assert.deepEqual(await asked(page),[]);
+ assert.equal(await page.evaluate(()=>(window as any).act((c:any)=>c.clearSelection())),true);assert.equal((await asked(page)).length,1);assert.deepEqual(await selected(page),[]);
+ // The same holds before React renders the new review.
+ await pick(page,120);assert.equal(await page.evaluate(()=>(window as any).act((c:any)=>{c.startReview();return c.clearSelection();})),false);
+ assert((await state(page)).review);assert.deepEqual(await selected(page),['120:k120']);
+});
+
+test('a note or review added during confirmation refuses the selection edit and is kept',async t=>{
+ const {page}=await open(t);await pick(page,120,119);await edit(page);
+ for(const change of ['note','review'])for(const action of ['clear','visible','toggle']){
+  const count=(await asked(page)).length,note=change+' '+action;
+  const result=await page.evaluate(([change,action,note])=>{const w=window as any;return w.act((c:any)=>{w.during=()=>{w.during=undefined;if(change==='note')c.edit('notes',note);else c.startReview();};
+   return action==='clear'?c.clearSelection():action==='visible'?c.selectVisible(c.page,['117:k117']):c.toggle('117:k117');});},[change,action,note]);
+  const after=await state(page);assert.equal(result,false,note);assert.equal((await asked(page)).length,count+1);
+  assert.deepEqual(after.selected,['120:k120','119:k119'],note);assert.equal(after.draft.manual.notes,change==='note'?note:'note toggle');
+  assert.equal(!!after.review,change==='review',note);
+  if(change==='review')await page.evaluate(()=>(window as any).act((c:any)=>c.stopReview()));
+ }
+ await button(page,clear).click();assert.deepEqual(await selected(page),[]);assert.equal((await state(page)).draft,null);
+});
+
+test('a note typed just before a selection edit is kept, and an edit without a draft does not lock selection',async t=>{
+ const {page}=await open(t);await pick(page,120);await button(page,compose).click();await page.getByLabel('수동 메모',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>(window as any).act((c:any)=>{c.edit('notes','방금 쓴 메모');return c.clearSelection();})),false);
+ assert.equal((await state(page)).draft.manual.notes,'방금 쓴 메모');assert.deepEqual(await selected(page),['120:k120']);
+ await button(page,clear).click();assert.deepEqual(await selected(page),[]);
+ await page.evaluate(()=>(window as any).act((c:any)=>c.edit('notes','초안 없음')));await pick(page,119);assert.deepEqual(await selected(page),['119:k119']);
+});
+
 test('a clipboard reply that arrives after clearing cannot replace the clearing notice',async t=>{
  const {page}=await open(t);
  // A string keeps the transpiler's name helper out of the page.
