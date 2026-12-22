@@ -23,3 +23,34 @@ test('usage details compare the cumulative and last-request samples separately o
  assert.match(html,/누계 표본 합계 숫자 대조<\/h4><p>[^<]*: 숫자상 다름/);assert.match(html,/마지막 요청 표본 합계 숫자 대조<\/h4><p>[^<]*: 숫자상 같음/);
  for(const other of [{...session,provider:'claude'},{...session,usage:{...usage,source:'other'}}])assert.doesNotMatch(render(other),/합계 숫자 대조/);
 });
+test('a revoked proxy sample stays unknown instead of throwing',()=>{const {proxy,revoke}=Proxy.revocable({input:1,output:2,total:3},{});revoke();assert.equal(check(proxy).state,'unknown');});
+const sampleAt=new Date().toISOString();
+const renderSamples=(tokens:unknown,lastTokens:unknown)=>renderToStaticMarkup(createElement(UsageDetails,{observing:true,session:{id:'s',projectId:'p',provider:'codex',checkout:'fixture',version:'fixture',phase:'active',activity:'neutral',summary:'',lastEventAt:sampleAt,lastObservedAt:sampleAt,activeTools:{},usage:{source:'codex-rollout',status:'reported',occurredAt:sampleAt,observedAt:sampleAt,file:'fixture',lineOffset:0,tokens,lastTokens}} as unknown as Session}));
+const tokenRows=(html:string)=>[...html.matchAll(/<dl class="usage-tokens">(.*?)<\/dl>/g)].map(list=>[...list[1].matchAll(/<dd>(.*?)<\/dd>/g)].map(cell=>cell[1]));
+const good={input:1000,cachedInput:800,output:20,reasoningOutput:4,total:1020},shown=['1,000','800','20','4','1,020'],names=['input','cachedInput','output','reasoningOutput','total'];
+test('both displayed samples keep valid reported counts, real zeroes and missing fields distinct',()=>{
+ assert.deepEqual(tokenRows(renderSamples(good,{input:0,total:0})),[shown,['0','미제공','미제공','미제공','0']]);
+ assert.deepEqual(tokenRows(renderSamples(undefined,{...good,total:undefined})),[Array(5).fill('미제공'),[...shown.slice(0,4),'미제공']]);
+});
+test('damaged or inherited counts show as unconfirmed in either sample without hiding valid siblings',()=>{
+ for(const [index,name] of names.entries()){
+  const expected=shown.map((text,i)=>i===index?'미확인':text),{[name as 'total']:_,...rest}=good;
+  const damaged=[-3,.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1,'777',null,{},[]].map(value=>({...good,[name]:value}) as unknown);
+  damaged.push(Object.assign(Object.create({[name]:777}),rest));
+  for(const value of damaged){assert.deepEqual(tokenRows(renderSamples(value,good)),[expected,shown]);assert.deepEqual(tokenRows(renderSamples(good,value)),[shown,expected]);}
+ }
+});
+test('token getters are never invoked while rendering either sample and part comparison ignores them',()=>{
+ for(const [index,name] of names.entries())for(const side of [0,1]){
+  let reads=0;const value={...good};Object.defineProperty(value,name,{enumerable:true,get(){reads++;throw Error('PRIVATE_GETTER');}});
+  const html=side?renderSamples(good,value):renderSamples(value,good);
+  assert.equal(tokenRows(html)[side][index],'미확인');assert.equal(reads,0);assert.doesNotMatch(html,/PRIVATE/);
+ }
+ const part=renderSamples(Object.assign(Object.create({cachedInput:1}),{input:5,output:2,reasoningOutput:1}),good);
+ assert.match(part,/누계 표본 부분값 숫자 대조<\/h4><p>[^<]*: 미확인<\/p><p>[^<]*: 숫자상 이내/);
+});
+test('unreadable whole samples render as unconfirmed',()=>{
+ const {proxy,revoke}=Proxy.revocable({...good},{});revoke();
+ const trapped=new Proxy({},{getOwnPropertyDescriptor(){throw Error('PRIVATE_TRAP');}});
+ for(const value of [proxy,trapped,null,[],'777'])assert.deepEqual(tokenRows(renderSamples(value,good)),[Array(5).fill('미확인'),shown]);
+});

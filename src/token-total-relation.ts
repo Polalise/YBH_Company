@@ -2,8 +2,8 @@ export type TokenTotalCheck={state:'equal'|'different'}|{state:'unknown';reason:
 const count=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
 /** Compare three own data fields in one reported object only. No repair, totals export, billing or provenance claim. */
 export function tokenTotalRelation(value:unknown):TokenTotalCheck{
- if(!value||typeof value!=='object'||Array.isArray(value))return {state:'unknown',reason:'sample'};
  try{
+  if(!value||typeof value!=='object'||Array.isArray(value))return {state:'unknown',reason:'sample'};
   const fields=['input','output','total'].map(name=>Object.getOwnPropertyDescriptor(value,name));
   if(fields.some(d=>!d||!Object.hasOwn(d,'value')||!count(d.value)))return {state:'unknown',reason:'field'};
   const [input,output,total]=fields.map(d=>d!.value as number);
