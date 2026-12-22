@@ -386,6 +386,8 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 버전/기간/digest/부분 표식을 유지한 저장순번 타임라인·되감기/고정 간격·JSON/TXT/MD/CSV/HTML·PNG/GIF 내보내기를 구현했다. [src/HistoryWorkbenchPanel.tsx](../src/HistoryWorkbenchPanel.tsx) · [src/history-replay-image.ts](../src/history-replay-image.ts) · [tests/history-replay-image.test.ts](../tests/history-replay-image.test.ts)
   - 완료/수용 근거: PR #361 `bcb5cbde` + #366 main `97b5a0148db29c103d900697e29a8aa5689d1959`. 전체1626 이후 최신 통합 관련33·타입/빌드·PC/mobile 7형식/취소/세션 변경 폐기·PNG/GIF 실제 전체 디코드·exact-head CI 통과. 이미지640×360/32표본/32초/10MiB·부분 초기 미확인·도구 재실행 없음. 실제 Office 과거 화면·사건 시간 간격·실행/시계차를 인증하지 않는다.
+  - 추가 근거 (2026-12-23, #335 잔여 H2): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **현재 표시된 근거 모두 선택**은 화면에 보이는 미선택 근거만 기존 순서 뒤에 붙인다. 총 100건을 넘거나 받은 목록과 ID가 다르면 하나도 추가하지 않고, 확인 취소는 아무것도 바꾸지 않는다. [tests/history-visible-selection.test.ts](../tests/history-visible-selection.test.ts) · [tests/history-selection-browser.test.ts](../tests/history-selection-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 H3, U023 공통): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **선택 근거 모두 해제**는 편집한 초안이나 열린 고정 검토가 있으면 확인 후 지우고 조회 결과·검색·필터를 유지한다. 늦은 복사 응답이 해제 안내를 덮지 않으며 취소·초점·재선택을 확인했다. [tests/history-clear-selection.test.ts](../tests/history-clear-selection.test.ts) · [tests/history-selection-browser.test.ts](../tests/history-selection-browser.test.ts)
 
   - 적용 내용: 같은 투영 계약으로 타임라인 재생·시간 압축·PNG/GIF/JSON/Markdown/CSV/HTML 범위별 export
   - 우선 이유: 사후 검토·재현·인계에 재사용 가능
@@ -416,6 +418,7 @@
   - 구현 근거: SQLite 조회 인덱스·제한 페이지·표시 창/메타데이터 검색·조회 취소·workspace 변경 시 메모리 분리가 있다. [server/history.ts](../server/history.ts) · [src/use-history-handoff.ts](../src/use-history-handoff.ts) · [src/history-workspace-scope.ts](../src/history-workspace-scope.ts) · [tests/history-workspace-scope.test.ts](../tests/history-workspace-scope.test.ts) · [tests/history-page-invariants.test.ts](../tests/history-page-invariants.test.ts)
   - 완료 근거 (2026-11-22): PR #392 고정 `13decea` CI 성공·로컬전체1790개/원격17개·타입/빌드와 실제 PC/390px/IndexedDB 검토 후 `c7a877e`로 머지했다. 기본 꺼짐10페이지/8MiB/TTL10분·LRU·유휴5분, HMAC 서버 재검증·일별10000후보 제한·보관/수정/삭제/노트 변경의 cache/search 전파와 한계 표시를 확인했다. 실제2탭/no-BC 늦은 put 차단·300003ms 유휴퇴거·정정/retention/SSE·503/quota·응답 대기 중 새 메모 보존이 근거다. 실기기·장시간·원본 진위·디스크 물리 소거는 별도 미확인이다.
   - 추가 구현 (2026-11-22): PR #380 고정 head `a2045c0` CI1761개/원격17개 성공과 경계 검토 후 main `2967728`로 머지했다. 명시 native JSONL의 정제 메타데이터 조각 변환과 여러 읽기 전용 사본 표시, public Git tracked 코드 closure·입력 hash/ctime·UNC/ADS/alias·개인 경로와 Git 환경 주입 거절을 추가했다. 원문/명령/비공개 추론을 보관하거나 App/서버 이력에 주입하지 않는다. #381의 영구 캐시/일별 집계·무효화 후속은 PR #392로 기능 완료했으며 명시된 소프트웨어 범위와 실환경 한계를 구분한다.
+  - 추가 근거 (2026-12-23, #335 잔여 H1): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **선택한 근거만 표시**는 받은 목록에서 종류·검색과 선택의 교집합만 보여 주며 조회·선택·초안·고정 검토 사본을 바꾸지 않는다. 해제를 취소하면 원래 행에 초점이 남고, 확정해 행이 사라지면 표시 조건으로 초점을 옮긴다. [tests/history-selected-window.test.ts](../tests/history-selected-window.test.ts) · [tests/history-selection-browser.test.ts](../tests/history-selection-browser.test.ts)
 
   - 적용 내용: 대량 import·색인/페이지·긴 대화 접기·IndexedDB 선택 캐시·배치·유휴 퇴거·일별 집계
   - 우선 이유: 장기 사용과 검색/재생의 비용을 제한
