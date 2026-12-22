@@ -5,6 +5,7 @@ const storageIssueCodes = ['integrity-corrupt','integrity-unavailable','backup-b
 const storageIntegrity = ['pending','ok','corrupt','unavailable','disabled'];
 const storageBackup = ['pending','ok','failed','blocked','disabled'];
 const storageIssueLimit = 32;
+const storageKeys = ['integrity','backup','issues','generations','lastCheckAt','lastCheckDurationMs','lastBackupAttemptAt','lastBackupAt','lastBackupDurationMs'];
 const issueCodes = ['discovery-failed','source-changed','source-unreadable','storage-retry','poll-failed'];
 function clock(v) {
   if (typeof v !== 'string' || v.length > 24 || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v) || !Number.isFinite(Date.parse(v))) return undefined;
@@ -61,10 +62,10 @@ function recentIssues(input){
   if(!Array.isArray(input))return [];
   return input.slice(0,20).flatMap(row=>{const at=clock(row?.observedAt);return object(row)&&allowed.includes(row.code)&&at?[{code:row.code,observedAt:at}]:[];});
 }
-// Rebuild storage from allowed codes, counts and UTC times. A damaged container is withheld, not shown as normal.
+// Rebuild storage from allowed codes, counts and UTC times. Any other key or a damaged container withholds all of it.
 export function publicStorageState(input) {
   try {
-    if (!object(input)) return undefined;
+    if (!object(input) || Reflect.ownKeys(input).some(key => !storageKeys.includes(key))) return undefined;
     const {integrity, backup, issues} = input;
     if (!storageIntegrity.includes(integrity) || !storageBackup.includes(backup) || !Array.isArray(issues) || issues.length > storageIssueLimit) return undefined;
     const result = { integrity, backup, issues: [...new Set(issues.filter(code => storageIssueCodes.includes(code)))], generations: count(input.generations) };

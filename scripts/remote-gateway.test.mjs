@@ -220,17 +220,19 @@ for(const encoding of ['identity','gzip','br'])for(const surface of ['json','sse
 });
 
 test('storage is reduced again on remote JSON and successive SSE snapshots',async t=>{
- const PRIVATE='STORAGE_REMOTE_CANARY';let storage={integrity:'ok',backup:'failed',issues:['backup-failed',PRIVATE],generations:0,path:PRIVATE};
+ const PRIVATE='STORAGE_REMOTE_CANARY';let storage={integrity:'ok',backup:'failed',issues:['backup-failed',PRIVATE],generations:0};
  const upstream=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sessions:[],events:[],lastSeq:0,observer:{storage}}));});upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const gateway=createRemoteGateway({upstreamPort:upstream.address().port,intervalMs:60});gateway.listen(0,'127.0.0.1');await once(gateway,'listening');t.after(async()=>{await gateway.stop();upstream.closeAllConnections();await new Promise(resolve=>upstream.close(resolve));});
  const reply=await request(gateway.address().port,'/api/snapshot');assert.equal(reply.status,200);assert.deepEqual(JSON.parse(reply.body).observer.storage,{integrity:'ok',backup:'failed',issues:['backup-failed'],generations:0});
  const stream=await utf8Stream(gateway.address().port,'identity');
  try{
   await utf8Wait(()=>stream.frames.length>0,'first storage frame');assert.deepEqual(stream.frames[0].observer.storage.issues,['backup-failed']);
-  storage={integrity:'ok',backup:'failed',issues:{raw:PRIVATE}};
-  await utf8Wait(()=>stream.frames.some(frame=>!Object.hasOwn(frame.observer,'storage')),'malformed storage withheld');
+  storage={integrity:'ok',backup:'failed',issues:['backup-failed'],generations:0,path:PRIVATE};
+  await utf8Wait(()=>stream.frames.some(frame=>!Object.hasOwn(frame.observer,'storage')),'storage with an extra key withheld');
   assert.doesNotMatch(JSON.stringify(stream.frames),new RegExp(PRIVATE));assert.deepEqual(stream.errors,[]);
  }finally{await stream.stop();}
- storage={integrity:'ok',backup:'failed',issues:Array(33).fill('backup-failed')};
- const held=await request(gateway.address().port,'/api/snapshot');assert.equal(held.status,200);assert.equal(Object.hasOwn(JSON.parse(held.body).observer,'storage'),false);
+ for(const patch of [{issues:['backup-failed'],path:PRIVATE},{issues:{raw:PRIVATE}},{issues:Array(33).fill('backup-failed')}]){
+  storage={integrity:'ok',backup:'failed',generations:0,...patch};
+  const held=await request(gateway.address().port,'/api/snapshot');assert.equal(held.status,200);assert.equal(Object.hasOwn(JSON.parse(held.body).observer,'storage'),false);assert.doesNotMatch(held.body.toString(),new RegExp(PRIVATE));
+ }
 });

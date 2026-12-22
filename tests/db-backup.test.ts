@@ -9,7 +9,7 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {backupSettings} from '../server/config.ts';
 import {backupPatterns,DbBackupManager,DEFAULT_BACKUP_SETTINGS} from '../server/db-backup.ts';
-import {observerHealth} from '../shared/observer-health.mjs';
+import {observerHealth,publicStorageState} from '../shared/observer-health.mjs';
 import {storageNotice} from '../src/observer-health-view.ts';
 import {MobileStorageNotice} from '../src/mobile/MobileStorageNotice.tsx';
 
@@ -187,6 +187,7 @@ test('the shrink warning reaches health and the notice, and survives a restart w
   const restarted=await manager(file,new Date(onDay(2).getTime()+HOUR)).runOnce();
   assert.deepEqual(restarted.issues,['backup-shrunk']);assert.equal(generations(backups).length,2);
   const snapshot:any={sessions:[],events:[],lastSeq:0,projects:[],observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,storage:restarted}};
+  assert.deepEqual(publicStorageState(restarted),restarted);
   const report=observerHealth(snapshot);assert.equal(report.storage.state,'attention');assert.deepEqual(report.storage.issues,['backup-shrunk']);
   assert.equal(storageNotice(snapshot)?.level,'alert');assert.match(storageNotice(snapshot)!.text,/README/);
 });
@@ -307,11 +308,13 @@ test('settings default to 24 hours and 7 generations and honour config overrides
 });
 
 test('health reports storage from fixed codes only and flags damage without changing the observer status',()=>{
-  const snapshot:any={sessions:[],events:[],lastSeq:0,projects:[],observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,storage:{integrity:'corrupt',backup:'blocked',issues:['integrity-corrupt','backup-blocked','C:\\secret\\path'],generations:3,lastCheckAt:'2026-11-05T00:00:00.000Z',path:'C:\\secret\\path'}}};
+  const snapshot:any={sessions:[],events:[],lastSeq:0,projects:[],observer:{mode:'rollout',status:'watching',files:0,parseErrors:0,unsupported:0,storage:{integrity:'corrupt',backup:'blocked',issues:['integrity-corrupt','backup-blocked','C:\\secret\\path'],generations:3,lastCheckAt:'2026-11-05T00:00:00.000Z'}}};
   const report=observerHealth(snapshot);
   assert.equal(report.storage.state,'corrupt');assert.deepEqual(report.storage.issues,['integrity-corrupt','backup-blocked']);assert.equal(report.storage.generations,3);
   assert.doesNotMatch(JSON.stringify(report),/secret/);assert.notEqual(report.local.state,'error');
   assert.equal(storageNotice(snapshot)?.level,'alert');
+  snapshot.observer.storage={...snapshot.observer.storage,path:'C:\\secret\\path'};
+  assert.equal(observerHealth(snapshot).storage.state,'unknown');assert.equal(storageNotice(snapshot),undefined);assert.doesNotMatch(JSON.stringify(observerHealth(snapshot)),/secret/);
   snapshot.observer.storage={integrity:'ok',backup:'failed',issues:['backup-failed','backup-disk-full'],generations:1};
   assert.equal(observerHealth(snapshot).storage.state,'attention');assert.equal(storageNotice(snapshot)?.level,'status');
   snapshot.observer.storage={integrity:'ok',backup:'ok',issues:[],generations:1};

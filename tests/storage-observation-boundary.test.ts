@@ -17,9 +17,17 @@ const assertWithheld=(storage:unknown)=>{
  assert.equal(shown.observer.storage,undefined);assert.equal(shown.observer.health.storage.state,'unknown');
  for(const view of [input,shown]){assert.equal(observerHealth(view).storage.state,'unknown');assert.equal(storageNotice(view),undefined);assert.equal(mobile(view),'');assert.match(panel(view),/DB 저장소 · 미확인/);}
 };
+test('any key outside the allowed set withholds the whole storage state, including its warnings',()=>{
+ for(const extra of [{path:'STORAGE_CANARY'},{error:''},{nested:{raw:'STORAGE_CANARY'}},{extra:undefined},JSON.parse('{"__proto__":{"raw":"STORAGE_CANARY"}}')]){
+  const storage=Object.defineProperties(state(),Object.getOwnPropertyDescriptors(extra));
+  assertWithheld(storage);assert.doesNotMatch(JSON.stringify(snapshotObservationBoundary(snapshot(storage))),/CANARY|backup-failed/);
+ }
+ assertWithheld(state({integrity:'corrupt',backup:'blocked',issues:['integrity-corrupt'],path:'STORAGE_CANARY'}));
+ assertWithheld(state({[Symbol('extra')]:1}));
+});
 test('public storage keeps only known codes, counts and UTC times without changing the input',()=>{
- const input=snapshot(state({path:'STORAGE_CANARY',error:'STORAGE_CANARY',nested:{raw:'STORAGE_CANARY'}})),before=structuredClone(input),shown=snapshotObservationBoundary(input);
- assert.deepEqual(shown.observer.storage,state());assert.doesNotMatch(JSON.stringify(shown),/CANARY/);assert.deepEqual(input,before);
+ const input=snapshot(state({issues:['backup-failed','STORAGE_CANARY'],lastBackupAttemptAt:at,lastBackupAt:at,lastBackupDurationMs:5})),before=structuredClone(input),shown=snapshotObservationBoundary(input);
+ assert.deepEqual(shown.observer.storage,state({lastBackupAttemptAt:at,lastBackupAt:at,lastBackupDurationMs:5}));assert.doesNotMatch(JSON.stringify(shown),/CANARY/);assert.deepEqual(input,before);
 });
 test('a malformed issue container is withheld and cannot crash either screen',()=>{
  for(const issues of [undefined,null,{},'STORAGE_CANARY',1,{includes:'STORAGE_CANARY'}])assertWithheld(state({issues}));

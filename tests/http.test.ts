@@ -411,15 +411,16 @@ test('U001 recorded surface declarations use the same strict local JSON/SSE boun
 });
 
 test('storage is reduced to allowed values on JSON, both SSE baselines and broadcast',async t=>{
- const storage={integrity:'ok',backup:'failed',issues:['backup-failed','STORAGE_HTTP_CANARY'],generations:0,path:'STORAGE_HTTP_CANARY',raw:{error:'STORAGE_HTTP_CANARY'}};
+ const storage={integrity:'ok',backup:'failed',issues:['backup-failed','STORAGE_HTTP_CANARY'],generations:0};
  const clean={integrity:'ok',backup:'failed',issues:['backup-failed'],generations:0};
  let state={...fixture,observer:{...fixture.observer,storage}} as unknown as Snapshot;const before=structuredClone(state),{port}=await serve(t,{snapshot:()=>state});
  const json=await request(port,'/api/snapshot');assert.equal(json.status,200);assert.doesNotMatch(json.body,/STORAGE_HTTP_CANARY/);assert.deepEqual(JSON.parse(json.body).observer.storage,clean);
  for(const route of ['/api/events','/api/events?delta=1']){const stream=await openStream(port,route);try{assert.equal(stream.status,200);assert.match(stream.first,/backup-failed/);assert.doesNotMatch(stream.first,/STORAGE_HTTP_CANARY/);}finally{stream.close();}}
  const chunks:string[]=[];createBroadcast(()=>state,new Set([fakeSseClient(chunks)]))();assert.equal(chunks.length,1);assert.match(chunks[0],/backup-failed/);assert.doesNotMatch(chunks[0],/STORAGE_HTTP_CANARY/);assert.deepEqual(state,before);
- for(const issues of [{raw:'STORAGE_HTTP_CANARY'},Array(33).fill('backup-failed')]){
-  state={...fixture,observer:{...fixture.observer,storage:{...storage,issues}}} as unknown as Snapshot;
+ for(const patch of [{issues:{raw:'STORAGE_HTTP_CANARY'}},{issues:Array(33).fill('backup-failed')},{issues:['backup-failed'],path:'STORAGE_HTTP_CANARY'}]){
+  state={...fixture,observer:{...fixture.observer,storage:{...storage,...patch}}} as unknown as Snapshot;
   const held=await request(port,'/api/snapshot');assert.equal(held.status,200);assert.equal(Object.hasOwn(JSON.parse(held.body).observer,'storage'),false);
-  const stream=await openStream(port,'/api/events');try{assert.doesNotMatch(stream.first,/STORAGE_HTTP_CANARY|backup-failed/);}finally{stream.close();}
+  for(const route of ['/api/events','/api/events?delta=1']){const stream=await openStream(port,route);try{assert.doesNotMatch(stream.first,/STORAGE_HTTP_CANARY|backup-failed/);}finally{stream.close();}}
+  const sent:string[]=[];createBroadcast(()=>state,new Set([fakeSseClient(sent)]))();assert.equal(sent.length,1);assert.doesNotMatch(sent[0],/STORAGE_HTTP_CANARY|backup-failed/);
  }
 });
