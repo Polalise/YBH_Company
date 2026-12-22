@@ -23,10 +23,24 @@ test('bounded list keeps selected reference and widget cannot grow beyond five r
  const rows=Array.from({length:500},(_,i)=>session('s'+i));const activities=activityFor(rows),small=lightOfficeModel(rows,'all','s499',activities,5);assert.equal(small.rows.length,5);assert(small.rows.some(r=>r.id==='s499'));assert.equal(lightOfficeModel(rows,'all',null,activities,999999).rows.length,100);
 });
 
+test('linked references strip title controls, preserve whole characters and expand matching emoji suffixes',()=>{
+ const manualProfile={id:'employee',name:'검증 직원',role:'',source:'manual' as const};
+ const prefix='가'.repeat(98)+'😀',title='\u0001'+prefix+'\u2067\n끝';
+ const sessions=[session('one-😀12345',{manualProfile,title}),session('two-😀12345',{manualProfile,title:title+'글'})];
+ for(const widget of [false,true]){
+  const html=renderToStaticMarkup(createElement(LightOffice,{sessions,activities:activityFor(sessions),selected:null,observing:true,onSelect:()=>{},onRoom:()=>{},widget}));
+  assert.ok(html.includes(prefix+'끝 · Codex · one-😀12345'));
+  assert.ok(html.includes(prefix+'… · Codex · two-😀12345'));
+  assert.doesNotMatch(html,/[\p{Cc}\p{Cf}\p{Cs}]/u);
+ }
+});
+
 test('light and widget open the right detail for one employee with matching session titles and ID suffixes',async t=>{
- const linked=['first-123456','second-123456'].map(id=>session(id,{title:'같은 관측 제목'}));
- linked.push(session('other-654321',{title:'다른 관측 제목',provider:'claude'}));
- const sessions=[...linked,session('s4'),session('s5'),session('s6')];
+ const linked=['first-654321','second-654321'].map(id=>session(id,{title:'같은 관측 제목'}));
+ linked.push(session('other-123456',{title:'abc\u202e',provider:'claude'}));
+ const emojiIds=['four-😀12345','five-😁12345'];
+ linked.push(...emojiIds.map(id=>session(id,{title:'가'.repeat(4096)})));
+ const sessions=[...linked,session('s6')];
  const employee={id:'employee',name:'검증 직원',role:'검토',species:'cat',source:'manual',updatedAt:at};
  const links=linked.map(s=>({employeeId:employee.id,sessionId:s.id,projectId:s.projectId,provider:s.provider,source:'manual',updatedAt:at}));
  const snapshot={workspaceRoot:'fixture',sessions,events:[],lastSeq:0,
@@ -54,7 +68,28 @@ test('light and widget open the right detail for one employee with matching sess
  for(const mode of ['light','widget']){
   await page.getByLabel('사무실 표시',{exact:true}).selectOption(mode);
   assert.equal(await buttons.count(),mode==='widget'?5:6);
-  assert.match(await buttons.nth(2).innerText(),/다른 관측 제목 · Claude Code · .*654321/);
+  await t.test(mode+' R1 keeps the provider and digits in order and limits the observed title',async t=>{
+   const reference=buttons.nth(2).locator('small');
+   const [first,last]=await reference.evaluate(element=>[1,6].map(digit=>{
+    const text=element.firstChild!,offset=text.textContent!.indexOf(String(digit)),range=document.createRange();
+    range.setStart(text,offset);range.setEnd(text,offset+1);
+    return range.getBoundingClientRect().left;
+   }));
+   const long=buttons.nth(3).locator('small'),title=(await long.innerText()).split(' · ')[0];
+   t.diagnostic('ID digit positions '+first+' / '+last+', title length '+title.length+', height '+(await long.boundingBox())!.height);
+   assert.equal(title.length,100);
+   assert.ok(title.endsWith('…'));
+   assert.equal(await reference.innerText(),'abc · Claude Code · 123456');
+   assert.ok(first<last);
+  });
+  await t.test(mode+' R2 keeps both emoji suffixes intact and opens each original ID',async()=>{
+   for(const id of emojiIds){
+    const button=buttons.filter({hasText:'Codex · '+id.split('-')[1]});
+    assert.equal(await button.count(),1);
+    await button.click();
+    assert.equal(await page.locator('[data-quick-session-detail]').getAttribute('data-session-id'),id);
+   }
+  });
   for(const {id} of [linked[1],linked[0]]){
    const button=buttons.filter({hasText:'같은 관측 제목 · Codex · '+id});
    assert.equal(await button.count(),1);
