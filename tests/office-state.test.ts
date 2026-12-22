@@ -5,6 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import type { Observation, Session } from '../shared/contracts.ts';
 import { normalize, reduce } from '../server/normalize.ts';
 import { Store } from '../server/store.ts';
+import { roomId } from '../src/rooms.ts';
 import { actorBob,visibleSessions,processingState,processingMotion,sessionActivities,sessionActivity,sessionActivityEvidence } from '../src/office-state.ts';
 import {Office} from '../src/Office.tsx';
 const now=Date.parse('2026-10-21T05:00:00Z');
@@ -130,6 +131,24 @@ test('session strip recognizes normalized Codex wrapper reading and input reques
   const completion: Observation = {...input,kind:'tool.completed',outcome:'unknown'};
   assert.notEqual(sessionActivity(reduce(asking,completion),true,now,[read,input,completion]).kind,'input');
   assert.equal(sessionActivity(reading,true,now+120000,[read]).kind,'history');
+});
+
+test('uncertain Codex overrides leave the execution request without a file or inferred room stage',()=>{
+  const testing = reduce(stripSession,codexRequest('await tools.exec_command({cmd:"yarn test"})'));
+  assert.equal(roomId(testing),'testing');
+  for(const code of [
+    'await tools.exec_command({cmd:"Get-Content A.md", ...options})',
+    'await tools.exec_command({cmd:"yarn test", [key]:next})',
+    'await tools.exec_command({cmd:"Get-Content A.md", cmd})',
+  ]){
+    const request = codexRequest(code);
+    const next = reduce(testing,request);
+    assert.equal(next.stage,undefined,code);
+    assert.equal(roomId(next),'executing',code);
+    const state = sessionActivity(next,true,now,[request]);
+    assert.equal(state.label,'실행 요청',code);
+    assert.equal(state.summary,'대상 미제공',code);
+  }
 });
 
 test('session strip prioritizes a newer Codex input request while a native read remains active',()=>{
