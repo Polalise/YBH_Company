@@ -12,14 +12,24 @@ function literal(node:ts.Expression,depth=0):unknown {
   if(depth>=WRAPPER_DEPTH_LIMIT)return;
   if(ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node))return node.text;
   if(ts.isNumericLiteral(node))return Number(node.text);
+  if(node.kind===ts.SyntaxKind.NullKeyword)return null;
   if(node.kind===ts.SyntaxKind.TrueKeyword)return true;
   if(node.kind===ts.SyntaxKind.FalseKeyword)return false;
   if(ts.isArrayLiteralExpression(node))return node.elements.map(e=>literal(e,depth+1));
   if(ts.isObjectLiteralExpression(node)){
-    const object:Record<string,unknown>=Object.create(null);
-    for(const prop of node.properties){if(!ts.isPropertyAssignment(prop)||(!ts.isIdentifier(prop.name)&&!ts.isStringLiteral(prop.name)))continue;
-      const name=prop.name.text;if(['__proto__','constructor','prototype'].includes(name))continue;object[name]=literal(prop.initializer,depth+1);
-    }return object;
+    let object:Record<string,unknown>=Object.create(null),unknownKeys=false;
+    for(const prop of node.properties){
+      // An unknown key can replace any earlier field. Later explicit assignments still count.
+      if(ts.isSpreadAssignment(prop)||ts.isComputedPropertyName(prop.name)){
+        object=Object.create(null);unknownKeys=true;continue;
+      }
+      if(!ts.isIdentifier(prop.name)&&!ts.isStringLiteral(prop.name))continue;
+      const name=prop.name.text;if(['__proto__','constructor','prototype'].includes(name))continue;
+      object[name]=ts.isPropertyAssignment(prop)?literal(prop.initializer,depth+1):undefined;
+    }
+    // An unresolved cmd may take precedence over the command alias in both classifiers.
+    if(object.cmd===undefined&&(unknownKeys||Object.hasOwn(object,'cmd')))delete object.command;
+    return object;
   }
 }
 export function wrapperActivity(code:unknown,checkout:string):{activity:Activity;detail?:WorkDetail}{

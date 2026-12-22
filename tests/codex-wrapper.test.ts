@@ -22,6 +22,35 @@ test('Codex wrapper requests identify literal tools before completion without ex
   assert.equal(wrapperActivity('throw new Error("DO NOT EXECUTE")',session.checkout).activity,'executing');
 });
 
+test('wrapper commands with uncertain overrides supply no file or stage evidence',()=>{
+  for(const args of [
+    'cmd:"Get-Content A.md", ...{cmd:"yarn test"}',
+    'cmd:"yarn test", ...options',
+    'cmd:"Get-Content A.md", ["cmd"]:"yarn test"',
+    'command:"yarn build", [key]:value',
+    'cmd:"Get-Content A.md", cmd',
+    'cmd:"yarn test", get cmd(){throw Error("never run")}',
+    'cmd:"Get-Content A.md", cmd:resolveCommand()',
+    'command:"Get-Content A.md", cmd:resolveCommand()',
+    '...options, command:"yarn test"',
+  ]){
+    const result=wrapperActivity(`await tools.exec_command({${args}})`,session.checkout);
+    assert.equal(result.activity,'executing',args);
+    assert.equal(result.detail,undefined,args);
+  }
+});
+
+test('wrapper commands keep a definitive final literal and ignore unrelated dynamic fields',()=>{
+  for(const args of ['cmd:"Get-Content A.md", workdir:dir','command:"Get-Content A.md"','...options, cmd:"Get-Content A.md"']){
+    const read=wrapperActivity(`await tools.exec_command({${args}})`,session.checkout);
+    assert.equal(read.activity,'reading',args);
+    assert.equal(read.detail?.targets[0]?.name,'A.md',args);
+  }
+  const testRun=wrapperActivity('await tools.exec_command({cmd:"Get-Content A.md", cmd:"yarn test"})',session.checkout);
+  assert.equal(testRun.detail?.stage,'testing');
+  assert.deepEqual(testRun.detail.targets,[]);
+});
+
 test('a hostile, very long tool identifier cannot stall wrapper parsing or classification',()=>{
   const identifier='web'.repeat(60000);
   const start=performance.now();const result=wrapperActivity(`await tools.${identifier}({})`,session.checkout);const wrapperMs=performance.now()-start;
