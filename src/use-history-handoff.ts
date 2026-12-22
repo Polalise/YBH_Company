@@ -2,11 +2,13 @@ import {HistoryCacheStore,type CacheBinding} from './history-cache-store.ts';
 import {HistoryScopeGuard,type HistoryScopeReceipt} from './history-workspace-scope.ts';
 import {appliedHistoryForm} from './history-applied-form.ts';
 import {prepareSessionHistoryForm,type SessionHistoryTarget} from './session-history-scope.ts';
+import {historyVisibleSelection} from './history-visible-selection.ts';
 import {receiveHistoryPage,appendHistoryPage} from './history-page.ts';
 import {freezeHistoryReview,reviewStep,type ReviewDirection,type FrozenHistoryReview} from './history-review.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {HISTORY_PAGE_LIMIT,HANDOFF_SELECTION_LIMIT,emptyHandoffNotes,makeHandoff,handoffText,type HistoryPage,type HandoffNotes} from '../shared/history.ts';
 
+export const HISTORY_CLEAR_SELECTION_CONFIRM='선택 근거를 모두 해제하면 작성한 인계 초안과 열린 고정 검토를 지웁니다. 계속할까요?';
 export type HistoryForm={projectId:string;sessionId:string;from:string;to:string;failuresOnly:boolean};
 export const localDate=(date:Date)=>new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 const initialForm=():HistoryForm=>({projectId:'all',sessionId:'',from:localDate(new Date(Date.now()-86400000)),to:localDate(new Date()),failuresOnly:false});
@@ -14,6 +16,7 @@ const key=(record:HistoryPage['records'][number])=>`${record.seq}:${record.key}`
 export function useHistoryHandoff(options?:{requireWorkspaceScope?:boolean}){
   const [form,setFormState]=useState(initialForm),[cache,setCache]=useState<{page:HistoryPage;scope:HistoryScopeReceipt}|null>(null),[applied,setApplied]=useState(''),[pages,setPages]=useState(0),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState<{at:string;manual:HandoffNotes;edited:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState('');
   const [scopeVersion,setScopeVersion]=useState(0),scopeGuard=useRef<HistoryScopeGuard|null>(null),hasScopeData=useRef(false);if(!scopeGuard.current)scopeGuard.current=new HistoryScopeGuard(options?.requireWorkspaceScope!==true);const guard=scopeGuard.current,page=cache?.page||null;
+  const pageValue=useRef(page),selectionValue=useRef(selected),draftValue=useRef(draft);pageValue.current=page;selectionValue.current=selected;draftValue.current=draft;
   const pending=useRef<AbortController|null>(null),generation=useRef(0),manualRevision=useRef(0);
   const cacheStore=useRef<HistoryCacheStore|null>(null),mounted=useRef(true),[cacheEnabled,setCacheEnabledState]=useState(false),[cacheStatus,setCacheStatus]=useState('기본 꺼짐 · 수동 메모와 자료 사본은 캐시하지 않습니다.');
   const makeCacheStore=()=>{const store=new HistoryCacheStore(message=>{if(mounted.current&&cacheStore.current===store)setCacheStatus(message);});return store;};
@@ -38,6 +41,9 @@ export function useHistoryHandoff(options?:{requireWorkspaceScope?:boolean}){
   const stepReview=(direction:ReviewDirection)=>setReviewIndex(index=>reviewStep(review,index,direction,reviewToken.current,reviewAllowed.current)??index);
   const invalidateHistory=(clearPersistent=true)=>{if(clearPersistent)cacheStore.current?.invalidate();generation.current++;pending.current?.abort();pending.current=null;invalidateReview();setCache(null);setSelected([]);setPages(0);setBusy(false);setError('');setFeedback('보관 자료가 수정/삭제되어 이전 조회·검색·재생 근거를 비웠습니다. 수동 메모는 보존하며 새 조회가 필요합니다.');};
   const receiveScope=(value:unknown,version?:unknown,notes?:{generation?:unknown;revision?:unknown})=>{const hadEvidence=!!(hasScopeData.current||pending.current);const next=typeof version==='string'&&/^[a-f0-9]{64}$/.test(version)?version:undefined,versionChanged=sourceVersionRef.current!==next,notesVersion=typeof notes?.generation==='string'&&notes.generation.length<=80&&Number.isSafeInteger(notes.revision)&&Number(notes.revision)>=0?`${notes.generation}:${notes.revision}`:undefined;sourceVersionRef.current=next;if(next)hasVersionRef.current=true;if(notesVersionRef.current!==notesVersion){notesVersionRef.current=notesVersion;setSourceContextVersion(n=>n+1);}if(versionChanged){cacheStore.current?.invalidate();setHistoryVersion(next);if(hasScopeData.current||pending.current)invalidateHistory(false);}if(!guard.receive(value))return versionChanged;if(!versionChanged)cacheStore.current?.invalidate();const controller=pending.current;generation.current++;pending.current=null;controller?.abort();reviewToken.current++;reviewAllowed.current=false;setReview(null);setReviewIndex(0);setReviewError('');setBusy(false);setError('');setScopeVersion(guard.version);setFeedback(versionChanged&&hadEvidence?'자료 버전이 바뀌어 이전 결과·선택을 무효화했습니다. 수동 메모는 보존하며 새 조회가 필요합니다.':hasScopeData.current||controller?'관찰 자료 범위가 바뀌어 이전 결과의 선택·검토·내보내기와 응답 적용을 보류했습니다. 결과·선택·수동 메모는 보존합니다.':'');return true;};
+  const isCurrentRender=()=>pageValue.current===page&&selectionValue.current===selected&&draftValue.current===draft;
+  // Shared by every selection edit and rechecked after a confirmation, so a stale render or changed scope cannot edit it.
+  const canSelect=()=>canUsePage()&&isCurrentRender()&&!changed&&!busy;
   const discard=()=>!draft?.edited||window.confirm('조회나 근거 선택을 바꾸면 작성한 인계 초안이 초기화됩니다. 계속할까요?');
   const cancelLoad=()=>{
     const controller=pending.current;if(!controller)return false;
@@ -62,16 +68,28 @@ export function useHistoryHandoff(options?:{requireWorkspaceScope?:boolean}){
     }catch(e){if(!controller.signal.aborted&&generation.current===receipt&&guard.matches(scopeReceipt))setError(e instanceof Error?e.message:'조회에 실패했습니다.');}
     finally{if(generation.current===receipt){pending.current=null;setBusy(false);}}
   };
-  const toggle=(id:string)=>{if(!canUsePage()||changed||!page||!page.records.some(r=>key(r)===id)||!discard())return;if(!selected.includes(id)&&selected.length>=HANDOFF_SELECTION_LIMIT){setError('근거는 최대 100건 선택할 수 있습니다.');return;}invalidateReview();setSelected(ids=>ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]);setDraft(null);setFeedback('');};
+  const toggle=(id:string)=>{if(!canSelect()||!page||!page.records.some(r=>key(r)===id)||!discard()||!canSelect())return false;if(!selected.includes(id)&&selected.length>=HANDOFF_SELECTION_LIMIT){setError('근거는 최대 100건 선택할 수 있습니다.');return false;}invalidateReview();setSelected(ids=>ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]);setDraft(null);setFeedback('');return true;};
   const {bundle,text,draftError}=useMemo(()=>{
     try{if(page&&draft&&!changed){const bundle=makeHandoff(page,page.records,selected,draft.manual,draft.at);return {bundle,text:handoffText(bundle),draftError:''};}}
     catch(e){return {bundle:undefined,text:'',draftError:e instanceof Error?e.message:'인계 근거를 확인해 주세요.'};}
     return {bundle:undefined,text:'',draftError:''};
   },[page,draft,selected,changed]);
+  const canSelectAll=()=>canSelect()&&!draftError;
+  const selectVisible=(expected:HistoryPage,ids:readonly string[])=>{
+    const plan=canSelectAll()&&page===expected?historyVisibleSelection(page.records,selected,ids):undefined;
+    if(plan?.kind!=='ready'||!discard()||!canSelectAll())return false;
+    invalidateReview();setSelected(plan.selected);setDraft(null);
+    setFeedback(`표시된 근거 중 ${plan.added}건을 추가 선택했습니다. 화면 밖 선택은 유지하며 이 화면의 인계 초안·검토 사본을 초기화했습니다.`);return true;
+  };
+  const clearSelection=()=>{
+    if(!selected.length||!canSelectAll()||(draft?.edited||review)&&!window.confirm(HISTORY_CLEAR_SELECTION_CONFIRM)||!canSelectAll())return false;
+    invalidateReview();setSelected([]);setDraft(null);
+    setFeedback(`선택 근거 ${selected.length}건을 모두 해제했습니다. 조회 결과와 입력·표시 조건은 유지합니다. 이미 복사하거나 내보낸 자료는 지우지 않았습니다.`);return true;
+  };
   const content=(format:'text'|'json')=>{if(!canUsePage()||!bundle||changed)throw Error('현재 자료 범위와 조건의 근거로 인계 초안을 먼저 만드세요.');const value=format==='json'?JSON.stringify(bundle,null,2):text;if(new TextEncoder().encode(value).length>1024*1024)throw Error('내보내기는 1 MiB 이내로 제한합니다. 선택이나 수동 입력을 줄여 주세요.');return value;};
-  const copy=async()=>{const scope=guard.version;try{const value=content('text');await navigator.clipboard.writeText(value);if(guard.version===scope)setFeedback('인계 묶음을 복사했습니다.');}catch(e){if(guard.version===scope)setFeedback('자동 복사를 사용할 수 없습니다. 미리보기의 텍스트를 선택해 복사하세요.');}};
+  const copy=async()=>{const scope=guard.version,unchanged=()=>guard.version===scope&&isCurrentRender();try{const value=content('text');await navigator.clipboard.writeText(value);if(unchanged())setFeedback('인계 묶음을 복사했습니다.');}catch(e){if(unchanged())setFeedback('자동 복사를 사용할 수 없습니다. 미리보기의 텍스트를 선택해 복사하세요.');}};
   const download=(format:'text'|'json')=>{try{const value=content(format),blob=new Blob([value],{type:format==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`devspace-handoff-${bundle!.generatedAt.slice(0,10)}.${format==='json'?'json':'txt'}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),0);setFeedback('선택한 근거의 인계 파일을 내보냈습니다.');}catch(e){setError((e as Error).message);}};
-  return {cacheEnabled,cacheStatus,setCacheEnabled,clearCache,receiveScope,historyVersion,sourceContextVersion,invalidateSourceContext:()=>setSourceContextVersion(n=>n+1),invalidateHistory,scopeVersion,scopeAvailable:!!guard.capture(),scopeBlocked,formChanged,cancelLoad,restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,copy,download,
+  return {cacheEnabled,cacheStatus,setCacheEnabled,clearCache,receiveScope,historyVersion,sourceContextVersion,invalidateSourceContext:()=>setSourceContextVersion(n=>n+1),invalidateHistory,scopeVersion,scopeAvailable:!!guard.capture(),scopeBlocked,formChanged,cancelLoad,restoreApplied,currentForm:()=>formValue.current,historyReveal,prepareSessionScope,review,reviewIndex,reviewError,startReview,stepReview,stopReview,form,setForm,page,pages,selected,draft,busy,error:error||draftError,feedback,changed,bundle,text,load,toggle,selectVisible,clearSelection,copy,download,
     createDraft:()=>{if(!canUsePage()||!page||changed||!selected.length||!discard())return;setDraft({at:new Date().toISOString(),manual:emptyHandoffNotes(),edited:false});setError('');setFeedback('');},
     edit:(field:keyof HandoffNotes,value:string)=>{manualRevision.current++;setDraft(current=>current?{...current,edited:true,manual:{...current.manual,[field]:value}}:null);}};
 }
