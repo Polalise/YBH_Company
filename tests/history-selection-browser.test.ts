@@ -14,9 +14,12 @@ let bundled:Promise<string>|undefined;
 const script=()=>bundled??=build({bundle:true,write:false,outdir:'unused',jsx:'automatic',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'},
  stdin:{loader:'tsx',resolveDir:process.cwd(),contents:`
   import {createRoot} from 'react-dom/client';
+  import {flushSync} from 'react-dom';
   import {HistoryHandoff} from './src/HistoryHandoff.tsx';
   import {useHistoryHandoff} from './src/use-history-handoff.ts';
   function App(){const controller=useHistoryHandoff();window.controller=controller;return <HistoryHandoff controller={controller} projects={[]} sessions={[]} mobile/>;}
+  // Direct controller calls run outside React events; flushing makes their render visible to the next read.
+  window.act=action=>flushSync(()=>action(window.controller));
   createRoot(document.querySelector('main')).render(<App/>);
  `}}).then(result=>result.outputFiles.find(file=>file.path.endsWith('.js'))!.text);
 
@@ -50,7 +53,7 @@ const answer=(page:Page,value:boolean)=>page.evaluate(value=>{(window as any).an
 const asked=(page:Page):Promise<string[]>=>page.evaluate(()=>(window as any).asked);
 const clear='선택 근거 모두 해제',selectAll='현재 표시된 근거 모두 선택',compose='선택 근거로 인계 초안 만들기';
 const pick=async(page:Page,...seqs:number[])=>{for(const seq of seqs)await box(page,seq).check();};
-const review=(page:Page)=>page.evaluate(()=>(window as any).controller.startReview());
+const review=async(page:Page)=>{await button(page,'선택 근거 검토 시작').click();await page.getByLabel('현재 검토 근거').waitFor();};
 const edit=async(page:Page)=>{await button(page,compose).click();await page.getByLabel('수동 메모',{exact:true}).fill('작성한 메모');};
 
 test('selected-only view leaves the query, selection, draft and frozen review unchanged',async t=>{
@@ -73,7 +76,7 @@ test('cancelling a deselection keeps the row and its focus; confirming moves foc
 
 test('a row removed while focus is elsewhere does not take that focus',async t=>{
  const {page}=await open(t);await pick(page,120,119);await onlySelected(page).check();
- await page.getByLabel('불러온 근거 찾기').focus();await page.evaluate(()=>(window as any).controller.toggle('119:k119'));
+ await page.getByLabel('불러온 근거 찾기').focus();await page.evaluate(()=>(window as any).act((c:any)=>c.toggle('119:k119')));
  await box(page,119).waitFor({state:'detached'});assert.equal(await focused(page),'불러온 근거 찾기');
 });
 
@@ -92,12 +95,12 @@ test('bulk selection appends only displayed rows and a cancelled confirmation ch
 test('bulk selection past 100 is refused whole, and foreign or replaced-page IDs are refused',async t=>{
  const {page}=await open(t);
  await button(page,'다음 구간 조회').click();await page.getByText('2/10페이지').waitFor();await button(page,'다음 구간 조회').click();await page.getByText('불러온 120건 ·').waitFor();
- const call=(from:number,to:number)=>page.evaluate(([from,to])=>{const c=(window as any).controller;return c.selectVisible(c.page,c.page.records.slice(from,to).map((e:any)=>e.seq+':'+e.key));},[from,to]);
+ const call=(from:number,to:number)=>page.evaluate(([from,to])=>(window as any).act((c:any)=>c.selectVisible(c.page,c.page.records.slice(from,to).map((e:any)=>e.seq+':'+e.key))),[from,to]);
  assert.equal(await call(20,115),true);assert.equal((await selected(page)).length,95);
  await edit(page);const before=await state(page);
  await button(page,selectAll).click({force:true});assert.equal(await call(0,6),false);
- assert.equal(await page.evaluate(()=>{const c=(window as any).controller;return c.selectVisible(c.page,['999:k999']);}),false);
- assert.equal(await page.evaluate(()=>{const c=(window as any).controller;return c.selectVisible(structuredClone(c.page),['120:k120']);}),false);
+ assert.equal(await page.evaluate(()=>(window as any).act((c:any)=>c.selectVisible(c.page,['999:k999']))),false);
+ assert.equal(await page.evaluate(()=>(window as any).act((c:any)=>c.selectVisible(structuredClone(c.page),['120:k120']))),false);
  assert.deepEqual(await state(page),before);assert.deepEqual(await asked(page),[]);
  assert.match(await page.locator('.history-record-window').innerText(),/합계 105건으로 선택 상한 100건을 넘어 보류/);
  assert.equal(await call(0,5),true);assert.equal((await selected(page)).length,100);
@@ -126,13 +129,13 @@ test('a scope change during confirmation or a stale render cannot edit the selec
  const {page}=await open(t);await pick(page,120,119);
  const stale=await page.evaluateHandle(()=>(window as any).controller);await pick(page,118);
  const current=await state(page);
- assert.deepEqual(await stale.evaluate((c:any)=>[c.clearSelection(),c.selectVisible(c.page,['117:k117']),c.toggle('117:k117')]),[false,false,false]);
+ assert.deepEqual(await stale.evaluate((c:any)=>(window as any).act(()=>[c.clearSelection(),c.selectVisible(c.page,['117:k117']),c.toggle('117:k117')])),[false,false,false]);
  assert.deepEqual(await state(page),current);
  await edit(page);
  for(const action of ['clear','visible','toggle']){
   const before=await selected(page);
-  const result=await page.evaluate(action=>{const w=window as any,c=w.controller;w.during=()=>{w.during=undefined;c.receiveScope('workspace-'+action);};
-   return action==='clear'?c.clearSelection():action==='visible'?c.selectVisible(c.page,['117:k117']):c.toggle('117:k117');},action);
+  const result=await page.evaluate(action=>{const w=window as any;return w.act((c:any)=>{w.during=()=>{w.during=undefined;c.receiveScope('workspace-'+action);};
+   return action==='clear'?c.clearSelection():action==='visible'?c.selectVisible(c.page,['117:k117']):c.toggle('117:k117');});},action);
   assert.equal(result,false,action);assert.deepEqual(await selected(page),before);assert.equal((await state(page)).draft.manual.notes,'작성한 메모');
   if(action==='toggle')break;
   await answer(page,true);await button(page,'조회 적용').click();await page.waitForFunction(()=>!(window as any).controller.draft&&!(window as any).controller.busy);await pick(page,120,119);await edit(page);
