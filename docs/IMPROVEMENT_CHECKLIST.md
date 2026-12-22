@@ -72,6 +72,7 @@
   - 구현 근거: 25개 어댑터 지원 행과 PC/모바일 관측 근거, 과거 복원·새 수신·목록 메타데이터 구분이 구현돼 있다. [shared/observation-support.ts](../shared/observation-support.ts) · [src/ObservationEvidence.tsx](../src/ObservationEvidence.tsx) · [tests/observation-support.test.ts](../tests/observation-support.test.ts)
   - 완료 근거 (2026-11-22): PR #390 고정 `e5d9c8b` CI1787개/원격18개 성공·코드와 PC/390px 검토 후 `019fb30`으로 머지했다. 원본 AC의 지원표/화면 일치·unknown/부분/과거 구분,25개 어댑터 조합·최대5개 기록 버전·첫 소유 meta의 앱/CLI 선언과 모순/하위/복수 원본 unknown을 확인했다. 실제 설치/runtime 결합·등록·호환은 unverified로 남긴다. 이를 필수 숫자 채움으로 넓혔던 최초 감사 판정을 정정한다.
   - 추가 근거 (2026-11-22): PR #383 고정 head `6606108` CI1755개/원격17개 성공 뒤 main `5c9fd09`로 머지했다. 명시 제공자/최대3파일의 앞256KiB·뒤64KiB 메타데이터 검사, 값 없는 실패 사유·기록 생성기 버전 관측과 strict 로컬 파일/ctime 경계를 보강했다. 자동 home 탐색·설치/원본 귀속/runtime 결합 인증은 하지 않으며 설치/실행 인증과 이 기능의 완료 판정은 구분한다.
+  - 달력 시각 보강 (2026-12-23, #335 잔여 O1): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 관측 생성기와 상세 화면이 명시 시간대·실제 달력 날짜·소수 3자리 이하의 시각만 사용한다. 2월 30일·평년 2월 29일·24시·초과 정밀도는 보정하지 않고 미확인으로 두며 유효한 미래 시각은 유지한다. 원본 사건·공개 필드·수집 범위는 바꾸지 않는다. [회귀 시험](../tests/observation-support.test.ts)
 
   - 적용 내용: CLI·앱·Work·Hook·로그별 지원 신호, 마지막 확인, 명시/추정/메타데이터를 표시
   - 우선 이유: 미관측을 완료·대기로 오판하는 위험부터 줄임
@@ -426,6 +427,7 @@
   - 구현 근거: PR #370 (`3b1acc6`)에서 별도100000행 원장·원본 세대/epoch·인접 누계 차이·복사 원본 겹침/부분값 coverage·기간/프로젝트/제공자/세션/턴/부모/문맥 그룹·수동 버전 요율/참고 예산/JSON 보고서를 구현했다. [server/usage-ledger.ts](../server/usage-ledger.ts) · [shared/usage-ledger.ts](../shared/usage-ledger.ts) · [src/UsageLedgerPanel.tsx](../src/UsageLedgerPanel.tsx) · [tests/usage-ledger.test.ts](../tests/usage-ledger.test.ts)
   - 잔여 작업: 기간별 분석 기능에 남은 구현 없음. 미배분/reset/겹침/누락 범위를 표시하며 부모 포함 여부가 미확인인 여러 세션 비용은 총합하지 않는다. 수동 요율 추정은 실제 청구·구독 잔여량·모델/계정 한도 인증이 아니다.
   - 완료 검증 (2026-11-22): 고정 head `711e4aa` CI 성공, 전체1650개·원격17개·타입/빌드·PC1440/390px 조회/요율/예산/다운로드와 잠긴 구형 DB 시작 회귀를 통과한 뒤 머지했다.
+  - 보고 합계 대조 보강 (2026-12-23, #335 잔여 O8): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 누계와 마지막 요청 표본에서 각각 보고 입력+보고 출력과 보고 합계의 같음·다름·미확인을 표시한다. 캐시 입력·추론 출력을 다시 더하지 않고 누락·손상·정수 범위 초과는 미확인으로 둔다. 원래 값과 보고서는 바꾸지 않으며 청구·실한도를 인증하지 않는다. [회귀 시험](../tests/token-total-relation.test.ts)
 
   - 적용 내용: 공급자/모델/프로젝트/턴/자식별 집계·요율 버전·cache/input/output/reasoning 중복 방지·예산 경고
   - 우선 이유: 비용을 보기 전에 합산·범위 오류를 예방

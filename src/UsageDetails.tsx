@@ -1,4 +1,5 @@
 import {TokenPartRelations,type TokenSampleScope} from './TokenPartRelations.tsx';
+import {TokenTotalRelation} from './TokenTotalRelation.tsx';
 import {useEffect,useState} from 'react';
 import type {Session} from '../shared/contracts.ts';
 import type {LimitWindow,TokenUsage} from '../shared/usage.ts';
@@ -18,7 +19,7 @@ function Window({label,value,now,fresh}:{label:string;value?:LimitWindow;now:num
   </div>;
 }
 function Tokens({value,scope}:{value?:TokenUsage;scope:TokenSampleScope}){
-  return <><dl className="usage-tokens"><div><dt>입력</dt><dd>{count(value?.input)}</dd></div><div><dt>캐시 입력 (입력에 포함)</dt><dd>{count(value?.cachedInput)}</dd></div><div><dt>출력</dt><dd>{count(value?.output)}</dd></div><div><dt>추론 출력 (출력에 포함)</dt><dd>{count(value?.reasoningOutput)}</dd></div><div><dt>보고된 합계</dt><dd>{count(value?.total)}</dd></div></dl><TokenPartRelations value={value} scope={scope}/></>;
+  return <><dl className="usage-tokens"><div><dt>입력</dt><dd>{count(value?.input)}</dd></div><div><dt>캐시 입력 (입력에 포함)</dt><dd>{count(value?.cachedInput)}</dd></div><div><dt>출력</dt><dd>{count(value?.output)}</dd></div><div><dt>추론 출력 (출력에 포함)</dt><dd>{count(value?.reasoningOutput)}</dd></div><div><dt>보고된 합계</dt><dd>{count(value?.total)}</dd></div></dl><TokenPartRelations value={value} scope={scope}/><TokenTotalRelation value={value} scope={scope}/></>;
 }
 export function UsageDetails({session,observing}:{session:Session;observing:boolean}){
   const [now,setNow]=useState(Date.now);
