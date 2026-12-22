@@ -1,7 +1,7 @@
 import {publicSessionContext} from './session-context.mjs';
 import {publicDeclaredSurface} from './declared-surface.mjs';
 import {publicHookAdapterState} from './input-adapters.mjs';
-import {observerHealth} from './observer-health.mjs';
+import {observerHealth,publicStorageState} from './observer-health.mjs';
 // Public boundary for U001 observation, U004 health and U015 context additions. Other snapshot fields retain their existing contracts.
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const signals = ['session-list','turn','tool','permission-request','session-end'];
@@ -107,7 +107,7 @@ export function snapshotObservationBoundary(snapshot) {
     ...(Array.isArray(snapshot.projects)?{projects:snapshot.projects.map(publicProject)}:{}),
     ...(Object.hasOwn(snapshot,'historyVersion')?{historyVersion:typeof snapshot.historyVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshot.historyVersion)?snapshot.historyVersion:undefined}:{}),
     ...(Array.isArray(snapshot.events)?{events:snapshot.events.map(publicObservation)}:{}),
-    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer,'hooks')?{hooks:publicHookInput(snapshot.observer.hooks)}:{}), ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}) } } : {}),
+    ...(object(snapshot.observer) ? { observer: { ...snapshot.observer, ...(Object.hasOwn(snapshot.observer,'hooks')?{hooks:publicHookInput(snapshot.observer.hooks)}:{}), ...(Object.hasOwn(snapshot.observer, 'support') ? { support: publicSupport(snapshot.observer.support) } : {}), ...(Object.hasOwn(snapshot.observer, 'health') ? { health: publicObserverHealth(snapshot) } : {}), ...(Object.hasOwn(snapshot.observer, 'storage') ? { storage: publicStorageState(snapshot.observer.storage) } : {}) } } : {}),
     ...(Array.isArray(snapshot.sessions) ? { sessions: snapshot.sessions.map(session => {const {context,declaredExecutionSurface,...rest}=session;const declaration=publicDeclaredSurface(declaredExecutionSurface,session.provider);return {...rest,...(declaration?{declaredExecutionSurface:declaration}:{}),...(Object.hasOwn(session,'context')?{context:publicSessionContext(context,session.provider)}:{}),...(Object.hasOwn(session,'observation')?{observation:publicSessionObservation(session.observation,session.provider)}:{})};}) } : {}),
   };
 }

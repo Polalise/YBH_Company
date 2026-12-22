@@ -32,3 +32,12 @@ test('legacy null or missing health never renders fabricated healthy clocks or a
  test('live receipt panel/export names only the retained non-restored scope and leaves missing evidence unknown',()=>{
   const input:any=snapshot();input.lastSeq=1;input.sessions=[{id:'s',projectId:'p',provider:'codex'}];input.events=[{sessionId:'s',projectId:'p',seq:1,observedAt:'2026-11-01T00:00:00Z',evidence:{source:'rollout',historical:false}}];const text=healthReportJson(input)!;assert.equal(JSON.parse(text).local.lastLiveEventObservedAt,'2026-11-01T00:00:00.000Z');const html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(html,/비복원 기록 수신 · 보관 범위/);assert.match(html,/현재 활동·프로세스 생존·전체 이력의 최종 수신을 뜻하지 않습니다/);input.events[0].evidence.historical=true;assert.equal(JSON.parse(healthReportJson(input)!).local.lastLiveEventObservedAt,undefined);
  });
+
+test('panel and exported report separate unclassified sessions and accept earlier v1 snapshots',()=>{
+ const input:any=snapshot();input.sessions=[{id:'DISPLAY_CANARY',provider:'DISPLAY_CANARY'},{id:'w',provider:'work'}];
+ const before=structuredClone(input),report=JSON.parse(healthReportJson(input)!),html=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));
+ assert.equal(report.local.state,'unknown');assert.equal(report.local.sessions,0);assert.equal(report.local.unclassifiedSessions,1);
+ assert.match(html,/로컬 기록 · 미확인/);assert.match(html,/공급자 미확인 세션<\/dt><dd>1<\/dd>/);assert.doesNotMatch(html+JSON.stringify(report),/DISPLAY_CANARY/);assert.deepEqual(input,before);
+ input.sessions=[{id:'a',provider:'claude'}];
+ const known=renderToStaticMarkup(createElement(ObserverHealthPanel,{snapshot:input}));assert.match(known,/공급자 미확인 세션<\/dt><dd>0<\/dd>/);assert.match(known,/로컬 기록 · 목록 정보만 확인/);
+});
