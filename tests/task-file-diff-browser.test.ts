@@ -15,11 +15,13 @@ test('the panel compares one matching file on request, links only real lines and
  const report=(revision:number)=>({version:1,taskId:'t',taskRevision:revision,boardRevision:1,checkedAt:at,fresh:true,blocks:[],eligible:false,gateEnabled:false,checks:{state:'unknown'},review:'unconfirmed',intervals:[],overlaps:[],observedOverlap:'unevaluated',observedFiles:{scope:'latest-2000-records',intervals:[],overlaps:[],unconfirmed:0,limited:false,comparisons:0,partial:true,actualEditing:'unverified'},capture:{version:1,id:'capture',taskId:'t',taskRevision:revision,projectId:'p',artifact:{id:'a',version:'v1'},checkoutSessionId:'s',checkoutIdentity:h('3'),head,files:[file('src/a #.ts',true),file('dirty.ts',false)],digest:h('4'),checkedAt:at,requireGate:false}});
  const lines=(diff:object,extra={})=>({version:1,taskId:'t',taskRevision:1,captureId:'capture',path:'src/a #.ts',diff,...extra});
  const ready={state:'ready',basis:'local-merge-base',observedBase:base,base,head,headBlob:h('d',40),baseBlob:h('e',40),oldLines:7,newLines:8,hunks:[{oldStart:2,oldLines:1,newStart:2,newLines:2},{oldStart:5,oldLines:0,newStart:7,newLines:1}]};
- let reply:{status?:number;body:unknown}={body:lines(ready)},hold:Promise<void>|undefined;const sent:any[]=[],failures:string[]=[];
+ let reply:{status?:number;body:unknown}={body:lines(ready)},hold:Promise<void>|undefined,delay=0,received=()=>{};const sent:any[]=[],failures:string[]=[];
  const browser=await chromium.launch({channel:'chrome'});t.after(()=>browser.close());
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:360,height:900}});page.setDefaultTimeout(8000);page.on('pageerror',error=>failures.push(error.message));
  await page.route('**/*',async route=>{const request=route.request();if(request.url()==='http://board.test/')return route.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><main></main>'});
-  if(request.url()!=='http://board.test/api/task-evidence')return route.abort();const input=request.postDataJSON();sent.push(input);if(input.type!=='file-lines')return route.fulfill({json:report(input.taskRevision)});const now=reply;await hold;return route.fulfill({status:now.status||200,json:now.body}).catch(()=>{});});
+  if(request.url()!=='http://board.test/api/task-evidence')return route.abort();const input=request.postDataJSON();sent.push(input);if(delay)await new Promise(resolve=>setTimeout(resolve,delay));if(input.type!=='file-lines')return route.fulfill({json:report(input.taskRevision)});const now=reply,wait=hold;received();await wait;return route.fulfill({status:now.status||200,json:now.body}).catch(()=>{});});
+ // Counts replies whose JSON the panel has already received, so a late one can be awaited instead of guessed by time.
+ await page.addInitScript('window.handled=0;const send=window.fetch;window.fetch=async(...args)=>{const response=await send(...args),read=response.json.bind(response);response.json=async()=>{const value=await read();setTimeout(()=>{window.handled++;});return value;};return response;};');
  await page.goto('http://board.test/');for(const output of bundle.outputFiles)if(output.path.endsWith('.css'))await page.addStyleTag({content:output.text});else await page.addScriptTag({content:output.text});
  await page.getByText('파일·검증 근거와 실행 미리보기').click();const refresh=page.getByRole('button',{name:'현재 파일·선행·검토·슬롯 다시 확인'}),compare=page.getByRole('button',{name:/변경 줄 확인$/}),result=page.getByRole('region',{name:'선택 파일 변경 줄'}),alert=page.getByRole('alert');
  await refresh.click();await compare.waitFor();assert.equal(await compare.count(),1);assert.equal(sent.length,1);
@@ -32,8 +34,14 @@ test('the panel compares one matching file on request, links only real lines and
  // A reply for another file, or a refused comparison, removes the earlier evidence instead of showing it as current.
  for(const bad of [{body:lines(ready,{path:'dirty.ts'})},{status:409,body:{error:'SERVER_CANARY'}}]){reply=bad;await compare.click();await alert.waitFor();assert.equal(await result.count()+await compare.count(),0);await refresh.click();await compare.waitFor();}
  // A late reply for the earlier card version stays out of the new one.
- let release=()=>{};hold=new Promise(resolve=>{release=resolve;});reply={body:lines(ready)};await compare.click();const count=sent.length;await compare.dispatchEvent('click');await page.evaluate(()=>(window as any).edit({revision:2}));hold=undefined;await refresh.click();await compare.waitFor();release();await page.waitForTimeout(150);
- assert.equal(await result.count(),0);assert.equal(sent.length,count+1);
+ // The slow route covers a busy machine: every step waits for the request or reply it depends on.
+ for(const [slow,revision] of [[0,2],[90,4]]){
+  await page.evaluate(next=>(window as any).edit({revision:next}),revision-1);await refresh.click();await compare.waitFor();
+  delay=slow;let release=()=>{};hold=new Promise(resolve=>{release=resolve;});reply={body:lines(ready,{taskRevision:revision-1})};const before:number=sent.length,arrived=new Promise<void>(resolve=>{received=resolve;});
+  await compare.click();await compare.dispatchEvent('click');await arrived;await page.evaluate(next=>(window as any).edit({revision:next}),revision);hold=undefined;await refresh.click();await compare.waitFor();
+  const handled=await page.evaluate(()=>(window as any).handled);release();await page.waitForFunction(count=>(window as any).handled>count,handled);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await result.count(),0);assert.deepEqual(sent.slice(before).map(input=>input.type),['file-lines','refresh']);delay=0;
+ }
  await page.evaluate(()=>(window as any).edit({pullRequestUrl:undefined}));await refresh.click();await page.getByLabel('선택 파일 해시').waitFor();assert.equal(await compare.count(),0);
  assert.doesNotMatch(await page.evaluate(()=>document.body.textContent!),/CANARY/);assert.deepEqual(failures,[]);
 });
