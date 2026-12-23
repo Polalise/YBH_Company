@@ -1,4 +1,5 @@
 import {validRecordedFileReport} from './file-work.ts';
+import {validFileCheckAnnotations,type FileCheckAnnotations} from './file-check-annotations.ts';
 export const TASK_EVIDENCE_LIMITS={files:20,fileBytes:1024*1024,totalBytes:4*1024*1024,intervals:1000} as const;
 export type EvidenceBlock='capture-required'|'task-changed'|'artifact-changed'|'files-changed'|'dependency-unfinished'|'dependency-unknown'|'review-unconfirmed'|'checks-unconfirmed'|'execution-disabled'|'slot-busy'|'budget-unavailable'|'budget-unconfirmed'|'task-completed'|'criteria-empty'|'root-unavailable';
 export const evidenceBlockLabels:Record<EvidenceBlock,string>={
@@ -11,7 +12,7 @@ export const evidenceBlockLabels:Record<EvidenceBlock,string>={
 export interface EvidenceFile {path:string;sha256:string;bytes:number;identity:string;commitBlob?:string;matchesCommit:boolean}
 export interface TaskFileEvidence {version:1;id:string;taskId:string;taskRevision:number;projectId:string;artifact:{id:string;version:string};checkoutSessionId:string;checkoutIdentity:string;head:string;files:EvidenceFile[];digest:string;checkedAt:string;requireGate:boolean;review?:{collaborationId:string;collaborationRevision:number;digest:string;confirmedAt:string}}
 export interface DeclaredFileInterval {id:string;taskId:string;projectId:string;sessionId:string;captureId:string;digest:string;fileIdentities:string[];startedAt:string;endedAt?:string;source:'manual-declaration'}
-export interface TaskEvidenceReport {version:1;taskId:string;taskRevision:number;boardRevision:number;checkedAt:string;capture?:TaskFileEvidence;fresh:boolean;blocks:EvidenceBlock[];eligible:boolean;gateEnabled:boolean;checks:{state:'passed'|'failed'|'unknown';head?:string;checkedAt?:string;url?:string};review:'confirmed-manual'|'unconfirmed';intervals:DeclaredFileInterval[];overlaps:{intervalId:string;otherTaskId:string;otherSessionId:string;fileCount:number;source:'manual-declaration'}[];observedOverlap:'unevaluated';observedFiles:ReturnType<typeof import('./file-work.ts').recordedFileOverlaps>;limits:typeof TASK_EVIDENCE_LIMITS}
+export interface TaskEvidenceReport {version:1;taskId:string;taskRevision:number;boardRevision:number;checkedAt:string;capture?:TaskFileEvidence;fresh:boolean;blocks:EvidenceBlock[];eligible:boolean;gateEnabled:boolean;checks:{state:'passed'|'failed'|'unknown';head?:string;checkedAt?:string;url?:string};annotations?:FileCheckAnnotations[];review:'confirmed-manual'|'unconfirmed';intervals:DeclaredFileInterval[];overlaps:{intervalId:string;otherTaskId:string;otherSessionId:string;fileCount:number;source:'manual-declaration'}[];observedOverlap:'unevaluated';observedFiles:ReturnType<typeof import('./file-work.ts').recordedFileOverlaps>;limits:typeof TASK_EVIDENCE_LIMITS}
 
 /** One bounded typed report; arbitrary API bodies must not become UI data or links. */
 export function isTaskEvidenceReport(value:unknown,taskId:string,revision:number):value is TaskEvidenceReport {
@@ -27,5 +28,6 @@ export function isTaskEvidenceReport(value:unknown,taskId:string,revision:number
  if(!Array.isArray(r.overlaps)||r.overlaps.length>100||!r.overlaps.every(i=>token(i.intervalId)&&token(i.otherTaskId)&&token(i.otherSessionId,1000)&&Number.isSafeInteger(i.fileCount)&&i.fileCount>0&&i.fileCount<=20&&i.source==='manual-declaration'))return false;
  const c=r.capture;
  if(c&&(!token(c.id)||c.taskId!==r.taskId||!Number.isSafeInteger(c.taskRevision)||c.taskRevision<1||!token(c.projectId)||!token(c.checkoutSessionId,1000)||!sha(c.digest)||!sha(c.checkoutIdentity)||!clock(c.checkedAt)||!c.artifact||!token(c.artifact.id)||!token(c.artifact.version)||typeof c.requireGate!=='boolean'||!/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(c.head)||!Array.isArray(c.files)||!c.files.length||c.files.length>20||!c.files.every(f=>token(f.path,1000)&&!f.path.startsWith('/')&&!f.path.includes('\\')&&!f.path.split('/').some(p=>!p||p==='.'||p==='..')&&sha(f.sha256)&&sha(f.identity)&&Number.isSafeInteger(f.bytes)&&f.bytes>=0&&f.bytes<=TASK_EVIDENCE_LIMITS.fileBytes&&typeof f.matchesCommit==='boolean'&&(f.commitBlob===undefined||/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(f.commitBlob)))))return false;
+ if(r.annotations!==undefined&&(!c||!r.fresh||!validFileCheckAnnotations(r.annotations,c.files)))return false;
  return true;
 }

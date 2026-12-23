@@ -287,6 +287,7 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 파일/checkout 물리 ID·SHA256/HEAD blob·동일 commit 검사/CI 위치·PR diff 연결을 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [tests/task-evidence.test.ts](../tests/task-evidence.test.ts)
   - 완료/수용 근거: PR #360 main `e8c78ab2fd77a775164ed0093b4d08986c0509c3`. 전체1564·관련19/자원5·원격17·타입/빌드·PC1440/mobile390 합성 수용 및 exact-head CI 통과. 새 commit/파일/카드 drift는 미확인으로 되돌린다. 수동 완료/외부 검사·필수 검사 전체 인증을 분리한다.
+  - 추가 근거 (2026-12-23, #335 잔여 F6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 확인한 HEAD와 같은 파일에 최신 단일 verified head·같은 suite commit·대소문자까지 같은 경로·실제 줄 안의 검사 주석 위치만 파일당 최대 20개 연결한다. 기존 GitHub 조회에 checkSuite commit 1필드만 더했고 주기·상한은 그대로다. suite commit은 서버 안에서만 대조한다. [shared/file-check-annotations.ts](../shared/file-check-annotations.ts) · [tests/file-check-annotations.test.ts](../tests/file-check-annotations.test.ts)
 
   - 적용 내용: 정규 경로·checkout/common Git directory·artifact/hash/commit·현재 PR head·CI annotations와 diff 왕복
   - 우선 이유: 새 기능보다 결과 검토의 신뢰도를 높임
