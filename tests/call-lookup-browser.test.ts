@@ -5,8 +5,8 @@ import {build} from 'esbuild';
 
 // Synthetic records only: the real panels and history hook run in one owned headless page with a stubbed history reply.
 const at='2026-11-09T00:00:00.000Z',base='http://lookup.test/';
-const records=(from:number,n:number)=>Array.from({length:n},(_,i)=>({seq:from-i,key:'k'+(from-i),projectId:'p',projectName:'P',sessionId:(from-i)%2?'odd':'even',sessionName:'S',
- occurredAt:at,observedAt:at,kind:(from-i)%2?'tool.completed':'tool.started',activity:'neutral',outcome:'unknown',toolId:from-i===71?'tail-call':from-i===73?'L'.repeat(1000):(from-i)%2?'Shared':'shared',targets:[],
+const records=(from:number,n:number)=>Array.from({length:n},(_,i)=>({seq:from-i,key:'k'+(from-i),projectId:from-i===75?'gone':'p',projectName:'P',sessionId:from-i===74?'   ':(from-i)%2?'odd':'even',sessionName:'S',
+ occurredAt:at,observedAt:at,kind:(from-i)%2?'tool.completed':'tool.started',activity:'neutral',outcome:'unknown',toolId:from-i===71?'tail-call':from-i===73?'L'.repeat(1000):from-i>73&&from-i<77?'scope-call':(from-i)%2?'Shared':'shared',targets:[],
  source:{kind:'rollout',file:'fixture',byteOffset:i,historical:true},partialSession:false}));
 const reply=(from:number,n:number,nextCursor?:string)=>({filters:{projectId:'all',sessionId:'',from:'2026-11-08T00:00:00.000Z',to:'2026-11-10T00:00:00.000Z',failuresOnly:false},
  anchor:200,fetchedAt:at,records:records(from,n),nextCursor,coverage:{days:30,pageSize:50,scanned:n,scanLimit:5000,skipped:0,periodClamped:false,partialSession:false,byteLimited:false}});
@@ -19,7 +19,7 @@ const script=()=>bundled??=build({bundle:true,write:false,outdir:'unused',jsx:'a
   import {HistoryHandoff} from './src/HistoryHandoff.tsx';
   import {SessionCallLookup} from './src/SessionCallLookup.tsx';
   import {useHistoryHandoff} from './src/use-history-handoff.ts';
-  function History(){const controller=useHistoryHandoff();window.controller=controller;return <HistoryHandoff controller={controller} projects={[]} sessions={[]} mobile/>;}
+  function History(){const controller=useHistoryHandoff();window.controller=controller;return <HistoryHandoff controller={controller} projects={[{id:'p',name:'P'}]} sessions={[]} mobile/>;}
   function Session(){const [props,setProps]=useState(window.initial);window.update=next=>flushSync(()=>setProps(next));return <SessionCallLookup {...props} sessions={[props.session]} observing/>;}
   window.act=action=>flushSync(()=>action(window.controller));
   createRoot(document.querySelector('main')).render(window.initial?<Session/>:<History/>);
@@ -116,6 +116,13 @@ test('one distant match is added alone, asks before dropping an edited draft, an
  assert.equal(await page.evaluate(()=>(window as any).act((c:any)=>c.selectVisible(c.page,c.page.records.slice(0,100).map((e:any)=>e.seq+':'+e.key)))),true);
  await count(page,'이미 100건을 선택해 보류합니다');assert.equal(await button(page,add).getAttribute('aria-disabled'),'true');
  await button(page,add).click({force:true});assert.equal((await selected(page)).length,100);
+});
+
+test('a blank session ID or an unregistered project never matches and cannot be added',async t=>{
+ const {page}=await history(t,3);await input(page).fill('scope-call');await page.locator('.history-call-lookup-results').waitFor();
+ assert.equal(await rows(page),1);await count(page,'정확 일치 1건');await count(page,'세션 ID가 비었거나 등록되지 않은 프로젝트의 기록 2건 제외');
+ const add=page.locator('.history-call-lookup-results button');assert.equal(await add.count(),1);await button(page,'원래 조회 위치 125 근거 추가 선택').click();
+ await button(page,'원래 조회 위치 125 근거 이미 선택됨').waitFor();assert.deepEqual(await selected(page),['76:k76']);
 });
 
 test('changed query conditions lock the lookup, hide its rows and restore them with the applied conditions',async t=>{
