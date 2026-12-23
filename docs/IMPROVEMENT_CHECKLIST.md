@@ -468,6 +468,8 @@
   - 완료/수용 근거: PR #360 main `e8c78ab`. 준비/시작 시 재확인과 drift 거절·기본 opt-in·자동 시작 없음 검증. 수동 completed/문자열 일치를 검증 성공으로 바꾸지 않고 기존 관찰 세션을 제어하지 않는다. 로컬/원격·전체/관련·PC/모바일 수용과 exact-head CI 통과.
   - 추가 근거 (2026-12-23, #335 잔여 B2): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 현재 카드를 선행으로 직접 적은 같은 프로젝트의 다른 수동 카드를 보드당 한 번 집계해 건수·앞 20개·생략·형식 미확인 행을 표시한다. 간접 경로나 실제 차단은 판정하지 않는다. [tests/task-dependent-references.test.ts](../tests/task-dependent-references.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
   - 추가 근거 (2026-12-23, #335 잔여 B4): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 미확인 직접 선행을 펼칠 때만 첫 실패 가지를 따라 확인된 카드 앞 8개와 생략 수를 표시하고 미확인 끝점의 이름·ID는 숨긴다. [tests/task-dependency-trace.test.ts](../tests/task-dependency-trace.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B1 초점 이동): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 확인된 직접 선행에서 현재 보기에 표시된 해당 카드로 초점만 옮긴다. 누를 때 직접 연결 위치와 양쪽 카드·보드 버전·범위를 다시 확인하고, 누락·중복·순환·다른 프로젝트·손상·보기 밖 대상에는 버튼을 만들지 않는다. [tests/dependency-card-focus.test.ts](../tests/dependency-card-focus.test.ts) · [tests/dependency-focus-browser.test.ts](../tests/dependency-focus-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B3): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 역참조 목록에서 이 카드를 선행으로 적은 카드로 초점만 옮긴다. 누를 때 직접 기입과 받은 위치, 양쪽 카드·보드 버전, 실제 표시 행을 다시 확인하며 저장 중·입력 조합 중·수정 키에는 보류한다. 다른 미확인 연결은 해결된 것으로 판정하지 않는다. [tests/dependent-card-focus.test.ts](../tests/dependent-card-focus.test.ts) · [tests/dependency-focus-browser.test.ts](../tests/dependency-focus-browser.test.ts)
 
   - 적용 내용: 현재 수동 dependsOn/기준/revision/slot으로 실행 가능한 다음 작업·차단 사유 dry-run
   - 우선 이유: 자동 실행 없이 보드와 실행의 연결 효용 확인
