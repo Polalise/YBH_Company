@@ -39,8 +39,9 @@ export const compareReviewSessions=(review:FrozenHistoryReview|null|undefined)=>
 /** Every group must pass, so an ambiguous group that is not chosen still holds the choice. */
 export const reviewSessionCandidates=(review:FrozenHistoryReview|null|undefined)=>groupReviewSessions(review,HANDOFF_SELECTION_LIMIT);
 /** Two different groups in the order the user chose them. */
-export function compareSelectedReviewSessions(review:FrozenHistoryReview|null|undefined,[first,second]:readonly [string,string]):ReviewSessionComparison{
+export function compareSelectedReviewSessions(review:FrozenHistoryReview|null|undefined,pair:readonly [string,string]):ReviewSessionComparison{
  const candidates=reviewSessionCandidates(review);if(!candidates.available)return candidates;
- const a=candidates.groups.find(g=>g.sessionId===first),b=candidates.groups.find(g=>g.sessionId===second);
+ if(!Array.isArray(pair)||pair.length!==2)return {available:false,reason:'selection'};
+ const a=candidates.groups.find(g=>g.sessionId===pair[0]),b=candidates.groups.find(g=>g.sessionId===pair[1]);
  return a&&b&&a!==b?{...candidates,groups:[a,b]}:{available:false,reason:'selection'};
 }

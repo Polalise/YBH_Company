@@ -4,7 +4,7 @@ import type {FrozenHistoryReview} from './history-review.ts';
 export type ReviewSessionTargets={available:false;reason:'invalid'|'source'}|{available:true;projectId:string;sessionId:string;sourceKind:'rollout'|'claude';count:number;ordinal:number;previous:number|null;next:number|null};
 /** Neighbouring positions with the same project and session strings in one validated copy, never a live-session identity. */
 export function reviewSessionTargets(review:FrozenHistoryReview|null|undefined,index:number):ReviewSessionTargets{
- const current=review?.items?.[index];
+ const current=Number.isSafeInteger(index)?review?.items?.[index]:undefined;
  if(!review||!current||!summarizeReviewResults(review).available)return {available:false,reason:'invalid'};
  const {projectId,sessionId}=current,positions=review.items.flatMap((e,i)=>e.projectId===projectId&&e.sessionId===sessionId?[i]:[]);
  const sourceKind=reviewSourceKind(positions.map(i=>review.items[i]));if(!sourceKind)return {available:false,reason:'source'};

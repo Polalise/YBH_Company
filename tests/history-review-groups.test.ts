@@ -50,7 +50,7 @@ test('damaged copies hide every count, destination and candidate',()=>{
   assert.deepEqual(reviewSessionCandidates(r),{available:false,reason:'invalid'},String(index));assert.deepEqual(compareSelectedReviewSessions(r,['a','b']),{available:false,reason:'invalid'},String(index));
   const html=renderToStaticMarkup(createElement(ReviewProvenanceSummary,{review:r}));assert.match(html,/구성 미확인/);assert.doesNotMatch(html,/<dd>|\d건/);
  }
- for(const index of [-1,3,.5,NaN])assert.deepEqual(reviewSessionTargets(review(['a','b','c']),index),{available:false,reason:'invalid'});
+ for(const index of [-1,4,.5,NaN,Infinity,'3','0',null,undefined] as any[])assert.deepEqual(reviewSessionTargets(review(['a','b','c','a']),index),{available:false,reason:'invalid'},String(index));
  assert.deepEqual(reviewProvenance(null),{available:false});
 });
 
@@ -59,6 +59,7 @@ test('H11 compares two chosen groups in the chosen order; the exact-two comparis
  const all=reviewSessionCandidates(r);assert(all.available);assert.deepEqual(all.groups.map(g=>[g.sessionId,g.sourceKind,g.counts.total]),[['a','rollout',2],['b','claude',1],['c','rollout',1]]);
  const chosen=compareSelectedReviewSessions(r,['c','a']);assert(chosen.available);assert.deepEqual(chosen.groups.map(g=>[g.sessionId,g.counts.total,g.counts.failed]),[['c',1,0],['a',2,1]]);
  for(const pair of [['',''],['a',''],['a','a'],['a','missing'],['a ','b']] as [string,string][])assert.deepEqual(compareSelectedReviewSessions(r,pair),{available:false,reason:'selection'});
+ for(const pair of [null,undefined,{},[],['a'],['a','b','c'],'ab','a,b',{0:'a',1:'b',length:2},Array(2),[{toString(){throw Error('coercion');}},'b']] as any[])assert.deepEqual(compareSelectedReviewSessions(r,pair),{available:false,reason:'selection'},JSON.stringify(pair));
  assert.deepEqual(compareReviewSessions(r),{available:false,reason:'sessions'});assert.deepEqual(r,before);
  assert.deepEqual(reviewSessionCandidates(review(['a','a'])),{available:false,reason:'sessions'});
 });
