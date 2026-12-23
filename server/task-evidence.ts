@@ -9,6 +9,8 @@ import {activeRunStates} from '../shared/execution.ts';
 import {parsePullRequest,type GitHubObservation} from '../shared/github.ts';
 import {TASK_EVIDENCE_LIMITS,type TaskFileEvidence,type EvidenceFile,type TaskEvidenceReport,type EvidenceBlock,type DeclaredFileInterval,evidenceBlockLabels} from '../shared/task-evidence.ts';
 import {taskDependencyPreview} from '../src/task-dependencies.ts';
+import {fileCheckAnnotations,verifiedHeadChecks} from '../shared/file-check-annotations.ts';
+import {hasMatchingSuiteCommit} from './github.ts';
 import {Store} from './store.ts';
 import {BoardError} from './board.ts';
 import {commonGitDir} from './registry.ts';
@@ -53,6 +55,8 @@ async function inspectFile(root:string,relative:string,head:string):Promise<Evid
  try{const tree=(await git(root,['ls-tree','-z',head,'--',':(literal)'+relative])).toString('utf8');const match=/^100(?:644|755) blob ([a-f0-9]{40}|[a-f0-9]{64})\t([^\0]+)\0$/.exec(tree);if(match&&match[2]===relative){commitBlob=match[1];const size=Number((await git(root,['cat-file','-s',commitBlob])).toString().trim());if(Number.isSafeInteger(size)&&size>=0&&size<=TASK_EVIDENCE_LIMITS.fileBytes){const blob=await git(root,['cat-file','blob',commitBlob],TASK_EVIDENCE_LIMITS.fileBytes+1);matchesCommit=hash(blob)===sha256;}}}catch{/* Untracked/unsupported/missing Git blobs remain explicit, never a match. */}
  return {path:relative,sha256,bytes:bytes!.length,identity:fileId(before),commitBlob,matchesCommit};
 }
+/** Line total of one committed blob. Bytes are counted and dropped. */
+async function blobLines(root:string,blob:string){const bytes=await git(root,['cat-file','blob',blob],TASK_EVIDENCE_LIMITS.fileBytes+1);let lines=bytes.length&&bytes[bytes.length-1]!==10?1:0;for(const byte of bytes)if(byte===10)lines++;return lines;}
 async function inspect(root:string,files:string[]){
  const rootBefore=await lstat(root,{bigint:true});if(!rootBefore.isDirectory()||rootBefore.isSymbolicLink()||await realpath(root)!==root)fail();
  await localGit(root);const head=(await git(root,['rev-parse','--verify','HEAD^{commit}'])).toString('utf8').trim();if(!sha(head))fail();
@@ -113,7 +117,7 @@ export class TaskEvidenceManager {
   const review=row?.review,link=review&&board.collaborations.find(c=>c.id===review.collaborationId);
   const reviewConfirmed=!!(row&&review&&review.digest===row.digest&&link&&board.collaborations.filter(c=>c.id===link.id).length===1&&link.revision===review.collaborationRevision&&link.source==='manual'&&link.taskId===task.id&&link.projectId===task.projectId&&link.artifactId===task.artifact?.id&&link.artifactVersion===task.artifact?.version&&link.state==='incorporated'&&link.requesterSessionId!==link.reviewerSessionId&&link.note);
   if(!reviewConfirmed)blocks.push('review-unconfirmed');
-  let checks:TaskEvidenceReport['checks']={state:'unknown'};
+  let checks:TaskEvidenceReport['checks']={state:'unknown'},annotations:TaskEvidenceReport['annotations'];
   // The explicit dry-run uses the existing observer's query/cache/budget, never force or a new query kind.
   if(checkFiles&&row&&task.pullRequestUrl&&this.options.github)try{
    const observation=await this.options.github(task.id,false),data=observation.data,at=Date.parse(observation.checkedAt||'');
@@ -121,6 +125,8 @@ export class TaskEvidenceManager {
    if(observation.state==='ready'&&!observation.stale&&Number.isFinite(at)&&at<=this.now()&&this.now()-at<60000&&observation.url===url&&data?.url===url&&data.headSha===row.head&&row.files.every(f=>f.matchesCommit)){
     const heads=data.checks.filter(c=>c.kind==='head');if(heads.length===1&&heads[0].verified&&!heads[0].limited&&heads[0].sha===row.head&&heads[0].entries.length){const entries=heads[0].entries;checks={state:entries.some(c=>c.state==='failed')?'failed':entries.every(c=>c.state==='passed')?'passed':'unknown',head:row.head,checkedAt:observation.checkedAt,url};}
    }
+   const target=fresh&&observation.state==='ready'&&!observation.stale&&Number.isFinite(at)&&at<=this.now()&&this.now()-at<60000&&observation.url===url&&data?.url===url?verifiedHeadChecks(data,row.head):undefined;
+   if(target){const linked:NonNullable<typeof annotations>=[];for(const file of row.files)if(file.matchesCommit&&file.commitBlob){const received=fileCheckAnnotations(file.path,Infinity,target,hasMatchingSuiteCommit);linked.push(received.entries.length?fileCheckAnnotations(file.path,await blobLines(row.checkout,file.commitBlob),target,hasMatchingSuiteCommit):received);}annotations=linked;}
   }catch{/* Unavailable evidence stays unknown; it cannot authorize execution. */}
   if(checks.state!=='passed')blocks.push('checks-unconfirmed');
   const ownMeeting=this.ownMeeting(internalMeetingId,task);if(internalMeetingId&&!ownMeeting)fail('회의 실행 예약의 범위가 바뀌었습니다.');
@@ -134,7 +140,7 @@ export class TaskEvidenceManager {
   if(checkFiles&&row){const relevant=new Set(sourceRows.filter(e=>e.projectId===task.projectId&&e.fileWork).map(e=>e.sessionId));for(const s of sourceSessions.filter(s=>s.projectId===task.projectId&&relevant.has(s.id)).slice(0,100))try{const root=await this.checkout({...task,ownerSessionId:undefined},s.id),stat=await lstat(root,{bigint:true});if(stat.isDirectory()&&!stat.isSymbolicLink())checkoutIds.set(s.id,hash(`checkout:${root}:${stat.dev}:${stat.ino}`));}catch{/* Missing, ambiguous or changed checkout does not create an interval. */}}
   const observedFiles=recordedFileOverlaps(sourceRows,task.projectId,sourceSessions.map(s=>({...s,checkoutIdentity:checkoutIds.get(s.id)})),row?.checkoutSessionId||'',row?.files.map(f=>f.identity)||[],row?.checkoutIdentity,verifyObservedFileBinding);
   const current=this.task(task.id,task.revision);if(current.board.revision!==board.revision||JSON.stringify(this.read(task.id))!==JSON.stringify(row)||scope!==this.scopeSignature(task.projectId)||internalMeetingId&&!this.ownMeeting(internalMeetingId,task))fail('대조 중 보드·세션·실행 조건 또는 파일 근거가 바뀌었습니다. 다시 확인하세요.');
-  return {version:1,taskId:task.id,taskRevision:task.revision,boardRevision:board.revision,checkedAt:this.stamp(),capture:row?this.public(row):undefined,fresh,blocks:[...new Set(blocks)],eligible:checkFiles&&fresh&&!blocks.length,gateEnabled:row?.requireGate===true,checks,review:reviewConfirmed?'confirmed-manual':'unconfirmed',intervals:own,overlaps:overlaps.slice(0,100),observedOverlap:'unevaluated',observedFiles,limits:TASK_EVIDENCE_LIMITS};
+  return {version:1,taskId:task.id,taskRevision:task.revision,boardRevision:board.revision,checkedAt:this.stamp(),capture:row?this.public(row):undefined,fresh,blocks:[...new Set(blocks)],eligible:checkFiles&&fresh&&!blocks.length,gateEnabled:row?.requireGate===true,checks,...(annotations?{annotations}:{}),review:reviewConfirmed?'confirmed-manual':'unconfirmed',intervals:own,overlaps:overlaps.slice(0,100),observedOverlap:'unevaluated',observedFiles,limits:TASK_EVIDENCE_LIMITS};
  }
  async mutate(input:unknown):Promise<TaskEvidenceReport>{
   if(!plain(input)||!identity(input.taskId))fail('작업 ID를 확인해 주세요.',400);const taskId=input.taskId;
