@@ -61,10 +61,12 @@ export function aggregateChecks(targets:CheckTarget[]):CheckState{
   if(entries.some(e=>e.state==='not-run'))return 'not-run';return 'passed';
 }
 // Server-internal only: the suite commit never enters the observation sent to browsers.
+// A check qualifies only from a single received commit with a well-formed annotation connection.
 const suiteMatched=new WeakSet<object>();
 export const hasMatchingSuiteCommit=(check:object)=>suiteMatched.has(check);
 const sameCommit=(suite:unknown,commit:unknown)=>[suite,commit].every(v=>typeof v==='string'&&/^([a-f0-9]{40}|[a-f0-9]{64})$/i.test(v))&&String(suite).toLowerCase()===String(commit).toLowerCase();
-function checkTarget(commit:any,kind:CheckTarget['kind'],verified:boolean,ref:PullRequestRef):CheckTarget{
+const annotationConnection=(v:any)=>Array.isArray(v?.nodes)&&Number.isSafeInteger(v.totalCount)&&v.totalCount>=v.nodes.length&&typeof v.pageInfo?.hasNextPage==='boolean';
+function checkTarget(commit:any,kind:CheckTarget['kind'],verified:boolean,ref:PullRequestRef,single=false):CheckTarget{
   const connection=commit?.statusCheckRollup?.contexts;
   const nodes=Array.isArray(connection?.nodes)?connection.nodes:[];
   const entries:GitHubCheck[]=nodes.slice(0,100).map((node:any)=>{const run=node?.__typename==='CheckRun',status=text(run?node.status:node?.state,60),conclusion=run?text(node.conclusion,60)||undefined:undefined;
@@ -76,14 +78,14 @@ function checkTarget(commit:any,kind:CheckTarget['kind'],verified:boolean,ref:Pu
       annotationFields={annotations,annotationsLimited:!Array.isArray(input?.nodes)||!Number.isSafeInteger(input?.totalCount)||input.totalCount!==nodes.length||input?.pageInfo?.hasNextPage!==false||annotations.length!==nodes.length||nodes.length>20};
     }
     const entry:GitHubCheck={name:text(run?node.name:node?.context)||'검사 이름 미확인',status,conclusion,url:safeLink(run?node.detailsUrl:node?.targetUrl),state:['CheckRun','StatusContext'].includes(node?.__typename)?checkState(status,conclusion):'unknown',...annotationFields};
-    if(run&&sameCommit(node.checkSuite?.commit?.oid,commit?.oid))suiteMatched.add(entry);return entry;});
+    if(single&&run&&annotationConnection(node.annotations)&&sameCommit(node.checkSuite?.commit?.oid,commit?.oid))suiteMatched.add(entry);return entry;});
   return {kind,sha:sha(commit?.oid)?commit.oid:'',verified,entries,limited:commit?.statusCheckRollup===null?false:!connection||!Array.isArray(connection.nodes)||!Number.isSafeInteger(connection.totalCount)||connection.totalCount!==nodes.length||typeof connection.pageInfo?.hasNextPage!=='boolean'||connection.pageInfo.hasNextPage||nodes.length>100};
 }
 export function normalizePullRequest(raw:any,ref:PullRequestRef):PullRequestEvidence{
   const repo=raw?.data?.repository,pr=repo?.pullRequest;
   if(raw?.errors?.length||!pr||pr.number!==ref.number||repo.nameWithOwner?.toLowerCase()!==`${ref.owner}/${ref.repository}`.toLowerCase()||!sha(pr.headRefOid)||!sha(pr.baseRefOid)||!['OPEN','CLOSED','MERGED'].includes(pr.state)||typeof pr.merged!=='boolean'||typeof pr.isDraft!=='boolean')throw errorFor('shape');
   if(pr.merged!==(pr.state==='MERGED'))throw errorFor('shape');
-  const head=pr.commits?.nodes?.[0]?.commit,checks=[checkTarget(head,'head',head?.oid===pr.headRefOid,ref)];
+  const head=pr.commits?.nodes?.[0]?.commit,checks=[checkTarget(head,'head',head?.oid===pr.headRefOid,ref,Array.isArray(pr.commits?.nodes)&&pr.commits.nodes.length===1)];
   if(pr.potentialMergeCommit){const merge=pr.potentialMergeCommit,parents=merge.parents?.nodes?.map((n:any)=>n?.oid)||[];checks.push(checkTarget(merge,'merge',parents.includes(pr.headRefOid)&&parents.includes(pr.baseRefOid),ref));}
   const reviews=pr.latestOpinionatedReviews,nodes=Array.isArray(reviews?.nodes)?reviews.nodes.slice(0,100):[];
   const current=nodes.filter((r:any)=>r?.commit?.oid===pr.headRefOid),previous=nodes.filter((r:any)=>sha(r?.commit?.oid)&&r.commit.oid!==pr.headRefOid);

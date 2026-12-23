@@ -42,6 +42,14 @@ test('only the exact path, suite commit and real lines are linked; everything un
  assert.equal(linked([node([row(name,10,10)])]).entries.length,1);assert.equal(linked([node([row(name,10,10)])],9).entries.length,0);
  const many=linked([node(Array.from({length:20},()=>row())),node([row()])]);assert.deepEqual([many.entries.length,many.limited],[20,true]);
 });
+test('links need exactly one received head commit and a well-formed annotation connection',()=>{
+ const from=(change:(commits:any[],pr:any)=>void)=>{const value=raw(),pr=value.data.repository.pullRequest;change(pr.commits.nodes,pr);const data=normalizePullRequest(value,parsePullRequest(url));return fileCheckAnnotations(name,10,verifiedHeadChecks(data,a)!,hasMatchingSuiteCommit);};
+ assert.equal(from(()=>{}).entries.length,1);
+ for(const change of [(nodes:any[])=>{nodes.push({commit:{oid:b}});},(nodes:any[])=>{nodes.push(structuredClone(nodes[0]));},(nodes:any[])=>{nodes.push(null);},(nodes:any[],pr:any)=>{pr.commits.nodes={0:nodes[0]};},(nodes:any[],pr:any)=>{pr.commits.nodes={0:nodes[0],length:1};}])assert.deepEqual(from(change),{path:name,limited:true,entries:[]});
+ const connection=(patch:object)=>{const check=node();Object.assign(check.annotations,patch);return linked([check]);};
+ for(const patch of [{totalCount:0},{totalCount:-1},{totalCount:1.5},{totalCount:'1'},{totalCount:undefined},{pageInfo:{}},{pageInfo:null},{pageInfo:{hasNextPage:'false'}},{nodes:null},{nodes:{0:row(),length:1}}])assert.deepEqual(connection(patch),{path:name,limited:true,entries:[]},JSON.stringify(patch));
+ for(const patch of [{totalCount:7},{totalCount:7,pageInfo:{hasNextPage:true}},{pageInfo:{hasNextPage:true}}]){const partial=connection(patch);assert.deepEqual([partial.entries.length,partial.limited],[1,true]);}
+});
 test('ambiguous, unverified, malformed or other-head targets are never used',()=>{
  const data=normalized(),head=data.checks[0];assert(verifiedHeadChecks(data,a));assert.equal(verifiedHeadChecks(data,b),undefined);
  for(const bad of [null,[],{...data,headSha:b},{...data,headSha:42},{...data,checks:null},{...data,checks:[]},{...data,checks:[head,head]},{...data,checks:[{...head,kind:'merge'}]},...[{verified:false},{verified:'true'},{sha:b},{limited:'false'},{entries:null},{entries:Array(101).fill({})}].map(patch=>({...data,checks:[{...head,...patch}]}))])assert.equal(verifiedHeadChecks(bad,a),undefined);
