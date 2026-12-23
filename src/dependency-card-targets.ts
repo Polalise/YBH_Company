@@ -5,7 +5,7 @@ export interface DependencyCardTarget {root:QuickTaskTarget;target:QuickTaskTarg
 /** Current manual graph and already rendered same-view cards; never execution eligibility. */
 export function dependencyCardView(board:Pick<OfficeBoard,'tasks'|'revision'>,scope:QuickTaskScope,taskId:string,issuesOnly=false,providedCards?:ReadonlyMap<string,QuickTaskTarget>){
  const model=issuesOnly?taskDependencyIssues(board,taskId):taskDependencyDetails(board,taskId),targets=new Map<number,DependencyCardTarget>();
- const cards=providedCards||new Map(quickTaskTargets(board,scope).map(t=>[t.id,t])),root=cards.get(taskId),record=root?board.tasks.find(t=>t.id===root.id):undefined;
+ const cards=providedCards||new Map(quickTaskTargets(board,scope).map(t=>[t.id,t])),root=cards.get(taskId),record=root&&board.tasks.every(Boolean)?board.tasks.find(t=>t.id===root.id):undefined;
  if(!root||!record||!Array.isArray(record.dependsOn))return {model,targets};
  for(const item of model.items){if(item.state==='unknown')continue;const target=cards.get(record.dependsOn[item.position]);if(target&&target.projectId===root.projectId&&target.title===item.title&&target.taskRevision===item.taskRevision)targets.set(item.position,{root,target,position:item.position,issuesOnly});}
  return {model,targets};
