@@ -4,6 +4,7 @@ export type HandoffFormat='text'|'json'|'markdown';
 export const HANDOFF_EXPORT_MAX_BYTES=1024*1024;
 /** The whole handoff text inside one fence longer than any backtick run, so notes and HTML stay literal. */
 function markdown(text:string){
+  if(!text)throw Error('내보낼 인계 텍스트를 확인할 수 없습니다.');
   let longest=2;for(const run of text.matchAll(/`+/g))longest=Math.max(longest,run[0].length);
   const fence='`'.repeat(longest+1);
   return `# 작업 인계 묶음\n\n선택 근거와 수동 메모의 텍스트 사본이며 승인·업무 완료의 증거가 아닙니다.\n\n${fence}text\n${text}\n${fence}\n`;

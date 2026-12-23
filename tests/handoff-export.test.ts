@@ -30,6 +30,12 @@ test('text ending in any line break still ends the block on its own line',()=>{
  for(const text of ['끝\n','끝\r\n','끝\r','```','끝\n```'])assert.equal(body(handoffExport(bundle(),text,'markdown').text).text,text);
 });
 
+test('Markdown refuses missing handoff text, while a handoff with blank notes is kept',()=>{
+ assert.throws(()=>handoffExport(bundle(),'','markdown'),/인계 텍스트/);
+ const b=bundle(''),text=handoffText(b);assert.match(text,/수동 메모: 미작성/);
+ assert.equal(body(handoffExport(b,text,'markdown').text).text,text);assert.equal(handoffExport(b,text,'text').text,text);
+});
+
 test('the one MiB limit applies to final UTF-8 bytes in every format and never truncates',()=>{
  const b=bundle(),overhead=bytes(handoffExport(b,'a','markdown').text)-1;
  assert.equal(bytes(handoffExport(b,'a'.repeat(max-overhead),'markdown').text),max);

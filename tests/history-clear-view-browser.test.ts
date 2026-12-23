@@ -118,6 +118,17 @@ test('an earlier restore of applied conditions cannot change the inputs kept by 
  assert.equal(await act(page,'()=>window.old.restoreApplied()'),false);assert.deepEqual(await state(page),cleared);
 });
 
+test('an input change or session preparation kept from before clearing cannot touch a newer review',async t=>{
+ const page=await open(t);await prepare(page);await page.evaluate('window.old=window.controller');await clear(page).click();
+ await query(page);await box(page,120).check();await button(page,'선택 근거 검토 시작').click();await page.getByLabel('현재 검토 근거').waitFor();
+ const snapshot=async()=>({...await state(page),reveal:await page.evaluate(()=>(window as any).controller.historyReveal)}),before=await snapshot();assert(before.review);
+ assert.equal(await act(page,"()=>window.old.prepareSessionScope({provider:'codex',projectId:'p',sessionId:'옛 세션'})"),null);assert.deepEqual(await snapshot(),before);
+ await act(page,"()=>window.old.setForm(form=>({...form,sessionId:'옛 세션'}))");assert.deepEqual(await snapshot(),before);
+ // The current render still edits its own inputs.
+ await act(page,"c=>c.stopReview()");assert.equal((await act(page,"c=>c.prepareSessionScope({provider:'codex',projectId:'p',sessionId:'새 세션'})")).sessionId,'새 세션');
+ assert.equal((await snapshot()).reveal,before.reveal+1);
+});
+
 test('a note, review, scope or version change during confirmation refuses clearing',async t=>{
  const page=await open(t);await prepare(page);
  for(const [label,during]of [['note',"c.edit('notes','확인 중 메모')"],['review','(c.stopReview(),c.startReview())'],['scope',"c.receiveScope('F:/B','"+V1+"')"],['version',"c.receiveScope('F:/B','"+V2+"')"]] as const){
