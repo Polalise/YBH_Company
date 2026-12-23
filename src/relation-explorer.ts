@@ -1,8 +1,14 @@
 import type {Session} from '../shared/contracts.ts';
+import {normalizeManualSessionName} from './session-quick-find.ts';
 export interface RecordedRelationRow {id:string;label:string;parentId?:string;parent:'recorded'|'missing'|'not-provided'|'unknown';cluster:string|null;depth:number|null;selectable:boolean;reason?:string}
 export type RecordedRelationGraph={kind:'unknown';rows:[];excluded:number}|{kind:'ready';rows:RecordedRelationRow[];excluded:number};
 const id=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=512&&v.trim()===v&&!/[\p{Cc}\p{Cf}]/u.test(v);
-const label=(s:Session)=>{const text=s.manualProfile?.name||s.title;return typeof text==='string'&&text.trim()&&!/[\p{Cc}\p{Cf}]/u.test(text)?text.trim().slice(0,100):'이름 미제공';};
+const label=(s:Session)=>{
+ const name=s.manualProfile?.name,raw=name||s.title;
+ if(typeof raw!=='string')return '이름 미제공';
+ const text=name?normalizeManualSessionName(raw):raw;
+ return text.trim()&&!/[\p{Cc}\p{Cf}]/u.test(text)?text.trim().slice(0,100):'이름 미제공';
+};
 export function recordedClusterColor(cluster:string){let hash=0;for(const c of cluster)hash=(Math.imul(hash,31)+c.charCodeAt(0))|0;return ['#477bbb','#85613b','#6a5797','#487460','#98616c','#58717d'][(hash>>>0)%6];}
 /** Complete received same-provider/project graph, never a team/host or whole-history graph. */
 export function recordedRelationGraph(subjectId:string,sessions:readonly Session[],visible:ReadonlySet<string>):RecordedRelationGraph{

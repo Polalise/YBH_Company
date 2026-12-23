@@ -17,7 +17,7 @@ import {ProjectQuickFind} from './ProjectQuickFind.tsx';
 import type {QuickProjectContext,QuickProjectTarget} from './project-quick-find.ts';
 import {queueQuickProjectFocus} from './quick-project-focus.ts';
 import {SessionQuickFind} from './SessionQuickFind.tsx';
-import {searchQuickSessions,type QuickSessionContext,type QuickSessionTarget} from './session-quick-find.ts';
+import {normalizeManualSessionName,searchQuickSessions,type QuickSessionContext,type QuickSessionTarget} from './session-quick-find.ts';
 import {queueQuickSessionFocus} from './quick-session-focus.ts';
 import './session-provider-filter.css';
 import {SessionProviderFilterControl} from './SessionProviderFilterControl.tsx';
@@ -158,7 +158,7 @@ export function App(){
   const overrides=Object.fromEntries(Array.from(employees,([id,employee])=>[id,employee.species]));
   const appearances=useAppearances((data?.sessions||[]).map(s=>s.id),data!==null,overrides);
   const eventDisplay=useMemo(()=>sessionEventDisplay(data?.sessions??[],data?.events??[]),[data?.sessions,data?.events]);
-  const projects=data?.projects||[],project=projects.find(p=>p.id===floor),allSessions=displaySessions,sessions=allSessions.filter(s=>(floor==='all'||s.projectId===floor)&&(!query||`${s.manualProfile?.name||''} ${s.manualProfile?.role||''} ${sessionProviderListLabel(s.provider)} ${appearanceNames[appearances.species(s.id)]} ${s.id} ${s.title||''} ${s.summary} ${s.checkout} ${eventDisplay.labels.get(s.id)?.join(' ')||''}`.toLowerCase().includes(query.toLowerCase())));
+  const projects=data?.projects||[],project=projects.find(p=>p.id===floor),allSessions=displaySessions,sessions=allSessions.filter(s=>(floor==='all'||s.projectId===floor)&&(!query||`${normalizeManualSessionName(s.manualProfile?.name||'')} ${s.manualProfile?.role||''} ${sessionProviderListLabel(s.provider)} ${appearanceNames[appearances.species(s.id)]} ${s.id} ${s.title||''} ${s.summary} ${s.checkout} ${eventDisplay.labels.get(s.id)?.join(' ')||''}`.toLowerCase().includes(query.toLowerCase())));
   const attentionFocus=selectedAttention(attentionSelection,data?.workspaceRoot,attention.saved?.incidents||[],allSessions);
   const attentionPinned=!!attentionSelection&&attentionSelection.workspace===data?.workspaceRoot&&attentionSelection.sessionId===selected;
   const actor=attentionPinned&&!attentionFocus?undefined:sessions.find(s=>s.id===selected)||(attentionPinned?undefined:sessions[0]);
