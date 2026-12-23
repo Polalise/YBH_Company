@@ -36,7 +36,7 @@ test('linked references strip title controls, preserve whole characters and expa
 });
 
 test('light and widget open the right detail for one employee with matching session titles and ID suffixes',async t=>{
- const linked=['first-654321','second-654321'].map(id=>session(id,{title:'같은 관측 제목'}));
+ const linked=['first-654321','second-654321'].map(id=>session(id,{title:'같은 관측 제목',activity:'neutral',activeTools:{}}));
  linked.push(session('other-123456',{title:'abc\u202e',provider:'claude'}));
  const emojiIds=['four-😀12345','five-😁12345'];
  linked.push(...emojiIds.map(id=>session(id,{title:'가'.repeat(4096)})));
@@ -97,6 +97,22 @@ test('light and widget open the right detail for one employee with matching sess
    await button.click();
    assert.equal(await page.locator('[data-quick-session-detail]').getAttribute('data-session-id'),id);
   }
+ }
+ for(const selector of ['.session-row','.mo-waiting-person','.mo-employee']){
+  await t.test(selector+' distinguishes linked sessions before opening each detail',async()=>{
+   if(selector==='.mo-waiting-person')await page.setViewportSize({width:390,height:844});
+   for(const {id} of [linked[1],linked[0]]){
+    if(selector==='.mo-waiting-person')await page.getByRole('button',{name:'오피스',exact:true}).click();
+    if(selector==='.mo-employee')await page.getByRole('button',{name:'직원',exact:true}).click();
+    const rows=page.locator(selector+':visible');
+    await rows.first().waitFor();
+    const button=rows.filter({hasText:'같은 관측 제목 · Codex · '+id});
+    assert.equal(await button.count(),1);
+    assert.match(await button.innerText(),/검증 직원 · 수동 프로필/);
+    await button.click();
+    assert.equal(await page.locator('[data-quick-session-detail]:visible').getAttribute('data-session-id'),id);
+   }
+  });
  }
 });
 
