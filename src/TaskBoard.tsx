@@ -5,6 +5,7 @@ import {TaskQuickFind} from './TaskQuickFind.tsx';
 import type {QuickTaskContext} from './task-quick-find.ts';
 import {taskDraftScope,taskDraftWorkspace} from './task-draft-scope.ts';
 import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
+import {taskDependentReferenceIndex} from './task-dependent-references.ts';
 import {TaskEvidencePanel} from './TaskEvidencePanel.tsx';
 import {uniqueSceneSessions} from './scene-identity.ts';
 import {MeetingPanel} from './MeetingPanel.tsx';
@@ -70,6 +71,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     const revision=editing?board.revision:creationRevisions.current.get(element)!;
     const artifactId=value('artifactId'),artifactName=value('artifactName'),artifactVersion=value('artifactVersion');
     if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId,parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),pullRequestUrl:value('pullRequestUrl'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined},revision)){if(!element.isConnected)return;if(currentWorkspace.current!==draftWorkspace){setError('이전 자료 범위의 저장 응답을 받았습니다. 현재 범위와 대조할 수 없어 초안을 유지합니다.');return;}setEditor(null);setCreating(false);}}
+  const dependentIndex=taskDependentReferenceIndex(board);
   const quickScope={workspace:workspaceKey||'',projectId,idPrefix},quickCurrent=useRef<QuickTaskContext>({board,scope:quickScope,busy,composing:false});quickCurrent.current={board,scope:quickScope,busy,composing:false};
   return <section data-task-board-revision={board.revision} data-task-view={projectId} className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
     <div className="section-heading"><div><h2 id={`${idPrefix}task-board-title`}>기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{if(!creating){setProject(projectId==='all'?project||projects[0]?.id||'':projectId);setDraftWorkspace(workspaceKey);setOwnerSessionId('');}setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
@@ -102,7 +104,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
       <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?unknownOwner(task.ownerSessionId):'미배정 · 캐릭터 생성 없음'}</p>
       {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
-      <TaskDependencyPreview board={board} taskId={task.id}/>
+      <TaskDependencyPreview board={board} taskId={task.id} dependentIndex={dependentIndex}/>
       <TaskEvidencePanel key={`${workspaceKey}:${task.id}`} task={task} board={board} sessions={sessions}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
