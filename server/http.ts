@@ -19,7 +19,7 @@ import type {MeetingManager} from './meetings.ts';
 import type {ExecutionManager} from './execution.ts';
 import type {TaskEvidenceManager} from './task-evidence.ts';
 type ExecutionHttp=Pick<ExecutionManager,'view'|'mutate'|'result'>&Partial<Pick<ExecutionManager,'preview'>>;
-export type RequestHandlerOptions={historyCacheCheck?:(input:unknown)=>unknown;historyDaily?:(input:unknown)=>unknown;usageLedger?:(input:unknown)=>unknown;historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:ExecutionHttp;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
+export type RequestHandlerOptions={historyCacheCheck?:(input:unknown)=>unknown;historyDaily?:(input:unknown)=>unknown;usageLedger?:(input:unknown)=>unknown;historyWorkbench?:Pick<HistoryWorkbench,"search"|"replay"|"retention">;port:number;distRoot:string;vite?:ViteDevServer;snapshot:()=>Snapshot;after:(seq:number)=>(Observation&{seq:number})[];clients:Set<ServerResponse>;editBoard?:(input:unknown)=>unknown;editDirectory?:(input:unknown)=>unknown;directory?:()=>Directory;execution?:ExecutionHttp;meetings?:Pick<MeetingManager,'view'|'mutate'|'preview'|'result'>;taskEvidence?:Pick<TaskEvidenceManager,'report'|'mutate'>&Partial<Pick<TaskEvidenceManager,'fileLines'>>;validateBoard?:(input:unknown)=>Promise<void>;history?:(params:URLSearchParams)=>HistoryPage;github?:(taskId:string,force:boolean)=>Promise<GitHubObservation>};
 // Each subscription starts with a fresh full baseline, independent of Last-Event-ID.
 const streamBases=new WeakMap<ServerResponse,Publication>();
 const publishers=new WeakMap<Set<ServerResponse>,SnapshotPublisher>();
@@ -150,7 +150,7 @@ export function createRequestHandler({historyCacheCheck,historyDaily,usageLedger
         if(req.method!=='POST'){sendJson(res,405,{error:'GET 또는 POST만 지원합니다.'},{Allow:'GET, HEAD, POST'});return;}
         if(!origin||req.headers['x-office-intent']!=='manual'||!manualJsonRequest(req)){sendJson(res,403,{error:boardMessages.manual});return;}
         const body=await readBody(req,32768);if(!body){rejectTooLarge(req,res);return;}
-        sendJson(res,200,await taskEvidence.mutate(parseManualJson(body)));return;
+        const input=parseManualJson(body);sendJson(res,200,(input as {type?:unknown}|null)?.type==='file-lines'&&taskEvidence.fileLines?await taskEvidence.fileLines(input):await taskEvidence.mutate(input));return;
       }catch(e){sendJson(res,e instanceof BoardError?e.status:500,{error:e instanceof BoardError?e.message:'파일 근거를 확인하지 못했습니다. 경로나 원문 오류는 표시하지 않습니다.'});return;}
     }
     if(meetingRequest&&meetings){
