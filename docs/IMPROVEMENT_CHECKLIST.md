@@ -463,6 +463,8 @@
   - 현재 범위: 기반 있음·확장 · 상대 규모 M
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 파일/산출물 버전·수동 검토 반영·동일 commit 수집 검사·선행/slot 전체 dry-run과 선택적 새 소유 실행 게이트를 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [src/TaskEvidencePanel.tsx](../src/TaskEvidencePanel.tsx) · [tests/execution.test.ts](../tests/execution.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B5): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 카드별 검토·회의 연결의 산출물 표기 같음·다름·미확인과 수동 인계 상태를 전체 집계하고 차이만 보기와 20건 단위 펼침을 제공한다. 보드·카드 버전이 바뀌면 펼침을 되돌리고 손상 시 0건으로 표시하지 않는다. [tests/task-review-links.test.ts](../tests/task-review-links.test.ts) · [tests/task-review-issues-browser.test.ts](../tests/task-review-issues-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 현재 보기에서 표기가 다르거나 미확인인 카드만 10개씩 모아 보고, 누를 때 집계·카드·범위·버전을 다시 확인해 기존 카드로 초점만 옮긴다. [tests/review-issue-cards.test.ts](../tests/review-issue-cards.test.ts) · [tests/task-review-issues-browser.test.ts](../tests/task-review-issues-browser.test.ts)
   - 완료/수용 근거: PR #360 main `e8c78ab`. 준비/시작 시 재확인과 drift 거절·기본 opt-in·자동 시작 없음 검증. 수동 completed/문자열 일치를 검증 성공으로 바꾸지 않고 기존 관찰 세션을 제어하지 않는다. 로컬/원격·전체/관련·PC/모바일 수용과 exact-head CI 통과.
   - 추가 근거 (2026-12-23, #335 잔여 B2): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 현재 카드를 선행으로 직접 적은 같은 프로젝트의 다른 수동 카드를 보드당 한 번 집계해 건수·앞 20개·생략·형식 미확인 행을 표시한다. 간접 경로나 실제 차단은 판정하지 않는다. [tests/task-dependent-references.test.ts](../tests/task-dependent-references.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
   - 추가 근거 (2026-12-23, #335 잔여 B4): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 미확인 직접 선행을 펼칠 때만 첫 실패 가지를 따라 확인된 카드 앞 8개와 생략 수를 표시하고 미확인 끝점의 이름·ID는 숨긴다. [tests/task-dependency-trace.test.ts](../tests/task-dependency-trace.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)

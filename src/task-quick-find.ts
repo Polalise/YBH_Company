@@ -14,6 +14,8 @@ function candidates(board:OfficeBoard|undefined,scope:QuickTaskScope){
  for(const t of inView){if(!text(t.id,300)||counts.get(t.id)!==1||!text(t.projectId,300)||!text(t.title,300)||t.source!=='manual'||!revision(t.revision,1)||typeof t.state!=='string'||!Object.hasOwn(taskStateLabels,t.state)||typeof t.stage!=='string'||!Object.hasOwn(stageLabels,t.stage))continue;rows.push({id:t.id,projectId:t.projectId,title:t.title,state:t.state,stage:t.stage,boardRevision:board.revision,taskRevision:t.revision,scope:{...scope}});}
  return {rows,total:board.tasks.length,inView:inView.length};
 }
+/** Every confirmed card of the current view in received order; empty when the board or scope is unusable. */
+export const quickTaskTargets=(board:OfficeBoard|undefined,scope:QuickTaskScope)=>candidates(board,scope)?.rows||[];
 export function searchQuickTasks(board:OfficeBoard|undefined,scope:QuickTaskScope,query:unknown){
  if(typeof query!=='string'||query.length>QUICK_TASK_QUERY_LIMIT||/[\p{Cc}\p{Cf}]/u.test(query))return {kind:'unavailable' as const,rows:[]};const model=candidates(board,scope);if(!model)return {kind:'unavailable' as const,rows:[]};const words=query.normalize('NFC').toLowerCase().trim().split(/\s+/u).filter(Boolean),matches=model.rows.filter(t=>{const value=[t.title,t.id,t.projectId,t.state,taskStateLabels[t.state],t.stage,stageLabels[t.stage]].join(' ').normalize('NFC').toLowerCase();return words.every(w=>value.includes(w));});
  return {kind:'ready' as const,total:model.total,inView:model.inView,eligible:model.rows.length,unconfirmed:model.inView-model.rows.length,matched:matches.length,omitted:Math.max(0,matches.length-QUICK_TASK_LIMIT),rows:matches.slice(0,QUICK_TASK_LIMIT)};
