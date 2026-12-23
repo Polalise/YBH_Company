@@ -314,6 +314,7 @@
   - 구현 근거: 공통5영역 세션 작업대와 중앙 현재목록 진입에서 문맥·시간·도구/진행·관계·수동 카드/결과·관측/이력을 연결했다. [src/SessionWorkbench.tsx](../src/SessionWorkbench.tsx) · [src/ProjectWorkbench.tsx](../src/ProjectWorkbench.tsx)
   - 완료/수용 근거: PR #364 main `5bffa38e`. PC/390px 같은 세션·진행/완료 카드 왕복·이력 조건 준비만·Codex/Claude/Work 전환·상태/초안 불변·자동 HTTP쓰기0·pageerror0 및 exact-head CI 통과. Work 문맥/가용성 미관측·부분 자료는 명시하며 실제 IME/NVDA/물리 기기 수용은 별도 미검증이다.
   - [PR #610](https://github.com/Polalise/YBH_Company/pull/610) 수정 검증(2026-12-21). R1은 서버가 보존한 결합 이모지와 잘린 이름 끝의 공백을 표시·검색에 유지한다. R2는 최신 작업과 모바일 활동을 소수점 아래 9자리까지 비교하며 PC 타임라인은 받은 순서를 유지한다. [회귀 시험](../tests/session-events.test.ts)과 합성 Edge 화면(PC 1440px·모바일 390px)에서 Codex·Claude 직원의 대상 검색, 후속 최신 작업, 수신 순서와 시차가 다른 사건을 확인했다.
+  - 추가 근거 (2026-12-23, #335 잔여 P8, U020 공통): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 세션 작업대의 **받은 호출 ID 찾기**는 받은 도구 기록 전체에서 대소문자·공백까지 같은 ID를 찾아 복원 분류별 묶음과 개별 기록 10행을 따로 보여 준다. 권한 요청은 제외 건수만 표시하고, 새 사건에는 입력을 유지하며 세션·프로젝트·공급자·자료 범위가 바뀌면 비운다. 공개 필드는 바꾸지 않았다. [tests/session-call-lookup.test.ts](../tests/session-call-lookup.test.ts) · [tests/call-lookup-browser.test.ts](../tests/call-lookup-browser.test.ts)
 
   - 적용 내용: 모델/브랜치/작업/파일/시간/도구/자식·부분자료·공개 진행을 상세와 중앙 보드에 연결
   - 우선 이유: 사무실에서 실제 근거까지 이동하는 비용 감소
@@ -376,6 +377,7 @@
   - 구현 근거: 턴 ID 경계·호출/결과 보관 대응 CLI와 공급자 복구·시각/ID 손상 회귀가 있다. [server/normalize.ts](../server/normalize.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [src/progress-state.ts](../src/progress-state.ts) · [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/recorded-tool-pairs.test.ts](../tests/recorded-tool-pairs.test.ts)
   - 완료 판정 (2026-11-22): PR #376, 고정 head `b63daf0`의 CI 성공과 전체1714개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `3b5925a`로 머지했다. 최초 대조의 잔여 작업을 보강했다. 공개 응답·턴·호출/결과의 누락/역순/중복·잘림과 프로세스/연결 차이를 공통 표시하고, 같은 ID의 다른 프로젝트 자료와 meta/복사·모순 역할을 제외한다. 대입/분해/별칭 명령의 도구 오분류도 교정했다. 보관 대응은 실제 현재 실행 완전성이나 비공개 추론의 인증이 아니다.
   - 표시 경계 보강 (2026-12-23, #335 잔여 P6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 선택 상세의 공개 요약은 Codex의 공개 진행·제공된 추론 요약과 Claude의 공개 진행만 표시한다. 다른 종류, 손상된 본문·잘림 표식, 유니코드 2,000자 초과는 본문 없이 제외 건수만 알린다. 손상된 시각·파일·byte·복원 표식은 미확인으로 두고, 시각 미확인 요약은 확인된 요약 뒤에 수신 순번으로 정렬한다. 받은 사건이 10,000건을 넘거나 목록이 손상되면 빈 목록이 아니라 미확인으로 표시한다. 수집·저장·공개 필드는 바꾸지 않으며 비공개 추론을 수집하지 않는다. [회귀 시험](../tests/progress-view-boundary.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 H5): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **불러온 호출 ID 찾기**는 불러온 최대 500건 전체에서 정확히 같은 ID의 요청·결과·권한 수를 따로 세고 10건씩 펼치거나 접는다. 원래 위치의 1건만 기존 100건 가드로 추가 선택하며, 목록이 바뀌면 펼침을 초기화한다. 다른 세션 기록을 짝짓지 않는다. [tests/history-call-lookup.test.ts](../tests/history-call-lookup.test.ts) · [tests/call-lookup-browser.test.ts](../tests/call-lookup-browser.test.ts)
 
   - 적용 내용: 늦은 결과 결합·공개 응답/진행 묶기·호출 ID·불완전/잘림 배지·출처 보존
   - 우선 이유: 재생·분석 전에 사건 연결 정확성이 필요
