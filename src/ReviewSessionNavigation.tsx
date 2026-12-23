@@ -1,0 +1,6 @@
+import {reviewSessionTargets} from './history-review-groups.ts';
+import type {FrozenHistoryReview} from './history-review.ts';
+export function ReviewSessionNavigation({review,index,allowed,onMove}:{review:FrozenHistoryReview;index:number;allowed:boolean;onMove:(position:number)=>void}){
+ const targets=reviewSessionTargets(review,index),previous=allowed&&targets.available?targets.previous:null,next=allowed&&targets.available?targets.next:null;
+ return <section className="history-review-sessions" aria-label="같은 세션 ID 근거로 이동"><h4>같은 세션 ID 근거로 이동</h4>{targets.available?<p>프로젝트 {targets.projectId} · 세션 ID {targets.sessionId} · 비Hook 원수집 출처 {targets.sourceKind} · 묶음 안 {targets.ordinal}/{targets.count}</p>:<p>묶음 이동 미확인 · {targets.reason==='source'?'세션 ID 묶음의 비Hook 출처가 없거나 모호합니다':'고정 사본의 형식·중복·범위를 확인할 수 없습니다'}.</p>}<div className="history-review-actions"><button type="button" aria-disabled={previous===null} onClick={()=>{if(previous!==null)onMove(previous);}}>이전 같은 세션 ID 근거</button><button type="button" aria-disabled={next===null} onClick={()=>{if(next!==null)onMove(next);}}>다음 같은 세션 ID 근거</button></div><p>프로젝트와 세션 ID 문자열이 모두 같은 근거로만, 이 고정 사본의 기존 조회 결과 순서 안에서 이동하며 끝에서 처음으로 돌아가지 않습니다. 실제 세션 동일성이나 Hook 귀속·인과 순서를 인증하지 않습니다.</p></section>;
+}

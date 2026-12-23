@@ -287,6 +287,7 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 파일/checkout 물리 ID·SHA256/HEAD blob·동일 commit 검사/CI 위치·PR diff 연결을 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [tests/task-evidence.test.ts](../tests/task-evidence.test.ts)
   - 완료/수용 근거: PR #360 main `e8c78ab2fd77a775164ed0093b4d08986c0509c3`. 전체1564·관련19/자원5·원격17·타입/빌드·PC1440/mobile390 합성 수용 및 exact-head CI 통과. 새 commit/파일/카드 drift는 미확인으로 되돌린다. 수동 완료/외부 검사·필수 검사 전체 인증을 분리한다.
+  - 추가 근거 (2026-12-23, #335 잔여 F6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 확인한 HEAD와 같은 파일에 최신 단일 verified head·같은 suite commit·대소문자까지 같은 경로·실제 줄 안의 검사 주석 위치만 파일당 최대 20개 연결한다. 기존 GitHub 조회에 checkSuite commit 1필드만 더했고 주기·상한은 그대로다. suite commit은 서버 안에서만 대조한다. [shared/file-check-annotations.ts](../shared/file-check-annotations.ts) · [tests/file-check-annotations.test.ts](../tests/file-check-annotations.test.ts)
 
   - 적용 내용: 정규 경로·checkout/common Git directory·artifact/hash/commit·현재 PR head·CI annotations와 diff 왕복
   - 우선 이유: 새 기능보다 결과 검토의 신뢰도를 높임
@@ -375,6 +376,7 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 턴 ID 경계·호출/결과 보관 대응 CLI와 공급자 복구·시각/ID 손상 회귀가 있다. [server/normalize.ts](../server/normalize.ts) · [server/recorded-tool-pairs.ts](../server/recorded-tool-pairs.ts) · [src/progress-state.ts](../src/progress-state.ts) · [tests/provider-history-recovery.test.ts](../tests/provider-history-recovery.test.ts) · [tests/recorded-tool-pairs.test.ts](../tests/recorded-tool-pairs.test.ts)
   - 완료 판정 (2026-11-22): PR #376, 고정 head `b63daf0`의 CI 성공과 전체1714개 통과·타입/빌드·PC/390px 실제 브라우저 대조 뒤 main `3b5925a`로 머지했다. 최초 대조의 잔여 작업을 보강했다. 공개 응답·턴·호출/결과의 누락/역순/중복·잘림과 프로세스/연결 차이를 공통 표시하고, 같은 ID의 다른 프로젝트 자료와 meta/복사·모순 역할을 제외한다. 대입/분해/별칭 명령의 도구 오분류도 교정했다. 보관 대응은 실제 현재 실행 완전성이나 비공개 추론의 인증이 아니다.
+  - 표시 경계 보강 (2026-12-23, #335 잔여 P6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 선택 상세의 공개 요약은 Codex의 공개 진행·제공된 추론 요약과 Claude의 공개 진행만 표시한다. 다른 종류, 손상된 본문·잘림 표식, 유니코드 2,000자 초과는 본문 없이 제외 건수만 알린다. 손상된 시각·파일·byte·복원 표식은 미확인으로 두고, 시각 미확인 요약은 확인된 요약 뒤에 수신 순번으로 정렬한다. 받은 사건이 10,000건을 넘거나 목록이 손상되면 빈 목록이 아니라 미확인으로 표시한다. 수집·저장·공개 필드는 바꾸지 않으며 비공개 추론을 수집하지 않는다. [회귀 시험](../tests/progress-view-boundary.test.ts)
   - 추가 근거 (2026-12-23, #335 잔여 H5): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **불러온 호출 ID 찾기**는 불러온 최대 500건 전체에서 정확히 같은 ID의 요청·결과·권한 수를 따로 세고 10건씩 펼치거나 접는다. 원래 위치의 1건만 기존 100건 가드로 추가 선택하며, 목록이 바뀌면 펼침을 초기화한다. 다른 세션 기록을 짝짓지 않는다. [tests/history-call-lookup.test.ts](../tests/history-call-lookup.test.ts) · [tests/call-lookup-browser.test.ts](../tests/call-lookup-browser.test.ts)
 
   - 적용 내용: 늦은 결과 결합·공개 응답/진행 묶기·호출 ID·불완전/잘림 배지·출처 보존
@@ -390,6 +392,9 @@
   - 완료/수용 근거: PR #361 `bcb5cbde` + #366 main `97b5a0148db29c103d900697e29a8aa5689d1959`. 전체1626 이후 최신 통합 관련33·타입/빌드·PC/mobile 7형식/취소/세션 변경 폐기·PNG/GIF 실제 전체 디코드·exact-head CI 통과. 이미지640×360/32표본/32초/10MiB·부분 초기 미확인·도구 재실행 없음. 실제 Office 과거 화면·사건 시간 간격·실행/시계차를 인증하지 않는다.
   - 추가 근거 (2026-12-23, #335 잔여 H2): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **현재 표시된 근거 모두 선택**은 화면에 보이는 미선택 근거만 기존 순서 뒤에 붙인다. 총 100건을 넘거나 받은 목록과 ID가 다르면 하나도 추가하지 않고, 확인 취소는 아무것도 바꾸지 않는다. [tests/history-visible-selection.test.ts](../tests/history-visible-selection.test.ts) · [tests/history-selection-browser.test.ts](../tests/history-selection-browser.test.ts)
   - 추가 근거 (2026-12-23, #335 잔여 H3, U023 공통): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **선택 근거 모두 해제**는 편집한 초안이나 열린 고정 검토가 있으면 확인 후 지우고 조회 결과·검색·필터를 유지한다. 늦은 복사 응답이 해제 안내를 덮지 않으며 취소·초점·재선택을 확인했다. [tests/history-clear-selection.test.ts](../tests/history-clear-selection.test.ts) · [tests/history-selection-browser.test.ts](../tests/history-selection-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 H6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 인계 미리보기 전체를 본문의 백틱보다 긴 코드 블록에 그대로 담아 Markdown으로 수동 저장한다. 최종 UTF-8 1 MiB를 넘으면 자르지 않고 거절하며, 자료 버전이나 조건이 바뀌면 기존 TXT·JSON처럼 보류한다. 자동 저장·게시는 없다. [tests/handoff-export.test.ts](../tests/handoff-export.test.ts) · [tests/history-clear-view-browser.test.ts](../tests/history-clear-view-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 H7): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 고정 검토 사본에서 현재 근거와 프로젝트·세션 ID가 모두 같은 앞뒤 근거로만 끝에서 돌지 않고 이동한다. 비Hook 출처가 하나가 아니면 보류하며 실제 세션 동일성은 인증하지 않는다. [tests/history-review-groups.test.ts](../tests/history-review-groups.test.ts) · [tests/history-review-groups-browser.test.ts](../tests/history-review-groups-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 H8): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 선택 사본만 출처·복원·세션 이력 일부 표식별로 세고 각 합을 선택 건수와 맞춘다. 사본의 형식·순서·중복·표식이 손상되면 건수를 모두 숨기고 선택 편향을 함께 표시한다. [tests/history-review-groups.test.ts](../tests/history-review-groups.test.ts) · [tests/history-review-groups-browser.test.ts](../tests/history-review-groups-browser.test.ts)
 
   - 적용 내용: 같은 투영 계약으로 타임라인 재생·시간 압축·PNG/GIF/JSON/Markdown/CSV/HTML 범위별 export
   - 우선 이유: 사후 검토·재현·인계에 재사용 가능
@@ -404,6 +409,7 @@
   - 기간 경계 보강 (#335, #368): 두 세션의 보관 문맥을 각각 상한 안에서 검증하고 기간 밖 재사용으로 모호해진 호출을 대응·조건부 분모에서 제외한다. [회귀 시험](../tests/recorded-tool-consumers.test.ts)에서 양끝 포함·세션 격리·상한 초과 거부·입력 지문을 확인한다.
   - 재비교 화면 (PR #603): 같은 버전에서도 재비교를 시작하면 이전 비교 결과와 내보내기를 비운다. [화면 회귀 시험](../tests/recorded-tool-consumers.test.ts)에서 1,000행 비교 성공 뒤 1,001행 거부 시 이전 결과·내보내기 차단과 다음 정상 비교의 화면·JSON 회복을 확인한다.
   - 파일 대조 보강 (PR #608, F2·F3): 세션별로 기간 밖 파일 연결 모순을 반영해 해당 요청 전체를 보류한다. [합성 회귀](../tests/recorded-file-identity.test.ts)에서 키 충돌 뒤 hardlink 모순 보류, 미수집·손상·일부 보강에 따른 세션·상세 지문 구분과 무관한 기간 밖 행 추가 시 지문 유지를 확인한다.
+  - 추가 근거 (2026-12-23, #335 잔여 H11): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 고정 사본에 세션 ID가 셋 이상이면 모든 묶음의 출처를 확인한 뒤 서로 다른 두 묶음을 직접 골라 대조한다. 고르지 않은 묶음이라도 출처가 모호하면 보류하고 사본이 바뀌면 두 선택을 비운다. [tests/history-review-groups.test.ts](../tests/history-review-groups.test.ts) · [tests/history-review-groups-browser.test.ts](../tests/history-review-groups-browser.test.ts)
   - 구현 근거: PR #373 (`4d1bd8d`)의 같은 버전/기간 두 세션 분석: UTC 결과 밀도, 명시 턴·유일 순서 대응의 조건부 결과 비율과 미확인 분모, 실패 뒤 새 요청/도구명 전환, 기록상 pending 제한 투영, 검증된 물리 세대별 요청 언급 heatmap을 추가했다. [server/history-analysis.ts](../server/history-analysis.ts) · [src/HistoryAnalysisDetails.tsx](../src/HistoryAnalysisDetails.tsx) · [tests/history-analysis.test.ts](../tests/history-analysis.test.ts)
   - 잔여 작업: 해당 제한 분석 기능의 잔여 구현 없음. 실제 재시도 인과·업무 복구/성공률·동시 실행·파일 변경량 인증은 하지 않는다. 누락·중복·역순·표본/물리 proof 한계는 보고서에 남는다.
   - 완료 검증 (2026-11-22): 고정 head `14870d9` CI 성공, 전체1648개·최신 main 통합 관련245개/타입/빌드·PC/390px 조건부 분모와 JSON·삭제 버전 늦은 응답 폐기 검증 후 머지했다.
@@ -421,6 +427,7 @@
   - 완료 근거 (2026-11-22): PR #392 고정 `13decea` CI 성공·로컬전체1790개/원격17개·타입/빌드와 실제 PC/390px/IndexedDB 검토 후 `c7a877e`로 머지했다. 기본 꺼짐10페이지/8MiB/TTL10분·LRU·유휴5분, HMAC 서버 재검증·일별10000후보 제한·보관/수정/삭제/노트 변경의 cache/search 전파와 한계 표시를 확인했다. 실제2탭/no-BC 늦은 put 차단·300003ms 유휴퇴거·정정/retention/SSE·503/quota·응답 대기 중 새 메모 보존이 근거다. 실기기·장시간·원본 진위·디스크 물리 소거는 별도 미확인이다.
   - 추가 구현 (2026-11-22): PR #380 고정 head `a2045c0` CI1761개/원격17개 성공과 경계 검토 후 main `2967728`로 머지했다. 명시 native JSONL의 정제 메타데이터 조각 변환과 여러 읽기 전용 사본 표시, public Git tracked 코드 closure·입력 hash/ctime·UNC/ADS/alias·개인 경로와 Git 환경 주입 거절을 추가했다. 원문/명령/비공개 추론을 보관하거나 App/서버 이력에 주입하지 않는다. #381의 영구 캐시/일별 집계·무효화 후속은 PR #392로 기능 완료했으며 명시된 소프트웨어 범위와 실환경 한계를 구분한다.
   - 추가 근거 (2026-12-23, #335 잔여 H1): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **선택한 근거만 표시**는 받은 목록에서 종류·검색과 선택의 교집합만 보여 주며 조회·선택·초안·고정 검토 사본을 바꾸지 않는다. 해제를 취소하면 원래 행에 초점이 남고, 확정해 행이 사라지면 표시 조건으로 초점을 옮긴다. [tests/history-selected-window.test.ts](../tests/history-selected-window.test.ts) · [tests/history-selection-browser.test.ts](../tests/history-selection-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 H4): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. **화면 이력 자료 비우기**는 이 화면의 조회 결과·선택·검토·초안·오류와 응답 대기만 끝내고, 입력 조건·관찰 범위·작업대 결과·페이지 캐시를 유지한다. 확인을 취소하면 대기 중 조회까지 그대로 두며, 비운 뒤에는 늦은 응답과 옛 콜백이 자료를 되살리지 못한다. 취소한 옛 요청의 늦은 409가 새 근거를 비우던 문제도 재현해 고쳤다. 서버 기록 삭제나 물리 소거는 하지 않는다. [tests/history-clear-view-browser.test.ts](../tests/history-clear-view-browser.test.ts)
 
   - 적용 내용: 대량 import·색인/페이지·긴 대화 접기·IndexedDB 선택 캐시·배치·유휴 퇴거·일별 집계
   - 우선 이유: 장기 사용과 검색/재생의 비용을 제한
@@ -459,7 +466,11 @@
   - 현재 범위: 기반 있음·확장 · 상대 규모 M
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 파일/산출물 버전·수동 검토 반영·동일 commit 수집 검사·선행/slot 전체 dry-run과 선택적 새 소유 실행 게이트를 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [src/TaskEvidencePanel.tsx](../src/TaskEvidencePanel.tsx) · [tests/execution.test.ts](../tests/execution.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B5): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 카드별 검토·회의 연결의 산출물 표기 같음·다름·미확인과 수동 인계 상태를 전체 집계하고 차이만 보기와 20건 단위 펼침을 제공한다. 보드·카드 버전이 바뀌면 펼침을 되돌리고 손상 시 0건으로 표시하지 않는다. [tests/task-review-links.test.ts](../tests/task-review-links.test.ts) · [tests/task-review-issues-browser.test.ts](../tests/task-review-issues-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 현재 보기에서 표기가 다르거나 미확인인 카드만 10개씩 모아 보고, 누를 때 집계·카드·범위·버전을 다시 확인해 기존 카드로 초점만 옮긴다. [tests/review-issue-cards.test.ts](../tests/review-issue-cards.test.ts) · [tests/task-review-issues-browser.test.ts](../tests/task-review-issues-browser.test.ts)
   - 완료/수용 근거: PR #360 main `e8c78ab`. 준비/시작 시 재확인과 drift 거절·기본 opt-in·자동 시작 없음 검증. 수동 completed/문자열 일치를 검증 성공으로 바꾸지 않고 기존 관찰 세션을 제어하지 않는다. 로컬/원격·전체/관련·PC/모바일 수용과 exact-head CI 통과.
+  - 추가 근거 (2026-12-23, #335 잔여 B2): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 현재 카드를 선행으로 직접 적은 같은 프로젝트의 다른 수동 카드를 보드당 한 번 집계해 건수·앞 20개·생략·형식 미확인 행을 표시한다. 간접 경로나 실제 차단은 판정하지 않는다. [tests/task-dependent-references.test.ts](../tests/task-dependent-references.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B4): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 미확인 직접 선행을 펼칠 때만 첫 실패 가지를 따라 확인된 카드 앞 8개와 생략 수를 표시하고 미확인 끝점의 이름·ID는 숨긴다. [tests/task-dependency-trace.test.ts](../tests/task-dependency-trace.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
 
   - 적용 내용: 현재 수동 dependsOn/기준/revision/slot으로 실행 가능한 다음 작업·차단 사유 dry-run
   - 우선 이유: 자동 실행 없이 보드와 실행의 연결 효용 확인

@@ -1,10 +1,13 @@
 import {ReviewLinkRow} from './ReviewLinkRow.tsx';
+import {TaskReviewIssueCards} from './TaskReviewIssueCards.tsx';
+import {TaskReviewLinksSummary} from './TaskReviewLinksSummary.tsx';
 import type {ReviewReceipt,ReviewScope} from './review-link-policy.ts';
 import {LinkCreateForm} from './LinkCreateForm.tsx';
 import {TaskQuickFind} from './TaskQuickFind.tsx';
 import type {QuickTaskContext} from './task-quick-find.ts';
 import {taskDraftScope,taskDraftWorkspace} from './task-draft-scope.ts';
 import {TaskDependencyPreview} from './TaskDependencyPreview.tsx';
+import {taskDependentReferenceIndex} from './task-dependent-references.ts';
 import {TaskEvidencePanel} from './TaskEvidencePanel.tsx';
 import {uniqueSceneSessions} from './scene-identity.ts';
 import {MeetingPanel} from './MeetingPanel.tsx';
@@ -70,6 +73,7 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
     const revision=editing?board.revision:creationRevisions.current.get(element)!;
     const artifactId=value('artifactId'),artifactName=value('artifactName'),artifactVersion=value('artifactVersion');
     if(await mutate('task.save',{id:editing?.id,projectId:formProject,title:value('title'),stage:value('stage'),state:value('state'),ownerSessionId,parentTaskId:value('parentTaskId'),dependsOn:form.getAll('dependsOn'),acceptanceCriteria:value('acceptanceCriteria').split('\n').filter(Boolean),completionNote:value('completionNote'),studioSeat:value('studioSeat'),pullRequestUrl:value('pullRequestUrl'),artifact:artifactId||artifactName||artifactVersion?{id:artifactId,name:artifactName,version:artifactVersion}:undefined},revision)){if(!element.isConnected)return;if(currentWorkspace.current!==draftWorkspace){setError('이전 자료 범위의 저장 응답을 받았습니다. 현재 범위와 대조할 수 없어 초안을 유지합니다.');return;}setEditor(null);setCreating(false);}}
+  const dependentIndex=taskDependentReferenceIndex(board);
   const quickScope={workspace:workspaceKey||'',projectId,idPrefix},quickCurrent=useRef<QuickTaskContext>({board,scope:quickScope,busy,composing:false});quickCurrent.current={board,scope:quickScope,busy,composing:false};
   return <section data-task-board-revision={board.revision} data-task-view={projectId} className="task-board" data-navigation-target="task-board" tabIndex={-1} aria-labelledby={`${idPrefix}task-board-title`}>
     <div className="section-heading"><div><h2 id={`${idPrefix}task-board-title`}>기획실 · 작업 보드 <span className="count">{tasks.length}</span></h2><p className="board-caption">수동 기록입니다. 작업 카드나 인계 연결은 에이전트를 실행하지 않습니다.</p></div><button className="board-button" onClick={()=>{if(!creating){setProject(projectId==='all'?project||projects[0]?.id||'':projectId);setDraftWorkspace(workspaceKey);setOwnerSessionId('');}setCreating(!creating);setEditor(null);setError('');}} aria-expanded={creating}>{creating?'작성 닫기':'작업 추가'}</button></div>
@@ -96,14 +100,15 @@ export function TaskBoard({board=empty,projects,sessions,projectId,onChange,onSe
         <p className="board-caption">현재 위치 지정은 ‘진행 지정’ 또는 ‘차단’ 작업에만 적용됩니다. 예정·완료로 바꾸거나 담당을 해제하면 수동 지정도 해제됩니다.</p>
         <div className="form-actions"><button className="board-button" type="submit" disabled={editConflict||!draftPolicy.canSave}>{busy?'저장 중…':'작업 저장'}</button><button className="board-link" type="button" onClick={()=>{setCreating(false);setEditor(null);}}>취소</button></div>
       </fieldset></form>}
-    <TaskQuickFind board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=availableSessions.find(s=>s.id===task.ownerSessionId&&s.projectId===task.projectId);return <article data-task-id={task.id} data-task-revision={task.revision} key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
+    <TaskQuickFind board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><TaskReviewIssueCards board={board} scope={quickScope} busy={busy} getCurrent={()=>({...quickCurrent.current,composing:navigationComposition?.current||false})}/><MeetingPanel tasks={board.tasks} projectId={projectId}/><ExecutionPanel tasks={board.tasks} projectId={projectId} idPrefix={idPrefix}/><div className="task-list">{tasks.map(task=>{const assigned=availableSessions.find(s=>s.id===task.ownerSessionId&&s.projectId===task.projectId);return <article data-task-id={task.id} data-task-revision={task.revision} key={task.id} id={`${idPrefix}task-${task.id}`} tabIndex={-1} className="task-row">
       <div className="task-title"><h3>{task.title}</h3><span className="state-pill">{taskStateLabels[task.state]} · 수동</span></div>
       <p className="task-meta">{projects.find(p=>p.id===task.projectId)?.name} · {stageLabels[task.stage]}{task.stage==='production'?` · ${studioSeatLabels[task.studioSeat]}`:''}</p>
       {task.parentTaskId&&<p className="task-meta">상위: {board.tasks.find(t=>t.id===task.parentTaskId)?.title}</p>}
       <p className="task-meta">담당: {assigned?<button className="board-link" onClick={()=>onSelect(assigned.id)}>{sessionName(assigned)}</button>:task.ownerSessionId?unknownOwner(task.ownerSessionId):'미배정 · 캐릭터 생성 없음'}</p>
       {task.acceptanceCriteria.length>0&&<ul className="task-criteria">{task.acceptanceCriteria.map((criterion,i)=><li key={i}>{criterion}</li>)}</ul>}
-      <TaskDependencyPreview board={board} taskId={task.id}/>
+      <TaskDependencyPreview board={board} taskId={task.id} dependentIndex={dependentIndex}/>
       <TaskEvidencePanel key={`${workspaceKey}:${task.id}`} task={task} board={board} sessions={sessions}/>
+      <TaskReviewLinksSummary board={board} taskId={task.id}/>
       {task.completionNote&&<p className="task-note">사용자 기록: {task.completionNote}</p>}
       {task.artifact&&<p className="task-meta">산출물: {task.artifact.name} · <code>{task.artifact.id} @ {task.artifact.version}</code></p>}
       {task.pullRequestUrl&&<PullRequestStatus key={`${task.id}:${task.pullRequestUrl}`} taskId={task.id} url={task.pullRequestUrl} artifactVersion={task.artifact?.version}/>}

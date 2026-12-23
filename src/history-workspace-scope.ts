@@ -6,6 +6,8 @@ export class HistoryScopeGuard {
  constructor(legacyComponent=false){this.key=legacyComponent?'component-local-history':undefined;}
  get version(){return this.epoch;}
  receive(value:unknown){const next=workspace(value);if(next===this.key)return false;this.key=next;this.epoch++;return true;}
+ /** Fences every receipt handed out so far while keeping the observed workspace. */
+ invalidateReceipts(){this.epoch++;}
  capture():HistoryScopeReceipt|undefined{return this.key?{workspace:this.key,generation:this.epoch}:undefined;}
  matches(value:unknown){if(!this.key||!value||typeof value!=='object'||Array.isArray(value))return false;const receipt=value as HistoryScopeReceipt;return receipt.workspace===this.key&&Number.isSafeInteger(receipt.generation)&&receipt.generation===this.epoch;}
 }
