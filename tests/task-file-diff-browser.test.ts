@@ -20,8 +20,8 @@ test('the panel compares one matching file on request, links only real lines and
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:360,height:900}});page.setDefaultTimeout(8000);page.on('pageerror',error=>failures.push(error.message));
  await page.route('**/*',async route=>{const request=route.request();if(request.url()==='http://board.test/')return route.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><main></main>'});
   if(request.url()!=='http://board.test/api/task-evidence')return route.abort();const input=request.postDataJSON();sent.push(input);if(delay)await new Promise(resolve=>setTimeout(resolve,delay));if(input.type!=='file-lines')return route.fulfill({json:report(input.taskRevision)});const now=reply,wait=hold;received();await wait;return route.fulfill({status:now.status||200,json:now.body}).catch(()=>{});});
- // Counts replies whose JSON the panel has already received, so a late one can be awaited instead of guessed by time.
- await page.addInitScript('window.handled=0;const send=window.fetch;window.fetch=async(...args)=>{const response=await send(...args),read=response.json.bind(response);response.json=async()=>{const value=await read();setTimeout(()=>{window.handled++;});return value;};return response;};');
+ // Numbers each comparison and records it once the panel has received that reply, so other replies cannot end the wait for a late one.
+ await page.addInitScript('window.comparisons=0;window.handled=[];const send=window.fetch;window.fetch=async(...args)=>{const id=JSON.parse(args[1].body).type==="file-lines"?++window.comparisons:0,response=await send(...args),read=response.json.bind(response);response.json=async()=>{const value=await read();setTimeout(()=>{if(id)window.handled.push(id);});return value;};return response;};');
  await page.goto('http://board.test/');for(const output of bundle.outputFiles)if(output.path.endsWith('.css'))await page.addStyleTag({content:output.text});else await page.addScriptTag({content:output.text});
  await page.getByText('파일·검증 근거와 실행 미리보기').click();const refresh=page.getByRole('button',{name:'현재 파일·선행·검토·슬롯 다시 확인'}),compare=page.getByRole('button',{name:/변경 줄 확인$/}),result=page.getByRole('region',{name:'선택 파일 변경 줄'}),alert=page.getByRole('alert');
  await refresh.click();await compare.waitFor();assert.equal(await compare.count(),1);assert.equal(sent.length,1);
@@ -38,8 +38,8 @@ test('the panel compares one matching file on request, links only real lines and
  for(const [slow,revision] of [[0,2],[90,4]]){
   await page.evaluate(next=>(window as any).edit({revision:next}),revision-1);await refresh.click();await compare.waitFor();
   delay=slow;let release=()=>{};hold=new Promise(resolve=>{release=resolve;});reply={body:lines(ready,{taskRevision:revision-1})};const before:number=sent.length,arrived=new Promise<void>(resolve=>{received=resolve;});
-  await compare.click();await compare.dispatchEvent('click');await arrived;await page.evaluate(next=>(window as any).edit({revision:next}),revision);hold=undefined;await refresh.click();await compare.waitFor();
-  const handled=await page.evaluate(()=>(window as any).handled);release();await page.waitForFunction(count=>(window as any).handled>count,handled);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await compare.click();await compare.dispatchEvent('click');await arrived;const late=await page.evaluate(()=>(window as any).comparisons);await page.evaluate(next=>(window as any).edit({revision:next}),revision);hold=undefined;await refresh.click();await compare.waitFor();
+  assert.equal(await page.evaluate(id=>(window as any).handled.includes(id),late),false);release();await page.waitForFunction(id=>(window as any).handled.includes(id),late);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await result.count(),0);assert.deepEqual(sent.slice(before).map(input=>input.type),['file-lines','refresh']);delay=0;
  }
  await page.evaluate(()=>(window as any).edit({pullRequestUrl:undefined}));await refresh.click();await page.getByLabel('선택 파일 해시').waitFor();assert.equal(await compare.count(),0);
