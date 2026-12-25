@@ -14,7 +14,7 @@ import {createMemoryHttp} from '../server/memory-http.ts';
 import {readOrcaSessions} from '../server/orca-sessions.ts';
 import {orcaCopyRoot, removeStaleOrcaCopies} from '../server/orca-session-copies.ts';
 import type {Snapshot} from '../shared/contracts.ts';
-import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, restartOrcaSessionPage, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, orcaListReceipt, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, restartOrcaSessionPage, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const timestamp = Date.parse('2026-12-01T00:00:00Z');
 const localDispatch = JSON.stringify({kind: 'local', hostId: 'local'});
@@ -145,6 +145,21 @@ test('Orca catalog reads committed live WAL records without changing either sour
   assert.deepEqual(readdirSync(f.root), directoryBefore);
   assert.deepEqual(before.map(file => readFileSync(file)), bytes);
   assert.deepEqual(await readOrcaSessions(join(f.root, 'missing'), {page: 1}), {status: 'unavailable'});
+});
+
+test('Orca list keeps the empty snapshot receipt time until refresh or expiry', () => {
+  const empty: OrcaSessionPage = {status: 'available', sessions: [], hasNext: false, snapshot: 'first'};
+  const first = orcaListReceipt(empty, undefined, 1000);
+  assert.equal(first?.fetchedAt, 1000);
+  const reopened = orcaListReceipt(empty, first, 2000);
+  assert.equal(reopened?.fetchedAt, 1000);
+  const failed = orcaListReceipt({status: 'unavailable'}, reopened, 2500);
+  assert.equal(failed?.fetchedAt, 1000);
+  const refreshed = orcaListReceipt({...empty, snapshot: 'new', hasNext: true}, failed, 3000);
+  assert.equal(refreshed?.fetchedAt, 3000);
+  const next = orcaListReceipt({...empty, snapshot: 'new'}, refreshed, 4000);
+  assert.equal(next?.fetchedAt, 3000);
+  assert.equal(orcaListReceipt({status: 'expired'}, next, 5000), undefined);
 });
 
 test('Orca empty filtered catalog keeps its first result after closing and reopening', async t => {

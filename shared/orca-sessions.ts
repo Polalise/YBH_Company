@@ -16,6 +16,16 @@ export type OrcaSessionPage =
   | {status: 'unavailable'}
   | {status: 'expired'};
 
+type OrcaListReceipt = {snapshot: string; fetchedAt: number};
+
+export function orcaListReceipt(
+  value: OrcaSessionPage | 'blocked', previous: OrcaListReceipt | undefined, receivedAt: number,
+): OrcaListReceipt | undefined {
+  if (value === 'blocked' || value.status === 'expired') return undefined;
+  if (value.status === 'unavailable' || previous?.snapshot === value.snapshot) return previous;
+  return {snapshot: value.snapshot, fetchedAt: receivedAt};
+}
+
 export function continueOrcaSessionPage(
   request: OrcaSessionPageRequest, result: OrcaSessionPage | undefined, page = request.page,
 ): OrcaSessionPageRequest {
