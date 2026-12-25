@@ -20,7 +20,9 @@ test('the real board lists direct references and explains an unknown path only w
  await page.goto('http://board.test/');await page.addScriptTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text});
  const card=(id:string)=>page.locator(`article[data-task-id="${id}"]`),next=(revision:number,last:string[],patch={})=>page.evaluate(([r,l,p])=>(window as any).next(r,l,p),[revision,last,patch] as const);
  await card('ok').getByText('수동 선행 상태 설명').click();const references=card('ok').getByRole('region',{name:'이 카드를 선행으로 적은 수동 카드'});
- assert.match(await references.innerText(),/다른 카드 3행 · 확인된 직접 참조 1건/);assert.deepEqual(await references.locator('li').allInnerTexts(),['카드 root · 예정 · 수동 · 카드 revision 1']);
+ assert.match(await references.innerText(),/다른 카드 3행 · 확인된 직접 참조 1건/);
+ // Only the named focus button is set aside: any extra row or text in the list still fails.
+ assert.deepEqual(await references.locator('ol').evaluateAll(lists=>lists.map(list=>{const copy=list.cloneNode(true) as HTMLElement,buttons=copy.querySelectorAll('li > button[aria-label="직접 참조 1 작업 카드로 초점 이동"]');buttons.forEach(button=>button.remove());return {rows:copy.children.length,buttons:buttons.length,text:copy.textContent};})),[{rows:1,buttons:1,text:'카드 root · 예정 · 수동 · 카드 revision 1'}]);
 
  await card('root').getByText('수동 선행 상태 설명').click();const trace=card('root').locator('.task-dependency-trace');
  assert.equal(await trace.count(),1);assert.doesNotMatch(await trace.evaluate(e=>e.textContent!),/카드 a|첫 미확인 사유/);

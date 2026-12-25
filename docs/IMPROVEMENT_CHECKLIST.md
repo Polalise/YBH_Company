@@ -287,6 +287,7 @@
   - 대조 판정 (2026-11-22): **완료**
   - 구현 근거: 파일/checkout 물리 ID·SHA256/HEAD blob·동일 commit 검사/CI 위치·PR diff 연결을 구현했다. [server/task-evidence.ts](../server/task-evidence.ts) · [tests/task-evidence.test.ts](../tests/task-evidence.test.ts)
   - 완료/수용 근거: PR #360 main `e8c78ab2fd77a775164ed0093b4d08986c0509c3`. 전체1564·관련19/자원5·원격17·타입/빌드·PC1440/mobile390 합성 수용 및 exact-head CI 통과. 새 commit/파일/카드 drift는 미확인으로 되돌린다. 수동 완료/외부 검사·필수 검사 전체 인증을 분리한다.
+  - 추가 근거 (2026-12-23, #335 잔여 F4): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 확인한 파일 하나를 골라 로컬 단일 공통 조상→head의 변경 줄 번호와 고정 commit 줄 링크를 본다. 32 KiB·1,500줄·50구간 안의 일반 UTF-8 파일만 계산하고 dirty·untracked·얕은 이력·복수 공통 조상은 보류한다. 추가 GitHub 조회·자동 fetch·파일 본문 반환과 저장은 없다. [server/task-file-diff.ts](../server/task-file-diff.ts) · [tests/task-file-diff.test.ts](../tests/task-file-diff.test.ts) · [tests/task-file-diff-browser.test.ts](../tests/task-file-diff-browser.test.ts)
   - 추가 근거 (2026-12-23, #335 잔여 F6): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 확인한 HEAD와 같은 파일에 최신 단일 verified head·같은 suite commit·대소문자까지 같은 경로·실제 줄 안의 검사 주석 위치만 파일당 최대 20개 연결한다. 기존 GitHub 조회에 checkSuite commit 1필드만 더했고 주기·상한은 그대로다. suite commit은 서버 안에서만 대조한다. [shared/file-check-annotations.ts](../shared/file-check-annotations.ts) · [tests/file-check-annotations.test.ts](../tests/file-check-annotations.test.ts)
 
   - 적용 내용: 정규 경로·checkout/common Git directory·artifact/hash/commit·현재 PR head·CI annotations와 diff 왕복
@@ -471,6 +472,8 @@
   - 완료/수용 근거: PR #360 main `e8c78ab`. 준비/시작 시 재확인과 drift 거절·기본 opt-in·자동 시작 없음 검증. 수동 completed/문자열 일치를 검증 성공으로 바꾸지 않고 기존 관찰 세션을 제어하지 않는다. 로컬/원격·전체/관련·PC/모바일 수용과 exact-head CI 통과.
   - 추가 근거 (2026-12-23, #335 잔여 B2): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 현재 카드를 선행으로 직접 적은 같은 프로젝트의 다른 수동 카드를 보드당 한 번 집계해 건수·앞 20개·생략·형식 미확인 행을 표시한다. 간접 경로나 실제 차단은 판정하지 않는다. [tests/task-dependent-references.test.ts](../tests/task-dependent-references.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
   - 추가 근거 (2026-12-23, #335 잔여 B4): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 미확인 직접 선행을 펼칠 때만 첫 실패 가지를 따라 확인된 카드 앞 8개와 생략 수를 표시하고 미확인 끝점의 이름·ID는 숨긴다. [tests/task-dependency-trace.test.ts](../tests/task-dependency-trace.test.ts) · [tests/task-links-browser.test.ts](../tests/task-links-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B1 초점 이동): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 확인된 직접 선행에서 현재 보기에 표시된 해당 카드로 초점만 옮긴다. 누를 때 직접 연결 위치와 양쪽 카드·보드 버전·범위를 다시 확인하고, 누락·중복·순환·다른 프로젝트·손상·보기 밖 대상에는 버튼을 만들지 않는다. [tests/dependency-card-focus.test.ts](../tests/dependency-card-focus.test.ts) · [tests/dependency-focus-browser.test.ts](../tests/dependency-focus-browser.test.ts)
+  - 추가 근거 (2026-12-23, #335 잔여 B3): 구현·로컬 회귀 완료, 원격 CI·리뷰·병합 대기. 역참조 목록에서 이 카드를 선행으로 적은 카드로 초점만 옮긴다. 누를 때 직접 기입과 받은 위치, 양쪽 카드·보드 버전, 실제 표시 행을 다시 확인하며 저장 중·입력 조합 중·수정 키에는 보류한다. 다른 미확인 연결은 해결된 것으로 판정하지 않는다. [tests/dependent-card-focus.test.ts](../tests/dependent-card-focus.test.ts) · [tests/dependency-focus-browser.test.ts](../tests/dependency-focus-browser.test.ts)
 
   - 적용 내용: 현재 수동 dependsOn/기준/revision/slot으로 실행 가능한 다음 작업·차단 사유 dry-run
   - 우선 이유: 자동 실행 없이 보드와 실행의 연결 효용 확인
