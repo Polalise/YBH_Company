@@ -17,6 +17,8 @@ import {commonGitDir} from './registry.ts';
 import {physicalFileIdentity,verifyObservedFileBinding} from './file-work.ts';
 import {recordedFileOverlaps} from '../shared/file-work.ts';
 import {isolatedGitReadEnvironment} from './git-read-environment.ts';
+import {inspectTaskFileDiff} from './task-file-diff.ts';
+import type {TaskFileDiffReceipt} from '../shared/task-file-diff.ts';
 
 const exec=promisify(execFile),hash=(v:string|Uint8Array)=>createHash('sha256').update(v).digest('hex');
 const identity=(v:unknown,max=300):v is string=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!/[\p{Cc}\p{Cf}]/u.test(v);
@@ -67,6 +69,8 @@ async function inspect(root:string,files:string[]){
 
 export class TaskEvidenceManager {
  private pending=new Set<string>();
+ // Commit IDs from the last explicit check only. Line comparison reuses them and never starts a GitHub read.
+ private pulls=new Map<string,{url:string;head:string;base:string;checkedAt:number}>();
  constructor(private store:Store,private config:OfficeConfig,private options:EvidenceOptions){
   store.db.exec('CREATE TABLE IF NOT EXISTS office_task_evidence(task_id TEXT PRIMARY KEY,data TEXT NOT NULL);CREATE TABLE IF NOT EXISTS office_file_intervals(id TEXT PRIMARY KEY,data TEXT NOT NULL);');
  }
@@ -119,9 +123,11 @@ export class TaskEvidenceManager {
   if(!reviewConfirmed)blocks.push('review-unconfirmed');
   let checks:TaskEvidenceReport['checks']={state:'unknown'},annotations:TaskEvidenceReport['annotations'];
   // The explicit dry-run uses the existing observer's query/cache/budget, never force or a new query kind.
+  if(checkFiles)this.pulls.delete(task.id);
   if(checkFiles&&row&&task.pullRequestUrl&&this.options.github)try{
    const observation=await this.options.github(task.id,false),data=observation.data,at=Date.parse(observation.checkedAt||'');
    const url=parsePullRequest(task.pullRequestUrl).url;
+   if(observation.state==='ready'&&!observation.stale&&Number.isFinite(at)&&at<=this.now()&&observation.url===url&&data?.url===url&&sha(data.headSha)&&sha(data.baseSha)){if(this.pulls.size>=100)this.pulls.delete(this.pulls.keys().next().value!);this.pulls.set(task.id,{url,head:data.headSha,base:data.baseSha,checkedAt:at});}
    if(observation.state==='ready'&&!observation.stale&&Number.isFinite(at)&&at<=this.now()&&this.now()-at<60000&&observation.url===url&&data?.url===url&&data.headSha===row.head&&row.files.every(f=>f.matchesCommit)){
     const heads=data.checks.filter(c=>c.kind==='head');if(heads.length===1&&heads[0].verified&&!heads[0].limited&&heads[0].sha===row.head&&heads[0].entries.length){const entries=heads[0].entries;checks={state:entries.some(c=>c.state==='failed')?'failed':entries.every(c=>c.state==='passed')?'passed':'unknown',head:row.head,checkedAt:observation.checkedAt,url};}
    }
@@ -146,6 +152,22 @@ export class TaskEvidenceManager {
   if(!plain(input)||!identity(input.taskId))fail('작업 ID를 확인해 주세요.',400);const taskId=input.taskId;
   if(this.pending.has(taskId)||this.pending.size>=2)fail('파일 근거를 확인 중입니다. 같은 요청을 자동 재전송하지 마세요.');this.pending.add(taskId);
   try{return await this.mutateInternal(input);}finally{this.pending.delete(taskId);}
+ }
+ /** Read-only positions for one captured file; the stored evidence, board and report shape stay unchanged. */
+ async fileLines(input:unknown):Promise<TaskFileDiffReceipt>{
+  if(!plain(input)||!shape(input,['type','taskId','taskRevision','captureId','path'])||input.type!=='file-lines'||!identity(input.taskId)||!Number.isSafeInteger(input.taskRevision)||!identity(input.captureId)||!identity(input.path,1000))fail('파일 근거 요청을 확인해 주세요.',400);
+  const taskId=input.taskId;if(this.pending.has(taskId)||this.pending.size>=2)fail('파일 근거를 확인 중입니다. 같은 요청을 자동 재전송하지 마세요.');this.pending.add(taskId);
+  try{
+   const {task,board}=this.task(taskId,input.taskRevision),row=this.read(taskId),file=row?.files.find(f=>f.path===input.path);
+   if(!row||row.id!==input.captureId||!file||row.taskRevision!==task.revision||row.artifact.id!==task.artifact?.id||row.artifact.version!==task.artifact?.version)fail('파일 근거가 바뀌었습니다. 다시 확인하세요.');
+   const receipt=(diff:TaskFileDiffReceipt['diff']):TaskFileDiffReceipt=>({version:1,taskId,taskRevision:task.revision,captureId:row.id,path:file.path,diff});
+   const confirmedPull=()=>{const pull=this.pulls.get(taskId),age=pull?this.now()-pull.checkedAt:-1;return pull&&age>=0&&age<60000&&task.pullRequestUrl&&pull.url===parsePullRequest(task.pullRequestUrl).url&&pull.head===row.head?pull:undefined;};
+   const pull=confirmedPull();if(!pull||!file.matchesCommit)return receipt({state:'unavailable',reason:'file-or-pr-unconfirmed'});
+   const names=fileNames(row.files.map(f=>f.path)),unchanged=async()=>{const root=await this.checkout(task,row.checkoutSessionId);if(root!==row.checkout||(await inspect(root,names)).digest!==row.digest)fail('확인한 파일·checkout·HEAD가 바뀌었습니다. 다시 확인하세요.');};
+   await unchanged();const diff=await inspectTaskFileDiff(git,row.checkout,{path:file.path,head:row.head,headBlob:file.commitBlob,observedBase:pull.base});await unchanged();
+   if(this.task(taskId,task.revision).board.revision!==board.revision||JSON.stringify(this.read(taskId))!==JSON.stringify(row))fail('대조 중 보드 또는 파일 근거가 바뀌었습니다. 다시 확인하세요.');
+   return receipt(confirmedPull()===pull?diff:{state:'unavailable',reason:'file-or-pr-unconfirmed'});
+  }finally{this.pending.delete(taskId);}
  }
  private async mutateInternal(input:unknown):Promise<TaskEvidenceReport>{
   if(!plain(input)||!shape(input,['type','taskId','taskRevision','sessionId','paths','captureId','collaborationId','enabled','intervalId']))fail('파일 근거 요청을 확인해 주세요.',400);
