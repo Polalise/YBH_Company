@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {continueOrcaSessionPage, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, orcaListReceipt, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const time = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'medium'});
 const providers = {codex: 'Codex', claude: 'Claude Code', other: '기타 에이전트'};
@@ -7,7 +7,9 @@ const providers = {codex: 'Codex', claude: 'Claude Code', other: '기타 에이�
 export function OrcaSessionsPanel() {
   const [open, setOpen] = useState(false);
   const [request, setRequest] = useState<OrcaSessionPageRequest>({page: 1});
-  const [result, setResult] = useState<{request: OrcaSessionPageRequest; value: OrcaSessionPage | 'blocked'}>();
+  const [result, setResult] = useState<{
+    request: OrcaSessionPageRequest; value: OrcaSessionPage | 'blocked'; receipt: ReturnType<typeof orcaListReceipt>;
+  }>();
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +30,9 @@ export function OrcaSessionsPanel() {
       }
     };
     void read().then(value => {
-      if (!controller.signal.aborted) setResult({request, value});
+      if (controller.signal.aborted) return;
+      const receivedAt = Date.now();
+      setResult(previous => ({request, value, receipt: orcaListReceipt(value, previous?.receipt, receivedAt)}));
     });
     return () => controller.abort();
   }, [open, request]);
@@ -36,6 +40,7 @@ export function OrcaSessionsPanel() {
   const value = result?.request === request ? result.value : undefined;
   if (typeof window === 'undefined' || !['127.0.0.1', 'localhost'].includes(window.location.hostname) || value === 'blocked') return null;
 
+  const fetchedAt = result?.receipt && new Date(result.receipt.fetchedAt);
   return <details className="observer-health" onToggle={event => {
     setOpen(event.currentTarget.open);
     if (event.currentTarget.open) setRequest(continueOrcaSessionPage(request, value));
@@ -58,6 +63,7 @@ export function OrcaSessionsPanel() {
     </>}
     {value?.status === 'expired' && <p role="status">목록 탐색이 만료됐습니다. 처음부터 새로고침해 주세요.</p>}
     {value?.status === 'available' && <>
+      {fetchedAt && <p>목록 조회 시각 <time dateTime={fetchedAt.toISOString()}>{time.format(fetchedAt)}</time></p>}
       {value.sessions.length ? <ul className="session-list" tabIndex={0} aria-label="Orca Bot 대화와 작업자">
         {value.sessions.map((session, index) => <li key={index}>
           <strong>{session.kind === 'bot' ? 'Orca Bot 대화' : 'Orca 작업자'}</strong> · {providers[session.provider]}
