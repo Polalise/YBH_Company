@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {mkdir, mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
-import {ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionKindFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {ORCA_SESSIONS_PAGE_SIZE, type OrcaSessionKindFilter, type OrcaSessionProviderFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 import type {CatalogRow} from './orca-sessions-reader.ts';
 import {isPhysicalCopyRoot, removeOrcaCopy} from './orca-session-copies.ts';
 
@@ -14,7 +14,7 @@ export function orcaDataRoot() {
 
 const snapshotLifetimeMs = 10 * 60 * 1000;
 const maxSnapshots = 16;
-const snapshots = new Map<string, {root: string; kind: OrcaSessionKindFilter; expiresAt: number; rows: CatalogRow[]}>();
+const snapshots = new Map<string, {root: string; kind: OrcaSessionKindFilter; provider: OrcaSessionProviderFilter; expiresAt: number; rows: CatalogRow[]}>();
 
 function catalogPage(rows: CatalogRow[], page: number, snapshot: string): OrcaSessionPage {
   const start = (page - 1) * ORCA_SESSIONS_PAGE_SIZE;
@@ -102,27 +102,28 @@ async function sharedCatalog(root: string, options: ReaderOptions, signal?: Abor
 }
 
 export async function readOrcaSessions(
-  root: string | undefined, {page, kind = 'all', snapshot}: OrcaSessionPageRequest, options: ReaderOptions = {},
+  root: string | undefined, {page, kind = 'all', provider = 'all', snapshot}: OrcaSessionPageRequest, options: ReaderOptions = {},
 ): Promise<OrcaSessionPage> {
   for (const [token, entry] of snapshots) {
     if (entry.expiresAt <= Date.now()) snapshots.delete(token);
   }
   if (snapshot) {
     const entry = snapshots.get(snapshot);
-    if (!entry || entry.root !== root || entry.kind !== kind) return {status: 'expired'};
+    if (!entry || entry.root !== root || entry.kind !== kind || entry.provider !== provider) return {status: 'expired'};
     return catalogPage(entry.rows, page, snapshot);
   }
   if (page !== 1) return {status: 'expired'};
   if (!root) return {status: 'unavailable'};
   const catalog = await sharedCatalog(root, options, options.signal);
   if (!catalog || options.signal?.aborted) return {status: 'unavailable'};
-  const rows = kind === 'all' ? catalog : catalog.filter(row => row.kind === kind);
+  const rows = kind === 'all' && provider === 'all' ? catalog : catalog.filter(row =>
+    (kind === 'all' || row.kind === kind) && (provider === 'all' || row.provider === provider));
   // Keep only the ordered, allowlisted metadata after discarding the database copy.
   const token = randomUUID();
   if (snapshots.size >= maxSnapshots) {
     const oldest = snapshots.keys().next();
     if (!oldest.done) snapshots.delete(oldest.value);
   }
-  snapshots.set(token, {root, kind, expiresAt: Date.now() + snapshotLifetimeMs, rows});
+  snapshots.set(token, {root, kind, provider, expiresAt: Date.now() + snapshotLifetimeMs, rows});
   return catalogPage(rows, page, token);
 }

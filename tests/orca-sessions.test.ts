@@ -103,6 +103,43 @@ test('Orca catalog pages only local Bot and dispatch records without private fie
   assert.deepEqual(filesBefore.map(name => readFileSync(join(f.root, name))), sourceBefore);
 });
 
+test('Orca filters providers beyond page one and intersects them with session kind', async t => {
+  const f = fixture(t);
+  for (let index = 0; index < ORCA_SESSIONS_PAGE_SIZE; index++) {
+    const id = `worker-${index}`;
+    f.record.run(id, metadata('codex', timestamp + index + 3));
+    f.dispatch.run(id, localDispatch);
+  }
+  f.record.run('bot', metadata('claude', timestamp + 2));
+  f.bot.run('bot');
+  f.record.run('worker', metadata('unknown', timestamp + 1));
+  f.dispatch.run('worker', localDispatch);
+  f.close();
+
+  const first = await readOrcaSessions(f.root, {page: 1});
+  assert.equal(first.status, 'available');
+  const next = continueOrcaSessionPage({page: 1}, first, 2);
+  const second = await readOrcaSessions(f.root, next);
+  assert.equal(second.status, 'available');
+  assert.deepEqual(second.sessions.map(row => row.provider), ['claude', 'other']);
+
+  const claude = await readOrcaSessions(f.root, restartOrcaSessionPage(next.kind, 'claude'));
+  assert.equal(claude.status, 'available');
+  assert.equal(claude.hasNext, false);
+  assert.deepEqual(claude.sessions, [second.sessions[0]]);
+  const workers = restartOrcaSessionPage('worker', 'other');
+  const other = await readOrcaSessions(f.root, workers);
+  assert.equal(other.status, 'available');
+  assert.deepEqual(other.sessions, [second.sessions[1]]);
+  const reopened = continueOrcaSessionPage(workers, other);
+  assert.deepEqual(await readOrcaSessions(f.root, reopened), other);
+  assert.deepEqual(await readOrcaSessions(f.root, {...reopened, provider: 'codex'}), {status: 'expired'});
+  const empty = await readOrcaSessions(f.root, restartOrcaSessionPage('bot', reopened.provider));
+  assert.equal(empty.status, 'available');
+  assert.deepEqual(empty.sessions, []);
+  assert.equal(empty.hasNext, false);
+});
+
 test('Orca catalog refuses an alias in a parent directory', async t => {
   const f = fixture(t);
   f.record.run('bot', metadata('claude', timestamp));
@@ -451,6 +488,7 @@ test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE r
   assert.equal((await fetch(route, {headers, method: 'POST'})).status, 405);
   assert.equal((await fetch(route + '?page=-1', {headers})).status, 400);
   assert.equal((await fetch(route + '?kind=unknown', {headers})).status, 400);
+  assert.equal((await fetch(route + '?provider=unknown', {headers})).status, 400);
   assert.equal((await fetch(route + '?page=2', {headers})).status, 400);
   assert.equal((await fetch(route + '?page=2&snapshot=invalid', {headers})).status, 400);
   assert.equal((await fetch(route, {headers: {...headers, origin: 'https://invalid.example'}})).status, 403);
@@ -500,6 +538,7 @@ test('Orca catalog HTTP reads only the operator view and lets snapshot and SSE r
   assert.ok(first.snapshot);
   assert.equal(reads, 3);
   assert.equal((await fetch(`${route}?kind=worker&snapshot=${bots.snapshot}`, {headers})).status, 410);
+  assert.equal((await fetch(`${route}?kind=bot&provider=codex&snapshot=${bots.snapshot}`, {headers})).status, 410);
 
   const getPage = ({page, snapshot}: OrcaSessionPageRequest) => {
     const params = new URLSearchParams({page: String(page)});

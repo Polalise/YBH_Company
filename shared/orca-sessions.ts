@@ -2,7 +2,8 @@ export const ORCA_SESSIONS_PATH = '/api/orca-sessions';
 export const ORCA_SESSIONS_PAGE_SIZE = 50;
 
 export type OrcaSessionKindFilter = 'all' | OrcaObservedSession['kind'];
-export type OrcaSessionPageRequest = {page: number; kind?: OrcaSessionKindFilter; snapshot?: string};
+export type OrcaSessionProviderFilter = 'all' | OrcaObservedSession['provider'];
+export type OrcaSessionPageRequest = {page: number; kind?: OrcaSessionKindFilter; provider?: OrcaSessionProviderFilter; snapshot?: string};
 
 export interface OrcaObservedSession {
   kind: 'bot' | 'worker';
@@ -32,6 +33,6 @@ export function continueOrcaSessionPage(
   return {...request, page, snapshot: result?.status === 'available' ? result.snapshot : request.snapshot};
 }
 
-export function restartOrcaSessionPage(kind: OrcaSessionKindFilter = 'all'): OrcaSessionPageRequest {
-  return {page: 1, kind};
+export function restartOrcaSessionPage(kind: OrcaSessionKindFilter = 'all', provider: OrcaSessionProviderFilter = 'all'): OrcaSessionPageRequest {
+  return {page: 1, kind, provider};
 }
