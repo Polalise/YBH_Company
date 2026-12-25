@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {continueOrcaSessionPage, orcaListReceipt, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, orcaListReceipt, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionProviderFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const time = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'medium'});
 const providers = {codex: 'Codex', claude: 'Claude Code', other: '기타 에이전트'};
@@ -19,6 +19,7 @@ export function OrcaSessionsPanel() {
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
         const params = new URLSearchParams({page: String(request.page)});
         if (request.kind) params.set('kind', request.kind);
+        if (request.provider) params.set('provider', request.provider);
         if (request.snapshot) params.set('snapshot', request.snapshot);
         const response = await fetch(`${ORCA_SESSIONS_PATH}?${params}`, {signal});
         if (response.status === 403) return 'blocked' as const;
@@ -49,11 +50,21 @@ export function OrcaSessionsPanel() {
     <p>Orca가 기록한 세션 목록입니다. 갱신 시각만으로 실행 중이거나 완료됐는지 판단할 수 없습니다.</p>
     <label>세션 유형{' '}
       <select value={request.kind ?? 'all'} onChange={event => {
-        setRequest(restartOrcaSessionPage(event.currentTarget.value as OrcaSessionKindFilter));
+        setRequest(restartOrcaSessionPage(event.currentTarget.value as OrcaSessionKindFilter, request.provider));
       }}>
         <option value="all">전체</option>
         <option value="bot">Bot 대화</option>
         <option value="worker">작업자</option>
+      </select>
+    </label>{' '}
+    <label>공급자{' '}
+      <select value={request.provider ?? 'all'} onChange={event => {
+        setRequest(restartOrcaSessionPage(request.kind, event.currentTarget.value as OrcaSessionProviderFilter));
+      }}>
+        <option value="all">전체</option>
+        <option value="codex">Codex</option>
+        <option value="claude">Claude Code</option>
+        <option value="other">기타</option>
       </select>
     </label>
     {open && !value && <p role="status">세션 목록을 읽는 중입니다.</p>}
@@ -79,6 +90,6 @@ export function OrcaSessionsPanel() {
     <button type="button" disabled={value?.status !== 'available' || !value.hasNext} onClick={() => {
       setRequest(continueOrcaSessionPage(request, value, request.page + 1));
     }}>다음</button>{' '}
-    <button type="button" disabled={!value} onClick={() => setRequest(restartOrcaSessionPage(request.kind))}>처음부터 새로고침</button>
+    <button type="button" disabled={!value} onClick={() => setRequest(restartOrcaSessionPage(request.kind, request.provider))}>처음부터 새로고침</button>
   </details>;
 }

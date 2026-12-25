@@ -58,7 +58,7 @@
 | 기능 | 로컬 동작 | 별도 조건·제한 |
 | --- | --- | --- |
 | snapshot·SSE·History·GitHub 상태·directory | 조회 | 지원 경로/조회 상한 적용. PR 상태 관찰은 PR 작성·승인·병합 기능이 아님 |
-| Orca 세션 목록 `/api/orca-sessions` | 로컬 화면 GET과 HEAD. 페이지와 탐색 스냅숏, 유형 필터(`kind=all` 기본, `bot` Bot 대화, `worker` 작업자)를 받으며 필터를 먼저 적용한 뒤 50개씩 표시 | Orca 세션·dispatch의 메타데이터 읽기 전용. 스냅숏·SSE·History·운영 SQLite에 추가하지 않으며 원격 중계는 차단 |
+| Orca 세션 목록 `/api/orca-sessions` | 로컬 화면 GET과 HEAD. 유형(`kind=all` 기본, `bot`, `worker`)과 공급자(`provider=all` 기본, `codex`, `claude`, `other`)를 함께 적용한 뒤 50개씩 표시. 조건 변경 시 첫 페이지부터 조회하며 다른 조건의 탐색 스냅숏은 거부 | Orca 세션·dispatch의 메타데이터 읽기 전용. 스냅숏·SSE·History·운영 SQLite에 추가하지 않으며 원격 중계는 차단 |
 | 작업 보드 `/api/board` | 수동 POST 편집 | Origin·`X-Office-Intent: manual`·JSON·본문 상한·revision 등 입력 검사 |
 | 직원/노트 `/api/directory` | 로컬 수동 POST 편집. 성격·말투는 [확장 응답 버전](design/STAFF_PROFILES.md#성격말투의-가상-설정-565)을 요청한 로컬 화면에 제공한다. | 원격 GET·snapshot·SSE는 공개 노트만 반환하며 직원 프로필에서 성격·말투를 제외한다. 직원별 기억 조회는 명시 프로젝트와 직원 연결을 사용한다. [접근·삭제·보존 정책](design/MEMORY_RETRIEVAL.md#u044-접근과-보존) |
 | 소유 실행 `/api/execution` | 조회와 prepare/start/cancel POST. 실험 미리보기와 **생성된 보고**는 로컬 no-store 응답으로만 제공 | 기본 꺼짐·사용자 확인·별도 linked worktree·읽기 전용·동시 1개. 중계기는 GET/HEAD/POST를 차단한다. 실험 지침과 보고는 snapshot/delta/SSE, 관측 세션, 회의, 기억에 전달하지 않는다. |
