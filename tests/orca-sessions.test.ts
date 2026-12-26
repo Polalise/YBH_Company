@@ -14,7 +14,7 @@ import {createMemoryHttp} from '../server/memory-http.ts';
 import {readOrcaSessions} from '../server/orca-sessions.ts';
 import {orcaCopyRoot, removeStaleOrcaCopies} from '../server/orca-session-copies.ts';
 import type {Snapshot} from '../shared/contracts.ts';
-import {continueOrcaSessionPage, orcaListReceipt, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, restartOrcaSessionPage, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, orcaListReceipt, orcaPageSummary, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, restartOrcaSessionPage, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const timestamp = Date.parse('2026-12-01T00:00:00Z');
 const localDispatch = JSON.stringify({kind: 'local', hostId: 'local'});
@@ -82,6 +82,7 @@ test('Orca catalog pages only local Bot and dispatch records without private fie
   const first = await readOrcaSessions(f.root, {page: 1});
   assert.equal(first.status, 'available');
   assert.equal(first.hasNext, true);
+  assert.equal(first.total, 51);
   assert.equal(first.sessions.length, ORCA_SESSIONS_PAGE_SIZE);
   assert.deepEqual(first.sessions[0], {
     kind: 'worker', provider: 'codex', createdAt: new Date(timestamp).toISOString(),
@@ -90,7 +91,7 @@ test('Orca catalog pages only local Bot and dispatch records without private fie
   assert.ok(first.snapshot);
   const second = await readOrcaSessions(f.root, {page: 2, snapshot: first.snapshot});
   assert.deepEqual(second, {
-    status: 'available', hasNext: false, snapshot: first.snapshot,
+    status: 'available', total: 51, hasNext: false, snapshot: first.snapshot,
     sessions: [{kind: 'bot', provider: 'claude', createdAt: new Date(timestamp).toISOString(), updatedAt: new Date(timestamp).toISOString()}],
   });
   assert.deepEqual(await readOrcaSessions(f.root, {page: 1, kind: 'all', snapshot: first.snapshot}), first);
@@ -130,12 +131,15 @@ test('Orca filters providers beyond page one and intersects them with session ki
   const workers = restartOrcaSessionPage('worker', 'other');
   const other = await readOrcaSessions(f.root, workers);
   assert.equal(other.status, 'available');
+  assert.equal(other.total, 1);
   assert.deepEqual(other.sessions, [second.sessions[1]]);
   const reopened = continueOrcaSessionPage(workers, other);
   assert.deepEqual(await readOrcaSessions(f.root, reopened), other);
   assert.deepEqual(await readOrcaSessions(f.root, {...reopened, provider: 'codex'}), {status: 'expired'});
   const empty = await readOrcaSessions(f.root, restartOrcaSessionPage('bot', reopened.provider));
   assert.equal(empty.status, 'available');
+  assert.equal(empty.total, 0);
+  assert.equal(orcaPageSummary(1, empty), '총 0건');
   assert.deepEqual(empty.sessions, []);
   assert.equal(empty.hasNext, false);
 });
@@ -185,7 +189,7 @@ test('Orca catalog reads committed live WAL records without changing either sour
 });
 
 test('Orca list keeps the empty snapshot receipt time until refresh or expiry', () => {
-  const empty: OrcaSessionPage = {status: 'available', sessions: [], hasNext: false, snapshot: 'first'};
+  const empty: OrcaSessionPage = {status: 'available', total: 0, sessions: [], hasNext: false, snapshot: 'first'};
   const first = orcaListReceipt(empty, undefined, 1000);
   assert.equal(first?.fetchedAt, 1000);
   const reopened = orcaListReceipt(empty, first, 2000);
@@ -248,6 +252,8 @@ for (const kind of ['bot', 'worker'] as const) {
     assert.equal(second.status, 'available');
     assert.equal(second.hasNext, false);
     assert.equal(second.sessions.length, 1);
+    assert.equal(orcaPageSummary(initial.page, first), '총 51건 중 1~50번째');
+    assert.equal(orcaPageSummary(next.page, second), '총 51건 중 51~51번째');
     const sessions = [...first.sessions, ...second.sessions];
     assert.ok(sessions.every(session => session.kind === kind && Date.parse(session.updatedAt) === updated));
     assert.deepEqual(sessions.map(session => Date.parse(session.createdAt) - timestamp),

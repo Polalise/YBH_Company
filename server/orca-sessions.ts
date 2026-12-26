@@ -21,6 +21,7 @@ function catalogPage(rows: CatalogRow[], page: number, snapshot: string): OrcaSe
   const end = start + ORCA_SESSIONS_PAGE_SIZE;
   return {
     status: 'available',
+    total: rows.length,
     hasNext: end < rows.length,
     sessions: rows.slice(start, end).map(row => ({
       kind: row.kind,

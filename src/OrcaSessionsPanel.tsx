@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {continueOrcaSessionPage, orcaListReceipt, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionProviderFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, orcaListReceipt, orcaPageSummary, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionProviderFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const time = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'medium'});
 const providers = {codex: 'Codex', claude: 'Claude Code', other: '기타 에이전트'};
@@ -82,7 +82,7 @@ export function OrcaSessionsPanel() {
           <div>갱신 기록 <time dateTime={session.updatedAt}>{time.format(new Date(session.updatedAt))}</time></div>
         </li>)}
       </ul> : <p role="status">이 페이지에 기록된 세션이 없습니다.</p>}
-      <p role="status">{request.page}페이지 · {value.sessions.length}개 세션</p>
+      <p role="status">{request.page}페이지 · {orcaPageSummary(request.page, value)}</p>
     </>}
     <button type="button" disabled={value?.status !== 'available' || request.page === 1} onClick={() => {
       setRequest(continueOrcaSessionPage(request, value, request.page - 1));
