@@ -13,9 +13,14 @@ export interface OrcaObservedSession {
 }
 
 export type OrcaSessionPage =
-  | {status: 'available'; sessions: OrcaObservedSession[]; hasNext: boolean; snapshot: string}
+  | {status: 'available'; sessions: OrcaObservedSession[]; total: number; hasNext: boolean; snapshot: string}
   | {status: 'unavailable'}
   | {status: 'expired'};
+
+export function orcaPageSummary(page: number, {total, sessions}: Extract<OrcaSessionPage, {status: 'available'}>) {
+  const offset = (page - 1) * ORCA_SESSIONS_PAGE_SIZE;
+  return sessions.length ? `총 ${total}건 중 ${offset + 1}~${offset + sessions.length}번째` : `총 ${total}건`;
+}
 
 type OrcaListReceipt = {snapshot: string; fetchedAt: number};
 
