@@ -1,5 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {Office} from '../src/Office.tsx';
 import {layoutFor,stationsFor,sceneWalkable,sceneClearSegment,roomCapacity} from '../src/office/layout.ts';
 import {OfficeNavigation,findPath} from '../src/office/navigation.ts';
 import {sceneSessions} from '../src/office/runtime.ts';
@@ -32,6 +35,27 @@ test('six server reservations survive reordering/view changes and release on dep
   nav.sync([{id:'b',room:'review'}]);
   for(let i=0;i<1400;i++){const a=nav.agents.get('b')!,before={x:a.x,y:a.y};nav.step(.04);assert.ok(sceneClearSegment(layoutFor('verification'),before,a));}
   const b=nav.agents.get('b')!;assert.ok(Math.hypot(b.x-b.goal.x,b.y-b.goal.y)<.001);
+});
+
+test('server capacity notice follows unique placement and the supplied scene time',async t=>{
+  for(const [key,value] of [['devicePixelRatio',1],['document',{hidden:false}]] as const){
+    const original=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{value,configurable:true});
+    t.after(()=>{if(original)Object.defineProperty(globalThis,key,original);else Reflect.deleteProperty(globalThis,key);});
+  }
+  const now=Date.parse('2026-10-21T05:00:00Z');
+  t.mock.method(Date,'now',()=>now);
+  const sessions=Array.from({length:9},(_,i):Session=>({id:'server-'+i,projectId:'test',checkout:'test',version:'fixture',summary:'',lastObservedAt:new Date(now).toISOString(),activity:'executing',phase:'active',lastEventAt:new Date(now).toISOString(),activeTools:{shell:'executing'}}));
+  const render=(rows:Session[],selected:string|null,time=now)=>renderToStaticMarkup(createElement(Office,{sessions:rows,selected,view:'verification',now:time,reduced:true,onSelect:()=>{}}));
+  await t.test('both rows with the same ID are excluded',()=>{
+    const rows=[...sessions.slice(0,6),{...sessions[0]}];
+    assert.equal(sceneSessions(rows,null,'verification',now).length,5);
+    assert.doesNotMatch(render(rows,null),/office-capacity-note/);
+  });
+  await t.test('nine unique sessions leave three extra',()=>{
+    assert.match(render(sessions,'server-8'),/서버실 작업 지점 6곳 사용 · 추가 3명/);
+    assert.doesNotMatch(render(sessions,'server-8',now+86400000),/office-capacity-note/);
+  });
 });
 
 test('server overflow keeps the selected session and never allocates a seventh overlapping station',()=>{

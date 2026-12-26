@@ -1,12 +1,12 @@
 import { useEffect,useRef,useState } from 'react';
 import type { Activity,Session } from '../shared/contracts.ts';
-import { actorBob,recentActivity,processingMotion,visibleSessions,sessionActivities,type SessionActivities,type SessionActivity } from './office-state.ts';
+import { actorBob,recentActivity,processingMotion,sessionActivities,type SessionActivities,type SessionActivity } from './office-state.ts';
 import { SceneSessionList,SessionActivityStatus } from './SessionActivityStrip.tsx';
 import { sessionLabel } from './mobile/state.ts';
 import {useFullAssets} from './office/use-full-assets.ts';
 import {fullAssetKeys,fullKey} from './office/full-assets.ts';
 import {recordSpecies,type Species,type AppearanceRegistry} from './office/appearance.ts';
-import {sceneCaption,sceneSessions} from './office/runtime.ts';
+import {sceneCaption,scenePlacement} from './office/runtime.ts';
 import {canFocusSelection,selectionCamera,takeCameraRequest,type CameraFocusScope} from './office/selection-camera.ts';
 import {drawSprite,type FurnitureJob} from './office/sprites.ts';
 import {ContactMotion,contactPose,contactFrame,roundAttention} from './office/interactions.ts';
@@ -17,7 +17,7 @@ import {drawDeskWork} from './office/desk-drawing.ts';
 import {OfficeNavigation} from './office/navigation.ts';
 import {anchoredOverlay} from './office/overlays.ts';
 import {isRoomView} from './office/world.ts';
-import {layoutFor,stationsFor,roomCapacity} from './office/layout.ts';
+import {layoutFor,stationsFor} from './office/layout.ts';
 import {designFurniture,designFor,contactItems} from './office/design-furniture.ts';
 import {activeStudies} from './office/room-design.ts';
 import {createDatasetWriter} from './office/dataset-cache.ts';
@@ -36,12 +36,13 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
   const zoomBy=(amount:number)=>{focusRequest.current=null;setCamera(c=>({...c,zoom:Math.max(.5,Math.min(3,Math.round((c.zoom+amount)*100)/100))}));};
   const resetCamera=()=>{focusRequest.current=null;setCamera({zoom:1,x:0,y:0});};
   useEffect(()=>{if(cameraView.current!==view){cameras.current.set(cameraView.current,camera);cameraView.current=view;setCamera(cameras.current.get(view)||{zoom:1,x:0,y:0});}},[view]);
-  const visible=sceneSessions(sessions,selected,view,now);
-  const states=activities??sessionActivities(sessions,observing,now??Date.now(),new Map());
+  const sceneTime=now??Date.now();
+  const {visible,serverOverflow}=scenePlacement(sessions,selected,view,sceneTime);
+  const states=activities??sessionActivities(sessions,observing,sceneTime,new Map());
   const runtime=useFullAssets(fullAssetKeys(visible,view,appearanceRegistry,movingSpecies,true));
   useEffect(()=>{if(runtime.status==='degraded')onAssetError?.('방의 가구·직원 그림을 불러오지 못했습니다.');},[runtime.status,onAssetError]);
-  const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera,now,states,showCaptions}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect;label?:string}[]>([]);
-  latest.current={sessions,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera,now,states,showCaptions};
+  const ref=useRef<HTMLCanvasElement>(null),latest=useRef({sessions,visible,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera,now,states,showCaptions}),navigation=useRef(new OfficeNavigation()),actors={current:navigation.current.agents},hits=useRef<{id:string;x:number;y:number;rect?:Rect;label?:string}[]>([]);
+  latest.current={sessions,visible,selected,onSelect,reduced,view,observing,appearanceRegistry,batch:runtime.batch,camera,now,states,showCaptions};
   const contacts=useRef(new ContactMotion()),contactRooms=useRef(new Map<string,string>());
   const invalidate=useRef<(()=>void)|null>(null);
 
@@ -51,7 +52,7 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
     let inViewport=true;const visibility=new IntersectionObserver(entries=>{inViewport=entries[0].isIntersecting;if(!inViewport)focusRequest.current=null;if(inViewport)schedule();});visibility.observe(canvas);
     const visibilityChanged=()=>{focusRequest.current=null;if(document.hidden){cancelAnimationFrame(frame);frame=0;canvas.width=1;canvas.height=1;hits.current=[];}else{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);schedule();}};document.addEventListener('visibilitychange',visibilityChanged);
     const resize=new ResizeObserver(entries=>{focusRequest.current=null;const rect=entries[0].contentRect,valid=rect.width>40&&rect.height>100;if(valid){width=rect.width;height=rect.height;}if(document.hidden){cancelAnimationFrame(frame);frame=0;canvas.width=1;canvas.height=1;hits.current=[];return;}if(!valid)return;const dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}schedule();});resize.observe(canvas);
-    const draw=(time:number)=>{frame=0;if(document.hidden||!inViewport){focusRequest.current=null;return;}const dt=Math.min((time-last)/1000,.04)||.016;last=time;const {selected,reduced}=latest.current;const layout=layoutFor(latest.current.view),rooms=roomsForView(latest.current.view);const sessions=sceneSessions(latest.current.sessions,selected,latest.current.view,latest.current.now);const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const focused=isRoomView(latest.current.view),worldW=layout.bounds.width,worldH=layout.bounds.height;const scale=latest.current.camera.zoom*Math.min(focused?64/36:Infinity,(width-40)/((worldW+worldH)*COS30*36),(height-100)/((worldW+worldH)*18+70));const origin={x:width/2-(worldW-worldH)*COS30*18*scale,y:75*scale+(height-((worldW+worldH)*18+70)*scale)/2};
+    const draw=(time:number)=>{frame=0;if(document.hidden||!inViewport){focusRequest.current=null;return;}const dt=Math.min((time-last)/1000,.04)||.016;last=time;const {selected,reduced}=latest.current;const layout=layoutFor(latest.current.view),rooms=roomsForView(latest.current.view);const sessions=latest.current.visible;const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const focused=isRoomView(latest.current.view),worldW=layout.bounds.width,worldH=layout.bounds.height;const scale=latest.current.camera.zoom*Math.min(focused?64/36:Infinity,(width-40)/((worldW+worldH)*COS30*36),(height-100)/((worldW+worldH)*18+70));const origin={x:width/2-(worldW-worldH)*COS30*18*scale,y:75*scale+(height-((worldW+worldH)*18+70)*scale)/2};
       origin.x=width/2+(origin.x-width/2)+latest.current.camera.x;origin.y=height/2+(origin.y-height/2)+latest.current.camera.y;
       const p=(x:number,y:number,z=0)=>({x:origin.x+((x-(focused?rooms[0].x:0))-(y-(focused?rooms[0].y:0)))*COS30*36*scale,y:origin.y+(((x-(focused?rooms[0].x:0))+(y-(focused?rooms[0].y:0)))*18-z)*scale});
       const worldProjection=(x:number,y:number,z=0)=>p(x,y,z*36);
@@ -229,8 +230,6 @@ export function Office({sessions,selected,onSelect,reduced,view='all',observing=
     };schedule();return()=>{focusRequest.current=null;cancelAnimationFrame(frame);canvas.width=1;canvas.height=1;hits.current=[];canvas.removeEventListener('wheel',wheel);invalidate.current=null;document.removeEventListener('visibilitychange',visibilityChanged);resize.disconnect();visibility.disconnect();};
   },[]);
   const chosenSession=visible.find(s=>s.id===selected);
-  const eligible=sessions.filter(s=>roomsForView(view).some(r=>r.id===roomId(s)));
-  const serverOverflow=Math.max(0,visibleSessions(eligible,selected,Date.now()).filter(s=>roomId(s)==='executing').length-roomCapacity('executing'));
   return <div className={`office-renderer ${isRoomView(view)?'reading-focus':''}`} data-asset-status={runtime.status} data-asset-resolution={runtime.resolution}>{runtime.status==='loading'&&!runtime.batch&&<p className="office-asset-note" role="status">사무실 이미지를 불러오는 중입니다.</p>}{serverOverflow>0&&<p className="office-capacity-note" role="status">서버실 작업 지점 6곳 사용 · 추가 {serverOverflow}명은 세션 목록에서 선택할 수 있습니다.</p>}<div className="office-camera" role="group" aria-label="사무실 확대와 이동"><button type="button" aria-label="사무실 축소" disabled={camera.zoom<=.5} onClick={()=>zoomBy(-.25)}>−</button><output aria-label="사무실 배율">{Math.round(camera.zoom*100)}%</output><button type="button" aria-label="사무실 확대" disabled={camera.zoom>=3} onClick={()=>zoomBy(.25)}>+</button><button type="button" onClick={resetCamera}>화면 맞춤</button><button type="button" onBlur={()=>{focusRequest.current=null;}} aria-label="선택 세션 위치로 화면 이동" title="현재 화면에 표시된 선택 세션만 이동 · 자동 추적 없음" aria-disabled={!canFocusSelection(sessions,visible,selected)} onClick={()=>{if(!canFocusSelection(sessions,visible,selected))return;focusRequest.current={selected,view,sessions,camera};invalidate.current?.();}}>선택 위치</button><span id={idPrefix+"office-camera-help"}>드래그로 이동 · Ctrl+휠로 확대</span></div><canvas ref={ref} title={hoveredHint||undefined} onPointerLeave={()=>setHoveredHint('')} tabIndex={0} aria-describedby={idPrefix+"office-camera-help"} onKeyDown={e=>{if(['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();focusRequest.current=null;if(e.key==='Home')resetCamera();else if(['+','=','-'].includes(e.key))zoomBy(e.key==='-'?-.25:.25);else setCamera(c=>({...c,x:c.x+(e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0),y:c.y+(e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0)}));}}}
       onPointerDown={e=>{focusRequest.current=null;if(e.button!==0)return;gesture.current={x:e.clientX,y:e.clientY,dragged:false};suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{focusRequest.current=null;const g=gesture.current;if(!g){const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,hit=[...hits.current].reverse().find(h=>h.rect?contains(h.rect,{x,y}):Math.hypot(h.x-x,h.y-y)<24);setHoveredHint(hit?.label??'');return;}const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>3||g.dragged){g.dragged=true;suppressClick.current=true;setCamera(c=>({...c,x:Math.max(-2000,Math.min(2000,c.x+dx)),y:Math.max(-2000,Math.min(2000,c.y+dy))}));g.x=e.clientX;g.y=e.clientY;}}}
