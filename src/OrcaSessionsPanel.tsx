@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {continueOrcaSessionPage, orcaListReceipt, orcaPageSummary, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionProviderFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, jumpOrcaSessionPage, orcaListReceipt, orcaPageCount, orcaPageSummary, ORCA_SESSIONS_PATH, restartOrcaSessionPage, type OrcaSessionKindFilter, type OrcaSessionProviderFilter, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const time = new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'medium'});
 const providers = {codex: 'Codex', claude: 'Claude Code', other: '기타 에이전트'};
@@ -42,6 +42,7 @@ export function OrcaSessionsPanel() {
   if (typeof window === 'undefined' || !['127.0.0.1', 'localhost'].includes(window.location.hostname) || value === 'blocked') return null;
 
   const fetchedAt = result?.receipt && new Date(result.receipt.fetchedAt);
+  const pageCount = value?.status === 'available' ? orcaPageCount(value.total) : 0;
   return <details className="observer-health" onToggle={event => {
     setOpen(event.currentTarget.open);
     if (event.currentTarget.open) setRequest(continueOrcaSessionPage(request, value));
@@ -83,6 +84,18 @@ export function OrcaSessionsPanel() {
         </li>)}
       </ul> : <p role="status">이 페이지에 기록된 세션이 없습니다.</p>}
       <p role="status">{request.page}페이지 · {orcaPageSummary(request.page, value)}</p>
+      {pageCount > 1 && <form onSubmit={event => {
+        event.preventDefault();
+        const page = Number(new FormData(event.currentTarget).get('page'));
+        const next = jumpOrcaSessionPage(request, value, page);
+        if (next && page !== request.page) setRequest(next);
+      }}>
+        <label>이동할 페이지{' '}
+          <input name="page" type="number" inputMode="numeric" min={1} max={pageCount} required defaultValue={request.page}/>
+          {' '}/ {pageCount}
+        </label>{' '}
+        <button type="submit">이동</button>
+      </form>}
     </>}
     <button type="button" disabled={value?.status !== 'available' || request.page === 1} onClick={() => {
       setRequest(continueOrcaSessionPage(request, value, request.page - 1));
