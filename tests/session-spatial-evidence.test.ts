@@ -6,8 +6,32 @@ import type {Session,OfficeBoard} from '../shared/contracts.ts';
 import {sessionSpatialEvidence} from '../src/session-spatial-evidence.ts';
 import {SessionSpatialEvidence} from '../src/SessionSpatialEvidence.tsx';
 import {projectWorkbenchRows} from '../src/project-workbench.ts';
+import {ProjectWorkbench} from '../src/ProjectWorkbench.tsx';
+import {unknownDeclaredSurface} from '../shared/declared-surface.mjs';
 import {sceneSessions} from '../src/office/runtime.ts';
 import {sceneCast,waitingSessions} from '../src/mobile/state.ts';
+test('workbench scopes public app, CLI and unknown declarations to listed Codex sessions',()=>{
+ const app={...unknownDeclaredSurface(),kind:'app',reason:'explicit-pair'} as const;
+ const rows=[
+  session('app',{declaredExecutionSurface:app}),
+  session('cli',{declaredExecutionSurface:{...app,kind:'cli'}}),
+  session('unknown',{declaredExecutionSurface:unknownDeclaredSurface('multiple-sources')}),
+  session('missing',{title:'Codex Desktop',version:'codex_cli_rs'}),
+  session('invalid',{declaredExecutionSurface:{...app,reason:'missing-declaration'}}),
+  session('claude',{provider:'claude',declaredExecutionSurface:app}),
+  session('work',{provider:'work'}),
+ ];
+ const source=[...rows,session('hidden',{declaredExecutionSurface:app})];
+ assert.deepEqual(projectWorkbenchRows(source,rows,'app').map(s=>s.id),['app']);
+ assert.deepEqual(projectWorkbenchRows(source,rows,'cli').map(s=>s.id),['cli']);
+ assert.deepEqual(projectWorkbenchRows(source,rows,'unknown').map(s=>s.id),['unknown','missing','invalid']);
+ assert.deepEqual(projectWorkbenchRows(source,rows,'all'),rows);
+});
+test('shared workbench labels declarations and explains the runtime limit',()=>{
+ const html=renderToStaticMarkup(createElement(ProjectWorkbench,{source:[],listed:[],composition:{current:false},onSelect:()=>{}}));
+ for(const label of ['앱','CLI','미확인'])assert.ok(html.includes('Codex 기록상 선언 · '+label));
+ assert.match(html,/실제 앱\/CLI 실행·현재 연결·설치본 귀속을 인증하지 않습니다/);
+});
 const at='2026-11-22T00:00:00Z',session=(id='s',extra:Partial<Session>={}):Session=>({id,title:'integration review testing team free complete',projectId:'p',provider:'codex',checkout:'fixture',version:'fixture',phase:'active',activity:'editing',summary:'private-canary',lastEventAt:at,lastObservedAt:at,activeTools:{one:'editing',two:'reading'},...extra});
 const board=():OfficeBoard=>({revision:3,tasks:[{id:'t',projectId:'p',title:'manual-card',dependsOn:[],ownerSessionId:'s',stage:'review',state:'completed',acceptanceCriteria:[],completionNote:'manual',artifact:{id:'artifact',name:'opaque',version:'v1'},studioSeat:'document',updatedAt:at,source:'manual',revision:2}],collaborations:[{id:'c',projectId:'p',taskId:'t',kind:'meeting',requesterSessionId:'s',reviewerSessionId:'peer',artifactId:'artifact',artifactVersion:'v1',state:'returned',note:'not team',updatedAt:at,source:'manual',revision:1,history:[]}]});
 test('phase/activity/manual stage, task cards, tool markers, people and availability remain separate',()=>{const rows=[session(),session('peer')],b=board(),before=structuredClone({rows,b}),m=sessionSpatialEvidence('s',rows,b);assert.equal(m.kind,'ready');if(m.kind!=='ready')return;assert.equal(m.activity,'파일 편집');assert.equal(m.stage,undefined);assert.equal(m.phase,'active');assert.equal(m.room?.id,'editing');assert.equal(m.tools,2);assert.equal(m.taskCount,1);assert.equal(m.completedTasks,1);assert.equal(m.availability,'unknown');assert.equal(m.childLifetime,'unknown');assert.equal(m.collaborations[0].artifactMatch,'same');assert.deepEqual({rows,b},before);});
