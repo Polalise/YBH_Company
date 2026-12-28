@@ -84,7 +84,7 @@ Task는 수동 office_board와 외부 업무의 출처를 구분한다. office_d
 
 1. 허용된 원키를 출처·호스트 범위·공급자·원 세션 ID와 함께 격리 보존한다. 외부에 내보낼 때는 허용된 불투명 참조만 쓴다. 내부 sessionId와 작업·시도 키를 분리한다.
 2. 같은 범위에서 신뢰할 수 있는 위임 기록이 Orca Worker의 특정 시도를 Codex 원 세션과 해당 작업에 유일하게 연결하면 두 출처를 한 실행에 연결한다. 양쪽 근거는 남기고 작업 1건, 해당 시도 1회로 센다. 같은 사용량 표본도 한 번만 센다. 재시도는 같은 작업 아래 별도 시도다.
-3. 이름·시각·경로·모델 일치만으로 합치지 않는다. 키 누락은 UNKNOWN, 상충은 CONFLICT로 둔다. 관측 행은 각각 보존하되 중복 가능 묶음은 확정 작업 합계에서 빼고 제외 수를 보인다. 현재 Orca 목록만으로 연결할 수 없다. 근거가 정정되면 해당 연결과 파생 합계를 다시 계산한다.
+3. 이름·시각·경로·모델 일치만으로 합치지 않는다. 키 누락은 UNKNOWN, 상충은 CONFLICT로 둔다. 관측 행은 각각 보존하되 중복 가능 묶음은 확정 작업 합계에서 빼고 제외 수를 보인다. 현재 Orca 목록과 [3.1 OBSERVE 투영](#orca-31-경계) 모두 이 연결을 증명하지 못한다. session_id·worker_id가 없는 단계 행과 Codex 세션은 병합 금지다. 근거가 정정되면 해당 연결과 파생 합계를 다시 계산한다.
 
 ### 상태와 신뢰도
 
@@ -122,30 +122,34 @@ Task는 수동 office_board와 외부 업무의 출처를 구분한다. office_d
 
 ### 초기 조직도
 
-실재가 확인된 의사결정자는 사용자다. 아래 점선은 초기 표시 템플릿이다. 운영 명부와 권한은 이번 대조 대상 밖이므로 개별 Bot의 등록·가동은 UNKNOWN이다. 기존 기록만으로 재직을 단정하지 않는다. 예정 자리는 확인 전 인원수에 넣지 않으며 Bot·세션을 생성하지 않는다.
+2026-12-29 등록 확인 자료에서 Bot 7개를 확인했다. 가동 상태와 실행 권한은 모두 UNKNOWN이다. 선은 제안한 표시 관계다. 등록만으로 보고 체계나 직원 배정을 확정하지 않는다. 예정 자리는 미등록 템플릿으로 두고 인원 집계와 자동 생성에서 제외한다.
 
 ```mermaid
 flowchart TD
-    owner["대표이사 · 사용자"]
-    owner -.-> executive["경영진 · 운영 조율"]
+    owner["대표이사 · 사용자"] --> executive["등록 · Executive Boss"]
     owner -.-> personal["개인 전용 독립 영역"]
-    executive -.-> engineering["개발본부"]
-    executive -.-> design["디자인본부"]
-    executive -.-> quality["품질관리본부"]
-    executive -.-> support["경영지원본부"]
-    executive -.-> research["연구개발"]
-    engineering -.-> teams["프로젝트팀과 개발 Worker"]
-    support -.-> planned["예정 · 지식 및 인프라 관리"]
+    executive --> engineering["등록 · Engineering Boss"]
+    executive --> design["등록 · Head of Design"]
+    executive --> quality["등록 · Quality Boss"]
+    executive --> support["등록 · Computer Cleaner"]
+    engineering --> company["등록 · Company Boss"]
+    engineering --> loop["등록 · Loop Boss"]
+    engineering -.-> nest["예정 · Nest 전담팀"]
+    executive -.-> research["예정 · Rael"]
+    design -.-> designers["예정 · 디자인 세부 담당"]
+    quality -.-> reviewers["예정 · 품질 세부 담당"]
+    support -.-> wiki["예정 · Wiki Manager"]
+    support -.-> infra["예정 · Infrastructure Manager"]
 ```
 
-| 템플릿 | 책임과 초기 자리 |
-|---|---|
-| 경영진 | Executive Boss가 우선순위·자원 배분·주요 문제를 취합해 대표에게 보고한다. |
-| 개발본부 | Engineering Boss가 기술을 총괄한다. Company Boss와 Loop Boss는 각각 YBH·Loop 팀장 자리다. Nest 전담팀과 추가 프로젝트팀은 예정이다. |
-| 디자인본부 | Head of Design 아래 UI/UX·그래픽·시각화·프로토타입을 배정한다. |
-| 품질관리본부 | Quality Boss 아래 QA·시험·독립 검토를 구분한다. |
-| 경영지원본부 | Computer Cleaner는 자산관리팀장 자리다. Wiki Manager·Infrastructure Manager는 예정이다. |
-| 연구개발 | Nest·Rael은 기술 조사와 실험을 위한 표시 후보로 둔다. |
+| 표시 조직 | 등록 확인 | 제안한 책임 | 예정 템플릿 |
+|---|---|---|---|
+| 경영진 | Executive Boss | 우선순위·자원 배분·주요 문제 취합 | — |
+| 개발본부 | Engineering Boss, Company Boss, Loop Boss | 각각 기술 총괄, YBH 팀장, Loop 팀장 | Nest 전담팀·추가 프로젝트팀 |
+| 디자인본부 | Head of Design | 디자인 총괄 | UI/UX·그래픽·시각화·프로토타입 담당 |
+| 품질관리본부 | Quality Boss | 품질 총괄 | QA·시험·독립 검토 담당 |
+| 경영지원본부 | Computer Cleaner | 자산관리팀장 | Wiki Manager·Infrastructure Manager |
+| 연구개발 | — | 기술 조사와 실험 | Rael, Nest 전담팀과의 협업 |
 
 ### 공간과 행동
 
@@ -159,7 +163,45 @@ flowchart TD
 
 ## Orca 3.1 경계
 
-공식 3.1 명세는 확인되지 않았다. 아래는 YBH가 제안하는 읽기 계약 초안이다. 실제 API·버전·권한·키 안정성은 확인이 필요하다. 현재 로컬 목록과 분리한다.
+2026-12-29 운영 확인 기준으로 Orca Core 3.1은 **OBSERVE** 단계다. 관제용 스냅샷을 구축 중이며 공개 규격은 확정되지 않았다. 3.1은 작업을 보내지 않는다. 배정·재개·병합은 기존 운영 경로가 맡으며 전환은 꺼져 있다.
+
+Company에 열린 범위는 자기 제품 상태 요약과 해당 프로젝트 범위의 지식 검색뿐이다. YBH의 전체 투영 읽기는 Orca의 별도 허용 전까지 미연동이다. 기존 로컬 세션 목록과도 구분한다. 아래 대응은 허용 후 적용할 설계이며 현재 YBH 수집 기능으로 세지 않는다.
+
+### OBSERVE 필드 대응
+
+한 행은 배정 장부의 **작업 단계 하나**다. 아래 기본 19개와 보조 2개를 단계별로 읽는다. 항상 null인 9개와 누락 값은 원래 공백을 유지하고 UNKNOWN으로 표시한다.
+
+| 원 필드 | YBH 대응 | 해석 |
+|---|---|---|
+| project_id | projectRef | 원 프로젝트 참조. 명시 연결 전 로컬 프로젝트와 분리 |
+| bot_id | assignedBotRef | 담당 Bot 참조. 지시자나 실행자 확정 금지 |
+| session_id | providerSessionId | 항상 null |
+| worker_id | workerId | 항상 null |
+| provider | provider | 항상 null |
+| model | model | 항상 null |
+| task | taskRef | 장부 업무 참조. 세션 키로 사용 금지 |
+| goal | goalId | 항상 null |
+| stage | ledgerStage | 장부의 작업 단계 |
+| status | ledgerStatus | 해당 단계의 장부 상태 |
+| resource_usage | resourceUsage | 항상 null |
+| started_at | startedAt | 항상 null |
+| last_activity | ledgerLastActivity | 장부 활동 시각. 세션 실행 근거에서 제외 |
+| progress_evidence | evidenceReferences | 장부 사건 번호 목록. 진척률이나 사건 본문으로 해석 금지 |
+| parent_session | parentSessionId | 항상 null |
+| child_sessions | childSessionIds | 항상 null. 자식 0명으로 확정 금지 |
+| department | departmentHint | 고정 규칙값. 조직 근거에서 제외 |
+| role | roleHint | 표시 역할. 권한 판정 금지 |
+| reports_to | reportsToHint | 고정 규칙값. 보고 관계 근거에서 제외 |
+| legacy_run (보조) | legacyRunRef | 기존 운영 실행 참조. 세션 병합 키로 사용 금지 |
+| usage_reason (보조) | usageReason | UNOBSERVED는 UNKNOWN으로 처리한다. 사용량 0으로 집계하지 않는다. |
+
+- 장부 상태는 CLAIMED, RUNNING, VERIFYING, DONE, FIX_REQUIRED, PARK, WAITING_USER, USER_HOLD, BLOCKED_QUOTA, CANCELLED, UNKNOWN이다. DONE은 그 단계의 완료만 뜻한다. 같은 이름이라도 세션 실행 상태를 바꾸지 않는다.
+- 별도 프로젝트 수명 상태는 IDEA, PLANNING, INITIALIZING, ACTIVE, PAUSING, PAUSED, RESTORING, REVIEW, COMPLETED, MAINTENANCE, CANCELLED, ARCHIVED다. 변경마다 증가하는 정수 버전은 프로젝트 수명에만 적용한다. 단계 순서나 스키마 버전으로 쓰지 않는다.
+- 관측 시각은 스냅샷 단위다. 스키마 버전·개별 사건 전달·사건 키·갱신 주기 보장이 없다. 확인한 필드와 유형만 읽고 동일 범위의 최신 유효 사본을 교체한다. 재수신을 사건으로 누적하지 않는다. 누락된 키와 시각을 만들지 않는다. 호환되지 않는 입력은 거절한다. 갱신 실패 시 마지막 사본은 STALE, 사본이 없으면 UNKNOWN으로 둔다. 무소식만으로 종료나 장애를 판정하지 않는다.
+
+### 향후 읽기 계약
+
+아래 방향과 버전 규약은 YBH의 제안이다. OBSERVE 스냅샷에 이 필드가 있다고 가정하지 않는다.
 
 | 데이터 | 원본 소유와 방향 | 미연동 시 |
 |---|---|---|
@@ -179,5 +221,5 @@ flowchart TD
 | 질문 | 선택지 | 추천 및 결정 전 기본값 |
 |---|---|---|
 | 미지정 세션을 어디까지 보여 줄까? | 개인 공간만 / 명시 선택한 항목을 회사에도 표시 | 개인 공간만 |
-| 조직도를 언제 실명부에 연결할까? | 검증된 등록 참조별 수동 연결 / 승인된 명부 일괄 연결 | 수동 연결. 근거 전에는 템플릿만 유지 |
-| 3.1 최초 교환 범위는 어디까지인가? | 읽기 참조 / 별도 제어 계약 추가 | 읽기 참조부터 검토. 명세와 권한 확인 전 연결 꺼짐 |
+| 등록 확인 7개를 직원과 어떻게 연결할까? | 참조별 수동 연결 / 승인 명부 일괄 연결 | 수동 연결을 추천한다. 결정 전에는 등록만 표시하고 예정 자리는 미배정으로 둔다. |
+| Orca에 전체 투영 읽기 허용을 요청할까? | 읽기 전용 허용 요청 / 요청 보류 | 읽기 전용 요청을 추천한다. 무응답 시 미연동을 유지한다. |
