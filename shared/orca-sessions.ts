@@ -38,6 +38,15 @@ export function continueOrcaSessionPage(
   return {...request, page, snapshot: result?.status === 'available' ? result.snapshot : request.snapshot};
 }
 
+export function orcaPageCount(total: number) {
+  return Math.ceil(total / ORCA_SESSIONS_PAGE_SIZE);
+}
+
+export function jumpOrcaSessionPage(request: OrcaSessionPageRequest, result: OrcaSessionPage, page: number) {
+  if (result.status !== 'available' || !Number.isInteger(page) || page < 1 || page > orcaPageCount(result.total)) return undefined;
+  return continueOrcaSessionPage(request, result, page);
+}
+
 export function restartOrcaSessionPage(kind: OrcaSessionKindFilter = 'all', provider: OrcaSessionProviderFilter = 'all'): OrcaSessionPageRequest {
   return {page: 1, kind, provider};
 }

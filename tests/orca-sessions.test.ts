@@ -14,7 +14,7 @@ import {createMemoryHttp} from '../server/memory-http.ts';
 import {readOrcaSessions} from '../server/orca-sessions.ts';
 import {orcaCopyRoot, removeStaleOrcaCopies} from '../server/orca-session-copies.ts';
 import type {Snapshot} from '../shared/contracts.ts';
-import {continueOrcaSessionPage, orcaListReceipt, orcaPageSummary, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, restartOrcaSessionPage, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
+import {continueOrcaSessionPage, jumpOrcaSessionPage, orcaListReceipt, orcaPageSummary, ORCA_SESSIONS_PATH, ORCA_SESSIONS_PAGE_SIZE, restartOrcaSessionPage, type OrcaSessionPage, type OrcaSessionPageRequest} from '../shared/orca-sessions.ts';
 
 const timestamp = Date.parse('2026-12-01T00:00:00Z');
 const localDispatch = JSON.stringify({kind: 'local', hostId: 'local'});
@@ -186,6 +186,33 @@ test('Orca catalog reads committed live WAL records without changing either sour
   assert.deepEqual(readdirSync(f.root), directoryBefore);
   assert.deepEqual(before.map(file => readFileSync(file)), bytes);
   assert.deepEqual(await readOrcaSessions(join(f.root, 'missing'), {page: 1}), {status: 'unavailable'});
+});
+
+test('Orca page jumps stay within the filtered snapshot and require refresh after expiry', async t => {
+  const f = fixture(t);
+  for (let i = 0; i < 101; i++) {
+    f.record.run(`bot-${i}`, metadata('claude', timestamp));
+    f.bot.run(`bot-${i}`);
+  }
+  const initial = restartOrcaSessionPage('bot', 'claude');
+  const first = await readOrcaSessions(f.root, initial);
+  assert.equal(first.status, 'available');
+  for (const page of [0, -1, 1.5, NaN, Infinity, 4]) {
+    assert.equal(jumpOrcaSessionPage(initial, first, page), undefined);
+  }
+  assert.equal(jumpOrcaSessionPage(initial, {...first, total: 100}, 3), undefined);
+  assert.equal(jumpOrcaSessionPage(initial, {...first, total: 0}, 1), undefined);
+  const jump = jumpOrcaSessionPage(initial, first, 3);
+  assert.ok(jump);
+  assert.deepEqual(jump, {...initial, snapshot: first.snapshot, page: 3});
+  const receipt = orcaListReceipt(first, undefined, 1000);
+  const last = await readOrcaSessions(f.root, jump);
+  assert.equal(last.status, 'available');
+  assert.equal(orcaPageSummary(jump.page, last), '총 101건 중 101~101번째');
+  assert.equal(orcaListReceipt(last, receipt, 2000)?.fetchedAt, 1000);
+  assert.deepEqual(jumpOrcaSessionPage(jump, last, 1), {...initial, snapshot: first.snapshot});
+  assert.equal(jumpOrcaSessionPage(jump, {status: 'expired'}, 1), undefined);
+  assert.deepEqual(restartOrcaSessionPage(jump.kind, jump.provider), initial);
 });
 
 test('Orca list keeps the empty snapshot receipt time until refresh or expiry', () => {
