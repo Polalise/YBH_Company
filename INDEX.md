@@ -1,6 +1,8 @@
 # Agent 자료 Index
 
-기존 관제 기능 개발을 우선한다. U009 장시간 지속시험·시험 장치 안전 종료는 [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)으로 분리해 기존 기능 목표 달성 뒤 진행하며, 모든 기능 개발의 선행 조건으로 삼지 않는다.
+제품 목표와 개발 순서는 [PRODUCT.md](PRODUCT.md)의 두 관제 모드와 Phase 0~5를 따른다. 현재 지원과 접근 제한은 [현재 제품 계약](docs/CURRENT_CONTRACT.md)과 코드에서 확인한다. 목표만으로 기능 구현이나 권한 확대를 승인하지 않는다.
+
+U009의 [격리 VM 500분 합성 수용](docs/IMPROVEMENT_CHECKLIST.md#u009-기준별-대조)과 잔여 장애·시험 장치 검증을 구분한다. [#332 후속](https://github.com/Polalise/YBH_Company/issues/332)은 기존 기능 목표 달성 뒤 진행하며 모든 기능의 선행 조건으로 삼지 않는다.
 
 U009 후속 native 배선은 [통합 검증 #503](docs/design/PRIORITY_RELEASE.md#u009-503-native-배선과-진입-검사) → `scripts/soak-native-owner.mjs`·`soak-native-fixture.ts`·`soak-owned-native.cs` 순서다. 동결 준비·읽기 전용 admission·실제 Job 집행·장시간 수용을 구분하며 장기 진입은 실제 controller-loss/native-block 검증 전 닫혀 있다.
 
@@ -76,9 +78,9 @@ P0 순차 검사와 실행 보고서·읽기 전용 출처 목록은 [회귀 범
 
 U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인지→사회 4단계의 완료 조건과 최초 POC 3개, 지표 15개의 실측 범위를 연결한다. 문서 수용과 단계 합격을 구분한다. U009의 8시간 미충족은 2026-12-20 대조 시점의 기록이다. 2026-12-21 [격리 VM 장시간 수용](docs/design/PRIORITY_RELEASE.md#u009-532-격리-vm-장시간-수용)에서 500분 합성 시험을 통과했다.
 
-개선 실행의 최신 상태는 [우선순위별 88개 체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 날짜별 대조 판정·구현 근거·잔여 작업을 따른다. 2026-11-23 사용자 생성 확인·PR #499 현재 참조 매핑 및 기존 main 9cf0956 대조와 PR #346/#350/#351/#357/#360/#361/#364/#366/#370/#372/#373/#367/#378/#376/#382/#390/#392/#389 및 원본 AC 재대조·PR #405 U010 개발 정적 경계 보완 반영: 완료35개(U001/U002/U003/U004/U005/U006/U007/U008/U010/U011/U012/U013/U014/U015/U016/U017/U018/U019/U020/U021/U022/U023/U024/U025/U026/U029/U030/U031/U032/U033/U041/U042/U047/U048/U050)·부분2개·미착수4개·조건부47개. 최초 부분33개의 실행 관제는 이슈 #344다. 통합 대장의 작성 당시 범위와 최신 실행 상태를 구분하며 ID·선행·완료 기준은 유지한다. 대장 재생성은 체크 상태를 덮어쓰지 않는다. 현재 원래 부분33개는31완료/2부분(U009/U039)이며 #497 후속 판정을 따른다.
+기존 개선 항목의 최신 판정은 [체크리스트](docs/IMPROVEMENT_CHECKLIST.md)의 항목별 기록을 따른다. #344의 최초 33개와 전체 항목 집계를 구분한다.
 
-지금까지의 개선 제안과 적용 순서는 [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)을 우선한다. 감사·18개 후보·73개 참고자료·통합 연구·기존 로드맵을 88개 적용 항목으로 중복 통합했으며, [JSON](docs/IMPROVEMENT_BACKLOG.json)에 원본 항목 대응·선행 조건·완료 기준을 보존한다. `node scripts/improvement-backlog.mjs --check`로 대응 누락·의존성·출처 변경·생성 문서를 검사한다. 과거 조사와 제한된 첫 구현을 보존하며 우선순위는 구현 승인과 구분한다.
+기존 개선 항목별 선행 조건과 수용 기준은 [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)을 우선한다. 감사·18개 후보·73개 참고자료·통합 연구·기존 로드맵을 88개 적용 항목으로 중복 통합했으며, [JSON](docs/IMPROVEMENT_BACKLOG.json)에 원본 항목 대응·선행 조건·완료 기준을 보존한다. `node scripts/improvement-backlog.mjs --check`로 대응 누락·의존성·출처 변경·생성 문서를 검사한다. 과거 조사와 제한된 첫 구현을 보존하며 우선순위는 구현 승인과 구분한다.
 
 탐색 구조 확인일: 2026-10-29. [docs 전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)은 모든 문서·프롬프트·JSON·이미지·영상의 역할, 현재 기준·검증 이력·연구·제안 구분과 적용 한계를 제공한다. 전체 문서 정비는 대장 → [문서 안내](docs/README.md) → 대상 원문 순으로 진행한다. 목록·분류 확인과 본문 최신성 검증은 구분한다.
 
@@ -145,7 +147,7 @@ U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인�
 착석 잘림·화면 안정성·이미지 오류·연결 끊김·복도·카메라는 [현재 보완 결과](docs/design/NAVIGATION.md) → `src/office/use-full-assets.ts`·`asset-batches.ts`·`sprites.ts`·`navigation.ts`·`src/Office.tsx` → `tests/asset-batches.test.ts`·`tests/corridor.test.ts`·`tests/scene-compositing.test.ts`·`scripts/verify-desktop-resilience.js`·`scripts/verify-office-camera.js`·`scripts/verify-scene-alignment.js`를 먼저 확인한다. 2026-10-26 후속은 NAVIGATION의 `사용자 첨부 화면 후속 수정` 절에 방 이름 고정·벽/가구 깊이·방별 착석 좌표와 검증 한계를 기록했다.
 
 1. 적용되는 Agent 지침을 먼저 따른 뒤 이 Index에서 작업 행을 고른다.
-2. 제품을 바꾸는 작업은 [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md)의 `확정한 범위`, `첫 구현`, `후속 범위`를 읽는다. 단순 문구·링크 수정에는 전체 기획서를 읽지 않는다.
+2. 제품을 바꾸는 작업은 [목표와 단계](PRODUCT.md) → [관제 명세](OBSERVATORY.md)의 해당 절 → 현재 계약과 코드를 읽는다.
 3. 아래 표의 **먼저 읽을 범위**와 해당 코드만 읽는다. 문서는 제목 목록을 먼저 검색하고, 선택한 제목부터 다음 같은 수준 또는 상위 제목 전까지 읽는다. 코드 블록 안의 제목은 제외한다.
 4. 영향받는 동작·제약·계약·검증 방법을 확인했으면 읽기를 멈추고 작업한다. 값의 정의나 예외가 빠졌을 때만 참조 문서와 호출 경로를 따라 확장한다.
 5. 인계에는 `작업 / 읽은 파일·절 / 확인한 사실 / 미확인 사항 / 다음에 읽을 조건`을 남긴다. 이미 확인한 자료는 변경되었거나 새 의문이 생겼을 때 다시 읽는다.
@@ -159,10 +161,10 @@ U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인�
 | docs 전체 문서·첨부 조사·분류·정비 | [전체 파일 관리 대장](docs/DOCUMENT_REGISTER.md)의 범위·구분·적용 한계 → [문서 안내](docs/README.md) | `scripts/docs-register.mjs`, 대상 원문·관련 안내 | 파일·역할 변경 후 대장 재생성 및 `node scripts/docs-register.mjs --check`. 연구·제안을 현재 구현으로 승격하지 않음 |
 | 작업 카드의 GitHub PR·검사·리뷰 관측 | [사용법·계약](docs/design/GITHUB_STATUS.md) | `server/github.ts`, `shared/github.ts`, `src/PullRequestStatus.tsx`, `tests/github.test.ts` | 저장 검증·HTTP는 `server/board.ts`, `server/http.ts`; 수동 완료·검사·머지·배포를 구분 | 수신 검사 목록의 10개씩 표시도 같은 계약을 따르며 판정·조회 범위를 바꾸지 않는다.
 | 입력·권한 요청 Hook·실패 사건과 선택 알림 | [사용법·판정·검증](docs/design/ATTENTION.md) | `src/attention-state.ts`, `src/permission-attention.ts`, `src/use-attention.ts`, `src/AttentionPanel.tsx`, `tests/attention.test.ts`, `tests/permission-attention.test.ts` | SSE 연결부 변경은 `src/App.tsx`와 `scripts/verify-attention.js`. 과거 기록·확인 여부와 실행 상태를 구분 |
-| 미도입 기능의 추천·우선순위 | [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4와 선행 조건 | `docs/IMPROVEMENT_BACKLOG.json`, `scripts/improvement-backlog.mjs`, 현재 기능은 해당 계약·코드와 대조 | 과거 [10순위 제안](docs/미도입기능_우선순위_도입제안.md)은 첫 구현/당시 순위의 이력. source 대응을 확인하고 제안을 구현 승인으로 쓰지 않음 |
+| 기존 미도입 후보의 조건 | [통합 개선 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4와 선행 조건 | `docs/IMPROVEMENT_BACKLOG.json`, `scripts/improvement-backlog.mjs`, 현재 기능은 해당 계약·코드와 대조 | 과거 [10순위 제안](docs/미도입기능_우선순위_도입제안.md)은 첫 구현/당시 순위의 이력. source 대응을 확인하고 제안을 구현 승인으로 쓰지 않음 |
 | 설치·실행·빌드 | [README](README.md) `실행` | [package.json](package.json), [vite.config.ts](vite.config.ts) | 실행 실패나 포트·서빙 변경일 때 `server/index.ts` |
 | 현재 되는 것·안 되는 것 | [README](README.md) `현재 범위`, `Claude Code 함께 관찰하기`, `Codex 로컬 작업과 Work 구분` | [구현 현황](docs/구현_검증이력_관찰한계.md)의 해당 기능 절 | 검증 근거가 필요하면 그 절에서 가리키는 `output/` 결과만 확인 |
-| 제품 범위·새 기능 판단 | [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) `확정한 범위`~`후속 범위`, [PRODUCT](PRODUCT.md) `Capabilities and Constraints`, `Product Principles` | 해당 기능의 실제 코드 | Claude·휴대폰·실행형 제안은 계획의 해당 로드맵만 추가. 제안 자체를 구현 승인으로 쓰지 않음 |
+| 제품 범위·새 기능 판단 | [목표와 단계](PRODUCT.md), [관제 명세](OBSERVATORY.md) | [현재 계약](docs/CURRENT_CONTRACT.md)과 해당 코드 | 초기 관제 계획은 승인 이력 확인용 |
 | 프로젝트·층·외부 worktree 매핑 | [README](README.md) `프로젝트 등록` | [설정](config/projects.json), [registry](server/registry.ts), [수집기](server/collector.ts), [observer 테스트](tests/observer.test.ts) | 세션 누락이면 현황의 `세션이 한 명만 보이고 움직이지 않는 문제` |
 | Codex 기록 수집·초기 복구·누락 | [README](README.md) `관찰 방식과 데이터`, `Codex 로컬 작업과 Work 구분` | [collector](server/collector.ts), [tailer](server/tailer.ts), [normalize](server/normalize.ts), [collector 테스트](tests/collector.test.ts), [복구 테스트](tests/codex-recovery.test.ts) | 시작 누락은 현황의 `Codex 시작 기록 누락 복구`; 재연결·중복 설계는 구현 명세 §12 |
 | 도구 분류·턴 상태·실패 판정 | [README](README.md) `상태를 읽는 방법`, [레퍼런스](docs/아이소메트릭_화면_공간_행동_기준.md) §5 | [계약](shared/contracts.ts), [normalize](server/normalize.ts), [래퍼 분석](server/codex-wrapper.ts), [래퍼 테스트](tests/codex-wrapper.test.ts), `tests/collector.test.ts` | 다른 제공자까지 바꾸면 `server/claude.ts`; 화면 표시까지 바꾸면 `src/office-state.ts` |
@@ -174,7 +176,7 @@ U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인�
 | 사무실·캐릭터·방 이동·모션 | [레퍼런스](docs/아이소메트릭_화면_공간_행동_기준.md) §5~7, [DESIGN](DESIGN.md) `Overview`, `Isometric Office` | [Canvas](src/Office.tsx), [화면 상태](src/office-state.ts), `src/style.css`, `tests/office-state.test.ts` | 실제 이동 검증 이력은 현황의 `실제 세션 기반 이동 검증`과 `실제 화면 후속 검증`; 미술 방향 탐색일 때만 귀여운 사무실 조사 |
 | UI·반응형·접근성·색상 | [DESIGN](DESIGN.md)의 변경할 항목: `Typography`, `Layout`, `Components`, `Do's and Don'ts` | [App](src/App.tsx), [CSS](src/style.css), 장면 변경 시 `src/Office.tsx` | 색·크기 변경 시 DESIGN 상단 토큰과 `Functional palette review`도 확인 |
 | 상세 시안 실제 반영·에셋 제작 준비 | [반영 실행 계획](docs/design/IMPLEMENTATION_PLAN.md) §2~6, [도구 설치·검증](docs/design/TOOLCHAIN.md) | `scripts/design-tools.lock.json`, `scripts/install-design-tools.ps1`, `scripts/run-design-check.mjs`, `scripts/check-design-sxs.mjs`, `src/Office.tsx`, `src/rooms.ts` | 기본 계획과 명시한 Blender·Firefox 검사, 전체 도구 검증, 앱/자산 완성을 구분 |
-| HTTP 경계·개인 휴대폰 관제 | [관제 계획](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) `개인 휴대폰 관제 검토 및 제안 로드맵`의 현재 상태·단계·한계 | `server/index.ts`, `src/App.tsx`, `tests/observer.test.ts` | 원격 접속·PWA는 제안 단계. 실제 기능·권한·기기 검증을 별도 확인 |
+| HTTP 경계·개인 휴대폰 관제 | [현재 계약](docs/CURRENT_CONTRACT.md)의 로컬 API와 원격 경계 | server/http.ts, scripts/remote-gateway.mjs | 원격 조회·PWA 구현과 U039 실기 수용을 구분한다. |
 | 로컬 LLM과 Codex 실행 분담 | [분담 조사](docs/AI직원_로컬LLM_Codex_분담설계_조사.md) §01, §03~04, §23~24 | 기존 관찰기와 접점이 생기면 `shared/contracts.ts`, `server/collector.ts` | 실행 연동 §12~16, 저장·복구 §21~22, 장비·비용 §18~20 중 필요한 묶음만 추가 |
 | 직원 성격·관계·기억·성장 설계 | [페르소나 연구·설계](docs/AI직원_성격_관계_기억_연구설계.md) `읽는 방법`, §01, §22.3 | §04~06 성격 / §07~08 감정·관계 / §09 기억 / §10~11 자발성·성장 중 해당 절 | 저장·출력 §15~16, 업무 연결 §17, 자원 §18, 평가·단계 §20~21. 연구·예시를 구현 완료로 해석하지 않음 |
 | 공간 확장·작업 분해·공동 검토 | [공간 확장 제안](docs/공간확장_작업분해_공동검토_GitHub_설계제안.md) §1~2, §12 | 공간 §4~7 / 공동 검토 §8 / Work 연결 §9 / 데이터 §10 중 해당 절 | 레이아웃은 §11, GitHub PR·CI·머지 표현은 §14. 현재 구현과 확장 제안을 구분하고 구현 전 승인 범위 확인 |
@@ -196,11 +198,11 @@ U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인�
 | 자료 | 역할·우선하는 영역 | 기본 읽기 범위·생략 조건 |
 | --- | --- | --- |
 | [README.md](README.md) | 실행 방법, 현재 사용법과 지원 경계 | 작업 관련 절만. 명령은 `package.json`, 실제 동작은 코드와 대조 |
-| [PRODUCT.md](PRODUCT.md) | 짧은 제품 배경·원칙 | 제품 목적을 모를 때 읽음. 상세 범위는 관제 계획으로 확인 |
+| [PRODUCT.md](PRODUCT.md) | 공식 목표·차이·로드맵 | 관련 Phase와 [상세 설계](OBSERVATORY.md) 확인 |
 | [미도입기능_우선순위_도입제안.md](docs/미도입기능_우선순위_도입제안.md) | 미도입 기능의 추천 순서·이유·최소 범위·완료 조건 | §1~2로 현재 기능과 후보 구분, P1은 §3, 조건부 확장은 §4~6. 기능 구현 승인이나 현재 명세가 아님 |
 | [DESIGN.md](DESIGN.md) | 현재 디자인 토큰·컴포넌트 규칙 | UI 작업에만 관련 절과 토큰. 시각 방향의 근거는 레퍼런스 §5~7 |
 | [docs/README.md](docs/README.md) | 기존 문서 우선순위 안내 | 전체 보고서 일괄 읽기 지시로 해석하지 않고 아래 우선순위 확인에 사용 |
-| [관찰기_확정범위_Claude_휴대폰_로드맵.md](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) | 현재 사용자 결정과 범위. 제품 범위 충돌 시 우선 | 기본 범위와 후속 범위만 먼저. Claude·휴대폰 로드맵은 관련 작업에만 |
+| [관찰기_확정범위_Claude_휴대폰_로드맵.md](docs/관찰기_확정범위_Claude_휴대폰_로드맵.md) | 초기 승인 범위와 확장 제안 이력 | 기본 범위와 후속 범위만 먼저. Claude·휴대폰 로드맵은 관련 작업에만 |
 | [아이소메트릭_화면_공간_행동_기준.md](docs/아이소메트릭_화면_공간_행동_기준.md) | 밝은 아이소메트릭 화면·방·행동 기준 | §5~7. 외부 레포 비교가 필요할 때만 §9~11 |
 | [이벤트_복구_실행관리_설계제안.md](docs/이벤트_복구_실행관리_설계제안.md) | 증거·이벤트·중복·복구 설계 원칙, 향후 실행형 제안 | 이벤트 §6, 복구 §12, 운영 경계 §14. Task/Run/Approval/Scheduler 전체를 현재 범위로 가져오지 않음 |
 | [구현_검증이력_관찰한계.md](docs/구현_검증이력_관찰한계.md) | 기능별 구현·검증 이력과 한계 | 증상·기능명으로 해당 절 선택. 날짜·검증 범위를 함께 확인. 문서 위치만으로 최신 여부를 판단하지 않음 |
@@ -213,7 +215,7 @@ U027 [단계 합격표](docs/U027_STAGE_ACCEPTANCE.md)는 관찰→업무→인�
 | [사무실_화면콘셉트_3종_모의데이터.html](docs/사무실_화면콘셉트_3종_모의데이터.html) | 초기 화면 콘셉트 HTML | 시각 대안 검토에만. 실제 앱·실제 활동 검증 근거로 사용하지 않음 |
 | [AI직원_회사_조직_인물_설정집_v1.0.pdf](docs/AI직원_회사_조직_인물_설정집_v1.0.pdf) | AI 직원 회사 설정집: YBH Works의 회사 문화·가상 직원 10명·관계·기억·생활·데이터 예시 | 42쪽. 목차 p.2에서 필요한 쪽 선택. 기술 연구 보고서와 구분하며 가상 경력·수치를 실측으로 해석하지 않음 |
 
-**충돌 시:** 현재 사용자 지시와 적용 지침을 우선한다. 제품 범위는 관제 계획, 시각 방향은 레퍼런스, 현재 타입·API·실행 방법은 실제 코드·설정과 루트 README를 기준으로 한다. 검증 이력은 그 당시 확인한 범위이며 현재 서버 가동·현재 테스트 통과의 증거가 아니다. 제안과 구현이 다르면 차이를 보고하고 승인된 범위를 임의로 넓히지 않는다.
+**충돌 시:** 현재 사용자 지시와 적용 지침을 우선한다. 목표는 PRODUCT.md, 현행 지원은 CURRENT_CONTRACT.md, 사무실 시각 방향은 레퍼런스, 현재 타입·API·실행 방법은 실제 코드·설정과 루트 README를 기준으로 한다. 검증 이력은 그 당시 확인한 범위이며 현재 서버 가동·현재 테스트 통과의 증거가 아니다. 제안과 구현이 다르면 차이를 보고하고 승인된 범위를 임의로 넓히지 않는다.
 
 확인된 시점 차이: 관제 계획의 Claude 로드맵에는 어댑터 미구현 설명이 있지만 현재 README와 `server/claude.ts`에는 JSONL 관찰 구현이 있다. Work 역시 실행 이벤트 미지원과 `server/work.ts`의 대화 목록 조회를 구분해야 한다.
 
