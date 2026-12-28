@@ -6,18 +6,71 @@
 web
 
 ## Stack
-React + TypeScript + Vite, local Node.js bridge, SQLite, Yarn. The user's approval to implement the preceding local-observer plan carries this stack; deployment remains localhost only.
+React + TypeScript + Vite, local Node.js bridge, SQLite, Yarn. 로컬 서버 바인딩과 별도 조회 전용 원격 중계의 경계는 현재 계약을 따른다.
 
 ## Users
-The owner of this Windows development machine, observing Codex development across personal projects.
+
+사용자가 대표이사이자 최종 결정자다. 목표와 프로젝트 방향, 주요 의사결정, 예산과 권한을 정한다.
 
 ## Product Purpose
-Use F:/DevSpace as the top-level control workspace. Connect Project_Nest first and Loop_for_ybh next through a reusable project registry. Each project is a floor; actual Codex sessions and subagents are actors.
+
+YBH_Company는 사용자가 운영하는 AI 에이전트·세션·Orca Bot·자율 개발 업무를 함께 관찰하고 관리하는 가상 AI 회사이자 통합 관제 시스템을 지향한다. 한 관측 기록을 두 독립 화면에서 읽는다.
+
+- **A · Session Observatory**에서 운영자는 실행을 추적한다. 세션, 사건 시각, 출처와 실패 원인을 표에서 좁혀 본다.
+- **B · Virtual Company**에서 대표는 책임과 협업을 살핀다. 부서, 직원, 사무 공간에서 같은 사건을 찾아 결정한다.
+
+[모드별 명세와 공통 모델](OBSERVATORY.md)은 목표 설계다. 오늘 사용할 기능·설정은 [현재 계약](docs/CURRENT_CONTRACT.md)과 코드에서 확인한다. 이 개편은 개발 방향만 확정한다.
+
+### 두 화면에서 답할 질문
+
+1. 어떤 AI가 지금 실행 중인가? 어느 프로젝트에서 무슨 업무를 맡았나?
+2. 무엇이 멈췄나? 원인은 무엇이고 어느 결정이 사용자를 기다리나?
+3. 어느 세션이 누구를 생성했나? 어떤 Bot이 무슨 일을 지시했나? AI와 Bot은 어떻게 연결되나?
+4. 부서와 프로젝트가 각각 무엇을 진행하나? 남은 자원은 얼마인가?
+5. 어떤 장애와 실패가 있었나? 실제 프로젝트 목표에 얼마나 도달했나?
+
+목표별로 합의한 완료 기준과 통과 증거를 연결한다. 기준 전체와 검증 범위를 알 때만 통과 건수와 분모를 함께 표시한다. 활동량·체류 시간·수동 완료 표시로 진척률을 만들지 않는다.
 
 ## Operating Context
-Independent application at F:/DevSpace/YBH_Company. Observe existing local Codex sessions without dispatching tasks into other chats or changing monitored repositories. Resolve Git worktrees to a registered repository, including checkouts outside DevSpace.
+
+관측은 읽기 전용이다. 기존 로컬 작업판·직원 기록과 사용자가 따로 시작하는 소유 실행은 아래 제약을 유지한다. 등록 저장소의 linked worktree는 위치와 무관하게 같은 프로젝트로 묶고 개별 checkout을 보존한다.
+
+## 차이 분석
+
+기준은 2026-12-29 원격 main `b160fd86c9c9cd606a38e9032f91e6d340aad224`다. 별도 GOAL 파일은 없었다. 기존 PRODUCT의 목적과 INDEX·문서 안내의 우선 규칙을 여기서 통합한다. 다음 처분은 향후 이관 방향이며 코드와 기록은 보존한다.
+
+| 기존 문장 또는 기능 | 처분과 이유 | 기준 파일 |
+|---|---|---|
+| “Each project is a floor; actual Codex sessions and subagents are actors.” | REPLACE · 프로젝트 층은 B의 한 보기로 둔다. 독립 세션과 겸직을 지원하도록 세션과 직원을 분리한다. | PRODUCT.md, src/App.tsx |
+| “제품 범위는 관제 계획”, “제품 범위가 충돌하면 이 문서 우선” | ARCHIVE · 초기 연결 순서와 승인 내용은 당시 이력으로 읽는다. 새 목표는 이 문서가 맡는다. | INDEX.md, docs/README.md, docs/관찰기_확정범위_Claude_휴대폰_로드맵.md |
+| “기존 관제 기능 개발을 우선한다.” | REPLACE · 아래 Phase 순서로 바꾼다. #332 분리와 기존 수용 조건은 유지한다. | INDEX.md, docs/CURRENT_CONTRACT.md |
+| 사무실 중심 구성과 아이소메트릭 연구 | KEEP · B의 시각 정체성과 작업점 검증을 재사용한다. A에 공간 배치를 강제하지 않는다. | DESIGN.md, docs/design/FULL_OFFICE.md, docs/U011_VISUAL_REVIEW_2026-11-01.md |
+| 로컬 HTTP·snapshot/SSE·SQLite, 원격 제한 | KEEP · 조회와 저장 경계를 유지한다. | server/index.ts, server/http.ts, server/store.ts, scripts/remote-gateway.mjs |
+| Codex·Claude·Hooks·Work 수집과 상태 계산 | REFACTOR · 기존 파서는 유지하고 입력 능력과 신뢰도 판정을 분리한다. | server/collector.ts, server/normalize.ts, server/claude.ts, server/hooks.ts, server/work.ts |
+| 프로젝트 설정과 수동 작업·직원 연결 | EXTEND · 로컬 식별자를 유지하고 외부 참조와 기간별 배정을 추가한다. | config/projects.json, shared/contracts.ts, shared/directory.ts |
+| Orca 로컬 목록 | KEEP · 별도 제한 조회를 유지한다. 3.1의 연결 키와 지식 계약은 UNKNOWN이다. | shared/orca-sessions.ts, server/orca-sessions-reader.ts |
+| 탐색·주의·관계·이력·사용량 | EXTEND · [화면별 근거](OBSERVATORY.md#화면별-명세)에 맞춰 공통 선택과 집계를 추가한다. | src/App.tsx, src/SessionWorkbench.tsx, server/usage-ledger.ts |
+| 사무실·캐릭터·동작·방·가구 | KEEP · 기존 렌더링과 자산을 쓰고 조직 배정만 별도 투영한다. | src/Office.tsx, src/office/runtime.ts, sprites.ts·action-cycle.ts·room-designs.json·design-furniture.ts (같은 폴더) |
+| 실행·검토 회의·GitHub 조회 | KEEP · 관측만으로 시작하거나 작업을 완료하지 않는다. | server/execution-config.ts, server/execution.ts, server/meetings.ts, server/github.ts |
+
+## 개발 순서
+
+각 행은 직전 단계의 수용을 전제로 한다. 기존 기능은 별도 범위에서 재사용한다. 아래 수치는 다음 변경의 합격선이다. Phase 1~5는 합성 자료로 회귀를 검사하고 실제 연동은 별도 승인된 환경에서 확인한다.
+
+| Phase와 선행 | 재사용 → 남은 범위 | 완료를 확인하는 방법 |
+|---|---|---|
+| 0 현행 분석 · 원격 기준 고정 | 기존 계약·대장 → 목표, 처분, 지침 정렬 | PR의 13항목 모두 대응, Mermaid SVG 2개 렌더, 문서 검사 오류와 제품 코드 변경 각 0 |
+| 1 공통 관측 · 0 | 수집기·사건 저장 → 중립 입력, 식별, 상태와 활동, 신뢰도 | [다음 작업](docs/IMPROVEMENT_CHECKLIST.md#공통-관측-후속)의 네 시험 통과. 정순·역순·중복 재생 후 확정 작업 수 차이 0 |
+| 2 세션 관제 · 1 | 목록·상세·이력 → A의 7화면, 프로젝트·Bot 연결과 장애 탐색 | 부모·자식, 미배정, 실패, 승인, 연결 끊김 자료로 7화면 각각 정상/근거 누락을 대조한다. 14건 모두 원 사건 또는 불명으로 추적 가능 |
+| 3 조직 기반 · 2 | 직원·연결 → 부서·직책·직급·조직도 | 고정 직원 1명에 세션 2개와 겸직 2개를 배정하고 직급 변경 전후 권한 차이 0, 개인 세션 편입 0, 템플릿 실행 0 확인 |
+| 4 가상 회사 · 3 | Office·프로필 → B의 6화면과 부서 공간, 실제 활동 투영 | 6화면에서 동일 업무와 미배정 사례 대조 12건 일치. 검토·인계·실패 재생 중 허구 사건 저장과 연출용 모델 호출 0 |
+| 5 통합·확장 · 4 | 기존 선택·제한 조회 → 모드 전환, Orca 3.1·Knowledge Hub, 신규 공급자·원격 Agent, 허용 제어 | [전환](OBSERVATORY.md#전환) 5경로 왕복 확인. 연동별 정상·단절·미지원 버전 시험에서 중복 집계와 무단 쓰기 0. 승인된 제어만 동일 요청 2회에 효과 최대 1회 확인. 계약 미확정 연동은 미검증으로 남긴다. |
+
+[기존 88개 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4는 항목별 의존성과 조건을 보존한다. U027의 연구 단계와 이번 Phase를 동일시하지 않는다. [미완료 항목과 열린 작업](docs/IMPROVEMENT_CHECKLIST.md#공통-관측-후속)을 함께 확인한다.
 
 ## Capabilities and Constraints
+
+아래 순위와 첫 출시 표현은 기존 승인 단위를 가리킨다. 신규 개발 순서는 위 Phase를 따른다.
 The first release observes activity, session relationships, evidence, and connection quality. The observer does not dispatch tasks or answer approvals. Automatic worktree creation and application-runtime instrumentation remain outside scope. Missing evidence remains unknown. App UI movement does not invoke a model. The approved space expansion adds local manual task cards, version-scoped handoff records, and studio seat assignments; these records never dispatch work or assert observed execution/attendance.
 
 The approved attention feature collects observed input requests, explicit tool failures, and local observer connection transitions. Acknowledgements and opt-in foreground notifications are browser-local and never answer, execute, or change session state. Initial/replayed history remains quiet.
@@ -39,10 +92,10 @@ The tenth-priority experiment adds separately opt-in review meetings: one versio
 [페르소나 3단계 보고 말투 실험 계약](docs/design/OWNED_EXECUTION.md#페르소나-3단계-보고-말투-실험)은 기본 꺼짐이다. 로컬 사용자가 직원과 새 읽기 전용 단일 소유 실행을 직접 선택하고 실제 전송 문구를 확인해 시작하면 서버는 선택한 고정 한국어 문구만 보고 지침으로 추가한다. 작업 목표·완료 기준·근거 판정과 실행 권한은 기존 계약을 따르며 결과는 **생성된 보고**로 표시한다.
 
 ## Brand Commitments
-Approved source: docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
+Virtual Company의 사무실 기준은 다음 자료를 따른다. docs/아이소메트릭_화면_공간_행동_기준.md. Bright isometric miniature office, office-centered composition, narrow project navigation and evidence inspector, Korean interface.
 
 ## Evidence on Hand
 Four source reports in docs/. Actual local rollout schema must be inspected and supported as a version-specific adapter, not claimed as a stable protocol. A historical record is not proof of a currently running process.
 
 ## Product Principles
-Project identity survives checkout and session changes. Observation and animation are independent. Evidence precedes state claims. Nest-to-Loop connection uses configuration rather than project-specific application code.
+Project identity survives checkout and session changes. Observation and animation are independent. Evidence precedes state claims. 프로젝트 연결은 설정으로 관리한다.

@@ -1,6 +1,8 @@
 # DevSpace Office
 
-현재 지원·로컬/원격 접근·공간/모바일 기준은 [현재 제품 계약](docs/CURRENT_CONTRACT.md)을 따른다. 과거 수치·연구·독립 브랜치 인계는 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)와 구분한다.
+제품 목표와 개발 순서는 [PRODUCT.md](PRODUCT.md)의 두 관제 모드와 Phase 0~5를 따른다. 현재 지원과 접근 제한은 [현재 제품 계약](docs/CURRENT_CONTRACT.md)과 코드에서 확인한다. 목표만으로 기능 구현이나 권한 확대를 승인하지 않는다.
+
+과거 수치·연구·독립 브랜치 인계는 [읽기 경계](docs/READING_CURRENT_AND_HISTORY.md)와 구분한다.
 
 사용량·한도는 세션/직원 상세의 **사용량·한도 근거**에서 확인합니다. 지원되는 Codex 기록만 표시하며 계정·모델 범위가 없으면 미확인으로 둡니다. [지원 범위와 검증](docs/design/USAGE_EVIDENCE.md)을 참고하세요.
 

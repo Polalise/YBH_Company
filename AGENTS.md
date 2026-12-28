@@ -4,6 +4,8 @@
 
 제품 범위·문서 역할은 Index와 [docs/README.md](docs/README.md)를 참고한다. Index는 원문 지침·현재 사용자 지시·실제 코드 계약을 대체하지 않는다. 자료 위치·역할이 바뀌면 Index도 함께 갱신한다.
 
+제품 목표와 개발 순서는 [PRODUCT.md](PRODUCT.md)의 두 관제 모드와 Phase 0~5를 따른다. 현재 지원과 접근 제한은 [현재 제품 계약](docs/CURRENT_CONTRACT.md)과 코드에서 확인한다. 목표만으로 기능 구현이나 권한 확대를 승인하지 않는다.
+
 docs 전체 파일과 문서 성격은 [문서 관리 대장](docs/DOCUMENT_REGISTER.md)을 따른다. 파일 추가·이동·삭제·역할 변경 시 `scripts/docs-register.mjs`의 분류와 대장을 함께 갱신하고 `node scripts/docs-register.mjs --check`를 실행한다. 주요 진입점·역할 변경은 INDEX.md와 docs/README.md에도 반영한다. 현재 기준·검증 이력·연구·제안을 구분하며 목록 확인을 본문 최신성 검증으로 표현하지 않는다.
 
 # 작업 방식: 워크트리 필수

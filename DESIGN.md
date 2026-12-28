@@ -1,6 +1,6 @@
 ---
 name: DevSpace Office
-description: Bright isometric workbench for evidence-based local Codex observation.
+description: DevSpace Office의 사무실 시각 기준과 두 모드의 적용 범위.
 colors:
   workspace: "#eef2f6"
   panel: "#ffffff"
@@ -173,6 +173,8 @@ components:
 # Design System: DevSpace Office
 
 ## Overview
+
+아래 사무실 중심 규칙은 Virtual Company에 적용한다. [Session Observatory](OBSERVATORY.md)는 같은 상태 용어와 색상 의미를 유지하고 표·필터·상세 읽기를 우선한다.
 
 **Creative North Star: "밝은 아이소메트릭 사무실 관찰기"**
 
