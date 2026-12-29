@@ -26,6 +26,14 @@ const displayText=(value:unknown,max:number):value is string=>typeof value==='st
  /[^\s\p{Cf}]/u.test(value)&&!/[\p{Cc}\p{Bidi_Control}]/u.test(value);
 const toolEvent=(event:Observation)=>event.kind==='tool.started'||event.kind==='tool.completed';
 
+export function activityTimeLabel(event:Observation){
+ const {source,historical,occurredAtSource}=event.evidence;
+ const receipt=historical?'기록 복원':'새 기록 수신';
+ if(source!=='rollout'||!toolEvent(event))return receipt;
+ const timeSource=occurredAtSource==='observed'?'수신 시각 대체':occurredAtSource==='recorded'?'기록 시각':'시각 출처 미제공';
+ return `${receipt} · ${timeSource}`;
+}
+
 export const ACTIVITY_LIMIT=35;
 export const activityKindLabels={all:'전체',request:'요청',result:'결과',permission:'권한',turn:'턴',session:'세션',usage:'사용량·한도'};
 export type ActivityKind=keyof typeof activityKindLabels;

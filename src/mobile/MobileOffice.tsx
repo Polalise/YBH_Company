@@ -2,7 +2,7 @@ import {DisplayControls,type DisplayPreferenceControl} from '../DisplayControls.
 import {LightOffice,SessionListBadges} from '../LightOffice.tsx';
 import {inputFirst,type SessionListEvidence} from '../light-office.ts';
 import type {OfficeView} from '../rooms.ts';
-import type {ActivityKind,sessionEventDisplay} from '../session-events.ts';
+import {activityTimeLabel,type ActivityKind,type sessionEventDisplay} from '../session-events.ts';
 import {ActivityKindFilter} from '../ActivityKindFilter.tsx';
 import {ProjectWorkbench} from '../ProjectWorkbench.tsx';
 import {SessionWorkbench} from '../SessionWorkbench.tsx';
@@ -139,5 +139,5 @@ export default function MobileOffice({eventDisplay,activityKind,onActivityKind,a
 }
 
 function EventList({events,sessions,species,imageRetry,onImageError,onSelect}:{events:(Observation&{seq:number})[];sessions:Map<string,Session>;species:(id:string)=>Species;imageRetry:number;onImageError:()=>void;onSelect:(id:string)=>void}){
- return events.length?<ol className="mo-events">{events.map(e=>{const s=sessions.get(e.sessionId);if(!s)return null;return <li key={`${e.seq}-${e.key}`}><time dateTime={e.occurredAt}>{date(e.occurredAt)}</time><button type="button" onClick={()=>onSelect(s.id)} className={e.outcome==='failed'?'mo-failed-event':''} data-session-id={s.id}><Picture className="mo-avatar" src={portraitUrl(species(s.id),true)} alt="" retry={imageRetry} onError={onImageError}/><span><small>{sessionLabel(s)} · {providerLabel(s)}</small><strong>{e.detail?.label||e.summary}</strong><span className="mo-location"><MapPin size={13}/>{eventLocation(e,s)}{e.outcome==='failed'?' · 실패 기록':''}</span><small>{e.evidence.historical?'기록 복원':'새 기록 수신'} · {date(e.occurredAt,true)}</small></span><ChevronRight size={17}/></button></li>;})}</ol>:<p className="mo-note mo-no-events">표시할 활동 기록이 없습니다. 실제 기록이 수신되면 여기에 표시합니다.</p>;
+ return events.length?<ol className="mo-events">{events.map(e=>{const s=sessions.get(e.sessionId);if(!s)return null;return <li key={`${e.seq}-${e.key}`}><time dateTime={e.occurredAt}>{date(e.occurredAt)}</time><button type="button" onClick={()=>onSelect(s.id)} className={e.outcome==='failed'?'mo-failed-event':''} data-session-id={s.id}><Picture className="mo-avatar" src={portraitUrl(species(s.id),true)} alt="" retry={imageRetry} onError={onImageError}/><span><small>{sessionLabel(s)} · {providerLabel(s)}</small><strong>{e.detail?.label||e.summary}</strong><span className="mo-location"><MapPin size={13}/>{eventLocation(e,s)}{e.outcome==='failed'?' · 실패 기록':''}</span><small>{activityTimeLabel(e)} · {date(e.occurredAt,true)}</small></span><ChevronRight size={17}/></button></li>;})}</ol>:<p className="mo-note mo-no-events">표시할 활동 기록이 없습니다. 실제 기록이 수신되면 여기에 표시합니다.</p>;
 }
