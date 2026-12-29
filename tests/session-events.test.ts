@@ -5,7 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {toolDetail,webDetail} from '../server/work-detail.ts';
 import type {Session,Snapshot} from '../shared/contracts.ts';
 import {ActivityKindFilter} from '../src/ActivityKindFilter.tsx';
-import {latestOwnedWork,sessionEventDisplay} from '../src/session-events.ts';
+import {activityTimeLabel,latestOwnedWork,sessionEventDisplay} from '../src/session-events.ts';
 
 type Row=Snapshot['events'][number];
 const at=(n:number)=>new Date(Date.UTC(2024,1,29,0,0,n)).toISOString();
@@ -18,6 +18,20 @@ const row=(seq:number,owner=codex):Row=>({
  evidence:{source:owner.provider==='claude'?'claude':'rollout',file:'fixture.jsonl',lineOffset:0,historical:false},
 });
 const older=row(1),candidate=row(2),healthy=row(3,claude);
+
+test('both timelines distinguish Codex tool time sources independently of restoration and sort order',()=>{
+ const observed:Row={...candidate,observedAt:candidate.occurredAt,evidence:{...candidate.evidence,historical:true,occurredAtSource:'observed'}};
+ const recorded:Row={...older,kind:'tool.completed',observedAt:at(10),evidence:{...older.evidence,occurredAtSource:'recorded'}};
+ const missing=row(4);
+ const view=sessionEventDisplay([codex,claude],[recorded,missing,observed,healthy]);
+ for(const {rows} of [view.desktopTimeline('p'),view.mobileTimeline([codex,claude])]){
+  assert.deepEqual(rows,[missing,healthy,observed,recorded]);
+  assert.deepEqual(rows.map(activityTimeLabel),[
+   '새 기록 수신 · 시각 출처 미제공','새 기록 수신','기록 복원 · 수신 시각 대체','새 기록 수신 · 기록 시각',
+  ]);
+ }
+ assert.equal(activityTimeLabel({...older,kind:'turn.started',detail:undefined}),'새 기록 수신');
+});
 
 function checkDamaged(patch:Record<string,unknown>){
  const bad={...candidate,...patch} as Row;
