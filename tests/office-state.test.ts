@@ -6,6 +6,7 @@ import type { Observation, Session } from '../shared/contracts.ts';
 import { normalize, reduce } from '../server/normalize.ts';
 import { Store } from '../server/store.ts';
 import { roomId } from '../src/rooms.ts';
+import { sessionEventDisplay } from '../src/session-events.ts';
 import { actorBob,visibleSessions,processingState,processingMotion,sessionActivities,sessionActivity,sessionActivityEvidence } from '../src/office-state.ts';
 import {Office} from '../src/Office.tsx';
 const now=Date.parse('2026-10-21T05:00:00Z');
@@ -84,6 +85,29 @@ test('session strip shows reading, editing, execution, processing and structured
   }
   assert.equal(sessionActivity(stripSession,true,now,[]).kind,'processing');
 });
+
+for (const field of ['key','seq'] as const) {
+  test(`session failure evidence follows both timelines when ${field} collides`,()=>{
+    const active: Session = {...stripSession,lastOutcome:'failed'};
+    const returned: Session = {...active,phase:'returned'};
+    const failed = {...toolRequest('executing'),kind:'tool.completed',outcome:'failed',seq:1} as const;
+    const success = {...failed,key:field==='key'?failed.key:'other',seq:field==='seq'?failed.seq:2,outcome:'succeeded'} as const;
+    const unique = {...failed,key:'unique',seq:3};
+    for (const events of [[failed,success],[success,failed,unique]]) {
+      const display = sessionEventDisplay([active],events);
+      const expected = events.includes(unique) ? [unique] : [];
+      assert.deepEqual(display.desktopTimeline('all').rows,expected);
+      assert.deepEqual(display.mobileTimeline([active]).rows,expected);
+      const evidence = sessionActivityEvidence([active],events);
+      const state = sessionActivities([active],true,now,evidence).get(active)!;
+      assert.equal(state.kind,expected.length ? 'failed' : 'unconfirmed');
+      assert.equal(state.symbol==='!',!!expected.length);
+      assert.equal(/실패/.test(state.label+state.summary),!!expected.length);
+      assert.equal(!!sessionActivities([returned],true,now,evidence).get(returned)?.recentToolFailure,!!expected.length);
+      assert.deepEqual(evidence.get(active.id)??[],expected);
+    }
+  });
+}
 
 test('session strip handles Work, recovery, disconnect, stale failures and end states',()=>{
   const failure: Session = {...stripSession,lastOutcome:'failed'};

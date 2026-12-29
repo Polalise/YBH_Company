@@ -1,5 +1,5 @@
 import type { Activity, Observation, Session } from '../shared/contracts.ts';
-import { ownedSessionEvents } from './session-events.ts';
+import { sessionEventBatch } from './session-events.ts';
 
 const RECENT_ACTIVITY_MS = 120000;
 
@@ -127,7 +127,9 @@ export function sessionActivity(session: Session, observing: boolean, now: numbe
 
 export function sessionActivityEvidence(sessions: readonly Session[], events: readonly Observation[]) {
   const evidence = new Map<string, Observation[]>();
-  for (const event of ownedSessionEvents(sessions, events)) {
+  const {owned,isDuplicate} = sessionEventBatch(sessions, events);
+  for (const event of owned) {
+    if (isDuplicate(event)) continue;
     const history = evidence.get(event.sessionId) ?? [];
     history.push(event);
     evidence.set(event.sessionId, history);
