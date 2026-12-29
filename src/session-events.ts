@@ -87,15 +87,21 @@ function duplicates<T,K>(rows:readonly T[],identity:(row:T)=>K){
  return repeated;
 }
 
-function selectDisplayEvents<E extends Observation & {seq?:number}>(sessions:readonly Session[],events:readonly E[],requireSequence:boolean){
+export function sessionEventBatch<E extends Observation & {seq?:number}>(sessions:readonly Session[],events:readonly E[]){
  const owned=ownedSessionEvents(sessions,events);
  // Count both sides in the received window, before shape, search or display limits.
  const keys=duplicates(owned,e=>e.key),seqs=duplicates(owned,e=>e.seq);
+ const isDuplicate=(event:E)=>keys.has(event.key)||event.seq!==undefined&&seqs.has(event.seq);
+ return {owned,isDuplicate};
+}
+
+function selectDisplayEvents<E extends Observation & {seq?:number}>(sessions:readonly Session[],events:readonly E[],requireSequence:boolean){
+ const {owned,isDuplicate}=sessionEventBatch(sessions,events);
  const latest=new Map<string,E>(),uncertain=new Set<string>(),timeline:E[]=[];
  for(const event of owned){
   const {sessionId,seq}=event,candidate=toolEvent(event)&&event.detail!==undefined;
-  const validSequence=seq===undefined ? !requireSequence : Number.isSafeInteger(seq)&&seq>0&&!seqs.has(seq);
-  if(!validSequence||keys.has(event.key)||!validDisplayEvent(event)){
+  const validSequence=seq===undefined ? !requireSequence : Number.isSafeInteger(seq)&&seq>0;
+  if(!validSequence||isDuplicate(event)||!validDisplayEvent(event)){
    // Missing detail is normal for many tool results. A broken candidate,
    // however, cannot be silently replaced by an older target.
    if(candidate)uncertain.add(sessionId);
