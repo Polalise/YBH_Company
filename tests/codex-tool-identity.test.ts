@@ -40,6 +40,31 @@ test('U020 invalid chosen primary ID never silently switches to an alternate ide
 } });
 test('U020 malformed IDs cannot collapse pending map entries or delete a legitimate tool', () => { const good = normalize(shapes[2]('good'), context)!; let current = reduce(session, good); const baseline = structuredClone(current.activeTools); for (const id of [{ a: 1 }, { b: 2 }, ['PRIVATE_ID_ARRAY_CANARY']])
     current = reduce(current, normalize(shapes[2](id), context)!); assert.deepEqual(current.activeTools, baseline); assert.deepEqual(Object.keys(current.activeTools), ['good']); const completed = normalize(shapes[1]({ a: 1 }), context)!; const next = reduce(current, completed); assert.deepEqual(next.activeTools, baseline); assert.equal(next.phase, 'active'); assert.equal(next.turnId, 'turn'); assert.equal(next.lastOutcome, 'succeeded'); /* Explicit item outcome is retained; no whole task completion is inferred. */ });
+for (const [read, edit, run] of [['10', '2', '3'], ['2', '10', '3'], ['read', 'edit', 'run']]) {
+    test(`parallel tool completion does not infer activity from ID order (${read}, ${edit}, ${run})`, () => {
+        let current = session;
+        const observe = (id: string, name?: string) => {
+            const payload = { type: name ? 'function_call' : 'function_call_output', call_id: id, name };
+            current = reduce(current, normalize({ type: 'response_item', timestamp: at, payload }, context)!);
+        };
+        observe(read, 'read_file');
+        observe(edit, 'edit_file');
+        observe(run, 'exec_command');
+        observe(run);
+        assert.deepEqual(current.activeTools, { [read]: 'reading', [edit]: 'editing' });
+        assert.equal(current.activity, 'neutral');
+        observe(read);
+        assert.equal(current.activity, 'editing');
+        observe(read, 'edit_file');
+        observe(run, 'exec_command');
+        observe(run);
+        assert.equal(current.activity, 'editing');
+        observe(read);
+        observe(edit);
+        assert.deepEqual(current.activeTools, {});
+        assert.equal(current.activity, 'editing');
+    });
+}
 test('U020 actual collector History handoff and restart keep malformed IDs unknown without canary disclosure', async (t) => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'office-tool-identity-')), home = path.join(root, 'codex'), checkout = path.join(root, 'project'), file = path.join(home, 'sessions', 'rollout-identity.jsonl');
     let store: Store | undefined, collector: Collector | undefined;
