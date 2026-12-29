@@ -121,7 +121,10 @@ export function reduce(session:Session,event:Observation):Session {
   if(event.kind==='tool.started'&&(next.phase==='active'||next.phase==='unknown')){if(event.toolId&&event.tool!=='exec')Object.defineProperty(next.activeTools,event.toolId,{value:event.activity,enumerable:true,configurable:true,writable:true});next.activity=event.activity;}
   if(event.kind==='tool.completed'){
     const previous=event.toolId&&Object.hasOwn(next.activeTools,event.toolId)?next.activeTools[event.toolId]:undefined;if(event.toolId)delete next.activeTools[event.toolId];
-    next.lastOutcome=event.outcome;next.activity=Object.values(next.activeTools).at(-1)||previous||event.activity;
+    // Object key order cannot establish which pending activity started last.
+    const remaining=Object.values(next.activeTools);
+    next.lastOutcome=event.outcome;
+    next.activity=remaining.some(activity=>activity!==remaining[0])?'neutral':remaining[0]??previous??event.activity;
   }
   if(next.phase!=='active')delete next.stage;
   return next;
