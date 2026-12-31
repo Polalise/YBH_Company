@@ -69,7 +69,7 @@ export function normalize(record:unknown,context:{session:Session;key:string;fil
     if(i.type==='CommandExecution'){tool='command';activity=classify('CommandExecution',commandText(i));detail=commandDetail(commandText(i),context.session.checkout);}
     else if(i.type==='FileChange'){tool='apply_patch';activity='editing';detail=patchDetail(i.changes,context.session.checkout);}
     else if(i.type==='McpToolCall'){tool=safeTool(i.tool);const name=`${safeTool(i.server)}__${tool}`;activity=tool==='unknown'?'neutral':classify(name);detail=tool==='unknown'?undefined:toolDetail(name,args(i.arguments),context.session.checkout);}
-    else if(i.type==='Extension'&&/web|search/i.test(i.kind||'')){tool='web_search';activity='searching';detail=webDetail(i);}
+    else if(i.type==='Extension'&&(i.kind==='web.search'||i.kind==='web_search')){tool='web_search';activity='searching';detail=webDetail(i);}
     else return;
     const completed=p.type==='item_completed',outcome=completed?itemOutcome(i):undefined;
     return {...toolBase,kind:completed?'tool.completed':'tool.started',tool,toolId:toolIdentity(i.id||context.key),activity,detail,outcome,summary:`${tool} ${completed?(outcome==='failed'?'실패 기록':'결과 수신'):'시작'}`};
