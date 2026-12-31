@@ -30,6 +30,10 @@ test('Claude parallel tools, explicit failure and end_turn; private message cont
   const uses=apply(row('assistant',[{type:'thinking',thinking:'PRIVATE reasoning'},{type:'tool_use',name:'Read',id:'a',input:{file_path:'/project/README.md'}},{type:'tool_use',name:'Edit',id:'b',input:{file_path:'/project/app.ts',new_string:'PRIVATE source'}}],'tool_use'));
   assert.equal(uses.length,2);assert.deepEqual(Object.keys(session.activeTools),['a','b']);assert.equal(session.activity,'editing');
   apply(row('user',[{type:'tool_result',tool_use_id:'a',is_error:true,content:'PRIVATE failure'}]));assert.equal(session.lastOutcome,'failed');assert.equal(session.activity,'editing');assert.equal(session.phase,'active');
+  for(const block of [{type:'text'},...[null,42,false,{},['PRIVATE']].map(text=>({type:'text',text}))]){
+    assert.deepEqual(apply(row('user',[block])),[]);
+    assert.deepEqual(session.activeTools,{b:'editing'});assert.equal(session.lastOutcome,'failed');
+  }
   apply(row('user',[{type:'tool_result',tool_use_id:'b',content:'PRIVATE output'}]));assert.equal(session.lastOutcome,'unknown');
   apply(row('assistant',[{type:'text',text:'PRIVATE answer'}],'end_turn'));assert.equal(session.phase,'returned');
   assert.equal(apply({...row('user','PRIVATE summary'),isCompactSummary:true}).length,0);
@@ -58,7 +62,7 @@ test('Claude interruption ends the turn, local command echoes are not requests, 
     assert.equal(events.length,0);assert.equal(session.phase,'returned');
   }
   // (c) A real prompt that merely mentions a tag mid-text still starts a turn.
-  for(const content of ['PRIVATE explain <command-name>/model</command-name> please',[{type:'text',text:'PRIVATE look at <local-command-stdout>'}]]){
+  for(const content of ['PRIVATE explain <command-name>/model</command-name> please',[{type:'text',text:'PRIVATE look at <local-command-stdout>'}],[{type:'text',text:42},{type:'text',text:'PRIVATE prompt'}]]){
     const {events,session}=run(fixture,row(content));
     assert.deepEqual(events.map(e=>e.kind),['turn.started']);assert.equal(session.phase,'active');
   }
