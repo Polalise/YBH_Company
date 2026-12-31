@@ -107,7 +107,7 @@ export function normalizeClaude(record:unknown,context:{session:Session;key:stri
     const text=userText(r);
     if(text.trimStart().startsWith('[Request interrupted by user')){add('interrupted',{kind:'turn.interrupted',activity:'neutral',summary:'턴 중단 기록'});return events;}
     if(results.length||LOCAL_COMMAND.test(text))return events;
-    if(!r.isMeta&&!r.isCompactSummary&&!r.isVisibleInTranscriptOnly&&(typeof r.message?.content==='string'||content.some((b:Json)=>b?.type==='text')))
+    if(!r.isMeta&&!r.isCompactSummary&&!r.isVisibleInTranscriptOnly&&(typeof r.message?.content==='string'||content.some((b:Json)=>b?.type==='text'&&typeof b.text==='string')))
       add('start',{kind:'turn.started',activity:'neutral',summary:'요청 처리 시작'});
   }
   if(r.type==='assistant'){
