@@ -31,6 +31,13 @@ test('web search results are labelled as results, URLs lose credentials/query/ha
   const e=normalize({type:'event_msg',timestamp:'2026-10-20T01:00:00Z',payload:{type:'item_completed',item:{type:'Extension',kind:'web.search',id:'search',action:{type:'search'},results:[{title:'원본 자료',url:'https://example.com/source'}]}}},context)!;
   assert.equal(e.activity,'searching');assert.equal(e.detail?.targets[0].name,'원본 자료');
 });
+for(const kind of ['webhook','research_note','web.search.extra','pre_web_search',['web.search'],{toString:'web.search'},null,undefined,1,true]){
+  test(`Extension ignores unsupported kind ${JSON.stringify(kind)} on start and completion`,()=>{
+    for(const type of ['item_started','item_completed']){
+      assert.equal(normalize({type:'event_msg',payload:{type,item:{type:'Extension',kind}}},context),undefined);
+    }
+  });
+}
 test('tool requests remain requests and wrapper code contributes only literal tool metadata',()=>{
   const e=normalize({type:'event_msg',timestamp:'2026-10-20T01:00:00Z',payload:{type:'item_started',item:{type:'McpToolCall',id:'web',server:'web',tool:'run',arguments:{open:[{ref_id:'https://example.com/docs?secret=1'}]}}}},context)!;
   assert.equal(e.activity,'searching');assert.match(e.detail!.label,/요청/);assert.equal(e.detail!.targets[0].url,'https://example.com/docs');
