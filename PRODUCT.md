@@ -48,7 +48,7 @@ YBH_Company는 사용자가 운영하는 AI 에이전트·세션·Orca Bot·자�
 | 로컬 HTTP·snapshot/SSE·SQLite, 원격 제한 | KEEP · 조회와 저장 경계를 유지한다. | server/index.ts, server/http.ts, server/store.ts, scripts/remote-gateway.mjs |
 | Codex·Claude·Hooks·Work 수집과 상태 계산 | REFACTOR · 기존 파서는 유지하고 입력 능력과 신뢰도 판정을 분리한다. | server/collector.ts, server/normalize.ts, server/claude.ts, server/hooks.ts, server/work.ts |
 | 프로젝트 설정과 수동 작업·직원 연결 | EXTEND · 로컬 식별자를 유지하고 외부 참조와 기간별 배정을 추가한다. | config/projects.json, shared/contracts.ts, shared/directory.ts |
-| Orca 로컬 목록 | KEEP · 별도 제한 조회를 유지한다. 구축 중인 [3.1 OBSERVE](OBSERVATORY.md#orca-31-경계)는 장부 단계 투영이다. Company는 자기 제품 요약과 프로젝트 범위 지식 검색만 가능하다. YBH 전체 투영은 허용 전 미연동이며 세션·Worker 키가 없어 Codex와 병합하지 않는다. | shared/orca-sessions.ts, server/orca-sessions-reader.ts |
+| Orca 로컬 목록 | KEEP · 별도 제한 조회를 유지한다. [3.1 OBSERVE](OBSERVATORY.md#orca-31-경계)의 `office-view`는 세 범위의 장부 단계별 7개 필드 읽기만 허용됐다. 수집기·화면은 Phase 5에서 구현한다. 전체 투영은 제외되며 세션·Worker 키가 없어 Codex와 병합하지 않는다. | shared/orca-sessions.ts, server/orca-sessions-reader.ts |
 | 탐색·주의·관계·이력·사용량 | EXTEND · [화면별 근거](OBSERVATORY.md#화면별-명세)에 맞춰 공통 선택과 집계를 추가한다. | src/App.tsx, src/SessionWorkbench.tsx, server/usage-ledger.ts |
 | 사무실·캐릭터·동작·방·가구 | KEEP · 기존 렌더링과 자산을 쓰고 조직 배정만 별도 투영한다. | src/Office.tsx, src/office/runtime.ts, sprites.ts·action-cycle.ts·room-designs.json·design-furniture.ts (같은 폴더) |
 | 실행·검토 회의·GitHub 조회 | KEEP · 관측만으로 시작하거나 작업을 완료하지 않는다. | server/execution-config.ts, server/execution.ts, server/meetings.ts, server/github.ts |
@@ -73,10 +73,10 @@ YBH_Company는 사용자가 운영하는 AI 에이전트·세션·Orca Bot·자�
 
 ### Phase 5 연동 시험
 
-1. 허용을 가정한 합성 입력으로 OBSERVE의 DONE 단계 1행, 프로젝트 지식 참조 1개, 신규 공급자와 원격 Agent의 독립 세션 각 1개를 같은 프로젝트에 넣는다. A 프로젝트 상세와 B 프로젝트 업무 보기에서 입력한 프로젝트·담당 Bot·단계 근거·지식 참조가 각각 1개씩 일치해야 한다. 양쪽 프로젝트 세션 목록에 입력한 세션 2개가 각각 한 번씩 나타나며 장부 단계와의 세션 연결은 0건이다. 단계 완료 1건, 세션 완료 0건이며 동일 사본 재수신 뒤에도 같다.
+1. 합성 입력으로 `office-view`의 DONE 단계 1행, 프로젝트 지식 참조 1개, 신규 공급자와 원격 Agent의 독립 세션 각 1개를 같은 프로젝트에 넣는다. A 프로젝트 상세와 B 프로젝트 업무 보기에서 입력한 프로젝트·담당 Bot·단계 근거·지식 참조가 각각 1개씩 일치해야 한다. 양쪽 프로젝트 세션 목록에 입력한 세션 2개가 각각 한 번씩 나타나며 장부 단계와의 세션 연결은 0건이다. 단계 완료 1건, 세션 완료 0건이며 동일 사본 재수신 뒤에도 같다.
 2. 각 입력을 차례로 끊으면 양쪽에 단절과 마지막 성공 시각·STALE이 보인다. 첫 수신 전이면 UNKNOWN이다. 미지원 버전 또는 버전 없는 투영의 비호환 형식은 양쪽에 지원 불가로 표시하고 새 값을 반영하지 않는다. 기존 독립 관측은 유지하고 무단 쓰기는 0건이어야 한다.
 3. 별도 승인된 제어는 격리된 정상 대상에서 최초 요청의 실제 효과 정확히 1회, 같은 키 재전송의 추가 효과 0회를 대상 상태와 실행 기록으로 확인한다. 접수만으로 통과하지 않는다. 미승인 제어는 비활성 상태와 효과 0회를 확인한다.
-4. 합성 통과와 실제 연동 수용을 구분한다. 필수 읽기 연동(Orca 전체 투영·Knowledge Hub·신규 공급자·원격 Agent) 중 하나라도 미허용·미검증이면 해당 항목과 Phase 5 전체 수용을 보류한다. 별도 승인 전 제어는 수용 범위에서 제외하며 성공으로 집계하지 않는다.
+4. 합성 통과와 실제 연동 수용을 구분한다. 필수 읽기 연동(Orca `office-view`·Knowledge Hub·신규 공급자·원격 Agent) 중 하나라도 미허용·미검증이면 해당 항목과 Phase 5 전체 수용을 보류한다. 별도 승인 전 제어는 수용 범위에서 제외하며 성공으로 집계하지 않는다.
 
 [기존 88개 대장](docs/IMPROVEMENT_BACKLOG.md)의 P0~P4는 항목별 의존성과 조건을 보존한다. U027의 연구 단계와 이번 Phase를 동일시하지 않는다. [미완료 항목과 열린 작업](docs/IMPROVEMENT_CHECKLIST.md#공통-관측-후속)을 함께 확인한다.
 
